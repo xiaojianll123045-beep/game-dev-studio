@@ -191,7 +191,7 @@ public partial class GameManager : Node3D
         var p = _openPanels.Peek();
         if (p is DragPanel dp && dp.Protected) return; // 受保护面板不关闭
         _openPanels.Pop();
-        p?.QueueFree();
+        if (p != null && GodotObject.IsInstanceValid(p)) p.QueueFree();
         _openPanel = _openPanels.Count > 0 ? _openPanels.Peek() : null;
         if (_openPanels.Count == 0 && !IsAnyModalOpen)
         {
@@ -228,6 +228,7 @@ public partial class GameManager : Node3D
     {
         // ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
         ModSandbox.Init();
+        if (!SteamManager.Initialized) AddChild(new SteamManager());
 
         UIScale = 1.0f; // UI 缩放已隐藏，强制 1.0
         // Mod 桥接（必须先于 ApplyAll，供 GDScript Mod 使用）
@@ -651,10 +652,10 @@ public partial class GameManager : Node3D
                         {
                             var c = _uiLayer.GetChild(i);
                             if (c is ColorRect col && col.Color.A > 0.1f) { col.QueueFree(); break; }
-                            if (c is Panel && c != _bottomNav) { c.QueueFree(); break; }
+                            if (c is Panel && c != _bottomNav) { c.QueueFree(); while (_openPanels.Count > 0) _openPanels.Pop(); break; }
                         }
                         _modalLock = 0;
-                        if (_openPanels.Count == 0) Paused = false;
+                        Paused = false;
                     }
                     else if (_saveLoadPanel != null) CloseSaveLoad();
                     else if (_pausePanel != null) ClosePauseMenu();
@@ -5849,7 +5850,7 @@ public partial class GameManager : Node3D
             }
         }
         vc.AddChild(shareBox);
-        content.AddChild(vc); panel.AddChild(content);
+        content.AddChild(vc);
         PushPanel(panel);
     }
 
@@ -5979,7 +5980,24 @@ public partial class GameManager : Node3D
             studio.Shareholders.TryGetValue(playerKey, out int have);
             studio.Shareholders[playerKey] = have + qty;
             panel.QueueFree();
-            _needCompanyDetailRefresh = true;
+            panel.QueueFree();
+            int popped = 0;
+            var keep = new List<Panel>();
+            while (_openPanels.Count > 0 && popped < 2)
+            {
+                var pp = _openPanels.Pop();
+                if (GodotObject.IsInstanceValid(pp))
+                {
+                    pp.QueueFree();
+                    popped++;
+                }
+            }
+            while (_openPanels.Count > 0)
+                keep.Add(_openPanels.Pop());
+            for (int i = keep.Count - 1; i >= 0; i--)
+                _openPanels.Push(keep[i]);
+            var dm = GetNode<GameDevManager>("GameDevManager");
+            ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, dm);
         };
         btnRow.AddChild(buyBtn);
 
@@ -5989,8 +6007,13 @@ public partial class GameManager : Node3D
         btnRow.AddChild(cancelBtn);
         vbox.AddChild(btnRow);
 
-        _uiLayer.AddChild(panel);
         PushPanel(panel);
+    }
+
+    private void ShowBuyStockPopup_RefreshDetail()
+    {
+        var devMgr = GetNode<GameDevManager>("GameDevManager");
+        ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, devMgr);
     }
 
     private void ShowSellStockPopup(AIStudio studio, int heldShares, float pricePerShare)
@@ -6060,7 +6083,23 @@ public partial class GameManager : Node3D
             float impact = qty / (float)studio.SharesOutstanding * 10f;
             studio.SharePrice = Mathf.Max(3f, studio.SharePrice * (1f - impact));
             panel.QueueFree();
-            _needCompanyDetailRefresh = true;
+            int popped = 0;
+            var keep = new List<Panel>();
+            while (_openPanels.Count > 0 && popped < 2)
+            {
+                var pp = _openPanels.Pop();
+                if (GodotObject.IsInstanceValid(pp))
+                {
+                    pp.QueueFree();
+                    popped++;
+                }
+            }
+            while (_openPanels.Count > 0)
+                keep.Add(_openPanels.Pop());
+            for (int i = keep.Count - 1; i >= 0; i--)
+                _openPanels.Push(keep[i]);
+            var dm = GetNode<GameDevManager>("GameDevManager");
+            ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, dm);
         };
         btnRow.AddChild(sellBtn);
 
@@ -6194,7 +6233,6 @@ public partial class GameManager : Node3D
         sc.AddChild(list);
         panel.AddChild(sc);
 
-        _uiLayer.AddChild(panel);
         PushPanel(panel);
     }
 

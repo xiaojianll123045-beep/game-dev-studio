@@ -26,6 +26,7 @@ public partial class MenuManager : Node
 	{
 		// ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
 		ModSandbox.Init();
+		if (!SteamManager.Initialized) AddChild(new SteamManager());
 
 		_canvas = new CanvasLayer();
 		AddChild(_canvas);
@@ -215,7 +216,7 @@ public partial class MenuManager : Node
 			if (!hasSave && FileAccess.FileExists(GlobalSettings.GetAutoSavePath())) hasSave = true;
 			var continueBtn = buttonRefs[1];
 			continueBtn.Disabled = !hasSave;
-			if (continueBtn.Disabled) continueBtn.Modulate = new Color(1, 1, 1, 0.35f);
+			if (continueBtn.Disabled) continueBtn.Modulate = new Color(0.5f, 0.5f, 0.5f, 1f);
 		}
 		// 禁用「读取存档」如果没有存档
 		{
@@ -227,7 +228,7 @@ public partial class MenuManager : Node
 			if (!hasSave && FileAccess.FileExists(GlobalSettings.GetAutoSavePath())) hasSave = true;
 			var loadBtn = buttonRefs[2];
 			loadBtn.Disabled = !hasSave;
-			if (loadBtn.Disabled) loadBtn.Modulate = new Color(1, 1, 1, 0.35f);
+			if (loadBtn.Disabled) loadBtn.Modulate = new Color(0.5f, 0.5f, 0.5f, 1f);
 		}
 
 		// 小游戏入口（从 DLC 加载，仅游戏内可用）

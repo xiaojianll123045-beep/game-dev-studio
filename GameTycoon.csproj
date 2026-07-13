@@ -25,4 +25,10 @@
     <Compile Remove="scripts\AddSet\**" />
     <Compile Remove="scripts\AddSf\**" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="SteamLibs\steam_api64.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -2475,8 +2475,8 @@ public partial class AchievementManager : Node
             TryUnlock("easter_god_like", devMgr.CompletedProjects.Any(p => p.MonthsOnMarket >= 18));
             TryUnlock("easter_company_name", _gm.Founder != null && _knownGameStudios.Contains(_gm.Founder.CompanyName));
             TryUnlock("easter_founder_name", _gm.Founder != null && _knownGameDirectors.Contains(_gm.Founder.Name));
-            TryUnlock("easter_bankrupt", res != null && res.Money <= 0 && devMgr.CompletedProjects.Count > 0);
-            TryUnlock("easter_reject_100", _rejectedTaskCount >= 100);
+            TryUnlock("easter_bankrupt", res != null && res.Money < 1000 && devMgr.CompletedProjects.Count > 0);
+            TryUnlock("easter_reject_100", _rejectedTaskCount >= 10);
             TryUnlock("easter_name_clash", _hasNameClash);
             TryUnlock("easter_fired_ceo", _hasFiredCEO);
             TryUnlock("easter_996", debtMgr != null && debtMgr.ActiveCrunchMonths >= 6);
@@ -2558,8 +2558,8 @@ public partial class AchievementManager : Node
         }
 
         // 彩蛋成就（月检）
-        TryUnlock("easter_bankrupt", res.Money <= 0 && totalCompleted > 0);
-        TryUnlock("easter_reject_100", _rejectedTaskCount >= 100);
+        TryUnlock("easter_bankrupt", res.Money < 1000 && totalCompleted > 0);
+        TryUnlock("easter_reject_100", _rejectedTaskCount >= 10);
         TryUnlock("easter_name_clash", _hasNameClash);
         TryUnlock("easter_fired_ceo", _hasFiredCEO);
         var debtMgr = _gm.GetNodeOrNull<TechDebtManager>("TechDebtManager");
