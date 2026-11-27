@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Godot;
+
+public partial class GameManager
+{
+    private enum SideKind { Original, Sequel, Update }
+    private sealed class SideJob
+    {
+        public SideKind Kind { get; set; }
+        public int Size { get; set; }
+        public string Name { get; set; }
+        public string Origin { get; set; }
+        public int Genre { get; set; }
+        public bool Paid { get; set; }
+        public bool Paused { get; set; }
+        public double Done { get; set; }
+        public double SkillWork { get; set; }
+        public Dictionary<int, int> Allocation { get; set; } = new();
+        [System.Text.Json.Serialization.JsonIgnore] public int Target => Targets[(int)Kind, Size];
+    }
+    private sealed class SideOffice
+    {
+        public List<SideJob> Jobs { get; set; } = new();
+        public List<SoftwareProject> Shelf { get; set; } = new();
+    }
+    private static readonly int[,] Targets = { { 11, 19, 33 }, { 13, 22, 37 }, { 7, 11, 16 } };
+    private SideOffice _side = new();
+    private static bool SameTitle(string a, string b) => string.Equals(a, b?.Trim(), StringComparison.OrdinalIgnoreCase);
+    private bool SideSoftwareNameReserved(string name) => _side.Jobs.Any(j => j.Kind != SideKind.Update && SameTitle(j.Name, name)) || _side.Shelf.Any(p => SameTitle(p.Name, name));
+    private bool SidePatchReserved(SoftwareRelease r) => _side.Jobs.Any(j => j.Kind == SideKind.Update && SameTitle(j.Origin, r.Plan.Name));
+    private int SideReserved(int person, SideJob except = null) => _side.Jobs.Where(j => !j.Paused && j != except).Sum(j => j.Allocation.GetValueOrDefault(person));
+    private static SideOffice ReadSide(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return new();
+        var office = JsonSerializer.Deserialize<SideOffice>(json);
+        if (office?.Jobs == null || office.Shelf == null || office.Jobs.Count > 6 || office.Jobs.Any(j =>
+            j == null || !Enum.IsDefined(j.Kind) || j.Size is < 0 or > 2 || string.IsNullOrWhiteSpace(j.Name) ||
+            j.Genre is < 0 or > 3 || j.Done < 0 || j.Done > j.Target || j.SkillWork < 0 || j.Allocation == null ||
+            j.Allocation.Any(a => a.Key < 0 || a.Value is < 0 or > 100 || a.Value % 25 != 0))) throw new JsonException("Invalid parallel jobs");
+        if (office.Jobs.Where(j => !j.Paused).SelectMany(j => j.Allocation).GroupBy(a => a.Key).Any(g => g.Sum(a => a.Value) > 100)) throw new JsonException("Overallocated work");
+        foreach (var p in office.Shelf)
+        {
+            if (p == null || p.Progress != 100 || p.LaunchDay != 0) throw new JsonException("Invalid staged software");
+            ValidateSoftware(JsonSerializer.Serialize(new SoftwareState { Current = p }));
+        }
+        return office;
+    }
+
+    private void StageBusinessSoftware(SoftwareProject plan)
+    {
+        if (plan != _software.Current || plan.Progress != 100 || plan.LaunchDay != 0) return;
+        _side.Shelf.Add(plan);
+        _software.Current = null;
+        ShowSideSoftwareDesk();
+    }
+    private void SideAdvanceDay()
+    {
+        // Even when a person moves to an active game team, payroll belongs to the base game.
+        if (_side.Jobs.Count == 0) return;
+        var staff = _empMgr.Employees.Where(e => !e.OnVacation && e.SickDays == 0 && e.TrainingLeaveMonths == 0 &&
+            !_teamMgr.Teams.Any(t => t.Task != TeamTask.None && t.Members.Contains(e))).ToDictionary(e => e.Id, e => e);
+        foreach (var job in _side.Jobs.ToArray())
+        {
+            if (job.Paused) continue;
+            foreach (var (id, share) in job.Allocation)
+            {
+                bool founder = id == 0;
+                if (!founder && !staff.ContainsKey(id)) continue;
+                double skill = founder ? 10 * Founder.Programming : 20 * staff[id].GetSkillLevel(SkillType.Program);
+                double available = founder && (SoftwareProjectOccupied || VoiceProjectOccupied) ? .4 : 1;
+                double work = Math.Min(job.Target - job.Done, (.65 + skill / 125) * share / 100 * available);
+                job.Done += work;
+                job.SkillWork += work * skill;
+            }
+            if (job.Done < job.Target) continue;
+            if (job.Kind == SideKind.Update)
+            {
+                var release = _software.Library.Find(r => SameTitle(r.Plan.Name, job.Origin));
+                if (release != null && release.MaintenanceDue == 0)
+                {
+                    release.Maintenance = SoftwareUpdate.Content;
+                    SoftwareFinishUpdate(release);
+                }
+            }
+            else
+            {
+                int rating = Math.Clamp((int)Math.Round(32 + .46 * job.SkillWork / job.Target + 7 * job.Size), 28, 94);
+                _side.Shelf.Add(new SoftwareProject { Name = job.Name, Genre = job.Genre, Year = SoftwareYear, Scope = job.Size,
+                    Progress = 100, Defects = Math.Max(1, 9 - rating / 12), Metrics = Enumerable.Repeat((double)rating, 4).ToArray(),
+                    Mode = job.Paid ? SoftwareMode.Buyout : SoftwareMode.Free, Overseas = job.Paid });
+            }
+            _side.Jobs.Remove(job);
+            ShowToast(BusinessText("团队已交付", "Team delivery"), job.Name, DeskTeal);
+        }
+    }
+    private void ShowSideSoftwareDesk()
+    {
+        var page = BusinessPage("并行软件项目", "Team software projects");
+        BusinessButton(page, "新建团队工单", "New team work order", ShowSideOrder);
+        foreach (var p in _side.Shelf)
+        {
+            var btn = BusinessButton(page, $"待发行 · {p.Name}", $"Release shelf · {p.Name}", () => {
+                if (!_side.Shelf.Contains(p) || !SoftwareAcceptCompleted(p)) return;
+                _side.Shelf.Remove(p);
+                ShowSoftwareProduction(p);
+            });
+            void RefreshSlot()
+            {
+                btn.Disabled = SoftwareProjectOccupied || VoiceProjectOccupied;
+                btn.TooltipText = btn.Disabled
+                    ? BusinessText("主档期被占用，空闲后可调入。", "The main slot is occupied. Move this title in when it becomes available.")
+                    : BusinessText("调入主档期，安排审核和发行。", "Move to the main slot to arrange review and release.");
+            }
+            RefreshSlot();
+            BusinessDaily(RefreshSlot);
+        }
+        foreach (var j in _side.Jobs)
+        {
+            var button = BusinessButton(page, j.Name, j.Name, () => ShowSideJob(j));
+            void Status() => button.Text = $"{j.Name}   ·   {(int)(100 * j.Done / j.Target)}%   ·   " + (j.Paused ? BusinessText("暂停中", "Paused") : BusinessText("分配工时", "Assign hours"));
+            Status(); BusinessDaily(Status);
+        }
+        if (_side.Shelf.Count + _side.Jobs.Count == 0) BusinessLabel(page, "这里可以同时安排最多六个原创软件、续作或免费更新项目。", "Schedule up to six original software titles, sequels or free updates here.");
+        int count = _side.Shelf.Count + _side.Jobs.Count;
+        int active = _side.Jobs.Count;
+        BusinessDaily(() => { if (count != _side.Shelf.Count + _side.Jobs.Count || active != _side.Jobs.Count) ShowSideSoftwareDesk(); });
+    }
+    private void ShowSideOrder()
+    {
+        var page = BusinessPage("团队工单", "Team work order");
+        var name = new LineEdit { MaxLength = 26, PlaceholderText = BusinessText("软件名称", "Product name") };
+        page.AddChild(name);
+        var kind = VoiceOption(page, new[] { BusinessText("原创软件", "Original software"), BusinessText("续作", "Sequel"), BusinessText("免费更新", "Free update") });
+        var source = VoiceOption(page, _software.Library.Select(r => r.Plan.Name));
+        var genre = VoiceOption(page, SoftwareGenres.Select(SoftwareName));
+        var size = VoiceOption(page, new[] { BusinessText("精简", "Lean"), BusinessText("标准", "Standard"), BusinessText("精品", "Premium") });
+        var paid = VoiceOption(page, new[] { BusinessText("免费发行", "Free release"), BusinessText("买断发行", "Buyout release") });
+        var status = BusinessLabel(page, "", "");
+        int Cost() => (SideKind)kind.Selected switch { SideKind.Update => 0, SideKind.Sequel => 1350 * (1 + size.Selected), _ => 2025 * (1 + size.Selected) };
+        var submit = BusinessButton(page, "安排工单", "Schedule work order", () => {
+            if (!CanSubmit()) return;
+            var origin = source.Selected >= 0 ? _software.Library[source.Selected] : null;
+            SideKind k = (SideKind)kind.Selected;
+            if (Cost() > 0 && !_res.SpendMoney(Cost(), "software_production")) return;
+            var job = new SideJob { Kind = k, Size = size.Selected, Name = k == SideKind.Update ? origin.Plan.Name : name.Text.Trim(),
+                Origin = k == SideKind.Original ? null : origin.Plan.Name, Genre = k == SideKind.Original ? genre.Selected : origin.Plan.Genre, Paid = paid.Selected == 1 };
+            int free = 100 - SideReserved(0);
+            if (free > 0) job.Allocation[0] = free;
+            _side.Jobs.Add(job);
+            ShowSideJob(job);
+        });
+        bool CanSubmit()
+        {
+            var k = (SideKind)kind.Selected;
+            if (_side.Jobs.Count >= 6 || _res.Money < Cost() || k != SideKind.Original && source.Selected < 0) return false;
+            if (k == SideKind.Update) { var r = _software.Library[source.Selected]; return r.MaintenanceDue == 0 && !SidePatchReserved(r); }
+            return !string.IsNullOrWhiteSpace(name.Text) && !SideSoftwareNameReserved(name.Text) && !SameTitle(_software.Current?.Name, name.Text) && !_software.Library.Any(r => SameTitle(r.Plan.Name, name.Text));
+        }
+        void Refresh()
+        {
+            var k = (SideKind)kind.Selected;
+            source.Visible = k != SideKind.Original; genre.Visible = k == SideKind.Original;
+            name.Visible = paid.Visible = k != SideKind.Update;
+            status.Text = BusinessText($"预付物料 ¥{Cost():N0}   ·   工作量 {Targets[(int)k, size.Selected]} 人日", $"Materials ¥{Cost():N0}   ·   {Targets[(int)k, size.Selected]} person-days");
+            if (k != SideKind.Original && source.Selected < 0) status.Text += "\n" + BusinessText("先发行一款软件才能为它安排续作或更新。", "Release a title before scheduling its sequel or update.");
+            submit.Disabled = !CanSubmit();
+        }
+        foreach (var option in new[] { kind, source, genre, size, paid }) option.ItemSelected += _ => Refresh();
+        name.TextChanged += _ => Refresh(); BusinessDaily(Refresh); Refresh();
+    }
+    private void ShowSideJob(SideJob job)
+    {
+        if (!_side.Jobs.Contains(job)) { ShowSideSoftwareDesk(); return; }
+        var page = BusinessPage(job.Name, job.Name);
+        var status = BusinessLabel(page, "", "");
+        void Status() => status.Text = BusinessText($"工作量 {job.Done:F1} / {job.Target} 人日", $"Work {job.Done:F1} / {job.Target} person-days");
+        Status(); BusinessDaily(() => { if (_side.Jobs.Contains(job)) Status(); else ShowSideSoftwareDesk(); });
+        BusinessButton(page, job.Paused ? "恢复开发" : "暂停并释放工时", job.Paused ? "Resume development" : "Pause and free allocations", () => {
+            if (job.Paused && job.Allocation.Any(a => SideReserved(a.Key, job) + a.Value > 100)) { status.Text = BusinessText("工时已改派，请先降低占用。", "Hours have been reassigned. Reduce the allocations first."); return; }
+            job.Paused = !job.Paused; ShowSideJob(job);
+        });
+        var people = _empMgr.Employees.Where(e => e.Id != 1).Select(e => (e.Id, e.Name)).Prepend((0, BusinessText("创始人", "Founder")));
+        foreach (var (id, label) in people)
+        {
+            BusinessLabel(page, label, label);
+            var choice = VoiceOption(page, new[] { "0%", "25%", "50%", "75%", "100%" }, job.Allocation.GetValueOrDefault(id) / 25);
+            for (int i = 1; i <= 4; i++) choice.SetItemDisabled(i, !job.Paused && SideReserved(id, job) + i * 25 > 100);
+            choice.ItemSelected += n => { int amount = (int)n * 25; if (job.Paused || SideReserved(id, job) + amount <= 100) job.Allocation[id] = amount; };
+        }
+        BusinessButton(page, "取消工单（不退物料费）", "Cancel order (materials are non-refundable)", () => { _side.Jobs.Remove(job); ShowSideSoftwareDesk(); });
+        BusinessButton(page, "返回并行项目", "Back to team projects", ShowSideSoftwareDesk);
+    }
+}

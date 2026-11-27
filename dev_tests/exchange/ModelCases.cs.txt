@@ -1,0 +1,173 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+internal sealed class Wallet(long initial = 5_000_000) : IExchangeWallet
+{
+    public long Available { get; set; } = initial;
+    public int Writes;
+    public bool Spend(long n) { if (n <= 0 || n > Available) return false; Available-=n; Writes++; return true; }
+    public void Credit(long n) { if (n<=0) throw new Exception("Unexpected credit"); Available+=n; Writes++; }
+}
+internal static class Cases
+{
+    static void Check(bool v, string m) { if (!v) throw new Exception(m); }
+    static void Eq<T>(T expected,T actual,string m) => Check(Equals(expected,actual),$"{m}: expected {expected}, got {actual}");
+    static void Reject(Action act) { try { act(); } catch(JsonException) { return; } throw new Exception("accepted invalid snapshot"); }
+    static void Reload(ref ExchangeModel x,Wallet w) {
+        string saved=x.Save(); int writes=w.Writes; ExchangeModel.Validate(saved); x=ExchangeModel.Load(saved,w,x.Day);
+        Eq(saved,x.Save(),"round trip"); Eq(writes,w.Writes,"load side effects");
+    }
+    static void Spot() {
+        var w=new Wallet(); var x=new ExchangeModel(w); int id=0;
+        var levels=x.Book(id,true); Eq(5,levels.Count,"five levels"); int cap=levels.Sum(v=>v.Shares);
+        int qty=cap+200; int limit=x.S.Bars[id].Upper; long start=w.Available, gross=ExchangeModel.FillGross(levels);
+        x.Submit(id,true,qty,limit); var order=x.S.Orders.Single();
+        Eq(200,order.Remaining,"partial fill"); Eq(cap,x.S.Spot[id].Shares,"shares"); Eq(gross,order.FilledGross,"sweep gross");
+        Eq(gross+ExchangeModel.Fee(true,gross),x.S.Spot[id].Cost,"fee once across levels");
+        Eq(start,w.Available+x.S.Spot[id].Cost+order.Escrow,"trading conservation"); Eq(0,x.Sellable(id),"T+1");
+        Eq(ExchangeModel.ErrorHold,x.Submit(id,false,100,0),"no day trade"); Reload(ref x,w);
+        Eq(0,x.Book(id,true).Sum(v=>v.Shares),"depth persists"); long cash=w.Available;
+        x.Cancel(order.Id); x.Cancel(order.Id); Eq(cash+order.Escrow,w.Available,"refund exactly once");
+        x.Advance(2); Eq(cap,x.Sellable(id),"unlock"); var bid=x.Book(id,false)[0];
+        x.Submit(id,false,100,x.S.Bars[id].Upper); Eq(cap-100,x.Sellable(id),"sell reservation");
+        x.Cancel(x.S.Orders.Single().Id); Eq(cap,x.Sellable(id),"release shares");
+        long before=w.Available; x.Submit(id,false,100,0); Eq(before+bid.Price-ExchangeModel.Fee(false,bid.Price),w.Available,"sell duty");
+        var ask=x.Book(id,true); cap=ask.Sum(v=>v.Shares); x.Submit(id,true,cap+100,0);
+        Eq(0,x.S.Orders.Count,"IOC remainder"); Eq(cap,x.S.Spot[id].Today,"day-specific unlock");
+        var poor=new Wallet(1); var y=new ExchangeModel(poor); string initial=y.Save(); y.Submit(id,true,100,0); Eq(initial,y.Save(),"rejected order atomic");
+
+        var weekendWallet = new Wallet();
+        var friday = new ExchangeModel(weekendWallet, 4);
+        friday.Submit(id,true,100,0);
+        friday.Advance(5);
+        friday.Submit(id,true,100,0);
+        friday.Fund(10000,true);
+        friday.MarginTrade(id,true,100,100);
+        foreach (int day in new[] { 6, 7 }) {
+            friday.Advance(day);
+            Reload(ref friday,weekendWallet);
+            Eq(100,friday.Sellable(id),"Friday spot purchase stays locked over the weekend");
+            Eq(100,friday.S.Long[id].Today,"Friday margin purchase stays locked over the weekend");
+        }
+        friday.Advance(8);
+        Eq(200,friday.Sellable(id),"Monday settlement unlocks spot shares");
+        Eq(0,friday.S.Long[id].Today,"Monday settlement unlocks margin shares");
+    }
+    static void Auction() {
+        var w=new Wallet(); var x=new ExchangeModel(w); const int id=0;
+        x.Submit(id,true,20_000,0); int limit=x.S.Bars[id].Upper;
+        x.Submit(id,true,20_000,limit); x.Submit(id,true,20_000,limit); var first=x.S.Orders.First(); var second=x.S.Orders.Last();
+        Reload(ref x,w); x.Advance(2); var b=x.S.Bars[id];
+        Check(!x.S.Orders.Any(o=>o.Id==first.Id && o.Remaining>0 && x.S.Orders.Any(p=>p.Id==second.Id && p.Remaining<20000)),"FIFO");
+        int filled=40000-x.S.Orders.Sum(o=>o.Remaining); Check(filled>b.AsksUsed,"opening auction supplied shares");
+        Check(x.S.Log.Any(t=>t.En.Contains($"#{first.Id} ")),"older order traded");
+        var nextDay=x.S.Log.Where(t=>t.En.StartsWith("D2  ")&&t.En.Contains($"#{first.Id} ")).ToArray();
+        Check(nextDay.Any(t=>t.En.Contains("08:00 #")),"opening auction print");
+        Check(nextDay.Any(t=>t.En.Contains("09:00 #")),"resting order matches published 09:00 book");
+        foreach(var t in nextDay.Where(t=>!t.En.Contains("08:00 #"))) {
+            var parts=t.En.Split(' ',StringSplitOptions.RemoveEmptyEntries);
+            int hour=int.Parse(parts[2].Substring(0,2)), shares=int.Parse(parts[5]);
+            var session=x.Hours(id,b.Print())[hour-9]; Check(shares<=session.Volume/6500*100,"print fits hourly supply");
+        }
+        Eq(5_000_000L,w.Available+x.S.Spot[id].Cost+x.S.Orders.Sum(o=>o.Escrow),"cross-session accounting");
+    }
+    static void News() {
+        var a=new ExchangeModel(new Wallet(),1,9); var b=new ExchangeModel(new Wallet(),1,9); a.Advance(15,100); b.Advance(15,-100);
+        Eq(200,a.S.Bars[3].NewsBps-b.S.Bars[3].NewsBps,"host sentiment only on games"); Eq(a.S.Bars[0].Close,b.S.Bars[0].Close,"other sectors isolated");
+        for(int d=15;d<28;d++) {
+            a.Advance(d,0); if(!a.Open) continue;
+            var all=Enumerable.Range(Math.Max(1,d-5),Math.Min(6,d)).SelectMany(a.News).ToArray();
+            for(int id=0;id<ExchangeModel.Stocks.Length;id++) {
+                if(!a.Tradable(id)) continue; int bp=all.Where(n=>{var (f,t)=ExchangeModel.ImpactWindow(n);return f<=d && d<=t && (n.Sector<0 || n.Issuer==id || n.Issuer<0&&n.Sector==ExchangeModel.Stocks[id].Sector);}).Sum(n=>n.Bps);
+                Eq(bp+(id>=0 && ExchangeModel.Stocks[id].Sector==1 ? a.S.StudioBps : 0),a.S.Bars[id].NewsBps,"sector/issuer news window");
+            }
+        }
+        var c=new ExchangeModel(new Wallet()); Check(!c.Tradable(11),"upcoming IPO"); c.Advance(6); string closed=c.Save(); Eq(ExchangeModel.ErrorSession,c.Submit(0,true,100,0),"weekend closed"); Eq(closed,c.Save(),"closed book stable");
+    }
+    static void Risk() {
+        var w=new Wallet(); var x=new ExchangeModel(w); int id=0; x.Fund(30_000,true);
+        int cap=x.Book(id,true).Sum(l=>l.Shares); long before=x.Assets; x.MarginTrade(id,true,1000);
+        Check(x.S.Principal>0&&x.Debt>0,"margin bought"); Eq(cap-1000,x.Book(id,true).Sum(l=>l.Shares),"shared spot/margin depth");
+        string old=x.Save(); x.MarginTrade(id,false,100); x.Fund(1,false); Eq(old,x.Save(),"T+1 and lock on withdrawals");
+        long principal=x.S.Principal; x.Advance(6); Eq(principal*3*5,x.S.InterestUnits,"calendar day interest"); Reload(ref x,w);
+        x.Advance(8); long cash=w.Available; x.MarginTrade(id,false,1000); Eq(0L,x.Debt,"sale repays first"); Eq(cash,w.Available,"subaccount isolated");
+        x.Fund(x.S.MarginCash,false); Eq(0L,x.S.MarginCash,"withdrawal");
+        int bids=x.Book(id,false).Sum(v=>v.Shares); cash=w.Available; x.ShortTrade(id,false,1000,0);
+        var loan=x.S.Shorts[id]; Check(loan.Collateral>cash-w.Available,"proceeds locked"); Eq(bids-1000,x.Book(id,false).Sum(v=>v.Shares),"shared short depth");
+        x.ShortTrade(id,true,300,0); Eq(700,loan.Shares,"partial cover"); Reload(ref x,w); cash=w.Available;
+        long fee=ExchangeModel.Up(ExchangeModel.Gross(700,x.Mark(id))*ExchangeModel.BorrowRate(id),3_650_000);
+        x.Advance(9); Eq(cash-fee,w.Available,"borrow fee"); old=x.Save(); x.Advance(9); Eq(old,x.Save(),"same-day risk dedup");
+        x.ShortTrade(id,true,700,0); Eq(0,x.S.Shorts.Count,"cover all");
+        // Shock the long account below maintenance. A call precedes liquidation by one session.
+        x.S.Long[id]=new(){ Shares=100,Cost=1000 }; x.S.Principal=20000; x.S.MarginCash=0;
+        x.Advance(10); Eq(10,x.S.CallDay,"first margin call"); Eq(1,x.S.Long.Count,"grace day"); x.Advance(11);
+        Eq(0,x.S.Long.Count,"margin liquidation"); Check(x.Debt>0,"residual debt"); x.Fund(x.Debt,true); x.Repay(x.Debt); Eq(0L,x.Debt,"pay deficiency");
+        // A forced cover can consume collateral and post a residual liability, an elective cover cannot.
+        x.S.Shorts[id]=new(){Shares=300,Collateral=1}; w.Available=0; old=x.Save(); x.ShortTrade(id,true,300,0); Eq(old,x.Save(),"voluntary cover cash gate");
+        x.Advance(12); Eq(0,x.S.Shorts.Count,"forced cover"); Check(x.S.ShortDebt>0,"short arrears persist");
+        Reload(ref x,w); w.Available=x.S.ShortDebt; x.Advance(13); Eq(0L,x.S.ShortDebt,"subsequent arrears payment");
+    }
+    static void Acquisitions() {
+        var w=new Wallet(); var x=new ExchangeModel(w,29,5); var target=0; long before=w.Available;
+        x.OfferStake(target,51); var o=x.S.Offer; Check(o!=null&&o.Review==32,"control review"); Eq(before,w.Available,"no advance payment");
+        x.ConfirmOffer(); Eq(0,x.Stake(target).Percent,"early confirm blocked"); x.Advance(32); Reload(ref x,w); Eq(o,x.S.Offer,"locked terms");
+        w.Available=1; x.ConfirmOffer(); Eq(o,x.S.Offer,"can retry on failed settlement"); w.Available=before;
+        x.ConfirmOffer(); x.ConfirmOffer(); Eq(before+o.Delta,w.Available,"one-time closing"); Eq(51,x.Stake(target).Percent,"control");
+        int installed=0; x.Integrate(target,()=>{installed++;return true;}); x.Integrate(target,()=>{installed++;return true;}); Eq(1,installed,"one team");
+        x.SetPolicy(target,1); x.Advance(61); Eq(1,x.Stake(target).Policy,"policy next month"); Eq(0L,x.Stake(target).Paid,"no instant dividend");
+        x.Advance(91); Check(x.Stake(target).Reserve>0,"retention"); x.SetPolicy(target,2); x.Advance(241); Check(x.Stake(target).Paid>0&&x.Stake(target).Growth>0,"reinvest and distribute"); Eq(6,x.Stake(target).Reports.Count,"bounded reports");
+        x.OfferStake(target,0); x.Advance(x.S.Offer.Review); x.ConfirmOffer(); Eq(0,x.Stake(target).NextPolicy,"loss of control");
+        x.OfferStake(9,100); Eq(5,x.S.Offer.Review-x.Day,"board review"); x.Advance(x.S.Offer.Expires+1); Check(x.S.Offer==null,"offer expiry");
+    }
+    static void Lifecycle() {
+        var w=new Wallet(); var x=new ExchangeModel(w,1,11); int id=Enumerable.Range(0,96).First(i=>x.ExitDay(i)!=int.MaxValue);
+        x.Advance(x.HaltDay(id)); Eq(ExchangeModel.ErrorSession,x.Submit(id,true,100,0),"halt"); x.Advance(x.HaltDay(id)+7); Check(x.Tradable(id),"resumption");
+        int exit=x.ExitDay(id); x.Advance(exit-1); while(!x.Open) { x=new ExchangeModel(w,x.Day-1,11); }
+        x.Submit(id,true,100,0); x.Fund(20000,true); x.MarginTrade(id,true,100); x.ShortTrade(id,false,100,0); x.Submit(id,true,100,x.S.Bars[id].Lower);
+        Check(x.S.Orders.Count>0&&x.S.Long.Count>0&&x.S.Shorts.Count>0,"delisting fixtures"); x.Advance(exit);
+        Check(x.S.Orders.Count+x.S.Spot.Count+x.S.Long.Count+x.S.Shorts.Count==0,"delisting clears every book"); Reload(ref x,w);
+        x=new ExchangeModel(w); x.Advance(89); x.Submit(0,true,1000,0); x.Advance(92); Eq(ExchangeModel.Gross(1000,x.S.Bars[0].Dividend),x.S.Dividends,"ex-date dividend"); Check(x.S.Dividends>0,"dividend paid");
+    }
+    static void Persistence() {
+        var w=new Wallet(); var x=ExchangeModel.Load("",w,42); Eq(42,x.Day,"old slot starts at absolute day"); Eq(0,w.Writes,"old slot no settlement");
+        x=new ExchangeModel(w); x.Submit(0,true,100,x.S.Bars[0].Lower); var saved=x.Save(); Reject(()=>ExchangeModel.Validate("{}")); Reject(()=>ExchangeModel.Load(saved,w,2));
+        var json=JsonNode.Parse(saved); json["state"]["orders"][0]["escrow"]=0; Reject(()=>ExchangeModel.Validate(json.ToJsonString()));
+        json=JsonNode.Parse(saved); json["state"].AsObject().Remove("principal"); Reject(()=>ExchangeModel.Validate(json.ToJsonString()));
+        json=JsonNode.Parse(saved); json["version"]=99; Reject(()=>ExchangeModel.Validate(json.ToJsonString()));
+        var w2=new Wallet(w.Available); var y=ExchangeModel.Load(saved,w2,1); x.Advance(97); for(int d=2;d<=97;d++) y.Advance(d);
+        Eq(x.Save(),y.Save(),"continuous vs reload/day catchup"); Eq(w.Available,w2.Available,"wallet replay");
+    }
+    static void Candles() {
+        var w=new Wallet(); var x=new ExchangeModel(w,1,73); int id=96; // This reference issuer never retires.
+        x.Advance(380);
+        var daily=x.Chart(id,false,260); Eq(260,daily.Length,"daily history bound");
+        foreach(var d in daily) {
+            var hours=x.Hours(id,d); Eq(7,hours.Length,"seven sessions"); Eq(9,hours[0].Hour,"open hour"); Eq(15,hours[^1].Hour,"close hour");
+            Eq(d.Open,hours[0].Open,"daily open"); Eq(d.Close,hours[^1].Close,"daily close");
+            Eq(d.High,hours.Max(h=>h.High),"daily high"); Eq(d.Low,hours.Min(h=>h.Low),"daily low"); Eq(d.Volume,hours.Sum(h=>h.Volume),"volume conservation");
+            for(int i=0;i<hours.Length;i++) {
+                var h=hours[i]; Check(h.Volume>0&&h.Low<=Math.Min(h.Open,h.Close)&&h.High>=Math.Max(h.Open,h.Close),"hourly OHLCV");
+                if(i>0) Eq(hours[i-1].Close,h.Open,"continuous quotes");
+            }
+        }
+        foreach(int size in ExchangeModel.DayRanges) Eq(size,x.Chart(id,false,size).Length,"day range");
+        foreach(int size in ExchangeModel.HourRanges) Eq(size,x.Chart(id,true,size).Length,"hour range");
+        var hourly=x.Chart(id,true,140); Reload(ref x,w); Check(hourly.SequenceEqual(x.Chart(id,true,140))&&daily.SequenceEqual(x.Chart(id,false,260)),"chart round trip");
+        var lastHour=hourly[^1]; Eq(lastHour.Volume/6500*100,x.Book(id,true).Sum(l=>l.Shares),"book volume uses published close hour");
+        x.Advance(381); // Wednesday; daily turnover refreshes but past OHLCV stays identical.
+        Check(x.Chart(id,false,260).Contains(daily[^1]),"settled bar immutable");
+        var json=JsonNode.Parse(x.Save()); json["state"]["bars"][id]["history"][0][3]=ExchangeModel.MaxPrice;
+        Reject(()=>ExchangeModel.Validate(json.ToJsonString()));
+        // Upgrade the first preview's close-only tape. Preserve its real latest daily row and exact frozen cash.
+        var y=new ExchangeModel(w); y.Submit(0,true,100,0); var old=JsonNode.Parse(y.Save()); old["version"]=1;
+        old["state"].AsObject().Remove("legacyDailyDepth"); foreach(var bar in old["state"]["bars"].AsArray()) {
+            var closes=new JsonArray(); foreach(var row in bar["history"].AsArray()) closes.Add(row[4].DeepClone()); bar["history"]=closes;
+        }
+        int writes=w.Writes; var upgraded=ExchangeModel.Load(old.ToJsonString(),w,y.Day); Eq(writes,w.Writes,"v1 upgrade wallet untouched");
+        Eq(y.S.Bars[0].Print(),upgraded.Chart(0,false,15).Single(),"v1 genuine latest OHLCV"); Check(upgraded.S.LegacyDailyDepth,"v1 daily book retained");
+        upgraded.Advance(2); Check(!upgraded.S.LegacyDailyDepth,"v2 rolls to hourly book");
+    }
+    static void Main() { foreach(Action test in new Action[]{Spot,Auction,News,Risk,Acquisitions,Lifecycle,Persistence,Candles}) {test(); Console.WriteLine("PASS "+test.Method.Name);} }
+}

@@ -1,0 +1,151 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class IssuerSmoke : Node
+{
+    public override async void _Ready()
+    {
+        try {
+            GlobalSettings.TutorialCompleted=true; GlobalSettings.NewGame=true; GlobalSettings.LoadGame=false; GlobalSettings.AutoSaveEnabled=false;
+            var game=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated=true;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            game.Paused=true; game.TestIssuer();
+            foreach (var player in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>()) { player.Stop(); player.Stream=null; }
+            game.QueueFree(); await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree().CreateTimer(0.25),SceneTreeTimer.SignalName.Timeout);
+            GD.Print("ISSUER GODOT PASS"); GetTree().Quit();
+        } catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}
+
+public partial class GameManager
+{
+    internal void TestIssuer()
+    {
+        int checks=0; string err;
+        void Check(bool ok,string why) { checks++; if (!ok) throw new Exception(why); }
+        void Clock(int d) { _settledBusinessDays=d-1; GameMonth=(d-1)/30; MonthProgress=((d-1)%30)/30f; }
+        void Until(int target, long rev=8000, long exp=2000) {
+            while (BusinessDay<target) {
+                Clock(BusinessDay+1); IssuerAdvanceDay();
+                if ((BusinessDay-1)%30==0) _devMgr.MonthlyProfitLog.Add((IssuerMonth,rev,exp));
+            }
+        }
+        void Reload() { string s=IssuerSave(); float cash=_res.Money; int shares=IssuerShares; ValidateIssuer(s); IssuerLoad(s);
+            Check(_res.Money==cash && IssuerShares==shares && s==IssuerSave(),"idempotent governance roundtrip"); }
+        void Setup(int day, bool listed=false) {
+            Clock(day); Loan.Principal=0; _res.Money=800000; _res.MonthlyIncome=_res.MonthlyExpense=0;
+            _res.MonthlyCapitalInflow=_res.MonthlyCapitalOutflow=0; _res.MonthlyLedgerClosed=false;
+            _devMgr.IsListed=listed; _devMgr.SharesOutstanding=listed?12347:12345; _devMgr.IPOProceeds=listed?367891:0;
+            _devMgr.SharePrice=listed?54.32f:100; _devMgr.PriceHistory.Clear(); _devMgr.CompletedProjects.Clear(); _devMgr.MonthlyProfitLog.Clear();
+            _devMgr.CompletedProjects.Add(new GameProject { Name="A", IsReleased=true,Revenue=10000 });
+            _devMgr.CompletedProjects.Add(new GameProject { Name="B", IsReleased=true,Revenue=5000 });
+            for (int i=1;i<=IssuerMonth;i++) _devMgr.MonthlyProfitLog.Add((i,8000,2000));
+            IssuerLoad("");
+        }
+        Setup(1); Check(!IssuerApply(out err),"new studio listing gate");
+        Setup(367); var ledger=IssuerReadLedger();
+        Check(ledger.Profit==72000 && ledger.Revenue==96000,"trailing ledger operating sums");
+        _devMgr.MonthlyProfitLog[^1]=(12,100000000,99900000); ledger=IssuerReadLedger();
+        Check(ledger.Months[0].Revenue==100000000 && ledger.Months[0].Profit==100000 && ledger.Months[0].NormalProfit<20,"windfall normalization");
+        _devMgr.MonthlyProfitLog[^1]=(12,8000,2000);
+        float initialCash=_res.Money; long fee=IssuerFee;
+        Check(IssuerApply(out err) && _res.Money==initialCash-fee && _res.MonthlyCapitalOutflow==fee,"non-operating audit fee");
+        Check(!IssuerApply(out err) && IssuerCancel(out err) && _res.Money==initialCash-fee,"withdrawal with sunk audit fee");
+        Reload(); Until(_issuer.Retry-1); Check(!IssuerApply(out err),"withdrawal cooldown");
+        Until(_issuer.Retry); Check(IssuerApply(out err),err);
+        Until(_issuer.PhaseEnd-1); Check(_issuer.Pending==IssuerBook.Application.Review,"35-day review");
+        Loan.Principal=5000000; Until(_issuer.PhaseEnd); Check(_issuer.Pending==IssuerBook.Application.None && _issuer.Retry==BusinessDay+90,"failed review rechecks debt");
+        Setup(367); Check(IssuerApply(out err),err); Until(_issuer.PhaseEnd);
+        Check(_issuer.Pending==IssuerBook.Application.Offering && _issuer.PhaseEnd==BusinessDay+14,"offer period");
+        int originalShares=IssuerShares; float preIpoCash=_res.Money; int issue=IssuerNewShares; int offer=_issuer.OfferCents;
+        Reload(); Until(_issuer.PhaseEnd-1); Check(IssuerShares==originalShares && !_devMgr.IsListed,"no early dilution");
+        int deadline=_issuer.PhaseEnd; Until(deadline); if(!ExchangeModel.Weekday(deadline)) Check(!_devMgr.IsListed,"closed market defers settlement");
+        while(!_devMgr.IsListed && BusinessDay<=deadline+3) Until(BusinessDay+1);
+        Check(_devMgr.IsListed && _issuer.Bars.Count==1 && IssuerShares==originalShares+issue,"listing and one opening quote");
+        Check(_devMgr.IPOProceeds==IssuerNet(issue,offer,95) && _res.Money==preIpoCash+_devMgr.IPOProceeds && _res.MonthlyCapitalInflow==_devMgr.IPOProceeds,"net IPO ledger");
+        float ipo=_devMgr.IPOProceeds; Reload(); IssuerAdvanceDay(); Check(!IssuerApply(out err) && _res.Money==preIpoCash+ipo,"IPO idempotency");
+        int monthBoundary=(IssuerMonth/3+1)*90+1;
+        Until(monthBoundary); Check(_issuer.Reports.Count==0,"day-one close is pending");
+        _devMgr.MonthlyProfitLog[^1]=(IssuerMonth,19000,6000); Until(monthBoundary+1);
+        Check(_issuer.Reports[0].Revenue==35000 && _issuer.Reports[0].Profit==25000,"freshly closed quarter, raw financials");
+        Check(_issuer.Reports[0].Qoq.HasValue && _issuer.Reports[0].Yoy.HasValue,"report comparison periods");
+        var limits=IssuerAllowances(IssuerReadLedger()); float before=_res.Money; int beforeCents=IssuerPrice;
+        Check(limits.Dividend>0 && !IssuerExecute(IssuerAction.Dividend,limits.Dividend+1,out err),"distribution cap");
+        Check(IssuerExecute(IssuerAction.Dividend,limits.Dividend,out err),err);
+        Check(_res.Money==before-limits.Dividend && IssuerPrice<beforeCents,"cash dividend and ex-dividend mark");
+        Reload(); Check(!IssuerExecute(IssuerAction.Dividend,1,out err),"one dividend per report after reload");
+        Check(!IssuerExecute(IssuerAction.Buyback,1,out err),"buyback cooldown");
+        Until(_issuer.LastFinancing+90); limits=IssuerAllowances(IssuerReadLedger());
+        int sharesBefore=IssuerShares; before=_res.Money; long cost=IssuerBuybackCost(limits.Buyback);
+        Check(limits.Buyback>0 && !IssuerExecute(IssuerAction.Buyback,limits.Buyback+1,out err),"buyback bounds");
+        Check(IssuerExecute(IssuerAction.Buyback,limits.Buyback,out err),err);
+        Check(_res.Money==before-cost && IssuerShares==sharesBefore-limits.Buyback && IssuerFounderShares==originalShares && IssuerPublicShares*5L>=IssuerShares,"retired only public shares");
+        Reload(); Check(!IssuerExecute(IssuerAction.Buyback,1,out err),"buyback replay blocked");
+        for(int i=1;i<=2;i++) {
+            Until(_issuer.LastFinancing+180); limits=IssuerAllowances(IssuerReadLedger()); before=_res.Money; sharesBefore=IssuerShares;
+            Check(limits.Refinance>0 && !IssuerExecute(IssuerAction.Refinance,limits.Refinance+1,out err),"issue size limit");
+            Check(IssuerExecute(IssuerAction.Refinance,limits.Refinance,out err),err);
+            Check(_res.Money==before+IssuerNet(limits.Refinance,limits.IssuePrice,96) && _issuer.Refinancings==i && IssuerShares==sharesBefore+limits.Refinance && _devMgr.IPOProceeds==ipo && IssuerFounderShares*5L>=IssuerShares*3L,"secondary issue ledger, 60% founder floor");
+            Reload(); Check(!IssuerExecute(IssuerAction.Refinance,1,out err),"secondary cannot replay");
+        }
+        Until(_issuer.LastFinancing+180); Check(IssuerAllowances(IssuerReadLedger()).Refinance==0,"two-issue lifetime cap");
+        _res.Money=100; Loan.Principal=1000000; Until(BusinessDay+1);
+        Check(_issuer.WarningSince==BusinessDay && _devMgr.IsListed && IssuerAllowances(IssuerReadLedger()).Dividend==0,"daily shock suspends governance actions");
+        var warningDay=BusinessDay; Until(warningDay+44); Check(_devMgr.IsListed,"minimum warning duration");
+        sharesBefore=IssuerShares; Until(warningDay+120);
+        Check(!_devMgr.IsListed && _devMgr.SharePrice==0 && IssuerShares==sharesBefore && _issuer.Delisted>0,"persistent debt delists without cancelling shares");
+        Reload(); Loan.Principal=0; _res.Money=700000; Until(_issuer.Retry-1); Check(!IssuerApply(out err),"one-year relist cooldown");
+        Until(_issuer.Retry); Check(IssuerApply(out err),err); before=_res.Money; Until(_issuer.PhaseEnd); Until(_issuer.PhaseEnd);
+        while(!_devMgr.IsListed && _issuer.Pending==IssuerBook.Application.Offering) Until(BusinessDay+1);
+        Check(_devMgr.IsListed && IssuerShares==sharesBefore && _res.Money==before && _devMgr.IPOProceeds==ipo && _issuer.Refinancings==2,"relisting preserves capital and issues no money");
+        Reload(); Check(_issuer.Bars.Count<=260 && _issuer.Notices.Count<=40 && _issuer.Reports.Count<=20 && _devMgr.PriceHistory.Count<=36,"bounded history books");
+        Check(_issuer.Bars.All(b=>ExchangeModel.Weekday(b.Day)) && _issuer.Bars.Select(b=>b.Day).Distinct().Count()==_issuer.Bars.Count && _devMgr.PriceHistory[^1].price==_devMgr.SharePrice,"host monthly close and unique trading sessions");
+        GD.Print("PASS application, pricing, reports, dividends, capital actions, warning, delisting and relisting");
+        // A drop within the eligibility limits can still leave the offer price unsupported.
+        Setup(367); Check(IssuerApply(out err),err); Until(_issuer.PhaseEnd);
+        for (int i=0; i<_devMgr.MonthlyProfitLog.Count; i++) {
+            var row=_devMgr.MonthlyProfitLog[i]; _devMgr.MonthlyProfitLog[i]=(row.month,5000,2900);
+        }
+        Check(IssuerRequirements(IssuerReadLedger()).All(r=>r.Met),"weaker studio still meets listing gates");
+        Until(_issuer.PhaseEnd); if (_issuer.Pending!=IssuerBook.Application.None) Until(BusinessDay+3);
+        Check(!_devMgr.IsListed && _issuer.Retry>BusinessDay && _devMgr.IPOProceeds==0 && IssuerShares==12345,"unsupported offer refused without dilution");
+        Setup(365,true); _res.Money=10; Loan.Principal=100000; Until(BusinessDay+1);
+        Check(_issuer.WarningSince>0,"old register responds to cash shock");
+        _res.Money=500000; Loan.Principal=0; Until(392); Check(_issuer.WarningSince==0 && _devMgr.IsListed,"solvency warning cleared at monthly check");
+        _devMgr.MonthlyProfitLog.Clear();
+        for(int i=1;i<=IssuerMonth;i++) _devMgr.MonthlyProfitLog.Add((i,1000,3000));
+        Until(542,1000,3000); Check(_issuer.WarningSince==542 && _issuer.LossQuarters==2,"two consecutive losing quarters trigger warning");
+        Until(722,1000,3000); Check(_issuer.Delisted==722 && !_devMgr.IsListed && _issuer.LossQuarters==4,"four losing quarters delist a cash-rich company");
+        Setup(365,true); before=_res.Money; Reload();
+        Check(IssuerShares==12347 && _devMgr.SharePrice==54.32f && _res.Money==before && _devMgr.IPOProceeds==367891 && !IssuerApply(out err),"legacy listing adopted in place");
+        foreach(int lang in new[]{0,1}) {
+            Loc.CurrentLang=lang; ShowIssuerDesk();
+            var field=_businessPanel.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First(); field.Text="123";
+            Until(BusinessDay+1); _businessDaily.Invoke();
+            Check(field.IsInsideTree() && field.Text=="123" && _businessPanel.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text==(lang==0?"现金分红":"Cash dividend")),"daily refresh preserved bilingual form");
+        }
+        string saved=IssuerSave(); var broken=JsonNode.Parse(saved).AsObject(); broken.Remove("DividendReport");
+        try { IssuerLoad(broken.ToJsonString()); throw new Exception("missing governance counter accepted"); } catch(JsonException) { }
+        Check(IssuerSave()==saved && _res.Money==before,"invalid read retained existing state");
+        ExchangeLoad(""); LotteryLoad(""); const string path="user://issuer-regression.json";
+        Check(SaveGame(path),"full game save"); _devMgr.IsListed=false; _devMgr.SharesOutstanding=99; _devMgr.SharePrice=1; _res.Money=1;
+        Check(LoadGame(path) && _devMgr.IsListed && IssuerShares==12347 && _devMgr.SharePrice!=1 && _res.Money==before && IssuerSave()==saved,"host and governance disk roundtrip");
+        // Legacy shipping slots predate the business section entirely.
+        string file=ProjectSettings.GlobalizePath(path);
+        var root=JsonNode.Parse(System.IO.File.ReadAllText(file)).AsObject();
+        root["business"].AsObject().Remove("issuer");
+        System.IO.File.WriteAllText(file,root.ToJsonString());
+        Check(LoadGame(path) && _devMgr.IsListed && IssuerShares==12347 && _res.Money==before && !IssuerApply(out err), "pre-governance business snapshot preserves listed shares");
+        root.Remove("business"); System.IO.File.WriteAllText(file,root.ToJsonString());
+        float oldQuote=_devMgr.SharePrice; _res.Money=1; _devMgr.SharesOutstanding=33; _devMgr.IsListed=false;
+        Check(LoadGame(path) && _devMgr.IsListed && IssuerShares==12347 && _devMgr.SharePrice==oldQuote && _res.Money==before && !IssuerApply(out err),"pre-business listed disk save adopts once");
+        GD.Print($"PASS legacy register, bilingual desk, save validation and whole-game reload ({checks} checks)");
+    }
+}

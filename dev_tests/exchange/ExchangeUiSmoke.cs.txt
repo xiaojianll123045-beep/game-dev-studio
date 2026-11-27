@@ -1,0 +1,73 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class ExchangeUiSmoke : Node
+{
+    private GameManager gm;
+    private async Task Frames(int count=2) { while(count-->0) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    private object Invoke(string method,params object[] args) => typeof(GameManager).GetMethod(method,BindingFlags.Instance|BindingFlags.NonPublic,null,args.Select(a=>a.GetType()).ToArray(),null).Invoke(gm,args);
+    private static Button Find(Node root,string text) => root.FindChildren("*","Button",true,false).OfType<Button>().Last(b=>b.IsVisibleInTree()&&!b.Disabled&&b.Text==text);
+    private static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+    private Panel Panel => gm.UiLayer.GetChildren().OfType<DragPanel>().Last(p=>!p.IsQueuedForDeletion());
+    private LineEdit[] Inputs => Panel.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().Where(l=>l.IsVisibleInTree()).ToArray();
+    private static void Edit(LineEdit box,string text) { box.Text=text; box.EmitSignal(LineEdit.SignalName.TextChanged,text); }
+    private async Task Tab(int index) { var box=Panel.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().First(); box.Select(index); box.EmitSignal(OptionButton.SignalName.ItemSelected,(long)index); await Frames(); }
+    private JsonNode State() => JsonNode.Parse((string)Invoke("ExchangeSave"))["state"];
+    private async Task Click(string text) { Press(Find(Panel,text)); await Frames(); }
+    private void Days(int days) { gm.Paused=false; Invoke("AdvanceStudioTime",(days+.002f)/30f); gm.Paused=true; }
+    public override async void _Ready()
+    {
+        try {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("exchange-ui-"),"user directory");
+            await Frames(5); Press(Find(GetTree().CurrentScene,Loc.Tr("menu.new_game"))); await Frames(8);
+            gm=(GameManager)GetTree().CurrentScene; Press(Find(gm,"▶ "+Loc.Tr("founder.start"))); gm.Paused=true; await Frames();
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a=>a.Id)); gm.CloseAll(); await Frames();
+            for(int lang=0;lang<=1;lang++) {
+                Loc.SetLang(lang); Press(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();
+                Press(Find(gm.UiLayer,lang==0 ? "证券交易所" : "Stock exchange")); await Frames();
+                Check(Find(Panel,lang==0 ? "买入" : "Buy")!=null,"translated ticket");
+                if(lang==0) { gm.CloseAll(); await Frames(); }
+            }
+            var field=Inputs[0]; field.GrabFocus(); Edit(field,"300"); int day=State()["day"].GetValue<int>(); Days(1); await Frames();
+            Check(IsInstanceValid(field)&&field==Inputs[0]&&field.Text=="300"&&State()["day"].GetValue<int>()==day+1,"daily refresh preserved form");
+            var periods=Panel.FindChild("ExchangeChartPeriod",true,false) as OptionButton;
+            var ranges=Panel.FindChild("ExchangeChartRange",true,false) as OptionButton;
+            periods.Select(1); periods.EmitSignal(OptionButton.SignalName.ItemSelected,1L); ranges.Select(3); ranges.EmitSignal(OptionButton.SignalName.ItemSelected,3L);
+            Check(ranges.GetItemText(3)=="140 bars"&&((Label)Panel.FindChild("ExchangeCandleDetail",true,false)).Text.Contains("15:00")&&Inputs[0]==field&&field.Text=="300","hourly candles and ticket coexist");
+            periods.Select(0); periods.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
+            Check(ranges.GetItemText(3)=="260 days"&&!((Label)Panel.FindChild("ExchangeCandleDetail",true,false)).Text.Contains("15:00"),"daily candles");
+            float cash=gm.ResMgr.Money; await Click("Buy"); Check(State()["spot"]["0"]["shares"].GetValue<int>()==300&&gm.ResMgr.Money<cash,$"spot wallet: {State()["spot"]} before {cash} after {gm.ResMgr.Money}, qty {Inputs[0].Text}, log {State()["log"]}");
+            Edit(Inputs[0],"100"); Edit(Inputs[1],(State()["bars"][0]["lower"].GetValue<int>()/100m).ToString("F2",System.Globalization.CultureInfo.InvariantCulture)); await Click("Buy");
+            Check(State()["orders"].AsArray().Count==1,"resting buy");
+            string file="user://exchange-smoke.json"; var before=State(); cash=gm.ResMgr.Money;
+            Check((bool)Invoke("SaveGame",file)&&(bool)Invoke("LoadGame",file),"actual game save/restore");
+            Check(JsonNode.DeepEquals(before,State())&&gm.ResMgr.Money==cash,"saved order, depth, funds");
+            Invoke("ShowExchangeDesk"); await Frames(); await Tab(1);
+            Press(Panel.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text.EndsWith("· Cancel"))); await Frames();
+            Check(State()["orders"].AsArray().Count==0&&gm.ResMgr.Money>cash,"cancel restored order");
+            await Tab(2); Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains("Effective D")),"news");
+            await Tab(3); await Click("Deposit margin cash"); await Click("Buy at market on margin"); await Click("Sell short");
+            Check(State()["principal"].GetValue<long>()>0&&State()["shorts"]["0"]["shares"].GetValue<int>()==100,"credit and short");
+            await Tab(4); await Click("Submit stake transaction"); Days(3); await Frames(); await Click("Confirm closing");
+            Check(State()["stakes"]["0"]["percent"].GetValue<int>()==51,"closing"); var roster=gm.GetNode<EmployeeManager>("EmployeeManager").Employees; int employees=roster.Count;
+            await Click("Transfer team of 2 and assume payroll"); Check(employees+2==gm.ResMgr.TotalEmployees,"team integration");
+            Check((bool)Invoke("SaveGame",file)&&(bool)Invoke("LoadGame",file),"resave positions and team");
+            Check(State()["stakes"]["0"]["integrated"].GetValue<bool>()&&gm.GetNode<EmployeeManager>("EmployeeManager").Employees.Count==employees+2,"integrated team reload");
+            Invoke("ShowExchangeDesk"); await Frames(); await Tab(4); await Click("Start licensed sequel: Paper City Warehouse");
+            Check(gm.GetNode<GameDevManager>("GameDevManager").Projects.Any(p=>p.IPName=="Paper City Warehouse"),"controlled sequel rights");
+            gm.CloseAll(); await Frames(); Invoke("ShowExchangeDesk"); await Frames(); await Tab(5); await Click("Issuer governance"); Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text=="Listing & shareholders"),"issuer governance route");
+            Invoke("ShowExchangeDesk"); await Frames(); await Click("Open studio stock market");
+            Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text==Loc.Tr("ui.company_list")),"legacy company page");
+            foreach(var audio in gm.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>()) audio.Stop();
+            OS.DelayMsec(250); await Frames(); GD.Print("EXCHANGE UI PASS"); GetTree().Quit();
+        } catch(Exception e) { GD.PushError("EXCHANGE UI FAIL "+e); GetTree().Quit(1); }
+    }
+}
+
+
+

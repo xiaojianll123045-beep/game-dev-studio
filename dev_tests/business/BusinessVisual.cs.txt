@@ -1,0 +1,95 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Godot;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int count = 4) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+    private static Button Find(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>().Last(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text);
+    private void Click(Button button)
+    {
+        Vector2 center = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = center, GlobalPosition = center }, true);
+        foreach (bool down in new[] {true, false}) GetViewport().PushInput(new InputEventMouseButton {Position=center, GlobalPosition=center, ButtonIndex=MouseButton.Left, Pressed=down}, true);
+    }
+    private static Panel Top(GameManager gm) => gm.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+    private async Task Capture(string name)
+    {
+        await Frames(4);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var img = GetViewport().GetTexture().GetImage();
+        string path = Path.Combine(System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://visual-output.txt")), name+".png");
+        Check(img != null && img.SavePng(path)==Error.Ok, "Screenshot failed: "+path);
+    }
+    public override async void _Ready()
+    {
+        try {
+            Check(Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Not a fixture");
+            await Frames();
+            Click(Find(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(8);
+            var gm = (GameManager)GetTree().CurrentScene;
+            Find(gm, "▶ " + Loc.Tr("founder.start")).EmitSignal(BaseButton.SignalName.Pressed);
+            gm.Paused=true; await Frames();
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            gm.CloseAll(); await Frames();
+            for (int lang = 0; lang < 2; lang++) {
+                Loc.SetLang(lang);
+                // Recreate the HUD the same way changing language in Settings does.
+                var desk = gm.UiLayer.GetNode<Control>("StudioDesk");
+                gm.UiLayer.RemoveChild(desk); desk.QueueFree();
+                typeof(GameManager).GetMethod("BuildHUD", BindingFlags.Instance|BindingFlags.NonPublic).Invoke(gm, null);
+                string suffix = lang == 0 ? "schinese" : "english";
+                await Capture("studio_"+suffix);
+                Click(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();
+                var panel = Top(gm);
+                var grid = (GridContainer)panel.FindChild("Departments", true, false);
+                Check(grid?.Columns == 3, "Full desk did not display three cards");
+                await Capture("business_"+suffix);
+                panel.Size = new(460, 430); await Frames();
+                Check(grid.Columns == 1, "Narrow cards did not reflow");
+                var last = Find(panel, lang == 0 ? "彩票" : "Tickets");
+                Check(panel.GetGlobalRect().Encloses(last.GetGlobalRect()), "Compact navigation overflows");
+                Click(Find(panel, lang == 0 ? "规划新软件" : "Plan new software")); await Frames();
+                var form = Top(gm);
+                Check(form != panel && Math.Abs(form.Size.X - 460)<2, "Card shortcut or panel geometry lost");
+                var field = form.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First();
+                field.GrabFocus(); field.Text = "draft title";
+                GetViewport().PushInput(new InputEventKey { Keycode=Key.A, CtrlPressed=true, Pressed=true },true);
+                Check(field.GetSelectedText() == field.Text,"Text field lost Ctrl+A");
+                Click(Find(form, lang == 0 ? "总览" : "Home")); await Frames();
+                var hub = Top(gm);
+                Check(hub.FindChild("Departments",true,false) != null, "Overview tab did not return to hub");
+                var cash = (Label)hub.FindChild("AccountStatus",true,false);
+                string before = cash.Text;
+                gm.ResMgr.SpendMoney(37, "ui_fixture"); await Frames();
+                Check(gm.Paused && before!=cash.Text && cash.Text.Contains(gm.ResMgr.Money.ToString("N0")),"Wallet stale while paused");
+                await Capture("business_compact_"+suffix);
+                gm.CloseAll(); await Frames();
+                Click(Find(gm.UiLayer.GetNode<Control>("StudioDesk"), Loc.Tr("desk.finance"))); await Frames();
+                var finance = Top(gm);
+                var fanButton = finance.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("fin.fan_event_btn"));
+                var fans = gm.GetNode<FanManager>("FanManager");
+                Check(fanButton.Disabled && !fans.HoldFanEvent(50000), "A fan event charged for no audience or ignored cooldown");
+                await Capture("finance_"+suffix);
+                if (lang == 0)
+                {
+                    fans.CasualFans = 100;
+                    await Frames(50);
+                    Check(!fanButton.Disabled, "An eligible fan event stayed disabled");
+                    float beforeEvent = gm.ResMgr.Money;
+                    var sc = finance.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First();
+                    sc.EnsureControlVisible(fanButton); await Frames(); Click(fanButton); await Frames();
+                    Check(fans.DiehardFans == 10 && gm.ResMgr.Money == beforeEvent - 50000 && !fans.HoldFanEvent(50000), "Fan event charged twice or converted the wrong fans");
+                }
+                gm.CloseAll(); await Frames();
+            }
+            foreach (var audio in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) audio.Stop();
+            OS.DelayMsec(200); await Frames();
+            GD.Print("BUSINESS VISUAL PASS"); GetTree().Quit();
+        } catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}

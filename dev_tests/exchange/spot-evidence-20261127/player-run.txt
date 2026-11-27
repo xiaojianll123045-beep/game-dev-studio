@@ -1,0 +1,36 @@
+Godot Engine v4.7.stable.mono.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.6790 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+[Steam] Offline (k_ESteamAPIInitResult_FailedGeneric): No appID found.  Either launch the game from Steam, or put the file steam_appid.txt containing the correct appID in your game folder.
+PLAYER user:// = %APPDATA%/Godot/app_userdata/exchange-ui-78aa1f34699243be91871351c4520f40
+[Sandbox] 已初始化，模式: Strict, 权限: 0 mods
+[16:43:20] [DlcManager] === DLC Scan Start ===
+[16:43:20] [DlcManager] DLC scan done, 0 total, 0 minigames, 0 enabled
+[Mod] 所有 Mod 加载完成，共 0 个
+[16:43:21] [DlcManager] === DLC Scan Start ===
+[16:43:21] [DlcManager] DLC scan done, 0 total, 0 minigames, 0 enabled
+[16:43:21] [System] Game started — v0.1
+[16:43:21] [System] Mods loaded: 0 total, 0 script
+[16:43:21] [System] Press F9 to view this log
+[ModAssetOverride] 已索引 0 个资源覆盖
+SFX: loading switch6.wav...
+SFX: switch6.wav ResourceLoader type=AudioStreamWav
+SFX: loading rollover1.wav...
+SFX: rollover1.wav ResourceLoader type=AudioStreamWav
+SFX: loading bgm_加载.wav...
+SFX: bgm_加载.wav ResourceLoader type=AudioStreamWav
+Loaded BGM0=True BGM1=True
+QUOTE Desktop tools   ·   Open   ·   ¥5.09  -2.12%
+Bar D1    O ¥5.17    H ¥5.20    L ¥5.06    Volume 2,457,000
+Price band ¥4.68–¥5.72    News 0 bp
+OK ticket feedback within visible scroll area: #1 200/200 shares executed, filled. (y=503, viewport top=193)
+OK ticket feedback within visible scroll area: Insufficient sellable shares after T+1 and order locks. (y=503, viewport top=193)
+RESTING BUY #2  F001  Sandalwood Software  Buy ¥4.68  100/100 left, ¥473 held · Cancel
+OK sell reservation identifies frozen shares: #4  F001  Sandalwood Software  Sell ¥5.60  100/100 left, 100 shares held · Cancel
+PLAYER flow completed D1–D2. Cash 500000 -> 498975, buy reserve/refund 473, after sale 499477.
+PARTIAL 800/900 at ¥5.10. Refunded ¥510 for the last 100 shares.
+OK Saturday T+1: Spot: 1000 shares, 900 sellable.
+OK ticket feedback within visible scroll area: #8 成交 0/100 股，余量挂单。 (y=503, viewport top=193)
+EXCHANGE UI PASS

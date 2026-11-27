@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Godot;
+
+public partial class GameManager
+{
+    private sealed class ExchangeWallet(GameManager host) : IExchangeWallet
+    {
+        public long Available => Math.Max(0, (long)Math.Floor(host._res.Money));
+        public bool Spend(long yuan) => yuan > 0 && yuan <= Available && host._res.SpendMoney(yuan, "buy_stock");
+        public void Credit(long yuan) { if (yuan > 0) host._res.EarnMoney(yuan, "stock"); }
+    }
+    private ExchangeModel _exchange;
+    private int _exchangeTab, _exchangeStock, _exchangeTarget, _exchangeLeverage = 2;
+    private string _exchangeQty = "100", _exchangeLimit = "0", _exchangeAmount = "10000", _exchangePct = "51";
+    private ExchangeText _exchangeNotice;
+    private ExchangeModel Exchange => _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), BusinessDay);
+    private void ExchangeAdvanceDay()
+    {
+        _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), Math.Max(1, BusinessDay - 1));
+        _exchange.Advance(BusinessDay, ExchangeSentiment());
+    }
+    private int ExchangeSentiment() => Math.Clamp((int)Math.Round(((_competitor?.MarketSentiment ?? 1f) - 1f) * 500), -100, 100);
+    private string ExchangeSave() => Exchange.Save();
+    private static void ValidateExchange(string json) => ExchangeModel.Validate(json);
+    private void ExchangeLoad(string json)
+    {
+        _exchange = ExchangeModel.Load(json, new ExchangeWallet(this), BusinessDay);
+        _exchangeTab = _exchangeStock = _exchangeTarget = 0; _exchangeNotice = default;
+        _exchangeQty = "100"; _exchangeLimit = "0"; _exchangeAmount = "10000"; _exchangePct = "51"; _exchangeLeverage = 2;
+    }
+    private static string XText(ExchangeText t) => BusinessText(t.Zh, t.En);
+    private static string XPrice(int cents) => $"¥{cents / 100m:N2}";
+    private static string XName(int id) => ExchangeModel.Stocks[id].Code + "  " + BusinessText(ExchangeModel.Stocks[id].Zh, ExchangeModel.Stocks[id].En);
+    private void XAct(Func<ExchangeText> action) { _exchangeNotice = action(); ShowExchangeDesk(); }
+    private static OptionButton XSelect(VBoxContainer page, IEnumerable<string> choices, int selected, Action<int> choose)
+    {
+        var box = new OptionButton(); Theme.StyleOptionButton(box);
+        foreach (string item in choices) box.AddItem(item);
+        box.Select(selected); box.ItemSelected += index => choose((int)index); page.AddChild(box); return box;
+    }
+    private static LineEdit XInput(VBoxContainer page, string zh, string en, string text, Action<string> changed)
+    {
+        BusinessLabel(page, zh, en);
+        var input = new LineEdit { Text = text, MaxLength = 15 }; input.TextChanged += changed.Invoke; page.AddChild(input); return input;
+    }
+    private void XLives(VBoxContainer page, Func<string> content)
+    {
+        var label = BusinessLabel(page, "", ""); void Update() => label.Text = content(); Update(); BusinessDaily(Update);
+    }
+    private static string XStatus(ExchangeModel x, int id) => x.Day < ExchangeModel.Stocks[id].FirstDay ? BusinessText($"D{ExchangeModel.Stocks[id].FirstDay} 上市", $"Lists D{ExchangeModel.Stocks[id].FirstDay}") : x.Day >= x.ExitDay(id) ? BusinessText("已退市", "Delisted") : !x.Tradable(id) ? BusinessText("停牌", "Suspended") : x.Open ? BusinessText("交易中", "Open") : BusinessText("周末休市", "Weekend close");
+    private void ShowExchangeDesk()
+    {
+        var x = Exchange; var page = BusinessPage("证券交易所", "Stock exchange", BusinessSection.Exchange, _exchangeTab.ToString());
+        XSelect(page, new[] { BusinessText("行情与交易", "Quotes & trading"), BusinessText("投资组合与委托", "Portfolio & orders"), BusinessText("行业新闻", "Industry news"), BusinessText("融资与融券", "Margin & shorts"), BusinessText("控股收购", "Private acquisitions"), BusinessText("游戏公司股市", "Studio stock market") }, _exchangeTab, index => { _exchangeTab = index; _exchangeNotice = default; ShowExchangeDesk(); });
+        if (_exchangeTab != 0 && _exchangeNotice.Zh != null) BusinessLabel(page, _exchangeNotice.Zh, _exchangeNotice.En);
+        if (_exchangeTab is 0 or 3) XSelect(page, Enumerable.Range(0, ExchangeModel.Stocks.Length).Select(XName), _exchangeStock, index => { _exchangeStock = index; _exchangeLimit = "0"; _exchangeNotice = default; ShowExchangeDesk(); });
+        switch (_exchangeTab)
+        {
+            case 0: ExchangeQuotePage(page, x, _exchangeStock); break;
+            case 1: ExchangePortfolioPage(page, x); break;
+            case 2: ExchangeNewsPage(page, x); break;
+            case 3: ExchangeRiskPage(page, x, _exchangeStock); break;
+            case 4: ExchangeHoldingPage(page, x); break;
+            case 5:
+                BusinessLabel(page, "交易所与公司股市共用工作室资金。原股市的市场情绪会影响交易所的游戏内容板块。玩家 IPO、AI 公司股票、股东名册与并购在公司页办理。", "Both markets use studio cash. Studio market sentiment feeds the exchange’s games sector. Manage your IPO, AI studio shares, shareholders and takeovers on the company page.");
+                BusinessButton(page, "打开公司股市", "Open studio stock market", ShowCompanyPanel);
+                BusinessButton(page, "发行人治理", "Issuer governance", ShowIssuerDesk);
+                break;
+        }
+    }
+    private static int XQuantity(string text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : -1;
+    private static int XLimit(string text)
+    {
+        if (!decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal p) || p < 0 || p > 10000 || p * 100 != decimal.Truncate(p * 100)) return -1;
+        return (int)(p * 100);
+    }
+    private (LineEdit Quantity, LineEdit Limit) ExchangeTicket(VBoxContainer page)
+    {
+        var quantity = XInput(page, "数量（股，100 股一手）", "Quantity (shares, lots of 100)", _exchangeQty, s => _exchangeQty = s);
+        var limit = XInput(page, "限价（元，0 = 市价）", "Limit price in yuan (0 = market)", _exchangeLimit, s => _exchangeLimit = s);
+        return (quantity, limit);
+    }
+    private void ExchangeQuotePage(VBoxContainer page, ExchangeModel x, int id)
+    {
+        var co = ExchangeModel.Stocks[id]; var b = x.S.Bars[id]; string sector = BusinessText(ExchangeCatalog.SectorsZh[co.Sector], ExchangeCatalog.SectorsEn[co.Sector]);
+        XLives(page, () =>
+        {
+            decimal pct = b.Previous > 0 ? (b.Close - b.Previous) * 100m / b.Previous : 0;
+            return $"{sector}   ·   {XStatus(x, id)}   ·   {XPrice(x.Mark(id))}  {pct:+0.00;-0.00;0.00}%\n" +
+                BusinessText($"行情 D{b.Date}    开 {XPrice(b.Open)}    高 {XPrice(b.High)}    低 {XPrice(b.Low)}    成交量 {b.Volume:N0}\n价格区间 {XPrice(b.Lower)}–{XPrice(b.Upper)}    消息影响 {b.NewsBps:+#;-#;0} 基点", $"Bar D{b.Date}    O {XPrice(b.Open)}    H {XPrice(b.High)}    L {XPrice(b.Low)}    Volume {b.Volume:N0}\nPrice band {XPrice(b.Lower)}–{XPrice(b.Upper)}    News {b.NewsBps:+#;-#;0} bp");
+        });
+        ExchangeCandles(page, x, id);
+        XLives(page, () =>
+        {
+            var asks = x.Book(id, true); var bids = x.Book(id, false);
+            string Level(List<ExchangeLevel> side, int i) => i < side.Count ? $"{XPrice(side[i].Price)} × {side[i].Shares:N0}" : "—";
+            return BusinessText("五档盘口     买盘  /  卖盘", "Order book     Bid  /  Ask") + "\n" + string.Join("\n", Enumerable.Range(0, 5).Select(i => $"{i + 1}     {Level(bids, i)}    /    {Level(asks, i)}"));
+        });
+        XLives(page, () => BusinessText($"现货持仓 {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} 股，可卖 {x.Sellable(id)} 股。", $"Spot: {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} shares, {x.Sellable(id)} sellable."));
+        var ticket = ExchangeTicket(page);
+        var receipt = BusinessLabel(page, "", "");
+        receipt.Visible = _exchangeNotice.Zh != null;
+        if (receipt.Visible) receipt.Text = XText(_exchangeNotice);
+        BusinessButton(page, "买入", "Buy", () => Submit(true));
+        BusinessButton(page, "卖出", "Sell", () => Submit(false));
+        BusinessLabel(page, "市价单余量自动撤销。限价单余量保留，买单冻结现金，卖单冻结股份。买入后下一交易日可卖。", "Market remainders cancel. Resting limits reserve cash or shares. Purchases become sellable on the next trading day.");
+
+        void Submit(bool buy)
+        {
+            // Read the visible fields, even if LineEdit's deferred TextChanged has not run yet.
+            _exchangeNotice = x.Submit(id, buy, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text));
+            receipt.Text = XText(_exchangeNotice);
+            receipt.Show();
+            _businessDaily?.Invoke();
+            _businessScroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, receipt);
+        }
+    }
+    private void ExchangePortfolioPage(VBoxContainer page, ExchangeModel x)
+    {
+        XLives(page, () =>
+        {
+            long market = x.S.Spot.Sum(p => ExchangeModel.Gross(p.Value.Shares, x.Mark(p.Key))), frozen = x.S.Orders.Sum(o => o.Escrow);
+            return BusinessText($"现货市值 ¥{market:N0}    冻结现金 ¥{frozen:N0}    已实现 ¥{x.S.Realized:N0}    分红 ¥{x.S.Dividends:N0}", $"Spot value ¥{market:N0}    Cash reserved ¥{frozen:N0}    Realized ¥{x.S.Realized:N0}    Dividends ¥{x.S.Dividends:N0}") + "\n" +
+                string.Join("\n", x.S.Spot.Select(p => XName(p.Key) + BusinessText($"  {p.Value.Shares} 股，可卖 {x.Sellable(p.Key)}，成本 ¥{p.Value.Cost:N0}", $"  {p.Value.Shares} shares, {x.Sellable(p.Key)} sellable, cost ¥{p.Value.Cost:N0}")));
+        });
+        BusinessLabel(page, "在途委托", "Open orders");
+        if (x.S.Orders.Count == 0) BusinessLabel(page, "无挂单。", "No resting orders.");
+        foreach (var o in x.S.Orders.ToArray())
+        {
+            var btn = BusinessButton(page, "撤单", "Cancel", () => XAct(() => x.Cancel(o.Id)));
+            void Update()
+            {
+                btn.Disabled = !x.S.Orders.Contains(o);
+                string held = o.Buy ? BusinessText($"冻结 ¥{o.Escrow:N0}", $"¥{o.Escrow:N0} held")
+                    : BusinessText($"冻结 {o.Remaining:N0} 股", $"{o.Remaining:N0} shares held");
+                string status = btn.Disabled ? BusinessText("已结束", "Closed")
+                    : BusinessText($"余 {o.Remaining}/{o.Qty}，{held} · 撤单", $"{o.Remaining}/{o.Qty} left, {held} · Cancel");
+                btn.Text = $"#{o.Id}  {XName(o.Issuer)}  {BusinessText(o.Buy ? "买" : "卖", o.Buy ? "Buy" : "Sell")} {XPrice(o.Limit)}  {status}";
+            }
+            Update(); BusinessDaily(Update);
+        }
+        BusinessLabel(page, "最近流水", "Recent activity");
+        XLives(page, () => string.Join("\n", x.S.Log.TakeLast(35).Reverse().Select(XText)));
+    }
+    private void ExchangeNewsPage(VBoxContainer page, ExchangeModel x)
+    {
+        XLives(page, () => BusinessText($"今日原股市情绪对游戏板块贡献 {x.S.StudioBps:+#;-#;0} 基点。", $"Studio market sentiment contributes {x.S.StudioBps:+#;-#;0} bp to the games sector today."));
+        XLives(page, () => string.Join("\n\n", Enumerable.Range(Math.Max(1, x.Day - 6), Math.Min(7, x.Day)).Reverse().SelectMany(d => x.News(d)).Select(n =>
+        {
+            var (first, last) = ExchangeModel.ImpactWindow(n);
+            return $"D{n.Day}   {XText(n.Headline)}\n" + BusinessText($"影响 D{first}–D{last}，{n.Bps:+#;-#;0} 基点", $"Effective D{first}–D{last}, {n.Bps:+#;-#;0} bp");
+        })));
+    }
+}

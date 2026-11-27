@@ -92,6 +92,8 @@ public class GameManager : Node {
         _serverMgr.Nodes[".."] = this; _serverMgr.Nodes["../ResourceManager"] = _res; _serverMgr._Ready();
         _techMgr = new TechManager(this); Ai = new CompetitorAI(this,_res,_techMgr);
     }
+    private const int BusinessDaysPerMonth = 30;
+    private void AdvanceBusinessThrough(int day) { } // covered by the business scene fixture
     public void Month() => OnMonthEnd();
     private void DoMonthPhase(ModAPI.MonthlyPhase phase, Action impl) => impl();
     private void MarkHUDDirty() { }

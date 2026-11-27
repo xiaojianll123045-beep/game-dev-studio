@@ -1,0 +1,200 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+// Compiled only by the isolated windowed fixture. Only the calendar is accelerated.
+public partial class SoftwareWindow : Node
+{
+    private GameManager game;
+    private bool english;
+    private readonly List<string> failures = new();
+    private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    private SoftwareState Studio => (SoftwareState)typeof(GameManager).GetField("_software", Private).GetValue(game);
+    private int Day => (int)typeof(GameManager).GetProperty("BusinessDay", Private).GetValue(game);
+    private Panel Panel => game.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+    private string L(string zh, string en) => english ? en : zh;
+    private IEnumerable<T> Controls<T>() where T : Control => Panel.FindChildren("*", typeof(T).Name, true, false).OfType<T>().Where(x => x.IsVisibleInTree());
+    private Button Button(string prefix) => Controls<Button>().Single(b => b.Text.StartsWith(prefix, StringComparison.Ordinal));
+    private async Task Frames(int n = 3) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private void Check(bool ok, string message)
+    {
+        GD.Print($"{(ok ? "PASS" : "FAIL")} day={Day} {message}");
+        if (!ok) failures.Add(message);
+    }
+    private async Task Click(Control c)
+    {
+        for (Node parent = c.GetParent(); parent != null; parent = parent.GetParent())
+            if (parent is ScrollContainer sc) { sc.EnsureControlVisible(c); break; }
+        await Frames();
+        Vector2 at = c.GetGlobalTransformWithCanvas() * (c.Size / 2);
+        var vp = GetViewport();
+        void MoveToTarget() => vp.PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+        MoveToTarget();
+        // The delivery notification covers the bottom-right corner until clicked.
+        for (int i=0; i<8 && vp.GuiGetHoveredControl() is Button notice && notice.Name=="Dismiss" && notice!=c; i++) {
+            await Click(notice);
+            MoveToTarget();
+        }
+        if (vp.GuiGetHoveredControl() != c) throw new Exception($"Cannot click {c.GetPath()} at {at}, hit {vp.GuiGetHoveredControl()?.GetPath()}");
+        foreach (bool down in new[] { true, false }) vp.PushInput(new InputEventMouseButton {
+            Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+        await Frames();
+    }
+    private Task Press(string zh, string en) => Click(Button(L(zh,en)));
+    private async Task Days(int count)
+    {
+        if (count <= 0) return;
+        int from = Day;
+        game.Paused = false;
+        typeof(GameManager).GetMethod("AdvanceStudioTime", Private).Invoke(game, new object[]{(count + .0001f)/30f});
+        game.Paused = true;
+        await Frames();
+        if (Day != from + count) throw new Exception($"Calendar {from} + {count} reached {Day}");
+    }
+    private async Task Shot(string name)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        if (image.SavePng(Path.Combine(OS.GetUserDataDir(),name + ".png")) != Error.Ok) throw new IOException(name);
+    }
+    private void TypeName(LineEdit edit,string text)
+    {
+        edit.SelectAll();
+        foreach (char ch in text)
+            foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventKey {
+                Keycode = (Key)char.ToUpperInvariant(ch), Unicode = ch, Pressed = down }, true);
+        if (edit.Text != text) throw new Exception($"Typing {text} produced {edit.Text}");
+    }
+    private void Select(OptionButton box,int index)
+    {
+        box.Select(index);
+        box.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+    }
+    private bool SaveSlot(string method,string file) => (bool)typeof(GameManager).GetMethod(method, Private, null, new[]{typeof(string)}, null).Invoke(game,new object[]{file});
+    private async Task DraftRoundTrip()
+    {
+        // Begin in slot A; switch to an independently saved slot B after editing.
+        const string a = "user://software-slot-a.json", b = "user://software-slot-b.json";
+        if (!SaveSlot("SaveGame", a) || !SaveSlot("SaveGame", b) || !SaveSlot("LoadGame", a)) throw new Exception("Set up two game slots");
+        await Press("规划新软件","Plan new software");
+        var title = Controls<LineEdit>().First(); await Click(title); TypeName(title,"Draft Atlas");
+        var picks = Controls<OptionButton>().ToArray();
+        Select(picks[0],2); Select(picks[1],2); Select(picks[2],1); Select(picks[3],1); Select(picks[5],2);
+        await Click(Controls<CheckBox>().ElementAt(1));
+        var allocations = Controls<SpinBox>().ToArray(); allocations[0].Value=30; allocations[1].Value=26;
+        bool Preserved() {
+            var opts = Controls<OptionButton>().ToArray();
+            return Controls<LineEdit>().First().Text == "Draft Atlas" && opts[0].Selected==2 && opts[1].Selected==2 && opts[2].Selected==1 &&
+                opts[3].Selected==1 && opts[5].Selected==2 && Controls<CheckBox>().ElementAt(1).ButtonPressed &&
+                Controls<SpinBox>().First().Value==30 && Controls<SpinBox>().ElementAt(1).Value==26;
+        }
+        await Press("返回工作台","Back to studio"); await Press("规划新软件","Plan new software");
+        Check(Preserved(), $"draft after studio round trip: {Controls<LineEdit>().First().Text}");
+        await Press("证券交易所","Stock exchange"); await Click(Button("×"));
+        var brief = game.UiLayer.GetNode<Control>("StudioDesk").FindChildren("*","Button",true,false).OfType<Button>().Single(x=>x.Text==L("规划软件","Plan software"));
+        await Click(brief);
+        Check(Preserved(), $"draft from main brief: {Controls<LineEdit>().First().Text}");
+        // Exercise the actual save writer and slot-switch action, including the normal HUD rebuild.
+        if (!SaveSlot("SaveGame", a) || System.IO.File.ReadAllText(ProjectSettings.GlobalizePath(a)).Contains("Draft Atlas")) throw new Exception("Disk save contains unstarted draft or write failed");
+        await Click(Button("×"));
+        typeof(GameManager).GetMethod("UseSaveSlot",Private).Invoke(game,new object[]{b,false,null});
+        await Frames(8);
+        await Click((Button)game.UiLayer.FindChild("BusinessHub",true,false));
+        await Press("软件工作台","Software studio"); await Press("规划新软件","Plan new software");
+        Check(Controls<LineEdit>().First().Text == L("软件 1","Application 1") && Controls<OptionButton>().Select(o=>o.Selected).SequenceEqual(new[]{0,0,0,0,0,1,0,1,0,1}) &&
+            !Controls<CheckBox>().Any(c=>c.ButtonPressed) && Controls<SpinBox>().First().Value==28 && Studio.Current==null, "slot B opens fresh form");
+    }
+    public override async void _Ready()
+    {
+        try {
+            string fixture = Path.GetFileName(ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\'));
+            if (!fixture.StartsWith("software-regression-") || Path.GetFileName(OS.GetUserDataDir()) != fixture) throw new Exception("User directory not isolated");
+            english = OS.GetCmdlineUserArgs().Single() == "en";
+            GlobalSettings.EnsureLoaded(); GlobalSettings.Language = english ? 1 : 0;
+            GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GlobalSettings.AutoSaveEnabled = false; GlobalSettings.TutorialCompleted = true;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true; await Frames(1); GetTree().Root.AddChild(game); game.Paused = true; await Frames();
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            game.CloseAll(); await Frames();
+            GD.Print($"WINDOW {DisplayServer.GetName()} {GetWindow().Size} user={OS.GetUserDataDir()}");
+            await Click((Button)game.UiLayer.FindChild("BusinessHub",true,false));
+            await Press("软件工作台","Software studio");
+            await DraftRoundTrip();
+            var input = Controls<LineEdit>().First(); await Click(input);
+            TypeName(input,"Ledger"); await Frames();
+            await Press("确认立项","Start development");
+            var p = Studio.Current;
+            Check(p!=null && Studio.Draft==null,"starting the project clears its draft");
+            string[] stages = {L("需求设计","Requirements design"), L("功能开发","Feature development"), L("测试交付","Testing & delivery"), L("开发完成","Development complete")};
+            for (int i=0; i<stages.Length; i++) {
+                for (int n=0; n<100 && (p.Progress==100 ? 3 : p.Stage)<i; n++) await Days(1);
+                var status = Controls<Label>().FirstOrDefault(l => l.Text.Contains(stages[i]));
+                Check(status != null && p.Name == "Ledger", $"stage {status?.Text.Replace('\n',' ')}");
+                if (i == 2) await Shot("stage-qa");
+            }
+            await Press("发行配置与预检","Release setup & preflight");
+            Check(Button(L("确认提交发行","Submit for release")).Disabled && Controls<Label>().Any(l=>l.Text==L("暂不能发行","Release blocked")) && Controls<Label>().Any(l=>l.Text.Contains(L("已获批的版号","approved publishing license"))),"domestic buyout blocked without license");
+            await Shot("preflight-blocked");
+            await Press("返回开发与资质","Back to development & permits");
+            float balance = game.ResMgr.Money;
+            string license = L("版号申请","Publishing license");
+            await Click(Button(license)); await Click(Button(license));
+            int due = p.LicenseDue;
+            Check(due == Day+30 && balance-game.ResMgr.Money == 4633 && Button(license).Disabled,"license charged once on repeated clicks");
+            await Press("软著登记","Copyright registration");
+            await Press("移至待发行货架","Move to release shelf");
+            await Press("新建团队工单","New team work order");
+            input = Controls<LineEdit>().First(); await Click(input); TypeName(input,"Tools"); await Frames();
+            Select(Controls<OptionButton>().Last(),1); // Overseas buyout.
+            await Press("安排工单","Schedule work order");
+            await Days(22);
+            await Press("待发行 · Tools","Release shelf · Tools");
+            await Press("发行配置与预检","Release setup & preflight");
+            Select(Controls<OptionButton>().Last(),1); // Guarantee; five days of preparation.
+            await Press("确认提交发行","Submit for release");
+            int launch = Studio.Current.LaunchDay;
+            await Press("软件工作台","Software studio");
+            await Press("并行团队与待发行软件","Parallel teams & release shelf");
+            string row = L("待发行 · Ledger","Release shelf · Ledger");
+            var slot = Button(row);
+            Check(slot.Disabled && launch>Day, $"shelf blocked during Tools review until {launch}");
+            await Days(launch-Day);
+            Check(Studio.Current == null && Studio.Library.Single().Plan.Name=="Tools" && !slot.Disabled, $"Tools live, Ledger shelf disabled={slot.Disabled}");
+            await Shot("slot-released");
+            await Days(due-Day-1);
+            Check(p.CopyrightDue == -1 && p.LicenseDue == due, $"day before license: copyright={p.CopyrightDue}, license={p.LicenseDue}");
+            await Days(1);
+            // On the baseline, navigate back in to observe the independent permit issue too.
+            if (slot.Disabled) { await Press("软件工作台","Software studio"); await Press("并行团队与待发行软件","Parallel teams & release shelf"); }
+            await Click(Button(row));
+            Check(p.CopyrightDue == -1 && p.LicenseDue == -1,$"shelved permit due={due}, returned copyright={p.CopyrightDue}, license={p.LicenseDue}");
+            await Press("发行配置与预检","Release setup & preflight");
+            var submit = Button(L("确认提交发行","Submit for release"));
+            Check(!submit.Disabled && Controls<Label>().Any(l=>l.Text==L("预检通过","Ready to submit")), $"same-day release enabled={!submit.Disabled}");
+            await Shot("preflight");
+            if (submit.Disabled) await Days(1);
+            float beforeFee = game.ResMgr.Money; await Click(submit);
+            var r = Studio.Library.Single(w=>w.Plan.Name=="Ledger");
+            Check(r.Paid==0 && r.Pending>0 && beforeFee-game.ResMgr.Money==SoftwareMarket.Fee(p,2025),$"first day orders={r.Orders}, refunds={r.Refunds}, receivable={r.Pending}, fee={beforeFee-game.ResMgr.Money}");
+            int settlement = ((Day-1)/30+1)*30+1;
+            await Days(settlement-Day-1);
+            long pending = r.Pending, paidBefore = r.Paid;
+            await Days(1);
+            Check(pending>0 && r.Paid==paidBefore+pending && Services.GameDevManager.MonthlyRevenueLog.Count(e=>e.gameName=="Ledger" && e.month==game.GameMonth && e.revenue==pending)==1,
+                $"Ledger transferred={r.Paid-paidBefore}, closing receivable={pending}, next receivable={r.Pending}, company cash={game.ResMgr.Money}");
+            string paidText = L($"已到账 ¥{r.Paid:N0}", $"Paid ¥{r.Paid:N0}");
+            Check(Controls<Label>().Any(l => l.Text.Contains(paidText)), $"receipt displays {paidText}");
+            await Shot("payout");
+            await Press("返回作品库", "Back to catalog");
+            await Press("Ledger · 销售与维护", "Ledger · Sales & maintenance");
+            Check(r.Paid == paidBefore+pending && Controls<Label>().Any(l => l.Text.Contains(paidText)), "reopening sales keeps the same receipt");
+            if (failures.Count != 0) throw new Exception(string.Join(" | ",failures));
+            game.QueueFree(); await Frames(8);
+            GD.Print("SOFTWARE PASS window " + (english ? "en" : "zh")); GetTree().Quit();
+        } catch(Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}

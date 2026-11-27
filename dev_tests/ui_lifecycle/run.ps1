@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe')
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Business, [string] $VisualOutput)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -11,7 +11,8 @@ foreach ($name in 'scripts','scenes','assets','achievement_icons','encyclopedia'
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
 }
 # This autoload drives the real main scene and survives its menu -> game transition.
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'UiLifecycleSmoke.cs.txt') -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
+$driver = if ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot $driver) -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
 $config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
 if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
     throw 'Could not isolate the fixture user directory'
@@ -29,15 +30,21 @@ $engine = (Get-Command $Godot -CommandType Application).Source
 function Run-Godot([string] $name, [string] $options) {
     $log = Join-Path $scratch "$name.log"
     $stderr = Join-Path $scratch "$name-stderr.log"
+    $display = if ($VisualOutput -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
     $process = Start-Process -FilePath $engine -WindowStyle Hidden -Wait -PassThru `
-        -ArgumentList "--headless --path `"$scratch`" $options --log-file `"$log`"" `
+        -ArgumentList "$display --path `"$scratch`" $options --log-file `"$log`"" `
         -RedirectStandardOutput (Join-Path $scratch "$name-stdout.log") -RedirectStandardError $stderr
     if ($process.ExitCode -or (Select-String -LiteralPath $log,$stderr -Quiet -Pattern $errors)) {
         throw "UI fixture failed ($name). See $log and $stderr"
     }
 }
 Run-Godot 'import' '--import'
+if ($VisualOutput) {
+    $output = (New-Item -ItemType Directory -Force -Path $VisualOutput).FullName
+    [IO.File]::WriteAllText((Join-Path $scratch 'visual-output.txt'), $output)
+}
 Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400'
 $log = Join-Path $scratch 'ui.log'
-if (!(Select-String -LiteralPath $log -Quiet -Pattern '^UI LIFECYCLE PASS$')) { throw "UI fixture did not finish. See $log" }
-Write-Host "UI LIFECYCLE PASS ($log)"
+$expected = if ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } else { 'UI LIFECYCLE PASS' }
+if (!(Select-String -LiteralPath $log -Quiet -Pattern ('^' + $expected + '$'))) { throw "UI fixture did not finish. See $log" }
+Write-Host "$expected ($log)"

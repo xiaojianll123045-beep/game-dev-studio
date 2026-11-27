@@ -1,0 +1,801 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+
+// Port of tests/lottery/LotteryRegression.java. The three studio wallet cases run in LotterySmoke.
+internal static class LotteryRegression {
+    private const int ERA = 2026;
+    private const long SEED = 42;
+
+    internal static void Run() {
+        digitSchedulesAndAwards();
+        legacySave();
+        GetScratchStatistics();
+        archiveAndRejection();
+
+        lottoSchedulesAndAwards();
+        lottoArchiveAndCorruption();
+
+        ClearSettledTickets();
+        bulkPurchaseAndPersistence();
+        bulkCapacityAndExpiry();
+        historicalBulkRoundTrip();
+
+        bulkCorruption();
+        bulkSortingAndCleanup();
+        claimAllMixedTickets();
+        newlyRevealedPrizes();
+        largestPrizeAcrossDrawBatches();
+        Console.WriteLine("PASS all lottery regressions");
+    }
+
+    private static void digitSchedulesAndAwards() {
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = new LotteryStation(wallet.Transfer);
+        lottery.Reset(1990, 1);
+        eq(LotteryStation.Code.UNAVAILABLE, lottery.BuyDigit(0, 0, 0).code, "gated until 2000");
+        lottery.Reset(1999, 365);
+        yes(!lottery.DigitAvailable(), "still unavailable on last day of 1999");
+        lottery.Advance(366);
+        eq(373, lottery.NextDigitDay(), "first round seven days after era gate");
+        eq(1, lottery.NextDigitIssue(), "first issue at era gate");
+
+        string seed;
+        seed = ERA + ",1," + SEED + ",1";
+        LotteryStation reference = LoadState(seed, new Wallet(), ERA, 8);
+        int[] winner = reference.LatestDigitDraw().Numbers();
+        eq(1, reference.LatestDigitDraw().issue, "first round opens on day eight");
+        lottery = LoadState(seed, wallet, ERA, 1);
+        for (int i = 0; i < 100; i++) lottery.QuickPickDigits();
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyDigit(0, 0, 10).code, "reject invalid digit");
+        long zero = bought(lottery.BuyDigit(0, 0, 0));
+        yes(Enumerable.SequenceEqual(new int[]{0, 0, 0}, lottery.GetTicket(zero).Numbers()), "zero digits and duplicates accepted");
+        long jackpot = bought(lottery.BuyDigit(winner));
+        long pair = bought(lottery.BuyDigit((winner[0] + 1) % 10, winner[1], winner[2]));
+        long single = bought(lottery.BuyDigit(winner[0], (winner[1] + 1) % 10, winner[2]));
+        long lost = bought(lottery.BuyDigit(winner[0], winner[1], (winner[2] + 1) % 10));
+        eq(LotteryStation.Status.PENDING, lottery.GetTicket(jackpot).status, "no early settlement");
+        eq(0, lottery.GetTicket(jackpot).WinningNumbers().Length, "no early reveal");
+        eq(-15L, lottery.GetStatistics().Net(), "pending tickets debit cash");
+        lottery = reload(lottery, wallet, ERA, 1);
+        lottery.Advance(29);
+        eq(4, lottery.LatestDigitDraw().issue, "skipped rounds counted by scheduled day");
+        yes(Enumerable.SequenceEqual(winner, lottery.GetTicket(jackpot).WinningNumbers()), "issue not changed by quick picks, skip or reload");
+        eq(1200L, lottery.GetTicket(jackpot).prize, "three digit prize");
+        eq(50L, lottery.GetTicket(pair).prize, "two digit prize");
+        eq(6L, lottery.GetTicket(single).prize, "one digit prize");
+        eq(LotteryStation.Status.LOST, lottery.GetTicket(lost).status, "wrong final digit loses even with correct prefix");
+        yes(lottery.GetStatistics().claimable >= 1256, "claimable reported separately");
+        eq(-15L, lottery.GetStatistics().Net(), "unclaimed prizes cannot change net");
+        wallet.reject = true;
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.Claim(jackpot).code, "wallet rejects credit");
+        eq(LotteryStation.Status.WIN, lottery.GetTicket(jackpot).status, "wallet rejection leaves ticket claimable");
+        eq(0L, lottery.GetStatistics().received, "wallet rejection leaves receipts unchanged");
+        wallet.reject = false;
+        lottery.Advance(98);
+        yes(lottery.Claim(jackpot).Ok(), "claim allowed on inclusive deadline");
+        lottery = reload(lottery, wallet, ERA, 98);
+        eq(LotteryStation.Code.ALREADY_CLAIMED, lottery.Claim(jackpot).code, "no payout replay after reload");
+        lottery.Advance(99);
+        eq(LotteryStation.Code.EXPIRED, lottery.Claim(pair).code, "day after deadline expires");
+        eq(0L, lottery.GetStatistics().claimable, "expired awards removed from claimable");
+        eq(1185L, lottery.GetStatistics().Net(), "only successful cash transfers appear in net");
+        eq(1185L, wallet.cashDelta, "net reconciles with wallet");
+        Console.WriteLine("PASS digit schedule, ordered suffix prizes, deterministic reload, expiry and wallet retry");
+    }
+
+    private static void legacySave() {
+        string prefs;
+        // Four-column pre-upgrade header, one partially opened ticket and one pending draw.
+        prefs = ERA + ",1," + SEED + ",4\n2,SCRATCH,1,0,0,1,0,444123\n3,DRAW,1,8,7,0,0,";
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        eq(2L, lottery.GetStatistics().purchased, "legacy retained ticket count");
+        eq(7L, lottery.GetStatistics().spent, "legacy retained ticket prices");
+        yes(!lottery.GetStatistics().complete, "evicted pre-upgrade ticket noted");
+        eq(4, lottery.GetTicket(2).ScratchCells()[0], "scratch cover preserved");
+        eq(0, lottery.GetTicket(2).ScratchCells()[1], "rest of scratch ticket stays covered");
+        yes(lottery.Scratch(2).Ok(), "reveal retained scratch ticket");
+        eq(500L, lottery.GetTicket(2).prize, "original scratch award kept");
+        eq(8, lottery.GetTicket(3).drawDay, "original draw schedule kept");
+        long next = bought(lottery.BuyDigit(0, 0, 1));
+        eq(4L, next, "legacy id continuity");
+        lottery = reload(lottery, wallet, ERA, 8);
+        int[] expected = legacyWinningNumbers(SEED, 8);
+        yes(Enumerable.SequenceEqual(expected, lottery.LatestDraw().Numbers()), "pre-upgrade draw stream kept");
+        LotteryStation.Ticket legacy = lottery.GetTicket(3);
+        int hits = 0;
+        foreach (int value in expected) if (value <= 3) hits++;
+        eq(hits == 3 ? 500L : hits == 2 ? 5L : 0L, legacy.prize, "pre-upgrade fixed prize still applies");
+        yes(!lottery.GetStatistics().complete, "archive migration marker survives reload");
+        Console.WriteLine("PASS four-column legacy save migration, retained old tickets and original commitments");
+    }
+
+    private static int[] legacyWinningNumbers(long seed, int day) {
+        // Independent reference for Java Random.ints(1,16).distinct().limit(3).sorted().
+        long mix = unchecked(seed + day * (long)0x9e3779b97f4a7c15UL);
+        mix = unchecked((mix ^ (mix >>> 30)) * (long)0xbf58476d1ce4e5b9UL);
+        mix = unchecked((mix ^ (mix >>> 27)) * (long)0x94d049bb133111ebUL);
+        long state = (mix ^ (mix >>> 31) ^ 0x5deece66dL) & ((1L << 48) - 1);
+        var result = new SortedSet<int>();
+        while (result.Count < 3) {
+            state = unchecked(state * 0x5deece66dL + 11) & ((1L << 48) - 1);
+            int bits = (int)(state >> 17);
+            if (bits < int.MaxValue - int.MaxValue % 15) result.Add(1 + bits % 15);
+        }
+        return result.ToArray();
+    }
+
+    private static void GetScratchStatistics() {
+        string prefs;
+        prefs = ERA + ",1," + SEED + ",4,1,5,0,0\n"
+                + "2,SCRATCH,1,0,0,5,0,333125\n3,DIGIT,1,8,0,0,0,";
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        LotteryStation.ScratchStatistics stats = lottery.GetScratchStatistics();
+        eq(1L, stats.purchased, "count only scratch purchases with known records");
+        eq(0L, stats.finished, "partly revealed ticket is not finished");
+        eq(2L, stats.SymbolCount(3), "revealed suns only");
+        eq(0L, stats.SymbolCount(2), "hidden moons do not count");
+        yes(!stats.complete, "old archived details unavailable");
+        yes(lottery.Scratch(2).Ok(), "finish scratching");
+        eq(LotteryStation.Code.ALREADY_SCRATCHED, lottery.Scratch(2).code, "repeat reveal is idempotent");
+        stats = lottery.GetScratchStatistics();
+        eq(1L, stats.finished, "one completed scratch ticket");
+        eq(1L, stats.won, "one winning scratch ticket before claim");
+        eq(3L, stats.SymbolCount(3), "three suns");
+        eq(1L, stats.SymbolCount(2), "one moon");
+        eq(1L, stats.SymbolCount(1), "one star");
+        eq(60L, stats.claimable, "claimable prize is tracked separately");
+        eq(0L, stats.received, "no cash before claim");
+        yes(lottery.Claim(2).Ok(), "collect scratch prize");
+        lottery = reload(lottery, wallet, ERA, 1);
+        stats = lottery.GetScratchStatistics();
+        eq(5L, stats.Spent(), "scratch-only cost");
+        eq(60L, stats.received, "claimed prize survives reload");
+        eq(55L, stats.Net(), "scratch-only net");
+        eq(0L, stats.claimable, "claimed prize leaves claimable");
+        yes(!stats.complete, "old archive caveat survives reload");
+        Console.WriteLine("PASS scratch symbols, completion, prizes and previous archive migration");
+    }
+
+    private static void archiveAndRejection() {
+        string prefs;
+        prefs = ERA + ",1," + SEED + ",2\n1,SCRATCH,1,0,0,63,1,444123";
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        yes(lottery.GetStatistics().complete, "no missing tickets in legacy save");
+        eq(500L, lottery.GetStatistics().received, "already claimed legacy prize retained");
+        for (int i = 1; i < LotteryStation.MAX_TICKETS; i++) bought(lottery.BuyScratch());
+        wallet.reject = true;
+        long before = lottery.GetStatistics().Net();
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.BuyDigit(0, 0, 0).code, "failed purchase even when eviction possible");
+        yes(lottery.GetTicket(1) != null, "failed purchase does not evict prior ticket");
+        eq(before, lottery.GetStatistics().Net(), "failed purchase leaves net unchanged");
+        wallet.reject = false;
+        long id = bought(lottery.BuyDigit(0, 0, 0));
+        eq(201L, id, "failed purchase does not consume id");
+        yes(lottery.GetTicket(1) == null, "oldest processed ticket evicted");
+        eq(LotteryStation.Code.TICKET_LIMIT, lottery.BuyDigit(0, 0, 0).code, "all remaining tickets are active");
+        lottery = reload(lottery, wallet, ERA, 1);
+        eq(201L, lottery.GetStatistics().purchased, "archived ticket still counted after reload");
+        eq(1003L, lottery.GetStatistics().spent, "archived cost retained");
+        eq(500L, lottery.GetStatistics().received, "archived prize retained");
+        eq(-503L, lottery.GetStatistics().Net(), "archive net unchanged by eviction");
+        yes(lottery.GetStatistics().complete, "post-upgrade archival loses no statistics");
+        LotteryStation.ScratchStatistics stats = lottery.GetScratchStatistics();
+        eq(200L, stats.purchased, "evicted scratch purchase retained, digit purchase excluded");
+        eq(1L, stats.finished, "evicted completed scratch retained");
+        eq(1L, stats.won, "evicted winning scratch retained");
+        eq(3L, stats.SymbolCount(4), "evicted diamond tally retained");
+        eq(500L, stats.received, "evicted scratch prize retained");
+        yes(stats.complete, "new archival keeps scratch details");
+        Console.WriteLine("PASS full ticket binder, wallet rejection and archived lifetime statistics");
+    }
+
+
+    private static void lottoSchedulesAndAwards() {
+        Wallet wallet = new Wallet();
+        LotteryStation calendar = new LotteryStation(wallet.Transfer);
+        calendar.Reset(2006, 365);
+        yes(!calendar.LottoAvailable(), "Lotto closed on last day of 2006");
+        eq(0, calendar.NextLottoDay(), "no issue for sale before opening");
+        eq(LotteryStation.Code.UNAVAILABLE, calendar.BuyLotto(null, null).code, "reject closed purchases");
+        calendar.Advance(366);
+        yes(calendar.LottoAvailable(), "Lotto opens on first game day of 2007");
+        eq(373, calendar.NextLottoDay(), "first draw one week after opening");
+        eq(1, calendar.NextLottoIssue(), "first issue number");
+        yes(calendar.LatestLottoDraw() == null, "first draw stays hidden");
+        calendar.Advance(373);
+        eq(373, calendar.LatestLottoDraw().day, "draw revealed on schedule");
+        eq(2, calendar.NextLottoIssue(), "draw-day sale targets next issue");
+        eq(380, calendar.NextLottoDay(), "same-day cutoff uses next week");
+
+        string prefs;
+        // Most recent pre-Lotto format: archived scratch prize plus two ongoing older tickets.
+        prefs = ERA + ",1," + SEED + ",4,1,5,500,0,1,1,1,500,1,1,1,1,3,0,0\n"
+                + "2,DRAW,1,8,7,0,0,\n3,DIGIT,1,8,0,0,0,";
+        LotteryStation.Draw reference = LoadState(prefs, new Wallet(), ERA, 8).LatestLottoDraw();
+        int[] front = reference.FrontNumbers(), back = reference.BackNumbers();
+        yes(Enumerable.SequenceEqual(new int[]{4, 23, 24, 30, 33}, front), "first issue front draw save contract");
+        yes(Enumerable.SequenceEqual(new int[]{4, 10}, back), "first issue back draw save contract");
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        yes(lottery.LottoStatistics().complete, "pre-Lotto archive cannot be missing Lotto tickets");
+        eq(0L, lottery.LottoStatistics().purchased, "legacy totals do not count as Lotto");
+        eq(500L, lottery.GetScratchStatistics().received, "prior scratch archive survives migration");
+        eq(LotteryStation.Kind.DRAW, lottery.GetTicket(2).kind, "prior draw ticket survives migration");
+        eq(LotteryStation.Kind.DIGIT, lottery.GetTicket(3).kind, "prior digit ticket survives migration");
+        for (int i = 0; i < 30; i++) {
+            int[][] pick = lottery.QuickPickLotto();
+            validSortedPick(pick[0], 5, 35);
+            validSortedPick(pick[1], 2, 12);
+        }
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(null, back).code, "front must be present");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(new int[]{1, 2, 3, 4}, back).code, "exactly five front numbers");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(new int[]{1, 2, 3, 4, 4}, back).code, "no duplicate front number");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(new int[]{1, 2, 3, 4, 36}, back).code, "front upper bound");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(front, new int[]{1, 1}).code, "no duplicate back number");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(front, new int[]{1, 13}).code, "back upper bound");
+        eq(LotteryStation.Code.INVALID_NUMBERS, lottery.BuyLotto(front, new int[]{0, 1}).code, "back lower bound");
+        eq(0L, wallet.cashDelta, "invalid purchases leave cash unchanged");
+        wallet.reject = true;
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.BuyLotto(front, back).code, "Lotto wallet rejection");
+        wallet.reject = false;
+        int[] highFront = {35, 34, 2, 3, 1}, highBack = {12, 1};
+        long high = bought(lottery.BuyLotto(highFront, highBack));
+        eq(4L, high, "legacy ID continuity through failed purchases");
+        highFront[0] = 0;
+        highBack[0] = 0;
+        int[] sorted = {1, 2, 3, 34, 35};
+        yes(Enumerable.SequenceEqual(sorted, lottery.GetTicket(high).FrontNumbers()), "sort and preserve front values above 32");
+        yes(Enumerable.SequenceEqual(new int[]{1, 12}, lottery.GetTicket(high).BackNumbers()), "one number can appear in both zones");
+        int[] mutable = lottery.GetTicket(high).FrontNumbers();
+        mutable[0] = 0;
+        yes(Enumerable.SequenceEqual(sorted, lottery.GetTicket(high).FrontNumbers()), "defensive ticket snapshot");
+
+        int[,] tiers = {{0, 0, 9}, {0, 0, 9}, {0, 9, 8}, {9, 8, 6}, {7, 5, 4}, {3, 2, 1}};
+        long[] amounts = {0, 1_000_000, 100_000, 10_000, 3_000, 300, 200, 100, 15, 5};
+        long[,] ids = new long[6,3];
+        for (int f = 0; f <= 5; f++) {
+            for (int b = 0; b <= 2; b++) {
+                ids[f,b] = bought(lottery.BuyLotto(withHits(front, f, 35), withHits(back, b, 12)));
+            }
+        }
+        long top = ids[5,2];
+        LotteryStation.Ticket pending = lottery.GetTicket(top);
+        eq(LotteryStation.Status.PENDING, pending.status, "pending before draw");
+        eq(-1, pending.frontMatches, "pending front matches hidden");
+        eq(-1, pending.backMatches, "pending back matches hidden");
+        eq(0, pending.WinningFrontNumbers().Length, "pending front winning numbers hidden");
+        eq(0, pending.WinningBackNumbers().Length, "pending back winning numbers hidden");
+        eq(98, pending.claimUntilDay, "deadline based on scheduled draw day");
+        eq(LotteryStation.Code.NOT_READY, lottery.Claim(top).code, "no early claim");
+        eq(-38L, wallet.cashDelta, "single-line cost is exactly two per purchase");
+        lottery = reload(lottery, wallet, ERA, 1);
+        yes(Enumerable.SequenceEqual(sorted, lottery.GetTicket(high).FrontNumbers()), "packed 35-bit front numbers survive save");
+        yes(Enumerable.SequenceEqual(new int[]{1, 12}, lottery.GetTicket(high).BackNumbers()), "packed back numbers survive save");
+        lottery.Advance(29);
+        eq(4, lottery.LatestLottoDraw().issue, "calendar skip preserves issue count");
+        for (int f = 0; f <= 5; f++) {
+            for (int b = 0; b <= 2; b++) {
+                LotteryStation.Ticket ticket = lottery.GetTicket(ids[f,b]);
+                eq(f, ticket.frontMatches, "front hits");
+                eq(b, ticket.backMatches, "back hits");
+                eq(tiers[f,b], ticket.prizeTier, "tier for match pair");
+                eq(amounts[tiers[f,b]], ticket.prize, "amount for match pair");
+                yes(Enumerable.SequenceEqual(front, ticket.WinningFrontNumbers()), "first front draw fixed across quick picks and reload");
+                yes(Enumerable.SequenceEqual(back, ticket.WinningBackNumbers()), "first back draw fixed across quick picks and reload");
+            }
+        }
+        eq(LotteryStation.Code.NO_PRIZE, lottery.Claim(ids[0,0]).code, "losing tickets cannot pay");
+        eq(1, LotteryStation.LottoPrizes()[0].outcomes, "one jackpot outcome");
+        eq(21_425_712, LotteryStation.LottoPrizes().Sum(p => p.outcomes), "all outcomes covered");
+        eq(38L, lottery.LottoStatistics().spent, "Lotto-only spend");
+        yes(lottery.LottoStatistics().claimable >= 1_000_000, "Lotto prize is claimable separately");
+        eq(-38L, lottery.LottoStatistics().Net(), "unclaimed prize excluded from net");
+        wallet.reject = true;
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.Claim(top).code, "failed redemption can be retried");
+        eq(LotteryStation.Status.WIN, lottery.GetTicket(top).status, "failed redemption preserves claimability");
+        wallet.reject = false;
+        lottery.Advance(98);
+        yes(lottery.Claim(top).Ok(), "inclusive Lotto redemption deadline");
+        lottery = reload(lottery, wallet, ERA, 98);
+        eq(LotteryStation.Code.ALREADY_CLAIMED, lottery.Claim(top).code, "no replay after save");
+        lottery.Advance(99);
+        eq(LotteryStation.Code.EXPIRED, lottery.Claim(ids[5,1]).code, "Lotto claim expires after 90 days");
+        eq(0L, lottery.LottoStatistics().claimable, "expired awards no longer claimable");
+        eq(wallet.cashDelta, lottery.LottoStatistics().Net(), "Lotto net reconciles with actual wallet delta");
+        eq(1_000_500L, lottery.GetStatistics().received, "global stats include new and old receipts");
+        Console.WriteLine("PASS Lotto calendar, selection, all match patterns, deterministic draws and claims");
+    }
+
+    private static void validSortedPick(int[] values, int count, int max) {
+        eq(count, values.Length, "quick pick number count");
+        int previous = 0;
+        foreach (int value in values) {
+            yes(value > previous && value <= max, "quick pick distinct and within zone range");
+            previous = value;
+        }
+    }
+
+    private static int[] withHits(int[] winning, int hits, int max) {
+        int[] result = (int[])winning.Clone();
+        int index = hits;
+        for (int candidate = 1; candidate <= max && index < result.Length; candidate++) {
+            if (Array.BinarySearch(winning, candidate) < 0) result[index++] = candidate;
+        }
+        return result;
+    }
+
+    private static void lottoArchiveAndCorruption() {
+        string prefs;
+        prefs = ERA + ",1," + SEED + ",1";
+        LotteryStation.Draw winner = LoadState(prefs, new Wallet(), ERA, 8).LatestLottoDraw();
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        long id = bought(lottery.BuyLotto(winner.FrontNumbers(), winner.BackNumbers()));
+        lottery.Advance(8);
+        yes(lottery.Claim(id).Ok(), "claim before ticket archive");
+        for (int i = 0; i < LotteryStation.MAX_TICKETS; i++) bought(lottery.BuyScratch());
+        yes(lottery.GetTicket(id) == null, "old Lotto ticket evicted at capacity");
+        lottery = reload(lottery, wallet, ERA, 8);
+        eq(1L, lottery.LottoStatistics().purchased, "archived Lotto count persists");
+        eq(2L, lottery.LottoStatistics().spent, "archived Lotto spend persists");
+        eq(1_000_000L, lottery.LottoStatistics().received, "archived Lotto receipts persist");
+        eq(200L, lottery.GetScratchStatistics().purchased, "Lotto archival does not affect scratch totals");
+        eq(wallet.cashDelta, lottery.GetStatistics().Net(), "global stats include archived jackpot");
+
+        lottery = LoadState(prefs, new Wallet(), ERA, 1);
+        bought(lottery.BuyLotto(winner.FrontNumbers(), winner.BackNumbers()));
+        prefs = lottery.SaveState();
+        string data = prefs;
+        string[] rows = data.Split('\n');
+        string[] fields = rows[1].Split(',');
+        fields[4] = (long.Parse(fields[4]) | (1L << 47)).ToString();
+        prefs = rows[0] + "\n" + string.Join(",", fields);
+        lottery = reject(prefs);
+        eq(0L, lottery.LottoStatistics().purchased, "invalid high bits cannot restore Lotto ticket");
+        eq(0, lottery.Tickets().Count, "damaged Lotto ticket rejected");
+        Console.WriteLine("PASS Lotto archive totals and malformed packed masks");
+    }
+
+
+    private static void ClearSettledTickets() {
+        string prefs;
+        prefs = ERA + ",100," + SEED + ",5\n"
+                + "1,SCRATCH,1,0,0,0,0,112233\n2,SCRATCH,99,0,0,1,0,444123\n"
+                + "3,SCRATCH,99,0,0,63,1,444123\n4,SCRATCH,99,0,0,63,0,112233";
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 100);
+        int drawDay = lottery.NextLottoDay();
+        LotteryStation.Draw winner = LoadState(prefs, new Wallet(), ERA, drawDay).LatestLottoDraw();
+        int[] front = winner.FrontNumbers(), back = winner.BackNumbers();
+        long claimed = bought(lottery.BuyLotto(front, back));
+        long win = bought(lottery.BuyLotto(front, back));
+        long lost = bought(lottery.BuyLotto(withHits(front, 0, 35), withHits(back, 0, 12)));
+        lottery.Advance(drawDay);
+        yes(lottery.Claim(claimed).Ok(), "claim Lotto before cleanup");
+        long pending = bought(lottery.BuyLotto(front, back));
+        LotteryStation.Statistics totals = lottery.GetStatistics(), lotto = lottery.LottoStatistics();
+        LotteryStation.ScratchStatistics scratch = lottery.GetScratchStatistics();
+        long walletBefore = wallet.cashDelta;
+        eq(4, lottery.ClearSettledTickets(), "remove exactly the claimed or losing tickets");
+        lottery = reload(lottery, wallet, ERA, drawDay);
+        eq(0, lottery.ClearSettledTickets(), "no settled tickets reappear after save");
+        foreach (long removed in new long[]{3, 4, claimed, lost}) yes(lottery.GetTicket(removed) == null, "ticket removed");
+        eq(LotteryStation.Status.EXPIRED, lottery.GetTicket(1).status, "expired ticket retained");
+        eq(LotteryStation.Status.SEALED, lottery.GetTicket(2).status, "unrevealed scratch retained");
+        eq(LotteryStation.Status.WIN, lottery.GetTicket(win).status, "unclaimed winning ticket retained");
+        eq(LotteryStation.Status.PENDING, lottery.GetTicket(pending).status, "pending draw ticket retained");
+        equalStatistics(totals, lottery.GetStatistics());
+        equalStatistics(lotto, lottery.LottoStatistics());
+        LotteryStation.ScratchStatistics savedScratch = lottery.GetScratchStatistics();
+        eq(scratch.purchased, savedScratch.purchased, "scratch purchased retained");
+        eq(scratch.finished, savedScratch.finished, "scratch finished retained");
+        eq(scratch.won, savedScratch.won, "scratch wins retained");
+        eq(scratch.received, savedScratch.received, "scratch receipts retained");
+        eq(scratch.claimable, savedScratch.claimable, "scratch claimable retained");
+        eq(scratch.complete, savedScratch.complete, "scratch completeness retained");
+        for (int symbol = 1; symbol <= 6; symbol++) eq(scratch.SymbolCount(symbol), savedScratch.SymbolCount(symbol), "scratch symbols retained");
+        eq(walletBefore, wallet.cashDelta, "cleanup leaves wallet unchanged");
+        eq(pending + 1, bought(lottery.BuyScratch()), "cleanup does not reuse ticket numbers");
+        Console.WriteLine("PASS settled-ticket cleanup, preserved active tickets and lifetime statistics after reload");
+    }
+
+    private static void bulkPurchaseAndPersistence() {
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = new LotteryStation(wallet.Transfer);
+        lottery.Reset(1990, 1);
+        eq(LotteryStation.Code.UNAVAILABLE, lottery.BuyBulk(LotteryStation.Kind.LOTTO, 1).code, "era gate");
+        lottery.Reset(ERA, 1);
+        eq(LotteryStation.Code.INVALID_QUANTITY, lottery.BuyBulk(LotteryStation.Kind.DRAW, 0).code, "reject zero");
+        foreach (LotteryStation.Kind kind in Enum.GetValues<LotteryStation.Kind>()) {
+            eq(LotteryStation.Code.INVALID_QUANTITY, lottery.BuyBulk(kind, 101).code, "reject oversized " + kind);
+        }
+        eq(0, wallet.calls, "validation leaves wallet untouched");
+        wallet.reject = true;
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.BuyBulk(LotteryStation.Kind.LOTTO, 100).code, "reject full debit");
+        eq(1, wallet.calls, "attempt whole purchase exactly once");
+        eq(-200L, wallet.lastDelta, "attempt exact debit");
+        eq(0, lottery.BatchCount(null), "failed debit creates no batch");
+        eq(0L, lottery.GetStatistics().purchased, "failed debit creates no tickets");
+        wallet.reject = false;
+        for (int i = 0; i < LotteryStation.MAX_TICKETS; i++) bought(lottery.BuyScratch());
+        long[] ids = new long[Enum.GetValues<LotteryStation.Kind>().Length];
+        foreach (LotteryStation.Kind kind in Enum.GetValues<LotteryStation.Kind>()) {
+            int calls = wallet.calls;
+            long id = bought(lottery.BuyBulk(kind, 100));
+            ids[(int)kind] = id;
+            eq(1 + LotteryStation.MAX_TICKETS + (int)kind * 100L, id, "ID ranges and rejection preserve sequence");
+            eq(calls + 1, wallet.calls, "one debit per order");
+            eq(-LotteryStation.Price(kind) * 100L, wallet.lastDelta, "full order price");
+            eq(1, lottery.BatchCount(kind), "kind batch count");
+            eq(100, lottery.GetBatch(id).quantity, "full batch count");
+            eq(50, lottery.BatchTickets(id, 0, 100).Count, "hard page bound");
+            eq(2, lottery.BatchTickets(id, 98, 10).Count, "full last page");
+            eq(id + 99, lottery.GetTicket(id + 99).id, "direct lookup at end of batch");
+            eq(0, lottery.BatchTickets(id, int.MaxValue, int.MaxValue).Count, "out-of-range page");
+            eq(kind == LotteryStation.Kind.SCRATCH ? 100 : 0, lottery.GetBatch(id).covered, "initial scratch status");
+            eq(kind == LotteryStation.Kind.SCRATCH ? 0 : 100, lottery.GetBatch(id).pending, "initial draw status");
+        }
+        eq(LotteryStation.MAX_TICKETS, lottery.Tickets().Count, "bulk leaves single binder intact");
+        eq(LotteryStation.Code.TICKET_LIMIT, lottery.BuyScratch().code, "single limit still enforced");
+        eq(600L, lottery.GetStatistics().purchased, "statistics count all tickets");
+        eq(100L, lottery.LottoStatistics().purchased, "lotto statistics count bulk");
+        eq(300L, lottery.GetScratchStatistics().purchased, "scratch statistics count singles and bulk");
+        eq(0, lottery.ClaimableBatchCount(), "nothing claimable before reveal or draw");
+        eq(ids[3], lottery.Batches(null, 0, 1)[0].id, "newest batch first");
+        long scratch = ids[0];
+        yes(lottery.Scratch(scratch + 99, 2).Ok(), "single scratch action accepts bulk ticket ID");
+        int[] partial = lottery.GetTicket(scratch + 99).ScratchCells();
+        yes(partial[2] > 0 && partial[1] == 0, "scratch reveals only requested cell");
+        int[] lottoFront = lottery.GetTicket(ids[3] + 99).FrontNumbers();
+        int[] lottoBack = lottery.GetTicket(ids[3] + 99).BackNumbers();
+        lottery = reload(lottery, wallet, ERA, 1);
+        eq(4, lottery.BatchCount(null), "all four bulk orders reload with singles");
+        yes(Enumerable.SequenceEqual(partial, lottery.GetTicket(scratch + 99).ScratchCells()), "partial scratch remains covered");
+        yes(Enumerable.SequenceEqual(lottoFront, lottery.GetTicket(ids[3] + 99).FrontNumbers()), "lotto front picks survive reload");
+        yes(Enumerable.SequenceEqual(lottoBack, lottery.GetTicket(ids[3] + 99).BackNumbers()), "lotto back picks survive reload");
+        yes(lottery.ScratchBatch(scratch).Ok(), "reveal complete scratch batch");
+        eq(100L, lottery.GetScratchStatistics().finished, "all bulk scratch are finished");
+        lottery.Advance(8);
+        foreach (LotteryStation.Kind kind in Enum.GetValues<LotteryStation.Kind>()) {
+            long id = ids[(int)kind];
+            HashSet<string> selections = new();
+            foreach (LotteryStation.Ticket ticket in lottery.BatchTickets(id, 0, 50)) {
+                int[] picks = kind == LotteryStation.Kind.SCRATCH ? ticket.ScratchCells() : ticket.Numbers();
+                selections.Add(string.Join(",", picks) + string.Join(",", ticket.BackNumbers()));
+            }
+            yes(selections.Count > 1, "each ticket receives its own selection: " + kind);
+            LotteryStation.Batch before = lottery.GetBatch(id);
+            eq(100, before.winning + before.lost, "draw or reveal settles every ticket");
+            if (before.winning == 0) continue;
+            List<LotteryStation.Ticket> eligible = lottery.BatchClaimableTickets(id, before.winning - 1, 50);
+            eq(1, eligible.Count, "filtered page has exact winning count");
+            long winner = eligible[0].id;
+            bool singleClaim = before.winning > 1;
+            if (singleClaim) yes(lottery.Claim(winner).Ok(), "single claim action accepts bulk ticket ID");
+            LotteryStation.Batch remaining = lottery.GetBatch(id);
+            eq(before.winning - (singleClaim ? 1 : 0), remaining.winning, "single claim refreshes batch summary");
+            eq(before.claimable - (singleClaim ? eligible[0].prize : 0), remaining.claimable, "single claim subtracted from batch award");
+            int calls = wallet.calls;
+            wallet.reject = true;
+            eq(LotteryStation.Code.WALLET_REJECTED, lottery.ClaimBatch(id).code, "can reject aggregate reward");
+            eq(remaining.winning, lottery.GetBatch(id).winning, "rejection marks no ticket claimed");
+            wallet.reject = false;
+            yes(lottery.ClaimBatch(id).Ok(), "aggregate award can be retried");
+            eq(calls + 2, wallet.calls, "one credit attempt per redemption");
+            eq(remaining.claimable, wallet.lastDelta, "all remaining prizes are one credit");
+            eq(before.winning, lottery.GetBatch(id).claimed, "aggregate marks every winner claimed");
+        }
+        eq(0, lottery.ClaimableBatchCount(), "claimed batches leave redemption list");
+        eq(0, lottery.ClaimableBatches(0, 10).Count, "empty redemption page");
+        eq(wallet.cashDelta, lottery.GetStatistics().Net(), "net reconciles with wallet");
+        lottery = reload(lottery, wallet, ERA, 8);
+        eq(0L, lottery.GetBatch(scratch).claimable, "redeemed prizes stay claimed after reload");
+        LotteryStation.Statistics totals = lottery.GetStatistics();
+        eq(400, lottery.ClearSettledTickets(), "clear fully settled bulk orders");
+        lottery = reload(lottery, wallet, ERA, 8);
+        eq(0, lottery.BatchCount(null), "cleared bulk orders stay removed");
+        equalStatistics(totals, lottery.GetStatistics());
+        Console.WriteLine("PASS 100-ticket orders for all games, atomic wallet, paging, reload, aggregate redemption and archive");
+    }
+
+    private static void bulkCapacityAndExpiry() {
+        Wallet wallet = new Wallet();
+        string prefs;
+        prefs = historicalScratchBatches(10, 10000);
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        wallet.cashDelta = -500000;
+        long first = 1;
+        int calls = wallet.calls;
+        eq(LotteryStation.Code.TICKET_LIMIT, lottery.BuyBulk(LotteryStation.Kind.SCRATCH, 1).code, "capacity protects active batches");
+        eq(calls, wallet.calls, "capacity rejection leaves wallet untouched");
+        lottery = reload(lottery, wallet, ERA, 92);
+        eq(10000, lottery.GetBatch(first).expired, "covered bulk tickets expire on schedule");
+        eq(LotteryStation.Code.EXPIRED, lottery.ScratchBatch(first).code, "expired batch cannot be revealed");
+        wallet.reject = true;
+        eq(LotteryStation.Code.WALLET_REJECTED, lottery.BuyBulk(LotteryStation.Kind.SCRATCH, 1).code, "cannot charge for replacement");
+        eq(10, lottery.BatchCount(null), "wallet rejection does not evict expired orders");
+        wallet.reject = false;
+        eq(100001L, bought(lottery.BuyBulk(LotteryStation.Kind.SCRATCH, 1)), "capacity reuses space but not ticket IDs");
+        yes(lottery.GetBatch(first) == null && lottery.GetTicket(first) == null, "oldest expired order removed");
+        lottery = reload(lottery, wallet, ERA, 92);
+        eq(100001L, lottery.GetStatistics().purchased, "capacity eviction contributes to lifetime count");
+        eq(100001L, lottery.GetScratchStatistics().purchased, "eviction contributes to scratch history");
+        eq(wallet.cashDelta, lottery.GetStatistics().Net(), "bulk capacity eviction keeps accounting");
+        Console.WriteLine("PASS 100,000 retained bulk limit, expiry, rejected eviction and rolling archive");
+    }
+
+    private static string historicalScratchBatches(int count, int quantity) {
+        StringBuilder state = new StringBuilder().Append(ERA).Append(",1,").Append(SEED)
+                .Append(',').Append(count * quantity + 1)
+                .Append(",0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0");
+        // The save format packs six 3-bit symbols, opened-cell bits, and one claim bit.
+        long symbols = 4 | (4 << 3) | (4 << 6) | (1 << 9) | (2 << 12) | (3 << 15);
+        string coveredWinner = LotteryStation.Base32(symbols << 1);
+        for (int batch = 0; batch < count; batch++) {
+            state.Append("\nB,").Append(batch * quantity + 1).Append(",SCRATCH,1,0,");
+            for (int ticket = 0; ticket < quantity; ticket++) {
+                if (ticket > 0) state.Append('.');
+                state.Append(coveredWinner);
+            }
+        }
+        return state.ToString();
+    }
+
+    private static void historicalBulkRoundTrip() {
+        string prefs;
+        prefs = historicalScratchBatches(1, 10000);
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 1);
+        eq(10000, lottery.GetBatch(1).quantity, "historical order size preserved");
+        eq(2, lottery.BatchTickets(1, 9998, 50).Count, "historical last page accessible");
+        yes(lottery.ScratchBatch(1).Ok(), "historical order can be fully revealed");
+        eq(5_000_000L, lottery.GetBatch(1).claimable, "all historical prizes are present");
+        yes(lottery.ClaimBatch(1).Ok(), "historical order can be fully redeemed");
+        eq(5_000_000L, wallet.cashDelta, "historical reward credited once");
+        eq(10001L, bought(lottery.BuyBulk(LotteryStation.Kind.SCRATCH, 1)), "new order follows historical IDs");
+        lottery = reload(lottery, wallet, ERA, 1);
+        eq(10000, lottery.GetBatch(1).claimed, "historical claimed tickets reload");
+        eq(1, lottery.GetBatch(10001).covered, "new order reloads beside historical order");
+        eq(LotteryStation.Code.ALREADY_CLAIMED, lottery.ClaimBatch(1).code, "no duplicate historical award");
+        prefs = historicalScratchBatches(1, 10001);
+        eq(0, reject(prefs).BatchCount(null), "historical cap rejects more than 10000 tickets");
+        Console.WriteLine("PASS saved 10,000-ticket order can be viewed, revealed, redeemed, and reloaded beside a new order");
+    }
+
+
+    private static void bulkCorruption() {
+        LotteryStation lottery = new LotteryStation(new Wallet().Transfer);
+        lottery.Reset(ERA, 1);
+        bought(lottery.BuyScratch());
+        bought(lottery.BuyBulk(LotteryStation.Kind.DRAW, 2));
+        string prefs;
+        prefs = lottery.SaveState();
+        string[] rows = prefs.Split('\n');
+        string[] fields = rows[2].Split(',', 6);
+        fields[1] = "1";
+        prefs = rows[0] + "\n" + rows[1] + "\n" + string.Join(",", fields);
+        lottery = reject(prefs);
+        eq(0L, lottery.GetStatistics().purchased, "overlapping single and bulk IDs reject the state");
+        fields[1] = "2";
+        fields[5] = "0.0";
+        prefs = rows[0] + "\n" + rows[1] + "\n" + string.Join(",", fields);
+        lottery = reject(prefs);
+        eq(0, lottery.BatchCount(null), "invalid packed choices reject the state");
+        eq(1L, bought(lottery.BuyScratch()), "damaged batch never leaves stale ticket IDs");
+        Console.WriteLine("PASS malformed bulk choices and overlapping ticket IDs rejected");
+    }
+
+    private static void bulkSortingAndCleanup() {
+        string lost = packedScratch("112233", 63, false);
+        string small = packedScratch("222145", 63, false);
+        string medium = packedScratch("333145", 63, false);
+        string large = packedScratch("444123", 63, false);
+        string claimed = packedScratch("444123", 63, true);
+        string hidden = packedScratch("444123", 1, false);
+        string prefs;
+        prefs = ERA + ",92," + SEED + ",13,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0\n"
+                + "1,SCRATCH,92,0,0,63,0,112233\n2,SCRATCH,1,0,0,1,0,444123\n"
+                + "B,3,SCRATCH,92,0," + lost + "." + large + "." + small + "." + lost + "\n"
+                + "B,7,SCRATCH,92,0," + medium + "\n"
+                + "B,8,SCRATCH,92,0," + claimed + "." + lost + "\n"
+                + "B,10,SCRATCH,1,0," + hidden + "\n"
+                + "B,11,DRAW,92,99,e\n"
+                + "B,12,SCRATCH,1,0," + large;
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 92);
+        eq(12L, lottery.Batches(null, 0, 1)[0].id, "default order newest first");
+        eq(3L, lottery.Batches(LotteryStation.Kind.SCRATCH, 0, 1, true)[0].id, "batch sort ranks total prize before paging");
+        eq(12L, lottery.Batches(null, 1, 1, true)[0].id, "tied totals keep newest batch first");
+        eq(8L, lottery.Batches(null, 2, 1, true)[0].id, "claimed amounts contribute to batch ordering");
+        eq(3L, lottery.ClaimableBatches(0, 1, true)[0].id, "redemption ranks by claimable amount");
+        eq(7L, lottery.ClaimableBatches(1, 1, true)[0].id, "redemption sort excludes claimed and expired");
+        eq(4L, lottery.BatchTickets(3, null, 0, 1, true)[0].id, "global ticket sort first prize");
+        eq(5L, lottery.BatchTickets(3, null, 1, 1, true)[0].id, "global ticket sort second prize");
+        eq(3L, lottery.BatchTickets(3, null, 2, 1, true)[0].id, "tied tickets keep ticket order");
+        eq(5L, lottery.BatchClaimableTickets(3, 1, 1, true)[0].id, "filtered offset counts only winners");
+        eq(0, lottery.BatchClaimableTickets(3, 2, 1, true).Count, "filtered page excludes losses");
+        eq(515L, lottery.GetBatch(3).totalPrize, "batch total prize");
+        eq("500,15,0", string.Join(",", lottery.BatchPrizeCounts(3).Keys), "batch histogram highest amount first");
+        eq(2L, lottery.BatchPrizeCounts(3)[0L], "batch histogram counts every revealed loss");
+        eq(4L, lottery.PrizeCounts()[0L], "retained histogram combines singles and batches and excludes hidden losses");
+        eq(3L, lottery.PrizeCounts()[500L], "known wins include claimable, claimed, and expired");
+        yes(lottery.BatchPrizeCounts(10).Count == 0, "expired covered scratch excluded");
+        yes(lottery.BatchPrizeCounts(11).Count == 0, "pending draw excluded");
+        eq(3, lottery.ClearableBatchCount(), "fully settled and expired batches are recognized");
+        yes(lottery.CanClearBatch(10) && lottery.CanClearBatch(12), "expired batches can be cleared from their details");
+        yes(!lottery.CanClearBatch(3) && !lottery.ClearSettledBatch(3), "live winners protected from detail clear");
+        yes(lottery.ClearSettledBatch(8), "detail cleanup clears a single settled batch");
+        yes(!lottery.ClearSettledBatch(8), "cannot clear the same batch twice");
+        eq(LotteryStation.Status.LOST, lottery.GetTicket(1).status, "orders-only cleanup preserves singles");
+        eq(2L, lottery.PrizeCounts()[500L], "archived awards excluded from retained histogram");
+        yes(lottery.BatchPrizeCounts(8).Count == 0, "removed batch has no histogram");
+        yes(lottery.Claim(4).Ok(), "claim highest winner in order");
+        eq(7L, lottery.ClaimableBatches(0, 1, true)[0].id, "redemption order follows remaining amount");
+        eq(3L, lottery.Batches(null, 0, 1, true)[0].id, "received prize still counts toward total");
+        yes(lottery.ClaimBatch(3).Ok(), "claim smaller award");
+        eq(3, lottery.ClearableBatchCount(), "partially won batch becomes clearable after claim");
+        LotteryStation.Statistics totals = lottery.GetStatistics();
+        eq(3, lottery.ClearSettledBatches(), "remove newly clearable and expired batches, counted as orders");
+        lottery = reload(lottery, wallet, ERA, 92);
+        equalStatistics(totals, lottery.GetStatistics());
+        eq(0, lottery.ClearableBatchCount(), "pending and unclaimed batches retained");
+        eq(2, lottery.BatchCount(null), "only settled orders removed");
+        eq(1L, lottery.PrizeCounts()[0L], "remaining loss belongs to single ticket");
+        Console.WriteLine("PASS cross-page prize sorting, retained histograms, and settled-batch-only cleanup");
+    }
+
+    private static void claimAllMixedTickets() {
+        string prefs;
+        prefs = ERA + ",8," + SEED + ",1";
+        int[] winning = LoadState(prefs, new Wallet(), ERA, 8).LatestDigitDraw().Numbers();
+        int digit = winning[0] * 100 + winning[1] * 10 + winning[2];
+        string winningDigit = LotteryStation.Base32(digit * 2L);
+        string losingDigit = LotteryStation.Base32((digit / 10 * 10L + (winning[2] + 1) % 10) * 2);
+        string win = packedScratch("222145", 63, false);
+        string covered = packedScratch("444123", 0, false);
+        prefs = ERA + ",92," + SEED + ",10,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0\n"
+                + "1,SCRATCH,92,0,0,63,0,444123\n2,SCRATCH,1,0,0,63,0,444123\n"
+                + "3,SCRATCH,92,0,0,63,1,444123\n4,DIGIT,92,99," + digit + ",0,0,\n"
+                + "B,5,DIGIT,1,8," + winningDigit + "." + losingDigit + "\n"
+                + "B,7,SCRATCH,92,0," + win + "." + covered + "\n"
+                + "B,9,SCRATCH,1,0," + win;
+        Wallet wallet = new Wallet();
+        LotteryStation lottery = LoadState(prefs, wallet, ERA, 92);
+        eq(1715L, lottery.GetStatistics().claimable, "claim-all fixture includes winning single and two batches");
+        wallet.reject = true;
+        LotteryStation.Result failed = lottery.ClaimAll();
+        eq(LotteryStation.Code.WALLET_REJECTED, failed.code, "rejected aggregate credit");
+        eq(0, failed.claimedCount, "failed aggregate reports zero claimed");
+        eq(0L, failed.payout, "failed aggregate reports zero paid");
+        eq(1, wallet.calls, "one failed transfer");
+        eq(1715L, wallet.lastDelta, "attempted full credit");
+        eq(0L, wallet.cashDelta, "failed transfer leaves cash alone");
+        eq(1715L, lottery.GetStatistics().claimable, "all winners stay redeemable on rejection");
+        wallet.reject = false;
+        LotteryStation.Result paid = lottery.ClaimAll();
+        yes(paid.Ok(), "retry claims all winners");
+        eq(0L, paid.ticketId, "aggregate has no ticket ID");
+        eq(3, paid.claimedCount, "aggregate counts singles and batch winners");
+        eq(1715L, paid.payout, "aggregate reports total payout");
+        eq(2, wallet.calls, "one successful transfer");
+        eq(1715L, wallet.cashDelta, "single wallet credit");
+        lottery = reload(lottery, wallet, ERA, 92);
+        foreach (long id in new long[]{1, 3, 5, 7}) eq(LotteryStation.Status.CLAIMED, lottery.GetTicket(id).status, "claimed state persisted");
+        eq(LotteryStation.Status.LOST, lottery.GetTicket(6).status, "losing draw stays lost");
+        eq(LotteryStation.Status.PENDING, lottery.GetTicket(4).status, "pending draw stays pending");
+        eq(LotteryStation.Status.SEALED, lottery.GetTicket(8).status, "covered scratch stays covered");
+        eq(LotteryStation.Status.EXPIRED, lottery.GetTicket(2).status, "expired single stays expired");
+        eq(LotteryStation.Status.EXPIRED, lottery.GetTicket(9).status, "expired batch ticket stays expired");
+        eq(LotteryStation.Code.NO_PRIZE, lottery.ClaimAll().code, "reload cannot pay twice");
+        eq(2, wallet.calls, "no wallet contact when nothing is claimable");
+        Console.WriteLine("PASS one-click redemption for mixed singles and batches, wallet rejection/retry, and reload");
+    }
+
+    private static void newlyRevealedPrizes() {
+        string prefs;
+        string coveredLarge = packedScratch("444123", 0, false);
+        string coveredSmall = packedScratch("222145", 0, false);
+        string coveredLoss = packedScratch("112233", 0, false);
+        prefs = ERA + ",1," + SEED + ",5,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0\n"
+                + "B,1,SCRATCH,1,0," + coveredLarge + "." + coveredSmall + "." + coveredSmall + "." + coveredLoss;
+        LotteryStation lottery = LoadState(prefs, new Wallet(), ERA, 1);
+        for (int cell = 0; cell < LotteryStation.SCRATCH_CELLS - 1; cell++) {
+            LotteryStation.Result partial = lottery.Scratch(1, cell);
+            yes(partial.Ok(), "partial scratch succeeds");
+            eq(0L, partial.revealedPrize, "partial scratch reveals no prize");
+        }
+        eq(500L, lottery.Scratch(1, LotteryStation.SCRATCH_CELLS - 1).revealedPrize, "last cell reports the prize");
+        eq(15L, lottery.Scratch(2).revealedPrize, "single-ticket reveal-all reports the prize");
+        eq(15L, lottery.ScratchBatch(1).revealedPrize, "batch reveal ignores already revealed prizes and losses");
+        LotteryStation.Result repeated = lottery.ScratchBatch(1);
+        eq(LotteryStation.Code.ALREADY_SCRATCHED, repeated.code, "batch reveal cannot repeat");
+        eq(0L, repeated.revealedPrize, "repeated reveal reports no prize");
+        LotteryStation.Result redeemed = lottery.Claim(1);
+        yes(redeemed.Ok(), "the revealed prize can be redeemed");
+        eq(0L, redeemed.revealedPrize, "redemption reports no newly revealed prize");
+    }
+
+    private static void largestPrizeAcrossDrawBatches() {
+        string prefs;
+        prefs = ERA + ",1," + SEED + ",1";
+        LotteryStation reference = LoadState(prefs, new Wallet(), ERA, 8);
+        int oldJackpot = digitSelection(reference.LatestDigitDraw().Numbers());
+        reference.Advance(15);
+        int[] winning = reference.LatestDigitDraw().Numbers();
+        int jackpot = digitSelection(winning);
+        int pair = ((winning[0] + 1) % 10) * 100 + jackpot % 100;
+        int single = winning[0] * 100 + ((winning[1] + 1) % 10) * 10 + winning[2];
+        int loss = jackpot / 10 * 10 + (winning[2] + 1) % 10;
+        prefs = ERA + ",8," + SEED + ",8,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0\n"
+                + "1,DIGIT,8,15," + pair + ",0,0,\n"
+                + "B,2,DIGIT,1,8," + LotteryStation.Base32(oldJackpot * 2L) + "\n"
+                + "B,3,DIGIT,8,15," + LotteryStation.Base32(single * 2L) + "." + LotteryStation.Base32(loss * 2L) + "\n"
+                + "B,5,DIGIT,8,15," + LotteryStation.Base32(jackpot * 2L) + "\n"
+                + "B,6,DIGIT,8,15," + LotteryStation.Base32(pair * 2L) + "." + LotteryStation.Base32(pair * 2L);
+        LotteryStation lottery = LoadState(prefs, new Wallet(), ERA, 8);
+        eq(1200L, lottery.GetTicket(2).prize, "fixture has a previous-round jackpot");
+        lottery.Advance(14);
+        eq(0L, lottery.LargestDrawPrizeSince(8), "old jackpot does not cue before the next draw");
+        lottery.Advance(16);
+        eq(1200L, lottery.LargestDrawPrizeSince(14), "one rollover uses the highest individual prize across batches");
+        eq(0L, lottery.LargestDrawPrizeSince(16), "same-day updates have no draw prize");
+        lottery.Advance(22);
+        eq(0L, lottery.LargestDrawPrizeSince(16), "later rounds without new tickets remain silent");
+    }
+
+    private static int digitSelection(int[] digits) {
+        return digits[0] * 100 + digits[1] * 10 + digits[2];
+    }
+
+    private static string packedScratch(string symbols, int opened, bool claimed) {
+        long packed = (long) opened << 18;
+        for (int cell = 0; cell < symbols.Length; cell++) {
+            packed |= (long) (symbols[cell] - '0') << (3 * cell);
+        }
+        return LotteryStation.Base32((packed << 1) | (claimed ? 1 : 0));
+    }
+
+    private static void equalStatistics(LotteryStation.Statistics expected, LotteryStation.Statistics actual) {
+        eq(expected.purchased, actual.purchased, "purchased total retained");
+        eq(expected.spent, actual.spent, "spent total retained");
+        eq(expected.received, actual.received, "received total retained");
+        eq(expected.claimable, actual.claimable, "claimable total retained");
+        eq(expected.complete, actual.complete, "archive completeness retained");
+    }
+
+    private static long bought(LotteryStation.Result result) {
+        eq(LotteryStation.Code.OK, result.code, "purchase succeeds");
+        return result.ticketId;
+    }
+
+    private static LotteryStation reload(LotteryStation s, Wallet wallet, int year, int day) =>
+        LotteryStation.ParseJson(s.SaveJson(), wallet.Transfer, year, day);
+    private static LotteryStation LoadState(string state, Wallet wallet, int year, int day) =>
+        LotteryStation.ParseJson(JsonSerializer.Serialize(new {version = 1, state}), wallet.Transfer, year, day);
+    private static LotteryStation reject(string state) {
+        var wallet = new Wallet();
+        try { LoadState(state, wallet, ERA, 1); }
+        catch (FormatException) { eq(0, wallet.calls, "read never touches ledger"); return new LotteryStation(wallet.Transfer); }
+        throw new Exception("Accepted corrupt state");
+    }
+    private sealed class Wallet {
+        internal long cashDelta, lastDelta;
+        internal int calls;
+        internal bool reject;
+        internal bool Transfer(long delta, string _) {
+            calls++; lastDelta = delta;
+            if (reject) return false;
+            cashDelta += delta;
+            return true;
+        }
+    }
+    private static void yes(bool pass, string message) { if (!pass) throw new Exception(message); }
+    private static void eq<T>(T expected, T actual, string message) {
+        if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{message}: expected {expected}, got {actual}");
+    }
+}

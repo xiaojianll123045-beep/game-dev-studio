@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+internal readonly record struct ExchangeText(string Zh, string En);
+internal readonly record struct ExchangeLevel(int Price, int Shares);
+internal sealed record ExchangeStory(int Day, int Sector, int Issuer, int Bps, int Sessions, ExchangeText Headline);
+internal interface IExchangeWallet
+{
+    long Available { get; }
+    bool Spend(long yuan);
+    void Credit(long yuan);
+}
+
+// All prices are fen. One lot is 100 shares, so its gross value is an exact number of yuan.
+internal sealed partial class ExchangeModel
+{
+    internal const int Lot = 100, MaxOrder = 20_000, MaxPrice = 1_000_000;
+    internal static readonly ExchangeIssuer[] Stocks = ExchangeCatalog.Stocks;
+    internal readonly IExchangeWallet Wallet;
+    internal ExchangeState S { get; private set; }
+    internal int Day => S.Day;
+    internal bool Open => Weekday(Day);
+    internal static bool Weekday(int day) => (day - 1) % 7 < 5;
+    private static int NextOpen(int day) { while (!Weekday(day)) day++; return day; }
+    internal static long Up(long n, long divisor) => (n + divisor - 1) / divisor;
+    internal static long Gross(int shares, int cents) => (long)shares * cents / 100;
+    internal static long Fee(bool buy, long gross) => gross == 0 ? 0 : Math.Max(5, Up(gross * 3, 10000)) + (buy ? 0 : Up(gross * 5, 10000));
+    internal static bool ValidSize(int shares) => shares is >= Lot and <= MaxOrder && shares % Lot == 0;
+    internal static bool ValidId(int id) => (uint)id < Stocks.Length;
+    internal static ExchangeText ErrorCash => new("工作室资金不足。", "Insufficient studio cash.");
+    internal static ExchangeText ErrorSize => new("每单须为 100 至 20,000 股的整手。", "Enter 100–20,000 shares in lots of 100.");
+    internal static ExchangeText ErrorBook => new("该价位可用盘口深度不足。", "Insufficient depth at that price.");
+    internal static ExchangeText ErrorSession => new("休市、停牌或退市，当前无法交易。", "Trading is closed for this security.");
+    internal static ExchangeText ErrorHold => new("可卖股数不足，当日买入与委托冻结的股份不可卖。", "Insufficient sellable shares after T+1 and order locks.");
+    internal static ExchangeText Done => new("已办理。", "Completed.");
+    internal ExchangeModel(IExchangeWallet wallet, int day = 1, int seed = 1)
+    {
+        Wallet = wallet;
+        S = new ExchangeState { Day = Math.Max(1, day), Seed = seed };
+        for (int id = 0; id < Stocks.Length; id++) S.Bars[id] = new ExchangeBar { Close = Stocks[id].Issue };
+        // Opening an old slot initializes a short quote history without replaying financial transfers.
+        int through = S.Day;
+        for (S.Day = Math.Max(1, through - 7); S.Day <= through; S.Day++) Publish();
+        S.Day = through;
+    }
+    internal int Mix(int day, int lane)
+    {
+        uint x = unchecked((uint)(S.Seed ^ day * 0x45d9f3b ^ lane * 0x19660d));
+        x = unchecked((x ^ x >> 16) * 0x7feb352d);
+        x = unchecked((x ^ x >> 15) * 0x846ca68b);
+        return (int)((x ^ x >> 16) & int.MaxValue);
+    }
+    internal int HaltDay(int id) => id >= 96 ? int.MaxValue : NextOpen(Stocks[id].FirstDay + 230 + Mix(id, 56) % 150);
+    internal int ExitDay(int id) => id >= 96 || Mix(id, 56) % 7 != 0 ? int.MaxValue : NextOpen(Stocks[id].FirstDay + 520 + Mix(id, 56) % 650);
+    internal bool Tradable(int id) => ValidId(id) && Day >= Stocks[id].FirstDay && Day < ExitDay(id) && (Day < HaltDay(id) || Day - HaltDay(id) >= 5);
+    internal int Mark(int id) => Day >= ExitDay(id) ? Math.Max(1, S.Bars[id].Close / 2) : S.Bars[id].Close;
+    internal IEnumerable<ExchangeStory> News(int day)
+    {
+        int sector = Mix(day, 1) % 12;
+        bool up = Mix(day, 2) % 2 == 0;
+        yield return new(day, sector, -1, up ? 56 : -56, 2, new(
+            ExchangeCatalog.SectorsZh[sector] + (up ? "获渠道加单" : "渠道下调采购预算"),
+            ExchangeCatalog.SectorsEn[sector] + (up ? " distributors raise orders" : " buyers cut budgets")));
+        if (day % 10 == 0)
+        {
+            int policySector = Mix(day, 6) % 12;
+            bool relief = Mix(day, 7) % 2 == 0;
+            yield return new(day, policySector, -1, relief ? 68 : -68, 3, new(
+                ExchangeCatalog.SectorsZh[policySector] + (relief ? "获设备更新补贴" : "须满足新认证要求"),
+                ExchangeCatalog.SectorsEn[policySector] + (relief ? " qualifies for upgrade grants" : " faces new certification costs")));
+        }
+        if (day % 7 == 3)
+        {
+            bool easing = Mix(day, 8) % 2 == 0;
+            yield return new(day, -1, -1, easing ? 32 : -32, 1, new(
+                easing ? "信贷环境转松，市场融资成本回落" : "信贷趋紧，企业延后投资",
+                easing ? "Easier credit lowers funding costs across the market" : "Tighter credit delays investment across sectors"));
+        }
+        if (Mix(day, 3) % 3 == 0)
+        {
+            int id = Mix(day, 4) % 96;
+            if (day < Stocks[id].FirstDay || day >= ExitDay(id)) yield break;
+            bool win = Mix(day, 5) % 2 == 0;
+            yield return new(day, Stocks[id].Sector, id, win ? 78 : -78, 1, new(
+                Stocks[id].Zh + (win ? "签下年度合同" : "核心项目延期"), Stocks[id].En + (win ? " wins annual contract" : " delays key project")));
+        }
+    }
+    internal static (int start, int end) ImpactWindow(ExchangeStory n)
+    {
+        int start = NextOpen(n.Day + (n.Issuer >= 0 ? 1 : 0)), end = start;
+        for (int i = 1; i < n.Sessions; i++) end = NextOpen(end + 1);
+        return (start, end);
+    }
+    private void Publish()
+    {
+        var sectorMove = new int[12]; var issuerMove = new int[Stocks.Length];
+        for (int d = Math.Max(1, Day - 5); d <= Day; d++) foreach (var n in News(d))
+            {
+                var (start, end) = ImpactWindow(n);
+                if (Day < start || Day > end) continue;
+                if (n.Issuer >= 0) issuerMove[n.Issuer] += n.Bps;
+                else if (n.Sector >= 0) sectorMove[n.Sector] += n.Bps;
+                else for (int sector = 0; sector < sectorMove.Length; sector++) sectorMove[sector] += n.Bps;
+            }
+        for (int id = 0; id < Stocks.Length; id++)
+        {
+            var b = S.Bars[id]; var co = Stocks[id];
+            b.HourCache = null; b.AsksUsed = b.BidsUsed = b.Dividend = 0;
+            if (!Open || !Tradable(id)) continue;
+            b.Previous = b.Close;
+            // Quarterly ex-date: settle overnight positions before any new fills.
+            if (Day > 7 && (Day - 1) % 91 == 0) b.Dividend = Math.Min(b.Close / 10, co.Payout * Math.Max(1, b.Close / 100));
+            int reference = b.Previous - b.Dividend;
+            b.Lower = Math.Max(1, reference * 9 / 10); b.Upper = Math.Min(MaxPrice, (reference * 11 + 9) / 10);
+            int At(double bp) => Math.Clamp((int)Math.Round(reference * (1 + bp / 10000)), b.Lower, b.Upper);
+            b.NewsBps = sectorMove[co.Sector] + issuerMove[id] + (co.Sector == 1 ? S.StudioBps : 0);
+            int noise = Mix(Day, co.Salt) % 761 - 380;
+            double cycle = 130 * Math.Sin((Day + co.Sector * 7) / 15.0);
+            double drift = Math.Clamp((co.Issue - (double)reference) / reference * 150, -200, 200);
+            b.Open = At(noise / 4 + b.NewsBps / 2);
+            b.Close = At(noise + cycle + drift + b.NewsBps);
+            b.High = Math.Min(b.Upper, Math.Max(b.Open, b.Close) + Math.Max(1, reference / 150));
+            b.Low = Math.Max(b.Lower, Math.Min(b.Open, b.Close) - Math.Max(1, reference / 170));
+            b.Volume = (100 + Mix(Day, co.Salt + 1) % 280) * 6500;
+            b.Date = Day;
+            if (b.History.Count == MaxHistory) b.History.RemoveAt(0);
+            b.History.Add(b.Print());
+        }
+    }
+    // Five stable price slots, with 2:3:4:5:6 weights as in StockDepth.ladder.
+    internal List<ExchangeLevel> Book(int id, bool asks, bool auction = false)
+    {
+        var levels = new List<ExchangeLevel>(5);
+        if (!Open || !Tradable(id)) return levels;
+        var b = S.Bars[id]; var session = Session(id, auction); int center = auction ? session.Open : session.Close;
+        int edge = asks ? b.Upper : b.Lower;
+        if (center == edge) return levels;
+        int tick = Math.Max(1, center / 1250), sign = asks ? 1 : -1;
+        int first = Math.Clamp(center + (auction ? -2 : 1) * sign * tick, b.Lower, b.Upper);
+        int lots = session.Volume / 6500, count = Math.Min(Math.Min(5, lots), 1 + Math.Abs(edge - first) / tick);
+        int weights = count * (count + 3) / 2, assigned = 0;
+        int used = auction ? 0 : asks ? b.AsksUsed : b.BidsUsed;
+        for (int i = 0; i < count; i++)
+        {
+            int qty = i == count - 1 ? lots - assigned : 1 + (lots - count) * (2 + i) / weights;
+            assigned += qty;
+            int available = Math.Max(0, qty * Lot - used);
+            used = Math.Max(0, used - qty * Lot);
+            levels.Add(new(first + i * sign * tick, available));
+        }
+        return levels;
+    }
+    internal List<ExchangeLevel> Preview(int id, bool buy, int qty, int limit = 0)
+    {
+        var fills = new List<ExchangeLevel>();
+        foreach (var l in Book(id, buy))
+        {
+            if (qty <= 0 || (limit > 0 && (buy ? l.Price > limit : l.Price < limit))) break;
+            int n = Math.Min(qty, l.Shares);
+            if (n > 0) { fills.Add(new(l.Price, n)); qty -= n; }
+        }
+        return fills;
+    }
+    private void Consume(int id, bool buy, int n) { if (buy) S.Bars[id].AsksUsed += n; else S.Bars[id].BidsUsed += n; }
+    internal void Log(string zh, string en)
+    {
+        if (S.Log.Count == 512) S.Log.RemoveAt(0);
+        S.Log.Add(new ExchangeText($"D{Day}  {zh}", $"D{Day}  {en}"));
+    }
+    internal void Advance(int to, int studioBps = 0)
+    {
+        while (Day < to)
+        {
+            S.Day++; S.LegacyDailyDepth = false; S.StudioBps = Math.Clamp(studioBps, -100, 100);
+            // Friday purchases remain unsettled throughout the weekend.
+            if (Open)
+                foreach (var h in S.Spot.Values.Concat(S.Long.Values)) h.Today = 0;
+            // Borrow cost uses the last mark, including closed days.
+            AccrueRisk();
+            Publish();
+            CorporateEvents();
+            MatchPending();
+            CheckRisk();
+            AdvanceHoldings();
+        }
+    }
+}
+internal sealed class ExchangeBar
+{
+    public int Date, Open, High, Low, Close, Previous, Lower, Upper, Dividend, Volume, NewsBps, AsksUsed, BidsUsed;
+    public List<ExchangeCandle> History = new();
+    internal ExchangeCandle[] HourCache;
+    internal ExchangeCandle Print() => new(Date, -1, Open, High, Low, Close, Volume);
+}
+internal sealed class ExchangePosition { public int Shares, Today; public long Cost; }
+internal sealed class ExchangeOrder
+{
+    public long Id, FilledGross, Escrow;
+    public int Issuer, Qty, Remaining, Limit; public bool Buy;
+}
+internal sealed class ExchangeState
+{
+    public int Day, Seed, CallDay, StudioBps;
+    public bool LegacyDailyDepth;
+    public long NextId = 1, Realized, Dividends, MarginCash, Principal, InterestUnits, ShortDebt;
+    public ExchangeBar[] Bars = new ExchangeBar[ExchangeModel.Stocks.Length];
+    public Dictionary<int, ExchangePosition> Spot = new(), Long = new();
+    public Dictionary<int, ExchangeLoan> Shorts = new();
+    public List<ExchangeOrder> Orders = new();
+    public Dictionary<int, ExchangeStake> Stakes = new();
+    public ExchangeOffer Offer;
+    public List<ExchangeText> Log = new();
+}
+

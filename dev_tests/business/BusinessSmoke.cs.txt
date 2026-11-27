@@ -1,0 +1,124 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+
+// Runs only in run.ps1 -Business's isolated project and user directory.
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int n) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+    private static object Invoke(GameManager gm, string name, params object[] values) => typeof(GameManager)
+        .GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance, null, values.Select(v => v.GetType()).ToArray(), null).Invoke(gm, values);
+    private static Button Find(Node node, string text) => node.FindChildren("*", "Button", true, false).OfType<Button>()
+        .Last(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text);
+    private static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+    private static JsonObject State(GameManager gm) => JsonNode.Parse((string)Invoke(gm, "BuildSaveJson")).AsObject();
+    private static int Settled(GameManager gm) => State(gm)["business"]["throughDay"].GetValue<int>();
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Fixture uses player data");
+            await Frames(5);
+            Press(Find(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
+            await Frames(8);
+            var gm = (GameManager)GetTree().CurrentScene;
+            Press(Find(gm, "▶ " + Loc.Tr("founder.start")));
+            gm.Paused = true;
+            await Frames(3);
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            gm.CloseAll();
+            await Frames(2);
+            for (int language = 0; language < 2; language++)
+            {
+                Loc.SetLang(language);
+                Press(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub"));
+                await Frames(2);
+                foreach (string page in language == 0 ? new[] { "软件工作台", "证券交易所", "彩票销售站" } : new[] { "Software studio", "Stock exchange", "Lottery counter" })
+                {
+                    Press(Find(gm.UiLayer, page));
+                    await Frames(2);
+                    var panel = gm.UiLayer.GetChildren().OfType<DragPanel>().Last();
+                    Check(panel.FindChildren("*", "ScrollContainer", true, false).Count > 0, "Empty desk: " + page);
+                }
+                gm.CloseAll(); await Frames(2);
+            }
+            Invoke(gm, "ShowVoiceDesk");
+            await Frames(2);
+            var name = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(l => l.PlaceholderText == "New voice bank name");
+            name.Text = "First light";
+            name.EmitSignal(LineEdit.SignalName.TextChanged, name.Text);
+            float startCash = gm.ResMgr.Money;
+            Press(Find(gm.UiLayer, "Pay and start recording"));
+            Check(startCash - gm.ResMgr.Money == 1950, "Recording charged the wrong amount");
+            await Frames(3);
+            int before = Settled(gm);
+            await Frames(60);
+            Check(Settled(gm) == before, "Time advanced while paused");
+            gm.Paused = false;
+            Invoke(gm, "AdvanceStudioTime", 8.01f / 30f);
+            gm.Paused = true;
+            Check(Settled(gm) == before + 8, "Skipped or duplicated a day");
+            Press(Find(gm.UiLayer, "Publish voice bank"));
+            int units() => State(gm)["business"]["voice"]["Releases"][0]["Licenses"].GetValue<int>();
+            Check(units() == 0, "Sales credited on release day");
+            gm.Paused = false;
+            Invoke(gm, "AdvanceStudioTime", 1f / 30f);
+            gm.Paused = true;
+            Check(units() > 0 && gm.ResMgr.Money > startCash - 1950, "No next-day license income");
+            string slot = "user://business-regression.json";
+            Check((bool)Invoke(gm, "SaveGame", slot), "Could not save a live business");
+            var beforeLoad = State(gm)["business"].DeepClone();
+            float savedCash = gm.ResMgr.Money;
+            Check((bool)Invoke(gm, "LoadGame", slot), "Could not reload a live business");
+            Check(JsonNode.DeepEquals(beforeLoad, State(gm)["business"]) && savedCash == gm.ResMgr.Money, "Reload replayed a settlement or changed business state");
+            int elapsed = Settled(gm);
+            gm.Paused = false;
+            Invoke(gm, "AdvanceStudioTime", 1.05f);
+            gm.Paused = true;
+            Check(gm.GameMonth == 1 && Settled(gm) == elapsed + 31, "Crossing month-end lost partial days");
+            var legacy = State(gm);
+            legacy.Remove("business");
+            System.IO.File.WriteAllText(ProjectSettings.GlobalizePath(slot), legacy.ToJsonString());
+            float oldCash = gm.ResMgr.Money;
+            Check((bool)Invoke(gm, "LoadGame", slot), "Old save did not load");
+            Check(State(gm)["business"]["voice"]["Releases"].AsArray().Count == 0 && gm.ResMgr.Money == oldCash &&
+                Settled(gm) == gm.GameMonth * 30 + (int)(30 * gm.MonthProgress), "Old save replays history or leaks the last slot");
+            // Use a real work order and the release shelf, including the parent's funding and clock.
+            gm.Paused = true;
+            Invoke(gm, "ShowSideOrder");
+            await Frames(2);
+            var sideName = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(l => l.PlaceholderText == "Product name");
+            sideName.Text = "Team planner";
+            sideName.EmitSignal(LineEdit.SignalName.TextChanged, sideName.Text);
+            float beforeMaterials = gm.ResMgr.Money;
+            Press(Find(gm.UiLayer, "Schedule work order"));
+            Check(beforeMaterials - gm.ResMgr.Money == 2025, "Incorrect material cost");
+            await Frames(2);
+            Press(Find(gm.UiLayer, "Pause and free allocations"));
+            gm.Paused = false;
+            Invoke(gm, "AdvanceStudioTime", 2f/30f);
+            gm.Paused = true;
+            Check(State(gm)["business"]["teams"]["Jobs"][0]["Done"].GetValue<double>() == 0, "Paused team kept working");
+            await Frames(2);
+            Press(Find(gm.UiLayer, "Resume development"));
+            gm.Paused = false;
+            Invoke(gm, "AdvanceStudioTime", .75f);
+            gm.Paused = true;
+            Check(State(gm)["business"]["teams"]["Shelf"].AsArray().Count == 1, "Team did not deliver to shelf");
+            Check((bool)Invoke(gm, "SaveGame", slot) && (bool)Invoke(gm, "LoadGame", slot), "Staged team product was not saved");
+            Invoke(gm, "ShowSideSoftwareDesk"); await Frames(2);
+            Press(Find(gm.UiLayer, "Release shelf · Team planner"));
+            Check(State(gm)["business"]["software"]["Current"]["Name"].GetValue<string>() == "Team planner" &&
+                State(gm)["business"]["teams"]["Shelf"].AsArray().Count == 0, "Staged product duplicated or lost during handover");
+            foreach (var audio in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) audio.Stop();
+            OS.DelayMsec(200); await Frames(2);
+            GD.Print("BUSINESS PASS"); GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PushError("BUSINESS FAIL " + ex); GetTree().Quit(1); }
+    }
+}

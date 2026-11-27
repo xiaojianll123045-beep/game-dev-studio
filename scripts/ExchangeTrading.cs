@@ -1,0 +1,175 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+internal sealed partial class ExchangeModel
+{
+    internal int Sellable(int id) => S.Spot.TryGetValue(id, out var h) ? h.Shares - h.Today - S.Orders.Where(o => o.Issuer == id && !o.Buy).Sum(o => o.Remaining) : 0;
+    internal static long Reserve(int remaining, int limit, long prior)
+    {
+        long gross = Gross(remaining, limit);
+        return gross + Fee(true, prior + gross) - Fee(true, prior);
+    }
+    internal static long FillGross(IEnumerable<ExchangeLevel> fills) => fills.Sum(l => Gross(l.Shares, l.Price));
+    internal ExchangeText Submit(int id, bool buy, int qty, int limit)
+    {
+        if (!Open || !Tradable(id)) return ErrorSession;
+        if (!ValidSize(qty)) return ErrorSize;
+        var b = S.Bars[id];
+        if (limit != 0 && (limit < b.Lower || limit > b.Upper)) return new("限价超出今日涨跌停范围。", "Limit is outside today’s price band.");
+        if (!buy && qty > Sellable(id)) return ErrorHold;
+        if (buy && (S.Spot.GetValueOrDefault(id)?.Shares ?? 0) + S.Orders.Where(o => o.Buy && o.Issuer == id).Sum(o => o.Remaining) + qty > 5_000_000)
+            return new("超过单只持仓上限。", "Position limit exceeded.");
+        var fills = Preview(id, buy, qty, limit);
+        int filled = fills.Sum(l => l.Shares);
+        bool market = limit == 0;
+        if (market && filled == 0) return ErrorBook;
+        if (!market && filled < qty && S.Orders.Count >= 64) return new("在途委托已满。", "Open order limit reached.");
+        long gross = FillGross(fills);
+        long escrow = !buy ? 0 : market ? gross + Fee(true, gross) : Reserve(qty, limit, 0);
+        if (escrow > 0 && !Wallet.Spend(escrow)) return ErrorCash;
+        var o = new ExchangeOrder { Id = S.NextId++, Issuer = id, Qty = qty, Remaining = qty, Buy = buy, Limit = limit, Escrow = escrow };
+        foreach (var l in fills) Settle(o, l, false);
+        if (!market && o.Remaining > 0) S.Orders.Add(o);
+        string zh = filled == qty ? "全部成交" : market ? "余量已撤销" : "余量挂单";
+        string en = filled == qty ? "filled" : market ? "remainder cancelled" : "remainder resting";
+        return new($"#{o.Id} 成交 {filled}/{qty} 股，{zh}。", $"#{o.Id} {filled}/{qty} shares executed, {en}.");
+    }
+    private static ExchangePosition AddPosition(Dictionary<int, ExchangePosition> holdings, int id, int shares, long cost)
+    {
+        if (!holdings.TryGetValue(id, out var h)) holdings[id] = h = new();
+        h.Shares += shares; h.Today += shares; h.Cost += cost;
+        return h;
+    }
+    private static long RemovePosition(Dictionary<int, ExchangePosition> holdings, int id, int shares)
+    {
+        var h = holdings[id]; long basis = h.Cost * shares / h.Shares;
+        h.Cost -= basis; h.Shares -= shares;
+        if (h.Shares == 0) holdings.Remove(id);
+        return basis;
+    }
+    private void Settle(ExchangeOrder o, ExchangeLevel fill, bool auction)
+    {
+        long gross = Gross(fill.Shares, fill.Price), prior = o.FilledGross;
+        o.FilledGross += gross; o.Remaining -= fill.Shares;
+        long fee = Fee(o.Buy, o.FilledGross) - Fee(o.Buy, prior);
+        if (!auction) Consume(o.Issuer, o.Buy, fill.Shares);
+        if (o.Buy)
+        {
+            long cost = gross + fee;
+            AddPosition(S.Spot, o.Issuer, fill.Shares, cost);
+            o.Escrow -= cost;
+            if (o.Limit > 0)
+            {
+                long keep = Reserve(o.Remaining, o.Limit, o.FilledGross);
+                if (o.Escrow > keep) Wallet.Credit(o.Escrow - keep);
+                o.Escrow = keep;
+            }
+        }
+        else
+        {
+            // Compute the change in cumulative net proceeds even for tiny gross values.
+            long net = NetSale(o.FilledGross) - NetSale(prior);
+            if (net > 0) Wallet.Credit(net);
+            S.Realized += net - RemovePosition(S.Spot, o.Issuer, fill.Shares);
+        }
+        string clock = auction ? "08:00" : $"{_sessionHour:00}:00";
+        string row = $"{clock} #{o.Id} {Stocks[o.Issuer].Code} {fill.Shares} × ¥{fill.Price / 100m:F2}";
+        Log($"{(o.Buy ? "买" : "卖")} {row} · 费用 ¥{fee}", $"{(o.Buy ? "Buy" : "Sell")} {row} · fee ¥{fee}");
+    }
+    private static long NetSale(long gross) => Math.Max(0, gross - Fee(false, gross));
+    internal ExchangeText Cancel(long id)
+    {
+        var o = S.Orders.Find(x => x.Id == id);
+        if (o == null) return new("委托已完成或已撤销。", "Order already filled or cancelled.");
+        S.Orders.Remove(o);
+        if (o.Escrow > 0) Wallet.Credit(o.Escrow);
+        Log($"撤销 #{id}，解冻 {o.Remaining} 股对应的资金或股份。", $"Cancelled #{id}, released reserve for {o.Remaining} shares.");
+        return Done;
+    }
+    private static bool Cross(bool buy, int limit, int price) => buy ? limit >= price : limit <= price;
+    private void MatchPending()
+    {
+        if (!Open) return;
+        foreach (var group in S.Orders.GroupBy(o => o.Issuer).ToArray())
+        {
+            if (!Tradable(group.Key)) continue;
+            var queue = group.OrderBy(o => !o.Buy).ThenBy(o => o.Buy ? -o.Limit : o.Limit).ThenBy(o => o.Id).ToArray();
+            MatchAuction(group.Key, queue);
+            // A business-day tick publishes a full session in order. The book exposed
+            // to new tickets is the unconsumed 15:00 book. It survives save/load.
+            for (int hour = FirstHour; hour <= LastHour; hour++)
+            {
+                _sessionHour = hour;
+                S.Bars[group.Key].AsksUsed = S.Bars[group.Key].BidsUsed = 0;
+                foreach (var o in queue.Where(o => o.Remaining > 0))
+                {
+                    foreach (var fill in Preview(o.Issuer, o.Buy, o.Remaining, o.Limit)) Settle(o, fill, false);
+                    if (o.Remaining == 0) S.Orders.Remove(o);
+                }
+            }
+            S.Orders.RemoveAll(o => o.Remaining == 0); // Fully allocated in the opening auction.
+        }
+    }
+    // Opening pool and continuous book are separate sessions. Only simulated participants may be counterparties.
+    private void MatchAuction(int id, ExchangeOrder[] orders)
+    {
+        var b = S.Bars[id]; var bids = Book(id, false, true); var asks = Book(id, true, true);
+        var prices = bids.Concat(asks).Select(l => l.Price).Concat(orders.Select(o => o.Limit)).Append(b.Open)
+            .Where(p => p >= b.Lower && p <= b.Upper).Distinct().OrderBy(p => p);
+        int price = b.Open, volume = 0, imbalance = int.MaxValue;
+        int Eligible(IEnumerable<ExchangeLevel> levels, bool buy, int p) => levels.Where(l => Cross(buy, l.Price, p)).Sum(l => l.Shares);
+        foreach (var p in prices)
+        {
+            int eb = Eligible(bids, true, p), ea = Eligible(asks, false, p);
+            int demand = eb + orders.Where(o => o.Buy && o.Limit >= p).Sum(o => o.Remaining);
+            int supply = ea + orders.Where(o => !o.Buy && o.Limit <= p).Sum(o => o.Remaining);
+            int v = Math.Min(Math.Min(demand, supply), eb + ea), diff = Math.Abs(demand - supply);
+            if (v > volume || (v == volume && (diff < imbalance || (diff == imbalance && Math.Abs(p - b.Open) < Math.Abs(price - b.Open)))))
+            {
+                price = p; volume = v; imbalance = diff;
+            }
+        }
+        foreach (bool buy in new[] { true, false })
+        {
+            int capacity = Eligible(buy ? asks : bids, !buy, price), left = volume, i = 0;
+            var levels = buy ? bids : asks;
+            foreach (var o in orders.Where(o => o.Buy == buy && Cross(buy, o.Limit, price)))
+            {
+                while (i < levels.Count && Cross(buy, levels[i].Price, o.Limit)) left -= levels[i++].Shares;
+                int n = Math.Min(capacity, Math.Min(left, o.Remaining));
+                if (n <= 0) break;
+                Settle(o, new(price, n), true); left -= n; capacity -= n;
+            }
+        }
+    }
+    private void CorporateEvents()
+    {
+        if (!Open) return;
+        for (int id = 0; id < Stocks.Length; id++)
+        {
+            if (Day == ExitDay(id))
+            {
+                foreach (var o in S.Orders.Where(o => o.Issuer == id).ToArray()) Cancel(o.Id);
+                int price = Mark(id);
+                if (S.Spot.Remove(id, out var spot))
+                {
+                    long cash = Gross(spot.Shares, price); Wallet.Credit(cash); S.Realized += cash - spot.Cost;
+                    Log($"{Stocks[id].Code} 退市清算 ¥{cash}", $"{Stocks[id].Code} delisting settlement ¥{cash}");
+                }
+                if (S.Long.Remove(id, out var h)) MarginProceeds(Gross(h.Shares, price));
+                if (S.Shorts.TryGetValue(id, out var loan)) CloseShort(id, loan.Shares, Gross(loan.Shares, price), "退市", "Delisted");
+                continue;
+            }
+            int div = S.Bars[id].Dividend;
+            if (div <= 0) continue;
+            if (S.Spot.TryGetValue(id, out var pos))
+            {
+                long cash = Gross(pos.Shares, div); Wallet.Credit(cash); S.Dividends += cash;
+                Log($"{Stocks[id].Code} 分红 ¥{cash}", $"{Stocks[id].Code} dividend ¥{cash}");
+            }
+            if (S.Long.TryGetValue(id, out var margin)) S.MarginCash += Gross(margin.Shares, div);
+            if (S.Shorts.TryGetValue(id, out var shorted)) ChargeShort(id, Gross(shorted.Shares, div), "股息补偿", "Dividend owed");
+        }
+    }
+}

@@ -1,0 +1,107 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using Godot;
+
+public partial class LotterySmoke : Node
+{
+    private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
+    public override async void _Ready()
+    {
+        try {
+            LotteryRegression.Run();
+            GlobalSettings.TutorialCompleted = true; GlobalSettings.NewGame = true;
+            GlobalSettings.LoadGame = false; GlobalSettings.AutoSaveEnabled = false;
+            var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Paused = true;
+            var cash = Services.ResourceManager;
+            const BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            var type = typeof(GameManager);
+            object Call(string name, params object[] args) => type.GetMethod(name,F).Invoke(game,args);
+            void SetDay(int day) {
+                if (day == 1) {
+                    type.GetField("_settledBusinessDays",F).SetValue(game,0);
+                    Call("ExchangeLoad", "");
+                } else Call("AdvanceBusinessThrough", day - 1);
+                game.MonthProgress = (day - 1) / 30f;
+            }
+            void Daily() => ((Action)type.GetField("_businessDaily",F).GetValue(game))?.Invoke();
+            LotteryStation Station() => (LotteryStation)type.GetField("_lottery",F).GetValue(game);
+            Panel Active() => (Panel)type.GetField("_businessPanel",F).GetValue(game);
+            Button Button(string text) => Active().FindChildren("*", "Button", true,false).OfType<Button>().First(b => b.Text == text && b.IsVisibleInTree());
+            void Press(string text) { var b = Button(text); Check(!b.Disabled,text + " disabled"); b.EmitSignal(BaseButton.SignalName.Pressed); }
+            LineEdit[] Inputs() => Active().FindChildren("*","LineEdit",true,false).OfType<LineEdit>().Where(e=>e.IsVisibleInTree()).ToArray();
+            string Save() => (string)Call("LotterySave");
+            void Restore(string json) { Call("ValidateLottery",json); Call("LotteryLoad",json); }
+            void Reject(string json) {
+                foreach (string fn in new[]{"ValidateLottery", "LotteryLoad"}) {
+                    try { Call(fn,json); } catch (TargetInvocationException e) when (e.InnerException is FormatException or JsonException or OverflowException) { continue; }
+                    throw new Exception(fn+" accepted corrupt input");
+                }
+            }
+            string Fixture(string state) => JsonSerializer.Serialize(new {version=1,state});
+            SetDay(1); Call("LotteryLoad", ""); Check(Station().Day == 1 && Station().Tickets().Count == 0,"empty init");
+            foreach (int lang in new[]{0,1}) {
+                Loc.CurrentLang = lang; bool en = lang == 1;
+                string T(string zh,string english) => en ? english : zh;
+                SetDay(1); Restore(Fixture("2025,1,42,1"));
+                cash.Money = 0; Call("ShowLotteryDesk"); Check(Button(T("购买一张 · ¥5","Buy one · ¥5")).Disabled,"insufficient cash");
+                cash.Money = 10000; cash.MonthlyExpense = cash.MonthlyIncome = 0; Daily();
+                Press(T("购买一张 · ¥5","Buy one · ¥5")); Press("1 · " + T("未刮开","Covered"));
+                Check(Station().GetTicket(1).ScratchCells().Count(x => x!=0) == 1,"one cell only");
+                Press(T("全部刮开","Reveal all cells")); Check(Station().GetTicket(1).ScratchCells().All(x=>x!=0),"whole card");
+                Press(T("三号签","Pick three")); Press(T("机选号码","Quick pick")); Press(T("购买一张 · ¥2","Buy one · ¥2"));
+                Press(T("尾号签","Lucky suffix"));
+                var oracle = LotteryStation.ParseJson(Fixture("2025,1,42,1"), null,2025,8);
+                Inputs()[0].Text = string.Concat(oracle.LatestDigitDraw().Numbers()); Press(T("购买一张 · ¥3","Buy one · ¥3"));
+                Press(T("体育大乐透","Sports Lotto")); var inputs = Inputs();
+                inputs[0].Text = "4 23 24 30 33"; inputs[1].Text = "4 10"; inputs[2].Text = "25";
+                SetDay(2); Daily(); Check(Inputs()[0] == inputs[0] && inputs[2].Text == "25", "daily update recreated number form");
+                Press(T("购买一张 · ¥2","Buy one · ¥2"));
+                Check(Station().GetTicket(4).status == LotteryStation.Status.PENDING && cash.Money == 9988 && cash.MonthlyExpense == 12, "four debits");
+                string pending = Save(); using (var doc = JsonDocument.Parse((string)Call("SaveBusiness"))) {
+                    Check(doc.RootElement.GetProperty("lottery").ValueKind == JsonValueKind.Object, "nested lottery object");
+                }
+                Call("ValidateLottery",pending); Check(pending == Save() && cash.Money == 9988,"validation side effects");
+                Reject("{}"); Reject(Fixture("2025,1,42,2\n1,DRAW,1,8,0,0,0,"));
+                Check(Save() == pending && cash.Money == 9988, "failed parse replaced live state");
+                Restore(pending); SetDay(8); Daily(); Press(T("领取奖金","Claim prize"));
+                Check(cash.Money == 1009988 && cash.MonthlyIncome == 1000000, "sports jackpot actual wallet");
+                string claimed = Save(); Restore(claimed); Check(Station().Claim(4).code == LotteryStation.Code.ALREADY_CLAIMED,"claimed replay");
+                Press(T("兑奖点","Claim counter")); Press(T("全部兑奖","Claim all"));
+                Check(Station().GetTicket(3).status == LotteryStation.Status.CLAIMED && cash.MonthlyIncome >= 1001200,"digit jackpot through claim counter");
+                // Fixed historical batch makes the wallet roundtrip independent of quick-pick randomness.
+                string packed = LotteryStation.Base32((4L | 4L<<3 | 4L<<6 | 1L<<9 | 2L<<12 | 3L<<15)<<1);
+                Restore(Fixture("2025,8,42,3,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0\nB,1,SCRATCH,8,0,"+packed+"."+packed));
+                Press(T("我的票","My tickets"));
+                var order = Active().FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text.StartsWith("#1 ")); order.EmitSignal(BaseButton.SignalName.Pressed);
+                float before = cash.Money; Press(T("揭晓整批","Reveal order")); Press(T("整批兑奖","Claim order"));
+                Check(cash.Money == before + 1000,"bulk wallet one credit");
+                Restore(Save()); Check(Station().ClaimBatch(1).code == LotteryStation.Code.ALREADY_CLAIMED,"bulk replay");
+                Press(T("刮刮乐","Scratch card")); Press(T("确认购买 10 张 · ¥50","Buy 10 tickets · ¥50"));
+                Check(Station().GetBatch(3).covered == 10 && cash.Money == before+950,"bulk debit and IDs");
+                Restore(Save()); Check(Station().GetBatch(3).quantity == 10,"new batch roundtrip");
+                GD.Print("PASS real wallet, bilingual UI, daily refresh and nested saves (" + (en?"en":"zh")+")");
+            }
+            // Exercise the parent save writer and loader with a changed live wallet and ticket state.
+            const string slot = "user://lottery-roundtrip.json";
+            bool Disk(string name) => (bool)type.GetMethod(name,F,null,new[]{typeof(string)},null).Invoke(game,new object[]{slot});
+            float savedCash = cash.Money; string savedTickets = Save();
+            Check(Disk("SaveGame"),"save whole game");
+            cash.Money = 17; Call("LotteryLoad", "");
+            Check(Disk("LoadGame") && savedCash == cash.Money && savedTickets == Save(),"wallet and tickets restored together from disk");
+            foreach (var player in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>()) {
+                player.Stop(); player.Stream = null;
+            }
+            game.QueueFree();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+            GD.Print("LOTTERY GODOT PASS"); GetTree().Quit(0);
+        } catch (Exception ex) { GD.PushError(ex.ToString()); GetTree().Quit(1); }
+    }
+}

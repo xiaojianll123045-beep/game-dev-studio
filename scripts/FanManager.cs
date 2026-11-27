@@ -95,12 +95,15 @@ public partial class FanManager : Node
     /// <summary>
     /// 粉丝见面会/嘉年华
     /// </summary>
+    internal bool CanHoldFanEvent(float cost) => float.IsFinite(cost) && cost >= 0 && cost <= _res.Money
+        && FanEventCooldown <= 0 && CasualFans >= 10;
+
     public bool HoldFanEvent(float cost)
     {
-        if (cost > _res.Money) return false;
+        if (!CanHoldFanEvent(cost)) return false;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeFanEvent);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeFanEvent)) return false;
-        _res.SpendMoney(cost, "marketing");
+        if (!CanHoldFanEvent(cost) || !_res.SpendMoney(cost, "marketing")) return false;
 
         int converted = (int)(CasualFans * 0.1f);
         CasualFans -= converted;

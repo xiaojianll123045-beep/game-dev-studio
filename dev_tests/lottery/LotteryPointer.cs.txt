@@ -1,0 +1,145 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+// Runs only from the isolated -Pointer fixture. All shop actions go through viewport hit testing.
+public partial class LotteryPointer : Node
+{
+    private GameManager game;
+    private readonly List<string> failures = new();
+    private Panel Panel => game.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+    private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    private LotteryStation Station => (LotteryStation)typeof(GameManager).GetField("_lottery", Private).GetValue(game);
+    private IEnumerable<Button> Buttons => Panel.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree());
+    private IEnumerable<Label> Labels => Panel.FindChildren("*", "Label", true, false).OfType<Label>().Where(l => l.IsVisibleInTree());
+    private Button Find(string text) => Buttons.First(b => b.Text == text);
+    private async Task Frames(int n = 4) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private void Observe(bool ok, string message) {
+        GD.Print((ok ? "PASS " : "FAIL ") + message);
+        if (!ok) failures.Add(message);
+    }
+    private static Rect2 Bounds(Control c) => c.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, c.Size);
+    private void Move(Vector2 at) => GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+    private void Mouse(Vector2 at, MouseButton button, bool twice = false) {
+        foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventMouseButton {
+            Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, DoubleClick = twice && down,
+            ButtonMask = down && button == MouseButton.Left ? MouseButtonMask.Left : 0 }, true);
+    }
+    private async Task Click(Control c, bool twice = false) {
+        ScrollContainer scroll = null;
+        for (Node p = c.GetParent(); p != null; p = p.GetParent()) if (p is ScrollContainer s) { scroll = s; break; }
+        if (scroll != null) {
+            for (int i = 0; i < 80 && !Bounds(scroll).Grow(-5).HasPoint(Bounds(c).GetCenter()); i++) {
+                var center = Bounds(scroll).GetCenter(); Move(center);
+                Mouse(center, Bounds(c).GetCenter().Y > center.Y ? MouseButton.WheelDown : MouseButton.WheelUp);
+                await Frames(1);
+            }
+        }
+        var at = Bounds(c).GetCenter(); Move(at);
+        var hit = GetViewport().GuiGetHoveredControl();
+        if (hit != c) throw new Exception($"Cannot reach {c.GetPath()} at {at}: hit {hit?.GetPath()} rect {Bounds(c)} scroll {scroll?.ScrollVertical}");
+        GD.Print($"CLICK {(c is Button b ? b.Text : c.Name)} @ {at} x{(twice ? 2 : 1)}");
+        Mouse(at, MouseButton.Left);
+        if (twice) Mouse(at, MouseButton.Left, true);
+        await Frames();
+    }
+    private Task Click(string text, bool twice = false) => Click(Find(text), twice);
+    private bool HeaderCash() => Labels.Any(l => l.Text.Contains($"¥{Services.ResourceManager.Money:N0}") && l.Name == "AccountStatus");
+    private void Shot(string name) {
+        using var image = GetViewport().GetTexture().GetImage();
+        image.SavePng(ProjectSettings.GlobalizePath($"user://{name}.png"));
+    }
+    public override async void _Ready() {
+        try {
+            if (!System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("lottery-")) throw new Exception("Expected isolated user data");
+            GlobalSettings.EnsureLoaded(); GlobalSettings.Language = 1; GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GlobalSettings.AutoSaveEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true; await Frames(1); GetTree().Root.AddChild(game); game.Paused = true; await Frames();
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            game.CloseAll(); await Frames();
+            GD.Print($"Window {GetWindow().Size}, viewport {GetViewport().GetVisibleRect()}, user {OS.GetUserDataDir()}");
+            typeof(GameManager).GetMethod("LotteryLoad", Private).Invoke(game, new object[] { "{\"version\":1,\"state\":\"2025,1,42,1\"}" });
+            var cash = Services.ResourceManager;
+            cash.Money = 10000; cash.MonthlyExpense = cash.MonthlyIncome = 0;
+            await Click(game.UiLayer.GetNode<Button>("StudioDesk/BusinessHub"));
+            // Use the department card rather than opening the shop directly.
+            await Click("Browse tickets");
+            // Keep the real 800x600 window and additionally exercise a narrowed management panel.
+            Panel.Size = new Vector2(420, 450); await Frames();
+            await Click("Sports Lotto");
+            await Click("Pick 5 front numbers");
+            // An invalid buy with both pads expanded used to place its explanation above the viewport.
+            await Click("Pick 2 back numbers"); await Click("Buy one · ¥2");
+            var error = Labels.Single(l => l.Text.Contains("Check the count"));
+            var formScroll = Panel.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+            GD.Print($"Feedback {Bounds(error)} at index {error.GetIndex()}, Buy {Bounds(Find("Buy one · ¥2"))}, scroll {formScroll.ScrollVertical}");
+            Shot("invalid-pick");
+            Observe(Bounds(formScroll).Encloses(Bounds(error)) && cash.Money == 10000,
+                $"invalid purchase feedback visible; label Y {Bounds(error).Position.Y}, viewport Y {Bounds(formScroll).Position.Y}");
+            await Click("Pick 2 back numbers"); await Click("Pick 5 front numbers"); await Click("Pick 5 front numbers");
+            var nextKey = Bounds(Find("02")).GetCenter();
+            await Click("01"); Move(nextKey); Mouse(nextKey, MouseButton.Left); await Frames();
+            var front = Panel.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().First();
+            Observe(front.Text == "1 2", $"neighboring number at original position, selected '{front.Text}'");
+            foreach (var key in Buttons.Where(b => b.Text.StartsWith("✓ ")).ToList()) await Click(key);
+            foreach (string n in new[] { "04", "23", "24", "30", "33" }) await Click(n);
+            await Click("Pick 5 front numbers"); await Click("Pick 2 back numbers");
+            await Click("04"); await Click("10");
+            await Click("Buy one · ¥2", true);
+            Observe(Station.GetStatistics().purchased == 1 && cash.Money == 9998, $"double purchase, tickets {Station.GetStatistics().purchased}, cash {cash.Money}");
+            Observe(Station.GetTicket(1).status == LotteryStation.Status.PENDING, "sports ticket awaits draw");
+            await Click("My tickets");
+            Observe(Buttons.Any(b => b.Text.StartsWith("#1 ")), "single purchase is listed upon entering My tickets");
+            await Click("Pick three"); await Click("Quick pick", true);
+            var selection = Panel.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().First().Text;
+            await Click("Buy one · ¥2");
+            Observe(string.Join(" ", Station.GetTicket(2).Numbers()) == selection && cash.Money == 9996, "quick pick delivered exactly the displayed numbers");
+            await Click("Lucky suffix");
+            var digitBox = Panel.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().First();
+            await Click(digitBox);
+            const string fixture = "{\"version\":1,\"state\":\"2025,1,42,1\"}";
+            var digits = LotteryStation.ParseJson(fixture, null, 2025, 8).LatestDigitDraw().Numbers();
+            foreach (int digit in digits) {
+                foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventKey {
+                    Keycode = (Key)('0' + digit), Unicode = (uint)('0' + digit), Pressed = down }, true);
+            }
+            await Click("Buy one · ¥3");
+            Observe(Station.GetTicket(3).Numbers().SequenceEqual(digits) && cash.Money == 9993, "typed lucky suffix purchased");
+            // Use the production clock rather than mutating ticket or draw status. Pause again for balance checks.
+            game.Paused = false;
+            typeof(GameManager).GetMethod("AdvanceStudioTime", Private).Invoke(game, new object[] { 7.001f / 30f });
+            game.Paused = true; await Frames();
+            Observe(Station.Day == 8 && Station.GetTicket(1).prize == 1000000, "day 8 winning 5+2 ticket");
+            await Click("Home"); await Click("Collect winnings"); Shot("claim-before");
+            Observe(Buttons.Any(b => b.Text.StartsWith("#1 ")), "single winning ticket is listed upon entering Claim counter");
+            Observe(Find("Singles").Disabled, "singles tab is selected");
+            await Click(Buttons.Single(b => b.Text.StartsWith("#1 ")));
+            await Click("Claim prize", true);
+            Observe(cash.Money == 1009993 && cash.MonthlyIncome == 1000000, $"double claim prize, cash {cash.Money}, income {cash.MonthlyIncome}");
+            Observe(HeaderCash(), "ticket header reflects payment while paused"); Shot("paid-ticket");
+            await Click("Scratch card"); await Click("Buy 10 tickets · ¥50", true);
+            Observe(Station.GetStatistics().purchased == 13 && cash.Money == 1009943, "double bulk purchase debits once");
+            await Click("Reveal order", true);
+            Observe(Station.GetBatch(4).covered == 0, "double reveal finishes all 10 cards");
+            await Click("Claim counter");
+            long due = Station.GetStatistics().claimable; float before = cash.Money;
+            Observe(due >= 1200, "claim counter includes the winning lucky suffix");
+            if (due > 0) {
+                await Click("Claim all", true);
+                Observe(cash.Money == before + due && Station.GetStatistics().claimable == 0, $"double claim all, due {due}, cash {cash.Money}");
+                Observe(HeaderCash(), "claim counter header reflects payment while paused");
+            }
+            Observe(cash.MonthlyExpense == 57, $"monthly expenses {cash.MonthlyExpense}");
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) {
+                player.Stop(); player.Stream = null;
+            }
+            game.QueueFree(); await Frames(20);
+            if (failures.Count > 0) throw new Exception(string.Join(" | ", failures));
+            GD.Print("LOTTERY POINTER PASS"); GetTree().Quit(0);
+        } catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}

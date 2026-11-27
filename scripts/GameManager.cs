@@ -503,8 +503,7 @@ public partial class GameManager : Node3D
 
         if (HasStudioClock && !Paused)
         {
-            MonthProgress += (float)delta * BaseMonthSpeed * _gameSpeed;
-            if (MonthProgress >= 1.0f) { MonthProgress = 0; OnMonthEnd(); }
+            AdvanceStudioTime((float)delta * BaseMonthSpeed * _gameSpeed);
         }
         UpdateHUDTimeSensitive();
         if (_hudNeedsFullRefresh || ++_hudFrameCounter % 30 == 0)
@@ -644,6 +643,7 @@ public partial class GameManager : Node3D
                     vp.SetInputAsHandled();
                     return;
                 }
+                if (vp.GuiGetFocusOwner() is LineEdit or TextEdit) return;
                 // Ctrl+A 全选 — 统一通过 _activePanelSelectAllAction
                 if (ke.Keycode == Key.A && (ke.CtrlPressed || ke.MetaPressed))
                 {
@@ -850,6 +850,7 @@ public partial class GameManager : Node3D
         ModAPI.FireHooks(ModAPI.GameHook.BeforeMonthEnd, new() { ["month"] = GameMonth });
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMonthEnd)) return;
 
+        AdvanceBusinessThrough((GameMonth + 1) * BusinessDaysPerMonth);
         GameMonth++;
         _res.OpenMonthlyLedger();
         _techMgr.BeginEngineRevenueMonth();
@@ -970,38 +971,7 @@ public partial class GameManager : Node3D
     {
         if (GameMonth % 3 == 0)
         {
-            if (_devMgr.IsListed)
-            {
-                long qProfit = _devMgr.MonthlyProfitLog.TakeLast(3).Sum(l => (long)(l.revenue - l.expense));
-                float oldPrice = _devMgr.SharePrice;
-                // PE-based pricing model (matching AI competitors)
-                float eps = _devMgr.SharesOutstanding > 0 ? qProfit / (float)_devMgr.SharesOutstanding : 0;
-                float repScore = _devMgr.PublisherReputation * 100f + _res.TotalRevenue / 10000000f;
-                float industryPE = Mathf.Clamp(8 + repScore * 0.08f + (_devMgr.SharePrice * _devMgr.SharesOutstanding) / 5000000f, 5, 40);
-                float growthPremium = _devMgr.ExpectedProfit > 1000 && _devMgr.ExpectedProfit < qProfit ? 1.2f : 1f;
-                float sentimentPremium = 0.5f + _competitor.MarketSentiment * 0.5f;
-                float targetPrice = Mathf.Max(3f, eps * industryPE * growthPremium * sentimentPremium);
-                _devMgr.SharePrice = Mathf.Max(3f, oldPrice + (targetPrice - oldPrice) * 0.3f);
-                _devMgr.ExpectedProfit = _devMgr.ExpectedProfit * 0.6f + qProfit * 0.4f;
-                _devMgr.PriceHistory.Add((GameMonth, _devMgr.SharePrice));
-                if (_devMgr.PriceHistory.Count > 36) _devMgr.PriceHistory.RemoveAt(0);
-                // Player company dividend
-                if (qProfit > 0 && _devMgr.DividendRate > 0)
-                {
-                    float divPerShare = qProfit * _devMgr.DividendRate / _devMgr.SharesOutstanding;
-                    if (divPerShare > 0.01f)
-                    {
-                        float totalDiv = divPerShare * _devMgr.SharesOutstanding;
-                        _res.SpendMoney((long)totalDiv, "dividend");
-                        _devMgr.SharePrice += divPerShare * 3f;
-                    }
-                }
-                if (Mathf.Abs(_devMgr.SharePrice - oldPrice) > 15)
-                {
-                    string dir = _devMgr.SharePrice > oldPrice ? "📈" : "📉";
-                    ShowPopup(Loc.Tr("popup.quarterly_report"), Loc.TrF("popup.quarterly_change", dir, Mathf.Abs(_devMgr.SharePrice - oldPrice), _devMgr.SharePrice, qProfit), new Color(0.6f, 0.8f, 1f));
-                }
-            }
+            // Player issuer pricing and distributions are settled by IssuerAdvanceDay.
             foreach (var s in _competitor.Studios)
             {
                 if (s.IsListed)
@@ -2081,7 +2051,9 @@ public partial class GameManager : Node3D
     }
 
     // ==================== 面板弹出 ====================
-    internal DragPanel MakePanel(string title)
+    internal DragPanel MakePanel(string title) => CreateManagementPanel(title, true);
+
+    private DragPanel CreateManagementPanel(string title, bool standardHeader)
     {
         var keep = new List<Panel>();
         while (_openPanels.Count > 0)
@@ -2095,18 +2067,32 @@ public partial class GameManager : Node3D
         float margin = UIScale * 40;
         var p = new DragPanel { Position = new(margin, margin), Size = new(vp.X - margin * 2, vp.Y - margin * 2) };
         p.SetScale(UIScale);
-        Theme.ApplyPanel(p, new Color(0.97f, 0.96f, 0.94f, 0.97f), new Color(0.2f, 0.4f, 0.8f, 0.5f), 10, 2, 4);
+        Theme.ApplyPanel(p, new Color("f4f2eb"), DeskSlate, 8, 1, 4);
 
-        var tl = new Label { Text = title, Position = new(UIScale * 20, UIScale * 10), Size = new(p.Size.X - UIScale * 80, UIScale * 26) };
-        tl.AddThemeFontSizeOverride("font_size", 20); tl.AddThemeColorOverride("font_color", Theme.AccentDark);
+        if (!standardHeader)
+        {
+            PushPanel(p);
+            return p;
+        }
+
+        var header = BusinessSurface(DeskInk, 0, 0, 8);
+        header.CornerRadiusBottomLeft = header.CornerRadiusBottomRight = 0;
+        p.Draw += () => p.DrawStyleBox(header, new Rect2(0, 0, p.Size.X, UIScale * 40));
+        var tl = new Label { Text = title, MouseFilter = Control.MouseFilterEnum.Ignore,
+            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         p.AddChild(tl);
+        tl.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        tl.OffsetLeft = UIScale * 16; tl.OffsetRight = -UIScale * 60;
+        tl.OffsetTop = UIScale * 5; tl.OffsetBottom = UIScale * 35;
+        Theme.ApplyLabel(tl, 20, DeskPaper);
 
-        var cb = new Button { Text = "✕", Position = new(p.Size.X - UIScale * 50, UIScale * 6), Size = new(UIScale * 35, UIScale * 28), Flat = true };
-        cb.AddThemeFontSizeOverride("font_size", 16); cb.AddThemeColorOverride("font_color", Theme.Danger);
-        cb.AddThemeColorOverride("font_hover_color", Theme.TextMuted);
-        cb.AddThemeColorOverride("font_pressed_color", Theme.TextPrimary);
-        cb.Pressed += () => CloseAll();
+        var cb = Theme.CreateButton("✕", CloseAll);
+        BusinessButtonColors(cb, DeskSlate, DeskPaper);
+        cb.TooltipText = BusinessText("关闭（Esc）", "Close (Esc)");
         p.AddChild(cb);
+        cb.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        cb.OffsetLeft = -UIScale * 46; cb.OffsetRight = -UIScale * 10;
+        cb.OffsetTop = UIScale * 5; cb.OffsetBottom = UIScale * 35;
 
         PushPanel(p);
         return p;
@@ -4324,6 +4310,7 @@ public partial class GameManager : Node3D
             menu.ShowEnginePage();
         };
         btns.AddChild(engineBtn);
+        btns.AddChild(Theme.CreateButton(BusinessText("软件工作台", "Software studio"), ShowSoftwareDesk));
         c.AddChild(btns);
         c.AddChild(MkPLabel("", 8, Colors.White));
 
@@ -4787,11 +4774,14 @@ public partial class GameManager : Node3D
     {
         var p = MakePanel(Loc.Tr("panel.finance_fans"));
         var sc = AddScroll(p);
-        var c = new VBoxContainer(); sc.AddChild(c);
+        sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var c = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        c.AddThemeConstantOverride("separation", 7);
+        sc.AddChild(c);
 
         // 快捷操作按钮行
-        var opsRow = new HBoxContainer();
-        opsRow.AddThemeConstantOverride("separation", (int)(UIScale * 6));
+        var opsRow = new HFlowContainer();
+        opsRow.AddThemeConstantOverride("h_separation", (int)(UIScale * 6));
         var pubBtn = MkPButton(Loc.Tr("fin.pub_center"), 100, 30);
         pubBtn.AddThemeFontSizeOverride("font_size", 12);
         pubBtn.Pressed += () => { CloseAll(); _openPopup = new DevMenu(this); _openPopup.RenderPublishingCenter(); };
@@ -4804,30 +4794,55 @@ public partial class GameManager : Node3D
         predBtn.AddThemeFontSizeOverride("font_size", 12);
         predBtn.Pressed += () => { CloseAll(); _openPopup = new DevMenu(this); _openPopup.RenderMarketPrediction(); };
         opsRow.AddChild(predBtn);
+        foreach (var button in new[] { pubBtn, finBtn, predBtn }) BusinessButtonColors(button, new Color("dee8e0"), DeskInk);
         c.AddChild(opsRow);
-        c.AddChild(MkPLabel("", 6, Colors.White));
-
-        c.AddChild(MkPLabel(Loc.TrF("fin.cash_fmt", _res.Money), 16, new Color(0.2f, 0.9f, 0.3f)));
-        c.AddChild(MkPLabel(Loc.TrF("fin.monthly_fmt", _res.MonthlyIncome, _res.MonthlyExpense), 13, new Color(0.6f, 0.7f, 0.8f)));
-        c.AddChild(MkPLabel(Loc.TrF("fin.total_rev_fmt", _res.TotalRevenue), 13, new Color(0.6f, 0.7f, 0.8f)));
-        c.AddChild(MkPLabel(Loc.TrF("fin.engine_inc_fmt", _res.EngineIncome), 13, new Color(0.6f, 0.7f, 0.8f)));
-        c.AddChild(MkPLabel(Loc.TrF("fin.expense_fmt", _res.SalaryExpense, _roomMgr.TotalMonthlyRent), 13, new Color(0.6f, 0.7f, 0.8f)));
-
-        c.AddChild(MkPLabel("", 8, Colors.White));
-        c.AddChild(MkPLabel(Loc.TrF("fin.fan_fmt", _fanMgr.CasualFans, _fanMgr.DiehardFans, _fanMgr.GetGuaranteedSales()), 14, new Color(0.9f, 0.5f, 0.9f)));
+        var ledger = new PanelContainer();
+        ledger.AddThemeStyleboxOverride("panel", BusinessSurface(DeskInk, 16, 12));
+        c.AddChild(ledger);
+        var metrics = new VBoxContainer(); ledger.AddChild(metrics);
+        var cash = MkPLabel("", 21, DeskGold); metrics.AddChild(cash);
+        var flow = MkPLabel("", 15, DeskPaper); metrics.AddChild(flow);
+        var total = MkPLabel("", 14, DeskMint); metrics.AddChild(total);
+        var engine = MkPLabel("", 14, DeskMint); metrics.AddChild(engine);
+        var costs = MkPLabel("", 14, DeskPaper); metrics.AddChild(costs);
+        var fans = BusinessLabel(c, "", "");
         var evtBtn = MkPButton(Loc.Tr("fin.fan_event_btn"), 200, 32);
         evtBtn.Pressed += () => { if (_fanMgr.HoldFanEvent(50000)) { ShowFinancePanel(); } };
+        BusinessButtonColors(evtBtn, DeskTeal, Colors.White);
+        evtBtn.AddThemeStyleboxOverride("disabled", BusinessSurface(new Color("e2e5df"), 9, 5));
+        evtBtn.AddThemeColorOverride("font_disabled_color", DeskMuted);
         c.AddChild(evtBtn);
+        var eventHint = BusinessLabel(c, "", "");
+        void Refresh()
+        {
+            cash.Text = Loc.TrF("fin.cash_fmt", _res.Money);
+            flow.Text = Loc.TrF("fin.monthly_fmt", _res.MonthlyLedgerClosed ? 0 : _res.MonthlyIncome, _res.MonthlyLedgerClosed ? 0 : _res.MonthlyExpense);
+            total.Text = Loc.TrF("fin.total_rev_fmt", _res.TotalRevenue);
+            engine.Text = Loc.TrF("fin.engine_inc_fmt", _res.EngineIncome);
+            costs.Text = Loc.TrF("fin.expense_fmt", _res.MonthlyLedgerClosed ? 0 : _res.SalaryExpense, _roomMgr.TotalMonthlyRent);
+            fans.Text = Loc.TrF("fin.fan_fmt", _fanMgr.CasualFans, _fanMgr.DiehardFans, _fanMgr.GetGuaranteedSales());
+            evtBtn.Disabled = !_fanMgr.CanHoldFanEvent(50000);
+            eventHint.Text = _fanMgr.FanEventCooldown > 0
+                ? BusinessText($"距离下一次见面会还有 {_fanMgr.FanEventCooldown:F0} 个月。", $"Next fan event in {_fanMgr.FanEventCooldown:F0} months.")
+                : _fanMgr.CasualFans < 10 ? BusinessText("有 10 名路人粉后可举办。", "You need at least 10 casual fans to hold an event.")
+                : _res.Money < 50000 ? BusinessText("举办活动需要 ¥50,000。", "A fan event costs ¥50,000.")
+                : BusinessText($"预计将 {_fanMgr.CasualFans / 10:N0} 名路人粉转为死忠粉。", $"This event will convert {_fanMgr.CasualFans / 10:N0} casual fans into diehard fans.");
+        }
+        Refresh();
+        var timer = new Timer { WaitTime = .5, Autostart = true };
+        timer.Timeout += Refresh;
+        p.AddChild(timer);
 
         c.AddChild(MkPLabel("", 8, Colors.White));
-        c.AddChild(MkPLabel(Loc.Tr("fin.rivals_title"), 15, new Color(0.6f, 0.8f, 1.0f)));
+        c.AddChild(MkPLabel(Loc.Tr("fin.rivals_title"), 17, DeskTeal));
         foreach (var s in _competitor.Studios.Take(10))
-            c.AddChild(MkPLabel(Loc.TrF("ui.rival_detail", s.Name, s.Reputation, s.Releases.Count, s.HasPlayerEngine ? Loc.Tr("ui.rival_has_engine") : ""), 12, new Color(0.5f, 0.6f, 0.7f)));
+            c.AddChild(MkPLabel(Loc.TrF("ui.rival_detail", s.Name, s.Reputation, s.Releases.Count, s.HasPlayerEngine ? Loc.Tr("ui.rival_has_engine") : ""), 14, DeskInk));
 
         c.AddChild(MkPLabel("", 8, Colors.White));
-        c.AddChild(MkPLabel(Loc.Tr("ui.completed_projects"), 15, new Color(0.6f, 0.8f, 1.0f)));
+        c.AddChild(MkPLabel(Loc.Tr("ui.completed_projects"), 17, DeskTeal));
+        if (_devMgr.CompletedProjects.Count == 0) BusinessLabel(c, "首款游戏发行后，销量和收入会记在这里。", "Release a game to see its sales and revenue here.");
         foreach (var proj in _devMgr.CompletedProjects)
-            c.AddChild(MkPLabel(Loc.TrF("ui.project_done", proj.Name, proj.FinalScore, proj.Sales, proj.Revenue), 12, new Color(0.5f, 0.7f, 0.5f)));
+            c.AddChild(MkPLabel(Loc.TrF("ui.project_done", proj.Name, proj.FinalScore, proj.Sales, proj.Revenue), 14, DeskInk));
     }
 
     private enum CompanySortBy { Name, MarketCap, Cash, Fans, GameCount, IPCount, ListedPct }
@@ -4872,17 +4887,8 @@ public partial class GameManager : Node3D
             Color indexColor = indexVal > 1000 ? new Color(0.2f, 0.7f, 0.3f) : indexVal < 900 ? new Color(0.9f, 0.2f, 0.2f) : new Color(0.3f, 0.3f, 0.3f);
             topBar.AddChild(MkPLabel(Loc.TrF("ui.market_index", indexVal), 12, indexColor));
             topBar.AddChild(MkPLabel($"  |  {_competitor.MarketPhase}", 12, _competitor.MarketSentiment > 1.05f ? new Color(0.8f, 0.15f, 0.08f) : _competitor.MarketSentiment < 0.95f ? new Color(0.08f, 0.15f, 0.6f) : new Color(0.3f, 0.3f, 0.3f)));
-            if (!devMgr.IsListed && GameYear >= 5 && GetTotalEmployees() >= 30)
-            {
-                long yrProfit = devMgr.MonthlyProfitLog.TakeLast(12).Sum(l => (long)(l.revenue - l.expense));
-                if (yrProfit >= 500000)
-                {
-                    var ipoBtn = MkButtonS($"🚀 {Loc.Tr("ui.ipo")}", 100, 28); ipoBtn.Modulate = new Color(0.3f, 0.9f, 0.4f);
-                    ipoBtn.Pressed += () => { devMgr.IsListed = true; ModAPI.FireHooks(ModAPI.GameHook.OnCompanyIPO); devMgr.IPOProceeds = 3000000f + (float)new Random().NextDouble() * 3000000f; _res.EarnMoney(devMgr.IPOProceeds, "ipo"); devMgr.SharesOutstanding = 10000; float eps = yrProfit / 12f / devMgr.SharesOutstanding; float repScore = devMgr.PublisherReputation * 100f + _res.TotalRevenue / 10000000f; float industryPE = Mathf.Clamp(8 + repScore * 0.08f, 5, 40); devMgr.SharePrice = Mathf.Max(10f, eps * industryPE); devMgr.ExpectedProfit = yrProfit / 12f; devMgr.PriceHistory.Clear(); devMgr.PriceHistory.Add((GameMonth, devMgr.SharePrice)); _companyListNeedRebuild = true; ShowCompanyPanel(); };
-                    topBar.AddChild(ipoBtn);
-                }
-            }
-            else if (devMgr.IsListed)
+            topBar.AddChild(Theme.CreateButton(BusinessText("上市与股东事务", "Listing & shareholders"), ShowIssuerDesk));
+            if (devMgr.IsListed)
             {
                 topBar.AddChild(MkPLabel(Loc.TrF("ui.star_listed", devMgr.SharePrice, devMgr.SharePrice * devMgr.SharesOutstanding / 1e6f), 12, new Color(0.3f, 0.9f, 0.4f)));
             }
@@ -5032,7 +5038,7 @@ public partial class GameManager : Node3D
         int pIPs = devMgr.CompletedProjects.Where(p => !string.IsNullOrEmpty(p.IPName)).Select(p => p.IPName).Distinct().Count();
         var fanMgr = GetNodeOrNull("FanManager");
         int pFans = fanMgr != null ? GetNode<FanManager>("FanManager").TotalFans : 0;
-        list.Add((devMgr.IsListed ? Loc.Tr("ui.your_company") : Loc.Tr("ui.your_company_unlisted"), pMkt, _res.Money, pFans, pGames, pIPs, devMgr.IsListed ? 1f : 0, true, null));
+        list.Add((devMgr.IsListed ? Loc.Tr("ui.your_company") : Loc.Tr("ui.your_company_unlisted"), pMkt, _res.Money, pFans, pGames, pIPs, devMgr.IsListed && IssuerShares > 0 ? (float)IssuerPublicShares / IssuerShares : 0, true, null));
         // AI公司
         foreach (var s in _competitor.Studios)
         {
@@ -5339,7 +5345,7 @@ public partial class GameManager : Node3D
         else
         {
             var holders = isPlayer
-                ? new Dictionary<string, int> { [Loc.Tr("ui.founder_you")] = devMgr.SharesOutstanding * 30 / 100, [Loc.Tr("ui.public")] = devMgr.SharesOutstanding * 70 / 100 }
+                ? new Dictionary<string, int> { [Loc.Tr("ui.founder_you")] = IssuerFounderShares, [Loc.Tr("ui.public")] = IssuerPublicShares }
                 : studio?.Shareholders ?? new();
             if (holders.Count == 0)
             {
@@ -6680,6 +6686,7 @@ public partial class GameManager : Node3D
         sb.Append("},");
 
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
+        sb.Append("\"business\":").Append(SaveBusiness()).Append(',');
 
         // tutorial
         sb.Append("\"tutorial\":{");
@@ -6857,6 +6864,7 @@ public partial class GameManager : Node3D
             foreach (var team in teams.EnumerateArray())
                 if (team.TryGetProperty("project", out var project) && project.ValueKind != JsonValueKind.Null)
                     CheckProject(project);
+        ValidateBusiness(root);
         if (root.TryGetProperty("studioFinance", out var finance)) finance.Deserialize<StudioFinance>();
         if (root.TryGetProperty("fans", out var fans))
         {
@@ -7007,6 +7015,8 @@ public partial class GameManager : Node3D
             if (d.TryGetProperty("competitors", out var comp))
                 foreach (var s in comp.EnumerateArray())
                     _competitor.Studios.Add(DeserializeStudio(s));
+
+            RestoreBusiness(d);
 
             // triggered events
             var events = new List<string>();

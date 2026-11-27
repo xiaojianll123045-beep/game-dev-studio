@@ -9,8 +9,10 @@ public partial class GameManager
         DeskMuted = new("566764"), DeskTeal = new("176b5e"), DeskMint = new("a6dfc9"), DeskGold = new("f6c572");
     private Control _desk;
     private Label _studioTitle, _briefTitle, _briefStatus, _briefNote, _ledgerValue, _ledgerPeriod, _cycleLabel;
-    private Button _briefButton;
+    private Button _briefButton, _briefSoftware;
     private ColorRect[] _stageMarkers;
+    private readonly Label[] _stageCaptions = new Label[4];
+    private Action _briefBusinessAction;
     private ProgressBar _briefProgress;
     private Control _profitPlot;
     private GameProject _focusProject;
@@ -66,7 +68,7 @@ public partial class GameManager
     private CanvasLayer _studioOverlay;
     private Panel _clockBar;
     private Label _clockDate;
-    private ProgressBar _monthMeter;
+    private ColorRect _monthMeter;
 
     private void EnsureStudioClockBar()
     {
@@ -89,10 +91,11 @@ public partial class GameManager
         _clockBar.AddChild(_speedOpt);
         _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 141, 2, 101, 27, DeskSlate, DeskPaper, 12);
         _pauseBtn.Name = "ToggleTime";
-        _monthMeter = new ProgressBar { Position = new(7, 31), Size = new(234, 3), ShowPercentage = false,
-            MouseFilter = Control.MouseFilterEnum.Ignore, MaxValue = 1, Step = 0.001 };
-        Theme.ApplyProgressBar(_monthMeter, DeskMint, DeskSlate, 1);
-        _clockBar.AddChild(_monthMeter);
+        var track = new ColorRect { Position = new(7, 31), Size = new(234, 3), Color = DeskSlate,
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        _clockBar.AddChild(track);
+        _monthMeter = new ColorRect { Size = new(0, 3), Color = DeskMint, MouseFilter = Control.MouseFilterEnum.Ignore };
+        track.AddChild(_monthMeter);
     }
 
     private void ToggleStudioClock()
@@ -107,10 +110,10 @@ public partial class GameManager
         if (_clockBar == null) return;
         _clockBar.Visible = HasStudioClock;
         if (!HasStudioClock) return;
-        _clockDate.Text = Loc.TrF("date.year_month_fmt", 2024 + GameYear, MonthInYear);
+        _clockDate.Text = BusinessText($"第 {BusinessDay} 天", $"Day {BusinessDay}");
         _pauseBtn.Text = DeskText(Paused ? "clock_run" : "clock_stop");
         _pauseBtn.TooltipText = DeskText(Paused ? "resume" : "pause");
-        _monthMeter.Value = MonthProgress;
+        _monthMeter.Size = new(234 * MonthProgress, 3);
         if (_speedOpt.Selected != _gameSpeed - 1) _speedOpt.Selected = _gameSpeed - 1;
     }
 
@@ -165,24 +168,32 @@ public partial class GameManager
 
     private void BuildProductionBrief()
     {
-        var card = DeskPanel(_desk, 16, 80, 282, 210, DeskPaper);
-        DeskLabel(card, DeskText("brief"), 12, DeskTeal, 16, 9, 146, 20);
-        _briefStatus = DeskLabel(card, "", 12, DeskMuted, 149, 9, 117, 20);
-        _briefStatus.HorizontalAlignment = HorizontalAlignment.Right;
-        _briefTitle = DeskLabel(card, "", 22, DeskInk, 16, 32, 250, 35);
+        var card = DeskPanel(_desk, 16, 80, 292, 224, DeskPaper);
+        var banner = DeskPanel(card, 0, 0, 292, 66, DeskInk);
+        banner.MouseFilter = Control.MouseFilterEnum.Ignore;
+        var statusChip = DeskPanel(banner, 169, 9, 109, 20, DeskSlate, 4);
+        statusChip.MouseFilter = Control.MouseFilterEnum.Ignore;
+        DeskLabel(banner, DeskText("brief"), 12, DeskMint, 14, 8, 151, 20);
+        _briefStatus = DeskLabel(statusChip, "", 11, DeskPaper, 3, 0, 103, 20);
+        _briefStatus.HorizontalAlignment = HorizontalAlignment.Center;
+        _briefTitle = DeskLabel(banner, "", 22, DeskPaper, 14, 28, 264, 32);
         _stageMarkers = new ColorRect[4];
         for (int i = 0; i < 4; i++)
         {
-            var marker = new ColorRect { Position = new(16 + 64 * i, 74), Size = new(58, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
+            var marker = new ColorRect { Position = new(14 + 67 * i, 82), Size = new(61, 4), Color = DeskSlate,
+                MouseFilter = Control.MouseFilterEnum.Ignore };
             card.AddChild(marker); _stageMarkers[i] = marker;
-            DeskLabel(card, DeskText("stage" + i), 11, DeskMuted, 16 + 64 * i, 80, 63, 19);
+            _stageCaptions[i] = DeskLabel(card, DeskText("stage" + i), 12, DeskMuted, 14 + 67 * i, 88, 64, 20);
         }
-        _briefNote = DeskLabel(card, "", 13, DeskInk, 16, 102, 250, 43);
+        _briefNote = DeskLabel(card, "", 14, DeskInk, 14, 114, 264, 46);
         _briefNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _briefProgress = new ProgressBar { Position = new(16, 150), Size = new(250, 5), ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _briefProgress = new ProgressBar { ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         Theme.ApplyProgressBar(_briefProgress, DeskTeal, new Color("dedfd3"), 2);
+        _briefProgress.Position = new(14, 165); _briefProgress.Size = new(264, 4);
         card.AddChild(_briefProgress);
-        _briefButton = DeskButton(card, "", OpenBriefAction, 16, 164, 250, 32, DeskTeal, Colors.White);
+        _briefButton = DeskButton(card, "", OpenBriefAction, 14, 178, 264, 32, DeskTeal, Colors.White);
+        _briefSoftware = DeskButton(card, BusinessText("规划软件", "Plan software"), () => { if (!IsUIPanelOpen) ShowSoftwarePlan(); },
+            150, 178, 128, 32, new Color("dce9df"), DeskTeal);
     }
 
     private void BuildLedger(float width)
@@ -238,11 +249,13 @@ public partial class GameManager
             button.TooltipText = Loc.Tr("hud." + keys[i]);
         }
         float y = vp.Y - 101;
-        var wire = DeskPanel(_desk, 14, y, Math.Min(vp.X - 310, 515), 34, DeskPaper, 5);
+        var wire = DeskPanel(_desk, 14, y, Math.Min(vp.X - 415, 515), 34, DeskPaper, 5);
         DeskButton(wire, DeskText("wire"), () => { if (!IsUIPanelOpen) ShowNewsHistoryPanel(); }, 4, 4, 75, 26, new Color("e2e9df"), DeskTeal, 11);
         _newsTickerLabel = DeskLabel(wire, DeskText("no_news"), 12, DeskInk, 87, 3, wire.Size.X - 96, 28);
         wire.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         wire.GuiInput += input => { if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } && !IsUIPanelOpen) ShowNewsHistoryPanel(); };
+        var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
+        business.Name = "BusinessHub";
         string[] tools = { "cards", "awards", "guide" };
         Action[] actions = { CardUI.ToggleDrawer, () => _uiSysEx.ShowAchievementGallery(), () => _uiSysEx.ShowEncyclopedia() };
         for (int i = 0; i < tools.Length; i++)
@@ -255,6 +268,7 @@ public partial class GameManager
     private void UpdateHUDTimeSensitive()
     {
         UpdateStudioClockBar();
+        _refreshBusinessHeader?.Invoke();
         if (_desk == null) return;
         string cash = $"¥{_res.Money:N0}";
         if (cash != _lastCash) { _moneyLabel.Text = cash; _lastCash = cash; }
@@ -297,7 +311,13 @@ public partial class GameManager
     {
         if (_desk == null) return;
         _focusProject = _devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Released).MinBy(PhaseOrder);
+        _briefBusinessAction = null;
         var p = _focusProject;
+        bool offerSoftware = p == null && _software.Current == null && !VoiceProjectOccupied && _side.Shelf.Count == 0 && _side.Jobs.Count == 0;
+        _briefSoftware.Visible = offerSoftware;
+        _briefButton.Size = new(offerSoftware ? 128 : 264, 32);
+        if (p == null && UpdateBusinessBrief()) return;
+        for (int i = 0; i < _stageCaptions.Length; i++) _stageCaptions[i].Text = DeskText("stage" + i);
         var last = _devMgr.CompletedProjects.LastOrDefault();
         int stage = p == null ? 0 : p.Phase switch { DevPhase.Planning => 1, DevPhase.Developing => 2, _ => 3 };
         _briefTitle.Text = p?.Name ?? DeskText(last == null ? "first_title" : "next_title");
@@ -315,6 +335,54 @@ public partial class GameManager
         _briefProgress.Visible = p != null && p.Phase == DevPhase.Developing;
         _briefProgress.Value = p?.DevProgress * 100f ?? 0;
         _briefButton.Text = DeskText(reviewDue ? "review" : p == null ? "create" : p.Phase == DevPhase.Planning ? "assign" : stage == 3 && p.Phase != DevPhase.Marketing ? "release" : "inspect");
+    }
+
+    private bool UpdateBusinessBrief()
+    {
+        var app = _software.Current;
+        var voice = _voice.Releases.LastOrDefault(v => v.Published == 0);
+        if (app == null && voice == null)
+        {
+            if (_side.Shelf.Count == 0 && _side.Jobs.Count == 0) return false;
+            var ready = _side.Shelf.FirstOrDefault();
+            var order = _side.Jobs.FirstOrDefault(j => !j.Paused) ?? _side.Jobs.FirstOrDefault();
+            _briefTitle.Text = _briefTitle.TooltipText = ready?.Name ?? order.Name;
+            _briefStatus.Text = BusinessText("团队软件", "Team project");
+            int orderStage = ready != null ? 3 : Math.Clamp((int)(order.Done * 3 / order.Target), 0, 2);
+            var steps = Loc.CurrentLang == 0 ? new[] { "排期", "制作", "交付", "货架" } : new[] { "Plan", "Build", "Deliver", "Shelf" };
+            for (int i = 0; i < steps.Length; i++) {
+                _stageCaptions[i].Text = steps[i];
+                _stageMarkers[i].Color = i == orderStage ? DeskTeal : i < orderStage ? new Color("9dc8ab") : new Color("dedfd3");
+            }
+            _briefNote.Text = ready != null ? BusinessText($"{_side.Shelf.Count} 个产品已交付，可安排发行。", $"Ready to release: {_side.Shelf.Count} product(s) on the shelf.")
+                : order.Paused ? BusinessText("工单已暂停，可在团队页面调整分工。", "Order paused. Review its team allocations.")
+                : BusinessText($"团队工单进度 {order.Done / order.Target:P0}", $"Team work order {order.Done / order.Target:P0} complete");
+            _briefProgress.Visible = ready == null;
+            _briefProgress.Value = ready != null ? 100 : order.Done * 100 / order.Target;
+            _briefButton.Text = ready != null ? BusinessText("查看待发行软件", "Open release shelf") : BusinessText("查看团队工单", "Open team order");
+            _briefBusinessAction = ready != null ? ShowSideSoftwareDesk : () => ShowSideJob(order);
+            return true;
+        }
+        bool software = app != null;
+        int stage = software ? (app.Progress >= 100 ? 3 : app.Stage) : voice.Stage;
+        double progress = software ? app.Progress : voice.Work * 100.0 / voice.Required;
+        string[] names = software ? (Loc.CurrentLang == 0 ? new[] { "需求", "开发", "测试", "发行" } : new[] { "Design", "Build", "QA", "Release" })
+            : (Loc.CurrentLang == 0 ? new[] { "录制", "调校", "试唱", "发行" } : new[] { "Record", "Tune", "Test", "Release" });
+        for (int i = 0; i < names.Length; i++)
+        {
+            _stageCaptions[i].Text = names[i];
+            _stageMarkers[i].Color = i == stage ? DeskTeal : i < stage ? new Color("9dc8ab") : new Color("dedfd3");
+        }
+        _briefTitle.Text = _briefTitle.TooltipText = software ? app.Name : voice.Name;
+        _briefStatus.Text = software ? BusinessText("软件开发", "Software") : BusinessText("声库制作", "Voice bank");
+        _briefNote.Text = software && app.LaunchDay > 0 ? BusinessText($"已排期，第 {app.LaunchDay} 天上线。", $"Scheduled for launch on day {app.LaunchDay}.") :
+            stage == 3 ? BusinessText("已完成，可安排发行。", "Production complete. Arrange the release.") :
+            BusinessText($"{names[stage]}中 · 总进度 {progress:F0}%", $"{names[stage]} · {progress:F0}% complete");
+        _briefProgress.Visible = stage < 3;
+        _briefProgress.Value = progress;
+        _briefButton.Text = software ? BusinessText("查看软件项目", "Open software project") : BusinessText("查看声库项目", "Open voice bank");
+        _briefBusinessAction = software ? () => ShowSoftwareProduction(app) : ShowVoiceDesk;
+        return true;
     }
 
     private void ChangeDeskLanguage(int index)
@@ -346,6 +414,7 @@ public partial class GameManager
     {
         if (IsUIPanelOpen) return;
         UpdateProductionBrief();
+        if (_briefBusinessAction != null) { _briefBusinessAction(); return; }
         if (_focusProject == null) { OpenDeskProjectWizard(); return; }
         _openDevPopup = new GameDevPopup(this);
         if (_focusProject.Phase == DevPhase.Planning) _openDevPopup.ShowAssignTeam(_focusProject);

@@ -1,0 +1,112 @@
+using System;
+using System.Text.Json;
+using Godot;
+
+public partial class GameManager
+{
+    private const int BusinessDaysPerMonth = 30;
+    private int _settledBusinessDays;
+    private int BusinessDay => _settledBusinessDays + 1;
+    private Panel _businessPanel;
+    private string _businessTitle;
+    private ScrollContainer _businessScroll;
+    private Action _businessDaily;
+
+    private void AdvanceStudioTime(float elapsedMonths)
+    {
+        float next = MonthProgress + elapsedMonths;
+        while (next >= 1f && HasStudioClock && !Paused)
+        {
+            next -= 1f;
+            MonthProgress = 0;
+            int previous = GameMonth;
+            OnMonthEnd();
+            if (GameMonth == previous) return; // A mod vetoed this rollover.
+        }
+        if (!HasStudioClock || Paused) return;
+        MonthProgress = next;
+        AdvanceBusinessThrough(GameMonth * BusinessDaysPerMonth + (int)(MonthProgress * BusinessDaysPerMonth));
+    }
+
+    private void AdvanceBusinessThrough(int elapsedDays)
+    {
+        if (_settledBusinessDays >= elapsedDays) return;
+        while (_settledBusinessDays < elapsedDays)
+        {
+            _settledBusinessDays++;
+            SoftwareAdvanceDay();
+            VoiceAdvanceDay();
+            SideAdvanceDay();
+            ExchangeAdvanceDay();
+            IssuerAdvanceDay();
+            LotteryAdvanceDay();
+        }
+        if (GodotObject.IsInstanceValid(_businessPanel) && !_businessPanel.IsQueuedForDeletion() && IsTopManagementPanel(_businessPanel))
+            _businessDaily?.Invoke();
+        _hudNeedsFullRefresh = true;
+    }
+
+    private static string BusinessText(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    private static Button BusinessButton(VBoxContainer parent, string zh, string en, Action action)
+    {
+        var button = Theme.CreateButton(BusinessText(zh, en), action);
+        BusinessButtonColors(button, new Color("e0ebe4"), DeskInk);
+        button.AddThemeStyleboxOverride("disabled", BusinessSurface(new Color("e8e8e1"), 9, 5));
+        button.AddThemeColorOverride("font_disabled_color", DeskMuted);
+        button.CustomMinimumSize = new Vector2(0, 34);
+        parent.AddChild(button);
+        return button;
+    }
+
+    private static Label BusinessLabel(VBoxContainer parent, string zh, string en)
+    {
+        var label = new Label { Text = BusinessText(zh, en), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        label.AddThemeFontSizeOverride("font_size", 15);
+        label.AddThemeColorOverride("font_color", DeskInk);
+        parent.AddChild(label);
+        return label;
+    }
+
+    private void BusinessDaily(Action update) => _businessDaily += update;
+
+    // Older game saves omit the entire business section.
+    private string SaveBusiness() => "{\"version\":1,\"throughDay\":" + _settledBusinessDays +
+        ",\"issuer\":" + IssuerSave() + ",\"teams\":" + JsonSerializer.Serialize(_side) + ",\"software\":" + SoftwareSave() + ",\"voice\":" + VoiceSave() +
+        ",\"exchange\":" + ExchangeSave() + ",\"lottery\":" + LotterySave() + "}";
+
+    private static void ValidateBusiness(JsonElement root)
+    {
+        if (!root.TryGetProperty("business", out var business)) return;
+        if (business.ValueKind != JsonValueKind.Object || business.GetProperty("version").GetInt32() != 1 ||
+            business.GetProperty("throughDay").GetInt32() is < 0 or int.MaxValue) throw new JsonException("Invalid business calendar");
+        foreach (string key in new[] { "software", "exchange", "lottery", "voice" })
+            if (business.GetProperty(key).ValueKind != JsonValueKind.Object) throw new JsonException("Invalid business section: " + key);
+        int day = business.GetProperty("throughDay").GetInt32() + 1;
+        if (business.GetProperty("exchange").GetProperty("state").GetProperty("day").GetInt32() != day) throw new JsonException("Exchange date differs from business calendar");
+        ValidateSoftware(business.GetProperty("software").GetRawText());
+        if (LotteryStation.ParseJson(business.GetProperty("lottery").GetRawText(), null, LotteryStartYear, null).Day != day) throw new JsonException("Lottery date differs from business calendar");
+        ValidateExchange(business.GetProperty("exchange").GetRawText());
+        ReadVoice(business.GetProperty("voice").GetRawText());
+        if (business.TryGetProperty("teams", out var teams)) ReadSide(teams.GetRawText());
+        if (business.TryGetProperty("issuer", out var issuer))
+        {
+            ValidateIssuer(issuer.GetRawText());
+            if (issuer.GetProperty("Through").GetInt32() > day) throw new JsonException("Issuer date ahead of business calendar");
+        }
+    }
+
+    private void RestoreBusiness(JsonElement root)
+    {
+        bool hasSection = root.TryGetProperty("business", out var business);
+        string Section(string key) => hasSection && business.TryGetProperty(key, out var item) ? item.GetRawText() : "";
+        _settledBusinessDays = hasSection ? business.GetProperty("throughDay").GetInt32() :
+            GameMonth * BusinessDaysPerMonth + (int)(MonthProgress * BusinessDaysPerMonth);
+        _businessDaily = null;
+        SoftwareLoad(Section("software"));
+        VoiceLoad(Section("voice"));
+        _side = ReadSide(Section("teams"));
+        ExchangeLoad(Section("exchange"));
+        IssuerLoad(Section("issuer"));
+        LotteryLoad(Section("lottery"));
+    }
+}

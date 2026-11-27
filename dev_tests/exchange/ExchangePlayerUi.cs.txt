@@ -1,0 +1,184 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+// Drives the rendered menu and office by viewport input. All financial assertions read player-facing controls.
+public partial class ExchangePlayerUi : Node
+{
+    private readonly List<string> issues = new();
+    private GameManager game;
+    private Panel Desk => game.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+    private static T[] Controls<T>(Node root) where T : Control => root.FindChildren("*", typeof(T).Name, true, false)
+        .OfType<T>().Where(c => c.IsVisibleInTree() && !c.IsQueuedForDeletion()).ToArray();
+    private Label LabelContaining(string part) => Controls<Label>(Desk).First(l => l.Text.Contains(part));
+    private static Button Button(Node root, string text) => Controls<Button>(root).First(b => b.Text == text);
+    private static void Require(bool pass, string detail) { if (!pass) throw new Exception(detail); }
+    private void Record(bool pass, string detail) { GD.Print((pass ? "OK " : "DEFECT ") + detail); if (!pass) issues.Add(detail); }
+    private async Task Frames(int n = 3) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static ScrollContainer Scroller(Control c)
+    {
+        for (Node p = c.GetParent(); p != null; p = p.GetParent()) if (p is ScrollContainer sc) return sc;
+        return null;
+    }
+    private static Rect2 Rect(Control c) => new(c.GetGlobalTransformWithCanvas().Origin, c.Size * c.GetGlobalTransformWithCanvas().Scale);
+    private static bool InView(Control c) => (Scroller(c) is not { } sc || Rect(sc).Encloses(Rect(c))) && c.GetViewport().GetVisibleRect().HasPoint(Rect(c).GetCenter());
+    private void Mouse(Vector2 pos, MouseButton button, bool pressed)
+    {
+        GetViewport().PushInput(new InputEventMouseButton { Position = pos, GlobalPosition = pos, ButtonIndex = button, Pressed = pressed }, true);
+    }
+    private async Task Reveal(Control c)
+    {
+        if (Scroller(c) is not { } sc) return;
+        for (int i = 0; i < 80 && !Rect(sc).HasPoint(Rect(c).GetCenter()); i++)
+        {
+            var pos = Rect(sc).GetCenter();
+            var wheel = Rect(c).GetCenter().Y > pos.Y ? MouseButton.WheelDown : MouseButton.WheelUp;
+            GetViewport().PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos }, true);
+            Mouse(pos, wheel, true); Mouse(pos, wheel, false); await Frames(1);
+        }
+        Require(Rect(sc).HasPoint(Rect(c).GetCenter()), $"Cannot scroll to {c.GetPath()} {Rect(c)} {Rect(sc)}");
+    }
+    private async Task Click(Control c)
+    {
+        await Reveal(c);
+        var pos = Rect(c).GetCenter();
+        GetViewport().PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos }, true);
+        var hit = GetViewport().GuiGetHoveredControl();
+        Require(hit == c || hit != null && c.IsAncestorOf(hit), $"{c.GetPath()} at {pos} covered by {hit?.GetPath()}");
+        Mouse(pos, MouseButton.Left, true); Mouse(pos, MouseButton.Left, false); await Frames();
+    }
+    private static void KeyPress(Viewport vp, Key key, uint unicode = 0, bool ctrl = false)
+    {
+        foreach (bool down in new[] { true, false }) vp.PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Unicode = unicode, CtrlPressed = ctrl, Pressed = down }, true);
+    }
+    private async Task Edit(int index, string value)
+    {
+        var field = Controls<LineEdit>(Desk)[index]; await Click(field);
+        KeyPress(GetViewport(), Key.End);
+        int len = field.Text.Length;
+        for (int i = 0; i < len; i++) KeyPress(GetViewport(), Key.Backspace);
+        foreach (char ch in value) KeyPress(GetViewport(), (Key)ch, ch);
+        Require(field.Text == value, $"Actual field '{field.Text}' expected '{value}'");
+    }
+    private async Task Select(OptionButton box, int target)
+    {
+        await Click(box); var pop = box.GetPopup(); Require(pop.Visible, "selector did not open");
+        var pos = (Vector2)pop.Position + new Vector2(pop.Size.X/2f, (target + .5f) * pop.Size.Y / box.ItemCount);
+        GetViewport().PushInput(new InputEventMouseMotion { Position=pos, GlobalPosition=pos },true);
+        Mouse(pos,MouseButton.Left,true); Mouse(pos,MouseButton.Left,false); await Frames();
+        Require(!IsInstanceValid(pop) || !pop.Visible, "selector did not accept row " + target);
+    }
+    private async Task Tab(int index)
+    {
+        var tabs = Controls<OptionButton>(Desk).First(o => o.GetItemText(0) is "Quotes & trading" or "行情与交易");
+        await Select(tabs, index);
+        Require(Controls<ScrollContainer>(Desk).First().ScrollVertical == 0, "new tab should open at the top");
+    }
+    private async Task RunUntil(int target, Button clock)
+    {
+        await Click(clock);
+        for (int i = 0; i < 360 && Day() < target; i++) await Frames(1);
+        await Click(clock);
+        Require(Day() == target, $"expected day {target}, saw {Day()}");
+    }
+    private Task Trade(string side) => Click(Button(Desk, side));
+    private async Task Shot(string name)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        Require(image.SavePng($"user://{name}.png") == Error.Ok, "screenshot");
+    }
+    private long Cash() => long.Parse(Regex.Match(LabelContaining("Day ").Text,@"¥([\d,]+)").Groups[1].Value, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+    private int Day() => int.Parse(Regex.Match(LabelContaining("Day ").Text,@"Day (\d+)").Groups[1].Value);
+    private (string low,string high) Band()
+    {
+        var m = Regex.Match(LabelContaining("Price band").Text,@"Price band ¥([\d.]+)–¥([\d.]+)");
+        Require(m.Success,"read quote band"); return (m.Groups[1].Value,m.Groups[2].Value);
+    }
+    private async Task TicketFeedback(string part, string shot)
+    {
+        var receipt = LabelContaining(part);
+        Record(InView(receipt), $"ticket feedback within visible scroll area: {receipt.Text} (y={Rect(receipt).Position.Y:0}, viewport top={Rect(Scroller(receipt)).Position.Y:0})");
+        await Shot(shot);
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            Require(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("exchange-ui-"),"private user directory");
+            GD.Print("PLAYER user:// = " + OS.GetUserDataDir());
+            await Frames(8); await Click(Button(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(12);
+            game = (GameManager)GetTree().CurrentScene;
+            await Click(Button(game, "▶ " + Loc.Tr("founder.start")));
+            Loc.SetLang(1); // Locale fixture for the quote and receipt assertions.
+            var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
+            if (!game.Paused) await Click(clock);
+            await Click(game.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Click(Button(Desk, "Stock exchange"));
+            await Shot("01-quote");
+            GD.Print("QUOTE " + LabelContaining("Price band").Text);
+            var chart = Desk.GetNodeOrNull<OptionButton>("ExchangeChartPeriod") ?? (OptionButton)Desk.FindChild("ExchangeChartPeriod",true,false);
+            await Select(chart,1); Require(LabelContaining("15:00") != null,"hour chart"); await Select(chart,0);
+            long start = Cash(); int day = Day();
+            await Edit(0,"200"); await Trade("Buy"); Require(Cash() < start && LabelContaining("200 shares, 0 sellable") != null,"market buy/T+1 lock");
+            await TicketFeedback("200/200 shares executed", "02-buy");
+            long afterBuy = Cash(); await Trade("Sell"); Require(Cash() == afterBuy && LabelContaining("200 shares, 0 sellable") != null,"rejected sale changed position");
+            await TicketFeedback("Insufficient sellable", "03-t1");
+            await Edit(0,"100"); await Edit(1,Band().low); await Trade("Buy"); long reserved = afterBuy-Cash(); Require(reserved > 0 && LabelContaining("0/100 shares executed") != null,"unfilled buy");
+            await Tab(1); var cancel = Controls<Button>(Desk).Single(b=>b.Text.EndsWith("· Cancel")); Require(LabelContaining($"Cash reserved ¥{reserved:N0}")!=null,"frozen cash matches wallet debit"); GD.Print("RESTING BUY " + cancel.Text);
+            await Click(cancel); Require(Cash() == afterBuy && LabelContaining("No resting orders") != null,"buy cancellation and refund");
+            await Tab(0); await RunUntil(day + 1,clock);
+            Require(LabelContaining("200 shares, 200 sellable") != null,"next trading day unlock");
+            await Edit(1,"0"); await Trade("Sell"); Require(Cash() > afterBuy && LabelContaining("100 shares, 100 sellable")!=null,"next day market sell");
+            await Edit(1,Band().high); long beforeLimit=Cash(); await Trade("Sell"); Require(Cash()==beforeLimit && LabelContaining("100 shares, 0 sellable")!=null,"resting sell locks shares");
+            await Tab(1); cancel = Controls<Button>(Desk).Single(b=>b.Text.EndsWith("· Cancel"));
+            Record(cancel.Text.Contains("100 shares held"), "sell reservation identifies frozen shares: " + cancel.Text); await Shot("04-resting-sell");
+            await Click(cancel); Require(Cash()==beforeLimit && LabelContaining("100 shares, 100 sellable")!=null && LabelContaining("No resting orders")!=null,"sell cancellation releases shares");
+            GD.Print($"PLAYER flow completed D{day}–D{Day()}. Cash {start} -> {afterBuy}, buy reserve/refund {reserved}, after sale {beforeLimit}.");
+            // A limit at the first ask fills that level and leaves precisely one lot resting.
+            await Tab(0);
+            var ask = Regex.Match(LabelContaining("Order book").Text, @"/\s+¥([\d.]+)\s*×\s*([\d,]+)");
+            Require(ask.Success, "read first ask");
+            int offered = int.Parse(ask.Groups[2].Value, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+            int owned = 100 + offered;
+            await Edit(0,(offered+100).ToString()); await Edit(1,ask.Groups[1].Value); await Trade("Buy");
+            Require(LabelContaining($"{offered}/{offered+100} shares executed, remainder resting") != null && LabelContaining($"{owned} shares, 100 sellable") != null,"partial limit and T+1 on filled portion");
+            await Tab(1); cancel = Controls<Button>(Desk).Single(b => b.Text.EndsWith("· Cancel"));
+            long held = long.Parse(Regex.Match(cancel.Text,@"¥([\d,]+) held").Groups[1].Value, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+            long cashWhileResting = Cash();
+            await Click(cancel);
+            Require(held > 0 && Cash() == cashWhileResting + held && LabelContaining($"{owned} shares, 100 sellable") != null,"partial cancellation released only the unfilled portion");
+            GD.Print($"PARTIAL {offered}/{offered+100} at ¥{ask.Groups[1].Value}. Refunded ¥{held} for the last 100 shares.");
+
+            await Tab(0); await RunUntil(5,clock); await Edit(0,"100"); await Edit(1,"0"); await Trade("Buy");
+            Require(LabelContaining($"{owned+100} shares, {owned} sellable")!=null,"Friday buy locked");
+            await RunUntil(6,clock); long weekendCash = Cash();
+            var weekend = LabelContaining("Spot:");
+            Record(weekend.Text.Contains($"{owned+100} shares, {owned} sellable"), "Saturday T+1: " + weekend.Text);
+            await Trade("Sell"); Require(LabelContaining("Trading is closed") != null && Cash()==weekendCash,"weekend sale blocked");
+            await Shot("05-weekend"); await RunUntil(8,clock);
+            Require(LabelContaining($"{owned+100} shares, {owned+100} sellable")!=null,"Monday unlock");
+            await Trade("Sell"); Require(Cash()>weekendCash && LabelContaining($"{owned} shares, {owned} sellable")!=null,"Monday sell");
+            await Tab(5); await Click(Button(Desk,"Issuer governance"));
+            Require(LabelContaining("Listing & shareholders")!=null,"issuer navigation");
+            var marketStyle = (StyleBoxFlat)Button(Desk,"Stock exchange").GetThemeStylebox("normal");
+            var officeStyle = (StyleBoxFlat)Button(Desk,"Software studio").GetThemeStylebox("normal");
+            Require(marketStyle.BgColor != officeStyle.BgColor && officeStyle.BgColor == ((StyleBoxFlat)Button(Desk,"Overview").GetThemeStylebox("normal")).BgColor,"issuer uses exchange navigation highlight");
+            await Shot("06-issuer");
+            Loc.SetLang(0);
+            await Click(Button(Desk,"Stock exchange")); await Tab(0);
+            var band = Regex.Match(LabelContaining("价格区间").Text, @"价格区间 ¥[\d.]+–¥([\d.]+)");
+            Require(band.Success,"Chinese quote band");
+            await Edit(1,band.Groups[1].Value); await Trade("卖出");
+            await TicketFeedback("0/100 股，余量挂单", "07-zh-ticket");
+            await Tab(1); var cnCancel = Controls<Button>(Desk).Single(b=>b.Text.EndsWith("· 撤单"));
+            Require(LabelContaining("冻结现金 ¥0") != null && cnCancel.Text.Contains("冻结 100 股"),"Chinese sell reserve"); await Shot("08-zh-order");
+            await Click(cnCancel); Require(LabelContaining("无挂单。") != null && LabelContaining($"可卖 {owned}，") != null,"Chinese cancellation");
+            Require(issues.Count==0,string.Join(" / ",issues)); GD.Print("EXCHANGE UI PASS"); GetTree().Quit();
+        }
+        catch(Exception e) { GD.Print("PLAYER FAIL " + e); await Shot("failure"); GetTree().Quit(1); }
+    }
+}
