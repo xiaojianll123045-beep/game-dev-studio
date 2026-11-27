@@ -1,0 +1,151 @@
+﻿using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+public partial class TalentReelSmoke : Control
+{
+    private VBoxContainer _host;
+    private TalentReel _reel;
+    private bool Graphics => DisplayServer.GetName() != "headless";
+    private static void Check(bool ok, string why) { if (!ok) throw new Exception(why); }
+    private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private Control[] Faces => _reel.GetNode("Film").GetChildren().OfType<Control>().Where(c => c.Visible).ToArray();
+    private Control UnderGate() => Faces.MinBy(c => Math.Abs(c.GetGlobalRect().GetCenter().X - _reel.GetGlobalRect().GetCenter().X));
+    private static Label NameLabel(Control c) => c.GetNode<Label>("EmployeeName");
+    private static bool Sealed(Control c) => c.GetNode<Label>("ZeroSeal").IsVisibleInTree();
+    private static Employee Hire(string name, bool zero) => new Employee { Id = 48, Name = name, IsZeroTalent = zero, TalentRank = 4,
+        Salary = 25000, Skills = new() { [SkillType.Audio] = new SkillLevelInfo { Level = 4 } } };
+
+    private void Start(Employee hire, float width, Action done)
+    {
+        _host = new VBoxContainer { Position = new Vector2(16, 16), Size = new Vector2(width, 256) };
+        AddChild(_host);
+        TalentReel.Play(_host, hire, done);
+        _reel = _host.GetChild<TalentReel>(0);
+    }
+
+    private async Task Capture(string file)
+    {
+        if (!Graphics) return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        // Preserve the exact rendered pixels, including the mounting margin used in the test window.
+        using var crop = image.GetRegion(new Rect2I(0, 0, (int)_host.Size.X + 32, 288));
+        Check(crop.SavePng(ProjectSettings.GlobalizePath("res://" + file)) == Error.Ok, "write " + file);
+    }
+
+    private void Click(Button button)
+    {
+        if (!Graphics) { button.EmitSignal(BaseButton.SignalName.Pressed); return; }
+        var point = button.GetGlobalRect().GetCenter();
+        GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+        foreach (bool pressed in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point,
+                ButtonIndex = MouseButton.Left, Pressed = pressed }, true);
+    }
+
+    public override async void _Ready()
+    {
+        try {
+            Loc.CurrentLang = 0;
+            GlobalSettings.SoundEnabled = true;
+            GlobalSettings.SoundVolume = 75;
+            await Frames(2);
+            int calls = 0;
+            var zero = Hire("零号 / Zero", true);
+            Start(zero, 800, () => calls++);
+            var early = new HashSet<string>();
+            var late = new HashSet<string>();
+            bool heard = false;
+            var tick = _reel.GetNode<AudioStreamPlayer>("Tick");
+            var latch = _reel.GetNode<AudioStreamPlayer>("Latch");
+            Check(tick.Stream != null && latch.Stream != null, "local sounds loaded");
+            for (int i = 0; i < 235; i++) {
+                await Frames(1);
+                if (i < 60) early.Add(NameLabel(UnderGate()).Text);
+                if (i >= 175) late.Add(NameLabel(UnderGate()).Text);
+                Check(!Faces.Any(Sealed), "no pre-lock or decorative exclusive seal");
+                if (i == 33) await Capture("rolling-zh.png");
+                if (i == 65) _host.Size = new Vector2(241, 256);
+                if (i == 110) _host.Size = new Vector2(800, 256);
+                if (tick.Playing) { heard = true; Check(Math.Abs(tick.VolumeDb + 33) < .01, "attenuated setting curve"); }
+            }
+            Check(heard && early.Count >= 10 && late.Count <= 3, $"fast-to-slow travel, early={early.Count} late={late.Count}");
+            Check(calls == 0, "premature callback");
+            await Frames(20);
+            var target = UnderGate();
+            Check(NameLabel(target).Text == zero.Name && target.GetNode<Label>("Specialty").Text == "声音设计", "actual winner and specialty");
+            Check(Sealed(target) && Faces.Count(Sealed) == 1 && target.GetNode<Label>("ZeroSeal").Text == "零号", "exclusive seal only on winner");
+            Check(Math.Abs(target.GetGlobalRect().GetCenter().X - _reel.GetGlobalRect().GetCenter().X) <= .51, "centered after resize");
+            Check(calls == 0 && _reel.GetNode<Label>("Status").Text.Contains("专属"), "visible natural reveal before callback");
+            await Capture("zero-zh.png");
+            await Frames(60);
+            Check(calls == 1, "natural callback once");
+            _reel.GetNode<Button>("Skip").EmitSignal(BaseButton.SignalName.Pressed);
+            Check(calls == 1 && zero.Id == 48 && zero.Salary == 25000 && zero.Skills.Count == 1, "idempotent, employee unmodified");
+            _host.Free();
+
+            Loc.CurrentLang = 1;
+            GlobalSettings.SoundEnabled = false;
+            var ordinary = Hire("Zero Reed", false);
+            Start(ordinary, 276, () => calls++);
+            await Frames(6);
+            var skip = _reel.GetNode<Button>("Skip");
+            Check(skip.Text == "Skip" && _host.Size.X == 276 && _reel.GetCombinedMinimumSize().X < 276, "narrow layout");
+            Click(skip);
+            Check(!skip.Visible, "skip button lands the reel");
+            skip.EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(2);
+            target = UnderGate();
+            Check(NameLabel(target).Text == ordinary.Name && target.GetNode<Label>("Specialty").Text == "Sound design" && !Faces.Any(Sealed), "ordinary winner never gets seal by name or level");
+            Check(!skip.Visible && !_reel.GetNode<AudioStreamPlayer>("Latch").Playing && !_reel.GetNode<AudioStreamPlayer>("Tick").Playing, "muted skip lands immediately");
+            await Capture("narrow-en.png");
+            await Frames(25);
+            Check(calls == 2, "skip once");
+            _host.Free();
+
+            GlobalSettings.SoundEnabled = true;
+            GlobalSettings.SoundVolume = 0;
+            Start(zero, 360, () => { calls++; _host.Free(); });
+            await Frames(4);
+            Click(_reel.GetNode<Button>("Skip"));
+            await Frames(1);
+            Check(UnderGate().GetNode<Label>("ZeroSeal").Text == "ZERO" && Sealed(UnderGate()), "English exclusive seal");
+            Check(!_reel.GetNode<AudioStreamPlayer>("Latch").Playing, "zero volume");
+            await Frames(25);
+            Check(calls == 3 && !IsInstanceValid(_host), "callback can destroy host");
+
+            Start(zero, 360, () => calls++);
+            await Frames(2);
+            _host.QueueFree();
+            _reel.GetNode<Button>("Skip").EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(25);
+            Check(calls == 3 && !IsInstanceValid(_reel), "queued ancestor cancels pending completion");
+            Start(zero, 360, () => calls++);
+            await Frames(3);
+            Click(_reel.GetNode<Button>("Skip"));
+            _host.Hide();
+            _host.Show();
+            await Frames(300);
+            Check(calls == 3 && !IsInstanceValid(_reel), "close in reveal hold cannot callback after reopening");
+            _host.Free();
+            var scroll = new ScrollContainer { Size = new Vector2(440, 260), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            AddChild(scroll);
+            var page = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            scroll.AddChild(page);
+            page.AddChild(new Control { CustomMinimumSize = new Vector2(0, 410) });
+            TalentReel.Play(page, ordinary, () => calls++);
+            await Frames(8);
+            var scrolledReel = page.GetChild<TalentReel>(1);
+            Check(scroll.ScrollVertical > 390 && scroll.GetGlobalRect().Encloses(scrolledReel.GetGlobalRect()), "new reel scrolls into view");
+            scroll.ScrollVertical = 0;
+            await Frames(5);
+            Check(scroll.ScrollVertical == 0, "manual scrolling remains possible");
+            scroll.Free();
+            GD.Print("TALENT REEL PASS");
+            GetTree().Quit();
+        } catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}

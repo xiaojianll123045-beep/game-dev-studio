@@ -62,6 +62,7 @@ public partial class GameManager
     }
     private void LotteryBinder(bool redemption = false, bool? batches = null, bool sorted = false, int initial = 0, Kind? kind = null, bool onlyWins = false)
     {
+        if (!EnterStudioPack("lottery")) return;
         var p = LotteryPage(redemption ? "兑奖点" : "我的票", redemption ? "Claim counter" : "My tickets");
         bool winners = redemption || onlyWins;
         Action refresh = null;

@@ -1,0 +1,130 @@
+PACKS en-capital scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-capital cash=500000 revenue=0
+PACKS en-capital click '¥20M' at (263, 655) disabled=False
+PACKS en-capital starting cash 500000, loan 200000 and stock proceeds 396000 earned 0; operating receipts earned 25000
+PACKS PASS en-capital
+PACKS en-exchange scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-exchange cash=500000 revenue=0
+PACKS en-exchange click 'Business' at (964, 636) disabled=False
+PACKS en-exchange click 'Studio packs' at (640, 210) disabled=False
+PACKS en-exchange click 'Buy pack  ¥75,000' at (888, 583) disabled=True
+PACKS en-exchange click 'Buy pack  ¥75,000' at (888, 583) disabled=True
+PACKS en-exchange click 'Buy pack  ¥75,000' at (888, 583) disabled=False
+PACKS en-exchange click 'Open desk' at (392, 397) disabled=False
+PACKS en-exchange goal=350000 price=75000 debit=75000 opened='Stock exchange'
+PACKS en-exchange save user://savegame_slot1.json cash=150000 earned=350000 owned=[exchange]
+PACKS en-exchange load user://savegame_slot1.json cash=150000 earned=350000 owned=[exchange]
+PACKS PASS en-exchange
+PACKS en-lottery scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-lottery cash=500000 revenue=0
+PACKS en-lottery click 'Business' at (964, 636) disabled=False
+PACKS en-lottery click 'Studio packs' at (631, 165) disabled=False
+PACKS en-lottery click 'Buy pack  ¥5,000' at (392, 422) disabled=True
+PACKS en-lottery click 'Buy pack  ¥5,000' at (392, 422) disabled=True
+PACKS en-lottery click 'Buy pack  ¥5,000' at (392, 422) disabled=False
+PACKS en-lottery click 'Open desk' at (392, 422) disabled=False
+PACKS en-lottery goal=25000 price=5000 debit=5000 opened='Scratch card'
+PACKS en-lottery save user://savegame_slot1.json cash=10000 earned=25000 owned=[lottery]
+PACKS en-lottery load user://savegame_slot1.json cash=10000 earned=25000 owned=[lottery]
+PACKS PASS en-lottery
+PACKS en-slots-read scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-slots cash=535000 revenue=50000
+PACKS en-slots-read load user://savegame_slot3.json cash=771234 earned=351234 owned=[lottery,exchange]
+PACKS en-slots-read load user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS en-slots-read load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS en-slots-read load user://savegame_slot4.json cash=500000 earned=0 owned=[lottery,software,voice,exchange]
+PACKS en-slots-read save user://savegame_slot5.json cash=500000 earned=0 owned=[exchange,lottery,software,voice]
+PACKS en-slots-read load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS en-slots-read load user://savegame_slot5.json cash=500000 earned=0 owned=[lottery,software,voice,exchange]
+PACKS en-slots-read load user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS PASS en-slots-read
+PACKS en-slots-write scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-slots cash=500000 revenue=0
+PACKS en-slots-write save user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS en-slots-write save user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS en-slots-write load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS en-slots-write save user://savegame_slot3.json cash=771234 earned=351234 owned=[exchange,lottery]
+PACKS PASS en-slots-write
+PACKS en-software scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-software cash=500000 revenue=0
+PACKS en-software click 'Business' at (964, 636) disabled=False
+PACKS en-software click 'Studio packs' at (640, 210) disabled=False
+PACKS en-software click 'Buy pack  ¥15,000' at (888, 422) disabled=True
+PACKS en-software click 'Buy pack  ¥15,000' at (888, 422) disabled=True
+PACKS en-software click 'Buy pack  ¥15,000' at (888, 422) disabled=False
+PACKS en-software click 'Open desk' at (392, 411) disabled=False
+PACKS en-software click 'Plan new software' at (640, 253) disabled=False
+PACKS en-software goal=50000 price=15000 debit=15000 opened='Plan new software'
+PACKS en-software save user://savegame_slot1.json cash=30000 earned=50000 owned=[software]
+PACKS en-software load user://savegame_slot1.json cash=30000 earned=50000 owned=[software]
+PACKS PASS en-software
+PACKS en-voice scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-en-voice cash=500000 revenue=0
+PACKS en-voice click 'Business' at (964, 636) disabled=False
+PACKS en-voice click 'Studio packs' at (631, 165) disabled=False
+PACKS en-voice click 'Buy pack  ¥35,000' at (392, 583) disabled=True
+PACKS en-voice click 'Buy pack  ¥35,000' at (392, 583) disabled=True
+PACKS en-voice click 'Buy pack  ¥35,000' at (392, 583) disabled=False
+PACKS en-voice click 'Open desk' at (392, 397) disabled=False
+PACKS en-voice goal=150000 price=35000 debit=35000 opened='Singing voice banks'
+PACKS en-voice save user://savegame_slot1.json cash=70000 earned=150000 owned=[voice]
+PACKS en-voice load user://savegame_slot1.json cash=70000 earned=150000 owned=[voice]
+PACKS PASS en-voice
+PACKS zh-capital scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-capital cash=500000 revenue=0
+PACKS zh-capital click '¥20万' at (263, 655) disabled=False
+PACKS zh-capital starting cash 500000, loan 200000 and stock proceeds 396000 earned 0; operating receipts earned 25000
+PACKS PASS zh-capital
+PACKS zh-exchange scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-exchange cash=500000 revenue=0
+PACKS zh-exchange click '经营中心' at (964, 636) disabled=False
+PACKS zh-exchange click '经营礼包' at (640, 210) disabled=False
+PACKS zh-exchange click '购买礼包　¥75,000' at (888, 558) disabled=True
+PACKS zh-exchange click '购买礼包　¥75,000' at (888, 558) disabled=True
+PACKS zh-exchange click '购买礼包　¥75,000' at (888, 558) disabled=False
+PACKS zh-exchange click '进入功能' at (392, 397) disabled=False
+PACKS zh-exchange goal=350000 price=75000 debit=75000 opened='证券交易所'
+PACKS zh-exchange save user://savegame_slot1.json cash=150000 earned=350000 owned=[exchange]
+PACKS zh-exchange load user://savegame_slot1.json cash=150000 earned=350000 owned=[exchange]
+PACKS PASS zh-exchange
+PACKS zh-lottery scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-lottery cash=500000 revenue=0
+PACKS zh-lottery click '经营中心' at (964, 636) disabled=False
+PACKS zh-lottery click '经营礼包' at (510, 165) disabled=False
+PACKS zh-lottery click '购买礼包　¥5,000' at (392, 397) disabled=True
+PACKS zh-lottery click '购买礼包　¥5,000' at (392, 397) disabled=True
+PACKS zh-lottery click '购买礼包　¥5,000' at (392, 397) disabled=False
+PACKS zh-lottery click '进入功能' at (392, 397) disabled=False
+PACKS zh-lottery goal=25000 price=5000 debit=5000 opened='刮刮乐'
+PACKS zh-lottery save user://savegame_slot1.json cash=10000 earned=25000 owned=[lottery]
+PACKS zh-lottery load user://savegame_slot1.json cash=10000 earned=25000 owned=[lottery]
+PACKS PASS zh-lottery
+PACKS zh-slots-read scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-slots cash=535000 revenue=50000
+PACKS zh-slots-read load user://savegame_slot3.json cash=771234 earned=351234 owned=[lottery,exchange]
+PACKS zh-slots-read load user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS zh-slots-read load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS zh-slots-read load user://savegame_slot4.json cash=500000 earned=0 owned=[lottery,software,voice,exchange]
+PACKS zh-slots-read save user://savegame_slot5.json cash=500000 earned=0 owned=[exchange,lottery,software,voice]
+PACKS zh-slots-read load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS zh-slots-read load user://savegame_slot5.json cash=500000 earned=0 owned=[lottery,software,voice,exchange]
+PACKS zh-slots-read load user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS PASS zh-slots-read
+PACKS zh-slots-write scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-slots cash=500000 revenue=0
+PACKS zh-slots-write save user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS zh-slots-write save user://savegame_slot2.json cash=535000 earned=50000 owned=[software]
+PACKS zh-slots-write load user://savegame_slot1.json cash=500000 earned=0 owned=[]
+PACKS zh-slots-write save user://savegame_slot3.json cash=771234 earned=351234 owned=[exchange,lottery]
+PACKS PASS zh-slots-write
+PACKS zh-software scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-software cash=500000 revenue=0
+PACKS zh-software click '经营中心' at (964, 636) disabled=False
+PACKS zh-software click '经营礼包' at (640, 210) disabled=False
+PACKS zh-software click '购买礼包　¥15,000' at (888, 397) disabled=True
+PACKS zh-software click '购买礼包　¥15,000' at (888, 397) disabled=True
+PACKS zh-software click '购买礼包　¥15,000' at (888, 397) disabled=False
+PACKS zh-software click '进入功能' at (392, 397) disabled=False
+PACKS zh-software click '规划新软件' at (640, 253) disabled=False
+PACKS zh-software goal=50000 price=15000 debit=15000 opened='规划新软件'
+PACKS zh-software save user://savegame_slot1.json cash=30000 earned=50000 owned=[software]
+PACKS zh-software load user://savegame_slot1.json cash=30000 earned=50000 owned=[software]
+PACKS PASS zh-software
+PACKS zh-voice scene=res://scenes/main.tscn user=C:/Users/xijil/AppData/Roaming/Godot/app_userdata/business-packs-26908d8cbd4648e18acfed8087a30f72-zh-voice cash=500000 revenue=0
+PACKS zh-voice click '经营中心' at (964, 636) disabled=False
+PACKS zh-voice click '经营礼包' at (510, 165) disabled=False
+PACKS zh-voice click '购买礼包　¥35,000' at (392, 558) disabled=True
+PACKS zh-voice click '购买礼包　¥35,000' at (392, 558) disabled=True
+PACKS zh-voice click '购买礼包　¥35,000' at (392, 558) disabled=False
+PACKS zh-voice click '进入功能' at (392, 397) disabled=False
+PACKS zh-voice goal=150000 price=35000 debit=35000 opened='歌声合成声库'
+PACKS zh-voice save user://savegame_slot1.json cash=70000 earned=150000 owned=[voice]
+PACKS zh-voice load user://savegame_slot1.json cash=70000 earned=150000 owned=[voice]
+PACKS PASS zh-voice

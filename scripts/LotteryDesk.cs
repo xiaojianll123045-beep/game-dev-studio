@@ -123,6 +123,7 @@ public partial class GameManager
     private void ShowLotteryDesk() => LotteryShop(Kind.SCRATCH);
     private void LotteryShop(Kind kind)
     {
+        if (!EnterStudioPack("lottery")) return;
         var p = LotteryPage(LotteryStation.NameZh(kind), LotteryStation.NameEn(kind));
         var rules = kind switch {
             Kind.SCRATCH => ("刮开六格，任意三颗相同的星星、月亮、太阳或钻石即中奖。", "Reveal all six cells. Three stars, moons, suns or diamonds win."),

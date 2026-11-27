@@ -33,6 +33,9 @@ public partial class UiLifecycleSmoke : Node
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.CloseAll();
             await Frames(2);
+            gm.ResMgr.EarnMoney(350_000, "game_sales");
+            foreach (string id in new[] { "software", "exchange", "lottery", "voice" })
+                Check((bool)Invoke(gm, "TryBuyStudioPack", id), "Could not buy studio pack: " + id);
             for (int language = 0; language < 2; language++)
             {
                 Loc.SetLang(language);

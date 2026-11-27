@@ -71,7 +71,7 @@ public partial class GameManager
 
     // Older game saves omit the entire business section.
     private string SaveBusiness() => "{\"version\":1,\"throughDay\":" + _settledBusinessDays +
-        ",\"issuer\":" + IssuerSave() + ",\"teams\":" + JsonSerializer.Serialize(_side) + ",\"software\":" + SoftwareSave() + ",\"voice\":" + VoiceSave() +
+        ",\"packs\":" + SaveStudioPacks() + ",\"issuer\":" + IssuerSave() + ",\"teams\":" + JsonSerializer.Serialize(_side) + ",\"software\":" + SoftwareSave() + ",\"voice\":" + VoiceSave() +
         ",\"exchange\":" + ExchangeSave() + ",\"lottery\":" + LotterySave() + "}";
 
     private static void ValidateBusiness(JsonElement root)
@@ -81,6 +81,7 @@ public partial class GameManager
             business.GetProperty("throughDay").GetInt32() is < 0 or int.MaxValue) throw new JsonException("Invalid business calendar");
         foreach (string key in new[] { "software", "exchange", "lottery", "voice" })
             if (business.GetProperty(key).ValueKind != JsonValueKind.Object) throw new JsonException("Invalid business section: " + key);
+        if (business.TryGetProperty("packs", out var packs)) ReadStudioPacks(packs);
         int day = business.GetProperty("throughDay").GetInt32() + 1;
         if (business.GetProperty("exchange").GetProperty("state").GetProperty("day").GetInt32() != day) throw new JsonException("Exchange date differs from business calendar");
         ValidateSoftware(business.GetProperty("software").GetRawText());
@@ -102,6 +103,7 @@ public partial class GameManager
         _settledBusinessDays = hasSection ? business.GetProperty("throughDay").GetInt32() :
             GameMonth * BusinessDaysPerMonth + (int)(MonthProgress * BusinessDaysPerMonth);
         _businessDaily = null;
+        RestoreStudioPacks(root);
         SoftwareLoad(Section("software"));
         VoiceLoad(Section("voice"));
         _side = ReadSide(Section("teams"));

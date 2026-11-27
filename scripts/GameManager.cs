@@ -2931,10 +2931,6 @@ public partial class GameManager : Node3D
     private ScrollContainer _teamScroll;
     private VBoxContainer _teamList;
 
-    // 招聘系统
-    private List<Employee> _recruitCandidates = new();
-    private int _lastRecruitMonth = -1;
-
     // 员工多选
     private HashSet<int> _selectedEmployees = new();
     private int _lastEmpClickIndex = -1;
@@ -2943,7 +2939,7 @@ public partial class GameManager : Node3D
     private bool _teamListNeedRebuild = true;
     private Dictionary<VBoxContainer, List<Employee>> _empListSources = new();
     private List<Employee> _activePanelEmpSource;     // 当前面板的员工来源（Ctrl+A用）
-    private Action _activePanelOnSelectChanged;        // 选择变化回调（如更新雇佣按钮）
+    private Action _activePanelOnSelectChanged;        // 选择变化回调
     private Action _activePanelEnterAction;            // 当前面板的回车操作
     private Action _activePanelSelectAllAction;        // 当前面板的 Ctrl+A 全选操作
     private Action _refreshEmployeeList;               // 当前员工面板的刷新回调（就地更新，不关不重开）
@@ -3007,16 +3003,7 @@ public partial class GameManager : Node3D
             viewAllBtn.Pressed += () => ShowAllEmployeesPanel();
             botBar.AddChild(viewAllBtn);
 
-            var recruitBtn = MkPButton(Loc.Tr("panel.recruit_btn"), 120, 32);
-            recruitBtn.Pressed += () =>
-            {
-                if (_empMgr.Employees.Count >= _roomMgr.TotalCapacity)
-                {
-                    ShowPopup(Loc.Tr("toast.room_full"), Loc.TrF("ui.employee_cap", _roomMgr.TotalCapacity, _empMgr.Employees.Count), new Color(0.9f, 0.3f, 0.2f));
-                    return;
-                }
-                ShowRecruitPanel();
-            };
+            var recruitBtn = MakeTalentEntryButton();
             botBar.AddChild(recruitBtn);
 
             p.AddChild(botBar);
@@ -3456,7 +3443,7 @@ public partial class GameManager : Node3D
                 hb.AddChild(l);
             }
 
-            AddL($"{icon} {Loc.DisplayName(emp.Name)}{traitTag}", S(130), 8, 17, 28);
+            AddL($"{icon} {TalentRosterName(emp)}{traitTag}", S(130), 8, 17, 28);
             AddL(Loc.TrF("ui.lv", avgLv), S(50), 76, 128, 89);
             AddL(status, S(55), emp.TrainingLeaveMonths > 0 ? 200 : 120, emp.TrainingLeaveMonths > 0 ? 100 : 120, emp.TrainingLeaveMonths > 0 ? 40 : 120);
             AddL($"¥{emp.Salary:N0}", S(75), 38, 51, 76);
@@ -3541,7 +3528,7 @@ public partial class GameManager : Node3D
         var menu = new PopupMenu();
         menu.Name = "_ctxMenu";
 
-        menu.AddItem(Loc.TrF("menu.emp_title", Loc.DisplayName(emp.Name)));
+        menu.AddItem(Loc.TrF("menu.emp_title", TalentRosterName(emp)));
         menu.SetItemDisabled(0, true);
         menu.AddSeparator();
 
@@ -3917,7 +3904,7 @@ public partial class GameManager : Node3D
 
         if (_empMgr.Employees.Count == 0)
         {
-            list.AddChild(MkPLabel(Loc.Tr("panel.all_emp_hint"), 13, new Color(0.6f, 0.3f, 0.2f)));
+            list.AddChild(MkPLabel(Loc.Tr("toast.no_employee_dev"), 13, new Color(0.6f, 0.3f, 0.2f)));
         }
         else for (int ei = 0; ei < _empMgr.Employees.Count; ei++)
         {
@@ -3939,7 +3926,7 @@ public partial class GameManager : Node3D
                 l.MouseFilter = Control.MouseFilterEnum.Ignore;
                 hb.AddChild(l);
             }
-            AddL($" {tags} {Loc.DisplayName(emp.Name)}{traitText}", UIScale * 135, 8, 17, 28);
+            AddL($" {tags} {TalentRosterName(emp)}{traitText}", UIScale * 135, 8, 17, 28);
             AddL(Loc.TrF("ui.lv", avgLv), UIScale * 50, 30, 50, 35);
             AddL(status, UIScale * 55, emp.TrainingLeaveMonths > 0 ? 200 : 120, emp.TrainingLeaveMonths > 0 ? 100 : 120, emp.TrainingLeaveMonths > 0 ? 40 : 120);
             AddL(emp.TeamName ?? "-", UIScale * 85, 18, 22, 30);
@@ -3970,21 +3957,9 @@ public partial class GameManager : Node3D
             batchBtn.Pressed += () => ShowBatchEmployeeMenu();
             p.AddChild(batchBtn);
         }
-        else
-        {
-            var recruitBtn = MkPButton(Loc.Tr("panel.recruit_btn"), 120, 32);
-            recruitBtn.Position = new(UIScale * 155, botY);
-            recruitBtn.Pressed += () =>
-            {
-                if (_empMgr.Employees.Count >= _roomMgr.TotalCapacity)
-                {
-                    ShowPopup(Loc.Tr("toast.room_full"), Loc.TrF("ui.employee_cap", _roomMgr.TotalCapacity, _empMgr.Employees.Count), new Color(0.9f, 0.3f, 0.2f));
-                    return;
-                }
-                ShowRecruitPanel();
-            };
-            p.AddChild(recruitBtn);
-        }
+        var recruitBtn = MakeTalentEntryButton();
+        recruitBtn.Position = new(UIScale * (_selectedEmployees.Count > 1 ? 315 : 155), botY);
+        p.AddChild(recruitBtn);
 
         // 汇总行在列表末尾
         int totalEmp = _empMgr.Employees.Count;
@@ -4013,184 +3988,6 @@ public partial class GameManager : Node3D
         AddSumL($"{avgSat:F0}%", UIScale * 60, 18, 18, 25);
         sumPc.AddChild(sumHb);
         list.AddChild(sumPc);
-    }
-
-    /// <summary>招聘面板：多选雇佣，回车批量确认，不关闭面板</summary>
-    private void ShowRecruitPanel()
-    {
-        // 每月刷新一次候选池
-        if (_lastRecruitMonth != GameMonth + GameYear * 12)
-        {
-            _recruitCandidates.Clear();
-            int count = 6;
-            for (int i = 0; i < count; i++)
-                _recruitCandidates.Add(_empMgr.GenerateRecruit());
-            _lastRecruitMonth = GameMonth + GameYear * 12;
-        }
-
-        // 如果池子空了（全被雇佣了），重新生成
-        if (_recruitCandidates.Count == 0)
-        {
-            int count = 6;
-            for (int i = 0; i < count; i++)
-                _recruitCandidates.Add(_empMgr.GenerateRecruit());
-        }
-
-        float S(float v) => v * UIScale;
-        var p = MakePanel(Loc.Tr("panel.recruit_title"));
-
-        int capacity = _roomMgr.TotalCapacity;
-        int occupied = _empMgr.Employees.Count;
-        int free = capacity - occupied;
-
-        var topBar = new HBoxContainer { Position = new(UIScale * 20, UIScale * 8) };
-        string capText = free > 0 ? Loc.TrF("panel.recruit_hint", free, capacity, _recruitCandidates.Count)
-                                  : Loc.TrF("panel.recruit_full", occupied, capacity);
-        topBar.AddChild(MkPLabel(capText, 11, free > 0 ? new Color(0.5f, 0.55f, 0.6f) : new Color(0.9f, 0.3f, 0.2f)));
-        p.AddChild(topBar);
-
-        // 表头
-        float y0 = UIScale * 40;
-        var header = new HBoxContainer { Position = new(UIScale * 20, y0) };
-        header.AddThemeConstantOverride("separation", (int)(UIScale * 4));
-        void AddH(string text, float w) { var l = MkPLabel(text, 12, new Color(0.08f, 0.12f, 0.2f)); l.CustomMinimumSize = new(w, 0); header.AddChild(l); }
-        AddH(" "+Loc.Tr("panel.col_name"), S(130));
-        AddH(Loc.Tr("panel.col_skills"), S(170));
-        AddH(Loc.Tr("panel.col_trait"), S(100));
-        AddH(Loc.Tr("panel.col_salary"), S(70));
-        AddH(Loc.Tr("panel.col_hire_fee"), S(70));
-        p.AddChild(header);
-
-        // 滚动列表
-        var scroll = new ScrollContainer { Position = new(UIScale * 20, y0 + UIScale * 20), Size = new(p.Size.X - UIScale * 40, p.Size.Y - y0 - UIScale * 95) };
-        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-        var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        RegisterEmpList(list, _recruitCandidates);
-        list.AddThemeConstantOverride("separation", (int)(UIScale * 2));
-        scroll.AddChild(list);
-        p.AddChild(scroll);
-
-        // 底部操作栏
-        float botY = p.Size.Y - UIScale * 58;
-        var botBar = new HBoxContainer { Position = new(UIScale * 20, botY) };
-        botBar.AddThemeConstantOverride("separation", (int)(UIScale * 12));
-
-        var backBtn = new Button { Text = Loc.Tr("panel.btn_back"), Flat = true };
-        backBtn.AddThemeFontSizeOverride("font_size", 12);
-        backBtn.AddThemeColorOverride("font_color", new Color(0f, 0f, 0f));
-        backBtn.AddThemeColorOverride("font_hover_color", new Color(0.45f, 0.45f, 0.45f));
-        backBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.60f, 0.60f, 0.60f, 0.5f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        backBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.18f, 0.18f, 0.18f, 0.75f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        backBtn.Pressed += () => ShowTeamPanel();
-        botBar.AddChild(backBtn);
-
-        // 批量雇佣按钮（提前声明以便UpdateBatchBtn和Ctrl+A使用）
-        Button batchHireBtn = MkPButton(Loc.Tr("panel.btn_hire0"), 160, 32);
-        void UpdateBatchBtn()
-        {
-            int cnt = _recruitCandidates.Count(c => _selectedEmployees.Contains(c.Id));
-            float totalCost = _recruitCandidates.Where(c => _selectedEmployees.Contains(c.Id)).Sum(c => c.GetHighestLevel() switch { 1 => 5000, 2 => 20000, 3 => 80000, 4 => 300000, _ => 5000 });
-            batchHireBtn.Text = cnt > 0 ? Loc.TrF("panel.btn_hire", cnt, totalCost) : Loc.Tr("panel.btn_hire0");
-        }
-        batchHireBtn.Pressed += () =>
-        {
-            int available = _roomMgr.TotalCapacity - _empMgr.Employees.Count;
-            if (available <= 0)
-            {
-                ShowToast(Loc.Tr("toast.room_full"), Loc.Tr("toast.room_full_msg"), new Color(0.9f, 0.3f, 0.2f));
-                return;
-            }
-            int hired = 0;
-            float totalCost = 0;
-            foreach (var e in _recruitCandidates.ToList())
-            {
-                if (!_selectedEmployees.Contains(e.Id)) continue;
-                if (_empMgr.Employees.Count >= _roomMgr.TotalCapacity) break;
-                float hc = e.GetHighestLevel() switch { 1 => 5000, 2 => 20000, 3 => 80000, 4 => 300000, _ => 5000 };
-                if (_res.SpendMoney(hc, "salary"))
-                {
-                    e.TeamName = null;
-                    _empMgr.Employees.Add(e);
-                    _res.TotalEmployees = _empMgr.Employees.Count;
-                    _achMgr.OnEmployeeChanged(_res.TotalEmployees);
-                    _recruitCandidates.Remove(e);
-                    _selectedEmployees.Remove(e.Id);
-                    _roomMgr.RefreshEmployees();
-                    hired++;
-                    totalCost += hc;
-                }
-                else break;
-            }
-            if (hired > 0) ShowToast(Loc.Tr("toast.batch_hire"), Loc.TrF("toast.batch_hire_msg", hired, totalCost), new Color(0.3f, 0.7f, 0.5f));
-            UpdateBatchBtn();
-            CloseAll();
-            ShowAllEmployeesPanel();
-        };
-        botBar.AddChild(batchHireBtn);
-
-        var refreshBtn = MkPButton(Loc.Tr("panel.btn_refresh"), 140, 32);
-        refreshBtn.Pressed += () =>
-        {
-            if (_res.SpendMoney(2000, "salary"))
-            {
-                _recruitCandidates.Clear();
-                _selectedEmployees.Clear();
-                int cnt = 6;
-                for (int i = 0; i < cnt; i++)
-                    _recruitCandidates.Add(_empMgr.GenerateRecruit());
-                _lastRecruitMonth = GameMonth + GameYear * 12;
-                CloseAll();
-                ShowRecruitPanel();
-            }
-            else ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 2000), new Color(0.9f, 0.3f, 0.2f));
-        };
-        botBar.AddChild(refreshBtn);
-        p.AddChild(botBar);
-
-        // 注册面板快捷键：Ctrl+A 全选 + Enter 批量雇佣，Ctrl+A后更新按钮文字
-        SetupEmpSelectAllKeys(p, _recruitCandidates, UpdateBatchBtn, () => batchHireBtn.EmitSignal("pressed"));
-
-        // 生成行
-        if (_recruitCandidates.Count == 0)
-        {
-            list.AddChild(MkPLabel(Loc.Tr("panel.recruit_empty"), 13, new Color(0.6f, 0.3f, 0.2f)));
-        }
-        else for (int ci = 0; ci < _recruitCandidates.Count; ci++)
-        {
-            var emp = _recruitCandidates[ci];
-            string skills = string.Join("、", emp.Skills.OrderByDescending(s => s.Value.Level).Select(kv => $"{kv.Key.Name()}Lv{kv.Value.Level}"));
-            if (string.IsNullOrEmpty(skills)) skills = Loc.Tr("status.none");
-            string traitText = emp.Trait != EmployeeTrait.None ? GetTraitName(emp.Trait) : "-";
-            string mentorTag = emp.CanMentor ? $" 🎓{Loc.Tr("status.can_mentor")}" : "";
-
-            var (pc, hb) = MakeEmpRowContainer(emp);
-            void AddL(string text, float w, int r, int g, int b)
-            {
-                var l = new Label { Text = text, CustomMinimumSize = new(w, UIScale * 30) };
-                l.AutowrapMode = TextServer.AutowrapMode.Word;
-                l.AddThemeFontSizeOverride("font_size", 12);
-                l.AddThemeColorOverride("font_color", new Color(r / 255f, g / 255f, b / 255f));
-                l.MouseFilter = Control.MouseFilterEnum.Ignore;
-                hb.AddChild(l);
-            }
-            float hireCost = emp.GetHighestLevel() switch { 1 => 5000, 2 => 20000, 3 => 80000, 4 => 300000, _ => 5000 };
-            AddL($"{Loc.DisplayName(emp.Name)}{mentorTag}", S(130), 8, 17, 28);
-            AddL(skills, S(170), 76, 128, 153);
-            AddL(traitText, S(100), 128, 100, 60);
-            AddL(Loc.TrF("ui.monthly", emp.Salary), S(70), 18, 22, 30);
-            AddL($"¥{hireCost:N0}", S(70), 200, 100, 20);
-
-            // 点击多选（使用统一 helper）
-            AttachEmpClickHandler(pc, emp, ci, _recruitCandidates);
-            // 点击后更新批量按钮
-            pc.GuiInput += (ie) =>
-            {
-                if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-                    UpdateBatchBtn();
-            };
-
-            list.AddChild(pc);
-        }
     }
 
     private void ShowEnginePanel()
@@ -4491,7 +4288,7 @@ public partial class GameManager : Node3D
             Color satColor = e.Satisfaction > 70 ? new Color(0.3f, 0.9f, 0.3f) : e.Satisfaction > 40 ? new Color(0.9f, 0.8f, 0.3f) : new Color(0.9f, 0.3f, 0.3f);
             var (pc, hb) = MakeEmpRowContainer(e);
             void AddL(string text, float w, int r, int g, int b) { var l = new Label { Text = text, CustomMinimumSize = new(w, UIScale * 30) }; l.AutowrapMode = TextServer.AutowrapMode.Word; l.AddThemeFontSizeOverride("font_size", 12); l.AddThemeColorOverride("font_color", new Color(r / 255f, g / 255f, b / 255f)); l.MouseFilter = Control.MouseFilterEnum.Ignore; hb.AddChild(l); }
-            AddL($" {tags} {Loc.DisplayName(e.Name)}{traitText}", UIScale * 180, 8, 17, 28);
+            AddL($" {tags} {TalentRosterName(e)}{traitText}", UIScale * 180, 8, 17, 28);
             AddL(Loc.TrF("ui.lv", avgLv), UIScale * 50, 30, 50, 35);
             AddL(e.TeamName ?? "-", UIScale * 100, 18, 22, 30);
             AddL($"{e.Satisfaction:F0}%", UIScale * 80, (int)(satColor.R * 255), (int)(satColor.G * 255), (int)(satColor.B * 255));
@@ -4519,14 +4316,9 @@ public partial class GameManager : Node3D
             batchBtn.Pressed += () => ShowBatchEmployeeMenu();
             p.AddChild(batchBtn);
         }
-        else
-        {
-            var recruitBtn = MkPButton($"🎯 {Loc.Tr("panel.recruit_title")}", 140, 32);
-            recruitBtn.Position = new(UIScale * 155, botY);
-            recruitBtn.AddThemeColorOverride("font_color", new Color(0.3f, 0.9f, 0.4f));
-            recruitBtn.Pressed += () => { CloseAll(); ShowRecruitPanel(); };
-            p.AddChild(recruitBtn);
-        }
+        var recruitBtn = MakeTalentEntryButton();
+        recruitBtn.Position = new(UIScale * (_selectedEmployees.Count > 1 ? 315 : 155), botY);
+        p.AddChild(recruitBtn);
 
         int totalEmp = _empMgr.Employees.Count;
         float avgSat = totalEmp > 0 ? _empMgr.Employees.Average(e => e.Satisfaction) : 0;
@@ -6566,6 +6358,7 @@ public partial class GameManager : Node3D
         sb.Append("},");
 
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
+        sb.Append("\"talentDraft\":").Append(SaveTalentDraft()).Append(',');
         sb.Append("\"business\":").Append(SaveBusiness()).Append(',');
 
         // tutorial
@@ -6742,6 +6535,7 @@ public partial class GameManager : Node3D
             foreach (var team in teams.EnumerateArray())
                 if (team.TryGetProperty("project", out var project) && project.ValueKind != JsonValueKind.Null)
                     CheckProject(project);
+        ReadTalentDraft(root);
         ValidateBusiness(root);
         if (root.TryGetProperty("studioFinance", out var finance)) finance.Deserialize<StudioFinance>();
         if (root.TryGetProperty("fans", out var fans))
@@ -6891,6 +6685,8 @@ public partial class GameManager : Node3D
                 foreach (var s in comp.EnumerateArray())
                     _competitor.Studios.Add(DeserializeStudio(s));
 
+            var draft = ReadTalentDraft(d);
+            _empMgr.RestoreTalentDraft(draft.luck, draft.candidates);
             RestoreBusiness(d);
 
             // triggered events
@@ -7003,6 +6799,7 @@ public partial class GameManager : Node3D
         s.Append("{");
         s.Append($"\"name\":{JsonStr(e.Name)},\"id\":{e.Id},\"salary\":{e.Salary}");
         s.Append($",\"months\":{e.MonthsEmployed},\"projDone\":{e.ProjectsCompleted},\"highScore\":{e.HighScoreProjects}");
+        s.Append($",\"isZeroTalent\":{JsonBool(e.IsZeroTalent)},\"talentRank\":{e.TalentRank}");
         s.Append($",\"hw\":{JsonBool(e.IsHardwareEngineer)},\"architect\":{JsonBool(e.IsChiefArchitect)},\"captain\":{JsonBool(e.IsCaptain)}");
         s.Append($",\"teamName\":{JsonStr(e.TeamName ?? "")},\"fatigue\":{e.Fatigue},\"satisfaction\":{e.Satisfaction}");
         s.Append($",\"trained\":{JsonBool(e.TrainingThisYear)},\"mentored\":{JsonBool(e.HadMentorEvent)},\"lttm\":{e.LastTrainAbsoluteMonth}");
@@ -7029,6 +6826,9 @@ public partial class GameManager : Node3D
             Name = e.GetProperty("name").GetString(), Id = e.GetProperty("id").GetInt32(),
             Salary = e.GetProperty("salary").GetSingle(), MonthsEmployed = e.GetProperty("months").GetInt32(),
             ProjectsCompleted = e.GetProperty("projDone").GetInt32(), HighScoreProjects = e.GetProperty("highScore").GetInt32(),
+            TalentRank = e.TryGetProperty("talentRank", out var rank) && rank.ValueKind == JsonValueKind.Number
+                && rank.TryGetInt32(out int value) && value is >= 1 and <= 4 ? value : 0,
+            IsZeroTalent = e.TryGetProperty("isZeroTalent", out var zero) && zero.ValueKind == JsonValueKind.True,
             IsHardwareEngineer = e.GetProperty("hw").GetBoolean(), IsChiefArchitect = e.GetProperty("architect").GetBoolean(),
             IsCaptain = e.GetProperty("captain").GetBoolean(), TeamName = e.GetProperty("teamName").GetString(),
             Fatigue = e.GetProperty("fatigue").GetSingle(), Satisfaction = e.GetProperty("satisfaction").GetSingle(),

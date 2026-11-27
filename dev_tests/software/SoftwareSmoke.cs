@@ -32,6 +32,8 @@ public partial class SoftwareSmoke : Node
             var cash=gm.ResMgr; var dev=Services.GameDevManager;
             const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
             object Call(string name,params object[] args) => typeof(GameManager).GetMethods(flags).Single(m=>m.Name==name && m.GetParameters().Length==args.Length).Invoke(gm,args);
+            cash.EarnMoney(50_000, "game_sales");
+            Check((bool)Call("TryBuyStudioPack", "software"), "Could not buy software pack");
             var currentField=typeof(GameManager).GetField("_software",flags);
             SoftwareState Studio() => (SoftwareState)currentField.GetValue(gm);
             SoftwareProject Current() => Studio().Current;

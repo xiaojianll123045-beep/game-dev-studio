@@ -1,0 +1,209 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class BusinessPacksSmoke : Node
+{
+    record Pack(string Id, int Goal, int Price, string Method, string Zh, string En, string CardZh, string CardEn);
+    static readonly Pack[] Catalog = {
+        new("lottery", 25000, 5000, "ShowLotteryDesk", "刮刮乐", "Scratch card", "周末票亭", "Weekend ticket booth"),
+        new("software", 50000, 15000, "ShowSoftwarePlan", "规划新软件", "Plan new software", "软件工作室", "Software workshop"),
+        new("voice", 150000, 35000, "ShowVoiceDesk", "歌声合成声库", "Singing voice banks", "声音实验室", "Sound lab"),
+        new("exchange", 350000, 75000, "ShowExchangeDesk", "证券交易所", "Stock exchange", "交易席位", "Trading desk")
+    };
+    GameManager game;
+    string lang, scenario;
+    ResourceManager Cash => game.GetNode<ResourceManager>("ResourceManager");
+    string Text(string zh, string en) => lang == "zh" ? zh : en;
+    string ShelfTitle => Text("经营礼包", "Studio packs");
+    static void Require(bool ok, string why) { if (!ok) throw new InvalidOperationException(why); }
+    void Log(string text) => GD.Print($"PACKS {lang}-{scenario} {text}");
+    async Task Frames(int n = 4) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    object Invoke(string name, params object[] args)
+    {
+        var sig = args.Select(a => a.GetType()).ToArray();
+        var method = typeof(GameManager).GetMethod(name, Private | BindingFlags.Public, sig) ?? throw new MissingMethodException(name);
+        return method.Invoke(game, args);
+    }
+    bool Has(string id) => (bool)Invoke("HasStudioPack", id);
+    bool Buy(string id) => (bool)Invoke("TryBuyStudioPack", id);
+    void Owned(params string[] ids)
+    {
+        var actual = Catalog.Select(p => p.Id).Where(Has).ToArray();
+        Require(actual.ToHashSet().SetEquals(ids), $"expected owned [{string.Join(',', ids)}], got [{string.Join(',', actual)}]");
+    }
+    void Balance(float money, double revenue)
+    {
+        Require(Cash.Money == money && Cash.PackRevenue == revenue,
+            $"expected cash/revenue {money}/{revenue}, got {Cash.Money}/{Cash.PackRevenue}");
+    }
+    void Reject(string id)
+    {
+        float before = Cash.Money, expense = Cash.MonthlyExpense;
+        double earned = Cash.PackRevenue;
+        var owned = Catalog.Select(p => p.Id).Where(Has).ToArray();
+        Require(!Buy(id), $"TryBuyStudioPack unexpectedly accepted {id}");
+        Balance(before, earned); Owned(owned);
+        Require(Cash.MonthlyExpense == expense, $"failed purchase of {id} booked an expense");
+    }
+    async Task StartGame()
+    {
+        string project = Path.GetFileName(Path.TrimEndingDirectorySeparator(ProjectSettings.GlobalizePath("res://")));
+        string group = scenario.StartsWith("slots-") ? "slots" : scenario;
+        string isolated = $"{project}-{lang}-{group}";
+        Require(project.StartsWith("business-packs-") && Path.GetFileName(OS.GetUserDataDir()) == isolated, "unexpected user:// " + OS.GetUserDataDir());
+        GlobalSettings.EnsureLoaded();
+        Loc.SelectPreference(lang == "zh" ? 0 : 1);
+        GlobalSettings.CustomSavePath = "";
+        GlobalSettings.StartingMoney = 500000;
+        GlobalSettings.TutorialCompleted = true;
+        GlobalSettings.AutoSaveEnabled = GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+        bool cold = scenario == "slots-read";
+        GlobalSettings.SaveSlot = cold ? 2 : 1;
+        GlobalSettings.NewGame = !cold; GlobalSettings.LoadGame = cold;
+        game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+        game.Founder.HasCreated = true;
+        await Frames(1);
+        GetTree().Root.AddChild(game);
+        game.Paused = true;
+        await Frames(8);
+        game.CloseAll(); await Frames();
+        Require(Loc.CurrentLang == (lang == "zh" ? 0 : 1), "wrong language");
+        if (!cold) { Owned(); Balance(500000, 0); }
+        Log($"scene={game.SceneFilePath} user={OS.GetUserDataDir()} cash={Cash.Money} revenue={Cash.PackRevenue}");
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            string[] args = OS.GetCmdlineUserArgs();
+            lang = args[0]; scenario = args[1];
+            await StartGame();
+            switch (scenario)
+            {
+                case "capital": await Capital(); break;
+                case "slots-write": WriteSlots(); break;
+                case "slots-read": await ReadSlots(); break;
+                default: await Purchase(Catalog.Single(p => p.Id == scenario)); break;
+            }
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            { player.Stop(); player.Stream = null; }
+            await Frames(); OS.DelayMsec(250);
+            game.QueueFree(); await Frames(20);
+            GD.Print($"PACKS PASS {lang}-{scenario}"); GetTree().Quit();
+        }
+        catch (Exception e)
+        {
+            GD.Print($"PACKS FAIL {lang}-{scenario} {e.GetBaseException().Message}"); GD.PushError(e.ToString()); GetTree().Quit(1);
+        }
+    }
+    DragPanel Panel => game.UiLayer.GetChildren().OfType<DragPanel>().LastOrDefault(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion());
+    static IEnumerable<T> Visible<T>(Node root) where T : Control => root.FindChildren("*", typeof(T).Name, true, false).OfType<T>().Where(c => c.IsVisibleInTree());
+    static ScrollContainer Scroll(Node node)
+    {
+        for (var p = node.GetParent(); p != null; p = p.GetParent()) if (p is ScrollContainer scroll) return scroll;
+        return null;
+    }
+    void Header(string expected)
+    {
+        var labels = Panel == null ? Array.Empty<string>() : Visible<Label>(Panel).Where(l => Scroll(l) == null).Select(l => l.Text).ToArray();
+        Require(labels.Contains(expected), $"expected heading '{expected}', got [{string.Join(" | ", labels)}]");
+    }
+    Control Card(Pack p) => Panel.FindChild("Pack_" + p.Id, true, false) as Control ?? throw new Exception("Missing pack card " + p.Id);
+    Button ActionButton(Pack p) => Visible<Button>(Card(p)).Single();
+    async Task Click(Button button, bool disabled = false)
+    {
+        Require(button.IsVisibleInTree() && button.Disabled == disabled, $"'{button.Text}' disabled={button.Disabled}, expected {disabled}");
+        Scroll(button)?.EnsureControlVisible(button);
+        await Frames();
+        var view = GetViewport();
+        var rect = button.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, button.Size);
+        var at = rect.GetCenter().Round();
+        view.PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+        var hit = view.GuiGetHoveredControl();
+        Require(hit == button, $"pointer for '{button.Text}' at {at} hit {hit?.GetPath()}, wanted {button.GetPath()}");
+        Log($"click '{button.Text}' at {at} disabled={disabled}");
+        foreach (bool down in new[] { true, false }) view.PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at,
+            ButtonIndex = MouseButton.Left, Pressed = down, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+        await Frames();
+    }
+    async Task OpenFromPlayer(bool tab)
+    {
+        game.CloseAll(); await Frames();
+        await Click(game.UiLayer.GetNode<Button>("StudioDesk/BusinessHub"));
+        Header(Text("经营中心", "Business desk"));
+        var target = Visible<Button>(Panel).Single(b => (Scroll(b) == null) == tab && (b.Text == ShelfTitle || b.TooltipText == ShelfTitle));
+        await Click(target); Header(ShelfTitle);
+    }
+    void CardText(Pack p, string expected)
+    {
+        var labels = Visible<Label>(Card(p)).Select(l => l.Text).ToArray();
+        Require(labels.Any(l => l.Contains(expected)), $"{p.Id} expected '{expected}', got [{string.Join(" | ", labels)}]");
+    }
+    async Task Purchase(Pack p)
+    {
+        Invoke(p.Method); await Frames(); Header(ShelfTitle); Owned();
+        Invoke("ShowBusinessPacks"); await Frames(); Header(ShelfTitle);
+        await OpenFromPlayer(p.Id is "voice" or "lottery");
+        foreach (var item in Catalog)
+        {
+            CardText(item, Text(item.CardZh, item.CardEn));
+            CardText(item, $"{item.Goal:N0}");
+            var button = ActionButton(item);
+            Require(button.Disabled && button.Text.Contains(Text("购买礼包", "Buy pack")) && button.Text.Contains($"¥{item.Price:N0}"), $"wrong initial offer {item.Id}: {button.Text}");
+        }
+        Cash.EarnMoney(p.Goal - 1, "game_sales"); await Frames();
+        Balance(500000 + p.Goal - 1, p.Goal - 1); Reject(p.Id);
+        await Click(ActionButton(p), true); Owned(); Balance(500000 + p.Goal - 1, p.Goal - 1);
+        CardText(p, Text("还差 ¥1", "¥1 to go"));
+        Cash.EarnMoney(1, "outsource");
+        Require(Cash.SpendMoney(Cash.Money - (p.Price - 1), "outsource"), "could not prepare tight budget");
+        await Frames(); Balance(p.Price - 1, p.Goal); Reject(p.Id);
+        CardText(p, Text("公司资金不足", "more cash needed"));
+        await Click(ActionButton(p), true); Owned(); Balance(p.Price - 1, p.Goal);
+        Cash.EarnMoney(1, "stock"); await Frames(); Balance(p.Price, p.Goal);
+        float expense = Cash.MonthlyExpense;
+        await Click(ActionButton(p)); Owned(p.Id); Balance(0, p.Goal);
+        Require(Cash.MonthlyExpense - expense == p.Price, "purchase expense did not equal one fee");
+        // Refill buying power before retrying so insufficient funds cannot mask a duplicate debit.
+        Cash.EarnMoney(p.Price * 2, "stock"); await Frames(); Reject(p.Id);
+        CardText(p, Text("已永久解锁", "Permanently unlocked"));
+        var enter = ActionButton(p); Require(enter.Text == Text("进入功能", "Open desk"), "wrong owned action " + enter.Text);
+        await Click(enter);
+        if (p.Id == "software")
+        {
+            Header(Text("软件工作台", "Software studio"));
+            await Click(Visible<Button>(Panel).Single(b => b.Text == Text(p.Zh,p.En)));
+        }
+        Header(Text(p.Zh, p.En)); Owned(p.Id); Balance(p.Price * 2, p.Goal);
+        Log($"goal={p.Goal} price={p.Price} debit={Cash.MonthlyExpense - expense} opened='{Text(p.Zh, p.En)}'");
+        Save(1, p.Price * 2, p.Goal, p.Id);
+        Cash.EarnMoney(1234, "game_sales"); Load(1); Owned(p.Id); Balance(p.Price * 2, p.Goal);
+        Invoke(p.Method); await Frames(); Header(Text(p.Zh, p.En));
+    }
+    async Task Capital()
+    {
+        foreach (var p in Catalog) Reject(p.Id);
+        var loanPanel = typeof(GameManager).GetMethod("ShowAttackPanel", Private, new[] { typeof(AIStudio) });
+        loanPanel.Invoke(game, new object[]{ null }); await Frames();
+        await Click(Visible<Button>(Panel).Single(b => b.Text == $"¥20{Loc.Tr("ui.million")}"));
+        Require(game.Loan.Principal == 200000 && game.Loan.HasActiveLoan, "loan was not issued");
+        Balance(700000, 0); foreach (var p in Catalog) Reject(p.Id);
+        var market = game.GetNode<CompetitorAI>("CompetitorAI");
+        var issuer = new AIStudio { Name="Fixture Capital", IsListed=true, SharesOutstanding=4000, SharePrice=100 };
+        issuer.Shareholders[StudioShares.Public] = 4000; market.Studios.Add(issuer);
+        Require(market.TryTradeStudioShares(issuer, StudioShares.Public, 4000, 100), "stock buy failed");
+        Balance(300000, 0);
+        Require(market.TryTradeStudioShares(issuer, StudioShares.Player, 4000, 100), "stock sale failed");
+        Balance(696000, 0); foreach (var p in Catalog) Reject(p.Id);
+        Cash.EarnMoney(12500, "game_sales"); Cash.EarnMoney(7500, "outsource"); Cash.EarnMoney(5000, "engine");
+        Balance(721000, 25000); Reject("software"); Require(Buy("lottery"), "eligible operating receipts did not unlock purchase");
+        Balance(716000, 25000); Owned("lottery");
+        Log("starting cash 500000, loan 200000 and stock proceeds 396000 earned 0; operating receipts earned 25000");
+    }
+}

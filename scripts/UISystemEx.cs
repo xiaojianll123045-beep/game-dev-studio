@@ -420,7 +420,7 @@ public partial class UISystemEx : Node
         foreach (var ach in achMgr.AllAchievements)
         {
             bool isUnlocked = achMgr.Unlocked.Contains(ach.Id);
-            bool isEaster = ach.Rarity >= 2;
+            bool isEaster = ach.Rarity >= 2 && ach.Id != "talent_zero";
 
             var card = new Panel();
             card.CustomMinimumSize = new Vector2(0, 70);

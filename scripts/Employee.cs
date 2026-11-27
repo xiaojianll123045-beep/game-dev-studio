@@ -9,6 +9,14 @@ public partial class Employee
 {
     public string Name { get; set; }
     public int Id { get; set; }
+    // Original draw rank. Zero denotes an employee without a recorded draw rank.
+    public int TalentRank { get; internal init; }
+    public static string TalentRankCode(int rank) => rank switch
+    {
+        1 => "R", 2 => "SR", 3 => "SSR", 4 => "UR", _ => string.Empty
+    };
+
+    public bool IsZeroTalent { get; internal set; } // Exclusive draw identity, independent of name and skill progression.
     public float Salary { get; set; } = 8000f;          // 月薪
 
     // 五维技能等级 Lv0~Lv5

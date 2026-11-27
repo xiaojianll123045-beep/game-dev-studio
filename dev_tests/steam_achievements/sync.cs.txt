@@ -100,12 +100,13 @@ public partial class SteamManager
 
     public static string RunTests(string[] ids, string[] names)
     {
-        Check(ids.Length == 48 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
-        Check(names.Length == 48 && new HashSet<string>(names).SetEquals(_achMap.Values), "published API names differ");
+        Check(ids.Length == 49 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
+        Check(names.Length == 48 && new HashSet<string>(new List<string>(names) { "ACH_TALENT_ZERO" }).SetEquals(_achMap.Values), "published API names differ");
         UnlockAchievement("first_game");
         TickAchievementSync(300);
         Check(_pending.Count == 1 && SteamUserStats.SchemaReads == 0, "pre-init queue");
         Fresh(names);
+        ids = Array.FindAll(ids, id => id != "talent_zero");
         foreach (string id in ids) { UnlockAchievement(id); UnlockAchievement(id); }
         UnlockAchievement(null); UnlockAchievement("mod.unknown"); UnlockAchievement("初出茅庐");
         Check(_pending.Count == 48, "only unique built-ins");
@@ -120,6 +121,14 @@ public partial class SteamManager
         foreach (string id in ids) UnlockAchievement(id);
         TickAchievementSync(0);
         Check(_pending.Count == 0 && _dirty.Count == 0 && SteamUserStats.Stores == 1, "reloading confirmed history does not write");
+
+        // SDK schema from the previous release. Unlock earned offline must survive until the API name is published.
+        Fresh(names);
+        UnlockAchievement("talent_zero"); TickAchievementSync(0);
+        Check(_pending.Contains("talent_zero") && SteamUserStats.Sets.Count == 0, "keep new recruit award pending on old schema");
+        SteamUserStats.Names.Add("ACH_TALENT_ZERO"); UntilRetry();
+        Check(SteamUserStats.Sets.Count == 1 && SteamUserStats.Sets[0] == "ACH_TALENT_ZERO", "publish new recruit API name then sync");
+        Ack(); Check(!_pending.Contains("talent_zero"), "recruit achievement acknowledged");
 
         Fresh("first_game", "初出茅庐", "SCORE_80", "ten_games", "mod.unknown");
         foreach (string id in new[]{"first_game", "score_80", "ten_games", "mod.unknown"}) UnlockAchievement(id);

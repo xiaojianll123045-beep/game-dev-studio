@@ -64,6 +64,9 @@ public partial class LotteryPointer : Node
             GD.Print($"Window {GetWindow().Size}, viewport {GetViewport().GetVisibleRect()}, user {OS.GetUserDataDir()}");
             typeof(GameManager).GetMethod("LotteryLoad", Private).Invoke(game, new object[] { "{\"version\":1,\"state\":\"2025,1,42,1\"}" });
             var cash = Services.ResourceManager;
+            cash.EarnMoney(25_000, "game_sales");
+            var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", Private);
+            if (!(bool)buy.Invoke(game, new object[] { "lottery" })) throw new InvalidOperationException("Could not buy lottery pack");
             cash.Money = 10000; cash.MonthlyExpense = cash.MonthlyIncome = 0;
             await Click(game.UiLayer.GetNode<Button>("StudioDesk/BusinessHub"));
             // Use the department card rather than opening the shop directly.

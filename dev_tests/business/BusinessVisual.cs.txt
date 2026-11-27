@@ -36,6 +36,9 @@ public partial class UiLifecycleSmoke : Node
             gm.Paused=true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.CloseAll(); await Frames();
+            gm.ResMgr.EarnMoney(50_000, "game_sales");
+            var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", BindingFlags.Instance | BindingFlags.NonPublic);
+            Check((bool)buy.Invoke(gm, new object[] { "software" }), "Could not buy software pack");
             for (int lang = 0; lang < 2; lang++) {
                 Loc.SetLang(lang);
                 // Recreate the HUD the same way changing language in Settings does.

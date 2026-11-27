@@ -120,6 +120,11 @@ public partial class SoftwareWindow : Node
             game.Founder.HasCreated = true; await Frames(1); GetTree().Root.AddChild(game); game.Paused = true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             game.CloseAll(); await Frames();
+            // DraftRoundTrip leaves the software form through the exchange tab.
+            game.ResMgr.EarnMoney(350_000, "game_sales");
+            var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", Private);
+            foreach (string id in new[] { "software", "exchange" })
+                if (!(bool)buy.Invoke(game, new object[] { id })) throw new InvalidOperationException("Could not buy studio pack: " + id);
             GD.Print($"WINDOW {DisplayServer.GetName()} {GetWindow().Size} user={OS.GetUserDataDir()}");
             await Click((Button)game.UiLayer.FindChild("BusinessHub",true,false));
             await Press("软件工作台","Software studio");

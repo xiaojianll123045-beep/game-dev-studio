@@ -98,6 +98,7 @@ public partial class GameManager
     }
     private void ShowSideSoftwareDesk()
     {
+        if (!EnterStudioPack("software")) return;
         var page = BusinessPage("并行软件项目", "Team software projects");
         BusinessButton(page, "新建团队工单", "New team work order", ShowSideOrder);
         foreach (var p in _side.Shelf)
@@ -173,6 +174,7 @@ public partial class GameManager
     }
     private void ShowSideJob(SideJob job)
     {
+        if (!EnterStudioPack("software")) return;
         if (!_side.Jobs.Contains(job)) { ShowSideSoftwareDesk(); return; }
         var page = BusinessPage(job.Name, job.Name);
         var status = BusinessLabel(page, "", "");

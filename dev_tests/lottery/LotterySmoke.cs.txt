@@ -45,6 +45,8 @@ public partial class LotterySmoke : Node
                 }
             }
             string Fixture(string state) => JsonSerializer.Serialize(new {version=1,state});
+            cash.EarnMoney(25_000, "game_sales");
+            Check((bool)Call("TryBuyStudioPack", "lottery"), "Could not buy lottery pack");
             SetDay(1); Call("LotteryLoad", ""); Check(Station().Day == 1 && Station().Tickets().Count == 0,"empty init");
             foreach (int lang in new[]{0,1}) {
                 Loc.CurrentLang = lang; bool en = lang == 1;

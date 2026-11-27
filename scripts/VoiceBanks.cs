@@ -99,6 +99,7 @@ public partial class GameManager
 
     private void ShowVoiceDesk()
     {
+        if (!EnterStudioPack("voice")) return;
         var page = BusinessPage("歌声合成声库", "Singing voice banks");
         var current = _voice.Releases.LastOrDefault(v => v.Published == 0);
         if (current == null) ShowVoicePlanning(page);

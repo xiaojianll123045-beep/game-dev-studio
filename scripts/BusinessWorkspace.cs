@@ -3,10 +3,10 @@ using Godot;
 
 public partial class GameManager
 {
-    private enum BusinessSection { Hub, Software, Exchange, Lottery }
+    private enum BusinessSection { Hub, Software, Exchange, Lottery, Packs }
     private static Color BusinessAccent(BusinessSection section) => section switch {
         BusinessSection.Software => DeskTeal, BusinessSection.Exchange => new("355a7b"),
-        BusinessSection.Lottery => new("87532f"), _ => DeskInk
+        BusinessSection.Lottery => new("87532f"), BusinessSection.Packs => new("6f5135"), _ => DeskInk
     };
     private Action _refreshBusinessHeader;
 
@@ -87,7 +87,8 @@ public partial class GameManager
             ("经营总览", "Overview", "总览", "Home", ShowBusinessHub),
             ("软件工作台", "Software studio", "软件", "Studio", ShowSoftwareDesk),
             ("证券交易所", "Stock exchange", "证券", "Market", ShowExchangeDesk),
-            ("彩票销售站", "Lottery counter", "彩票", "Tickets", ShowLotteryDesk)
+            ("彩票销售站", "Lottery counter", "彩票", "Tickets", ShowLotteryDesk),
+            ("经营礼包", "Studio packs", "礼包", "Packs", ShowBusinessPacks)
         };
         var tabs = new Button[destinations.Length];
         for (int i = 0; i < tabs.Length; i++)

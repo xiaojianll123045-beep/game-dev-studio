@@ -1,0 +1,184 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Threading.Tasks;
+using Status = EmployeeManager.DrawStatus;
+
+public partial class TalentSmoke : Node
+{
+    GameManager game;
+    string scenario;
+    EmployeeManager staff => game.GetNode<EmployeeManager>("EmployeeManager");
+    RoomManager rooms => game.GetNode<RoomManager>("RoomManager");
+    ResourceManager cash => game.GetNode<ResourceManager>("ResourceManager");
+    static void Check(bool value, string msg) { if (!value) throw new InvalidOperationException(msg); }
+    async Task Frames(int n = 2) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    static object Invoke(object host, string method, params object[] args) => host.GetType().GetMethod(method,
+        BindingFlags.Instance | BindingFlags.NonPublic, args.Select(a => a.GetType()).ToArray()).Invoke(host, args);
+    T Find<T>(string name) where T : Node => game.UiLayer.FindChildren(name, "", true, false).OfType<T>()
+        .Single(n => !Ancestors(n).Any(a => a.IsQueuedForDeletion()));
+    static IEnumerable<Node> Ancestors(Node n) { for (; n != null; n = n.GetParent()) yield return n; }
+    static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+
+    public override async void _Ready()
+    {
+        try {
+            scenario = OS.GetCmdlineUserArgs().Single();
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.Language = scenario == "ui-en" ? 1 : 0;
+            GlobalSettings.CustomSavePath = "";
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await Frames(1);
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            await Frames();
+            game.CloseAll();
+            await Frames();
+            if (scenario == "core") await Core(); else await Ui();
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) {
+                player.Stop(); player.Stream = null;
+            }
+            await Frames(); OS.DelayMsec(250);
+            game.QueueFree(); await Frames(20);
+            GD.Print($"TALENT PASS {scenario}"); GetTree().Quit();
+        } catch (Exception e) { GD.Print($"TALENT FAIL {scenario} {e.GetBaseException().Message}"); GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+
+    async Task Core()
+    {
+        for (int luck = 0; luck <= 201; luck++)
+        {
+            int effective = Math.Min(luck, 200);
+            decimal[] percent = { 80m - .025m * effective, 15m, 4m + .02m * effective, 1m + .005m * effective };
+            var counts = new int[4];
+            for (int roll = 0; roll < 100000; roll++) counts[EmployeeManager.TalentRankAt(roll, luck) - 1]++;
+            for (int i = 0; i < 4; i++)
+                Check(counts[i] == percent[i] * 1000 && EmployeeManager.TalentRankPercent(i + 1, luck) == percent[i], $"rank odds at luck {luck}, rank {i + 1}");
+        }
+        Check(Enumerable.Range(0, 50000).Where(EmployeeManager.IsZeroRoll).SequenceEqual(new[] { 0 }), "exclusive boundaries");
+        Check(staff.Employees.Single().TalentRank == 0 && staff.GenerateRecruit().TalentRank == 0, "founder and event staff rank");
+        Check(Enumerable.Range(0,5).Select(Employee.TalentRankCode).SequenceEqual(new[]{"","R","SR","SSR","UR"}), "rank codes");
+        int before = 0, after = 0, notified = 0;
+        bool veto = false, busVeto = false, closeSeat = false, probeReentry = false, reentryOk = false;
+        var filler = new Employee { Id = 900, Name = "seat fixture", Salary = 0 };
+        ModAPI.RegisterActionHookEx(ModAPI.GameHook.BeforeEmployeeHire, ctx => {
+            before++;
+            if (closeSeat) staff.Employees.Add(filler);
+            if (probeReentry) {
+                var candidate = ctx.Get<Employee>("employee");
+                reentryOk = ctx.Get<float>("cost", -1) == 0 && !staff.PassCandidate(candidate)
+                    && staff.SignCandidate(candidate) == Status.Cancelled && staff.DrawCandidates(10, out _) == Status.Cancelled;
+            }
+        });
+        ModAPI.RegisterCancelHook(ModAPI.GameHook.BeforeEmployeeHire, () => veto);
+        ModEventBus.ListenCancellable(ModEventBus.EventType.EmployeeHired, _ => busVeto);
+        ModAPI.RegisterActionHook(ModAPI.GameHook.AfterEmployeeHire, () => after++);
+        ModEventBus.Listen(ModEventBus.EventType.EmployeeHired, _ => notified++);
+        int start = staff.Employees.Count, price = EmployeeManager.TalentDrawPrice;
+        cash.Money = price * 10 - 1;
+        Check(staff.TalentAvailability(10) == Status.ShortOfFunds && staff.DrawCandidates(10, out var rejected) == Status.ShortOfFunds
+            && rejected.Count == 0 && staff.PendingTalent.Count == 0 && cash.Money == price * 10 - 1, "insufficient draw funds");
+        Check(staff.DrawCandidates(2, out _) == Status.Cancelled && staff.DrawCandidates(0, out _) == Status.Cancelled, "unsupported sizes");
+        var prior = staff.GenerateRecruit();
+        staff.RestoreTalentDraft(198, new[]{prior});
+        Check(staff.PassCandidate(prior) && staff.TalentLuck == 199, "199th pass");
+        cash.Money = price * 10;
+        float expense = cash.MonthlyExpense, salaryExpense = cash.SalaryExpense;
+        Check(rooms.TotalCapacity - start == 1 && staff.TalentAvailability(10) == Status.Ready, "one free seat allows ten draws");
+        int[] rankRolls = { 75024, 75025, 90024, 90025, 98004, 98005, 0, 99999, 98005, 75025 };
+        int ranks = 0, zeros = 0;
+        int Next(int bound) {
+            if (bound == 100000) return rankRolls[ranks++];
+            Check(bound == 50000, "exclusive bound");
+            return zeros++ is 0 or 5 ? 0 : 49999;
+        }
+        Check(staff.DrawCandidatesWithRandom(10, Next, out var batch) == Status.Ready && ranks == 10 && zeros == 10
+            && batch.Select(e => e.TalentRank).SequenceEqual(new[]{1,2,2,3,3,4,1,4,4,2}) && batch.Where(e => e.IsZeroTalent).SequenceEqual(new[]{batch[0],batch[5]}), "independent batch outcomes from the original luck");
+        Check(cash.Money == 0 && cash.MonthlyExpense == expense + 10 * price && cash.SalaryExpense == salaryExpense && staff.TalentLuck == 199
+            && staff.PendingTalent.SequenceEqual(batch) && batch.Select(e => e.Id).Distinct().Count() == 10, "one charge and ten pending");
+        var ach = Services.AchievementManager;
+        Check(staff.Employees.Count == start && before == 0 && after == 0 && notified == 0 && !ach.Unlocked.Contains("talent_zero"), "drawing must only stage candidates");
+        Check(staff.TalentAvailability(1) == Status.Cancelled && staff.DrawCandidates(10, out rejected) == Status.Cancelled && rejected.Count == 0, "paid draft blocks both sizes");
+        Check(!staff.HireEmployee(batch[0]), "pending candidates bypassed signing through scripted hire");
+        cash.Money = 0; staff.PaySalaries(); Check(cash.SalaryExpense == salaryExpense && cash.MonthlyExpense == expense + 10 * price, "pending payroll");
+        Check(staff.PassCandidate(batch[5]) && !staff.PassCandidate(batch[5]) && staff.TalentLuck == 200 && staff.SignCandidate(batch[5]) == Status.Cancelled
+            && !ach.Unlocked.Contains("talent_zero") && cash.Money == 0, "pass exclusive once without refund or unlock");
+        Check(staff.PassCandidate(batch[9]) && staff.TalentLuck == 200, "201st pass stays at 200");
+        var forged = new Employee { Id = batch[0].Id, Name = batch[0].Name };
+        Check(!staff.PassCandidate(forged) && staff.SignCandidate(forged) == Status.Cancelled, "stale or forged identity");
+        veto = true;
+        Check(staff.SignCandidate(batch[0]) == Status.Cancelled, "before hook veto"); veto = false;
+        busVeto = true;
+        Check(staff.SignCandidate(batch[0]) == Status.Cancelled, "event veto"); busVeto = false;
+        closeSeat = true;
+        Check(staff.SignCandidate(batch[0]) == Status.Full && staff.PendingTalent.Contains(batch[0]) && staff.TalentLuck == 200 && !ach.Unlocked.Contains("talent_zero") && after == 0,
+            "seat filled inside hook; keep paid candidate"); closeSeat = false; staff.Employees.Remove(filler);
+        int agreedId = batch[0].Id; probeReentry = true;
+        Check(staff.SignCandidate(batch[0]) == Status.Ready && reentryOk && before == 4 && after == 1 && notified == 1 && staff.TalentLuck == 0
+            && batch[0].Id == agreedId && staff.Employees.Contains(batch[0]) && !staff.PendingTalent.Contains(batch[0]) && ach.Unlocked.Contains("talent_zero"), "signed exclusive / hooks / reentry");
+        probeReentry = false;
+        Check(!staff.PassCandidate(batch[0]) && staff.SignCandidate(batch[0]) == Status.Cancelled && cash.Money == 0 && cash.MonthlyExpense == expense + 10 * price,
+            "sign once without a second fee");
+        Check(staff.SignCandidate(batch[1]) == Status.Full && staff.PendingTalent.Count == 7, "pending candidate stays when office fills");
+        foreach (var e in staff.PendingTalent.ToArray()) Check(staff.PassCandidate(e), "pass remaining");
+        Check(staff.TalentLuck == 7 && staff.TalentAvailability(1) == Status.Full && staff.DrawCandidates(10, out _) == Status.Full && cash.Money == 0, "empty draft, full office");
+        cash.Money = 600000;
+        Check(rooms.MoveToBiggerHouse(), "normal office expansion");
+        Check(staff.DrawCandidates(1, out var single) == Status.Ready && single.Count == 1 && staff.TalentLuck == 7, "next single draw");
+        float funds = cash.Money;
+        var restored = new Employee { Id = single[0].Id, Name = single[0].Name, TalentRank = 2 };
+        staff.RestoreTalentDraft(201, new[]{restored});
+        Check(staff.TalentLuck == 200 && staff.PendingTalent.Single() == restored && !staff.PassCandidate(single[0]) && staff.SignCandidate(single[0]) == Status.Cancelled, "restore replaces previous references");
+        staff.RestoreTalentDraft(-2, staff.PendingTalent);
+        Check(staff.TalentLuck == 0 && staff.PendingTalent.Single() == restored && cash.Money == funds && after == 1 && notified == 1, "restore is silent and handles its own view");
+        Check(staff.SignCandidate(restored) == Status.Ready && staff.Employees.Contains(restored) && cash.Money == funds && after == 2 && notified == 2, "restore then sign");
+        var trained = batch[0];
+        trained.AddExp(trained.Skills.Keys.First(),180,true);
+        Check(cash.TrainEmployee(trained, allSkills:true) && trained.GetHighestLevel() == 2 && trained.TalentRank == 1 && trained.IsZeroTalent, "training preserves signed rank and Zero");
+        float payroll = staff.Employees.Sum(e => e.Salary); funds = cash.Money;
+        staff.PaySalaries(); Check(funds - cash.Money == payroll, "actual signed employees enter payroll");
+        staff.RestoreTalentDraft(199, Array.Empty<Employee>());
+        Check(staff.DrawCandidates(10, out var lastBatch) == Status.Ready && staff.PassCandidate(lastBatch[0]) && staff.TalentLuck == 200, "cap reached before save");
+        var pendingIds = staff.PendingTalent.Select(e => e.Id).ToArray();
+        string slot = GlobalSettings.GetSlotPath(1);
+        Check((bool)Invoke(game, "SaveGame", slot), "save capped luck and pending draft");
+        staff.RestoreTalentDraft(0, Array.Empty<Employee>());
+        Check((bool)Invoke(game, "LoadGame", slot) && staff.TalentLuck == 200 && staff.PendingTalent.Select(e => e.Id).SequenceEqual(pendingIds), "restore luck 200 and nine pending candidates");
+        Check(staff.PassCandidate(staff.PendingTalent[0]) && staff.TalentLuck == 200, "post-load pass stays capped");
+        await Frames();
+    }
+
+    Button[] Buttons(string name) => game.UiLayer.FindChildren(name, "Button", true, false).OfType<Button>()
+        .Where(b => b.IsVisibleInTree() && !Ancestors(b).Any(n => n.IsQueuedForDeletion())).ToArray();
+
+    async Task Ui()
+    {
+        async Task Open() {
+            Invoke(game, "ShowAllEmployeesPanel"); await Frames();
+            Press(Find<Button>("OpenTalentDraw")); await Frames();
+        }
+        int start = staff.Employees.Count;
+        float money = cash.Money;
+        await Open();
+        var ten = Find<Button>("DrawTenTalent");
+        Check(!ten.Disabled && !Find<Button>("DrawTalent").Disabled, "both buttons available with one seat");
+        Press(ten); Press(ten);
+        Check(staff.PendingTalent.Count == 10 && cash.Money == money-50000 && staff.Employees.Count == start, "ten draw button charges once, stages ten");
+        var draft = staff.PendingTalent.ToArray();
+        game.GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }); await Frames();
+        Check(!GodotObject.IsInstanceValid(ten) && staff.PendingTalent.SequenceEqual(draft) && staff.Employees.Count == start, "Esc keeps entire pending draft");
+        await Open();
+        var passes = Buttons("PassCandidate");
+        Check(passes.Length == 10 && Buttons("SignCandidate").Length == 10, "restored candidate rows");
+        Press(passes[0]); await Frames();
+        Check(staff.PendingTalent.Count == 9 && staff.TalentLuck == 1 && cash.Money == money-50000 && staff.Employees.Count == start, "row pass without refund");
+        Press(Buttons("SignCandidate").First()); await Frames();
+        Check(staff.PendingTalent.Count == 8 && staff.Employees.Count == start+1 && staff.TalentLuck == 0 && cash.Money == money-50000, "row signing joins without charge");
+    }
+}

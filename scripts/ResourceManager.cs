@@ -13,6 +13,8 @@ public partial class ResourceManager : Node
     public float MonthlyExpense { get; set; }             // 本月支出
     public float TotalRevenue { get; set; }               // 累计总收入
 
+    public double PackRevenue { get; set; }
+
     // ===== 灵感 =====
     public float Inspiration { get; set; } = 30f;         // 当前灵感
     public float MaxInspiration { get; set; } = 100f;     // 灵感上限
@@ -103,6 +105,12 @@ public partial class ResourceManager : Node
         OpenMonthlyLedger();
         SetCashDuringPlay(Money + amount);
         MonthlyIncome += amount;
+        // Only receipts for work, sales, or licensing count toward expansion packs.
+        if (amount > 0 && source is ("game_sales" or "outsource" or "engine" or "engine_license" or
+            "software" or "voice_license" or "server_hosting" or "liveops" or "skin_dlc" or "publishing_royalty" or
+            "bundle" or "collab" or "collector" or "deluxe" or "education" or "mod_workshop" or "movie_rights" or
+            "ost" or "strategy_guide" or "subscription" or "textbook" or "emergency_contract"))
+            PackRevenue += amount;
         if (source != "stock") TotalRevenue += amount; // Selling a holding returns capital, not operating revenue.
 
         switch (source)

@@ -8,6 +8,7 @@ public partial class SteamManager
     // Published API names are case-sensitive, independent of the active UI language.
     private static readonly Dictionary<string, string> _achMap = new(StringComparer.Ordinal)
     {
+        { "talent_zero", "ACH_TALENT_ZERO" },
         { "first_game", "初出茅庐" },
         { "first_hit", "一鸣惊人" },
         { "million_seller", "百万销量" },

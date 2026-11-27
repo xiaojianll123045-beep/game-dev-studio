@@ -92,21 +92,30 @@ public static class ModEventBus
             Source = source, Extra = extra ?? new Dictionary<string, object>(),
         };
 
-        // 先检查取消
-        foreach (var h in _cancellableListeners[type])
+        if (IsVetoed(args)) return true;
+        Notify(args);
+        return false;
+    }
+
+    // Hiring preflights vetoes before payment and notifies observers only after commit.
+    internal static bool IsVetoed(EventArgs args)
+    {
+        foreach (var h in _cancellableListeners[args.Type])
         {
             try { if (h(args)) return true; }
             catch (Exception e) { GD.PrintErr($"[ModEventBus] Cancel handler error: {e.Message}"); }
         }
 
-        // 再触发监听
-        foreach (var h in _listeners[type])
+        return false;
+    }
+
+    internal static void Notify(EventArgs args)
+    {
+        foreach (var h in _listeners[args.Type])
         {
             try { h(args); }
             catch (Exception e) { GD.PrintErr($"[ModEventBus] Listener error: {e.Message}"); }
         }
-
-        return false;
     }
 
     /// <summary>取消注册监听</summary>
@@ -126,6 +135,9 @@ public static class ModEventBus
 
     public static void FireInspirationChanged(float oldVal, float newVal, object source = null) =>
         Fire(EventType.InspirationChanged, "inspiration", oldVal, newVal, source);
+
+    internal static EventArgs EmployeeHireArgs(Employee emp) => new()
+        { Type = EventType.EmployeeHired, Key = "employee", NewValue = emp.Id, Source = emp };
 
     public static bool FireEmployeeHired(Employee emp) =>
         Fire(EventType.EmployeeHired, "employee", null, emp?.Id, emp);

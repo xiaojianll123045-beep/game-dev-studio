@@ -7,6 +7,8 @@ public partial class GameManager
     private void ShowBusinessHub()
     {
         var page = BusinessPage("经营中心", "Business desk", BusinessSection.Hub);
+        var packs = BusinessButton(page, "经营礼包", "Studio packs", ShowBusinessPacks);
+        BusinessButtonColors(packs, new Color("6f5135"), Colors.White);
         var grid = new GridContainer { Name = "Departments", Columns = 3 };
         grid.AddThemeConstantOverride("h_separation", 14);
         grid.AddThemeConstantOverride("v_separation", 10);
@@ -55,6 +57,16 @@ public partial class GameManager
             var tickets = Lottery.GetStatistics(); claimable = tickets.claimable;
             lottery.info.Text = BusinessText($"累计购票 {tickets.purchased:N0} 张\n待兑奖 ¥{claimable:N0}", $"Tickets bought {tickets.purchased:N0}\nReady to claim ¥{claimable:N0}");
             lottery.open.Text = claimable > 0 ? BusinessText("领取奖金", "Collect winnings") : BusinessText("去选票", "Browse tickets");
+            void MarkLocked(string id, (Label info, Button open) card)
+            {
+                if (HasStudioPack(id)) return;
+                var pack = Array.Find(StudioPacks, entry => entry.Id == id);
+                card.info.Text = BusinessText($"营收门槛 ¥{pack.Revenue:N0}　·　礼包 ¥{pack.Price:N0}", $"Revenue goal ¥{pack.Revenue:N0}  ·  Pack ¥{pack.Price:N0}");
+                card.open.Text = BusinessText("查看礼包", "View pack");
+            }
+            MarkLocked("software", studio);
+            MarkLocked("exchange", market);
+            MarkLocked("lottery", lottery);
             int settlement = BusinessDay + BusinessDaysPerMonth - (BusinessDay - 1) % BusinessDaysPerMonth;
             string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", $"Day {day}    {en}");
             var events = new System.Collections.Generic.List<(int day, string text)> {

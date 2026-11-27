@@ -1587,7 +1587,7 @@ public class DevMenu
             Color fatigueColor = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
             Color satColor = emp.Satisfaction > 70 ? new Color(0.2f, 0.7f, 0.3f) : emp.Satisfaction > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.9f, 0.2f, 0.2f);
 
-            mRow.AddChild(MkL($"{icon}{emp.Name} Lv{avgLv}  疲劳{emp.Fatigue:F0}%  满意{emp.Satisfaction:F0}%  ¥{emp.Salary:N0}/月", 11, new Color(0.7f, 0.72f, 0.75f)));
+            mRow.AddChild(MkL($"{icon}{GameManager.TalentRosterName(emp)} Lv{avgLv}  疲劳{emp.Fatigue:F0}%  满意{emp.Satisfaction:F0}%  ¥{emp.Salary:N0}/月", 11, new Color(0.7f, 0.72f, 0.75f)));
             dlg.AddChild(mRow);
             ly += S(22);
         }
@@ -2494,11 +2494,12 @@ public class DevMenu
     private void RenderEmployeePage()
     {
         ShowPage("employee");
-        _content.AddChild(MkL("员工管理", 18, Theme.TextPrimary));
+        _content.AddChild(MkL(GameManager.TalentT("员工管理", "Employee management"), 18, Theme.TextPrimary));
+        _content.AddChild(_gm.MakeTalentEntryButton());
 
         if (_empMgr.Employees.Count == 0)
         {
-            _content.AddChild(MkL("当前无员工，请先在人事页面招聘", 13, new Color(0.6f, 0.3f, 0.2f)));
+            _content.AddChild(MkL(Loc.Tr("toast.no_employee_dev"), 13, new Color(0.6f, 0.3f, 0.2f)));
             var backEmp = MkB("返回", 100, 30, 12);
             backEmp.Pressed += () => RenderMainMenu();
             _content.AddChild(backEmp);
@@ -2534,7 +2535,7 @@ public class DevMenu
                 : emp.Satisfaction < 40 ? new Color(0.9f, 0.6f, 0.2f)
                 : new Color(0.12f, 0.16f, 0.25f);
 
-            var nameBtn = new Button { Text = $"{traitIcon}{emp.Name}{tags}", Flat = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var nameBtn = new Button { Text = $"{traitIcon}{GameManager.TalentRosterName(emp)}{tags}", Flat = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             nameBtn.AddThemeFontSizeOverride("font_size", 11);
             nameBtn.AddThemeColorOverride("font_color", nameColor);
             nameBtn.Alignment = HorizontalAlignment.Left;
@@ -2608,7 +2609,8 @@ public class DevMenu
 
         // 标题行
         string traitIcon = GetTraitIcon(emp.Trait);
-        var title = new Label { Text = $"{traitIcon} {emp.Name}", Position = new(S(14), ly), Size = new(pw - S(28), S(24)) };
+        var title = new Label { Text = $"{traitIcon} {GameManager.TalentRosterName(emp)}", Position = new(S(14), ly),
+            Size = new(pw - S(105), S(24)), TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         title.AddThemeFontSizeOverride("font_size", 18);
         title.AddThemeColorOverride("font_color", new Color(0.85f, 0.82f, 0.65f));
         dlg.AddChild(title);

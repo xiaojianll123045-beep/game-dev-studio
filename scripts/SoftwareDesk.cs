@@ -47,6 +47,7 @@ public partial class GameManager
     }
     private void ShowSoftwareDesk()
     {
+        if (!EnterStudioPack("software")) return;
         var page = BusinessPage("软件工作台","Software studio");
         var p = _software.Current;
         string portfolio = BusinessText("已发行软件","Published software");
@@ -69,6 +70,7 @@ public partial class GameManager
     }
     private void ShowSoftwarePlan()
     {
+        if (!EnterStudioPack("software")) return;
         var page = BusinessPage("规划新软件","Plan new software");
         var p = _software.Draft ??= new SoftwareProject {Name=BusinessText($"软件 {_software.Library.Count+1}",$"Application {_software.Library.Count+1}")};
         p.Year = SoftwareYear;
@@ -142,6 +144,7 @@ public partial class GameManager
     }
     private void ShowSoftwareProduction(SoftwareProject p)
     {
+        if (!EnterStudioPack("software")) return;
         var page=BusinessPage("软件开发","Software development");
         var status=BusinessLabel(page,"","");
         if (p.LaunchDay>0)

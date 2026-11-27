@@ -42,6 +42,7 @@ public partial class StudioMenuHome : Control
 		var rule = new Control { CustomMinimumSize = new(0, 10), MouseFilter = MouseFilterEnum.Ignore };
 		_actions.AddChild(rule);
 		rule.AddChild(new ColorRect { Size = new(38, 3), Position = new(0, 3), Color = Amber, MouseFilter = MouseFilterEnum.Ignore });
+		BuildFeaturedAchievement();
 		_newGame = ActionButton("menu.new_game", Glyph.Play, newGame, primary: true);
 		_saveActions = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		_saveActions.AddThemeConstantOverride("separation", 10);
@@ -56,6 +57,26 @@ public partial class StudioMenuHome : Control
 		_tools.Add(ActionButton("menu.exit", Glyph.Exit, quit, utility: true));
 		Resized += Arrange;
 		Arrange();
+	}
+
+	private void BuildFeaturedAchievement()
+	{
+		var card = new PanelContainer { Name = "FeaturedAchievement", MouseFilter = MouseFilterEnum.Ignore };
+		var frame = Box(Ink, Ink, 0);
+		frame.BorderWidthLeft = 4;
+		frame.BorderColor = Amber;
+		frame.ContentMarginLeft = 15;
+		frame.ContentMarginRight = 12;
+		frame.ContentMarginTop = frame.ContentMarginBottom = 8;
+		card.AddThemeStyleboxOverride("panel", frame);
+		_actions.AddChild(card);
+		var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+		lines.AddThemeConstantOverride("separation", 1);
+		card.AddChild(lines);
+		TextLabel(Loc.Tr("ach.talent_zero_feature"), 13, Amber, lines);
+		TextLabel(Loc.Tr("ach.talent_zero"), 22, Paper, lines);
+		var desc = TextLabel(Loc.Tr("ach.talent_zero_desc"), 14, Paper, lines);
+		desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 	}
 
 	internal void SetSaveAvailable(bool canContinue, bool hasFiles)

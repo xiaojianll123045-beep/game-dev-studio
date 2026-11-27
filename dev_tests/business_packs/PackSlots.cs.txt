@@ -1,0 +1,69 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+
+public partial class BusinessPacksSmoke
+{
+    static string Slot(int n) => GlobalSettings.GetSlotPath(n);
+    static string Disk(int n) => ProjectSettings.GlobalizePath(Slot(n));
+    static JsonNode Read(int n) => JsonNode.Parse(File.ReadAllText(Disk(n)));
+    void Save(int n, float money, double earned, params string[] ids)
+    {
+        Balance(money, earned); Owned(ids);
+        Require((bool)Invoke("SaveGame", Slot(n)), "SaveGame failed for " + Slot(n));
+        var data = Read(n); var block = data["business"]["packs"];
+        var owners = block["owned"].AsArray().Select(x => (string)x).Order().ToArray();
+        Require((double)block["earned"] == earned && owners.SequenceEqual(ids.Order()) && (float)data["meta"]["Money"] == money,
+            $"wrong persisted balance or packs for {Slot(n)}: {block}");
+        Log($"save {Slot(n)} cash={money} earned={earned} owned=[{string.Join(',', owners)}]");
+    }
+    void Load(int n)
+    {
+        Require((bool)Invoke("LoadGame", Slot(n)), "LoadGame failed for " + Slot(n));
+        game.Paused = true;
+        Log($"load {Slot(n)} cash={Cash.Money} earned={Cash.PackRevenue} owned=[{string.Join(',', Catalog.Where(p => Has(p.Id)).Select(p => p.Id))}]");
+    }
+    void WriteSlots()
+    {
+        Save(1, 500000, 0); // Empty modern ledger. Slot 4 differs only in lacking business.packs.
+        var legacy = Read(1);
+        Require(legacy["business"].AsObject().Remove("packs"), "missing packs field in new save");
+        File.WriteAllText(Disk(4), legacy.ToJsonString());
+        Cash.EarnMoney(50000, "game_sales"); Require(Buy("software"), "could not seed slot 2");
+        Save(2, 535000, 50000, "software");
+        Load(1); Balance(500000, 0); Owned();
+        Cash.EarnMoney(351234, "engine"); Require(Buy("lottery") && Buy("exchange"), "could not seed slot 3");
+        Save(3, 771234, 351234, "lottery", "exchange");
+    }
+    async Task ReadSlots()
+    {
+        // Startup itself must have loaded slot 2 before the driver makes any LoadGame call.
+        Balance(535000, 50000); Owned("software");
+        foreach (int n in new[]{ 3, 2, 1, 4 })
+        {
+            Load(n);
+            switch (n)
+            {
+                case 1: Balance(500000, 0); Owned(); break;
+                case 2: Balance(535000, 50000); Owned("software"); break;
+                case 3: Balance(771234, 351234); Owned("lottery", "exchange"); break;
+                case 4: Require(Cash.Money == 500000, "legacy unlock charged cash"); Owned(Catalog.Select(p => p.Id).ToArray()); break;
+            }
+        }
+        double legacyEarned = Cash.PackRevenue;
+        foreach (var p in Catalog)
+        {
+            Invoke(p.Method); await Frames(); Header(Text(p.Zh, p.En)); Reject(p.Id);
+        }
+        Save(5, 500000, legacyEarned, Catalog.Select(p => p.Id).ToArray());
+        Load(1); Balance(500000, 0); Owned();
+        foreach (var p in Catalog) { Invoke(p.Method); await Frames(); Header(ShelfTitle); }
+        Load(5); Balance(500000, legacyEarned); Owned(Catalog.Select(p => p.Id).ToArray());
+        Load(2); Balance(535000, 50000); Owned("software");
+        Invoke("ShowVoiceDesk"); await Frames(); Header(ShelfTitle);
+        Invoke("ShowSoftwarePlan"); await Frames(); Header(Text("规划新软件", "Plan new software"));
+    }
+}

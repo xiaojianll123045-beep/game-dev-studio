@@ -30,6 +30,46 @@ public partial class EmployeeManager : Node
         SkillType.Program, SkillType.Art, SkillType.Audio, SkillType.Network, SkillType.AI
     };
 
+    public const int TalentDrawPrice = 5000;
+    internal const int ZeroTalentDenominator = 50_000;
+    internal static bool IsZeroRoll(int roll) => roll == 0; // One winning integer in [0, 50_000).
+    internal const int MaxTalentLuck = 200;
+    internal const int TalentRankDenominator = 100_000;
+    // A unit represents 0.001 percentage points. Both the display and the sampler use these weights.
+    private static int RankWeight(int rank, int luck)
+    {
+        int n = Math.Clamp(luck, 0, MaxTalentLuck);
+        return rank switch { 1 => 80_000 - 25 * n, 2 => 15_000, 3 => 4_000 + 20 * n, 4 => 1_000 + 5 * n, _ => 0 };
+    }
+
+    internal static decimal TalentRankPercent(int rank, int luck) => RankWeight(rank, luck) / 1000m;
+
+    internal static int TalentRankAt(int roll, int luck)
+    {
+        if ((uint)roll >= TalentRankDenominator) throw new ArgumentOutOfRangeException(nameof(roll));
+        for (int rank = 1; rank <= 3; rank++)
+        {
+            roll -= RankWeight(rank, luck);
+            if (roll < 0) return rank;
+        }
+        return 4;
+    }
+
+    internal enum DrawStatus { Ready, Full, ShortOfFunds, Cancelled }
+    private bool _hiring;
+    private readonly List<Employee> _pendingTalent = new();
+    private IReadOnlyList<Employee> _pendingView;
+    internal IReadOnlyList<Employee> PendingTalent => _pendingView ??= _pendingTalent.AsReadOnly();
+    internal int TalentLuck { get; private set; }
+
+    internal DrawStatus TalentAvailability(int count)
+    {
+        if (_hiring || _pendingTalent.Count != 0 || count is not (1 or 10)) return DrawStatus.Cancelled;
+        if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
+        return _res.Money >= TalentDrawPrice * count ? DrawStatus.Ready : DrawStatus.ShortOfFunds;
+    }
+
+    private RoomManager _rooms;
     // 外部雇佣价格（根据等级，Mod 可通过 BalanceModDB 覆盖）
     private float GetHireCost(int level)
     {
@@ -42,6 +82,7 @@ public partial class EmployeeManager : Node
     {
         _gm = GetNode<GameManager>("..");
         _res = GetNode<ResourceManager>("../ResourceManager");
+        _rooms = GetNode<RoomManager>("../RoomManager");
         // 员工初始化由 GameManager.InitGame() 负责，此时 Loc 等服务已就绪
     }
 
@@ -81,13 +122,15 @@ public partial class EmployeeManager : Node
     /// <summary>
     /// 创建员工基础信息
     /// </summary>
-    private Employee CreateEmployee(string name)
+    private Employee CreateEmployee(string name, int talentRank = 0, int? proposedId = null)
     {
-        if (Employees.Count > 0) _nextId = Math.Max(_nextId, Employees.Max(e => e.Id) + 1);
+        int id = proposedId ?? NextAvailableId();
+        if (!proposedId.HasValue) _nextId = id + 1;
         return new Employee
         {
             Name = name,
-            Id = _nextId++,
+            TalentRank = talentRank,
+            Id = id,
             Skills = new Dictionary<SkillType, SkillLevelInfo>(),
             MonthsEmployed = 0,
             ProjectsCompleted = 0,
@@ -98,14 +141,17 @@ public partial class EmployeeManager : Node
     /// <summary>
     /// 随机生成可招聘员工
     /// </summary>
-    public Employee GenerateRecruit()
+    public Employee GenerateRecruit() => GenerateRecruit(null, null);
+
+    // Story and acquisition recruits retain their independent per-skill rolls.
+    private Employee GenerateRecruit(int? drawLevel, int? proposedId)
     {
-        var rng = new RandomNumberGenerator();
+        using var rng = new RandomNumberGenerator();
         var fns = GetFirstNames(); var lns = GetLastNames();
-        bool isAr = Loc.CurrentLang == 10;
+        bool spacedName = Loc.CurrentLang == 10 || (drawLevel.HasValue && Loc.CurrentLang == 1);
         var emp = CreateEmployee(fns[rng.RandiRange(0, fns.Length - 1)] +
-                                  (isAr ? " " : "") +
-                                  lns[rng.RandiRange(0, lns.Length - 1)]);
+                                  (spacedName ? " " : "") +
+                                  lns[rng.RandiRange(0, lns.Length - 1)], drawLevel ?? 0, proposedId);
 
         // 随机1~2个技能
         int skillCount = rng.RandiRange(1, 2);
@@ -117,8 +163,8 @@ public partial class EmployeeManager : Node
             chosen.Add(idx);
 
             // 等级分布：80% Lv1, 15% Lv2, 4% Lv3, 1% Lv4
-            int r = rng.RandiRange(0, 99);
-            int level = r < 80 ? 1 : r < 95 ? 2 : r < 99 ? 3 : 4;
+            int level = drawLevel.HasValue && i == 0 ? drawLevel.Value : TalentRankAt(rng.RandiRange(0, TalentRankDenominator - 1), 0);
+            if (drawLevel.HasValue) level = Math.Min(level, drawLevel.Value);
             int expThreshold = level switch
             {
                 1 => 100, 2 => 300, 3 => 800, 4 => 2000, _ => 0
@@ -149,33 +195,117 @@ public partial class EmployeeManager : Node
         return emp;
     }
 
-    /// <summary>
-    /// 雇佣员工
-    /// </summary>
+    private int NextAvailableId()
+    {
+        int next = _nextId;
+        foreach (var e in Employees) next = Math.Max(next, e.Id + 1);
+        foreach (var e in _pendingTalent) next = Math.Max(next, e.Id + 1);
+        return next;
+    }
+
+    internal DrawStatus DrawCandidates(int count, out IReadOnlyList<Employee> candidates) =>
+        DrawCandidatesWithRandom(count, System.Security.Cryptography.RandomNumberGenerator.GetInt32, out candidates);
+
+    internal DrawStatus DrawCandidatesWithRandom(int count, Func<int, int> nextBelow, out IReadOnlyList<Employee> candidates)
+    {
+        candidates = Array.Empty<Employee>();
+        var status = TalentAvailability(count);
+        if (status != DrawStatus.Ready) return status;
+        _hiring = true;
+        try
+        {
+            int luck = TalentLuck, firstId = NextAvailableId();
+            var batch = new Employee[count];
+            for (int i = 0; i < count; i++)
+            {
+                int rank = TalentRankAt(nextBelow(TalentRankDenominator), luck);
+                var e = GenerateRecruit(rank, firstId + i);
+                if (IsZeroRoll(nextBelow(ZeroTalentDenominator)))
+                {
+                    e.IsZeroTalent = true;
+                    e.Name = "零号 / Zero";
+                }
+                batch[i] = e;
+            }
+            if (!_res.SpendMoney(count * TalentDrawPrice, "recruitment")) return DrawStatus.ShortOfFunds;
+            _pendingTalent.AddRange(batch);
+            _nextId = firstId + count;
+            candidates = Array.AsReadOnly(batch);
+            return DrawStatus.Ready;
+        }
+        finally { _hiring = false; }
+    }
+
+    internal bool PassCandidate(Employee e)
+    {
+        if (_hiring || !_pendingTalent.Remove(e)) return false;
+        TalentLuck = Math.Min(MaxTalentLuck, TalentLuck + 1);
+        return true;
+    }
+
+    internal void RestoreTalentDraft(int luck, IEnumerable<Employee> pending)
+    {
+        // Snapshot first: the caller may pass our own read-only view during a round trip.
+        var restored = pending?.Where(e => e != null && !Employees.Contains(e)).Distinct().ToArray();
+        _pendingTalent.Clear();
+        if (restored != null) _pendingTalent.AddRange(restored);
+        TalentLuck = Math.Clamp(luck, 0, MaxTalentLuck);
+    }
+
+    internal DrawStatus SignCandidate(Employee e)
+    {
+        if (_hiring || !_pendingTalent.Contains(e)) return DrawStatus.Cancelled;
+        if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
+        _hiring = true;
+        try { return CommitHire(e, 0, signing: true); }
+        finally { _hiring = false; }
+    }
+
+    // Scripted hires retain their own price and do not consume pending draw decisions.
     public bool HireEmployee(Employee emp)
     {
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeEmployeeHire);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeHire)) return false;
-
-        int maxLevel = emp.GetHighestLevel();
-        float cost = GetHireCost(maxLevel);
-
-        // ── 传奇遗产: 慕名而来的高等级员工成本减半 ──
-        if (_gm.HasLegendaryLegacy && maxLevel >= 3)
-            cost *= 0.5f;
-
-        if (_res.SpendMoney(cost, "salary"))
+        if (_hiring || emp == null || Employees.Contains(emp) || _pendingTalent.Contains(emp)) return false;
+        _hiring = true;
+        try
         {
-            if (Employees.Count > 0) _nextId = Math.Max(_nextId, Employees.Max(e => e.Id) + 1);
-            emp.Id = _nextId++;
-            Employees.Add(emp);
-            _res.TotalEmployees = Employees.Count;
-            Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
-            _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("employee_hired");
-            ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeHire);
-            return true;
+            int level = emp.GetHighestLevel();
+            float cost = GetHireCost(level);
+            if (_gm.HasLegendaryLegacy && level >= 3) cost *= 0.5f;
+            return CommitHire(emp, cost, signing: false) == DrawStatus.Ready;
         }
-        return false;
+        finally { _hiring = false; }
+    }
+
+    private DrawStatus CommitHire(Employee emp, float cost, bool signing)
+    {
+        var hook = new Dictionary<string, object> { ["employee"] = emp, ["cost"] = cost };
+        ModAPI.FireHooks(ModAPI.GameHook.BeforeEmployeeHire, hook);
+        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeHire, hook)) return DrawStatus.Cancelled;
+        var hired = ModEventBus.EmployeeHireArgs(emp);
+        if (ModEventBus.IsVetoed(hired) || Employees.Contains(emp)) return DrawStatus.Cancelled;
+        if (signing)
+        {
+            // A hook may have loaded a different draft or filled the last seat.
+            if (!_pendingTalent.Contains(emp)) return DrawStatus.Cancelled;
+            if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
+            _pendingTalent.Remove(emp);
+            TalentLuck = 0;
+        }
+        else if (!_res.SpendMoney(cost, "salary")) return DrawStatus.ShortOfFunds;
+
+        if (!signing || emp.Id < 2 || Employees.Any(e => e.Id == emp.Id) || _pendingTalent.Any(e => e.Id == emp.Id))
+            emp.Id = NextAvailableId();
+        _nextId = Math.Max(_nextId, emp.Id + 1);
+        Employees.Add(emp);
+        _res.TotalEmployees = Employees.Count;
+        Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
+        _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("employee_hired");
+        if (signing && emp.IsZeroTalent) Services.AchievementManager?.TrackZeroTalentHire();
+        _rooms.RefreshEmployees();
+        hired.NewValue = emp.Id;
+        ModEventBus.Notify(hired);
+        ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeHire, hook);
+        return DrawStatus.Ready;
     }
 
     /// <summary>

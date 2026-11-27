@@ -87,8 +87,8 @@ public partial class MarketSystemEx : Node
     // ── 人才市场 ──
     public void GenerateGraduateBatch()
     {
-        int count = new Random().Next(3, 6);
-        _gm.ShowToast("🎓", $"毕业季！{count}名新毕业生进入人才市场", Colors.Green);
+        _gm.ShowToast("🎓", GameManager.TalentT("毕业季到了！想扩招，可到团队页打开「员工抽卡」。",
+            "Graduation season! Open Talent draw in Team to grow your studio."), Colors.Green);
     }
 
     // ── CEO人格系统 ──

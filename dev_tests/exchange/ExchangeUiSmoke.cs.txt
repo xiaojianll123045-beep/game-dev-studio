@@ -27,6 +27,8 @@ public partial class ExchangeUiSmoke : Node
             await Frames(5); Press(Find(GetTree().CurrentScene,Loc.Tr("menu.new_game"))); await Frames(8);
             gm=(GameManager)GetTree().CurrentScene; Press(Find(gm,"▶ "+Loc.Tr("founder.start"))); gm.Paused=true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a=>a.Id)); gm.CloseAll(); await Frames();
+            gm.ResMgr.EarnMoney(350_000, "game_sales");
+            Check((bool)Invoke("TryBuyStudioPack", "exchange"), "Could not buy exchange pack");
             for(int lang=0;lang<=1;lang++) {
                 Loc.SetLang(lang); Press(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();
                 Press(Find(gm.UiLayer,lang==0 ? "证券交易所" : "Stock exchange")); await Frames();

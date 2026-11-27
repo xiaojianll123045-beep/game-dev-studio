@@ -2276,10 +2276,14 @@ public partial class AchievementManager : Node
         InitAchievements();
     }
 
+    // The hiring transaction owns the award. The recruit reel presents the reveal.
+    public void TrackZeroTalentHire() => TryUnlock("talent_zero", true);
+
     private void InitAchievements()
     {
         AllAchievements = new List<Achievement>
         {
+            new() { Id = "talent_zero", Name = Loc.Tr("ach.talent_zero"), Desc = Loc.Tr("ach.talent_zero_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
             // ═══ 里程碑成就 ═══
             new() { Id = "first_game", Name = Loc.Tr("ach.first_game"), Desc = Loc.Tr("ach.first_game_desc"), Category = Loc.Tr("ach.cat_milestone") },
             new() { Id = "first_hit", Name = Loc.Tr("ach.first_hit"), Desc = Loc.Tr("ach.first_hit_desc"), Category = Loc.Tr("ach.cat_milestone") },

@@ -1,0 +1,182 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class TalentBatchSmoke : Control
+{
+    private static readonly string[] Names = { "柳映秋", "杜衡", "桑小满", "温禾", "零号 / Zero", "周渡", "季棠", "陆知行", "唐一川", "谢书云" };
+    private readonly Employee[] _candidates = Names.Select((name, i) => new Employee {
+        Id = 100 + i, Name = name, TalentRank = i % 4 + 1, IsZeroTalent = i == 4, Salary = 15000,
+        Skills = new() { [(SkillType)(i % 5)] = new SkillLevelInfo { Level = 5 } }
+    }).ToArray(); // Highest skill deliberately differs from every draw rank.
+    private TalentBatchReel _board;
+    private VBoxContainer _page;
+    private int _calls;
+    private bool Graphics => DisplayServer.GetName() != "headless";
+    private async Task Frames(int n = 1) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+    private Control[] Rows => _board.GetChildren().OfType<Control>().Where(n => n.Name.ToString().StartsWith("Row")).ToArray();
+    private static string State(Control row) => row.GetNode<Label>("State").Text;
+    private static Control[] Cards(Control row) => row.GetNode("Film").GetChildren().OfType<Control>().Where(c => c.Visible).ToArray();
+    private static Control Center(Control row) => Cards(row).MinBy(c => Math.Abs(c.GetGlobalRect().GetCenter().X - row.GetGlobalRect().GetCenter().X));
+    private Button Skip => _board.GetNode<Button>("Header/SkipAll");
+
+    private void Start(Action callback, VBoxContainer parent = null)
+    {
+        if (parent == null) {
+            parent = new VBoxContainer { Position = new Vector2(16, 16), Size = new Vector2(876, 548) };
+            AddChild(parent);
+        }
+        _page = parent;
+        TalentBatchReel.Play(_page, _candidates, callback);
+        _board = _page.GetChildren().OfType<TalentBatchReel>().Single();
+    }
+
+    private void Click(Button button)
+    {
+        if (!Graphics) { button.EmitSignal(BaseButton.SignalName.Pressed); return; }
+        var point = button.GetGlobalRect().GetCenter();
+        GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+        foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventMouseButton {
+            Position = point, GlobalPosition = point, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+    }
+
+    private void CheckResults()
+    {
+        var rows = Rows;
+        Check(rows.Length == 10, "ten lanes");
+        for (int i = 0; i < rows.Length; i++) {
+            var row = rows[i]; var card = Center(row); var emp = _candidates[i];
+            Check(State(row) == (Loc.CurrentLang == 0 ? "已揭晓" : "Revealed"), "revealed row " + i);
+            Check(row.GetNode<Label>("Index").Text == (i + 1).ToString("00"), "list order");
+            Check(Math.Abs(card.GetGlobalRect().GetCenter().X - row.GetGlobalRect().GetCenter().X) <= .51, "gate center");
+            Check(card.GetNode<Label>("EmployeeName").Text == emp.Name && card.GetNode<Label>("RankCode").Text == Employee.TalentRankCode(emp.TalentRank), "actual winner/rank");
+            Check(card.GetNode<Label>("ZeroSeal").Visible == emp.IsZeroTalent && Cards(row).Count(c => c.GetNode<Label>("ZeroSeal").Visible) == (emp.IsZeroTalent ? 1 : 0), "only true zero gets a seal");
+        }
+    }
+
+    private async Task Capture(string file)
+    {
+        if (!Graphics) return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        using var crop = image.GetRegion(new Rect2I(0, 0, 908, 580));
+        Check(crop.SavePng(ProjectSettings.GlobalizePath("res://" + file)) == Error.Ok, "write preview");
+    }
+
+    private async Task Measure()
+    {
+        Start(() => { CheckResults(); _calls++; });
+        var rows = Rows;
+        var starts = Enumerable.Repeat(-1,10).ToArray();
+        var positions = new float[10];
+        bool preview = false;
+        for (int frame = 0; frame < 820 && _calls == 0; frame++) {
+            await Frames();
+            for (int i = 0; i < 10; i++) {
+                string phase = State(rows[i]);
+                if (phase != "已揭晓") Check(!Cards(rows[i]).Any(c => c.GetNode<Label>("ZeroSeal").Visible), "early foil");
+                if (phase != "检索中") continue;
+                var x = rows[i].GetNode<Control>("Film").GetChild<Control>(0).Position.X;
+                if (starts[i] == -1) { starts[i] = frame; positions[i] = x; }
+                else if (frame == starts[i] + 1) Check(Math.Abs(positions[i] - x) > 1, "row physically moved " + i);
+            }
+            if (!preview && State(rows[0]) == "已揭晓" && rows.Any(r => State(r) == "检索中")) {
+                preview = true; await Capture("batch-rolling-zh.png");
+            }
+        }
+        Check(_calls == 1 && starts.All(x => x >= 0), "natural callback once");
+        var gaps = starts.Zip(starts.Skip(1), (a,b) => b-a).ToArray();
+        GD.Print("BATCH observed start gaps (60 Hz frames): " + string.Join(", ", gaps));
+        Check(gaps.All(g => g >= 12 && g <= 60), "adjacent start gap outside [200,1000] ms");
+        await Capture("batch-revealed-zh.png");
+        _page.Size = new Vector2(277, 548); await Frames(2); CheckResults();
+        Skip.EmitSignal(BaseButton.SignalName.Pressed); Check(_calls == 1, "skip after natural end");
+        _page.Free();
+    }
+
+    private async Task SkipAndClose()
+    {
+        Loc.CurrentLang = 1;
+        var scroll = new ScrollContainer { Size = new Vector2(380,230), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        AddChild(scroll);
+        var page = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill }; scroll.AddChild(page);
+        page.AddChild(new Control { CustomMinimumSize = new Vector2(0, 520) });
+        Start(() => { CheckResults(); _calls++; }, page);
+        await Frames(6);
+        Check(Rows.Count(r => State(r) == "Queued") == 9 && Skip.Text == "Skip all", "skip from first active lane");
+        Check(scroll.GetGlobalRect().Encloses(Skip.GetGlobalRect()) && scroll.ScrollVertical > 450, "header scrolls into view");
+        scroll.ScrollVertical += 170; await Frames(2);
+        Check(scroll.GetGlobalRect().Encloses(Skip.GetGlobalRect()), "header stays visible while scrolling");
+        var button = Skip;
+        Click(button);
+        Check(_calls == 2, "all ten settled inside the pointer callback, with no frame delay");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(2); Check(_calls == 2, "double skip");
+        scroll.Size = new Vector2(278,230); await Frames(3); CheckResults();
+        scroll.Free();
+        Start(() => _calls += 100);
+        await Frames(4);
+        _page.Hide(); _page.Show(); await Frames(2);
+        Check(!IsInstanceValid(_board), "hidden host retires board");
+        Start(() => _calls += 100, _page);
+        await Frames(15);
+        Start(() => { CheckResults(); _calls++; _page.Free(); }, _page);
+        Skip.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!IsInstanceValid(_page) && _calls == 3, "reopen + synchronous free in callback");
+        Start(() => _calls += 100);
+        _page.QueueFree(); Skip.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(3);
+        var popup = new Window { Size = new Vector2I(360,220), Visible = true }; AddChild(popup);
+        var host = new VBoxContainer { Size = new Vector2(350,548) }; popup.AddChild(host);
+        Start(() => _calls += 100, host); await Frames(8);
+        popup.Hide(); popup.Show(); await Frames(800);
+        Check(_calls == 3 && !IsInstanceValid(_board), "window close/reopen discards delayed row starts and callback");
+        popup.Free();
+    }
+
+    private async Task Recruitment()
+    {
+        GlobalSettings.Language = 0;
+        GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+        GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = false;
+        var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+        game.Founder.HasCreated = true;
+        GetTree().Root.AddChild(game); game.Paused = true;
+        await Frames(4); game.CloseAll(); await Frames(2);
+        var staff = game.GetNode<EmployeeManager>("EmployeeManager");
+        var cash = game.GetNode<ResourceManager>("ResourceManager");
+        cash.Money = 250000;
+        Button[] Buttons(string name) => game.UiLayer.FindChildren(name, "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).ToArray();
+        typeof(GameManager).GetMethod("ShowAllEmployeesPanel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game,null);
+        await Frames(2);
+        Click(Buttons("OpenTalentDraw").Single()); await Frames(2);
+        foreach (bool skip in new[] { true, false }) {
+            Click(Buttons("DrawTenTalent").Single()); await Frames(5);
+            Check(staff.PendingTalent.Count == 10 && Buttons("PassCandidate").Length == 0, "ten pending on real recruitment page");
+            if (skip) Click(Buttons("SkipAll").Single());
+            else for (int i=0; i<820 && Buttons("PassCandidate").Length==0; i++) await Frames();
+            Check(Buttons("SignCandidate").Length == 10 && Buttons("PassCandidate").Length == 10, "one reveal produced ten sign/pass pairs on the real page");
+            GD.Print("BATCH recruitment " + (skip ? "skip" : "natural") + " -> 10 sign / 10 pass");
+            for (int i=0; i<10; i++) Buttons("PassCandidate")[0].EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(4);
+        }
+        foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) { player.Stop(); player.Stream = null; }
+        game.QueueFree(); await Frames(8);
+    }
+
+    public override async void _Ready()
+    {
+        try {
+            Loc.CurrentLang = 0;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            await Frames(2);
+            await Measure();
+            await SkipAndClose();
+            await Recruitment();
+            GD.Print("TALENT BATCH PASS"); GetTree().Quit();
+        } catch(Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}

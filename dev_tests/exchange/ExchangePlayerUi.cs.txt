@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -117,6 +118,9 @@ public partial class ExchangePlayerUi : Node
             Loc.SetLang(1); // Locale fixture for the quote and receipt assertions.
             var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
             if (!game.Paused) await Click(clock);
+            game.ResMgr.EarnMoney(350_000, "game_sales");
+            var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", BindingFlags.NonPublic | BindingFlags.Instance);
+            Require((bool)buy.Invoke(game, new object[] { "exchange" }), "Could not buy exchange pack");
             await Click(game.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Click(Button(Desk, "Stock exchange"));
             await Shot("01-quote");
             GD.Print("QUOTE " + LabelContaining("Price band").Text);
