@@ -16,7 +16,8 @@ public enum PostReleaseType
     Remaster,         // 重制版（6月/50%成本）→ 全属性+15~20、换平台
     Port,             // 平台移植（3月/20%成本）→ 降价30%上另一平台
     Sequel,           // 续作（标准周期/60%成本）→ 品牌加成+15%~30%
-    ModKit            // Mod工具包（2月/固定5万）→ 长尾销量衰减减半
+    ModKit,           // Mod工具包（2月/固定5万）→ 长尾销量衰减减半
+    ConsoleHardware   // 主机硬件项目；不计入游戏发售
 }
 
 /// <summary>
@@ -89,7 +90,21 @@ public partial class GameProject
     public float DevProgress { get; set; }        // 0~1
     public float EstimatedMonths { get; set; }
     public float MonthsSpent { get; set; }
-    public float LastSprintMonth { get; set; } = -3f;  // 上次冲刺规划时的月份（初始-3确保首月触发）
+    public float LastSprintMonth { get; set; } = -3f;  // 旧档兼容：非负表示冲刺已结算
+    public bool DirectionPrompted { get; internal set; }
+    internal bool CanReceiveDirection => LastSprintMonth < 0 && !IsReleased
+        && Phase == DevPhase.Developing && DevProgress < 1f;
+    internal bool CanAskDirection => !DirectionPrompted && CanReceiveDirection;
+
+    internal bool TryClaimDirection()
+    {
+        if (!CanAskDirection) return false;
+        DirectionPrompted = true;
+        return true;
+    }
+
+    // Only the live sprint panel has permission to finish a previously offered choice.
+    internal bool SprintPanelOpen { get; set; }
     public int BugCount { get; set; }             // BUG数量
 
     // 宣发
@@ -102,10 +117,29 @@ public partial class GameProject
 
     // ── 最终
     public float FinalScore { get; set; }
+    internal int? PublishedReviewScore { get; set; }
+    public int ReleaseReviewScore => PublishedReviewScore ?? (int)MathF.Round(FinalScore);
+    internal bool? UsedStarterEngine { get; set; }
+
+    internal void BindEngine(GameEngine engine)
+    {
+        EngineName = engine?.Name;
+        UsedStarterEngine = engine is { IsStarterEngine: true, Generation: 1 };
+    }
     public int Sales { get; set; }
     public float Revenue { get; set; }
     public bool IsReleased { get; set; }
     public int MonthsOnMarket { get; set; }               // 上市月数
+    public int MarketingExtensionMonths { get; set; }
+    public int SalesLifetimeMonths => (PriceModel == PriceModel.Free ? 18 : 36) + (IsLongTail ? 12 : 0);
+
+    internal void ApplyOngoingMarketing()
+    {
+        if (!IsReleased || MonthsOnMarket <= 6 || MonthsOnMarket >= SalesLifetimeMonths || MarketingExtensionMonths >= 12) return;
+        MonthsOnMarket--;
+        MarketingExtensionMonths++;
+    }
+
     public float TotalLifetimeSales { get; set; }         // 预估终身总销量
     public List<float> MonthlySalesHistory { get; set; } = new(); // 每月实际入账
 
@@ -135,7 +169,18 @@ public partial class GameProject
     public float NextMonthSlowFromDebt { get; set; }      // 下月开发速度降低比例
 
     // 技术债务（项目级，续作复用代码或赶工产生）
-    public float TechDebt { get; set; }
+    private float _techDebt;
+    public float TechDebt
+    {
+        get => _techDebt;
+        set
+        {
+            bool incurred = _techDebt <= 0 && value > 0;
+            _techDebt = value;
+            if (incurred && Godot.GodotObject.IsInstanceValid(Services.GameDevManager) && (Services.GameDevManager.Projects.Contains(this) || Services.GameDevManager.CompletedProjects.Contains(this)))
+                Services.AchievementManager?.TrackDebtIncurred();
+        }
+    }
     // 跳票次数
     public int DelayCount { get; set; }
 
@@ -148,8 +193,11 @@ public partial class GameProject
     public float BudgetAudio { get; set; } = 0.33f;       // 音效资源占比
     public float BudgetGameplay { get; set; } = 0.34f;    // 玩法资源占比
 
-    // ── 设计哲学（取代纯数值滑块的核心策略选择）──
+    // ── 设计哲学 ──
     public DesignPhilosophy Philosophy { get; set; } = DesignPhilosophy.Balanced;
+
+    // ── 设计方向（5项总和=100%，影响评分权重和销量） ──
+    public float[] DesignProfile { get; set; } = new float[] { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
 
     // ── 阈值裂变标签 ──
     public string ThresholdTag { get; set; }               // 触发阈值裂变的标签（如"屎山神作"）
@@ -809,6 +857,7 @@ public partial class GameDevManager : Node
         _techMgr = GetNode<TechManager>("../TechManager");
         _empMgr = GetNode<EmployeeManager>("../EmployeeManager");
         _res = GetNode<ResourceManager>("../ResourceManager");
+        RegisterPlaytestSave();
     }
 
     /// <summary>
@@ -821,14 +870,30 @@ public partial class GameDevManager : Node
         string labelName = null,
         float predScore = 0, int predSales = 0, SequelStrategy sequelStrat = SequelStrategy.Cautious,
         DesignPhilosophy philosophy = DesignPhilosophy.Balanced,
-        float budgetGraphics = 0.33f, float budgetAudio = 0.33f, float budgetGameplay = 0.34f)
+        float budgetGraphics = 0.33f, float budgetAudio = 0.33f, float budgetGameplay = 0.34f,
+        float customPrice = -1f, float[] designProfile = null) =>
+        CreateProject(false, name, genre, theme, platform, estimatedMonths, marketing, marketingBudget, scale,
+            priceModel, adIntensity, componentIds, ipName, labelName, predScore, predSales, sequelStrat, philosophy,
+            budgetGraphics, budgetAudio, budgetGameplay, customPrice, designProfile);
+
+    internal GameProject CreateProject(bool fundMarketing, string name, GameGenre genre, GameTheme theme,
+        Platform platform, float estimatedMonths, MarketingStrategy marketing,
+        float marketingBudget, float scale = 0.5f, PriceModel priceModel = PriceModel.BuyToPlay,
+        float adIntensity = 0, List<string> componentIds = null, string ipName = null,
+        string labelName = null,
+        float predScore = 0, int predSales = 0, SequelStrategy sequelStrat = SequelStrategy.Cautious,
+        DesignPhilosophy philosophy = DesignPhilosophy.Balanced,
+        float budgetGraphics = 0.33f, float budgetAudio = 0.33f, float budgetGameplay = 0.34f,
+        float customPrice = -1f, float[] designProfile = null, GameEngine selectedEngine = null)
     {
         ModAPI.FireHooks(ModAPI.GameHook.BeforeProjectCreate);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeProjectCreate)) return null;
+        if (fundMarketing && (!float.IsFinite(marketingBudget) || marketingBudget < 0 ||
+            marketingBudget > 0 && !_res.SpendMoney(marketingBudget, "marketing"))) return null;
 
-        // 随机同名检测（触发彩蛋"巧合？"）
-        if (Projects.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            Services.AchievementManager?.TrackNameClash();
+
+        float suggestedPrice = priceModel == PriceModel.Free ? 0 :
+            Mathf.Lerp(5f, 60f, scale);
 
         var proj = new GameProject
         {
@@ -849,14 +914,14 @@ public partial class GameDevManager : Node
             PredecessorSales = predSales,
             SequelStrat = sequelStrat,
             Philosophy = philosophy,
+            DesignProfile = designProfile ?? new float[] { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f },
             BudgetGraphics = budgetGraphics,
             BudgetAudio = budgetAudio,
             BudgetGameplay = budgetGameplay,
+            SuggestedPrice = customPrice >= 5f ? customPrice : suggestedPrice,
         };
 
-        // 建议售价：规模决定了内容量，影响定价
-        proj.SuggestedPrice = priceModel == PriceModel.Free ? 0 :
-            Mathf.Lerp(5f, 60f, scale); // $5 ~ $60
+        proj.BindEngine(selectedEngine ?? _gm.Engines.FirstOrDefault(e => !e.IsDeveloping && !e.IsDeprecated));
 
         // 开发周期受规模影响（基础值来自玩家调整）
         float playerEstimate = estimatedMonths;
@@ -864,25 +929,25 @@ public partial class GameDevManager : Node
 
         // 计算契合度
         proj.GenreThemeCompatibility = GetCompatibility(genre, theme);
-        proj.DevLog.Add($"立项：《{name}》- {genre.Name()} × {theme.Name()} - 契合度 {proj.GenreThemeCompatibility:P0}");
+        proj.DevLog.Add(PlaytestText.Get("project", name, genre.Name(), theme.Name(), proj.GenreThemeCompatibility));
 
         // ── 自动生成宣传语 ──
         proj.AutoTagline = GenerateTagline(genre, theme);
         proj.GameCoverStyle = GenerateCoverStyle(genre, theme, scale);
-        proj.DevLog.Add($"🎨 风格定位：{proj.GameCoverStyle}");
+        proj.DevLog.Add(PlaytestText.Get("look", proj.GameCoverStyle));
         if (!string.IsNullOrEmpty(ipName))
         {
             if (predScore > 0)
-                proj.DevLog.Add($"📦 续作！IP「{ipName}」前作评分 {predScore:F0}，续作获老粉丝销量加成");
+                proj.DevLog.Add(PlaytestText.Get("sequel", ipName, predScore));
             else
-                proj.DevLog.Add($"🆕 新IP「{ipName}」系列启动");
+                proj.DevLog.Add(PlaytestText.Get("ip", ipName));
         }
 
         // 严重不符惩罚
         if (proj.GenreThemeCompatibility < 0.4f)
         {
             proj.EstimatedMonths *= 1.6f; // +60%开发时间
-            proj.DevLog.Add("⚠ 类型与主题严重不符，开发时间+60%");
+            proj.DevLog.Add(PlaytestText.Get("mismatch"));
         }
 
         // 检查引擎功能匹配
@@ -894,7 +959,7 @@ public partial class GameDevManager : Node
         proj.AudioScore = BalanceModDB.Get("project.init.audio", 20f);
         proj.NetworkScore = BalanceModDB.Get("project.init.network", 10f);
         proj.StoryScore = BalanceModDB.Get("project.init.story", 15f);
-        proj.StabilityScore = BalanceModDB.Get("project.init.stability", 50f);
+        proj.StabilityScore = BalanceModDB.Get("project.init.stability", 30f);
 
         // 科技加成
         ApplyTechBonuses(proj);
@@ -935,8 +1000,21 @@ public partial class GameDevManager : Node
                 proj.EstimatedMonths *= (1 + extra);
                 proj.DevLog.Add($"组件复杂度惩罚: +{extra*100:F0}%开发时间（{compCount}个组件）");
             }
+
+            // 组件增加建议售价（仅买断制，未自定义时生效）
+            if (customPrice < 5f && proj.PriceModel != PriceModel.Free)
+            {
+                float compPrice = 0;
+                foreach (var c in equippedObjs)
+                {
+                    bool isPremium = c.SynergyTags != null && Array.IndexOf(c.SynergyTags, "premium") >= 0;
+                    compPrice += isPremium ? 3f : 2f;
+                }
+                proj.SuggestedPrice = Mathf.Clamp(proj.SuggestedPrice + Mathf.Min(compPrice, 15f), 5, 75);
+            }
         }
 
+        proj.BeginReleaseTracking(fundMarketing && marketingBudget > 0);
         Projects.Add(proj);
         ModAPI.FireHooks(ModAPI.GameHook.AfterProjectCreate);
 
@@ -981,18 +1059,18 @@ public partial class GameDevManager : Node
     private void CheckEngineCompatibility(GameProject proj)
     {
         // 根据游戏类型检查所需引擎功能
-        proj.DevLog.Add("引擎匹配检查：");
+        proj.DevLog.Add(PlaytestText.Get("engine"));
 
         // 大多数游戏需要2D V1（已有）
         if (_techMgr.IsResearched("2d_v2"))
-            proj.DevLog.Add("  √ 2D V2 高清渲染可用");
+            proj.DevLog.Add(PlaytestText.Get("hd"));
 
         if (proj.Genre == GameGenre.RPG || proj.Genre == GameGenre.AVG)
         {
             if (!_techMgr.IsResearched("save_system"))
             {
                 proj.GraphicsScore -= 20;
-                proj.DevLog.Add("  × 缺少存档机制，预计评分-20");
+                proj.DevLog.Add(PlaytestText.Get("noSave"));
             }
         }
     }
@@ -1043,7 +1121,8 @@ public partial class GameDevManager : Node
         proj.Phase = DevPhase.Developing;
         team.Task = TeamTask.DevelopGame;
         team.CurrentProject = proj;
-        proj.DevLog.Add("开始开发...");
+        Services.AchievementManager?.CheckProjects(this);
+        proj.DevLog.Add(PlaytestText.Get("started"));
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("development_started");
         return true;
     }
@@ -1055,8 +1134,15 @@ public partial class GameDevManager : Node
     {
         if (team.Task != TeamTask.DevelopGame) return;
         var proj = team.CurrentProject;
+        if (proj?.Phase == DevPhase.Marketing)
+        {
+            UpdateMarketingTurn(proj);
+            return;
+        }
         if (proj == null || proj.Phase != DevPhase.Developing) return;
         if (team.Members.Count == 0) return; // 空团队不产生开发进度
+
+        proj.RecordDevelopmentTeam(team);
 
         // 计算开发效率
         float speed = CalculateDevSpeed(team, proj) * speedFactor;
@@ -1111,7 +1197,10 @@ public partial class GameDevManager : Node
         proj.StabilityScore = Mathf.Min(100, proj.StabilityScore + stabDelta * 30 * Diminish(proj.StabilityScore));
         proj.NetworkScore = Mathf.Min(100, proj.NetworkScore + onlineDelta * 30 * Diminish(proj.NetworkScore));
 
+        float previousProgress = proj.DevProgress;
         proj.DevProgress += progress;
+        if (previousProgress < PlaytestThreshold && NeedsPlaytestReview(proj))
+            _gm.ShowToast(PlaytestText.Get("title"), PlaytestText.Get("open", proj.Name), Theme.AccentDark);
 
         // ── 性能仪表盘更新 ──
         // 内存占用：基础值 + 组件数×非线性增长 (组件越多增长越快)
@@ -1146,8 +1235,8 @@ public partial class GameDevManager : Node
             proj.DevProgress = 0.9f; // 卡在90%
             proj.Phase = DevPhase.Marketing;
             proj.DevLog.Add(Loc.TrF("dev.marketing_start", proj.MarketingSprintMonths));
-            _gm.Paused = true;
-            ShowMarketingAction(proj);
+
+            UpdateMarketingTurn(proj);
             return;
         }
 
@@ -1183,10 +1272,10 @@ public partial class GameDevManager : Node
         if (!_gm.Paused && Random.Shared.NextDouble() < 0.20f)
             TriggerMonthlyStandup(proj, team);
 
-        // ── 开发中途决策：每完成~25%进度触发一次互动选择 ──
-        if (!proj.HasTriggeredMidDevDecision && proj.DevProgress >= 0.25f && proj.DevProgress < 0.30f)
+        // 两个进度窗口共用本项目的一次方向提示。
+        if (proj.CanAskDirection && !proj.HasTriggeredMidDevDecision && proj.DevProgress >= 0.25f && proj.DevProgress < 0.30f)
             TriggerMidDevDecision(proj, "early");
-        else if (proj.DevProgress >= 0.6f && proj.DevProgress < 0.65f && !proj.HasTriggeredMidDevDecision2)
+        else if (proj.CanAskDirection && proj.DevProgress >= 0.6f && proj.DevProgress < 0.65f && !proj.HasTriggeredMidDevDecision2)
             TriggerMidDevDecision(proj, "late");
 
         // ── 开发分数累积：每个员工独立贡献程序分/美术分 ──
@@ -1227,22 +1316,33 @@ public partial class GameDevManager : Node
             // ── 后续内容项目：开发完成后直接应用效果，不走打磨/发售流程 ──
             if (proj.PostRelease != PostReleaseType.None && proj.BaseProject != null)
             {
+                if (proj.PostRelease is PostReleaseType.Port or PostReleaseType.Sequel)
+                {
+                    // The ordinary publisher accepts a completed build. A cancelled release
+                    // remains available on the workbench for a retry.
+                    proj.Phase = DevPhase.Polishing;
+                    team.Task = TeamTask.None;
+                    team.CurrentProject = null;
+                    ReleaseGameProject(proj, team);
+                    return;
+                }
                 ApplyPostReleaseEffect(proj);
                 proj.Phase = DevPhase.Released;
                 proj.IsReleased = true;
+                if (proj.PostRelease == PostReleaseType.Remaster)
+                    Services.AchievementManager?.OnRemasterReleased(this);
                 team.Task = TeamTask.None;
                 team.CurrentProject = null;
                 return;
             }
 
             proj.Phase = DevPhase.Polishing;
-            proj.DevLog.Add($"开发完成！耗时 {proj.MonthsSpent} 个月，BUG {proj.BugCount} 个");
+            proj.DevLog.Add(PlaytestText.Get("built", proj.MonthsSpent, proj.BugCount));
             _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("project_polishing");
             // 释放团队，打磨不需要团队驻留
             team.Task = TeamTask.None;
             team.CurrentProject = null;
-            // ═══ 开发完成后自动暂停，让玩家决定是否发售还是继续打磨 ═══
-            _gm.Paused = true;
+
             _gm.ShowPopup(Loc.Tr("dev.complete_title"), Loc.TrF("dev.complete_msg", proj.Name, proj.MonthsSpent, proj.BugCount, proj.BaseProgramScore, proj.BaseArtScore), new Color(0.3f, 0.8f, 0.3f));
         }
     }
@@ -1278,7 +1378,7 @@ public partial class GameDevManager : Node
             var relevant = allChoices.Where(c => c.relevant).ToList();
             if (relevant.Count == 0) relevant = allChoices; // fallback
             var c = relevant[Random.Shared.Next(relevant.Count)];
-            _gm.ShowChoicePopup(c.title, Loc.TrF("devmid.pick_early", status, c.title), c.A, c.B, c.onA, c.onB, new Color(0.4f, 0.6f, 0.9f));
+            ShowDevelopmentChoice(proj, true, c.title, Loc.TrF("devmid.pick_early", status, c.title), c.A, c.B, c.onA, c.onB, new Color(0.4f, 0.6f, 0.9f));
         }
         else
         {
@@ -1301,7 +1401,7 @@ public partial class GameDevManager : Node
             var relevant = allChoices.Where(c => c.relevant).ToList();
             if (relevant.Count == 0) relevant = allChoices;
             var c = relevant[Random.Shared.Next(relevant.Count)];
-            _gm.ShowChoicePopup(c.title, Loc.TrF("devmid.pick_late", status, c.title), c.A, c.B, c.onA, c.onB, new Color(0.3f, 0.7f, 0.4f));
+            ShowDevelopmentChoice(proj, true, c.title, Loc.TrF("devmid.pick_late", status, c.title), c.A, c.B, c.onA, c.onB, new Color(0.3f, 0.7f, 0.4f));
         }
     }
 
@@ -1387,7 +1487,7 @@ public partial class GameDevManager : Node
                 break;
         }
 
-        proj.DevLog.Add($"打磨第{proj.PolishMonths}个月... BUG剩余 {proj.BugCount}，趣味性 {proj.GameplayScore:F1}");
+        proj.DevLog.Add(PlaytestText.Get("polish", proj.PolishMonths, proj.BugCount, proj.GameplayScore));
 
         // 打磨期间分数极缓增长，每个员工独立贡献
         if (team != null)
@@ -1415,35 +1515,52 @@ public partial class GameDevManager : Node
         _lastStandupMonth = _gm.GameMonth;
 
         var rng = new Random();
-        var pool = new List<(string title, string a, string b, Action onA, Action onB)>();
+        var pool = new List<(string title, string a, string b, Action onA, Action onB, bool direction)>();
 
         if (_res.Inspiration >= 3)
             pool.Add((Loc.Tr("devpol.idea"), Loc.Tr("devpol.idea_a"), Loc.Tr("devpol.idea_b"),
                 () => { _res.SpendInspiration(3); proj.GameplayScore += 5; proj.DevLog.Add("灵感投入：核心玩法+5"); },
-                () => { }));
+                () => { }, false));
 
         if (proj.BugCount > 5)
             pool.Add((Loc.Tr("devpol.bugfix"), Loc.Tr("devpol.bugfix_a"), Loc.Tr("devpol.bugfix_b"),
                 () => { proj.BugCount = Mathf.Max(0, proj.BugCount - 8); proj.DevLog.Add("集中修BUG：-8"); },
-                () => { }));
+                () => { }, false));
 
         if (team.Members.Any(m => m.Fatigue > 50))
             pool.Add((Loc.Tr("devpol.fatigue"), Loc.Tr("devpol.fatigue_a"), Loc.Tr("devpol.fatigue_b"),
                 () => { proj.DevProgress -= 0.03f; proj.DevLog.Add("休息一周"); foreach (var m in team.Members) m.Fatigue = Mathf.Max(0, m.Fatigue - 8); },
-                () => { foreach (var m in team.Members) m.Fatigue = Mathf.Min(100, m.Fatigue + 5); proj.DevLog.Add("坚持，全员疲劳+5"); }));
+                () => { foreach (var m in team.Members) m.Fatigue = Mathf.Min(100, m.Fatigue + 5); proj.DevLog.Add("坚持，全员疲劳+5"); }, false));
 
-        pool.Add((Loc.Tr("devpol.design"), Loc.Tr("devpol.design_a"), Loc.Tr("devpol.design_b"),
-            () => { proj.GameplayScore += 4; proj.EstimatedMonths += 0.3f; proj.DevLog.Add("加深玩法，工期微增"); },
-            () => { proj.DevProgress += 0.05f; proj.DevLog.Add("设计评审提速5%"); }));
+        if (proj.CanAskDirection)
+        {
+            pool.Add((Loc.Tr("devpol.design"), Loc.Tr("devpol.design_a"), Loc.Tr("devpol.design_b"),
+                () => { proj.GameplayScore += 4; proj.EstimatedMonths += 0.3f; proj.DevLog.Add("加深玩法，工期微增"); },
+                () => { proj.DevProgress += 0.05f; proj.DevLog.Add("设计评审提速5%"); }, true));
 
-        pool.Add((Loc.Tr("devpol.visual"), Loc.Tr("devpol.visual_a"), Loc.Tr("devpol.visual_b"),
-            () => { proj.GraphicsScore += 3; proj.BugCount += 2; proj.DevLog.Add("视觉冲刺：画面+3，BUG+2"); },
-            () => { }));
+            pool.Add((Loc.Tr("devpol.visual"), Loc.Tr("devpol.visual_a"), Loc.Tr("devpol.visual_b"),
+                () => { proj.GraphicsScore += 3; proj.BugCount += 2; proj.DevLog.Add("视觉冲刺：画面+3，BUG+2"); },
+                () => { }, true));
+        }
 
         if (pool.Count == 0) return;
 
         var pick = pool[rng.Next(pool.Count)];
-        _gm.ShowChoicePopup(pick.title, Loc.TrF("devpol.context", proj.Name, proj.MonthsSpent), pick.a, pick.b, pick.onA, pick.onB, new Color(0.3f, 0.6f, 0.9f));
+        ShowDevelopmentChoice(proj, pick.direction, pick.title, Loc.TrF("devpol.context", proj.Name, proj.MonthsSpent), pick.a, pick.b, pick.onA, pick.onB, new Color(0.3f, 0.6f, 0.9f));
+    }
+
+    private void ShowDevelopmentChoice(GameProject proj, bool direction, string title, string message,
+        string a, string b, Action onA, Action onB, Color color)
+    {
+        if (direction && !proj.TryClaimDirection()) return;
+        bool answered = false;
+        void Answer(Action choice)
+        {
+            if (answered || proj.Phase != DevPhase.Developing || !Services.TeamManager.Teams.Any(t => t.Task == TeamTask.DevelopGame && t.CurrentProject == proj)) return;
+            answered = true;
+            choice();
+        }
+        _gm.ShowChoicePopup(title, message, a, b, () => Answer(onA), () => Answer(onB), color);
     }
 
     /// <summary>
@@ -1451,9 +1568,14 @@ public partial class GameDevManager : Node
     /// </summary>
     // ══════════════════ 跳票延期 ══════════════════
     /// <summary>玩家决定延期，返回是否成功</summary>
+    internal bool CanDelayRelease(GameProject proj) => proj?.Playtest != null && proj.DelayCount < 3 && CanReleaseNow(proj);
+
     public bool DelayRelease(GameProject proj, int months, int reasonIndex)
     {
-        if (proj == null || proj.DelayCount >= 3) return false;
+        if (!CanDelayRelease(proj) || months <= 0 || months > int.MaxValue - _gm.GameMonth ||
+            (uint)reasonIndex >= (uint)DelayReasons.Length) return false;
+
+        proj.Playtest = proj.Playtest with { ReleaseFromMonth = _gm.GameMonth + months };
 
         proj.DelayCount++;
         proj.Phase = DevPhase.Polishing; // 退回打磨阶段
@@ -1479,6 +1601,7 @@ public partial class GameDevManager : Node
         _gm.ShowToast(Loc.Tr("toast.delayed"), Loc.TrF("toast.delayed_msg", proj.Name, months, DelayReasons[reasonIndex]), new Color(0.9f, 0.6f, 0.1f));
         proj.DevLog.Add($"延期 {months} 个月（{Loc.Tr(DelayReasons[reasonIndex])}），信任度 {PlayerTrust:F0}");
 
+        Services.AchievementManager?.TrackDelay(proj.DelayCount);
         // 触发延期新闻
         _gm.GetNodeOrNull<StoryEvents>("StoryEvents")?.TriggerDelayEvent(proj, months, reasonIndex);
         return true;
@@ -1524,11 +1647,32 @@ public partial class GameDevManager : Node
 
     private void ReleaseGameProject(GameProject proj, Team team)
     {
-        if (proj == null) return;
+        if (!IsReleaseCandidate(proj) || !Projects.Contains(proj) || _releasing.Contains(proj)) return;
+        if (NeedsPlaytestReview(proj))
+        {
+            var popup = new GameDevPopup(_gm);
+            _gm.SetDevPopup(popup);
+            popup.ShowProjectStatus(proj);
+            return;
+        }
+        if (!CanReleaseNow(proj))
+        {
+            _gm.ShowToast(PlaytestText.Get("title"), PlaytestText.Get("hold"), Theme.AccentDark);
+            return;
+        }
+        _releasing.Add(proj);
+        try { SettleRelease(proj, team ?? Services.TeamManager.Teams.Find(t => t.CurrentProject == proj)); }
+        finally { _releasing.Remove(proj); }
+    }
+
+    private readonly HashSet<GameProject> _releasing = new();
+
+    private void SettleRelease(GameProject proj, Team team)
+    {
         ModAPI.FireHooks(ModAPI.GameHook.BeforeGameRelease);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeGameRelease)) return;
 
-        // 1. 品质基础分 = 六维加权
+        // 1. 品质基础分 = 六维加权（受设计方向影响）
         ModAPI.FireHooks(ModAPI.GameHook.BeforeScoreCalc);
         float wGfx = BalanceModDB.Get("score.weight.graphics", 0.2f);
         float wGp = BalanceModDB.Get("score.weight.gameplay", 0.3f);
@@ -1536,6 +1680,23 @@ public partial class GameDevManager : Node
         float wSto = BalanceModDB.Get("score.weight.story", 0.15f);
         float wNet = BalanceModDB.Get("score.weight.network", 0.1f);
         float wStab = BalanceModDB.Get("score.weight.stability", 0.15f);
+
+        // 设计方向调整评分权重
+        var dp = proj.DesignProfile;
+        if (dp != null && dp.Length >= 5)
+        {
+            // 各方向对六维的偏移系数（每10%分配带来的权重偏移）
+            float diff = dp[0], free = dp[1], narr = dp[2], strat = dp[3], soc = dp[4];
+            wGfx += diff * (-0.02f) + free * 0.02f + narr * (-0.03f) + strat * (-0.01f);
+            wGp  += diff * 0.06f  + free * 0.04f + narr * (-0.04f) + strat * 0.05f  + soc * (-0.02f);
+            wAud += diff * (-0.02f) + narr * 0.03f + strat * (-0.02f);
+            wSto += diff * (-0.03f) + free * (-0.03f) + narr * 0.08f + soc * (-0.02f);
+            wNet += soc * 0.06f;
+            wStab += diff * (-0.03f) + free * (-0.02f) + narr * (-0.02f) + strat * (-0.03f) + soc * (-0.02f);
+            float total = wGfx + wGp + wAud + wSto + wNet + wStab;
+            if (total > 0) { wGfx /= total; wGp /= total; wAud /= total; wSto /= total; wNet /= total; wStab /= total; }
+        }
+
         float wScale = BalanceModDB.Get("score.weight.scale_factor", 0.2f);
         float wScaleBase = BalanceModDB.Get("score.weight.scale_base", 0.9f);
         float rawScore = (
@@ -1545,21 +1706,24 @@ public partial class GameDevManager : Node
             proj.StoryScore * wSto +
             proj.NetworkScore * wNet +
             proj.StabilityScore * wStab
-        ) * (wScaleBase + proj.Scale * wScale)
-        ;
+        ) * (wScaleBase + proj.Scale * wScale);
 
         // 价格/广告影响媒体评分（买断制价格高→玩家更挑剔，免费广告多→媒体反感）
         float priceMediaPenalty = 0;
         if (proj.PriceModel == PriceModel.Free)
-            priceMediaPenalty = proj.AdIntensity * 12f;  // 广告越多媒体评分越低
+            priceMediaPenalty = proj.AdIntensity * 12f;
         else
-            priceMediaPenalty = Mathf.Max(0, (proj.SuggestedPrice - 15f) * 0.5f); // 超过$15每多$1扣0.5分
+        {
+            // 品质和规模决定合理定价基线：好游戏大制作定高价更合理
+            float qualityFactor = Mathf.Clamp((rawScore - 20f) / 60f, 0f, 1f);
+            float fairPrice = 15f + qualityFactor * 25f + proj.Scale * 20f;
+            priceMediaPenalty = Mathf.Max(0, (proj.SuggestedPrice - fairPrice) * 0.25f);
+        }
 
         // 2. 科技修正（引擎匹配度）
         float techBonus = 1.0f;
         if (proj.MissingFeatures == 0) techBonus = 1.3f;
         else if (proj.MissingFeatures <= 2) techBonus = 1.1f;
-        rawScore *= techBonus;
 
         // 3. BUG惩罚
         rawScore -= proj.BugCount * 0.3f;
@@ -1579,9 +1743,11 @@ public partial class GameDevManager : Node
         rawScore += blueOceanScore;
         if (blueOceanScore > 0) proj.DevLog.Add(Loc.TrF("dev.blue_ocean_bonus", blueOceanScore));
 
-        // ── 宣发期待值乘数：宣发Hype越高，评分越受正向拉高 ──
+        // ── 宣发期待值乘数 ──
         float hypeMultiplier = proj.MarketingHype > 0 ? 1f + Mathf.Clamp(proj.MarketingHype / 150f, 0, 0.3f) : 1f;
-        rawScore *= hypeMultiplier;
+        // 科技+宣发改为加法叠加，上限1.5x，避免双乘爆炸
+        float combinedMult = 1f + (techBonus - 1f) + (hypeMultiplier - 1f);
+        rawScore *= Mathf.Min(combinedMult, 1.5f);
 
         // 价格/广告影响最终媒体分
         rawScore -= priceMediaPenalty;
@@ -1682,6 +1848,31 @@ public partial class GameDevManager : Node
                 break;
         }
 
+        // ── 设计方向协同效应：极端偏向或均衡分布影响评分 ──
+        if (dp != null && dp.Length >= 5)
+        {
+            string[] dk = { "difficulty", "freedom", "narrative", "strategy", "social" };
+            float maxDir = dp.Max(), minDir = dp.Min();
+            if (maxDir >= 0.5f)
+            {
+                float focusBonus = (maxDir - 0.5f) * 30f;
+                additiveBonus = Mathf.Min(additiveBonus + focusBonus, 25f);
+                proj.DevLog.Add($"🎯 设计聚焦: {Loc.Tr($"design.{dk[Array.IndexOf(dp, maxDir)]}.name")} {maxDir * 100:F0}% → +{focusBonus:F1}");
+            }
+            if (minDir < 0.05f)
+            {
+                float neglectPenalty = (0.05f - minDir) * 40f;
+                additiveBonus -= neglectPenalty;
+                proj.DevLog.Add($"⚠️ 设计失衡: {Loc.Tr($"design.{dk[Array.IndexOf(dp, minDir)]}.name")}仅{minDir * 100:F0}% → -{neglectPenalty:F1}");
+            }
+            float maxMinDiff = maxDir - minDir;
+            if (maxMinDiff <= 0.15f)
+            {
+                additiveBonus += 4f;
+                proj.DevLog.Add("⚖️ 设计均衡: 五项分配均匀 → +4");
+            }
+        }
+
         // 应用加法偏移（含各种加成）
         rawScore += additiveBonus;
         if (proj.LegendaryLegacy) rawScore += 8f;
@@ -1697,15 +1888,22 @@ public partial class GameDevManager : Node
         proj.FinalScore = Mathf.Clamp(rawScore, 0, scoreCap);
         ModAPI.FireHooks(ModAPI.GameHook.AfterScoreCalc);
 
-        // 8.5 和自己竞争：用可比评分覆盖最终分，后续销量/品牌统一使用此值
-        // 首款游戏不参与归一化（没有历史可比）
+        // 8.5 和自己竞争：轨迹修正，不覆盖绝对值
+        // 不如前作→小幅扣分体现下滑，超越前作→小幅奖励，不变则不动
         if (CompletedProjects.Count > 0)
         {
-            float bestRaw = CompletedProjects.Max(p => p.FinalScore);
-            if (bestRaw > 0)
+            float bestPrev = CompletedProjects.Max(p => p.FinalScore);
+            if (bestPrev > 0 && proj.FinalScore < bestPrev)
             {
-                float selfComp = Mathf.Clamp(proj.FinalScore / bestRaw * 100f, 20f, 100f);
-                proj.FinalScore = selfComp;
+                float diff = bestPrev - proj.FinalScore;
+                float penalty = Mathf.Min(diff * 0.15f, 5f);
+                proj.FinalScore = Mathf.Clamp(proj.FinalScore - penalty, 0, 100);
+            }
+            else if (bestPrev > 0 && proj.FinalScore > bestPrev)
+            {
+                float diff = proj.FinalScore - bestPrev;
+                float bonus = Mathf.Min(diff * 0.15f, 3f);
+                proj.FinalScore = Mathf.Clamp(proj.FinalScore + bonus, 0, 100);
             }
         }
 
@@ -1713,16 +1911,11 @@ public partial class GameDevManager : Node
         float scoreVariance = (float)(new Random().NextDouble() * 6 - 3);
         proj.FinalScore = Mathf.Clamp(proj.FinalScore + scoreVariance, 0, 100);
 
-        // 5. 评分→销量系数（Mod 可通过 BalanceModDB 覆盖）
-        float scoreMultiplier = proj.FinalScore switch
-        {
-            >= 95 => BalanceModDB.Get("sales.multiplier.95", 1.5f),
-            >= 90 => BalanceModDB.Get("sales.multiplier.90", 1.2f),
-            >= 80 => BalanceModDB.Get("sales.multiplier.80", 1.0f),
-            >= 70 => BalanceModDB.Get("sales.multiplier.70", 0.8f),
-            >= 60 => BalanceModDB.Get("sales.multiplier.60", 0.6f),
-            _ => BalanceModDB.Get("sales.multiplier.below60", 0.3f)
-        };
+        // 5. 评分→销量系数（连续平滑曲线，消除硬断点）
+        float scoreMultiplier = proj.FinalScore >= 95 ? BalanceModDB.Get("sales.multiplier.95", 1.5f)
+            : proj.FinalScore >= 80 ? 0.9f + (proj.FinalScore - 80f) / 15f * 0.6f
+            : proj.FinalScore >= 60 ? 0.5f + (proj.FinalScore - 60f) / 20f * 0.4f
+            : 0.3f + proj.FinalScore / 60f * 0.2f;
 
         // 6. 宣发：期待值差异
         float expectationBoost = proj.Marketing.ExpectationBoost();
@@ -1781,6 +1974,29 @@ public partial class GameDevManager : Node
             }
         }
 
+        // ── 设计方向市场匹配：极端方向吸引核心玩家但缩小受众 ──
+        if (dp != null && dp.Length >= 5)
+        {
+            float extremePenalty = 0;
+            for (int i = 0; i < 5; i++)
+                if (dp[i] >= 0.45f) extremePenalty += (dp[i] - 0.45f) * 1.2f;
+            if (extremePenalty > 0)
+            {
+                float marketFit = 1f - Mathf.Min(extremePenalty, 0.4f);
+                baseSales *= marketFit;
+                proj.DevLog.Add($"📊 设计极端市场收窄: 销量系数{marketFit:F2}");
+            }
+            float balancedAppeal = 0;
+            for (int i = 0; i < 5; i++)
+                if (dp[i] >= 0.1f && dp[i] <= 0.35f) balancedAppeal += 0.04f;
+            if (balancedAppeal > 0)
+            {
+                float bonus = 1f + Mathf.Min(balancedAppeal, 0.15f);
+                baseSales *= bonus;
+                proj.DevLog.Add($"📊 设计多元市场覆盖: 销量系数{bonus:F2}");
+            }
+        }
+
         // 8. 黄金窗口（暑期/圣诞+15%~25%）
         int month = _gm.GameMonth % 12;
         if ((month >= 6 && month <= 8) || month >= 11)
@@ -1798,6 +2014,22 @@ public partial class GameDevManager : Node
             fanMultApplied = 1f + faithBonus * 0.5f + diehardRatio * 0.3f;
             baseSales *= fanMultApplied;
             proj.DevLog.Add(Loc.TrF("dev.fan_sales", faithBonus, fanMultApplied, diehardRatio * 100f));
+        }
+
+        // ── 低价销量奖励：定价低于品质/规模对应的参考价 → 薄利多销 ──
+        if (proj.PriceModel != PriceModel.Free)
+        {
+            float qualityFactor = Mathf.Clamp((proj.FinalScore - 20f) / 60f, 0f, 1f);
+            float refPrice = 15f + qualityFactor * 25f + proj.Scale * 20f;
+            float priceRatio = proj.SuggestedPrice / Mathf.Max(refPrice, 1f);
+            float lowPriceMult;
+            if (priceRatio < 1f)
+                lowPriceMult = 1f + (1f - priceRatio) * 0.6f;
+            else
+                lowPriceMult = 1f + (1f - priceRatio) * 0.15f;
+            lowPriceMult = Mathf.Clamp(lowPriceMult, 0.7f, 1.6f);
+            baseSales *= lowPriceMult;
+            proj.DevLog.Add($"💲 定价{proj.SuggestedPrice:F0}(参考{refPrice:F0}) 销量系数{lowPriceMult:F2}");
         }
 
         // ── 市场风口：热度影响销量 ──
@@ -1831,6 +2063,9 @@ public partial class GameDevManager : Node
             else
                 selfCompMsg = Loc.TrF("review.best_vs", bestRaw, proj.FinalScore, rawScore);
         }
+
+        // Apply the playtest audience response before both paid and free revenue are calculated.
+        if (proj.Playtest is { } playtest) baseSales *= PlaytestDemand(playtest.Choice);
 
         // 10. 免费游戏调整
         if (proj.PriceModel == PriceModel.Free)
@@ -1869,6 +2104,7 @@ public partial class GameDevManager : Node
         // 11. 粉丝增长
         fanMgr.OnGameReleased(proj);
 
+        proj.CaptureReleaseFacts();
         proj.Phase = DevPhase.Released;
         proj.IsReleased = true;
         proj.OriginalReleaseMonth = _gm.GameMonth;
@@ -1882,23 +2118,7 @@ public partial class GameDevManager : Node
             if (label != null) { label.GameCount++; label.TotalScore += proj.FinalScore; }
         }
 
-        // ── 模块差异化：找到最强模块 ──
-        var modules = new (string name, float val)[] {
-            (Loc.Tr("review.gameplay"), proj.GameplayScore), (Loc.Tr("review.graphics"), proj.GraphicsScore),
-            (Loc.Tr("review.audio"), proj.AudioScore), (Loc.Tr("review.story"), proj.StoryScore),
-            (Loc.Tr("review.stability"), proj.StabilityScore), (Loc.Tr("review.network"), proj.NetworkScore)
-        };
-        var best = modules.OrderByDescending(m => m.val).First();
-        var worst = modules.OrderBy(m => m.val).First();
-
-        // 双轨评分：评审分(和自己竞争) + 绝对质量分（用于媒体评分页展示）
         proj.DevLog.Add($"发售！首月收入 ¥{proj.Revenue:N0}，预估终身 ¥{proj.TotalLifetimeSales:N0}{selfCompMsg}");
-
-        // ══════════ 发售时自动暂停 ══════════
-        _gm.Paused = true;
-
-        // ══════════ 媒体评分页面 ══════════
-        ShowReviewPage(proj, rawScore, priceMediaPenalty, selfCompMsg, best.name, worst.name);
 
         // 首月营收记录
         MonthlyRevenueLog.Add((_gm.GameMonth, proj.Name, (long)proj.Revenue));
@@ -1907,8 +2127,6 @@ public partial class GameDevManager : Node
         // ══════════ 粉丝请愿检查 ══════════
         _gm.CheckFanPetitionReward(proj);
 
-        // ══════════ 发售时成就检查 ══════════
-        Services.AchievementManager.MonthlyCheck();
 
         // 12. 续作满意度检查
         if (proj.PredecessorScore > 0)
@@ -1957,8 +2175,6 @@ public partial class GameDevManager : Node
 
         CompletedProjects.Add(proj);
 
-        // 发售时立即检查成就
-        Services.AchievementManager.OnGameReleased();
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("game_released");
         ModAPI.FireHooks(ModAPI.GameHook.AfterGameRelease);
 
@@ -1997,11 +2213,16 @@ public partial class GameDevManager : Node
             float slotMult = cal.CalculateFinalMultiplier(gm.GameMonth, proj.Genre);
             proj.Sales = (int)(proj.Sales * slotMult);
         }
+
+        proj.PublishedReviewScore = proj.ReleaseReviewScore;
+        ShowReviewPage(proj, selfCompMsg);
+        Services.AchievementManager.OnGameReleased(proj);
     }
 
     // ══════════════════ 媒体评分页面（动画增强版） ══════════════════
-    private void ShowReviewPage(GameProject proj, float origScore, float pricePenalty, string selfCompMsg, string bestModule, string worstModule)
+    private void ShowReviewPage(GameProject proj, string selfCompMsg)
     {
+        int score = proj.ReleaseReviewScore;
         var vp = _gm.GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * _gm.UIScale);
         float pw = S(540), ph = S(520);
@@ -2018,8 +2239,10 @@ public partial class GameDevManager : Node
             BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
             CornerRadiusTopLeft = 14, CornerRadiusTopRight = 14, CornerRadiusBottomLeft = 14, CornerRadiusBottomRight = 14,
             BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = proj.FinalScore >= 80 ? new Color(0.2f, 0.5f, 0.2f, 0.6f) : proj.FinalScore >= 50 ? new Color(0.6f, 0.5f, 0.1f, 0.6f) : new Color(0.7f, 0.2f, 0.2f, 0.6f)
+            BorderColor = score >= 80 ? new Color(0.2f, 0.5f, 0.2f, 0.6f) : score >= 50 ? new Color(0.6f, 0.5f, 0.1f, 0.6f) : new Color(0.7f, 0.2f, 0.2f, 0.6f)
         });
+
+        overlay.AddChild(panel);
 
         var title = new Label { Text = Loc.TrF("dev.review_title", proj.Name), Position = new(S(20), S(12)), Size = new(pw - S(40), S(28)) };
         title.AddThemeFontSizeOverride("font_size", 20);
@@ -2027,9 +2250,9 @@ public partial class GameDevManager : Node
         panel.AddChild(title);
 
         // ── 评分揭晓：先显示 ???，0.5秒后揭晓 ──
-        string stars = proj.FinalScore >= 95 ? "⭐⭐⭐⭐⭐" : proj.FinalScore >= 85 ? "⭐⭐⭐⭐" : proj.FinalScore >= 70 ? "⭐⭐⭐" : proj.FinalScore >= 50 ? "⭐⭐" : "⭐";
-        string grade = proj.FinalScore >= 95 ? "S" : proj.FinalScore >= 85 ? "A" : proj.FinalScore >= 70 ? "B" : proj.FinalScore >= 50 ? "C" : "D";
-        Color gradeColor = proj.FinalScore >= 85 ? new Color(0.2f, 0.9f, 0.3f) : proj.FinalScore >= 70 ? new Color(0.6f, 0.8f, 0.2f) : proj.FinalScore >= 50 ? new Color(0.9f, 0.7f, 0.2f) : new Color(0.9f, 0.3f, 0.2f);
+        string stars = score >= 95 ? "⭐⭐⭐⭐⭐" : score >= 85 ? "⭐⭐⭐⭐" : score >= 70 ? "⭐⭐⭐" : score >= 50 ? "⭐⭐" : "⭐";
+        string grade = score >= 95 ? "S" : score >= 85 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "D";
+        Color gradeColor = score >= 85 ? new Color(0.2f, 0.9f, 0.3f) : score >= 70 ? new Color(0.6f, 0.8f, 0.2f) : score >= 50 ? new Color(0.9f, 0.7f, 0.2f) : new Color(0.9f, 0.3f, 0.2f);
 
         var scoreReveal = new Label { Text = Loc.Tr("dev.score_reveal"), Position = new(S(20), S(46)), Size = new(pw - S(40), S(28)) };
         scoreReveal.AddThemeFontSizeOverride("font_size", 16);
@@ -2051,20 +2274,21 @@ public partial class GameDevManager : Node
         }
 
         // ── 0.5秒后揭晓评分：数字跳动 + 颜色闪变 ──
-        _gm.GetTree().CreateTimer(0.5f).Timeout += () =>
+        var reveal = scoreReveal.CreateTween();
+        reveal.TweenInterval(0.5f);
+        reveal.TweenCallback(Callable.From(() =>
         {
-            scoreReveal.Text = Loc.TrF("dev.score_final", proj.FinalScore, grade);
+            scoreReveal.Text = Loc.TrF("dev.score_final", score, grade);
             scoreReveal.AddThemeColorOverride("font_color", gradeColor);
-            var tween = panel.CreateTween();
-            tween.TweenProperty(scoreReveal, "scale", new Vector2(1.15f, 1.15f), 0.15f);
-            tween.TweenProperty(scoreReveal, "scale", Vector2.One, 0.25f);
 
             salesLabel.Text = Loc.TrF("dev.sales_final", proj.Sales, proj.Revenue, stars);
             salesLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.85f, 1f));
-        };
+        }));
+        reveal.TweenProperty(scoreReveal, "scale", new Vector2(1.15f, 1.15f), 0.15f);
+        reveal.TweenProperty(scoreReveal, "scale", Vector2.One, 0.25f);
 
         // ── 10家媒体评测逐条飞入 ──
-        var mediaNames = new[] { "IGN", "GameSpot", "PC Gamer", "Metacritic", "Edge", "Kotaku", "Eurogamer", "Fami通", "游民星空", "3DM" };
+        var mediaNames = new[] { "IGN", "GameSpot", "PC Gamer", "Metacritic", "Edge", "Kotaku", "Eurogamer", PlaytestText.Get("media.famitsu"), PlaytestText.Get("media.gamersky"), "3DM" };
         var rng = new Random(proj.Name.GetHashCode());
         var scroll = new ScrollContainer { Position = new(S(16), S(122)), Size = new(pw - S(32), S(320)) };
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -2072,56 +2296,22 @@ public partial class GameDevManager : Node
         scroll.AddChild(list);
         panel.AddChild(scroll);
 
+        if (proj.Playtest is { } decision)
+        {
+            var feedback = new Label { Text = PlaytestText.Result(decision), CustomMinimumSize = new(pw - S(60), 0),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            feedback.AddThemeColorOverride("font_color", Theme.AccentDark);
+            list.AddChild(feedback);
+        }
+
         for (int i = 0; i < 10; i++)
         {
             float bias = -(float)(rng.NextDouble() * 25);
-            float mediaScore = Mathf.Clamp(proj.FinalScore + bias, 5, 98);
+            float mediaScore = Mathf.Clamp(score + bias, 5, 98);
 
             // ── 每家媒体基于实际评分(mediaScore)给出与分数一致的评语 ──
-            string comment;
-            switch (i)
-            {
-                case 0: comment = mediaScore >= 85 ? "玩法出色，整体体验顶尖，毫无疑问的年度候选"
-                    : mediaScore >= 70 ? "核心玩法有亮点，整体体验值得肯定"
-                    : mediaScore >= 50 ? "玩法尚可，但其他短板拖了后腿"
-                    : "玩法平庸，缺乏让人玩下去的驱动力"; break;
-                case 1: comment = mediaScore >= 85 ? "视觉表现令人惊叹，每一帧都堪称艺术"
-                    : mediaScore >= 70 ? "画面风格鲜明，整体观感舒适"
-                    : mediaScore >= 50 ? "美术表现中规中矩，缺乏惊艳感"
-                    : "画面粗糙，严重拉低了整体品质"; break;
-                case 2: comment = mediaScore >= 85 ? "音画俱佳，全方位无短板的优秀作品"
-                    : mediaScore >= 70 ? "音频表现合格，与整体风格匹配"
-                    : mediaScore >= 50 ? "音乐无功无过，音效偶有出戏"
-                    : "音频表现糟糕，建议关声音游玩"; break;
-                case 3: comment = mediaScore >= 85 ? "剧情与玩法相辅相成，沉浸感极强"
-                    : mediaScore >= 70 ? "故事有亮点，节奏把控得当"
-                    : mediaScore >= 50 ? "剧情平淡可预测，人物塑造不够立体"
-                    : "剧情混乱，存在感极低"; break;
-                case 4: comment = mediaScore >= 85 ? "技术力拉满，稳定性堪称行业标杆"
-                    : mediaScore >= 70 ? "运行稳定，偶有小问题但不影响体验"
-                    : mediaScore >= 50 ? "Bug频繁出现，影响正常游玩"
-                    : "稳定性是最大短板，建议等待补丁"; break;
-                case 5: comment = mediaScore >= 85 ? "联机体验丝般顺滑，服务器令人放心"
-                    : mediaScore >= 70 ? "联机功能完备，体验可接受"
-                    : mediaScore >= 50 ? "线上模式体验欠佳，掉线频繁"
-                    : "联机部分基本不可用"; break;
-                case 6: comment = mediaScore >= 85 ? "综合素质出色，年度游戏的有力竞争者"
-                    : mediaScore >= 70 ? "各方面协调性好，看得出团队的用心"
-                    : mediaScore >= 50 ? "优缺点都很明显，再打磨数月会更好"
-                    : "充满遗憾的作品，各方面都欠火候"; break;
-                case 7: comment = mediaScore >= 85 ? "沉浸式体验，听觉与叙事的双重盛宴"
-                    : mediaScore >= 70 ? "叙事是最大亮点，整体体验不错"
-                    : mediaScore >= 50 ? "叙事中规中矩，玩法才是重点"
-                    : "乏善可陈，没有让人记住的瞬间"; break;
-                case 8: comment = mediaScore >= 85 ? "重新定义了同类作品的天花板"
-                    : mediaScore >= 70 ? "合格的作品，值得推荐给类型爱好者"
-                    : mediaScore >= 50 ? "优缺点明显，建议观望或等折扣"
-                    : "很难找到推荐理由"; break;
-                default: comment = mediaScore >= 85 ? "无明显短板，各方面都展现了高水准"
-                    : mediaScore >= 70 ? "整体协调，是合格的商业作品"
-                    : mediaScore >= 50 ? "整体中规中矩，没有突出亮点"
-                    : "整体质量堪忧，不推荐"; break;
-            }
+            int band = mediaScore >= 85 ? 0 : mediaScore >= 70 ? 1 : mediaScore >= 50 ? 2 : 3;
+            string comment = PlaytestText.Get($"media.{i}.{band}");
 
             var row = new VBoxContainer { CustomMinimumSize = new(0, S(42)), Modulate = new Color(1, 1, 1, 0) };
 
@@ -2145,27 +2335,16 @@ public partial class GameDevManager : Node
 
             // 每条延迟0.3秒飞入
             float delay = 1.0f + i * 0.3f;
-            _gm.GetTree().CreateTimer(delay).Timeout += () =>
-            {
-                row.Modulate = new Color(1, 1, 1, 0);
-                var rowTween = row.CreateTween();
-                rowTween.TweenProperty(row, "modulate", new Color(1, 1, 1, 1), 0.3f);
-            };
+            row.CreateTween().TweenProperty(row, "modulate:a", 1f, 0.3f).SetDelay(delay);
         }
 
         // 关闭按钮（等媒体全部展示完才显示）
         var closeBtn = new Button { Text = Loc.Tr("ui.got_it"), Position = new((pw - S(120)) / 2, ph - S(44)), Size = new(S(120), S(36)), Modulate = new Color(1, 1, 1, 0) };
         closeBtn.AddThemeFontSizeOverride("font_size", 15);
-        closeBtn.Pressed += () => { panel.QueueFree(); overlay.QueueFree(); _gm.Paused = false; };
+        closeBtn.Pressed += overlay.QueueFree;
         panel.AddChild(closeBtn);
 
-        _gm.GetTree().CreateTimer(4.5f).Timeout += () =>
-        {
-            var btnTween = closeBtn.CreateTween();
-            btnTween.TweenProperty(closeBtn, "modulate", new Color(1, 1, 1, 1), 0.3f);
-        };
-
-        _gm.UiLayer.AddChild(panel);
+        closeBtn.CreateTween().TweenProperty(closeBtn, "modulate:a", 1f, 0.3f).SetDelay(4.5f);
     }
 
     // ══════════════════ 月度销售处理 ══════════════════
@@ -2178,19 +2357,17 @@ public partial class GameDevManager : Node
         foreach (var proj in Projects)
         {
             if (!proj.IsReleased) continue;
-            int maxMonths = proj.PriceModel == PriceModel.Free ? 18 : 36;
+            int maxMonths = proj.SalesLifetimeMonths;
             int idx = proj.MonthsOnMarket;
-            if (idx < 1 || idx >= maxMonths) continue;
 
             // 幂律衰减：第i月份额 ∝ 1/i^exp
             float exponent = proj.PriceModel == PriceModel.Free ? 1.3f : 1.15f;
 
             // ── Mod工具包：长尾衰减减半 ──
             if (proj.IsLongTail)
-            {
                 exponent = Mathf.Max(0.5f, exponent - 0.5f);
-                maxMonths = Mathf.Min(48, maxMonths + 12); // 额外延长销售周期
-            }
+
+            if (idx < 1 || idx >= maxMonths) continue;
 
             // 预计算归一化分母（每月相同，可优化但懒得搞）
             float denom = 0f;
@@ -2230,7 +2407,10 @@ public partial class GameDevManager : Node
             _res.EarnMoney(thisMonth, "game_sales");
             MonthlyRevenueLog.Add((_gm.GameMonth, proj.Name, (long)thisMonth));
             TotalRevenue += (long)thisMonth;
+            var evidence = proj.ReleaseEvidence ??= new();
+            evidence.MarketMonths = Math.Max(evidence.MarketMonths, proj.MonthsOnMarket) + 1;
             proj.MonthsOnMarket++;
+            Services.AchievementManager?.OnReleaseSalesChanged(proj);
         }
         ModAPI.FireHooks(ModAPI.GameHook.AfterMonthlySales);
     }
@@ -2364,6 +2544,7 @@ public partial class GameDevManager : Node
         };
 
         // ── 续作品牌加成 ──
+        proj.BindEngine(_gm.Engines.FirstOrDefault(e => !e.IsDeveloping && !e.IsDeprecated));
         if (type == PostReleaseType.Sequel)
         {
             // 续作继承品牌力并在原类型/主题基础上小幅变化
@@ -2441,6 +2622,7 @@ public partial class GameDevManager : Node
         proj.DevLog.Add($"[后续内容/{(int)type}]{strategyLabel} {nameSuffix} 基于《{baseProj.Name}》立项");
         CheckEngineCompatibility(proj);
         ApplyTechBonuses(proj);
+        proj.BeginReleaseTracking();
         Projects.Add(proj);
         baseProj.PostReleaseCount++;
 
@@ -2519,14 +2701,7 @@ public partial class GameDevManager : Node
                 baseProj.IsLongTail = true;
                 baseProj.FanSatisfaction = Mathf.Min(2f, baseProj.FanSatisfaction + 0.2f);
                 break;
-            case PostReleaseType.Port:
-                // 移植：重新走发售流程
-                ReleaseGameProject(proj, null);
-                return; // 不走后续
-            case PostReleaseType.Sequel:
-                // 续作：重新走发售流程
-                ReleaseGameProject(proj, null);
-                return;
+
         }
 
         // ── 市场浪潮动态加成 ──
@@ -2573,15 +2748,17 @@ public partial class GameDevManager : Node
         float scoreCap = _gm.Founder.GetScoreCapBonus() + 100f;
         proj.FinalScore = Mathf.Clamp(rawScore, 0, scoreCap);
         proj.Sales = (int)(3000 + proj.FinalScore * 150 + proj.SuggestedPrice * 2);
+        proj.CaptureReleaseFacts();
         proj.Phase = DevPhase.Released;
         proj.IsReleased = true;
         proj.OriginalReleaseMonth = _gm.GameMonth;
         proj.BrandPower = (proj.Sales / 100000f + proj.FinalScore / 100f) / 2f;
 
+        proj.PublishedReviewScore = proj.ReleaseReviewScore;
         CompletedProjects.Add(proj);
 
         // 发售时立即检查成就
-        Services.AchievementManager.OnGameReleased();
+        Services.AchievementManager.OnGameReleased(proj);
 
         // 教程通知
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("game_released");
@@ -2647,40 +2824,35 @@ public partial class GameDevManager : Node
     /// <summary>执行QA测试（开发完成后、发售前）返回测试报告摘要</summary>
     public string RunQATest(GameProject proj)
     {
-        var scores = GetDesignScores(proj);
-        var report = new System.Text.StringBuilder();
-        report.AppendLine($"QA测试报告：《{proj.Name}》");
-        report.AppendLine(new string('-', 30));
-
-        float stabilityScore = scores["stability"];
-        int foundBugs = Random.Shared.Next(3, 15);
-        if (proj.BugCount > 50) foundBugs += proj.BugCount / 5;
-        proj.BugCount = Mathf.Max(0, proj.BugCount - foundBugs / 2);
-
-        report.AppendLine($"发现BUG: {foundBugs}个（已修复{foundBugs/2}个）");
-        report.AppendLine($"稳定性: {stabilityScore:P0}");
-
-        // 设计维度评价
-        string[] aspects = { "图形质量", "玩法设计", "音效水准", "剧情叙事", "AI/关卡设计" };
-        string[] keys = { "graphics", "gameplay", "audio", "story", "ai_design" };
-        for (int i = 0; i < aspects.Length; i++)
-        {
-            float s = scores[keys[i]];
-            string grade = s > 0.75f ? "★★★★★" : s > 0.55f ? "★★★★" : s > 0.35f ? "★★★" : s > 0.2f ? "★★" : "★";
-            report.AppendLine($"{aspects[i]}: {grade} ({s:P0})");
-        }
-
-        // 短板警告
-        var (weakest, wScore) = scores.OrderBy(kv => kv.Value).First();
-        if (wScore < 0.3f)
-            report.AppendLine($"⚠ 警告：{weakest} 是明显短板，可能影响评分");
-
-        proj.QATestReport = report.ToString();
+        if (!IsReleaseCandidate(proj) || !Projects.Contains(proj)) return string.Empty;
+        var existing = GetQAReport(proj);
+        if (!string.IsNullOrEmpty(existing)) return existing;
+        int found = Math.Min(proj.BugCount, Random.Shared.Next(3, 15) + (proj.BugCount > 50 ? proj.BugCount / 5 : 0));
+        (proj.ReleaseEvidence ??= new()).SkippedQA = false;
+        proj.QAWorksheet = new(found, found / 2, GetDesignScores(proj));
+        proj.BugCount -= found / 2;
         proj.Phase = DevPhase.ReadyToRelease;
+        if (proj.BugCount < 20) proj.StabilityScore = Math.Min(100, proj.StabilityScore + 3);
+        return proj.QATestReport = FormatQAReport(proj);
+    }
 
-        // 找免费QA团队
-        if (proj.BugCount < 20) proj.StabilityScore += 3;
-        return report.ToString();
+    public string GetQAReport(GameProject proj) => proj.QAWorksheet?.Scores?.Count > 0 ? FormatQAReport(proj) :
+        proj.QATestReport ?? (proj.Phase == DevPhase.ReadyToRelease ? PlaytestText.Get("qaDone") : null);
+
+    private static string FormatQAReport(GameProject proj)
+    {
+        var qa = proj.QAWorksheet;
+        string Aspect(string key) => key == "ai_design" ? PlaytestText.Get("qa.ai") : Loc.Tr("review." + key);
+        var report = new System.Text.StringBuilder(PlaytestText.Get("qa.title", proj.Name));
+        report.AppendLine().AppendLine(PlaytestText.Get("qa.bugs", qa.Found, qa.Fixed));
+        foreach (var (key, score) in qa.Scores)
+        {
+            int stars = score > 0.75f ? 5 : score > 0.55f ? 4 : score > 0.35f ? 3 : score > 0.2f ? 2 : 1;
+            report.AppendLine($"{Aspect(key)}  {new string('★', stars)}  ({score:P0})");
+        }
+        var weakest = qa.Scores.MinBy(x => x.Value);
+        if (weakest.Value < 0.3f) report.Append(PlaytestText.Get("qa.weak", Aspect(weakest.Key)));
+        return report.ToString().TrimEnd();
     }
 
     // ══════════════════ 创意表达：宣传语与封面风格 ══════════════════
@@ -2718,14 +2890,10 @@ public partial class GameDevManager : Node
 
     private static string GenerateCoverStyle(GameGenre genre, GameTheme theme, float scale)
     {
-        string[] styleBases = { "写实主义", "手绘水彩", "像素复古", "赛博朋克霓虹", "极简几何", "暗黑哥特", "梦幻柔光", "油画质感", "剪纸艺术", "机械蓝图" };
-        string baseStyle = styleBases[Random.Shared.Next(styleBases.Length)];
-
-        string[] accents = { "金色边框镶边", "光影对比强烈", "角色剪影构图", "爆炸元素点缀", "渐变星空背景", "碎片化拼贴", "水墨渲染", "几何图案装饰" };
-        string accent = accents[Random.Shared.Next(accents.Length)];
-
-        string scaleDesc = scale > 0.7f ? "史诗级大制作风格" : scale > 0.4f ? "精致独立游戏风格" : "极简小品风格";
-        return $"{baseStyle} + {accent}，{scaleDesc}";
+        string style = PlaytestText.Get("cover." + Random.Shared.Next(10));
+        string accent = PlaytestText.Get("cover." + Random.Shared.Next(10, 18));
+        string scaleStyle = PlaytestText.Get("cover." + (scale > 0.7f ? 18 : scale > 0.4f ? 19 : 20));
+        return $"{style} · {accent} · {scaleStyle}";
     }
 
     // ══════════════════ 发行商系统（主动经营+谈判+品牌积累）══════════════════
@@ -2958,10 +3126,17 @@ public partial class GameDevManager : Node
 
     // ══════════════════ 宣发冲刺期 ══════════════════
 
-    private void ShowMarketingAction(GameProject proj)
+    private void UpdateMarketingTurn(GameProject proj)
     {
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeMarketing);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMarketing)) return;
+        int month = _gm.GameMonth;
+        if (proj.MarketingStartMonth < 0) proj.MarketingStartMonth = month - proj.MarketingSprintSpent;
+        // An unanswered month expires without spending money or awarding hype.
+        int elapsed = Math.Clamp(month - proj.MarketingStartMonth, 0, proj.MarketingSprintMonths);
+        if (elapsed > proj.MarketingSprintSpent)
+        {
+            proj.MonthsSpent += elapsed - proj.MarketingSprintSpent;
+            proj.MarketingSprintSpent = elapsed;
+        }
 
         if (proj.MarketingSprintSpent >= proj.MarketingSprintMonths)
         {
@@ -2969,63 +3144,7 @@ public partial class GameDevManager : Node
             proj.Phase = DevPhase.Developing;
             proj.DevProgress = 0.9f; // 从90%继续
             proj.DevLog.Add(Loc.TrF("dev.marketing_done", proj.MarketingHype));
-            _gm.Paused = false;
-            return;
         }
-
-        int remaining = proj.MarketingSprintMonths - proj.MarketingSprintSpent;
-        string title = Loc.TrF("dev.marketing_title", remaining);
-        string msg = Loc.TrF("dev.marketing_status", proj.Name, proj.MarketingSprintSpent + 1, proj.MarketingSprintMonths, proj.MarketingHype);
-
-        _gm.ShowTriChoicePopup(title, msg,
-            Loc.TrF("dev.marketing_ad_cost", 8),
-            Loc.TrF("dev.marketing_con_cost", 12),
-            Loc.TrF("dev.marketing_demo_cost", 5),
-            () => ApplyMarketingAction(proj, "ad", 80000),
-            () => ApplyMarketingAction(proj, "con", 120000),
-            () => ApplyMarketingAction(proj, "demo", 50000),
-            new Color(0.2f, 0.6f, 0.9f));
-    }
-
-    private void ApplyMarketingAction(GameProject proj, string action, long cost)
-    {
-        // 月度必须先推进，防止资金不足时死循环
-        proj.MarketingSprintSpent++;
-        proj.MonthsSpent++;
-
-        bool paid = false;
-        if (cost > 0)
-        {
-            if (_res.Money < cost)
-            {
-                // 资金不足 → 本月白费，期待值小幅流失
-                proj.MarketingHype = Mathf.Max(0, proj.MarketingHype - 3);
-                proj.DevLog.Add(Loc.TrF("dev.marketing_broke", cost));
-                _gm.ShowToast(Loc.Tr("ui.insufficient_funds"), Loc.TrF("dev.marketing_skip_month", proj.MarketingSprintSpent, proj.MarketingSprintMonths), new Color(0.9f, 0.5f, 0.2f));
-                ShowMarketingAction(proj);
-                return;
-            }
-            _res.SpendMoney(cost, "marketing");
-            paid = true;
-        }
-
-        float hype = action switch
-        {
-            "ad" => 10 + Random.Shared.Next(15),
-            "con" => 15 + Random.Shared.Next(20),
-            "demo" => 8 + Random.Shared.Next(12),
-            _ => 5
-        };
-
-        // 受资金投入影响
-        if (paid) hype *= 1 + Mathf.Min((float)cost / 200000f, 0.5f);
-
-        // 随机事件偶尔翻倍
-        if (Random.Shared.NextDouble() < 0.1f) { hype *= 2; proj.DevLog.Add(Loc.Tr("dev.marketing_viral")); }
-
-        proj.MarketingHype += hype;
-        ModAPI.FireHooks(ModAPI.GameHook.AfterMarketing);
-        ShowMarketingAction(proj);
     }
 
     // ══════════════════ 红海/蓝海机制 ══════════════════

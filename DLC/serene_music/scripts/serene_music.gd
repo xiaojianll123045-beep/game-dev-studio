@@ -28,12 +28,12 @@ func OnLoad(game_manager, bridge):
 	var mgr_name = "Mod_serene_music_manager"
 	if b != null:
 		mgr_name = b.node_name("serene_music", "manager")
-	var mgr = b.get_node_or_null(mgr_name)
+	var tree = Engine.get_main_loop()
+	var mgr = tree.root.get_node_or_null(mgr_name)
 	if mgr == null:
 		mgr = Node.new()
 		mgr.name = mgr_name
-		mgr.set_script(load("res://DLC/serene_music/scripts/lib/serene_manager.gd"))
-		var tree = Engine.get_main_loop()
+		mgr.set_script(load(base_path + "/scripts/lib/serene_manager.gd"))
 		if tree != null and tree.root != null:
 			tree.root.call_deferred("add_child", mgr)
 		# Only register the setting once (on the persistent node)
@@ -41,11 +41,12 @@ func OnLoad(game_manager, bridge):
 		b.register_setting("serene_music", "🎵 音乐风格", mgr._render_setting)
 	
 	# Update manager with current game state
+	mgr.b = b
 	mgr._update_state(gm, tracks)
 
 func OnUnload():
 	if b != null:
 		b.unregister_setting("serene_music")
-		var mgr = b.get_node_or_null("SereneMusic")
+		var mgr = Engine.get_main_loop().root.get_node_or_null(b.node_name("serene_music", "manager"))
 		if mgr != null:
 			mgr.queue_free()

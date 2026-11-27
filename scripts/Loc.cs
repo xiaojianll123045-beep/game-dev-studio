@@ -9,16 +9,24 @@ using Godot;
 /// </summary>
 public static class Loc
 {
-    public static int CurrentLang { get; set; } = 0;
-    public static string[] LangNames = { "zh", "en" };
-    public static string[] LangLabels = { "中文", "English" };
+    private static int _currentLang;
+    public static int CurrentLang
+    {
+        get => _currentLang;
+        set
+        {
+            _currentLang = ResolveLanguage(value, SteamManager.GameLanguage, OS.GetLocale());
+            TranslationServer.SetLocale(_currentLang == 0 ? "zh_CN" : "en");
+        }
+    }
+    /// <summary>所有支持的语言代码</summary>
+    public static readonly string[] LangNames = { "zh", "en" };
+    /// <summary>各语言显示名称</summary>
+    public static readonly string[] LangLabels = { "简体中文", "English" };
     /// <summary>当前语言是否为 RTL</summary>
     public static bool IsRTL => false;
 
     private static Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
-    /// <summary>Mod 注册的额外语言（语言代码 → 字典）</summary>
-    private static readonly Dictionary<string, Dictionary<string, string>> _modDicts = new();
-
     public static void Init()
     {
         for (int i = 0; i < LangNames.Length; i++)
@@ -39,48 +47,28 @@ public static class Loc
             }
         }
 
-        // 首次启动检测系统语言
-        if (!_initialized)
-        {
-            _initialized = true;
-            CurrentLang = DetectSystemLanguage();
-        }
+        CurrentLang = GlobalSettings.Language;
     }
 
-    private static bool _initialized = false;
-
-    /// <summary>根据系统语言自动匹配合适的语言 index</summary>
-    public static int DetectSystemLanguage()
+    internal static int ResolveLanguage(int preference, string steamLanguage, string systemLocale)
     {
-        string sysLang = Godot.OS.GetLocale().ToLowerInvariant();
-        // 简体中文
-        if (sysLang.StartsWith("zh")) return 0;
-        // 法语
-        if (sysLang.StartsWith("fr")) return 4;
-        // 德语
-        if (sysLang.StartsWith("de")) return 5;
-        // 西班牙语
-        if (sysLang.StartsWith("es")) return 6;
-        // 葡萄牙语
-        if (sysLang.StartsWith("pt")) return 7;
-        // 俄语
-        if (sysLang.StartsWith("ru")) return 8;
-        // 意大利语
-        if (sysLang.StartsWith("it")) return 9;
-        // 阿拉伯语
-        if (sysLang.StartsWith("ar")) return 10;
-        // 泰语
-        if (sysLang.StartsWith("th")) return 11;
-        // 越南语
-        if (sysLang.StartsWith("vi")) return 12;
-        // 土耳其语
-        if (sysLang.StartsWith("tr")) return 13;
-        // 日语
-        if (sysLang.StartsWith("ja")) return 2;
-        // 韩语
-        if (sysLang.StartsWith("ko")) return 3;
-        // 英语（默认）
-        return 1;
+        if (preference is 0 or 1) return preference;
+        return steamLanguage?.Trim().ToLowerInvariant() switch
+        {
+            "schinese" => 0,
+            "english" => 1,
+            _ => systemLocale?.StartsWith("zh", StringComparison.OrdinalIgnoreCase) == true ? 0 : 1
+        };
+    }
+
+    public static string[] PreferenceLabels => new[] { LangLabels[0], LangLabels[1],
+        CurrentLang == 0 ? "跟随 Steam / 系统" : "Automatic (Steam / System)" };
+    public static int PreferenceIndex => GlobalSettings.Language is 0 or 1 ? GlobalSettings.Language : 2;
+
+    public static void SelectPreference(int index)
+    {
+        GlobalSettings.Language = index is 0 or 1 ? index : -1;
+        CurrentLang = GlobalSettings.Language;
     }
 
     public static string Tr(string key)
@@ -108,8 +96,7 @@ public static class Loc
     private static Dictionary<string, string> GetDict(int idx)
     {
         if (idx >= 0 && idx < _dicts.Length && _dicts[idx] != null) return _dicts[idx];
-        string code = idx >= 0 && idx < LangNames.Length ? LangNames[idx] : null;
-        return code != null && _modDicts.TryGetValue(code, out var d) ? d : null;
+        return null;
     }
 
     public static string TrF(string key, params object[] args)
@@ -124,15 +111,11 @@ public static class Loc
             CurrentLang = idx;
     }
 
-    /// <summary>阿拉伯语名字缩写：保留第一个名字+最后一个全名</summary>
+    /// <summary>阿拉伯语名字缩写（仅中文保留）</summary>
     public static string AbbreviateArabicName(string fullName)
     {
         if (string.IsNullOrWhiteSpace(fullName)) return fullName;
-        if (CurrentLang != 10 || !GlobalSettings.ArabicNameAbbr) return fullName;
-        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length <= 2) return fullName;
-        // "Mohammed Ali Ahmed" → "Mohammed Ahmed"（去中间名，保留全姓）
-        return parts[0] + " " + parts[^1];
+        return fullName;
     }
 
     /// <summary>获取显示用的名字（自动缩写阿拉伯语名字）</summary>
@@ -228,45 +211,30 @@ public static class Loc
         }
     }
 
+    /// <summary>当前语言代码</summary>
+    public static string CurrentLangCode => CurrentLang >= 0 && CurrentLang < LangNames.Length ? LangNames[CurrentLang] : "en";
+
+    /// <summary>当前语言显示名称</summary>
+    public static string CurrentLangLabel => CurrentLang >= 0 && CurrentLang < LangLabels.Length ? LangLabels[CurrentLang] : "English";
+
+    /// <summary>检查指定键是否存在</summary>
+    public static bool HasKey(string key)
+    {
+        var dict = GetDict(CurrentLang);
+        if (dict != null && dict.ContainsKey(key)) return true;
+        if (CurrentLang != 1) { var enDict = GetDict(1); if (enDict != null && enDict.ContainsKey(key)) return true; }
+        if (CurrentLang != 0) { var zhDict = GetDict(0); if (zhDict != null && zhDict.ContainsKey(key)) return true; }
+        return false;
+    }
+
     // ═══════════════════════ Mod 支持 ═══════════════════════
 
     /// <summary>外部 Mod 合并语言数据（覆盖或新增键）</summary>
     public static void MergeDictionary(string langCode, Dictionary<string, string> entries)
     {
         int idx = System.Array.IndexOf(LangNames, langCode);
-        if (idx >= 0)
-        {
-            foreach (var kv in entries)
-                _dicts[idx][kv.Key] = kv.Value;
-        }
-        else
-        {
-            // 新语言注册到 _modDicts
-            if (_modDicts.TryGetValue(langCode, out var existing))
-            {
-                foreach (var kv in entries) existing[kv.Key] = kv.Value;
-            }
-            else
-            {
-                _modDicts[langCode] = new Dictionary<string, string>(entries);
-            }
-            // 也注册到语言列表
-            var newNames = new string[LangNames.Length + 1];
-            var newLabels = new string[LangLabels.Length + 1];
-            for (int i = 0; i < LangNames.Length; i++)
-            {
-                newNames[i] = LangNames[i];
-                newLabels[i] = LangLabels[i];
-            }
-            newNames[LangNames.Length] = langCode;
-            newLabels[LangNames.Length] = langCode;
-            LangNames = newNames;
-            LangLabels = newLabels;
-            // 扩展 _dicts
-            var newDicts = new Dictionary<string, string>[_dicts.Length + 1];
-            for (int i = 0; i < _dicts.Length; i++) newDicts[i] = _dicts[i];
-            newDicts[_dicts.Length] = new Dictionary<string, string>();
-            _dicts = newDicts;
-        }
+        if (idx < 0) return;
+        _dicts[idx] ??= new Dictionary<string, string>();
+        foreach (var kv in entries) _dicts[idx][kv.Key] = kv.Value;
     }
 }

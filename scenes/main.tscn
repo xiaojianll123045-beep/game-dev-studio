@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://game_dev_main3d"]
+[gd_scene load_steps=11 format=3 uid="uid://ixnjxqqarx8l"]
 
 [ext_resource type="Script" path="res://scripts/GameManager.cs" id="1_gm"]
 [ext_resource type="Script" path="res://scripts/ResourceManager.cs" id="2_res"]
@@ -11,11 +11,11 @@
 [ext_resource type="Script" path="res://scripts/RoomManager.cs" id="9_room"]
 
 [sub_resource type="Environment" id="env"]
-background_mode = 0
-background_color = Color(0.85, 0.88, 0.92, 1)
-ambient_light_source = 1
-ambient_light_color = Color(0.55, 0.57, 0.62, 1)
-ambient_light_energy = 1.0
+background_mode = 1
+background_color = Color(0.74, 0.79, 0.77, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.90, 0.95, 0.96, 1)
+ambient_light_energy = 0.60
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_gm")
@@ -24,29 +24,24 @@ script = ExtResource("1_gm")
 environment = SubResource("env")
 
 [node name="SunLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.65, -0.4, 0.35, 0.3, 0.85, 0.4, -0.72, -0.35, 0.6, 4, 12, 6)
+rotation_degrees = Vector3(-54, -34, 0)
+light_color = Color(1, 0.94, 0.83, 1)
+light_energy = 0.90
 shadow_enabled = false
-light_energy = 1.2
-light_color = Color(0.95, 0.92, 0.86, 1)
 
 [node name="FillLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.5, 0.1, 0.85, 0, 1, 0, -0.85, 0.1, -0.5, -6, 4, -8)
+rotation_degrees = Vector3(-32, 140, 0)
+light_color = Color(0.78, 0.90, 1, 1)
+light_energy = 0.32
 shadow_enabled = false
-light_energy = 0.4
-light_color = Color(0.5, 0.55, 0.7, 1)
-
-[node name="RoomAmbient" type="OmniLight3D" parent="."]
-position = Vector3(0, 2, 0)
-light_energy = 0.5
-light_color = Color(0.85, 0.84, 0.78, 1)
-omni_range = 15
-omni_attenuation = 1.5
 
 [node name="Building" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(7, 10, 10)
+fov = 65.0
+v_offset = -0.85
 
 [node name="ResourceManager" type="Node" parent="."]
 script = ExtResource("2_res")

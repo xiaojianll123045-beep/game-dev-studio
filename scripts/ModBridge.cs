@@ -47,8 +47,8 @@ public partial class ModBridge : Node
 
     // ═══════════════ 资金 ═══════════════
     public float get_money() => _res?.Money ?? 0;
-    public void set_money(float v) { if (_res != null) _res.Money = v; }
-    public void add_money(float v) { if (_res != null) _res.Money += v; }
+    public void set_money(float v) { if (_res != null) _res.SetCashDuringPlay(v); }
+    public void add_money(float v) { if (_res != null) _res.SetCashDuringPlay(_res.Money + v); }
     public bool spend_money(float v, string cat = "") => _res?.SpendMoney(v, cat) ?? false;
 
     // ═══════════════ 灵感 ═══════════════
@@ -65,7 +65,7 @@ public partial class ModBridge : Node
         return a;
     }
     public bool is_tech_researched(string id) => _tech?.IsResearched(id) ?? false;
-    public void unlock_tech(string id) { if (_tech != null) _tech.ResearchedTech[id] = true; }
+    public void unlock_tech(string id) { if (_tech != null) { _tech.ResearchedTech[id] = true; Services.AchievementManager?.TrackResearch(_tech); } }
 
     // ═══════════════ 项目 ═══════════════
     public int project_count() => _dev?.Projects.Count ?? 0;
@@ -93,8 +93,8 @@ public partial class ModBridge : Node
     }
 
     // ═══════════════ 粉丝 ═══════════════
-    public void add_fans(int v) { if (_fan != null) _fan.CasualFans = Mathf.Max(0, _fan.CasualFans + v); }
-    public void add_diehard_fans(int v) { if (_fan != null) _fan.DiehardFans = Mathf.Max(0, _fan.DiehardFans + v); }
+    public void add_fans(int v) { if (_fan != null) _fan.ChangeFans(casual: v); }
+    public void add_diehard_fans(int v) { if (_fan != null) _fan.ChangeFans(diehard: v); }
 
     // ═══════════════ 信任/声誉 ═══════════════
     public float get_trust() => _dev?.PlayerTrust ?? 0;

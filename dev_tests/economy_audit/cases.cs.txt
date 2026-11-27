@@ -1,0 +1,190 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Godot;
+
+// The fixture has no file APIs or Godot runtime; non-economic nodes only supply data.
+namespace Godot {
+    public class Node {
+        internal Dictionary<string,object> Nodes = new();
+        public T GetNode<T>(string key) => (T)Nodes[key];
+        public T GetNodeOrNull<T>(string key) where T : class => Nodes.GetValueOrDefault(key) as T;
+        public virtual void _Ready() { }
+    }
+    public struct Color { public Color(float r,float g,float b) { } }
+    public static class GD { public static void Print(string s) { } }
+    public static class Mathf {
+        public static int Max(int a,int b) => Math.Max(a,b);
+        public static float Max(float a,float b) => Math.Max(a,b);
+        public static float Min(float a,float b) => Math.Min(a,b);
+        public static float Clamp(float n,float a,float b) => Math.Clamp(n,a,b);
+    }
+    public class RandomNumberGenerator {
+        public int RandiRange(int a,int b) => a == 0 && b == 100 ? 100 : Math.Clamp(700,a,b);
+    }
+}
+public static class ModAPI {
+    public enum MonthlyPhase { /*PHASES*/ }
+    public enum GameHook { BeforeMonthEnd, AfterMonthEnd, BeforeServerUpgrade, AfterServerUpgrade }
+    public enum Features { EngineSystem, ServerSystem }
+    public static bool EngineEnabled = true;
+    public static bool IsFeatureEnabled(Features f) => f != Features.EngineSystem || EngineEnabled;
+    public static bool IsCancelled(GameHook h) => false;
+    public static void FireHooks(GameHook h,Dictionary<string,object> args=null) { }
+}
+public static class Loc {
+    public static string Tr(string key) => key;
+    public static string TrF(string key,params object[] args) => key;
+}
+public static class GlobalSettings { public static bool NewGame; public static float StartingMoney, StartingInspiration, MaxInspiration; }
+public class AchievementManager { public void OnMoneyChanged(float n) { } public void TrackEngine(int gen) { } public void TrackLicense(GameEngine e) { } }
+public static class Services { public static AchievementManager AchievementManager; }
+public class FanManager { public int TotalFans; public void ChangeFans(int casual) => TotalFans += casual; }
+public class Project { public bool IsReleased; public int OriginalReleaseMonth, MonthsOnMarket; public float TotalLifetimeSales; public void ApplyOngoingMarketing() {} }
+public class GameDevManager {
+    public List<Project> Projects = new(), CompletedProjects = new();
+    public List<(int month,string game,long revenue)> MonthlyRevenueLog = new();
+    public List<(int month,long revenue,long expense)> MonthlyProfitLog = new();
+}
+public enum EngineBizModel { Closed, Buyout, Subscription, Royalty, OpenSource }
+public enum TeamTask { None, DevelopEngine }
+public class Team { public TeamTask Task; public object CurrentContract; }
+public class TeamManager { public List<Team> Teams = new(); }
+public class GameEngine {
+    public List<string> AppliedTechs = new(); public float QualityScore, Reputation, SubscriptionPrice, RoyaltyRate, BuyoutPrice, MarketShare, MonthlyRevenue, TotalRevenue;
+    public bool IsDeveloping; public Team DevTeam; public string Name; public int DevMonthsRemaining, Generation, LicenseCount; public EngineBizModel BizModel;
+}
+/*RESOURCE*/
+/*SERVER_DATA*/
+/*SERVER*/
+public class TechManager {
+    private GameManager _gm; public TechManager(GameManager gm) => _gm = gm;
+    public Dictionary<string,bool> ResearchedTech = new();
+    /*TECH*/
+}
+public class AIStudio {
+    public bool HasPlayerEngine; public string Name; public Dictionary<string,bool> TechLevels = new();
+    public float Money, LastQuarterProfit, LastQuarterRevenue, LastQuarterExpense; public int EmployeeCount=1;
+    public class Release { public int Sales, ReleaseMonth; }
+    public List<Release> Releases = new();
+}
+public class CompetitorAI {
+    private GameManager _gm; private ResourceManager _res; private TechManager _techMgr;
+    public CompetitorAI(GameManager gm, ResourceManager res, TechManager tech) => (_gm,_res,_techMgr) = (gm,res,tech);
+    public void Sign(AIStudio studio) => CheckEnginePurchase(studio);
+    /*PURCHASE*/
+    public static void PayMonthly(AIStudio studio) { /*AI_MONTH_COST*/ }
+    public static void Release(AIStudio studio, AIStudio.Release game) {
+        studio.Releases.Add(game); var info = (studio,game); /*AI_RELEASE*/
+    }
+    public static void Report(AIStudio studio, int _gameMonth) { var rng = new RandomNumberGenerator(); /*AI_QUARTER*/ }
+}
+public class LoanSystem { public float Principal; public int RemainingMonths; }
+public class GameManager : Node {
+    public LoanSystem Loan = new();
+    public int GameMonth; public List<GameEngine> Engines = new();
+    public ResourceManager _res = new(); public ServerManager _serverMgr = new(); public GameDevManager _devMgr = new(); public FanManager Fans = new();
+    public TechManager _techMgr; private TeamManager _teamMgr = new(); private AchievementManager _achMgr = new(); public CompetitorAI Ai;
+    public Action<string> Inject;
+    public GameManager() {
+        Nodes["GameDevManager"] = _devMgr; Nodes["FanManager"] = Fans;
+        _res.Nodes[".."] = this; _res._Ready();
+        _serverMgr.Nodes[".."] = this; _serverMgr.Nodes["../ResourceManager"] = _res; _serverMgr._Ready();
+        _techMgr = new TechManager(this); Ai = new CompetitorAI(this,_res,_techMgr);
+    }
+    public void Month() => OnMonthEnd();
+    private void DoMonthPhase(ModAPI.MonthlyPhase phase, Action impl) => impl();
+    private void MarkHUDDirty() { }
+    public void ShowToast(string a,string b, Color c,float duration=0) { }
+    public void ShowPopup(string a,string b,Color c) { }
+    public float GetOnlineGameRatio() => 0;
+    /*GAME*/
+}
+public static class Audit {
+    static void Eq(float actual,float expected,string field) {
+        if (actual != expected) throw new Exception($"{field} expected {expected}, got {actual}");
+    }
+    static GameEngine Sub(int n,float price) => new() { BizModel=EngineBizModel.Subscription, LicenseCount=n, SubscriptionPrice=price };
+    static void Ledger() {
+        var g=new GameManager(); var r=g._res; r.Money=100000;
+        g._serverMgr.UpgradeServer(); // basic: ¥20k up front + ¥3k/month
+        g.Engines.Add(new GameEngine { AppliedTechs=new(){"3d","audio"} });
+        g.Inject = phase => {
+            if (phase=="PaySalaries") r.SpendMoney(8000,"salary");
+            if (phase=="PayRent") r.SpendMoney(2000,"rent");
+            if (phase=="MonthlySales") { r.EarnMoney(11000,"game_sales"); g._devMgr.MonthlyRevenueLog.Add((g.GameMonth,"game",11000)); }
+            if (phase=="OutsourceTick") r.EarnMoney(1500,"outsource");
+            if (phase=="PublishingMonthly") r.EarnMoney(500,"publishing_royalty");
+        };
+        g.Month(); var month=g._devMgr.MonthlyProfitLog.Single();
+        Eq(r.Money,76000,"cash"); Eq(month.expense,37000,"expense, including purchase + maintenance + server");
+        Eq(month.revenue,13000,"sales + outsource + publishing"); Eq(r.SalaryExpense,8000,"salary detail"); Eq(r.RentExpense,2000,"rent detail");
+        g.Inject=null; r.SpendMoney(750,"training"); g.Month(); month=g._devMgr.MonthlyProfitLog.Last();
+        Eq(month.revenue,0,"following month revenue"); Eq(month.expense,7750,"following month expense"); Eq(r.Money,68250,"following month cash");
+        g.Engines.Clear(); g._serverMgr.CurrentTier=ServerTier.None; g.Month();
+        Eq(g._devMgr.MonthlyProfitLog.Last().expense,0,"quiet month");
+    }
+    static void Capital() {
+        var g=new GameManager(); var r=g._res; r.Money=0;
+        r.EarnMoney(12000,"loan"); r.EarnMoney(2000,"ipo"); r.EarnMoney(500,"game_sales");
+        r.SpendMoney(2000,"buy_stock"); r.EarnMoney(2100,"stock");
+        g.Loan.Principal=12000; g.Loan.RemainingMonths=12;
+        g.Inject=phase=>{ if (phase=="LoanProcessing") r.SpendMoney(1120,"loan_payment"); };
+        g.Month(); var row=g._devMgr.MonthlyProfitLog.Single();
+        Eq(r.MonthlyIncome,16600,"cash receipts"); Eq(r.MonthlyExpense,3120,"cash expenses");
+        Eq(row.revenue,500,"operating revenue for credit"); Eq(row.expense,120,"interest expense");
+        g.Inject=null; r.SpendMoney(800,"loan_payoff"); r.SpendMoney(100,"dividend"); g.Month();
+        row=g._devMgr.MonthlyProfitLog.Last(); Eq(row.revenue,0,"next month revenue"); Eq(row.expense,0,"payoff and dividends");
+    }
+    static void ExistingSubscriptions() {
+        var g=new GameManager(); g._res.Money=0; var a=Sub(2,1000); var b=Sub(3,200); g.Engines.AddRange(new[]{a,b}); g.Month();
+        Eq(g._res.Money,2600,"two engines cash"); Eq(g._res.EngineIncome,2600,"cumulative engine income"); Eq(a.TotalRevenue,2000,"primary detail");
+        Eq(g._devMgr.MonthlyProfitLog.Last().revenue,2600,"engine revenue chart");
+        a.IsDeveloping=true; a.DevMonthsRemaining=2; b.BizModel=EngineBizModel.Closed; g.Month();
+        Eq(g._res.Money,4600,"existing primary during upgrade"); Eq(b.MonthlyRevenue,0,"closed engine current month"); Eq(b.TotalRevenue,600,"closed engine total");
+    }
+    static void Signup() {
+        var g=new GameManager(); g._res.Money=0; var eng=Sub(1,1000); g.Engines.Add(eng); var ai=new AIStudio();
+        g.Inject = phase => { if (phase=="CompetitorTick") g.Ai.Sign(ai); }; g.Month();
+        Eq(eng.LicenseCount,2,"subscriber count"); Eq(g._res.Money,6000,"new signup at 5x + existing renewal");
+        Eq(eng.MonthlyRevenue,6000,"engine detail"); g.Month(); Eq(eng.MonthlyRevenue,2000,"following month renewals"); Eq(g._res.Money,8000,"two month cash");
+        Eq(eng.TotalRevenue,g._res.EngineIncome,"cumulative engine detail");
+    }
+    static void Buyout() {
+        var g=new GameManager(); g._res.Money=0;
+        // attract=0 guarantees no anonymous buyer. Second month attract>1 guarantees one.
+        var eng = new GameEngine { BizModel=EngineBizModel.Buyout, BuyoutPrice=100 }; g.Engines.Add(eng);
+        var ai=new AIStudio(); g.Inject=phase=>{if(phase=="CompetitorTick") g.Ai.Sign(ai);}; g.Month(); Eq(g._res.Money,500,"AI buyout"); Eq(eng.MonthlyRevenue,500,"AI buyout detail");
+        eng.QualityScore=200; g.Month(); Eq(g._res.Money,600,"anonymous buyout"); Eq(eng.MonthlyRevenue,100,"anonymous buyout detail");
+        eng.QualityScore=0; g.Month(); Eq(eng.MonthlyRevenue,0,"no buyers"); Eq(eng.TotalRevenue,600,"buyout total");
+    }
+    static void DisabledEngine() {
+        var g=new GameManager(); g._res.Money=0; var eng=Sub(1,100); g.Engines.Add(eng); var ai=new AIStudio();
+        g.Inject=phase=>{if(phase=="CompetitorTick") g.Ai.Sign(ai);}; ModAPI.EngineEnabled=false;
+        try { g.Month(); Eq(g._res.Money,0,"disabled cash"); Eq(eng.LicenseCount,1,"disabled licenses"); } finally { ModAPI.EngineEnabled=true; }
+    }
+    static void Marketing() {
+        var g=new GameManager(); var r=g._res; r.Money=9999; r.MonthlyMarketingBudget=10000;
+        var p=new Project { IsReleased=true, MonthsOnMarket=10 }; g._devMgr.Projects.Add(p); g.Month();
+        Eq(g.Fans.TotalFans,0,"unpaid fans"); Eq(r.Money,9999,"unpaid cash");
+        r.Money=10000; g.Month(); Eq(g.Fans.TotalFans,20,"paid fans"); Eq(r.Money,0,"paid cash"); Eq(r.MarketingExpense,10000,"paid expense");
+    }
+    static void Quarter(bool release) {
+        var s=new AIStudio{Money=100000};
+        for(int m=1;m<=3;m++) { CompetitorAI.PayMonthly(s); if(m==2 && release) CompetitorAI.Release(s,new(){Sales=1000,ReleaseMonth=m}); }
+        float opening = s.Money; CompetitorAI.Report(s,3);
+        Eq(s.Money,release ? 108700 : 88000,"quarter closing cash"); Eq(s.Money-opening,release ? 700 : 0,"quarter cash adjustment");
+        Eq(s.LastQuarterProfit, release ? 8700 : -12000,"reported profit"); Eq(s.LastQuarterExpense,12000,"reported expense");
+    }
+    static void Insolvency() {
+        var s=new AIStudio{Money=5000}; for(int i=0;i<3;i++) CompetitorAI.PayMonthly(s); CompetitorAI.Report(s,3); Eq(s.Money,-7000,"operating debt");
+        s.EmployeeCount=100; CompetitorAI.PayMonthly(s); Eq(s.Money,-50000,"debt floor");
+    }
+    public static void Run() {
+        int failed=0;
+        foreach(var (name,run) in new (string,Action)[]{("ledger and server",Ledger),("capital and operating ledger",Capital),("recurring subscriptions",ExistingSubscriptions),("AI subscription first month",Signup),("buyout",Buyout),("engine disabled",DisabledEngine),("marketing payment",Marketing),("AI quarter, no sale",()=>Quarter(false)),("AI quarter, release",()=>Quarter(true)),("AI debt",Insolvency)}) {
+            try { run(); Console.WriteLine($"PASS {name}"); } catch(Exception e) { failed++; Console.WriteLine($"FAIL {name}: {e.Message}"); }
+        }
+        if (failed>0) throw new Exception($"{failed} failed economy cases");
+    }
+}

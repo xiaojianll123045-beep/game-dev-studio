@@ -37,10 +37,22 @@ public enum EnginePosition
 /// </summary>
 public partial class GameEngine
 {
+    public bool IsStarterEngine { get; set; }
     public string Name { get; set; }
     public int Generation { get; set; } = 1;
     public string VersionTag { get; set; } = "1.0";
-    public float TechDebt { get; set; }
+    private float _techDebt;
+    public float TechDebt
+    {
+        get => _techDebt;
+        set
+        {
+            bool incurred = _techDebt <= 0 && value > 0;
+            _techDebt = value;
+            if (incurred && Godot.GodotObject.IsInstanceValid(Services.GameManager) && Services.GameManager.Engines.Contains(this))
+                Services.AchievementManager?.TrackDebtIncurred();
+        }
+    }
     public List<string> AppliedTechs { get; set; } = new();
     public Dictionary<string, int> Capabilities { get; set; } = new(); // { "2d":3, "3d":0, "net":1, "ai":0, "audio":2 }
 

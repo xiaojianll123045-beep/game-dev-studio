@@ -25,6 +25,13 @@ public static class ModManager
 
     private const string ModsRoot = "res://mods/";
     private const string ConfigPath = "user://mods_enabled.json";
+    private const string LoadOrderPath = "user://mods_load_order.json";
+
+    /// <summary>是否启用自定义加载顺序</summary>
+    public static bool UseCustomLoadOrder { get; set; }
+
+    /// <summary>自定义加载顺序（modId → 优先级数字，数字越小越先加载）</summary>
+    public static Dictionary<string, int> LoadOrderConfig { get; } = new();
 
     // ── 初始化 ──
 
@@ -32,37 +39,56 @@ public static class ModManager
     public static void Init()
     {
         LoadEnabledConfig();
-        ScanMods();
+        LoadLoadOrderConfig();
+        ScanMods(WorkshopSubscriptions.ReadInstalled());
     }
 
-    private static void ScanMods()
+    private static List<WorkshopInstall> _installed = new();
+
+    internal static event Action CatalogChanged;
+
+    internal static void UpdateWorkshop(List<WorkshopInstall> installed)
     {
-        LoadedMods.Clear();
-        // 扫 exe 同目录（安装包根目录），用户放 mods/ 文件夹在旁边
-        string exeDir = System.IO.Path.GetDirectoryName(OS.GetExecutablePath());
-        if (DirAccess.DirExistsAbsolute(exeDir + "/mods"))
-            ScanModsFrom(exeDir + "/mods/");
-        // 扫 res://mods/（开发环境用，导出后 PCK 已排除 mods）
-        ScanModsFrom(ModsRoot);
+        if (!_installed.SequenceEqual(installed)) ScanMods(installed);
     }
 
-    private static void ScanModsFrom(string root)
+    private static void ScanMods(List<WorkshopInstall> installed)
     {
-        var dir = DirAccess.Open(root);
-        if (dir == null) return;
-        dir.ListDirBegin();
-        while (true)
+        foreach (var obsolete in _installed.Except(installed))
         {
-            var name = dir.GetNext();
-            if (string.IsNullOrEmpty(name)) break;
-            if (name.StartsWith(".")) continue;
-            if (dir.CurrentIsDir())
-            {
-                var m = ModManifest.Load(root + name);
-                if (m != null) LoadedMods.Add(m);
-            }
+            ConfirmedRiskyMods.Remove(obsolete.ModId);
+            ModStatus.Remove(obsolete.ModId);
         }
-        dir.ListDirEnd();
+        _installed = installed;
+        LoadedMods.Clear();
+        var paths = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+
+        void Add(string folder, string workshopId = null)
+        {
+            string path = System.IO.Path.GetFullPath(ProjectSettings.GlobalizePath(folder)).Replace('\\', '/');
+            if (paths.Contains(path)) return;
+            var manifest = ModManifest.Load(folder);
+            if (manifest == null) return;
+            if (workshopId != null) manifest.Id = workshopId;
+            if (!ids.Add(manifest.Id)) return;
+            paths.Add(path);
+            LoadedMods.Add(manifest);
+        }
+
+        void ScanLocal(string root)
+        {
+            using var dir = DirAccess.Open(root);
+            if (dir == null) return;
+            foreach (string name in dir.GetDirectories())
+                if (!name.StartsWith(".", StringComparison.Ordinal)) Add(root + name);
+        }
+
+        string exeDir = System.IO.Path.GetDirectoryName(OS.GetExecutablePath()).Replace('\\', '/');
+        ScanLocal(exeDir + "/mods/");
+        ScanLocal(ModsRoot);
+        foreach (var item in installed) Add(item.Folder, item.ModId);
+        CatalogChanged?.Invoke();
     }
 
     // ── 启用 / 禁用 ──
@@ -121,23 +147,14 @@ public static class ModManager
         var valid = enabled.Where(m => !skipIds.Contains(m.Id)).ToList();
         var sorted = TopologicalSort(valid);
 
-        // 安全扫描：先扫所有高风险 Mod
-        int highRiskCount = 0;
-        foreach (var mod in sorted)
+        // 应用自定义加载顺序（如果启用）
+        if (UseCustomLoadOrder && LoadOrderConfig.Count > 0)
         {
-            var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
-            if (scan.RiskLevel >= ModRiskLevel.Medium)
-                highRiskCount++;
+            sorted = ApplyCustomLoadOrder(sorted);
         }
 
         foreach (var mod in sorted)
         {
-            if (!string.IsNullOrEmpty(mod.MinGameVersion) && CompareVersion(mod.MinGameVersion, GameVersion) > 0)
-            {
-                DlcManager.Log("Mod", $"[{mod.Name}] SKIP — game version too low");
-                continue;
-            }
-
             var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
             if (scan.RiskLevel >= ModRiskLevel.Medium && !ConfirmedRiskyMods.Contains(mod.Id))
             {
@@ -208,6 +225,36 @@ public static class ModManager
         foreach (var mod in mods)
             Dfs(mod);
 
+        return result;
+    }
+
+    /// <summary>
+    /// 应用自定义加载顺序。
+    /// 策略：先按用户指定优先级分组，组内保持拓扑排序结果以确保依赖关系正确。
+    /// </summary>
+    private static List<ModManifest> ApplyCustomLoadOrder(List<ModManifest> topoSorted)
+    {
+        // 按优先级分组：有自定义优先级的和没有的
+        var customPriority = new List<ModManifest>();  // 有自定义优先级
+        var noPriority = new List<ModManifest>();       // 无自定义优先级（保持拓扑序）
+
+        foreach (var mod in topoSorted)
+        {
+            if (LoadOrderConfig.ContainsKey(mod.Id))
+                customPriority.Add(mod);
+            else
+                noPriority.Add(mod);
+        }
+
+        // 按自定义优先级排序（数字越小越先加载）
+        customPriority.Sort((a, b) => GetLoadOrder(a.Id).CompareTo(GetLoadOrder(b.Id)));
+
+        // 合并：自定义优先级的在前，无优先级的在后（保持拓扑序）
+        var result = new List<ModManifest>();
+        result.AddRange(customPriority);
+        result.AddRange(noPriority);
+
+        GD.Print($"[Mod] 自定义加载顺序已应用：{customPriority.Count} 个自定义 + {noPriority.Count} 个默认");
         return result;
     }
 
@@ -481,7 +528,8 @@ public static class ModManager
 
     /// <summary>是否需要显示风险确认</summary>
     public static bool NeedsRiskConfirm(ModManifest mod) =>
-        mod.HasScripts && !ConfirmedRiskyMods.Contains(mod.Id);
+        !ConfirmedRiskyMods.Contains(mod.Id) && (mod.HasScripts ||
+            ModSecurityScanner.ScanMod(mod.Folder, mod.Id).RiskLevel >= ModRiskLevel.Medium);
 
     /// <summary>活跃的脚本 Mod 对象（持久化引用，避免 GC）</summary>
     public static List<GodotObject> ActiveScriptMods { get; } = new();
@@ -506,7 +554,11 @@ public static class ModManager
                     try
                     {
                         GD.Print($"[Mod] loading script: {path}");
-                        var script = GD.Load<GDScript>(path);
+                        // Steam updates reuse the install path while a previous scene can
+                        // still hold its script. Load this game's installed revision.
+                        var script = mod.Id.StartsWith(WorkshopInstall.IdPrefix, StringComparison.Ordinal)
+                            ? ResourceLoader.Load<GDScript>(path, cacheMode: ResourceLoader.CacheMode.IgnoreDeep)
+                            : GD.Load<GDScript>(path);
                         if (script != null)
                         {
                             GD.Print($"[Mod] script loaded OK");
@@ -561,6 +613,70 @@ public static class ModManager
         if (f == null) return;
         var list = EnabledMods.ToList();
         f.StoreString(JsonSerializer.Serialize(list));
+    }
+
+    // ── 加载顺序持久化 ──
+
+    private static void LoadLoadOrderConfig()
+    {
+        LoadOrderConfig.Clear();
+        UseCustomLoadOrder = false;
+        if (!FileAccess.FileExists(LoadOrderPath)) return;
+        using var f = FileAccess.Open(LoadOrderPath, FileAccess.ModeFlags.Read);
+        if (f == null) return;
+        try
+        {
+            var doc = JsonDocument.Parse(f.GetAsText());
+            var root = doc.RootElement;
+            if (root.TryGetProperty("enabled", out var enabled))
+                UseCustomLoadOrder = enabled.GetBoolean();
+            if (root.TryGetProperty("order", out var order))
+            {
+                foreach (var prop in order.EnumerateObject())
+                    LoadOrderConfig[prop.Name] = prop.Value.GetInt32();
+            }
+        }
+        catch { }
+    }
+
+    public static void SaveLoadOrderConfig()
+    {
+        using var f = FileAccess.Open(LoadOrderPath, FileAccess.ModeFlags.Write);
+        if (f == null) return;
+        var sb = new System.Text.StringBuilder();
+        sb.Append("{\n");
+        sb.Append($"  \"enabled\": {(UseCustomLoadOrder ? "true" : "false")},\n");
+        sb.Append("  \"order\": {\n");
+        bool first = true;
+        foreach (var kv in LoadOrderConfig)
+        {
+            if (!first) sb.Append(",\n");
+            first = false;
+            sb.Append($"    \"{kv.Key}\": {kv.Value}");
+        }
+        sb.Append("\n  }\n}");
+        f.StoreString(sb.ToString());
+    }
+
+    /// <summary>设置单个 Mod 的加载优先级</summary>
+    public static void SetLoadOrder(string modId, int priority)
+    {
+        LoadOrderConfig[modId] = priority;
+        SaveLoadOrderConfig();
+    }
+
+    /// <summary>获取 Mod 的加载优先级（未设置返回 int.MaxValue）</summary>
+    public static int GetLoadOrder(string modId)
+    {
+        return LoadOrderConfig.TryGetValue(modId, out var p) ? p : int.MaxValue;
+    }
+
+    /// <summary>重置所有加载顺序为默认</summary>
+    public static void ResetLoadOrder()
+    {
+        LoadOrderConfig.Clear();
+        UseCustomLoadOrder = false;
+        SaveLoadOrderConfig();
     }
 
     // ── JSON 解析（与 Loc.ParseSimpleJson 相同实现） ──

@@ -15,6 +15,11 @@ config/version="0.1"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "C#")
 config/icon="res://icon.svg"
+config/windows_native_icon="res://assets/icons/studio.ico"
+
+[autoload]
+
+SteamRuntime="*res://scripts/SteamManager.cs"
 
 [display]
 

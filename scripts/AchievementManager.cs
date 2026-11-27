@@ -9,17 +9,11 @@ using Godot;
 public partial class AchievementManager : Node
 {
     private GameManager _gm;
+    internal HashSet<string> MilestoneCards { get; } = new();
 
     public List<Achievement> AllAchievements { get; private set; } = new();
     public HashSet<string> Unlocked { get; private set; } = new();
     public HashSet<string> NewUnlocks { get; private set; } = new(); // 本轮新解锁（用于弹窗）
-
-    // ── 彩蛋成就追踪 ──
-    private int _rejectedTaskCount;
-    private int _debtZeroMonths;
-    private bool _hasNameClash;
-    private bool _hasFiredCEO;
-    private int _idleMonths;
 
     private static readonly HashSet<string> _knownBigGames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -2276,15 +2270,10 @@ public partial class AchievementManager : Node
     };
 
     public static bool IsKnownBigGame(string name) => _knownBigGames.Contains(name);
-    public void TrackRejectedTask() { _rejectedTaskCount++; }
-    public void TrackNameClash() { _hasNameClash = true; }
-    public void TrackFiredCEO() { _hasFiredCEO = true; }
-
     public override void _Ready()
     {
         _gm = GetNode<GameManager>("..");
-        if (GlobalSettings.NewGame)
-            InitAchievements();
+        InitAchievements();
     }
 
     private void InitAchievements()
@@ -2367,10 +2356,10 @@ public partial class AchievementManager : Node
 
     /// <summary>获取原始游戏（非后发内容）列表</summary>
     private List<GameProject> OriginalReleases(GameDevManager devMgr) =>
-        devMgr.CompletedProjects.Where(p => p.PostRelease == PostReleaseType.None || p.BaseProject == null).ToList();
+        devMgr.CompletedProjects.Where(IsReleasedTitle).ToList();
 
-    /// <summary>游戏发售时立即检查评分/销量/数量相关成就</summary>
-    public void OnGameReleased()
+    /// <summary>检查已结算的正式发售记录。</summary>
+    public void OnGameReleased(GameProject released = null)
     {
         var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
         var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
@@ -2378,61 +2367,8 @@ public partial class AchievementManager : Node
         if (devMgr == null) return;
 
         NewUnlocks.Clear();
-
-        var originals = OriginalReleases(devMgr);
-        int releasedCount = originals.Count;
-        int totalCompleted = devMgr.CompletedProjects.Count;
-        float maxScore = totalCompleted > 0 ? devMgr.CompletedProjects.Max(p => p.FinalScore) : 0;
-        float maxSales = totalCompleted > 0 ? devMgr.CompletedProjects.Max(p => p.Sales) : 0;
-
-        TryUnlock("first_game", totalCompleted >= 1);
-        TryUnlock("first_hit", maxScore >= 85);
-        TryUnlock("million_seller", maxSales >= 1_000_000);
-        TryUnlock("ten_million", maxSales >= 10_000_000);
-        TryUnlock("score_95", maxScore >= 95);
-        TryUnlock("score_80", maxScore >= 80);
-        TryUnlock("ten_games", releasedCount >= 10);
-        TryUnlock("fifty_games", releasedCount >= 50);
-
-        // 挑战成就（游戏相关）
-        var teamMgr = _gm.GetNodeOrNull<TeamManager>("TeamManager");
-        var debtMgr = _gm.GetNodeOrNull<TechDebtManager>("TechDebtManager");
-        TryUnlock("challenge_no_engine", devMgr.CompletedProjects.All(p => string.IsNullOrEmpty(p.EngineName) || p.EngineName == "无"));
-        TryUnlock("challenge_solo", teamMgr != null && teamMgr.Teams.Count == 1 && releasedCount >= 3);
-        TryUnlock("challenge_10in10", releasedCount >= 10 && _gm.GameYear <= 10);
-        TryUnlock("challenge_three_aaa", teamMgr != null
-            && teamMgr.Teams.Count(t => t.CurrentProject != null && t.CurrentProject.Scale > 0.7f) >= 3);
-        TryUnlock("challenge_no_marketing", devMgr.CompletedProjects.Any(p =>
-            p.Sales >= 1_000_000 && p.Marketing == MarketingStrategy.LowKey));
-        TryUnlock("challenge_all_genres", releasedCount >= 6
-            && originals.Select(p => p.Genre).Distinct().Count() >= 5);
-
-        // 彩蛋
-        TryUnlock("easter_trash", devMgr.CompletedProjects.Any(p => p.FinalScore < 30));
-        TryUnlock("easter_cease_desist",
-            totalCompleted > 0 && _knownBigGames.Contains(devMgr.CompletedProjects.Last().Name));
-        TryUnlock("easter_man",
-            totalCompleted > 0 && "复活牢大".Equals(devMgr.CompletedProjects.Last().Name, StringComparison.OrdinalIgnoreCase));
-        TryUnlock("easter_bug_feature",
-            devMgr.CompletedProjects.Any(p => p.BugCount > 50 && p.FinalScore >= 80));
-        TryUnlock("easter_free_game",
-            devMgr.CompletedProjects.Any(p => p.PriceModel == PriceModel.Free && p.Sales >= 500000));
-        TryUnlock("easter_trust_code",
-            totalCompleted > 0
-            && string.IsNullOrEmpty(devMgr.CompletedProjects.Last().QATestReport)
-            && devMgr.CompletedProjects.Last().FinalScore >= 80);
-        TryUnlock("easter_remaster_king",
-            devMgr.CompletedProjects.Count(p => p.PostRelease == PostReleaseType.Remaster) >= 5);
-        TryUnlock("easter_crocodile_tears",
-            devMgr.CompletedProjects.Any(p => p.FinalScore < 30 && p.Sales >= 50000));
-        TryUnlock("easter_regardless",
-            devMgr.CompletedProjects.Any(p => p.FinalScore < 40 && p.Sales >= 500000));
-        TryUnlock("easter_lucky7",
-            devMgr.CompletedProjects.Any(p => p.FinalScore >= 70 && p.OriginalReleaseMonth % 12 + 1 == 7));
-        TryUnlock("easter_god_like",
-            devMgr.CompletedProjects.Any(p => p.MonthsOnMarket >= 18));
-        TryUnlock("easter_tanking",
-            originals.Count >= 3 && originals.OrderByDescending(p => p.OriginalReleaseMonth).Take(3).All(p => p.FinalScore < 40));
+        CheckReleaseLedger(devMgr, techMgr);
+        CheckLegalWarning(released);
 
         // 科技相关
         TryUnlock("engine_v5", _gm.Engines.Any(e => e.Generation >= 5));
@@ -2443,65 +2379,14 @@ public partial class AchievementManager : Node
         ShowNewUnlocks();
     }
 
-    /// <summary>立即检查所有非发售触发的成就</summary>
-    public void CheckNow()
+    private void CheckReleaseLedger(GameDevManager devMgr, TechManager techMgr)
     {
-        NewUnlocks.Clear();
-        var res = _gm.GetNodeOrNull<ResourceManager>("ResourceManager");
-        var empMgr = _gm.GetNodeOrNull<EmployeeManager>("EmployeeManager");
-        var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
-        var techMgr = _gm.GetNodeOrNull<TechManager>("TechManager");
-        var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
-        if (res != null) TryUnlock("money_100m", res.Money >= 100_000_000);
-        if (empMgr != null) TryUnlock("team_50", empMgr.Employees.Count >= 50);
-        if (_gm != null)
-        {
-            TryUnlock("year_10", _gm.GameYear >= 10);
-            TryUnlock("year_30", _gm.GameYear >= 30);
-            TryUnlock("engine_v5", _gm.Engines.Any(e => e.Generation >= 5));
-            TryUnlock("challenge_open_source", _gm.Engines.Any(e => e.BizModel == EngineBizModel.OpenSource && e.LicenseCount >= 100));
-        }
-        if (techMgr != null)
-            TryUnlock("all_tech", TechTreeData.AllTech.Count > 0 && TechTreeData.AllTech.Keys.All(id => techMgr.ResearchedTech.ContainsKey(id) && techMgr.ResearchedTech[id]));
-        if (fanMgr != null) TryUnlock("fan_1m", fanMgr.TotalFans >= 1_000_000);
-        if (devMgr != null)
-        {
-            var debtMgr = _gm.GetNodeOrNull<TechDebtManager>("TechDebtManager");
-            TryUnlock("easter_rival_hater", _gm.CorpActions.ActionLogs.Count >= 10);
-            if (empMgr != null)
-                TryUnlock("easter_broken", empMgr.Employees.Count > 0 && empMgr.Employees.All(e => e.Satisfaction < 20));
-            TryUnlock("easter_next_time", devMgr.CompletedProjects.Any(p => p.DelayCount >= 3));
-            TryUnlock("easter_all_in", devMgr.Projects.Count(p => !p.IsReleased && p.Phase == DevPhase.Developing) >= 3);
-            TryUnlock("easter_god_like", devMgr.CompletedProjects.Any(p => p.MonthsOnMarket >= 18));
-            TryUnlock("easter_company_name", _gm.Founder != null && _knownGameStudios.Contains(_gm.Founder.CompanyName));
-            TryUnlock("easter_founder_name", _gm.Founder != null && _knownGameDirectors.Contains(_gm.Founder.Name));
-            TryUnlock("easter_bankrupt", res != null && res.Money < 1000 && devMgr.CompletedProjects.Count > 0);
-            TryUnlock("easter_reject_100", _rejectedTaskCount >= 10);
-            TryUnlock("easter_name_clash", _hasNameClash);
-            TryUnlock("easter_fired_ceo", _hasFiredCEO);
-            TryUnlock("easter_996", debtMgr != null && debtMgr.ActiveCrunchMonths >= 6);
-            TryUnlock("easter_lay_flat", _idleMonths >= 120);
-        }
-        ShowNewUnlocks();
-    }
-
-    /// <summary>金钱变化时检查（每次收入/支出后）</summary>
-    public void OnMoneyChanged(float currentMoney)
-    {
-        TryUnlock("money_100m", currentMoney >= 100_000_000);
-    }
-
-    /// <summary>员工数量变化时检查</summary>
-    public void OnEmployeeChanged(int employeeCount)
-    {
-        TryUnlock("team_50", employeeCount >= 50);
-    }
-
-    /// <summary>年份变化时检查</summary>
-    public void OnYearChanged(int year)
-    {
-        TryUnlock("year_10", year >= 10);
-        TryUnlock("year_30", year >= 30);
+        var originals = OriginalReleases(devMgr);
+        CheckTitleHistory(originals, techMgr);
+        TryUnlock("easter_remaster_king", CountRemasters(devMgr) >= 5);
+        TryUnlock("challenge_no_engine", devMgr.CompletedProjects.Any(p => p.IsReleased
+            && p.PostRelease is PostReleaseType.None or PostReleaseType.Sequel
+            && p.UsedStarterEngine == true && p.ReleaseReviewScore >= 80));
     }
 
     private void ShowNewUnlocks()
@@ -2514,84 +2399,31 @@ public partial class AchievementManager : Node
         }
     }
 
-    /// <summary>每月检查成就（仅检查非游戏发售触发的成就：时间、金钱、彩蛋）</summary>
-    public void MonthlyCheck()
-    {
-        var res = _gm.GetNodeOrNull<ResourceManager>("ResourceManager");
-        var empMgr = _gm.GetNodeOrNull<EmployeeManager>("EmployeeManager");
-        var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
-        var techMgr = _gm.GetNodeOrNull<TechManager>("TechManager");
-        if (res == null || devMgr == null) return;
-
-        NewUnlocks.Clear();
-
-        int totalCompleted = devMgr.CompletedProjects.Count;
-        var originals = OriginalReleases(devMgr);
-        int totalYears = _gm.GameYear;
-
-        // 时间相关
-        TryUnlock("year_10", totalYears >= 10);
-        TryUnlock("year_30", totalYears >= 30);
-
-        // 状态快照（每月兜底）
-        TryUnlock("money_100m", res.Money >= 100_000_000);
-        if (empMgr != null) TryUnlock("team_50", empMgr.Employees.Count >= 50);
-        TryUnlock("engine_v5", _gm.Engines.Any(e => e.Generation >= 5));
-        TryUnlock("all_tech", techMgr != null && TechTreeData.AllTech.Count > 0
-            && TechTreeData.AllTech.Keys.All(id => techMgr.ResearchedTech.ContainsKey(id) && techMgr.ResearchedTech[id]));
-        var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
-        if (fanMgr != null) TryUnlock("fan_1m", fanMgr.TotalFans >= 1_000_000);
-
-        // 挑战（长期积累型）
-        TryUnlock("challenge_open_source",
-            _gm.Engines.Any(e => e.BizModel == EngineBizModel.OpenSource && e.LicenseCount >= 100));
-        // 连续36个月零技术债务
-        var debtMgr2 = _gm.GetNodeOrNull<TechDebtManager>("TechDebtManager");
-        if (debtMgr2 != null && debtMgr2.ComputeTotalDebt() == 0)
-        {
-            _debtZeroMonths++;
-            TryUnlock("challenge_debt_zero", _debtZeroMonths >= 36);
-        }
-        else
-        {
-            _debtZeroMonths = 0;
-        }
-
-        // 彩蛋成就（月检）
-        TryUnlock("easter_bankrupt", res.Money < 1000 && totalCompleted > 0);
-        TryUnlock("easter_reject_100", _rejectedTaskCount >= 10);
-        TryUnlock("easter_name_clash", _hasNameClash);
-        TryUnlock("easter_fired_ceo", _hasFiredCEO);
-        var debtMgr = _gm.GetNodeOrNull<TechDebtManager>("TechDebtManager");
-        TryUnlock("easter_996", debtMgr != null && debtMgr.ActiveCrunchMonths >= 6);
-        TryUnlock("easter_company_name", _gm.Founder != null && _knownGameStudios.Contains(_gm.Founder.CompanyName));
-        TryUnlock("easter_founder_name", _gm.Founder != null && _knownGameDirectors.Contains(_gm.Founder.Name));
-        TryUnlock("easter_all_in", devMgr.Projects.Count(p => !p.IsReleased && p.Phase == DevPhase.Developing) >= 3);
-        TryUnlock("easter_next_time", devMgr.CompletedProjects.Any(p => p.DelayCount >= 3));
-        TryUnlock("easter_rival_hater", _gm.CorpActions.ActionLogs.Count >= 10);
-        if (empMgr != null)
-            TryUnlock("easter_broken", empMgr.Employees.Count > 0 && empMgr.Employees.All(e => e.Satisfaction < 20));
-        TryUnlock("easter_god_like", devMgr.CompletedProjects.Any(p => p.MonthsOnMarket >= 18));
-        // 躺平计数器：连续10年没有任何项目（含规划阶段都不行）
-        bool anyProjectOngoing = devMgr.Projects.Any(p => !p.IsReleased
-            && p.Phase != DevPhase.Idle);
-        if (anyProjectOngoing) _idleMonths = 0;
-        else _idleMonths++;
-        TryUnlock("easter_lay_flat", _idleMonths >= 120);
-
-        ShowNewUnlocks();
-    }
-
     /// <summary>尝试解锁成就，返回是否本次解锁成功</summary>
     public bool TryUnlock(string id, bool condition)
     {
-        if (!Unlocked.Contains(id) && condition)
+        if (condition && ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem) && !Unlocked.Contains(id))
         {
             Unlocked.Add(id);
             NewUnlocks.Add(id);
+            SteamManager.UnlockAchievement(id);
             return true;
         }
         return false;
+    }
+
+    // Replay only IDs already earned in this save. This path has no gameplay or UI effects.
+    private void QueueRestoredSteamAchievements()
+    {
+        if (!TrackingEnabled) return;
+        foreach (string id in Unlocked) SteamManager.UnlockAchievement(id);
+    }
+
+    internal void UnlockExternalAchievement(string id)
+    {
+        var achievement = AllAchievements.Find(a => a.Id == id);
+        if (achievement != null && TryUnlock(id, true))
+            _gm.ShowPopup(Loc.Tr("ach.unlock_title"), $"[{achievement.Category}]\n{achievement.Name}\n{achievement.Desc}", new Color(0.9f, 0.7f, 0.1f));
     }
 
     /// <summary>立即弹窗显示新解锁的成就（不清除列表，方便链式调用）</summary>

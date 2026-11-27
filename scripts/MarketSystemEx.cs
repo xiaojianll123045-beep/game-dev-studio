@@ -31,7 +31,7 @@ public partial class MarketSystemEx : Node
         if (winners.Values.Contains(companyName))
         {
             _devMgr.PlayerTrust = Mathf.Min(100, _devMgr.PlayerTrust + 10);
-            _gm.ResMgr.Money += 500000;
+            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000);
         }
     }
 

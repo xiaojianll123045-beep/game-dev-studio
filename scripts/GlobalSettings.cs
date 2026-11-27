@@ -58,13 +58,28 @@ public static class GlobalSettings
     public static string GetAutoSavePath() =>
         string.IsNullOrEmpty(CustomSavePath)
             ? "user://savegame_autosave.json"
-            : CustomSavePath.Replace(".json", "_autosave.json");
+            : CustomSlotPath("_autosave");
 
     /// <summary>获取特定存档位的路径</summary>
     public static string GetSlotPath(int slot) =>
         string.IsNullOrEmpty(CustomSavePath)
             ? $"user://savegame_slot{slot}.json"
-            : CustomSavePath.Replace(".json", $"_slot{slot}.json");
+            : CustomSlotPath($"_slot{slot}");
+
+    private static string CustomSlotPath(string suffix)
+    {
+        string path = CustomSavePath;
+        return path.EndsWith(".json", System.StringComparison.OrdinalIgnoreCase)
+            ? path.Insert(path.Length - 5, suffix) : path + suffix + ".json";
+    }
+
+    // Older manual saves shared the unsuffixed custom path. Offer it in slot 1 until replaced.
+    internal static string GetSlotReadPath(int slot)
+    {
+        string path = GetSlotPath(slot);
+        return slot == 1 && !string.IsNullOrEmpty(CustomSavePath) && !FileAccess.FileExists(path)
+            && FileAccess.FileExists(CustomSavePath) ? CustomSavePath : path;
+    }
 
     public static string SaveSlotLabel(int slot) => Loc.TrF("set.save_slot_fmt", slot);
     public static readonly string[] AutoSaveNames = { "set.autosave_off", "set.autosave_monthly", "set.autosave_3month", "set.autosave_6month", "set.autosave_yearly" };
@@ -104,8 +119,15 @@ public static class GlobalSettings
         if (f != null) f.StoreString(JsonSerializer.Serialize(data));
     }
 
+    private static bool _loaded;
+    public static void EnsureLoaded()
+    {
+        if (!_loaded) Load();
+    }
+
     public static void Load()
     {
+        _loaded = true;
         if (!FileAccess.FileExists(CfgPath)) return;
         using var f = FileAccess.Open(CfgPath, FileAccess.ModeFlags.Read);
         if (f == null) return;
@@ -122,7 +144,7 @@ public static class GlobalSettings
             if (r.TryGetProperty("AutoSaveEnabled", out var ae)) AutoSaveEnabled = ae.GetBoolean();
             if (r.TryGetProperty("AutoSaveIntervalMonths", out var ai)) AutoSaveIntervalMonths = ai.GetInt32();
             if (r.TryGetProperty("CustomSavePath", out var cp)) CustomSavePath = cp.GetString();
-            if (r.TryGetProperty("Language", out var lang)) Language = lang.GetInt32();
+            if (r.TryGetProperty("Language", out var lang)) Language = lang.TryGetInt32(out var index) && index is 0 or 1 ? index : -1;
             if (r.TryGetProperty("ArabicNameAbbr", out var ana)) ArabicNameAbbr = ana.GetBoolean();
             if (r.TryGetProperty("SoundEnabled", out var se)) SoundEnabled = se.GetBoolean();
             if (r.TryGetProperty("MusicEnabled", out var me)) MusicEnabled = me.GetBoolean();

@@ -1,0 +1,42 @@
+# Run in a fresh pwsh 7 process. Compile selected production C# in memory only.
+param([string] $Scripts = (Join-Path $PSScriptRoot '../../scripts'))
+$ErrorActionPreference = 'Stop'
+function Source($name) { Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $Scripts "$name.cs") }
+function Section($source, $start, $end) {
+    $a = $source.IndexOf($start, [StringComparison]::Ordinal)
+    if ($a -lt 0) { throw "Missing $start" }
+    $b = $source.IndexOf($end, $a + $start.Length, [StringComparison]::Ordinal)
+    if ($b -lt 0) { throw "Missing $end" }
+    $source.Substring($a, $b - $a)
+}
+function Method($source, $name) {
+    $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText($source)
+    $nodes = @($tree.GetRoot().Members.Members | Where-Object { $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax] -and $_.Identifier.Text -ceq $name })
+    if ($nodes.Count -ne 1) { throw "Expected one $name, found $($nodes.Count)" }
+    $nodes[0].ToString()
+}
+$gm = Source GameManager
+$ai = Source CompetitorAI
+$resource = Source ResourceManager
+$tech = Source TechManager
+$fixture = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot 'cases.cs.txt')
+# Execute the production phase order and settlement methods. Unrelated phases are empty
+# or inject fixed transactions. This includes an empty AutoSave implementation.
+$month = Method $gm OnMonthEnd
+$phases = [regex]::Matches($month, 'DoMonthPhase\(ModAPI.MonthlyPhase\.(\w+), MonthEndPhase_\1\)') | ForEach-Object { $_.Groups[1].Value }
+$real = 'EngineMaintenance','EngineMonthlyTick','ResourceMonthEnd','ServerMonthlyTick','ProfitLogging'
+$methods = foreach ($phase in $phases) {
+    if ($phase -in $real) { Method $gm "MonthEndPhase_$phase" }
+    else { ('private void MonthEndPhase_{0}() {{ Inject?.Invoke("{0}"); }}' -f $phase) }
+}
+$fixture = $fixture.Replace('/*PHASES*/', ($phases -join ',')).Replace('/*GAME*/', (($methods + $month + (Method $gm TickEnginesMonthly)) -join "`n"))
+$fixture = $fixture.Replace('/*RESOURCE*/', ((Section $resource 'public partial class ResourceManager' '// ══════════════════ 保险订阅') + '}'))
+$fixture = $fixture.Replace('/*SERVER_DATA*/', ((Source ServerData) -replace '(?m)^using [^;]+;', ''))
+$fixture = $fixture.Replace('/*SERVER*/', ((Source ServerManager) -replace '(?m)^using [^;]+;', ''))
+$fixture = $fixture.Replace('/*TECH*/', (Section $tech 'private GameEngine PrimaryEngine' '// ↑ 以上'))
+$fixture = $fixture.Replace('/*PURCHASE*/', (Method $ai CheckEnginePurchase))
+$fixture = $fixture.Replace('/*AI_MONTH_COST*/', (Section $ai 'float salary = studio.EmployeeCount' '// 资金耗尽'))
+$fixture = $fixture.Replace('/*AI_RELEASE*/', (Section $ai 'float revenue = info.game.Sales' 'info.studio.Reputation ='))
+$fixture = $fixture.Replace('/*AI_QUARTER*/', (Section $ai 'float qRevenue = 0' '// ── 破产风险'))
+Add-Type -TypeDefinition $fixture
+[Audit]::Run()

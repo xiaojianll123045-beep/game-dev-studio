@@ -16,7 +16,13 @@ public partial class TechDebtManager : Node
     public int CrashRecoveryMonths { get; set; } // 崩溃后强制重构剩余月数
 
     // ── 996 冲刺 ──
-    public bool CrunchMode { get; set; }
+    private bool _crunchMode;
+    public bool CrunchMode
+    {
+        get => _crunchMode;
+        set { _crunchMode = value; if (!value) ActiveCrunchMonths = 0; }
+    }
+    internal int LastCrunchMonth { get; set; } = -1;
     public int ActiveCrunchMonths { get; set; }
     public bool LeverageUnlocked { get; set; }      // 债务>50时开放杠杆
     public bool LeverageNotified { get; set; }      // 已弹出杠杆通知
@@ -57,7 +63,11 @@ public partial class TechDebtManager : Node
     /// <summary>每月检查（杠杆开放 + 冲刺效果）</summary>
     public void MonthlyTick()
     {
-        if (CrashRecoveryMonths > 0) { CrashRecoveryMonths--; return; }
+        int month = GM.GameMonth;
+        if (LastCrunchMonth == month) return;
+        if (LastCrunchMonth != month - 1) ActiveCrunchMonths = 0;
+        LastCrunchMonth = month;
+        if (CrashRecoveryMonths > 0) { ActiveCrunchMonths = 0; CrashRecoveryMonths--; return; }
 
         float total = ComputeTotalDebt();
 
@@ -78,6 +88,7 @@ public partial class TechDebtManager : Node
         if (CrunchMode && LeverageUnlocked)
         {
             ActiveCrunchMonths++;
+            Services.AchievementManager?.TrackCrunch(ActiveCrunchMonths);
             // 冲刺加速债务（×1.5，合理杠杆而非自杀）
             foreach (var p in _devMgr.Projects.Where(p => p.Phase == DevPhase.Developing))
                 p.TechDebt = Mathf.Min(100, p.TechDebt + 2.5f);
@@ -85,7 +96,7 @@ public partial class TechDebtManager : Node
             foreach (var e in EmpMgr.Employees)
                 e.Satisfaction = Mathf.Max(0, e.Satisfaction - 3f);
         }
-        else if (!CrunchMode)
+        else
         {
             ActiveCrunchMonths = 0;
         }

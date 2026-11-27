@@ -1,40 +1,83 @@
+using System;
 using Godot;
 using Steamworks;
 
+// Application autoload: Steam callbacks must keep running across menu changes and pauses.
 public partial class SteamManager : Node
 {
     public static bool Initialized { get; private set; }
+    public static string GameLanguage { get; private set; }
+    private bool _ownsApi;
 
     public override void _Ready()
     {
-        if (Initialized) { QueueFree(); return; }
+        ProcessMode = ProcessModeEnum.Always;
+        if (Initialized) return;
         try
         {
-            Initialized = SteamAPI.Init();
-            if (Initialized)
-                GD.Print("[Steam] SteamAPI initialized successfully");
-            else
-                GD.Print("[Steam] SteamAPI.Init() returned false (Steam not running?)");
+            // The editor loads game assemblies from memory. Its executable directory is
+            // outside the project, so the default Windows DLL search misses the SDK.
+            if (OS.HasFeature("editor") && OperatingSystem.IsWindows())
+            {
+                string native = ProjectSettings.GlobalizePath("res://SteamLibs/steam_api64.dll");
+                if (System.IO.File.Exists(native))
+                    System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(SteamAPI).Assembly,
+                        (name, _, _) => name == "steam_api64" ? System.Runtime.InteropServices.NativeLibrary.Load(native) : IntPtr.Zero);
+            }
+            var result = SteamAPI.InitEx(out string error);
+            if (result != ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
+            {
+                GD.Print($"[Steam] Offline ({result}): {error}");
+                return;
+            }
+            _ownsApi = true;
+            uint app = SteamUtils.GetAppID().m_AppId;
+            if (app != 4960250)
+            {
+                GD.PushWarning($"[Steam] Unexpected AppID {app}; Steam features disabled.");
+                ShutDown();
+                return;
+            }
+            GameLanguage = SteamApps.GetCurrentGameLanguage();
+            Initialized = true;
+            StartAchievementSync();
+            WorkshopSubscriptions.OnSteamInitialized();
+            GD.Print($"[Steam] Connected to AppID {app}, game language={GameLanguage}, available={SteamApps.GetAvailableGameLanguages()}");
         }
-        catch (System.Exception e)
+        catch (Exception e)
         {
-            GD.PrintErr($"[Steam] Failed to init: {e.Message}");
+            GD.Print($"[Steam] Offline: {e.Message}");
+            ShutDown();
         }
     }
 
     public override void _Process(double delta)
     {
-        if (Initialized)
-            SteamAPI.RunCallbacks();
+        if (!_ownsApi || !Initialized) return;
+        SteamAPI.RunCallbacks();
+        TickAchievementSync(delta);
+        WorkshopSubscriptions.Tick(delta);
     }
 
-    protected override void Dispose(bool disposing)
+    public override void _ExitTree() => ShutDown();
+
+    private void ShutDown()
     {
-        if (Initialized)
+        if (!_ownsApi) return;
+        try
         {
-            SteamAPI.Shutdown();
-            Initialized = false;
+            if (Initialized)
+            {
+                StopAchievementSync();
+                WorkshopSubscriptions.OnSteamShutdown();
+            }
         }
-        base.Dispose(disposing);
+        finally
+        {
+            Initialized = false;
+            GameLanguage = null;
+            _ownsApi = false;
+            SteamAPI.Shutdown();
+        }
     }
 }

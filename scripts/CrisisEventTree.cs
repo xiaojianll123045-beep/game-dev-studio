@@ -355,13 +355,7 @@ public partial class CrisisEventTree : Node
     {
         var vp = _gm.GetViewport().GetVisibleRect().Size;
         var panel = new Panel { Position = new(vp.X * 0.15f, vp.Y * 0.2f), Size = new(vp.X * 0.7f, vp.Y * 0.6f) };
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.8f, 0.3f, 0.2f, 0.7f),
-            CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10, CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10
-        });
+        Theme.ApplyPanel(panel, new Color(0.97f, 0.96f, 0.94f, 0.97f), Theme.Danger, 12, 2, 6);
         _gm.UiLayer.AddChild(panel);
 
         float y = 15;
@@ -371,7 +365,7 @@ public partial class CrisisEventTree : Node
             Position = new(20, y), Size = new(panel.Size.X - 40, 30)
         };
         title.AddThemeFontSizeOverride("font_size", 20);
-        title.AddThemeColorOverride("font_color", new Color(0.8f, 0.2f, 0.15f));
+        title.AddThemeColorOverride("font_color", Theme.Danger);
         panel.AddChild(title);
 
         y += 40;
@@ -383,25 +377,17 @@ public partial class CrisisEventTree : Node
             AutowrapMode = TextServer.AutowrapMode.Word
         };
         desc.AddThemeFontSizeOverride("font_size", 14);
-        desc.AddThemeColorOverride("font_color", new Color(0.2f, 0.2f, 0.25f));
+        desc.AddThemeColorOverride("font_color", Theme.TextPrimary);
         panel.AddChild(desc);
 
         y += 100;
         foreach (var opt in crisis.Options)
         {
             int idx = crisis.Options.IndexOf(opt);
-            var btn = new Button
-            {
-                Text = Loc.Tr(opt.LabelKey),
-                Position = new(20, y), Size = new(panel.Size.X - 40, 36)
-            };
+            var btn = Theme.CreateButton(Loc.Tr(opt.LabelKey), () => { ApplyCrisisChoice(crisis, idx, proj, team); panel.QueueFree(); });
+            btn.Position = new(20, y);
+            btn.Size = new(panel.Size.X - 40, 36);
             btn.AddThemeFontSizeOverride("font_size", 14);
-            int capturedIdx = idx;
-            btn.Pressed += () =>
-            {
-                ApplyCrisisChoice(crisis, capturedIdx, proj, team);
-                panel.QueueFree();
-            };
             panel.AddChild(btn);
 
             var effectHint = new Label
@@ -410,17 +396,17 @@ public partial class CrisisEventTree : Node
                 Position = new(25, y + 38), Size = new(panel.Size.X - 50, 30)
             };
             effectHint.AddThemeFontSizeOverride("font_size", 10);
-            effectHint.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.55f));
+            effectHint.AddThemeColorOverride("font_color", Theme.TextSecondary);
             panel.AddChild(effectHint);
 
             y += 80;
         }
 
         // 关闭按钮
-        var closeBtn = new Button { Text = Loc.Tr("dlg.cancel"), Position = new(20, y), Size = new(panel.Size.X - 40, 30), Flat = true };
+        var closeBtn = Theme.CreateButton(Loc.Tr("dlg.cancel"), () => panel.QueueFree());
+        closeBtn.Position = new(20, y);
+        closeBtn.Size = new(panel.Size.X - 40, 30);
         closeBtn.AddThemeFontSizeOverride("font_size", 11);
-        closeBtn.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.3f));
-        closeBtn.Pressed += () => panel.QueueFree();
         panel.AddChild(closeBtn);
     }
 
@@ -435,7 +421,13 @@ public partial class CrisisEventTree : Node
             switch (kv.Key)
             {
                 case "money": _res?.EarnMoney((long)kv.Value, "crisis"); break;
-                case "sales": if (proj != null) proj.Sales = (int)(proj.Sales * (1 + kv.Value / 100f)); break;
+                case "sales":
+                    if (proj != null)
+                    {
+                        proj.Sales = (int)(proj.Sales * (1 + kv.Value / 100f));
+                        Services.AchievementManager?.OnReleaseSalesChanged(proj);
+                    }
+                    break;
                 case "bug": if (proj != null) proj.BugCount = Mathf.Max(0, proj.BugCount + (int)kv.Value); break;
                 case "debt": if (proj != null) proj.TechDebt = Mathf.Clamp(proj.TechDebt + kv.Value, 0, 100); break;
                 case "gameplay": if (proj != null) proj.GameplayScore = Mathf.Clamp(proj.GameplayScore + kv.Value, 0, 100); break;

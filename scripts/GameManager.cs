@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -11,22 +11,10 @@ public partial class GameManager : Node3D
     public int GameYear => GameMonth / 12 + 1;
     public int MonthInYear => GameMonth % 12 + 1;
     public float MonthProgress { get; set; }
-    private bool _paused;
-    public bool Paused
-    {
-        get => _paused;
-        set
-        {
-            _paused = value;
-            if (!_paused)
-            {
-                CloseSimplePause();
-                // 确保残留 tooltip 不阻塞输入
-                if (_tooltipPanel != null) _tooltipPanel.Visible = false;
-                HideTooltip();
-            }
-        }
-    }
+    public bool Paused { get; set; }
+    private bool _gameOver;
+    private bool _loadedEmployeeRoster;
+    private bool HasStudioClock => Founder.HasCreated && !_gameOver;
 
     // 倍速 1~8，快捷键数字键/小键盘
     private int _gameSpeed = 1;
@@ -74,7 +62,7 @@ public partial class GameManager : Node3D
 
     // 相机围绕中心点旋转
     private Vector3 _camTarget = new(0, 1, 0);
-    private float _camYaw, _camPitch = Mathf.DegToRad(45), _camDist = 12;
+    private float _camYaw = Mathf.DegToRad(22), _camPitch = Mathf.DegToRad(45), _camDist = 12;
     private float _camRotSensitivity = 0.3f;       // 右键旋转灵敏度
     private float _camPanSpeed = 12f;               // WASD平移速度
     private float _camZoomSpeed = 2f;
@@ -89,26 +77,16 @@ public partial class GameManager : Node3D
     public Control UiLayer => _uiLayer;
     private Control _uiLayer;
     private Control _uiBg;
-    private Panel _bottomNav;
-    private List<Button> _tabButtons = new();
-    private Panel _hoverTooltipPanel;
-    private Label _hoverTooltipLabel;
     private Label _moneyLabel, _inspirationLabel, _fanLabel, _dateLabel, _empLabel, _bestScoreLabel, _debtWarnLabel, _trustLabel;
     private Button _pauseBtn;
     private OptionButton _speedOpt;
-    private Label _predictionLabel;       // 主界面项目预测面板
-    private Label _newsTickerLabel;        // 新闻滚动条
+    private Label _newsTickerLabel;
     private int _lastNewsIdx = -1;         // 上次显示的新闻索引
     private float _newsScrollTimer;
     private Panel _companyPanel;           // 公司列表面板引用
-    private string _lastMoneyTxt, _lastInspTxt, _lastFanTxt, _lastDateTxt, _lastEmpTxt, _lastBestScore, _lastDebtTxt;
-    private int _lastSpeed = -1;
-    private bool _lastPaused = false; // 强制首次刷新 + 暂停按钮初始为 ▶
     private float _scoreUpdateTimer;
     private int _hudFrameCounter;           // UI 节流帧计数器
-    private int _frameCount;                // 成就检查帧计数器
     private bool _hudNeedsFullRefresh;      // 完整 HUD 刷新脏标记
-    private bool _predictionDirty = true;   // 预测面板脏标记
     private bool _needCompanyDetailRefresh;
     private string _lastCompanyDetailName;
     private bool _lastCompanyDetailIsPlayer;
@@ -174,14 +152,15 @@ public partial class GameManager : Node3D
     private int _activeTab = -1;
     private Panel _techTopPanel; // 科技面板的研发中横条，用于实时刷新进度
     private Action _devScoreUpdater;
+    internal bool IsTopManagementPanel(Panel panel) => _openPanels.TryPeek(out var top) && top == panel;
 
-    /// <summary>将一个面板压入模态栈并显示（自动暂停）</summary>
+    /// <summary>将一个面板压入模态栈并显示</summary>
     public void PushPanel(Panel p)
     {
         _openPanels.Push(p);
         _openPanel = p;
         _uiLayer.AddChild(p);
-        Paused = true;
+
     }
 
     /// <summary>关闭栈顶面板（跳过 Protected 面板）</summary>
@@ -190,14 +169,11 @@ public partial class GameManager : Node3D
         if (_openPanels.Count == 0) return;
         var p = _openPanels.Peek();
         if (p is DragPanel dp && dp.Protected) return; // 受保护面板不关闭
+        if (_openDevPopup?.OwnsPanel(p) == true) _openDevPopup = null;
         _openPanels.Pop();
         if (p != null && GodotObject.IsInstanceValid(p)) p.QueueFree();
         _openPanel = _openPanels.Count > 0 ? _openPanels.Peek() : null;
-        if (_openPanels.Count == 0 && !IsAnyModalOpen)
-        {
-            _activeTab = -1;
-            Paused = false;
-        }
+        if (_openPanels.Count == 0) _activeTab = -1;
         RefreshActivePanelCallback();
     }
 
@@ -228,7 +204,8 @@ public partial class GameManager : Node3D
     {
         // ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
         ModSandbox.Init();
-        if (!SteamManager.Initialized) AddChild(new SteamManager());
+        GlobalSettings.EnsureLoaded();
+        Loc.Init();
 
         UIScale = 1.0f; // UI 缩放已隐藏，强制 1.0
         // Mod 桥接（必须先于 ApplyAll，供 GDScript Mod 使用）
@@ -274,12 +251,6 @@ public partial class GameManager : Node3D
         ModConsole.Init(this);
 
         ModMethodOverride.CallVoid("game_init_mod_loaded", ModMethodOverride.Args(), () => { });
-
-        // 国际化初始化
-        Loc.Init();
-        // 如果用户已保存语言偏好，覆盖自动检测
-        if (GlobalSettings.Language >= 0)
-            Loc.CurrentLang = GlobalSettings.Language;
 
         // ── 加载页 ──
         var loadOverlay = new ColorRect { Color = new Color(0.78f, 0.82f, 0.88f) };
@@ -391,35 +362,27 @@ public partial class GameManager : Node3D
         if (!GlobalSettings.NewGame && !GlobalSettings.LoadGame)
             GlobalSettings.NewGame = true;
 
-        ModMethodOverride.CallVoid("game_init_before_load", ModMethodOverride.Args(),
-            () =>
+        bool loadFailed = false;
+        ModMethodOverride.CallVoid("game_init_before_load", ModMethodOverride.Args(), () =>
         {
-            if (GlobalSettings.LoadGame)
-            {
-                bool loaded = false;
-                try
-                {
-                    // 如果主菜单传了指定存档路径，用那个
-                    string overridden = MenuManager.GetLoadPathOverride();
-                    if (!string.IsNullOrEmpty(overridden)) LoadGame(overridden);
-                    else LoadGame();
-                    loaded = true;
-                    ModAPI.FireHooks(ModAPI.GameHook.OnGameLoad);
-                }
-                catch (Exception ex)
-                {
-                    GD.PrintErr($"LoadGame failed: {ex.Message}\n{ex.StackTrace}");
-                }
-                if (!loaded)
-                {
-                    GlobalSettings.LoadGame = false;
-                    GlobalSettings.NewGame = true;
-                }
-            }
+            if (!GlobalSettings.LoadGame) return;
+            string path = MenuManager.GetLoadPathOverride() ?? SavePath;
+            loadFailed = !LoadGame(path);
+            if (loadFailed) return;
+            for (int slot = 1; slot <= 5; slot++)
+                if (path == GlobalSettings.GetSlotReadPath(slot)) { GlobalSettings.SaveSlot = slot; break; }
+            ModAPI.FireHooks(ModAPI.GameHook.OnGameLoad);
         });
+        if (loadFailed)
+        {
+            GlobalSettings.LoadGame = GlobalSettings.NewGame = false;
+            MenuManager.ReportLoadFailure();
+            GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+            return;
+        }
 
         // ═══ 员工初始化：必须在 InitStartingHouse 之前（SpawnEmployees 依赖员工列表）═══
-        if (_empMgr.Employees.Count == 0)
+        if (_empMgr.Employees.Count == 0 && !_loadedEmployeeRoster)
         {
             _empMgr.InitStartingEmployees();
             // 把创始人加入 Startup 团队（_Ready 时团队已建好但员工还不存在）
@@ -446,13 +409,12 @@ public partial class GameManager : Node3D
                 if (!Founder.HasCreated)
                 {
                     BuildFounderCreationScreen();
-                    if (GlobalSettings.NewGame && !_tutorialMgr.TutorialCompleted)
-                        _tutorialMgr.StartTutorial();
                 }
                 Engines.Clear();
                 var starter = new GameEngine
                 {
                     Name = Loc.Tr("devmenu.starter_engine"),
+                    IsStarterEngine = true,
                     Generation = 1,
                     AppliedTechs = new List<string> { "2d_v1" },
                     BizModel = EngineBizModel.Closed,
@@ -483,6 +445,7 @@ public partial class GameManager : Node3D
             _loadingOverlay = null;
         }
 
+        _achMgr.CheckNow();
         ModMethodOverride.CallVoid("game_init_complete", ModMethodOverride.Args(), () => { });
     }
 
@@ -536,16 +499,21 @@ public partial class GameManager : Node3D
     {
         if (_res == null) return; // 防御：初始化未完成时跳过
         UpdateCameraPos();
-        // 每120帧检查成就（暂停时也触发）
-        if (_frameCount++ % 120 == 0)
-            Services.AchievementManager?.CheckNow();
         if (!IsUIPanelOpen) HandleCameraKeys((float)delta);
-        if (Paused) { UpdateHUDTimeSensitive(); return; }
-        MonthProgress += (float)delta * BaseMonthSpeed * _gameSpeed;
-        if (MonthProgress >= 1.0f) { MonthProgress = 0; OnMonthEnd(); }
+
+        if (HasStudioClock && !Paused)
+        {
+            MonthProgress += (float)delta * BaseMonthSpeed * _gameSpeed;
+            if (MonthProgress >= 1.0f) { MonthProgress = 0; OnMonthEnd(); }
+        }
         UpdateHUDTimeSensitive();
-        _hudNeedsFullRefresh = _hudNeedsFullRefresh || _hudFrameCounter++ % 60 == 0;
-        if (_hudNeedsFullRefresh) { _hudNeedsFullRefresh = false; UpdateHUDFull(); }
+        if (_hudNeedsFullRefresh || ++_hudFrameCounter % 30 == 0)
+        {
+            _hudNeedsFullRefresh = false;
+            UpdateHUDFull();
+            UpdateProductionBrief();
+        }
+        if (!HasStudioClock || Paused) return;
 
         // 开发分数每0.5秒刷新
         _scoreUpdateTimer += (float)delta;
@@ -553,14 +521,6 @@ public partial class GameManager : Node3D
 
         // 科技面板进度条实时刷新
         RefreshTechProgressBar();
-
-        // 预测面板 + 营收图表：数据变化或每60帧刷新
-        if (_predictionDirty || _hudFrameCounter % 60 == 0)
-        {
-            _predictionDirty = false;
-            UpdatePredictionPanel();
-            UpdateRevenueChart();
-        }
 
         // 买卖股票后刷新公司详情
         if (_needCompanyDetailRefresh)
@@ -571,16 +531,16 @@ public partial class GameManager : Node3D
 
         // 新闻滚动（每2.5秒翻一条）
         _newsScrollTimer += (float)delta;
-        if (_newsScrollTimer > 2.5f && _newsTickerLabel != null)
+        if (_newsScrollTimer > 6f && _newsTickerLabel != null)
         {
-            _newsScrollTimer -= 2.5f;
+            _newsScrollTimer -= 6f;
             var feed = _competitor.NewsFeed;
             if (feed.Count > 0)
             {
                 _lastNewsIdx = (_lastNewsIdx + 1) % feed.Count;
                 var n = feed[_lastNewsIdx];
-                _newsTickerLabel.Text = $" {n.Emoji}  {n.Headline} — {n.Detail}";
-                _newsTickerLabel.AddThemeColorOverride("font_color", n.Color);
+                _newsTickerLabel.Text = n.Headline;
+                _newsTickerLabel.TooltipText = n.Detail;
             }
         }
 
@@ -591,6 +551,13 @@ public partial class GameManager : Node3D
 
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventKey { Keycode: Key.Space } space && HasStudioClock
+            && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
+        {
+            if (space.Pressed && !space.Echo) ToggleStudioClock();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         // ESC 关闭日志覆盖层（最优先，不被任何 UI 拦截）
         if (@event is InputEventKey esk && esk.Pressed && !esk.Echo && esk.Keycode == Key.Escape)
         {
@@ -645,17 +612,30 @@ public partial class GameManager : Node3D
             {
                 if (ke.Keycode == Key.Escape)
                 {
-                    // 逐层：模态遮罩(百科/成就馆/冲刺) → 存档/设置 → 暂停 → 底部面板
+                    // 冲刺可能叠在进度页或已有模态层之上。Esc 和关闭按钮走同一退栈路径。
+                    if (_openPanels.TryPeek(out var top) && top.IsInGroup(SprintPlanningGroup)
+                        && _saveLoadPanel == null && _pausePanel == null)
+                    {
+                        if (_toastPanel == null || top.GetIndex() > _toastPanel.GetIndex()) PopTopPanel();
+                        vp.SetInputAsHandled();
+                        return;
+                    }
+                    // 逐层：模态遮罩(百科/成就馆) → 存档/设置 → 暂停 → 底部面板
+                    if (_toastPanel != null)
+                    {
+                        vp.SetInputAsHandled();
+                        return;
+                    }
                     if (_modalLock > 0 && _founderOverlay == null)
                     {
                         for (int i = _uiLayer.GetChildCount() - 1; i >= 0; i--)
                         {
                             var c = _uiLayer.GetChild(i);
                             if (c is ColorRect col && col.Color.A > 0.1f) { col.QueueFree(); break; }
-                            if (c is Panel && c != _bottomNav) { c.QueueFree(); while (_openPanels.Count > 0) _openPanels.Pop(); break; }
+                            if (c is Panel) { c.QueueFree(); while (_openPanels.Count > 0) _openPanels.Pop(); break; }
                         }
                         _modalLock = 0;
-                        Paused = false;
+
                     }
                     else if (_saveLoadPanel != null) CloseSaveLoad();
                     else if (_pausePanel != null) ClosePauseMenu();
@@ -677,20 +657,6 @@ public partial class GameManager : Node3D
                     _activePanelEnterAction();
                     vp.SetInputAsHandled();
                     return;
-                }
-                // 弹窗内空格切换暂停/继续（仅在非输入框焦点时生效，有弹窗时锁定）
-                if (ke.Keycode == Key.Space)
-                {
-                    var focus = vp.GuiGetFocusOwner();
-                    if (!(focus is LineEdit || focus is TextEdit || focus is CheckBox)
-                        && _openPanels.Count == 0 && _openPopup == null && _openDevPopup == null
-                        && _toastPanel == null && !IsAnyModalOpen && _saveLoadPanel == null)
-                    {
-                        Paused = !Paused;
-                        if (Paused) ShowSimplePause(); else CloseSimplePause();
-                        vp.SetInputAsHandled();
-                        return;
-                    }
                 }
                 // 其他键盘不拦，但 return 避免走到 3D 交互
                 return;
@@ -763,17 +729,6 @@ public partial class GameManager : Node3D
                 vp.SetInputAsHandled();
                 return;
             }
-            // 空格：暂停/继续（任何弹窗打开时锁定）
-            if (ke2.Keycode == Key.Space && _pausePanel == null && _saveLoadPanel == null
-                && _openPanels.Count == 0 && _openPopup == null && _openDevPopup == null
-                && _toastPanel == null && !IsAnyModalOpen)
-            {
-                Paused = !Paused;
-                if (Paused) ShowSimplePause();
-                else { CloseSimplePause(); if (_tooltipPanel != null) _tooltipPanel.Visible = false; HideTooltip(); }
-                vp.SetInputAsHandled();
-                return;
-            }
             if (ke2.Keycode == Key.Escape)
             {
                 // 逐层关闭：Toast → 存档/设置 → Popup → DevPopup → 暂停 → 模态栈
@@ -811,11 +766,7 @@ public partial class GameManager : Node3D
     public bool IsAnyModalOpen
     {
         get => _modalLock > 0;
-        set
-        {
-            if (value) { _modalLock++; Paused = true; }
-            else { _modalLock = Mathf.Max(0, _modalLock - 1); if (_modalLock == 0 && _openPanels.Count == 0) Paused = false; }
-        }
+        set => _modalLock = Mathf.Max(0, _modalLock + (value ? 1 : -1));
     }
 
     /// <summary>工具栏调用的速度设置</summary>
@@ -829,7 +780,7 @@ public partial class GameManager : Node3D
     public void StartNewProject()
     {
         if (IsUIPanelOpen) return;
-        OnTabClick(0);
+        OpenDeskProjectWizard();
     }
 
     // ── WASD 键盘平移相机 ──
@@ -874,7 +825,6 @@ public partial class GameManager : Node3D
         _devScoreUpdater = null;
         _activeTab = -1;
         _modalLock = 0;
-        Paused = false;
         HideTooltip();
     }
 
@@ -901,6 +851,8 @@ public partial class GameManager : Node3D
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMonthEnd)) return;
 
         GameMonth++;
+        _res.OpenMonthlyLedger();
+        _techMgr.BeginEngineRevenueMonth();
 
         DoMonthPhase(ModAPI.MonthlyPhase.IPUniverseTick, MonthEndPhase_IPUniverseTick);
         DoMonthPhase(ModAPI.MonthlyPhase.BlackSwanTick, MonthEndPhase_BlackSwanTick);
@@ -931,7 +883,6 @@ public partial class GameManager : Node3D
         DoMonthPhase(ModAPI.MonthlyPhase.ResourceMonthEnd, MonthEndPhase_ResourceMonthEnd);
         DoMonthPhase(ModAPI.MonthlyPhase.EngineMaintenance, MonthEndPhase_EngineMaintenance);
         DoMonthPhase(ModAPI.MonthlyPhase.OutsourceTick, MonthEndPhase_OutsourceTick);
-        DoMonthPhase(ModAPI.MonthlyPhase.ProfitLogging, MonthEndPhase_ProfitLogging);
         DoMonthPhase(ModAPI.MonthlyPhase.AnnualAwards, MonthEndPhase_AnnualAwards);
         DoMonthPhase(ModAPI.MonthlyPhase.EmployeeSatisfaction, MonthEndPhase_EmployeeSatisfaction);
         DoMonthPhase(ModAPI.MonthlyPhase.PublishingMonthly, MonthEndPhase_PublishingMonthly);
@@ -945,6 +896,8 @@ public partial class GameManager : Node3D
         DoMonthPhase(ModAPI.MonthlyPhase.ServerMonthlyTick, MonthEndPhase_ServerMonthlyTick);
         DoMonthPhase(ModAPI.MonthlyPhase.TutorialTick, MonthEndPhase_TutorialTick);
         DoMonthPhase(ModAPI.MonthlyPhase.VictoryCheck, MonthEndPhase_VictoryCheck);
+        DoMonthPhase(ModAPI.MonthlyPhase.ProfitLogging, MonthEndPhase_ProfitLogging);
+        _res.CloseMonthlyLedger();
         DoMonthPhase(ModAPI.MonthlyPhase.AutoSave, MonthEndPhase_AutoSave);
 
         ModAPI.FireHooks(ModAPI.GameHook.AfterMonthEnd);
@@ -1171,12 +1124,12 @@ public partial class GameManager : Node3D
     private void MonthEndPhase_LoanProcessing()
     {
         if (!ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem)) return;
-        float loanPayment = Loan.ProcessMonthly();
+        float loanPayment = Loan.HasActiveLoan ? Loan.MonthlyPayment : 0;
         if (loanPayment > 0)
         {
             if (_res.SpendMoney(loanPayment, "loan_payment"))
             {
-                Loan.OverdueMonths = 0;
+                Loan.ProcessMonthly();
             }
             else
             {
@@ -1258,11 +1211,10 @@ public partial class GameManager : Node3D
 
     private void MonthEndPhase_ProfitLogging()
     {
-        long thisMonthRev = _devMgr.MonthlyRevenueLog.Where(l => l.month == GameMonth).Sum(l => l.revenue);
-        long thisMonthExp = (long)_res.MonthlyExpense;
-        // 外包收入也计入当月图表
-        long outsourceInc = (long)_res.MonthlyIncome;
-        _devMgr.MonthlyProfitLog.Add((GameMonth, thisMonthRev + outsourceInc, thisMonthExp));
+        // 游戏销售已在资源流水内。授信和股价使用经营收支，剔除借款本金等资本流动。
+        long revenue = (long)(_res.MonthlyIncome - _res.MonthlyCapitalInflow);
+        long expense = (long)(_res.MonthlyExpense - _res.MonthlyCapitalOutflow);
+        _devMgr.MonthlyProfitLog.Add((GameMonth, revenue, expense));
         while (_devMgr.MonthlyProfitLog.Count > 36)
             _devMgr.MonthlyProfitLog.RemoveAt(0);
     }
@@ -1389,6 +1341,13 @@ public partial class GameManager : Node3D
         }
     }
 
+    internal bool RejectOutsourceOffer(OutsourceTask task)
+    {
+        if (task == null || task.Accepted || !OutsourceTaskPool.Remove(task)) return false;
+        _achMgr.TrackRejectedTask();
+        return true;
+    }
+
     private void RefreshOutsourcePool()
     {
         var rng = new Random();
@@ -1474,7 +1433,7 @@ public partial class GameManager : Node3D
                 _res.EarnMoney(bailout, "emergency_contract");
                 ShowPopup(Loc.Tr("popup.emergency_done"), Loc.TrF("popup.emergency_done_msg", bailout), new Color(0.9f, 0.6f, 0.2f));
             },
-            () => { /* 拒绝，生死自负 */ },
+            () => _achMgr.TrackRejectedTask(),
             new Color(0.9f, 0.3f, 0.1f));
     }
 
@@ -1512,7 +1471,7 @@ public partial class GameManager : Node3D
         {
             proj.Sales = (int)(proj.Sales * 1.4f);
             var fanMgr = GetNode<FanManager>("FanManager");
-            fanMgr.DiehardFans += (int)(fanMgr.DiehardFans * 0.2f);
+            fanMgr.ChangeFans(diehard: (int)(fanMgr.DiehardFans * 0.2f));
             ShowPopup(Loc.Tr("popup.fan_done"), Loc.Tr("popup.fan_done_msg"), new Color(0.3f, 0.7f, 1f));
             _petitionGenre = null; _petitionTheme = null;
         }
@@ -1540,9 +1499,9 @@ public partial class GameManager : Node3D
             string extra = "";
             var fanMgr = GetNodeOrNull<FanManager>("FanManager");
             var resMgr = GetNodeOrNull<ResourceManager>("ResourceManager");
-            if (year == 5 && fanMgr != null) { fanMgr.CasualFans += 1000; extra = "\n📈 粉丝 +1000"; }
-            if (year == 10 && fanMgr != null) { fanMgr.DiehardFans += 200; fanMgr.CasualFans += 5000; extra = "\n📈 核心粉丝 +200，普通粉丝 +5000"; }
-            if (year == 15 && fanMgr != null) { fanMgr.CasualFans += 20000; extra = "\n📈 普通粉丝 +20000"; }
+            if (year == 5 && fanMgr != null) { fanMgr.ChangeFans(casual: 1000); extra = "\n📈 粉丝 +1000"; }
+            if (year == 10 && fanMgr != null) { fanMgr.ChangeFans(diehard: 200); fanMgr.ChangeFans(casual: 5000); extra = "\n📈 核心粉丝 +200，普通粉丝 +5000"; }
+            if (year == 15 && fanMgr != null) { fanMgr.ChangeFans(casual: 20000); extra = "\n📈 普通粉丝 +20000"; }
             if (year == 20 && resMgr != null) { resMgr.EarnMoney(500000, "era_milestone"); extra = "\n💰 里程碑奖金 ¥500,000"; }
             if (year == 25 && resMgr != null) { resMgr.EarnMoney(1000000, "era_milestone"); extra = "\n💰 里程碑奖金 ¥1,000,000"; }
             ShowPopup(Loc.TrF("popup.era_title", year),
@@ -1688,72 +1647,73 @@ public partial class GameManager : Node3D
         foreach (var engine in Engines)
         {
             // 引擎开发进度
-            if (engine.IsDeveloping && engine.DevTeam != null)
+            if (engine.IsDeveloping)
             {
+                // 主引擎迭代期间既有订阅仍然续费。
+                if (engine == Engines[0] && engine.BizModel == EngineBizModel.Subscription)
+                    _res.EarnEngineRevenue(engine, _techMgr.SubscriptionRevenueDue(engine));
+                // Older saves retain the countdown and team task but omit the object reference.
+                if (engine.DevTeam == null)
+                    engine.DevTeam = _teamMgr.Teams.FirstOrDefault(t => t.Task == TeamTask.DevelopEngine &&
+                        t.CurrentContract == null && !Engines.Any(e => e.DevTeam == t));
                 engine.DevMonthsRemaining--;
                 if (engine.DevMonthsRemaining <= 0)
                 {
                     engine.IsDeveloping = false;
-                    engine.DevTeam.Task = TeamTask.None;
+                    if (engine.DevTeam != null) engine.DevTeam.Task = TeamTask.None;
                     engine.DevTeam = null;
                     engine.Generation++;
+                    _achMgr.TrackEngine(engine.Generation);
                     engine.Reputation += 5;
                     ShowPopup("🔧 " + Loc.Tr("ui.tech_complete"), Loc.TrF("ui.tech_complete_detail", engine.Name, engine.Generation), new Color(0.3f, 0.8f, 1f));
                 }
                 continue;
             }
 
-            // 授权收入
-            float revenue = 0;
             switch (engine.BizModel)
             {
-                case EngineBizModel.Subscription:
-                    revenue = engine.LicenseCount * engine.SubscriptionPrice;
+                case EngineBizModel.Subscription when engine.LicenseCount > 0 && engine.SubscriptionPrice > 0:
+                    _res.EarnEngineRevenue(engine, _techMgr.SubscriptionRevenueDue(engine));
                     break;
-                case EngineBizModel.Royalty:
-                    revenue = engine.LicenseCount * 8000; // 模拟平均分成
+                case EngineBizModel.Royalty when engine.LicenseCount > 0:
+                    _res.EarnEngineRevenue(engine, engine.LicenseCount * 8000f); // 模拟平均分成
                     break;
+                case EngineBizModel.Buyout:
+                    float attract = engine.QualityScore * 0.01f + engine.Reputation * 0.005f;
+                    if (new Random().NextDouble() < attract)
+                    {
+                        engine.LicenseCount++;
+                        _res.EarnEngineRevenue(engine, engine.BuyoutPrice);
+                        engine.MarketShare = Mathf.Min(1, engine.MarketShare + 0.01f);
+                    }
+                    continue;
                 case EngineBizModel.OpenSource:
-                    engine.Reputation += 1; // 声誉自然增长
-                    break;
+                    engine.Reputation += 1;
+                    continue;
+                default:
+                    continue;
             }
-            if (engine.BizModel == EngineBizModel.Buyout)
-            {
-                // 买断：每月可能新增买家
-                float attract = engine.QualityScore * 0.01f + engine.Reputation * 0.005f;
-                if (new Random().NextDouble() < attract)
-                {
-                    engine.LicenseCount++;
-                    _res.EarnMoney(engine.BuyoutPrice, "engine");
-                    engine.MonthlyRevenue = engine.BuyoutPrice;
-                    engine.TotalRevenue += engine.BuyoutPrice;
-                    engine.MarketShare = Mathf.Min(1, engine.MarketShare + 0.01f);
-                }
-            }
-            else if (revenue > 0)
-            {
-                _res.EarnMoney(revenue, "engine");
-                engine.MonthlyRevenue = revenue;
-                engine.TotalRevenue += revenue;
-                // 市场占有率自然浮动
-                engine.MarketShare = Mathf.Clamp(engine.QualityScore / 100f + engine.Reputation * 0.001f, 0, 0.8f);
-            }
+            // 有付费订阅或分成的引擎照常更新市占率，包括全部订阅已在签约时付清的月份。
+            engine.MarketShare = Mathf.Clamp(engine.QualityScore / 100f + engine.Reputation * 0.001f, 0, 0.8f);
         }
     }
 
     private void ShowGameOver()
     {
+        if (_gameOver) return;
+        _gameOver = true;
         var vp = GetViewport().GetVisibleRect().Size;
         var p = new Panel { Position = new(vp.X / 2 - 200, vp.Y / 2 - 80), Size = new(400, 160) };
-        p.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.92f, 0.92f, 0.95f) });
+        Theme.ApplyPanel(p, Theme.DangerBg, Theme.Danger, 12, 2, 4);
         var l = new Label { Text = Loc.Tr("ui.game_over"), Position = new(20, 20), Size = new(360, 60), HorizontalAlignment = HorizontalAlignment.Center };
-        l.AddThemeFontSizeOverride("font_size", 16); l.AddThemeColorOverride("font_color", new Color(0.7f, 0.2f, 0.2f));
+        l.AddThemeFontSizeOverride("font_size", 20); l.AddThemeColorOverride("font_color", Theme.Danger);
         p.AddChild(l);
-        var b = new Button { Text = Loc.Tr("ui.back_menu"), Position = new(100, 100), Size = new(200, 40) };
+        var b = Theme.CreateButton(Loc.Tr("ui.back_menu"), () => GetTree().ChangeSceneToFile("res://scenes/menu.tscn"));
+        b.Position = new(100, 100);
+        b.Size = new(200, 40);
         b.AddThemeFontSizeOverride("font_size", 14);
-        b.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
         p.AddChild(b);
-        AddChild(p); Paused = true;
+        AddChild(p);
     }
 
     /// <summary>通用事件弹窗</summary>
@@ -1761,34 +1721,26 @@ public partial class GameManager : Node3D
     {
         var vp = GetViewport().GetVisibleRect().Size;
         var p = new DragPanel { Position = new(vp.X / 2 - 260, vp.Y / 2 - 140), Size = new(520, 280) };
-        p.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2,
-            BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.8f, 0.3f, 0.3f, 0.8f),
-            CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
-            CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10
-        });
+        Theme.ApplyPanel(p, new Color(0.97f, 0.96f, 0.94f, 0.97f), Theme.Danger, 12, 2, 6);
 
-        var tl = new Label { Text = title, Position = new(20, 15), Size = new(480, 30) };
+        var tl = new Label { Text = title, Position = new(20, 20), Size = new(480, 30) };
         tl.AddThemeFontSizeOverride("font_size", 22);
-        tl.AddThemeColorOverride("font_color", new Color(1, 0.5f, 0.3f));
+        tl.AddThemeColorOverride("font_color", Theme.Danger);
         p.AddChild(tl);
 
-        var ml = new Label { Text = message, Position = new(20, 55), Size = new(480, 155) };
+        var ml = new Label { Text = message, Position = new(20, 60), Size = new(480, 155) };
         ml.AddThemeFontSizeOverride("font_size", 14);
-        ml.AddThemeColorOverride("font_color", new Color(0.85f, 0.85f, 1f));
+        ml.AddThemeColorOverride("font_color", Theme.TextPrimary);
         ml.AutowrapMode = TextServer.AutowrapMode.Word;
         p.AddChild(ml);
 
-        var ok = new Button { Text = Loc.Tr("ui.got_it"), Position = new(160, 225), Size = new(200, 38) };
-        ok.AddThemeFontSizeOverride("font_size", 16);
-        ok.Pressed += () => { p.QueueFree(); Paused = false; };
+        var ok = Theme.CreateButton(Loc.Tr("ui.got_it"), () => { p.QueueFree(); });
+        ok.Position = new(160, 225);
+        ok.Size = new(200, 38);
         p.AddChild(ok);
 
         AddChild(p);
-        Paused = true;
+
     }
 
     // ==================== HUD ====================
@@ -1799,14 +1751,14 @@ public partial class GameManager : Node3D
     private void AddListSummary(VBoxContainer list, string[] labels, float[] widths, Color? bg = null)
     {
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = bg ?? new Color(0.92f, 0.90f, 0.86f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
+        panel.AddThemeStyleboxOverride("panel", Theme.Panel(bg ?? new Color(0.92f, 0.90f, 0.86f), null, 4));
         var hb = new HBoxContainer();
         hb.AddThemeConstantOverride("separation", 4);
         for (int i = 0; i < labels.Length; i++)
         {
             var l = new Label { Text = labels[i], CustomMinimumSize = new(widths[i], UIScale * 28) };
             l.AddThemeFontSizeOverride("font_size", 11);
-            l.AddThemeColorOverride("font_color", new Color(0.08f, 0.12f, 0.2f));
+            l.AddThemeColorOverride("font_color", Theme.TextTitle);
             hb.AddChild(l);
         }
         panel.AddChild(hb);
@@ -1821,10 +1773,10 @@ public partial class GameManager : Node3D
             if (_tooltipPanel == null)
             {
                 _tooltipPanel = new Panel();
-                _tooltipPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.94f), BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.4f, 0.5f, 0.7f, 0.6f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
+                Theme.ApplyTooltip(_tooltipPanel);
                 _tooltipLabel = new Label { Position = new(6, 4) };
                 _tooltipLabel.AddThemeFontSizeOverride("font_size", 11);
-                _tooltipLabel.AddThemeColorOverride("font_color", new Color(0f, 0f, 0f));
+                _tooltipLabel.AddThemeColorOverride("font_color", Theme.TextPrimary);
                 _tooltipPanel.AddChild(_tooltipLabel);
                 _uiLayer.AddChild(_tooltipPanel);
             }
@@ -1844,286 +1796,7 @@ public partial class GameManager : Node3D
 
     private void HideTooltip() { if (_tooltipPanel != null) _tooltipPanel.Visible = false; }
 
-    private void BuildHUD()
-    {
-        var vp = GetViewport().GetVisibleRect().Size;
-        float S(float v) => v * UIScale;
-
-        // 顶部状态栏背景
-        var topBar = new Panel { Position = new(0, 0), Size = new(vp.X, S(38)), SelfModulate = new Color(0.97f, 0.96f, 0.94f, 0.95f) };
-        _uiLayer.AddChild(topBar);
-        float rowY = S(6);
-
-        // 资金
-        var moneyIcon = new Label { Text = "¥", Position = new(S(10), rowY), Size = new(S(24), S(26)), MouseFilter = Control.MouseFilterEnum.Ignore };
-        moneyIcon.AddThemeFontSizeOverride("font_size", 18); moneyIcon.AddThemeColorOverride("font_color", new Color(0.2f, 0.9f, 0.3f));
-        _uiLayer.AddChild(moneyIcon);
-        _moneyLabel = new Label { Text = "500,000", Position = new(S(36), rowY + S(2)), Size = new(S(100), S(24)) };
-        _moneyLabel.AddThemeFontSizeOverride("font_size", 16); _moneyLabel.AddThemeColorOverride("font_color", new Color(0.2f, 0.9f, 0.3f));
-        _uiLayer.AddChild(_moneyLabel);
-        AddHoverTip(_moneyLabel, Loc.Tr("tip.money"));
-
-        // 灵感
-        var inspIcon = new Label { Text = "💡", Position = new(S(150), rowY), Size = new(S(24), S(26)), MouseFilter = Control.MouseFilterEnum.Ignore };
-        inspIcon.AddThemeFontSizeOverride("font_size", 18);
-        _uiLayer.AddChild(inspIcon);
-        _inspirationLabel = new Label { Text = "30", Position = new(S(176), rowY + S(2)), Size = new(S(60), S(24)) };
-        _inspirationLabel.AddThemeFontSizeOverride("font_size", 16); _inspirationLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.85f, 0.2f));
-        _uiLayer.AddChild(_inspirationLabel);
-        AddHoverTip(_inspirationLabel, Loc.Tr("tip.inspiration"));
-
-        // 粉丝数（债务标签已移除——现在是每个项目独立计算）
-
-        // 粉丝
-        _fanLabel = new Label { Text = Loc.TrF("fan.label", 520, 100), Position = new(S(320), rowY + S(2)), Size = new(S(160), S(24)) };
-        _fanLabel.AddThemeFontSizeOverride("font_size", 14); _fanLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.5f, 0.7f));
-        _uiLayer.AddChild(_fanLabel);
-        AddHoverTip(_fanLabel, Loc.Tr("fan.hover_tip"));
-
-        // 债务警示灯
-        _debtWarnLabel = new Label { Text = "", Position = new(S(485), rowY + S(4)), Size = new(S(20), S(20)) };
-        _debtWarnLabel.AddThemeFontSizeOverride("font_size", 14);
-        _uiLayer.AddChild(_debtWarnLabel);
-        AddHoverTip(_debtWarnLabel, Loc.Tr("tip.debt"));
-
-        // ── 顶部栏右侧：从右往左排列 ──
-        float rx = vp.X;
-        // 暂停按钮（最右）
-        _pauseBtn = new Button { Text = "⏸", Position = new(rx - S(36), S(4)), Size = new(S(28), S(28)), Flat = true };
-        _pauseBtn.AddThemeFontSizeOverride("font_size", 14);
-        _pauseBtn.Pressed += () => { Paused = !Paused; if (Paused) ShowSimplePause(); else CloseSimplePause(); };
-        _uiLayer.AddChild(_pauseBtn); rx -= S(36) + S(6);
-
-        // 速度选择器
-        _speedOpt = new OptionButton { Position = new(rx - S(44), S(6)), Size = new(S(44), S(24)) };
-        for (int i = 1; i <= 8; i++) _speedOpt.AddItem($"{i}x");
-        _speedOpt.Selected = 0;
-        _speedOpt.AddThemeFontSizeOverride("font_size", 11);
-        _speedOpt.ItemSelected += (long i) => { _gameSpeed = (int)i + 1; };
-        _uiLayer.AddChild(_speedOpt); rx -= S(44) + S(4);
-
-        // 信任度
-        _trustLabel = new Label { Text = "", Position = new(rx - S(70), rowY + S(2)), Size = new(S(70), S(24)), HorizontalAlignment = HorizontalAlignment.Right };
-        _trustLabel.AddThemeFontSizeOverride("font_size", 12);
-        _trustLabel.AddThemeColorOverride("font_color", new Color(0.3f, 0.8f, 1.0f));
-        _uiLayer.AddChild(_trustLabel);
-        AddHoverTip(_trustLabel, Loc.Tr("tip.trust")); rx -= S(70) + S(4);
-
-        // 最佳得分
-        _bestScoreLabel = new Label { Text = "", Position = new(rx - S(60), rowY + S(2)), Size = new(S(60), S(24)), HorizontalAlignment = HorizontalAlignment.Right };
-        _bestScoreLabel.AddThemeFontSizeOverride("font_size", 12); _bestScoreLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.3f));
-        _uiLayer.AddChild(_bestScoreLabel);
-        AddHoverTip(_bestScoreLabel, Loc.Tr("tip.best_score")); rx -= S(60) + S(4);
-
-        // 员工
-        _empLabel = new Label { Text = Loc.TrF("emp.topbar", 0, 2), Position = new(rx - S(90), rowY + S(2)), Size = new(S(90), S(24)), HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _empLabel.AddThemeFontSizeOverride("font_size", 13); _empLabel.AddThemeColorOverride("font_color", new Color(0.65f, 0.82f, 0.95f));
-        _uiLayer.AddChild(_empLabel);
-        AddHoverTip(_empLabel, Loc.Tr("emp.hover_tip")); rx -= S(90) + S(4);
-
-        // 日期
-        _dateLabel = new Label { Text = Loc.Tr("date.initial_date"), Position = new(rx - S(120), rowY + S(2)), Size = new(S(120), S(24)), HorizontalAlignment = HorizontalAlignment.Right };
-        _dateLabel.AddThemeFontSizeOverride("font_size", 13); _dateLabel.AddThemeColorOverride("font_color", new Color(0.6f, 0.7f, 0.9f));
-        _uiLayer.AddChild(_dateLabel);
-
-        // 经济周期指示器
-        var ecoLabel = new Label { Text = "", Position = new(rx - S(170), rowY + S(2)), Size = new(S(45), S(24)), HorizontalAlignment = HorizontalAlignment.Right };
-        ecoLabel.AddThemeFontSizeOverride("font_size", 11); ecoLabel.Name = "EcoPhaseLabel";
-        _uiLayer.AddChild(ecoLabel);
-        AddHoverTip(ecoLabel, Loc.Tr("tip.economy_phase"));
-
-        // ── 预测面板：位于顶部栏下方，显示当前项目预估 ──
-        var predPanel = new Panel { Position = new(0, S(45)), Size = new(vp.X, S(24)) };
-        predPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.85f), CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        _predictionLabel = new Label { Text = "", Position = new(S(10), S(2)), Size = new(vp.X - S(20), S(20)), HorizontalAlignment = HorizontalAlignment.Center };
-        _predictionLabel.AddThemeFontSizeOverride("font_size", 12);
-        _predictionLabel.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.25f));
-        predPanel.AddChild(_predictionLabel);
-        predPanel.MouseFilter = Control.MouseFilterEnum.Stop;
-        predPanel.GuiInput += (evt) =>
-        {
-            if (evt is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed)
-            {
-                var active = _devMgr.Projects.FindAll(p => !p.IsReleased);
-                var proj = active.Count > 0 ? active[0] : null;
-                if (proj != null)
-                {
-                    var popup = new GameDevPopup(this);
-                    _openDevPopup = popup;
-                    popup.ShowProjectStatus(proj);
-                }
-            }
-        };
-        predPanel.Visible = false;
-        _uiLayer.AddChild(predPanel);
-
-        // ── 左上角营收柱状图 ──
-        BuildRevenueChart(vp, S);
-
-        // ── 新闻滚动条 ──
-        BuildNewsTicker(vp, S);
-
-        BuildBottomNav(vp, S);
-    }
-
-    private Control _revList;
-    private int _lastRevKey;
-    private Label _revHoverLabel;
-    private Label _revHeaderLabel;
-    private bool _revForceRedraw;
-    private static readonly string[] _monthShortKeys =
-        { "date.m1", "date.m2", "date.m3", "date.m4", "date.m5", "date.m6",
-          "date.m7", "date.m8", "date.m9", "date.m10", "date.m11", "date.m12" };
-
-    private void BuildRevenueChart(Vector2 vp, Func<float, float> S)
-    {
-        var chartPanel = new Panel { Position = new(S(4), S(52)), Size = new(S(280), S(200)) };
-        chartPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.95f),
-            CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4
-        });
-        chartPanel.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _uiLayer.AddChild(chartPanel);
-
-        _revHeaderLabel = new Label { Text = Loc.Tr("fin.monthly_profit"), Position = new(S(4), S(1)), Size = new(S(272), S(16)) };
-        _revHeaderLabel.AddThemeFontSizeOverride("font_size", 11);
-        _revHeaderLabel.AddThemeColorOverride("font_color", new Color(0.2f, 0.5f, 0.2f));
-        _revHeaderLabel.MouseFilter = Control.MouseFilterEnum.Ignore;
-        chartPanel.AddChild(_revHeaderLabel);
-
-        _revList = new Control { Position = new(S(2), S(19)), Size = new(S(276), S(179)), MouseFilter = Control.MouseFilterEnum.Ignore };
-        chartPanel.AddChild(_revList);
-
-        _revHoverLabel = new Label { Visible = false, Position = new(S(0), S(0)), Size = new(S(180), S(18)) };
-        _revHoverLabel.AddThemeFontSizeOverride("font_size", 11);
-        _revHoverLabel.AddThemeColorOverride("font_color", new Color(0.2f, 0.2f, 0.15f));
-        _revHoverLabel.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.9f, 0.9f, 0.85f, 0.9f), CornerRadiusTopLeft = 3, CornerRadiusTopRight = 3, CornerRadiusBottomLeft = 3, CornerRadiusBottomRight = 3 });
-        _uiLayer.AddChild(_revHoverLabel);
-    }
-
-    private void UpdateRevenueChart()
-    {
-        if (_revList == null) return;
-        // 标题始终跟随语言刷新
-        if (_revHeaderLabel != null) _revHeaderLabel.Text = Loc.Tr("fin.monthly_profit");
-        var log = GetNode<GameDevManager>("GameDevManager").MonthlyProfitLog;
-        if (log.Count == 0) return;
-
-        int count = log.Count;
-        int key = (log.Last().month << 16) ^ (int)(log.Last().revenue + log.Last().expense * 31);
-        if (key == _lastRevKey && !_revForceRedraw) return;
-        _lastRevKey = key;
-        _revForceRedraw = false;
-
-        // 清除旧元素
-        for (int i = _revList.GetChildCount() - 1; i >= 0; i--)
-            _revList.GetChild(i).QueueFree();
-
-        float chartW = 272f;
-        float chartH = 179f;
-        float topPad = 18f;
-        float botPad = 16f;
-        float labelZone = 52f;
-        float plotLeft = labelZone;
-        float plotW = chartW - labelZone - 2f;
-        float availableH = chartH - topPad - botPad;
-        float zeroY = topPad + availableH * 0.5f;
-        float maxBarH = availableH * 0.5f - 2f;
-
-        float colW = 14f;
-        float gap = 4f;
-        int maxBars = (int)(plotW / (colW + gap));
-        int start = Math.Max(0, count - maxBars);
-        int visible = count - start;
-
-        // 比例尺
-        long maxAbs = 5000;
-        for (int i = start; i < count; i++)
-        {
-            long p = log[i].revenue - log[i].expense;
-            long ap = p > 0 ? p : -p;
-            if (ap > maxAbs) maxAbs = ap;
-        }
-
-        // 零线
-        var zeroLine = new ColorRect { Color = new Color(0.4f, 0.4f, 0.45f, 0.6f), Position = new(plotLeft, zeroY), Size = new(plotW, 1) };
-        _revList.AddChild(zeroLine);
-
-        // 刻度 — 所有标签左对齐到同一X基准线
-        for (int i = 0; i <= 2; i++)
-        {
-            float h = maxBarH * i / 2f;
-            // 上方刻度线
-            var tickUp = new ColorRect { Color = new Color(0.25f, 0.25f, 0.3f, 0.3f), Position = new(0, zeroY - h), Size = new(chartW, 1) };
-            _revList.AddChild(tickUp);
-            var tklUp = new Label { Text = $"+{FormatMoney(maxAbs * i / 2)}", Position = new(2, zeroY - h - 12), Size = new(48, 12) };
-            tklUp.AddThemeFontSizeOverride("font_size", 9); tklUp.AddThemeColorOverride("font_color", new Color(0.3f, 0.6f, 0.3f));
-            _revList.AddChild(tklUp);
-            // 下方刻度线
-            var tickDn = new ColorRect { Color = new Color(0.25f, 0.25f, 0.3f, 0.3f), Position = new(0, zeroY + h), Size = new(chartW, 1) };
-            _revList.AddChild(tickDn);
-            var tklDn = new Label { Text = $"-{FormatMoney(maxAbs * i / 2)}", Position = new(2, zeroY + h + 2), Size = new(48, 12) };
-            tklDn.AddThemeFontSizeOverride("font_size", 9); tklDn.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.3f));
-            _revList.AddChild(tklDn);
-        }
-
-        for (int i = start; i < count; i++)
-        {
-            long profit = log[i].revenue - log[i].expense;
-            long absProfit = profit > 0 ? profit : -profit;
-            int idx = i - start;
-            float x = plotLeft + idx * (colW + gap);
-
-            // 月份标签 — 柱子密集时跳过部分标签避免重叠
-            int m = log[i].month % 12;
-            if (m == 0) m = 12;
-            bool skipLabel = maxBars > 18 && i > start && (i - start) % (maxBars > 24 ? 3 : 2) != 0;
-            if (!skipLabel)
-            {
-                var lbl = new Label { Text = $"{m}", Position = new(x, chartH - botPad + 2), Size = new(colW + gap, 12), HorizontalAlignment = HorizontalAlignment.Center };
-                lbl.AddThemeFontSizeOverride("font_size", 9);
-                lbl.AddThemeColorOverride("font_color", new Color(0.4f, 0.4f, 0.45f));
-                _revList.AddChild(lbl);
-            }
-
-            if (absProfit == 0) continue;
-
-            float barH = Mathf.Max(2f, (float)absProfit / maxAbs * maxBarH);
-            Color col = profit > 0 ? new Color(0.15f, 0.8f, 0.3f) : new Color(0.95f, 0.25f, 0.2f);
-            float barY = profit > 0 ? zeroY - barH : zeroY;
-
-            var bar = new ColorRect { Color = col, Position = new(x + 1, barY), Size = new(colW, barH) };
-            int capI = i;
-            long capProfit = profit;
-            bar.MouseFilter = Control.MouseFilterEnum.Stop;
-            bar.MouseEntered += () =>
-            {
-                _revHoverLabel.Text = Loc.TrF("fin.hover_fmt", log[capI].month, FormatMoney(log[capI].revenue), FormatMoney(log[capI].expense), FormatMoney(capProfit));
-                _revHoverLabel.Visible = true;
-                var gp = _revList.GlobalPosition;
-                _revHoverLabel.Position = gp + new Vector2(Math.Min(x, chartW - 190), barY - 20);
-            };
-            bar.MouseExited += () => _revHoverLabel.Visible = false;
-            _revList.AddChild(bar);
-        }
-    }
-
     private static string FormatMoney(long amount) => amount >= 1_000_000 ? Loc.TrF("ui.money_m", amount / 1_000_000f) : amount >= 1_000 ? Loc.TrF("ui.money_k", amount / 1_000f) : Loc.TrF("ui.money", amount);
-
-    private void BuildNewsTicker(Vector2 vp, Func<float, float> S)
-    {
-        var tickerPanel = new Panel { Position = new(S(4), S(38)), Size = new(S(392), S(14)) };
-        tickerPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.6f) });
-        tickerPanel.MouseFilter = Control.MouseFilterEnum.Stop;
-        tickerPanel.GuiInput += (ie) => { if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) ShowNewsHistoryPanel(); };
-        _newsTickerLabel = new Label { Position = new(S(4), S(0)), Size = new(S(384), S(14)), Text = "", MouseFilter = Control.MouseFilterEnum.Ignore };
-        _newsTickerLabel.AddThemeFontSizeOverride("font_size", 9);
-        _newsTickerLabel.AddThemeColorOverride("font_color", new Color(0.2f, 0.22f, 0.28f));
-        _newsTickerLabel.ClipContents = true;
-        tickerPanel.AddChild(_newsTickerLabel);
-        _uiLayer.AddChild(tickerPanel);
-    }
 
     // ═══════════════════════════════════════════════
     //  创始人创建页面
@@ -2133,39 +1806,41 @@ public partial class GameManager : Node3D
         var vp = GetViewport().GetVisibleRect().Size;
         float S(float v) => v * UIScale;
 
+        Founder.Name = DeskText("founder_default");
+        Founder.CompanyName = DeskText("studio_default");
         _founderOverlay = new ColorRect { Color = new Color(0.97f, 0.96f, 0.94f, 0.95f), MouseFilter = Control.MouseFilterEnum.Stop };
         _founderOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         IsAnyModalOpen = true;
         _founderOverlay.TreeExiting += () => IsAnyModalOpen = false;
         _uiLayer.AddChild(_founderOverlay);
 
-        float pw = Math.Min(640, vp.X - S(40));
+        float pw = Math.Min(660, vp.X - S(40));
         float gap = S(4), rowH = S(24), pad = S(8);
         // 标题28 + nameRow24 + ptLabel24 + 6技能行×(24+4) + traitTitle24 + traitDesc24 + grid52 + startBtnRow24 + 顶部底部padding
-        float contentH = S(28) + gap + rowH + gap + rowH + gap + 6 * (rowH + gap) + rowH + gap + rowH + gap + S(52) + gap + rowH + pad * 2;
+        float contentH = S(485);
         contentH = Mathf.Min(contentH, vp.Y - S(40));
         var card = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - contentH) / 2), Size = new(pw, contentH) };
-        card.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(1f, 1f, 1f, 1f), CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12, CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12 });
+        Theme.ApplyPanel(card, DeskPaper, null, 10, 0, 5);
 
         var vbox = new VBoxContainer { Position = new(S(20), pad), Size = new(pw - S(40), contentH - pad * 2) };
         vbox.AddThemeConstantOverride("separation", (int)gap);
         card.AddChild(vbox); _founderOverlay.AddChild(card);
 
         // 标题
-        var title = new Label { Text = "🎮 " + Loc.Tr("founder.title"), HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 20); title.AddThemeColorOverride("font_color", new Color(0.2f, 0.3f, 0.5f));
+        var title = new Label { Text = Loc.Tr("founder.title"), HorizontalAlignment = HorizontalAlignment.Center };
+        title.AddThemeFontSizeOverride("font_size", 20); title.AddThemeColorOverride("font_color", DeskTeal);
         vbox.AddChild(title);
 
         // 姓名 / 公司名（HBox）
         var nameRow = new HBoxContainer();
         nameRow.AddThemeConstantOverride("separation", (int)S(8));
         var nameLabel = new Label { Text = Loc.Tr("founder.name") };
-        nameLabel.AddThemeFontSizeOverride("font_size", 13); nameLabel.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f));
+        nameLabel.AddThemeFontSizeOverride("font_size", 13); nameLabel.AddThemeColorOverride("font_color", Theme.TextPrimary);
         nameRow.AddChild(nameLabel);
         var nameInput = new LineEdit { Text = Founder.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         nameInput.AddThemeFontSizeOverride("font_size", 13); nameRow.AddChild(nameInput);
         var compLabel = new Label { Text = Loc.Tr("founder.company") };
-        compLabel.AddThemeFontSizeOverride("font_size", 13); compLabel.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f));
+        compLabel.AddThemeFontSizeOverride("font_size", 13); compLabel.AddThemeColorOverride("font_color", Theme.TextPrimary);
         nameRow.AddChild(compLabel);
         var compInput = new LineEdit { Text = Founder.CompanyName, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         compInput.AddThemeFontSizeOverride("font_size", 13); nameRow.AddChild(compInput);
@@ -2173,10 +1848,10 @@ public partial class GameManager : Node3D
 
         // 技能点
         var ptLabel = new Label { Text = Loc.TrF("founder.points", Founder.UnusedPoints) };
-        ptLabel.AddThemeFontSizeOverride("font_size", 14); ptLabel.AddThemeColorOverride("font_color", new Color(0.6f, 0.4f, 0.1f));
+        ptLabel.AddThemeFontSizeOverride("font_size", 14); ptLabel.AddThemeColorOverride("font_color", Theme.Warning);
         vbox.AddChild(ptLabel);
         var ptHint = new Label { Text = Loc.Tr("founder.points_hint") };
-        ptHint.AddThemeFontSizeOverride("font_size", 10); ptHint.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
+        ptHint.AddThemeFontSizeOverride("font_size", 10); ptHint.AddThemeColorOverride("font_color", Theme.TextSecondary);
         vbox.AddChild(ptHint);
 
         // 六维技能条（每行 HBox）
@@ -2190,10 +1865,11 @@ public partial class GameManager : Node3D
             row.AddThemeConstantOverride("separation", (int)S(4));
 
             var sl = new Label { Text = Loc.Tr(skillNames[i]), CustomMinimumSize = new(S(60), 0) };
-            sl.AddThemeFontSizeOverride("font_size", 12); sl.AddThemeColorOverride("font_color", new Color(0.3f, 0.3f, 0.4f));
+            sl.AddThemeFontSizeOverride("font_size", 12); sl.AddThemeColorOverride("font_color", Theme.TextPrimary);
             row.AddChild(sl);
 
             var bar = new ProgressBar { MinValue = 0, MaxValue = 10, Value = skillVals[i], Step = 0, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            Theme.ApplyProgressBar(bar, Theme.Accent, new Color(0.702f, 0.741f, 0.773f, 0.3f), 4, Theme.TextSecondary);
             row.AddChild(bar);
 
             var minus = new Button { Text = "−", Flat = true, CustomMinimumSize = new(24, 22) };
@@ -2252,13 +1928,20 @@ public partial class GameManager : Node3D
         var grid = new GridContainer { Columns = 3 };
         grid.AddThemeConstantOverride("h_separation", (int)S(8));
         grid.AddThemeConstantOverride("v_separation", (int)S(4));
+        var traitGroup = new ButtonGroup();
         for (int i = 0; i < 6; i++)
         {
             var tb = new Button { Text = $"{traitIcons[i]} {Loc.Tr($"founder.trait_{i}")}" };
-            tb.AddThemeFontSizeOverride("font_size", 11);
+            tb.ToggleMode = true;
+            tb.ButtonGroup = traitGroup;
+            tb.ButtonPressed = Founder.Trait == traits[i];
+            Theme.ApplyButton(tb);
+            tb.AddThemeStyleboxOverride("pressed", Theme.Panel(DeskTeal, null, 5));
+            tb.AddThemeColorOverride("font_pressed_color", Colors.White);
+            tb.AddThemeColorOverride("font_hover_pressed_color", Colors.White);
+            tb.AddThemeFontSizeOverride("font_size", 13);
             int cap = i;
             tb.Pressed += () => { Founder.Trait = traits[cap]; traitDesc.Text = Founder.GetTraitDescription(); };
-            if (Founder.Trait == traits[i]) tb.AddThemeColorOverride("font_color", new Color(0.6f, 0.4f, 0.1f));
             grid.AddChild(tb);
         }
         vbox.AddChild(grid);
@@ -2267,15 +1950,14 @@ public partial class GameManager : Node3D
         var btnRow = new HBoxContainer();
         btnRow.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
         var startBtn = new Button { Text = "▶ " + Loc.Tr("founder.start") };
-        startBtn.AddThemeFontSizeOverride("font_size", 16);
-        startBtn.AddThemeColorOverride("font_color", new Color(0.2f, 0.6f, 0.3f));
-        startBtn.AddThemeColorOverride("font_hover_color", new Color(0.1f, 0.5f, 0.2f));
-        startBtn.AddThemeColorOverride("font_pressed_color", new Color(0.05f, 0.3f, 0.1f));
-        startBtn.Flat = true;
+        startBtn.CustomMinimumSize = new(190, 34);
+        Theme.ApplyPrimaryButton(startBtn);
+        startBtn.AddThemeStyleboxOverride("normal", Theme.Panel(DeskTeal, null, 5));
+        startBtn.AddThemeFontSizeOverride("font_size", 15);
         startBtn.Pressed += () =>
         {
-            Founder.Name = string.IsNullOrWhiteSpace(nameInput.Text) ? "创始人" : nameInput.Text;
-            Founder.CompanyName = string.IsNullOrWhiteSpace(compInput.Text) ? "独立游戏工作室" : compInput.Text;
+            Founder.Name = string.IsNullOrWhiteSpace(nameInput.Text) ? DeskText("founder_default") : nameInput.Text;
+            Founder.CompanyName = string.IsNullOrWhiteSpace(compInput.Text) ? DeskText("studio_default") : compInput.Text;
             if (Founder.Trait == FounderTrait.Balanced)
             {
                 Founder.Programming = Math.Min(10, Founder.Programming + 1);
@@ -2286,21 +1968,19 @@ public partial class GameManager : Node3D
                 Founder.Management = Math.Min(10, Founder.Management + 1);
             }
             if (Founder.Trait == FounderTrait.Business)
-                _res.Money = (long)(500_000 * 1.5f);
+                _res.SetCashDuringPlay(_res.Money * Founder.GetStartingMoneyMultiplier());
+            _empMgr.ApplyFounderSkills();
             Founder.HasCreated = true;
+            _achMgr.TrackFounderNames();
             _founderOverlay.QueueFree(); _founderOverlay = null;
             _soundMgr?.PlayGameBgm();
-            // 开局欢迎弹窗
-            CallDeferred(nameof(ShowWelcomePopup));
-            // 启动教程
-            if (!_tutorialMgr.TutorialCompleted)
-                CallDeferred(nameof(StartTutorialDeferred));
+            // The production brief now guides the first project directly from the desk.
+            _tutorialMgr.SkipAll();
+            RefreshHUD();
             // 恢复全部 HUD 可见
             for (int i = 0; i < _uiLayer.GetChildCount(); i++)
                 if (_uiLayer.GetChild(i) is Control c)
                     c.Visible = true;
-            // 恢复各元素自身设计的隐藏状态
-            if (_revHoverLabel != null) _revHoverLabel.Visible = false;
             CorpActions.Init(this, _competitor);
         };
         btnRow.AddChild(startBtn);
@@ -2327,123 +2007,9 @@ public partial class GameManager : Node3D
         }
     }
 
-    private void BuildBottomNav(Vector2 vp, Func<float, float> S)
-    {
-        float btnH = S(36);
-        float gap = S(8);
-        _bottomNav = new Panel { Position = new(S(8), vp.Y - btnH - gap * 2), Size = new(vp.X - S(16), btnH + gap * 2) };
-        _bottomNav.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.92f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
-        _uiLayer.AddChild(_bottomNav);
-        _tabButtons.Clear();
-
-        // 10个 SVG 图标按钮（Feather Icons 风格一致）
-        bool hasDlc = (DlcManager.EnabledDlcCount > 0 && DlcManager.ActiveMinigames.Any(d => DlcManager.IsDlcEnabled(d.Id))) || DlcManager.ModMinigames.Count > 0;
-        string[] svgPaths = {
-            "res://assets/icons/play.svg", "res://assets/icons/file-text.svg", "res://assets/icons/file.svg",
-            "res://assets/icons/users.svg", "res://assets/icons/user.svg", "res://assets/icons/zap.svg",
-            "res://assets/icons/server.svg", "res://assets/icons/bar-chart-2.svg",
-            "res://assets/icons/shield.svg", "res://assets/icons/home.svg"
-        };
-        string[] tips = { "hud.dev", "hud.projects", "hud.contracts", "hud.teams", "hud.employees", "hud.tech", "hud.server", "hud.company", "hud.attack", "hud.room" };
-        if (hasDlc) { svgPaths = svgPaths.Concat(new[] { "res://assets/icons/play.svg" }).ToArray(); tips = tips.Concat(new[] { "hud.dlc" }).ToArray(); }
-        // 从 Godot 导入管线加载 SVG 纹理（同时适配编辑器和导出）
-        Texture2D[] iconTextures = new Texture2D[svgPaths.Length];
-        for (int si = 0; si < svgPaths.Length; si++)
-        {
-            iconTextures[si] = ResourceLoader.Load<Texture2D>(svgPaths[si]);
-        }
-        float tabW = (vp.X - S(24)) / svgPaths.Length;
-        for (int i = 0; i < svgPaths.Length; i++)
-        {
-            float btnW = tabW - S(2);
-            var btn = new Panel { Position = new(S(4) + tabW * i, gap), Size = new(btnW, btnH), MouseFilter = Control.MouseFilterEnum.Stop };
-            // 自定义按钮背景（圆角悬停）
-            var bgStyle = new StyleBoxFlat { BgColor = Colors.Transparent, CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
-            var hoverStyle = new StyleBoxFlat { BgColor = new Color(0.3f, 0.5f, 0.8f, 0.12f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
-            btn.AddThemeStyleboxOverride("panel", bgStyle);
-            // 图标居中
-            if (iconTextures[i] != null)
-            {
-                var texRect = new TextureRect { Texture = iconTextures[i], ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepCentered };
-                texRect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-                btn.AddChild(texRect);
-            }
-            int idx = i;
-
-            // 悬停显示名称 — 宽度匹配按钮，居中，圆角
-            string tipText = Loc.Tr(tips[idx]);
-            btn.MouseEntered += () => {
-                btn.AddThemeStyleboxOverride("panel", hoverStyle);
-                if (_hoverTooltipPanel == null) {
-                    _hoverTooltipPanel = new Panel();
-                    _hoverTooltipPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.95f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.2f, 0.4f, 0.8f, 0.3f) });
-                _hoverTooltipPanel.MouseFilter = Control.MouseFilterEnum.Ignore;
-                    _hoverTooltipLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                    _hoverTooltipLabel.AddThemeFontSizeOverride("font_size", 10);
-                    _hoverTooltipLabel.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f));
-                    _hoverTooltipLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                    _hoverTooltipLabel.AddThemeFontSizeOverride("font_size", 10);
-                    _hoverTooltipLabel.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f));
-                    _hoverTooltipPanel.AddChild(_hoverTooltipLabel);
-                    // 添加到根节点（_uiLayer 可能会被面板覆盖），确保始终在顶层
-                    AddChild(_hoverTooltipPanel);
-                }
-                _hoverTooltipLabel.Text = tipText;
-                float tipH = S(22);
-                _hoverTooltipPanel.Size = new(btnW, tipH);
-                _hoverTooltipLabel.Size = new(btnW - 8, tipH);
-                _hoverTooltipLabel.Position = new(4, 0);
-                var bp = btn.GlobalPosition;
-                _hoverTooltipPanel.Position = new(bp.X, bp.Y - tipH - 3);
-                // 确保在根节点最顶层
-                if (_hoverTooltipPanel.GetParent() != null && GodotObject.IsInstanceValid(_hoverTooltipPanel.GetParent()))
-                    _hoverTooltipPanel.GetParent().MoveChild(_hoverTooltipPanel, _hoverTooltipPanel.GetParent().GetChildCount() - 1);
-                _hoverTooltipPanel.Visible = true;
-            };
-            btn.MouseExited += () => {
-                btn.AddThemeStyleboxOverride("panel", bgStyle);
-                if (_hoverTooltipPanel != null) _hoverTooltipPanel.Visible = false;
-            };
-
-            // 鼠标点击（用 GuiInput 模拟按钮点击）
-            btn.MouseEntered += () => _soundMgr?.PlayHover();
-            btn.GuiInput += (ie) => {
-                if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-                {
-                    OnTabClick(idx);
-                    _soundMgr?.PlayClick();
-                }
-            };
-            _bottomNav.AddChild(btn);
-        }
-
-        CardUI.EnsureHandle();
-
-        // ── 左侧快捷按钮 ──
-        var sidePanel = new Panel { Position = new Vector2(0, 460), Size = new Vector2(40, 72) };
-        sidePanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0) });
-        var achBtn = new Button { Text = "\U0001f3c6", Position = new Vector2(2, 4), Size = new Vector2(36, 30) };
-        achBtn.AddThemeFontSizeOverride("font_size", 16);
-        var capAch = _uiSysEx;
-        achBtn.Pressed += () => { capAch?.ShowAchievementGallery(); };
-        sidePanel.AddChild(achBtn);
-        var bookBtn = new Button { Text = "\U0001f4d6", Position = new Vector2(2, 36), Size = new Vector2(36, 30) };
-        bookBtn.AddThemeFontSizeOverride("font_size", 16);
-        var capBook = _uiSysEx;
-        bookBtn.Pressed += () => { capBook?.ShowEncyclopedia(); };
-        sidePanel.AddChild(bookBtn);
-        _uiLayer.AddChild(sidePanel);
-
-        // 初始化新系统UI
-        _uiSysEx?.InitUI(_uiLayer);
-
-        // 启动 BGM
-        _soundMgr?.PlayGameBgm();
-    }
-
     private void OnTabClick(int tab)
     {
-        if (_hoverTooltipPanel != null) _hoverTooltipPanel.Visible = false;
+        if (_openPanels.Any(panel => panel is DragPanel { Protected: true })) return;
         if (_openDevPopup != null) { _openDevPopup.Close(); _openDevPopup = null; }
         if (_openPopup != null)
         {
@@ -2517,7 +2083,6 @@ public partial class GameManager : Node3D
     // ==================== 面板弹出 ====================
     internal DragPanel MakePanel(string title)
     {
-        // 跳过 Protected 面板，只关闭普通面板
         var keep = new List<Panel>();
         while (_openPanels.Count > 0)
         {
@@ -2530,16 +2095,16 @@ public partial class GameManager : Node3D
         float margin = UIScale * 40;
         var p = new DragPanel { Position = new(margin, margin), Size = new(vp.X - margin * 2, vp.Y - margin * 2) };
         p.SetScale(UIScale);
-        p.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f), BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2, BorderColor = new Color(0.2f, 0.4f, 0.8f, 0.5f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
+        Theme.ApplyPanel(p, new Color(0.97f, 0.96f, 0.94f, 0.97f), new Color(0.2f, 0.4f, 0.8f, 0.5f), 10, 2, 4);
 
-        var tl = new Label { Text = title, Position = new(UIScale * 20, UIScale * 6), Size = new(p.Size.X - UIScale * 80, UIScale * 26) };
-        tl.AddThemeFontSizeOverride("font_size", 20); tl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
+        var tl = new Label { Text = title, Position = new(UIScale * 20, UIScale * 10), Size = new(p.Size.X - UIScale * 80, UIScale * 26) };
+        tl.AddThemeFontSizeOverride("font_size", 20); tl.AddThemeColorOverride("font_color", Theme.AccentDark);
         p.AddChild(tl);
 
-        var cb = new Button { Text = "✕", Position = new(p.Size.X - UIScale * 50, UIScale * 4), Size = new(UIScale * 35, UIScale * 28), Flat = true };
-        cb.AddThemeFontSizeOverride("font_size", 16); cb.AddThemeColorOverride("font_color", new Color(0.8f, 0.3f, 0.3f));
-        cb.AddThemeColorOverride("font_hover_color", new Color(0.45f, 0.45f, 0.45f));
-        cb.AddThemeColorOverride("font_pressed_color", new Color(0.3f, 0.3f, 0.3f));
+        var cb = new Button { Text = "✕", Position = new(p.Size.X - UIScale * 50, UIScale * 6), Size = new(UIScale * 35, UIScale * 28), Flat = true };
+        cb.AddThemeFontSizeOverride("font_size", 16); cb.AddThemeColorOverride("font_color", Theme.Danger);
+        cb.AddThemeColorOverride("font_hover_color", Theme.TextMuted);
+        cb.AddThemeColorOverride("font_pressed_color", Theme.TextPrimary);
         cb.Pressed += () => CloseAll();
         p.AddChild(cb);
 
@@ -2614,9 +2179,9 @@ public partial class GameManager : Node3D
 
         // 顶部：研发中区块（直接用绝对定位确保可见）
         _techTopPanel = new Panel { Position = new(UIScale * 20, UIScale * 48), Size = new(p.Size.X - UIScale * 40, UIScale * 66) };
-        _techTopPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.85f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 });
+        Theme.ApplyPanel(_techTopPanel, new Color(0.97f, 0.96f, 0.94f, 0.88f), null, 6, 0, 2);
         p.AddChild(_techTopPanel);
-        var topLbl = LUI.Label(Loc.Tr("panel.tech_researching"), 12, new Color(0.4f, 0.7f, 1f));
+        var topLbl = LUI.Label(Loc.Tr("panel.tech_researching"), 12, Theme.Info);
         topLbl.Position = new(UIScale * 8, UIScale * 6);
         _techTopPanel.AddChild(topLbl);
         BuildTopResearchBar(_techTopPanel, UIScale * 82, UIScale * 8, UIScale * 50, p.Size.X - UIScale * 120, UIScale * 48);
@@ -2663,7 +2228,7 @@ public partial class GameManager : Node3D
         {
             var empty = new Label { Text = Loc.Tr("ui.no_research"), CustomMinimumSize = new(maxW - x, h) };
             empty.AddThemeFontSizeOverride("font_size", 11);
-            empty.AddThemeColorOverride("font_color", new Color(0.35f, 0.4f, 0.5f));
+            empty.AddThemeColorOverride("font_color", Theme.TextSecondary);
             empty.HorizontalAlignment = HorizontalAlignment.Center;
             empty.VerticalAlignment = VerticalAlignment.Center;
             hbox.AddChild(empty);
@@ -2683,12 +2248,21 @@ public partial class GameManager : Node3D
                 string teamLabel = tList.Count > 0 ? $"👥 {string.Join(", ", tList.Select(x => x.Name))}" : "";
 
                 var card = new Panel { CustomMinimumSize = new(170, cardH) };
-                card.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.7f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-                var v = new VBoxContainer { Position = new(8, 6) };
-                v.AddChild(MkPLabel($"⏳ {tech.Name}", 11, new Color(0.4f, 0.7f, 1f)));
-                v.AddChild(MkPLabel(Loc.TrF("tech.progress_card", bar, (int)(pct * 100), remain), 9, new Color(0.5f, 0.6f, 0.8f)));
-                v.AddChild(MkPLabel(teamLabel, 8, new Color(0.4f, 0.6f, 0.4f)));
+                card.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.80f), null, 6));
+                var v = new VBoxContainer { Position = new(8, 6), Size = new(154, cardH - 12) };
+                v.AddChild(MkPLabel($"⏳ {tech.Name}", 11, Theme.Info));
+                v.AddChild(MkPLabel(Loc.TrF("tech.progress_card", bar, (int)(pct * 100), remain), 9, Theme.TextSecondary));
+                v.AddChild(MkPLabel(teamLabel, 8, Theme.Success));
                 card.AddChild(v);
+                var cancelBtn = Theme.CreateButton("✕", () =>
+                {
+                    _techMgr.CancelResearch(tech.Id);
+                    ShowTechPanel();
+                });
+                cancelBtn.Position = new(card.CustomMinimumSize.X - 22, 0);
+                cancelBtn.Size = new(22, cardH);
+                cancelBtn.AddThemeFontSizeOverride("font_size", 10);
+                card.AddChild(cancelBtn);
                 hbox.AddChild(card);
             }
         }
@@ -2743,55 +2317,41 @@ public partial class GameManager : Node3D
     {
         var card = new Panel();
         card.CustomMinimumSize = new(UIScale * 200, UIScale * 82);
-        card.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.6f),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            BorderColor = new Color(accentColor.R, accentColor.G, accentColor.B, 0.25f),
-            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
-        });
+        card.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.65f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.3f), 8, 1));
 
-        // 使用 LinearLayout 排布卡片内容
         var ll = LUI.VBox(2);
         ll.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         ll.SetPadding(UIScale * 6, UIScale * 6, UIScale * 6, UIScale * 6);
         card.AddChild(ll);
 
-        // 顶部色条（用 ColorRect + 锚点）
         var topBar = new ColorRect { Color = accentColor };
         topBar.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         topBar.OffsetBottom = -(card.CustomMinimumSize.Y - UIScale * 3);
         card.AddChild(topBar);
 
-        // 名称
-        ll.Add(LUI.Label(tech.Name, 13, new Color(0.10f, 0.14f, 0.22f)));
-
-        // 效果
-        ll.Add(LUI.Label(tech.EffectDescription, 10, new Color(0.15f, 0.45f, 0.15f)));
-
-        // 耗时+需求
+        ll.Add(LUI.Label(tech.Name, 13, Theme.TextTitle));
+        ll.Add(LUI.Label(tech.EffectDescription, 10, Theme.Success));
         string secReq = tech.SecondarySkill != null ? $" + {SkillName(tech.SecondarySkill.Value)}Lv{tech.SecondarySkillLevel}" : "";
-        ll.Add(LUI.Label(Loc.TrF("tech.cost_fmt", tech.RequiredManMonths, SkillName(tech.PrimarySkill), tech.PrimarySkillLevel, secReq), 9, new Color(0.4f, 0.45f, 0.5f)));
+        ll.Add(LUI.Label(Loc.TrF("tech.cost_fmt", tech.RequiredManMonths, SkillName(tech.PrimarySkill), tech.PrimarySkillLevel, secReq), 9, Theme.TextSecondary));
 
-        // 研发按钮（靠右对齐）— 点击后弹出多选团队列表
         string tid = tech.Id;
         bool hasIdle = _teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
-        var btn = LUI.Button(hasIdle ? Loc.Tr("ui.research_btn") : Loc.Tr("ui.research_busy"), () =>
+        var btn = Theme.CreateButton(hasIdle ? "🔬 " + Loc.Tr("ui.research_btn") : Loc.Tr("ui.research_busy"), () =>
         {
             var pickTeams = _teamMgr.Teams.Where(t => t.Task == TeamTask.None && t.Members.Count > 0).ToList();
-            if (pickTeams.Count == 0) { ShowToast(Loc.Tr("toast.no_idle_team"), "", new Color(0.9f, 0.5f, 0.2f)); return; }
+            if (pickTeams.Count == 0) { ShowToast(Loc.Tr("toast.no_idle_team"), "", Theme.Warning); return; }
 
             var vp = GetViewport().GetVisibleRect().Size;
             float pw = 400f * UIScale, ph = Mathf.Min(vp.Y * 0.75f, (60f + pickTeams.Count * 36f) * UIScale);
             var overlay = new ColorRect { Color = new Color(0, 0, 0, 0.5f), MouseFilter = Control.MouseFilterEnum.Stop };
             overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             var panel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-            panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
+            Theme.ApplyPanel(panel, null, null, 10, 0, 4);
             overlay.AddChild(panel);
 
             var title = new Label { Text = Loc.Tr("tech.select_team"), Position = new(12f * UIScale, 8f * UIScale), Size = new(pw - 24f * UIScale, 24f * UIScale) };
             title.AddThemeFontSizeOverride("font_size", 16);
-            title.AddThemeColorOverride("font_color", new Color(0, 0, 0));
+            title.AddThemeColorOverride("font_color", Theme.AccentDark);
             panel.AddChild(title);
 
             bool[] selected = new bool[pickTeams.Count];
@@ -2804,19 +2364,18 @@ public partial class GameManager : Node3D
                 float y = (36f + i * 34f) * UIScale;
                 bool canRes = _techMgr.CanResearch(tid, t);
                 var row = new Panel { Position = new(8f * UIScale, y), Size = new(pw - 16f * UIScale, 30f * UIScale) };
-                row.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.92f, 0.92f, 0.90f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
+                row.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.92f, 0.92f, 0.90f), null, 4));
 
                 var check = new Label { Text = "☐", Position = new(4f * UIScale, 3f * UIScale), Size = new(20f * UIScale, 24f * UIScale) };
                 check.AddThemeFontSizeOverride("font_size", 14);
-                check.AddThemeColorOverride("font_color", new Color(0, 0, 0));
+                check.AddThemeColorOverride("font_color", Theme.TextPrimary);
                 row.AddChild(check);
 
                 string desc = $"{t.Name} ({t.Members.Count}人)" + (t.Captain != null ? $" 队长:{Loc.DisplayName(t.Captain.Name)}" : "");
                 if (!canRes) desc += $" [{Loc.Tr("tech.skill_insufficient")}]";
                 var nameLbl = new Label { Text = desc, Position = new(28f * UIScale, 3f * UIScale), Size = new(pw - 80f * UIScale, 24f * UIScale) };
                 nameLbl.AddThemeFontSizeOverride("font_size", 12);
-                nameLbl.AddThemeColorOverride("font_color", new Color(0, 0, 0));
-                if (!canRes) nameLbl.AddThemeColorOverride("font_color", new Color(0.4f, 0.4f, 0.4f));
+                nameLbl.AddThemeColorOverride("font_color", canRes ? Theme.TextPrimary : Theme.TextDisabled);
                 row.AddChild(nameLbl);
 
                 row.MouseFilter = Control.MouseFilterEnum.Stop;
@@ -2829,8 +2388,7 @@ public partial class GameManager : Node3D
             }
 
             float btnY = ph - 36f * UIScale;
-            var startBtn = new Button { Text = Loc.Tr("ui.research_btn"), Position = new(8f * UIScale, btnY), Size = new(pw / 2 - 12f * UIScale, 28f * UIScale) };
-            startBtn.Pressed += () =>
+            var startBtn = Theme.CreateButton(Loc.Tr("ui.research_btn"), () =>
             {
                 int started = 0;
                 for (int i = 0; i < pickTeams.Count; i++)
@@ -2838,35 +2396,24 @@ public partial class GameManager : Node3D
                         started++;
                 overlay.QueueFree();
                 CloseAll(); ShowTechPanel();
-                if (started > 0) ShowToast(Loc.Tr("ui.research_btn"), $"{started} {Loc.Tr("tech.team_assigned")}", new Color(0.3f, 0.8f, 0.5f));
-            };
+                if (started > 0) ShowToast(Loc.Tr("ui.research_btn"), $"{started} {Loc.Tr("tech.team_assigned")}", Theme.Success);
+            });
+            startBtn.Position = new(8f * UIScale, btnY);
+            startBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
             panel.AddChild(startBtn);
-            var cancelBtn = new Button { Text = Loc.Tr("ui.cancel"), Position = new(pw / 2 + 4f * UIScale, btnY), Size = new(pw / 2 - 12f * UIScale, 28f * UIScale) };
-            cancelBtn.Pressed += () => overlay.QueueFree();
+            var cancelBtn = Theme.CreateButton(Loc.Tr("ui.cancel"), () => overlay.QueueFree());
+            cancelBtn.Position = new(pw / 2 + 4f * UIScale, btnY);
+            cancelBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
             panel.AddChild(cancelBtn);
 
             _uiLayer.AddChild(overlay);
         });
         if (!hasIdle) btn.Disabled = true;
-        btn.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
         var btnRow = LUI.HBox(); btnRow.Add(new Control(), 1); btnRow.Add(btn);
         ll.Add(btnRow);
 
-        // 悬停高亮
-        var normalStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.6f),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            BorderColor = new Color(accentColor.R, accentColor.G, accentColor.B, 0.25f),
-            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
-        };
-        var hoverStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.90f, 0.93f, 0.92f, 0.7f),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            BorderColor = new Color(accentColor.R, accentColor.G, accentColor.B, 0.5f),
-            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
-        };
+        var normalStyle = Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.65f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.25f), 8, 1);
+        var hoverStyle = Theme.Panel(new Color(0.90f, 0.93f, 0.92f, 0.7f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.5f), 8, 1);
         card.MouseEntered += () => card.AddThemeStyleboxOverride("panel", hoverStyle);
         card.MouseExited += () => card.AddThemeStyleboxOverride("panel", normalStyle);
 
@@ -2877,7 +2424,7 @@ public partial class GameManager : Node3D
     public void ShowEngineIterationPopup(TechInfo tech, TechManager techMgr)
     {
         CloseAll();
-        Paused = true;
+
 
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
@@ -2914,7 +2461,7 @@ public partial class GameManager : Node3D
             var debtMgr = GetNode<TechDebtManager>("TechDebtManager");
             if (debtMgr != null) debtMgr.CheckThresholds();
             PopTopPanel();
-            Paused = false;
+
         };
         _openPanel.AddChild(addBtn);
 
@@ -2926,7 +2473,7 @@ public partial class GameManager : Node3D
             var debtMgr = GetNode<TechDebtManager>("TechDebtManager");
             if (debtMgr != null) debtMgr.CheckThresholds();
             PopTopPanel();
-            Paused = false;
+
         };
         _openPanel.AddChild(refactorBtn);
     }
@@ -2976,14 +2523,19 @@ public partial class GameManager : Node3D
 
     private Panel _toastPanel;
     private Panel _noticePanel;                      // 右下角非阻塞通知
-    private bool _wasPausedBeforePopup; // 弹窗前是否已暂停（用户手动暂停）
-    private int _popupDepth;            // 弹窗嵌套深度，深度归零才恢复暂停
 
-    /// <summary>右下角非阻塞通知 — 不暂停游戏，自动消失</summary>
+    private readonly Queue<(string title, string message, Color color)> _noticeQueue = new();
+
+    // The duration argument is retained for existing callers. Notices stay until acknowledged.
     public void ShowToast(string title, string message, Color titleColor, float duration = 6f)
     {
         if (_uiLayer == null) return;
-        _noticePanel?.QueueFree();
+        EnsureStudioClockBar();
+        if (_noticePanel != null)
+        {
+            _noticeQueue.Enqueue((title, message, titleColor));
+            return;
+        }
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
 
@@ -3001,16 +2553,16 @@ public partial class GameManager : Node3D
         float ph = pad + titleH + gapT + displayMsgH + pad;
         ph = Mathf.Max(ph, S(100));
 
-        _noticePanel = new Panel { Position = new(vp.X - pw - S(16), vp.Y - ph - S(60)), Size = new(pw, ph) };
-        _noticePanel.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _noticePanel = new Panel { Name = "Notice" };
+        _studioOverlay.AddChild(_noticePanel);
+        _noticePanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        _noticePanel.OffsetRight = -S(16);
+        _noticePanel.OffsetLeft = -pw - S(16);
+        _noticePanel.OffsetBottom = -S(60);
+        _noticePanel.OffsetTop = -ph - S(60);
+        _noticePanel.MouseFilter = Control.MouseFilterEnum.Stop;
         _noticePanel.ClipContents = true;
-        _noticePanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.92f),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            BorderColor = new Color(titleColor.R, titleColor.G, titleColor.B, 0.4f),
-            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
-        });
+        _noticePanel.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.95f), new Color(titleColor.R, titleColor.G, titleColor.B, 0.4f), 8, 1, 3));
 
         float topY = pad;
         var tl = new Label { Text = title, Position = new(pad, topY), Size = new(contentW, titleH) };
@@ -3020,29 +2572,44 @@ public partial class GameManager : Node3D
 
         var ml = new Label { Text = message, Position = new(pad, topY + titleH + gapT), Size = new(contentW, displayMsgH) };
         ml.AddThemeFontSizeOverride("font_size", msgFont);
-        ml.AddThemeColorOverride("font_color", new Color(0.2f, 0.22f, 0.25f));
+        ml.AddThemeColorOverride("font_color", Theme.TextPrimary);
         ml.AutowrapMode = TextServer.AutowrapMode.Word;
         ml.ClipContents = true;
         _noticePanel.AddChild(ml);
 
-        _uiLayer.AddChild(_noticePanel);
+        var notice = _noticePanel;
+        var dismiss = new Button { Name = "Dismiss", Flat = true, FocusMode = Control.FocusModeEnum.None,
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = Loc.CurrentLang == 0 ? "单击关闭" : "Click to dismiss" };
+        foreach (var state in new[] { "normal", "hover", "pressed", "focus" })
+            dismiss.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+        notice.AddChild(dismiss);
+        dismiss.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        dismiss.Pressed += () =>
+        {
+            if (_noticePanel != notice) return;
+            _noticePanel = null;
+            notice.Hide();
+            notice.QueueFree();
+            if (_noticeQueue.TryDequeue(out var next)) ShowToast(next.title, next.message, next.color);
+        };
 
         // ── 滑入动画 ──
         _noticePanel.Modulate = new Color(1, 1, 1, 0);
         var startX = _noticePanel.Position.X + S(30);
         var targetX = _noticePanel.Position.X;
         _noticePanel.Position = new(startX, _noticePanel.Position.Y);
-        var tween = GetTree().CreateTween();
+        var tween = notice.CreateTween();
         tween.TweenProperty(_noticePanel, "modulate", new Color(1, 1, 1, 1), 0.25f);
         tween.Parallel().TweenProperty(_noticePanel, "position:x", targetX, 0.25f);
 
-        GetTree().CreateTimer(duration).Timeout += () =>
-        {
-            if (_noticePanel == null) return;
-            var fadeOut = GetTree().CreateTween();
-            fadeOut.TweenProperty(_noticePanel, "modulate", new Color(1, 1, 1, 0), 0.3f);
-            fadeOut.TweenCallback(Callable.From(() => { _noticePanel?.QueueFree(); _noticePanel = null; }));
-        };
+    }
+
+    private bool DismissEventPopup(Panel popup)
+    {
+        if (_toastPanel != popup) return false;
+        _toastPanel = null;
+        popup.QueueFree();
+        return true;
     }
 
     private struct QueuedPopup { public string title, msg, optA, optB, optC; public Color color; public Action onA, onB, onC; public bool isChoice, isTriChoice; }
@@ -3059,36 +2626,11 @@ public partial class GameManager : Node3D
             ShowPopup(q.title, q.msg, q.color);
     }
 
-    private void ShowWelcomePopup()
-    {
-        if (_uiLayer == null) return;
-        var vp = GetViewport().GetVisibleRect().Size;
-        float pw = 440, ph = 200;
-        var bg = new ColorRect { Color = new Color(0, 0, 0, 0.5f), MouseFilter = Control.MouseFilterEnum.Stop };
-        bg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var panel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f), CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10, CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10 });
-        var titleLbl = new Label { Text = Loc.Tr("tutorial.welcome_title"), Position = new(16, 12), Size = new(pw - 32, 28) };
-        titleLbl.AddThemeFontSizeOverride("font_size", 18); titleLbl.AddThemeColorOverride("font_color", new Color(0.3f, 0.8f, 0.5f));
-        panel.AddChild(titleLbl);
-        var desc = new RichTextLabel { Text = Loc.Tr("tutorial.welcome_desc"), Position = new(16, 48), Size = new(pw - 32, 100), BbcodeEnabled = false, FitContent = true };
-        desc.AddThemeFontSizeOverride("font_size", 13);
-        desc.AddThemeColorOverride("default_color", new Color(0.10f, 0.14f, 0.22f));
-        panel.AddChild(desc);
-        var okBtn = new Button { Text = Loc.Tr("ui.got_it"), Position = new(pw / 2 - 50, 156), Size = new(100, 30) };
-        okBtn.Pressed += () => { bg.QueueFree(); };
-        panel.AddChild(okBtn);
-        bg.AddChild(panel);
-        _uiLayer.AddChild(bg);
-    }
-
     public void ShowPopup(string title, string message, Color titleColor)
     {
         if (_uiLayer == null) return;
         if (_toastPanel != null) { _popupQueue.Enqueue(new QueuedPopup { title = title, msg = message, color = titleColor, isChoice = false }); return; }
-        _popupDepth++;
-        if (_popupDepth == 1) _wasPausedBeforePopup = Paused;
-        Paused = true;
+
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
 
@@ -3105,15 +2647,9 @@ public partial class GameManager : Node3D
         float ph = pad + titleH + gapT + msgH + gapM + btnH + pad;
         ph = Mathf.Min(ph, vp.Y * 0.82f);
 
-        _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
+        var popup = _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
         _toastPanel.MouseFilter = Control.MouseFilterEnum.Stop;
-        _toastPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(titleColor.R, titleColor.G, titleColor.B, 0.6f),
-            CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10, CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10
-        });
+        _toastPanel.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.97f), new Color(titleColor.R, titleColor.G, titleColor.B, 0.5f), 12, 2, 6));
 
         // 标题
         var tl = new Label { Text = title, Position = new(pad, pad), Size = new(contentW, titleH) };
@@ -3125,15 +2661,16 @@ public partial class GameManager : Node3D
         float msgY = pad + titleH + gapT;
         var ml = new Label { Text = message, Position = new(pad, msgY), Size = new(msgW, msgH) };
         ml.AddThemeFontSizeOverride("font_size", msgFont);
-        ml.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
+        ml.AddThemeColorOverride("font_color", Theme.TextPrimary);
         ml.AutowrapMode = TextServer.AutowrapMode.Arbitrary;
         _toastPanel.AddChild(ml);
 
         // 确定按钮
         float btnY = msgY + msgH + gapM;
-        var ok = new Button { Text = Loc.Tr("ui.got_it"), Position = new(pw / 2 - S(50), btnY), Size = new(S(100), btnH) };
+        var ok = Theme.CreateButton(Loc.Tr("ui.got_it"), () => { if (!DismissEventPopup(popup)) return; ShowNextQueuedPopup(); });
+        ok.Position = new(pw / 2 - S(50), btnY);
+        ok.Size = new(S(100), btnH);
         ok.AddThemeFontSizeOverride("font_size", 14);
-        ok.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; ShowNextQueuedPopup(); };
         _toastPanel.AddChild(ok);
 
         _uiLayer.AddChild(_toastPanel);
@@ -3213,9 +2750,7 @@ public partial class GameManager : Node3D
     {
         if (_uiLayer == null) return;
         if (_toastPanel != null) { _popupQueue.Enqueue(new QueuedPopup { title = title, msg = message, color = titleColor, optA = optA, optB = optB, onA = onA, onB = onB, isChoice = true }); return; }
-        _popupDepth++;
-        if (_popupDepth == 1) _wasPausedBeforePopup = Paused;
-        Paused = true;
+
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
         var font = ThemeDB.FallbackFont;
@@ -3243,7 +2778,7 @@ public partial class GameManager : Node3D
         float ph = pad + titleH + gapT + msgH + gapM + btnAreaH + pad;
         ph = Mathf.Min(ph, vp.Y * 0.82f);
 
-        _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
+        var popup = _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
         _toastPanel.MouseFilter = Control.MouseFilterEnum.Stop;
         _toastPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
@@ -3271,12 +2806,12 @@ public partial class GameManager : Node3D
             // 纵向排列：各占满宽
             var btnA = new Button { Text = optA, Position = new(pad, btnY), Size = new(contentW, btnH) };
             btnA.AddThemeFontSizeOverride("font_size", btnFont);
-            btnA.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; ShowNextQueuedPopup(); onA?.Invoke(); };
+            btnA.Pressed += () => { if (!DismissEventPopup(popup)) return; ShowNextQueuedPopup(); onA?.Invoke(); };
             _toastPanel.AddChild(btnA);
 
             var btnB = new Button { Text = optB, Position = new(pad, btnY + btnH + btnGap), Size = new(contentW, btnH) };
             btnB.AddThemeFontSizeOverride("font_size", btnFont);
-            btnB.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; ShowNextQueuedPopup(); onB?.Invoke(); };
+            btnB.Pressed += () => { if (!DismissEventPopup(popup)) return; ShowNextQueuedPopup(); onB?.Invoke(); };
             _toastPanel.AddChild(btnB);
         }
         else
@@ -3285,12 +2820,12 @@ public partial class GameManager : Node3D
             float btnW = halfW;
             var btnA = new Button { Text = optA, Position = new(pad, btnY), Size = new(btnW, btnH) };
             btnA.AddThemeFontSizeOverride("font_size", btnFont);
-            btnA.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; ShowNextQueuedPopup(); onA?.Invoke(); };
+            btnA.Pressed += () => { if (!DismissEventPopup(popup)) return; ShowNextQueuedPopup(); onA?.Invoke(); };
             _toastPanel.AddChild(btnA);
 
             var btnB = new Button { Text = optB, Position = new(pad + btnW + S(12), btnY), Size = new(btnW, btnH) };
             btnB.AddThemeFontSizeOverride("font_size", btnFont);
-            btnB.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; ShowNextQueuedPopup(); onB?.Invoke(); };
+            btnB.Pressed += () => { if (!DismissEventPopup(popup)) return; ShowNextQueuedPopup(); onB?.Invoke(); };
             _toastPanel.AddChild(btnB);
         }
 
@@ -3310,9 +2845,7 @@ public partial class GameManager : Node3D
         if (_uiLayer == null) return;
         if (!GodotObject.IsInstanceValid(this)) return;
         if (_toastPanel != null) { _popupQueue.Enqueue(new QueuedPopup { title = title, msg = message, color = titleColor, optA = optA, optB = optB, optC = optC, onA = onA, onB = onB, onC = onC, isChoice = true, isTriChoice = true }); return; }
-        _popupDepth++;
-        _wasPausedBeforePopup = Paused;
-        Paused = true;
+
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
 
@@ -3330,7 +2863,7 @@ public partial class GameManager : Node3D
         float ph = pad + titleH + gapT + msgH + btnAreaH + pad;
         ph = Mathf.Min(ph, vp.Y * 0.82f);
 
-        _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
+        var popup = _toastPanel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
         _toastPanel.MouseFilter = Control.MouseFilterEnum.Stop;
         _toastPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
@@ -3355,17 +2888,17 @@ public partial class GameManager : Node3D
         float btnAreaY = msgY + msgH;
         var btnA = new Button { Text = optA, Position = new(pad, btnAreaY), Size = new(contentW, btnH) };
         btnA.AddThemeFontSizeOverride("font_size", 13);
-        btnA.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; onA?.Invoke(); ShowNextQueuedPopup(); };
+        btnA.Pressed += () => { if (!DismissEventPopup(popup)) return; onA?.Invoke(); ShowNextQueuedPopup(); };
         _toastPanel.AddChild(btnA);
 
         var btnB = new Button { Text = optB, Position = new(pad, btnAreaY + btnH + btnGap), Size = new(contentW, btnH) };
         btnB.AddThemeFontSizeOverride("font_size", 13);
-        btnB.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; onB?.Invoke(); ShowNextQueuedPopup(); };
+        btnB.Pressed += () => { if (!DismissEventPopup(popup)) return; onB?.Invoke(); ShowNextQueuedPopup(); };
         _toastPanel.AddChild(btnB);
 
         var btnC = new Button { Text = optC, Position = new(pad, btnAreaY + (btnH + btnGap) * 2), Size = new(contentW, btnH) };
         btnC.AddThemeFontSizeOverride("font_size", 13);
-        btnC.Pressed += () => { _toastPanel?.QueueFree(); _toastPanel = null; _popupDepth--; if (_popupDepth <= 0) Paused = _wasPausedBeforePopup; onC?.Invoke(); ShowNextQueuedPopup(); };
+        btnC.Pressed += () => { if (!DismissEventPopup(popup)) return; onC?.Invoke(); ShowNextQueuedPopup(); };
         _toastPanel.AddChild(btnC);
 
         _uiLayer.AddChild(_toastPanel);
@@ -4098,7 +3631,7 @@ public partial class GameManager : Node3D
                     else ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 30000), new Color(0.9f, 0.3f, 0.2f));
                     break;
                 case 5: // 解雇
-                    _empMgr.FireEmployee(emp);
+                    _empMgr.DismissEmployee(emp);
                     _roomMgr.RefreshEmployees();
                     _refreshEmployeeList?.Invoke();
                     ShowToast("已解雇", $"{Loc.DisplayName(emp.Name)} 已离开公司", new Color(0.8f, 0.2f, 0.2f));
@@ -4299,7 +3832,7 @@ public partial class GameManager : Node3D
                 case 3: // 解雇全部
                     foreach (var e in employees)
                     {
-                        _empMgr.FireEmployee(e);
+                        _empMgr.DismissEmployee(e);
                         _selectedEmployees.Remove(e.Id);
                     }
                     _roomMgr.RefreshEmployees();
@@ -4602,6 +4135,7 @@ public partial class GameManager : Node3D
                     e.TeamName = null;
                     _empMgr.Employees.Add(e);
                     _res.TotalEmployees = _empMgr.Employees.Count;
+                    _achMgr.OnEmployeeChanged(_res.TotalEmployees);
                     _recruitCandidates.Remove(e);
                     _selectedEmployees.Remove(e.Id);
                     _roomMgr.RefreshEmployees();
@@ -4841,6 +4375,7 @@ public partial class GameManager : Node3D
             var takeBtn = MkPButton(Loc.Tr("dev.take_contract"), 70, 24);
             var capTask = task;
             takeBtn.Pressed += () => {
+                if (capTask.Accepted || !OutsourceTaskPool.Contains(capTask)) return;
                 var tm = GetNode<TeamManager>("TeamManager");
                 var idle = tm.Teams.Where(t => t.Task == TeamTask.None && t.Members.Count > 0).ToList();
                 if (idle.Count == 0)
@@ -4880,10 +4415,12 @@ public partial class GameManager : Node3D
                 var startBtn = new Button { Text = Loc.Tr("dev.take_contract"), Position = new(8f * UIScale, btnY), Size = new(pw / 2 - 12f * UIScale, 28f * UIScale) };
                 startBtn.Pressed += () =>
                 {
+                    if (capTask.Accepted || !OutsourceTaskPool.Contains(capTask)) { overlay.QueueFree(); return; }
                     int assigned = 0;
                     for (int i = 0; i < idle.Count; i++)
                     {
-                        if (!sel[i]) continue;
+                        if (!sel[i] || idle[i].Task != TeamTask.None) continue;
+                        if (assigned == 0) OutsourceTaskPool.Remove(capTask);
                         var team = idle[i];
                         team.Task = TeamTask.Outsource;
                         team.CurrentContract = new OutsourceContract
@@ -4910,6 +4447,12 @@ public partial class GameManager : Node3D
                 _uiLayer.AddChild(overlay);
             };
             row.AddChild(takeBtn);
+                if (!task.Accepted)
+                {
+                    var reject = MkPButton(Loc.Tr("popup.reject"), 70, 24);
+                    reject.Pressed += () => { if (RejectOutsourceOffer(capTask)) ShowContractsPanel(); };
+                    row.AddChild(reject);
+                }
                 c.AddChild(row);
             }
         }
@@ -5132,7 +4675,8 @@ public partial class GameManager : Node3D
         {
             var devMgrForLoanMax = GetNode<GameDevManager>("GameDevManager");
             float repVal = devMgrForLoanMax?.PublisherReputation * 100f ?? 50f;
-            float maxLoan = Loan.GetMaxLoanAmount(_res.Money, _res.TotalRevenue, (int)repVal, devMgrForLoanMax?.IsListed ?? false);
+            float recentMonthlyRevenue = devMgrForLoanMax?.MonthlyProfitLog.TakeLast(12).Select(row => (float)row.revenue).DefaultIfEmpty(0).Average() ?? 0;
+            float maxLoan = Loan.GetMaxLoanAmount(_res.Money, recentMonthlyRevenue, (int)repVal, devMgrForLoanMax?.IsListed ?? false);
             c.AddChild(MkPLabel(Loc.TrF("loan.max_amount", maxLoan / 10000f), 12, new Color(0.7f, 0.7f, 0.7f)));
 
             var loanBtns = new HBoxContainer();
@@ -5173,20 +4717,20 @@ public partial class GameManager : Node3D
             14, info.Color));
 
         if (_serverMgr.HasNoServer)
-            c.AddChild(MkPLabel(Loc.Tr("server.no_server_warn"), 13, new Color(0.9f, 0.3f, 0.2f)));
+            c.AddChild(MkPLabel(Loc.Tr("server.no_server_warn"), 13, Theme.Danger));
         else
             c.AddChild(MkPLabel(_serverMgr.GetOverloadHint(), 13,
-                _serverMgr.IsOverloaded ? new Color(0.95f, 0.45f, 0.15f) : new Color(0.3f, 0.8f, 0.3f)));
+                _serverMgr.IsOverloaded ? Theme.Warning : Theme.Success));
 
-        c.AddChild(MkPLabel("", 6, Colors.White));
+        c.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
 
         int demand = _serverMgr.CurrentDemand;
         c.AddChild(MkPLabel(
             $"{Loc.Tr("server.demand_label")}: {demand:N0} {Loc.Tr("server.concurrent_users")}  ({Loc.Tr("server.online_ratio")} {GetOnlineGameRatio() * 100:F0}%)",
-            13, new Color(0.5f, 0.7f, 0.9f)));
+            13, Theme.Info));
 
-        c.AddChild(MkPLabel("", 6, Colors.White));
-        c.AddChild(MkPLabel(Loc.Tr("server.upgrade_title"), 16, new Color(0.10f, 0.14f, 0.22f)));
+        c.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
+        c.AddChild(MkPLabel(Loc.Tr("server.upgrade_title"), 16, Theme.TextTitle));
 
         if (_serverMgr.CurrentTier.CanUpgrade())
         {
@@ -5204,7 +4748,7 @@ public partial class GameManager : Node3D
         }
         else
         {
-            c.AddChild(MkPLabel(Loc.Tr("server.max_tier"), 13, new Color(0.3f, 0.8f, 0.4f)));
+            c.AddChild(MkPLabel(Loc.Tr("server.max_tier"), 13, Theme.Success));
         }
 
         c.AddChild(MkPLabel("", 8, Colors.White));
@@ -6245,104 +5789,9 @@ public partial class GameManager : Node3D
 
     private int GetTotalEmployees() => _empMgr.Employees.Count;
 
-    public void MarkHUDDirty() { _hudNeedsFullRefresh = true; _predictionDirty = true; }
+    public void MarkHUDDirty() => _hudNeedsFullRefresh = true;
 
-    private void UpdateHUDTimeSensitive()
-    {
-        if (_res == null) return;
-        string t = $"{_res.Money:N0}";
-        if (_lastMoneyTxt != t) { _lastMoneyTxt = t; if (_moneyLabel != null) _moneyLabel.Text = t; }
-
-        bool ps = Paused;
-        if (_lastPaused != ps) { _lastPaused = ps; if (_pauseBtn != null) _pauseBtn.Text = ps ? "▶" : "⏸"; }
-
-        int spd = _gameSpeed;
-        if (_lastSpeed != spd) { _lastSpeed = spd; if (_speedOpt?.Selected != spd - 1) _speedOpt.Selected = spd - 1; }
-    }
-
-    private void UpdateHUDFull()
-    {
-        // 防御：服务未就绪时跳过
-        if (_empMgr == null || _roomMgr == null || _res == null) return;
-
-        string t;
-        t = $"{_res.Inspiration:F0}/{_res.MaxInspiration:F0}";
-        if (_lastInspTxt != t) { _lastInspTxt = t; _inspirationLabel.Text = t; }
-
-        // ── 债务警示灯 ──
-        float totalDebt = Services.TechDebtManager.ComputeTotalDebt();
-        string debtTxt = "";
-        Color debtColor = Colors.Transparent;
-        if (totalDebt > 80) { debtTxt = "🔴"; debtColor = new Color(0.95f, 0.2f, 0.2f); }
-        else if (totalDebt > 50) { debtTxt = "🟡"; debtColor = new Color(0.95f, 0.7f, 0.15f); }
-        else if (totalDebt > 25) { debtTxt = "⚪"; debtColor = new Color(0.6f, 0.6f, 0.5f); }
-        if (_lastDebtTxt != debtTxt) { _lastDebtTxt = debtTxt; _debtWarnLabel.Text = debtTxt; _debtWarnLabel.SelfModulate = debtColor; }
-
-        // 历史最佳评审分
-        float bestHist = Services.GameDevManager.CompletedProjects.Count > 0 ? Services.GameDevManager.CompletedProjects.Max(p => p.FinalScore) : 0;
-        string bestText = bestHist > 0 ? $"🏆 {bestHist:F0}" : "";
-        if (_lastBestScore != bestText) { _lastBestScore = bestText; _bestScoreLabel.Text = bestText; }
-
-        t = Loc.TrF("fan.topbar", _fanMgr.TotalFans, _fanMgr.DiehardFans);
-        if (_lastFanTxt != t) { _lastFanTxt = t; _fanLabel.Text = t; }
-
-        t = Loc.TrF("date.year_month_fmt", 2025 + GameYear - 1, MonthInYear);
-        if (_lastDateTxt != t) { _lastDateTxt = t; _dateLabel.Text = t; }
-
-        t = Loc.TrF("emp.topbar", _empMgr.Employees.Count, _roomMgr.TotalCapacity);
-        if (_lastEmpTxt != t) { _lastEmpTxt = t; _empLabel.Text = t; }
-
-        float trust = _devMgr.PlayerTrust;
-        string trustTxt = trust >= 70 ? $"💚 {trust:F0}" : trust >= 40 ? $"💛 {trust:F0}" : $"❤️ {trust:F0}";
-        _trustLabel.Text = Loc.TrF("hud.trust", trustTxt);
-
-        // ── 经济周期指示器 ──
-        var ecoLabel = _uiLayer.GetNodeOrNull<Label>("EcoPhaseLabel");
-        if (ecoLabel != null && _longTermSys != null)
-        {
-            ecoLabel.Text = _longTermSys.CurrentPhase switch
-            {
-                EconomyPhase.Boom => "📈 繁荣",
-                EconomyPhase.Recession => "📉 衰退",
-                EconomyPhase.Depression => "🔻 萧条",
-                EconomyPhase.Recovery => "📊 复苏",
-                _ => ""
-            };
-        }
-    }
-
-    private void UpdatePredictionPanel()
-    {
-        if (_predictionLabel?.GetParent() == null) return;
-        var devTeam = _teamMgr.Teams.Find(t => t.CurrentProject != null);
-        if (devTeam == null || devTeam.CurrentProject == null)
-        {
-            _predictionLabel.GetParent<Panel>().Visible = false;
-            return;
-        }
-        var proj = devTeam.CurrentProject;
-        var parent = _predictionLabel.GetParent<Panel>();
-        parent.Visible = true;
-
-        if (proj.Phase == DevPhase.Polishing)
-        {
-            _predictionLabel.Text = Loc.TrF("pred.polish_fmt", proj.Name, proj.PolishMonths, proj.BugCount, proj.ScoreTierIcon + proj.ScoreTier, proj.BaseQualityScore);
-            _predictionLabel.AddThemeColorOverride("font_color", proj.BugCount < 5 ? new Color(0.3f, 1f, 0.4f) : new Color(0.9f, 0.5f, 0.1f));
-            return;
-        }
-
-        float remainingMonths = Mathf.Max(0, proj.EstimatedMonths - proj.MonthsSpent);
-        float estScore = proj.FinalScore > 0 ? proj.FinalScore : Mathf.Clamp((proj.GameplayScore + proj.GraphicsScore + proj.AudioScore + proj.StoryScore + proj.NetworkScore + proj.StabilityScore) / 6f * 0.85f - proj.BugCount * 0.3f, 10, 95);
-
-        string phase = proj.Phase.Name();
-
-        _predictionLabel.Text = Loc.TrF("pred.dev_fmt", proj.Name, phase, remainingMonths, proj.ScoreTierIcon + proj.ScoreTier, proj.BaseProgramScore, proj.BaseArtScore, proj.BugCount);
-        _predictionLabel.AddThemeColorOverride("font_color", estScore >= 80
-            ? new Color(0.2f, 0.7f, 0.3f)
-            : estScore >= 60 ? new Color(0.9f, 0.5f, 0.1f) : new Color(1f, 0.3f, 0.3f));
-    }
-
-    public void RefreshHUD() { _lastMoneyTxt = null; MarkHUDDirty(); }
+    public void RefreshHUD() => MarkHUDDirty();
 
     /// <summary>根据房子尺寸自动调整相机距离，保证覆盖整栋房子</summary>
     public void AdjustCameraToHouse(Vector3 houseSize)
@@ -6359,7 +5808,6 @@ public partial class GameManager : Node3D
     {
         if (_pausePanel != null) { ClosePauseMenu(); return; }
 
-        Paused = true;
         _soundMgr?.PlayMenuBgm();
         _pausePanel = new Panel();
         _pausePanel.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -6381,20 +5829,12 @@ public partial class GameManager : Node3D
         float px = (vp.X - pw) / 2, py = (vp.Y - ph) / 2;
         var card = new DragPanel { Position = new(px, py), Size = new(pw, ph) };
         card.SetScale(UIScale);
-        card.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2,
-            BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.6f),
-            CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12,
-            CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12
-        });
+        Theme.ApplyPanel(card, new Color(0.97f, 0.96f, 0.94f, 0.97f), new Color(0.3f, 0.5f, 0.8f, 0.5f), 12, 2, 6);
         _pausePanel.AddChild(card);
 
         var title = new Label { Text = Loc.Tr("proj.pause_title"), Position = new(S(24), S(20)), Size = new(pw - S(48), S(36)) };
         title.AddThemeFontSizeOverride("font_size", 26);
-        title.AddThemeColorOverride("font_color", new Color(0.15f, 0.4f, 0.7f));
+        title.AddThemeColorOverride("font_color", Theme.AccentDark);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         card.AddChild(title);
 
@@ -6405,7 +5845,7 @@ public partial class GameManager : Node3D
             Position = new(S(24), infoY), Size = new(pw - S(48), S(24))
         };
         info.AddThemeFontSizeOverride("font_size", 13);
-        info.AddThemeColorOverride("font_color", new Color(0.55f, 0.6f, 0.7f));
+        info.AddThemeColorOverride("font_color", Theme.TextSecondary);
         info.HorizontalAlignment = HorizontalAlignment.Center;
         card.AddChild(info);
 
@@ -6418,17 +5858,16 @@ public partial class GameManager : Node3D
         {
             int idx = i;
             float btnY = startY + (btnH + gap) * i;
-            var btn = new Button { Text = labels[i], Position = new(S(40), btnY), Size = new(btnW, btnH) };
+            var btn = Theme.CreateButton(labels[i], () => actions[idx]());
+            btn.Position = new(S(40), btnY);
+            btn.Size = new(btnW, btnH);
             btn.AddThemeFontSizeOverride("font_size", 17);
-            btn.Pressed += () => actions[idx]();
             card.AddChild(btn);
         }
 
         _uiLayer.AddChild(_pausePanel);
     }
 
-    private Panel _simplePausePanel;
-    private ColorRect _simplePauseOverlay;
 
     /// <summary>显示简单暂停指示（屏幕中间上方，白圆角底黑字）</summary>
     private CanvasLayer _logOverlay;
@@ -6470,72 +5909,23 @@ public partial class GameManager : Node3D
         panel.AddChild(close);
     }
 
-    private void ShowSimplePause()
-    {
-        if (_simplePausePanel != null) return;
-        var vp = GetViewport().GetVisibleRect().Size;
-        // 半透明遮罩
-        _simplePauseOverlay = new ColorRect
-        {
-            Position = Vector2.Zero,
-            Size = vp,
-            Color = new Color(0, 0, 0, 0.25f),
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _uiLayer.AddChild(_simplePauseOverlay);
-        float w = 200, h = 60;
-        _simplePausePanel = new Panel
-        {
-            Position = new((int)((vp.X - w) / 2), Math.Max(0, (int)(vp.Y * 0.25f - h / 2))),
-            Size = new(w, h)
-        };
-        _simplePausePanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(1, 1, 1, 0.95f),
-            CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12,
-            CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12
-        });
-        var label = new Label
-        {
-            Text = Loc.Tr("proj.pause_title"),
-            Position = new(0, 0), Size = new(w, h),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        label.AddThemeFontSizeOverride("font_size", 24);
-        label.AddThemeColorOverride("font_color", new Color(0, 0, 0));
-        _simplePausePanel.AddChild(label);
-        _simplePausePanel.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _uiLayer.AddChild(_simplePausePanel);
-    }
-
-    private void CloseSimplePause()
-    {
-        if (_simplePauseOverlay != null)
-        {
-            _simplePauseOverlay.QueueFree();
-            _simplePauseOverlay = null;
-        }
-        if (_simplePausePanel != null)
-        {
-            _simplePausePanel.QueueFree();
-            _simplePausePanel = null;
-        }
-    }
-
     private void ClosePauseMenu()
     {
         _pausePanel?.QueueFree();
         _pausePanel = null;
-        Paused = false;
+        _pauseOverlay = null;
+
         _soundMgr?.PlayGameBgm();
     }
+
+    private const string SprintPlanningGroup = "sprint_planning";
 
     /// <summary>显示冲刺规划面板</summary>
     private void ShowSprintPlanning(Team team)
     {
-        var proj = team.CurrentProject;
-        if (proj == null) return;
+        var proj = team?.CurrentProject;
+        if (team?.Task != TeamTask.DevelopGame || proj?.TryClaimDirection() != true) return;
+        proj.SprintPanelOpen = true;
 
         var vp = GetViewport().GetVisibleRect().Size;
         float S(float v) => v * UIScale;
@@ -6544,12 +5934,10 @@ public partial class GameManager : Node3D
             BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
             BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.5f), CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
             CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10 });
-        _uiLayer.AddChild(panel);
-        _openPanels.Push(panel);
-        _openPanel = panel;
-        IsAnyModalOpen = true;
-        _modalLock = 1;
-        panel.TreeExiting += () => { IsAnyModalOpen = false; _modalLock = 0; };
+        panel.AddToGroup(SprintPlanningGroup);
+        PushPanel(panel);
+        panel.TreeExiting += () => proj.SprintPanelOpen = false;
+        bool IsTop() => _openPanels.TryPeek(out var top) && top == panel && !panel.IsQueuedForDeletion();
 
         float y = 15;
         var titleL = new Label { Text = Loc.TrF("sprint.title", proj.Name), Position = new(S(20), y), Size = new(panel.Size.X - S(40), S(30)) };
@@ -6557,15 +5945,12 @@ public partial class GameManager : Node3D
         panel.AddChild(titleL); y += S(40);
 
         int available = _sprintSys.GetAvailablePoints(team);
-        var infoL = new Label { Text = Loc.TrF("sprint.points", available, Mathf.RoundToInt(proj.DevProgress * 100)), Position = new(S(20), y), Size = new(panel.Size.X - S(40), S(20)) };
+        string PointsText(int remaining) => Loc.TrF("sprint.points", $"{remaining}/{available}", Mathf.RoundToInt(proj.DevProgress * 100));
+        var infoL = new Label { Text = PointsText(available), Position = new(S(20), y), Size = new(panel.Size.X - S(40), S(20)) };
         infoL.AddThemeFontSizeOverride("font_size", 12); infoL.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
         panel.AddChild(infoL); y += S(26);
-        var remainL = new Label { Text = "", Position = new(S(20), y), Size = new(panel.Size.X - S(40), S(16)) };
-        remainL.AddThemeFontSizeOverride("font_size", 10); remainL.AddThemeColorOverride("font_color", new Color(0.6f, 0.6f, 0.6f));
-        panel.AddChild(remainL); y += S(20);
-
-        var selected = new List<SprintTask>();
-        int totalPts = 0;
+        var selected = new HashSet<SprintTask>();
+        var confirmBtn = new Button { Text = Loc.Tr("sprint.confirm"), Disabled = true, Position = new(S(20), panel.Size.Y - S(60)), Size = new(panel.Size.X - S(156), S(36)) };
         var listContainer = new VBoxContainer { Position = new(S(20), y), Size = new(panel.Size.X - S(40), panel.Size.Y - y - S(70)) };
         panel.AddChild(listContainer);
 
@@ -6590,38 +5975,35 @@ public partial class GameManager : Node3D
 
             cb.Toggled += (on) =>
             {
-                if (on && available - totalPts - task.StoryPoints < 0)
+                if (on)
                 {
-                    cb.ButtonPressed = false;
-                    return;
+                    if (selected.Add(task) && selected.Sum(t => t.StoryPoints) > available)
+                        selected.Remove(task);
                 }
-                if (on) { selected.Add(task); totalPts += task.StoryPoints; }
-                else { selected.Remove(task); totalPts -= task.StoryPoints; }
-                int remain = available - totalPts;
-                remainL.Text = remain >= 0 ? $"剩余 {remain}/{available} 点" : $"超出 {Math.Abs(remain)} 点！";
-                remainL.AddThemeColorOverride("font_color", remain >= 0 ? new Color(0.6f, 0.6f, 0.6f) : new Color(0.9f, 0.3f, 0.3f));
+                else selected.Remove(task);
+                cb.SetPressedNoSignal(selected.Contains(task));
+                infoL.Text = PointsText(available - selected.Sum(t => t.StoryPoints));
+                confirmBtn.Disabled = selected.Count == 0;
             };
             var taskVbox = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(0, 34) };
             taskVbox.AddThemeConstantOverride("separation", 2);
             taskVbox.AddChild(label);
             taskVbox.AddChild(descL);
-                        row.AddChild(cb); row.AddChild(taskVbox); row.AddChild(ptsL);
+            row.AddChild(cb); row.AddChild(taskVbox); row.AddChild(ptsL);
             taskList.AddChild(row);
-
-
         }
 
-        var confirmBtn = new Button { Text = Loc.Tr("sprint.confirm"), Position = new(S(20), panel.Size.Y - S(60)), Size = new(panel.Size.X - S(40), S(36)) };
         confirmBtn.AddThemeFontSizeOverride("font_size", 15);
         confirmBtn.Pressed += () =>
         {
-            if (selected.Count == 0) return;
-            _sprintSys.ExecuteSprint(team, selected);
-            panel.QueueFree();
+            if (!IsTop() || selected.Count == 0) return;
+            PopTopPanel();
+            _sprintSys.ConfirmPlan(team, proj, selected.ToList());
         };
         panel.AddChild(confirmBtn);
-
-
+        var closeBtn = new Button { Text = Loc.Tr("ui.close"), Position = new(panel.Size.X - S(128), panel.Size.Y - S(60)), Size = new(S(108), S(36)) };
+        closeBtn.Pressed += () => { if (IsTop()) PopTopPanel(); };
+        panel.AddChild(closeBtn);
     }
 
     private void CloseSaveLoad()
@@ -6703,21 +6085,20 @@ public partial class GameManager : Node3D
             rowLabel.VerticalAlignment = VerticalAlignment.Center;
             row.AddChild(rowLabel);
 
-            if (proj.Phase == DevPhase.Polishing)
+            if (GameDevManager.IsReleaseCandidate(proj))
             {
-                var releaseBtn = new Button { Text = Loc.Tr("proj.btn_release"), CustomMinimumSize = new(S(70), S(28)), Size = new(S(70), S(28)) };
+                var releaseBtn = new Button { Text = DeskText(GameDevManager.NeedsPlaytestReview(proj) ? "review" : "release"), CustomMinimumSize = new(S(70), S(28)), Size = new(S(70), S(28)) };
                 releaseBtn.AddThemeFontSizeOverride("font_size", 11);
                 releaseBtn.Pressed += () =>
                 {
                     CloseAll();
-                    var team = _teamMgr.Teams.Find(t => t.CurrentProject == proj);
-                    if (team != null) { _devMgr.ReleaseGame(team); }
-                    else { _devMgr.ReleaseGameDirect(proj); }
+                    _openDevPopup = new GameDevPopup(this);
+                    _openDevPopup.ShowProjectStatus(proj);
                 };
                 row.AddChild(releaseBtn);
 
                 // 延期按钮
-                if (proj.DelayCount < 3)
+                if (_devMgr.CanDelayRelease(proj))
                 {
                     var delayBtn = new Button { Text = Loc.Tr("proj.btn_delay"), CustomMinimumSize = new(S(70), S(28)), Size = new(S(70), S(28)) };
                     delayBtn.AddThemeFontSizeOverride("font_size", 11);
@@ -6725,15 +6106,13 @@ public partial class GameManager : Node3D
                     delayBtn.Pressed += () =>
                     {
                         CloseAll();
-                        string[] reasons = delayReasons;
                         var dialog = new AcceptDialog();
                         dialog.Title = Loc.Tr("proj.delay_title");
                         dialog.DialogText = Loc.TrF("proj.delay_desc", proj.Name) + "\n" + Loc.Tr("proj.delay_trust_warn");
                         dialog.AddCancelButton(Loc.Tr("dlg.cancel"));
                         dialog.Confirmed += () =>
                         {
-                            var team = _teamMgr.Teams.Find(t => t.CurrentProject == proj);
-                            if (team != null) _devMgr.DelayRelease(proj, 1, 0); // 默认延期1月+第一个理由
+                            _devMgr.DelayRelease(proj, 1, 0);
                         };
                         AddChild(dialog);
                         dialog.PopupCentered();
@@ -6760,7 +6139,7 @@ public partial class GameManager : Node3D
                 delBtn.AddThemeColorOverride("font_color", new Color(0.8f, 0.2f, 0.2f));
                 delBtn.Pressed += () =>
                 {
-                    _devMgr.Projects.Remove(proj);
+                    if (_devMgr.Projects.Remove(proj)) _achMgr.TrackDevelopment();
                     CloseAll();
                     ShowProjectPanel();
                 };
@@ -6813,7 +6192,7 @@ public partial class GameManager : Node3D
 
     private void BackToMainMenu()
     {
-        Paused = false;
+
         _pausePanel?.QueueFree();
         _saveLoadPanel?.QueueFree();
         GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
@@ -6848,30 +6227,20 @@ public partial class GameManager : Node3D
         float px = (vp.X - pw) / 2, py = (vp.Y - ph) / 2;
 
         var card = new Panel { Position = new(px, py), Size = new(pw, ph), MouseFilter = Control.MouseFilterEnum.Stop };
-        card.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = Colors.White,
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.6f),
-            CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10, CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10
-        });
+        Theme.ApplyPanel(card, Colors.White, new Color(0.3f, 0.5f, 0.8f, 0.5f), 10, 2, 4);
         hostPanel.AddChild(card);
 
         // 标题
         var tl = new Label { Text = Loc.Tr("set.title"), Position = new(S(20), S(12)), Size = new(pw - S(80), S(28)) };
         tl.AddThemeFontSizeOverride("font_size", 20);
-        tl.AddThemeColorOverride("font_color", new Color(0.15f, 0.4f, 0.7f));
+        tl.AddThemeColorOverride("font_color", Theme.AccentDark);
         card.AddChild(tl);
 
         // 关闭按钮（固定在底部中间）
         float bw = 120, bh = 34;
-        var closeBtn = new Button { Text = Loc.Tr("set.cancel"), Flat = true };
-        closeBtn.AddThemeFontSizeOverride("font_size", 13);
-        closeBtn.AddThemeColorOverride("font_color", Colors.Black);
-        closeBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.90f, 0.89f, 0.86f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.45f, 0.5f, 0.55f, 0.3f) });
+        var closeBtn = Theme.CreateButton(Loc.Tr("set.cancel"), () => { if (_pauseOverlay != null) _pauseOverlay.Visible = true; CloseSaveLoad(); });
         closeBtn.Size = new(bw, bh);
         closeBtn.Position = new((pw - bw) / 2, ph - bh - 12);
-        closeBtn.Pressed += () => { if (_pauseOverlay != null) _pauseOverlay.Visible = true; CloseSaveLoad(); };
         card.AddChild(closeBtn);
 
         // 可滚动内容区域
@@ -6891,9 +6260,7 @@ public partial class GameManager : Node3D
             var opt = new OptionButton();
             foreach (var n in names) opt.AddItem(n);
             opt.Selected = sel;
-            opt.AddThemeFontSizeOverride("font_size", 11);
-            opt.AddThemeColorOverride("font_color", Colors.White);
-            opt.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.15f, 0.18f, 0.22f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
+            Theme.StyleOptionButton(opt);
             return opt;
         }
         void AddRow(string label, Control widget)
@@ -6902,7 +6269,7 @@ public partial class GameManager : Node3D
             row.AddThemeConstantOverride("separation", 8);
             var lbl = new Label { Text = label, CustomMinimumSize = new(130, rowH), VerticalAlignment = VerticalAlignment.Center };
             lbl.AddThemeFontSizeOverride("font_size", 11);
-            lbl.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
+            lbl.AddThemeColorOverride("font_color", Theme.TextPrimary);
             row.AddChild(lbl);
             widget.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             widget.CustomMinimumSize = new(0, rowH);
@@ -6915,9 +6282,7 @@ public partial class GameManager : Node3D
             opt.AddItem(Loc.Tr("set.borderless"));
             opt.AddItem(Loc.Tr("set.fullscreen"));
             opt.Selected = GlobalSettings.DisplayMode;
-            opt.AddThemeFontSizeOverride("font_size", 11);
-            opt.AddThemeColorOverride("font_color", Colors.White);
-            opt.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.15f, 0.18f, 0.22f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
+            Theme.StyleOptionButton(opt);
             opt.ItemSelected += (long i) => { GlobalSettings.DisplayMode = (int)i; GlobalSettings.ApplyAll(); };
             AddRow(Loc.Tr("set.display"), opt);
             var hint = new Label { Text = Loc.Tr("set.display_hint"), CustomMinimumSize = new(0, 18) };
@@ -6958,8 +6323,8 @@ public partial class GameManager : Node3D
         //    AddRow(Loc.Tr("set.ui_scale"), opt);
         //}
         {
-            var opt = MkOpt(Loc.LangLabels, Loc.CurrentLang);
-            opt.ItemSelected += (long i) => { Loc.SetLang((int)i); GlobalSettings.Language = (int)i; GlobalSettings.Save(); GetTree().ReloadCurrentScene(); };
+            var opt = MkOpt(Loc.PreferenceLabels, Loc.PreferenceIndex);
+            opt.ItemSelected += i => Callable.From(() => ChangeDeskLanguage((int)i)).CallDeferred();
             AddRow(Loc.Tr("set.lang"), opt);
         }
         // 音效开关
@@ -7028,35 +6393,15 @@ public partial class GameManager : Node3D
             root.AddChild(new Label { Text = cs.label, CustomMinimumSize = new(0, 30) });
             try { cs.render.Call(root, rowH); } catch (Exception ex) { GD.PrintErr($"[ModSetting] {cs.id} render error: {ex.Message}"); }
         }
-        // 名称缩写
-        {
-            var chk = new CheckBox { Text = Loc.Tr("set.name_abbr"), ButtonPressed = GlobalSettings.ArabicNameAbbr };
-            chk.AddThemeFontSizeOverride("font_size", 11);
-            chk.AddThemeColorOverride("font_color", Colors.Black);
-            chk.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-            if (Loc.CurrentLang != 10) chk.Visible = false;
-            chk.Toggled += (b) => { GlobalSettings.ArabicNameAbbr = b; GlobalSettings.Save(); };
-            AddRow("", chk);
-        }
         // ── 键位映射 ──
         {
             var sep = new HSeparator { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(0, 6) };
             root.AddChild(sep);
-            var kbTitle = new Label { Text = "⌨️ 键位映射", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var kbTitle = new Label { Text = DeskText("controls"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             kbTitle.AddThemeFontSizeOverride("font_size", 14);
             kbTitle.AddThemeColorOverride("font_color", new Color(0.15f, 0.4f, 0.7f));
             root.AddChild(kbTitle);
-            string[] keys = {
-                "Space — 暂停/继续",
-                "1~8 — 速度切换",
-                "W/A/S/D — 平移3D视角",
-                "鼠标右键拖拽 — 旋转视角",
-                "滚轮 — 缩放视角",
-                "C — 卡牌商店",
-                "F1 — 游戏百科",
-                "F2 — 成就馆",
-                "Esc — 关闭面板/暂停菜单",
-            };
+            var keys = DeskText("controls_list").Split('|');
             foreach (var k in keys)
             {
                 var lbl = new Label { Text = k, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -7073,12 +6418,7 @@ public partial class GameManager : Node3D
         GetTree().Quit();
     }
 
-    private void RebuildHUDTabs()
-    {
-        string[] tabs = { Loc.Tr("ui.project"), Loc.Tr("ui.tech"), Loc.Tr("ui.team"), Loc.Tr("ui.engine"), Loc.Tr("ui.room"), Loc.Tr("ui.finance"), Loc.Tr("ui.company"), Loc.Tr("ui.server") };
-        for (int i = 0; i < _tabButtons.Count && i < tabs.Length; i++)
-            _tabButtons[i].Text = tabs[i];
-    }
+    private void RebuildHUDTabs() => MarkHUDDirty();
 
     // ── 存档面板 ──
 
@@ -7136,19 +6476,16 @@ public partial class GameManager : Node3D
             autoLbl.AddThemeColorOverride("font_color", new Color(0.3f, 0.7f, 1.0f));
             autoLbl.ClipText = true;
             card.AddChild(autoLbl);
-            string autoMeta = GetSlotMeta(0);
+            string autoPath = GlobalSettings.GetAutoSavePath();
+            bool canLoad = SaveFileIO.TryGetSummary(autoPath, out string autoMeta);
             var autoMetaLbl = new Label { Text = autoMeta, Position = new(S(130), ry + S(10)), Size = new(S(260), S(24)) };
             autoMetaLbl.AddThemeFontSizeOverride("font_size", 11);
             autoMetaLbl.AddThemeColorOverride("font_color", string.IsNullOrEmpty(autoMeta) ? new Color(0.6f, 0.58f, 0.55f) : new Color(0.25f, 0.28f, 0.32f));
             card.AddChild(autoMetaLbl);
             var autoBtn = new Button { Text = isSave ? Loc.Tr("ui.save_btn") : Loc.Tr("ui.load_btn"), Position = new(pw - S(110), ry + S(6)), Size = new(S(90), rowH - S(12)) };
             autoBtn.AddThemeFontSizeOverride("font_size", 12);
-            autoBtn.Pressed += () =>
-            {
-                if (isSave) SaveGame(GlobalSettings.GetAutoSavePath());
-                else { FounderOverlayCleanup(); ClosePauseMenu(); CloseSaveLoad(); LoadGame(GlobalSettings.GetAutoSavePath()); ClearHUD(); Callable.From(() => { BuildHUD(); Paused = false; }).CallDeferred(); }
-                if (isSave) CloseSaveLoad();
-            };
+            autoBtn.Disabled = !isSave && !canLoad;
+            autoBtn.Pressed += () => UseSaveSlot(autoPath, isSave, autoMetaLbl);
             card.AddChild(autoBtn);
             startY += rowH;
         }
@@ -7181,7 +6518,8 @@ public partial class GameManager : Node3D
             card.AddChild(renameBtn);
 
             // 元信息（放在重命名按钮右侧）
-            string meta = GetSlotMeta(slot);
+            string path = isSave ? GlobalSettings.GetSlotPath(slot) : GlobalSettings.GetSlotReadPath(slot);
+            bool canLoad = SaveFileIO.TryGetSummary(GlobalSettings.GetSlotReadPath(slot), out string meta);
             var metaLbl = new Label { Text = meta, Position = new(S(140), ry + S(10)), Size = new(S(240), S(24)) };
             metaLbl.AddThemeFontSizeOverride("font_size", 11);
             metaLbl.AddThemeColorOverride("font_color", string.IsNullOrEmpty(meta) ? new Color(0.6f, 0.58f, 0.55f) : new Color(0.25f, 0.28f, 0.32f));
@@ -7195,21 +6533,28 @@ public partial class GameManager : Node3D
                 Position = new(pw - S(110), ry + S(6)), Size = new(S(90), rowH - S(12))
             };
             actBtn.AddThemeFontSizeOverride("font_size", 12);
-            int captured = slot;
-            actBtn.Pressed += () =>
-            {
-                int oldSlot = GlobalSettings.SaveSlot;
-                GlobalSettings.SaveSlot = captured;
-                if (isSave) SaveGame();
-                else { FounderOverlayCleanup(); ClosePauseMenu(); CloseSaveLoad(); LoadGame(); ClearHUD(); Callable.From(() => { BuildHUD(); Paused = false; }).CallDeferred(); }
-                GlobalSettings.SaveSlot = oldSlot;
-                if (isSave) CloseSaveLoad();
-            };
+            actBtn.Disabled = !isSave && !canLoad;
+            actBtn.Pressed += () => UseSaveSlot(path, isSave, metaLbl);
             card.AddChild(actBtn);
         }
 
         _uiLayer.AddChild(panel);
         return panel;
+    }
+
+    private void UseSaveSlot(string path, bool isSave, Label status)
+    {
+        if (isSave ? !SaveGame(path) : !LoadGame(path))
+        {
+            status.Text = Loc.Tr(isSave ? "save.write_failed" : "save.load_failed");
+            return;
+        }
+        CloseSaveLoad();
+        if (isSave) return;
+        FounderOverlayCleanup();
+        ClosePauseMenu();
+        ClearHUD();
+        Callable.From(BuildHUD).CallDeferred();
     }
 
     /// <summary>载入存档前清理创始人画面</summary>
@@ -7222,14 +6567,21 @@ public partial class GameManager : Node3D
     /// <summary>读档前清理旧 HUD，重置弹窗锁，避免控件叠加</summary>
     private void ClearHUD()
     {
+        _gameOver = false;
+        _noticeQueue.Clear();
+        _noticePanel?.QueueFree();
+        _noticePanel = null;
+        _popupQueue.Clear();
+        _toastPanel?.QueueFree();
+        _toastPanel = null;
+        CardUI.ResetDrawer();
         _modalLock = 0;
         _moneyLabel = null; _inspirationLabel = null; _fanLabel = null;
         _debtWarnLabel = null; _dateLabel = null; _empLabel = null;
-        _trustLabel = null; _bestScoreLabel = null; _pauseBtn = null;
-        _speedOpt = null; _bottomNav = null; _revHoverLabel = null;
-        _hoverTooltipLabel = null; _hoverTooltipPanel = null;
-        _tooltipPanel = null; _predictionLabel = null;
-        _simplePausePanel = null;
+        _trustLabel = null; _bestScoreLabel = null;
+        _newsTickerLabel = null; _desk = null;
+        _focusProject = null; _lastNewsIdx = -1; _newsScrollTimer = 0;
+        _tooltipPanel = null;
         // 清除 _uiLayer 所有非弹窗控件（读档前弹窗已全部关闭）
         for (int i = _uiLayer.GetChildCount() - 1; i >= 0; i--)
         {
@@ -7241,30 +6593,9 @@ public partial class GameManager : Node3D
     /// <summary>读取存档位元信息（不加载） slot=0 表示自动存档</summary>
     private string GetSlotMeta(int slot)
     {
-        string path = slot == 0 ? GlobalSettings.GetAutoSavePath() : GlobalSettings.GetSlotPath(slot);
-        if (!FileAccess.FileExists(path)) return "";
-        try
-        {
-            string json;
-            using (var f = FileAccess.Open(path, FileAccess.ModeFlags.Read))
-            { if (f == null) return ""; json = f.GetAsText(); }
-            using var doc = JsonDocument.Parse(json);
-            var r = doc.RootElement;
-            if (r.TryGetProperty("meta", out var meta))
-            {
-                int month = meta.GetProperty("Month").GetInt32();
-                float money = meta.GetProperty("Money").GetSingle();
-                float debt = meta.GetProperty("TechDebt").GetSingle();
-                int y = month / 12, m = month % 12 + 1;
-                return Loc.TrF("save.entry_fmt", y, m, money, debt);
-            }
-            int mo = r.GetProperty("Month").GetInt32();
-            float mn = r.GetProperty("Money").GetSingle();
-            float db = r.GetProperty("TechDebt").GetSingle();
-            int yy = mo / 12, mm = mo % 12 + 1;
-            return Loc.TrF("save.entry_fmt", yy, mm, mn, db);
-        }
-        catch { return Loc.Tr("save.corrupt"); }
+        string path = slot == 0 ? GlobalSettings.GetAutoSavePath() : GlobalSettings.GetSlotReadPath(slot);
+        SaveFileIO.TryGetSummary(path, out string summary);
+        return summary;
     }
 
     /// <summary>弹窗重命名存档位</summary>
@@ -7306,22 +6637,36 @@ public partial class GameManager : Node3D
         _uiLayer.AddChild(dlg);
     }
 
-    private void SaveGame() => SaveGame(SavePath);
-    private void SaveGame(string path)
+    private bool SaveGame() => SaveGame(SavePath);
+    private bool SaveGame(string path)
     {
-        ModAPI.FireHooks(ModAPI.GameHook.OnSaveGame);
-        string json = BuildSaveJson();
-        GD.Print($"[SAVE] Writing {json.Length} bytes to {path}... first 100 chars: {json.Substring(0, Math.Min(100, json.Length))}");
-        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Write);
-        if (f != null) { f.StoreString(json); GD.Print("[SAVE] OK"); }
-        else GD.PrintErr($"[SAVE] FAILED - cannot open {path}");
+        try
+        {
+            ModAPI.FireHooks(ModAPI.GameHook.OnSaveGame);
+            SaveFileIO.WriteAtomic(path, BuildSaveJson());
+            GD.Print($"[SAVE] OK: {path}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[SAVE] {path}: {ex.Message}");
+            return false;
+        }
     }
 
     private string BuildSaveJson()
     {
-        // 强制不变文化确保浮点数序列化为小数点，不随系统语言变逗号
-        var oldCulture = System.Threading.Thread.CurrentThread.CurrentCulture;
-        System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+            return BuildSaveJsonCore();
+        }
+        finally { System.Globalization.CultureInfo.CurrentCulture = previous; }
+    }
+
+    private string BuildSaveJsonCore()
+    {
         var sb = new System.Text.StringBuilder();
         sb.Append("{");
 
@@ -7331,8 +6676,10 @@ public partial class GameManager : Node3D
         // meta
         sb.Append("\"meta\":{");
         float curDebt = GetNode<TechDebtManager>("TechDebtManager")?.ComputeTotalDebt() ?? 0;
-        sb.Append($"\"Month\":{GameMonth},\"Money\":{_res.Money},\"Inspiration\":{_res.Inspiration},\"TechDebt\":{curDebt}");
+        sb.Append($"\"Month\":{GameMonth},\"MonthProgress\":{MonthProgress:R},\"Money\":{_res.Money},\"Inspiration\":{_res.Inspiration},\"TechDebt\":{curDebt}");
         sb.Append("},");
+
+        sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
 
         // tutorial
         sb.Append("\"tutorial\":{");
@@ -7358,6 +6705,12 @@ public partial class GameManager : Node3D
         sb.Append(string.Join(",", _roomMgr.PurchasedBonusRooms.Select(b => $"{(int)b}")));
         sb.Append("]},");
 
+        sb.Append("\"consoleCycle\":").Append(JsonSerializer.Serialize(new {
+            currentGen = _currentConsoleGen, nextGen = _nextConsoleGen, cost = _consoleKitCost,
+            currentKit = _hasDevKitCurrent, nextKit = _hasDevKitNext,
+            monthsLeft = _monthsUntilNextConsole, switchMonth = ConsoleSwitchMonth
+        })).Append(',');
+
         // server
         sb.Append("\"server\":{");
         sb.Append($"\"Tier\":{(int)_serverMgr.CurrentTier}");
@@ -7380,6 +6733,11 @@ public partial class GameManager : Node3D
         for (int i = 0; i < _devMgr.Projects.Count; i++)
         { if (i > 0) sb.Append(","); sb.Append(SerializeProj(_devMgr.Projects[i])); }
         sb.Append("],");
+
+        sb.Append("\"projectLinks\":").Append(JsonSerializer.Serialize(new {
+            completed = _devMgr.CompletedProjects.Select(p => _devMgr.Projects.IndexOf(p)),
+            parents = _devMgr.Projects.Select(p => _devMgr.CompletedProjects.IndexOf(p.BaseProject))
+        })).Append(',');
 
         // completed
         sb.Append("\"completed\":[");
@@ -7411,6 +6769,9 @@ public partial class GameManager : Node3D
         { if (i > 0) sb.Append(","); sb.Append(JsonStr(triggered[i])); }
         sb.Append("],");
 
+        sb.Append("\"achievements\":").Append(_achMgr.SerializeProgress()).Append(',');
+        sb.Append("\"liveOps\":").Append(_liveOpsSys.SerializeState()).Append(',');
+
         // founder
         sb.Append("\"founder\":{");
         sb.Append($"\"name\":{JsonStr(Founder.Name)},");
@@ -7422,7 +6783,7 @@ public partial class GameManager : Node3D
 
         // loan
         sb.Append("\"loan\":{");
-        sb.Append($"\"principal\":{Loan.Principal},\"rate\":{Loan.InterestRate},\"months\":{Loan.RemainingMonths},");
+        sb.Append($"\"outstandingPrincipal\":true,\"principal\":{Loan.Principal},\"rate\":{Loan.InterestRate},\"months\":{Loan.RemainingMonths},");
         sb.Append($"\"payment\":{Loan.MonthlyPayment},\"overdue\":{Loan.OverdueMonths}");
         sb.Append("},");
 
@@ -7451,7 +6812,6 @@ public partial class GameManager : Node3D
 
         sb.Append("}");
 
-        System.Threading.Thread.CurrentThread.CurrentCulture = oldCulture;
         return sb.ToString();
     }
 
@@ -7471,31 +6831,49 @@ public partial class GameManager : Node3D
         if (je.TryGetProperty(prop, out var val)) return val.GetString() ?? fallback;
         return fallback;
     }
-    private static string JsonStr(string s) => $"\"{s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n")}\"";
+    private static string JsonStr(string s) => JsonSerializer.Serialize(s ?? "");
     private static string JsonNum(float v) => v.ToString("F2");
 
-    private void LoadGame() => LoadGame(SavePath);
-    private void LoadGame(string path)
+    // Use the same project reader and finance DTO as the real load, on detached values.
+    // A malformed row must be rejected before a hook or live collection can be touched.
+    internal static void ValidateSavePayload(JsonElement root)
     {
-        GD.Print($"[LOAD] Reading from {path}");
-        if (!FileAccess.FileExists(path)) { GD.Print("[LOAD] File not found"); return; }
-
-        string json;
-        using (var f = FileAccess.Open(path, FileAccess.ModeFlags.Read))
+        static void CheckProject(JsonElement row)
         {
-            if (f == null) { GD.Print("[LOAD] Cannot open file"); return; }
-            json = f.GetAsText();
+            if (!row.TryGetProperty("name", out var name) || name.ValueKind != JsonValueKind.String)
+                throw new JsonException("Expected a project name");
+            if (!row.TryGetProperty("log", out var log) || log.ValueKind != JsonValueKind.Array)
+                throw new JsonException("Expected a project log");
+            DeserializeProj(row);
         }
-        if (string.IsNullOrEmpty(json)) { GD.Print("[LOAD] Empty file"); return; }
-        GD.Print($"[LOAD] Read {json.Length} bytes");
+        void CheckList(string key)
+        {
+            if (root.TryGetProperty(key, out var rows))
+                foreach (var row in rows.EnumerateArray()) CheckProject(row);
+        }
+        CheckList("projects");
+        CheckList("completed");
+        if (root.TryGetProperty("teams", out var teams))
+            foreach (var team in teams.EnumerateArray())
+                if (team.TryGetProperty("project", out var project) && project.ValueKind != JsonValueKind.Null)
+                    CheckProject(project);
+        if (root.TryGetProperty("studioFinance", out var finance)) finance.Deserialize<StudioFinance>();
+        if (root.TryGetProperty("fans", out var fans))
+        {
+            fans.GetProperty("Casual").GetInt32();
+            fans.GetProperty("Diehard").GetInt32();
+            fans.GetProperty("Cooldown").GetSingle();
+        }
+    }
 
-        ModAPI.FireHooks(ModAPI.GameHook.OnLoadGame);
-        using var doc = JsonDocument.Parse(json);
-        var d = doc.RootElement;
-        GD.Print("[LOAD] JSON parsed OK");
-
+    private bool LoadGame() => LoadGame(SavePath);
+    private bool LoadGame(string path)
+    {
         try
         {
+            using var doc = SaveFileIO.Read(path);
+            var d = SaveFileIO.LoadRoot(doc.RootElement);
+            ModAPI.FireHooks(ModAPI.GameHook.OnLoadGame);
             // schema version check for future compat
             int saveVersion = d.TryGetProperty("__version", out var verEl) ? verEl.GetInt32() : 1;
 
@@ -7503,6 +6881,7 @@ public partial class GameManager : Node3D
             if (d.TryGetProperty("meta", out var meta))
             {
                 GameMonth = TryGetPropInt(meta, "Month", 0);
+                MonthProgress = Mathf.Clamp(TryGetPropFloat(meta, "MonthProgress"), 0, MathF.BitDecrement(1));
                 _res.Money = TryGetPropFloat(meta, "Money", 500000);
                 _res.Inspiration = TryGetPropFloat(meta, "Inspiration", 30);
                 float techDebtVal = TryGetPropFloat(meta, "TechDebt", 0);
@@ -7537,6 +6916,15 @@ public partial class GameManager : Node3D
                 foreach (var b in room.GetProperty("BonusRooms").EnumerateArray())
                     _roomMgr.PurchasedBonusRooms.Add((BonusRoom)b.GetInt32());
             }
+            // Legacy saves never recorded a console transition or an advance kit purchase.
+            bool hasCycle = d.TryGetProperty("consoleCycle", out var cycle);
+            _currentConsoleGen = hasCycle ? cycle.GetProperty("currentGen").GetInt32() : 1;
+            _nextConsoleGen = hasCycle ? cycle.GetProperty("nextGen").GetInt32() : 2;
+            _consoleKitCost = hasCycle ? cycle.GetProperty("cost").GetInt32() : 8000;
+            _hasDevKitCurrent = !hasCycle || cycle.GetProperty("currentKit").GetBoolean();
+            _hasDevKitNext = hasCycle && cycle.GetProperty("nextKit").GetBoolean();
+            _monthsUntilNextConsole = hasCycle ? cycle.GetProperty("monthsLeft").GetInt32() : Math.Max(1, 72 - GameMonth);
+            ConsoleSwitchMonth = hasCycle ? cycle.GetProperty("switchMonth").GetInt32() : 0;
             // server
             if (d.TryGetProperty("server", out var server))
             {
@@ -7545,7 +6933,8 @@ public partial class GameManager : Node3D
             // employees
             _empMgr.Employees.Clear();
             var loadedEmpIds = new HashSet<int>();
-            if (d.TryGetProperty("employees", out var emps))
+            _loadedEmployeeRoster = d.TryGetProperty("employees", out var emps) && emps.ValueKind == JsonValueKind.Array;
+            if (_loadedEmployeeRoster)
                 foreach (var e in emps.EnumerateArray())
                 {
                     var emp = DeserializeEmp(e);
@@ -7563,6 +6952,10 @@ public partial class GameManager : Node3D
                 foreach (var p in comps.EnumerateArray())
                     _devMgr.CompletedProjects.Add(DeserializeProj(p));
 
+            if (d.TryGetProperty("projectLinks", out var projectLinks))
+                _devMgr.RestoreReleaseLinks(projectLinks);
+            RestoreStudioFinance(d);
+
             // teams (after employees)
             _teamMgr.Teams.Clear();
             if (d.TryGetProperty("teams", out var teams))
@@ -7577,13 +6970,14 @@ public partial class GameManager : Node3D
             Engines.Clear();
             if (d.TryGetProperty("engines", out var engArr))
                 foreach (var eng in engArr.EnumerateArray())
-                    Engines.Add(DeserializeEngine(eng));
+                    Engines.Add(DeserializeEngine(eng, Engines.Count == 0));
             if (Engines.Count == 0)
             {
                 // 兼容旧存档：从 techs 中读取引擎商业数据回填到默认引擎
                 var starter = new GameEngine
                 {
                     Name = Loc.Tr("devmenu.starter_engine"),
+                    IsStarterEngine = true,
                     AppliedTechs = _techMgr.ResearchedTech.Where(kv => kv.Value).Select(kv => kv.Key).ToList()
                 };
                 starter.UpdateCapabilities();
@@ -7598,6 +6992,16 @@ public partial class GameManager : Node3D
                 Engines.Add(starter);
             }
 
+            // Older saves recorded engine names, but not the version used at project creation.
+            foreach (var project in _devMgr.Projects.Concat(_devMgr.CompletedProjects)
+                .Concat(_teamMgr.Teams.Select(t => t.CurrentProject)).OfType<GameProject>())
+            {
+                if (project.UsedStarterEngine.HasValue) continue;
+                var matches = string.IsNullOrEmpty(project.EngineName) ? Engines
+                    : Engines.Where(e => e.Name == project.EngineName).ToList();
+                project.UsedStarterEngine = matches.Count == 1 && matches[0] is { IsStarterEngine: true, Generation: 1 };
+            }
+
             // competitors
             _competitor.Studios.Clear();
             if (d.TryGetProperty("competitors", out var comp))
@@ -7605,12 +7009,12 @@ public partial class GameManager : Node3D
                     _competitor.Studios.Add(DeserializeStudio(s));
 
             // triggered events
+            var events = new List<string>();
             if (d.TryGetProperty("triggeredEvents", out var trigArr))
-            {
-                var events = new List<string>();
                 foreach (var t in trigArr.EnumerateArray()) events.Add(t.GetString());
-                GetNode<StoryEvents>("StoryEvents").SetTriggeredEvents(events);
-            }
+            GetNode<StoryEvents>("StoryEvents").SetTriggeredEvents(events);
+            _achMgr.RestoreProgress(d);
+            _liveOpsSys.RestoreState(d, events.Contains("ddos"));
 
             // founder
             if (d.TryGetProperty("founder", out var founderEl))
@@ -7636,6 +7040,9 @@ public partial class GameManager : Node3D
                 Loan.RemainingMonths = TryGetPropInt(loanEl, "months", 0);
                 Loan.MonthlyPayment = TryGetPropFloat(loanEl, "payment", 0);
                 Loan.OverdueMonths = TryGetPropInt(loanEl, "overdue", 0);
+                // Older slots stored the original principal for all twelve installments.
+                if (!loanEl.TryGetProperty("outstandingPrincipal", out _))
+                    Loan.Principal *= Math.Clamp(Loan.RemainingMonths, 0, 12) / 12f;
             }
 
             // corporate actions
@@ -7677,9 +7084,15 @@ public partial class GameManager : Node3D
                 ModAPI.LoadSaveData(modDict);
             }
 
+            _achMgr.ReconcileReleasedHistory();
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
+            return true;
         }
-        catch (Exception ex) { GD.PrintErr($"LoadGame failed: {ex.Message}"); }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[LOAD] {path}: {ex.Message}");
+            return false;
+        }
     }
 
     // ══════════════════ JSON 读写 ══════════════════
@@ -7832,7 +7245,10 @@ public partial class GameManager : Node3D
             graphics = p.GraphicsScore, gameplay = p.GameplayScore, audio = p.AudioScore,
             network = p.NetworkScore, ai = p.AIScore, stability = p.StabilityScore,
             progress = p.DevProgress, estimated = p.EstimatedMonths, spent = p.MonthsSpent, bugs = p.BugCount, lastSprint = p.LastSprintMonth,
+            directionPrompted = p.DirectionPrompted, releaseEvidence = p.ReleaseEvidence,
             marketing = (int)p.Marketing, mBudget = p.MarketingBudget, scale = p.Scale,
+            campaignStarted = p.MarketingSprintStarted, campaignStartMonth = p.MarketingStartMonth,
+            campaignMonths = p.MarketingSprintMonths, campaignSpent = p.MarketingSprintSpent, campaignHype = p.MarketingHype,
             priceModel = (int)p.PriceModel, adIntensity = p.AdIntensity,
             story = p.StoryScore, price = p.SuggestedPrice,
             originMonth = p.OriginalReleaseMonth, monthsOnMarket = p.MonthsOnMarket,
@@ -7843,24 +7259,37 @@ public partial class GameManager : Node3D
             modProgCore = p.ModuleProgressCore, modProgVisual = p.ModuleProgressVisual, modProgAudio = p.ModuleProgressAudio,
             modProgStory = p.ModuleProgressStory, modProgStability = p.ModuleProgressStability, modProgOnline = p.ModuleProgressOnline,
             budgetGraphics = p.BudgetGraphics, budgetAudio = p.BudgetAudio, budgetGameplay = p.BudgetGameplay,
+            usedStarterEngine = p.UsedStarterEngine, reviewScore = p.PublishedReviewScore,
             engine = p.EngineName ?? "", predecessorScore = p.PredecessorScore, ipName = p.IPName ?? "",
-            log = p.DevLog
+            log = p.DevLog, continuation = SaveProjectContinuation(p)
         });
 
     private static GameProject DeserializeProj(JsonElement e)
     {
         var jn = JsonNode.Parse(e.GetRawText())!;
-        return new()
+        var phase = (DevPhase)(int)jn["phase"]!;
+        float lastSprint = (float?)jn["lastSprint"] ?? -3f;
+        // Legacy saves recorded settlement, but not a dismissed or queued choice. Only
+        // pre-development projects can safely be treated as never prompted in that format.
+        bool alreadyStarted = phase is not (DevPhase.Idle or DevPhase.Planning);
+        bool prompted = lastSprint >= 0 || ((bool?)jn["directionPrompted"] ?? alreadyStarted);
+        var project = new GameProject()
         {
             Name = (string)jn["name"]!, Genre = (GameGenre)(int)jn["genre"]!, Theme = (GameTheme)(int)jn["theme"]!,
-            Platform = (Platform)(int)jn["platform"]!, Phase = (DevPhase)(int)jn["phase"]!,
+            Platform = (Platform)(int)jn["platform"]!, Phase = phase,
             GraphicsScore = (float)jn["graphics"]!, GameplayScore = (float)jn["gameplay"]!,
             AudioScore = (float)jn["audio"]!, StoryScore = (float)jn["story"]!,
             NetworkScore = (float)jn["network"]!, AIScore = (float)jn["ai"]!,
             StabilityScore = (float)jn["stability"]!,
             DevProgress = (float)jn["progress"]!, EstimatedMonths = (float)jn["estimated"]!,
-            MonthsSpent = (float)jn["spent"]!, LastSprintMonth = jn["lastSprint"] != null ? (float)jn["lastSprint"]! : -3f, BugCount = (int)jn["bugs"]!,
+            ReleaseEvidence = jn["releaseEvidence"]?.Deserialize<ReleaseAchievementEvidence>(),
+            MonthsSpent = (float)jn["spent"]!, LastSprintMonth = lastSprint, DirectionPrompted = prompted, BugCount = (int)jn["bugs"]!,
             Marketing = (MarketingStrategy)(int)jn["marketing"]!, MarketingBudget = (float)jn["mBudget"]!,
+            MarketingSprintStarted = (bool?)jn["campaignStarted"] ?? (phase == DevPhase.Marketing || (float)jn["progress"]! >= 0.9f),
+            MarketingStartMonth = (int?)jn["campaignStartMonth"] ?? -1,
+            MarketingSprintMonths = (int?)jn["campaignMonths"] ?? (phase == DevPhase.Marketing ? 3 : 0),
+            MarketingSprintSpent = (int?)jn["campaignSpent"] ?? 0,
+            MarketingHype = (float?)jn["campaignHype"] ?? (phase == DevPhase.Marketing ? 10f : 0f),
             Scale = (float)jn["scale"]!, PriceModel = (PriceModel)(int)jn["priceModel"]!,
             AdIntensity = (float)jn["adIntensity"]!, SuggestedPrice = (float)jn["price"]!,
             OriginalReleaseMonth = (int)jn["originMonth"]!, MonthsOnMarket = (int)(float)jn["monthsOnMarket"]!,
@@ -7875,10 +7304,13 @@ public partial class GameManager : Node3D
             ModuleProgressStability = (float)jn["modProgStability"]!, ModuleProgressOnline = (float)jn["modProgOnline"]!,
             BudgetGraphics = (float)jn["budgetGraphics"]!, BudgetAudio = (float)jn["budgetAudio"]!,
             BudgetGameplay = (float)jn["budgetGameplay"]!,
+            UsedStarterEngine = (bool?)jn["usedStarterEngine"], PublishedReviewScore = (int?)jn["reviewScore"],
             EngineName = (string)jn["engine"]!, PredecessorScore = (float)jn["predecessorScore"]!,
             IPName = (string)jn["ipName"]!,
             DevLog = jn["log"]!.AsArray().Select(x => (string)x!).ToList()
         };
+        RestoreProjectContinuation(e, project);
+        return project;
     }
 
     // ══════════════════ 科技 ══════════════════
@@ -7917,7 +7349,7 @@ public partial class GameManager : Node3D
     {
         var sb = new System.Text.StringBuilder();
         sb.Append("{");
-        sb.Append($"\"name\":{JsonStr(e.Name)},\"gen\":{e.Generation},\"ver\":{JsonStr(e.VersionTag)}");
+        sb.Append($"\"starter\":{JsonBool(e.IsStarterEngine)},\"name\":{JsonStr(e.Name)},\"gen\":{e.Generation},\"ver\":{JsonStr(e.VersionTag)}");
         sb.Append($",\"debt\":{e.TechDebt},\"stab\":{e.Stability},\"perf\":{e.Performance},\"eff\":{e.DevEfficiency}");
         sb.Append($",\"position\":{(int)e.Position}");
         sb.Append($",\"biz\":{(int)e.BizModel},\"buyout\":{e.BuyoutPrice},\"sub\":{e.SubscriptionPrice},\"royalty\":{e.RoyaltyRate}");
@@ -7932,11 +7364,12 @@ public partial class GameManager : Node3D
         return sb.ToString();
     }
 
-    private static GameEngine DeserializeEngine(JsonElement e)
+    private static GameEngine DeserializeEngine(JsonElement e, bool firstEngine)
     {
         var eng = new GameEngine
         {
             Name = e.GetProperty("name").GetString(),
+            IsStarterEngine = e.TryGetProperty("starter", out var starter) ? starter.GetBoolean() : firstEngine,
             Generation = e.GetProperty("gen").GetInt32(),
             VersionTag = e.GetProperty("ver").GetString(),
             TechDebt = e.GetProperty("debt").GetSingle(),

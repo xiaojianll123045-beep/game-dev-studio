@@ -26,9 +26,13 @@
     <Compile Remove="scripts\AddSf\**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
+    <Reference Include="Steamworks.NET">
+      <HintPath>SteamLibs\Steamworks.NET.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
-    <None Include="SteamLibs\steam_api64.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="SteamLibs\steam_api64.dll" TargetPath="steam_api64.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="SteamLibs\Steamworks.NET-LICENSE.txt" TargetPath="Steamworks.NET-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

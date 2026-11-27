@@ -1,0 +1,187 @@
+namespace Godot
+{
+    public static class GD
+    {
+        public static readonly List<string> Warnings = new();
+        public static void PushWarning(string message) => Warnings.Add(message);
+        public static void Print(string message) { }
+    }
+}
+namespace Steamworks
+{
+    public struct AppId_t { public uint m_AppId; }
+    public struct CSteamID { public ulong m_SteamID; }
+    public enum EResult { k_EResultOK, k_EResultInvalidParam }
+    public struct UserStatsStored_t { public ulong m_nGameID; public EResult m_eResult; }
+
+    public sealed class Callback<T> : IDisposable
+    {
+        private static Action<T> handler;
+        public static Callback<T> Create(Action<T> action)
+        {
+            if (handler != null) throw new InvalidOperationException("callback registered twice");
+            handler = action;
+            return new();
+        }
+        public void Dispose() => handler = null;
+        public static void Dispatch(T message) => handler?.Invoke(message);
+        public static bool Registered => handler != null;
+    }
+    public static class SteamUtils
+    {
+        public static uint App = 4960250;
+        public static AppId_t GetAppID() => new() { m_AppId = App };
+    }
+    public static class SteamUser
+    {
+        public static ulong User;
+        public static bool Online = true;
+        public static bool BLoggedOn() => Online;
+        public static CSteamID GetSteamID() => new() { m_SteamID = User };
+    }
+    public static class SteamUserStats
+    {
+        public static readonly List<string> Names = new(), Reads = new(), Sets = new();
+        public static readonly HashSet<string> Cached = new(), Unreadable = new(), RejectSet = new();
+        public static bool RejectStore, ThrowOnSchema;
+        public static int Stores, SchemaReads;
+        public static uint GetNumAchievements()
+        {
+            SchemaReads++;
+            if (ThrowOnSchema) throw new InvalidOperationException("not ready");
+            return (uint)Names.Count;
+        }
+        public static string GetAchievementName(uint i) => Names[(int)i];
+        public static bool GetAchievement(string name, out bool unlocked)
+        {
+            if (!Names.Contains(name)) throw new Exception("read outside schema");
+            Reads.Add(name);
+            unlocked = Cached.Contains(name);
+            return !Unreadable.Contains(name);
+        }
+        public static bool SetAchievement(string name)
+        {
+            if (!Names.Contains(name)) throw new Exception("write outside schema");
+            Sets.Add(name);
+            if (RejectSet.Contains(name)) return false;
+            Cached.Add(name); // The read immediately sees true, including after a failed store.
+            return true;
+        }
+        public static bool StoreStats() { Stores++; return !RejectStore; }
+        public static void Reset()
+        {
+            Names.Clear(); Reads.Clear(); Sets.Clear(); Cached.Clear(); Unreadable.Clear(); RejectSet.Clear();
+            RejectStore = ThrowOnSchema = false;
+            Stores = SchemaReads = 0;
+        }
+    }
+}
+public partial class SteamManager
+{
+    private static int checks;
+    private static void Check(bool ok, string why)
+    {
+        if (!ok) throw new Exception(why);
+        checks++;
+    }
+    private static void Fresh(params string[] names)
+    {
+        StopAchievementSync();
+        SteamUserStats.Reset();
+        SteamUser.User++;
+        SteamUser.Online = true;
+        SteamUtils.App = 4960250;
+        StartAchievementSync();
+        SteamUserStats.Names.AddRange(names);
+    }
+    private static void Ack(EResult result = EResult.k_EResultOK, ulong game = 4960250) =>
+        Callback<UserStatsStored_t>.Dispatch(new UserStatsStored_t { m_nGameID = game, m_eResult = result });
+    private static void UntilRetry() => TickAchievementSync(121);
+
+    public static string RunTests(string[] ids, string[] names)
+    {
+        Check(ids.Length == 48 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
+        Check(names.Length == 48 && new HashSet<string>(names).SetEquals(_achMap.Values), "published API names differ");
+        UnlockAchievement("first_game");
+        TickAchievementSync(300);
+        Check(_pending.Count == 1 && SteamUserStats.SchemaReads == 0, "pre-init queue");
+        Fresh(names);
+        foreach (string id in ids) { UnlockAchievement(id); UnlockAchievement(id); }
+        UnlockAchievement(null); UnlockAchievement("mod.unknown"); UnlockAchievement("初出茅庐");
+        Check(_pending.Count == 48, "only unique built-ins");
+        SteamUserStats.Cached.Add("初出茅庐");
+        TickAchievementSync(0);
+        Check(SteamUserStats.Reads.Count == 48 && new HashSet<string>(SteamUserStats.Reads).SetEquals(names), "all real API names read");
+        Check(SteamUserStats.Sets.Count == 47 && !SteamUserStats.Sets.Contains("初出茅庐") && SteamUserStats.Stores == 1, "one batch of missing awards");
+        Check(_pending.Count == 47 && _dirty.Count == 47, "accepted store is not an ACK");
+        Ack(game:480); TickAchievementSync(0.01);
+        Check(_pending.Count == 47 && SteamUserStats.Stores == 1, "wrong app callback ignored");
+        Ack();
+        foreach (string id in ids) UnlockAchievement(id);
+        TickAchievementSync(0);
+        Check(_pending.Count == 0 && _dirty.Count == 0 && SteamUserStats.Stores == 1, "reloading confirmed history does not write");
+
+        Fresh("first_game", "初出茅庐", "SCORE_80", "ten_games", "mod.unknown");
+        foreach (string id in new[]{"first_game", "score_80", "ten_games", "mod.unknown"}) UnlockAchievement(id);
+        TickAchievementSync(0);
+        Check(SteamUserStats.Sets.Count == 2 && SteamUserStats.Sets.Contains("初出茅庐") && SteamUserStats.Sets.Contains("ten_games"), "published alias wins, exact fallback only");
+        Ack(); TickAchievementSync(0);
+        Check(_pending.SetEquals(new[]{"score_80"}), "only missing name retained");
+        SteamUserStats.Names.Add("评分过80"); UntilRetry(); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Contains("评分过80"), "schema can recover");
+
+        Fresh(); UnlockAchievement("first_game"); SteamUser.Online = false;
+        TickAchievementSync(0); Check(SteamUserStats.SchemaReads == 0, "offline queue");
+        SteamUser.Online = true; SteamUtils.App = 480; UntilRetry();
+        Check(SteamUserStats.SchemaReads == 0, "wrong app blocked");
+        SteamUtils.App = 4960250; UntilRetry();
+        Check(_pending.Count == 1 && SteamUserStats.Sets.Count == 0, "empty schema retry");
+        SteamUserStats.Names.Add("初出茅庐"); SteamUserStats.ThrowOnSchema = true; UntilRetry();
+        SteamUserStats.ThrowOnSchema = false; SteamUserStats.Unreadable.Add("初出茅庐"); UntilRetry();
+        Check(SteamUserStats.Sets.Count == 0 && SteamUserStats.Stores == 0, "unreadable row never written");
+        int polls = SteamUserStats.SchemaReads;
+        for (int i = 0; i < 60; i++) TickAchievementSync(1.0/60);
+        Check(polls == SteamUserStats.SchemaReads, "no retry per frame");
+        SteamUserStats.Unreadable.Clear(); SteamUserStats.RejectSet.Add("初出茅庐"); UntilRetry();
+        Check(_pending.Count == 1 && _dirty.Count == 0 && SteamUserStats.Stores == 0, "Set failure kept");
+        SteamUserStats.RejectSet.Clear(); SteamUserStats.RejectStore = true; UntilRetry();
+        Check(SteamUserStats.Stores == 1 && _dirty.Count == 1, "rejected Store retains dirty cache");
+        SteamUserStats.RejectStore = false; UntilRetry(); Ack(EResult.k_EResultInvalidParam);
+        Check(_pending.Count == 1 && SteamUserStats.Stores == 2 && SteamUserStats.Sets.Count == 2, "cached true still stored and failed callback retained");
+        SteamUserStats.Cached.Clear(); UntilRetry(); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Count == 3 && SteamUserStats.Stores == 3, "server rollback reapplied");
+
+        Fresh("初出茅庐", "一鸣惊人"); UnlockAchievement("first_game"); TickAchievementSync(0);
+        UnlockAchievement("first_hit"); TickAchievementSync(1);
+        Check(SteamUserStats.Stores == 1 && SteamUserStats.Sets.Count == 1, "new award waits for in-flight batch");
+        UntilRetry(); UntilRetry();
+        Check(SteamUserStats.Stores == 2 && _pending.Count == 2, "missing callback retries and includes the new award");
+        Ack(EResult.k_EResultInvalidParam); Ack();
+        Check(_pending.Count == 2, "new failure then late older OK cannot confirm the new award");
+        UntilRetry(); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Stores == 3, "fresh OK after timeout confirms");
+
+        Fresh("初出茅庐"); UnlockAchievement("first_game"); TickAchievementSync(0); UntilRetry(); UntilRetry();
+        Check(SteamUserStats.Stores == 2 && _pending.Count == 1, "retry same batch after timeout");
+        Ack(); Check(_pending.Count == 0, "single valid OK sufficient for unchanged batch");
+        SteamUserStats.Names.Add("一鸣惊人"); UnlockAchievement("first_hit"); TickAchievementSync(0);
+        Ack(); Check(_pending.Contains("first_hit"), "late duplicate OK discounted");
+        Ack(); Check(_pending.Count == 0, "next batch confirmed");
+
+        Fresh("初出茅庐"); UnlockAchievement("first_game"); TickAchievementSync(0); StopAchievementSync();
+        Check(!Callback<UserStatsStored_t>.Registered, "stop disposed callback");
+        Ack(); UntilRetry(); Check(_pending.Count == 1 && SteamUserStats.Stores == 1, "stopped session ignores callbacks and ticks");
+        StartAchievementSync(); TickAchievementSync(0); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Stores == 2, "same-account restart re-stores dirty client state");
+        Fresh("初出茅庐"); UnlockAchievement("first_game"); TickAchievementSync(0);
+        SteamUser.User++; Ack(); Check(_pending.Count == 1, "account switch mid-flight ignored callback");
+        UntilRetry(); UntilRetry();
+        Check(_pending.Count == 0 && _dirty.Count == 0 && SteamUserStats.Stores == 1, "pending does not cross accounts");
+        Fresh("初出茅庐", "一鸣惊人"); UnlockAchievement("first_game");
+        SteamUser.User++; UnlockAchievement("first_hit"); TickAchievementSync(0); Ack();
+        Check(SteamUserStats.Sets.Count == 1 && SteamUserStats.Sets[0] == "一鸣惊人" && _pending.Count == 0,
+            "first new-account unlock survives the switch without the previous account's queue");
+        StopAchievementSync();
+        return $"PASS {checks} Steam sync assertions (48 published API names, simulated SDK only)";
+    }
+}

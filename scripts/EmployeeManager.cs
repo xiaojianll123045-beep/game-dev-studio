@@ -11,7 +11,7 @@ public partial class EmployeeManager : Node
     private GameManager _gm;
     private ResourceManager _res;
     public List<Employee> Employees { get; private set; } = new();
-    private int _nextId = 1;
+    private int _nextId = 2; // Id 1 is reserved for the founder, including after loading a save.
 
     // 随机名字池 — 从locale读取，支持多语言
     private static string[] GetFirstNames() {
@@ -51,6 +51,18 @@ public partial class EmployeeManager : Node
     public void InitStartingEmployees()
     {
         var founder = CreateEmployee(Loc.Tr("person.founder_name"));
+        founder.Id = 1;
+        founder.Salary = 0;
+        founder.Fatigue = 0;
+        Employees.Add(founder);
+        ApplyFounderSkills();
+    }
+
+    // Character creation completes after the office and its employee nodes are built.
+    public void ApplyFounderSkills()
+    {
+        var founder = Employees.FirstOrDefault(e => e.Id == 1);
+        if (founder == null) return;
         // 开局技能取自创始人配置
         var gm = GetNode<GameManager>("..");
         int ProgLv = Mathf.Clamp(gm.Founder.Programming, 1, 5);
@@ -64,10 +76,6 @@ public partial class EmployeeManager : Node
         founder.Skills[SkillType.Audio] = new SkillLevelInfo { Level = AudioLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(AudioLv) };
         founder.Skills[SkillType.AI] = new SkillLevelInfo { Level = AiLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(AiLv) };
         founder.Skills[SkillType.Network] = new SkillLevelInfo { Level = NetLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(NetLv) };
-        founder.Salary = 0;
-        founder.Fatigue = 0;
-        Employees.Add(founder);
-        _nextId = 2;
     }
 
     /// <summary>
@@ -75,6 +83,7 @@ public partial class EmployeeManager : Node
     /// </summary>
     private Employee CreateEmployee(string name)
     {
+        if (Employees.Count > 0) _nextId = Math.Max(_nextId, Employees.Max(e => e.Id) + 1);
         return new Employee
         {
             Name = name,
@@ -158,10 +167,11 @@ public partial class EmployeeManager : Node
 
         if (_res.SpendMoney(cost, "salary"))
         {
+            if (Employees.Count > 0) _nextId = Math.Max(_nextId, Employees.Max(e => e.Id) + 1);
             emp.Id = _nextId++;
             Employees.Add(emp);
             _res.TotalEmployees = Employees.Count;
-            Services.AchievementManager?.CheckNow();
+            Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
             _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("employee_hired");
             ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeHire);
             return true;
@@ -172,8 +182,12 @@ public partial class EmployeeManager : Node
     /// <summary>
     /// 解雇员工
     /// </summary>
-    public void FireEmployee(Employee emp)
+    public void FireEmployee(Employee emp) => RemoveFromCompany(emp, playerDismissal: false);
+    public void DismissEmployee(Employee emp) => RemoveFromCompany(emp, playerDismissal: true);
+
+    private void RemoveFromCompany(Employee emp, bool playerDismissal)
     {
+        if (emp == null || !Employees.Contains(emp)) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeEmployeeLeave);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeLeave)) return;
         emp.TeamName = null;
@@ -185,9 +199,10 @@ public partial class EmployeeManager : Node
             team.Members.Remove(emp);
             if (team.Captain == emp) { team.Captain = team.Members.FirstOrDefault(); }
         }
-        Employees.Remove(emp);
+        if (!Employees.Remove(emp)) return;
         _res.TotalEmployees = Employees.Count;
-        Services.AchievementManager?.CheckNow();
+        if (playerDismissal && emp.Id == 1) Services.AchievementManager?.TrackFiredCEO();
+        Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
         ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeLeave);
     }
 
@@ -253,6 +268,7 @@ public partial class EmployeeManager : Node
     {
         if (emp == null || !Employees.Contains(emp)) return;
         Employees.Remove(emp);
+        Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
     }
 
     private bool IsSkillMatched(SkillType skill, TeamTask task, Team team)

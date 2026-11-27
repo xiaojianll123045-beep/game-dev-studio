@@ -1,0 +1,122 @@
+// Tiny scene and presentation substitutes. Production rules, serializer and action bodies are compiled in memory.
+public enum DevPhase { Idle, Planning, Developing, Polishing, Testing, ReadyToRelease, Marketing, Released }
+public enum EngineBizModel { Closed, OpenSource }
+public enum PostReleaseType { None, Sequel, BugFixPatch }
+public class GameEngine { public int Generation = 1; public EngineBizModel BizModel; }
+public class Founder { public bool HasCreated; public string Name, CompanyName; }
+public class GameProject {
+    public string Name = "p"; public bool IsReleased; public DevPhase Phase; public float MarketingBudget;
+    public int DelayCount; public PostReleaseType PostRelease; public Decision Playtest;
+    public float EstimatedMonths, StabilityScore, GameplayScore, MarketingHype, TechDebt; public List<string> DevLog = new();
+}
+public record Decision(int ReleaseFromMonth);
+public class OutsourceTask { public bool Accepted; }
+public class Employee { public float Satisfaction = 60; }
+public class EmployeeManager { public List<Employee> Employees = new(); }
+public static class TechTreeData { public static Dictionary<string, bool> AllTech = new() { ["one"] = true, ["two"] = true }; }
+public class TechManager { public HashSet<string> Known = new(); public bool IsResearched(string id) => Known.Contains(id); }
+public class FanManager { public int TotalFans; }
+public class ResourceManager { public float Money = 500000; }
+public class CorpActions { public List<int> ActionLogs = new(); }
+public class Color { public Color(float r, float g, float b) {} }
+public static class Mathf { public static float Min(float a, float b) => Math.Min(a,b); public static float Max(float a, float b) => Math.Max(a,b); }
+public static class Loc { public static string Tr(string t) => t; public static string TrF(string t, params object[] args) => t; }
+public class StoryEvents { public void TriggerDelayEvent(GameProject p, int months, int reason) {} }
+public static class ModAPI { public static class Features { public const string AchievementSystem = "ach"; } public static bool Enabled = true; public static bool IsFeatureEnabled(string f) => Enabled; }
+public static class Services { public static AchievementManager AchievementManager; }
+public class GameDevManager {
+    public GameManager _gm; public List<GameProject> Projects = new(), CompletedProjects = new();
+    public int ConsecutiveDelays; public float PlayerTrust = 100; public List<float> TrustHistory = new(); public string[] DelayReasons = { "one" };
+    public bool CanReleaseNow(GameProject p) => !p.IsReleased && p.Phase is DevPhase.Polishing or DevPhase.ReadyToRelease && Projects.Contains(p) && p.Playtest.ReleaseFromMonth <= _gm.GameMonth;
+    /*DELAY*/
+}
+public class TechDebtManager {
+    public GameManager GM; public GameDevManager _devMgr => GM.GetNodeOrNull<GameDevManager>("GameDevManager");
+    public EmployeeManager EmpMgr => GM.GetNodeOrNull<EmployeeManager>("EmployeeManager");
+    public bool LeverageUnlocked, LeverageNotified; public int CrashRecoveryMonths;
+    public float Debt; public float ComputeTotalDebt() => Debt; public void CheckThresholds() {}
+    /*CRUNCH_SWITCH*/
+    /*CRUNCH*/
+}
+public class GameManager {
+    public int GameMonth; public int GameYear => GameMonth / 12 + 1;
+    public List<GameEngine> Engines = new(); public Founder Founder = new(); public CorpActions CorpActions = new();
+    private Dictionary<string,object> nodes = new(); public AchievementManager _achMgr;
+    public List<OutsourceTask> OutsourceTaskPool = new();
+    public GameManager() { foreach (var node in new object[]{new GameDevManager { _gm=this },new TechDebtManager { GM=this },new EmployeeManager(),new ResourceManager(),new TechManager(),new FanManager()}) nodes[node.GetType().Name]=node; _achMgr=Services.AchievementManager=new(this); }
+    public T GetNodeOrNull<T>(string name) where T:class => nodes.GetValueOrDefault(name) as T;
+    public void ShowPopup(string a,string b,Color c) {} public void ShowToast(string a,string b,Color c) {}
+    /*REJECT*/
+}
+public static class SteamManager {
+    public static readonly List<string> Requests = new();
+    public static void UnlockAchievement(string id) => Requests.Add(id);
+}
+public partial class AchievementManager {
+    /*RESTORED_STEAM*/
+    private GameManager _gm; public AchievementManager(GameManager gm) => _gm=gm;
+    public HashSet<string> Unlocked=new(), MilestoneCards=new(), NewUnlocks=new(); public int Popups;
+    private static HashSet<string> _knownGameStudios=new(StringComparer.OrdinalIgnoreCase){"Studio"}, _knownGameDirectors=new(StringComparer.OrdinalIgnoreCase){"Director"};
+    private void UnlockExternalAchievement(string id) { if(ModAPI.Enabled && Unlocked.Add(id)) { NewUnlocks.Add(id); Popups++; } }
+}
+public static class ActionChecks {
+    private static int checks;
+    private static void Check(bool condition,string label) { if(!condition) throw new Exception(label); checks++; }
+    public static string Run() {
+        var g = new GameManager(); var a = g._achMgr; var dev = g.GetNodeOrNull<GameDevManager>("GameDevManager");
+        var debt = g.GetNodeOrNull<TechDebtManager>("TechDebtManager"); var em = g.GetNodeOrNull<EmployeeManager>("EmployeeManager");
+        void Has(string id,bool expected=true) => Check(a.Unlocked.Contains(id)==expected,id+" expected "+expected);
+        void Restore(string json) { using var doc=JsonDocument.Parse(json); a.RestoreProgress(doc.RootElement); }
+        void Tick(int month) { g.GameMonth=month; a.MonthlyCheck(); a.CheckNow(); a.MonthlyCheck(); }
+        for(int i=0;i<35;i++) Tick(i+1); Has("challenge_debt_zero",false);
+        a.TrackDebtIncurred(); Tick(36); for(int m=37;m<72;m++) Tick(m); Has("challenge_debt_zero",false); Tick(72); Has("challenge_debt_zero");
+        for(int m=73;m<120;m++) Tick(m); Has("easter_lay_flat",false); Has("year_10",false);
+        var p=new GameProject{Phase=DevPhase.Planning}; dev.Projects.Add(p); a.CheckProjects(dev); dev.Projects.Remove(p); Tick(120); Has("year_10"); Has("easter_lay_flat",false);
+        for(int m=121;m<=239;m++) Tick(m); Has("easter_lay_flat",false); Tick(240); Has("easter_lay_flat"); Tick(359); Has("year_30",false); Tick(360); Has("year_30");
+        Restore("{}"); a.OnMoneyChanged(1000); a.OnMoneyChanged(999); Has("easter_bankrupt",false);
+        var e1=new GameEngine{BizModel=EngineBizModel.OpenSource}; var e2=new GameEngine(); g.Engines.AddRange(new[]{e1,e2});
+        for(int i=0;i<99;i++) a.TrackLicense(e1); for(int i=0;i<200;i++) a.TrackLicense(e2);
+        e2.BizModel=EngineBizModel.OpenSource; a.TrackLicense(e2); Has("challenge_open_source",false);
+        for(int i=0;i<9;i++) { var o=new OutsourceTask(); g.OutsourceTaskPool.Add(o); Check(g.RejectOutsourceOffer(o),"reject"); Check(!g.RejectOutsourceOffer(o),"repeat rejection"); }
+        var accepted=new OutsourceTask{Accepted=true}; g.OutsourceTaskPool.Add(accepted); Check(!g.RejectOutsourceOffer(accepted),"accepted contract"); Has("easter_reject_100",false);
+        a.MilestoneCards.Add("decade"); a.Unlocked.Add("mod.未知");
+        var save=a.SerializeProgress(); Restore("{}"); Check(a.NewUnlocks.Count==0 && a.Unlocked.Count==0 && a.MilestoneCards.Count==0,"legacy resets sets");
+        a.OnMoneyChanged(1000); Has("easter_bankrupt",false); Restore("{\"achievements\":"+save+"}"); Check(a.NewUnlocks.Count==0 && a.MilestoneCards.Contains("decade"),"restored without notifications"); Has("mod.未知");
+        a.OnMoneyChanged(1000); Has("easter_bankrupt"); a.OnMoneyChanged(99_999_990); Has("money_100m",false); a.OnMoneyChanged(100_000_000); Has("money_100m");
+        a.TrackLicense(e1); Has("challenge_open_source"); a.TrackRejectedTask(); Has("easter_reject_100");
+        var p1=new GameProject{Phase=DevPhase.Developing,MarketingBudget=500001}; var p2=new GameProject{Phase=DevPhase.Polishing,MarketingBudget=500001};
+        var p3=new GameProject{Phase=DevPhase.Planning,MarketingBudget=500000}; dev.Projects.AddRange(new[]{p1,p2,p3});
+        a.CheckProjects(dev); Has("easter_all_in",false); p3.Phase=DevPhase.Marketing; a.CheckProjects(dev); Has("easter_all_in"); Has("challenge_three_aaa",false);
+        p3.MarketingBudget=500001; p3.PostRelease=PostReleaseType.BugFixPatch; a.CheckProjects(dev); Has("challenge_three_aaa",false); p3.PostRelease=PostReleaseType.None; a.CheckProjects(dev); Has("challenge_three_aaa");
+        p2.Playtest=new(0); Check(!dev.DelayRelease(p2,0,0) && !dev.DelayRelease(p2,1,1) && !dev.DelayRelease(p1,1,0),"invalid delay");
+        Check(dev.DelayRelease(p2,1,0) && !dev.DelayRelease(p2,1,0),"only once per postponed date"); g.GameMonth++; Check(dev.DelayRelease(p2,1,0),"second delay"); Has("easter_next_time",false);
+        save=a.SerializeProgress(); Restore("{}"); Check(p2.DelayCount==0,"clear project delays"); Restore("{\"achievements\":"+save+"}"); Check(p2.DelayCount==2,"restore project delays");
+        g.GameMonth++; Check(dev.DelayRelease(p2,1,0),"third delay"); Has("easter_next_time"); g.GameMonth++; Check(!dev.DelayRelease(p2,1,0),"delay cap");
+        a.OnEmployeeChanged(0); Has("easter_broken",false); var emp=new Employee{Satisfaction=20}; em.Employees.Add(emp); a.OnEmployeeChanged(1); Has("easter_broken",false); emp.Satisfaction=19; a.OnEmployeeChanged(1); Has("easter_broken");
+        a.OnEmployeeChanged(49); Has("team_50",false); a.OnEmployeeChanged(50); Has("team_50"); a.TrackFiredCEO(); Has("easter_fired_ceo");
+        var tech=g.GetNodeOrNull<TechManager>("TechManager"); tech.Known.UnionWith(new[]{"one","mod"}); a.TrackResearch(tech); Has("all_tech",false); tech.Known.Add("two"); a.TrackResearch(tech); Has("all_tech");
+        a.TrackFans(999999); Has("fan_1m",false); a.TrackFans(1000000); Has("fan_1m"); a.TrackEngine(4); Has("engine_v5",false); a.TrackEngine(5); Has("engine_v5");
+        for(int i=0;i<9;i++) a.TrackAttack(); Has("easter_rival_hater",false); a.TrackAttack(); Has("easter_rival_hater");
+        g.Founder.CompanyName=" Studio "; g.Founder.Name="DIRECTOR"; a.TrackFounderNames(); Has("easter_company_name",false); g.Founder.HasCreated=true; a.TrackFounderNames(); Has("easter_company_name"); Has("easter_founder_name");
+        debt.Debt=51; debt.CrunchMode=true; for(int i=1;i<=5;i++) { g.GameMonth++; debt.MonthlyTick(); debt.MonthlyTick(); } Has("easter_996",false);
+        debt.CrunchMode=false; debt.CrunchMode=true; g.GameMonth++; debt.MonthlyTick(); Check(debt.ActiveCrunchMonths==1,"toggle reset");
+        debt.Debt=0; g.GameMonth++; debt.MonthlyTick(); Check(debt.ActiveCrunchMonths==0,"lost leverage");
+        debt.Debt=51; for(int i=1;i<=5;i++) { g.GameMonth++; debt.MonthlyTick(); } save=a.SerializeProgress(); Restore("{}"); Check(debt.ActiveCrunchMonths==0 && debt.LastCrunchMonth==-1,"crunch cleared");
+        Restore("{\"achievements\":"+save+"}"); debt.MonthlyTick(); Has("easter_996",false); g.GameMonth++; debt.MonthlyTick(); Has("easter_996");
+        a.CheckNow(); int popups=a.Popups; a.CheckNow(); a.CheckNow(); Check(a.Popups==popups,"one popup per unlock");
+        Restore("{\"achievements\":[\"mod.legacy\",null,4]}"); Check(a.Unlocked.SetEquals(new[]{"mod.legacy"}) && a.MilestoneCards.Count==0,"legacy array");
+        Restore("{\"achievements\":{\"unlocked\":42,\"idleMonths\":\"x\",\"openLicenses\":{\"no\":false},\"delays\":[{},3]}}"); Check(a.Unlocked.Count==0 && a.NewUnlocks.Count==0,"malformed optional fields");
+        Restore("{\"corpActions\":{\"logs\":[{},{},{},{},{},{},{},{},{}]}}"); a.CheckNow(); Has("easter_rival_hater",false); a.TrackAttack(); Has("easter_rival_hater");
+        Restore("{}"); a.CheckNow(); Has("easter_rival_hater",false);
+        SteamManager.Requests.Clear(); int popupsBeforeHistory = a.Popups;
+        Restore("{\"achievements\":{\"unlocked\":[\"first_game\",\"first_game\",null,3],\"milestoneCards\":[\"fan_1m\"]}}");
+        Check(SteamManager.Requests.SequenceEqual(new[]{"first_game"}), "only earned ids submitted from current save");
+        SteamManager.Requests.Clear(); Restore("{\"achievements\":[\"year_10\",\"team_50\"]}");
+        Check(SteamManager.Requests.Count==2 && a.Unlocked.SetEquals(SteamManager.Requests), "legacy array submitted");
+        Check(a.NewUnlocks.Count==0 && a.Popups==popupsBeforeHistory, "history has no new unlock or popup");
+        ModAPI.Enabled=false; SteamManager.Requests.Clear(); Restore("{\"achievements\":[\"year_10\"]}");
+        Check(SteamManager.Requests.Count==0 && a.Unlocked.Contains("year_10"), "disabled achievements retain local history");
+        ModAPI.Enabled=true;
+        return $"PASS {checks} action and persistence assertions";
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "zh": {
+    "menu.mod_log_title": "Mod 日志",
+    "menu.mod_log_empty": "暂无日志"
+  },
+  "en": {
+    "menu.mod_log_title": "Mod Log",
+    "menu.mod_log_empty": "No log entries yet.",
+    "about.dev": "Developer: Xiaojian Laile",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: xjllqw@163.com",
+    "about.group": "QQ group: 495063635",
+    "about.copy_tip": "Select text and press Ctrl+C to copy."
+  }
+}

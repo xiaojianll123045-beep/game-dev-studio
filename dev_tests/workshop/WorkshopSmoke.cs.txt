@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Godot;
+using Steamworks;
+
+internal static class SteamUGC
+{
+    public const EItemState Ready = EItemState.k_EItemStateSubscribed | EItemState.k_EItemStateInstalled;
+    public static bool Online { get => SteamManager.Initialized; set => SteamManager.Initialized = value; }
+    public static uint Queries;
+    public static uint Stamp = 1;
+    public static ulong[] Ids = Array.Empty<ulong>();
+    public static readonly Dictionary<ulong, EItemState> States = new();
+    public static readonly Dictionary<ulong, string> Folders = new();
+    public static uint GetNumSubscribedItems(bool bIncludeLocallyDisabled)
+    {
+        if (bIncludeLocallyDisabled || !Online) throw new Exception("Incorrect query scope");
+        Queries++;
+        return Ids.Length == 0 ? 0 : (uint)Ids.Length + 1;
+    }
+    public static uint GetSubscribedItems(PublishedFileId_t[] ids, uint capacity, bool bIncludeLocallyDisabled)
+    {
+        if (capacity == 0) throw new Exception("Queried an empty subscription list");
+        if (bIncludeLocallyDisabled) throw new Exception("Included locally disabled");
+        for (int i = 0; i < Ids.Length; i++) ids[i] = new PublishedFileId_t(Ids[i]);
+        ids[Ids.Length] = new PublishedFileId_t(999); // capacity is larger than the number filled
+        return (uint)Ids.Length;
+    }
+    public static uint GetItemState(PublishedFileId_t id)
+    {
+        if (id.m_PublishedFileId == 999) throw new Exception("Read beyond actual subscription count");
+        return (uint)States.GetValueOrDefault(id.m_PublishedFileId, Ready);
+    }
+    public static bool GetItemInstallInfo(PublishedFileId_t id, out ulong size, out string folder, uint capacity, out uint stamp)
+    {
+        size = 1;
+        stamp = Stamp;
+        return Folders.TryGetValue(id.m_PublishedFileId, out folder);
+    }
+}
+
+// Exercise the real Mod panel without starting a menu scene or Steam singleton.
+public partial class WorkshopTestMenu : MenuManager
+{
+    public override void _Ready() { }
+    public override void _Process(double delta) { }
+    public override void _ExitTree() { }
+}
+
+public partial class WorkshopSmoke : Node
+{
+    private static int _checks;
+    private static void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+        GD.Print($"PASS {++_checks} {message}");
+    }
+    private static ModManifest Item(int id) => ModManager.LoadedMods.Single(m => m.Id == $".workshop-{id}");
+    private static IEnumerable<CheckBox> Toggles(Node root) => root.FindChildren("*", "CheckBox", true, false).Cast<CheckBox>();
+    private static CheckBox Row(Control content, int id) => Toggles(content).Single(c =>
+        !c.GetParent().IsQueuedForDeletion() && c.GetParent().GetChildren().OfType<Label>().Any(l => l.TooltipText.StartsWith($".workshop-{id}\n")));
+
+    public override void _Ready()
+    {
+        try { Run(); GD.Print($"WORKSHOP PASS ({_checks} checks)"); GetTree().Quit(); }
+        catch (Exception e) { GD.PrintErr(e.ToString()); GetTree().Quit(1); }
+    }
+    private void Run()
+    {
+        Loc.Init(); Loc.SetLang(1); ModSandbox.Init();
+        var library = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "../Steam Library 中文/steamapps/workshop/content/4960250"));
+        string Folder(int id) => Path.Combine(library, id.ToString());
+        string config = ProjectSettings.GlobalizePath("user://mods_enabled.json");
+        foreach (int id in new[] {101,102,103}) SteamUGC.Folders[(ulong)id] = Folder(id) + Path.DirectorySeparatorChar;
+        SteamUGC.Folders[104] = Path.Combine(OperatingSystem.IsWindows() ? Folder(103).ToUpperInvariant() : Folder(103), ".");
+        SteamUGC.Folders[105] = ProjectSettings.GlobalizePath("res://mods/101");
+        SteamUGC.Folders[106] = "relative/103";
+        SteamUGC.Folders[107] = Folder(107);
+        SteamUGC.Folders[108] = Folder(108);
+        Directory.CreateDirectory(Folder(108));
+        File.WriteAllText(Path.Combine(Folder(108), "mod.json"), "bad manifest");
+        SteamUGC.Ids = new ulong[] {108,107,106,105,104,103,102,102,101,109,0};
+        SteamUGC.States[102] = SteamUGC.Ready | EItemState.k_EItemStateDownloading;
+        ModManager.Init();
+        Check(SteamUGC.Queries == 0 && ModManager.LoadedMods.Single().Id == "101", "offline scan preserves local mods");
+        var menu = new WorkshopTestMenu(); AddChild(menu);
+        var ui = new Control(); menu.AddChild(ui);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(MenuManager).GetField("_ui", flags).SetValue(menu, ui);
+        typeof(MenuManager).GetMethod("ShowModList", flags).Invoke(menu, null);
+        var panel = ui.GetChild<Panel>(0);
+        void Poll() => WorkshopSubscriptions.Tick(5);
+        SteamUGC.Online = true; WorkshopSubscriptions.OnSteamInitialized();
+        Check(ModManager.LoadedMods.Count == 3 && Item(103).Name.Contains("Balance Tweaker"), "menu discovers ready roots, skips duplicates, non-ready items and invalid manifests");
+        Check(!File.Exists(config) && ModManager.EnabledMods.Count == 0, "discovery writes no enable preferences");
+        Check(Item(101).Folder.Contains("中文") && !Item(101).Folder.Contains('\\') && Item(101).HasScripts, "normalized external Windows path and script type");
+        var first = Item(101);
+        var queries = SteamUGC.Queries;
+        WorkshopSubscriptions.Tick(0.016);
+        WorkshopSubscriptions.OnSteamInitialized();
+        Check(queries == SteamUGC.Queries, "per-frame ticks throttled and duplicate init ignored");
+        Poll();
+        Check(ReferenceEquals(first, Item(101)), "unchanged snapshot is idempotent");
+        ModManager.Init(); ModManager.Init();
+        Check(ModManager.LoadedMods.Count == 3, "repeated full scan does not append rows");
+        foreach (var state in new[] {EItemState.k_EItemStateInstalled, EItemState.k_EItemStateSubscribed,
+            SteamUGC.Ready | EItemState.k_EItemStateDownloadPending, SteamUGC.Ready | EItemState.k_EItemStateNeedsUpdate,
+            SteamUGC.Ready | EItemState.k_EItemStateDisabledLocally, SteamUGC.Ready | EItemState.k_EItemStateLegacyItem})
+        {
+            SteamUGC.States[102] = state; Poll();
+            Check(ModManager.LoadedMods.Count == 3, $"skip item state {state}");
+        }
+        SteamUGC.States.Remove(102); Poll();
+        Check(ModManager.LoadedMods.Count == 4 && Toggles(panel).Count(c => !c.GetParent().IsQueuedForDeletion()) == 5, "download completion refreshes open menu");
+        var gm = new GameManager(); // Off-tree: no bootstrap or native Steam calls.
+        var resources = new ResourceManager {Name = "ResourceManager"}; gm.AddChild(resources);
+        var bridge = new ModBridge {Name = "ModBridge"}; gm.AddChild(bridge); bridge.Init(gm);
+        float original = resources.Money;
+        ModManager.ApplyAll(gm);
+        Check(resources.Money == original && BalanceModDB.Overrides.Count == 0 && ModManager.ActiveScriptMods.Count == 0, "subscribing alone applies no content");
+        foreach (int id in new[] {101,102,103}) Row(panel, id).ButtonPressed = true;
+        Check(ModManager.EnabledMods.Count == 3 && !ModManager.IsEnabled(ModManager.LoadedMods.Single(m => m.Id == "101")), "real menu toggles isolate workshop preferences from numeric local mod");
+        ModManager.Init();
+        Check(ModManager.IsEnabled(Item(103)), "user choice survives startup rescan");
+        ModManager.ApplyAll(gm);
+        Check(BalanceModDB.Get("project.init.gameplay_base", -1) == 35, "real balance JSON merged");
+        Check(resources.Money == original + 50000, "external Money Helper OnLoad called through real ModBridge");
+        Check(ModManager.ActiveScriptMods.Count == 2 && (GodotObject)ModManager.ActiveScriptMods[1].Get("b") == bridge, "external Dev Booster OnLoad bound real bridge");
+        var script = Path.Combine(Folder(101), "scripts/main.gd");
+        File.WriteAllText(script, File.ReadAllText(script).Replace("add_money(50000)", "add_money(25000)"));
+        SteamUGC.Stamp++;
+        File.WriteAllText(Path.Combine(Folder(103), "marker.bat"), ""); // inert scanner marker
+        Poll();
+        Check(!ModManager.ConfirmedRiskyMods.Contains(Item(101).Id), "new install revision drops old risk approval");
+        Check(ModManager.NeedsRiskConfirm(Item(103)), "risk warning available for data manifest with flagged file");
+        ModManager.SetEnabled(Item(102), false);
+        var nextGame = new GameManager();
+        var nextMoney = new ResourceManager {Name = "ResourceManager"}; nextGame.AddChild(nextMoney);
+        var nextBridge = new ModBridge {Name = "ModBridge"}; nextGame.AddChild(nextBridge); nextBridge.Init(nextGame);
+        ModManager.ApplyAll(nextGame);
+        Check(nextMoney.Money == original + 25000, "next game runs the updated script at the same absolute path");
+        nextGame.Free();
+        ModManager.SetEnabled(Item(101), false);
+        BalanceModDB.Overrides.Clear(); ModManager.ApplyAll(gm);
+        Check(ModManager.ModStatus[Item(103).Id].StartsWith("SKIP") && BalanceModDB.Overrides.Count == 0, "unconfirmed risky content skipped before application");
+        var riskToggle = Row(panel, 103);
+        riskToggle.ButtonPressed = false;
+        riskToggle.ButtonPressed = true;
+        var details = ui.GetChildren().OfType<Panel>().Last();
+        Button PressButton(Panel dialog, string text) => dialog.GetChildren().OfType<Button>().Single(b => b.Text == text);
+        Check(details != panel && !ModManager.IsEnabled(Item(103)), "flagged data waits for menu confirmation");
+        PressButton(details, Loc.Tr("mod_risk.confirm_risk")).EmitSignal(Button.SignalName.Pressed);
+        var confirmation = ui.GetChildren().OfType<Panel>().Last();
+        var countdown = confirmation.GetChildren().OfType<Timer>().Single();
+        for (int i = 0; i < 5; i++) countdown.EmitSignal(Timer.SignalName.Timeout);
+        var before = File.ReadAllText(config);
+        SteamUGC.Ids = Array.Empty<ulong>(); Poll();
+        Check(ModManager.LoadedMods.Single().Id == "101" && Directory.Exists(Folder(103)), "unsubscribe removes rows despite leftover installs");
+        Check(!Toggles(panel).Any(c => !c.GetParent().IsQueuedForDeletion() && c.GetParent() != panel && c.GetParent().GetChildren().OfType<Label>().Any(l => l.TooltipText.StartsWith(".workshop-"))), "open menu removes unsubscribed rows");
+        PressButton(confirmation, Loc.Tr("mod_risk.timed_ready")).EmitSignal(Button.SignalName.Pressed);
+        Check(!ModManager.ConfirmedRiskyMods.Contains(".workshop-103") && !ModManager.EnabledMods.Contains(".workshop-103"), "stale confirmation cannot enable unsubscribed item");
+        Check(File.ReadAllText(config) == before, "unsubscribe scan preserves preference file");
+        BalanceModDB.Overrides.Clear(); ModManager.Init(); ModManager.ApplyAll(gm);
+        Check(BalanceModDB.Overrides.Count == 0 && ModManager.ModStatus.Count == 0, "next launch never applies removed subscription");
+        SteamUGC.Ids = new ulong[] {103}; Poll();
+        WorkshopSubscriptions.OnSteamShutdown();
+        queries = SteamUGC.Queries;
+        WorkshopSubscriptions.OnSteamShutdown(); Poll(); ModManager.Init();
+        Check(queries == SteamUGC.Queries && ModManager.LoadedMods.Count == 1, "shutdown clears the catalog and suppresses native reads");
+        panel.Free();
+        WorkshopSubscriptions.OnSteamInitialized();
+        Check(ModManager.LoadedMods.Count == 2, "new Steam session rediscovers installs after menu disposal");
+        WorkshopSubscriptions.OnSteamShutdown();
+        gm.Free();
+    }
+}

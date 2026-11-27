@@ -1,0 +1,229 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class SaveIoSmoke : Node
+{
+    const BindingFlags Methods = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+    static object Call(object owner, string name, params object[] args) => (owner as Type ?? owner.GetType())
+        .GetMethod(name, Methods, args.Select(a => a.GetType()).ToArray()).Invoke(owner is Type ? null : owner, args);
+    static T Field<T>(object owner, string name) => (T)owner.GetType().GetField(name, Methods).GetValue(owner);
+    static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+    static string Disk(string path) => ProjectSettings.GlobalizePath(path);
+    static void Write(string path, string json) => File.WriteAllText(Disk(path), json);
+    int checks;
+    void Check(bool condition, string message)
+    {
+        if (!condition) throw new Exception(message);
+        checks++;
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            string id = Path.GetFileName(Path.TrimEndingDirectorySeparator(Disk("res://")));
+            Check(id.StartsWith("save-io-") && Path.GetFileName(OS.GetUserDataDir()) == id, "Expected isolated user directory");
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            gm.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(gm);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            gm.Paused = true;
+            string slot = GlobalSettings.GetSlotPath(1), auto = GlobalSettings.GetAutoSavePath();
+            string bad = GlobalSettings.GetSlotPath(2), missing = GlobalSettings.GetSlotPath(3);
+            string absolute = Path.Combine(OS.GetUserDataDir(), "custom.json");
+            bool Load(string path) => (bool)Call(gm, "LoadGame", path);
+            bool Save(string path) => (bool)Call(gm, "SaveGame", path);
+            string Latest() => (string)Call(typeof(MenuManager), "FindLatestSave");
+            string Summary(string path) => (string)Call(typeof(MenuManager), "ReadSaveSlotSummary", path);
+            void TestButtons(bool save, out Panel panel, out Button[] buttons)
+            {
+                Call(gm, save ? "ShowSavePanel" : "ShowLoadPanel");
+                panel = Field<Panel>(gm, "_saveLoadPanel");
+                buttons = panel.FindChildren("*", "Button", true, false).OfType<Button>()
+                    .Where(b => b.Text == Loc.Tr(save ? "ui.save_btn" : "ui.load_btn")).ToArray();
+                Check(buttons.Length == 6, "Expected auto and five numbered slots");
+            }
+
+            var prev = CultureInfo.CurrentCulture;
+            var french = CultureInfo.GetCultureInfo("fr-FR");
+            const string name = "中文😀\\\"\r\n\t\b\f\u0000\u001f";
+            try
+            {
+                CultureInfo.CurrentCulture = french;
+                gm.Founder.Name = name;
+                gm.GameMonth = 12;
+                Services.ResourceManager.Money = 1234.5f;
+                Check((bool)Call(gm, "SaveGame"), "First save via no-arg reflection");
+                Check(CultureInfo.CurrentCulture.Equals(french), "Culture after successful build");
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(Disk(slot)));
+                Check(doc.RootElement.GetProperty("founder").GetProperty("name").GetString() == name, "Escaped name round-trip");
+                Check(doc.RootElement.GetProperty("meta").GetProperty("Money").GetSingle() == 1234.5f, "Invariant decimal");
+                var founder = gm.Founder;
+                gm.Founder = null; // Inject a failure inside the real field writer, not inside file replacement.
+                try
+                {
+                    Check(!Save(slot), "Serialization failure claimed success");
+                    Check(CultureInfo.CurrentCulture.Equals(french), "Culture after serialization exception");
+                }
+                finally { gm.Founder = founder; }
+            }
+            finally { CultureInfo.CurrentCulture = prev; }
+            byte[] before = File.ReadAllBytes(Disk(slot));
+            bool malformed = true;
+            ModAPI.RegisterSaveHandler("test-fragment", () => malformed ? "[" : "null", _ => {});
+            Check(!Save(slot) && before.SequenceEqual(File.ReadAllBytes(Disk(slot))), "Broken mod JSON replaced old file");
+            malformed = false;
+            // On Windows this permits writes but denies deletion/replacement. A truncating writer can destroy this slot.
+            using (var locked = new FileStream(Disk(slot), FileMode.Open, System.IO.FileAccess.Read, FileShare.ReadWrite))
+                Check(!Save(slot) && before.SequenceEqual(File.ReadAllBytes(Disk(slot))), "Failed replace altered the previous bytes");
+            Check(!Directory.EnumerateFiles(OS.GetUserDataDir(), "*.tmp").Any(), "Failed replace leaked a temporary file");
+            gm.GameMonth = 13;
+            Check(Save(slot) && !before.SequenceEqual(File.ReadAllBytes(Disk(slot))), "Overwrite after releasing lock");
+            gm.Founder.Name = "other";
+            Check((bool)Call(gm, "LoadGame") && gm.Founder.Name == name, "No-arg load round-trip");
+            Check(Save(absolute) && Load(absolute), "Absolute path round-trip");
+            Check(!Save(Path.Combine(absolute, "child.json")), "Invalid parent claimed success");
+            string valid = File.ReadAllText(Disk(slot));
+            var roster = Services.EmployeeManager.Employees.First();
+            int loadHooks = 0;
+            ModAPI.RegisterActionHook(ModAPI.GameHook.OnLoadGame, () => loadHooks++);
+            Check(!Load(missing) && Summary(missing) == Loc.Tr("save.empty"), "Missing slot");
+            foreach (string json in new[] { "", "  ", "{", "null", "[]", "{}", "{\"meta\":false}",
+                "{\"meta\":{\"Month\":1,\"Money\":\"bad\"}}", "{\"Month\":1,\"teams\":{}}" })
+            {
+                Write(bad, json);
+                Check(!Load(bad) && loadHooks == 0 && gm.GameMonth == 13 && roster == Services.EmployeeManager.Employees.First(), "Damaged input changed live state: " + json);
+                Check(Summary(bad) == Loc.Tr("save.corrupt"), "Missing corrupt slot label: " + json);
+            }
+            File.SetLastWriteTimeUtc(Disk(slot), DateTime.UtcNow.AddDays(-1));
+            Check(Latest() == slot, "Continue selected the newer damaged slot");
+            string year2 = Loc.TrF("save.entry_fmt", 2, 2, 1234.5f, 0f);
+            Check(Summary(slot) == year2 && (string)Call(gm, "GetSlotMeta", 1) == year2, "Menu/in-game year mismatch");
+
+            // Each bad slot starts out readable. Replace its contents after the real load panel opens.
+            var project = new GameProject { Name = "Live project" };
+            project.DevLog.Add("local change");
+            var team = Services.TeamManager.Teams.First();
+            team.CurrentProject = project;
+            Services.GameDevManager.Projects.Add(project);
+            gm.Founder.CompanyName = "Current studio";
+            gm.GameMonth = 27;
+            Services.ResourceManager.Money = 98765;
+            Services.ResourceManager.MonthlyIncome = 4321;
+            string live = (string)Call(gm, "BuildSaveJson");
+            foreach (var (label, damage) in new (string, Action<JsonObject>)[] {
+                ("fans.Casual", d => d["fans"].AsObject().Remove("Casual")),
+                ("projects[0].name", d => d["projects"][0].AsObject().Remove("name")),
+                ("projects[0].log", d => d["projects"][0].AsObject().Remove("log")),
+                ("studioFinance.Ledger.MonthlyIncome", d => d["studioFinance"]["Ledger"]["MonthlyIncome"] = "oops"),
+                ("completed[0].log", d => { d["completed"].AsArray().Add(d["projects"][0].DeepClone()); d["completed"][0].AsObject().Remove("log"); }),
+                ("teams[0].project.name", d => d["teams"][0]["project"].AsObject().Remove("name")) })
+            {
+                var foreign = JsonNode.Parse(live).AsObject();
+                foreign["meta"]["Month"] = 81; foreign["meta"]["Money"] = 11;
+                foreign["founder"]["company"] = "Other studio";
+                Write(bad, foreign.ToJsonString());
+                TestButtons(false, out var activePanel, out var activeButtons);
+                Check(!activeButtons[2].Disabled, "Healthy fixture disabled: " + label);
+                var marker = new Label(); gm.UiLayer.AddChild(marker);
+                damage(foreign);
+                Write(bad, foreign.ToJsonString());
+                Press(activeButtons[2]);
+                Check(!activePanel.IsQueuedForDeletion() && !marker.IsQueuedForDeletion() && gm.Paused &&
+                    activePanel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("save.load_failed")), "UI lost: " + label);
+                Check((string)Call(gm, "BuildSaveJson") == live && gm.GameMonth == 27 && gm.Founder.CompanyName == "Current studio"
+                    && Services.ResourceManager.Money == 98765 && Services.ResourceManager.MonthlyIncome == 4321, "Company changed: " + label);
+                Check(roster == Services.EmployeeManager.Employees.First() && team == Services.TeamManager.Teams.First()
+                    && team.CurrentProject == project && Services.GameDevManager.Projects.First() == project && loadHooks == 0, "References/hook changed: " + label);
+                Check(Summary(bad) == Loc.Tr("save.corrupt") && Latest() == slot, "Menu accepted " + label);
+                GD.Print("PRESERVED " + label);
+                marker.QueueFree();
+            }
+            Write(auto, valid);
+            TestButtons(false, out var panel, out var buttons);
+            Check(!buttons[0].Disabled && !buttons[1].Disabled && buttons.Skip(2).All(b => b.Disabled), "Incorrect load button states");
+            var uiMarker = new Label(); gm.UiLayer.AddChild(uiMarker);
+            foreach (var (index, path) in new[] { (0, auto), (1, slot) })
+            {
+                File.Delete(Disk(path)); // disappeared after the panel opened
+                Press(buttons[index]);
+                Check(panel == Field<Panel>(gm, "_saveLoadPanel") && !panel.IsQueuedForDeletion() && !uiMarker.IsQueuedForDeletion()
+                    && gm.Paused && roster == Services.EmployeeManager.Employees.First(), "Failed load dismissed live UI for " + path);
+                Check(panel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("save.load_failed")), "No load failure feedback");
+            }
+            Write(slot, valid);
+            gm.GameMonth = 99;
+            Press(buttons[1]);
+            Check(panel.IsQueuedForDeletion() && uiMarker.IsQueuedForDeletion() && gm.GameMonth == 13 && loadHooks == 1, "Successful load did not rebuild HUD");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+            GlobalSettings.CustomSavePath = Path.Combine(OS.GetUserDataDir(), "old.JSON");
+            Write(GlobalSettings.CustomSavePath, "{\"Month\":12,\"Money\":91.25,\"TechDebt\":2}");
+            string legacyPath = GlobalSettings.GetSlotReadPath(1);
+            Check(legacyPath == GlobalSettings.CustomSavePath && Latest() == legacyPath, "Old unsuffixed custom slot disappeared");
+            Check(Summary(legacyPath) == Loc.TrF("save.entry_fmt", 2, 1, 91.25f, 2f) && Load(legacyPath)
+                && gm.GameMonth == 12 && Services.ResourceManager.Money == 91.25f, "Flat legacy header round-trip");
+            Check(File.ReadAllText(legacyPath) == "{\"Month\":12,\"Money\":91.25,\"TechDebt\":2}", "Migration rewrote old file");
+            GlobalSettings.SaveSlot = 4;
+            TestButtons(true, out panel, out buttons);
+            Check(buttons.All(b => !b.Disabled), "Save disabled for empty/corrupt slot");
+            Press(buttons[2]);
+            Check(File.Exists(GlobalSettings.GetSlotPath(2)) && !File.Exists(GlobalSettings.GetSlotPath(4)) && panel.IsQueuedForDeletion()
+                && GlobalSettings.SaveSlot == 4, "Manual button wrote the wrong slot or changed selection");
+            TestButtons(true, out panel, out buttons);
+            malformed = true;
+            Press(buttons[0]);
+            Check(!panel.IsQueuedForDeletion() && !File.Exists(GlobalSettings.GetAutoSavePath()), "Failed autoslot save closed panel");
+            malformed = false;
+            Press(buttons[0]);
+            Check(panel.IsQueuedForDeletion() && File.Exists(GlobalSettings.GetAutoSavePath()), "Successful autoslot save did not commit");
+            GlobalSettings.CustomSavePath = Path.Combine(OS.GetUserDataDir(), "extensionless");
+            Check(GlobalSettings.GetSlotPath(1) != GlobalSettings.GetSlotPath(2) && GlobalSettings.GetSlotPath(2) != GlobalSettings.GetAutoSavePath(), "Custom paths alias slots");
+
+            // Simulate damage after the menu preflight, inside an optional gameplay block.
+            // Keep the driver alive across the actual main -> menu scene transition.
+            GetTree().CurrentScene = gm;
+            int successHooks = 0;
+            ModAPI.RegisterActionHook(ModAPI.GameHook.OnGameLoad, () => successHooks++);
+            GlobalSettings.CustomSavePath = absolute;
+            Write(absolute, "{\"meta\":{\"Month\":7},\"fans\":{}}");
+            GlobalSettings.NewGame = false; GlobalSettings.LoadGame = true;
+            Call(gm, "InitGame");
+            await ToSignal(GetTree(), SceneTree.SignalName.SceneChanged);
+            var menu = GetTree().CurrentScene as MenuManager;
+            Check(menu != null && !GlobalSettings.LoadGame && !GlobalSettings.NewGame && successHooks == 0, "Failed startup started/reported a loaded game");
+            Check(menu.GetChildren().OfType<AcceptDialog>().Any(d => d.Visible), "No menu feedback after startup failure");
+            var alert = menu.GetChildren().OfType<AcceptDialog>().Single(d => d.Visible);
+            alert.Hide(); alert.EmitSignal(AcceptDialog.SignalName.Confirmed);
+            GlobalSettings.CustomSavePath = "";
+            Call(menu, "OnLoadGame");
+            var menuPanel = Field<Panel>(menu, "_loadPanel");
+            var menuLoads = menuPanel.GetChildren().OfType<Button>().Where(b => b.Text == Loc.Tr("ui.load_btn")).ToArray();
+            Check(menuLoads.Length == 2 && !menuLoads[0].Disabled && menuLoads[1].Disabled, "Menu offered corrupt or missing slot");
+            File.Delete(Disk(slot));
+            Press(menuLoads[0]);
+            Check(!GlobalSettings.LoadGame && MenuManager.GetLoadPathOverride() == null && GetTree().CurrentScene == menu, "Stale menu button changed scene");
+            Check(Latest() == null, "Continue selected a corrupt-only slot");
+            foreach (var dlg in menu.GetChildren().OfType<AcceptDialog>()) { dlg.Hide(); dlg.QueueFree(); }
+            Write(bad, valid);
+            Call(menu, "OnContinue");
+            await ToSignal(GetTree(), SceneTree.SignalName.SceneChanged);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(GetTree().CurrentScene is GameManager resumed && resumed.GameMonth == 13 && GlobalSettings.SaveSlot == 2
+                && successHooks == 1 && MenuManager.GetLoadPathOverride() == null, "Continue failed to load the selected healthy slot");
+            GD.Print($"SAVE IO PASS ({checks} checks)"); GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("SAVE IO FAIL " + ex); GetTree().Quit(1); }
+    }
+}

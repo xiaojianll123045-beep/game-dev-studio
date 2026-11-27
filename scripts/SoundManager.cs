@@ -30,6 +30,18 @@ public partial class SoundManager : Node
         _bgmPlayer.Finished += _SwapBgm;
     }
 
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_bgmPlayer)) _bgmPlayer.Finished -= _SwapBgm;
+        foreach (var player in new[] { _clickPlayer, _hoverPlayer, _bgmPlayer, _menuPlayer })
+        {
+            if (!IsInstanceValid(player)) continue;
+            player.Stop();
+            player.Stream = null;
+        }
+        System.Array.Clear(_bgmTracks);
+    }
+
     private AudioStream AddPlayerLoad(string path)
     {
         if (!FileAccess.FileExists(path)) { GD.Print($"WAV not found: {path}"); return null; }
@@ -129,13 +141,15 @@ public partial class SoundManager : Node
     public void PlayGameBgm()
     {
         RefreshVolume();
-        _menuPlayer?.Stop(); _bgmPlayer?.Stop(); _bgmPlayer?.Play();
+        _menuPlayer?.Stop();
+        if (!_bgmPlayer.Playing) _bgmPlayer.Play();
     }
 
     public void PlayMenuBgm()
     {
         RefreshVolume();
-        _bgmPlayer?.Stop(); _menuPlayer?.Stop(); _menuPlayer?.Play();
+        _bgmPlayer?.Stop();
+        if (!_menuPlayer.Playing) _menuPlayer.Play();
     }
 
     public void StopBgm() { _bgmPlayer?.Stop(); _menuPlayer?.Stop(); }

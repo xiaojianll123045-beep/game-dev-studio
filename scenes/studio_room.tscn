@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://game_dev_room"]
+[gd_scene load_steps=2 format=3 uid="uid://bjditqssd1opm"]
 
 [ext_resource type="Script" path="res://scripts/StudioRoom.cs" id="1"]
 

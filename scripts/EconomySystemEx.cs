@@ -85,7 +85,7 @@ public partial class EconomySystemEx : Node
         foreach (var venue in Venues)
         {
             float revenue = venue.MonthlyRevenue * (0.8f + (float)new Random().NextDouble() * 0.4f);
-            _gm.ResMgr.Money += revenue;
+            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue);
         }
     }
 }

@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://game_dev_menu"]
+[gd_scene load_steps=2 format=3 uid="uid://dy5rr5f64svrm"]
 
 [ext_resource type="Script" path="res://scripts/MenuManager.cs" id="1_menu"]
 

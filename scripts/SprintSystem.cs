@@ -53,14 +53,12 @@ public static class SprintDefinitions
 public partial class SprintSystem : Node
 {
     private GameManager _gm;
-    private GameDevManager _devMgr;
-    private ResourceManager _res;
+    private TeamManager _teamMgr;
 
     public override void _Ready()
     {
         _gm = GetNode<GameManager>("..");
-        _devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
-        _res = _gm.GetNode<ResourceManager>("ResourceManager");
+        _teamMgr = _gm.GetNode<TeamManager>("TeamManager");
     }
 
     /// <summary>获取团队的可用点数（编程+美术效率综合）</summary>
@@ -77,28 +75,40 @@ public partial class SprintSystem : Node
 
     /// <summary>执行冲刺——按选中的任务推进项目</summary>
     public void ExecuteSprint(Team team, List<SprintTask> selectedTasks)
+        => SettleSprint(team, team?.CurrentProject, selectedTasks, fromPanel: false);
+
+    internal void ConfirmPlan(Team team, GameProject project, List<SprintTask> tasks)
+        => SettleSprint(team, project, tasks, fromPanel: true);
+
+    private void SettleSprint(Team team, GameProject proj, List<SprintTask> tasks, bool fromPanel)
     {
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeSprint);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeSprint)) return;
+        bool IsCurrent() => proj != null && team?.Task == TeamTask.DevelopGame && team.CurrentProject == proj
+            && _teamMgr.Teams.Contains(team) && proj.CanReceiveDirection;
+        if (!IsCurrent() || tasks == null || tasks.Count == 0) return;
 
-        var proj = team.CurrentProject;
-        if (proj == null) return;
+        // Snapshot before hooks. Only distinct catalogue tasks may spend the team's budget.
+        var selected = tasks.ToArray();
+        var keys = new HashSet<string>();
+        if (selected.Any(t => t == null || !SprintDefinitions.AllTasks.Contains(t) || t.StoryPoints <= 0 || !keys.Add(t.Key))) return;
+        if (selected.Sum(t => t.StoryPoints) > GetAvailablePoints(team)) return;
 
-        int totalPts = selectedTasks.Sum(t => t.StoryPoints);
-        int available = GetAvailablePoints(team);
-        if (totalPts > available) return; // 超额
-
-        foreach (var task in selectedTasks)
+        if (fromPanel)
         {
-            ApplyTask(proj, task);
+            if (!proj.SprintPanelOpen) return;
+            proj.SprintPanelOpen = false;
         }
+        else if (!proj.TryClaimDirection()) return;
 
-        proj.DevLog.Add($"[冲刺] 完成 {selectedTasks.Count} 项任务，进度 {proj.DevProgress:F1}%");
+        // The offer has been consumed before either mod hook can re-enter settlement.
+        ModAPI.FireHooks(ModAPI.GameHook.BeforeSprint);
+        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeSprint) || !IsCurrent()
+            || selected.Sum(t => t.StoryPoints) > GetAvailablePoints(team)) return;
 
-        // 标记本轮冲刺完成
+        foreach (var task in selected) ApplyTask(proj, task);
         proj.MonthsSpent += 3;
         proj.LastSprintMonth = proj.MonthsSpent;
-        proj.DevProgress = Mathf.Min(1f, proj.DevProgress + selectedTasks.Sum(t => t.ProgressGain));
+        proj.DevProgress = Mathf.Min(1f, proj.DevProgress + selected.Sum(t => t.ProgressGain));
+        proj.DevLog.Add($"[冲刺] 完成 {selected.Length} 项任务，进度 {proj.DevProgress:P1}");
 
         // 检查是否进入下一阶段
         if (proj.DevProgress >= 1f && proj.Phase == DevPhase.Developing)
@@ -124,12 +134,8 @@ public partial class SprintSystem : Node
         proj.BugCount = Mathf.Max(0, proj.BugCount + task.BugRisk);
     }
 
-    /// <summary>是否该进行冲刺规划了（每 3 个月）</summary>
-    public bool ShouldPlanSprint(Team team)
-    {
-        var proj = team?.CurrentProject;
-        return proj != null && proj.Phase == DevPhase.Developing && (proj.MonthsSpent - proj.LastSprintMonth >= 3) && proj.DevProgress < 1f;
-    }
+    /// <summary>每个开发项目仅在尚未被询问方向时自动规划一次。</summary>
+    public bool ShouldPlanSprint(Team team) => team?.Task == TeamTask.DevelopGame && team.CurrentProject?.CanAskDirection == true;
 
     /// <summary>获取紧急任务（当前项目需要关注的问题）</summary>
     public List<SprintTask> GetUrgentTasks(GameProject proj)

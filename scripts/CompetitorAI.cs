@@ -346,7 +346,7 @@ public partial class CompetitorAI : Node
             float salary = studio.EmployeeCount * 3000f; // 人均¥3000/月
             float rent = studio.EmployeeCount * 1000f;   // 房租运维
             float totalExp = salary + rent;
-            studio.Money = Mathf.Max(0, studio.Money - totalExp);
+            studio.Money = Mathf.Max(-50000f, studio.Money - totalExp);
             // 资金耗尽影响声誉
             if (studio.Money < 10000 && rng.RandiRange(0, 100) < 15)
                 studio.Reputation = Mathf.Max(5, studio.Reputation - rng.RandiRange(1, 5));
@@ -520,14 +520,15 @@ public partial class CompetitorAI : Node
                 float qProfit = qRevenue - qExpense;
                 // 兜底：哪怕没游戏也有微小收支波动
                 if (qRevenue < 1000) qRevenue = rng.RandiRange(500, 5000);
-                if (qProfit > -qExpense * 0.5f) qProfit += rng.RandiRange(-5000, 10000); // 小型杂项
+                float miscellaneous = qProfit > -qExpense * 0.5f ? rng.RandiRange(-5000, 10000) : 0;
+                qProfit += miscellaneous;
 
                 studio.LastQuarterRevenue = qRevenue;
                 studio.LastQuarterExpense = qExpense;
                 studio.LastQuarterProfit = qProfit;
 
-                // 资金影响
-                studio.Money = Mathf.Max(-50000f, studio.Money + qProfit);
+                // 工资/运维已按月实付，销售已在发售时到账。季末只结算本季杂项。
+                studio.Money = Mathf.Max(-50000f, studio.Money + miscellaneous);
 
                 // ── 破产风险 ──
                 if (studio.Money < 0)
@@ -803,7 +804,7 @@ public partial class CompetitorAI : Node
     /// </summary>
     private void CheckEnginePurchase(AIStudio studio)
     {
-        if (!_techMgr.EngineOpenForLicense || studio.HasPlayerEngine) return;
+        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.EngineSystem) || !_techMgr.EngineOpenForLicense || studio.HasPlayerEngine) return;
 
         var rng = new RandomNumberGenerator();
         bool willBuy = _techMgr.EngineModel switch
@@ -824,16 +825,9 @@ public partial class CompetitorAI : Node
                     studio.TechLevels[kv.Key] = true;
 
             _techMgr.EngineLicenseCount++;
+            Services.AchievementManager?.TrackLicense(_gm.Engines.FirstOrDefault());
 
-            // 收入
-            float income = _techMgr.EngineModel switch
-            {
-                EngineBizModel.Buyout => _techMgr.BuyoutPrice,
-                EngineBizModel.Subscription => _techMgr.SubscriptionPrice,
-                _ => 0
-            };
-            if (income > 0)
-                _res.EarnMoney(income * 5, "engine");   // 引擎授权核心收入×5
+            _techMgr.CollectAiLicenseFee(_res);
 
             _techMgr.EngineMarketShare += 0.02f;
             GD.Print($"[引擎] {studio.Name} 购买了你的引擎授权！");

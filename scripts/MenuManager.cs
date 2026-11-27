@@ -8,6 +8,12 @@ public partial class MenuManager : Node
 	private CanvasLayer _canvas;
 	private Panel _settingsPanel, _aboutPanel, _thanksPanel, _loadPanel;
 	private Control _ui;
+	private StudioMenuHome _home;
+	private ColorRect _scrim;
+	private Panel _activePanel;
+	private Window _menuWindow;
+	private Vector2I _oldCanvasSize;
+	private Window.ContentScaleAspectEnum _oldCanvasAspect;
 	private OptionButton _modeBtn, _resBtn;
 	private CheckBox _vsyncCb;
 	private AudioStreamPlayer _menuMusic;
@@ -26,7 +32,6 @@ public partial class MenuManager : Node
 	{
 		// ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
 		ModSandbox.Init();
-		if (!SteamManager.Initialized) AddChild(new SteamManager());
 
 		_canvas = new CanvasLayer();
 		AddChild(_canvas);
@@ -44,8 +49,8 @@ public partial class MenuManager : Node
 		GlobalSettings.Load();
 
 		Loc.Init();
-		if (GlobalSettings.Language >= 0)
-			Loc.CurrentLang = GlobalSettings.Language;
+		LoadMenuTranslations();
+		RefreshManifestText();
 
 		_uiScale = 1.0f; // UI 缩放已隐藏
 		_resIdx = GlobalSettings.Resolution;
@@ -53,12 +58,23 @@ public partial class MenuManager : Node
 		_fpsCap = GlobalSettings.FpsCap;
 		_vsync = GlobalSettings.VSync;
 		GlobalSettings.ApplyAll();
+		_menuWindow = GetWindow();
+		_oldCanvasSize = _menuWindow.ContentScaleSize;
+		_oldCanvasAspect = _menuWindow.ContentScaleAspect;
+		_menuWindow.ContentScaleSize = new(960, 720);
+		_menuWindow.ContentScaleAspect = Window.ContentScaleAspectEnum.Expand;
 		BuildUI();
+		if (_loadFailed)
+		{
+			_loadFailed = false;
+			ShowLoadFailure();
+		}
+
 
 		// 主菜单 BGM（受全局音乐设置控制）
 		_menuMusic = new AudioStreamPlayer { Name = "MenuMusic", VolumeDb = -6f, Bus = "Master" };
 		AddChild(_menuMusic);
-		_menuMusic.Finished += () => { if (GlobalSettings.MusicEnabled) _menuMusic.Play(); };
+		_menuMusic.Finished += ApplyMusicVol;
 		var stream = ResourceLoader.Load<AudioStream>("res://assets/sounds/bgm_加载.wav");
 		if (stream != null) {
 			_menuMusic.Stream = stream;
@@ -69,20 +85,8 @@ public partial class MenuManager : Node
 	{
 		if (_menuMusic == null || _menuMusic.Stream == null) return;
 		_musicFrames++;
-		if (_musicFrames == 3)
-		{
-			if (GlobalSettings.MusicEnabled) { _menuMusic.Play(); GD.Print("MenuMusic: play at frame 3"); }
-			else GD.Print("MenuMusic: skipped (MusicEnabled=false)");
-		}
-		if (_musicFrames == 10)
-		{
-			if (GlobalSettings.MusicEnabled && !_menuMusic.Playing)
-			{
-				_menuMusic.Play();
-				GD.Print("MenuMusic: retry at frame 10");
-			}
-			SetProcess(false);
-		}
+		if (_musicFrames is 3 or 10) ApplyMusicVol();
+		if (_musicFrames >= 10) SetProcess(false);
 	}
 
 	private void ApplyMusicVol()
@@ -103,7 +107,7 @@ public partial class MenuManager : Node
 		// ESC 关闭日志覆盖层
 		if (@event is InputEventKey esk && esk.Pressed && !esk.Echo && esk.Keycode == Key.Escape)
 		{
-			if (_menuLogOverlay != null) { _menuLogOverlay.QueueFree(); _menuLogOverlay = null; return; }
+			if (_menuLogOverlay != null) { CloseMenuLog(); return; }
 		}
 		ModMethodOverride.CallVoid("menumanager_unhandled_input", args, () =>
 		{
@@ -119,9 +123,11 @@ public partial class MenuManager : Node
 
 	private void CloseAllPanels()
 	{
-		if (_aboutPanel != null && _aboutPanel.Visible) { _aboutPanel.Visible = false; return; }
-		if (_loadPanel != null && _loadPanel.Visible) { _loadPanel.Visible = false; return; }
-		if (_settingsPanel != null && _settingsPanel.Visible) { _settingsPanel.Visible = false; GlobalSettings.Save(); return; }
+		if (_activePanel == null || !GodotObject.IsInstanceValid(_activePanel)) return;
+		if (_activePanel == _settingsPanel) { _settingsPanel.Hide(); GlobalSettings.Save(); }
+		else if (_activePanel == _loadPanel || _activePanel == _aboutPanel) _activePanel.Hide();
+		else if (_activePanel == _thanksPanel) { _thanksPanel.QueueFree(); _thanksPanel = null; }
+		else if (_activePanel.HasMeta("menu_dismissible")) _activePanel.QueueFree();
 	}
 
 	private Label MkLabel(string text, float x, float y, float w, float h, float fs, Color color, HorizontalAlignment ha = HorizontalAlignment.Left)
@@ -135,7 +141,7 @@ public partial class MenuManager : Node
 	private Panel MkPanel(float x, float y, float w, float h)
 	{
 		var p = new Panel { Position = new(x, y), Size = new(w, h) };
-		p.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White });
+		p.AddThemeStyleboxOverride("panel", StudioMenuHome.Box(StudioMenuHome.Paper, StudioMenuHome.Ink));
 		return p;
 	}
 
@@ -157,121 +163,117 @@ public partial class MenuManager : Node
 		CornerRadiusBottomLeft = 3, CornerRadiusBottomRight = 3
 	};
 
+	public override void _ExitTree()
+	{
+		if (GodotObject.IsInstanceValid(_menuMusic))
+		{
+			_menuMusic.Finished -= ApplyMusicVol;
+			_menuMusic.Stop();
+			_menuMusic.Stream = null;
+		}
+		if (GodotObject.IsInstanceValid(_menuWindow))
+		{
+			_menuWindow.ContentScaleSize = _oldCanvasSize;
+			_menuWindow.ContentScaleAspect = _oldCanvasAspect;
+		}
+	}
+
+	private static void LoadMenuTranslations()
+	{
+		using var file = FileAccess.Open("res://locales/studio_menu.json", FileAccess.ModeFlags.Read);
+		if (file == null) return;
+		var translations = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(file.GetAsText());
+		foreach (var language in translations) Loc.MergeDictionary(language.Key, language.Value);
+	}
+
+	// Manifests are cached across scene reloads. Refresh display strings without rerunning DLC scripts.
+	private static void RefreshManifestText()
+	{
+		(string name, string description) Read(string folder, string kind, string id)
+		{
+			string path = $"{folder}/{kind}_{Loc.CurrentLangCode}.json";
+			if (!FileAccess.FileExists(path)) path = $"{folder}/{kind}.json";
+			using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+			if (file == null) return (id, "");
+			try
+			{
+				using var doc = System.Text.Json.JsonDocument.Parse(file.GetAsText());
+				var root = doc.RootElement;
+				string Field(string key, string fallback) => root.TryGetProperty(key, out var value) &&
+					value.ValueKind == System.Text.Json.JsonValueKind.String ? value.GetString() : fallback;
+				return (Field("name", id), Field("description", ""));
+			}
+			catch (System.Text.Json.JsonException) { return (id, ""); }
+		}
+		foreach (var d in DlcManager.Loaded) (d.Name, d.Description) = Read(d.Folder, "dlc", d.Id);
+		foreach (var m in ModManager.LoadedMods) (m.Name, m.Description) = Read(m.Folder, "mod", m.Id);
+	}
+
 	private void BuildUI()
 	{
-		var vp = GetViewport().GetVisibleRect().Size;
-		float cx = vp.X / 2, cy = vp.Y / 2;
-
-		// 背景（不缩放）
-		_ui.AddChild(new ColorRect { Position = new(0, 0), Size = new(vp.X, vp.Y), Color = new Color(0.97f, 0.96f, 0.94f), MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		for (int i = 0; i < 8; i++)
-		{
-			float y = vp.Y * 0.1f + i * vp.Y * 0.05f;
-			_ui.AddChild(new ColorRect { Position = new(0, y), Size = new(vp.X, 2), Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), MouseFilter = Control.MouseFilterEnum.Ignore });
-		}
-		_ui.AddChild(new ColorRect { Position = new(0, 0), Size = new(vp.X, 2), Color = new Color(0.3f, 0.5f, 0.9f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore });
-		_ui.AddChild(new ColorRect { Position = new(0, vp.Y - 2), Size = new(vp.X, 2), Color = new Color(0.3f, 0.5f, 0.9f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		// 标题
-		_ui.AddChild(new ColorRect { Position = new(cx - 280, 40), Size = new(560, 100), Color = new Color(0.90f, 0.93f, 0.92f, 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore });
-		_ui.AddChild(MkLabel(Loc.Tr("menu.title"), cx - 200, 50, 400, 45, 36, new Color(0.10f, 0.14f, 0.22f), HorizontalAlignment.Center));
-		_ui.AddChild(MkLabel(Loc.Tr("menu.subtitle"), cx - 260, 95, 520, 20, 11, new Color(0.5f, 0.7f, 0.95f), HorizontalAlignment.Center));
-		_ui.AddChild(new ColorRect { Position = new(cx - 180, 155), Size = new(360, 1), Color = new Color(0.25f, 0.4f, 0.7f, 0.4f), MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		// 按钮
-		var btnContainer = new VBoxContainer { Position = new(cx - 130, 175), Alignment = BoxContainer.AlignmentMode.Center };
-		btnContainer.AddThemeConstantOverride("separation", 10);
-		_ui.AddChild(btnContainer);
-
-		string[] labels = { Loc.Tr("menu.new_game"), Loc.Tr("menu.continue"), Loc.Tr("menu.load_game"), Loc.Tr("menu.settings"), Loc.Tr("menu.about"), Loc.Tr("mod.title"), Loc.Tr("menu.dlc"), Loc.Tr("menu.exit") };
-		System.Action[] actions = { OnNewGame, OnContinue, OnLoadGame, OnSettings, OnAbout, ShowModList, ShowDlcList, () => GetTree().Quit() };
-
-		var buttonRefs = new List<Button>();
-		for (int i = 0; i < labels.Length; i++)
-		{
-			int idx = i;
-			var btn = new Button { Text = labels[i], CustomMinimumSize = new(260, 40), Size = new(260, 40), Flat = true };
-			btn.AddThemeFontSizeOverride("font_size", 13);
-			btn.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
-			btn.AddThemeColorOverride("font_hover_color", new Color(0.25f, 0.30f, 0.35f));
-			btn.AddThemeColorOverride("font_pressed_color", new Color(0.10f, 0.14f, 0.22f));
-			btn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.97f, 0.96f, 0.94f), new(0.3f, 0.4f, 0.55f)));
-			btn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.88f, 0.87f, 0.84f), new(0.2f, 0.35f, 0.6f)));
-			btn.AddThemeStyleboxOverride("pressed", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.45f, 0.7f)));
-			btn.AddThemeStyleboxOverride("disabled", MakeStyle(new(0.95f, 0.94f, 0.92f), new(0.6f, 0.6f, 0.6f)));
-			btn.Pressed += actions[idx];
-			btnContainer.AddChild(btn);
-
-			buttonRefs.Add(btn);
-		}
-
-		// 禁用「继续游戏」如果没有存档
-		{
-			bool hasSave = false;
-			for (int s = 1; s <= 5; s++)
-			{
-				if (FileAccess.FileExists(GlobalSettings.GetSlotPath(s))) { hasSave = true; break; }
-			}
-			if (!hasSave && FileAccess.FileExists(GlobalSettings.GetAutoSavePath())) hasSave = true;
-			var continueBtn = buttonRefs[1];
-			continueBtn.Disabled = !hasSave;
-			if (continueBtn.Disabled) continueBtn.Modulate = new Color(0.5f, 0.5f, 0.5f, 1f);
-		}
-		// 禁用「读取存档」如果没有存档
-		{
-			bool hasSave = false;
-			for (int s = 1; s <= 5; s++)
-			{
-				if (FileAccess.FileExists(GlobalSettings.GetSlotPath(s))) { hasSave = true; break; }
-			}
-			if (!hasSave && FileAccess.FileExists(GlobalSettings.GetAutoSavePath())) hasSave = true;
-			var loadBtn = buttonRefs[2];
-			loadBtn.Disabled = !hasSave;
-			if (loadBtn.Disabled) loadBtn.Modulate = new Color(0.5f, 0.5f, 0.5f, 1f);
-		}
-
-		// 小游戏入口（从 DLC 加载，仅游戏内可用）
 		if (DlcManager.Loaded.Count == 0) DlcManager.ScanAll();
-		var mgs = new System.Collections.Generic.List<DlcManifest>();
-		if (DlcManager.EnabledDlcCount > 0 && Services.GameManager != null && GodotObject.IsInstanceValid(Services.GameManager))
-			foreach (var d in DlcManager.ActiveMinigames) if (DlcManager.IsDlcEnabled(d.Id)) mgs.Add(d);
-		if (mgs.Count > 0)
-		{
-			var mgBtn = new Button { Text = "🎮 " + Loc.Tr("menu.minigames"), Flat = true };
-			mgBtn.AddThemeFontSizeOverride("font_size", 11);
-			mgBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.45f, 0.55f));
-			mgBtn.AddThemeColorOverride("font_hover_color", new Color(0.25f, 0.30f, 0.35f));
-			mgBtn.Position = new(vp.X - 200, vp.Y - 32);
-			mgBtn.Size = new(180, 24);
-			mgBtn.Pressed += () => {
-				if (mgs.Count == 1)
-					LaunchMinigameFromMenu(mgs[0]);
-				else
-					ShowMinigamePicker(mgs);
-			};
-			_ui.AddChild(mgBtn);
-		}
+		var games = new List<DlcManifest>();
+		if (DlcManager.EnabledDlcCount > 0 && GodotObject.IsInstanceValid(Services.GameManager))
+			games.AddRange(DlcManager.ActiveMinigames.Where(d => DlcManager.IsDlcEnabled(d.Id)));
 
-		_ui.AddChild(MkLabel(Loc.Tr("menu.footer"), cx - 180, vp.Y - 28, 360, 20, 9, new Color(0.35f, 0.4f, 0.5f), HorizontalAlignment.Center));
+		_home = new StudioMenuHome { Name = "StudioMenu" };
+		_ui.AddChild(_home);
+		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList,
+			OnAbout, () => GetTree().Quit(), games.Count == 0 ? null : () => {
+				if (games.Count == 1) LaunchMinigameFromMenu(games[0]);
+				else ShowMinigamePicker(games);
+			});
+		RefreshSaveActions();
+		_home.RestoreFocus();
 
-		// 四角
-		for (int r = 0; r < 2; r++)
-			for (int c = 0; c < 2; c++)
-			{
-				float dx = c == 0 ? 15 : vp.X - 25, dy = r == 0 ? 15 : vp.Y - 25;
-				_ui.AddChild(new ColorRect { Position = new(dx, dy), Size = new(8, 2), Color = new Color(0.3f, 0.55f, 1f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore });
-				_ui.AddChild(new ColorRect { Position = new(dx, dy), Size = new(2, 8), Color = new Color(0.3f, 0.55f, 1f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore });
-			}
+		_scrim = new ColorRect { Color = new Color(0.08f, 0.16f, 0.19f, .52f), Visible = false };
+		_ui.AddChild(_scrim);
+		_scrim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_ui.ChildEnteredTree += child => {
+			if (child is not Panel panel) return;
+			panel.VisibilityChanged += QueuePanelSync;
+			panel.TreeExiting += QueuePanelSync;
+			QueuePanelSync();
+		};
+		_ui.Resized += CenterPanels;
+		var center = _ui.Size / 2;
+		BuildSettingsPanel(center.X, center.Y);
+		BuildAboutPanel(center.X, center.Y);
+	}
 
-		BuildSettingsPanel(cx, cy);
-		BuildAboutPanel(cx, cy);
-		BuildLoadPanel(cx, cy);
+	private void CenterPanels()
+	{
+		foreach (var child in _ui.GetChildren())
+			if (child is Panel panel) panel.Position = ((_ui.Size - panel.Size) / 2).Round();
+	}
 
-		// UI 缩放：以屏幕中心为 pivot，Scale 自动等比缩放所有子控件
-		// Position=(0,0), PivotOffset=屏幕中心 → 缩放时中心不动，四周均匀扩展/收缩
-		_ui.PivotOffset = new Vector2(cx, cy);
-		_ui.Scale = new Vector2(_uiScale, _uiScale);
+	private void RefreshSaveActions()
+	{
+		bool canContinue = FindLatestSave() != null;
+		bool hasFiles = canContinue || FileAccess.FileExists(GlobalSettings.GetAutoSavePath()) ||
+			Enumerable.Range(1, 5).Any(slot => FileAccess.FileExists(GlobalSettings.GetSlotReadPath(slot)));
+		_home.SetSaveAvailable(canContinue, hasFiles);
+	}
+	private void QueuePanelSync() => Callable.From(SyncPanels).CallDeferred();
+
+	private void SyncPanels()
+	{
+		if (!IsInsideTree() || !_ui.IsInsideTree()) return;
+		var panels = _ui.GetChildren().OfType<Panel>().Where(p => p.Visible && !p.IsQueuedForDeletion()).ToList();
+		var top = panels.LastOrDefault();
+		if (top == _activePanel) return;
+		_activePanel = top;
+		_scrim.Visible = top != null;
+		_home.FocusBehaviorRecursive = top == null ? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
+		if (top == null) { RefreshSaveActions(); _home.RestoreFocus(); return; }
+		// Place the backdrop directly below the active sheet, including nested sheets.
+		_ui.MoveChild(_scrim, top.GetIndex() - (_scrim.GetIndex() < top.GetIndex() ? 1 : 0));
+		foreach (var panel in panels)
+			panel.FocusBehaviorRecursive = panel == top ? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
+		var first = top.FindChildren("*", "Control", true, false).OfType<Control>().FirstOrDefault(c =>
+			c.IsVisibleInTree() && c.GetFocusModeWithOverride() == Control.FocusModeEnum.All && c is not BaseButton { Disabled: true });
+		first?.GrabFocus();
 	}
 
 	private void AddSettingRow(Panel parent, string label, float x, float y)
@@ -359,11 +361,15 @@ public partial class MenuManager : Node
 
 		// 语言
 		var langOpt = new OptionButton();
-		foreach (var n in Loc.LangLabels) langOpt.AddItem(n);
-		langOpt.Selected = Loc.CurrentLang;
+		foreach (string label in Loc.PreferenceLabels) langOpt.AddItem(label);
+		langOpt.Selected = Loc.PreferenceIndex;
 		langOpt.AddThemeFontSizeOverride("font_size", 11);
 		langOpt.CustomMinimumSize = new(200, rowH);
-		langOpt.ItemSelected += (long i) => { Loc.SetLang((int)i); GlobalSettings.Language = (int)i; _settingsPanel.Visible = false; GlobalSettings.Save(); GetTree().ReloadCurrentScene(); };
+		langOpt.ItemSelected += i => {
+			Loc.SelectPreference((int)i);
+			GlobalSettings.Save();
+			GetTree().ReloadCurrentScene();
+		};
 		AddSettingRowLayout(root, Loc.Tr("set.lang"), langOpt, rowH);
 
 		// ── 音效开关 ──
@@ -374,7 +380,7 @@ public partial class MenuManager : Node
 		soundCb.AddThemeColorOverride("font_hover_pressed_color", new Color(0.4f, 0.4f, 0.4f));
 		soundCb.AddThemeColorOverride("font_pressed_color", Colors.Black);
 		soundCb.AddThemeColorOverride("font_focus_color", Colors.Black);
-		soundCb.Toggled += (on) => { GlobalSettings.SoundEnabled = on; GlobalSettings.Save(); };
+		soundCb.Toggled += (on) => { GlobalSettings.SoundEnabled = on; ApplyMusicVol(); GlobalSettings.Save(); };
 		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.sound"), 11, Colors.Black, rowH)); hb.Add(soundCb); hb.Add(new Control(), 1); root.AddChild(hb); }
 
 		// 音效音量
@@ -410,16 +416,6 @@ public partial class MenuManager : Node
 			root.AddChild(new ColorRect { Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), CustomMinimumSize = new(0, 1) });
 			root.AddChild(LUI.Label(cs.label, 12, new Color(0.10f, 0.14f, 0.22f), 30));
 			try { cs.render.Call(root, rowH); } catch (Exception ex) { GD.PrintErr($"[ModSetting] {cs.id} render error: {ex.Message}"); }
-		}
-
-		// 名称缩写（仅阿拉伯语）
-		if (Loc.CurrentLang == 10)
-		{
-			var abbrCb = new CheckBox { Text = Loc.Tr("set.name_abbr_desc"), ButtonPressed = GlobalSettings.ArabicNameAbbr };
-			abbrCb.AddThemeFontSizeOverride("font_size", 10); abbrCb.AddThemeColorOverride("font_color", Colors.Black);
-			abbrCb.CustomMinimumSize = new(0, rowH);
-			abbrCb.Toggled += (b) => { GlobalSettings.ArabicNameAbbr = b; GlobalSettings.Save(); };
-			{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.name_abbr"), 11, Colors.Black, rowH)); hb.Add(abbrCb); hb.Add(new Control(), 1); root.AddChild(hb); }
 		}
 
 		// 分隔线 + 存档设置标题
@@ -461,7 +457,7 @@ public partial class MenuManager : Node
 		closeBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.90f, 0.89f, 0.86f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.45f, 0.5f, 0.55f, 0.3f) });
 		closeBtn.Size = new(bw, bh);
 		closeBtn.Position = new((pw - bw) / 2, ph - bh - 12);
-		closeBtn.Pressed += () => _settingsPanel.Visible = false;
+		closeBtn.Pressed += () => { _settingsPanel.Hide(); GlobalSettings.Save(); };
 		_settingsPanel.AddChild(closeBtn);
 	}
 
@@ -542,7 +538,7 @@ public partial class MenuManager : Node
 		thanksBtn.AddThemeColorOverride("font_hover_color", new Color(0.40f, 0.40f, 0.40f));
 		thanksBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.90f, 0.89f, 0.86f), new(0.45f, 0.5f, 0.55f)));
 		thanksBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.4f, 0.55f)));
-		thanksBtn.Pressed += () => { if (_aboutPanel != null) _aboutPanel.Visible = false; ShowThanksPanel(cx, cy); };
+		thanksBtn.Pressed += () => { if (_aboutPanel != null) _aboutPanel.Visible = false; ShowThanksPanel(_ui.Size.X / 2, _ui.Size.Y / 2); };
 		_aboutPanel.AddChild(thanksBtn);
 		ly += 38;
 
@@ -688,6 +684,7 @@ public partial class MenuManager : Node
 	{
 		_resIdx = idx;
 		GlobalSettings.Resolution = idx;
+		GlobalSettings.Save();
 		var res = GlobalSettings.Resolutions[idx];
 		DisplayServer.WindowSetSize(res);
 		var screen = DisplayServer.ScreenGetSize();
@@ -706,10 +703,10 @@ public partial class MenuManager : Node
 		{
 			if (!FileAccess.FileExists(path)) return;
 			ulong t = FileAccess.GetModifiedTime(path);
-			if (t > bestTime) { bestTime = t; bestPath = path; }
+			if ((bestPath == null || t > bestTime) && SaveFileIO.TryGetSummary(path, out _)) { bestTime = t; bestPath = path; }
 		}
 
-		for (int s = 1; s <= 5; s++) Check(GlobalSettings.GetSlotPath(s));
+		for (int s = 1; s <= 5; s++) Check(GlobalSettings.GetSlotReadPath(s));
 		Check(GlobalSettings.GetAutoSavePath());
 		return bestPath;
 	}
@@ -717,20 +714,40 @@ public partial class MenuManager : Node
 	private void OnContinue()
 	{
 		string latest = FindLatestSave();
-		if (latest == null) { OnNewGame(); return; }
-		// 判断是哪个槽位
-		if (latest == GlobalSettings.GetAutoSavePath())
-			_ = 0; // 自动存档 —— SaveSlot 不重要，LoadGame 会直接读 latest
-		else for (int s = 1; s <= 5; s++)
-			if (latest == GlobalSettings.GetSlotPath(s)) { GlobalSettings.SaveSlot = s; break; }
-		// 通过 CustomSavePath 传路径给 GameManager
-		GlobalSettings.LoadGame = true; GlobalSettings.NewGame = false;
-		// 把路径存到临时变量让 GameManager 知道读哪个文件
-		_loadPathOverride = latest;
-		GetTree().ChangeSceneToFile("res://scenes/main.tscn");
+		if (latest == null) { RefreshSaveActions(); return; }
+		LoadSave(latest);
+	}
+
+	private void LoadSave(string path)
+	{
+		if (!SaveFileIO.TryGetSummary(path, out _))
+		{
+			RebuildLoadPanel();
+			ShowLoadFailure();
+			return;
+		}
+		if (GetTree().ChangeSceneToFile("res://scenes/main.tscn") != Error.Ok)
+		{
+			ShowLoadFailure();
+			return;
+		}
+		GlobalSettings.LoadGame = true;
+		GlobalSettings.NewGame = false;
+		_loadPathOverride = path;
 	}
 
 	private static string _loadPathOverride;
+	private static bool _loadFailed;
+	internal static void ReportLoadFailure() => _loadFailed = true;
+
+	private void ShowLoadFailure()
+	{
+		var dialog = new AcceptDialog { DialogText = Loc.Tr("save.load_failed") };
+		AddChild(dialog);
+		dialog.Canceled += dialog.QueueFree;
+		dialog.Confirmed += dialog.QueueFree;
+		dialog.PopupCentered();
+	}
 
 	/// <summary>GameManager 调用此方法获取「继续」或「读取」指定的存档路径</summary>
 	public static string GetLoadPathOverride()
@@ -742,133 +759,98 @@ public partial class MenuManager : Node
 
 	private void OnLoadGame()
 	{
-		if (_loadPanel != null) _loadPanel.Visible = true;
+		RebuildLoadPanel();
 	}
 
 	private void BuildLoadPanel(float cx, float cy)
 	{
-		float pw = 480, ph = 480;
-		_loadPanel = MkPanel(cx - pw / 2, cy - ph / 2 - 10, pw, ph);
-		_loadPanel.Visible = false;
+		const float pw = 552, ph = 464;
+		_loadPanel = MkPanel(cx - pw / 2, cy - ph / 2, pw, ph);
 		_ui.AddChild(_loadPanel);
-
-		_loadPanel.AddChild(MkLabel(Loc.Tr("ui.load_title"), pw / 2 - 50, 8, 100, 24, 16, new Color(0.10f, 0.14f, 0.22f), HorizontalAlignment.Center));
-		_loadPanel.AddChild(new ColorRect { Position = new(20, 36), Size = new(pw - 40, 1), Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		float rowY = 48;
-		// 自动存档槽位
-		BuildSlotRow(Loc.Tr("set.autosave_slot"), GlobalSettings.GetAutoSavePath(), ref rowY);
-
-		// 手动存档槽位 1~5
-		for (int s = 1; s <= 5; s++)
-		{
-			string spath = GlobalSettings.GetSlotPath(s);
-			string customName = GlobalSettings.GetSaveSlotName(s);
-			string label = customName != Loc.TrF("save.slot_fmt", s) ? customName : Loc.TrF("save.slot_fmt", s);
-			BuildSlotRow(label, spath, ref rowY);
-		}
-
-		// 关闭按钮
-		var closeBtn = new Button { Text = Loc.Tr("menu.close"), Position = new(pw / 2 - 50, rowY + 8), Size = new(100, 32), CustomMinimumSize = new(100, 32), Flat = true };
-		closeBtn.AddThemeFontSizeOverride("font_size", 12);
-		closeBtn.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
-		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.40f, 0.40f, 0.40f));
-		closeBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.90f, 0.89f, 0.86f), new(0.45f, 0.5f, 0.55f)));
-		closeBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.4f, 0.55f)));
-		closeBtn.Pressed += () => _loadPanel.Visible = false;
-		_loadPanel.AddChild(closeBtn);
+		_loadPanel.AddChild(MkLabel(Loc.Tr("ui.load_title"), 24, 12, pw - 48, 36, 23, StudioMenuHome.Ink));
+		_loadPanel.AddChild(new ColorRect { Position = new(24, 56), Size = new(pw - 48, 2), Color = StudioMenuHome.Teal });
+		BuildSlotRow(Loc.Tr("set.autosave_slot"), GlobalSettings.GetAutoSavePath(), 0);
+		for (int slot = 1; slot <= 5; slot++)
+			BuildSlotRow(GlobalSettings.GetSaveSlotName(slot), GlobalSettings.GetSlotReadPath(slot), slot);
+		var close = SheetButton(Loc.Tr("menu.close"), false, () => _loadPanel.Hide());
+		close.Position = new(pw - 114, ph - 53);
+		close.Size = new(90, 34);
+		_loadPanel.AddChild(close);
 	}
 
-	private void BuildSlotRow(string label, string path, ref float rowY)
+	private static Button SheetButton(string text, bool primary, Action action)
 	{
-		const float leftX = 40;
+		var button = new Button { Text = text, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+		var ink = primary ? StudioMenuHome.Paper : StudioMenuHome.Ink;
+		foreach (var key in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
+			button.AddThemeColorOverride(key, ink);
+		button.AddThemeFontSizeOverride("font_size", 14);
+		button.AddThemeStyleboxOverride("normal", StudioMenuHome.Box(primary ? StudioMenuHome.Teal : StudioMenuHome.Paper, StudioMenuHome.Line));
+		button.AddThemeStyleboxOverride("hover", StudioMenuHome.Box(primary ? new Color("28796c") : new Color("e2e9dc"), StudioMenuHome.Teal));
+		button.AddThemeStyleboxOverride("pressed", StudioMenuHome.Box(primary ? StudioMenuHome.Ink : new Color("c6d9cb"), StudioMenuHome.Ink));
+		button.AddThemeStyleboxOverride("focus", StudioMenuHome.Box(Colors.Transparent, StudioMenuHome.Amber, 2));
+		button.Pressed += action;
+		return button;
+	}
+
+	private void BuildSlotRow(string label, string path, int slot)
+	{
+		float y = 66 + slot * 55;
 		bool exists = FileAccess.FileExists(path);
-
-		var lbl = new Label { Position = new(leftX, rowY + 2), Size = new(100, 22) };
-		lbl.AddThemeFontSizeOverride("font_size", 11);
-		lbl.AddThemeColorOverride("font_color", exists ? new Color(0.08f, 0.12f, 0.18f) : new Color(0.55f, 0.55f, 0.55f));
-		lbl.ClipText = true;
-		lbl.Text = exists ? label : label + "  " + Loc.Tr("save.empty");
-		_loadPanel.AddChild(lbl);
-
+		var name = MkLabel(label, 24, y, 318, exists ? 24 : 46, 16, exists ? StudioMenuHome.Ink : new Color("626f6c"));
+		name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		_loadPanel.AddChild(name);
 		if (exists)
 		{
-			// 摘要信息
-			string summary = ReadSaveSlotSummary(path);
-			var sumLabel = new Label { Text = summary, Position = new(leftX + 140, rowY + 2), Size = new(240, 22) };
-			sumLabel.AddThemeFontSizeOverride("font_size", 10);
-			sumLabel.AddThemeColorOverride("font_color", new Color(0.25f, 0.3f, 0.4f));
-			sumLabel.ClipText = true;
-			_loadPanel.AddChild(sumLabel);
-
-			// 重命名按钮
-				var renameBtn = new Button { Text = "✎", Position = new(leftX + 105, rowY + 1), Size = new(20, 22), Flat = true };
-			renameBtn.AddThemeFontSizeOverride("font_size", 10);
-			renameBtn.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
-			renameBtn.AddThemeColorOverride("font_hover_color", new Color(0.35f, 0.35f, 0.35f));
-			string capPath = path;
-			renameBtn.Pressed += () => { RebuildLoadPanel(); ShowRenameSlotDialog(capPath); };
-			_loadPanel.AddChild(renameBtn);
-
-			var loadBtn = new Button { Text = Loc.Tr("ui.load_btn"), Position = new(leftX + 390, rowY), Size = new(55, 24), Flat = true };
-			loadBtn.AddThemeFontSizeOverride("font_size", 10);
-			loadBtn.AddThemeColorOverride("font_color", new Color(0.12f, 0.16f, 0.22f));
-			loadBtn.AddThemeColorOverride("font_hover_color", new Color(0.35f, 0.35f, 0.35f));
-			loadBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.88f, 0.87f, 0.84f), new(0.4f, 0.5f, 0.55f)));
-			loadBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.78f, 0.77f, 0.74f), new(0.25f, 0.4f, 0.55f)));
-			string capturedPath = path;
-			loadBtn.Pressed += () =>
+			bool canLoad = SaveFileIO.TryGetSummary(path, out string text);
+			var summary = MkLabel(text, 24, y + 22, 318, 23, 12, StudioMenuHome.Teal);
+			summary.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+			summary.TooltipText = summary.Text;
+			_loadPanel.AddChild(summary);
+			if (slot > 0)
 			{
-				_loadPathOverride = capturedPath;
-				// 判断槽位
-				if (capturedPath == GlobalSettings.GetAutoSavePath()) { }
-				else for (int s = 1; s <= 5; s++)
-					if (capturedPath == GlobalSettings.GetSlotPath(s)) { GlobalSettings.SaveSlot = s; break; }
-				GlobalSettings.LoadGame = true; GlobalSettings.NewGame = false;
-				GetTree().ChangeSceneToFile("res://scenes/main.tscn");
-			};
-			_loadPanel.AddChild(loadBtn);
+				var rename = SheetButton(Loc.Tr("menu.rename"), false, () => ShowRenameSlotDialog(slot));
+				rename.Position = new(352, y + 6); rename.Size = new(78, 34);
+				_loadPanel.AddChild(rename);
+			}
+			var load = SheetButton(Loc.Tr("ui.load_btn"), true, () => LoadSave(path));
+			load.Disabled = !canLoad;
+			load.Position = new(440, y + 6); load.Size = new(88, 34);
+			_loadPanel.AddChild(load);
 		}
-
-		_loadPanel.AddChild(new ColorRect { Position = new(20, rowY + 28), Size = new(pw() - 40, 1), Color = new Color(0.70f, 0.72f, 0.75f, 0.15f), MouseFilter = Control.MouseFilterEnum.Ignore });
-		rowY += 32;
-		float pw() => _loadPanel.Size.X;
+		else _loadPanel.AddChild(MkLabel(Loc.Tr("save.empty"), 352, y, 176, 46, 14, new Color("626f6c"), HorizontalAlignment.Right));
+		_loadPanel.AddChild(new ColorRect { Position = new(24, y + 49), Size = new(504, 1), Color = StudioMenuHome.Line });
 	}
 
-	private void ShowRenameSlotDialog(string slotPath)
+	private void ShowRenameSlotDialog(int slot)
 	{
-		int slot = 0;
-		if (slotPath == GlobalSettings.GetAutoSavePath()) { return; }
-		for (int s = 1; s <= 5; s++) { if (slotPath == GlobalSettings.GetSlotPath(s)) { slot = s; break; } }
-		if (slot == 0) return;
-		var vp = GetViewport().GetVisibleRect().Size;
-		float pw = 300, ph = 140;
-		var dlg = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-		dlg.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.3f, 0.3f, 0.3f, 0.3f) });
-		dlg.MouseFilter = Control.MouseFilterEnum.Stop;
-		var overlay = new ColorRect { Color = new Color(0, 0, 0, 0) };
-		overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		overlay.MouseFilter = Control.MouseFilterEnum.Stop;
-		_ui.AddChild(overlay);
+		var center = _ui.Size / 2;
+		var dlg = MkPanel(center.X - 188, center.Y - 88, 376, 176);
+		dlg.SetMeta("menu_dismissible", true);
 		_ui.AddChild(dlg);
-		var inp = new LineEdit { Text = GlobalSettings.GetSaveSlotName(slot), Position = new(20, 30), Size = new(260, 28) };
-		inp.AddThemeFontSizeOverride("font_size", 12);
-		dlg.AddChild(inp);
-		var okBtn = new Button { Text = "确定", Position = new(150, 75), Size = new(60, 30) };
-		var cancelBtn = new Button { Text = "取消", Position = new(85, 75), Size = new(60, 30) };
-		okBtn.AddThemeFontSizeOverride("font_size", 12);
-		cancelBtn.AddThemeFontSizeOverride("font_size", 12);
-		System.Action close = () => { dlg.QueueFree(); overlay.QueueFree(); };
-		okBtn.Pressed += () => { GlobalSettings.SetSaveSlotName(slot, inp.Text); GlobalSettings.Save(); close(); RebuildLoadPanel(); };
-		cancelBtn.Pressed += () => close();
-		dlg.AddChild(okBtn);
-		dlg.AddChild(cancelBtn);
+		dlg.AddChild(MkLabel(Loc.TrF("ui.rename_save", slot), 24, 14, 328, 29, 18, StudioMenuHome.Ink));
+		var input = new LineEdit { Text = GlobalSettings.GetSaveSlotName(slot), Position = new(24, 55), Size = new(328, 36) };
+		dlg.AddChild(input);
+		void SaveName()
+		{
+			GlobalSettings.SetSaveSlotName(slot, input.Text);
+			GlobalSettings.Save();
+			dlg.QueueFree();
+			RebuildLoadPanel();
+		}
+		var cancel = SheetButton(Loc.Tr("ui.cancel"), false, dlg.QueueFree);
+		cancel.Position = new(168, 118); cancel.Size = new(86, 34);
+		dlg.AddChild(cancel);
+		var confirm = SheetButton(Loc.Tr("ui.confirm"), true, SaveName);
+		confirm.Position = new(264, 118); confirm.Size = new(88, 34);
+		dlg.AddChild(confirm);
+		input.TextSubmitted += _ => SaveName();
+		input.SelectAll();
 	}
 
 	private void RebuildLoadPanel()
 	{
-		_loadPanel.Visible = false;
-		_loadPanel.QueueFree();
+		if (_loadPanel != null) { _loadPanel.Hide(); _loadPanel.QueueFree(); }
 		var cx = GetViewport().GetVisibleRect().Size.X / 2;
 		var cy = GetViewport().GetVisibleRect().Size.Y / 2;
 		BuildLoadPanel(cx, cy);
@@ -878,22 +860,8 @@ public partial class MenuManager : Node
 	/// <summary>读取存档文件的简要摘要（年/月/资金/债务）</summary>
 	private static string ReadSaveSlotSummary(string path)
 	{
-		try
-		{
-			using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-			if (f == null) return "?";
-			string json = f.GetAsText();
-			if (string.IsNullOrEmpty(json)) return "?";
-			using var doc = System.Text.Json.JsonDocument.Parse(json);
-			var meta = doc.RootElement.GetProperty("meta");
-			int month = meta.GetProperty("Month").GetInt32();
-			float money = meta.GetProperty("Money").GetSingle();
-			float debt = meta.GetProperty("TechDebt").GetSingle();
-			int y = month / 12 + 1;
-			int m = month % 12 + 1;
-			return Loc.TrF("save.entry_fmt", y, m, money, debt);
-		}
-		catch { return Loc.Tr("save.corrupt"); }
+		SaveFileIO.TryGetSummary(path, out string summary);
+		return summary;
 	}
 
 	private void OnSettings() { if (_settingsPanel != null) _settingsPanel.Visible = true; }
@@ -903,9 +871,11 @@ public partial class MenuManager : Node
 
 	private void ShowModList()
 	{
-		float pw = 480, ph = 500;
+		ModManager.Init();
+		float pw = 520, ph = 560;
 		var dp = new DragPanel { Position = new((GetViewport().GetVisibleRect().Size.X - pw) / 2, (GetViewport().GetVisibleRect().Size.Y - ph) / 2), Size = new(pw, ph) };
 		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
+		dp.SetMeta("menu_dismissible", true);
 		_ui.AddChild(dp);
 
 		var title = LUI.Label(Loc.Tr("mod.title"), 16, new Color(0.10f, 0.14f, 0.22f));
@@ -919,101 +889,249 @@ public partial class MenuManager : Node
 		closeBtn.Pressed += () => dp.QueueFree();
 		dp.AddChild(closeBtn);
 
-		// 主菜单也加载 Mod 列表
-		if (ModManager.LoadedMods.Count == 0) ModManager.Init();
-		float y = 50;
-		var mods = ModManager.LoadedMods;
-		if (mods.Count == 0)
-		{
-			var empty = LUI.Label(Loc.Tr("mod.no_mods"), 12, new Color(0.4f, 0.45f, 0.55f));
-			empty.Position = new(20, y);
-			empty.Size = new(pw - 40, 30);
-			dp.AddChild(empty);
-		}
-		else
-		{
-			foreach (var m in mods)
-			{
-				float rowH = 36;
-				var typeStr = m.IsLanguage ? Loc.Tr("mod.lang") : m.HasScripts ? Loc.Tr("mod.script") : Loc.Tr("mod.data");
-				bool enabled = ModManager.IsEnabled(m);
+		// 自定义加载顺序开关
+		var orderToggle = new CheckBox { Text = Loc.Tr("mod.custom_order"), ButtonPressed = ModManager.UseCustomLoadOrder, Position = new(20, 36), Size = new(200, 20) };
+		orderToggle.AddThemeFontSizeOverride("font_size", 11);
+		orderToggle.AddThemeColorOverride("font_color", new Color(0.3f, 0.35f, 0.45f));
+		dp.AddChild(orderToggle);
 
-				float nameH = rowH;
-				var nameLbl = LUI.Label($"{m.Name} ({typeStr})", 12, enabled ? new Color(0.10f, 0.14f, 0.22f) : new Color(0.5f, 0.5f, 0.5f));
-				nameLbl.Position = new(20, y + 2);
-				nameLbl.Size = new(300, rowH);
-				dp.AddChild(nameLbl);
+		// 重置顺序按钮
+		var resetOrderBtn = new Button { Text = Loc.Tr("mod.reset_order"), Flat = true, Position = new(pw - 120, 34), Size = new(80, 24) };
+		resetOrderBtn.AddThemeFontSizeOverride("font_size", 10);
+		resetOrderBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.5f, 0.7f));
+		resetOrderBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.3f, 0.5f));
+		resetOrderBtn.Visible = ModManager.UseCustomLoadOrder;
+		dp.AddChild(resetOrderBtn);
 
-				// 依赖/冲突摘要
-				var infoParts = new System.Collections.Generic.List<string>();
-				if (m.Dependencies.Count > 0) infoParts.Add($"↓{string.Join(",", m.Dependencies)}");
-				if (m.OptionalDependencies.Count > 0) infoParts.Add($"?{string.Join(",", m.OptionalDependencies)}");
-				if (m.Conflicts.Count > 0) infoParts.Add($"✗{string.Join(",", m.Conflicts)}");
-				if (infoParts.Count > 0)
-				{
-					var depLbl = LUI.Label(string.Join(" ", infoParts), 8, new Color(0.4f, 0.45f, 0.55f));
-					depLbl.Position = new(20, y + 16);
-					depLbl.Size = new(380, 14);
-					dp.AddChild(depLbl);
-					nameH = 50;
-				}
-
-				// 加载错误提示
-				var modErrors = ModManager.LoadErrors.FindAll(e => e.Contains($"[{m.Name}]"));
-				if (modErrors.Count > 0)
-				{
-					var errLbl = LUI.Label(modErrors[0], 8, new Color(0.9f, 0.3f, 0.2f));
-					errLbl.Position = new(20, y + (infoParts.Count > 0 ? 30 : 16));
-					errLbl.Size = new(380, 14);
-					dp.AddChild(errLbl);
-					nameH = 64;
-				}
-
-				var toggle = new CheckBox { ButtonPressed = enabled, Position = new(pw - 60, y + 4) };
-				var mRef = m;
-				toggle.Toggled += (b) =>
-				{
-					if (b && mRef.HasScripts && ModManager.NeedsRiskConfirm(mRef))
-					{
-						// 风险确认
-						ShowModRiskConfirm(mRef, () => { ModManager.SetEnabled(mRef, true); nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f)); }, () => toggle.ButtonPressed = false);
-						return;
-					}
-					ModManager.SetEnabled(mRef, b);
-					if (b) nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
-					else nameLbl.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
-				};
-				dp.AddChild(toggle);
-
-				// 沙箱配置按钮（齿轮图标）
-				var sandBtn = new Button { Text = "🔧", Position = new(pw - 88, y + 4), Size = new(26, 26), Flat = true };
-				sandBtn.AddThemeFontSizeOverride("font_size", 12);
-				sandBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.45f, 0.55f));
-				sandBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.25f, 0.35f));
-				string mId = m.Id;
-				sandBtn.Pressed += () => ShowModSandboxPanel(dp, mId, m.Name);
-				dp.AddChild(sandBtn);
-
-				if (!string.IsNullOrEmpty(m.Description))
-				{
-					var desc = LUI.Label(m.Description, 9, new Color(0.4f, 0.45f, 0.55f));
-					desc.Position = new(20, y + (nameH > 36 ? nameH - 14 : 18));
-					desc.Size = new(pw - 80, 14);
-					dp.AddChild(desc);
-					nameH = Mathf.Max(nameH, 48);
-				}
-
-				y += nameH + 4;
-			}
-		}
-
-		// 关闭按钮底部
-		var botClose = new Button { Text = Loc.Tr("set.cancel"), Flat = true, Position = new(pw / 2 - 50, Mathf.Max(y + 20, ph - 50)), Size = new(100, 32) };
+		// Keep actions reachable even with a long subscription list.
+		var botClose = new Button { Text = Loc.Tr("set.cancel"), Flat = true, Position = new(pw / 2 - 50, ph - 50), Size = new(100, 32) };
 		botClose.AddThemeFontSizeOverride("font_size", 12);
 		botClose.AddThemeColorOverride("font_color", Colors.Black);
 		botClose.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		botClose.Pressed += () => dp.QueueFree();
 		dp.AddChild(botClose);
+
+		var scroll = new ScrollContainer { Position = new(0, 62), Size = new(pw, ph - 118), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+		var content = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		dp.AddChild(scroll);
+		scroll.AddChild(content);
+
+		// 用于存储当前行控件的引用，便于刷新
+		var modRows = new System.Collections.Generic.List<Control>();
+
+		// 构建 Mod 列表的函数
+		Action rebuildModList = null;
+		rebuildModList = () =>
+		{
+			// 清除旧行
+			foreach (var row in modRows)
+				row.QueueFree();
+			modRows.Clear();
+
+			float y = 0;
+			var mods = ModManager.LoadedMods;
+			if (mods.Count == 0)
+			{
+				var empty = LUI.Label(Loc.Tr("mod.no_mods"), 12, new Color(0.4f, 0.45f, 0.55f));
+				empty.Position = new(20, y);
+				empty.Size = new(pw - 40, 30);
+				content.AddChild(empty);
+				modRows.Add(empty);
+			}
+			else
+			{
+				// 如果启用自定义顺序，按优先级排序显示
+				var displayMods = mods.ToList();
+				if (ModManager.UseCustomLoadOrder)
+				{
+					displayMods.Sort((a, b) =>
+					{
+						int orderA = ModManager.GetLoadOrder(a.Id);
+						int orderB = ModManager.GetLoadOrder(b.Id);
+						return orderA.CompareTo(orderB);
+					});
+				}
+
+				for (int idx = 0; idx < displayMods.Count; idx++)
+				{
+					var m = displayMods[idx];
+					float rowH = 36;
+					var typeStr = m.IsLanguage ? Loc.Tr("mod.lang") : m.HasScripts ? Loc.Tr("mod.script") : Loc.Tr("mod.data");
+					bool enabled = ModManager.IsEnabled(m);
+
+					var rowPanel = new Panel { Position = new(0, y), Size = new(pw, 50) };
+					rowPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.98f, 0.98f, 0.99f, 0.5f) });
+					content.AddChild(rowPanel);
+					modRows.Add(rowPanel);
+
+					// 自定义顺序的上下箭头
+					if (ModManager.UseCustomLoadOrder)
+					{
+						var upBtn = new Button { Text = "▲", Position = new(4, 4), Size = new(22, 20), Flat = true };
+						upBtn.AddThemeFontSizeOverride("font_size", 10);
+						upBtn.AddThemeColorOverride("font_color", idx > 0 ? new Color(0.3f, 0.5f, 0.8f) : new Color(0.7f, 0.7f, 0.7f));
+						upBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.4f, 0.7f));
+						upBtn.Disabled = idx == 0;
+						int currentIdx = idx;
+						upBtn.Pressed += () =>
+						{
+							if (currentIdx > 0)
+							{
+								// 交换顺序
+								var modA = displayMods[currentIdx];
+								var modB = displayMods[currentIdx - 1];
+								int orderA = ModManager.GetLoadOrder(modA.Id);
+								int orderB = ModManager.GetLoadOrder(modB.Id);
+								ModManager.SetLoadOrder(modA.Id, orderB);
+								ModManager.SetLoadOrder(modB.Id, orderA);
+								rebuildModList();
+							}
+						};
+						rowPanel.AddChild(upBtn);
+
+						var downBtn = new Button { Text = "▼", Position = new(4, 26), Size = new(22, 20), Flat = true };
+						downBtn.AddThemeFontSizeOverride("font_size", 10);
+						downBtn.AddThemeColorOverride("font_color", idx < displayMods.Count - 1 ? new Color(0.3f, 0.5f, 0.8f) : new Color(0.7f, 0.7f, 0.7f));
+						downBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.4f, 0.7f));
+						downBtn.Disabled = idx == displayMods.Count - 1;
+						downBtn.Pressed += () =>
+						{
+							if (currentIdx < displayMods.Count - 1)
+							{
+								// 交换顺序
+								var modA = displayMods[currentIdx];
+								var modB = displayMods[currentIdx + 1];
+								int orderA = ModManager.GetLoadOrder(modA.Id);
+								int orderB = ModManager.GetLoadOrder(modB.Id);
+								ModManager.SetLoadOrder(modA.Id, orderB);
+								ModManager.SetLoadOrder(modB.Id, orderA);
+								rebuildModList();
+							}
+						};
+						rowPanel.AddChild(downBtn);
+
+						// 显示序号
+						var orderLbl = LUI.Label($"{idx + 1}", 9, new Color(0.5f, 0.55f, 0.65f));
+						orderLbl.Position = new(28, 16);
+						orderLbl.Size = new(20, 18);
+						rowPanel.AddChild(orderLbl);
+					}
+
+					float nameX = ModManager.UseCustomLoadOrder ? 50 : 20;
+					float nameH = rowH;
+					var nameLbl = LUI.Label($"{m.Name} ({typeStr})", 12, enabled ? new Color(0.10f, 0.14f, 0.22f) : new Color(0.5f, 0.5f, 0.5f));
+					nameLbl.TooltipText = m.Id + "\n" + m.Folder;
+					nameLbl.Position = new(nameX, 2);
+					nameLbl.Size = new(300, rowH);
+					rowPanel.AddChild(nameLbl);
+
+					// 依赖/冲突摘要
+					var infoParts = new System.Collections.Generic.List<string>();
+					if (m.Dependencies.Count > 0) infoParts.Add($"↓{string.Join(",", m.Dependencies)}");
+					if (m.OptionalDependencies.Count > 0) infoParts.Add($"?{string.Join(",", m.OptionalDependencies)}");
+					if (m.Conflicts.Count > 0) infoParts.Add($"✗{string.Join(",", m.Conflicts)}");
+					if (infoParts.Count > 0)
+					{
+						var depLbl = LUI.Label(string.Join(" ", infoParts), 8, new Color(0.4f, 0.45f, 0.55f));
+						depLbl.Position = new(nameX, 16);
+						depLbl.Size = new(340, 14);
+						rowPanel.AddChild(depLbl);
+						nameH = 50;
+					}
+
+					// 加载错误提示
+					var modErrors = ModManager.LoadErrors.FindAll(e => e.Contains($"[{m.Name}]"));
+					if (modErrors.Count > 0)
+					{
+						var errLbl = LUI.Label(modErrors[0], 8, new Color(0.9f, 0.3f, 0.2f));
+						errLbl.Position = new(nameX, infoParts.Count > 0 ? 30 : 16);
+						errLbl.Size = new(340, 14);
+						rowPanel.AddChild(errLbl);
+						nameH = 64;
+					}
+
+					var toggle = new CheckBox { ButtonPressed = enabled, Position = new(pw - 60, 4) };
+					var mRef = m;
+					toggle.Toggled += (b) =>
+					{
+						if (b && ModManager.NeedsRiskConfirm(mRef))
+						{
+							// 风险确认
+							ShowModRiskConfirm(mRef, () =>
+							{
+								// Downloads and unsubscribes can replace this row during confirmation.
+								if (!IsInstanceValid(toggle) || !ModManager.LoadedMods.Contains(mRef)) return;
+								ModManager.ConfirmedRiskyMods.Add(mRef.Id);
+								ModManager.SetEnabled(mRef, true);
+								nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
+							}, () => { if (IsInstanceValid(toggle)) toggle.SetPressedNoSignal(false); });
+							return;
+						}
+						ModManager.SetEnabled(mRef, b);
+						if (b) nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
+						else nameLbl.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
+					};
+					rowPanel.AddChild(toggle);
+
+					// 沙箱配置按钮（齿轮图标）
+					var sandBtn = new Button { Text = "🔧", Position = new(pw - 88, 4), Size = new(26, 26), Flat = true };
+					sandBtn.AddThemeFontSizeOverride("font_size", 12);
+					sandBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.45f, 0.55f));
+					sandBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.25f, 0.35f));
+					string mId = m.Id;
+					string mName = m.Name;
+					sandBtn.Pressed += () => ShowModSandboxPanel(dp, mId, mName);
+					rowPanel.AddChild(sandBtn);
+
+					if (!string.IsNullOrEmpty(m.Description))
+					{
+						var desc = LUI.Label(m.Description, 9, new Color(0.4f, 0.45f, 0.55f));
+						desc.Position = new(nameX, nameH > 36 ? nameH - 14 : 18);
+						desc.Size = new(pw - 100, 14);
+						rowPanel.AddChild(desc);
+						nameH = Mathf.Max(nameH, 48);
+					}
+
+					y += nameH + 4;
+				}
+			}
+
+			content.CustomMinimumSize = new(0, y + 36);
+		};
+
+		// 自定义顺序开关事件
+		orderToggle.Toggled += (b) =>
+		{
+			ModManager.UseCustomLoadOrder = b;
+			resetOrderBtn.Visible = b;
+			// 为新启用的自定义模式初始化优先级
+			if (b)
+			{
+				for (int i = 0; i < ModManager.LoadedMods.Count; i++)
+				{
+					var mod = ModManager.LoadedMods[i];
+					if (!ModManager.LoadOrderConfig.ContainsKey(mod.Id))
+						ModManager.SetLoadOrder(mod.Id, i);
+				}
+			}
+			ModManager.SaveLoadOrderConfig();
+			rebuildModList();
+		};
+
+		// 重置顺序按钮事件
+		resetOrderBtn.Pressed += () =>
+		{
+			ModManager.ResetLoadOrder();
+			orderToggle.ButtonPressed = false;
+			resetOrderBtn.Visible = false;
+			rebuildModList();
+		};
+
+		ModManager.CatalogChanged += rebuildModList;
+		dp.TreeExiting += () => ModManager.CatalogChanged -= rebuildModList;
+
+		// 初始构建列表
+		rebuildModList();
 	}
 
 	private void ShowModSandboxPanel(Control parent, string modId, string modName)
@@ -1029,6 +1147,7 @@ public partial class MenuManager : Node
 			CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
 			CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10
 		});
+		dp.SetMeta("menu_dismissible", true);
 		_ui.AddChild(dp);
 
 		// 标题行
@@ -1203,6 +1322,7 @@ public partial class MenuManager : Node
 		var vp = GetViewport().GetVisibleRect().Size;
 		var dp = new DragPanel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
 		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
+		dp.SetMeta("menu_dismissible", true);
 		_ui.AddChild(dp);
 
 		var title = LUI.Label(Loc.Tr("menu.dlc"), 16, new Color(0.10f, 0.14f, 0.22f));
@@ -1342,7 +1462,7 @@ public partial class MenuManager : Node
 		var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
 		int totalRisks = scan.Patterns.Count + (scan.DllFiles.Count > 0 ? 1 : 0) + (scan.ScriptFiles.Count > 0 ? 1 : 0);
 
-		if (totalRisks == 0) { ModManager.ConfirmedRiskyMods.Add(mod.Id); onAccept(); return; }
+		if (totalRisks == 0) { onAccept(); return; }
 
 		var parts = new System.Collections.Generic.List<string>();
 
@@ -1357,7 +1477,7 @@ public partial class MenuManager : Node
 			for (int pi = 0; pi < Mathf.Min(scan.Patterns.Count, 10); pi++)
 			{
 				var p = scan.Patterns[pi];
-				parts.Add($"   {p.File} 第{p.Line}行: {p.Code} ← {p.Reason}");
+				parts.Add($"   {p.File}:{p.Line}: {p.Code} ← {p.Reason}");
 			}
 		}
 		if (scan.DllFiles.Count > 0)
@@ -1532,7 +1652,7 @@ public partial class MenuManager : Node
 				confirmBtn.AddThemeColorOverride("font_hover_color", new Color(0.6f, 0.05f, 0.05f));
 				confirmBtn.AddThemeStyleboxOverride("normal", MakeBtnStyle(new Color(1f, 0.95f, 0.95f), new Color(0.9f, 0.3f, 0.2f)));
 				confirmBtn.AddThemeStyleboxOverride("hover", MakeBtnStyle(new Color(1f, 0.85f, 0.85f), new Color(0.9f, 0.2f, 0.1f)));
-				confirmBtn.Pressed += () => { dp.QueueFree(); ModManager.ConfirmedRiskyMods.Add(mod.Id); onAccept(); };
+				confirmBtn.Pressed += () => { dp.QueueFree(); onAccept(); };
 			}
 		};
 		timer.Start();
@@ -1573,20 +1693,34 @@ public partial class MenuManager : Node
 	}
 
 	private CanvasLayer _menuLogOverlay;
+	private Control _beforeLogFocus;
+	private void CloseMenuLog()
+	{
+		_menuLogOverlay?.QueueFree();
+		_menuLogOverlay = null;
+		_ui.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Inherited;
+		if (GodotObject.IsInstanceValid(_beforeLogFocus) && _beforeLogFocus.IsVisibleInTree()) _beforeLogFocus.GrabFocus();
+		_beforeLogFocus = null;
+	}
 	private void ShowMenuModLog()
 	{
-		if (_menuLogOverlay != null) { _menuLogOverlay.QueueFree(); _menuLogOverlay = null; return; }
+		if (_menuLogOverlay != null) { CloseMenuLog(); return; }
 		string text = DlcManager.ReadLog();
-		if (string.IsNullOrEmpty(text)) text = "[DlcManager] No log entries yet.";
+		if (string.IsNullOrEmpty(text)) text = Loc.Tr("menu.mod_log_empty");
 
 		_menuLogOverlay = new CanvasLayer { Layer = 128 };
 		AddChild(_menuLogOverlay);
+		_beforeLogFocus = GetViewport().GuiGetFocusOwner();
+		_ui.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Disabled;
+		var shade = new ColorRect { Color = new Color(0.08f, 0.16f, 0.19f, .52f) };
+		_menuLogOverlay.AddChild(shade);
+		shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		var vp = GetViewport().GetVisibleRect().Size;
 		var panel = new Panel { Position = new(40, 40), Size = new(vp.X - 80, vp.Y - 80) };
 		panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.08f, 0.08f, 0.12f, 0.95f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
 		_menuLogOverlay.AddChild(panel);
 
-		var title = new Label { Text = "📋 Mod Log  [F9]", Position = new(20, 12), Size = new(300, 30) };
+		var title = new Label { Text = Loc.Tr("menu.mod_log_title") + "  [F9]", Position = new(20, 12), Size = new(300, 30) };
 		title.AddThemeFontSizeOverride("font_size", 16);
 		title.AddThemeColorOverride("font_color", new Color(0.8f, 0.9f, 1f));
 		panel.AddChild(title);
@@ -1603,9 +1737,10 @@ public partial class MenuManager : Node
 		label.AddThemeColorOverride("font_color", new Color(0.7f, 0.8f, 0.9f));
 		scroll.AddChild(label);
 
-		var close = new Button { Text = "✕ Close", Position = new(panel.Size.X - 100, 10), Size = new(80, 28), FocusMode = Control.FocusModeEnum.None };
+		var close = new Button { Text = Loc.Tr("menu.close"), Position = new(panel.Size.X - 100, 10), Size = new(80, 28) };
 		close.AddThemeFontSizeOverride("font_size", 12);
-		close.Pressed += () => { _menuLogOverlay?.QueueFree(); _menuLogOverlay = null; };
+		close.Pressed += CloseMenuLog;
 		panel.AddChild(close);
+		close.GrabFocus();
 	}
 }

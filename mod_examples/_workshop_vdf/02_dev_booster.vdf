@@ -1,0 +1,10 @@
+"workshopitem"
+{
+	"appid" "4960250"
+	"contentfolder" "E:\编程\Ai\游戏开发商\mod_examples\02_dev_booster"
+	"previewfile" "E:\编程\Ai\游戏开发商\mod_examples\_workshop_thumbs\02_dev_booster.png"
+	"visibility" "0"
+	"title" "🚀 Dev Booster"
+	"description" "Max out your active project's scores and clear bugs instantly with F6. Shows how to access projects, employees, and tech."
+	"changenote" "Initial upload - Example mod for Game Developer Tycoon"
+}

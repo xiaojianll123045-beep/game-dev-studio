@@ -17,6 +17,34 @@ public partial class TechManager : Node
 
     // 引擎商业化 — 委托给主引擎（_gm.Engines[0]），统一数据源
     private GameEngine PrimaryEngine => _gm?.Engines?.Count > 0 ? _gm.Engines[0] : null;
+    // AI 签约只使用主引擎。首月授权费已在签约时收取，续费时排除这批授权。
+    private int _subscriptionsPaidAtSignup;
+
+    internal void BeginEngineRevenueMonth()
+    {
+        _subscriptionsPaidAtSignup = 0;
+        foreach (var engine in _gm.Engines) engine.MonthlyRevenue = 0;
+    }
+
+    internal void CollectAiLicenseFee(ResourceManager res)
+    {
+        var engine = PrimaryEngine;
+        if (engine == null) return;
+        if (engine.BizModel == EngineBizModel.Subscription)
+        {
+            _subscriptionsPaidAtSignup++;
+            res.EarnEngineRevenue(engine, engine.SubscriptionPrice * 5);
+        }
+        else if (engine.BizModel == EngineBizModel.Buyout)
+            res.EarnEngineRevenue(engine, engine.BuyoutPrice * 5);
+    }
+
+    internal float SubscriptionRevenueDue(GameEngine engine)
+    {
+        int prepaid = engine == PrimaryEngine ? _subscriptionsPaidAtSignup : 0;
+        return Math.Max(0, engine.LicenseCount - prepaid) * engine.SubscriptionPrice;
+    }
+
     public bool EngineOpenForLicense { get; set; } = true;
     public EngineBizModel EngineModel
     {
@@ -135,6 +163,22 @@ public partial class TechManager : Node
         return true;
     }
 
+    /// <summary>取消指定科技的所有研发，释放相关团队</summary>
+    public void CancelResearch(string techId)
+    {
+        if (!ResearchProgress.ContainsKey(techId)) return;
+        ResearchProgress.Remove(techId);
+        var teamMgr = _gm.GetNode<TeamManager>("TeamManager");
+        foreach (var team in teamMgr.Teams)
+        {
+            if (team.Task == TeamTask.ResearchTech && team.TargetTech?.Id == techId)
+            {
+                team.Task = TeamTask.None;
+                team.TargetTech = null;
+            }
+        }
+    }
+
     /// <summary>
     /// 每月研发进度推进
     /// </summary>
@@ -219,7 +263,8 @@ public partial class TechManager : Node
         {
             if (info.Level > 1)
             {
-                string baseId = techId.Substring(0, techId.LastIndexOf('_'));
+                int separator = techId.LastIndexOf("_v", StringComparison.Ordinal);
+                string baseId = separator >= 0 ? techId[..separator] : techId;
                 for (int i = info.Level - 1; i >= 1; i--)
                 {
                     string lowerId = $"{baseId}_v{i}";
@@ -234,6 +279,7 @@ public partial class TechManager : Node
                 EngineGeneration++;
         }
 
+        Services.AchievementManager?.TrackResearch(this);
         ModAPI.FireHooks(ModAPI.GameHook.AfterResearchComplete);
     }
 

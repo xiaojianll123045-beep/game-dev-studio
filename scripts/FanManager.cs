@@ -13,6 +13,13 @@ public partial class FanManager : Node
 
     public float FanEventCooldown { get; set; }             // 众筹/请愿冷却
 
+    internal void ChangeFans(int casual = 0, int diehard = 0)
+    {
+        CasualFans = Mathf.Max(0, CasualFans + casual);
+        DiehardFans = Mathf.Max(0, DiehardFans + diehard);
+        Services.AchievementManager?.TrackFans(TotalFans);
+    }
+
     private ResourceManager _res;
 
     public override void _Ready()

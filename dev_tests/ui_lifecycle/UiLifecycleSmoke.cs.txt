@@ -1,0 +1,159 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+// Compiled only in run.ps1's isolated copy of the game.
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static Button ButtonWith(Node root, string text) => root.FindChildren("*", "Button", true, false)
+        .OfType<Button>().First(b => b.IsVisibleInTree() && !b.Disabled && !b.IsQueuedForDeletion() && b.Text == text);
+    private static void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+    private static void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+    }
+
+    private void Escape() => GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+
+    private void Click(Button button)
+    {
+        Vector2 center = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = center, GlobalPosition = center }, true);
+        foreach (bool down in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton { Position = center, GlobalPosition = center,
+                ButtonIndex = MouseButton.Left, Pressed = down }, true);
+    }
+
+    private static Control[] MediaRows(Panel review) => review.FindChildren("*", "HBoxContainer", true, false)
+        .OfType<HBoxContainer>().Select(r => r.GetParent<Control>()).ToArray();
+
+    private async Task<Panel> OpenReview(GameManager gm, string name)
+    {
+        var project = new GameProject { Name = name, Phase = DevPhase.ReadyToRelease, DevProgress = 1,
+            Playtest = new PlaytestDecision(PlaytestChoice.Keep, PlaytestFocus.Gameplay, 0, 0) };
+        Services.GameDevManager.Projects.Add(project);
+        gm.RefreshHUD();
+        await Frames(3);
+        Press(ButtonWith(gm.UiLayer, Loc.Tr("desk.release")));
+        Press(ButtonWith(gm.UiLayer, Loc.Tr("proj.btn_release")));
+        Check(project.IsReleased, "Release button did not release the fixture project");
+        return gm.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Single(l => l.Text == Loc.TrF("dev.review_title", name)).GetParent<Panel>();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            string fixture = System.IO.Path.GetFileName(ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\'));
+            Check(fixture.StartsWith("ui-lifecycle-") && System.IO.Path.GetFileName(OS.GetUserDataDir()) == fixture,
+                "Fixture user directory is not isolated");
+            await Frames(4);
+            Check(GetTree().CurrentScene is MenuManager, "Did not start at the title screen");
+            var steam = GetNode<SteamManager>("/root/SteamRuntime");
+            Check(steam.ProcessMode == ProcessModeEnum.Always, "Steam callbacks stop during pause");
+            Check(Loc.ResolveLanguage(-1, "english", "zh_CN") == 1 && Loc.ResolveLanguage(-1, "schinese", "en_US") == 0,
+                "Steam preference did not override OS");
+            Check(Loc.ResolveLanguage(0, "english", "en_US") == 0 && Loc.ResolveLanguage(1, "schinese", "zh_CN") == 1,
+                "Explicit preference did not override Steam");
+            Check(Loc.ResolveLanguage(-1, null, "zh_CN") == 0 && Loc.ResolveLanguage(-1, null, "de_DE") == 1 &&
+                Loc.ResolveLanguage(-1, "unknown", "zh_CN") == 0, "Offline or unsupported-language fallback failed");
+            foreach (int choice in new[] { 0, 1, 2 })
+            {
+                Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.settings")));
+                var language = GetTree().CurrentScene.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
+                    .Single(o => o.ItemCount == 3 && o.GetItemText(0) == "简体中文" && o.GetItemText(1) == "English");
+                language.Select(choice);
+                language.EmitSignal(OptionButton.SignalName.ItemSelected, (long)choice);
+                await Frames(5);
+                Check(Loc.PreferenceIndex == choice, "Language selection lost on reload");
+                int expected = Loc.ResolveLanguage(choice, SteamManager.GameLanguage, OS.GetLocale());
+                Check(Loc.CurrentLang == expected && TranslationServer.GetLocale().StartsWith(expected == 0 ? "zh" : "en"),
+                    "UI/engine locale mismatch");
+            }
+            Click(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
+            await Frames(6);
+            var gm = (GameManager)GetTree().CurrentScene;
+            Check(steam == GetNode<SteamManager>("/root/SteamRuntime"), "Scene transition replaced Steam runtime");
+            Press(ButtonWith(gm, "▶ " + Loc.Tr("founder.start")));
+            gm.Paused = true;
+            // Keep unrelated achievement announcements from covering the target controls.
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            await Frames(3);
+            Escape();
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_btn")));
+            Check(FileAccess.FileExists(GlobalSettings.GetAutoSavePath()), "Test slot was not created");
+            Escape();
+            await Frames(3);
+
+            var early = await OpenReview(gm, "Early close");
+            Check(early.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("dev.score_reveal")), "Score revealed immediately");
+            var mask = gm.UiLayer.GetChildren().OfType<ColorRect>().Last();
+            Click(ButtonWith(early, Loc.Tr("ui.got_it")));
+            await Frames(300);
+            Check(!IsInstanceValid(early) && !IsInstanceValid(mask), "Early close left the review on screen");
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
+            await Frames(3);
+
+            var partial = await OpenReview(gm, "Load during reveal");
+            await Frames(94); // Score and first row are visible, later rows still pending.
+            Check(partial.FindChildren("*", "Label", true, false).OfType<Label>().All(l => l.Text != Loc.Tr("dev.score_reveal")), "Score never revealed");
+            var oldDesk = gm.UiLayer.GetNode<Control>("StudioDesk");
+            var rowsInProgress = MediaRows(partial);
+            Check(rowsInProgress.First().Modulate.A > 0.99f && rowsInProgress.Last().Modulate.A == 0f, "Media rows did not stagger");
+            Escape(); // Pop the underlying project result, then open pause over the review.
+            Escape();
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.load_game")));
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.load_btn")));
+            // Simulate a redraw request already in flight when the old HUD is being replaced.
+            foreach (var control in oldDesk.FindChildren("*", "Control", true, false).OfType<Control>()) control.QueueRedraw();
+            await Frames(300);
+            Check(!IsInstanceValid(partial) && !IsInstanceValid(oldDesk), "Load did not remove the old review and HUD");
+            Check(Services.GameDevManager.Projects.All(p => p.Name != "Load during reveal"), "Test slot did not load");
+            gm.Paused = true;
+            var normal = await OpenReview(gm, "Full reveal");
+            await Frames(300);
+            var rows = MediaRows(normal);
+            var close = ButtonWith(normal, Loc.Tr("ui.got_it"));
+            Check(rows.Length == 10 && rows.All(r => r.Modulate.A > 0.99f) && close.Modulate.A > 0.99f, "Incomplete media/close reveal");
+            Click(close);
+            await Frames(2);
+            Check(!IsInstanceValid(normal), "Completed review stayed open");
+            foreach (string path in new[] { "res://scenes/menu.tscn", "res://scenes/main.tscn", "res://scenes/studio_room.tscn" })
+            {
+                long uid = ResourceLoader.GetResourceUid(path);
+                Check(uid != ResourceUid.InvalidId && ResourceUid.GetIdPath(uid) == path, $"Unresolvable UID for {path}");
+            }
+            // Verify both automatic/manual transitions even when the resolved language stays the same.
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
+            await Frames(3);
+            Escape();
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.settings")));
+            int automatic = Loc.ResolveLanguage(-1, SteamManager.GameLanguage, OS.GetLocale());
+            foreach (int choice in new[] { automatic, 2, 1 - automatic, 2 })
+            {
+                var language = gm.UiLayer.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
+                    .Single(o => o.IsVisibleInTree() && o.ItemCount == 3 && o.GetItemText(0) == "简体中文");
+                language.Select(choice);
+                language.EmitSignal(OptionButton.SignalName.ItemSelected, (long)choice);
+                await Frames(3);
+                Check(Loc.PreferenceIndex == choice && Loc.CurrentLang == (choice == 2 ? automatic : choice),
+                    "In-game language selection was lost");
+            }
+            // Fixed-FPS frames run faster than the audio mixer. Let it release active playbacks before shutdown.
+            foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200);
+            await Frames(2);
+            GD.Print("UI LIFECYCLE PASS");
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PushError("UI LIFECYCLE FAIL " + e); GetTree().Quit(1); }
+    }
+}

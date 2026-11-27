@@ -26,7 +26,7 @@ public partial class IPSystemEx : Node
         {
             float baseSales = ip.FanCount * 0.001f;
             float revenue = baseSales * m.UnitPrice * (1 + (ip.HeatLevel - 1) * 0.1f);
-            _gm.ResMgr.Money += revenue;
+            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue);
             m.MonthsOnShelf++;
         }
     }
@@ -73,7 +73,7 @@ public partial class IPSystemEx : Node
             });
 
             ip.FanCount += ip.Adaptations.Last().FanBoost;
-            _gm.ResMgr.Money += revenue;
+            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue);
             ip.LastAdaptationMonth = _gm.GameMonth;
             _gm.ShowToast("🎬", $"{ip.Name} 改编{type}大获成功！收入¥{revenue:N0}", Colors.Gold);
         }

@@ -46,7 +46,7 @@ public class LoanSystem
     /// <summary>申请贷款</summary>
     public bool TakeLoan(float amount, float maxLoan)
     {
-        if (HasActiveLoan) return false;
+        if (HasActiveLoan || !float.IsFinite(amount) || !float.IsFinite(maxLoan) || amount <= 0 || amount > maxLoan) return false;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeLoanTaken);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeLoanTaken)) return false;
         Principal = amount;
@@ -61,15 +61,24 @@ public class LoanSystem
     public float GetEarlyPayoff() => Principal;
 
     /// <summary>还清贷款</summary>
-    public void PayOff() { ModAPI.FireHooks(ModAPI.GameHook.AfterLoanRepaid); Principal = 0; RemainingMonths = 0; OverdueMonths = 0; }
+    public void PayOff()
+    {
+        Principal = 0;
+        RemainingMonths = OverdueMonths = 0;
+        MonthlyPayment = 0;
+        ModAPI.FireHooks(ModAPI.GameHook.AfterLoanRepaid);
+    }
 
-    /// <summary>每月处理 — 返回本月需支付的月供</summary>
+    // The installment is fixed. Only a successful debit reduces the outstanding principal.
     public float ProcessMonthly()
     {
         if (!HasActiveLoan) return 0;
+        float installment = MonthlyPayment;
+        Principal -= Principal / RemainingMonths;
         RemainingMonths--;
-        if (RemainingMonths <= 0) { PayOff(); return 0; }
-        return MonthlyPayment;
+        OverdueMonths = 0;
+        if (RemainingMonths == 0) PayOff();
+        return installment;
     }
 
     public Dictionary<string, object> Serialize()

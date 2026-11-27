@@ -9,7 +9,6 @@ var _original_stream = null
 var _menu_stream = null
 var _gm = null
 var _serene_rounds = 0
-var _ach_unlocked = false
 var _serene_player = null
 
 func _init_manager(bridge, tracks):
@@ -29,7 +28,8 @@ func _try_immediate_override():
 		_override_menu_music()
 
 func _update_state(gm, tracks):
-	if gm != _gm:
+	if not is_instance_valid(_gm) or gm != _gm:
+		_serene_rounds = 0
 		_original_stream = null  # Reset when game context changes
 		_menu_stream = null
 	_gm = gm
@@ -108,10 +108,10 @@ func _start_serene():
 func _stop_serene():
 	if _lock_timer != null:
 		_lock_timer.stop()
-	_lock_timer = null
 	_serene_rounds = 0
 	if _serene_player != null:
 		_serene_player.stop()
+		_serene_player.queue_free()
 		_serene_player = null
 	# Restore menu music if at menu
 	if _gm == null:
@@ -134,7 +134,7 @@ func _stop_serene():
 		sm.PlayGameBgm()
 
 func _force_serene():
-	if not use_serene or _gm == null or serene_tracks.size() == 0: return
+	if not use_serene or not is_instance_valid(_gm) or serene_tracks.size() == 0: return
 	var sm = _gm.get_node("SoundManager") if _gm else null
 	if sm == null: return
 	var bgm = sm.get_node("BgmPlayer") if sm else null
@@ -158,17 +158,16 @@ func _force_serene():
 		_original_stream = bgm.stream
 
 func _on_serene_track_finished():
-	if not use_serene: return
+	if not use_serene or not is_instance_valid(_gm) or serene_tracks.is_empty(): return
 	_track_idx = (_track_idx + 1) % serene_tracks.size()
 	_serene_rounds += 1
 	if _serene_player != null:
 		_serene_player.stream = serene_tracks[_track_idx]
 		if not _serene_player.playing:
 			_serene_player.play()
-	if not _ach_unlocked and _serene_rounds >= 5:
-		_ach_unlocked = true
-		if b != null:
-			b.unlock_achievement("easter_send_off")
+	if _serene_rounds >= 5 and is_instance_valid(b):
+		_serene_rounds = 0
+		b.unlock_achievement("easter_send_off")
 
 func _override_menu_music():
 	var tree = Engine.get_main_loop()

@@ -1,9 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="12" fill="#1a3a5c"/>
-  <rect x="24" y="80" width="80" height="20" rx="3" fill="#5c3a1e"/>
-  <rect x="24" y="76" width="80" height="6" rx="2" fill="#3d8c3d"/>
-  <circle cx="44" cy="55" r="14" fill="#d9d9e6" stroke="#999" stroke-width="1.5"/>
-  <rect x="58" y="50" width="12" height="24" rx="2" fill="#e67e22"/>
-  <circle cx="85" cy="52" r="10" fill="#8e44ad" opacity="0.8"/>
-  <line x1="85" y1="52" x2="64" y2="70" stroke="#f1c40f" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Game Developer Studio</title>
+  <!-- Three faces of the CRT shell, with a stepped sprite on its glass. -->
+  <g stroke="#19333c" stroke-width="5" stroke-linejoin="round">
+    <path d="M19 22 39 10 108 18 92 31Z" fill="#fff1cc"/>
+    <path d="M92 31 108 18Q113 18 113 24V72Q113 77 109 80L92 93Z" fill="#79a99b"/>
+    <path d="M18 22 91 30Q96 31 96 36L94 88Q94 93 89 92L18 83Q13 82 13 77L14 27Q14 22 18 22Z" fill="#f0dcb4"/>
+  </g>
+  <path d="M24 32 83 39Q87 40 87 44L86 67Q86 72 81 72L24 65Q20 64 20 60L21 37Q21 32 24 32Z" fill="#19333c"/>
+  <path d="M26 38 80 44 79 66 25 60Z" fill="#22665e"/>
+  <g transform="matrix(1 .11 0 1 0 0)" fill="#ffcd69">
+    <path d="M42 35h4v4h12v-4h4v5h4v4h4v9h-5v-5h-3v7h-5v-4H47v4h-5v-7h-3v5h-5v-9h4v-4h4z"/>
+    <path d="M44 43h5v4h-5zm12 0h5v4h-5z" fill="#19333c"/>
+  </g>
+  <path d="m25 72 23 3v4l-23-3Z" fill="#7c958b"/>
+  <path d="m77 78 8 1v5l-8-1Z" fill="#176659"/>
+  <g stroke="#19333c" stroke-width="5" stroke-linejoin="round">
+    <path d="m22 84 75 10 15 10-16 12-84-12Z" fill="#f8e9c6"/>
+    <path d="m12 104 84 12 16-12v7l-16 11-84-12Z" fill="#73a79a"/>
+  </g>
+  <path d="m31 91 46 6-5 4-46-6Zm51 7 13 2-5 4-13-2Z" fill="#496b69"/>
 </svg>

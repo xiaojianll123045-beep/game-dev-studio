@@ -26,7 +26,7 @@ public partial class ResourceManager : Node
 
     // ===== 开销明细 =====
     public float SalaryExpense { get; set; }              // 工资
-    public float RentExpense { get; set; } = 5000f;       // 场地租金
+    public float RentExpense { get; set; }                // 场地租金
     public float MarketingExpense { get; set; }           // 宣发（一次性）
     public float OutsourceExpense { get; set; }           // 外包支出
     public float MonthlyMarketingBudget { get; set; }     // 月度营销投放预算（玩家可调）
@@ -38,7 +38,10 @@ public partial class ResourceManager : Node
     public float EngineIncome { get; set; }               // 引擎授权累计收入
 
     // ===== 月结算系统 =====
-    private int _currentMonth;
+    internal bool MonthlyLedgerClosed { get; set; }
+    // 现金总额包含资本流动；经营利润图只取经营部分。
+    internal float MonthlyCapitalInflow { get; set; }
+    internal float MonthlyCapitalOutflow { get; set; }
     private GameManager _gm;
 
     public override void _Ready()
@@ -52,6 +55,14 @@ public partial class ResourceManager : Node
         }
     }
 
+    internal void SetCashDuringPlay(float value)
+    {
+        var achievements = _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
+        if (Money < 1000) achievements?.OnMoneyChanged(Money);
+        Money = value;
+        achievements?.OnMoneyChanged(value);
+    }
+
     /// <summary>
     /// 消耗资金（只能用于4项：工资/租金/宣发/外包）
     /// </summary>
@@ -59,11 +70,20 @@ public partial class ResourceManager : Node
     {
         if (Money >= amount)
         {
-            Money -= amount;
-            Services.AchievementManager?.CheckNow();
+            OpenMonthlyLedger();
+            SetCashDuringPlay(Money - amount);
             MonthlyExpense += amount;
             switch (category)
             {
+                case "buy_stock":
+                case "dividend":
+                case "loan_payoff":
+                    MonthlyCapitalOutflow += amount;
+                    break;
+                case "loan_payment" when _gm?.Loan is { RemainingMonths: > 0 } loan:
+                    // 扣款成功后才减少剩余本金；本期等额本金以外的利息仍是费用。
+                    MonthlyCapitalOutflow += Mathf.Min(amount, loan.Principal / loan.RemainingMonths);
+                    break;
                 case "salary": SalaryExpense += amount; break;
                 case "rent": RentExpense += amount; break;
                 case "marketing": MarketingExpense += amount; break;
@@ -80,17 +100,41 @@ public partial class ResourceManager : Node
     /// </summary>
     public void EarnMoney(float amount, string source)
     {
-        Money += amount;
-        Services.AchievementManager?.CheckNow();
+        OpenMonthlyLedger();
+        SetCashDuringPlay(Money + amount);
         MonthlyIncome += amount;
         TotalRevenue += amount;
 
         switch (source)
         {
-            case "game_sales": break;
-            case "outsource": break;
+            case "loan":
+            case "ipo":
+            case "acquisition":
+            case "stock":
+                MonthlyCapitalInflow += amount;
+                break;
             case "engine": EngineIncome += amount; break;
         }
+    }
+
+    internal void EarnEngineRevenue(GameEngine engine, float amount)
+    {
+        if (amount <= 0) return;
+        EarnMoney(amount, "engine");
+        engine.MonthlyRevenue += amount;
+        engine.TotalRevenue += amount;
+    }
+
+    // 保留刚结算的统计供财务面板读取；下一笔收支（或下次月结）再翻页。
+    internal void CloseMonthlyLedger() => MonthlyLedgerClosed = true;
+
+    internal void OpenMonthlyLedger()
+    {
+        if (!MonthlyLedgerClosed) return;
+        MonthlyIncome = MonthlyExpense = 0;
+        MonthlyCapitalInflow = MonthlyCapitalOutflow = 0;
+        SalaryExpense = RentExpense = MarketingExpense = OutsourceExpense = 0;
+        MonthlyLedgerClosed = false;
     }
 
     /// <summary>
@@ -135,19 +179,9 @@ public partial class ResourceManager : Node
     /// </summary>
     public void MonthEndSettle()
     {
-        _currentMonth++;
-        // 重置月度统计
-        MonthlyIncome = 0;
-        MonthlyExpense = SalaryExpense + RentExpense + MarketingExpense + OutsourceExpense;
-        SalaryExpense = 0;
-        RentExpense = 5000f;
-        MarketingExpense = 0;
-        OutsourceExpense = 0;
-
         // ── 月度营销投放：每¥1万 ≈ 获取玩家选择的粉丝量 ──
-        if (MonthlyMarketingBudget > 0)
+        if (MonthlyMarketingBudget > 0 && SpendMoney(MonthlyMarketingBudget, "ongoing_marketing"))
         {
-            SpendMoney((long)MonthlyMarketingBudget, "ongoing_marketing");
             var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
             var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
             if (fanMgr != null)
@@ -155,15 +189,12 @@ public partial class ResourceManager : Node
                 // ── 边际效应递减：粉丝越多，获取新粉成本越高 ──
                 float costPerFan = 500f * (1f + fanMgr.TotalFans / 500000f);
                 int fansGained = (int)(MonthlyMarketingBudget / costPerFan);
-                fanMgr.CasualFans += fansGained;
+                fanMgr.ChangeFans(casual: fansGained);
             }
             if (devMgr != null)
             {
                 // 老游戏年轻化最多延长12个月
-                foreach (var p in devMgr.Projects.Where(pp => pp.IsReleased && pp.MonthsOnMarket > 6 && pp.MonthsOnMarket <= pp.MonthsOnMarket + 12))
-                {
-                    p.MonthsOnMarket = Mathf.Max(6, p.MonthsOnMarket - 1);
-                }
+                foreach (var project in devMgr.Projects) project.ApplyOngoingMarketing();
             }
         }
 
@@ -185,13 +216,6 @@ public partial class ResourceManager : Node
                 _gm.ShowToast("保险已到期", "法务/网络安全保护已失效，请尽快续费", new Color(0.9f, 0.3f, 0.2f), 5f);
             HasLegalInsurance = false;
             HasCyberInsurance = false;
-        }
-
-        // 引擎订阅收入
-        var primaryEngine = _gm.Engines.Count > 0 ? _gm.Engines[0] : null;
-        if (primaryEngine != null && primaryEngine.BizModel == EngineBizModel.Subscription && primaryEngine.LicenseCount > 0)
-        {
-            EarnMoney(primaryEngine.SubscriptionPrice * primaryEngine.LicenseCount, "engine");
         }
     }
 
@@ -239,6 +263,7 @@ public partial class ResourceManager : Node
                 studio.FundedByPlayer = true;
                 studio.FundedMonth = _gm.GameMonth;
                 engine.LicenseCount++;
+                Services.AchievementManager?.TrackLicense(engine);
                 _gm.ShowToast("独立游戏基金", $"资助了{studio.Name}\n该工作室获得¥500,000资金", new Color(0.5f, 0.7f, 0.3f));
             }
         }

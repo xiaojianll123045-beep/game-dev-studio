@@ -1,0 +1,43 @@
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe')
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
+$scratch = Join-Path ([IO.Path]::GetTempPath()) $id
+$null = New-Item -ItemType Directory -Path $scratch
+$null = New-Item -ItemType Directory -Path (Join-Path $scratch 'SteamLibs')
+Copy-Item -LiteralPath (Join-Path $root 'SteamLibs/Steamworks.NET.dll'),(Join-Path $root 'SteamLibs/Steamworks.NET-LICENSE.txt') -Destination (Join-Path $scratch 'SteamLibs')
+Write-Host "UI fixture: $scratch"
+foreach ($name in 'scripts','scenes','assets','achievement_icons','encyclopedia','locales','icon.svg','icon.svg.import') {
+    Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
+}
+# This autoload drives the real main scene and survives its menu -> game transition.
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'UiLifecycleSmoke.cs.txt') -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
+$config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
+if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
+    throw 'Could not isolate the fixture user directory'
+}
+[IO.File]::WriteAllText((Join-Path $scratch 'project.godot'), ($config.Replace('SteamRuntime="*res://scripts/SteamManager.cs"', 'SteamRuntime="*res://scripts/SteamManager.cs"' + "`nUiDriver=`"*res://UiLifecycleSmoke.cs`"")))
+# No native Steam client, mods, DLC, player settings or slots in this copy.
+$project = (Get-Content -LiteralPath (Join-Path $root 'GameTycoon.csproj') -Encoding UTF8) | Where-Object { $_ -notmatch 'steam_api64.dll' }
+[IO.File]::WriteAllLines((Join-Path $scratch 'GameTycoon.csproj'), [string[]]$project)
+$dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
+if (!$dotnet) { $dotnet = Join-Path $env:ProgramFiles 'dotnet/dotnet.exe' }
+& $dotnet build (Join-Path $scratch 'GameTycoon.csproj') -p:NuGetAudit=false -v:q -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'UI fixture build failed' }
+$errors = '^ERROR:|^SCRIPT ERROR:|invalid UID|ObjectDisposedException'
+$engine = (Get-Command $Godot -CommandType Application).Source
+function Run-Godot([string] $name, [string] $options) {
+    $log = Join-Path $scratch "$name.log"
+    $stderr = Join-Path $scratch "$name-stderr.log"
+    $process = Start-Process -FilePath $engine -WindowStyle Hidden -Wait -PassThru `
+        -ArgumentList "--headless --path `"$scratch`" $options --log-file `"$log`"" `
+        -RedirectStandardOutput (Join-Path $scratch "$name-stdout.log") -RedirectStandardError $stderr
+    if ($process.ExitCode -or (Select-String -LiteralPath $log,$stderr -Quiet -Pattern $errors)) {
+        throw "UI fixture failed ($name). See $log and $stderr"
+    }
+}
+Run-Godot 'import' '--import'
+Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400'
+$log = Join-Path $scratch 'ui.log'
+if (!(Select-String -LiteralPath $log -Quiet -Pattern '^UI LIFECYCLE PASS$')) { throw "UI fixture did not finish. See $log" }
+Write-Host "UI LIFECYCLE PASS ($log)"

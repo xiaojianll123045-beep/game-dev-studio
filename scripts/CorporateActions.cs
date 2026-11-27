@@ -230,6 +230,7 @@ public class CorporateActions
             Description = log
         });
 
+        Services.AchievementManager?.TrackAttack();
         _gm.ShowToast(success ? Loc.Tr("corp.success") : Loc.Tr("corp.failed"), log, color);
         return true;
     }

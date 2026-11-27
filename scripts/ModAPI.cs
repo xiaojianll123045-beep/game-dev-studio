@@ -55,8 +55,8 @@ public static class ModAPI
 
     // ═══════════════ 资金 ═══════════════
     public static float GetMoney() => _res?.Money ?? 0;
-    public static void SetMoney(float v) { if (_res != null) _res.Money = v; }
-    public static void AddMoney(float v) { if (_res != null) _res.Money += v; }
+    public static void SetMoney(float v) { if (_res != null) _res.SetCashDuringPlay(v); }
+    public static void AddMoney(float v) { if (_res != null) _res.SetCashDuringPlay(_res.Money + v); }
     public static bool SpendMoney(float v, string reason) => _res?.SpendMoney(v, reason) ?? false;
     public static float GetMonthlyIncome() => _res?.MonthlyIncome ?? 0;
     public static float GetMonthlyExpense() => _res?.MonthlyExpense ?? 0;
@@ -72,16 +72,16 @@ public static class ModAPI
     public static int GetEmployeeCount() => _emp?.Employees.Count ?? 0;
     public static List<Employee> GetAllEmployees() => _emp?.Employees ?? new();
     public static Employee GetEmployee(int id) => _emp?.Employees.Find(e => e.Id == id);
-    public static void AddEmployee(Employee e) { if (_emp != null) _emp.Employees.Add(e); }
-    public static void RemoveEmployee(Employee e) { if (_emp != null) _emp.Employees.Remove(e); }
-    public static void FireEmployee(Employee e) { if (_emp != null) _emp.FireEmployee(e); }
+    public static void AddEmployee(Employee e) { if (_emp != null) { _emp.Employees.Add(e); Services.AchievementManager?.OnEmployeeChanged(_emp.Employees.Count); } }
+    public static void RemoveEmployee(Employee e) { _emp?.RemoveEmployee(e); }
+    public static void FireEmployee(Employee e) { _emp?.DismissEmployee(e); }
 
     // ═══════════════ 粉丝 ═══════════════
     public static int GetCasualFans() => _fan?.CasualFans ?? 0;
     public static int GetDiehardFans() => _fan?.DiehardFans ?? 0;
     public static int GetTotalFans() => _fan?.TotalFans ?? 0;
-    public static void AddCasualFans(int v) { if (_fan != null) _fan.CasualFans = Mathf.Max(0, _fan.CasualFans + v); }
-    public static void AddDiehardFans(int v) { if (_fan != null) _fan.DiehardFans = Mathf.Max(0, _fan.DiehardFans + v); }
+    public static void AddCasualFans(int v) { if (_fan != null) _fan.ChangeFans(casual: v); }
+    public static void AddDiehardFans(int v) { if (_fan != null) _fan.ChangeFans(diehard: v); }
     public static bool HoldFanEvent(float cost) => _fan?.HoldFanEvent(cost) ?? false;
     public static int GetGuaranteedSales() => _fan?.GetGuaranteedSales() ?? 0;
 
@@ -150,7 +150,7 @@ public static class ModAPI
 
     // ═══════════════ 科技 ═══════════════
     public static bool IsTechResearched(string techId) => _tech?.IsResearched(techId) ?? false;
-    public static void UnlockTech(string techId) { if (_tech != null) _tech.ResearchedTech[techId] = true; }
+    public static void UnlockTech(string techId) { if (_tech != null) { _tech.ResearchedTech[techId] = true; Services.AchievementManager?.TrackResearch(_tech); } }
     public static List<string> GetAllTechIds() => _tech?.ResearchedTech.Keys.ToList() ?? new();
 
 
@@ -481,7 +481,7 @@ public static class ModAPI
 
     // ═══════════════ 成就系统 ═══════════════
     public static void UnlockAchievement(string achievementId) =>
-        _gm?.GetNodeOrNull<AchievementManager>("AchievementManager")?.TryUnlock(achievementId, true);
+        _gm?.GetNodeOrNull<AchievementManager>("AchievementManager")?.UnlockExternalAchievement(achievementId);
     public static AchievementManager GetAchievementManager() =>
         _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
 

@@ -7,7 +7,7 @@ using System.Linq;
 public static class AchievementCard
 {
     /// <summary>已触发的成就 ID，防止重复</summary>
-    public static HashSet<string> Triggered { get; } = new();
+    public static HashSet<string> Triggered => Services.AchievementManager.MilestoneCards;
 
     /// <summary>检查并触发成就卡片</summary>
     public static void Check(GameManager gm)
@@ -15,7 +15,7 @@ public static class AchievementCard
         var devMgr = gm.GetNode<GameDevManager>("GameDevManager");
         var res = gm.GetNode<ResourceManager>("ResourceManager");
         int year = gm.GameYear;
-        var released = devMgr.CompletedProjects.Where(p => p.IsReleased).ToList();
+        var released = devMgr.CompletedProjects.Where(p => p.IsReleased && p.PostRelease is PostReleaseType.None or PostReleaseType.Sequel).ToList();
 
         // 第一个百万销量
         if (!Triggered.Contains("first_million") && released.Any(p => p.Sales >= 1_000_000))
@@ -23,7 +23,7 @@ public static class AchievementCard
             Triggered.Add("first_million");
             var best = released.Where(p => p.Sales >= 1_000_000).OrderByDescending(p => p.Sales).First();
             Show(gm, "🏆 首款百万销量！", $"《{best.Name}》销量突破100万！",
-                $"评分: {best.FinalScore:F0}  |  销量: {best.Sales:N0}",
+                $"评分: {best.ReleaseReviewScore:F0}  |  销量: {best.Sales:N0}",
                 best.Genre.Name(), year);
         }
 
@@ -31,17 +31,17 @@ public static class AchievementCard
         if (!Triggered.Contains("five_high") && released.Count >= 5)
         {
             var last5 = released.TakeLast(5).ToList();
-            if (last5.All(p => p.FinalScore >= 85))
+            if (last5.All(p => p.ReleaseReviewScore >= 85))
             {
                 Triggered.Add("five_high");
                 Show(gm, "🔥 五连高分神话！", "连续5款游戏评分85+！",
-                    $"最高: {last5.Max(p => p.FinalScore):F0}  |  平均: {last5.Average(p => p.FinalScore):F0}",
+                    $"最高: {last5.Max(p => p.ReleaseReviewScore):F0}  |  平均: {last5.Average(p => p.ReleaseReviewScore):F0}",
                     "", year);
             }
         }
 
         // 十年老店
-        if (!Triggered.Contains("decade") && year >= 10)
+        if (!Triggered.Contains("decade") && gm.GameMonth >= 120)
         {
             Triggered.Add("decade");
             Show(gm, "🎂 十年老店！", "公司经营满10年！",
@@ -63,12 +63,12 @@ public static class AchievementCard
         }
 
         // 首款满分游戏
-        if (!Triggered.Contains("perfect") && released.Any(p => p.FinalScore >= 95))
+        if (!Triggered.Contains("perfect") && released.Any(p => p.ReleaseReviewScore >= 95))
         {
             Triggered.Add("perfect");
-            var perfect = released.Where(p => p.FinalScore >= 95).OrderByDescending(p => p.FinalScore).First();
+            var perfect = released.Where(p => p.ReleaseReviewScore >= 95).OrderByDescending(p => p.ReleaseReviewScore).First();
             Show(gm, "💎 传世神作！", $"《{perfect.Name}》获得95+评分！",
-                $"评分: {perfect.FinalScore:F0}  |  销量: {perfect.Sales:N0}",
+                $"评分: {perfect.ReleaseReviewScore:F0}  |  销量: {perfect.Sales:N0}",
                 perfect.Genre.Name(), year);
         }
 

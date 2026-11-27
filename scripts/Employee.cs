@@ -39,7 +39,19 @@ public partial class Employee
     public float Fatigue { get; set; }                  // 倦怠度 0~100
 
     // 满意度 0~100（低于30触发离职风险，高于80效率+10%）
-    public float Satisfaction { get; set; } = 70f;
+    private float _satisfaction = 70f;
+    public float Satisfaction
+    {
+        get => _satisfaction;
+        set
+        {
+            bool crossed = _satisfaction >= 20 && value < 20;
+            _satisfaction = value;
+            if (crossed && GodotObject.IsInstanceValid(Services.EmployeeManager) &&
+                Services.EmployeeManager.Employees.Contains(this))
+                Services.AchievementManager?.OnEmployeeChanged(Services.EmployeeManager.Employees.Count);
+        }
+    }
 
     // 性格深度
     public string Nickname { get; set; }                // 绰号（事件赋予）

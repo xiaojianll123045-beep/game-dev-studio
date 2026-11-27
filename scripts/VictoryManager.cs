@@ -51,7 +51,6 @@ public partial class VictoryManager : Node
 
     private void ShowCompleteVictory()
     {
-        _gm.Paused = true;
         var vp = _gm.GetViewport().GetVisibleRect().Size;
         var panel = new Panel { Position = new(vp.X/2-300, vp.Y/2-200), Size = new(600, 400) };
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.1f, 0.08f, 0.15f, 0.98f), CornerRadiusTopLeft = 16, CornerRadiusTopRight = 16, CornerRadiusBottomLeft = 16, CornerRadiusBottomRight = 16, BorderWidthLeft = 3, BorderWidthTop = 3, BorderWidthRight = 3, BorderWidthBottom = 3, BorderColor = new Color(1f, 0.85f, 0.1f, 0.8f) });
@@ -63,7 +62,7 @@ public partial class VictoryManager : Node
         var stats = new Label { Text = Loc.TrF("victory.stats", _gm.Founder.CompanyName, _gm.Founder.Name, _gm.GameYear, total, avg, _gm.GetNode<ResourceManager>("ResourceManager").Money), Position = new(40, 100), Size = new(520, 180) };
         stats.AddThemeFontSizeOverride("font_size", 16); stats.AddThemeColorOverride("font_color", new Color(0.9f, 0.9f, 0.95f)); panel.AddChild(stats);
         var cont = new Button { Text = Loc.Tr("victory.continue"), Position = new(80, 310), Size = new(200, 40) };
-        cont.AddThemeFontSizeOverride("font_size", 16); cont.Pressed += () => { panel.QueueFree(); _gm.Paused = false; }; panel.AddChild(cont);
+        cont.AddThemeFontSizeOverride("font_size", 16); cont.Pressed += () => { panel.QueueFree(); }; panel.AddChild(cont);
         var menu = new Button { Text = Loc.Tr("victory.back_to_menu"), Position = new(320, 310), Size = new(200, 40) };
         menu.AddThemeFontSizeOverride("font_size", 16); menu.Pressed += () => _gm.GetTree().ChangeSceneToFile("res://scenes/menu.tscn"); panel.AddChild(menu);
         _gm.UiLayer.AddChild(panel);

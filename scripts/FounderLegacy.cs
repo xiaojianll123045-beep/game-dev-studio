@@ -31,10 +31,7 @@ public partial class FounderLegacy : Node
         _gm.IsAnyModalOpen = true;
         var vp = _gm.GetViewport().GetVisibleRect().Size;
         var panel = new Panel { Position = new(vp.X * 0.12f, vp.Y * 0.1f), Size = new(vp.X * 0.76f, vp.Y * 0.8f) };
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.5f, 0.3f, 0.8f, 0.6f), CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12,
-            CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12 });
+        Theme.ApplyPanel(panel, new Color(0.97f, 0.96f, 0.94f, 0.97f), new Color(0.5f, 0.3f, 0.8f, 0.5f), 12, 2, 6);
         _gm.UiLayer.AddChild(panel);
         panel.TreeExited += () => _gm.IsAnyModalOpen = false;
 
@@ -46,17 +43,16 @@ public partial class FounderLegacy : Node
         scroll.AddChild(content);
 
         content.AddChild(MakeTitle(Loc.Tr("legacy.title"), 22, new Color(0.4f, 0.2f, 0.7f)));
-        content.AddChild(MakeText(Loc.TrF("legacy.desc", SuccessionCount), 14, new Color(0.2f, 0.2f, 0.25f), true));
+        content.AddChild(MakeText(Loc.TrF("legacy.desc", SuccessionCount), 14, Theme.TextPrimary, true));
 
         foreach (HeirType heir in Enum.GetValues(typeof(HeirType)))
         {
-            var btn = new Button { Text = Loc.Tr($"legacy.heir_{heir}"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var btn = Theme.CreateButton(Loc.Tr($"legacy.heir_{heir}"), () => { ApplyHeir(heir); panel.QueueFree(); });
+            btn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             btn.AddThemeFontSizeOverride("font_size", 14);
-            var capturedHeir = heir;
-            btn.Pressed += () => { ApplyHeir(capturedHeir); panel.QueueFree(); };
             content.AddChild(btn);
 
-            var hint = MakeText(Loc.Tr($"legacy.heir_{heir}_desc"), 11, new Color(0.5f, 0.5f, 0.55f), true);
+            var hint = MakeText(Loc.Tr($"legacy.heir_{heir}_desc"), 11, Theme.TextSecondary, true);
             content.AddChild(hint);
         }
     }

@@ -92,7 +92,7 @@ public partial class StoryEvents : Node
         if (proj.FinalScore >= 75 && !_triggeredEvents.Contains("streamer"))
             pool.Add(("streamer", "🎥 大主播想播你的游戏！", $"某百万粉丝主播想免费拿Key推广《{proj.Name}》。",
                 () => { proj.Sales = (int)(proj.Sales * 1.1f); proj.DevLog.Add("免费送Key+10%销量"); },
-                () => { _res.SpendMoney(20000, "marketing"); proj.Sales = (int)(proj.Sales * 1.15f); proj.DevLog.Add("付费推广+15%销量"); },
+                () => { if (_res?.SpendMoney(20000, "marketing") == true) proj.RecordMarketingSpend(20000); proj.Sales = (int)(proj.Sales * 1.15f); proj.DevLog.Add("付费推广+15%销量"); },
                 () => { proj.DevLog.Add("拒绝合作"); },
                 "免费送Key", "付费推广(2万)", "无视"));
 
@@ -166,10 +166,14 @@ public partial class StoryEvents : Node
 
         if (_gm != null && GodotObject.IsInstanceValid(_gm))
         {
+            Action AfterChoice(Action apply) => () => {
+                apply?.Invoke();
+                Services.AchievementManager?.OnReleaseSalesChanged(proj);
+            };
             if (evt.optC != null)
-                _gm.ShowTriChoicePopup(evt.title, evt.desc, evt.optA, evt.optB, evt.optC, evt.onA, evt.onB, evt.onC, new Color(0.9f, 0.5f, 0.2f));
+                _gm.ShowTriChoicePopup(evt.title, evt.desc, evt.optA, evt.optB, evt.optC, AfterChoice(evt.onA), AfterChoice(evt.onB), AfterChoice(evt.onC), new Color(0.9f, 0.5f, 0.2f));
             else
-                _gm.ShowChoicePopup(evt.title, evt.desc, evt.optA, evt.optB, evt.onA, evt.onB, new Color(0.9f, 0.5f, 0.2f));
+                _gm.ShowChoicePopup(evt.title, evt.desc, evt.optA, evt.optB, AfterChoice(evt.onA), AfterChoice(evt.onB), new Color(0.9f, 0.5f, 0.2f));
         }
 
         return evt.title;
@@ -185,7 +189,7 @@ public partial class StoryEvents : Node
         // 13–25 国际化发售事件
         if (!_triggeredEvents.Contains("colorblind"))
             pool.Add(("colorblind", Loc.Tr("evt.colorblind.title"), Loc.TrF("evt.colorblind.desc", proj.Name),
-                () => { proj.DevLog.Add("加入色盲模式+包容性设计"); proj.Sales = (int)(proj.Sales * 1.04f); if (fanMgr != null) fanMgr.CasualFans += 200; },
+                () => { proj.DevLog.Add("加入色盲模式+包容性设计"); proj.Sales = (int)(proj.Sales * 1.04f); if (fanMgr != null) fanMgr.ChangeFans(casual: 200); },
                 () => { proj.DevLog.Add("承诺后续更新加入"); proj.Sales = (int)(proj.Sales * 1.01f); },
                 () => { proj.DevLog.Add("拒绝色盲模式需求"); proj.Sales = (int)(proj.Sales * 0.96f); },
                 Loc.Tr("evt.colorblind.optA"), Loc.Tr("evt.colorblind.optB"), Loc.Tr("evt.colorblind.optC")));
@@ -203,61 +207,61 @@ public partial class StoryEvents : Node
                 Loc.Tr("evt.cultural.optA"), Loc.Tr("evt.cultural.optB"), Loc.Tr("evt.cultural.optC")));
         if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("level_editor"))
             pool.Add(("level_editor", Loc.Tr("evt.level_editor.title"), Loc.TrF("evt.level_editor.desc", proj.Name),
-                () => { proj.DevLog.Add("官方推广该关卡，送作者奖励"); proj.Sales = (int)(proj.Sales * 1.05f); if (fanMgr != null) fanMgr.DiehardFans += 100; },
+                () => { proj.DevLog.Add("官方推广该关卡，送作者奖励"); proj.Sales = (int)(proj.Sales * 1.05f); if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
                 () => { proj.DevLog.Add("默许社区创作，不干预"); proj.Sales = (int)(proj.Sales * 1.02f); },
                 () => { proj.DevLog.Add("封禁该关卡，称其违反用户协议"); proj.Sales = (int)(proj.Sales * 0.90f); },
                 Loc.Tr("evt.level_editor.optA"), Loc.Tr("evt.level_editor.optB"), Loc.Tr("evt.level_editor.optC")));
         if (proj.FinalScore >= 65 && !_triggeredEvents.Contains("ost_req"))
             pool.Add(("ost_req", Loc.Tr("evt.ost_req.title"), Loc.TrF("evt.ost_req.desc", proj.Name),
                 () => { if (_res != null) _res.SpendMoney(15000, "production"); proj.DevLog.Add("制作原声带发售"); if (_res != null) _res.EarnMoney(50000, "ost"); },
-                () => { proj.DevLog.Add("免费公开原声带下载"); if (fanMgr != null) fanMgr.DiehardFans += 150; },
+                () => { proj.DevLog.Add("免费公开原声带下载"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 150); },
                 () => { proj.DevLog.Add("没空搞这些"); proj.Sales = (int)(proj.Sales * 0.97f); },
                 Loc.Tr("evt.ost_req.optA"), Loc.Tr("evt.ost_req.optB"), Loc.Tr("evt.ost_req.optC")));
         if (proj.FinalScore >= 80 && !_triggeredEvents.Contains("review_bomb"))
             pool.Add(("review_bomb", Loc.Tr("evt.review_bomb.title"), Loc.TrF("evt.review_bomb.desc", proj.Name),
-                () => { if (_res != null) _res.SpendMoney(80000, "pr"); proj.DevLog.Add("聘请法务团队举报恶意行为"); proj.Sales = (int)(proj.Sales * 1.03f); if (fanMgr != null) fanMgr.CasualFans += 300; },
-                () => { proj.DevLog.Add("呼吁社区正面评价对冲"); if (fanMgr != null) fanMgr.DiehardFans += 50; proj.Sales = (int)(proj.Sales * 0.95f); },
+                () => { if (_res != null) _res.SpendMoney(80000, "pr"); proj.DevLog.Add("聘请法务团队举报恶意行为"); proj.Sales = (int)(proj.Sales * 1.03f); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
+                () => { proj.DevLog.Add("呼吁社区正面评价对冲"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 50); proj.Sales = (int)(proj.Sales * 0.95f); },
                 () => { proj.DevLog.Add("无视差评，相信真正玩家的判断"); proj.Sales = (int)(proj.Sales * 0.90f); },
                 Loc.Tr("evt.review_bomb.optA"), Loc.Tr("evt.review_bomb.optB"), Loc.Tr("evt.review_bomb.optC")));
         if (proj.Sales > 30000 && !_triggeredEvents.Contains("humble_bundle"))
             pool.Add(("humble_bundle", Loc.Tr("evt.humble_bundle.title"), Loc.TrF("evt.humble_bundle.desc", proj.Name),
-                () => { if (_res != null) _res.EarnMoney(30000, "bundle"); proj.DevLog.Add("加入慈善包+¥3万+曝光"); if (fanMgr != null) fanMgr.CasualFans += 500; },
+                () => { if (_res != null) _res.EarnMoney(30000, "bundle"); proj.DevLog.Add("加入慈善包+¥3万+曝光"); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("拒绝加入，维持定价策略"); },
-                () => { proj.DevLog.Add("加入且提供独家内容"); if (_res != null) _res.EarnMoney(50000, "bundle"); if (fanMgr != null) fanMgr.CasualFans += 800; },
+                () => { proj.DevLog.Add("加入且提供独家内容"); if (_res != null) _res.EarnMoney(50000, "bundle"); if (fanMgr != null) fanMgr.ChangeFans(casual: 800); },
                 Loc.Tr("evt.humble_bundle.optA"), Loc.Tr("evt.humble_bundle.optB"), Loc.Tr("evt.humble_bundle.optC")));
         if (proj.FinalScore >= 80 && !_triggeredEvents.Contains("year_end_list"))
             pool.Add(("year_end_list", Loc.Tr("evt.year_end_list.title"), Loc.TrF("evt.year_end_list.desc", proj.Name),
-                () => { proj.DevLog.Add("高调庆祝，投放榜单广告"); if (_res != null) _res.SpendMoney(30000, "marketing"); proj.Sales = (int)(proj.Sales * 1.12f); },
+                () => { proj.DevLog.Add("高调庆祝，投放榜单广告"); if (_res?.SpendMoney(30000, "marketing") == true) proj.RecordMarketingSpend(30000); proj.Sales = (int)(proj.Sales * 1.12f); },
                 () => { proj.DevLog.Add("低调感谢玩家支持"); proj.Sales = (int)(proj.Sales * 1.05f); },
                 () => { proj.DevLog.Add("觉得榜单含金量不高"); },
                 Loc.Tr("evt.year_end_list.optA"), Loc.Tr("evt.year_end_list.optB"), Loc.Tr("evt.year_end_list.optC")));
         if (!_triggeredEvents.Contains("engine_license"))
             pool.Add(("engine_license", Loc.Tr("evt.engine_license.title"), Loc.Tr("evt.engine_license.desc"),
                 () => { if (_res != null) _res.EarnMoney(200000, "engine_license"); proj.DevLog.Add("授权引擎+¥20万"); },
-                () => { proj.DevLog.Add("免费开源引擎，获得社区声望"); if (fanMgr != null) fanMgr.DiehardFans += 200; },
+                () => { proj.DevLog.Add("免费开源引擎，获得社区声望"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); },
                 () => { proj.DevLog.Add("拒绝授权，保持技术独占"); },
                 Loc.Tr("evt.engine_license.optA"), Loc.Tr("evt.engine_license.optB"), Loc.Tr("evt.engine_license.optC")));
         if (proj.Sales > 100000 && !_triggeredEvents.Contains("acquisition"))
             pool.Add(("acquisition", Loc.Tr("evt.acquisition.title"), Loc.TrF("evt.acquisition.desc", proj.Name),
                 () => { if (_res != null) _res.EarnMoney(5000000, "acquisition"); proj.DevLog.Add("接受收购，获得¥500万资金"); },
-                () => { proj.DevLog.Add("拒绝收购，保持独立开发者的尊严"); if (fanMgr != null) fanMgr.DiehardFans += 300; },
+                () => { proj.DevLog.Add("拒绝收购，保持独立开发者的尊严"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 300); },
                 () => { proj.DevLog.Add("谈判争取更好条件"); if (_res != null) _res.EarnMoney(2000000, "acquisition"); proj.DevLog.Add("谈判后获得¥200万投资，保留控股权"); },
                 Loc.Tr("evt.acquisition.optA"), Loc.Tr("evt.acquisition.optB"), Loc.Tr("evt.acquisition.optC")));
         if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("education_use"))
             pool.Add(("education_use", Loc.Tr("evt.education_use.title"), Loc.TrF("evt.education_use.desc", proj.Name),
                 () => { if (_res != null) _res.EarnMoney(20000, "education"); proj.DevLog.Add("提供教育授权+¥2万"); },
-                () => { proj.DevLog.Add("免费提供教学使用"); if (fanMgr != null) fanMgr.CasualFans += 300; },
+                () => { proj.DevLog.Add("免费提供教学使用"); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
                 () => { proj.DevLog.Add("拒绝，担心学生批评游戏"); },
                 Loc.Tr("evt.education_use.optA"), Loc.Tr("evt.education_use.optB"), Loc.Tr("evt.education_use.optC")));
         if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("streamer_meme"))
             pool.Add(("streamer_meme", Loc.Tr("evt.streamer_meme.title"), Loc.TrF("evt.streamer_meme.desc", proj.Name),
-                () => { proj.DevLog.Add("官方转发表情包，推波助澜"); proj.Sales = (int)(proj.Sales * 1.08f); if (fanMgr != null) fanMgr.CasualFans += 500; },
+                () => { proj.DevLog.Add("官方转发表情包，推波助澜"); proj.Sales = (int)(proj.Sales * 1.08f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("修复BUG，表情包热度自然消退"); proj.BugCount = Mathf.Max(0, proj.BugCount - 3); proj.Sales = (int)(proj.Sales * 1.02f); },
                 () => { proj.DevLog.Add("发律师函要求下架表情包"); proj.Sales = (int)(proj.Sales * 0.85f); },
                 Loc.Tr("evt.streamer_meme.optA"), Loc.Tr("evt.streamer_meme.optB"), Loc.Tr("evt.streamer_meme.optC")));
         if (proj.Sales > 50000 && !_triggeredEvents.Contains("collector_edition"))
             pool.Add(("collector_edition", "📦 典藏版呼声高涨！", "玩家强烈要求《{proj.Name}》推出实体典藏版。",
-                () => { if (_res != null) _res.SpendMoney(100000, "production"); if (_res != null) _res.EarnMoney(300000, "collector"); proj.DevLog.Add("制作典藏版限量发售，净赚¥20万"); if (fanMgr != null) fanMgr.DiehardFans += 200; },
+                () => { if (_res != null) _res.SpendMoney(100000, "production"); if (_res != null) _res.EarnMoney(300000, "collector"); proj.DevLog.Add("制作典藏版限量发售，净赚¥20万"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); },
                 () => { proj.DevLog.Add("推出数字豪华版替代"); if (_res != null) _res.EarnMoney(80000, "deluxe"); },
                 () => { proj.DevLog.Add("不考虑实体版，环保"); },
                 "制作典藏版(投入¥10万,收入¥30万)", "数字豪华版(收入¥8万)", "不做"));
@@ -265,7 +269,7 @@ public partial class StoryEvents : Node
         // 26. 跨平台联机请求
         if (proj.ModuleProgressOnline > 0 && proj.Platform != Platform.All && !_triggeredEvents.Contains("crossplay"))
             pool.Add(("crossplay", "🔗 跨平台联机请求！", "玩家希望《{proj.Name}》支持跨平台联机。",
-                () => { if (_res != null) _res.SpendMoney(120000, "dev"); proj.DevLog.Add("投入开发跨平台联机"); proj.Sales = (int)(proj.Sales * 1.15f); if (fanMgr != null) fanMgr.CasualFans += 500; },
+                () => { if (_res != null) _res.SpendMoney(120000, "dev"); proj.DevLog.Add("投入开发跨平台联机"); proj.Sales = (int)(proj.Sales * 1.15f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("承诺未来更新支持"); proj.Sales = (int)(proj.Sales * 1.03f); },
                 () => { proj.DevLog.Add("以技术难度为由拒绝"); },
                 "开发(¥12万,销量+15%)", "画饼承诺(销量+3%)", "拒绝"));
@@ -278,50 +282,42 @@ public partial class StoryEvents : Node
                 () => { proj.DevLog.Add("自己培养美术能力"); if (_res != null) _res.SpendMoney(50000, "training"); proj.DevLog.Add("内部培养美术团队，长期投资"); },
                 "加薪留住(¥3万,画面+3)", "换外包(画面-5)", "自建团队(¥5万)"));
 
-        // 28. 服务器被攻击
-        if (proj.ModuleProgressOnline > 0.1f && !_triggeredEvents.Contains("ddos"))
-            pool.Add(("ddos", "💀 服务器被DDoS攻击！", $"《{proj.Name}》的服务器遭到大规模DDoS攻击！",
-                () => { if (_res != null) _res.SpendMoney(80000, "security"); proj.DevLog.Add("购买高防服务器解围"); proj.Sales = (int)(proj.Sales * 0.98f); },
-                () => { proj.DevLog.Add("临时维护，发补偿"); proj.Sales = (int)(proj.Sales * 0.95f); if (fanMgr != null) fanMgr.CasualFans += 100; },
-                () => { proj.DevLog.Add("服务器宕机三天"); proj.Sales = (int)(proj.Sales * 0.80f); },
-                "高防服务器(¥8万,销量-2%)", "维护补偿(销量-5%)", "躺平(销量-20%)"));
-
         // 29. 游戏被知名网站评测
         if (proj.FinalScore >= 75 && !_triggeredEvents.Contains("major_review"))
             pool.Add(("major_review", "⭐ IGN评测来了！", $"IGN给《{proj.Name}》打了{proj.FinalScore:F0}分！编辑评价出人意料。",
                 () => { if (_res != null) _res.SpendMoney(20000, "pr"); proj.DevLog.Add("购买首页推荐位放大评测效应"); proj.Sales = (int)(proj.Sales * 1.10f); },
                 () => { proj.DevLog.Add("转发评测并感谢编辑"); proj.Sales = (int)(proj.Sales * 1.04f); },
-                () => { proj.DevLog.Add("痛斥IGN评分不公，引发骂战"); proj.Sales = (int)(proj.Sales * 0.92f); if (fanMgr != null) fanMgr.CasualFans += 200; },
+                () => { proj.DevLog.Add("痛斥IGN评分不公，引发骂战"); proj.Sales = (int)(proj.Sales * 0.92f); if (fanMgr != null) fanMgr.ChangeFans(casual: 200); },
                 "买推荐位(¥2万,销量+10%)", "正常转发(销量+4%)", "骂战(销量-8%,粉丝+200)"));
 
         // 30. 游戏电影改编权
         if (proj.FinalScore >= 85 && proj.Sales > 200000 && !_triggeredEvents.Contains("movie_deal"))
             pool.Add(("movie_deal", "🎬 电影改编权报价！", $"有好莱坞制片人想买《{proj.Name}》的电影改编权！",
-                () => { if (_res != null) _res.EarnMoney(500000, "movie_rights"); proj.DevLog.Add("出售电影改编权+¥50万"); if (fanMgr != null) fanMgr.CasualFans += 1000; },
-                () => { proj.DevLog.Add("拒绝，不想让游戏被改烂"); if (fanMgr != null) fanMgr.DiehardFans += 200; },
+                () => { if (_res != null) _res.EarnMoney(500000, "movie_rights"); proj.DevLog.Add("出售电影改编权+¥50万"); if (fanMgr != null) fanMgr.ChangeFans(casual: 1000); },
+                () => { proj.DevLog.Add("拒绝，不想让游戏被改烂"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); },
                 () => { proj.DevLog.Add("谈判保留创意控制权"); if (_res != null) _res.EarnMoney(300000, "movie_rights"); proj.DevLog.Add("有条件出售改编权+¥30万"); },
                 "出售(¥50万+粉丝1000)", "拒绝(死忠+200)", "有条件出售(¥30万)"));
 
         // 31. 绿色游戏奖项
         if (!_triggeredEvents.Contains("green_game"))
             pool.Add(("green_game", "🌿 环保游戏奖提名！", $"《{proj.Name}》因服务器采用绿色能源被环保组织提名奖项！",
-                () => { proj.DevLog.Add("高调宣传环保理念"); if (fanMgr != null) fanMgr.CasualFans += 400; proj.Sales = (int)(proj.Sales * 1.03f); },
-                () => { proj.DevLog.Add("低调接受提名"); if (fanMgr != null) fanMgr.DiehardFans += 50; },
+                () => { proj.DevLog.Add("高调宣传环保理念"); if (fanMgr != null) fanMgr.ChangeFans(casual: 400); proj.Sales = (int)(proj.Sales * 1.03f); },
+                () => { proj.DevLog.Add("低调接受提名"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 50); },
                 null, "高调宣传(粉丝+400)", "低调接受", null));
 
         // 32. 游戏被博物馆收藏
         if (proj.FinalScore >= 85 && !_triggeredEvents.Contains("museum"))
             pool.Add(("museum", "🏛️ 博物馆收藏！", $"现代艺术博物馆联系你，希望将《{proj.Name}》纳入馆藏。",
-                () => { proj.DevLog.Add("捐赠一份游戏给博物馆"); if (fanMgr != null) fanMgr.CasualFans += 1000; proj.Sales = (int)(proj.Sales * 1.05f); },
+                () => { proj.DevLog.Add("捐赠一份游戏给博物馆"); if (fanMgr != null) fanMgr.ChangeFans(casual: 1000); proj.Sales = (int)(proj.Sales * 1.05f); },
                 () => { proj.DevLog.Add("谢绝好意，觉得游戏还不配"); },
                 null, "捐赠(粉丝+1000)", "谢绝", null));
 
         // 33. 开发者日志爆火
         if (!_triggeredEvents.Contains("devlog_viral"))
             pool.Add(("devlog_viral", "📝 开发日志爆火网络！", $"你写的某篇开发日志在社交媒体上疯传！",
-                () => { proj.DevLog.Add("趁热打铁出续篇"); if (fanMgr != null) fanMgr.CasualFans += 500; proj.MarketingHype = Mathf.Min(100, proj.MarketingHype + 10); },
+                () => { proj.DevLog.Add("趁热打铁出续篇"); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); proj.MarketingHype = Mathf.Min(100, proj.MarketingHype + 10); },
                 () => { proj.DevLog.Add("保持神秘，不继续曝光"); proj.Sales = (int)(proj.Sales * 1.02f); },
-                () => { proj.DevLog.Add("在日志中透露下一个项目"); if (fanMgr != null) fanMgr.DiehardFans += 100; },
+                () => { proj.DevLog.Add("在日志中透露下一个项目"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
                 "续篇爆火(热度+10,粉丝+500)", "保持神秘(销量+2%)", "透露新作(死忠+100)"));
 
         // 34. 本地化需求爆发
@@ -335,15 +331,15 @@ public partial class StoryEvents : Node
         // 35. 游戏攻略书出版
         if (proj.FinalScore >= 70 && proj.Sales > 30000 && !_triggeredEvents.Contains("strategy_guide"))
             pool.Add(("strategy_guide", "📖 攻略书出版合作！", $"出版社想为《{proj.Name}》出版官方攻略本。",
-                () => { if (_res != null) _res.EarnMoney(40000, "strategy_guide"); proj.DevLog.Add("合作出版攻略书+¥4万"); if (fanMgr != null) fanMgr.DiehardFans += 100; },
-                () => { proj.DevLog.Add("拒绝官方攻略，鼓励社区创作"); if (fanMgr != null) fanMgr.DiehardFans += 50; },
+                () => { if (_res != null) _res.EarnMoney(40000, "strategy_guide"); proj.DevLog.Add("合作出版攻略书+¥4万"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
+                () => { proj.DevLog.Add("拒绝官方攻略，鼓励社区创作"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 50); },
                 null, "合作出版(¥4万)", "社区创作", null));
 
         // 36. 竞争对手抄袭
         if (proj.Sales > 80000 && !_triggeredEvents.Contains("clone_game"))
             pool.Add(("clone_game", "🪞 遭遇抄袭！", $"某工作室发布了一款和《{proj.Name}》极其相似的游戏！",
                 () => { if (_res != null) _res.SpendMoney(50000, "legal"); proj.DevLog.Add("发律师函维权"); },
-                () => { proj.DevLog.Add("公开嘲讽抄袭者，获得社区支持"); if (fanMgr != null) fanMgr.CasualFans += 400; proj.Sales = (int)(proj.Sales * 1.03f); },
+                () => { proj.DevLog.Add("公开嘲讽抄袭者，获得社区支持"); if (fanMgr != null) fanMgr.ChangeFans(casual: 400); proj.Sales = (int)(proj.Sales * 1.03f); },
                 () => { proj.DevLog.Add("无视抄袭，专注做好自己"); },
                 "律师函(¥5万)", "公开嘲讽(粉丝+400,销量+3%)", "无视"));
 
@@ -358,30 +354,30 @@ public partial class StoryEvents : Node
         // 38. 游戏联动提议
         if (proj.FinalScore >= 75 && !_triggeredEvents.Contains("crossover"))
             pool.Add(("crossover", "🤝 跨界联动邀请！", $"另一款热门游戏的开发者想和《{proj.Name}》做联动内容！",
-                () => { if (_res != null) _res.SpendMoney(30000, "dev"); proj.DevLog.Add("投入资源做联动内容"); proj.Sales = (int)(proj.Sales * 1.10f); if (fanMgr != null) fanMgr.CasualFans += 500; },
+                () => { if (_res != null) _res.SpendMoney(30000, "dev"); proj.DevLog.Add("投入资源做联动内容"); proj.Sales = (int)(proj.Sales * 1.10f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("委婉拒绝，怕影响游戏世界观"); },
                 null, "联动(销量+10%,粉丝+500)", "拒绝", null));
 
         // 39. 游戏遭遇破解组嘲讽
         if (proj.Sales > 20000 && !_triggeredEvents.Contains("crack_mock"))
             pool.Add(("crack_mock", "😈 破解组公开嘲讽！", $"知名破解组在游戏发布当天就破解了《{proj.Name}》，还发推嘲讽。",
-                () => { proj.DevLog.Add("加强加密，发公告谴责"); if (fanMgr != null) fanMgr.DiehardFans += 100; },
-                () => { proj.DevLog.Add("幽默回应，给破解组送了一堆Key"); if (fanMgr != null) fanMgr.CasualFans += 500; proj.Sales = (int)(proj.Sales * 1.05f); },
+                () => { proj.DevLog.Add("加强加密，发公告谴责"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
+                () => { proj.DevLog.Add("幽默回应，给破解组送了一堆Key"); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); proj.Sales = (int)(proj.Sales * 1.05f); },
                 () => { proj.DevLog.Add("沉默不语"); },
                 "加强加密(死忠+100)", "幽默回应(粉丝+500,销量+5%)", "沉默"));
 
         // 40. 玩家二创大赛
         if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("fan_contest"))
             pool.Add(("fan_contest", "🎨 玩家二创大赛！", "社区自发组织了《{proj.Name}》的同人创作大赛！",
-                () => { if (_res != null) _res.SpendMoney(10000, "community"); proj.DevLog.Add("官方赞助奖品，扩大影响力"); if (fanMgr != null) fanMgr.CasualFans += 600; fanMgr.DiehardFans += 100; proj.Sales = (int)(proj.Sales * 1.04f); },
-                () => { proj.DevLog.Add("口头鼓励，不提供赞助"); if (fanMgr != null) fanMgr.CasualFans += 200; },
+                () => { if (_res != null) _res.SpendMoney(10000, "community"); proj.DevLog.Add("官方赞助奖品，扩大影响力"); if (fanMgr != null) fanMgr.ChangeFans(casual: 600); fanMgr.ChangeFans(diehard: 100); proj.Sales = (int)(proj.Sales * 1.04f); },
+                () => { proj.DevLog.Add("口头鼓励，不提供赞助"); if (fanMgr != null) fanMgr.ChangeFans(casual: 200); },
                 () => { proj.DevLog.Add("声明二创需授权，否则侵权"); if (fanMgr != null) fanMgr.CasualFans -= 200; },
                 "赞助(¥1万,粉丝+700,销量+4%)", "口头支持(粉丝+200)", "侵权警告(粉丝-200)"));
 
         // 41. 游戏被政客点名
         if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("politician"))
             pool.Add(("politician", "🎤 政客点名批评！", $"某议员公开批评《{proj.Name}》含有不当内容，要求下架！",
-                () => { if (_res != null) _res.SpendMoney(100000, "legal"); proj.DevLog.Add("聘请律师团队捍卫游戏权利"); if (fanMgr != null) fanMgr.DiehardFans += 500; proj.Sales = (int)(proj.Sales * 1.15f); },
+                () => { if (_res != null) _res.SpendMoney(100000, "legal"); proj.DevLog.Add("聘请律师团队捍卫游戏权利"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 500); proj.Sales = (int)(proj.Sales * 1.15f); },
                 () => { proj.DevLog.Add("发表声明反驳，并修改有争议内容"); proj.Sales = (int)(proj.Sales * 0.95f); },
                 () => { proj.DevLog.Add("乖乖下架修改"); proj.Sales = (int)(proj.Sales * 0.70f); },
                 "法律抗争(¥10万,死忠+500,销量+15%)", "修改内容(销量-5%)", "下架(销量-30%)"));
@@ -389,7 +385,7 @@ public partial class StoryEvents : Node
         // 42. 游戏加入XGP/PS Plus
         if (proj.Sales > 50000 && !_triggeredEvents.Contains("subscription"))
             pool.Add(("subscription", "🎮 订阅制平台报价！", $"XGP/PS Plus想将《{proj.Name}》引入订阅库！",
-                () => { if (_res != null) _res.EarnMoney(200000, "subscription"); proj.DevLog.Add("接受报价+¥20万"); if (fanMgr != null) fanMgr.CasualFans += 2000; proj.Sales = (int)(proj.Sales * 0.6f); },
+                () => { if (_res != null) _res.EarnMoney(200000, "subscription"); proj.DevLog.Add("接受报价+¥20万"); if (fanMgr != null) fanMgr.ChangeFans(casual: 2000); proj.Sales = (int)(proj.Sales * 0.6f); },
                 () => { proj.DevLog.Add("拒绝，怕影响直接销量"); },
                 () => { proj.DevLog.Add("一年后再加入订阅库"); if (_res != null) _res.EarnMoney(100000, "subscription"); },
                 "接受(¥20万,粉丝+2000,销量x0.6)", "拒绝", "一年后加入(¥10万)"));
@@ -397,7 +393,7 @@ public partial class StoryEvents : Node
         // 43. 入选Steam大奖
         if (proj.FinalScore >= 80 && !_triggeredEvents.Contains("steam_award"))
             pool.Add(("steam_award", "🏅 Steam大奖入围！", $"《{proj.Name}》入围了Steam年度大奖！",
-                () => { if (_res != null) _res.SpendMoney(20000, "marketing"); proj.DevLog.Add("拉票宣传"); proj.Sales = (int)(proj.Sales * 1.08f); if (fanMgr != null) fanMgr.CasualFans += 500; },
+                () => { if (_res?.SpendMoney(20000, "marketing") == true) proj.RecordMarketingSpend(20000); proj.DevLog.Add("拉票宣传"); proj.Sales = (int)(proj.Sales * 1.08f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("感谢玩家投票"); proj.Sales = (int)(proj.Sales * 1.03f); },
                 () => { proj.DevLog.Add("觉得Steam大奖是野鸡奖"); },
                 "拉票(¥2万,销量+8%)", "感谢(销量+3%)", "不屑"));
@@ -405,15 +401,15 @@ public partial class StoryEvents : Node
         // 44. 游戏销量突破里程碑
         if (proj.Sales >= 1000000 && !_triggeredEvents.Contains("milestone_1m"))
             pool.Add(("milestone_1m", "🎉 百万销量里程碑！", $"《{proj.Name}》全球销量突破100万份！",
-                () => { if (_res != null) _res.SpendMoney(50000, "community"); proj.DevLog.Add("给全公司发奖金庆祝"); foreach (var e in _empMgr.Employees) e.Satisfaction = Mathf.Min(100, e.Satisfaction + 10); if (fanMgr != null) fanMgr.CasualFans += 1000; },
-                () => { proj.DevLog.Add("发推感谢玩家"); if (fanMgr != null) fanMgr.DiehardFans += 150; },
+                () => { if (_res != null) _res.SpendMoney(50000, "community"); proj.DevLog.Add("给全公司发奖金庆祝"); foreach (var e in _empMgr.Employees) e.Satisfaction = Mathf.Min(100, e.Satisfaction + 10); if (fanMgr != null) fanMgr.ChangeFans(casual: 1000); },
+                () => { proj.DevLog.Add("发推感谢玩家"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 150); },
                 () => { proj.DevLog.Add("才100万？目标下一个1000万"); },
                 "全员发奖金(满意度+10,粉丝+1000)", "发推感谢(死忠+150)", "淡定"));
 
         // 45. 前员工指责游戏
         if (!_triggeredEvents.Contains("ex_employee"))
             pool.Add(("ex_employee", "🗣️ 前员工爆料！", $"一位离职员工发推声称《{proj.Name}》的开发过程不人道。",
-                () => { if (_res != null) _res.SpendMoney(30000, "pr"); proj.DevLog.Add("发公告澄清并展示员工福利"); if (fanMgr != null) fanMgr.CasualFans += 200; },
+                () => { if (_res != null) _res.SpendMoney(30000, "pr"); proj.DevLog.Add("发公告澄清并展示员工福利"); if (fanMgr != null) fanMgr.ChangeFans(casual: 200); },
                 () => { proj.DevLog.Add("保持沉默，让热度过去"); proj.Sales = (int)(proj.Sales * 0.95f); },
                 () => { proj.DevLog.Add("起诉前员工诽谤"); proj.Sales = (int)(proj.Sales * 0.92f); },
                 "澄清(¥3万,粉丝+200)", "沉默(销量-5%)", "起诉(销量-8%)"));
@@ -429,8 +425,8 @@ public partial class StoryEvents : Node
         // 47. 玩家约战开发组
         if (!_triggeredEvents.Contains("dev_challenge"))
             pool.Add(("dev_challenge", "🎮 玩家约战开发组！", $"有一位高玩宣称他的通关时间比开发团队快一倍！",
-                () => { proj.DevLog.Add("接受挑战并直播对战"); if (fanMgr != null) fanMgr.CasualFans += 400; proj.Sales = (int)(proj.Sales * 1.03f); },
-                () => { proj.DevLog.Add("承认玩家更强，赠送周边"); if (fanMgr != null) fanMgr.DiehardFans += 80; },
+                () => { proj.DevLog.Add("接受挑战并直播对战"); if (fanMgr != null) fanMgr.ChangeFans(casual: 400); proj.Sales = (int)(proj.Sales * 1.03f); },
+                () => { proj.DevLog.Add("承认玩家更强，赠送周边"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 80); },
                 () => { proj.DevLog.Add("无视挑战"); },
                 "直播对战(粉丝+400)", "认输送周边(死忠+80)", "无视"));
 
@@ -438,15 +434,15 @@ public partial class StoryEvents : Node
         if (proj.BugCount > 20 && !_triggeredEvents.Contains("bug_speedrun"))
             pool.Add(("bug_speedrun", "🐛 BUG反成速通利器！", $"玩家发现了一个可以利用的BUG，通关时间缩短了70%！",
                 () => { proj.DevLog.Add("修复BUG并致敬玩家创意"); proj.BugCount = Mathf.Max(0, proj.BugCount - 10); },
-                () => { proj.DevLog.Add("保留BUG作为合法速通路线"); proj.Sales = (int)(proj.Sales * 1.04f); if (fanMgr != null) fanMgr.DiehardFans += 80; },
+                () => { proj.DevLog.Add("保留BUG作为合法速通路线"); proj.Sales = (int)(proj.Sales * 1.04f); if (fanMgr != null) fanMgr.ChangeFans(diehard: 80); },
                 () => { proj.DevLog.Add("紧急修复并封禁利用玩家"); proj.Sales = (int)(proj.Sales * 0.90f); },
                 "修复致敬(BUG-10)", "保留(死忠+80,销量+4%)", "修复封禁(销量-10%)"));
 
         // 49. 游戏被用于公益活动
         if (!_triggeredEvents.Contains("charity_stream"))
             pool.Add(("charity_stream", "❤️ 慈善直播！", $"知名主播想用《{proj.Name}》做一次慈善直播活动。",
-                () => { proj.DevLog.Add("提供赞助和游戏Key"); if (_res != null) _res.SpendMoney(10000, "charity"); if (fanMgr != null) fanMgr.CasualFans += 800; proj.Sales = (int)(proj.Sales * 1.03f); },
-                () => { proj.DevLog.Add("免费提供游戏Key"); if (fanMgr != null) fanMgr.CasualFans += 300; },
+                () => { proj.DevLog.Add("提供赞助和游戏Key"); if (_res != null) _res.SpendMoney(10000, "charity"); if (fanMgr != null) fanMgr.ChangeFans(casual: 800); proj.Sales = (int)(proj.Sales * 1.03f); },
+                () => { proj.DevLog.Add("免费提供游戏Key"); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
                 () => { proj.DevLog.Add("没兴趣参与"); },
                 "赞助(¥1万,粉丝+800)", "提供Key(粉丝+300)", "拒绝"));
 
@@ -454,7 +450,7 @@ public partial class StoryEvents : Node
         if (!_triggeredEvents.Contains("license_issue"))
             pool.Add(("license_issue", "📋 版号审批延期！", $"游戏版号审批进度延后，上线时间可能受影响。",
                 () => { if (_res != null) _res.SpendMoney(30000, "legal"); proj.DevLog.Add("加急办理版号手续，额外花费¥3万"); },
-                () => { proj.DevLog.Add("先上Steam海外版，再等国内版号"); if (fanMgr != null) fanMgr.CasualFans += 300; },
+                () => { proj.DevLog.Add("先上Steam海外版，再等国内版号"); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
                 () => { proj.DevLog.Add("老老实实排队等审批"); proj.EstimatedMonths += 2; },
                 "加急(¥3万)", "先海外(粉丝+300)", "排队等(延期2月)"));
     }
@@ -721,7 +717,7 @@ public partial class StoryEvents : Node
             var recruit = _empMgr.GenerateRecruit();
             _gm.ShowChoicePopup(Loc.Tr("evt.recruit_title"), Loc.TrF("evt.recruit_desc", recruit.Name, recruit.GetHighestLevel()),
                 Loc.Tr("evt.recruit_hire"), Loc.Tr("evt.recruit_pass"),
-                () => { if (_res != null) _res.SpendMoney(recruit.GetHighestLevel() * 5000, "salary"); _empMgr.Employees.Add(recruit); _gm.ShowPopup(Loc.Tr("evt.recruit_hired"), Loc.TrF("evt.recruit_hired_msg", recruit.Name), new Color(0.3f, 0.7f, 0.4f)); },
+                () => { if (_res != null) _res.SpendMoney(recruit.GetHighestLevel() * 5000, "salary"); _empMgr.Employees.Add(recruit); Services.AchievementManager?.OnEmployeeChanged(_empMgr.Employees.Count); _gm.ShowPopup(Loc.Tr("evt.recruit_hired"), Loc.TrF("evt.recruit_hired_msg", recruit.Name), new Color(0.3f, 0.7f, 0.4f)); },
                 () => {},
                 new Color(0.4f, 0.7f, 0.4f));
             return $"新人推荐: {recruit.Name}";
@@ -783,7 +779,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"founder_speech_{_gm.GameMonth}");
             _gm.ShowChoicePopup(Loc.Tr("evt.founder_speech.title"), Loc.Tr("evt.founder_speech.desc"),
                 Loc.Tr("evt.founder_speech.optA"), Loc.Tr("evt.founder_speech.optB"),
-                () => { if (_res != null) _res.GainInspiration(10); var fm = Services.FanManager; if (fm != null) fm.CasualFans += 300; },
+                () => { if (_res != null) _res.GainInspiration(10); var fm = Services.FanManager; if (fm != null) fm.ChangeFans(casual: 300); },
                 () => {},
                 new Color(0.4f, 0.3f, 0.8f));
             return $"创始人演讲";
@@ -926,11 +922,11 @@ public partial class StoryEvents : Node
         var posts = new (string title, string desc, string optA, string optB, Action onA, Action onB, Color color)[]
         {
             ("📝 高赞帖: 配音需求", "粉丝强烈要求加入日语配音！", "采纳（¥3万，死忠+10%）", "无视",
-                () => { if (res.SpendMoney(30000, "voice")) fanMgr.DiehardFans += Mathf.Max(5, (int)(fanMgr.DiehardFans * 0.1f)); },
+                () => { if (res.SpendMoney(30000, "voice")) fanMgr.ChangeFans(diehard: Mathf.Max(5, (int)(fanMgr.DiehardFans * 0.1f))); },
                 () => { },
                 new Color(0.3f, 0.5f, 0.9f)),
             ("📝 开发者问答", "社区管理员提议办一次AMA", "举办（¥1万，死忠+5%）", "没空",
-                () => { if (res.SpendMoney(10000, "ama")) fanMgr.DiehardFans += Mathf.Max(3, (int)(fanMgr.DiehardFans * 0.05f)); },
+                () => { if (res.SpendMoney(10000, "ama")) fanMgr.ChangeFans(diehard: Mathf.Max(3, (int)(fanMgr.DiehardFans * 0.05f))); },
                 () => { },
                 new Color(0.4f, 0.6f, 0.8f)),
             ("📝 差评风暴", "有个差评被顶到首页了！", "诚恳回复（声誉+3）", "删帖（声誉-5）",
@@ -938,19 +934,19 @@ public partial class StoryEvents : Node
                 () => { _gm.Engines.ForEach(e => e.Reputation = Mathf.Max(0, e.Reputation - 5)); },
                 new Color(0.9f, 0.3f, 0.2f)),
             ("📝 粉丝创作", "有粉丝画了超棒的FanArt！", "官方转发（粉丝+5%）", "不管",
-                () => { fanMgr.CasualFans += Mathf.Max(3, (int)(fanMgr.CasualFans * 0.05f)); },
+                () => { fanMgr.ChangeFans(casual: Mathf.Max(3, (int)(fanMgr.CasualFans * 0.05f))); },
                 () => { },
                 new Color(0.9f, 0.6f, 0.2f)),
             ("📝 社区请愿", "2000名玩家联名请求做手游版", "承诺考虑（死忠+8%）", "明确拒绝",
-                () => { fanMgr.DiehardFans += Mathf.Max(5, (int)(fanMgr.DiehardFans * 0.08f)); },
+                () => { fanMgr.ChangeFans(diehard: Mathf.Max(5, (int)(fanMgr.DiehardFans * 0.08f))); },
                 () => { },
                 new Color(0.5f, 0.5f, 0.9f)),
             ("📝 速通大赛", "速通社区自发组织了你游戏的速通比赛！", "赞助奖品(¥2万,粉丝+10%)", "口头支持",
-                () => { if (res.SpendMoney(20000, "community")) fanMgr.CasualFans += Mathf.Max(5, (int)(fanMgr.CasualFans * 0.1f)); },
-                () => { fanMgr.CasualFans += Mathf.Max(2, (int)(fanMgr.CasualFans * 0.02f)); },
+                () => { if (res.SpendMoney(20000, "community")) fanMgr.ChangeFans(casual: Mathf.Max(5, (int)(fanMgr.CasualFans * 0.1f))); },
+                () => { fanMgr.ChangeFans(casual: Mathf.Max(2, (int)(fanMgr.CasualFans * 0.02f))); },
                 new Color(0.9f, 0.5f, 0.2f)),
             ("📝 本地化请求", "巴西玩家请求添加葡萄牙语支持！", "加（¥5万,粉丝+8%）", "人手不足",
-                () => { if (res.SpendMoney(50000, "l10n")) fanMgr.CasualFans += Mathf.Max(5, (int)(fanMgr.CasualFans * 0.08f)); },
+                () => { if (res.SpendMoney(50000, "l10n")) fanMgr.ChangeFans(casual: Mathf.Max(5, (int)(fanMgr.CasualFans * 0.08f))); },
                 () => { fanMgr.DiehardFans = Mathf.Max(0, fanMgr.DiehardFans - 50); },
                 new Color(0.2f, 0.7f, 0.3f)),
             ("📝 Bug悬赏", "有玩家发现了一个严重影响体验的BUG", "紧急修复（声誉+5）", "下个版本再说",
@@ -1165,7 +1161,7 @@ public partial class StoryEvents : Node
                     "发推回怼", "沉默",
                     () => {
                         var fm = Services.FanManager;
-                        fm.CasualFans += Mathf.Max(8, (int)(fm.CasualFans * 0.08f));
+                        fm.ChangeFans(casual: Mathf.Max(8, (int)(fm.CasualFans * 0.08f)));
                         _gm.Engines.ForEach(e => e.Reputation += 5);
                         _gm.ShowPopup(Loc.Tr("story.roast_war"), Loc.TrF("story.roast_war_msg", rival.Name), new Color(1f, 0.5f, 0.2f));
                     },
@@ -1199,7 +1195,7 @@ public partial class StoryEvents : Node
                 "一只橘猫不知从哪溜进来，跳上服务器踩了几脚。",
                 "收养它(员工开心+粉丝涨)", "赶走(无事发生)",
                 () => {
-                    if (catFanMgr != null) { catFanMgr.CasualFans += 500; catFanMgr.DiehardFans += 50; }
+                    if (catFanMgr != null) { catFanMgr.ChangeFans(casual: 500); catFanMgr.ChangeFans(diehard: 50); }
                     if (catEmpMgr != null) foreach (var e in catEmpMgr.Employees) e.Satisfaction = Mathf.Min(100, e.Satisfaction + 5);
                 },
                 () => {},
@@ -1254,7 +1250,7 @@ public partial class StoryEvents : Node
             var emp = _empMgr.Employees[_rng.Next(_empMgr.Employees.Count)];
             _gm.ShowChoicePopup("🎪 愚人节玩笑", $"{emp.Name}提议在游戏里藏一个只有开发组知道的愚人节彩蛋。",
                 "好主意！", "太危险了",
-                () => { if (fanMgr != null) fanMgr.CasualFans += 300; var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.DevLog.Add("愚人节彩蛋获得好评"); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 300); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.DevLog.Add("愚人节彩蛋获得好评"); },
                 () => {},
                 new Color(0.5f, 0.8f, 0.3f));
             return;
@@ -1265,7 +1261,7 @@ public partial class StoryEvents : Node
             var projName = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject?.Name ?? "你的游戏";
             _gm.ShowChoicePopup("🎮 电竞战队邀请", $"有电竞战队想将《{projName}》列为训练项目！",
                 "提供赞助支持", "婉拒",
-                () => { if (fanMgr != null) fanMgr.CasualFans += 600; if (_res != null) _res.SpendMoney(20000, "esports"); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 600); if (_res != null) _res.SpendMoney(20000, "esports"); },
                 () => {},
                 new Color(0.3f, 0.6f, 0.9f));
             return;
@@ -1275,8 +1271,8 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"cafe_collab_{_gm.GameMonth}");
             _gm.ShowChoicePopup("☕ 主题咖啡厅合作", "有咖啡厅想合作推出游戏主题饮品！",
                 "授权合作(¥2万)", "免费授权",
-                () => { if (_res != null) _res.EarnMoney(20000, "collab"); if (fanMgr != null) fanMgr.CasualFans += 400; },
-                () => { if (fanMgr != null) fanMgr.CasualFans += 800; },
+                () => { if (_res != null) _res.EarnMoney(20000, "collab"); if (fanMgr != null) fanMgr.ChangeFans(casual: 400); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 800); },
                 new Color(0.6f, 0.4f, 0.2f));
             return;
         }
@@ -1285,7 +1281,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"game_jam_{_gm.GameMonth}");
             _gm.ShowChoicePopup("🏕️ Game Jam邀请", "有人邀请你团队参加一场48小时Game Jam！",
                 "参加！", "太忙了",
-                () => { if (fanMgr != null) fanMgr.CasualFans += 200; if (_res != null) _res.GainInspiration(15); _gm.ShowPopup("Jam成果", "做了一款小游戏，获得社区好评！", new Color(0.3f, 0.8f, 0.5f)); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 200); if (_res != null) _res.GainInspiration(15); _gm.ShowPopup("Jam成果", "做了一款小游戏，获得社区好评！", new Color(0.3f, 0.8f, 0.5f)); },
                 () => {},
                 new Color(0.7f, 0.3f, 0.8f));
             return;
@@ -1295,7 +1291,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"podcast_{_gm.GameMonth}");
             _gm.ShowChoicePopup("🎙️ 播客邀请", "知名游戏播客邀请你去做一期访谈节目！",
                 "接受邀请", "婉拒",
-                () => { if (fanMgr != null) fanMgr.CasualFans += 500; var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 10); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 500); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 10); },
                 () => {},
                 new Color(0.4f, 0.5f, 0.8f));
             return;
@@ -1305,7 +1301,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"bug_bounty_{_gm.GameMonth}");
             _gm.ShowChoicePopup("🐛 悬赏捉虫", "社区发起捉虫活动，每找到一个严重BUG奖励¥100！",
                 "官方赞助(¥5000)", "让社区自发组织",
-                () => { if (_res != null) _res.SpendMoney(5000, "qa"); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.BugCount = Mathf.Max(0, p.BugCount - 15); if (fanMgr != null) fanMgr.DiehardFans += 80; },
+                () => { if (_res != null) _res.SpendMoney(5000, "qa"); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.BugCount = Mathf.Max(0, p.BugCount - 15); if (fanMgr != null) fanMgr.ChangeFans(diehard: 80); },
                 () => { var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.BugCount = Mathf.Max(0, p.BugCount - 5); },
                 new Color(0.9f, 0.6f, 0.1f));
             return;
@@ -1316,7 +1312,7 @@ public partial class StoryEvents : Node
             var lastGameName = Services.GameDevManager.CompletedProjects.LastOrDefault()?.Name ?? "已下架";
             _gm.ShowChoicePopup("🕯️ 游戏停服纪念", $"有玩家提议为《{lastGameName}》举办停服一周年纪念活动。",
                 "官方举办纪念活动", "保持沉默",
-                () => { if (fanMgr != null) fanMgr.DiehardFans += 200; if (_res != null) _res.SpendMoney(10000, "community"); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); if (_res != null) _res.SpendMoney(10000, "community"); },
                 () => {},
                 new Color(0.5f, 0.5f, 0.6f));
             return;
@@ -1326,8 +1322,8 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"mod_contest_{_gm.GameMonth}");
             _gm.ShowChoicePopup("🧩 MOD大赛", "社区提议举办MOD创作大赛！",
                 "赞助奖金(¥2万)", "提供技术支持",
-                () => { if (_res != null) _res.SpendMoney(20000, "community"); if (fanMgr != null) { fanMgr.CasualFans += 600; fanMgr.DiehardFans += 200; } },
-                () => { if (fanMgr != null) fanMgr.DiehardFans += 100; },
+                () => { if (_res != null) _res.SpendMoney(20000, "community"); if (fanMgr != null) { fanMgr.ChangeFans(casual: 600); fanMgr.ChangeFans(diehard: 200); } },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
                 new Color(0.6f, 0.5f, 0.3f));
             return;
         }
@@ -1346,8 +1342,8 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"game_music_remix_{_gm.GameMonth}");
             _gm.ShowChoicePopup("🎵 游戏音乐Remix大赛", "有音乐制作人想为你的游戏音乐做Remix！",
                 "官方授权推广", "授权但不管",
-                () => { if (fanMgr != null) fanMgr.CasualFans += 400; var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.AudioScore += 1; },
-                () => { if (fanMgr != null) fanMgr.CasualFans += 100; },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 400); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.AudioScore += 1; },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 100); },
                 new Color(0.5f, 0.3f, 0.9f));
             return;
         }
@@ -1358,7 +1354,7 @@ public partial class StoryEvents : Node
             var pName = devTeams[0].CurrentProject?.Name ?? "";
             _gm.ShowChoicePopup(Loc.Tr("evt.steam_deck.title"), Loc.TrF("evt.steam_deck.desc", pName),
                 Loc.Tr("evt.steam_deck.optA"), Loc.Tr("evt.steam_deck.optB"),
-                () => { if (_res != null) _res.SpendMoney(30000, "platform"); var p = devTeams[0].CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 15); if (fanMgr != null) fanMgr.CasualFans += 400; },
+                () => { if (_res != null) _res.SpendMoney(30000, "platform"); var p = devTeams[0].CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 15); if (fanMgr != null) fanMgr.ChangeFans(casual: 400); },
                 () => {},
                 new Color(0.3f, 0.6f, 0.9f));
             return;
@@ -1368,8 +1364,8 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"player_art_{_gm.GameMonth}");
             _gm.ShowChoicePopup(Loc.Tr("evt.fan_art.title"), Loc.Tr("evt.fan_art.desc"),
                 Loc.Tr("evt.fan_art.optA"), Loc.Tr("evt.fan_art.optB"),
-                () => { if (fanMgr != null) fanMgr.CasualFans += 500; if (fanMgr != null) fanMgr.DiehardFans += 100; },
-                () => { if (fanMgr != null) fanMgr.DiehardFans += 50; },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 500); if (fanMgr != null) fanMgr.ChangeFans(diehard: 100); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(diehard: 50); },
                 new Color(0.9f, 0.4f, 0.6f));
             return;
         }
@@ -1381,8 +1377,8 @@ public partial class StoryEvents : Node
             {
                 _gm.ShowChoicePopup(Loc.Tr("evt.award_nom.title"), Loc.TrF("evt.award_nom.desc", bestGame.Name),
                     Loc.Tr("evt.award_nom.optA"), Loc.Tr("evt.award_nom.optB"),
-                    () => { if (fanMgr != null) fanMgr.CasualFans += 1000; _gm.Engines.ForEach(e => e.Reputation += 20); if (_res != null) _res.GainInspiration(10); },
-                    () => { if (fanMgr != null) fanMgr.DiehardFans += 200; },
+                    () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 1000); _gm.Engines.ForEach(e => e.Reputation += 20); if (_res != null) _res.GainInspiration(10); },
+                    () => { if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); },
                     new Color(0.9f, 0.7f, 0.1f));
                 return;
             }
@@ -1394,7 +1390,7 @@ public partial class StoryEvents : Node
             var projN = devTeams[0].CurrentProject?.Name ?? "";
             _gm.ShowChoicePopup(Loc.Tr("evt.dev_vlog.title"), Loc.TrF("evt.dev_vlog.desc", projN),
                 Loc.Tr("evt.dev_vlog.optA"), Loc.Tr("evt.dev_vlog.optB"),
-                () => { if (fanMgr != null) fanMgr.CasualFans += 600; var p = devTeams[0].CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 10); },
+                () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 600); var p = devTeams[0].CurrentProject; if (p != null) p.MarketingHype = Mathf.Min(100, p.MarketingHype + 10); },
                 () => {},
                 new Color(0.8f, 0.3f, 0.5f));
             return;
@@ -1404,7 +1400,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"press_interview_{_gm.GameMonth}");
             _gm.ShowChoicePopup(Loc.Tr("evt.press_interview.title"), Loc.Tr("evt.press_interview.desc"),
                 Loc.Tr("evt.press_interview.optA"), Loc.Tr("evt.press_interview.optB"),
-                () => { _gm.Engines.ForEach(e => e.Reputation += 10); if (fanMgr != null) fanMgr.CasualFans += 300; },
+                () => { _gm.Engines.ForEach(e => e.Reputation += 10); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
                 () => {},
                 new Color(0.3f, 0.4f, 0.8f));
             return;
@@ -1414,7 +1410,7 @@ public partial class StoryEvents : Node
             _triggeredEvents.Add($"collab_project_{_gm.GameMonth}");
             _gm.ShowChoicePopup(Loc.Tr("evt.collab_project.title"), Loc.Tr("evt.collab_project.desc"),
                 Loc.Tr("evt.collab_project.optA"), Loc.Tr("evt.collab_project.optB"),
-                () => { var p = devTeams[0].CurrentProject; if (p != null) p.EstimatedMonths += 3; if (fanMgr != null) { fanMgr.CasualFans += 800; fanMgr.DiehardFans += 150; } },
+                () => { var p = devTeams[0].CurrentProject; if (p != null) p.EstimatedMonths += 3; if (fanMgr != null) { fanMgr.ChangeFans(casual: 800); fanMgr.ChangeFans(diehard: 150); } },
                 () => {},
                 new Color(0.6f, 0.3f, 0.9f));
             return;

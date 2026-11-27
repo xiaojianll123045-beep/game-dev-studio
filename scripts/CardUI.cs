@@ -9,7 +9,6 @@ public static class CardUI
     private static CardSystem _cs;
     public static System.Action OnClickSound;
     private static Control _drawer;          // 整个组件（把手+内容一体滑动）
-    private static Control _handlePanel;     // 把手
     private static bool _drawerOpen;
     private static Panel _activeStorePanel;
     private static CardDefinition _selectedCard;
@@ -17,37 +16,17 @@ public static class CardUI
 
     public static void Init(GameManager gm)
     {
+        ResetDrawer();
         _gm = gm;
         _cs = gm.CardSys;
     }
 
-    /// <summary>创建关闭状态下的独立把手</summary>
-    public static void EnsureHandle()
+    public static void ResetDrawer()
     {
-        if (_handlePanel != null) return;
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float us = _gm.UIScale;
-        float hw = HANDLE_W * us;
-        float dh = vp.Y - 80 * us; // 和抽屉内容区同高
-        float y0 = 40 * us;
-
-        _handlePanel = new Control { Position = new(vp.X - hw, y0), Size = new(hw, dh) };
-        var bg = new Panel();
-        bg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        bg.MouseFilter = Control.MouseFilterEnum.Ignore;
-        var s = new StyleBoxFlat { BgColor = new Color(0.2f, 0.4f, 0.8f, 0.15f), CornerRadiusTopLeft = 6, CornerRadiusBottomLeft = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthBottom = 1, BorderColor = new Color(0.2f, 0.4f, 0.8f, 0.3f) };
-        bg.AddThemeStyleboxOverride("panel", s);
-        _handlePanel.AddChild(bg);
-        var il = new Label { Text = "🃏", Position = new(0, dh * 0.2f), Size = new(hw, 28 * us), HorizontalAlignment = HorizontalAlignment.Center };
-        il.AddThemeFontSizeOverride("font_size", (int)(20 * us)); _handlePanel.AddChild(il);
-        var tl = new Label { Text = Loc.Tr("card.drawer_title"), Position = new(0, dh * 0.2f + 30 * us), Size = new(hw, 40 * us), HorizontalAlignment = HorizontalAlignment.Center };
-        tl.AddThemeFontSizeOverride("font_size", (int)(10 * us)); tl.AddThemeColorOverride("font_color", new Color(0.2f, 0.3f, 0.6f));
-        _handlePanel.AddChild(tl);
-        var hsS = new StyleBoxFlat { BgColor = new Color(0.3f, 0.5f, 0.8f, 0.25f), CornerRadiusTopLeft = 6, CornerRadiusBottomLeft = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthBottom = 1, BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.5f) };
-        _handlePanel.MouseEntered += () => bg.AddThemeStyleboxOverride("panel", hsS);
-        _handlePanel.MouseExited += () => bg.AddThemeStyleboxOverride("panel", s);
-        _handlePanel.GuiInput += (ie) => { if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) { OnClickSound?.Invoke(); ToggleDrawer(); } };
-        _gm.UiLayer.AddChild(_handlePanel);
+        if (GodotObject.IsInstanceValid(_drawer)) _drawer.QueueFree();
+        _drawer = null;
+        _drawerOpen = false;
+        _selectedCard = null;
     }
 
     public static void ShowStore()
@@ -67,7 +46,7 @@ public static class CardUI
         header.AddChild(titleL);
         var refreshL = new Label { Text = "  " + Loc.TrF("card.next_refresh", _cs.MonthsUntilShopRefresh) };
         refreshL.AddThemeFontSizeOverride("font_size", 11);
-        refreshL.AddThemeColorOverride("font_color", new Color(0.6f, 0.5f, 0.3f));
+        refreshL.AddThemeColorOverride("font_color", Theme.Gold);
         header.AddChild(refreshL);
         vb.AddChild(header);
 
@@ -75,32 +54,32 @@ public static class CardUI
 
         var slotL = new Label { Text = Loc.TrF("card.paid_slots", _cs.PaidSlotUsed, CardSystem.PaidSlotCount) };
         slotL.AddThemeFontSizeOverride("font_size", 11);
-        slotL.AddThemeColorOverride("font_color", new Color(0.5f, 0.3f, 0.2f));
+        slotL.AddThemeColorOverride("font_color", Theme.Warning);
         vb.AddChild(slotL);
 
         // Shop inventory
         foreach (var card in _cs.ShopInventory)
         {
             var row = new HBoxContainer();
-            var cardBtn = new Button { Text = $"{card.Icon} {Loc.Tr(card.NameKey)}", Flat = false,
-                CustomMinimumSize = new(0, 36), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var cardBtn = Theme.CreateButton($"{card.Icon} {Loc.Tr(card.NameKey)}");
+            cardBtn.CustomMinimumSize = new(0, 36);
+            cardBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             cardBtn.AddThemeFontSizeOverride("font_size", 13);
-            cardBtn.AddThemeColorOverride("font_color", new Color(0.08f, 0.12f, 0.22f));
 
             string priceStr = "";
             if (card.PriceMoney > 0) priceStr += $"¥{card.PriceMoney:N0}";
             if (card.PriceInspiration > 0) priceStr += $" {(priceStr.Length > 0 ? "+" : "")}{card.PriceInspiration}💡";
             var priceL = new Label { Text = priceStr, CustomMinimumSize = new(120, 0) };
             priceL.AddThemeFontSizeOverride("font_size", 12);
-            priceL.AddThemeColorOverride("font_color", new Color(0.8f, 0.6f, 0.1f));
+            priceL.AddThemeColorOverride("font_color", Theme.Gold);
 
             var stockL = new Label { Text = Loc.TrF("card.stock", card.Stock), CustomMinimumSize = new(60, 0) };
             stockL.AddThemeFontSizeOverride("font_size", 11);
-            stockL.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
+            stockL.AddThemeColorOverride("font_color", Theme.TextMuted);
 
             var descL = new Label { Text = Loc.Tr(card.DescKey), CustomMinimumSize = new(200, 0) };
             descL.AddThemeFontSizeOverride("font_size", 10);
-            descL.AddThemeColorOverride("font_color", new Color(0.4f, 0.4f, 0.45f));
+            descL.AddThemeColorOverride("font_color", Theme.TextSecondary);
 
             cardBtn.Pressed += () => {
                 if (_cs.BuyFromShop(card)) {
@@ -124,7 +103,7 @@ public static class CardUI
         {
             var empty = new Label { Text = Loc.Tr("card.shop_empty"), HorizontalAlignment = HorizontalAlignment.Center };
             empty.AddThemeFontSizeOverride("font_size", 14);
-            empty.AddThemeColorOverride("font_color", new Color(0.6f, 0.6f, 0.6f));
+            empty.AddThemeColorOverride("font_color", Theme.TextMuted);
             vb.AddChild(empty);
         }
 
@@ -140,7 +119,6 @@ public static class CardUI
     public static void OpenDrawer()
     {
         if (_drawerOpen) return;
-        EnsureHandle();
         if (_drawer != null && GodotObject.IsInstanceValid(_drawer))
         {
             _drawer.Visible = true; _drawerOpen = true; return;
@@ -150,11 +128,9 @@ public static class CardUI
         float us = _gm.UIScale;
         float hw = HANDLE_W * us;
         float cw = 220 * us;
-        float dh = vp.Y - 80 * us;
-        float y0 = 40 * us;
+        float dh = vp.Y - 128 * us;
+        float y0 = 66 * us;
 
-        // 隐藏独立把手
-        if (_handlePanel != null) _handlePanel.Visible = false;
 
         // 创建整体抽屉 = [把手 | 内容]
         _drawer = new Control { Size = new(hw + cw, dh) };
@@ -386,19 +362,13 @@ public static class CardUI
         {
             _drawerOpen = false; _selectedCard = null; return;
         }
-        float hw = HANDLE_W * _gm.UIScale;
-        float targetX = _drawer.Position.X + 220 * _gm.UIScale; // 滑回只露把手的位置
-        var tween = _drawer.CreateTween();
+        var closing = _drawer;
+        _drawer = null;
+        var tween = closing.CreateTween();
         tween.SetEase(Tween.EaseType.In);
         tween.SetTrans(Tween.TransitionType.Quint);
-        tween.TweenProperty(_drawer, "position", new Vector2(targetX, _drawer.Position.Y), 0.2f);
-        tween.TweenCallback(Callable.From(() => {
-            if (_drawer != null && GodotObject.IsInstanceValid(_drawer))
-            {
-                _drawer.QueueFree(); _drawer = null;
-            }
-            if (_handlePanel != null) _handlePanel.Visible = true;
-        }));
+        tween.TweenProperty(closing, "position:x", _gm.GetViewport().GetVisibleRect().Size.X, 0.2f);
+        tween.TweenCallback(Callable.From(closing.QueueFree));
         _drawerOpen = false;
         _selectedCard = null;
     }
