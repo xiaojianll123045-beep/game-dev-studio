@@ -1,0 +1,158 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+// Autoloaded only in the isolated test project. The two cases run in separate processes with the same fixture profile.
+public partial class RecordMenuSmoke : Node
+{
+    private async Task Frames(int n) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string why) { if (!ok) throw new InvalidOperationException(why); }
+    private static T Child<T>(Node root, string name) where T : Node => (T)root.FindChild(name, true, false);
+    private void Click(Button button)
+    {
+        Check(button.IsVisibleInTree() && !button.Disabled, $"Cannot click {button.Name}");
+        var p = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p }, true);
+        foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventMouseButton {
+            Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+    }
+    private void Esc()
+    {
+        foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = down });
+    }
+    private void Shot(string name)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        using var image = GetViewport().GetTexture().GetImage();
+        Check(image.SavePng("res://" + name + ".png") == Error.Ok, "Could not capture " + name);
+    }
+
+    public override async void _Ready()
+    {
+        try {
+            string phase = OS.GetCmdlineUserArgs().Single();
+            GlobalSettings.Language = phase == "write" ? 0 : 1;
+            GlobalSettings.Resolution = 0; // 800 x 600
+            GlobalSettings.DisplayMode = 0;
+            GlobalSettings.Save();
+            await Frames(12);
+            var menu = (MenuManager)GetTree().CurrentScene;
+            var music = menu.GetNode<AudioStreamPlayer>("MenuMusic");
+            var entry = Child<Button>(menu, "Records");
+            Check(entry.Text == (phase == "write" ? "唱片收藏" : "Record collection"), "Menu localization");
+            var tools = entry.GetParent().GetChildren().OfType<Button>().ToArray();
+            foreach (var b in tools) {
+                Check(GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()), "Footer clipped: " + b.Text);
+                Check(!tools.Any(other => b != other && b.GetGlobalRect().Intersects(other.GetGlobalRect())), "Footer overlap: " + b.Text);
+            }
+            var actions = Child<Control>(menu, "GameActions");
+            Check(!actions.GetGlobalRect().Intersects(Child<Control>(menu, "Workbench").GetGlobalRect()), "Game actions overlap artwork: " + actions.GetGlobalRect() + " minimum: " + actions.GetCombinedMinimumSize());
+            Shot("home-" + phase);
+            async Task<RecordAlbumMenu> Open() {
+                Click(entry); await Frames(4);
+                return Child<RecordAlbumMenu>(menu, "RecordAlbum") ?? throw new Exception("Entry did not open the album");
+            }
+            var ids = RecordCollection.TrackIds;
+            const string casa = "casa_bossa_nova", thinking = "thinking_music";
+            Check(ids.Length == 2 && ids.Contains(casa) && ids.Contains(thinking), "Final two-track catalogue");
+            void CheckShelf(RecordAlbumMenu album, int count) {
+                var labels = album.FindChildren("*", "Label", true, false).OfType<Label>().Select(l => l.Text).ToList();
+                Check(labels.Contains($"{count} / 2") && ids.All(id => labels.Contains(RecordCollection.Title(id))), "Two-track album count/titles");
+            }
+            bool Playing(string id) => music.Playing && !music.StreamPaused && music.Stream.ResourcePath == RecordCollection.PathFor(id);
+            if (phase == "write") {
+                Check(Playing(""), "Fresh profile original BGM");
+                var album = await Open();
+                CheckShelf(album, 0);
+                Check(ids.All(id => Child<Button>(album, id).Disabled) && Child<Button>(album, "Replay").Disabled, "Fresh profile gates");
+                TravelEnding.Show(menu); Check(Child<TravelEnding>(menu, "TravelEnding") == null, "Public entry bypassed gate");
+                Esc(); await Frames(3);
+                RecordCollection.Merge(new[] { casa });
+                album = await Open();
+                CheckShelf(album, 1);
+                Check(Child<Button>(album, thinking).Disabled && Child<Button>(album, "Replay").Disabled, "One record unlocked ending");
+                Click(Child<Button>(album, casa)); await Frames(2);
+                Check(Playing(casa) && RecordCollection.Selected == casa, "Single record did not switch actual audio");
+                Shot("album-zh");
+            } else {
+                Check(Playing(casa) && RecordCollection.Selected == casa, "Saved audio did not load across processes");
+                RecordCollection.Merge(ids);
+                var album = await Open();
+                CheckShelf(album, 2);
+                Click(Child<Button>(album, thinking)); await Frames(2);
+                Check(Playing(thinking) && music.Stream is AudioStreamMP3 && music.Stream.ResourcePath.EndsWith("/Thinking Music.mp3"), "Second MP3 was not playable");
+                Click(Child<Button>(album, "Original")); await Frames(2);
+                Check(Playing("") && RecordCollection.Selected == "", "Original theme not selectable");
+                var replay = Child<Button>(album, "Replay");
+                Shot("album-en");
+                Click(replay); await Frames(90);
+                var film = Child<TravelEnding>(menu, "TravelEnding");
+                Check(film != null && GetTree().Paused && music.StreamPaused, "Host music not paused");
+                var score = Child<AudioStreamPlayer>(film, "FilmScore");
+                Check(score.Stream is AudioStreamMP3 && score.Stream.ResourcePath == RecordCollection.PathFor(casa) && score.Stream.ResourcePath.EndsWith("/Casa Bossa Nova.mp3"), "Holiday film score is not Casa Bossa Nova");
+                Check(score.Playing && !score.StreamPaused && Mathf.IsEqualApprox(score.VolumeDb, GlobalSettings.MusicVolume * .8f - 80), "Film score not audible at configured volume");
+                TravelEnding.Show(menu); Check(GetTree().GetNodesInGroup("travel_ending_screening").Count == 1, "Duplicate film");
+                GlobalSettings.MusicEnabled = false; await Frames(2); Check(!score.Playing, "Music mute ignored");
+                GlobalSettings.MusicEnabled = true; GlobalSettings.SoundEnabled = false; await Frames(2); Check(!score.Playing, "Sound mute ignored");
+                GlobalSettings.SoundEnabled = true; GlobalSettings.MusicVolume = 0; await Frames(2); Check(!score.Playing, "Zero volume ignored");
+                GlobalSettings.MusicVolume = 80; await Frames(2);
+                Esc(); await Frames(3);
+                Check(!IsInstanceValid(film) && !GetTree().Paused && Playing("") && album.IsVisibleInTree() && replay.HasFocus(), "Skip/focus/music restoration");
+                Click(replay);
+                int elapsedFrames = 0;
+                async Task AtSecond(int second) {
+                    int targetFrame = second * 60; // run.ps1 uses --fixed-fps 60.
+                    await Frames(targetFrame - elapsedFrames);
+                    elapsedFrames = targetFrame;
+                }
+                var captions = new System.Collections.Generic.HashSet<string>();
+                async Task CheckShot(int second, string name) {
+                    await AtSecond(second);
+                    var activeFilm = Child<TravelEnding>(menu, "TravelEnding");
+                    var frame = Child<Control>(activeFilm, "FilmFrame");
+                    Check(frame.IsVisibleInTree() && frame.Modulate.A > .95f && frame.TextureFilter == CanvasItem.TextureFilterEnum.Nearest, "Pixel art frame not visible: " + name);
+                    var caption = activeFilm.FindChildren("*", "Label", true, false).OfType<Label>().Single().Text;
+                    Check(!string.IsNullOrWhiteSpace(caption) && captions.Add(caption), "Missing or repeated scene caption: " + name);
+                    Shot(name);
+                }
+                await CheckShot(3, "studio-desk");
+                await CheckShot(9, "studio-window");
+                await CheckShot(15, "train");
+                await CheckShot(21, "beach");
+                await CheckShot(28, "beach-walk");
+                await AtSecond(31);
+                Check(Child<TravelEnding>(menu, "TravelEnding") != null && GetTree().Paused && music.StreamPaused, "Film ended before the final second");
+                await AtSecond(33);
+                Check(Child<TravelEnding>(menu, "TravelEnding") == null && !GetTree().Paused && Playing("") && album.IsVisibleInTree() && replay.HasFocus(), "32-second film did not finish and return to the active album");
+                Esc(); await Frames(3);
+                Click(Child<Button>(menu, "Play")); await Frames(10);
+                var gm = (GameManager)GetTree().CurrentScene;
+                var start = gm.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "▶ " + Loc.Tr("founder.start"));
+                start.EmitSignal(BaseButton.SignalName.Pressed);
+                gm.Paused = true;
+                Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+                await Frames(4);
+                gm.ShowRecordShop(); await Frames(4);
+                var ticket = Child<Button>(gm, "TravelTicket");
+                ticket.GrabFocus(); await Frames(4); // Scroll to the ticket in a short window.
+                bool clockPaused = gm.Paused;
+                Click(ticket); await Frames(6);
+                var gameMusic = gm.GetNode<AudioStreamPlayer>("SoundManager/BgmPlayer");
+                Check(gameMusic.StreamPaused && Child<AudioStreamPlayer>(gm, "FilmScore").Playing, "Game BGM overlap");
+                Click(Child<Button>(gm, "Skip")); await Frames(3);
+                Check(!gameMusic.StreamPaused && gameMusic.Playing && !GetTree().Paused && gm.Paused == clockPaused && ticket.HasFocus(), $"Game return: streamPaused={gameMusic.StreamPaused}, playing={gameMusic.Playing}, treePaused={GetTree().Paused}, clock={clockPaused}->{gm.Paused}, focus={GetViewport().GuiGetFocusOwner()?.GetPath()}, film={Child<TravelEnding>(gm, "TravelEnding") != null}");
+                GetTree().Paused = true; TravelEnding.Show(gm); await Frames(2);
+                Child<TravelEnding>(gm, "TravelEnding").QueueFree(); await Frames(3);
+                Check(GetTree().Paused, "Pre-existing tree pause lost"); GetTree().Paused = false;
+                // Pointer tests also start click/hover sounds. Release their mixer voices before the fixture exits.
+                foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            }
+            if (IsInstanceValid(music)) music.Stop();
+            await Frames(3);
+            OS.DelayMsec(220);
+            await Frames(3);
+            GD.Print("RECORD MENU PASS " + phase); GetTree().Quit();
+        } catch (Exception e) { GD.PushError("RECORD MENU FAIL " + e); GetTree().Quit(1); }
+    }
+}

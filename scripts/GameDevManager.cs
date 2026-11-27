@@ -1430,7 +1430,7 @@ public partial class GameDevManager : Node
         totalEff *= 0.5f + team.ProdSlider * 0.5f;
 
         // 标准化：良好团队≈1.0，精英≈1.5+，确保 EstimatedMonths 与真实耗时一致
-        return totalEff / 5f;
+        return totalEff / 5f * (1f + _techMgr.MasterySpeedBonus);
     }
 
     /// <summary>

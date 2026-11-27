@@ -17,14 +17,13 @@ public partial class MenuManager : Node
 	private OptionButton _modeBtn, _resBtn;
 	private CheckBox _vsyncCb;
 	private AudioStreamPlayer _menuMusic;
+	private string _menuTrack = "";
 
 	private int _resIdx = 4;
 	private int _modeIdx = 1;
 	private int _fpsCap = 0;
 	private bool _vsync = true;
 	private float _uiScale = 1.0f;
-
-	private int _musicFrames;
 
 	// ── UI 缩放：Control.Scale + PivotOffset，所有子控件自动等比缩放 ──
 
@@ -47,6 +46,7 @@ public partial class MenuManager : Node
 		}
 
 		GlobalSettings.Load();
+		RecordCollection.LoadProfile();
 
 		Loc.Init();
 		LoadMenuTranslations();
@@ -75,24 +75,32 @@ public partial class MenuManager : Node
 		_menuMusic = new AudioStreamPlayer { Name = "MenuMusic", VolumeDb = -6f, Bus = "Master" };
 		AddChild(_menuMusic);
 		_menuMusic.Finished += ApplyMusicVol;
-		var stream = ResourceLoader.Load<AudioStream>("res://assets/sounds/bgm_加载.wav");
-		if (stream != null) {
-			_menuMusic.Stream = stream;
-		} 		else GD.PrintErr("MenuMusic: load failed");
+		string id = RecordCollection.Selected;
+		if (string.IsNullOrEmpty(id) || !SetMenuTrack(id, false)) SetMenuTrack("", false);
 	}
 
-	public override void _Process(double delta)
+	private bool SetMenuTrack(string id, bool save)
 	{
-		if (_menuMusic == null || _menuMusic.Stream == null) return;
-		_musicFrames++;
-		if (_musicFrames is 3 or 10) ApplyMusicVol();
-		if (_musicFrames >= 10) SetProcess(false);
+		if (id.Length > 0 && !RecordCollection.Owns(id)) return false;
+		string path = RecordCollection.PathFor(id);
+		var stream = ResourceLoader.Exists(path) ? GD.Load<AudioStream>(path) : null;
+		if (stream == null) { GD.PushWarning($"Menu music unavailable: {path}"); return false; }
+		if (save && !RecordCollection.Select(id)) return false;
+		_menuMusic.Stream = stream;
+		_menuTrack = id;
+		ApplyMusicVol();
+		return true;
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationUnpaused) ApplyMusicVol();
 	}
 
 	private void ApplyMusicVol()
 	{
-		if (_menuMusic == null) return;
-		if (GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled)
+		if (_menuMusic?.Stream == null) return;
+		if (GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled && GlobalSettings.MusicVolume > 0)
 		{
 			float mv = GlobalSettings.MusicVolume / 100f * 80f - 80f;
 			_menuMusic.VolumeDb = mv;
@@ -224,7 +232,7 @@ public partial class MenuManager : Node
 		_home = new StudioMenuHome { Name = "StudioMenu" };
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList,
+		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum,
 			OnAbout, () => GetTree().Quit(), games.Count == 0 ? null : () => {
 				if (games.Count == 1) LaunchMinigameFromMenu(games[0]);
 				else ShowMinigamePicker(games);
@@ -250,7 +258,19 @@ public partial class MenuManager : Node
 	private void CenterPanels()
 	{
 		foreach (var child in _ui.GetChildren())
-			if (child is Panel panel) panel.Position = ((_ui.Size - panel.Size) / 2).Round();
+			if (child is Panel panel)
+			{
+				if (panel is RecordAlbumMenu album) album.Fit(_ui.Size);
+				panel.Position = ((_ui.Size - panel.Size) / 2).Round();
+			}
+	}
+
+	private void ShowRecordAlbum()
+	{
+		var album = new RecordAlbumMenu { Name = "RecordAlbum" };
+		_ui.AddChild(album);
+		album.Build(_menuTrack, id => SetMenuTrack(id, true));
+		CenterPanels();
 	}
 
 	private void RefreshSaveActions()
@@ -513,28 +533,56 @@ public partial class MenuManager : Node
 			Loc.Tr("about.group"),
 			Loc.Tr("about.github"),
 			Loc.Tr("about.ai_credit"),
-			Loc.Tr("about.music_credit"),
 		};
 		float ly = 44;
-		float editW = pw - 80;
-		float editX = (pw - editW) / 2;
 		foreach (var line in lines)
 		{
-			var lbl = new RichTextLabel { Position = new(editX, ly), Size = new(editW, 24), BbcodeEnabled = true };
+			var lbl = new RichTextLabel { Position = new(40, ly), Size = new(pw - 80, 24), BbcodeEnabled = true,
+				SelectionEnabled = true, FocusMode = Control.FocusModeEnum.Click };
 			lbl.Text = "[center]" + line + "[/center]";
-			lbl.AddThemeFontSizeOverride("font_size", 14);
-			lbl.AddThemeColorOverride("default_color", new Color(0, 0, 0));
-		lbl.AddThemeColorOverride("selection_color", new Color(0.6f, 0.7f, 0.9f, 0.3f));
-		lbl.AddThemeColorOverride("meta_color", new Color(0.2f, 0.4f, 0.8f));
-		lbl.SelectionEnabled = true;
-			lbl.FocusMode = Control.FocusModeEnum.Click;
-			lbl.MouseFilter = Control.MouseFilterEnum.Stop;
-		var focusStyle = new StyleBoxFlat { BgColor = new Color(1, 1, 1, 0.05f), BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0, 0, 0, 0.3f) };
-		lbl.AddThemeStyleboxOverride("focus", focusStyle);
-		lbl.MetaClicked += (meta) => OS.ShellOpen(meta.ToString());
-		_aboutPanel.AddChild(lbl);
-			ly += 34;
+			lbl.AddThemeFontSizeOverride("normal_font_size", 14);
+			lbl.AddThemeColorOverride("default_color", StudioMenuHome.Ink);
+			lbl.AddThemeColorOverride("selection_color", new Color(0.6f, 0.7f, 0.9f, 0.3f));
+			lbl.MetaClicked += meta => OS.ShellOpen(meta.ToString());
+			_aboutPanel.AddChild(lbl);
+			ly += 25;
 		}
+
+		_aboutPanel.AddChild(MkLabel(Loc.Tr("about.music_credit"), 40, ly, pw - 80, 28, 18,
+			StudioMenuHome.Ink, HorizontalAlignment.Center));
+		ly += 34;
+		var credits = new GridContainer { Columns = 3, Position = new(50, ly), Size = new(pw - 100, 0) };
+		credits.AddThemeConstantOverride("h_separation", 24);
+		credits.AddThemeConstantOverride("v_separation", 4);
+		_aboutPanel.AddChild(credits);
+		var focus = StudioMenuHome.Box(Colors.Transparent, StudioMenuHome.Teal, 2);
+		focus.SetExpandMarginAll(2);
+
+		void AddCreditLink(string track, string caption, string url)
+		{
+			var link = new LinkButton { Text = caption, Uri = url, TooltipText = url,
+				AccessibilityName = $"{track} — {caption}", FocusMode = Control.FocusModeEnum.All,
+				SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+			link.AddThemeFontSizeOverride("font_size", 16);
+			foreach (string state in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
+				link.AddThemeColorOverride(state, StudioMenuHome.Teal);
+			link.AddThemeStyleboxOverride("focus", focus);
+			credits.AddChild(link);
+		}
+
+		void AddTrack(string title, string isrc)
+		{
+			var credit = new Label { Text = $"{title} — Kevin MacLeod", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+			credit.AddThemeFontSizeOverride("font_size", 17);
+			credit.AddThemeColorOverride("font_color", StudioMenuHome.Ink);
+			credits.AddChild(credit);
+			AddCreditLink(title, Loc.Tr("about.music_source"), $"https://incompetech.com/music/royalty-free/index.html?isrc={isrc}");
+			AddCreditLink(title, "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/");
+		}
+
+		AddTrack("Casa Bossa Nova", "USUAN1600012");
+		AddTrack("Thinking Music", "USUAN1600060");
+		ly += credits.GetCombinedMinimumSize().Y + 10;
 
 		// 特别鸣谢 → 按钮，点击打开独立页面
 		var thanksBtn = new Button { Text = Loc.Tr("about.thanks"), Position = new(pw / 2 - 80, ly + 6), Size = new(160, 28), CustomMinimumSize = new(160, 28), Flat = true };
@@ -557,9 +605,9 @@ public partial class MenuManager : Node
 		tip.HorizontalAlignment = HorizontalAlignment.Center;
 		_aboutPanel.AddChild(tip);
 
-		var devotion = new RichTextLabel { BbcodeEnabled = true, Position = new(20, ly + 24), Size = new(pw - 40, 200), AutowrapMode = TextServer.AutowrapMode.Word };
+		var devotion = new RichTextLabel { BbcodeEnabled = true, Position = new(20, ly + 24), Size = new(pw - 40, ph - 82 - (ly + 24)), AutowrapMode = TextServer.AutowrapMode.Word };
 		devotion.Text = "[center]" + Loc.Tr("about.devotion") + "[/center]";
-		devotion.AddThemeFontSizeOverride("normal_font_size", 9);
+		devotion.AddThemeFontSizeOverride("normal_font_size", 13);
 		devotion.AddThemeColorOverride("default_color", new Color(0.40f, 0.45f, 0.50f));
 		devotion.AddThemeColorOverride("meta_color", new Color(0.2f, 0.4f, 0.8f));
 		devotion.MetaClicked += (meta) => OS.ShellOpen(meta.ToString());
@@ -786,7 +834,7 @@ public partial class MenuManager : Node
 		_loadPanel.AddChild(close);
 	}
 
-	private static Button SheetButton(string text, bool primary, Action action)
+	internal static Button SheetButton(string text, bool primary, Action action)
 	{
 		var button = new Button { Text = text, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
 		var ink = primary ? StudioMenuHome.Paper : StudioMenuHome.Ink;

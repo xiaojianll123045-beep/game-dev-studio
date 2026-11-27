@@ -13,7 +13,6 @@ public partial class TechManager : Node
     public Dictionary<string, float> ResearchProgress { get; private set; } = new(); // techId -> 已用人月
 
     private GameManager _gm;
-    private EmployeeManager _empMgr;
 
     // 引擎商业化 — 委托给主引擎（_gm.Engines[0]），统一数据源
     private GameEngine PrimaryEngine => _gm?.Engines?.Count > 0 ? _gm.Engines[0] : null;
@@ -89,7 +88,6 @@ public partial class TechManager : Node
     public override void _Ready()
     {
         _gm = GetNode<GameManager>("..");
-        _empMgr = GetNode<EmployeeManager>("../EmployeeManager");
 
         if (GlobalSettings.NewGame)
         {
@@ -125,138 +123,23 @@ public partial class TechManager : Node
         return best;
     }
 
-    /// <summary>
-    /// 检查是否可以研发
-    /// </summary>
-    public bool CanResearch(string techId, Team team)
-    {
-        if (!TechTreeData.AllTech.TryGetValue(techId, out var info)) return false;
-        if (IsResearched(techId)) return false;
-        if (!TechTreeData.PrerequisiteMet(info.Prerequisite, ResearchedTech)) return false;
+    // Retain legacy entry points for mods. New team-based research cannot be started.
+    public bool CanResearch(string techId, Team team) => false;
+    public bool StartResearch(string techId, Team team) => false;
 
-        // 检查团队技能
-        int priLevel = team.GetTotalSkillLevel(info.PrimarySkill);
-        if (priLevel < info.PrimarySkillLevel) return false;
-
-        if (info.SecondarySkill != null)
-        {
-            int secLevel = team.GetTotalSkillLevel(info.SecondarySkill.Value);
-            if (secLevel < info.SecondarySkillLevel) return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// 开始研发科技
-    /// </summary>
-    public bool StartResearch(string techId, Team team)
-    {
-        if (!CanResearch(techId, team)) return false;
-
-        team.Task = TeamTask.ResearchTech;
-        team.TargetTech = TechTreeData.AllTech[techId];
-
-        if (!ResearchProgress.ContainsKey(techId))
-            ResearchProgress[techId] = 0.01f; // 至少 >0 让 UI 立即显示
-
-        return true;
-    }
-
-    /// <summary>取消指定科技的所有研发，释放相关团队</summary>
     public void CancelResearch(string techId)
     {
-        if (!ResearchProgress.ContainsKey(techId)) return;
         ResearchProgress.Remove(techId);
-        var teamMgr = _gm.GetNode<TeamManager>("TeamManager");
-        foreach (var team in teamMgr.Teams)
-        {
-            if (team.Task == TeamTask.ResearchTech && team.TargetTech?.Id == techId)
-            {
-                team.Task = TeamTask.None;
-                team.TargetTech = null;
-            }
-        }
     }
 
-    /// <summary>
-    /// 每月研发进度推进
-    /// </summary>
-    public void ProcessMonthlyResearch(Team team)
+    // The original unlock effects only run when the AI discovers a technology for the first time.
+    private void UnlockResearch(string techId)
     {
-        if (team.Task != TeamTask.ResearchTech || team.TargetTech == null) return;
-
-        var tech = team.TargetTech.Value;
-        string techId = tech.Id;
-
-        if (!ResearchProgress.ContainsKey(techId))
-            ResearchProgress[techId] = 0;
-
-        // 计算研发速率
-        float progress = CalculateResearchSpeed(team, tech);
-        ResearchProgress[techId] += progress;
-
-        // 检查是否完成
-        if (ResearchProgress[techId] >= tech.RequiredManMonths)
-        {
-            CompleteResearch(techId, team);
-        }
-    }
-
-    /// <summary>
-    /// 计算研发速度（人月/月）
-    /// </summary>
-    private float CalculateResearchSpeed(Team team, TechInfo tech)
-    {
-        // 基础速度：主技能等级 × 0.5（1人月≈2个技能等级）
-        float baseSpeed = team.GetTotalSkillLevel(tech.PrimarySkill) * 0.5f;
-
-        // 次级技能加成
-        if (tech.SecondarySkill != null)
-            baseSpeed += team.GetTotalSkillLevel(tech.SecondarySkill.Value) * 0.25f;
-
-        // 默契度加成
-        baseSpeed *= (1 + team.GetChemistryBonus());
-
-        // 队长加成
-        if (team.Captain != null && team.Captain.CanMentor)
-            baseSpeed *= 1.1f;
-
-        // 首席架构师加成（降为1.3倍，避免瞬秒低等级科技）
-        if (team.Members.Any(m => m.IsChiefArchitect))
-            baseSpeed *= 1.3f;
-
-        // 跨大类研发惩罚：如果团队完全没有匹配技能员工
-        if (team.GetTotalSkillLevel(tech.PrimarySkill) == 0)
-            baseSpeed *= 0.05f; // 几乎无法研发
-
-        // 时代倍率
-        baseSpeed *= _gm.EraResearchSpeedMul;
-
-        // 创始人性格：技术宅 +15%
-        baseSpeed *= 1f + _gm.Founder.GetResearchSpeedBonus();
-
-        // 保底 0.3人月/月，防止永远无法完成
-        return Mathf.Max(0.3f, baseSpeed);
-    }
-
-    /// <summary>
-    /// 完成研发
-    /// </summary>
-    private void CompleteResearch(string techId, Team team)
-    {
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeResearchComplete);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeResearchComplete)) return;
-
         ResearchedTech[techId] = true;
 
         // 灵感产出
         var res = _gm.GetNode<ResourceManager>("ResourceManager");
         res.GainInspiration(5 + Random.Shared.Next(10));
-
-        // 团队
-        team.Task = TeamTask.None;
-        team.TargetTech = null;
 
         // 自动解锁高等级覆盖低等级功能
         if (TechTreeData.AllTech.TryGetValue(techId, out var info))

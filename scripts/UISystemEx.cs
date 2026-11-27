@@ -211,13 +211,14 @@ public partial class UISystemEx : Node
             rightTitle.Text = info.name;
             string text = "";
             text += "[b]" + Loc.Tr("encyclopedia.branch") + "[/b] " + encyMgr.GetBranchName(info.branch) + "\n";
-            text += "[b]" + Loc.Tr("encyclopedia.level") + "[/b] " + info.level + "\n";
-            text += "[b]" + Loc.Tr("encyclopedia.required_months") + "[/b] " + info.required_months + " " + Loc.Tr("encyclopedia.months") + "\n";
+            text += "[b]" + Loc.Tr("encyclopedia.tech_tier") + "[/b] " + info.level + "\n";
             if (!string.IsNullOrEmpty(info.prerequisites))
-                text += "[b]" + Loc.Tr("encyclopedia.prereq") + "[/b] " + info.prerequisites + "\n";
-            text += "[b]" + Loc.Tr("encyclopedia.primary_skill") + "[/b] " + info.primary_skill + " Lv" + info.primary_skill_level + "\n";
-            if (!string.IsNullOrEmpty(info.secondary_skill))
-                text += "[b]" + Loc.Tr("encyclopedia.secondary_skill") + "[/b] " + info.secondary_skill + " Lv" + info.secondary_skill_level + "\n";
+            {
+                var names = info.prerequisites.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(id => encyMgr.GetTechInfo(id)?.name ?? id);
+                text += "[b]" + Loc.Tr("encyclopedia.prereq") + "[/b] " + string.Join(Loc.CurrentLang == 0 ? "、" : ", ", names) + "\n";
+            }
+            text += "\n[b]" + GameManager.AiResearchLabel + "[/b]\n" + Loc.Tr("encyclopedia.ai_research_help") + "\n";
             text += "\n[b]" + Loc.Tr("encyclopedia.desc") + "[/b]\n" + info.description + "\n\n";
             text += "[b]" + Loc.Tr("encyclopedia.effect") + "[/b]\n" + info.effect;
             rightContent.Text = text;

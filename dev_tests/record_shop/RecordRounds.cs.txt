@@ -1,0 +1,62 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+public partial class RecordShopSmoke
+{
+    static bool HasText(Node page, string text) => page.FindChildren("*","Label",true,false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains(text));
+    void Wallet(int cash, int expense) => Check(Cash.Money == cash && Cash.MonthlyExpense == expense,
+        $"wallet/expense {Cash.Money}/{Cash.MonthlyExpense}, expected {cash}/{expense}");
+    async Task ShopButtons() {
+        SeedSlot(); Cash.Money = Price - 1; Cash.MonthlyExpense = 0;
+        var panel = await OpenShop(); var buy = Named(panel,"DrawRecord"); var cancel = Named(panel,"CancelRecord");
+        Check(buy.Disabled && !cancel.Visible, "poor wallet should disable purchase");
+        await Click(buy); Check(!game.TryDrawRecords(out _), "core accepted insufficient funds");
+        Wallet(Price-1,0); ExpectRound(0);
+        Cash.Money = 2*Price; await Frames(30);
+        await Click(buy); Check(cancel.IsVisibleInTree() && buy.Text == "Confirm payment of ¥10,000,000", "first click did not request confirmation");
+        Wallet(2*Price,0); ExpectRound(0);
+        await Click(cancel); Check(!cancel.Visible, "cancel left confirmation active"); Wallet(2*Price,0); ExpectRound(0);
+        await Click(buy); Cash.Money = Price-1; await Click(buy); await Frames(30);
+        Wallet(Price-1,0); ExpectRound(0); Check(buy.Disabled && !cancel.Visible,"wallet refresh did not clear pending confirmation");
+        Cash.Money = 2*Price; await Frames(30);
+        await Click(buy); await CloseShop(panel); await Frames(45); Wallet(2*Price,0); ExpectRound(0);
+        panel = await OpenShop(); buy = Named(panel,"DrawRecord");
+        await Click(buy); Wallet(2*Price,0); ExpectRound(0);
+        await Click(buy, 7); Wallet(Price,Price); ExpectRound(1);
+        Check(buy.Disabled && HasText(panel,"Your pick  Casa Bossa Nova · New"),"first receipt and reveal lock");
+        Check(RecordCollection.Count == 1 && !RecordCollection.Owns(Thinking),"AI song leaked into player library");
+        await CloseShop(panel); panel = await OpenShop(); await Frames(50);
+        Wallet(Price,Price); ExpectRound(1);
+        buy = Named(panel,"DrawRecord"); await Click(buy); Wallet(Price,Price);
+        await Click(buy, 6); await Frames(50); Wallet(0,2*Price); ExpectRound(2);
+        Check(HasText(panel,"Your pick  Casa Bossa Nova · Duplicate") && HasText(panel,"AI rival picked  Casa Bossa Nova · New"),"duplicate player / new rival receipt");
+        Check(RecordCollection.Count == 1 && buy.Disabled,"duplicate increased library or empty wallet enabled");
+        await Click(buy); await CloseShop(panel); Wallet(0,2*Price); ExpectRound(2);
+        Log("buttons: cancel/close/insufficient funds kept wallet; two confirmed rounds debited exactly 20,000,000 including a duplicate");
+    }
+    async Task Completion() {
+        SeedSlot(); Cash.Money = 4*Price; Cash.MonthlyExpense = 0;
+        var players = new HashSet<string>(); var rivals = new HashSet<string>();
+        for (int i=0; i<2; i++) {
+            var pair = Draw(i);
+            bool newPlayer = players.Add(pair.Player), newRival = rivals.Add(pair.Rival);
+            Check(pair.PlayerNew == newPlayer && pair.RivalNew == newRival, $"new flags {i+1}");
+            Check(!pair.EndingUnlocked && !RecordCollection.Complete && RecordCollection.Count == players.Count,$"early ticket on round {i+1}");
+        }
+        Check(rivals.Count == 2 && players.Count == 1,"AI-first fixture");
+        var shop = await OpenShop(); var ticket = Named(shop,"TravelTicket");
+        Check(HasText(shop, "Collection 1/2") && HasText(shop, "Rival 2/2"), "shop shows wrong collection totals");
+        Check(!ticket.IsVisibleInTree(),"ticket exposed with only rival complete");
+        var buy = Named(shop,"DrawRecord"); await Click(buy); Wallet(2*Price,2*Price); Check(!ticket.Visible,"ticket on quote");
+        await Click(buy); await Frames(48); Wallet(Price,3*Price); ExpectRound(3);
+        Check(RecordCollection.Complete && RecordCollection.Count == 2 && ticket.IsVisibleInTree() && !ticket.Disabled,"player's second record did not unlock ticket");
+        Check(HasText(shop,"Collection complete") && HasText(shop,"Your pick  Thinking Music · New"),"missing unlock receipt");
+        await CloseShop(shop); var last = Draw(3);
+        Check(!last.PlayerNew && !last.RivalNew && !last.EndingUnlocked,"duplicate after completion repeated unlock");
+        shop = await OpenShop(); Check(Named(shop,"TravelTicket").IsVisibleInTree(),"unlocked ticket lost on reopen");
+        Log("collection: AI completed round 2 (player 1/2, ticket hidden). Player completed round 3. Both picks duplicated on round 4.");
+    }
+}

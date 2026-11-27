@@ -236,21 +236,30 @@ public partial class GameManager
     private const float DeskToolsRowInset = 101;
     private const float DeskNewsBottomInset = DeskToolsRowInset + 8;
 
+    // Tab IDs also have legacy callers; the dock order is purely visual.
+    private const int MoreTab = 11;
+    private static string MoreLabel => BusinessText("更多", "More");
+    internal static string AiResearchLabel => BusinessText("AI 研发", "AI Research");
+
     private void BuildDeskDock(Vector2 vp)
     {
         bool hasDlc = DlcManager.ActiveMinigames.Any(d => DlcManager.IsDlcEnabled(d.Id)) || DlcManager.ModMinigames.Count > 0;
-        string[] keys = { "dev", "projects", "contracts", "teams", "employees", "tech", "server", "company", "attack", "room", "dlc" };
-        string[] icons = { "play", "file-text", "file", "users", "user", "zap", "server", "bar-chart-2", "shield", "home", "play" };
-        int count = hasDlc ? 11 : 10;
+        (int tab, string key, string icon)[] entries = {
+            (0, "dev", "play"), (1, "projects", "file-text"), (3, "teams", "users"),
+            (4, "employees", "user"), (9, "room", "home"), (MoreTab, "more", null), (10, "dlc", "play")
+        };
+        int count = entries.Length - (hasDlc ? 0 : 1);
         var dock = DeskPanel(_desk, 12, vp.Y - 58, vp.X - 24, 48, DeskInk);
+        dock.Name = "Navigation";
         float w = (dock.Size.X - 12) / count;
         for (int i = 0; i < count; i++)
         {
-            int index = i;
-            var button = DeskButton(dock, DeskText("nav_" + keys[i]), () => { if (!IsAnyModalOpen && _pausePanel == null && _saveLoadPanel == null) OnTabClick(index); }, 6 + i * w, 6, w - 3, 36,
+            var (tab, key, icon) = entries[i];
+            var button = DeskButton(dock, tab == MoreTab ? MoreLabel : DeskText("nav_" + key),
+                () => { if (!IsAnyModalOpen && _pausePanel == null && _saveLoadPanel == null) OnTabClick(tab); }, 6 + i * w, 6, w - 3, 36,
                 i < 2 ? new Color("d4e6d9") : new Color("eef0e6"), DeskInk, 12);
-            if (w >= 89) { button.Icon = ResourceLoader.Load<Texture2D>($"res://assets/icons/{icons[i]}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
-            button.TooltipText = Loc.Tr("hud." + keys[i]);
+            if (icon != null && w >= 89) { button.Icon = ResourceLoader.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
+            button.TooltipText = tab == MoreTab ? MoreLabel : Loc.Tr("hud." + key);
         }
         float y = vp.Y - DeskToolsRowInset;
         const float wireHeight = 34;
@@ -270,6 +279,61 @@ public partial class GameManager
             int index = i;
             DeskButton(_desk, DeskText(tools[i]), () => { if (!IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
         }
+    }
+
+    private void ShowMorePanel()
+    {
+        var panel = MakePanel(MoreLabel);
+        panel.Size = panel.Size.Min(new Vector2(420, 320));
+        panel.Position = ((GetViewport().GetVisibleRect().Size - panel.Size) / 2).Round();
+        var sc = AddScroll(panel);
+        sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        sc.FollowFocus = true;
+        var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 6);
+        sc.AddChild(list);
+        void Item(string text, Action open)
+        {
+            var button = Theme.CreateButton(text, () => OpenDeskChild(open, MoreLabel, () => OnTabClick(MoreTab)));
+            BusinessButtonColors(button, new Color("dee8e0"), DeskInk);
+            list.AddChild(button);
+        }
+        Item(DeskText("nav_contracts"), ShowContractsPanel);
+        Item(AiResearchLabel, ShowAiResearchDesk);
+        Item(DeskText("nav_server"), ShowServerPanel);
+        Item(DeskText("nav_company"), ShowCompanyPanel);
+        Item(DeskText("nav_attack"), () => ShowAttackPanel());
+        Item(BusinessText("唱片店", "Record shop"), ShowRecordShop);
+    }
+
+    internal void OpenDevMenuResearch()
+    {
+        OpenDeskChild(ShowAiResearchDesk, DeskText("nav_dev"), () => {
+            _openPopup = new DevMenu(this);
+            _openPopup.Show();
+        });
+    }
+
+    private void OpenDeskChild(Action open, string parentLabel, Action back)
+    {
+        CloseAll();
+        open();
+        if (!_openPanels.TryPeek(out var panel)) return;
+        // Keep the return target in the HUD strip opposite the clock, outside the page layout.
+        var button = Theme.CreateButton("‹ " + parentLabel);
+        button.Name = "DeskNavBack";
+        button.TopLevel = true;
+        panel.AddChild(button);
+        button.Position = new(12, 4);
+        button.CustomMinimumSize = new(0, 30);
+        button.TooltipText = Loc.Tr("ui.back") + " (Esc)";
+        BusinessButtonColors(button, DeskSlate, DeskPaper);
+        button.Pressed += () => {
+            if (!IsTopManagementPanel(button.GetParent<Panel>())) return;
+            CloseAll();
+            back();
+        };
+        UiEscape.Bind(button, button);
     }
 
     private void UpdateHUDTimeSensitive()

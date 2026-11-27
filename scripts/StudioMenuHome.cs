@@ -18,10 +18,10 @@ public partial class StudioMenuHome : Control
 	private float _headerRule, _footerRule;
 	private Button _lastAction;
 
-	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, About, Exit, Gamepad }
+	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, About, Exit, Gamepad }
 
 	internal void Build(Action newGame, Action resume, Action load, Action settings, Action mods,
-		Action dlc, Action about, Action quit, Action minigames)
+		Action dlc, Action records, Action about, Action quit, Action minigames)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		_art = new StudioMenuWorkbench { Name = "Workbench", MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
@@ -43,19 +43,22 @@ public partial class StudioMenuHome : Control
 		_actions.AddChild(rule);
 		rule.AddChild(new ColorRect { Size = new(38, 3), Position = new(0, 3), Color = Amber, MouseFilter = MouseFilterEnum.Ignore });
 		BuildFeaturedAchievement();
-		_newGame = ActionButton("menu.new_game", Glyph.Play, newGame, primary: true);
+		_newGame = ActionButton(Loc.Tr("menu.new_game"), Glyph.Play, newGame, primary: true);
 		_saveActions = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		_saveActions.AddThemeConstantOverride("separation", 10);
 		_actions.AddChild(_saveActions);
-		_resume = ActionButton("menu.continue", Glyph.Resume, resume);
-		_load = ActionButton("menu.load_game", Glyph.Folder, load);
-		_tools.Add(ActionButton("menu.settings", Glyph.Settings, settings, utility: true));
-		_tools.Add(ActionButton("mod.title", Glyph.Mods, mods, utility: true));
-		_tools.Add(ActionButton("menu.dlc", Glyph.Dlc, dlc, utility: true));
-		if (minigames != null) _tools.Add(ActionButton("menu.minigames", Glyph.Gamepad, minigames, utility: true));
-		_tools.Add(ActionButton("menu.about", Glyph.About, about, utility: true));
-		_tools.Add(ActionButton("menu.exit", Glyph.Exit, quit, utility: true));
+		_resume = ActionButton(Loc.Tr("menu.continue"), Glyph.Resume, resume);
+		_load = ActionButton(Loc.Tr("menu.load_game"), Glyph.Folder, load);
+		_tools.Add(ActionButton(Loc.Tr("menu.settings"), Glyph.Settings, settings, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("mod.title"), Glyph.Mods, mods, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("menu.dlc"), Glyph.Dlc, dlc, utility: true));
+		if (minigames != null) _tools.Add(ActionButton(Loc.Tr("menu.minigames"), Glyph.Gamepad, minigames, utility: true));
+		_tools.Add(ActionButton(RecordAlbumMenu.MenuTitle, Glyph.Records, records, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("menu.about"), Glyph.About, about, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("menu.exit"), Glyph.Exit, quit, utility: true));
 		Resized += Arrange;
+		// Localized title wrapping updates container minima after the first layout pass.
+		_actions.MinimumSizeChanged += Arrange;
 		Arrange();
 	}
 
@@ -106,9 +109,9 @@ public partial class StudioMenuHome : Control
 		return style;
 	}
 
-	private Button ActionButton(string key, Glyph glyph, Action callback, bool primary = false, bool utility = false)
+	private Button ActionButton(string text, Glyph glyph, Action callback, bool primary = false, bool utility = false)
 	{
-		var button = new Button { Name = glyph.ToString(), Text = Loc.Tr(key), Alignment = HorizontalAlignment.Left,
+		var button = new Button { Name = glyph.ToString(), Text = text, Alignment = HorizontalAlignment.Left,
 			MouseDefaultCursorShape = CursorShape.PointingHand, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
 		var textColor = primary ? Paper : Ink;
 		button.AddThemeFontSizeOverride("font_size", primary ? 22 : utility ? 16 : 18);
@@ -167,8 +170,17 @@ public partial class StudioMenuHome : Control
 		float x = (Size.X - width) / 2, right = x + width;
 		_headerRule = Mathf.Clamp(Size.Y * .11f, 60, 90);
 		bool stacked = Size.Y > Size.X;
-		bool wrapTools = width < 700;
-		_footerRule = Size.Y - (wrapTools ? 118 : 82);
+		// Measure localized labels, including the optional minigame button, before reserving footer space.
+		var toolRects = new List<Rect2>();
+		float cursor = 0, row = 0;
+		foreach (var button in _tools)
+		{
+			float w = Mathf.Ceil(button.GetThemeFont("font").GetStringSize(button.Text, fontSize: 16).X) + 52;
+			if (cursor > 0 && cursor + w > width) { cursor = 0; row += 44; }
+			toolRects.Add(new Rect2(cursor, row, w, 42));
+			cursor += w + 8;
+		}
+		_footerRule = Size.Y - 82 - row;
 		_body = new(x, _headerRule, width, _footerRule - _headerRule);
 		Place(_masthead, x + 44, 0, width - 140, _headerRule);
 		Place(_version, right - 90, 0, 90, _headerRule);
@@ -180,7 +192,7 @@ public partial class StudioMenuHome : Control
 		Place(_art, artX, artTop, right - artX, artHeight);
 
 		int fs = (int)Mathf.Clamp(actionWidth * (Loc.CurrentLang == 0 ? .14f : .112f), 38, 70);
-		_title.AddThemeFontSizeOverride("font_size", fs);
+		if (_title.GetThemeFontSize("font_size") != fs) _title.AddThemeFontSizeOverride("font_size", fs);
 		var font = _title.GetThemeFont("font");
 		var lines = new List<string>();
 		string line = "";
@@ -199,14 +211,11 @@ public partial class StudioMenuHome : Control
 		float actionTop = stacked ? artTop + artHeight : _headerRule;
 		Place(_actions, x, actionTop, actionWidth, _footerRule - actionTop);
 
-		float cursor = x, y = _footerRule + 16;
 		for (int i = 0; i < _tools.Count; i++)
 		{
-			var b = _tools[i];
-			float bw = b.GetThemeFont("font").GetStringSize(b.Text, fontSize: 16).X + 52;
-			if (wrapTools && cursor + bw > right) { cursor = x; y += 44; }
-			Place(b, i == _tools.Count - 1 ? right - bw : cursor, y, bw, 42);
-			cursor += bw + 8;
+			var rect = toolRects[i];
+			float left = i == _tools.Count - 1 ? right - rect.Size.X : x + rect.Position.X;
+			Place(_tools[i], left, _footerRule + 16 + rect.Position.Y, rect.Size.X, rect.Size.Y);
 		}
 		QueueRedraw();
 	}
@@ -243,6 +252,7 @@ public partial class StudioMenuHome : Control
 				case Glyph.Settings: for (int i = 0; i < 3; i++) { int h = 4 + i*6, knob = i == 1 ? 13 : 7; Stroke(new(2,h), new(knob-2,h)); Stroke(new(knob+2,h), new(18,h)); Ring(knob,h,2); } break;
 				case Glyph.Mods: Stroke(new(2,6),new(10,2),new(18,6),new(10,10),new(2,6),new(2,14),new(10,18),new(18,14),new(18,6)); Stroke(new(10,10),new(10,18)); break;
 				case Glyph.Dlc: Stroke(new(2,7),new(10,3),new(18,7),new(10,11),new(2,7)); Stroke(new(2,11),new(10,15),new(18,11)); Stroke(new(2,15),new(10,19),new(18,15)); break;
+				case Glyph.Records: Ring(10,10,8); Ring(10,10,2); DrawArc(new(10,10), 5, -2.9f, -1.5f, 8, color, 1.5f, true); break;
 				case Glyph.About: Ring(10,10,8); Stroke(new(10,9),new(10,15)); DrawCircle(new(10,6),1,color); break;
 				case Glyph.Exit: Stroke(new(9,3),new(3,3),new(3,17),new(9,17)); Stroke(new(8,10),new(18,10),new(14,6)); Stroke(new(18,10),new(14,14)); break;
 				case Glyph.Gamepad: Stroke(new(3,6),new(17,6),new(19,15),new(16,16),new(13,13),new(7,13),new(4,16),new(1,15),new(3,6)); Stroke(new(4,9),new(8,9)); DrawCircle(new(14,9),1,color); break;

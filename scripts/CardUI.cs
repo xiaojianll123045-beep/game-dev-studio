@@ -1,6 +1,4 @@
 using Godot;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 
 public static class CardUI
@@ -11,7 +9,7 @@ public static class CardUI
     private static Control _drawer;          // 整个组件（把手+内容一体滑动）
     private static bool _drawerOpen;
     private static Panel _activeStorePanel;
-    private static CardDefinition _selectedCard;
+    private static Panel _targetPopup;
     private const float HANDLE_W = 48;
 
     public static void Init(GameManager gm)
@@ -26,7 +24,7 @@ public static class CardUI
         if (GodotObject.IsInstanceValid(_drawer)) _drawer.QueueFree();
         _drawer = null;
         _drawerOpen = false;
-        _selectedCard = null;
+        CloseTargetPopup();
     }
 
     public static void ShowStore()
@@ -229,17 +227,14 @@ public static class CardUI
 
     private static void StartCardUsage(CardDefinition card)
     {
-        _selectedCard = card;
-
-        // Find available projects to use card on
-        var devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
-        var targets = devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Idle).ToList();
-        var techMgr = _gm.GetNode<TechManager>("TechManager");
-
-        if (targets.Count == 0 && !HasResearchEffect(card.EffectType))
+        if (GodotObject.IsInstanceValid(_targetPopup)) return;
+        bool research = card.EffectType == CardEffectType.Research;
+        var targets = research ? System.Array.Empty<GameProject>() : _gm.GetNode<GameDevManager>("GameDevManager").Projects
+            .Where(p => !p.IsReleased && p.Phase != DevPhase.Idle).ToArray();
+        if (!research && targets.Length == 0)
         {
             _gm.ShowToast(Loc.Tr("card.no_target"), "", new Color(0.9f, 0.6f, 0.2f));
-            _selectedCard = null; return;
+            return;
         }
 
         // Show target selection popup
@@ -250,6 +245,7 @@ public static class CardUI
             BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
             BorderColor = new Color(0.2f, 0.4f, 0.8f, 0.5f),
             CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
+        _targetPopup = popup;
         _gm.UiLayer.AddChild(popup);
 
         float pady = 10;
@@ -265,37 +261,48 @@ public static class CardUI
 
         foreach (var p in targets)
         {
-            int idx = popup.GetChildCount();
             var btn = new Button { Text = $"🎮 {p.Name} ({DevPhaseName(p.Phase)}) {p.DevProgress:F0}%",
                 Position = new(15, pady), Size = new(vp.X * 0.5f - 30, 28), Flat = false };
             btn.AddThemeFontSizeOverride("font_size", 12);
             btn.Pressed += () => {
                 ApplyCard(card, p);
-                popup.QueueFree();
                 CloseDrawer();
             };
             popup.AddChild(btn); pady += 32;
         }
 
-        // Research option
-        if (HasResearchEffect(card.EffectType) && _gm.GetNode<TechManager>("TechManager").ResearchProgress.Any(kv => !kv.Value.Equals(0)))
+        if (research)
         {
-            var rbtn = new Button { Text = "🔬 " + Loc.Tr("card.research_target"),
-                Position = new(15, pady), Size = new(vp.X * 0.5f - 30, 28), Flat = false };
-            rbtn.AddThemeFontSizeOverride("font_size", 12);
-            rbtn.Pressed += () => {
-                ApplyResearchCard(card);
-                popup.QueueFree();
-                CloseDrawer();
+            var techMgr = _gm.GetNode<TechManager>("TechManager");
+            var terms = new Label { Text = Loc.Tr("card.research_terms"), Position = new(15, pady),
+                Size = new(popup.Size.X - 30, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            terms.AddThemeFontSizeOverride("font_size", 11);
+            terms.AddThemeColorOverride("font_color", new Color(0.4f, 0.4f, 0.5f));
+            popup.AddChild(terms); pady += terms.GetCombinedMinimumSize().Y + 8;
+
+            var prepare = new Button { Disabled = techMgr.AiDiscount > 0, Position = new(15, pady), Size = new(popup.Size.X - 30, 28) };
+            prepare.Text = prepare.Disabled ? Loc.TrF("card.research_pending", techMgr.AiDiscount) : Loc.Tr("card.research_target");
+            prepare.AddThemeFontSizeOverride("font_size", 12);
+            prepare.Pressed += () => {
+                if (_cs.TryUseResearchCard(card, techMgr))
+                {
+                    _gm.ShowToast(Loc.Tr("card.used"), Loc.TrF("card.research_pending", techMgr.AiDiscount), new Color(0.3f, 0.8f, 0.3f));
+                    CloseDrawer();
+                }
+                else
+                {
+                    _gm.ShowToast(Loc.Tr("card.research_unavailable"), techMgr.AiDiscount > 0 ? Loc.TrF("card.research_pending", techMgr.AiDiscount) : "", new Color(0.9f, 0.6f, 0.2f));
+                    CloseTargetPopup();
+                }
             };
-            popup.AddChild(rbtn); pady += 32;
+            popup.AddChild(prepare); pady += 32;
         }
 
         // Cancel
         var cb = new Button { Text = Loc.Tr("dlg.cancel"), Position = new(15, pady), Size = new(vp.X * 0.5f - 30, 26), Flat = true };
         cb.AddThemeFontSizeOverride("font_size", 11);
         cb.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.3f));
-        cb.Pressed += () => { _selectedCard = null; popup.QueueFree(); };
+        cb.Pressed += CloseTargetPopup;
         UiEscape.Bind(popup, cb);
         popup.AddChild(cb);
     }
@@ -305,6 +312,7 @@ public static class CardUI
         float v = card.EffectValue;
         switch (card.EffectType)
         {
+            case CardEffectType.Research: return; // Research cards can only arm a token discount.
             case CardEffectType.ProjectProgress:
                 target.DevProgress = Mathf.Min(1f, target.DevProgress + v / 100f); break;
             case CardEffectType.Fun: target.GameplayScore += v; break;
@@ -342,27 +350,22 @@ public static class CardUI
         _gm.ShowToast(Loc.Tr("card.used"), Loc.Tr(card.NameKey) + " → " + target.Name, new Color(0.3f, 0.8f, 0.3f));
     }
 
-    private static void ApplyResearchCard(CardDefinition card)
+    private static void CloseTargetPopup()
     {
-        float v = card.EffectValue;
-        var techMgr = _gm.GetNode<TechManager>("TechManager");
-        var toAdvance = techMgr.ResearchProgress.Where(kv => kv.Value > 0 && !techMgr.IsResearched(kv.Key)).ToList();
-        if (toAdvance.Count > 0)
+        if (GodotObject.IsInstanceValid(_targetPopup))
         {
-            var kv = toAdvance[Random.Shared.Next(toAdvance.Count)];
-            float add = TechTreeData.AllTech.TryGetValue(kv.Key, out var info) ? info.RequiredManMonths * v / 100f : 0;
-            techMgr.ResearchProgress[kv.Key] += add;
+            _targetPopup.Hide();
+            _targetPopup.QueueFree();
         }
-
-        _cs.DiscardCard(card);
-        _gm.ShowToast(Loc.Tr("card.used"), Loc.Tr(card.NameKey), new Color(0.3f, 0.8f, 0.3f));
+        _targetPopup = null;
     }
 
     public static void CloseDrawer()
     {
+        CloseTargetPopup();
         if (_drawer == null || !GodotObject.IsInstanceValid(_drawer))
         {
-            _drawerOpen = false; _selectedCard = null; return;
+            _drawerOpen = false; return;
         }
         var closing = _drawer;
         closing.RemoveFromGroup(UiEscape.Pages);
@@ -373,11 +376,7 @@ public static class CardUI
         tween.TweenProperty(closing, "position:x", _gm.GetViewport().GetVisibleRect().Size.X, 0.2f);
         tween.TweenCallback(Callable.From(closing.QueueFree));
         _drawerOpen = false;
-        _selectedCard = null;
     }
-
-    private static bool HasResearchEffect(CardEffectType t) =>
-        t == CardEffectType.Research;
 
     private static string DevPhaseName(DevPhase p) => p switch
     {

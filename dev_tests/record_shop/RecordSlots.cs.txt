@@ -1,0 +1,77 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class RecordShopSmoke
+{
+    void WriteSlots() {
+        Cash.Money = 8*Price; Cash.MonthlyExpense = 0; SeedSlot();
+        string anchor = File.ReadAllText(Disk(1));
+        var legacy = JsonNode.Parse(anchor).AsObject(); Check(legacy.Remove("recordShop"),"missing current-format recordShop block");
+        File.WriteAllText(Disk(3), legacy.ToJsonString());
+        for (int i=0; i<2; i++) Draw(i);
+        SlotAction("SaveGame",2);
+        var saved = JsonNode.Parse(File.ReadAllText(Disk(2)))["recordShop"].AsObject();
+        Check((long)saved["rounds"] == 2 && (string)saved["seed"] == Seed && Ids(saved,"library").SequenceEqual(new[]{Casa}),"slot B seed/round/library on disk");
+        Check(File.ReadAllText(Disk(1)) == anchor,"writing slot B altered slot A");
+        for (int replay=0; replay<3; replay++) {
+            SlotAction("LoadGame",1); ExpectRound(0);
+            for (int i=0; i<2; i++) { var pair = Draw(i); Check(!pair.PlayerNew,"reload farmed a new profile record"); }
+        }
+        Check(RecordCollection.Count == 1 && !RecordCollection.Select(Thinking),"rival track was selectable");
+        Log("slots-write: reloaded A three times; both picks matched on each replay. B holds two rounds and one player song");
+    }
+    async Task Album(bool both, bool cold) {
+        GlobalSettings.EnsureLoaded(); GlobalSettings.Language = 1; GlobalSettings.MusicEnabled = false; GlobalSettings.Save();
+        menu = GD.Load<PackedScene>("res://scenes/menu.tscn").Instantiate<MenuManager>(); GetTree().Root.AddChild(menu); await Frames(8);
+        var music = menu.GetNode<AudioStreamPlayer>("MenuMusic");
+        string song = both ? Thinking : Casa;
+        string path = both ? ThinkingPath : CasaPath;
+        string previous = cold ? song : both ? Casa : "";
+        Check(RecordCollection.Count == (both ? 2 : 1) && RecordCollection.Owns(Casa) && RecordCollection.Owns(Thinking) == both,
+            "menu did not load the player's own collection");
+        Check(RecordCollection.Selected == previous && music.Stream?.ResourcePath == RecordCollection.PathFor(previous), "wrong track loaded on menu startup");
+        await Click(Named(menu,"Records")); var album = menu.FindChildren("RecordAlbum","",true,false).Single();
+        if (!both) {
+            var locked = Named(album, Thinking);
+            Check(locked.Disabled, "AI-only track is selectable"); await Click(locked);
+        }
+        var button = Named(album,song);
+        if (!cold) {
+            Check(!button.Disabled, "owned track cannot be selected"); await Click(button);
+        }
+        Check(RecordCollection.Selected == song && music.Stream is AudioStreamMP3 && music.Stream.ResourcePath == path,
+            $"expected the original MP3 {path}, got {music.Stream?.ResourcePath}");
+        Check(button.Disabled && button.Text == "Selected", "album row does not reflect the active song");
+        Log($"{(cold ? "Cold menu restored" : "Selected from album")} {song} -> {music.Stream.ResourcePath}");
+    }
+    void ReadSlots() {
+        void Profile() => Check(RecordCollection.Selected == Casa && RecordCollection.Owns(Casa),"slot switch lost selection/library");
+        string old = File.ReadAllText(Disk(3));
+        ExpectRound(0); Profile(); Check(Cash.Money == 8*Price,"cold startup did not restore A's cash");
+        Check(!Draw(0).PlayerNew,"cold replay farmed a new record");
+        SlotAction("LoadGame",2); ExpectRound(2); Profile(); Check(Cash.Money == 6*Price,"B cash not restored");
+        var third = Draw(2); Check(third.PlayerNew && third.EndingUnlocked && RecordCollection.Owns(Thinking),"second personal song on B");
+        SlotAction("SaveGame",4); SlotAction("LoadGame",1); ExpectRound(0); Profile();
+        Check(RecordCollection.Count == 2 && RecordCollection.Owns(Thinking),"B's new song did not carry to older slot A");
+        SlotAction("LoadGame",4); ExpectRound(3); Profile();
+        SlotAction("LoadGame",3); var fresh = LiveShop();
+        Check(Cash.Money == 8*Price && (long)fresh["rounds"] == 0 && Ids(fresh,"player").Length == 0 && Ids(fresh,"rival").Length == 0,"legacy slot did not restore clean local history");
+        Profile();
+        Check(game.TryDrawRecords(out var first),"legacy first draw rejected");
+        for (int i=0;i<3;i++) {
+            SlotAction("LoadGame",3); var reload = LiveShop();
+            Check((string)reload["seed"] == (string)fresh["seed"] && (long)reload["rounds"] == 0,"legacy seed changed");
+            Check(game.TryDrawRecords(out var again) && (again.Player,again.Rival) == (first.Player,first.Rival),"legacy save allowed a reroll");
+            Check(Cash.Money == 7*Price,"legacy round wallet delta");
+        }
+        SlotAction("SaveGame",5); SlotAction("LoadGame",5); var migrated = LiveShop();
+        Check((long)migrated["rounds"] == 1 && (string)migrated["seed"] == (string)fresh["seed"] &&
+            Ids(migrated,"player").SequenceEqual(new[]{first.Player}) && Ids(migrated,"rival").SequenceEqual(new[]{first.Rival}),"migrated slot did not preserve first round");
+        Profile(); Check(old == File.ReadAllText(Disk(3)),"old-format fixture was overwritten");
+        Log("cold-slots: A/B loaded independent cash and rounds; library and selection carried across; legacy replay and migrated save matched");
+    }
+}

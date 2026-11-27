@@ -142,6 +142,16 @@ public partial class CardSystem : Node
         return true;
     }
 
+    internal bool TryUseResearchCard(CardDefinition card, TechManager techMgr)
+    {
+        if (card?.EffectType != CardEffectType.Research) return false;
+        var slots = card.IsFreeCard ? FreeSlots : PaidSlots;
+        if (!slots.Contains(card) || !techMgr.TryPrepareAiDiscount((int)card.EffectValue)) return false;
+
+        slots.Remove(card);
+        return true;
+    }
+
     public void DiscardCard(CardDefinition card)
     {
         if (card.IsFreeCard) FreeSlots.Remove(card);

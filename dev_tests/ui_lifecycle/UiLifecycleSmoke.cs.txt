@@ -134,6 +134,46 @@ public partial class UiLifecycleSmoke : Node
         Check(!PauseVisible(), "Pause remained after closing its last child");
     }
 
+    private async Task CheckDeskNavigation(GameManager gm)
+    {
+        var dock = gm.UiLayer.GetNode<Control>("StudioDesk/Navigation");
+        string more = Loc.CurrentLang == 0 ? "更多" : "More";
+        string shop = Loc.CurrentLang == 0 ? "唱片店" : "Record shop";
+        string research = GameManager.AiResearchLabel;
+        Panel Page() => gm.UiLayer.GetChildren().OfType<Panel>().Single(p => gm.IsTopManagementPanel(p));
+        async Task ClickLink(Node parent, string text) { Click(ButtonWith(parent, text)); await Frames(3); }
+
+        await ClickLink(dock, more);
+        foreach (string key in new[] { "contracts", "tech", "server", "company", "attack" })
+        {
+            string oldTab = Loc.Tr("desk.nav_" + key);
+            Check(!dock.GetChildren().OfType<Button>().Any(b => b.Text == oldTab), "Old dock tab: " + oldTab);
+            ButtonWith(Page(), key == "tech" ? research : oldTab);
+        }
+        await ClickLink(Page(), shop);
+        Check(Page().Name == "RecordShop", "More did not open the record shop");
+        Escape(); await Frames(3);
+        ButtonWith(Page(), shop);
+        await ClickLink(Page(), research);
+        Check(Page().Name == "AiResearchDesk", "More did not open the AI desk");
+        var clock = gm.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
+        bool paused = gm.Paused;
+        Click(clock); Check(gm.Paused != paused, "AI desk covered the clock");
+        Click(clock); Check(gm.Paused == paused, "Clock did not toggle back");
+        Escape(); await Frames(3);
+        ButtonWith(Page(), research);
+        Escape(); await Frames(3);
+
+        await ClickLink(dock, Loc.Tr("desk.nav_dev"));
+        Page().Size = new Vector2(310, 350);
+        await Frames(3);
+        await ClickLink(Page(), research);
+        Check(Page().Name == "AiResearchDesk", "Develop did not open the same AI desk");
+        Click(Page().GetNode<Button>("DeskNavBack")); await Frames(3);
+        ButtonWith(Page(), Loc.Tr("dev.game_management"));
+        Escape(); await Frames(3);
+    }
+
     private void Click(Button button)
     {
         Vector2 center = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
@@ -205,6 +245,7 @@ public partial class UiLifecycleSmoke : Node
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             await Frames(3);
             await CheckGameEscape(gm);
+            await CheckDeskNavigation(gm);
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_btn")));

@@ -1,0 +1,130 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class RecordShopSmoke : Node
+{
+    const int Price = 10_000_000;
+    const string Seed = "00000000-0000-0000-0000-000000000045";
+    const string Casa = "casa_bossa_nova", Thinking = "thinking_music";
+    const string CasaPath = "res://assets/sounds/Casa Bossa Nova.mp3";
+    const string ThinkingPath = "res://assets/sounds/Thinking Music.mp3";
+    static readonly string[] Tracks = [Casa, Thinking];
+    // Pinned independently from SHA-256 of "{seed:N}/{round}". AI completes on round 2, player on round 3.
+    static readonly (int player, int rival)[] Picks = [(0,1), (0,0), (1,0), (1,1)];
+    GameManager game;
+    MenuManager menu;
+    ResourceManager Cash => game.ResMgr;
+    int checks;
+
+    void Check(bool ok, string message) {
+        if (!ok) throw new InvalidOperationException(message);
+        checks++;
+    }
+    static void Log(string text) => GD.Print("RECORD SHOP " + text);
+    async Task Frames(int n = 3) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    static IEnumerable<Button> Buttons(Node parent) => parent.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+    static Button Named(Node parent, string name) => parent.FindChildren(name, "Button", true, false).OfType<Button>().Single();
+    static Rect2 Bounds(Control c) => c.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, c.Size);
+
+    async Task Click(Button button, int times = 1) {
+        for (Node p = button.GetParent(); p != null; p = p.GetParent()) {
+            if (p is ScrollContainer scroll && !Bounds(scroll).Grow(-2).HasPoint(Bounds(button).GetCenter())) {
+                scroll.EnsureControlVisible(button); await Frames();
+            }
+        }
+        var at = Bounds(button).GetCenter();
+        GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+        var hit = GetViewport().GuiGetHoveredControl();
+        Check(hit == button || (hit != null && button.IsAncestorOf(hit)), $"Pointer missed {button.GetPath()} at {at}, hit {hit?.GetPath()}");
+        for (int i = 0; i < times; i++) foreach (bool down in new[] {true,false}) {
+            GetViewport().PushInput(new InputEventMouseButton { Position=at, GlobalPosition=at, ButtonIndex=MouseButton.Left,
+                ButtonMask=down ? MouseButtonMask.Left : 0, Pressed=down }, true);
+        }
+        await Frames();
+    }
+    async Task StartGame(bool load) {
+        GlobalSettings.EnsureLoaded(); GlobalSettings.CustomSavePath = ""; GlobalSettings.SaveSlot = 1;
+        GlobalSettings.Language = 1; GlobalSettings.TutorialCompleted = true;
+        GlobalSettings.NewGame = !load; GlobalSettings.LoadGame = load;
+        GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+        game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+        game.Founder.HasCreated = true; GetTree().Root.AddChild(game); game.Paused = true;
+        await Frames(); game.CloseAll(); await Frames();
+    }
+    async Task<DragPanel> OpenShop() {
+        await Click(Buttons(game).Single(b => b.Text == "More"));
+        await Click(Buttons(game).Single(b => b.Text == "Record shop"));
+        return game.UiLayer.GetChildren().OfType<DragPanel>().Single(p => p.Name == "RecordShop" && !p.IsQueuedForDeletion());
+    }
+    Task CloseShop(DragPanel panel) => Click(Buttons(panel).Single(b => b.Text == "✕"));
+    JsonObject LiveShop() => JsonNode.Parse((string)typeof(GameManager).GetMethod("SaveRecordShop", BindingFlags.Instance|BindingFlags.NonPublic).Invoke(game,null)).AsObject();
+    static string[] Ids(JsonObject shop, string key) => shop[key].AsArray().Select(n => (string)n).Order().ToArray();
+    void ExpectRound(int count) {
+        var shop = LiveShop();
+        Check((string)shop["seed"] == Seed && (long)shop["rounds"] == count, $"expected seed {Seed}, {count} rounds: {shop}");
+        var played = Picks.Take(count);
+        Check(Ids(shop,"player").SequenceEqual(played.Select(p => Tracks[p.player]).Distinct().Order()), $"player collection after {count}: {shop}");
+        Check(Ids(shop,"rival").SequenceEqual(played.Select(p => Tracks[p.rival]).Distinct().Order()), $"rival collection after {count}: {shop}");
+    }
+    static string Slot(int n) => GlobalSettings.GetSlotPath(n);
+    static string Disk(int n) => ProjectSettings.GlobalizePath(Slot(n));
+    void SlotAction(string method, int n) {
+        var action = typeof(GameManager).GetMethod(method, BindingFlags.Instance|BindingFlags.NonPublic, [typeof(string)]);
+        Check(action != null && (bool)action.Invoke(game, [Slot(n)]), $"{method} slot {n}");
+        game.Paused = true;
+    }
+    void SeedSlot() {
+        SlotAction("SaveGame",1);
+        var save = JsonNode.Parse(File.ReadAllText(Disk(1))).AsObject();
+        save["recordShop"]["seed"] = Seed;
+        File.WriteAllText(Disk(1),save.ToJsonString()); SlotAction("LoadGame",1); ExpectRound(0);
+    }
+    GameManager.RecordRound Draw(int index) {
+        float money = Cash.Money, expense = Cash.MonthlyExpense;
+        Check(game.TryDrawRecords(out var pair), $"round {index+1} rejected");
+        var pick = Picks[index];
+        Check(pair.Player == Tracks[pick.player] && pair.Rival == Tracks[pick.rival], $"round {index+1} picks: {pair}");
+        Check(Cash.Money == money-Price && Cash.MonthlyExpense == expense+Price, $"round {index+1} wallet/ledger delta");
+        ExpectRound(index+1);
+        return pair;
+    }
+    public override async void _Ready() {
+        string scenario = OS.GetCmdlineUserArgs().Single();
+        try {
+            string relative = Path.GetRelativePath(OS.GetEnvironment("RECORD_TEST_PROFILE"), OS.GetUserDataDir());
+            Check(!Path.IsPathRooted(relative) && !relative.StartsWith(".."), "user:// escaped the fixture");
+            Check(!SteamManager.Initialized && GetTree().Root.GetNodeOrNull("SteamRuntime") == null, "Steam runtime enabled");
+            await Frames(1);
+            Check(RecordCollection.TrackIds.SequenceEqual(Tracks), "draw pool must contain exactly Casa Bossa Nova and Thinking Music in order");
+            Check(RecordCollection.PathFor(Casa) == CasaPath && RecordCollection.PathFor(Thinking) == ThinkingPath,
+                "record IDs must map to the original MP3 assets");
+            if (scenario is "album-select" or "cold-menu" or "album-both" or "cold-menu-both") {
+                await Album(both: scenario.EndsWith("-both"), cold: scenario.StartsWith("cold-menu"));
+            } else {
+                await StartGame(scenario is "cold-slots" or "six-migrate" or "mixed-migrate");
+                switch (scenario) {
+                    case "six-write": WriteSixTrackSave(); break;
+                    case "six-migrate": await MigrateSixTrackSave(); break;
+                    case "mixed-migrate": ReadMixedSave(); break;
+                    case "buttons": await ShopButtons(); break;
+                    case "collection": await Completion(); break;
+                    case "slots-write": WriteSlots(); break;
+                    case "cold-slots": ReadSlots(); break;
+                    default: throw new ArgumentException(scenario);
+                }
+            }
+            foreach (var audio in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>()) { audio.Stop(); audio.Stream = null; }
+            // Fixed-fps can advance many scene frames in a single audio mixing interval.
+            await Frames(2);
+            OS.DelayMsec(250);
+            game?.QueueFree(); menu?.QueueFree(); await Frames(20);
+            Log($"{scenario}: {checks} checks"); Log("PASS " + scenario); GetTree().Quit();
+        } catch(Exception e) { Log("FAIL " + scenario + " " + e.GetBaseException().Message); GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}

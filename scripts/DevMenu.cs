@@ -109,7 +109,7 @@ public class DevMenu
         title.AddThemeColorOverride("font_color", Theme.AccentDark);
         _panel.AddChild(title);
 
-        var closeBtn = MkCloseBtn(Sf(_panel.Size.X - 50), Sf(8));
+        var closeBtn = MkCloseBtn(_panel.Size.X - Sf(50), Sf(8));
         closeBtn.Pressed += () => { _gm.CloseAll(); };
         _panel.AddChild(closeBtn);
 
@@ -210,7 +210,8 @@ public class DevMenu
         _content.AddChild(MkL(Loc.Tr("devmenu.select_type"), 22, Theme.AccentDark));
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
 
-        var grid = new GridContainer { Columns = 3 };
+        int columns = Math.Clamp((int)((_pageHost.Size.X - Sf(16)) / (Sf(200) + 4)), 1, 3);
+        var grid = new GridContainer { Columns = columns };
 
         AddMenuBtn(grid, "🎮", Loc.Tr("devmenu.new_project_btn"), Loc.Tr("devmenu.new_project_desc"), () =>
         {
@@ -218,6 +219,8 @@ public class DevMenu
             _selGenre = null; _selTheme = null; _customProjName = ""; _selEngine = null;
             RenderGenreSelect();
         });
+
+        AddMenuBtn(grid, "✦", GameManager.AiResearchLabel, Loc.Tr("hud.tech"), _gm.OpenDevMenuResearch);
 
         AddMenuBtn(grid, "📦", Loc.Tr("devmenu.dlc_btn"), Loc.Tr("devmenu.dlc_desc"), () =>
         {

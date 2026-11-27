@@ -14,9 +14,9 @@ public partial class EncyclopediaManager : Node
         "Platform", "GenreUnlock", "ThemeUnlock"
     };
 
-    private static readonly string[] BranchNames = {
-        "程序基础", "2D渲染", "3D渲染", "音频", "网络", "AI",
-        "平台与硬件", "类型解锁", "主题解锁"
+    private static readonly string[] BranchNameKeys = {
+        "tech.branch_prog", "tech.branch_2d", "tech.branch_3d", "tech.branch_audio", "tech.branch_network", "tech.branch_ai",
+        "tech.branch_platform", "tech.branch_genre", "tech.branch_theme"
     };
 
     public override void _Ready()
@@ -114,7 +114,7 @@ public partial class EncyclopediaManager : Node
 
     public List<string> GetBranchNames()
     {
-        return BranchNames.ToList();
+        return BranchNameKeys.Select(Loc.Tr).ToList();
     }
 
     public string GetBranchKey(int index)
@@ -126,7 +126,7 @@ public partial class EncyclopediaManager : Node
     public string GetBranchName(string branchKey)
     {
         int idx = System.Array.IndexOf(Branches, branchKey);
-        return idx >= 0 ? BranchNames[idx] : branchKey;
+        return idx >= 0 ? Loc.Tr(BranchNameKeys[idx]) : branchKey;
     }
 
     public List<object> Search(string query)

@@ -35,7 +35,11 @@ public partial class ServerSmoke : Node
 
     private DragPanel Panel => _game.UiLayer.GetChildren().OfType<DragPanel>().Single(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion());
     private static Button[] Buttons(Node root) => root.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).ToArray();
-    private async Task OpenServers() => await Click(Buttons(_game.UiLayer.GetNode("StudioDesk")).Single(b => b.Text == Loc.Tr("desk.nav_server")));
+    private async Task OpenServers()
+    {
+        await Click(Buttons(_game.UiLayer.GetNode("StudioDesk/Navigation")).Single(b => b.Text == (Loc.CurrentLang == 0 ? "更多" : "More")));
+        await Click(Buttons(Panel).Single(b => b.Text == Loc.Tr("desk.nav_server")));
+    }
     private string Text => string.Join("\n", Panel.FindChildren("*", "Label", true, false).Cast<Label>().Select(l => l.Text));
     private object Call(string name, params object[] args) => typeof(GameManager)
         .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic, args.Select(a => a.GetType()).ToArray()).Invoke(_game, args);

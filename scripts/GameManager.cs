@@ -150,7 +150,6 @@ public partial class GameManager : Node3D
     private GameDevPopup _openDevPopup;
     public void SetDevPopup(GameDevPopup p) => _openDevPopup = p;
     private int _activeTab = -1;
-    private Panel _techTopPanel; // 科技面板的研发中横条，用于实时刷新进度
     private Action _devScoreUpdater;
     internal bool IsTopManagementPanel(Panel panel) => _openPanels.TryPeek(out var top) && top == panel;
 
@@ -534,9 +533,6 @@ public partial class GameManager : Node3D
         // 开发分数每0.5秒刷新
         _scoreUpdateTimer += (float)delta;
         if (_scoreUpdateTimer > 0.5f) { _scoreUpdateTimer = 0; _devScoreUpdater?.Invoke(); }
-
-        // 科技面板进度条实时刷新
-        RefreshTechProgressBar();
 
         // 买卖股票后刷新公司详情
         if (_needCompanyDetailRefresh)
@@ -1023,7 +1019,9 @@ public partial class GameManager : Node3D
                         if (proj.Phase == DevPhase.Polishing) _devMgr.ProcessMonthlyPolish(null);
                     break;
                 case TeamTask.ResearchTech:
-                    _techMgr.ProcessMonthlyResearch(team);
+                    // Legacy tasks are released on load. Also recover teams assigned by old mods.
+                    team.Task = TeamTask.None;
+                    team.TargetTech = null;
                     break;
                 case TeamTask.Outsource:
                     if (team.CurrentProject != null && team.CurrentProject.Phase == DevPhase.Developing)
@@ -2007,6 +2005,7 @@ public partial class GameManager : Node3D
             case 8: ShowAttackPanel(); break;
             case 9: ShowRoomPanel(); break;
             case 10: LaunchDlcMinigame(); break;
+            case MoreTab: ShowMorePanel(); break;
         }
     }
 
@@ -2068,6 +2067,12 @@ public partial class GameManager : Node3D
         float margin = UIScale * 40;
         var p = new DragPanel { Position = new(margin, margin), Size = new(vp.X - margin * 2, vp.Y - margin * 2) };
         p.SetScale(UIScale);
+        // Server and research desks may replace their root when their data changes.
+        // Carry the breadcrumb across a redraw of the same page, never across a tab switch.
+        p.SetMeta("desk_page_title", title);
+        if (IsInstanceValid(_openPanel) && _openPanel.GetNodeOrNull<Button>("DeskNavBack") is { } back &&
+            _openPanel.GetMeta("desk_page_title", "").AsString() == title)
+            back.Reparent(p, false);
         Theme.ApplyPanel(p, new Color("f4f2eb"), DeskSlate, 8, 1, 4);
 
         if (!standardHeader)
@@ -2158,255 +2163,9 @@ public partial class GameManager : Node3D
     };
 
     // ==================== 各面板 ====================
-    // ══════════════════ 科技面板（新布局） ══════════════════
+    // 旧科技入口沿用原标签 ID，统一进入 AI 研发。
 
-    private void ShowTechPanel()
-    {
-        var p = MakePanel(Loc.Tr("panel.tech_title"));
-
-        // 顶部：研发中区块（直接用绝对定位确保可见）
-        _techTopPanel = new Panel { Position = new(UIScale * 20, UIScale * 48), Size = new(p.Size.X - UIScale * 40, UIScale * 66) };
-        Theme.ApplyPanel(_techTopPanel, new Color(0.97f, 0.96f, 0.94f, 0.88f), null, 6, 0, 2);
-        p.AddChild(_techTopPanel);
-        var topLbl = LUI.Label(Loc.Tr("panel.tech_researching"), 12, Theme.Info);
-        topLbl.Position = new(UIScale * 8, UIScale * 6);
-        _techTopPanel.AddChild(topLbl);
-        BuildTopResearchBar(_techTopPanel, UIScale * 82, UIScale * 8, UIScale * 50, p.Size.X - UIScale * 120, UIScale * 48);
-
-        // 底部：分类科技列表（可滚动）
-        var sc = new ScrollContainer { Position = new(UIScale * 20, UIScale * 48 + UIScale * 72), Size = new(p.Size.X - UIScale * 40, p.Size.Y - UIScale * 48 - UIScale * 90) };
-        p.AddChild(sc);
-        var listC = new VBoxContainer();
-        sc.AddChild(listC);
-        float listW = p.Size.X - UIScale * 80;
-        BuildCategorizedTechList(listC, listW > 0 ? listW : 400);
-    }
-
-    /// <summary>每帧刷新科技面板顶部进度条（如果面板打开且还存活）</summary>
-    private void RefreshTechProgressBar()
-    {
-        if (_techTopPanel == null || !IsInstanceValid(_techTopPanel)) return;
-
-        // 清空旧的进度卡片
-        foreach (var child in _techTopPanel.GetChildren())
-        {
-            if (child is Label) continue; // 保留标题 Label
-            child.QueueFree();
-        }
-        // 重新渲染
-        float topH = _techTopPanel.Size.Y;
-        BuildTopResearchBar(_techTopPanel, UIScale * 82, UIScale * 8, topH - UIScale * 12,
-            _techTopPanel.Size.X - UIScale * 120, topH - UIScale * 16);
-    }
-
-    private static StyleBoxFlat StyleBg(Color bg) => new() { BgColor = bg, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-
-    /// <summary>顶部横条：研发中（HBox 可滚动）</summary>
-    private void BuildTopResearchBar(Control parent, float x, float y, float h, float maxW, float cardH)
-    {
-        var researching = TechTreeData.AllTech.Values
-            .Where(t => _techMgr.ResearchProgress.TryGetValue(t.Id, out var p) && p > 0 && !_techMgr.IsResearched(t.Id))
-            .ToList();
-
-        var hbox = new HBoxContainer { Position = new(x, y), CustomMinimumSize = new(maxW, h) };
-        hbox.AddThemeConstantOverride("separation", 8);
-
-        if (researching.Count == 0)
-        {
-            var empty = new Label { Text = Loc.Tr("ui.no_research"), CustomMinimumSize = new(maxW - x, h) };
-            empty.AddThemeFontSizeOverride("font_size", 11);
-            empty.AddThemeColorOverride("font_color", Theme.TextSecondary);
-            empty.HorizontalAlignment = HorizontalAlignment.Center;
-            empty.VerticalAlignment = VerticalAlignment.Center;
-            hbox.AddChild(empty);
-        }
-        else
-        {
-            foreach (var tech in researching)
-            {
-                float prog = _techMgr.ResearchProgress[tech.Id];
-                float pct = Mathf.Clamp(prog / Mathf.Max(tech.RequiredManMonths, 0.01f), 0, 1);
-                float remain = Mathf.Max(0, tech.RequiredManMonths - prog);
-                int bars = 10;
-                string bar = new string('▰', (int)(pct * bars)) + new string('▱', bars - (int)(pct * bars));
-
-                // 查找负责团队（可能有多个团队同时研发同一科技）
-                var tList = _teamMgr.Teams.Where(x => x.Task == TeamTask.ResearchTech && x.TargetTech?.Id == tech.Id).ToList();
-                string teamLabel = tList.Count > 0 ? $"👥 {string.Join(", ", tList.Select(x => x.Name))}" : "";
-
-                var card = new Panel { CustomMinimumSize = new(170, cardH) };
-                card.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.80f), null, 6));
-                var v = new VBoxContainer { Position = new(8, 6), Size = new(154, cardH - 12) };
-                v.AddChild(MkPLabel($"⏳ {tech.Name}", 11, Theme.Info));
-                v.AddChild(MkPLabel(Loc.TrF("tech.progress_card", bar, (int)(pct * 100), remain), 9, Theme.TextSecondary));
-                v.AddChild(MkPLabel(teamLabel, 8, Theme.Success));
-                card.AddChild(v);
-                var cancelBtn = Theme.CreateButton("✕", () =>
-                {
-                    _techMgr.CancelResearch(tech.Id);
-                    ShowTechPanel();
-                });
-                cancelBtn.Position = new(card.CustomMinimumSize.X - 22, 0);
-                cancelBtn.Size = new(22, cardH);
-                cancelBtn.AddThemeFontSizeOverride("font_size", 10);
-                card.AddChild(cancelBtn);
-                hbox.AddChild(card);
-            }
-        }
-
-        parent.AddChild(hbox);
-    }
-
-    /// <summary>底部列表：按分类卡片网格排列（3列），点击卡片直接研发</summary>
-    private void BuildCategorizedTechList(Control container, float width)
-    {
-        var groups = new (string label, TechBranch branch, Color color)[]
-        {
-            (Loc.Tr("tech.branch_prog"), TechBranch.ProgramBase, new Color(0.2f, 0.6f, 0.9f)),
-            (Loc.Tr("tech.branch_2d"), TechBranch.Render2D, new Color(0.3f, 0.8f, 0.4f)),
-            (Loc.Tr("tech.branch_3d"), TechBranch.Render3D, new Color(0.9f, 0.4f, 0.2f)),
-            (Loc.Tr("tech.branch_audio"), TechBranch.Audio, new Color(0.9f, 0.3f, 0.7f)),
-            (Loc.Tr("tech.branch_network"), TechBranch.Network, new Color(0.55f, 0.52f, 0.45f)),
-            (Loc.Tr("tech.branch_ai"), TechBranch.AI, new Color(0.75f, 0.7f, 0.15f)),
-            (Loc.Tr("tech.branch_platform"), TechBranch.Platform, new Color(0.4f, 0.6f, 0.9f)),
-            (Loc.Tr("tech.branch_genre"), TechBranch.GenreUnlock, new Color(0.7f, 0.6f, 0.2f)),
-            (Loc.Tr("tech.branch_theme"), TechBranch.ThemeUnlock, new Color(0.6f, 0.4f, 0.8f)),
-        };
-
-        foreach (var (label, branch, color) in groups)
-        {
-            var available = TechTreeData.GetBranchTech(branch)
-                .Where(t => !_techMgr.IsResearched(t.Id) &&
-                           !_techMgr.ResearchProgress.ContainsKey(t.Id) &&
-                           TechTreeData.PrerequisiteMet(t.Prerequisite, _techMgr.ResearchedTech))
-                .ToList();
-            if (available.Count == 0) continue;
-
-            AddSectionHeader(container, label, color);
-
-            var grid = new GridContainer { Columns = 3 };
-            grid.AddThemeConstantOverride("h_separation", 6);
-            grid.AddThemeConstantOverride("v_separation", 4);
-
-            foreach (var tech in available)
-            {
-                var card = BuildTechCard(tech, color);
-                grid.AddChild(card);
-            }
-            container.AddChild(grid);
-            // 间隔
-            var spacer = new Control { CustomMinimumSize = new(10, 10) };
-            container.AddChild(spacer);
-        }
-    }
-
-    private Control BuildTechCard(TechInfo tech, Color accentColor)
-    {
-        var card = new Panel();
-        card.CustomMinimumSize = new(UIScale * 200, UIScale * 82);
-        card.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.65f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.3f), 8, 1));
-
-        var ll = LUI.VBox(2);
-        ll.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        ll.SetPadding(UIScale * 6, UIScale * 6, UIScale * 6, UIScale * 6);
-        card.AddChild(ll);
-
-        var topBar = new ColorRect { Color = accentColor };
-        topBar.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        topBar.OffsetBottom = -(card.CustomMinimumSize.Y - UIScale * 3);
-        card.AddChild(topBar);
-
-        ll.Add(LUI.Label(tech.Name, 13, Theme.TextTitle));
-        ll.Add(LUI.Label(tech.EffectDescription, 10, Theme.Success));
-        string secReq = tech.SecondarySkill != null ? $" + {SkillName(tech.SecondarySkill.Value)}Lv{tech.SecondarySkillLevel}" : "";
-        ll.Add(LUI.Label(Loc.TrF("tech.cost_fmt", tech.RequiredManMonths, SkillName(tech.PrimarySkill), tech.PrimarySkillLevel, secReq), 9, Theme.TextSecondary));
-
-        string tid = tech.Id;
-        bool hasIdle = _teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
-        var btn = Theme.CreateButton(hasIdle ? "🔬 " + Loc.Tr("ui.research_btn") : Loc.Tr("ui.research_busy"), () =>
-        {
-            var pickTeams = _teamMgr.Teams.Where(t => t.Task == TeamTask.None && t.Members.Count > 0).ToList();
-            if (pickTeams.Count == 0) { ShowToast(Loc.Tr("toast.no_idle_team"), "", Theme.Warning); return; }
-
-            var vp = GetViewport().GetVisibleRect().Size;
-            float pw = 400f * UIScale, ph = Mathf.Min(vp.Y * 0.75f, (60f + pickTeams.Count * 36f) * UIScale);
-            var overlay = new ColorRect { Color = new Color(0, 0, 0, 0.5f), MouseFilter = Control.MouseFilterEnum.Stop };
-            overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-            var panel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-            Theme.ApplyPanel(panel, null, null, 10, 0, 4);
-            overlay.AddChild(panel);
-
-            var title = new Label { Text = Loc.Tr("tech.select_team"), Position = new(12f * UIScale, 8f * UIScale), Size = new(pw - 24f * UIScale, 24f * UIScale) };
-            title.AddThemeFontSizeOverride("font_size", 16);
-            title.AddThemeColorOverride("font_color", Theme.AccentDark);
-            panel.AddChild(title);
-
-            bool[] selected = new bool[pickTeams.Count];
-            Panel[] rows = new Panel[pickTeams.Count];
-
-            for (int i = 0; i < pickTeams.Count; i++)
-            {
-                int idx = i;
-                var t = pickTeams[i];
-                float y = (36f + i * 34f) * UIScale;
-                bool canRes = _techMgr.CanResearch(tid, t);
-                var row = new Panel { Position = new(8f * UIScale, y), Size = new(pw - 16f * UIScale, 30f * UIScale) };
-                row.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.92f, 0.92f, 0.90f), null, 4));
-
-                var check = new Label { Text = "☐", Position = new(4f * UIScale, 3f * UIScale), Size = new(20f * UIScale, 24f * UIScale) };
-                check.AddThemeFontSizeOverride("font_size", 14);
-                check.AddThemeColorOverride("font_color", Theme.TextPrimary);
-                row.AddChild(check);
-
-                string desc = $"{t.Name} ({t.Members.Count}人)" + (t.Captain != null ? $" 队长:{Loc.DisplayName(t.Captain.Name)}" : "");
-                if (!canRes) desc += $" [{Loc.Tr("tech.skill_insufficient")}]";
-                var nameLbl = new Label { Text = desc, Position = new(28f * UIScale, 3f * UIScale), Size = new(pw - 80f * UIScale, 24f * UIScale) };
-                nameLbl.AddThemeFontSizeOverride("font_size", 12);
-                nameLbl.AddThemeColorOverride("font_color", canRes ? Theme.TextPrimary : Theme.TextDisabled);
-                row.AddChild(nameLbl);
-
-                row.MouseFilter = Control.MouseFilterEnum.Stop;
-                if (canRes)
-                {
-                    row.GuiInput += (ie) => { if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) { selected[idx] = !selected[idx]; check.Text = selected[idx] ? "☑" : "☐"; } };
-                }
-                panel.AddChild(row);
-                rows[i] = row;
-            }
-
-            float btnY = ph - 36f * UIScale;
-            var startBtn = Theme.CreateButton(Loc.Tr("ui.research_btn"), () =>
-            {
-                int started = 0;
-                for (int i = 0; i < pickTeams.Count; i++)
-                    if (selected[i] && _techMgr.StartResearch(tid, pickTeams[i]))
-                        started++;
-                overlay.QueueFree();
-                CloseAll(); ShowTechPanel();
-                if (started > 0) ShowToast(Loc.Tr("ui.research_btn"), $"{started} {Loc.Tr("tech.team_assigned")}", Theme.Success);
-            });
-            startBtn.Position = new(8f * UIScale, btnY);
-            startBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
-            panel.AddChild(startBtn);
-            var cancelBtn = Theme.CreateButton(Loc.Tr("ui.cancel"), () => overlay.QueueFree());
-            UiEscape.Bind(overlay, cancelBtn);
-            cancelBtn.Position = new(pw / 2 + 4f * UIScale, btnY);
-            cancelBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
-            panel.AddChild(cancelBtn);
-
-            _uiLayer.AddChild(overlay);
-        });
-        if (!hasIdle) btn.Disabled = true;
-        var btnRow = LUI.HBox(); btnRow.Add(new Control(), 1); btnRow.Add(btn);
-        ll.Add(btnRow);
-
-        var normalStyle = Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.65f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.25f), 8, 1);
-        var hoverStyle = Theme.Panel(new Color(0.90f, 0.93f, 0.92f, 0.7f), new Color(accentColor.R, accentColor.G, accentColor.B, 0.5f), 8, 1);
-        card.MouseEntered += () => card.AddThemeStyleboxOverride("panel", hoverStyle);
-        card.MouseExited += () => card.AddThemeStyleboxOverride("panel", normalStyle);
-
-        return card;
-    }
+    private void ShowTechPanel() => OpenDeskChild(ShowAiResearchDesk, DeskText("nav_dev"), () => OnTabClick(0));
 
     /// <summary>引擎迭代抉择弹窗</summary>
     public void ShowEngineIterationPopup(TechInfo tech, TechManager techMgr)
@@ -4079,8 +3838,10 @@ public partial class GameManager : Node3D
         var sc = AddScroll(p);
         var c = new VBoxContainer(); sc.AddChild(c);
 
-        // 操作按钮
-        var btns = new HBoxContainer();
+        // 操作按钮随面板宽度换行。
+        c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var btns = new HFlowContainer();
         var newGameBtn = MkPButton(Loc.Tr("dev.game_management"), 150, 32);
         newGameBtn.AddThemeColorOverride("font_color", new Color(0.3f, 0.9f, 0.3f));
         newGameBtn.Pressed += () => {
@@ -4098,6 +3859,7 @@ public partial class GameManager : Node3D
             menu.ShowEnginePage();
         };
         btns.AddChild(engineBtn);
+        btns.AddChild(Theme.CreateButton(AiResearchLabel, ShowTechPanel));
         btns.AddChild(Theme.CreateButton(BusinessText("软件工作台", "Software studio"), ShowSoftwareDesk));
         c.AddChild(btns);
         c.AddChild(MkPLabel("", 8, Colors.White));
@@ -6358,6 +6120,8 @@ public partial class GameManager : Node3D
         sb.Append("},");
 
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
+        sb.Append("\"recordShop\":").Append(SaveRecordShop()).Append(',');
+        sb.Append("\"aiResearch\":").Append(_techMgr.SaveAiResearch()).Append(',');
         sb.Append("\"talentDraft\":").Append(SaveTalentDraft()).Append(',');
         sb.Append("\"business\":").Append(SaveBusiness()).Append(',');
 
@@ -6535,6 +6299,8 @@ public partial class GameManager : Node3D
             foreach (var team in teams.EnumerateArray())
                 if (team.TryGetProperty("project", out var project) && project.ValueKind != JsonValueKind.Null)
                     CheckProject(project);
+        if (root.TryGetProperty("recordShop", out var records)) ReadRecordShop(records);
+        TechManager.ReadAiResearch(root);
         ReadTalentDraft(root);
         ValidateBusiness(root);
         if (root.TryGetProperty("studioFinance", out var finance)) finance.Deserialize<StudioFinance>();
@@ -6642,6 +6408,12 @@ public partial class GameManager : Node3D
             // techs
             if (d.TryGetProperty("techs", out var techs))
                 DeserializeTechs(techs);
+            else {
+                _techMgr.ResearchedTech.Clear();
+                _techMgr.ResearchedTech["2d_v1"] = true;
+                _techMgr.ResearchProgress.Clear();
+            }
+            _techMgr.RestoreAiResearch(TechManager.ReadAiResearch(d), _teamMgr.Teams);
 
             // engines
             Engines.Clear();
@@ -6766,6 +6538,7 @@ public partial class GameManager : Node3D
             }
 
             _achMgr.ReconcileReleasedHistory();
+            RestoreRecordShop(d);
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
             return true;
         }

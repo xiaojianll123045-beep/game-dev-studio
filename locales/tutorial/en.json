@@ -2,7 +2,7 @@
     "tut.skipped_desc":  "Reset in Settings.",
     "tut.skipped_title":  "Tutorial Skipped",
     "tut.welcome":  "🎮 Welcome to Game Dev Tycoon!",
-    "tut.welcome_msg": "You are an indie game developer.\nThe first 3 years are a tutorial period.\nClick Dev Center -> New Project to begin!\nOpen Talent draw in Team or Employees, then sign or pass on the candidates you draw.",
+    "tut.welcome_msg": "3 safe years. Start in Develop. Hire via Talent draw.\nUse assistant tokens in More → AI Research.",
     "tut.step9_title": "Talent draw & expansion",
     "tut.step9_desc": "Open Talent draw in Team or Employees. Draw one for ¥5,000 or ten for ¥50,000, then sign or pass on each candidate. Passing slightly raises future SSR and UR odds. Signing someone resets luck."
 }

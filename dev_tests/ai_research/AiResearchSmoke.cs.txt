@@ -1,0 +1,174 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class AiResearchSmoke : Node
+{
+    const string First = "save_system", Second = "memory_v1", Starter = "2d_v1";
+    GameManager game;
+    TechManager Tech => game.GetNode<TechManager>("TechManager");
+    ResourceManager Cash => game.GetNode<ResourceManager>("ResourceManager");
+    int[] Tokens() => Enumerable.Range(0, 3).Select(Tech.AiTokens).ToArray();
+    int[] Levels() => Enumerable.Range(0, 3).Select(Tech.AiLevel).ToArray();
+    int[] Inventory() => [..Tokens(), Tech.AiStones, Tech.AiPacks];
+
+    static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+    static void Equal<T>(T expected, T actual, string message) => Check(Equals(expected, actual), $"{message}: expected {expected}, got {actual}");
+    static void Vector(int[] expected, int[] actual, string message) => Equal(string.Join(",", expected), string.Join(",", actual), message);
+    static void Log(string message) => GD.Print("AI RESEARCH " + message);
+    string State() => JsonSerializer.Serialize(new {
+        Tech.AiEnabled, Tech.AiSelected, levels = Levels(), inventory = Inventory(), Cash.Money,
+        mastery = TechTreeData.AllTech.Keys.Order().Select(id => new { id, known = Tech.IsResearched(id), rank = Tech.Mastery(id) })
+    });
+
+    // A single boundary value, independent of .NET's seeded PRNG algorithm.
+    sealed class Roll(int value) : Random
+    {
+        public override int Next(int maxValue) {
+            Equal(100, maxValue, "percent roll bound");
+            Check(value >= 0 && value < maxValue, $"roll {value} out of range");
+            return value;
+        }
+    }
+
+    async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    public override async void _Ready()
+    {
+        string scenario = "startup";
+        try {
+            scenario = OS.GetCmdlineUserArgs().Single();
+            var run = Directory.GetParent(ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\')).FullName;
+            var relative = Path.GetRelativePath(Path.Combine(run, "profile"), OS.GetUserDataDir());
+            Check(!Path.IsPathRooted(relative) && !relative.StartsWith(".."), "user:// escaped the fixture: " + OS.GetUserDataDir());
+            bool cold = scenario == "slots-read";
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.CustomSavePath = "";
+            GlobalSettings.SaveSlot = 1;
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.NewGame = !cold;
+            GlobalSettings.LoadGame = cold;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await Frames(1);
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            await Frames(3);
+            game.CloseAll();
+            await Frames(2);
+            switch (scenario) {
+                case "core": Core(); break;
+                case "caps": Caps(); break;
+                case "slots-write": WriteSlots(); break;
+                case "slots-read": ReadSlots(); break;
+                default: throw new ArgumentException(scenario);
+            }
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) {
+                player.Stop(); player.Stream = null;
+            }
+            await Frames(2); OS.DelayMsec(250);
+            game.QueueFree(); await Frames(20);
+            Log("PASS " + scenario); GetTree().Quit();
+        } catch (Exception e) { Log($"FAIL {scenario} {e.GetBaseException().Message}"); GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+
+    void Draw(int roll, int expectedKind)
+    {
+        var inventory = Inventory();
+        float money = Cash.Money, expense = Cash.MonthlyExpense;
+        Check(Tech.DrawAiCapsule(out int kind, new Roll(roll)), $"draw rejected at {roll}");
+        Equal(expectedKind, kind, $"kind at roll {roll}");
+        inventory[kind] += kind < 3 ? 12 : 1;
+        Vector(inventory, Inventory(), $"reward at roll {roll}");
+        Equal(money - 3000, Cash.Money, "draw price");
+        Equal(expense + 3000, Cash.MonthlyExpense, "draw expense");
+    }
+
+    void Blocked(string id, bool stone, string reason)
+    {
+        var before = State();
+        Check(!Tech.CanAiResearch(id, stone), reason + " offered");
+        Equal(AiAttemptResult.Blocked, Tech.AttemptAiResearch(id, stone), reason);
+        Equal(before, State(), reason + " changed state");
+    }
+
+    void Attempt(string id, bool stone, int roll, AiAttemptResult expected)
+    {
+        int oldRank = Tech.Mastery(id), cost = Tech.ResearchCost(id);
+        var inventory = Inventory();
+        float money = Cash.Money;
+        Check(cost > 0 && Tech.CanAiResearch(id, stone), $"unavailable {id} rank={oldRank} cost={cost}");
+        if (stone) Equal(100, Tech.ResearchChance(id, true), "stone chance");
+        Equal(expected, Tech.AttemptAiResearch(id, stone, new Roll(roll)), $"attempt {id} roll={roll}");
+        inventory[Tech.AiSelected] -= cost;
+        if (stone) inventory[3]--;
+        Vector(inventory, Inventory(), $"{expected} fee for {id}");
+        Equal(money, Cash.Money, "attempt cash");
+        int wantedRank = oldRank + (expected == AiAttemptResult.Succeeded ? 1 : 0);
+        Equal(wantedRank, Tech.Mastery(id), "mastery after " + expected);
+        Equal(wantedRank > 0, Tech.IsResearched(id), "tech flag after " + expected);
+    }
+
+    void Upgrade(int index, bool expected)
+    {
+        var levels = Levels(); var inventory = Inventory(); float money = Cash.Money;
+        Equal(expected, Tech.UpgradeAi(index), "upgrade assistant " + index);
+        if (expected) { levels[index]++; inventory[4]--; }
+        Vector(levels, Levels(), "only target assistant gains a level");
+        Vector(inventory, Inventory(), "upgrade pack charge");
+        Equal(money, Cash.Money, "upgrade cash");
+    }
+
+    void Core()
+    {
+        Equal(3000, TechManager.AiDrawPrice, "capsule price");
+        foreach (int balance in new[]{0, 2999}) {
+            Cash.Money = balance;
+            var before = State(); float expense = Cash.MonthlyExpense;
+            Check(!Tech.DrawAiCapsule(out _), $"draw with {balance}");
+            Equal(before, State(), "rejected draw"); Equal(expense, Cash.MonthlyExpense, "rejected draw expense");
+        }
+        Cash.Money = 3000; Draw(0, 0); Equal(0f, Cash.Money, "exact draw price");
+        Cash.Money = 100000;
+        Tech.AiEnabled = true;
+        Blocked(First, true, "no stone");
+        Upgrade(1, false);
+        Tech.AiSelected = 2;
+        Blocked(First, false, "only another assistant has tokens");
+        foreach (var (roll, kind) in new[]{(31,0),(32,1),(63,1),(64,2),(95,2),(96,3),(97,3),(98,4),(99,4)}) Draw(roll, kind);
+        Tech.AiEnabled = false;
+        Blocked(First, false, "disabled funded research"); Blocked(First, true, "disabled funded stone");
+        Tech.AiEnabled = true;
+        Blocked("memory_v2", true, "missing prerequisite");
+        Blocked("missing_tech", false, "unknown tech");
+        int chance = Tech.ResearchChance(First, false);
+        Check(chance > 0 && chance < 100, "nontrivial percent on ordinary attempt");
+        Attempt(First, false, chance, AiAttemptResult.Failed);
+        Attempt(First, false, chance - 1, AiAttemptResult.Succeeded);
+        Attempt(First, true, 99, AiAttemptResult.Succeeded);
+        Equal(0, Tech.Mastery(Second), "unrelated mastery");
+        Log($"core draw boundaries, isolated inventories, ordinary rolls {chance}/{chance-1}, stone roll 99");
+    }
+
+    void Caps()
+    {
+        Equal(5, TechManager.MaxAiLevel, "assistant cap"); Equal(5, TechManager.MaxMastery, "mastery cap");
+        Cash.Money = 200000;
+        Tech.AiEnabled = true; Tech.AiSelected = 1;
+        for (int i = 0; i < 5; i++) Draw(99, 4);
+        for (int level = 2; level <= 5; level++) { Upgrade(2, true); Equal(level, Tech.AiLevel(2), "upgraded level"); }
+        Equal(1, Tech.AiPacks, "spare pack at cap"); Upgrade(2, false);
+        for (int i = 0; i < 7; i++) Draw(32, 1);
+        Draw(96, 3);
+        for (int rank = 1; rank <= 5; rank++) {
+            Attempt(First, false, 0, AiAttemptResult.Succeeded);
+            Equal(rank, Tech.Mastery(First), "rank progression");
+        }
+        Check(Tech.AiStones > 0 && Tech.AiTokens(1) >= 12, "funded before cap checks");
+        Blocked(First, true, "stone at mastery cap"); Blocked(First, false, "ordinary attempt at mastery cap");
+        Log("caps assistant 5 with spare pack, tech 5 with spare tokens and stone");
+    }
+}

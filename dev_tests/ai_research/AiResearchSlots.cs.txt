@@ -1,0 +1,106 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+
+public partial class AiResearchSmoke
+{
+    static string Slot(int n) => GlobalSettings.GetSlotPath(n);
+    static string Disk(int n) => ProjectSettings.GlobalizePath(Slot(n));
+    static string Expected(int n) => Path.Combine(OS.GetUserDataDir(), $"expected-{n}.json");
+    void SlotAction(string method, int n)
+    {
+        var action = typeof(GameManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string)]);
+        Check(action != null && (bool)action.Invoke(game, [Slot(n)]), $"{method} slot {n}");
+    }
+
+    void Save(int n)
+    {
+        string expected = State();
+        SlotAction("SaveGame", n);
+        var root = JsonNode.Parse(File.ReadAllText(Disk(n))).AsObject();
+        var ai = root["aiResearch"].AsObject();
+        Vector(Tokens(), ai["tokens"].AsArray().Select(x => (int)x).ToArray(), $"slot {n} aiResearch.tokens");
+        Vector(Levels(), ai["levels"].AsArray().Select(x => (int)x).ToArray(), $"slot {n} aiResearch.levels");
+        Equal(Tech.AiStones, (int)ai["stones"], "saved stones");
+        Equal(Tech.AiPacks, (int)ai["packs"], "saved packs");
+        Equal(Tech.AiEnabled, (bool)ai["enabled"], "saved toggle");
+        Equal(Tech.AiSelected, (int)ai["selected"], "saved selection");
+        // This independent oracle is sampled from live APIs BEFORE SaveGame, never from its JSON.
+        File.WriteAllText(Expected(n), expected);
+    }
+
+    void MatchSlot(int n) => Equal(File.ReadAllText(Expected(n)), State(), $"slot {n} live state");
+    void Load(int n) { SlotAction("LoadGame", n); game.Paused = true; }
+
+    void WriteSlots()
+    {
+        Save(5); // Pristine starting state, used to build two independently owned inventories.
+        Cash.Money = 120000;
+        Tech.AiEnabled = true; Tech.AiSelected = 2;
+        foreach (int roll in new[]{0,32,64,64,96,96,98,98}) Draw(roll, roll switch {0=>0,32=>1,64=>2,96=>3,_=>4});
+        Upgrade(1, true);
+        Attempt(First, false, 0, AiAttemptResult.Succeeded);
+        Attempt(First, true, 99, AiAttemptResult.Succeeded);
+        Save(1);
+        string originalA = File.ReadAllText(Disk(1));
+
+        // A real prior-format slot: old tech flags, a half-completed team research job, no AI block.
+        var legacy = JsonNode.Parse(originalA).AsObject();
+        Check(legacy.Remove("aiResearch"), "legacy base missing AI root");
+        legacy["meta"]["Money"] = 43210;
+        string oldTech = "physics_v1";
+        legacy["techs"]["progress"].AsArray().Add(new JsonObject { ["k"] = oldTech, ["v"] = 7.5 });
+        legacy["teams"][0]["task"] = (int)TeamTask.ResearchTech;
+        legacy["teams"][0]["targetTech"] = oldTech;
+        File.WriteAllText(Disk(3), legacy.ToJsonString());
+
+        Load(5); MatchSlot(5);
+        Cash.Money = 84000;
+        Tech.AiEnabled = true; Tech.AiSelected = 1;
+        Draw(32, 1); Draw(32, 1); Draw(96, 3); Draw(98, 4); Upgrade(0, true);
+        Attempt(Second, true, 99, AiAttemptResult.Succeeded);
+        Attempt(Second, false, 0, AiAttemptResult.Succeeded);
+        Tech.AiEnabled = false;
+        Save(2);
+        Equal(originalA, File.ReadAllText(Disk(1)), "saving B overwrote A");
+        Log("slots-write saved independent A/B inventories and prior-format slot");
+    }
+
+    void ReadSlots()
+    {
+        // The writer process has exited. InitGame itself selects and reads A on startup.
+        MatchSlot(1);
+        Equal(2, Tech.Mastery(First), "cold-load mastery A");
+        Load(2); MatchSlot(2);
+        Equal(0, Tech.Mastery(First), "A mastery leaked to B");
+        Equal(2, Tech.Mastery(Second), "mastery B");
+        var legacyText = File.ReadAllText(Disk(3));
+        Load(3);
+        Check(!Tech.AiEnabled && Tech.AiSelected == 0, "legacy assistant settings");
+        Vector([1,1,1], Levels(), "legacy assistant levels");
+        Vector([0,0,0,0,0], Inventory(), "legacy inventory");
+        Equal(43210f, Cash.Money, "legacy money");
+        Equal(1, Tech.Mastery(Starter), "legacy starter unlock");
+        Equal(1, Tech.Mastery(First), "legacy unlocked tech becomes mastery 1");
+        Equal(0, Tech.Mastery(Second), "B mastery leaked to legacy");
+        Equal(7.5f, Tech.ResearchProgress["physics_v1"], "legacy progress credit");
+        var team = game.GetNode<TeamManager>("TeamManager").Teams.First();
+        Check(team.Task == TeamTask.None && team.TargetTech == null, "legacy research team assignment");
+        Save(4); // Migrate to a new slot and load it via the current schema.
+        Load(1); MatchSlot(1); Load(4); MatchSlot(4);
+        Equal(7.5f, Tech.ResearchProgress["physics_v1"], "migrated progress after reload");
+        Equal(legacyText, File.ReadAllText(Disk(3)), "migration changed original file");
+
+        // Continue A, overwrite only A, return to B and then reload the new A.
+        string originalB = File.ReadAllText(Disk(2));
+        Load(1); MatchSlot(1); Draw(64, 2); Upgrade(2, true);
+        Attempt(First, true, 99, AiAttemptResult.Succeeded); Save(1);
+        Equal(originalB, File.ReadAllText(Disk(2)), "overwriting A changed B on disk");
+        Load(2); MatchSlot(2); Load(1); MatchSlot(1);
+        Equal(3, Tech.Mastery(First), "continued A mastery");
+        Log("slots-read cold A, B, legacy, migrated slot, overwrite A and reload both slots");
+    }
+}
