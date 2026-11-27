@@ -15,6 +15,8 @@ public partial class AIStudio
     public float Money { get; set; } = 1000000f;
     public int EmployeeCount { get; set; } = 5;
 
+    public int PriceWarReleasesLeft { get; set; }
+
     // 科技水平
     public Dictionary<string, bool> TechLevels { get; set; } = new();
 
@@ -47,7 +49,7 @@ public partial class AIStudio
     public int BankruptcyCounter { get; set; }     // 资金<0的连续月数
     public float TradingVolume { get; set; }       // 本季度交易量
 
-    // 股东：谁持有多少股（Key=股东名，Value=股数），Loc.Tr("comp.shareholder_public")=市场流通，Loc.Tr("compname.founder")=创始团队
+    // 股东：谁持有多少股（Key=股东名，Value=股数），StudioShares.Public=市场流通，StudioShares.Founder=创始团队
     public Dictionary<string, int> Shareholders { get; set; } = new();
 
     // 该工作室持有的其他公司股份（Key=公司名，Value=股数）
@@ -301,15 +303,15 @@ public partial class CompetitorAI : Node
                 float founderPct = (rng.RandiRange(10, 60)) / 100f;
                 int founderShares = Mathf.Max(1, (int)(studio.SharesOutstanding * founderPct));
                 int publicShares = studio.SharesOutstanding - founderShares;
-                studio.Shareholders[Loc.Tr("compname.founder")] = founderShares;
+                studio.Shareholders[StudioShares.Founder] = founderShares;
                 if (rng.RandiRange(0, 100) < 35) // 35%有机构投资者
                 {
                     int instShares = (int)(publicShares * (rng.RandiRange(20, 60) / 100f));
-                    studio.Shareholders[Loc.Tr("stock.holder_institution")] = instShares;
-                    studio.Shareholders[Loc.Tr("stock.holder_public")] = publicShares - instShares;
+                    studio.Shareholders[StudioShares.Institution] = instShares;
+                    studio.Shareholders[StudioShares.Public] = publicShares - instShares;
                 }
                 else
-                    studio.Shareholders[Loc.Tr("stock.holder_public")] = publicShares;
+                    studio.Shareholders[StudioShares.Public] = publicShares;
                 studio.ExpectedProfit = studio.LastQuarterProfit;
                 studio.DividendRate = rng.RandiRange(0, 25) / 100f;
             }
@@ -360,9 +362,19 @@ public partial class CompetitorAI : Node
         for (int i = UpcomingReleases.Count - 1; i >= 0; i--)
         {
             var info = UpcomingReleases[i];
+            if (info.studio.IsAcquired || !Studios.Contains(info.studio))
+            {
+                UpcomingReleases.RemoveAt(i);
+                continue;
+            }
             info.monthsUntil--;
             if (info.monthsUntil <= 0)
             {
+                if (info.studio.PriceWarReleasesLeft > 0)
+                {
+                    info.game.Sales = (int)(info.game.Sales * (100L - CorporateActions.PriceWarCutPercent) / 100);
+                    info.studio.PriceWarReleasesLeft--;
+                }
                 info.studio.Releases.Add(info.game);
                 info.studio.Fans += info.game.Sales / 50;
                 // 发售收入（均价≈¥50/份，扣除平台分成后40%实收）
@@ -570,8 +582,8 @@ public partial class CompetitorAI : Node
                     float founderPct2 = (rng.RandiRange(10, 60)) / 100f;
                     int fShares2 = Mathf.Max(1, (int)(studio.SharesOutstanding * founderPct2));
                     int pShares = studio.SharesOutstanding - fShares2;
-                    studio.Shareholders[Loc.Tr("compname.founder")] = fShares2;
-                    studio.Shareholders[Loc.Tr("comp.shareholder_public")] = pShares;
+                    studio.Shareholders[StudioShares.Founder] = fShares2;
+                    studio.Shareholders[StudioShares.Public] = pShares;
                     studio.ExpectedProfit = qProfit;
                     studio.DividendRate = rng.RandiRange(0, 25) / 100f;
                     studio.PriceHistory.Clear();
@@ -695,6 +707,15 @@ public partial class CompetitorAI : Node
         var listed = Studios.Where(s => s.IsListed && !s.IsAcquired).ToList();
         if (listed.Count < 2) return;
 
+        // Rebuild the portfolio index from the persisted registers before AI trading.
+        foreach (var owner in Studios)
+        {
+            owner.Portfolio.Clear();
+            foreach (var issuer in listed)
+                if (issuer.Shareholders.TryGetValue(owner.Name, out int shares) && shares > 0)
+                    owner.Portfolio[issuer.Name] = shares;
+        }
+
         // 每季度有~60%的上市公司进行一次交易
         foreach (var buyer in Studios)
         {
@@ -728,7 +749,7 @@ public partial class CompetitorAI : Node
                 buyer.Portfolio[pick.Key] -= sellQty;
                 if (buyer.Portfolio[pick.Key] <= 0) buyer.Portfolio.Remove(pick.Key);
                 // 卖的股份回到公众池
-                targetStudio.Shareholders[Loc.Tr("comp.shareholder_public")] = targetStudio.Shareholders.GetValueOrDefault(Loc.Tr("comp.shareholder_public"), 0) + sellQty;
+                StudioShares.Transfer(targetStudio, buyer.Name, StudioShares.Public, sellQty);
                 // 大量抛售压股价
                 float totalShares = targetStudio.SharesOutstanding;
                 float impact = (float)sellQty / totalShares * 0.3f;
@@ -750,7 +771,7 @@ public partial class CompetitorAI : Node
                 var target = targets[rng.RandiRange(0, targets.Count - 1)];
 
                 // 可购股数：公众持有的，不超过自己现金
-                int publicAvail = target.Shareholders.GetValueOrDefault(Loc.Tr("comp.shareholder_public"), 0);
+                int publicAvail = target.Shareholders.GetValueOrDefault(StudioShares.Public, 0);
                 if (publicAvail <= 0) continue;
                 int maxBuy = Mathf.Min(publicAvail, (int)(cashReserve / target.SharePrice));
                 if (maxBuy < 5) continue;
@@ -761,11 +782,7 @@ public partial class CompetitorAI : Node
                 buyer.Money -= cost;
                 buyer.Portfolio.TryGetValue(target.Name, out int existing);
                 buyer.Portfolio[target.Name] = existing + buyQty;
-                target.Shareholders[Loc.Tr("comp.shareholder_public")] -= buyQty;
-                if (target.Shareholders[Loc.Tr("comp.shareholder_public")] <= 0) target.Shareholders.Remove(Loc.Tr("comp.shareholder_public"));
-                // 买方标识存入被买方股东列表
-                target.Shareholders.TryGetValue(buyer.Name, out int already);
-                target.Shareholders[buyer.Name] = already + buyQty;
+                StudioShares.Transfer(target, StudioShares.Public, buyer.Name, buyQty);
 
                 // 大量买入推升股价
                 float totalSh = target.SharesOutstanding;

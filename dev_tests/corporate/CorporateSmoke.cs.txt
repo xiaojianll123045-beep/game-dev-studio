@@ -1,0 +1,188 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class CorporateSmoke : Node
+{
+    public override async void _Ready()
+    {
+        try {
+            GlobalSettings.TutorialCompleted=true; GlobalSettings.NewGame=true; GlobalSettings.LoadGame=false; GlobalSettings.AutoSaveEnabled=false;
+            var game=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated=true;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            game.Paused=true; game.TestCorporate();
+            foreach (var player in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>()) { player.Stop(); player.Stream=null; }
+            game.QueueFree(); await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree().CreateTimer(0.25),SceneTreeTimer.SignalName.Timeout);
+            GD.Print("CORPORATE GODOT PASS"); GetTree().Quit();
+        } catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+}
+
+public partial class GameManager
+{
+    // Pin the roll, not the outcome, so the normal validation, cost and cooldown paths run.
+    private sealed class CorporateRoll(double roll) : Random { public override double NextDouble() => roll; }
+
+    public void TestCorporate()
+    {
+        int checks = 0;
+        void Check(bool ok, string description)
+        {
+            if (!ok) throw new InvalidOperationException(description);
+            checks++;
+        }
+        Panel Top() => _openPanels.Peek();
+        T[] Controls<T>() where T : Node => Top().FindChildren("*", typeof(T).Name, true, false).OfType<T>().ToArray();
+        bool HasLabel(string text) => Controls<Label>().Any(l => l.Text == text);
+        void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+        void CloseTop() { if (Top() is DragPanel dp) dp.Protected = false; PopTopPanel(); }
+        void CloseScreens() { while (_openPanels.Count > 0) CloseTop(); }
+
+        CloseScreens();
+        _competitor.Studios.Clear(); _competitor.UpcomingReleases.Clear();
+        var rival = new AIStudio { Name = "Rival", Money = 400000, EmployeeCount = 1, IsListed = true, SharesOutstanding = 100, SharePrice = 50 };
+        var seller = new AIStudio { Name = "Seller", Money = 10000 };
+        rival.Shareholders[StudioShares.Founder] = 20;
+        rival.Shareholders[StudioShares.Public] = 70;
+        rival.Shareholders[seller.Name] = 10;
+        _competitor.Studios.AddRange(new[] { rival, seller });
+        CorpActions.Init(this, _competitor);
+        var win = new CorporateRoll(0);
+        var lose = new CorporateRoll(.999);
+        _res.Money = 2000000; GameMonth = 12; _devMgr.PublisherReputation = .57f;
+        int logs = CorpActions.ActionLogs.Count;
+        Check(!CorpActions.Execute(ActionType.PriceWar, new AIStudio(), win) && !CorpActions.Execute((ActionType)999, rival, win), "removed target and unknown action");
+        Check(!CorpActions.Execute(ActionType.IPDispute, rival, win) && CorpActions.ActionLogs.Count == logs && _res.Money == 2000000, "empty catalog and invalid attempts leave cash and history alone");
+        foreach (var action in new[] { ActionType.ExclusiveDeal, ActionType.Lawsuit })
+        {
+            int fee = CorpActions.GetCost(action), worst = fee + fee / 2;
+            _res.Money = worst - 1;
+            Check(!CorpActions.Execute(action, rival, lose) && _res.Money == worst - 1 && CorpActions.GetCooldownRemaining(action) == 0, "must fund maximum exposure");
+            _res.Money = worst;
+            Check(CorpActions.Execute(action, rival, lose) && _res.Money == 0 && !CorpActions.ActionLogs.Last().Success, "loss paid in full");
+            Check(!CorpActions.Execute(action, seller, win), "cooldown cannot be bypassed by changing target");
+            GameMonth += CorpActions.GetCooldownMonths(action); _res.Money = worst;
+            Check(CorpActions.Execute(action, rival, win) && _res.Money == worst - fee, "win charges only base fee");
+        }
+        _res.Money = 2000000;
+        Check(CorpActions.Execute(ActionType.PriceWar, rival, lose) && rival.PriceWarReleasesLeft == 0 && _res.Money == 1900000, "failed price war costs cash without affecting sales");
+        GameMonth += 4;
+        Check(CorpActions.Execute(ActionType.PriceWar, rival, win) && rival.PriceWarReleasesLeft == 3 && _res.Money == 1800000, "price war won");
+        GameMonth += 4;
+        Check(!CorpActions.Execute(ActionType.PriceWar, rival, win) && _res.Money == 1800000, "cannot refresh an unconsumed campaign");
+
+        for (int lang = 0; lang < 2; lang++)
+        {
+            Loc.SetLang(lang);
+            string status = lang == 0 ? "价格战 · 后续 3 款游戏销量降低 20%" : "Price war · next 3 release(s) sell 20% fewer copies";
+            OnTabClick(8);
+            Press(Controls<Button>().First(b => b.Text == Loc.Tr("corp.target_btn")));
+            Check(HasLabel(status) && Controls<Button>().Any(b => b.Text.Contains(Loc.Tr("corp.pricewar")) && b.Disabled), "active price war is visible and disabled");
+            Check(HasLabel(Loc.TrF("corp.failure_fee", 100000)), "maximum liability on action screen");
+            CloseScreens(); ShowCompanyDetail(rival.Name, false, rival, _devMgr);
+            Check(HasLabel(status), "rival detail shows remaining releases");
+            CloseScreens(); ShowCompanyDetail("Player", true, null, _devMgr);
+            Check(HasLabel(lang == 0 ? "发行声誉" : "Publisher rep.") && HasLabel($"{_devMgr.PublisherReputation * 100:F0}"), "player detail shows current publisher reputation");
+            CloseScreens();
+        }
+
+        // Exercise the actual buy/sell buttons and keep the old confirmation signal for a replay.
+        OnTabClick(7);
+        var rivalRow = _companyList.GetChildren().OfType<PanelContainer>().Single(row =>
+            row.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Trim() == rival.Name));
+        using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true };
+        rivalRow.EmitSignal(Control.SignalName.GuiInput, click);
+        rivalRow.EmitSignal(Control.SignalName.GuiInput, click);
+        // Same ordering as the holder rows, independent of UI language.
+        Press(Controls<Button>().Last(b => b.TooltipText == Loc.Tr("comp.tip_buy")));
+        Controls<HSlider>().Single().Value = 10;
+        var buy = Controls<Button>().Single(b => b.Text == Loc.Tr("ui.confirm_buy"));
+        float before = _res.Money, turnover = _res.TotalRevenue, outflow = _res.MonthlyCapitalOutflow, inflow = _res.MonthlyCapitalInflow;
+        Press(buy); Press(buy);
+        Check(_res.Money == before - 500 && seller.Money == 10500 && rival.Shareholders[StudioShares.Player] == 10 && !rival.Shareholders.ContainsKey(seller.Name), "one fill and matching seller payment");
+        Check(_res.MonthlyCapitalOutflow == outflow + 500, "purchase goes to capital ledger");
+        Press(Controls<Button>().Single(b => b.TooltipText == Loc.Tr("comp.tip_sell"))); rival.SharePrice = 55;
+        Press(Controls<Button>().Single(b => b.Text == Loc.Tr("comp.sell_confirm")));
+        Check(_res.Money == before - 500 && rival.Shareholders[StudioShares.Player] == 10, "price change invalidates a sell ticket");
+        rival.SharePrice = 50;
+        for (int lang = 0; lang < 2; lang++)
+        {
+            Loc.SetLang(lang); ShowSellStockPopup(rival, 10, 50);
+            Controls<HSlider>().Single().Value = 10;
+            Check(HasLabel(lang == 0 ? "扣除 1% 手续费后实收 ¥495.00" : "Net after 1% fee: ¥495.00"), "localized net proceeds");
+            if (lang == 0) { CloseTop(); continue; }
+            var sell = Controls<Button>().Single(b => b.Text == Loc.Tr("comp.sell_confirm"));
+            Press(sell); Press(sell);
+        }
+        Check(_res.Money == before - 5 && _res.MonthlyCapitalInflow == inflow + 495 && !rival.Shareholders.ContainsKey(StudioShares.Player), "round trip costs fee and cannot be paid twice");
+        Check(_res.TotalRevenue == turnover, "investment principal cannot farm turnover objectives");
+        Check(rival.Shareholders[StudioShares.Public] == 80 && rival.Shareholders.Values.Sum() == 100 && rival.SharePrice == 50, "shares and quote conserved");
+        Check(!_competitor.TryTradeStudioShares(rival, StudioShares.Player, 1, 50) && !_competitor.TryTradeStudioShares(rival, StudioShares.Public, 81, 50), "both directions recheck holdings");
+        float savedBalance = _res.Money;
+        _res.Money = 50 - 1;
+        Check(!_competitor.TryTradeStudioShares(rival, StudioShares.Public, 1, 50) && _res.Money == 49, "insufficient cash at confirmation");
+        _res.Money = 1_000_000_000f;
+        Check(!_competitor.TryTradeStudioShares(rival, StudioShares.Public, 1, 50) && rival.Shareholders[StudioShares.Public] == 80, "small orders cannot exploit cash precision");
+        _res.Money = savedBalance;
+        rival.IsListed = false;
+        Check(!_competitor.TryTradeStudioShares(rival, StudioShares.Public, 1, 50), "delisted ticket rejected");
+        rival.IsListed = true; CloseScreens();
+
+        // One real monthly release, then save/load in the other language mid-campaign.
+        void Queue(AIStudio target, string name) => _competitor.UpcomingReleases.Add((target,
+            new AIStudio.AIGameRelease { Name = name, Score = 70, Sales = 1000, ReleaseMonth = 1 }, 1));
+        float rivalCash = rival.Money;
+        Loc.SetLang(0); Queue(rival, "First"); Queue(seller, "Unaffected"); _competitor.MonthlyUpdate();
+        Check(rival.Releases.Single().Sales == 800 && rival.Fans == 16 && rival.Money == rivalCash - 4000 + 16000 && rival.PriceWarReleasesLeft == 2, "actual rival copies, fans and cash after payroll");
+        Check(seller.Releases.Single().Sales == 1000, "unrelated studio unaffected");
+        Check(_competitor.TryTradeStudioShares(rival, StudioShares.Public, 2, 50), "hold across reload");
+        const string slot = "user://corporate-test.json";
+        Check(SaveGame(slot), "save live campaign"); Loc.SetLang(1);
+        Check(LoadGame(slot), "load campaign");
+        rival = _competitor.Studios.Single(s => s.Name == "Rival");
+        Check(rival.PriceWarReleasesLeft == 2 && rival.Shareholders[StudioShares.Player] == 2 && rival.Releases.Single().Sales == 800, "cross-language reload preserves shares, sales and remaining effect");
+        Check(CorpActions.Cooldowns.ContainsKey(ActionType.PriceWar) && !CorpActions.Execute(ActionType.PriceWar, rival, win), "cannot replay on reload");
+        Queue(rival,"A"); Queue(rival,"B"); Queue(rival,"C"); _competitor.MonthlyUpdate();
+        Check(rival.Releases.Count(r => r.Sales == 800) == 3 && rival.Releases.Count(r => r.Sales == 1000) == 1 && rival.PriceWarReleasesLeft == 0, "exactly three total discounted releases");
+        Queue(rival,"Cancelled"); Check(CorpActions.Execute(ActionType.HostileTakeover, rival, win), "takeover");
+        Check(!_competitor.UpcomingReleases.Any(r => r.studio == rival) && !_competitor.TryTradeStudioShares(rival, StudioShares.Player, 1, 50), "removed studio cannot sell old shares or release games");
+
+        var legacy = JsonNode.Parse(SerializeStudio(rival)).AsObject(); legacy.Remove("priceWarLeft");
+        legacy["sh"] = new JsonObject { ["Public"] = 30, ["公众"] = 40, ["Founder"] = 20, ["Our Holdings"] = 7, ["玩家"] = 3 };
+        var migrated = DeserializeStudio(JsonSerializer.SerializeToElement(legacy));
+        Check(migrated.PriceWarReleasesLeft == 0 && migrated.Shareholders.Count == 3 && migrated.Shareholders[StudioShares.Public] == 70 && migrated.Shareholders[StudioShares.Player] == 10 && migrated.Shareholders.Values.Sum() == 100, "old bilingual registers merge without minting");
+        // Run repeated seeded real AI trades starting with holdings restored only in the register.
+        _competitor.Studios.Clear();
+        var a = new AIStudio { Name = "A", IsListed = true, Money = 2_000_000, SharesOutstanding = 20000, SharePrice = 100 };
+        var b = new AIStudio { Name = "B", IsListed = true, Money = 2_000_000, SharesOutstanding = 20000, SharePrice = 100 };
+        a.Shareholders[StudioShares.Public] = 18000; a.Shareholders[b.Name] = 2000;
+        b.Shareholders[StudioShares.Public] = 20000;
+        _competitor.Studios.AddRange(new[] { a, b });
+        bool sawSale = false;
+        using var rng = new RandomNumberGenerator { Seed = 42 };
+        for (int i = 0; i < 60; i++)
+        {
+            int publicA = a.Shareholders.GetValueOrDefault(StudioShares.Public);
+            _competitor.TestCorporateTrading(rng);
+            sawSale |= a.Shareholders.GetValueOrDefault(StudioShares.Public) > publicA;
+            if (a.Shareholders.Values.Sum() != 20000 || b.Shareholders.Values.Sum() != 20000 ||
+                a.Shareholders.GetValueOrDefault(b.Name) != b.Portfolio.GetValueOrDefault(a.Name) ||
+                b.Shareholders.GetValueOrDefault(a.Name) != a.Portfolio.GetValueOrDefault(b.Name))
+                throw new InvalidOperationException("AI trade changed total supply or desynchronized the counterparty");
+        }
+        Check(sawSale, "AI sold real registered shares");
+        GD.Print($"Corporate checks passed: {checks}");
+    }
+}
+
+public partial class CompetitorAI
+{
+    public void TestCorporateTrading(RandomNumberGenerator rng) => SimulateInterCompanyTrading(rng);
+}

@@ -19,7 +19,16 @@ $gm = Source GameManager
 $ai = Source CompetitorAI
 $resource = Source ResourceManager
 $tech = Source TechManager
+$dev = Source GameDevManager
 $fixture = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot 'cases.cs.txt')
+# Use the production catalogue enums and marketing lifetime when compiling the small project fixture.
+$declarations = foreach ($source in @((Source GameData), $dev)) {
+    $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText($source)
+    $tree.GetRoot().Members | Where-Object { $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.EnumDeclarationSyntax] -and
+        $_.Identifier.Text -in 'PostReleaseType','GameGenre','GameTheme','Platform','PriceModel' }
+}
+$fixture = $fixture.Replace('/*CATALOGUE_ENUMS*/', ($declarations -join "`n"))
+$fixture = $fixture.Replace('/*MARKETING_LIFETIME*/', (Section $dev 'public int MarketingExtensionMonths' 'public float TotalLifetimeSales'))
 # Execute the production phase order and settlement methods. Unrelated phases are empty
 # or inject fixed transactions. This includes an empty AutoSave implementation.
 $month = Method $gm OnMonthEnd

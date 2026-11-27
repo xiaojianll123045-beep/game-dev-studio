@@ -42,7 +42,7 @@ public partial class StoryEvents : Node
             string optA, string optB, string optC)>();
 
         // 1. 服务器崩溃
-        if (proj.ModuleProgressOnline > 0.3f && proj.Sales > 50000 && !_triggeredEvents.Contains("server_crash"))
+        if (proj.Sales > 50000 && !_triggeredEvents.Contains("server_crash"))
             pool.Add(("server_crash", "🔥 服务器崩溃！", $"《{proj.Name}》首日销量火爆，服务器扛不住了！",
                 () => { _res.SpendMoney(50000, "emergency"); proj.Sales = (int)(proj.Sales * 1.05f); proj.DevLog.Add("紧急扩容服务器，花费5万，销量+5%"); },
                 () => { proj.DevLog.Add("发道歉信+送补偿"); proj.Sales = (int)(proj.Sales * 0.95f); },
@@ -97,12 +97,13 @@ public partial class StoryEvents : Node
                 "免费送Key", "付费推广(2万)", "无视"));
 
         // 8. 跨平台移植需求
-        if (proj.Platform != Platform.All && proj.Sales > 20000 && !_triggeredEvents.Contains("port_req"))
-            pool.Add(("port_req", "🔄 玩家呼吁移植！", $"大量玩家要求《{proj.Name}》上其他平台。",
-                () => { _res.SpendMoney(80000, "port"); proj.Sales = (int)(proj.Sales * 1.3f); proj.DevLog.Add("移植+30%销量"); },
-                () => { proj.DevLog.Add("拒绝移植请求"); },
-                () => { proj.DevLog.Add("发起众筹移植，粉丝投票"); },
-                "移植(8万)", "拒绝", "众筹移植"));
+        if (proj.Sales > 20000 && !_triggeredEvents.Contains("port_req") && devMgr.NextPortPlatform(proj) is { } portTarget)
+            pool.Add(("port_req", Loc.Tr("dev.port_event"), Loc.TrF("dev.port_request", proj.Name, portTarget.Name()),
+                () => {
+                    if (devMgr.NextPortPlatform(proj) != portTarget || devMgr.CreatePostReleaseContent(proj, PostReleaseType.Port) == null)
+                        _gm.ShowToast(Loc.Tr("dev.port_event"), Loc.Tr("dev.port_failed"), Theme.Danger);
+                }, () => { }, null, Loc.TrF("dev.port_order", GameDevManager.GetPostReleaseCost(PostReleaseType.Port, proj)),
+                Loc.Tr("dev.port_decline"), null));
 
         // 9. 社区模组
         if (!_triggeredEvents.Contains("modding"))
@@ -159,6 +160,7 @@ public partial class StoryEvents : Node
             }
         }
 
+        pool.RemoveAll(evt => !HostingAllows(evt.id, proj));
         if (pool.Count == 0) return null;
 
         var evt = pool[new Random().Next(pool.Count)];
@@ -167,6 +169,7 @@ public partial class StoryEvents : Node
         if (_gm != null && GodotObject.IsInstanceValid(_gm))
         {
             Action AfterChoice(Action apply) => () => {
+                if (!HostingAllows(evt.id, proj)) return;
                 apply?.Invoke();
                 Services.AchievementManager?.OnReleaseSalesChanged(proj);
             };
@@ -178,6 +181,13 @@ public partial class StoryEvents : Node
 
         return evt.title;
     }
+
+    private static bool HostingAllows(string eventId, GameProject project) => eventId switch
+    {
+        "server_crash" => Services.ServerManager?.WouldOverload(project) == true,
+        "ddos" or "crossplay" or "green_game" => Services.ServerManager?.CanHost(project) == true,
+        _ => true,
+    };
 
     // ══════════════════ P0 扩展：大批量发售日事件生成器 ══════════════════
 
@@ -267,7 +277,7 @@ public partial class StoryEvents : Node
                 "制作典藏版(投入¥10万,收入¥30万)", "数字豪华版(收入¥8万)", "不做"));
 
         // 26. 跨平台联机请求
-        if (proj.ModuleProgressOnline > 0 && proj.Platform != Platform.All && !_triggeredEvents.Contains("crossplay"))
+        if (proj.Platform != Platform.All && !_triggeredEvents.Contains("crossplay"))
             pool.Add(("crossplay", "🔗 跨平台联机请求！", "玩家希望《{proj.Name}》支持跨平台联机。",
                 () => { if (_res != null) _res.SpendMoney(120000, "dev"); proj.DevLog.Add("投入开发跨平台联机"); proj.Sales = (int)(proj.Sales * 1.15f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
                 () => { proj.DevLog.Add("承诺未来更新支持"); proj.Sales = (int)(proj.Sales * 1.03f); },

@@ -103,7 +103,7 @@ public partial class ResourceManager : Node
         OpenMonthlyLedger();
         SetCashDuringPlay(Money + amount);
         MonthlyIncome += amount;
-        TotalRevenue += amount;
+        if (source != "stock") TotalRevenue += amount; // Selling a holding returns capital, not operating revenue.
 
         switch (source)
         {
@@ -271,14 +271,20 @@ public partial class ResourceManager : Node
     }
 
     // ══════════════════ 员工培训团建 ══════════════════
-    public bool TrainEmployee(Employee emp)
+    public const int TrainingFee = 30000;
+
+    public bool TrainEmployee(Employee emp, bool allSkills = false)
     {
-        if (!SpendMoney(30000, "training")) return false;
-        // 找最高技能加经验
-        if (emp.Skills.Count > 0)
+        if (emp == null || !emp.CanTrain(_gm.GameMonth) || !Services.EmployeeManager.Employees.Contains(emp) ||
+            !SpendMoney(TrainingFee, "training")) return false;
+        if (allSkills)
+        {
+            foreach (var skill in emp.Skills.Keys.ToArray()) emp.AddExp(skill, 30, true);
+        }
+        else if (emp.Skills.Count > 0)
         {
             var topSkill = emp.Skills.OrderByDescending(kv => kv.Value.Level).First();
-            emp.AddExp(topSkill.Key, 30, false);
+            emp.AddExp(topSkill.Key, 30, true);
         }
         emp.Fatigue = Mathf.Max(0, emp.Fatigue - 10);
         emp.Satisfaction = Mathf.Min(100, emp.Satisfaction + 5);

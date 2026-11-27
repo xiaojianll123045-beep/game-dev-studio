@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,8 +84,24 @@ public partial class LiveOpsSystem : Node
             _pendingDdosGame = null;
     }
 
+    // Metrics in existing slots are indexed by name. When a name is ambiguous, skip the attack.
+    private bool IsHosted(string name)
+    {
+        var titles = _devMgr.CompletedProjects.Where(p => p.Name == name && p.IsReleased).Take(2).ToList();
+        return titles.Count == 1 && ServerData.OnSale(titles[0], _gm.GameMonth) && Services.ServerManager?.CanHost(titles[0]) == true;
+    }
+
+    internal void RecheckHosting()
+    {
+        if (_pendingDdosGame == null || IsHosted(_pendingDdosGame)) return;
+        if (IsInstanceValid(_ddosPanel)) _ddosPanel.QueueFree();
+        _ddosPanel = null;
+        _pendingDdosGame = null;
+    }
+
     internal void RestorePendingChoice()
     {
+        RecheckHosting();
         if (_pendingDdosGame != null && !IsInstanceValid(_ddosPanel))
             ShowCrisis(_pendingDdosGame, DdosEvent);
     }
@@ -118,6 +134,7 @@ public partial class LiveOpsSystem : Node
     /// <summary>每月运营更新</summary>
     public void MonthlyUpdate()
     {
+        RecheckHosting();
         foreach (var kv in GameMetrics.ToList())
         {
             var m = kv.Value;
@@ -184,7 +201,7 @@ public partial class LiveOpsSystem : Node
         foreach (var evt in pool)
         {
             bool isDdos = evt.TitleKey == DdosEvent.TitleKey;
-            if (isDdos && (_ddosResolved || _pendingDdosGame != null)) continue;
+            if (isDdos && (_ddosResolved || _pendingDdosGame != null || !IsHosted(gameName))) continue;
             if (_rng.NextDouble() > evt.Probability) continue;
             if (evt.Condition == "dau>10000" && m.DAU < 10000) continue;
             if (evt.Condition == "dau>5000" && m.DAU < 5000) continue;
@@ -227,7 +244,7 @@ public partial class LiveOpsSystem : Node
             btn.Pressed += () =>
             {
                 if (panel.IsQueuedForDeletion() || catalogue != GameMetrics) return;
-                if (isDdos && panel != _ddosPanel) return;
+                if (isDdos) { RecheckHosting(); if (panel != _ddosPanel) return; }
                 if (capturedOpt.MoneyCost > 0 && !_res.SpendMoney(capturedOpt.MoneyCost, "liveops"))
                 {
                     _gm.ShowToast("📊", Loc.Tr("ui.insufficient_funds"), Colors.OrangeRed);

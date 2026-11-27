@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Collections.Generic;
 using Godot;
 
@@ -40,9 +41,22 @@ public static class GlobalSettings { public static bool NewGame; public static f
 public class AchievementManager { public void OnMoneyChanged(float n) { } public void TrackEngine(int gen) { } public void TrackLicense(GameEngine e) { } }
 public static class Services { public static AchievementManager AchievementManager; }
 public class FanManager { public int TotalFans; public void ChangeFans(int casual) => TotalFans += casual; }
-public class Project { public bool IsReleased; public int OriginalReleaseMonth, MonthsOnMarket; public float TotalLifetimeSales; public void ApplyOngoingMarketing() {} }
+/*CATALOGUE_ENUMS*/
+public class GameProject {
+    public string Name;
+    public GameGenre Genre;
+    public GameTheme Theme;
+    public Platform Platform;
+    public PostReleaseType PostRelease;
+    public PriceModel PriceModel = PriceModel.BuyToPlay;
+    public float Scale = 0.5f;
+    public bool IsReleased, OnlineServices, IsLongTail;
+    public int Sales, OriginalReleaseMonth, MonthsOnMarket;
+    /*MARKETING_LIFETIME*/
+}
+public class LiveOpsSystem { public void RecheckHosting() {} }
 public class GameDevManager {
-    public List<Project> Projects = new(), CompletedProjects = new();
+    public List<GameProject> Projects = new(), CompletedProjects = new();
     public List<(int month,string game,long revenue)> MonthlyRevenueLog = new();
     public List<(int month,long revenue,long expense)> MonthlyProfitLog = new();
 }
@@ -89,7 +103,8 @@ public class GameManager : Node {
     public GameManager() {
         Nodes["GameDevManager"] = _devMgr; Nodes["FanManager"] = Fans;
         _res.Nodes[".."] = this; _res._Ready();
-        _serverMgr.Nodes[".."] = this; _serverMgr.Nodes["../ResourceManager"] = _res; _serverMgr._Ready();
+        _serverMgr.Nodes[".."] = this; _serverMgr.Nodes["../ResourceManager"] = _res;
+        _serverMgr.Nodes["../GameDevManager"] = _devMgr; _serverMgr._Ready();
         _techMgr = new TechManager(this); Ai = new CompetitorAI(this,_res,_techMgr);
     }
     private const int BusinessDaysPerMonth = 30;
@@ -99,7 +114,6 @@ public class GameManager : Node {
     private void MarkHUDDirty() { }
     public void ShowToast(string a,string b, Color c,float duration=0) { }
     public void ShowPopup(string a,string b,Color c) { }
-    public float GetOnlineGameRatio() => 0;
     /*GAME*/
 }
 public static class Audit {
@@ -109,7 +123,11 @@ public static class Audit {
     static GameEngine Sub(int n,float price) => new() { BizModel=EngineBizModel.Subscription, LicenseCount=n, SubscriptionPrice=price };
     static void Ledger() {
         var g=new GameManager(); var r=g._res; r.Money=100000;
-        g._serverMgr.UpgradeServer(); // basic: ¥20k up front + ¥3k/month
+        if (!g._serverMgr.UpgradeServer()) throw new Exception("Basic purchase failed");
+        // The first close bills month 0. This release starts generating hosting receipts in month 1.
+        g._devMgr.CompletedProjects.Add(new GameProject {
+            IsReleased = true, OnlineServices = true, Sales = 10000, OriginalReleaseMonth = 1
+        });
         g.Engines.Add(new GameEngine { AppliedTechs=new(){"3d","audio"} });
         g.Inject = phase => {
             if (phase=="PaySalaries") r.SpendMoney(8000,"salary");
@@ -119,12 +137,74 @@ public static class Audit {
             if (phase=="PublishingMonthly") r.EarnMoney(500,"publishing_royalty");
         };
         g.Month(); var month=g._devMgr.MonthlyProfitLog.Single();
+        CheckReceipt(g._serverMgr, 1, 0, 0, 3000, true);
         Eq(r.Money,76000,"cash"); Eq(month.expense,37000,"expense, including purchase + maintenance + server");
         Eq(month.revenue,13000,"sales + outsource + publishing"); Eq(r.SalaryExpense,8000,"salary detail"); Eq(r.RentExpense,2000,"rent detail");
         g.Inject=null; r.SpendMoney(750,"training"); g.Month(); month=g._devMgr.MonthlyProfitLog.Last();
-        Eq(month.revenue,0,"following month revenue"); Eq(month.expense,7750,"following month expense"); Eq(r.Money,68250,"following month cash");
+        // 10,000 copies -> 1,500 connections -> 1,050 served at Basic reliability, ¥2 each.
+        CheckReceipt(g._serverMgr, 2, 2100, 0, 3000, true);
+        Eq(month.revenue,2100,"following month hosting revenue"); Eq(month.expense,7750,"following month expense"); Eq(r.Money,70350,"following month cash");
         g.Engines.Clear(); g._serverMgr.CurrentTier=ServerTier.None; g.Month();
         Eq(g._devMgr.MonthlyProfitLog.Last().expense,0,"quiet month");
+        Eq(g._devMgr.MonthlyProfitLog.Last().revenue,0,"no equipment, no hosting revenue");
+    }
+    static void CheckReceipt(ServerManager server, int month, int game, int tenants, int fee, bool paid) {
+        var expected = new ServerManager.Receipt(month, game, tenants, fee, paid);
+        if (server.LastReceipt != expected) throw new Exception($"expected {expected}, got {server.LastReceipt}");
+    }
+    static void HostingCapacity() {
+        var g = new GameManager();
+        var server = g._serverMgr;
+        g._res.Money = 10000;
+        // Start with tenants enabled via the real save reader (the normal toggle lives in the UI).
+        server.RestoreState(JsonSerializer.SerializeToElement(new { server = new { Tier = (int)ServerTier.Basic, TakeTenants = true } }));
+        var title = new GameProject { IsReleased = true, OnlineServices = true, Sales = 30000 };
+        g._devMgr.CompletedProjects.AddRange(new[] {
+            title,
+            new GameProject { IsReleased = true, Sales = 40000 },
+            new GameProject { IsReleased = true, OnlineServices = true, Sales = 40000, PostRelease = PostReleaseType.SkinDLC },
+            new GameProject { IsReleased = true, OnlineServices = true, Sales = 40000, MonthsOnMarket = 36 }
+        });
+        Eq(server.CurrentDemand, 4500, "only the online game on sale needs capacity");
+        g.Month();
+        // Games get 4,500 seats first, tenants get the remaining 500. Basic serves 70% of each.
+        CheckReceipt(server, 1, 6300, 350, 3000, true);
+        Eq(g._devMgr.MonthlyProfitLog.Single().revenue, 6650, "game and tenant gross operating revenue");
+        Eq(g._devMgr.MonthlyProfitLog.Single().expense, 3000, "hosting operating expense");
+        Eq(g._res.Money, 13650, "cash after hosting and rent");
+
+        title.Sales = 40000;
+        g.Month();
+        CheckReceipt(server, 2, 7000, 0, 3000, true); // demand exceeds the 5,000-seat plan
+        Eq(g._res.Money, 17650, "capacity limits payout");
+        if (!server.SetOnline(title, false)) throw new Exception("could not take game offline");
+        g.Month();
+        CheckReceipt(server, 3, 0, 1400, 3000, true); // tenants order at most 2,000 seats
+        Eq(g._res.Money, 16050, "idle rental net cash");
+    }
+    static void HostingPayment() {
+        var g = new GameManager();
+        var server = g._serverMgr;
+        server.CurrentTier = ServerTier.Basic;
+        g._devMgr.CompletedProjects.Add(new GameProject { IsReleased = true, OnlineServices = true, Sales = 40000 });
+        g._res.Money = 2999;
+        g.Month();
+        CheckReceipt(server, 1, 0, 0, 0, false);
+        Eq(g._res.Money, 2999, "unpaid invoice leaves cash intact");
+        Eq(g._devMgr.MonthlyProfitLog.Single().revenue, 0, "unpaid hosting revenue");
+        Eq(g._devMgr.MonthlyProfitLog.Single().expense, 0, "unpaid hosting expense");
+
+        g._res.Money = 3000;
+        server.MonthlyTick();
+        CheckReceipt(server, 1, 0, 0, 0, false);
+        Eq(g._res.Money, 3000, "replenishing cash cannot retry the same close");
+        g.Month();
+        CheckReceipt(server, 2, 7000, 0, 3000, true);
+        Eq(g._devMgr.MonthlyProfitLog.Last().revenue, 7000, "recovered hosting revenue");
+        Eq(g._devMgr.MonthlyProfitLog.Last().expense, 3000, "recovered hosting fee");
+        Eq(g._res.Money, 7000, "paid close cash");
+        server.MonthlyTick();
+        Eq(g._res.Money, 7000, "paid close cannot settle twice");
     }
     static void Capital() {
         var g=new GameManager(); var r=g._res; r.Money=0;
@@ -167,9 +247,10 @@ public static class Audit {
     }
     static void Marketing() {
         var g=new GameManager(); var r=g._res; r.Money=9999; r.MonthlyMarketingBudget=10000;
-        var p=new Project { IsReleased=true, MonthsOnMarket=10 }; g._devMgr.Projects.Add(p); g.Month();
-        Eq(g.Fans.TotalFans,0,"unpaid fans"); Eq(r.Money,9999,"unpaid cash");
+        var p=new GameProject { IsReleased=true, MonthsOnMarket=10 }; g._devMgr.Projects.Add(p); g.Month();
+        Eq(g.Fans.TotalFans,0,"unpaid fans"); Eq(r.Money,9999,"unpaid cash"); Eq(p.MonthsOnMarket,10,"unpaid catalogue age");
         r.Money=10000; g.Month(); Eq(g.Fans.TotalFans,20,"paid fans"); Eq(r.Money,0,"paid cash"); Eq(r.MarketingExpense,10000,"paid expense");
+        Eq(p.MonthsOnMarket,9,"paid catalogue age"); Eq(p.MarketingExtensionMonths,1,"paid lifetime extension");
     }
     static void Quarter(bool release) {
         var s=new AIStudio{Money=100000};
@@ -184,7 +265,7 @@ public static class Audit {
     }
     public static void Run() {
         int failed=0;
-        foreach(var (name,run) in new (string,Action)[]{("ledger and server",Ledger),("capital and operating ledger",Capital),("recurring subscriptions",ExistingSubscriptions),("AI subscription first month",Signup),("buyout",Buyout),("engine disabled",DisabledEngine),("marketing payment",Marketing),("AI quarter, no sale",()=>Quarter(false)),("AI quarter, release",()=>Quarter(true)),("AI debt",Insolvency)}) {
+        foreach(var (name,run) in new (string,Action)[]{("ledger and server",Ledger),("hosting capacity and tenants",HostingCapacity),("hosting payment and replay",HostingPayment),("capital and operating ledger",Capital),("recurring subscriptions",ExistingSubscriptions),("AI subscription first month",Signup),("buyout",Buyout),("engine disabled",DisabledEngine),("marketing payment",Marketing),("AI quarter, no sale",()=>Quarter(false)),("AI quarter, release",()=>Quarter(true)),("AI debt",Insolvency)}) {
             try { run(); Console.WriteLine($"PASS {name}"); } catch(Exception e) { failed++; Console.WriteLine($"FAIL {name}: {e.Message}"); }
         }
         if (failed>0) throw new Exception($"{failed} failed economy cases");

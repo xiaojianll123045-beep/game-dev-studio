@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -118,11 +119,47 @@ public static class ServerData
     /// <summary>返回下一档数据（含null guard）</summary>
     public static ServerInfo NextInfo(this ServerTier t) => Data[NextTier(t)];
 
-    /// <summary>计算实际在线玩家需求数（并发 <= 总销量 * 月活系数）</summary>
-    public static int ComputeDemand(int totalActiveSales, float onlineRatio)
+    internal const int TenantOrder = 2000;
+    internal const int FeePerConnection = 2;
+
+    internal static bool IsGame(GameProject game) => game != null && game.PostRelease is
+        PostReleaseType.None or PostReleaseType.Sequel or PostReleaseType.Remaster or PostReleaseType.Port;
+
+    internal static bool OnSale(GameProject game, int month) => IsGame(game) && game.IsReleased &&
+        game.OriginalReleaseMonth <= month && game.MonthsOnMarket < game.SalesLifetimeMonths;
+
+    internal static int TitleDemand(GameProject game, int month)
     {
-        // 活跃销量：过去12个月发售的游戏总销量
-        // onlineRatio：用户指定的联机依赖度（0~1）
-        return (int)(totalActiveSales * 0.15f * onlineRatio);
+        if (!OnSale(game, month) || !game.OnlineServices) return 0;
+        // Continued sales and catalogue extensions keep older titles serviceable at a lower concurrency rate.
+        int year = (int)Math.Clamp(((long)month - game.OriginalReleaseMonth) / 12, 0, 3);
+        return ComputeDemand(game.Sales, 1f / (1 << year));
+    }
+
+    internal static int ComputeDemand(IEnumerable<GameProject> catalogue, int month)
+    {
+        long total = 0;
+        foreach (var game in catalogue) total += TitleDemand(game, month);
+        return (int)Math.Min(total, int.MaxValue);
+    }
+
+    public static int ComputeDemand(int totalActiveSales, float onlineRatio) =>
+        (int)(Math.Max(0, totalActiveSales) * 0.15 * Math.Clamp(onlineRatio, 0f, 1f));
+
+    internal readonly record struct HostingQuote(int Served, int TenantServed, int Fee)
+    {
+        public int GameRevenue => Served * FeePerConnection;
+        public int TenantRevenue => TenantServed;
+        public int Revenue => GameRevenue + TenantRevenue;
+        public int Net => Revenue - Fee;
+    }
+
+    internal static HostingQuote Quote(ServerTier tier, int demand, bool takeTenants = false)
+    {
+        var plan = Data[tier];
+        int own = Math.Clamp(demand, 0, plan.Capacity);
+        int external = takeTenants ? Math.Min(TenantOrder, plan.Capacity - own) : 0;
+        int Served(int count) => (int)(count * (decimal)plan.Reliability);
+        return new(Served(own), Served(external), plan.MonthlyCost);
     }
 }

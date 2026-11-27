@@ -236,6 +236,7 @@ public partial class ModConsole : Control
         _gm.AddChild(_consoleLayer);
 
         _instance = new ModConsole();
+        UiEscape.Bind(_instance, Toggle);
         _instance.Visible = false;
         _instance.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _consoleLayer.AddChild(_instance);

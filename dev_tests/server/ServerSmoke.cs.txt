@@ -1,0 +1,147 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class ServerSmoke : Node
+{
+    private GameManager _game;
+    private int _checks;
+    private void Check(bool ok, string detail)
+    {
+        if (!ok) throw new Exception(detail);
+        _checks++;
+    }
+
+    private async Task Frames(int count = 3)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task Click(Button button)
+    {
+        for (var parent = button.GetParent(); parent != null; parent = parent.GetParent())
+            if (parent is ScrollContainer sc) { sc.EnsureControlVisible(button); await Frames(); break; }
+        var vp = GetViewport();
+        Vector2 pos = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        vp.PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos }, true);
+        var hit = vp.GuiGetHoveredControl();
+        Check(hit == button || (hit != null && button.IsAncestorOf(hit)), $"{button.Text} covered by {hit?.GetPath()} at {pos}");
+        foreach (bool down in new[] { true, false })
+            vp.PushInput(new InputEventMouseButton { Position = pos, GlobalPosition = pos, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+        await Frames();
+    }
+
+    private DragPanel Panel => _game.UiLayer.GetChildren().OfType<DragPanel>().Single(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion());
+    private static Button[] Buttons(Node root) => root.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).ToArray();
+    private async Task OpenServers() => await Click(Buttons(_game.UiLayer.GetNode("StudioDesk")).Single(b => b.Text == Loc.Tr("desk.nav_server")));
+    private string Text => string.Join("\n", Panel.FindChildren("*", "Label", true, false).Cast<Label>().Select(l => l.Text));
+    private object Call(string name, params object[] args) => typeof(GameManager)
+        .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic, args.Select(a => a.GetType()).ToArray()).Invoke(_game, args);
+    private Button At(string name) => (Button)Panel.FindChild(name, true, false);
+    private async Task Reload(string slot)
+    {
+        _game.CloseAll(); Check((bool)Call("LoadGame", slot), "read slot");
+        Call("ClearHUD"); await Frames(); Call("BuildHUD"); await Frames();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            string lang = OS.GetCmdlineUserArgs().Single();
+            bool zh = lang == "zh";
+            GlobalSettings.Language = zh ? 0 : 1;
+            GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false;
+            GlobalSettings.AutoSaveEnabled = false; GlobalSettings.TutorialCompleted = true;
+            _game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            _game.Founder.HasCreated = true;
+            await Frames(1); GetTree().Root.AddChild(_game); await Frames();
+            _game.Paused = true; _game.GetNode<SoundManager>("SoundManager").StopBgm();
+            _game.CloseAll(); await Frames();
+            var host = Services.ServerManager; var dev = Services.GameDevManager; var cash = Services.ResourceManager;
+            var draft = new GameProject { Name = "Relay", Genre = GameGenre.SIM, Platform = Platform.PC,
+                Theme = GameTheme.Modern, Scale = 1, DevelopmentCost = 500000, SuggestedPrice = 40,
+                GameplayScore = 80, GraphicsScore = 80, AudioScore = 80, StabilityScore = 80,
+                NetworkScore = 80, StoryScore = 80, Phase = DevPhase.ReadyToRelease };
+            Check(!draft.OnlineServices && host.HasNoServer && host.TotalCapacity == 0 && host.GetLaunchSalesBonus(draft) == 0, "new studio and project defaults");
+            draft.OnlineServices = true;
+            Check(host.GetLaunchSalesBonus(draft) == 0, "opt-in without equipment");
+            cash.Money = 19999; await OpenServers();
+            Check(Text.Contains(zh ? "尚无服务器结算记录" : "No hosting receipt") && At("Tenants").Disabled, "initial state");
+            await Click(At("BuyServer")); Check(host.HasNoServer && cash.Money == 19999, "unaffordable purchase");
+            cash.Money = 100000; await Click(At("BuyServer"));
+            Check(host.CurrentTier == ServerTier.Basic && cash.Money == 80000 && !host.TakeTenants, "buy only equipment");
+            draft.OnlineServices = false;
+            Check(host.GetLaunchSalesBonus(draft) == 0, "offline launch with hardware");
+            draft.OnlineServices = true;
+            var existing = new GameProject { IsReleased = true, OnlineServices = true, Sales = 20000 };
+            dev.CompletedProjects.Add(existing);
+            Check(Mathf.IsEqualApprox(host.GetLaunchSalesBonus(draft), 0.056f), "launch bonus with 2000 free seats");
+            existing.Sales = 40000;
+            Check(host.GetLaunchSalesBonus(draft) == 0, "saturated server grants a launch bonus");
+            dev.CompletedProjects.Remove(existing);
+            float launch = host.GetLaunchSalesBonus(draft);
+            Check(Mathf.IsEqualApprox(launch, 0.14f), "Basic launch boost");
+            await Click(Buttons(Panel).Single(b => b.Text == "✕"));
+            dev.Projects.Add(draft); dev.TryApplyPlaytest(draft, PlaytestChoice.Keep);
+            var popup = new GameDevPopup(_game); popup.ShowProjectStatus(draft);
+            var release = Buttons(_game.UiLayer).Single(b => b.Text == Loc.Tr("proj.btn_release"));
+            Check(!release.Disabled, "release button disabled"); release.EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            Check(draft.IsReleased && draft.Sales > 0 && dev.CompletedProjects.Contains(draft) && draft.DevLog.Contains(Loc.TrF("dev.online_bonus", launch)), "player release did not receive launch boost");
+            int demand = draft.Sales * 15 / 100;
+            Check(host.CurrentDemand == demand && demand > 0, "real released title contributes units");
+            popup.Close(); _game.CloseAll();
+            const string live = "user://on.json", legacy = "user://legacy.json", billed = "user://billed.json";
+            Check((bool)Call("SaveGame", live), "write released slot");
+            var old = System.Text.Json.Nodes.JsonNode.Parse(FileAccess.GetFileAsString(live)).AsObject();
+            old.Remove("projectLinks");
+            old["server"] = new System.Text.Json.Nodes.JsonObject { ["Tier"] = 1 };
+            foreach (var key in new[] { "projects", "completed" }) foreach (var row in old[key].AsArray())
+            { row.AsObject().Remove("onlineServices"); row["continuation"]?.AsObject().Remove("OnlineServices"); }
+            using (var f = FileAccess.Open(legacy, FileAccess.ModeFlags.Write)) f.StoreString(old.ToJsonString());
+            await Reload(legacy);
+            Check(host.CurrentTier == ServerTier.Basic && host.CurrentDemand == 0 && !host.TakeTenants && host.LastReceipt == null, "legacy tier-only slot");
+            var free = new GameProject { Name = "Free trial", IsReleased = true, PriceModel = PriceModel.Free, Sales = 1000, MonthsOnMarket = 2 };
+            dev.CompletedProjects.Add(free);
+            await OpenServers();
+            Check(Text.Contains("Relay") && Text.Contains("Free trial") && Text.Contains(zh ? "付费" : "Paid") && Text.Contains(zh ? "免费" : "Free"), "paid and free products in player desk");
+            await Click(At("Game1")); Check(free.OnlineServices && host.CurrentDemand == 150, "onboard free game");
+            await Click(At("Game1")); Check(!free.OnlineServices && host.CurrentDemand == 0, "disable free game");
+            await Click(At("Tenants"));
+            Check(host.TakeTenants && Text.Contains($"¥{1400:N0}"), "idle rental forecast");
+            // Observe server-only cash in the actual calendar, independently from sales and other operating income.
+            float before = 0, income = 0, expense = 0, delta = 0, gross = 0, debits = 0;
+            ModMethodOverride.RegisterBefore("monthly_ServerMonthlyTick", _ => { before = cash.Money; income = cash.MonthlyIncome; expense = cash.MonthlyExpense; });
+            ModMethodOverride.RegisterAfter("monthly_ServerMonthlyTick", (_, _) => { delta = cash.Money-before; gross = cash.MonthlyIncome-income; debits = cash.MonthlyExpense-expense; });
+            Call("OnMonthEnd");
+            Check(delta == -1600 && gross == 1400 && debits == 3000 && host.LastReceipt.GameRevenue == 0, "idle rental actual ledger");
+            GD.Print($"SERVER CONTROL {lang} legacy paid title offline, demand 0, rent 1400, fee 3000, net {delta}");
+            await Reload(legacy); await OpenServers(); await Click(At("Game0")); await Click(At("Tenants"));
+            Check(host.CurrentDemand == demand && dev.CompletedProjects[0].OnlineServices && ReferenceEquals(dev.CompletedProjects[0], dev.Projects[0]), "legacy title activated through desk");
+            Check(Text.Contains($"{demand:N0}"), "visible real title demand");
+            var want = ServerData.Quote(ServerTier.Basic, demand, true);
+            Call("OnMonthEnd");
+            Check(Math.Abs(delta-want.Net) <= 1 && gross == want.Revenue && debits == want.Fee && host.LastReceipt.GameRevenue == want.GameRevenue && host.LastReceipt.TenantRevenue == want.TenantRevenue, "enabled title actual cash and receipt");
+            GD.Print($"SERVER RELEASE {lang} Relay sold {draft.Sales}, launch bonus {launch:P0}, demand {demand}, served {want.Served}, studio {want.GameRevenue}, tenant {want.TenantRevenue}, fee {debits}, net {delta}");
+            Check((bool)Call("SaveGame", billed), "write settled slot");
+            await Reload(billed); await OpenServers();
+            Check(host.TakeTenants && Text.Contains(zh ? "第 1 期实收" : "Close 1 actual") && Text.Contains($"¥{want.GameRevenue:N0}"), "actual receipt through normal UI after load");
+            float settled = cash.Money; host.MonthlyTick(); Check(cash.Money == settled, "settlement replayed after load");
+            cash.Money = 2999; _game.GameMonth++; host.MonthlyTick();
+            Check(host.LastReceipt.Paid == false && cash.Money == 2999, "insufficient cash must suspend service");
+            cash.Money = 3000; host.MonthlyTick(); Check(cash.Money == 3000, "unpaid close retried");
+            _game.GameMonth++; host.MonthlyTick(); Check(host.LastReceipt.Paid && cash.Money == want.Revenue, "recovery");
+            await Reload(legacy); Check(!host.TakeTenants && host.LastReceipt == null && host.CurrentDemand == 0, "cross-slot migration");
+            var late = dev.CompletedProjects[0]; late.OnlineServices = true; late.MonthsOnMarket = 14;
+            Check(ServerData.TitleDemand(late, 13) > 0, "older in-market game gets load");
+            late.MonthsOnMarket = late.SalesLifetimeMonths; Check(ServerData.TitleDemand(late, 13) == 0, "retired game still consumes capacity");
+            old.Remove("server"); using (var f = FileAccess.Open(legacy, FileAccess.ModeFlags.Write)) f.StoreString(old.ToJsonString());
+            await Reload(legacy); Check(host.HasNoServer && !host.TakeTenants && host.LastReceipt == null, "legacy without server inherited equipment");
+            _game.QueueFree(); await Frames(); await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            GD.Print($"SERVER PASS {lang} ({_checks} checks)"); GetTree().Quit();
+        }
+        catch (Exception error) { GD.PrintErr(error); GetTree().Quit(1); }
+    }
+}

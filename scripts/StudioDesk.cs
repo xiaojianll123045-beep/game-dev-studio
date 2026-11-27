@@ -232,6 +232,10 @@ public partial class GameManager
         }
     }
 
+    // Reserve the two bottom button rows before placing the ticker and notices.
+    private const float DeskToolsRowInset = 101;
+    private const float DeskNewsBottomInset = DeskToolsRowInset + 8;
+
     private void BuildDeskDock(Vector2 vp)
     {
         bool hasDlc = DlcManager.ActiveMinigames.Any(d => DlcManager.IsDlcEnabled(d.Id)) || DlcManager.ModMinigames.Count > 0;
@@ -248,10 +252,13 @@ public partial class GameManager
             if (w >= 89) { button.Icon = ResourceLoader.Load<Texture2D>($"res://assets/icons/{icons[i]}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
             button.TooltipText = Loc.Tr("hud." + keys[i]);
         }
-        float y = vp.Y - 101;
-        var wire = DeskPanel(_desk, 14, y, Math.Min(vp.X - 415, 515), 34, DeskPaper, 5);
+        float y = vp.Y - DeskToolsRowInset;
+        const float wireHeight = 34;
+        var wire = DeskPanel(_desk, 14, vp.Y - DeskNewsBottomInset - wireHeight, Math.Min(vp.X - 415, 515), wireHeight, DeskPaper, 5);
         DeskButton(wire, DeskText("wire"), () => { if (!IsUIPanelOpen) ShowNewsHistoryPanel(); }, 4, 4, 75, 26, new Color("e2e9df"), DeskTeal, 11);
         _newsTickerLabel = DeskLabel(wire, DeskText("no_news"), 12, DeskInk, 87, 3, wire.Size.X - 96, 28);
+        _newsTickerLabel.MouseFilter = Control.MouseFilterEnum.Pass; // Show detail on hover and pass clicks to the strip.
+        _newsTickerLabel.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         wire.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         wire.GuiInput += input => { if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } && !IsUIPanelOpen) ShowNewsHistoryPanel(); };
         var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);

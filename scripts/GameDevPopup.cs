@@ -44,6 +44,7 @@ public class GameDevPopup
     private Platform _selectedPlatform = Platform.PC;
     private MarketingStrategy _selectedMkt = MarketingStrategy.Normal;
     private float _selectedMonths = 12f;
+    private bool _onlineServices;
     private float _selectedBudget = 50000f;
     private float _selectedScale = 0.5f;            // 规模 0~1
     private string _projectName;
@@ -390,7 +391,7 @@ public class GameDevPopup
         var platOpt = new OptionButton();
         foreach (Platform p in System.Enum.GetValues<Platform>())
         {
-            bool canUse = p == Platform.PC || (p == Platform.Console && _techMgr.IsResearched("cross_v1")) || (p == Platform.All && _techMgr.IsResearched("cross_v2"));
+            bool canUse = _devMgr.PlatformAvailable(p);
             platOpt.AddItem(p.Name());
             if (!canUse) platOpt.SetItemDisabled(platOpt.ItemCount - 1, true);
         }
@@ -398,6 +399,13 @@ public class GameDevPopup
         platOpt.ItemSelected += (long i) => _selectedPlatform = (Platform)i;
         platRow.AddChild(platOpt);
         production.AddChild(platRow);
+        var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
+            TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _onlineServices };
+        online.AddThemeColorOverride("font_color", Theme.TextPrimary);
+        online.AddThemeColorOverride("font_focus_color", Theme.TextPrimary);
+        online.AddThemeColorOverride("font_hover_color", Theme.TextPrimary);
+        online.Toggled += enabled => _onlineServices = enabled;
+        production.AddChild(online);
 
         // 预计月份
         var monthsRow = new HBoxContainer();
@@ -645,13 +653,14 @@ public class GameDevPopup
                 _selectedScale, _selectedPrice, _selectedAdIntensity,
                 ipName: ipName, predScore: predScore, predSales: predSales,
                 budgetGraphics: sG, budgetAudio: sA, budgetGameplay: sP,
-                customPrice: _selectedPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _selectedDesign.Select(v => v / 100f).ToArray());
+                customPrice: _selectedPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _selectedDesign.Select(v => v / 100f).ToArray(), onlineServices: _onlineServices);
             if (proj != null)
             {
                 if (_canReuse && _reuseCheck != null && _reuseCheck.ButtonPressed)
                 {
                     _debtMgr.ApplyCodeReuse(proj);
                 }
+                _onlineServices = false;
                 _currentProj = proj;
                 RenderStep2_AssignTeam();
             }
@@ -808,6 +817,7 @@ public class GameDevPopup
         _content.AddChild(MakeLabel("══ " + Loc.Tr("dev.ro_basic") + " ══", 13, c));
         _content.AddChild(MakeLabel(Loc.TrF("dev.ro_engine", string.IsNullOrEmpty(proj.EngineName) ? Loc.Tr("dev.ro_none") : proj.EngineName), fs, v));
         _content.AddChild(MakeLabel(Loc.TrF("dev.ro_platform", proj.Platform.Name()), fs, v));
+        _content.AddChild(MakeLabel(Loc.Tr(proj.OnlineServices ? "dev.online_on" : "dev.online_off"), fs, v));
         _content.AddChild(MakeLabel(Loc.TrF("dev.ro_scale", proj.Scale * 100), fs, v));
         _content.AddChild(MakeLabel(Loc.TrF("dev.ro_progress", proj.DevProgress * 100), fs, v));
         float bSum = proj.BudgetGraphics + proj.BudgetAudio + proj.BudgetGameplay;

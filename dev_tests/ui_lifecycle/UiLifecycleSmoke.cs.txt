@@ -19,7 +19,120 @@ public partial class UiLifecycleSmoke : Node
         if (!ok) throw new InvalidOperationException(message);
     }
 
-    private void Escape() => GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+    private void KeyEvent(Key key, bool pressed = true, bool echo = false) =>
+        GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo });
+    private void Escape() { KeyEvent(Key.Escape); KeyEvent(Key.Escape, false); }
+
+    private async Task CheckMenuEscape(MenuManager menu)
+    {
+        // Seed one slot in the isolated fixture so the real Load and Rename buttons are available.
+        using (var file = FileAccess.Open(GlobalSettings.GetSlotPath(1), FileAccess.ModeFlags.Write)) file.StoreString("{}");
+        Press(ButtonWith(menu, Loc.Tr("menu.settings")));
+        await Frames(2);
+        var options = menu.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().First(b => b.IsVisibleInTree());
+        options.GrabFocus();
+        options.ShowPopup();
+        await Frames(2);
+        Check(options.GetPopup().Visible, "Settings dropdown did not open");
+        Escape();
+        await Frames(3);
+        Check(!options.GetPopup().Visible && options.IsVisibleInTree(), "Dropdown Esc reached the settings page");
+        Escape();
+        await Frames(2);
+        Press(ButtonWith(menu, Loc.Tr("menu.load_game")));
+        var rename = ButtonWith(menu, Loc.Tr("menu.rename"));
+        Press(rename);
+        await Frames(2);
+        var input = menu.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.IsVisibleInTree());
+        input.GrabFocus();
+        string saved = GlobalSettings.GetSaveSlotName(1);
+        input.Text = "Uncommitted name";
+        KeyEvent(Key.F9);
+        await Frames(2);
+        var log = menu.GetChildren().OfType<CanvasLayer>().Single(l => l.Layer == 128);
+        Escape();
+        Check(log.IsQueuedForDeletion() && GetViewport().GuiGetFocusOwner() == input, "Log did not return focus to Rename");
+        Escape();
+        KeyEvent(Key.Escape, echo: true);
+        await Frames(2);
+        Check(!IsInstanceValid(input) && rename.IsVisibleInTree() && GlobalSettings.GetSaveSlotName(1) == saved,
+            "Esc with text focus committed a rename or closed the load page");
+        Escape();
+        await Frames(2);
+        Check(!rename.IsVisibleInTree(), "Second Esc did not dismiss Load");
+    }
+
+    private async Task CheckGameEscape(GameManager gm)
+    {
+        bool PauseVisible() => gm.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Any(b => b.IsVisibleInTree() && b.Text == Loc.Tr("proj.resume_btn"));
+        var ui = gm.GetNode<UISystemEx>("UISystemEx");
+        ui.ShowEncyclopedia();
+        var search = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.IsVisibleInTree());
+        search.GrabFocus();
+        ui.ShowAchievementGallery();
+        var gallery = gm.UiLayer.GetChildren().OfType<CanvasLayer>().Single();
+        int choices = 0;
+        gm.ShowPopup("First info", "Information before a decision", Colors.Gray);
+        gm.ShowChoicePopup("Choose", "Choose one", "A!", "B!", () => choices++, () => choices++, Colors.Gray);
+        gm.ShowTriChoicePopup("Choose again", "Choose one", "1!", "2!", "3!", () => choices++, () => choices++, () => choices++, Colors.Gray);
+        gm.ShowPopup("Info", "Queued info", Colors.Gray);
+        Escape();
+        Check(gallery.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc skipped the higher achievement canvas");
+        await Frames(2);
+        Check(gm.IsAnyModalOpen, "Closing gallery unlocked the encyclopedia below it");
+        Escape();
+        Check(ButtonWith(gm, "B!").IsVisibleInTree(), "Esc on information did not advance the event queue");
+        Escape();
+        Check(choices == 0 && !PauseVisible() && search.IsVisibleInTree(), "Esc skipped a required choice");
+        Press(ButtonWith(gm, "B!"));
+        Escape();
+        Check(choices == 1 && ButtonWith(gm, "3!").IsVisibleInTree(), "Esc skipped a required three-way choice");
+        Press(ButtonWith(gm, "3!"));
+        Escape(); // Acknowledge the info page through the same queue as its OK button.
+        Escape(); // No frame between key presses: the queued page must already be excluded.
+        Check(choices == 2 && !search.IsVisibleInTree() && !gm.IsAnyModalOpen && !PauseVisible(), "Queue or cached modal lock stuck");
+        ui.ShowEncyclopedia();
+        search.GrabFocus();
+        Escape();
+        Check(!search.IsVisibleInTree() && !gm.IsAnyModalOpen, "Focused search swallowed Esc on reopening");
+
+        var raised = new DragPanel(); var newer = new Panel();
+        gm.PushPanel(raised); gm.PushPanel(newer);
+        gm.UiLayer.MoveChild(raised, -1);
+        Escape();
+        Check(raised.IsQueuedForDeletion() && !newer.IsQueuedForDeletion(), "Raised window closed the stack entry behind it");
+        Escape();
+        var required = new DragPanel { Protected = true };
+        gm.PushPanel(required);
+        gm.ShowPopup("Over protected", "Information", Colors.Gray);
+        Escape(); Escape();
+        Check(!required.IsQueuedForDeletion() && !PauseVisible(), "Esc skipped a protected panel");
+        required.Protected = false;
+        Escape();
+        CardUI.ToggleDrawer();
+        Escape();
+        Check(!PauseVisible(), "Drawer Esc opened pause");
+        Escape();
+        var settings = ButtonWith(gm, Loc.Tr("ui.settings"));
+        Press(settings);
+        Escape();
+        Check(settings.IsVisibleInTree(), "Settings Esc did not restore Pause");
+        Press(ButtonWith(gm, Loc.Tr("ui.save_game")));
+        var pen = ButtonWith(gm, "✎");
+        Press(pen);
+        var edit = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.IsVisibleInTree());
+        edit.GrabFocus(); edit.Text = "Uncommitted name";
+        Escape(); KeyEvent(Key.Escape, echo: true);
+        await Frames(2);
+        Check(!IsInstanceValid(edit) && pen.IsVisibleInTree() && GlobalSettings.GetSaveSlotName(1) != "Uncommitted name", "Game rename closed the slot sheet below the focused edit");
+        Escape();
+        await Frames(2);
+        Check(!IsInstanceValid(pen) && settings.IsVisibleInTree(), "Game slot sheet did not return to Pause");
+        Escape();
+        await Frames(2);
+        Check(!PauseVisible(), "Pause remained after closing its last child");
+    }
 
     private void Click(Button button)
     {
@@ -77,15 +190,21 @@ public partial class UiLifecycleSmoke : Node
                 Check(Loc.CurrentLang == expected && TranslationServer.GetLocale().StartsWith(expected == 0 ? "zh" : "en"),
                     "UI/engine locale mismatch");
             }
+            await CheckMenuEscape((MenuManager)GetTree().CurrentScene);
             Click(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(6);
             var gm = (GameManager)GetTree().CurrentScene;
             Check(steam == GetNode<SteamManager>("/root/SteamRuntime"), "Scene transition replaced Steam runtime");
-            Press(ButtonWith(gm, "▶ " + Loc.Tr("founder.start")));
+            var start = ButtonWith(gm, "▶ " + Loc.Tr("founder.start"));
+            Escape();
+            Check(gm.IsAnyModalOpen && start.IsVisibleInTree() && !gm.FindChildren("*", "Button", true, false).OfType<Button>()
+                .Any(b => b.Text == Loc.Tr("proj.resume_btn")), "Esc bypassed founder creation");
+            Press(start);
             gm.Paused = true;
             // Keep unrelated achievement announcements from covering the target controls.
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             await Frames(3);
+            await CheckGameEscape(gm);
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_btn")));
@@ -96,7 +215,7 @@ public partial class UiLifecycleSmoke : Node
             var early = await OpenReview(gm, "Early close");
             Check(early.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("dev.score_reveal")), "Score revealed immediately");
             var mask = gm.UiLayer.GetChildren().OfType<ColorRect>().Last();
-            Click(ButtonWith(early, Loc.Tr("ui.got_it")));
+            Escape();
             await Frames(300);
             Check(!IsInstanceValid(early) && !IsInstanceValid(mask), "Early close left the review on screen");
             Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
@@ -108,8 +227,8 @@ public partial class UiLifecycleSmoke : Node
             var oldDesk = gm.UiLayer.GetNode<Control>("StudioDesk");
             var rowsInProgress = MediaRows(partial);
             Check(rowsInProgress.First().Modulate.A > 0.99f && rowsInProgress.Last().Modulate.A == 0f, "Media rows did not stagger");
-            Escape(); // Pop the underlying project result, then open pause over the review.
-            Escape();
+            // Exercise loading while review animations are live. User Esc now closes the review first.
+            gm.Call("TogglePauseMenu");
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.load_game")));
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.load_btn")));
             // Simulate a redraw request already in flight when the old HUD is being replaced.

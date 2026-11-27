@@ -292,6 +292,7 @@ public partial class CrisisEventTree : Node
         // 过滤出可触发的事件
         var candidates = pool.Where(c =>
         {
+            if (!HostingAllows(c, proj)) return false;
             // 没有父事件 or 父事件已触发且在正确步数
             if (string.IsNullOrEmpty(c.ParentEventId))
             {
@@ -338,8 +339,13 @@ public partial class CrisisEventTree : Node
     private HashSet<string> _triggeredEvents = new();
     private List<(CrisisNode crisis, GameProject proj, int triggerMonth)> _pendingEvents = new();
 
+    private bool HostingAllows(CrisisNode crisis, GameProject proj) =>
+        crisis.ChainId != "server_crash" ||
+        (_devMgr.CompletedProjects.Contains(proj) && Services.ServerManager?.WouldOverload(proj) == true);
+
     private void TriggerEvent(CrisisNode crisis, GameProject proj, Team team)
     {
+        if (!HostingAllows(crisis, proj)) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeCrisisTrigger);
         _triggeredEvents.Add(crisis.Id);
         if (!string.IsNullOrEmpty(crisis.ChainId))
@@ -404,6 +410,7 @@ public partial class CrisisEventTree : Node
 
         // 关闭按钮
         var closeBtn = Theme.CreateButton(Loc.Tr("dlg.cancel"), () => panel.QueueFree());
+        UiEscape.Bind(panel, closeBtn);
         closeBtn.Position = new(20, y);
         closeBtn.Size = new(panel.Size.X - 40, 30);
         closeBtn.AddThemeFontSizeOverride("font_size", 11);
@@ -412,6 +419,7 @@ public partial class CrisisEventTree : Node
 
     private void ApplyCrisisChoice(CrisisNode crisis, int optionIdx, GameProject proj, Team team)
     {
+        if (!HostingAllows(crisis, proj)) return;
         var opt = crisis.Options[optionIdx];
         if (opt == null) return;
         var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");

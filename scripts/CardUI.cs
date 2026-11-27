@@ -179,6 +179,7 @@ public static class CardUI
         var cb = new Button { Text = Loc.Tr("card.close_drawer"), Position = new(10, cy), Size = new(cw - 20, 26), Flat = true };
         cb.AddThemeFontSizeOverride("font_size", 10); cb.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.3f));
         cb.Pressed += () => CloseDrawer();
+        UiEscape.Bind(_drawer, cb);
         content.AddChild(cb);
 
         _drawer.AddChild(content);
@@ -295,6 +296,7 @@ public static class CardUI
         cb.AddThemeFontSizeOverride("font_size", 11);
         cb.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.3f));
         cb.Pressed += () => { _selectedCard = null; popup.QueueFree(); };
+        UiEscape.Bind(popup, cb);
         popup.AddChild(cb);
     }
 
@@ -363,6 +365,7 @@ public static class CardUI
             _drawerOpen = false; _selectedCard = null; return;
         }
         var closing = _drawer;
+        closing.RemoveFromGroup(UiEscape.Pages);
         _drawer = null;
         var tween = closing.CreateTween();
         tween.SetEase(Tween.EaseType.In);

@@ -55,6 +55,7 @@ public class DevMenu
     private Platform _selPlatform = Platform.PC;
     private MarketingStrategy _selMkt = MarketingStrategy.Normal;
     private float _selMonths = 12f;
+    private bool _selOnlineServices;
     private float _selBudget = 50000f;
     private float _selScale = 0.5f;
     private PriceModel _selPrice = PriceModel.BuyToPlay;
@@ -80,6 +81,8 @@ public class DevMenu
         _empMgr = gm.GetNode<EmployeeManager>("EmployeeManager");
         _debtMgr = gm.GetNode<TechDebtManager>("TechDebtManager");
     }
+
+    internal bool OwnsPanel(Panel panel) => _panel == panel;
 
     public void Close()
     {
@@ -1012,13 +1015,20 @@ public class DevMenu
         var platOpt = new OptionButton();
         foreach (Platform p in Enum.GetValues<Platform>())
         {
-            bool canUse = p == Platform.PC || (p == Platform.Console && _techMgr.IsResearched("cross_v1")) || (p == Platform.All && _techMgr.IsResearched("cross_v2"));
+            bool canUse = _devMgr.PlatformAvailable(p);
             platOpt.AddItem(p.Name()); if (!canUse) platOpt.SetItemDisabled(platOpt.ItemCount - 1, true);
         }
         platOpt.Selected = (int)_selPlatform;
         platOpt.ItemSelected += (long i) => _selPlatform = (Platform)i;
         platRow.AddChild(platOpt);
         _content.AddChild(platRow);
+        var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
+            TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _selOnlineServices };
+        online.AddThemeColorOverride("font_color", Theme.TextPrimary);
+        online.AddThemeColorOverride("font_hover_color", Theme.TextPrimary);
+        online.AddThemeColorOverride("font_focus_color", Theme.TextPrimary);
+        online.Toggled += enabled => _selOnlineServices = enabled;
+        _content.AddChild(online);
 
         var mktRow = new HBoxContainer();
         mktRow.AddChild(MkL(Loc.Tr("dev.marketing") + ":", 14, Theme.TextPrimary));
@@ -1354,10 +1364,13 @@ public class DevMenu
             string projName = string.IsNullOrWhiteSpace(_customProjName)
                 ? Loc.TrF("devpop.proj_name", _selGenre!.Value.Name(), Guid.NewGuid().ToString()[..4])
                 : _customProjName;
-            var proj = _devMgr.CreateProject(false, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
-                philosophy: _selPhilosophy, customPrice: _selCustomPrice, designProfile: _selDesign.Select(v => v / 100f).ToArray(), selectedEngine: _selEngine);
+            var proj = _devMgr.CreateProject(true, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
+                philosophy: _selPhilosophy, customPrice: _selCustomPrice, designProfile: _selDesign.Select(v => v / 100f).ToArray(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);
+            if (proj == null && _selBudget > _res.Money)
+                _gm.ShowToast(Loc.Tr("dev.mkt_budget"), PlaytestText.Get("plan.broke", _selBudget, _selBudget - _res.Money), Theme.Danger);
             if (proj != null)
             {
+                _selOnlineServices = false;
                 proj.ReleaseEvidence.RandomTitle = string.IsNullOrWhiteSpace(_customProjName);
                 // 续作信息
                 if (_isSequel && _sequelBase != null)
@@ -1539,6 +1552,7 @@ public class DevMenu
 
         var closeBtn = new Button { Text = "✕", Position = new(pw - S(42), S(14)), Size = new(S(28), S(28)), Flat = true };
         closeBtn.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, closeBtn);
         dlg.AddChild(closeBtn);
 
         ly += S(34);
@@ -1948,7 +1962,7 @@ public class DevMenu
                     (type: PostReleaseType.SkinDLC, icon: "👗", label: "皮肤DLC", desc: "按粉丝量赚快钱"),
                     (type: PostReleaseType.Expansion, icon: "📚", label: "资料片", desc: "大型内容扩展(需65分)"),
                     (type: PostReleaseType.Remaster, icon: "✨", label: "重制版", desc: "全面升级画面/音效(需70分)"),
-                    (type: PostReleaseType.Port, icon: "🎮", label: "平台移植", desc: "登陆新平台再卖一波"),
+                    (type: PostReleaseType.Port, icon: "🎮", label: Loc.Tr("dev.port_label"), desc: Loc.Tr("dev.port_desc")),
                     (type: PostReleaseType.Sequel, icon: "🔗", label: "续作", desc: "IP传承·品牌加成(需70分+5万销)"),
                     (type: PostReleaseType.ModKit, icon: "🔓", label: "Mod工具包", desc: "社区创作·长尾衰减减半"),
                 };
@@ -1973,7 +1987,7 @@ public class DevMenu
                         PostReleaseType.SkinDLC => $"按粉丝×满意度赚收入",
                         PostReleaseType.Expansion => $"玩法+10/剧情+8",
                         PostReleaseType.Remaster => $"画面+18/音频+15",
-                        PostReleaseType.Port => $"降价30%上另一平台",
+                        PostReleaseType.Port => Loc.Tr("dev.port_effect"),
                         PostReleaseType.Sequel => $"品牌力{proj.BrandPower*15:F0}分加成",
                         PostReleaseType.ModKit => $"长尾衰减减半, 销售期+12月",
                         _ => ""
@@ -2005,7 +2019,7 @@ public class DevMenu
 
                     if (canCreate)
                     {
-                        var btn = MkBPos("立项开发", lx + cardW - Sf(100), cardH - Sf(24), Sf(92), Sf(20), 10);
+                        var btn = MkBPos(type == PostReleaseType.Port ? Loc.Tr("dev.port_start") : "立项开发", lx + cardW - Sf(100), cardH - Sf(24), Sf(92), Sf(20), 10);
                         var cp = proj; var ct = type;
                         btn.Pressed += () =>
                         {
@@ -2098,6 +2112,7 @@ public class DevMenu
 
         var cancelBtn = new Button { Text = "取消", Position = new(pw - S(58), ph - S(30)), Size = new(S(50), S(24)), Flat = true };
         cancelBtn.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, cancelBtn);
         dlg.AddChild(cancelBtn);
         _gm.UiLayer.AddChild(dlg);
     }
@@ -2282,6 +2297,7 @@ public class DevMenu
         dlg.AddChild(okBtn);
         var cancelBtn2 = new Button { Text = Loc.Tr("ui.cancel"), Position = new(pw - S(58), ly), Size = new(S(50), S(26)), Flat = true };
         cancelBtn2.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, cancelBtn2);
         dlg.AddChild(cancelBtn2);
 
         _gm.UiLayer.AddChild(dlg);
@@ -2539,7 +2555,8 @@ public class DevMenu
             row.AddChild(MkL($"{emp.Satisfaction:F0}%", 11, satColor));
 
             // 操作按钮
-            var trainBtn = MkB("培训¥3万", 90, 24, 10);
+            var trainBtn = MkB(Loc.Tr("menu.train"), 90, 24, 10);
+            trainBtn.Disabled = !emp.CanTrain(_gm.GameMonth);
             var e2 = emp;
             trainBtn.Pressed += () =>
             {
@@ -2645,6 +2662,7 @@ public class DevMenu
         // 培训按钮
         float btnY = ly;
         var trainBtn = new Button { Text = Loc.Tr("dev.team_train"), Position = new(S(14), btnY), Size = new(S(300), S(28)) };
+        trainBtn.Disabled = !emp.CanTrain(_gm.GameMonth);
         trainBtn.Flat = true;
         trainBtn.AddThemeFontSizeOverride("font_size", 12);
         trainBtn.AddThemeColorOverride("font_color", new Color(0.3f, 0.7f, 0.5f));
@@ -2668,6 +2686,7 @@ public class DevMenu
 
         var closeBtn = new Button { Text = "关闭", Position = new(pw - S(80), S(16)), Size = new(S(64), S(26)), Flat = true };
         closeBtn.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, closeBtn);
         dlg.AddChild(closeBtn);
 
         _gm.UiLayer.AddChild(dlg);

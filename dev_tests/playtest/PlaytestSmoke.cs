@@ -56,6 +56,9 @@ public partial class PlaytestSmoke : Node
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 var name = (LineEdit)panel.FindChild("ProjectName", true, false);
                 var budget = (LineEdit)panel.FindChild("MarketingBudget", true, false);
+                var online = (CheckBox)panel.FindChild("OnlineServices", true, false);
+                Check(!online.ButtonPressed, "network services should be opt-in");
+                online.ButtonPressed = lang == 1;
                 var create = ButtonNamed(Loc.Tr("dev.create_assign"));
                 var cards = panel.FindChild("PlanningColumns", true, false).GetChildren().OfType<PanelContainer>().ToArray();
                 Check(cards.Length == 2 && cards[0].Size.X > 400 && cards[1].GlobalPosition.X >= cards[0].GetGlobalRect().End.X,
@@ -79,7 +82,7 @@ public partial class PlaytestSmoke : Node
                 create.EmitSignal(BaseButton.SignalName.Pressed);
                 create.EmitSignal(BaseButton.SignalName.Pressed);
                 var project = dev.Projects.Last();
-                Check(dev.Projects.Count == count + 1 && project.Name == expectedName && res.Money == 5000 && project.MarketingBudget == 5000,
+                Check(dev.Projects.Count == count + 1 && project.Name == expectedName && res.Money == 5000 && project.MarketingBudget == 5000 && project.OnlineServices == (lang == 1),
                     "wizard title / single marketing charge");
                 ButtonNamed(Loc.Tr("dev.assign_dev")).EmitSignal(BaseButton.SignalName.Pressed);
                 var assigned = teams.Single(t => t.CurrentProject == project);
@@ -121,7 +124,8 @@ public partial class PlaytestSmoke : Node
                         overlay.FindChildren("*", "Button", true, false).OfType<Button>().First().EmitSignal(BaseButton.SignalName.Pressed);
                     }
                     panel.GetNode<Godot.Timer>("ProjectStatusRefresh").EmitSignal(Godot.Timer.SignalName.Timeout);
-                    Check(gm.GetNode<Panel>("StudioOverlay/Clock").GetChildren().OfType<Label>().Any(l => l.Text == Loc.TrF("date.year_month_fmt", 2024 + gm.GameYear, gm.MonthInYear)),
+                    int businessDay = gm.GameMonth * 30 + (int)(gm.MonthProgress * 30) + 1;
+                    Check(gm.GetNode<Panel>("StudioOverlay/Clock").GetChildren().OfType<Label>().Any(l => l.Text == $"第 {businessDay} 天"),
                         "monitor failed to refresh the date at month-end");
                 }
                 assigned.CurrentProject = null; assigned.Task = TeamTask.None;
@@ -193,6 +197,51 @@ public partial class PlaytestSmoke : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(dev.Projects.All(p => p.Playtest == null) && GameDevManager.NeedsPlaytestReview(dev.Projects[1]), "legacy slot inherited a choice");
             Check(teams.Last().CurrentProject == dev.Projects[0], "legacy team split from project list");
+            // Ship a full game and then its actual port in the same holiday window. Verify the
+            // cash ledger, previews and platform reservations through a real save/load round trip.
+            gm.GameMonth = 10;
+            var large = new GameProject { Name = "Launch balance", Genre = GameGenre.SIM, Platform = Platform.PC,
+                Theme = GameTheme.Modern, Scale = 1, DevelopmentCost = 500000, SuggestedPrice = 40,
+                GameplayScore = 80, GraphicsScore = 80, AudioScore = 80, StabilityScore = 80,
+                NetworkScore = 80, StoryScore = 80, Phase = DevPhase.ReadyToRelease };
+            large.FinalScore = 80;
+            float reach = GameDevManager.ProductionReach(large);
+            large.FinalScore = 30;
+            Check(reach > 1.5f && GameDevManager.ProductionReach(large) == 1f, "investment rewarded without regard to quality");
+            dev.Projects.Add(large);
+            dev.TryApplyPlaytest(large, PlaytestChoice.Keep);
+            dev.ReleaseGameDirect(large);
+            Check(large.IsReleased && large.Sales > 0 && Mathf.IsEqualApprox(large.Revenue, large.Sales * 40f * 0.18f * 0.70f),
+                "launch timing / actual unit count not reflected in original receipts");
+            var research = Services.TechManager.ResearchedTech;
+            research["cross_v1"] = research["cross_v2"] = false;
+            Check(dev.NextPortPlatform(large) == null, "port offered on original or locked platform");
+            research["cross_v1"] = true;
+            long quote = GameDevManager.GetPostReleaseCost(PostReleaseType.Port, large);
+            res.Money = quote - 1;
+            Check(dev.CreatePostReleaseContent(large, PostReleaseType.Port) == null && res.Money == quote - 1, "failed port billed");
+            res.Money = quote;
+            var port = dev.CreatePostReleaseContent(large, PostReleaseType.Port);
+            Check(port?.Platform == Platform.Console && res.Money == 0 && quote == 100000 && port.DevelopmentCost == quote,
+                "port failed to reserve a new platform at quoted price");
+            Check(dev.NextPortPlatform(large) == null && dev.CreatePostReleaseContent(large, PostReleaseType.Port) == null,
+                "duplicate in-flight port");
+            large.OnlineServices = true;
+            Load(JsonNode.Parse((string)build.Invoke(gm, null)).AsObject());
+            large = dev.CompletedProjects.Single(p => p.Name == "Launch balance");
+            port = dev.Projects.Single(p => p.BaseProject == large && p.PostRelease == PostReleaseType.Port);
+            Check(dev.NextPortPlatform(large) == null && port.DevelopmentCost == quote && large.OnlineServices && !port.OnlineServices, $"port reload next={dev.NextPortPlatform(large)}, cost={port.DevelopmentCost}/{quote}, online={large.OnlineServices}/{port.OnlineServices}, platform={large.Platform}/{port.Platform}");
+            port.Phase = DevPhase.ReadyToRelease;
+            dev.ReleaseGameDirect(port);
+            Check(port.IsReleased && port.Sales > 0 && port.Sales <= large.Sales * 0.55 &&
+                Mathf.IsEqualApprox(port.Revenue, port.Sales * port.SuggestedPrice * 0.18f * 0.65f), "port audience or sales ledger wrong");
+            Check(dev.NextPortPlatform(port) == null, "recursive port offered");
+            research = Services.TechManager.ResearchedTech;
+            research["cross_v2"] = true;
+            Check(dev.NextPortPlatform(large) == Platform.Mobile, "second distinct platform unavailable");
+            Check(GameDevManager.GetPostReleaseCost(PostReleaseType.Port, new GameProject { Scale = 1 }) > 0,
+                "legacy port with no cost history was free");
+            GD.Print($"RELEASE BALANCE PASS | original {large.Sales} units / {large.Revenue:F0} first-month net | port {port.Sales} units / {port.Revenue:F0} first-month net");
             GD.Print($"PLAYTEST PASS ({_checks} checks)");
             gm.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

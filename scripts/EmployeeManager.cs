@@ -161,8 +161,7 @@ public partial class EmployeeManager : Node
         float cost = GetHireCost(maxLevel);
 
         // ── 传奇遗产: 慕名而来的高等级员工成本减半 ──
-        var gm = GetNode<GameManager>("/root/GameManager");
-        if (gm?.HasLegendaryLegacy == true && maxLevel >= 3)
+        if (_gm.HasLegendaryLegacy && maxLevel >= 3)
             cost *= 0.5f;
 
         if (_res.SpendMoney(cost, "salary"))
@@ -261,6 +260,9 @@ public partial class EmployeeManager : Node
             if (activeTeams.Any(t => t.Members.Contains(emp))) continue;
             emp.Fatigue = Mathf.Max(0, emp.Fatigue - 5f);
         }
+        // Training leave ends for the entire payroll, including idle and unassigned staff.
+        foreach (var emp in Employees)
+            if (emp.TrainingLeaveMonths > 0) emp.TrainingLeaveMonths--;
         ModAPI.FireHooks(ModAPI.GameHook.AfterMonthlyExpSettle);
     }
 

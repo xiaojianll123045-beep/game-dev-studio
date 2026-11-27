@@ -8,6 +8,7 @@ using Godot;
 /// </summary>
 public class CorporateActions
 {
+    internal const int PriceWarReleases = 3, PriceWarCutPercent = 20;
     private CompetitorAI _compAI;
     private GameManager _gm;
 
@@ -74,17 +75,29 @@ public class CorporateActions
         return Math.Clamp(baseRate, 0.05f, 0.95f);
     }
 
-    /// <summary>执行商战行动</summary>
-    public bool Execute(ActionType type, AIStudio target)
-    {
-        int cd = GetCooldownRemaining(type);
-        if (cd > 0) return false;
-        int cost = GetCost(type);
-        if (!Services.ResourceManager.SpendMoney(cost, $"corp_action_{type}")) return false;
+    internal int FailureLiability(ActionType type) => type is ActionType.Lawsuit or ActionType.ExclusiveDeal ? GetCost(type) / 2 : 0;
 
-        var rng = new Random();
-        float rate = GetBaseSuccessRate(type, target);
-        bool success = rng.NextDouble() < rate;
+    internal string BlockReason(ActionType type, AIStudio target)
+    {
+        if (!Enum.IsDefined(type) || target == null || target.IsAcquired || _compAI == null || !_compAI.Studios.Contains(target))
+            return Loc.Tr("corp.unavailable");
+        int cooldown = GetCooldownRemaining(type);
+        if (cooldown > 0) return Loc.TrF("ui.cd_months", cooldown);
+        if (type == ActionType.PriceWar && target.PriceWarReleasesLeft > 0)
+            return Loc.TrF("corp.pricewar_active", target.PriceWarReleasesLeft, PriceWarCutPercent);
+        if (type == ActionType.IPDispute && target.Releases.Count == 0) return Loc.Tr("corp.no_release");
+        int required = GetCost(type) + FailureLiability(type);
+        return _gm.ResMgr.Money < required ? Loc.TrF("ui.need_money", required) : null;
+    }
+
+    public bool Execute(ActionType type, AIStudio target) => Execute(type, target, Random.Shared);
+
+    internal bool Execute(ActionType type, AIStudio target, Random rng)
+    {
+        if (BlockReason(type, target) != null) return false;
+        bool success = rng.NextDouble() < GetBaseSuccessRate(type, target);
+        int payment = GetCost(type) + (success ? 0 : FailureLiability(type));
+        if (!_gm.ResMgr.SpendMoney(payment, $"corp_action_{type}")) return false;
 
         Cooldowns[type] = _gm.GameMonth;
         string log;
@@ -135,8 +148,6 @@ public class CorporateActions
                 }
                 else
                 {
-                    var res = Services.ResourceManager;
-                    res.SpendMoney(cost / 2, "lawsuit_lost");
                     log = Loc.TrF("corp.sue_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
@@ -148,6 +159,7 @@ public class CorporateActions
                     // 吞并：消灭对手，获得其市场份额
                     var devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
                     if (devMgr != null) devMgr.PublisherReputation = Math.Min(1f, devMgr.PublisherReputation + 0.1f);
+                    _compAI.UpcomingReleases.RemoveAll(r => r.studio == target);
                     _compAI.Studios.Remove(target);
                     log = Loc.TrF("corp.takeover_ok", target.Name);
                     color = new Color(1f, 0.85f, 0.1f);
@@ -162,9 +174,9 @@ public class CorporateActions
             case ActionType.PriceWar:
                 if (success)
                 {
-                    // 发起价格战：目标未来3款游戏销量-20%，我方+10%
+                    target.PriceWarReleasesLeft = PriceWarReleases;
                     target.Reputation = Math.Max(0, target.Reputation - 12);
-                    log = Loc.TrF("corp.pricewar_ok", target.Name);
+                    log = Loc.TrF("corp.pricewar_ok", target.Name, PriceWarReleases, PriceWarCutPercent);
                     color = new Color(0.3f, 0.8f, 0.3f);
                 }
                 else
@@ -179,7 +191,6 @@ public class CorporateActions
             case ActionType.ExclusiveDeal:
                 if (success)
                 {
-                    // 签下独占协议：目标少一个平台可选，我方多一个
                     target.EmployeeCount = Math.Max(1, target.EmployeeCount - 1);
                     target.Reputation = Math.Max(0, target.Reputation - 10);
                     var edm = _gm.GetNode<GameDevManager>("GameDevManager");
@@ -189,8 +200,6 @@ public class CorporateActions
                 }
                 else
                 {
-                    var res = Services.ResourceManager;
-                    res.SpendMoney(cost / 2, "exclusive_failed");
                     log = Loc.TrF("corp.exclusive_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }

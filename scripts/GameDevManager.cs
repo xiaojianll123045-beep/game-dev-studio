@@ -33,6 +33,7 @@ public partial class GameProject
 
     // ── 项目规模/付费 ──
     public float Scale { get; set; } = 0.5f;
+    public bool OnlineServices { get; set; }
     public PriceModel PriceModel { get; set; } = PriceModel.BuyToPlay;
     public float AdIntensity { get; set; }
     public float SuggestedPrice { get; set; }
@@ -884,7 +885,7 @@ public partial class GameDevManager : Node
         float predScore = 0, int predSales = 0, SequelStrategy sequelStrat = SequelStrategy.Cautious,
         DesignPhilosophy philosophy = DesignPhilosophy.Balanced,
         float budgetGraphics = 0.33f, float budgetAudio = 0.33f, float budgetGameplay = 0.34f,
-        float customPrice = -1f, float[] designProfile = null, GameEngine selectedEngine = null)
+        float customPrice = -1f, float[] designProfile = null, GameEngine selectedEngine = null, bool onlineServices = false)
     {
         ModAPI.FireHooks(ModAPI.GameHook.BeforeProjectCreate);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeProjectCreate)) return null;
@@ -905,6 +906,7 @@ public partial class GameDevManager : Node
             EstimatedMonths = estimatedMonths,
             Marketing = marketing,
             MarketingBudget = marketingBudget,
+            OnlineServices = onlineServices,
             Scale = scale,
             PriceModel = priceModel,
             AdIntensity = adIntensity,
@@ -1140,9 +1142,11 @@ public partial class GameDevManager : Node
             return;
         }
         if (proj == null || proj.Phase != DevPhase.Developing) return;
-        if (team.Members.Count == 0) return; // 空团队不产生开发进度
+        if (!team.Members.Any(e => e.TrainingLeaveMonths <= 0)) return;
 
         proj.RecordDevelopmentTeam(team);
+        // Payroll is paid by EmployeeManager. Attribute this team's work without charging it twice.
+        proj.DevelopmentCost += (long)Math.Round(team.Members.Sum(member => Math.Max(0, member.Salary)));
 
         // 计算开发效率
         float speed = CalculateDevSpeed(team, proj) * speedFactor;
@@ -1286,7 +1290,7 @@ public partial class GameDevManager : Node
         foreach (var m in team.Members)
         {
             // 外出培训当月不参与开发
-            if (m.TrainingLeaveMonths > 0) { m.TrainingLeaveMonths--; continue; }
+            if (m.TrainingLeaveMonths > 0) continue;
             float traitEff = m.GetTraitEfficiencyMod();
             float p = m.GetEfficiency(SkillType.Program) * scaleMul * bonusMul * teamMul * 0.8f * traitEff;
             float a = m.GetEfficiency(SkillType.Art) * scaleMul * bonusMul * teamMul * 0.8f * traitEff;
@@ -1636,9 +1640,6 @@ public partial class GameDevManager : Node
         }
         TrustHistory.Add(PlayerTrust);
 
-        // 信任度影响首周销量
-        float trustMultiplier = 0.3f + (PlayerTrust / 100f) * 0.7f;
-        proj.Sales = (int)(proj.Sales * trustMultiplier);
     }
 
     public void ReleaseGame(Team team) => ReleaseGameProject(team?.CurrentProject, team);
@@ -1930,7 +1931,10 @@ public partial class GameDevManager : Node
         float baseSalesPerScore = BalanceModDB.Get("sales.base_per_score", 350f);
         float baseSales = baseSalesConst + proj.FinalScore * baseSalesPerScore;
         baseSales *= proj.Platform.SalesBase();
-        baseSales *= (0.5f + proj.Scale * 1.5f);
+        baseSales *= 0.5f + proj.Scale * 1.5f;
+        float productionReach = ProductionReach(proj);
+        baseSales *= productionReach;
+        if (productionReach > 1.01f) proj.DevLog.Add(Loc.TrF("dev.production_reach", productionReach - 1));
         baseSales *= scoreMultiplier;
 
         // ── 宣发期待值对销量的加成 ──
@@ -1944,9 +1948,9 @@ public partial class GameDevManager : Node
 
         // 营销预算收益递减（超过15万边际效益下降）
         float marketingRatio = proj.MarketingBudget / 200000f;
-        float marketingBonus = marketingRatio < 0.5f ? 1f + marketingRatio
-            : marketingRatio < 1.5f ? 1.25f + (marketingRatio - 0.5f) * 0.3f
-            : 1.55f + (marketingRatio - 1.5f) * 0.1f;
+        float marketingBonus = 1 + Mathf.Min(marketingRatio, 0.5f)
+            + 0.3f * Mathf.Clamp(marketingRatio - 0.5f, 0, 1)
+            + 0.1f * Mathf.Max(0, marketingRatio - 1.5f);
         baseSales *= marketingBonus;
 
         // 技术债务惩罚：高债务直接扣销量（口碑差）
@@ -1997,10 +2001,9 @@ public partial class GameDevManager : Node
             }
         }
 
-        // 8. 黄金窗口（暑期/圣诞+15%~25%）
-        int month = _gm.GameMonth % 12;
-        if ((month >= 6 && month <= 8) || month >= 11)
-            baseSales *= 1.25f;
+        // Price the release window once, before the title itself is listed as competition.
+        var calendar = _gm.GetNodeOrNull<ReleaseCalendar>("ReleaseCalendar");
+        baseSales *= calendar?.CalculateFinalMultiplier(_gm.GameMonth, proj.Genre) ?? 1f;
 
         // ══════ 粉丝效应（最外层乘数，不受其他系数稀释）══════
         var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
@@ -2067,24 +2070,41 @@ public partial class GameDevManager : Node
         // Apply the playtest audience response before both paid and free revenue are calculated.
         if (proj.Playtest is { } playtest) baseSales *= PlaytestDemand(playtest.Choice);
 
+        int noveltyFanBoost = proj.PostRelease == PostReleaseType.Port ? 0 : GetNoveltyFanBoost(proj.Genre, proj.Theme);
+        if (noveltyFanBoost > 0)
+        {
+            baseSales += noveltyFanBoost / 2;
+            proj.DevLog.Add(Loc.TrF("dev.novelty_fans", noveltyFanBoost));
+        }
+        if (proj.DelayCount > 0 || proj.ExpectedScore > 0)
+        {
+            UpdateTrustAfterRelease(proj, proj.FinalScore);
+            baseSales *= 0.3f + PlayerTrust / 100f * 0.7f;
+        }
+
+        float hostingBonus = Services.ServerManager?.GetLaunchSalesBonus(proj) ?? 0f;
+        baseSales *= 1f + hostingBonus;
+        if (hostingBonus > 0) proj.DevLog.Add(Loc.TrF("dev.online_bonus", hostingBonus));
+
         // 10. 免费游戏调整
         if (proj.PriceModel == PriceModel.Free)
         {
             float adjAd = Mathf.Max(0.2f, proj.AdIntensity);
             baseSales *= 2.5f * (1 - adjAd * 0.4f);
-            proj.Sales = (int)baseSales;
-            proj.Revenue = proj.Sales * Mathf.Lerp(0.3f, 3f, adjAd);
-            proj.TotalLifetimeSales = proj.Revenue; // 免费游戏用广告收入作为终身总入账
         }
-        else
+        proj.Sales = (int)Math.Clamp((double)baseSales, 0, int.MaxValue);
+        _gm.CheckFanPetitionReward(proj);
+        if (proj.PostRelease == PostReleaseType.Port)
         {
-            proj.Sales = (int)baseSales;
-            proj.TotalLifetimeSales = proj.Sales * proj.SuggestedPrice;
-            proj.Revenue = 0; // 改为每月入账
+            proj.Sales = PortUnits(proj, proj.Sales);
+            proj.DevLog.Add(Loc.TrF("dev.port_units", proj.Platform.Name(), proj.Sales));
         }
+        float unitValue = proj.PriceModel == PriceModel.Free
+            ? Mathf.Lerp(0.3f, 3f, Mathf.Max(0.2f, proj.AdIntensity)) : proj.SuggestedPrice;
+        proj.TotalLifetimeSales = proj.Sales * unitValue;
 
         // 首次发布当月的销售（~18%的终身销量在首月）
-        float firstMonthRevenue = proj.PriceModel == PriceModel.Free ? proj.TotalLifetimeSales : proj.TotalLifetimeSales * 0.18f;
+        float firstMonthRevenue = proj.TotalLifetimeSales * 0.18f;
 
         // ── 平台抽成（Steam 30%/主机35%/手机40%/全平台45%）──
         float platformCut = proj.Platform switch
@@ -2124,9 +2144,6 @@ public partial class GameDevManager : Node
         MonthlyRevenueLog.Add((_gm.GameMonth, proj.Name, (long)proj.Revenue));
         TotalRevenue += (long)proj.Revenue;
 
-        // ══════════ 粉丝请愿检查 ══════════
-        _gm.CheckFanPetitionReward(proj);
-
 
         // 12. 续作满意度检查
         if (proj.PredecessorScore > 0)
@@ -2164,24 +2181,12 @@ public partial class GameDevManager : Node
                 emp.HighScoreProjects++;
         }
 
-        // ── 蓝海开拓者粉丝暴增 ──
-        int noveltyFanBoost = GetNoveltyFanBoost(proj.Genre, proj.Theme);
-        if (noveltyFanBoost > 0)
-        {
-            if (fanMgr != null) fanMgr.CasualFans += noveltyFanBoost;
-            proj.Sales += noveltyFanBoost / 2;
-            proj.DevLog.Add(Loc.TrF("dev.novelty_fans", noveltyFanBoost));
-        }
+        if (fanMgr != null) fanMgr.CasualFans += noveltyFanBoost;
 
         CompletedProjects.Add(proj);
 
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("game_released");
         ModAPI.FireHooks(ModAPI.GameHook.AfterGameRelease);
-
-        // 更新信任度
-        if (proj.DelayCount > 0 || proj.ExpectedScore > 0) {
-            UpdateTrustAfterRelease(proj, proj.FinalScore);
-        }
 
         // ── 新系统联动 ──
         var gm = _gm;
@@ -2193,9 +2198,6 @@ public partial class GameDevManager : Node
         brand?.OnGameReleased(proj);
         var liveops = gm?.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem");
         liveops?.InitGameMetrics(proj);
-        // 注册档期
-        var cal = gm?.GetNodeOrNull<ReleaseCalendar>("ReleaseCalendar");
-        cal?.RegisterCompetitorSlot(gm.GameMonth, gm.ResMgr?.ToString() ?? "player", proj.Name, proj.FinalScore);
 
         // 应用DNA加成到评分
         if (dna != null)
@@ -2207,13 +2209,6 @@ public partial class GameDevManager : Node
         // 品牌一致性惩罚
         if (brand != null)
             proj.FinalScore = Mathf.Clamp(proj.FinalScore * (1 + brand.GetCoherencePenalty(proj)), 0, 100);
-        // 档期倍率
-        if (cal != null)
-        {
-            float slotMult = cal.CalculateFinalMultiplier(gm.GameMonth, proj.Genre);
-            proj.Sales = (int)(proj.Sales * slotMult);
-        }
-
         proj.PublishedReviewScore = proj.ReleaseReviewScore;
         ShowReviewPage(proj, selfCompMsg);
         Services.AchievementManager.OnGameReleased(proj);
@@ -2342,6 +2337,7 @@ public partial class GameDevManager : Node
         var closeBtn = new Button { Text = Loc.Tr("ui.got_it"), Position = new((pw - S(120)) / 2, ph - S(44)), Size = new(S(120), S(36)), Modulate = new Color(1, 1, 1, 0) };
         closeBtn.AddThemeFontSizeOverride("font_size", 15);
         closeBtn.Pressed += overlay.QueueFree;
+        UiEscape.Bind(overlay, closeBtn);
         panel.AddChild(closeBtn);
 
         closeBtn.CreateTween().TweenProperty(closeBtn, "modulate:a", 1f, 0.3f).SetDelay(4.5f);
@@ -2375,7 +2371,7 @@ public partial class GameDevManager : Node
                 denom += 1f / Mathf.Pow(i, exponent);
             float share = (1f / Mathf.Pow(idx, exponent)) / denom * 0.82f;
 
-            float thisMonth = proj.TotalLifetimeSales * share + 50; // 保底50
+            float thisMonth = proj.TotalLifetimeSales * share;
 
             // 轻度随机波动（±30%），模拟淡旺季
             float rngFactor = 0.7f + (float)Random.Shared.NextDouble() * 0.6f;
@@ -2443,6 +2439,48 @@ public partial class GameDevManager : Node
 
     // ══════════════════ 后续内容系统（8种类型）══════════════════
 
+    // Bigger productions reach a wider audience when their reviews justify it. A paid team
+    // expands that reach with diminishing returns. Small projects keep their existing curve.
+    internal static float ProductionReach(GameProject project)
+    {
+        if (!AchievementManager.IsTitle(project)) return 1f;
+        float scope = Mathf.Clamp((project.Scale - 0.4f) / 0.6f, 0, 1);
+        float quality = Mathf.Clamp((project.FinalScore - 35f) / 50f, 0, 1);
+        float cost = Math.Max(0L, project.DevelopmentCost);
+        return 1f + scope * quality * (0.45f + 0.55f * cost / (cost + 200000f));
+    }
+
+    // A port sells into the as-yet unserved part of its original audience, even with
+    // a large fanbase, a free price or a holiday release. Keep orphaned legacy projects playable.
+    internal static int PortUnits(GameProject port, int demand)
+    {
+        int incremental = (int)(Math.Max(0, demand) * 0.65);
+        if (port.BaseProject == null) return incremental;
+        float quality = Mathf.Clamp(port.FinalScore / 100f, 0, 1);
+        float share = 0.25f + 0.20f * quality + 0.10f * Mathf.Clamp(port.Platform.SalesBase() - 1, 0, 1);
+        return Math.Min(incremental, (int)(Math.Max(0, port.BaseProject.Sales) * (double)share));
+    }
+
+    internal bool PlatformAvailable(Platform platform) => platform switch
+    {
+        Platform.PC => true,
+        Platform.Console => _techMgr.IsResearched("cross_v1") || _techMgr.IsResearched("cross_v2"),
+        Platform.Mobile or Platform.All => _techMgr.IsResearched("cross_v2"),
+        _ => false
+    };
+
+    internal Platform? NextPortPlatform(GameProject source)
+    {
+        if (!AchievementManager.IsReleasedTitle(source) || source.Platform == Platform.All) return null;
+        foreach (var platform in new[] { Platform.PC, Platform.Console, Platform.Mobile })
+        {
+            if (platform != source.Platform && PlatformAvailable(platform) && !Projects.Any(p =>
+                p.PostRelease == PostReleaseType.Port && p.BaseProject == source && p.Platform == platform))
+                return platform;
+        }
+        return null;
+    }
+
     /// <summary>获取后续内容类型的成本系数</summary>
     public static float GetPostReleaseCostFactor(PostReleaseType type) => type switch
     {
@@ -2475,13 +2513,17 @@ public partial class GameDevManager : Node
     public static long GetPostReleaseCost(PostReleaseType type, GameProject baseProj) => type switch
     {
         PostReleaseType.ModKit => 50000,
+        PostReleaseType.Port => Math.Max(12000L + (long)(24000 * Mathf.Clamp(baseProj.Scale, 0f, 1f)),
+            (long)(baseProj.DevelopmentCost * GetPostReleaseCostFactor(type))),
         _ => (long)(baseProj.DevelopmentCost * GetPostReleaseCostFactor(type))
     };
 
     /// <summary>为已发售游戏创建后续内容项目（8种类型）</summary>
     public GameProject CreatePostReleaseContent(GameProject baseProj, PostReleaseType type, PostReleaseStrategy strategy = PostReleaseStrategy.Balanced)
     {
-        if (!baseProj.IsReleased) return null;
+        if (baseProj?.IsReleased != true) return null;
+        var target = type == PostReleaseType.Port ? NextPortPlatform(baseProj) : null;
+        if (type == PostReleaseType.Port && !target.HasValue) return null;
 
         long cost = GetPostReleaseCost(type, baseProj);
         if (cost > 0 && !_res.SpendMoney(cost, "post_release"))
@@ -2502,7 +2544,7 @@ public partial class GameDevManager : Node
             PostReleaseType.SkinDLC => "皮肤包",
             PostReleaseType.Expansion => "资料片",
             PostReleaseType.Remaster => "重制版",
-            PostReleaseType.Port => "移植版",
+            PostReleaseType.Port => Loc.TrF("dev.port_suffix", target.Value.Name()),
             PostReleaseType.Sequel => "续作",
             PostReleaseType.ModKit => "Mod工具包",
             _ => "后续内容"
@@ -2527,7 +2569,8 @@ public partial class GameDevManager : Node
             Name = $"《{baseProj.Name}》{nameSuffix}",
             Genre = baseProj.Genre,
             Theme = baseProj.Theme,
-            Platform = baseProj.Platform,
+            Platform = target ?? baseProj.Platform,
+            DevelopmentCost = cost,
             Phase = DevPhase.Planning,
             Scale = scaleBase,
             EstimatedMonths = months,
@@ -2779,7 +2822,8 @@ public partial class GameDevManager : Node
             PostReleaseType.SkinDLC => baseProj.FinalScore >= 50 ? "✓ 可用" : $"需评分≥50（当前{baseProj.FinalScore:F0}）",
             PostReleaseType.Expansion => baseProj.FinalScore >= 65 ? "✓ 可用" : $"需原游戏评分≥65（当前{baseProj.FinalScore:F0}）",
             PostReleaseType.Remaster => baseProj.FinalScore >= 70 ? "✓ 可用" : $"需原游戏评分≥70（当前{baseProj.FinalScore:F0}）",
-            PostReleaseType.Port => "✓ 可用（需拥有目标平台授权）",
+            PostReleaseType.Port => Services.GameDevManager?.NextPortPlatform(baseProj) is { } target
+                ? Loc.TrF("dev.port_target", target.Name()) : Loc.Tr("dev.port_unavailable"),
             PostReleaseType.Sequel => baseProj.FinalScore >= 70 && baseProj.Sales >= 50000
                 ? "✓ 可用" : $"需评分≥70且销量≥5万（当前{baseProj.FinalScore:F0}分/{baseProj.Sales:N0}套）",
             PostReleaseType.ModKit => "✓ 可用（固定费用¥50,000）",
@@ -2798,7 +2842,7 @@ public partial class GameDevManager : Node
             PostReleaseType.SkinDLC => baseProj.FinalScore >= 50,
             PostReleaseType.Expansion => baseProj.FinalScore >= 65,
             PostReleaseType.Remaster => baseProj.FinalScore >= 70,
-            PostReleaseType.Port => true,
+            PostReleaseType.Port => Services.GameDevManager?.NextPortPlatform(baseProj) != null,
             PostReleaseType.Sequel => baseProj.FinalScore >= 70 && baseProj.Sales >= 50000,
             PostReleaseType.ModKit => true,
             _ => false

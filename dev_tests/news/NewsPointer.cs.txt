@@ -1,0 +1,124 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+public partial class NewsPointer : Node
+{
+    private GameManager game;
+    private Control Desk => game.UiLayer.GetNode<Control>("StudioDesk");
+    private Panel Notice => game.GetNode("StudioOverlay").GetChildren().OfType<Panel>()
+        .SingleOrDefault(panel => panel.Visible && panel.HasNode("Dismiss"));
+    private async Task Frames(int count = 3)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+    private static void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+    }
+    private static Rect2 Bounds(Control control) => control.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, control.Size);
+    private Vector2 Aim(Control control)
+    {
+        var window = GetWindow();
+        var point = (window.GetFinalTransform() * Bounds(control).GetCenter()).Round();
+        Check(new Rect2(Vector2.Zero, window.Size).HasPoint(point), $"Target {control.GetPath()} outside {window.Size} at {point}");
+        window.PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point });
+        var hit = window.GuiGetHoveredControl();
+        Check(hit == control, $"{window.Size} {control.GetPath()} at {point} hit {hit?.GetPath()}");
+        return point;
+    }
+    private async Task Click(Control control, MouseButton button = MouseButton.Left)
+    {
+        var point = Aim(control);
+        foreach (bool down in new[] { true, false })
+            GetWindow().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point,
+                ButtonIndex = button, Pressed = down, ButtonMask = !down ? 0 : button == MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right });
+        await Frames();
+    }
+    private DragPanel History => game.UiLayer.GetChildren().OfType<DragPanel>().LastOrDefault(panel => !panel.IsQueuedForDeletion());
+    private async Task CheckHistory(Control opener)
+    {
+        await Click(opener);
+        var history = History;
+        Check(history != null && history.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains("Fixture headline")), "Expected visible news history");
+        await Click(history.GetChildren().OfType<Button>().Single(b => b.Text == "✕"));
+        Check(History == null, "History did not close");
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(Path.GetFileName(OS.GetUserDataDir()).StartsWith("news-pointer-"), "Expected isolated fixture");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await Frames(1);
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            await Frames();
+            game.CloseAll();
+            await Frames();
+            while (Notice != null) await Click(Notice.GetNode<Button>("Dismiss"));
+
+            var feed = game.GetNode<CompetitorAI>("CompetitorAI");
+            feed.NewsFeed.Clear();
+            feed.PushNews("*", "Fixture headline A", "Fixture detail A", Colors.Black);
+            feed.PushNews("*", "Fixture headline B", "Fixture detail B", Colors.Black);
+            var wireButton = Desk.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("desk.wire"));
+            var wire = (Panel)wireButton.GetParent();
+            var headline = wire.GetChildren().OfType<Label>().Single();
+            game.Paused = false;
+            await Frames(365);
+            Check(headline.Text == "Fixture headline B" && headline.TooltipText == "Fixture detail B", "First ticker item");
+            await Frames(360);
+            game.Paused = true;
+            Check(headline.Text == "Fixture headline A" && headline.TooltipText == "Fixture detail A", "Ticker rotation and detail");
+            while (Notice != null) await Click(Notice.GetNode<Button>("Dismiss"));
+            game.ShowToast("First notice", string.Join("\n", Enumerable.Repeat("Long notice text", 25)), Colors.Black);
+            game.ShowToast("Second notice", "short", Colors.Black);
+            await Frames(20);
+            var first = Notice;
+            var tools = Desk.GetChildren().OfType<Button>().ToArray();
+            var dock = Desk.GetChildren().OfType<Panel>().Single(panel => panel.GetChildren().OfType<Button>().Count() >= 10);
+            var buttons = tools.Concat(dock.GetChildren().OfType<Button>()).ToArray();
+            Check(tools.Length == 4, "Expected all four shortcuts");
+            var sizes = OS.GetCmdlineUserArgs().Contains("window") ? new[] { new Vector2I(800, 600), new Vector2I(1280, 720) } : GlobalSettings.Resolutions;
+            foreach (var size in sizes)
+            {
+                GetWindow().Size = size;
+                await Frames();
+                Check(GetWindow().Size == size, $"Requested {size}, got {GetWindow().Size}");
+                foreach (var button in buttons)
+                {
+                    Aim(button);
+                    Check(Bounds(first).End.Y < Bounds(button).Position.Y && Bounds(wire).End.Y < Bounds(button).Position.Y,
+                        $"Overlapping button {button.Text} at {size}");
+                }
+                Check(!Bounds(first).Intersects(Bounds(wire)), "Notification covers ticker");
+                await CheckHistory(headline);
+                await CheckHistory(wireButton);
+                // Open the guide via a formerly covered shortcut while the same notice is still up.
+                await Click(tools.Single(b => b.Text == Loc.Tr("desk.guide")));
+                Check(game.IsAnyModalOpen && Notice == first, "Guide failed to open with notice present");
+                var closeGuide = game.UiLayer.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == "✕");
+                await Click(closeGuide);
+                Check(!game.IsAnyModalOpen, "Guide did not close");
+                GD.Print($"NEWS {size.X}x{size.Y} | {buttons.Length} button hits | history and guide opened");
+            }
+            await Click(first.GetNode<Button>("Dismiss"), MouseButton.Right);
+            Check(Notice == first, "Right click dismissed notice");
+            await Click(first.GetNode<Button>("Dismiss"));
+            await Frames(20);
+            Check(Notice != null && Notice.GetChildren().OfType<Label>().First().Text == "Second notice", "Queue order");
+            await Click(Notice.GetNode<Button>("Dismiss"));
+            Check(Notice == null, "Dismiss did not clear queue");
+            GD.Print("NEWS POINTER PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+}

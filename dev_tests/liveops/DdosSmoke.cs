@@ -49,14 +49,22 @@ public partial class DdosSmoke : Node
             {
                 for (int i = 0; i < months; i++) { gm.GameMonth++; ops.MonthlyUpdate(); }
             }
-            void Release(string name, int sales)
+            GameProject Release(string name, int sales, bool online = true)
             {
-                var p = new GameProject { Name = name, Sales = sales };
+                var p = new GameProject { Name = name, Sales = sales, IsReleased = true, OnlineServices = online, Phase = DevPhase.Released, OriginalReleaseMonth = gm.GameMonth };
                 Services.GameDevManager.CompletedProjects.Add(p);
                 ops.InitGameMetrics(p);
+                return p;
             }
 
             const string pending = "user://qa-ddos-pending.json", done = "user://qa-ddos-done.json", legacy = "user://qa-ddos-old.json";
+            var host = Services.ServerManager;
+            var offline = Release("Offline", 120000, false);
+            var waiting = Release("Waiting", 120000);
+            Advance(1); Check(host.HasNoServer && Attacks().Length == 0, "online release without equipment attacked");
+            waiting.OnlineServices = false;
+            Check(host.UpgradeServer(), "could not buy test server");
+            Advance(1); Check(Attacks().Length == 0 && !offline.OnlineServices, "equipment enabled an offline game");
             Release("Small", 8000);
             Advance(1);
             Check(Attacks().Length == 0, "low DAU triggered a DDoS");
@@ -65,6 +73,18 @@ public partial class DdosSmoke : Node
             Check(Attacks().Length == 1, "attacks stacked across titles or months");
             Check(Attacks()[0].GetChildren().OfType<Label>().Any(l => l.Text.Contains("Game A")), "missing affected title");
             Call("SaveGame", pending);
+            var invalid = JsonNode.Parse(FileAccess.GetFileAsString(pending)).AsObject();
+            invalid["server"]["Tier"] = 0;
+            using (var f = FileAccess.Open(legacy, FileAccess.ModeFlags.Write)) f.StoreString(invalid.ToJsonString());
+            await Reload(legacy); ops.RestorePendingChoice();
+            Check(Attacks().Length == 0 && host.HasNoServer, "pending attack restored without hardware");
+            await Reload(pending);
+            var active = Services.GameDevManager.CompletedProjects.Single(p => p.Name == "Game A");
+            var beforeOff = Option(0);
+            Check(host.SetOnline(active, false) && Attacks().Length == 0, "disabled title kept its pending attack");
+            var beforeCash = cash.Money; Press(beforeOff);
+            Check(cash.Money == beforeCash, "stale attack charged an offline game");
+            await Reload(pending);
             var stale = Option(1);
             await Reload(pending, () => Press(stale));
             ops.RestorePendingChoice();
@@ -108,6 +128,48 @@ public partial class DdosSmoke : Node
             old["triggeredEvents"] = new JsonArray();
             await LoadLegacy();
             Check(Attacks().Length == 1, "studio without releases inherited another slot's history");
+            // Exhaust the real release story pool, including the legacy DDoS event ID from data packs.
+            // A detached story picker returns its titles without opening unrelated dialogs.
+            var target = Services.GameDevManager.CompletedProjects.Last();
+            target.NetworkScore = 80; target.MonthsSpent = 4;
+            var eventData = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>>(
+                "{\"id\":\"ddos\",\"title\":\"Test DDoS\",\"description\":\"Test event\"}");
+            EventModDB.CustomEvents.Add(eventData);
+            var crisis = gm.GetNode<CrisisEventTree>("CrisisEventTree");
+            typeof(CrisisEventTree).GetField("_rng", Private).SetValue(crisis, new AlwaysHit());
+            void EventSources(ServerTier tier, bool enabled, bool attack, bool crash)
+            {
+                host.CurrentTier = tier; target.OnlineServices = enabled;
+                var picker = new StoryEvents();
+                for (int i = 0; i < 100; i++)
+                {
+                    if (picker.PickReleaseEvent(target, Services.GameDevManager) == null) break;
+                    if (picker.GetTriggeredEvents().Contains("ddos"))
+                        EventModDB.CustomEvents.Remove(eventData); // once is enough; let other candidates drain
+                }
+                var chosen = picker.GetTriggeredEvents(); picker.Free();
+                Check(chosen.Contains("ddos") == attack && chosen.Contains("server_crash") == crash, $"release pool: {tier}, online={enabled}");
+                if (!EventModDB.CustomEvents.Contains(eventData)) EventModDB.CustomEvents.Add(eventData);
+                crisis.SetTriggeredEvents(new()); crisis.CheckEvents(target, null);
+                Check(crisis.GetTriggeredEvents().Contains("server_crash_1") == crash, $"server crisis: {tier}, online={enabled}");
+            }
+            EventSources(ServerTier.None, true, false, false);
+            EventSources(ServerTier.Basic, false, false, false);
+            EventSources(ServerTier.Cloud, true, true, false);
+            EventSources(ServerTier.Basic, true, true, true);
+            EventModDB.CustomEvents.Remove(eventData);
+            var chain = crisis.GetCrisisPool().Single(c => c.Id == "server_crash_1");
+            var step = typeof(CrisisEventTree).GetMethod("ApplyCrisisChoice", Private);
+            target.OnlineServices = false; float staleCash = cash.Money;
+            step.Invoke(crisis, new object[]{chain, 0, target, null});
+            Check(cash.Money == staleCash, "stale story choice charged offline title");
+            target.OnlineServices = true; cash.Money = 90000;
+            step.Invoke(crisis, new object[]{chain, 0, target, null}); // specifically queues a follow-up
+            target.OnlineServices = false; gm.GameMonth += 2; crisis.CheckEvents(target, null);
+            Check(!crisis.GetTriggeredEvents().Contains("server_chaos_1"), "offline title got delayed server crisis");
+            GD.Print("EVENTS PASS: no equipment, offline, sufficient capacity, overloaded, stale/delayed choice");
+            gm.QueueFree();
+            await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             GD.Print("DDOS PASS"); GetTree().Quit();
         }
         catch (Exception ex) { GD.PrintErr($"DDOS FAIL: {ex}"); GetTree().Quit(1); }

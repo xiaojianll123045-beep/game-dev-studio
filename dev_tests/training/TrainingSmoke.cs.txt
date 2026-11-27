@@ -1,0 +1,199 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class TrainingSmoke : Node
+{
+    const int Fee = 30000;
+    const string TeamName = "Training desk";
+    GameManager game;
+    string scenario;
+    int failures;
+    EmployeeManager Staff => game.GetNode<EmployeeManager>("EmployeeManager");
+    TeamManager Teams => game.GetNode<TeamManager>("TeamManager");
+    ResourceManager Cash => game.GetNode<ResourceManager>("ResourceManager");
+
+    async Task Frames(int n = 2)
+    {
+        while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    object Call(string name, params object[] args) => typeof(GameManager)
+        .GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance, args.Select(a => a.GetType()).ToArray())
+        .Invoke(game, args);
+
+    static void Require(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+    }
+
+    void Check(bool ok, string message)
+    {
+        if (ok) return;
+        failures++;
+        GD.Print($"TRAINING FAIL {scenario} {message}");
+    }
+
+    Employee Hire(string name, bool architect = false, bool hardware = false)
+    {
+        var e = new Employee { Name = name, Satisfaction = 100, Salary = 6000,
+            IsChiefArchitect = architect, IsHardwareEngineer = hardware };
+        e.Skills[SkillType.Program] = new SkillLevelInfo { Level = 3, Exp = 800, ExpToNext = 1200, Efficiency = 3 };
+        Require(Staff.HireEmployee(e) && Staff.Employees.Contains(e), $"Cannot hire {name}");
+        return e;
+    }
+
+    // The window handles ui_accept. Observe its real index_pressed as well as the resulting business state.
+    async Task ActivateTraining(string label)
+    {
+        await Frames();
+        var menu = game.UiLayer.GetChildren().OfType<PopupMenu>().Single(p => p.Visible && !p.IsQueuedForDeletion());
+        var indexes = Enumerable.Range(0, menu.ItemCount).Where(i => menu.GetItemText(i) == label).ToArray();
+        Require(indexes.Length == 1, $"Expected one '{label}' in [{string.Join(" | ", Enumerable.Range(0, menu.ItemCount).Select(menu.GetItemText))}]");
+        var index = indexes[0];
+        Require(!menu.IsItemDisabled(index), $"'{label}' is disabled");
+        GD.Print($"TRAINING MENU {scenario} label='{label}' index={index} id={menu.GetItemId(index)}");
+        var selected = new List<long>();
+        menu.IndexPressed += selected.Add;
+        menu.SetFocusedItem(index);
+        Require(menu.GetFocusedItem() == index, "Menu focus missed training");
+        foreach (bool down in new[] { true, false })
+            GetWindow().PushInput(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = down });
+        await Frames();
+        Require(selected.SequenceEqual(new long[] { index }), $"Expected one activation at {index}, got [{string.Join(",", selected)}]");
+    }
+
+    record Position(int Id, string Name, string Team, bool Captain, bool Architect, bool Hardware);
+    Position[] Positions() => Staff.Employees.OrderBy(e => e.Id).Select(e =>
+        new Position(e.Id, e.Name, e.TeamName ?? "", e.IsCaptain, e.IsChiefArchitect, e.IsHardwareEngineer)).ToArray();
+    static string Ids(IEnumerable<int> ids) => string.Join(",", ids.OrderBy(id => id));
+
+    void CheckRoster(string stage, Position[] positions, int captainId, int[] teamIds)
+    {
+        var actual = Positions();
+        Check(positions.SequenceEqual(actual), $"{stage} roster/positions: missing or changed [{string.Join("; ", positions.Except(actual))}], unexpected [{string.Join("; ", actual.Except(positions))}]");
+        var team = Teams.Teams.SingleOrDefault(t => t.Name == TeamName);
+        Check(team != null && team.Captain?.Id == captainId && team.Members.Contains(team.Captain)
+            && Ids(team.Members.Select(e => e.Id)) == Ids(teamIds) && team.Task == TeamTask.None,
+            $"{stage} idle team: expected captain {captainId}, members [{Ids(teamIds)}], actual {team?.Captain?.Id}, [{Ids(team?.Members.Select(e => e.Id) ?? Array.Empty<int>())}]");
+        Check(Teams.Teams.All(t => t.Members.All(e => Staff.Employees.Contains(e) && e.TeamName == t.Name)),
+            $"{stage} team refers to an absent or incorrectly assigned employee");
+    }
+
+    async Task RunCase()
+    {
+        string project = Path.GetFileName(Path.TrimEndingDirectorySeparator(ProjectSettings.GlobalizePath("res://")));
+        Require(project.StartsWith("training-") && Path.GetFileName(OS.GetUserDataDir()) == project, "Expected isolated user://");
+        GlobalSettings.EnsureLoaded();
+        GlobalSettings.Language = 0;
+        GlobalSettings.CustomSavePath = "";
+        GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+        GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+        GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+        game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+        game.Founder.HasCreated = true;
+        await Frames(1);
+        GetTree().Root.AddChild(game);
+        game.Paused = true;
+        await Frames();
+        game.CloseAll();
+        // Give the cooldown control a valid previous month in the save calendar.
+        int previousStamp = game.GameMonth + game.GameYear * 12;
+        game.Paused = false;
+        Call("AdvanceStudioTime", 1f);
+        game.Paused = true;
+        Require(game.GameMonth == 1, "Expected to start the fixture in the second month");
+        Cash.Money = 2000000;
+        var captain = Hire("Captain", architect: true);
+        var member = Hire("Member", hardware: true);
+        var recent = Hire("Recent");
+        var solo = Hire("Unassigned", hardware: true);
+        var team = Teams.CreateTeam(TeamName, new() { member, captain, recent }, captain);
+        int startMonth = game.GameMonth;
+        recent.LastTrainAbsoluteMonth = previousStamp;
+        Require(team.Task == TeamTask.None && team.Captain == captain && captain.IsCaptain && !member.IsCaptain
+            && string.IsNullOrEmpty(solo.TeamName), "Fixture positions or idle status invalid");
+        var trainees = scenario switch {
+            "member" => new[] { member }, "captain" => new[] { captain }, "unassigned" => new[] { solo },
+            "team" => new[] { captain, member }, _ => throw new ArgumentException(scenario) };
+        var expected = trainees.Select(e => e.Id).ToHashSet();
+        var positions = Positions();
+        var teamIds = team.Members.Select(e => e.Id).ToArray();
+        var before = Staff.Employees.ToDictionary(e => e.Id, e => (e.TrainingLeaveMonths, e.LastTrainAbsoluteMonth, Exp: e.Skills[SkillType.Program].Exp));
+        // The hires opened this month's ledger. Measure only the following training action.
+        float money = Cash.Money, expense = Cash.MonthlyExpense;
+        if (scenario == "team") Call("ShowTeamContextMenu", team);
+        else game.OnCharacterClicked(trainees.Single());
+        await ActivateTraining(scenario == "team" ? Loc.TrF("menu.mass_train", Fee * expected.Count) : Loc.Tr("menu.train"));
+        int cost = Fee * expected.Count;
+        GD.Print($"TRAINING DEBIT {scenario} cash={money - Cash.Money}, expense={Cash.MonthlyExpense - expense}, expected={cost}");
+        Check(money - Cash.Money == cost && Cash.MonthlyExpense - expense == cost, "cash/expense must each change by exactly one fee per eligible person");
+        CheckRoster("menu", positions, captain.Id, teamIds);
+
+        void CheckTraining(string stage)
+        {
+            foreach (var e in Staff.Employees)
+            {
+                if (!before.TryGetValue(e.Id, out var prior)) continue;
+                bool trained = expected.Contains(e.Id);
+                int leave = trained ? 1 : prior.TrainingLeaveMonths;
+                Check(e.TrainingLeaveMonths == leave && (trained ? e.LastTrainAbsoluteMonth != prior.LastTrainAbsoluteMonth : e.LastTrainAbsoluteMonth == prior.LastTrainAbsoluteMonth)
+                    && e.Skills[SkillType.Program].Exp == prior.Exp + (trained ? 30 : 0),
+                    $"{stage} {e.Name} leave={e.TrainingLeaveMonths} (expected {leave}), stamp={e.LastTrainAbsoluteMonth}, EXP delta={e.Skills[SkillType.Program].Exp - prior.Exp}");
+            }
+        }
+        CheckTraining("menu");
+        string slot = GlobalSettings.GetSlotPath(Array.IndexOf(new[] { "member", "captain", "unassigned", "team" }, scenario) + 1);
+        Require((bool)Call("SaveGame", slot) && File.Exists(ProjectSettings.GlobalizePath(slot)), "Cannot create training save");
+        var oldStaff = Staff.Employees.ToArray();
+        float savedCash = Cash.Money;
+        Cash.Money = 1; // A successful no-op load cannot pass this check.
+        Require((bool)Call("LoadGame", slot), "Cannot load training save");
+        game.Paused = true;
+        Check(Cash.Money == savedCash && Staff.Employees.All(e => !oldStaff.Contains(e)), "Load must reconstruct staff and restore cash");
+        CheckRoster("load", positions, captain.Id, teamIds);
+        CheckTraining("load");
+        GD.Print($"TRAINING LOAD {scenario} roster=[{Ids(Staff.Employees.Select(e => e.Id))}], trainees on leave=[{Ids(Staff.Employees.Where(e => e.TrainingLeaveMonths == 1).Select(e => e.Id))}]");
+
+        game.Paused = false;
+        Call("AdvanceStudioTime", 1f);
+        game.Paused = true;
+        Require(game.GameMonth == startMonth + 1, "Expected one real month rollover");
+        CheckRoster("month-end", positions, captain.Id, teamIds);
+        foreach (var e in Staff.Employees.Where(e => expected.Contains(e.Id)))
+            Check(e.TrainingLeaveMonths == 0, $"month-end idle {e.Name} still has {e.TrainingLeaveMonths} month(s) of leave");
+        GD.Print($"TRAINING MONTH {scenario} {startMonth}->{game.GameMonth}, still on leave=[{Ids(Staff.Employees.Where(e => e.TrainingLeaveMonths > 0).Select(e => e.Id))}]");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            scenario = OS.GetCmdlineUserArgs().Single();
+            await RunCase();
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            // As in the UI lifecycle runner, allow the real-time audio mixer to release its playback.
+            await Frames();
+            OS.DelayMsec(250);
+            game.QueueFree();
+            await Frames(20);
+            Require(failures == 0, $"{failures} failed assertions");
+            GD.Print($"TRAINING PASS {scenario}");
+            GetTree().Quit();
+        }
+        catch (Exception e)
+        {
+            GD.Print($"TRAINING FAIL {scenario} {e.GetBaseException().Message}");
+            GD.PushError(e.ToString());
+            GetTree().Quit(1);
+        }
+    }
+}

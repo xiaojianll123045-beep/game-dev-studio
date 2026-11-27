@@ -101,27 +101,32 @@ public partial class MenuManager : Node
 		else { _menuMusic.Stop(); }
 	}
 
+	public override void _Input(InputEvent @event)
+	{
+		if (@event is not InputEventKey { Keycode: Key.Escape } key) return;
+		if (_menuLogOverlay == null)
+		{
+			SyncPanels(); // A sheet may open or queue deletion before the deferred focus update.
+			if (_activePanel == null) return;
+		}
+		if (key.Pressed && !key.Echo)
+		{
+			if (_menuLogOverlay != null) CloseMenuLog();
+			else CloseTopPanel();
+		}
+		GetViewport().SetInputAsHandled();
+	}
+
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		var args = ModMethodOverride.Args(("event", @event));
-		// ESC 关闭日志覆盖层
-		if (@event is InputEventKey esk && esk.Pressed && !esk.Echo && esk.Keycode == Key.Escape)
-		{
-			if (_menuLogOverlay != null) { CloseMenuLog(); return; }
-		}
 		ModMethodOverride.CallVoid("menumanager_unhandled_input", args, () =>
 		{
-			if (@event is InputEventKey ke && ke.Pressed)
-			{
-				if (ke.Keycode == Key.Escape)
-					CloseAllPanels();
-				else if (ke.Keycode == Key.F9)
-					ShowMenuModLog();
-			}
+			if (@event is InputEventKey { Keycode: Key.F9, Pressed: true }) ShowMenuModLog();
 		});
 	}
 
-	private void CloseAllPanels()
+	private void CloseTopPanel()
 	{
 		if (_activePanel == null || !GodotObject.IsInstanceValid(_activePanel)) return;
 		if (_activePanel == _settingsPanel) { _settingsPanel.Hide(); GlobalSettings.Save(); }
@@ -534,8 +539,11 @@ public partial class MenuManager : Node
 		// 特别鸣谢 → 按钮，点击打开独立页面
 		var thanksBtn = new Button { Text = Loc.Tr("about.thanks"), Position = new(pw / 2 - 80, ly + 6), Size = new(160, 28), CustomMinimumSize = new(160, 28), Flat = true };
 		thanksBtn.AddThemeFontSizeOverride("font_size", 12);
-		thanksBtn.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
-		thanksBtn.AddThemeColorOverride("font_hover_color", new Color(0.40f, 0.40f, 0.40f));
+		thanksBtn.AddThemeColorOverride("font_color", Colors.Black);
+		thanksBtn.AddThemeColorOverride("font_focus_color", Colors.Black);
+		thanksBtn.AddThemeColorOverride("font_hover_color", Colors.Black);
+		thanksBtn.AddThemeColorOverride("font_pressed_color", Colors.Black);
+		thanksBtn.AddThemeColorOverride("font_hover_pressed_color", Colors.Black);
 		thanksBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.90f, 0.89f, 0.86f), new(0.45f, 0.5f, 0.55f)));
 		thanksBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.4f, 0.55f)));
 		thanksBtn.Pressed += () => { if (_aboutPanel != null) _aboutPanel.Visible = false; ShowThanksPanel(_ui.Size.X / 2, _ui.Size.Y / 2); };
@@ -616,7 +624,7 @@ public partial class MenuManager : Node
 		_thanksPanel.AddThemeStyleboxOverride("panel", ps);
 		_thanksPanel.Visible = true;
 		_ui.AddChild(_thanksPanel);
-		_thanksPanel.AddChild(MkLabel(Loc.Tr("about.thanks"), pw / 2 - 60, 12, 120, 22, 14, new Color(0.12f, 0.15f, 0.22f), HorizontalAlignment.Center));
+		_thanksPanel.AddChild(MkLabel(Loc.Tr("about.thanks"), pw / 2 - 60, 12, 120, 22, 14, Colors.Black, HorizontalAlignment.Center));
 		var sep = new ColorRect { Position = new(30, 38), Size = new(pw - 60, 1), Color = new Color(0.50f, 0.55f, 0.65f, 0.2f), MouseFilter = Control.MouseFilterEnum.Ignore };
 		_thanksPanel.AddChild(sep);
 		float ew = pw - 80, ex = (pw - ew) / 2;
@@ -628,7 +636,7 @@ public partial class MenuManager : Node
 			_thanksPanel.AddChild(rowBg);
 			var tn = new Label { Text = t.name, Position = new(ex, ly + 2), Size = new(ew, 20), MouseFilter = Control.MouseFilterEnum.Ignore };
 			tn.AddThemeFontSizeOverride("font_size", 13);
-			tn.AddThemeColorOverride("font_color", new Color(0.12f, 0.15f, 0.22f));
+			tn.AddThemeColorOverride("font_color", Colors.Black);
 			_thanksPanel.AddChild(tn);
 			ly += 18;
 			bool hasExtra = !string.IsNullOrEmpty(t.role) || !string.IsNullOrEmpty(t.contact);
@@ -639,7 +647,7 @@ public partial class MenuManager : Node
 				if (!string.IsNullOrEmpty(t.contact)) extra += (extra.Length > 0 ? "  ·  " : "") + t.contact;
 				var te = new Label { Text = extra, Position = new(ex, ly), Size = new(ew, 16) };
 				te.AddThemeFontSizeOverride("font_size", 9);
-				te.AddThemeColorOverride("font_color", new Color(0.55f, 0.58f, 0.68f));
+				te.AddThemeColorOverride("font_color", Colors.Black);
 				te.MouseFilter = Control.MouseFilterEnum.Ignore;
 				_thanksPanel.AddChild(te);
 				ly += 18;

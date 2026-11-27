@@ -29,6 +29,16 @@ public partial class Employee
     // 培训
     public bool TrainingThisYear { get; set; }           // 今年已培训
     public int LastTrainAbsoluteMonth { get; set; }       // 上次培训的绝对月份（GameMonth + GameYear*12）
+    public int TrainingCooldown(int currentMonth)
+    {
+        // Existing saves store month + 12 * (year + 1), with a 12-month gap at each year boundary.
+        if (LastTrainAbsoluteMonth < 12) return 0;
+        int stamp = LastTrainAbsoluteMonth - 12;
+        int lastMonth = stamp / 24 * 12 + stamp % 24;
+        return System.Math.Clamp(12 - (currentMonth - lastMonth), 0, 12);
+    }
+
+    public bool CanTrain(int month) => TrainingLeaveMonths <= 0 && TrainingCooldown(month) == 0;
     public bool HadMentorEvent { get; set; }             // 已触发名师指导
 
     // 队长

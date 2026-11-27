@@ -40,13 +40,13 @@ public partial class ReleaseCalendar : Node
         float costMult;
 
         if (m >= 10) // 11-12月 圣诞
-        { season = "slot.christmas"; mult = 3.0f; comps = 7 + _compAI?.Studios.Count / 3 ?? 2; costMult = 2.5f; }
-        else if (m >= 6) // 7-8月 暑期
-        { season = "slot.summer"; mult = 2.2f; comps = 5 + _compAI?.Studios.Count / 4 ?? 2; costMult = 1.8f; }
+        { season = "slot.christmas"; mult = 1.30f; comps = 7 + _compAI?.Studios.Count / 3 ?? 2; costMult = 2.5f; }
+        else if (m is 6 or 7) // 7-8月 暑期
+        { season = "slot.summer"; mult = 1.15f; comps = 5 + _compAI?.Studios.Count / 4 ?? 2; costMult = 1.8f; }
         else if (m >= 2) // 3-4月 春季
         { season = "slot.spring"; mult = 1.0f; comps = 2 + _compAI?.Studios.Count / 5 ?? 1; costMult = 1.0f; }
         else // 1-2月 死亡区
-        { season = "slot.dead"; mult = 0.6f; comps = Mathf.Max(0, (_compAI?.Studios.Count / 6 ?? 1) - 1); costMult = 0.5f; }
+        { season = "slot.dead"; mult = 0.85f; comps = Mathf.Max(0, (_compAI?.Studios.Count / 6 ?? 1) - 1); costMult = 0.5f; }
 
         return new ReleaseSlot { Month = month, SeasonKey = season, SalesMultiplier = mult,
             CompetitorCount = comps, MarketingCostMultiplier = costMult };
@@ -55,7 +55,10 @@ public partial class ReleaseCalendar : Node
     /// <summary>获取当月撞档的竞品数量（同类型）</summary>
     public int GetCompetitorsSameGenre(int month, GameGenre genre)
     {
-        return CompetitorSlots.Count(s => s.month == month);
+        int rivals = _compAI.Studios.Where(studio => !studio.IsAcquired)
+            .Sum(studio => studio.Releases.Count(release => release.ReleaseMonth == month && release.Genre == genre));
+        int own = _devMgr.CompletedProjects.Count(game => game.OriginalReleaseMonth == month && game.Genre == genre);
+        return rivals + own + CompetitorSlots.Count(s => s.month == month);
     }
 
     /// <summary>注册AI档期</summary>
@@ -74,7 +77,7 @@ public partial class ReleaseCalendar : Node
 
         // 竞争惩罚
         int comp = GetCompetitorsSameGenre(releaseMonth, genre);
-        mult *= Mathf.Max(0.3f, 1f - comp * 0.08f);
+        mult *= Mathf.Max(0.65f, 1f - comp * 0.06f);
 
         return mult;
     }

@@ -32,7 +32,7 @@ public partial class UISystemEx : Node
         _encyOverlay = new ColorRect { Color = new Color(0, 0, 0, 0.6f) };
         _encyOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _encyOverlay.MouseFilter = Control.MouseFilterEnum.Stop;
-        _encyOverlay.TreeExiting += () => { _gm.IsAnyModalOpen = false; _encyOverlay = null; };
+        _encyOverlay.TreeExiting += () => { if (_encyOverlay.Visible) _gm.IsAnyModalOpen = false; _encyOverlay = null; };
 
         var panel = new Panel();
         panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
@@ -46,6 +46,7 @@ public partial class UISystemEx : Node
         var closeBtn = new Button { Text = "\u2715", Position = new Vector2(770, 4), Size = new Vector2(24, 24) };
         closeBtn.Pressed += () => { _encyOverlay.Visible = false; _gm.IsAnyModalOpen = false; };
         panel.AddChild(closeBtn);
+        UiEscape.Bind(_encyOverlay, closeBtn);
 
         var searchBox = new LineEdit { PlaceholderText = Loc.Tr("encyclopedia.search"), Position = new Vector2(440, 10), Size = new Vector2(330, 28) };
         panel.AddChild(searchBox);
@@ -478,6 +479,7 @@ public partial class UISystemEx : Node
 
         var closeBtn = new Button { Text = "\u5173\u95ed", Position = new Vector2(760, 524) };
         closeBtn.Pressed += () => canvas.QueueFree();
+        UiEscape.Bind(canvas, closeBtn);
         panel.AddChild(closeBtn);
         overlay.AddChild(panel);
         _uiLayer.AddChild(canvas);

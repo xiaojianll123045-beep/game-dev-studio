@@ -160,18 +160,35 @@ public partial class GameManager : Node3D
         _openPanels.Push(p);
         _openPanel = p;
         _uiLayer.AddChild(p);
-
+        p.TreeExiting += () => ForgetManagementPanel(p);
     }
 
     /// <summary>关闭栈顶面板（跳过 Protected 面板）</summary>
     private void PopTopPanel()
     {
-        if (_openPanels.Count == 0) return;
-        var p = _openPanels.Peek();
-        if (p is DragPanel dp && dp.Protected) return; // 受保护面板不关闭
-        if (_openDevPopup?.OwnsPanel(p) == true) _openDevPopup = null;
-        _openPanels.Pop();
-        if (p != null && GodotObject.IsInstanceValid(p)) p.QueueFree();
+        if (_openPanels.TryPeek(out var top)) CloseManagementPanel(top);
+    }
+
+    private void CloseManagementPanel(Panel panel)
+    {
+        if (panel is DragPanel { Protected: true }) return;
+        ForgetManagementPanel(panel);
+        panel.QueueFree();
+    }
+
+    private void ForgetManagementPanel(Panel panel)
+    {
+        if (!_openPanels.Contains(panel)) return;
+        if (_openPanels.Peek() == panel) _openPanels.Pop();
+        else
+        {
+            // Dragging a window can raise it above newer stack entries.
+            var remaining = _openPanels.Where(p => p != panel).Reverse().ToArray();
+            _openPanels.Clear();
+            foreach (var p in remaining) _openPanels.Push(p);
+        }
+        if (_openDevPopup?.OwnsPanel(panel) == true) _openDevPopup = null;
+        if (_openPopup?.OwnsPanel(panel) == true) _openPopup = null;
         _openPanel = _openPanels.Count > 0 ? _openPanels.Peek() : null;
         if (_openPanels.Count == 0) _activeTab = -1;
         RefreshActivePanelCallback();
@@ -557,10 +574,11 @@ public partial class GameManager : Node3D
             GetViewport().SetInputAsHandled();
             return;
         }
-        // ESC 关闭日志覆盖层（最优先，不被任何 UI 拦截）
-        if (@event is InputEventKey esk && esk.Pressed && !esk.Echo && esk.Keycode == Key.Escape)
+        if (@event is InputEventKey { Keycode: Key.Escape } escape &&
+            (!escape.Pressed || escape.Echo || TryCloseTopPage()))
         {
-            if (_logOverlay != null) { _logOverlay.QueueFree(); _logOverlay = null; GetViewport().SetInputAsHandled(); return; }
+            GetViewport().SetInputAsHandled();
+            return;
         }
         // Mod 注册的自定义按键（在 ProcessGameInput 之前拦截）
         if (@event is InputEventKey ek && ek.Pressed && !ek.Echo)
@@ -578,6 +596,14 @@ public partial class GameManager : Node3D
 
     private void ProcessGameInput(InputEvent @event)
     {
+        // With no page open, keep the normal mod key/override path before opening Pause.
+        if (@event is InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false })
+        {
+            TogglePauseMenu();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         // ── 弹窗打开时拦截鼠标滚轮，防止穿透到3D世界 ──
         if (_toastPanel != null && @event is InputEventMouseButton scrollEv
             && (scrollEv.ButtonIndex == MouseButton.WheelUp || scrollEv.ButtonIndex == MouseButton.WheelDown))
@@ -609,40 +635,6 @@ public partial class GameManager : Node3D
         {
             if (@event is InputEventKey ke && ke.Pressed && !ke.Echo)
             {
-                if (ke.Keycode == Key.Escape)
-                {
-                    // 冲刺可能叠在进度页或已有模态层之上。Esc 和关闭按钮走同一退栈路径。
-                    if (_openPanels.TryPeek(out var top) && top.IsInGroup(SprintPlanningGroup)
-                        && _saveLoadPanel == null && _pausePanel == null)
-                    {
-                        if (_toastPanel == null || top.GetIndex() > _toastPanel.GetIndex()) PopTopPanel();
-                        vp.SetInputAsHandled();
-                        return;
-                    }
-                    // 逐层：模态遮罩(百科/成就馆) → 存档/设置 → 暂停 → 底部面板
-                    if (_toastPanel != null)
-                    {
-                        vp.SetInputAsHandled();
-                        return;
-                    }
-                    if (_modalLock > 0 && _founderOverlay == null)
-                    {
-                        for (int i = _uiLayer.GetChildCount() - 1; i >= 0; i--)
-                        {
-                            var c = _uiLayer.GetChild(i);
-                            if (c is ColorRect col && col.Color.A > 0.1f) { col.QueueFree(); break; }
-                            if (c is Panel) { c.QueueFree(); while (_openPanels.Count > 0) _openPanels.Pop(); break; }
-                        }
-                        _modalLock = 0;
-
-                    }
-                    else if (_saveLoadPanel != null) CloseSaveLoad();
-                    else if (_pausePanel != null) ClosePauseMenu();
-                    else if (_openPanels.Count > 0) PopTopPanel();
-                    else TogglePauseMenu();
-                    vp.SetInputAsHandled();
-                    return;
-                }
                 if (vp.GuiGetFocusOwner() is LineEdit or TextEdit) return;
                 // Ctrl+A 全选 — 统一通过 _activePanelSelectAllAction
                 if (ke.Keycode == Key.A && (ke.CtrlPressed || ke.MetaPressed))
@@ -729,17 +721,6 @@ public partial class GameManager : Node3D
                 vp.SetInputAsHandled();
                 return;
             }
-            if (ke2.Keycode == Key.Escape)
-            {
-                // 逐层关闭：Toast → 存档/设置 → Popup → DevPopup → 暂停 → 模态栈
-                if (_toastPanel != null && GodotObject.IsInstanceValid(_toastPanel)) { _toastPanel.QueueFree(); _toastPanel = null; }
-                else if (_saveLoadPanel != null) CloseSaveLoad();
-                else if (_openPopup != null) { _openPopup.Close(); _openPopup = null; _activeTab = -1; }
-                else if (_openDevPopup != null) { _openDevPopup.Close(); _openDevPopup = null; _activeTab = -1; }
-                else if (_pausePanel != null) ClosePauseMenu();
-                else if (_openPanels.Count > 0) PopTopPanel();
-                else TogglePauseMenu();
-            }
             // C：打开卡牌抽屉（仅主界面无弹窗时）
             if (ke2.Keycode == Key.C && !IsUIPanelOpen)
             {
@@ -758,6 +739,26 @@ public partial class GameManager : Node3D
                 vp.SetInputAsHandled(); return;
             }
         }
+    }
+
+    private bool TryCloseTopPage()
+    {
+        Node top = null;
+        foreach (var page in GetTree().GetNodesInGroup(UiEscape.Pages))
+            if (IsAncestorOf(page) && page.GetViewport() == GetViewport()) top = UiEscape.Frontmost(top, page);
+        foreach (var child in _uiLayer.GetChildren())
+        {
+            // Standalone event/permission panels have no implicit choice. They absorb Esc.
+            if (child == _founderOverlay || child == _pausePanel || child == _saveLoadPanel ||
+                child is Panel panel && child != _tooltipPanel && (panel.MouseFilter != Control.MouseFilterEnum.Ignore || _openPanels.Contains(panel)))
+                top = UiEscape.Frontmost(top, child);
+        }
+        if (top == null) return false;
+        if (top == _pausePanel) ClosePauseMenu();
+        else if (top == _saveLoadPanel) CloseSaveLoad();
+        else if (top is Panel managed && _openPanels.Contains(managed)) CloseManagementPanel(managed);
+        else UiEscape.Dismiss(top);
+        return true;
     }
 
     private bool IsUIPanelOpen => _openPanels.Count > 0 || _saveLoadPanel != null || _pausePanel != null || IsAnyModalOpen;
@@ -2388,6 +2389,7 @@ public partial class GameManager : Node3D
             startBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
             panel.AddChild(startBtn);
             var cancelBtn = Theme.CreateButton(Loc.Tr("ui.cancel"), () => overlay.QueueFree());
+            UiEscape.Bind(overlay, cancelBtn);
             cancelBtn.Position = new(pw / 2 + 4f * UIScale, btnY);
             cancelBtn.Size = new(pw / 2 - 12f * UIScale, 28f * UIScale);
             panel.AddChild(cancelBtn);
@@ -2544,8 +2546,8 @@ public partial class GameManager : Node3D
         _noticePanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         _noticePanel.OffsetRight = -S(16);
         _noticePanel.OffsetLeft = -pw - S(16);
-        _noticePanel.OffsetBottom = -S(60);
-        _noticePanel.OffsetTop = -ph - S(60);
+        _noticePanel.OffsetBottom = -DeskNewsBottomInset;
+        _noticePanel.OffsetTop = _noticePanel.OffsetBottom - ph;
         _noticePanel.MouseFilter = Control.MouseFilterEnum.Stop;
         _noticePanel.ClipContents = true;
         _noticePanel.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.97f, 0.96f, 0.94f, 0.95f), new Color(titleColor.R, titleColor.G, titleColor.B, 0.4f), 8, 1, 3));
@@ -2658,6 +2660,7 @@ public partial class GameManager : Node3D
         ok.Size = new(S(100), btnH);
         ok.AddThemeFontSizeOverride("font_size", 14);
         _toastPanel.AddChild(ok);
+        UiEscape.Bind(popup, ok);
 
         _uiLayer.AddChild(_toastPanel);
 
@@ -3557,17 +3560,13 @@ public partial class GameManager : Node3D
             menu.AddItem(Loc.Tr("menu.set_captain"), 3);
         }
 
-        // 培训（距上次>=12个月）
-        int currentAbsMonth = GameMonth + GameYear * 12;
-        bool canTrain = emp.TrainingLeaveMonths <= 0 && (currentAbsMonth - emp.LastTrainAbsoluteMonth >= 12);
-        int trainIdx = menu.ItemCount;
-        if (canTrain)
-            menu.AddItem(Loc.Tr("menu.train"), trainIdx);
-        else if (emp.TrainingLeaveMonths > 0)
-            menu.AddItem(Loc.TrF("menu.training_in_progress", emp.TrainingLeaveMonths), trainIdx);
-        else
-            menu.AddItem(Loc.TrF("menu.train_cooldown", 12 - (currentAbsMonth - emp.LastTrainAbsoluteMonth)), trainIdx);
-        menu.SetItemDisabled(trainIdx, !canTrain);
+        const int trainId = 4;
+        int cooldown = emp.TrainingCooldown(GameMonth);
+        bool canTrain = emp.TrainingLeaveMonths <= 0 && cooldown == 0;
+        string trainLabel = canTrain ? Loc.Tr("menu.train") : emp.TrainingLeaveMonths > 0
+            ? Loc.TrF("menu.training_in_progress", emp.TrainingLeaveMonths) : Loc.TrF("menu.train_cooldown", cooldown);
+        menu.AddItem(trainLabel, trainId);
+        menu.SetItemDisabled(menu.ItemCount - 1, !canTrain);
 
         menu.AddSeparator();
 
@@ -3604,17 +3603,14 @@ public partial class GameManager : Node3D
                         ShowToast(Loc.Tr("toast.captain_set"), Loc.TrF("toast.captain_msg", Loc.DisplayName(emp.Name), fromTeam.Name), new Color(0.3f, 0.7f, 0.4f));
                     }
                     break;
-                case 4: // 培训
-                    if (_res.SpendMoney(30000, "salary"))
+                case trainId:
+                    if (_res.TrainEmployee(emp, allSkills: true))
                     {
-                        emp.TrainingLeaveMonths = 1;
-                        emp.LastTrainAbsoluteMonth = GameMonth + GameYear * 12;
-                        foreach (var sk in emp.Skills.Keys.ToList())
-                            emp.AddExp(sk, 30, true);
                         _refreshEmployeeList?.Invoke();
-                        ShowToast(Loc.Tr("toast.training_start"), Loc.TrF("toast.training_msg", Loc.DisplayName(emp.Name)), new Color(0.3f, 0.7f, 0.5f));
+                        ShowToast(Loc.Tr("toast.training_start"), Loc.TrF("toast.training_msg", Loc.DisplayName(emp.Name)), Theme.Success);
                     }
-                    else ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 30000), new Color(0.9f, 0.3f, 0.2f));
+                    else if (_res.Money < ResourceManager.TrainingFee)
+                        ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", ResourceManager.TrainingFee), Theme.Danger);
                     break;
                 case 5: // 解雇
                     _empMgr.DismissEmployee(emp);
@@ -3698,9 +3694,9 @@ public partial class GameManager : Node3D
         menu.AddItem(Loc.Tr("menu.rename"), 2);
         menu.AddSeparator();
 
-        int trainable = team.Members.Count(e => e.TrainingLeaveMonths <= 0 && (GameMonth + GameYear * 12 - e.LastTrainAbsoluteMonth >= 12));
-        menu.AddItem(Loc.TrF("menu.mass_train", 30000 * trainable), 3);
-        if (trainable == 0) menu.SetItemDisabled(3, true);
+        int trainable = team.Members.Count(e => e.CanTrain(GameMonth));
+        menu.AddItem(Loc.TrF("menu.mass_train", ResourceManager.TrainingFee * trainable), 3);
+        menu.SetItemDisabled(menu.ItemCount - 1, trainable == 0);
         menu.AddSeparator();
 
         menu.AddItem(Loc.Tr("menu.disband"), 4);
@@ -3718,14 +3714,11 @@ public partial class GameManager : Node3D
                 case 2: ShowRenameTeamDialog(tRef); break;
                 case 3:
                     int cost = 0;
-                    foreach (var e in tRef.Members.Where(e => e.TrainingLeaveMonths <= 0 && (GameMonth + GameYear * 12 - e.LastTrainAbsoluteMonth >= 12)).ToList())
+                    foreach (var e in tRef.Members.Where(e => e.CanTrain(GameMonth)).ToList())
                     {
-                        if (_res.SpendMoney(30000, "salary"))
+                        if (_res.TrainEmployee(e, allSkills: true))
                         {
-                            e.TrainingLeaveMonths = 1;
-                            e.LastTrainAbsoluteMonth = GameMonth + GameYear * 12;
-                            foreach (var sk in e.Skills.Keys.ToList()) e.AddExp(sk, 30, true);
-                            cost += 30000;
+                            cost += ResourceManager.TrainingFee;
                         }
                     }
                     ShowToast(Loc.Tr("toast.group_train"), Loc.TrF("toast.group_train_msg", cost, tRef.Name), new Color(0.3f, 0.7f, 0.5f));
@@ -3760,6 +3753,7 @@ public partial class GameManager : Node3D
         btnH.AddChild(okBtn);
         var cancelBtn = new Button { Text = Loc.Tr("dlg.cancel") };
         cancelBtn.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, cancelBtn);
         btnH.AddChild(cancelBtn);
         dlg.AddChild(btnH);
         _uiLayer.AddChild(dlg);
@@ -3778,9 +3772,9 @@ public partial class GameManager : Node3D
         menu.SetItemDisabled(0, true);
         menu.AddSeparator();
 
-        int trainable = employees.Count(e => e.TrainingLeaveMonths <= 0 && (GameMonth + GameYear * 12 - e.LastTrainAbsoluteMonth >= 12));
-        menu.AddItem(Loc.TrF("menu.batch_train_item", trainable, trainable * 30000), 1);
-        if (trainable == 0) menu.SetItemDisabled(1, true);
+        int trainable = employees.Count(e => e.CanTrain(GameMonth));
+        menu.AddItem(Loc.TrF("menu.batch_train_item", trainable, trainable * ResourceManager.TrainingFee), 1);
+        menu.SetItemDisabled(menu.ItemCount - 1, trainable == 0);
         menu.AddSeparator();
 
         menu.AddItem(Loc.Tr("menu.batch_assign_item"), 2);
@@ -3796,15 +3790,12 @@ public partial class GameManager : Node3D
             {
                 case 1: // 批量培训
                     int cost = 0, done = 0;
-                    foreach (var e in employees.Where(e => e.TrainingLeaveMonths <= 0 && (GameMonth + GameYear * 12 - e.LastTrainAbsoluteMonth >= 12)))
+                    foreach (var e in employees.Where(e => e.CanTrain(GameMonth)))
                     {
-                        if (_res.SpendMoney(30000, "salary"))
+                        if (_res.TrainEmployee(e, allSkills: true))
                         {
-                            e.TrainingLeaveMonths = 1;
-                            e.LastTrainAbsoluteMonth = GameMonth + GameYear * 12;
-                            foreach (var sk in e.Skills.Keys.ToList()) e.AddExp(sk, 30, true);
                             done++;
-                            cost += 30000;
+                            cost += ResourceManager.TrainingFee;
                         }
                         else break;
                     }
@@ -4276,9 +4267,9 @@ public partial class GameManager : Node3D
     public float GetOnlineGameRatio()
     {
         var devMgr = GetNode<GameDevManager>("GameDevManager");
-        var active = devMgr.CompletedProjects.Where(p => p.IsReleased).ToList();
+        var active = devMgr.CompletedProjects.Where(p => ServerData.OnSale(p, GameMonth)).ToList();
         if (active.Count == 0) return 0;
-        int onlineCount = active.Count(p => p.NetworkScore > 30 || p.GameplayScore > 70);
+        int onlineCount = active.Count(p => p.OnlineServices);
         return Mathf.Clamp((float)onlineCount / active.Count, 0, 1);
     }
 
@@ -4430,6 +4421,7 @@ public partial class GameManager : Node3D
                 pp.AddChild(startBtn);
                 var cancelBtn = new Button { Text = Loc.Tr("ui.cancel"), Position = new(pw / 2 + 4f * UIScale, btnY), Size = new(pw / 2 - 12f * UIScale, 28f * UIScale) };
                 cancelBtn.Pressed += () => overlay.QueueFree();
+                UiEscape.Bind(overlay, cancelBtn);
                 pp.AddChild(cancelBtn);
                 _uiLayer.AddChild(overlay);
             };
@@ -4570,7 +4562,7 @@ public partial class GameManager : Node3D
 
         // 目标选择
         c.AddChild(MkPLabel(Loc.Tr("corp.select_target"), 15, new Color(0.9f, 0.4f, 0.3f)));
-        var studios = _competitor.Studios;
+        var studios = _competitor.Studios.Where(s => !s.IsAcquired).ToList();
 
         foreach (var studio in studios)
         {
@@ -4588,7 +4580,7 @@ public partial class GameManager : Node3D
             c.AddChild(MkPLabel($"  {Loc.Tr("corp.no_target")}", 12, new Color(0.5f, 0.5f, 0.5f)));
 
         // 如果选中了目标，显示行动按钮
-        if (selectedTarget != null)
+        if (studios.Contains(selectedTarget))
         {
             c.AddChild(MkPLabel("", 8, Colors.White));
             c.AddChild(MkPLabel($"🎯 {Loc.Tr("corp.target")}: {selectedTarget.Name}", 14, new Color(0.9f, 0.5f, 0.2f)));
@@ -4611,22 +4603,30 @@ public partial class GameManager : Node3D
                     _ => "?",
                 };
 
-                bool canUse = cd <= 0 && _res.Money >= cost;
+                string reason = CorpActions.BlockReason(action, selectedTarget);
+                bool canUse = reason == null;
                 var btn = MkPButton($"{name}  ¥{cost / 1000f:F0}K  {Loc.Tr("ui.success")}:{success * 100:F0}%  {(cd > 0 ? Loc.TrF("ui.cd_months", cd) : "")}", 400, 28);
                 if (!canUse) btn.Modulate = new Color(0.5f, 0.5f, 0.5f);
                 else btn.AddThemeColorOverride("font_color", new Color(0.9f, 0.4f, 0.3f));
                 btn.Disabled = !canUse;
-
-                var capAction = action;
-                var capTarget = selectedTarget;
+                btn.TooltipText = reason ?? "";
                 btn.Pressed += () => {
-                    int nowCd = CorpActions.GetCooldownRemaining(capAction);
-                    if (nowCd > 0) { ShowToast(Loc.Tr("corp.failed"), Loc.TrF("ui.cd_months", nowCd), new Color(0.9f, 0.5f, 0.2f)); return; }
-                    long nowCost = CorpActions.GetCost(capAction);
-                    if (_res.Money < nowCost) { ShowToast(Loc.Tr("ui.insufficient_funds"), Loc.TrF("ui.need_money", nowCost), new Color(0.9f, 0.3f, 0.2f)); return; }
-                    CorpActions.Execute(capAction, capTarget); CloseAll(); ShowAttackPanel();
+                    string blocked = CorpActions.BlockReason(action, selectedTarget);
+                    if (blocked != null) ShowToast(Loc.Tr("corp.failed"), blocked, DeskGold);
+                    else CorpActions.Execute(action, selectedTarget);
+                    CloseAll(); ShowAttackPanel(selectedTarget);
                 };
                 c.AddChild(btn);
+                string hint = null;
+                if (action == ActionType.PriceWar)
+                    hint = selectedTarget.PriceWarReleasesLeft > 0
+                        ? Loc.TrF("corp.pricewar_active", selectedTarget.PriceWarReleasesLeft, CorporateActions.PriceWarCutPercent)
+                        : Loc.TrF("corp.pricewar_terms", CorporateActions.PriceWarReleases, CorporateActions.PriceWarCutPercent);
+                else if (CorpActions.FailureLiability(action) > 0)
+                    hint = Loc.TrF("corp.failure_fee", CorpActions.FailureLiability(action));
+                else if (action == ActionType.IPDispute && selectedTarget.Releases.Count == 0)
+                    hint = Loc.Tr("corp.no_release");
+                if (hint != null) c.AddChild(MkPLabel(hint, 12, DeskSlate));
             }
         }
 
@@ -4687,88 +4687,7 @@ public partial class GameManager : Node3D
         }
     }
 
-    private void ShowServerPanel()
-    {
-        var p = MakePanel(Loc.Tr("server.panel_title"));
-        var sc = AddScroll(p);
-        var c = new VBoxContainer(); sc.AddChild(c);
-
-        var info = ServerData.Data[_serverMgr.CurrentTier];
-        string tierName = ServerData.GetTierName(_serverMgr.CurrentTier);
-        var cap = info.Capacity;
-        var monthCost = info.MonthlyCost;
-        var rel = info.Reliability;
-
-        c.AddChild(MkPLabel(
-            $"{Loc.Tr("server.current_server")}: {tierName}  {Loc.Tr("server.capacity")}: {cap:N0}{Loc.Tr("server.concurrent")}  {Loc.Tr("server.monthly_cost")}: ¥{monthCost:N0}  {Loc.Tr("server.reliability")}: {rel * 100:F1}%",
-            14, info.Color));
-
-        if (_serverMgr.HasNoServer)
-            c.AddChild(MkPLabel(Loc.Tr("server.no_server_warn"), 13, Theme.Danger));
-        else
-            c.AddChild(MkPLabel(_serverMgr.GetOverloadHint(), 13,
-                _serverMgr.IsOverloaded ? Theme.Warning : Theme.Success));
-
-        c.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
-
-        int demand = _serverMgr.CurrentDemand;
-        c.AddChild(MkPLabel(
-            $"{Loc.Tr("server.demand_label")}: {demand:N0} {Loc.Tr("server.concurrent_users")}  ({Loc.Tr("server.online_ratio")} {GetOnlineGameRatio() * 100:F0}%)",
-            13, Theme.Info));
-
-        c.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
-        c.AddChild(MkPLabel(Loc.Tr("server.upgrade_title"), 16, Theme.TextTitle));
-
-        if (_serverMgr.CurrentTier.CanUpgrade())
-        {
-            var next = _serverMgr.CurrentTier.NextInfo();
-            string nextName = ServerData.GetTierName(ServerData.NextTier(_serverMgr.CurrentTier));
-            var upgradeBtn = MkPButton(
-                Loc.TrF("server.upgrade_btn", nextName, next.Capacity, next.MonthlyCost, next.PurchaseCost, next.Reliability * 100),
-                540, 30);
-            upgradeBtn.Pressed += () =>
-            {
-                if (_serverMgr.UpgradeServer())
-                    ShowServerPanel();
-            };
-            c.AddChild(upgradeBtn);
-        }
-        else
-        {
-            c.AddChild(MkPLabel(Loc.Tr("server.max_tier"), 13, Theme.Success));
-        }
-
-        c.AddChild(MkPLabel("", 8, Colors.White));
-        c.AddChild(MkPLabel(Loc.Tr("server.all_tiers_title"), 14, new Color(0.10f, 0.14f, 0.22f)));
-
-        // 表头
-        float S(float v) => v * UIScale;
-        var header = new HBoxContainer();
-        header.AddChild(MkPLabel(Loc.Tr("server.current_server"), 11, new Color(0.4f, 0.45f, 0.5f), S(130)));
-        header.AddChild(MkPLabel(Loc.Tr("server.capacity"), 11, new Color(0.4f, 0.45f, 0.5f), S(110), center: true));
-        header.AddChild(MkPLabel(Loc.Tr("server.monthly_cost"), 11, new Color(0.4f, 0.45f, 0.5f), S(110), center: true));
-        header.AddChild(MkPLabel(Loc.Tr("server.upgrade_btn"), 11, new Color(0.4f, 0.45f, 0.5f), S(110), center: true));
-        header.AddChild(MkPLabel(Loc.Tr("server.reliability"), 11, new Color(0.4f, 0.45f, 0.5f), S(90), center: true));
-        c.AddChild(header);
-
-        foreach (var kv in ServerData.Data)
-        {
-            if (kv.Key == ServerTier.None) continue;
-            var si = kv.Value;
-            bool owned = kv.Key == _serverMgr.CurrentTier;
-            Color rowCol = owned ? new Color(0.9f, 0.7f, 0.1f) : new Color(0.5f, 0.55f, 0.6f);
-            string tierDisplayName = ServerData.GetTierName(kv.Key);
-            if (owned) tierDisplayName += Loc.Tr("server.current_marker");
-
-            var row = new HBoxContainer();
-            row.AddChild(MkPLabel(tierDisplayName, 12, rowCol, S(130)));
-            row.AddChild(MkPLabel($"{si.Capacity:N0}", 12, rowCol, S(110), center: true));
-            row.AddChild(MkPLabel($"¥{si.MonthlyCost:N0}", 12, rowCol, S(110), center: true));
-            row.AddChild(MkPLabel($"¥{si.PurchaseCost:N0}", 12, rowCol, S(110), center: true));
-            row.AddChild(MkPLabel($"{si.Reliability * 100:F1}%", 12, rowCol, S(90), center: true));
-            c.AddChild(row);
-        }
-    }
+    private void ShowServerPanel() => _serverMgr.ShowPanel();
 
     private void ShowFinancePanel()
     {
@@ -5043,7 +4962,7 @@ public partial class GameManager : Node3D
         foreach (var s in _competitor.Studios)
         {
             if (s.IsAcquired) continue;
-            float listedPct = s.IsListed ? (float)(s.SharesOutstanding - s.Shareholders.GetValueOrDefault(Loc.Tr("compname.founder"), 0)) / s.SharesOutstanding : 0;
+            float listedPct = s.IsListed ? (float)(s.SharesOutstanding - s.Shareholders.GetValueOrDefault(StudioShares.Founder, 0)) / s.SharesOutstanding : 0;
             list.Add((s.Name, s.IsListed ? s.MarketCap : 0f, s.Money, s.Fans, s.Releases.Count, s.IPCount, listedPct, false, s));
         }
         var ordered = _companySort switch
@@ -5246,7 +5165,11 @@ public partial class GameManager : Node3D
 
         var closeBtn = new Button { Text = "✕", Flat = true };
         closeBtn.AddThemeFontSizeOverride("font_size", 14); closeBtn.AddThemeColorOverride("font_color", new Color(0.8f, 0.3f, 0.3f));
-        closeBtn.Pressed += () => { panel.Protected = false; panel.QueueFree(); };
+        closeBtn.Pressed += () => {
+            if (!IsTopManagementPanel(panel)) return;
+            panel.Protected = false;
+            PopTopPanel();
+        };
         topBar.AddChild(closeBtn);
         RelativeLayout.AddRule(closeBtn, RelativeLayout.Rule.AlignParentRight);
         RelativeLayout.AddRule(closeBtn, RelativeLayout.Rule.AlignParentTop);
@@ -5255,7 +5178,7 @@ public partial class GameManager : Node3D
         // 内容区
         float empCnt = isPlayer ? GetTotalEmployees() : studio?.EmployeeCount ?? 0;
         float fanCnt = isPlayer ? (_fanMgr?.TotalFans ?? 0) : studio?.Fans ?? 0;
-        float rep = isPlayer ? 60 : studio?.Reputation ?? 50;
+        float rep = isPlayer ? devMgr.PublisherReputation * 100f : studio?.Reputation ?? 50;
         float mon = isPlayer ? _res.Money : studio?.Money ?? 0;
         float mCap = isPlayer && devMgr.IsListed ? devMgr.SharePrice * devMgr.SharesOutstanding : studio is { IsListed: true } ? studio.MarketCap : 0;
         bool listed = isPlayer ? devMgr.IsListed : (studio?.IsListed ?? false);
@@ -5282,12 +5205,14 @@ public partial class GameManager : Node3D
             RelativeLayout.AddRule(v, RelativeLayout.Rule.AlignParentLeft); RelativeLayout.AddRule(v, RelativeLayout.Rule.AlignParentBottom);
             return p;
         }
-        infoRow.AddChild(MkCard(Loc.Tr("ui.reputation"), $"{rep:F0}", rep > 70 ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.7f, 0.5f, 0.2f)));
+        infoRow.AddChild(MkCard(Loc.Tr(isPlayer ? "comp.publisher_rep" : "ui.reputation"), $"{rep:F0}", rep > 70 ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.7f, 0.5f, 0.2f)));
         infoRow.AddChild(MkCard(Loc.Tr("ui.employees"), $"{empCnt:F0}", new Color(0.2f, 0.4f, 0.7f)));
         infoRow.AddChild(MkCard(Loc.Tr("ui.fans"), $"{fanCnt:N0}", new Color(0.8f, 0.3f, 0.5f)));
         infoRow.AddChild(MkCard(Loc.Tr("ui.cash"), $"¥{mon:N0}", mon > 0 ? new Color(0.2f, 0.6f, 0.3f) : new Color(0.9f, 0.2f, 0.2f)));
         if (listed) infoRow.AddChild(MkCard(Loc.Tr("comp.stock_price"), $"¥{sp:F1}", sp > 100 ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.7f, 0.3f, 0.2f)));
         vc.AddChild(infoRow);
+        if (!isPlayer && studio?.PriceWarReleasesLeft > 0)
+            vc.AddChild(MkPLabel(Loc.TrF("corp.pricewar_active", studio.PriceWarReleasesLeft, CorporateActions.PriceWarCutPercent), 13, DeskSlate));
 
         // 股价走势
         if (listed)
@@ -5355,9 +5280,10 @@ public partial class GameManager : Node3D
             }
             else
             {
+                shareBox.CustomMinimumSize = new(0, Math.Max(S(160), S(30 + 20 * holders.Count)));
                 float total = holders.Values.Sum(); if (total <= 0) total = 1;
                 var pieColors = new[] { new Color(0.05f, 0.2f, 0.55f), new Color(0.55f, 0.4f, 0.05f), new Color(0.55f, 0.08f, 0.08f), new Color(0.05f, 0.35f, 0.1f) };
-                int ci = 0; string pk = Loc.Tr("comp.player_tag"); float yOff = S(24);
+                int ci = 0; string pk = StudioShares.Player; float yOff = S(24);
                 float barMaxW = pw - S(100);
                 foreach (var kv in holders)
                 {
@@ -5375,11 +5301,11 @@ public partial class GameManager : Node3D
                     bool textInside = barPx > S(80);
                     var finalColor = textInside ? textColor : new Color(0.05f, 0.08f, 0.15f);
                     float lblX = textInside ? S(10) : barPx + S(8);
-                    var lbl = new Label { Text = $"{kv.Key}  {pct:P0}", Position = new(lblX, yOff + 1), Size = new(barMaxW - lblX, S(14)) };
+                    var lbl = new Label { Text = $"{StudioShares.Label(kv.Key)}  {pct:P0}", Position = new(lblX, yOff + 1), Size = new(barMaxW - lblX, S(14)) };
                     lbl.AddThemeFontSizeOverride("font_size", 10); lbl.AddThemeColorOverride("font_color", finalColor);
                     shareBox.AddChild(lbl);
                     // 按钮
-                    if (!isPlayer && kv.Key != pk && kv.Key != Loc.Tr("compname.founder") && kv.Key != Loc.Tr("ui.founder_you") && kv.Value > 0)
+                    if (!isPlayer && kv.Key != pk && kv.Key != StudioShares.Founder && kv.Value > 0)
                     {
                         int aa = kv.Value; string hn = kv.Key; float pp = studio!.SharePrice;
                         var by = new Button { Text = "+", Flat = true, Position = new(barMaxW + S(12), yOff), CustomMinimumSize = new(18, 18), TooltipText = Loc.Tr("comp.tip_buy") };
@@ -5480,7 +5406,7 @@ public partial class GameManager : Node3D
     {
         var vp = GetViewport().GetVisibleRect().Size;
         var S = (Func<float, float>)(v => v * UIScale);
-        int maxAfford = Mathf.Min(available, (int)(_res.Money / pricePerShare));
+        int maxAfford = (int)Math.Min(available, Math.Max(0d, _res.Money / (double)pricePerShare));
         if (maxAfford <= 0) return;
         float pw = S(400);
         float tPad = S(8), bPad = S(8), titleH = S(24), infoH = S(90), sliderH = S(24), costH = S(20), btnH = S(34), sep = S(6);
@@ -5499,7 +5425,7 @@ public partial class GameManager : Node3D
         title.AddThemeFontSizeOverride("font_size", 16); title.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
         vbox.AddChild(title);
 
-        var info = new Label { Text = $"{Loc.Tr("ui.seller")}: {holderName}\n{Loc.Tr("ui.available")}: {available} {Loc.Tr("ui.shares")}\n{Loc.Tr("ui.price")}: ¥{pricePerShare:F2}/{Loc.Tr("ui.shares")}\n\n{Loc.Tr("ui.max_buy")}: {maxAfford} {Loc.Tr("ui.shares")} (¥{maxAfford * pricePerShare:N0})" };
+        var info = new Label { Text = $"{Loc.Tr("ui.seller")}: {StudioShares.Label(holderName)}\n{Loc.Tr("ui.available")}: {available} {Loc.Tr("ui.shares")}\n{Loc.Tr("ui.price")}: ¥{pricePerShare:F2}/{Loc.Tr("ui.shares")}\n\n{Loc.Tr("ui.max_buy")}: {maxAfford} {Loc.Tr("ui.shares")} (¥{maxAfford * pricePerShare:N0})" };
         info.AddThemeFontSizeOverride("font_size", 12); info.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.25f));
         info.AutowrapMode = TextServer.AutowrapMode.Word;
         info.CustomMinimumSize = new(0, infoH);
@@ -5520,50 +5446,32 @@ public partial class GameManager : Node3D
         buyBtn.AddThemeFontSizeOverride("font_size", 13);
         buyBtn.Pressed += () =>
         {
-            int qty = (int)slider.Value;
-            float cost = qty * pricePerShare;
-            if (_res.Money < cost) return;
-            _res.SpendMoney(cost, "buy_stock");
-            studio.Shareholders[holderName] -= qty;
-            if (studio.Shareholders[holderName] <= 0) studio.Shareholders.Remove(holderName);
-            string playerKey = Loc.Tr("comp.player_tag");
-            studio.Shareholders.TryGetValue(playerKey, out int have);
-            studio.Shareholders[playerKey] = have + qty;
-            panel.QueueFree();
-            panel.QueueFree();
-            int popped = 0;
-            var keep = new List<Panel>();
-            while (_openPanels.Count > 0 && popped < 2)
-            {
-                var pp = _openPanels.Pop();
-                if (GodotObject.IsInstanceValid(pp))
-                {
-                    pp.QueueFree();
-                    popped++;
-                }
-            }
-            while (_openPanels.Count > 0)
-                keep.Add(_openPanels.Pop());
-            for (int i = keep.Count - 1; i >= 0; i--)
-                _openPanels.Push(keep[i]);
-            var dm = GetNode<GameDevManager>("GameDevManager");
-            ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, dm);
+            ConfirmStudioTrade(panel, studio, holderName, (int)slider.Value, pricePerShare);
         };
         btnRow.AddChild(buyBtn);
 
         var cancelBtn = new Button { Text = Loc.Tr("ui.cancel"), Flat = true };
         cancelBtn.AddThemeFontSizeOverride("font_size", 13); cancelBtn.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f)); cancelBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-        cancelBtn.Pressed += () => panel.QueueFree();
+        cancelBtn.Pressed += () => { if (IsTopManagementPanel(panel)) PopTopPanel(); };
         btnRow.AddChild(cancelBtn);
         vbox.AddChild(btnRow);
 
         PushPanel(panel);
     }
 
-    private void ShowBuyStockPopup_RefreshDetail()
+    private void ConfirmStudioTrade(Panel ticket, AIStudio studio, string seller, int quantity, float price)
     {
-        var devMgr = GetNode<GameDevManager>("GameDevManager");
-        ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, devMgr);
+        if (ticket.IsQueuedForDeletion() || !IsTopManagementPanel(ticket)) return;
+        bool filled = _competitor.TryTradeStudioShares(studio, seller, quantity, price);
+        PopTopPanel();
+        if (_openPanels.TryPeek(out var parent) && parent is DragPanel detail && detail.Protected && _lastCompanyDetailStudio == studio)
+        {
+            detail.Protected = false;
+            PopTopPanel();
+            if (_competitor.Studios.Contains(studio) && !studio.IsAcquired) ShowCompanyDetail(studio.Name, false, studio, _devMgr);
+        }
+        if (filled) MarkHUDDirty();
+        else ShowToast(Loc.Tr("ui.company_list"), Loc.Tr("comp.trade_stale"), DeskGold);
     }
 
     private void ShowSellStockPopup(AIStudio studio, int heldShares, float pricePerShare)
@@ -5578,7 +5486,6 @@ public partial class GameManager : Node3D
         var panel = new DragPanel { Position = new(px, py), Size = new(pw, totalH) };
         panel.SetScale(UIScale);
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.95f, 0.94f, 0.92f, 0.98f), CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10, CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10 });
-        _uiLayer.AddChild(panel);
 
         var vbox = new VBoxContainer { Position = new(S(16), tPad), Size = new(pw - S(32), totalH - tPad - bPad) };
         vbox.AddThemeConstantOverride("separation", (int)sep);
@@ -5606,10 +5513,10 @@ public partial class GameManager : Node3D
         sliderRow.AddChild(allBtn);
         vbox.AddChild(sliderRow);
 
-        var valueLabel = new Label { Text = Loc.TrF("comp.sell_value", slider.Value * pricePerShare) };
+        var valueLabel = new Label { Text = Loc.TrF("comp.sell_value", StudioShares.SaleProceeds((int)slider.Value, pricePerShare)) };
         valueLabel.AddThemeFontSizeOverride("font_size", 14); valueLabel.AddThemeColorOverride("font_color", new Color(0.2f, 0.7f, 0.3f));
         vbox.AddChild(valueLabel);
-        slider.ValueChanged += (v) => { valueLabel.Text = Loc.TrF("comp.sell_value", v * pricePerShare); };
+        slider.ValueChanged += (v) => { valueLabel.Text = Loc.TrF("comp.sell_value", StudioShares.SaleProceeds((int)v, pricePerShare)); };
 
         // 按钮行
         var btnRow = new HBoxContainer();
@@ -5618,46 +5525,16 @@ public partial class GameManager : Node3D
         sellBtn.AddThemeColorOverride("font_color", new Color(0.8f, 0.3f, 0.2f));
         sellBtn.Pressed += () =>
         {
-            int qty = (int)slider.Value;
-            float revenue = qty * pricePerShare;
-            _res.EarnMoney(revenue, "stock");
-            string playerKey = Loc.Tr("comp.player_tag");
-            if (studio.Shareholders.ContainsKey(playerKey))
-            {
-                studio.Shareholders[playerKey] -= qty;
-                if (studio.Shareholders[playerKey] <= 0) studio.Shareholders.Remove(playerKey);
-            }
-            string publicKey = Loc.Tr("comp.shareholder_public");
-            studio.Shareholders.TryGetValue(publicKey, out int pub);
-            studio.Shareholders[publicKey] = pub + qty;
-            float impact = qty / (float)studio.SharesOutstanding * 10f;
-            studio.SharePrice = Mathf.Max(3f, studio.SharePrice * (1f - impact));
-            panel.QueueFree();
-            int popped = 0;
-            var keep = new List<Panel>();
-            while (_openPanels.Count > 0 && popped < 2)
-            {
-                var pp = _openPanels.Pop();
-                if (GodotObject.IsInstanceValid(pp))
-                {
-                    pp.QueueFree();
-                    popped++;
-                }
-            }
-            while (_openPanels.Count > 0)
-                keep.Add(_openPanels.Pop());
-            for (int i = keep.Count - 1; i >= 0; i--)
-                _openPanels.Push(keep[i]);
-            var dm = GetNode<GameDevManager>("GameDevManager");
-            ShowCompanyDetail(_lastCompanyDetailName, _lastCompanyDetailIsPlayer, _lastCompanyDetailStudio, dm);
+            ConfirmStudioTrade(panel, studio, StudioShares.Player, (int)slider.Value, pricePerShare);
         };
         btnRow.AddChild(sellBtn);
 
         var cancelBtn = new Button { Text = Loc.Tr("ui.cancel"), Flat = true };
         cancelBtn.AddThemeFontSizeOverride("font_size", 13); cancelBtn.AddThemeColorOverride("font_color", new Color(0.15f, 0.15f, 0.2f)); cancelBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-        cancelBtn.Pressed += () => panel.QueueFree();
+        cancelBtn.Pressed += () => { if (IsTopManagementPanel(panel)) PopTopPanel(); };
         btnRow.AddChild(cancelBtn);
         vbox.AddChild(btnRow);
+        PushPanel(panel);
     }
 
     private int _newsPage;       // 历史播报页码
@@ -5912,6 +5789,7 @@ public partial class GameManager : Node3D
         var close = new Button { Text = "✕ Close", Position = new(panel.Size.X - 100, 10), Size = new(80, 28), FocusMode = Control.FocusModeEnum.None };
         close.AddThemeFontSizeOverride("font_size", 12);
         close.Pressed += () => { _logOverlay?.QueueFree(); _logOverlay = null; };
+        UiEscape.Bind(_logOverlay, close);
         panel.AddChild(close);
     }
 
@@ -6016,6 +5894,7 @@ public partial class GameManager : Node3D
     {
         _saveLoadPanel?.QueueFree();
         _saveLoadPanel = null;
+        if (_pauseOverlay != null) _pauseOverlay.Show();
     }
 
     // ── 合并项目面板：新项目按钮 + 项目列表在一页 ──
@@ -6638,6 +6517,7 @@ public partial class GameManager : Node3D
 
         var cancelBtn = new Button { Text = Loc.Tr("ui.cancel"), Position = new(pw - S(58), ph - S(34)), Size = new(S(50), S(26)), Flat = true };
         cancelBtn.Pressed += () => dlg.QueueFree();
+        UiEscape.Bind(dlg, cancelBtn);
         dlg.AddChild(cancelBtn);
 
         _uiLayer.AddChild(dlg);
@@ -6719,9 +6599,7 @@ public partial class GameManager : Node3D
         })).Append(',');
 
         // server
-        sb.Append("\"server\":{");
-        sb.Append($"\"Tier\":{(int)_serverMgr.CurrentTier}");
-        sb.Append("},");
+        sb.Append("\"server\":").Append(_serverMgr.SerializeState()).Append(',');
 
         // employees
         sb.Append("\"employees\":[");
@@ -6934,10 +6812,7 @@ public partial class GameManager : Node3D
             _monthsUntilNextConsole = hasCycle ? cycle.GetProperty("monthsLeft").GetInt32() : Math.Max(1, 72 - GameMonth);
             ConsoleSwitchMonth = hasCycle ? cycle.GetProperty("switchMonth").GetInt32() : 0;
             // server
-            if (d.TryGetProperty("server", out var server))
-            {
-                _serverMgr.CurrentTier = (ServerTier)server.GetProperty("Tier").GetInt32();
-            }
+            _serverMgr.RestoreState(d);
             // employees
             _empMgr.Employees.Clear();
             var loadedEmpIds = new HashSet<int>();
@@ -7331,7 +7206,7 @@ public partial class GameManager : Node3D
         s.Append($"\"engineOpen\":{JsonBool(_techMgr.EngineOpenForLicense)},");
         s.Append("\"researched\":[");
         int ri = 0;
-        foreach (var t in _techMgr.ResearchedTech)
+        foreach (var t in _techMgr.ResearchedTech.Where(entry => entry.Value))
         { if (ri++ > 0) s.Append(","); s.Append(JsonStr(t.Key)); }
         s.Append("],\"progress\":[");
         ri = 0;
@@ -7417,6 +7292,7 @@ public partial class GameManager : Node3D
         sb.Append($",\"listed\":{JsonBool(s.IsListed)},\"sPrice\":{s.SharePrice},\"sOut\":{s.SharesOutstanding}");
         sb.Append($",\"expProfit\":{s.ExpectedProfit},\"divRate\":{s.DividendRate},\"bkCounter\":{s.BankruptcyCounter}");
         sb.Append($",\"trVol\":{s.TradingVolume},\"lastQRev\":{s.LastQuarterRevenue},\"lastQExp\":{s.LastQuarterExpense},\"lastQProfit\":{s.LastQuarterProfit}");
+        sb.Append($",\"priceWarLeft\":{s.PriceWarReleasesLeft}");
         // Shareholders
         sb.Append(",\"sh\":{");
         bool firstSh = true;
@@ -7454,6 +7330,8 @@ public partial class GameManager : Node3D
             Reputation = e.GetProperty("rep").GetInt32(), Money = e.GetProperty("money").GetSingle(),
             EmployeeCount = e.GetProperty("empCount").GetInt32(), HasPlayerEngine = e.GetProperty("hasEngine").GetBoolean()
         };
+        if (e.TryGetProperty("priceWarLeft", out var priceWar))
+            s.PriceWarReleasesLeft = Math.Clamp(priceWar.GetInt32(), 0, CorporateActions.PriceWarReleases);
         // Stock data (with fallback for old saves)
         if (e.TryGetProperty("listed", out var listed)) s.IsListed = listed.GetBoolean();
         if (e.TryGetProperty("sPrice", out var sp)) s.SharePrice = sp.GetSingle();
@@ -7469,7 +7347,10 @@ public partial class GameManager : Node3D
         if (e.TryGetProperty("sh", out var sh))
         {
             foreach (var kv in sh.EnumerateObject())
-                s.Shareholders[kv.Name] = kv.Value.GetInt32();
+            {
+                string holder = StudioShares.FromLegacy(kv.Name);
+                s.Shareholders[holder] = checked(s.Shareholders.GetValueOrDefault(holder) + kv.Value.GetInt32());
+            }
         }
         // PriceHistory
         if (e.TryGetProperty("ph", out var ph))
