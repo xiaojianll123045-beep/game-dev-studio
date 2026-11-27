@@ -34,15 +34,18 @@ public partial class EmployeeManager : Node
     internal const int ZeroTalentDenominator = 50_000;
     internal static bool IsZeroRoll(int roll) => roll == 0; // One winning integer in [0, 50_000).
     internal const int MaxTalentLuck = 200;
-    internal const int TalentRankDenominator = 100_000;
-    // A unit represents 0.001 percentage points. Both the display and the sampler use these weights.
+    // One weight unit is 0.00005 percentage points, the UR bonus from one pass.
+    internal const int TalentRankDenominator = 2_000_000;
     private static int RankWeight(int rank, int luck)
     {
         int n = Math.Clamp(luck, 0, MaxTalentLuck);
-        return rank switch { 1 => 80_000 - 25 * n, 2 => 15_000, 3 => 4_000 + 20 * n, 4 => 1_000 + 5 * n, _ => 0 };
+        const int sr = 300_000;
+        int ssr = 80_000 + 400 * n;
+        int ur = 200 + n;
+        return rank switch { 1 => TalentRankDenominator - sr - ssr - ur, 2 => sr, 3 => ssr, 4 => ur, _ => 0 };
     }
 
-    internal static decimal TalentRankPercent(int rank, int luck) => RankWeight(rank, luck) / 1000m;
+    internal static decimal TalentRankPercent(int rank, int luck) => 100m * RankWeight(rank, luck) / TalentRankDenominator;
 
     internal static int TalentRankAt(int roll, int luck)
     {
@@ -162,8 +165,11 @@ public partial class EmployeeManager : Node
             do { idx = rng.RandiRange(0, 4); } while (chosen.Contains(idx));
             chosen.Add(idx);
 
-            // 等级分布：80% Lv1, 15% Lv2, 4% Lv3, 1% Lv4
-            int level = drawLevel.HasValue && i == 0 ? drawLevel.Value : TalentRankAt(rng.RandiRange(0, TalentRankDenominator - 1), 0);
+            // Secondary skills and non-draw hires use the original skill distribution, independent of card rarity.
+            int level = drawLevel.HasValue && i == 0 ? drawLevel.Value : rng.RandiRange(0, 99) switch
+            {
+                < 80 => 1, < 95 => 2, < 99 => 3, _ => 4
+            };
             if (drawLevel.HasValue) level = Math.Min(level, drawLevel.Value);
             int expThreshold = level switch
             {
@@ -328,6 +334,8 @@ public partial class EmployeeManager : Node
             team.Members.Remove(emp);
             if (team.Captain == emp) { team.Captain = team.Members.FirstOrDefault(); }
         }
+        if (playerDismissal && emp.Id != 1)
+            GetParent<GameManager>().Endings?.NoteLayoff(Employees.Sum(employee => employee.Salary));
         if (!Employees.Remove(emp)) return;
         _res.TotalEmployees = Employees.Count;
         if (playerDismissal && emp.Id == 1) Services.AchievementManager?.TrackFiredCEO();
@@ -343,7 +351,8 @@ public partial class EmployeeManager : Node
         float total = 0;
         foreach (var e in Employees)
             total += e.Salary;
-        _res.SpendMoney(total, "salary");
+        if (GetParent<GameManager>().Endings is { } endings) endings.PayPayroll(total);
+        else _res.SpendMoney(total, "salary");
     }
 
     /// <summary>

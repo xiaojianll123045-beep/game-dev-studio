@@ -15,51 +15,50 @@ public partial class MarketSystemEx : Node
 
     public void HoldAwards(int gameYear)
     {
-        var winners = new Dictionary<string, string>
-        {
-            ["game_of_year"] = GetNomineeWithHighestScore(),
-            ["studio_of_year"] = GetBestStudio(),
-        };
+        var game = GetNomineeWithHighestScore();
+        var studio = GetBestStudio();
+        AwardHistory[$"{gameYear}_game_of_year"] = game.Name;
+        AwardHistory[$"{gameYear}_studio_of_year"] = studio.Name;
+        if (!game.IsPlayer && !studio.IsPlayer) return;
 
-        foreach (var kv in winners)
-        {
-            AwardHistory[$"{gameYear}_{kv.Key}"] = kv.Value;
-            _gm.ShowToast("🏆", $"年度大奖得主：{kv.Value}！", Colors.Gold);
-        }
+        _devMgr.PlayerTrust = Mathf.Min(100, _devMgr.PlayerTrust + 10);
+        _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000);
 
-        var companyName = _gm.Founder?.CompanyName ?? "玩家";
-        if (winners.Values.Contains(companyName))
-        {
-            _devMgr.PlayerTrust = Mathf.Min(100, _devMgr.PlayerTrust + 10);
-            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000);
-        }
+        var titles = new List<string>(2);
+        if (game.IsPlayer) titles.Add(Loc.Tr("award.game_of_year"));
+        if (studio.IsPlayer) titles.Add(Loc.Tr("award.studio_of_year"));
+        _gm.ShowToast("🏆 " + Loc.Tr("award.player_won"), string.Join("\n", titles), Colors.Gold);
     }
 
-    private string GetNomineeWithHighestScore()
+    private (string Name, bool IsPlayer) GetNomineeWithHighestScore()
     {
         float bestScore = 0;
-        string best = "未知工作室";
-        foreach (var s in _compAI.Studios)
+        var winner = (Name: "未知工作室", IsPlayer: false);
+        foreach (var studio in _compAI.Studios)
         {
-            foreach (var r in s.Releases)
+            foreach (var release in studio.Releases)
             {
-                if (r.Score > bestScore) { bestScore = r.Score; best = s.Name; }
+                if (release.Score <= bestScore) continue;
+                bestScore = release.Score;
+                winner = (studio.Name, false);
             }
         }
-        var companyName = _gm.Founder?.CompanyName ?? "玩家";
-        foreach (var p in _devMgr.CompletedProjects)
+        foreach (var project in _devMgr.CompletedProjects)
         {
-            if (p.FinalScore > bestScore) { bestScore = p.FinalScore; best = companyName; }
+            if (project.FinalScore <= bestScore) continue;
+            bestScore = project.FinalScore;
+            winner = (_gm.Founder?.CompanyName ?? "玩家", true);
         }
-        return best;
+        return winner;
     }
 
-    private string GetBestStudio()
+    private (string Name, bool IsPlayer) GetBestStudio()
     {
-        var companyName = _gm.Founder?.CompanyName ?? "玩家";
-        var allStudios = _compAI.Studios.Select(s => new { Name = s.Name, Score = s.Reputation + (float)s.Fans / 1000 }).ToList();
-        allStudios.Add(new { Name = companyName, Score = _devMgr.PlayerTrust + (_gm.ResMgr.Money / 100000) });
-        return allStudios.OrderByDescending(s => s.Score).First().Name;
+        var bestRival = _compAI.Studios.OrderByDescending(s => s.Reputation + s.Fans / 1000f).FirstOrDefault();
+        float playerScore = _devMgr.PlayerTrust + _gm.ResMgr.Money / 100000f;
+        if (bestRival != null && bestRival.Reputation + bestRival.Fans / 1000f >= playerScore)
+            return (bestRival.Name, false);
+        return (_gm.Founder?.CompanyName ?? "玩家", true);
     }
 
     // ── 工作室排行榜 ──

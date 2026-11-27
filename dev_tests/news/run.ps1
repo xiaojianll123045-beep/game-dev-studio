@@ -1,4 +1,4 @@
-param([string]$Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch]$Window)
+param([string]$Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch]$Window, [switch]$AwardsOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'news-pointer-' + [Guid]::NewGuid().ToString('N')
@@ -30,6 +30,10 @@ function Run-Engine($name, $arguments, $display = '--headless') {
     if ($process.ExitCode -or (Select-String -LiteralPath $log -Pattern '^ERROR:|^SCRIPT ERROR:' -Quiet)) { throw "Failed. See $log" }
 }
 Run-Engine 'import' '--import'
+Run-Engine 'awards' '--fixed-fps 60 --quit-after 1200 res://news.tscn -- awards'
+if (!(Select-String -LiteralPath (Join-Path $fixture 'awards.log') -Pattern '^NEWS AWARDS PASS$' -Quiet)) { throw 'Annual award checks incomplete' }
+Write-Host 'Annual award checks passed'
+if ($AwardsOnly) { return }
 Run-Engine 'news' '--fixed-fps 60 --quit-after 3000 res://news.tscn'
 $log = Join-Path $fixture 'news.log'
 if (!(Select-String -LiteralPath $log -Pattern '^NEWS POINTER PASS' -Quiet)) { throw "Incomplete. See $log" }

@@ -184,4 +184,23 @@ public partial class GameDevManager
                 if (parents[i].TryGetInt32(out int index) && (uint)index < CompletedProjects.Count && Projects[i].PostRelease != PostReleaseType.None)
                     Projects[i].BaseProject = CompletedProjects[index];
     }
+
+    internal void RecoverInterruptedReleases()
+    {
+        var recorded = CompletedProjects.ToHashSet();
+        foreach (var project in Projects)
+        {
+            if (!project.IsReleased || project.Phase != DevPhase.Released || project.MonthsOnMarket <= 0 ||
+                project.ReleaseEvidence?.LaunchBugs == null || project.PublishedReviewScore.HasValue || recorded.Contains(project))
+                continue;
+            if (project.PostRelease is not (PostReleaseType.None or PostReleaseType.Sequel or PostReleaseType.Port))
+                continue;
+
+            // Older builds could stop at the release-day event after booking the revenue.
+            // Restore the catalogue entry without replaying launch revenue or fan rewards.
+            int after = CompletedProjects.FindLastIndex(p => p.OriginalReleaseMonth <= project.OriginalReleaseMonth);
+            project.PublishedReviewScore = project.ReleaseReviewScore;
+            CompletedProjects.Insert(after + 1, project);
+        }
+    }
 }

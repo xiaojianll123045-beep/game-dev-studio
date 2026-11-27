@@ -52,14 +52,19 @@ public partial class TalentSmoke : Node
 
     async Task Core()
     {
-        for (int luck = 0; luck <= 201; luck++)
+        for (int luck = -1; luck <= 201; luck++)
         {
-            int effective = Math.Min(luck, 200);
-            decimal[] percent = { 80m - .025m * effective, 15m, 4m + .02m * effective, 1m + .005m * effective };
-            var counts = new int[4];
-            for (int roll = 0; roll < 100000; roll++) counts[EmployeeManager.TalentRankAt(roll, luck) - 1]++;
-            for (int i = 0; i < 4; i++)
-                Check(counts[i] == percent[i] * 1000 && EmployeeManager.TalentRankPercent(i + 1, luck) == percent[i], $"rank odds at luck {luck}, rank {i + 1}");
+            int effective = Math.Clamp(luck, 0, 200);
+            decimal[] percent = { 80.99m - .02005m * effective, 15m, 4m + .02m * effective, .01m + .00005m * effective };
+            int begin = 0;
+            for (int i = 0; i < percent.Length; i++)
+            {
+                int end = begin + (int)(percent[i] * EmployeeManager.TalentRankDenominator / 100m);
+                Check(EmployeeManager.TalentRankAt(begin, luck) == i + 1 && EmployeeManager.TalentRankAt(end - 1, luck) == i + 1
+                    && EmployeeManager.TalentRankPercent(i + 1, luck) == percent[i], $"rank interval at luck {luck}, rank {i + 1}");
+                begin = end;
+            }
+            Check(begin == EmployeeManager.TalentRankDenominator, $"incomplete pool at luck {luck}");
         }
         Check(Enumerable.Range(0, 50000).Where(EmployeeManager.IsZeroRoll).SequenceEqual(new[] { 0 }), "exclusive boundaries");
         Check(staff.Employees.Single().TalentRank == 0 && staff.GenerateRecruit().TalentRank == 0, "founder and event staff rank");
@@ -91,10 +96,10 @@ public partial class TalentSmoke : Node
         cash.Money = price * 10;
         float expense = cash.MonthlyExpense, salaryExpense = cash.SalaryExpense;
         Check(rooms.TotalCapacity - start == 1 && staff.TalentAvailability(10) == Status.Ready, "one free seat allows ten draws");
-        int[] rankRolls = { 75024, 75025, 90024, 90025, 98004, 98005, 0, 99999, 98005, 75025 };
+        int[] rankRolls = { 1_540_000, 1_540_001, 1_840_000, 1_840_001, 1_999_600, 1_999_601, 0, 1_999_999, 1_999_601, 1_540_001 };
         int ranks = 0, zeros = 0;
         int Next(int bound) {
-            if (bound == 100000) return rankRolls[ranks++];
+            if (bound == EmployeeManager.TalentRankDenominator) return rankRolls[ranks++];
             Check(bound == 50000, "exclusive bound");
             return zeros++ is 0 or 5 ? 0 : 49999;
         }
@@ -178,6 +183,7 @@ public partial class TalentSmoke : Node
         Check(passes.Length == 10 && Buttons("SignCandidate").Length == 10, "restored candidate rows");
         Press(passes[0]); await Frames();
         Check(staff.PendingTalent.Count == 9 && staff.TalentLuck == 1 && cash.Money == money-50000 && staff.Employees.Count == start, "row pass without refund");
+        Check(game.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains("UR  0.01005%")), "display first pass at full precision");
         Press(Buttons("SignCandidate").First()); await Frames();
         Check(staff.PendingTalent.Count == 8 && staff.Employees.Count == start+1 && staff.TalentLuck == 0 && cash.Money == money-50000, "row signing joins without charge");
     }

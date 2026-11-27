@@ -87,6 +87,7 @@ public partial class TechManager
             if (!success) return AiAttemptResult.Failed;
             if (oldRank == 0) UnlockResearch(id);
             else _mastery[id] = oldRank + 1;
+            _gm.Endings?.NoteAiResearch(id);
             return AiAttemptResult.Succeeded;
         } finally { _aiBusy = false; }
     }

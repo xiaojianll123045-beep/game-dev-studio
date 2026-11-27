@@ -65,6 +65,7 @@ internal static class SaveFileIO
         if (root.TryGetProperty("__version", out var version)) version.GetInt32();
         Number("Inspiration", 30);
         GameManager.ValidateSavePayload(root);
+        _ = VictoryManager.ReadProgress(root);
         return (month, Number("Money", 500000), Number("TechDebt", 0));
     }
 

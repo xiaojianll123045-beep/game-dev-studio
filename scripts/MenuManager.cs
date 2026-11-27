@@ -47,6 +47,7 @@ public partial class MenuManager : Node
 
 		GlobalSettings.Load();
 		RecordCollection.LoadProfile();
+		EndingAlbum.QueueSteamAchievements();
 
 		Loc.Init();
 		LoadMenuTranslations();

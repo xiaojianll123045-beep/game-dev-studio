@@ -27,11 +27,12 @@ public partial class StoryEvents : Node
 
     public override void _Ready()
     {
-        _gm = Services.GameManager;
-        _res = Services.ResourceManager;
-        _empMgr = Services.EmployeeManager;
-        _teamMgr = Services.TeamManager;
-        _compAI = Services.CompetitorAI;
+        // This child is ready before the current scene registers its global services.
+        _gm = GetParent<GameManager>();
+        _res = _gm.GetNode<ResourceManager>("ResourceManager");
+        _empMgr = _gm.GetNode<EmployeeManager>("EmployeeManager");
+        _teamMgr = _gm.GetNode<TeamManager>("TeamManager");
+        _compAI = _gm.GetNode<CompetitorAI>("CompetitorAI");
     }
 
     // ══════════════════ P0: 发售日事件池 ══════════════════

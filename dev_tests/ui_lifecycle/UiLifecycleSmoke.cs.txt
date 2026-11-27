@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 // Compiled only in run.ps1's isolated copy of the game.
@@ -174,6 +175,113 @@ public partial class UiLifecycleSmoke : Node
         Escape(); await Frames(3);
     }
 
+    private async Task CheckCompanyWindows(GameManager gm)
+    {
+        gm.Call("ShowCompanyPanel");
+        var companyList = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => gm.IsTopManagementPanel(p));
+        var competitors = Services.CompetitorAI.Studios.Take(2).ToArray();
+        DragPanel OpenDetail(AIStudio studio)
+        {
+            typeof(GameManager).GetMethod("ShowCompanyDetail", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(gm, new object[] { studio.Name, false, studio, Services.GameDevManager });
+            return gm.UiLayer.GetChildren().OfType<DragPanel>().Last();
+        }
+        var first = OpenDetail(competitors[0]);
+        var second = OpenDetail(competitors[1]);
+        await Frames(3);
+        Click(ButtonWith(companyList, "✕"));
+        await Frames(3);
+        Check(!IsInstanceValid(companyList) && first.IsVisibleInTree() && second.IsVisibleInTree(),
+            "Closing the company list did not leave both details open");
+
+        // DragPanel brings a dragged window forward by moving it to the end of its parent.
+        gm.Call("ShowCompanyPanel");
+        await Frames(3);
+        var reopened = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => gm.IsTopManagementPanel(p));
+        Click(ButtonWith(reopened, "✕"));
+        await Frames(3);
+        Check(!IsInstanceValid(reopened), "The company list cannot be reopened and closed with details open");
+        gm.UiLayer.MoveChild(first, -1);
+        Click(ButtonWith(first, "✕"));
+        await Frames(3);
+        Check(!IsInstanceValid(first) && second.IsVisibleInTree(), "The raised company detail cannot close after its list");
+        Escape();
+        await Frames(3);
+        Check(!IsInstanceValid(second) && !gm.IsAnyModalOpen, "Esc left a company detail open after its list");
+
+    }
+
+    private async Task CheckReleaseAfterReentry(GameManager previous)
+    {
+        previous.GetNode<SoundManager>("SoundManager").StopBgm();
+        GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+        await Frames(6);
+        Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
+        await Frames(6);
+        var gm = (GameManager)GetTree().CurrentScene;
+        Press(ButtonWith(gm, "▶ " + Loc.Tr("founder.start")));
+        gm.Paused = true;
+        Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+        await Frames(3);
+        var dev = Services.GameDevManager;
+        gm.GameMonth = 3;
+        var old = new GameProject { Name = "AABB", IsReleased = true, Phase = DevPhase.Released,
+            Sales = 911551, FinalScore = 111, OriginalReleaseMonth = 2 };
+        dev.Projects.Add(old);
+        dev.CompletedProjects.Add(old);
+        gm.RefreshHUD();
+        await Frames(3);
+        var desk = gm.UiLayer.GetNode<Control>("StudioDesk");
+        bool Shows(GameProject p) => desk.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Any(l => l.Text == Loc.TrF("desk.last_release", p.Name, p.FinalScore, p.Sales));
+        Check(Shows(old), "Production brief did not show the old release at the start of the fixture");
+        for (int locale = 0; locale <= 1; locale++)
+        {
+            Loc.SetLang(locale);
+            await OpenReview(gm, $"New release after reopening {locale}");
+            var launched = dev.Projects.Last();
+            await Frames(3);
+            Check(gm.Paused && dev.CompletedProjects.Last() == launched && Shows(launched) && !Shows(old),
+                "The new release did not replace the previous game on the paused desk");
+            Escape();
+            FinishReleaseEvents(gm);
+            Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
+            await Frames(3);
+            old = launched;
+        }
+        Check(dev.CompletedProjects.Count == 3 && dev.CompletedProjects[1].OriginalReleaseMonth == dev.CompletedProjects[2].OriginalReleaseMonth,
+            "Same-month launches are not recorded in launch order");
+
+        // Recreate the save shape left by the old interrupted settlement.
+        var interrupted = new GameProject { Name = "Interrupted launch", IsReleased = true,
+            Phase = DevPhase.Released, MonthsOnMarket = 1, OriginalReleaseMonth = ++gm.GameMonth,
+            Sales = 42000, FinalScore = 82, Revenue = 20000 };
+        interrupted.CaptureReleaseFacts();
+        dev.Projects.Add(interrupted);
+        float cash = Services.ResourceManager.Money;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        bool SaveOrLoad(string method, string path) => (bool)typeof(GameManager)
+            .GetMethod(method, flags, null, new[] { typeof(string) }, null)!.Invoke(gm, new object[] { path });
+        const string slot = "user://interrupted-launch.json";
+        Check(SaveOrLoad("SaveGame", slot) && SaveOrLoad("LoadGame", slot), "Could not round-trip the interrupted launch fixture");
+        gm.RefreshHUD();
+        await Frames(3);
+        var recovered = dev.Projects.Last();
+        Check(dev.CompletedProjects.Count == 4 && dev.CompletedProjects.Last() == recovered && Shows(recovered) &&
+            recovered.PublishedReviewScore == 82 && Mathf.IsEqualApprox(cash, Services.ResourceManager.Money),
+            "Reload did not restore the interrupted launch record, or it paid launch revenue twice");
+        Check(SaveOrLoad("SaveGame", slot) && SaveOrLoad("LoadGame", slot) && dev.CompletedProjects.Count == 4,
+            "Reload duplicated a repaired release");
+    }
+
+    private static void FinishReleaseEvents(GameManager gm)
+    {
+        var popupField = typeof(GameManager).GetField("_toastPanel", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        for (int i = 0; i < 8 && popupField.GetValue(gm) is Panel popup; i++)
+            Press(popup.FindChildren("*", "Button", true, false).OfType<Button>().Last());
+        Check(popupField.GetValue(gm) == null, "A launch event did not dismiss after choosing an option");
+    }
+
     private void Click(Button button)
     {
         Vector2 center = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
@@ -246,6 +354,7 @@ public partial class UiLifecycleSmoke : Node
             await Frames(3);
             await CheckGameEscape(gm);
             await CheckDeskNavigation(gm);
+            await CheckCompanyWindows(gm);
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_btn")));
@@ -259,6 +368,7 @@ public partial class UiLifecycleSmoke : Node
             Escape();
             await Frames(300);
             Check(!IsInstanceValid(early) && !IsInstanceValid(mask), "Early close left the review on screen");
+            FinishReleaseEvents(gm);
             Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
             await Frames(3);
 
@@ -286,6 +396,7 @@ public partial class UiLifecycleSmoke : Node
             Click(close);
             await Frames(2);
             Check(!IsInstanceValid(normal), "Completed review stayed open");
+            FinishReleaseEvents(gm);
             foreach (string path in new[] { "res://scenes/menu.tscn", "res://scenes/main.tscn", "res://scenes/studio_room.tscn" })
             {
                 long uid = ResourceLoader.GetResourceUid(path);
@@ -307,6 +418,8 @@ public partial class UiLifecycleSmoke : Node
                 Check(Loc.PreferenceIndex == choice && Loc.CurrentLang == (choice == 2 ? automatic : choice),
                     "In-game language selection was lost");
             }
+            await CheckReleaseAfterReentry(gm);
+            gm = (GameManager)GetTree().CurrentScene;
             // Fixed-FPS frames run faster than the audio mixer. Let it release active playbacks before shutdown.
             foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);

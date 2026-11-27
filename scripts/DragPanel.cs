@@ -7,7 +7,7 @@ using Godot;
 /// </summary>
 public partial class DragPanel : Panel
 {
-    /// <summary>设为 true 后，任何外部 CloseAll/PopTopPanel 都不会关闭此面板</summary>
+    /// <summary>切换管理页面或批量关闭时保留此窗口。面板可自行绑定关闭操作。</summary>
     public bool Protected { get; set; }
 
     private bool _dragging;

@@ -110,19 +110,12 @@ public partial class CompetitorAI : Node
     private ResourceManager _res;
     private GameManager _gm;
 
-    private static string LangSuffix()
-    {
-        var map = new[] { "zh", "en", "ja", "ko" };
-        int idx = Math.Clamp(Loc.CurrentLang, 0, map.Length - 1);
-        return map[idx];
-    }
-
     public override void _Ready()
     {
         _techMgr = GetNode<TechManager>("../TechManager");
         _res = GetNode<ResourceManager>("../ResourceManager");
         _gm = GetNode<GameManager>("..");
-        string ls = LangSuffix();
+        string ls = Loc.CurrentLangCode;
         if (_loadedLang != Loc.CurrentLang)
         {
             _namePrefixes = LoadJsonArray($"res://assets/公司名随机前缀_{ls}.json");
@@ -376,6 +369,7 @@ public partial class CompetitorAI : Node
                     info.studio.PriceWarReleasesLeft--;
                 }
                 info.studio.Releases.Add(info.game);
+                _gm.Endings?.NoteSubsidiaryLaunch(info.studio.Name, info.game.Name);
                 info.studio.Fans += info.game.Sales / 50;
                 // 发售收入（均价≈¥50/份，扣除平台分成后40%实收）
                 float revenue = info.game.Sales * 50f * 0.4f;
@@ -584,6 +578,7 @@ public partial class CompetitorAI : Node
                     int pShares = studio.SharesOutstanding - fShares2;
                     studio.Shareholders[StudioShares.Founder] = fShares2;
                     studio.Shareholders[StudioShares.Public] = pShares;
+                    _gm.Endings?.EnsureControl(studio);
                     studio.ExpectedProfit = qProfit;
                     studio.DividendRate = rng.RandiRange(0, 25) / 100f;
                     studio.PriceHistory.Clear();

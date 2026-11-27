@@ -2279,7 +2279,7 @@ public partial class AchievementManager : Node
     // The hiring transaction owns the award. The recruit reel presents the reveal.
     public void TrackZeroTalentHire() => TryUnlock("talent_zero", true);
 
-    private void InitAchievements()
+    internal void InitAchievements()
     {
         AllAchievements = new List<Achievement>
         {
@@ -2341,6 +2341,10 @@ public partial class AchievementManager : Node
         };
 
         // 加载 Mod 自定义成就
+        foreach (var ending in VictoryManager.Endings)
+            AllAchievements.Add(new Achievement { Id = ending.Id, Name = ending.Title, Desc = ending.Description,
+                Category = Loc.Tr("ending.category"), Rarity = ending.Hidden ? 3 : 1 });
+
         foreach (var dict in AchievementModDB.CustomAchievements)
         {
             if (dict.TryGetValue("id", out var idEl) && dict.TryGetValue("name", out var nameEl))

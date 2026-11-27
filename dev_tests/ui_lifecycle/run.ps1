@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Business, [string] $VisualOutput)
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Business, [switch] $Endings, [string] $VisualOutput)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -11,7 +11,7 @@ foreach ($name in 'scripts','scenes','assets','achievement_icons','encyclopedia'
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
 }
 # This autoload drives the real main scene and survives its menu -> game transition.
-$driver = if ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
+$driver = if ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot $driver) -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
 $config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
 if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
@@ -45,6 +45,6 @@ if ($VisualOutput) {
 }
 Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400'
 $log = Join-Path $scratch 'ui.log'
-$expected = if ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } else { 'UI LIFECYCLE PASS' }
+$expected = if ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } else { 'UI LIFECYCLE PASS' }
 if (!(Select-String -LiteralPath $log -Quiet -Pattern ('^' + $expected + '$'))) { throw "UI fixture did not finish. See $log" }
 Write-Host "$expected ($log)"

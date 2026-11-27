@@ -79,7 +79,8 @@ public class CorporateActions
 
     internal string BlockReason(ActionType type, AIStudio target)
     {
-        if (!Enum.IsDefined(type) || target == null || target.IsAcquired || _compAI == null || !_compAI.Studios.Contains(target))
+        if (!Enum.IsDefined(type) || target == null || target.IsAcquired || _compAI == null || !_compAI.Studios.Contains(target) ||
+            (type == ActionType.HostileTakeover && _gm.Endings is { } endings && (endings.HasPendingTakeover || endings.IsRetained(target.Name))))
             return Loc.Tr("corp.unavailable");
         int cooldown = GetCooldownRemaining(type);
         if (cooldown > 0) return Loc.TrF("ui.cd_months", cooldown);
@@ -156,12 +157,14 @@ public class CorporateActions
             case ActionType.HostileTakeover:
                 if (success)
                 {
-                    // 吞并：消灭对手，获得其市场份额
+                    // 收购后由玩家选择保留品牌或并入工作室。
                     var devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
                     if (devMgr != null) devMgr.PublisherReputation = Math.Min(1f, devMgr.PublisherReputation + 0.1f);
-                    _compAI.UpcomingReleases.RemoveAll(r => r.studio == target);
-                    _compAI.Studios.Remove(target);
-                    log = Loc.TrF("corp.takeover_ok", target.Name);
+                    _gm.Endings.SetTakeoverTarget(target);
+                    _gm.ShowChoicePopup(Loc.Tr("ending.takeover_title"), Loc.TrF("ending.takeover_prompt", target.Name),
+                        Loc.Tr("ending.keep_brand"), Loc.Tr("ending.absorb_brand"),
+                        () => _gm.Endings.ResolveTakeover(true), () => _gm.Endings.ResolveTakeover(false), new Color("378a81"));
+                    log = Loc.TrF("ending.takeover_approved", target.Name);
                     color = new Color(1f, 0.85f, 0.1f);
                 }
                 else

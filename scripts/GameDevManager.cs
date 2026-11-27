@@ -2161,12 +2161,6 @@ public partial class GameDevManager : Node
             proj.DevLog.Add($"续作满意度: {seqResult}");
         }
 
-        // 13. 发售日事件
-        var storyEvt = Services.StoryEvents;
-        string releaseEvt = storyEvt?.PickReleaseEvent(proj, this);
-        if (releaseEvt != null)
-            proj.DevLog.Add($"发售日事件: {releaseEvt}");
-
         if (team != null)
         {
             team.Task = TeamTask.None;
@@ -2184,6 +2178,12 @@ public partial class GameDevManager : Node
         if (fanMgr != null) fanMgr.CasualFans += noveltyFanBoost;
 
         CompletedProjects.Add(proj);
+        _gm.MarkHUDDirty();
+
+        // The launch is already recorded before optional narrative events run.
+        string releaseEvt = _gm.GetNodeOrNull<StoryEvents>("StoryEvents")?.PickReleaseEvent(proj, this);
+        if (releaseEvt != null)
+            proj.DevLog.Add($"发售日事件: {releaseEvt}");
 
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("game_released");
         ModAPI.FireHooks(ModAPI.GameHook.AfterGameRelease);
@@ -2210,6 +2210,7 @@ public partial class GameDevManager : Node
         if (brand != null)
             proj.FinalScore = Mathf.Clamp(proj.FinalScore * (1 + brand.GetCoherencePenalty(proj)), 0, 100);
         proj.PublishedReviewScore = proj.ReleaseReviewScore;
+        _gm.Endings?.NoteOwnLaunch(proj);
         ShowReviewPage(proj, selfCompMsg);
         Services.AchievementManager.OnGameReleased(proj);
     }
@@ -3067,6 +3068,8 @@ public partial class GameDevManager : Node
                     p.ActualScore = Mathf.Clamp(p.ExpectedScore + variation + PublisherReputation * 5f, 20, 98);
                     p.Sales = (int)(5000 + p.ActualScore * 200 + p.MarketingCost / 30);
                     p.IsReleased = true; p.MonthsOnMarket = 0;
+                    p.ReleaseMonth = _gm.GameMonth;
+                    _gm.Endings?.NotePartnerLaunch(p);
 
                     float firstMonthRoyalty = p.Sales * 50f * p.RoyaltyRate;
                     p.TotalRoyaltyEarned += firstMonthRoyalty;

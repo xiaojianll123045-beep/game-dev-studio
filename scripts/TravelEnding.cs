@@ -3,7 +3,7 @@ using Godot;
 /// <summary>A scene-owned screening. Pausing the host holds its input, simulation and music at their current positions.</summary>
 public partial class TravelEnding : CanvasLayer
 {
-    private const string Group = "travel_ending_screening";
+    internal const string Group = "travel_ending_screening";
     private const string Art = "res://assets/endings/holiday";
     internal const float DurationSeconds = 32f;
     private static readonly float[] Cuts = { 0, 6, 12, 18, 25, DurationSeconds };
@@ -15,10 +15,10 @@ public partial class TravelEnding : CanvasLayer
     private float _elapsed;
     private int _lastShot = -1;
 
-    public static void Show(Node parent)
+    public static bool Show(Node parent)
     {
-        if (!IsInstanceValid(parent) || !parent.IsInsideTree() || parent.IsQueuedForDeletion() || !RecordCollection.Complete) return;
-        if (parent.GetTree().GetFirstNodeInGroup(Group) != null) return;
+        if (!IsInstanceValid(parent) || !parent.IsInsideTree() || parent.IsQueuedForDeletion() || !RecordCollection.Complete) return false;
+        if (EndingScreening.IsShowing(parent.GetTree())) return false;
         var frame = new FilmFrame {
             Name = "FilmFrame", TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
             StudioView = Texture(Art + "_studio_view.png"), StudioRoom = Texture(Art + "_studio_room.png"),
@@ -28,10 +28,18 @@ public partial class TravelEnding : CanvasLayer
         if (!frame.HasArtwork) {
             GD.PushWarning("Holiday film artwork is unavailable.");
             frame.Free();
-            return;
+            return false;
         }
         var film = new TravelEnding { Name = "TravelEnding", Layer = 200, ProcessMode = ProcessModeEnum.Always, _frame = frame };
         parent.AddChild(film);
+        var game = parent as GameManager ?? parent.GetTree().CurrentScene as GameManager;
+        if (game?.Endings is { } endings) endings.RecordViewed(VictoryManager.Travel, "");
+        else
+        {
+            EndingAlbum.MarkViewed(VictoryManager.Travel, "");
+            EndingAlbum.QueueSteamAchievements();
+        }
+        return true;
     }
 
     private static Texture2D Texture(string path) => ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
@@ -61,7 +69,7 @@ public partial class TravelEnding : CanvasLayer
         skip.OffsetLeft = -110; skip.OffsetRight = -16; skip.OffsetTop = 10; skip.OffsetBottom = 50;
         skip.GrabFocus();
 
-        _score = new AudioStreamPlayer { Name = "FilmScore", Stream = GD.Load<AudioStream>(RecordCollection.PathFor("casa_bossa_nova")) };
+        _score = new AudioStreamPlayer { Name = "FilmScore", Stream = GD.Load<AudioStream>(RecordCollection.PathFor(RecordCollection.LastCollected.Length == 0 ? "casa_bossa_nova" : RecordCollection.LastCollected)) };
         AddChild(_score);
         UpdateShot();
         UpdateScore();

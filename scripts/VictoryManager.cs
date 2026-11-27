@@ -1,73 +1,344 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
-public enum VictoryType
+internal sealed record EndingDefinition(string Id, bool Hidden = false)
 {
-    HallOfFame, IndustryGiant, TechPioneer, CultClassic, LegendaryStudio, Eternal
-}
-
-public class VictoryCondition
-{
-    public VictoryType Type;
-    public string Name;
-    public string Description;
-    public Func<GameManager, bool> Check;
-    public bool Unlocked;
+    internal string Title => Loc.Tr($"ending.{Id}.title");
+    internal string Description => Loc.Tr($"ending.{Id}.desc");
+    internal string Scene => Loc.Tr($"ending.{Id}.scene");
 }
 
 public partial class VictoryManager : Node
 {
-    private GameManager _gm;
-    private List<VictoryCondition> _conditions = new();
+    internal const string Comeback = "ending_last_light", Research = "ending_open_source",
+        Publisher = "ending_publisher", Takeover = "ending_boardroom", Hosting = "ending_servers",
+        Travel = "ending_last_record";
+    internal static readonly EndingDefinition[] Endings = {
+        new(Comeback), new(Research), new(Publisher), new(Takeover), new(Hosting), new(Travel, true),
+        new("ending_hall_of_fame"), new("ending_industry_giant"), new("ending_tech_pioneer"),
+        new("ending_100m_copies"), new("ending_legendary_studio"), new("ending_eternal")
+    };
+
+    internal sealed class Progress
+    {
+        public Dictionary<string, string> Ready { get; set; } = new();
+        public HashSet<string> AiBreakthroughs { get; set; } = new();
+        public HashSet<string> ResearchEngines { get; set; } = new();
+        public HashSet<string> PartnerStudios { get; set; } = new();
+        public string WinningPartner { get; set; } = "";
+        public Dictionary<string, int> RetainedStudios { get; set; } = new();
+        public string PendingTakeover { get; set; } = "";
+        public bool FinancialCrisis { get; set; }
+        public float WageArrears { get; set; }
+        public string ComebackTitle { get; set; } = "";
+        public int ProfitableMonths { get; set; }
+        public int HostingMonths { get; set; }
+        public int LastClose { get; set; } = -1;
+        public Dictionary<string, string> Viewed { get; set; } = new();
+    }
+
+    private GameManager _game;
+    private GameDevManager _development;
+    private CompetitorAI _competitors;
+    private TechManager _technology;
+    private ResourceManager _resources;
+    private Progress _progress = new();
 
     public override void _Ready()
     {
-        _gm = GetNode<GameManager>("..");
-        _conditions = new List<VictoryCondition>
+        _game = GetParent<GameManager>();
+        _development = _game.GetNode<GameDevManager>("GameDevManager");
+        _competitors = _game.GetNode<CompetitorAI>("CompetitorAI");
+        _technology = _game.GetNode<TechManager>("TechManager");
+        _resources = _game.GetNode<ResourceManager>("ResourceManager");
+    }
+
+    internal static bool IsKnown(string id) => Endings.Any(ending => ending.Id == id);
+    internal bool Ready(EndingDefinition ending) => EndingAlbum.Viewed(ending.Id) ||
+        (ending.Id == Travel ? RecordCollection.Complete : _progress.Ready.ContainsKey(ending.Id));
+    internal string Detail(string id) => _progress.Ready.GetValueOrDefault(id) ?? EndingAlbum.Detail(id);
+    internal string Status(string id) => id switch
+    {
+        Comeback => Loc.TrF("ending.recovery_progress", _progress.WageArrears, _progress.ProfitableMonths),
+        Publisher => Loc.TrF("ending.publisher_progress", _progress.PartnerStudios.Count),
+        Hosting => Loc.TrF("ending.hosting_progress", _progress.HostingMonths),
+        _ => ""
+    };
+    internal string PendingTakeover => _progress.PendingTakeover;
+    internal string WinningPartner => _progress.WinningPartner;
+    internal bool CanYieldSpeech => _progress.PartnerStudios.Count >= 3 && WinningPartner.Length > 0 && !_progress.Ready.ContainsKey(Publisher);
+    internal IEnumerable<GameEngine> ResearchCandidates => _game.Engines.Where(engine => _progress.ResearchEngines.Contains(engine.Name));
+
+    private void Offer(string id, string detail = "")
+    {
+        if (_progress.Ready.TryAdd(id, detail) && !EndingAlbum.Viewed(id))
+            _game.ShowToast(Loc.Tr("ending.ready"), Loc.Tr($"ending.{id}.title"), new Color("378a81"));
+    }
+
+    internal bool View(EndingDefinition ending)
+    {
+        if (!Ready(ending)) return false;
+        if (ending.Id == Travel) return TravelEnding.Show(_game);
+        return EndingScreening.TryShow(_game, ending, Detail(ending.Id));
+    }
+
+    internal void RecordViewed(string id, string detail)
+    {
+        _progress.Viewed.TryAdd(id, detail);
+        EndingAlbum.MarkViewed(id, detail);
+        _game.GetNode<AchievementManager>("AchievementManager").UnlockExternalAchievement(id);
+    }
+
+    internal void ReconcileAchievements()
+    {
+        foreach (var ending in Endings)
+            if (EndingAlbum.Viewed(ending.Id)) RecordViewed(ending.Id, EndingAlbum.Detail(ending.Id));
+    }
+
+    internal string SerializeState() => JsonSerializer.Serialize(_progress);
+
+    internal static Progress ReadProgress(JsonElement root)
+    {
+        if (!root.TryGetProperty("endings", out var block)) return new();
+        var progress = block.Deserialize<Progress>();
+        if (progress is null || progress.Ready == null || progress.Viewed == null || progress.AiBreakthroughs == null ||
+            progress.ResearchEngines == null || progress.PartnerStudios == null || progress.RetainedStudios == null ||
+            progress.ComebackTitle == null || progress.PendingTakeover == null || progress.WinningPartner == null ||
+            !float.IsFinite(progress.WageArrears) || progress.WageArrears < 0 || progress.ProfitableMonths < 0 ||
+            progress.HostingMonths < 0 || progress.LastClose < -1 || progress.Ready.Keys.Any(id => !IsKnown(id)) ||
+            progress.Viewed.Keys.Any(id => !IsKnown(id))) throw new JsonException("Invalid ending progress");
+        return progress;
+    }
+
+    internal void Restore(JsonElement root)
+    {
+        _progress = ReadProgress(root);
+        foreach (var project in _development.PublishedProjects.Where(project => project.IsReleased))
+            NotePartnerLaunch(project);
+        foreach (var (id, detail) in _progress.Viewed) EndingAlbum.MarkViewed(id, detail);
+        ReconcileAchievements();
+    }
+
+    internal void PayPayroll(float payroll)
+    {
+        if (payroll > 0 && !_resources.SpendMoney(payroll, "salary"))
         {
-            new() { Type = VictoryType.HallOfFame, Name = Loc.Tr("victory.hall_of_fame"), Description = Loc.Tr("victory.hall_of_fame_desc"), Check = (gm) => gm.GetNode<GameDevManager>("GameDevManager").CompletedProjects.Count(p => p.FinalScore >= 90) >= 5 },
-            new() { Type = VictoryType.IndustryGiant, Name = Loc.Tr("victory.industry_giant"), Description = Loc.Tr("victory.industry_giant_desc"), Check = (gm) => { var dev = gm.GetNode<GameDevManager>("GameDevManager"); if (!dev.IsListed) return false; var comp = gm.GetNode<CompetitorAI>("CompetitorAI"); float myMC = dev.SharePrice * dev.SharesOutstanding; float totalAI = comp.Studios.Where(s => s.IsListed).Sum(s => s.MarketCap); return myMC > totalAI && totalAI > 0; } },
-            new() { Type = VictoryType.TechPioneer, Name = Loc.Tr("victory.tech_pioneer"), Description = Loc.Tr("victory.tech_pioneer_desc"), Check = (gm) => { var tech = gm.GetNode<TechManager>("TechManager"); return TechTreeData.AllTech.Keys.All(id => tech.IsResearched(id)); } },
-            new() { Type = VictoryType.CultClassic, Name = Loc.Tr("victory.cult_classic"), Description = Loc.Tr("victory.cult_classic_desc"), Check = (gm) => gm.GetNode<GameDevManager>("GameDevManager").CompletedProjects.Any(p => p.Sales >= 100_000_000) },
-            new() { Type = VictoryType.LegendaryStudio, Name = Loc.Tr("victory.legendary_studio"), Description = Loc.Tr("victory.legendary_studio_desc"), Check = (gm) => { var dev = gm.GetNode<GameDevManager>("GameDevManager"); for (int y = gm.GameYear - 9; y <= gm.GameYear; y++) { int s = (y-1)*12, e = y*12; if (!dev.CompletedProjects.Any(p => p.OriginalReleaseMonth >= s && p.OriginalReleaseMonth < e && p.FinalScore >= 85)) return false; } return gm.GameYear >= 10; } },
-            new() { Type = VictoryType.Eternal, Name = Loc.Tr("victory.eternal"), Description = Loc.Tr("victory.eternal_desc"), Check = (gm) => gm.GameYear >= 30 },
-        };
+            _progress.WageArrears += payroll;
+            _game.ShowToast(Loc.Tr("ending.payroll_due"), Loc.TrF("ending.payroll_due_note", _progress.WageArrears), new Color("aa635a"));
+            _progress.FinancialCrisis = true;
+        }
+        if (_progress.WageArrears > 0 && _resources.SpendMoney(_progress.WageArrears, "salary"))
+            _progress.WageArrears = 0;
+    }
+
+    internal void NoteLayoff(float payrollBeforeLayoff)
+    {
+        if (_resources.Money < payrollBeforeLayoff) _progress.FinancialCrisis = true;
+    }
+
+    internal void NoteAiResearch(string id)
+    {
+        if (TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Level >= 3)
+            _progress.AiBreakthroughs.Add(id);
+    }
+
+    internal void NoteOwnLaunch(GameProject game)
+    {
+        if (!AchievementManager.IsReleasedTitle(game)) return;
+        if (_progress.FinancialCrisis && _progress.ComebackTitle.Length == 0 && game.ReleaseReviewScore >= 80)
+        {
+            _progress.ComebackTitle = game.Name;
+            _progress.ProfitableMonths = 0;
+        }
+        if (_game.Engines.FirstOrDefault(engine => engine.Name == game.EngineName) is { } match &&
+            (match.AppliedTechs.Any(_progress.AiBreakthroughs.Contains) || GameComponentDB.GetAllWithMods().Any(component =>
+                game.EquippedComponents.Contains(component.Id) && component.RequiredTech != null && _progress.AiBreakthroughs.Contains(component.RequiredTech))))
+            _progress.ResearchEngines.Add(match.Name);
+        CheckMilestones();
+    }
+
+    internal void PublishResearch(GameEngine engine)
+    {
+        if (!ResearchCandidates.Contains(engine)) return;
+        if (engine.BizModel != EngineBizModel.OpenSource)
+        {
+            engine.BizModel = EngineBizModel.OpenSource;
+            engine.Reputation += 20;
+            _game.GetNode<AchievementManager>("AchievementManager").TrackLicense(engine);
+        }
+        EvaluateResearch();
+    }
+
+    private void EvaluateResearch()
+    {
+        var open = ResearchCandidates.FirstOrDefault(engine => engine.BizModel == EngineBizModel.OpenSource);
+        if (open != null) Offer(Research, open.Name);
+    }
+
+    internal void NotePartnerLaunch(GameDevManager.PublishedProject game) => _progress.PartnerStudios.Add(game.StudioName);
+
+    internal void YieldSpeech()
+    {
+        if (CanYieldSpeech) Offer(Publisher, WinningPartner);
+    }
+
+    internal void SetTakeoverTarget(AIStudio studio) => _progress.PendingTakeover = studio.Name;
+    internal bool HasPendingTakeover => _progress.PendingTakeover.Length != 0;
+    internal bool IsRetained(string studio) => _progress.RetainedStudios.ContainsKey(studio);
+
+    internal void ResolveTakeover(bool retain)
+    {
+        var studio = _competitors.Studios.Find(candidate => candidate.Name == _progress.PendingTakeover);
+        _progress.PendingTakeover = "";
+        if (studio == null) return;
+        if (retain)
+        {
+            _progress.RetainedStudios[studio.Name] = _game.GameMonth;
+            EnsureControl(studio);
+        }
+        else
+        {
+            _competitors.UpcomingReleases.RemoveAll(release => release.studio == studio);
+            _competitors.Studios.Remove(studio);
+        }
+    }
+
+    internal void EnsureControl(AIStudio studio)
+    {
+        if (!IsRetained(studio.Name) || !studio.IsListed) return;
+        // Transfer existing shares up to a controlling stake and reconcile any corporate sellers.
+        int needed = studio.SharesOutstanding / 2 + 1 - studio.Shareholders.GetValueOrDefault(StudioShares.Player);
+        var sellers = studio.Shareholders.Keys.Where(owner => owner != StudioShares.Player)
+            .OrderBy(owner => owner == StudioShares.Founder ? 0 : owner == StudioShares.Public ? 1 : 2).ToArray();
+        foreach (var seller in sellers)
+        {
+            if (needed <= 0) break;
+            int transfer = Math.Min(needed, studio.Shareholders[seller]);
+            if (transfer <= 0) continue;
+            StudioShares.Transfer(studio, seller, StudioShares.Player, transfer);
+            needed -= transfer;
+            var counterparty = _competitors.Studios.Find(candidate => candidate.Name == seller);
+            if (counterparty == null) continue;
+            int remaining = studio.Shareholders.GetValueOrDefault(seller);
+            if (remaining == 0) counterparty.Portfolio.Remove(studio.Name);
+            else counterparty.Portfolio[studio.Name] = remaining;
+        }
+    }
+
+    internal void NoteSubsidiaryLaunch(string studio, string title)
+    {
+        if (!_progress.RetainedStudios.ContainsKey(studio)) return;
+        var company = _competitors.Studios.Find(candidate => candidate.Name == studio);
+        if (company != null && (!company.IsListed || company.Shareholders.GetValueOrDefault(StudioShares.Player) > company.SharesOutstanding / 2))
+            Offer(Takeover, $"{studio} · {title}");
     }
 
     public void MonthlyCheck()
     {
-        foreach (var cond in _conditions)
+        CheckMilestones();
+        int month = _game.GameMonth;
+        if (month <= _progress.LastClose) return;
+        bool consecutive = month == _progress.LastClose + 1;
+        _progress.LastClose = month;
+        bool profit = _resources.MonthlyIncome - _resources.MonthlyCapitalInflow >
+            _resources.MonthlyExpense - _resources.MonthlyCapitalOutflow;
+        bool recovery = _progress.ComebackTitle.Length > 0 && _progress.WageArrears == 0 && profit;
+        _progress.ProfitableMonths = recovery ? Math.Min(3, (consecutive ? _progress.ProfitableMonths : 0) + 1) : 0;
+        if (_progress.ProfitableMonths == 3) Offer(Comeback, _progress.ComebackTitle);
+
+        var receipt = _game.GetNode<ServerManager>("ServerManager").LastReceipt;
+        bool servesBoth = receipt is { Paid: true, GameRevenue: > 0, TenantRevenue: > 0 } && receipt.Month == month &&
+            (long)receipt.GameRevenue + receipt.TenantRevenue > receipt.Fee;
+        _progress.HostingMonths = servesBoth ? Math.Min(6, (consecutive ? _progress.HostingMonths : 0) + 1) : 0;
+        if (_progress.HostingMonths == 6) Offer(Hosting);
+
+        if (month > 0 && month % 12 == 0 && WinningPartner.Length == 0)
         {
-            if (!cond.Unlocked && cond.Check(_gm))
+            var winner = _development.PublishedProjects.Where(project => project.IsReleased && project.ActualScore >= 85 &&
+                project.ReleaseMonth > month - 12 && project.ReleaseMonth <= month)
+                .OrderByDescending(project => project.ActualScore).ThenByDescending(project => project.Sales).FirstOrDefault();
+            if (winner != null)
             {
-                cond.Unlocked = true;
-                _gm.ShowPopup(Loc.TrF("victory.unlocked", cond.Name), cond.Description, new Color(1f, 0.85f, 0.1f));
-                if (_conditions.All(c => c.Unlocked)) ShowCompleteVictory();
+                _progress.WinningPartner = $"{winner.StudioName} · {winner.GameName}";
+                _game.ShowToast(Loc.Tr("ending.publisher_award"), _progress.WinningPartner, new Color("378a81"));
             }
         }
     }
 
-    private void ShowCompleteVictory()
+    internal void CheckMilestones()
     {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        var panel = new Panel { Position = new(vp.X/2-300, vp.Y/2-200), Size = new(600, 400) };
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.1f, 0.08f, 0.15f, 0.98f), CornerRadiusTopLeft = 16, CornerRadiusTopRight = 16, CornerRadiusBottomLeft = 16, CornerRadiusBottomRight = 16, BorderWidthLeft = 3, BorderWidthTop = 3, BorderWidthRight = 3, BorderWidthBottom = 3, BorderColor = new Color(1f, 0.85f, 0.1f, 0.8f) });
-        var title = new Label { Text = Loc.Tr("victory.complete"), Position = new(20, 30), Size = new(560, 50), HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 32); title.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.1f)); panel.AddChild(title);
-        var dev = _gm.GetNode<GameDevManager>("GameDevManager");
-        int total = dev.CompletedProjects.Count;
-        float avg = total > 0 ? dev.CompletedProjects.Average(p => p.FinalScore) : 0;
-        var stats = new Label { Text = Loc.TrF("victory.stats", _gm.Founder.CompanyName, _gm.Founder.Name, _gm.GameYear, total, avg, _gm.GetNode<ResourceManager>("ResourceManager").Money), Position = new(40, 100), Size = new(520, 180) };
-        stats.AddThemeFontSizeOverride("font_size", 16); stats.AddThemeColorOverride("font_color", new Color(0.9f, 0.9f, 0.95f)); panel.AddChild(stats);
-        var cont = new Button { Text = Loc.Tr("victory.continue"), Position = new(80, 310), Size = new(200, 40) };
-        cont.AddThemeFontSizeOverride("font_size", 16); cont.Pressed += () => { panel.QueueFree(); }; panel.AddChild(cont);
-        var menu = new Button { Text = Loc.Tr("victory.back_to_menu"), Position = new(320, 310), Size = new(200, 40) };
-        menu.AddThemeFontSizeOverride("font_size", 16); menu.Pressed += () => _gm.GetTree().ChangeSceneToFile("res://scenes/menu.tscn"); panel.AddChild(menu);
-        _gm.UiLayer.AddChild(panel);
+        EvaluateResearch();
+        var titles = _development.CompletedProjects.Where(AchievementManager.IsReleasedTitle).ToList();
+        if (titles.Count(project => project.ReleaseReviewScore >= 90) >= 5) Offer("ending_hall_of_fame");
+        double market = _competitors.Studios.Where(studio => studio.IsListed && !studio.IsAcquired).Sum(studio => (double)studio.MarketCap);
+        if (_development.IsListed && market > 0 && (double)_development.SharePrice * _development.SharesOutstanding > market)
+            Offer("ending_industry_giant");
+        if (TechTreeData.AllTech.Count > 0 && TechTreeData.AllTech.Keys.All(_technology.IsResearched)) Offer("ending_tech_pioneer");
+        var hit = titles.FirstOrDefault(project => project.Sales >= 100_000_000);
+        if (hit != null) Offer("ending_100m_copies", hit.Name);
+        int streak = 0, lastYear = -2;
+        foreach (int year in titles.Where(project => project.OriginalReleaseMonth >= 0 && project.ReleaseReviewScore >= 85)
+            .Select(project => project.OriginalReleaseMonth / 12).Distinct().Order())
+        {
+            streak = year == lastYear + 1 ? streak + 1 : 1;
+            lastYear = year;
+            if (streak >= 10) { Offer("ending_legendary_studio"); break; }
+        }
+        if (_game.GameYear >= 30) Offer("ending_eternal");
+    }
+}
+
+internal static class EndingAlbum
+{
+    private const string PathInProfile = "user://ending_album.json";
+    private static Dictionary<string, string> _viewed;
+
+    private static void Load()
+    {
+        if (_viewed != null) return;
+        _viewed = new();
+        string path = ProjectSettings.GlobalizePath(PathInProfile);
+        if (!File.Exists(path)) return;
+        try
+        {
+            var entries = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path));
+            if (entries != null)
+                foreach (var (id, detail) in entries)
+                    if (VictoryManager.IsKnown(id)) _viewed[id] = detail ?? "";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            GD.PushWarning($"Unable to load ending album: {error.Message}");
+        }
     }
 
-    public int Progress => _conditions.Count(c => c.Unlocked);
-    public int Total => _conditions.Count;
+    internal static bool Viewed(string id) { Load(); return _viewed.ContainsKey(id); }
+    internal static string Detail(string id) { Load(); return _viewed.GetValueOrDefault(id) ?? ""; }
+
+    internal static void MarkViewed(string id, string detail)
+    {
+        Load();
+        if (!_viewed.TryAdd(id, detail ?? "")) return;
+        string path = ProjectSettings.GlobalizePath(PathInProfile);
+        try
+        {
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(_viewed));
+            File.Move(path + ".tmp", path, overwrite: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"Unable to save ending album: {error.Message}");
+        }
+    }
+
+    internal static void QueueSteamAchievements()
+    {
+        Load();
+        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem)) return;
+        foreach (string id in _viewed.Keys) SteamManager.UnlockAchievement(id);
+    }
 }

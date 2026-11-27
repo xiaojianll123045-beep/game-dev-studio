@@ -46,6 +46,46 @@ public partial class NewsPointer : Node
         await Click(history.GetChildren().OfType<Button>().Single(b => b.Text == "✕"));
         Check(History == null, "History did not close");
     }
+    private async Task CheckAnnualAwards()
+    {
+        var market = game.GetNode<MarketSystemEx>("MarketSystemEx");
+        var dev = Services.GameDevManager;
+        var rivals = Services.CompetitorAI.Studios;
+        rivals.Clear();
+        dev.CompletedProjects.Clear();
+        var rival = new AIStudio { Name = game.Founder.CompanyName, Reputation = 80, Fans = 0 };
+        rival.Releases.Add(new AIStudio.AIGameRelease { Name = "Rival game", Score = 80 });
+        rivals.Add(rival);
+        var project = new GameProject { Name = "Player game" };
+        dev.CompletedProjects.Add(project);
+
+        int year = 2030;
+        foreach (var lang in new[] { 0, 1 })
+        {
+            Loc.SetLang(lang);
+            foreach (bool winGame in new[] { false, true })
+            foreach (bool winStudio in new[] { false, true })
+            {
+                game.ResMgr.Money = 100000;
+                project.FinalScore = winGame ? 81 : 80;
+                dev.PlayerTrust = winStudio ? 80 : 79;
+                float oldTrust = dev.PlayerTrust;
+                market.HoldAwards(++year);
+                await Frames();
+                Check(market.AwardHistory.ContainsKey($"{year}_game_of_year") && market.AwardHistory.ContainsKey($"{year}_studio_of_year"), "Annual results were lost");
+                bool won = winGame || winStudio;
+                Check(game.ResMgr.Money == (won ? 600000 : 100000) && dev.PlayerTrust == oldTrust + (won ? 10 : 0), "Incorrect winner payout");
+                Check((Notice != null) == won, "Wrong award notice for a rival with the player's company name");
+                if (!won) continue;
+                string message = Notice.GetChildren().OfType<Label>().Last().Text;
+                Check(message.Contains(Loc.Tr("award.game_of_year")) == winGame && message.Contains(Loc.Tr("award.studio_of_year")) == winStudio, "Wrong titles in the notice");
+                await Click(Notice.GetNode<Button>("Dismiss"));
+                await Frames(20);
+                Check(Notice == null, "Expected one award notice for the year");
+            }
+        }
+        GD.Print("NEWS AWARDS PASS");
+    }
     public override async void _Ready()
     {
         try
@@ -64,6 +104,12 @@ public partial class NewsPointer : Node
             await Frames();
             while (Notice != null) await Click(Notice.GetNode<Button>("Dismiss"));
 
+            if (OS.GetCmdlineUserArgs().Contains("awards"))
+            {
+                await CheckAnnualAwards();
+                GetTree().Quit();
+                return;
+            }
             var feed = game.GetNode<CompetitorAI>("CompetitorAI");
             feed.NewsFeed.Clear();
             feed.PushNews("*", "Fixture headline A", "Fixture detail A", Colors.Black);

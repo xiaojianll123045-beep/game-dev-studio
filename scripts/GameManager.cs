@@ -134,6 +134,7 @@ public partial class GameManager : Node3D
 
     // ── 胜利系统 ──
     private VictoryManager _victoryMgr;
+    internal VictoryManager Endings => _victoryMgr;
     // ── Mod API 桥接 ──
     private ModBridge _modBridge;
     // ── 创始人配置 ──
@@ -162,17 +163,29 @@ public partial class GameManager : Node3D
         p.TreeExiting += () => ForgetManagementPanel(p);
     }
 
-    /// <summary>关闭栈顶面板（跳过 Protected 面板）</summary>
+    /// <summary>关闭栈顶的普通面板。</summary>
     private void PopTopPanel()
     {
-        if (_openPanels.TryPeek(out var top)) CloseManagementPanel(top);
+        if (_openPanels.TryPeek(out var top) && top is not DragPanel { Protected: true })
+            CloseManagementPanel(top);
     }
 
     private void CloseManagementPanel(Panel panel)
     {
-        if (panel is DragPanel { Protected: true }) return;
+        var menu = _openPopup?.OwnsPanel(panel) == true ? _openPopup : null;
         ForgetManagementPanel(panel);
-        panel.QueueFree();
+        if (menu != null)
+        {
+            _devScoreUpdater = null;
+            menu.Close();
+        }
+        else panel.QueueFree();
+    }
+
+    private void CloseUnprotectedManagementPanels()
+    {
+        foreach (var panel in _openPanels.ToArray())
+            if (panel is not DragPanel { Protected: true }) CloseManagementPanel(panel);
     }
 
     private void ForgetManagementPanel(Panel panel)
@@ -185,6 +198,12 @@ public partial class GameManager : Node3D
             var remaining = _openPanels.Where(p => p != panel).Reverse().ToArray();
             _openPanels.Clear();
             foreach (var p in remaining) _openPanels.Push(p);
+        }
+        if (panel == _companyPanel)
+        {
+            _companyPanel = null;
+            _activePanelSelectAllAction = null;
+            HideTooltip();
         }
         if (_openDevPopup?.OwnsPanel(panel) == true) _openDevPopup = null;
         if (_openPopup?.OwnsPanel(panel) == true) _openPopup = null;
@@ -461,6 +480,7 @@ public partial class GameManager : Node3D
             _loadingOverlay = null;
         }
 
+        _victoryMgr.ReconcileAchievements();
         _achMgr.CheckNow();
         ModMethodOverride.CallVoid("game_init_complete", ModMethodOverride.Args(), () => { });
     }
@@ -752,7 +772,7 @@ public partial class GameManager : Node3D
         if (top == null) return false;
         if (top == _pausePanel) ClosePauseMenu();
         else if (top == _saveLoadPanel) CloseSaveLoad();
-        else if (top is Panel managed && _openPanels.Contains(managed)) CloseManagementPanel(managed);
+        else if (top is Panel managed && _openPanels.Contains(managed) && managed is not DragPanel { Protected: true }) CloseManagementPanel(managed);
         else UiEscape.Dismiss(top);
         return true;
     }
@@ -806,15 +826,7 @@ public partial class GameManager : Node3D
 
     public void CloseAll()
     {
-        // 反向遍历，跳过 Protected 面板
-        var toFree = new List<Panel>();
-        while (_openPanels.Count > 0)
-        {
-            var p = _openPanels.Pop();
-            if (p is DragPanel dp && dp.Protected) continue;
-            toFree.Add(p);
-        }
-        foreach (var p in toFree) if (GodotObject.IsInstanceValid(p)) p.QueueFree();
+        CloseUnprotectedManagementPanels();
         _openPopup?.Close();
         _openPopup = null;
         _openDevPopup?.Close();
@@ -2055,14 +2067,7 @@ public partial class GameManager : Node3D
 
     private DragPanel CreateManagementPanel(string title, bool standardHeader)
     {
-        var keep = new List<Panel>();
-        while (_openPanels.Count > 0)
-        {
-            var item = _openPanels.Pop();
-            if (item is DragPanel adp && adp.Protected) { keep.Add(item); continue; }
-            item.QueueFree();
-        }
-        foreach (var k in keep) _openPanels.Push(k);
+        var previousPanel = _openPanel;
         var vp = GetViewport().GetVisibleRect().Size;
         float margin = UIScale * 40;
         var p = new DragPanel { Position = new(margin, margin), Size = new(vp.X - margin * 2, vp.Y - margin * 2) };
@@ -2070,9 +2075,10 @@ public partial class GameManager : Node3D
         // Server and research desks may replace their root when their data changes.
         // Carry the breadcrumb across a redraw of the same page, never across a tab switch.
         p.SetMeta("desk_page_title", title);
-        if (IsInstanceValid(_openPanel) && _openPanel.GetNodeOrNull<Button>("DeskNavBack") is { } back &&
-            _openPanel.GetMeta("desk_page_title", "").AsString() == title)
+        if (IsInstanceValid(previousPanel) && previousPanel.GetNodeOrNull<Button>("DeskNavBack") is { } back &&
+            previousPanel.GetMeta("desk_page_title", "").AsString() == title)
             back.Reparent(p, false);
+        CloseUnprotectedManagementPanels();
         Theme.ApplyPanel(p, new Color("f4f2eb"), DeskSlate, 8, 1, 4);
 
         if (!standardHeader)
@@ -4342,10 +4348,6 @@ public partial class GameManager : Node3D
 
         if (firstBuild)
         {
-            // 移除所有旧引用
-            while (_openPanels.Count > 0) PopTopPanel();
-            if (_openPopup != null) { _openPopup.Close(); _openPopup = null; }
-            if (_openDevPopup != null) { _openDevPopup.Close(); _openDevPopup = null; }
             _selectedCompanies.Clear();
             _lastClickIndex = -1;
 
@@ -4719,11 +4721,8 @@ public partial class GameManager : Node3D
 
         var closeBtn = new Button { Text = "✕", Flat = true };
         closeBtn.AddThemeFontSizeOverride("font_size", 14); closeBtn.AddThemeColorOverride("font_color", new Color(0.8f, 0.3f, 0.3f));
-        closeBtn.Pressed += () => {
-            if (!IsTopManagementPanel(panel)) return;
-            panel.Protected = false;
-            PopTopPanel();
-        };
+        closeBtn.Pressed += () => CloseManagementPanel(panel);
+        UiEscape.Bind(panel, closeBtn);
         topBar.AddChild(closeBtn);
         RelativeLayout.AddRule(closeBtn, RelativeLayout.Rule.AlignParentRight);
         RelativeLayout.AddRule(closeBtn, RelativeLayout.Rule.AlignParentTop);
@@ -6121,6 +6120,7 @@ public partial class GameManager : Node3D
 
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
         sb.Append("\"recordShop\":").Append(SaveRecordShop()).Append(',');
+        sb.Append("\"endings\":").Append(_victoryMgr.SerializeState()).Append(',');
         sb.Append("\"aiResearch\":").Append(_techMgr.SaveAiResearch()).Append(',');
         sb.Append("\"talentDraft\":").Append(SaveTalentDraft()).Append(',');
         sb.Append("\"business\":").Append(SaveBusiness()).Append(',');
@@ -6396,7 +6396,10 @@ public partial class GameManager : Node3D
                     _devMgr.CompletedProjects.Add(DeserializeProj(p));
 
             if (d.TryGetProperty("projectLinks", out var projectLinks))
+            {
                 _devMgr.RestoreReleaseLinks(projectLinks);
+                _devMgr.RecoverInterruptedReleases();
+            }
             RestoreStudioFinance(d);
 
             // teams (after employees)
@@ -6539,6 +6542,7 @@ public partial class GameManager : Node3D
 
             _achMgr.ReconcileReleasedHistory();
             RestoreRecordShop(d);
+            _victoryMgr.Restore(d);
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
             return true;
         }

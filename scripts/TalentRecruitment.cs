@@ -59,8 +59,10 @@ public partial class GameManager
         Line(page, TalentT("单抽或十连后，逐人选择签约或放弃。抽取费用由公司支付，签约后按月发薪。",
             "Draw one or ten candidates, then sign or pass on each. Company cash pays the draw fee. Salaries start on signing."), 14, DeskMuted);
         var odds = Line(page, "", 15, DeskInk);
-        Line(page, TalentT($"每放弃一人，SSR 增加 0.02 个百分点，UR 增加 0.005 个百分点。最多积累 {EmployeeManager.MaxTalentLuck} 次，签约一人后归零。",
-             $"Each pass adds 0.02 percentage points to SSR and 0.005 to UR, up to {EmployeeManager.MaxTalentLuck} passes. Signing a candidate resets luck."), 14, DeskMuted);
+        decimal ssrStep = EmployeeManager.TalentRankPercent(3, 1) - EmployeeManager.TalentRankPercent(3, 0);
+        decimal urStep = EmployeeManager.TalentRankPercent(4, 1) - EmployeeManager.TalentRankPercent(4, 0);
+        Line(page, TalentT($"每放弃一人，SSR 增加 {ssrStep:0.#####} 个百分点，UR 增加 {urStep:0.#####} 个百分点。最多积累 {EmployeeManager.MaxTalentLuck} 次，签约一人后归零。",
+             $"Each pass adds {ssrStep:0.#####} percentage points to SSR and {urStep:0.#####} to UR, up to {EmployeeManager.MaxTalentLuck} passes. Signing a candidate resets luck."), 14, DeskMuted);
         Line(page, TalentT("零号每抽独立出现", "Zero has an independent chance on every draw") + $"  {100m / EmployeeManager.ZeroTalentDenominator:0.###}%  (1/{EmployeeManager.ZeroTalentDenominator:N0})", 14, DeskTeal);
         Line(page, TalentT("月薪", "Monthly salary") + "   ¥10,000 – ¥25,000", 14, DeskMuted);
         var balance = Line(page, "", 15, DeskInk);
@@ -95,7 +97,7 @@ public partial class GameManager
             balance.Text = TalentT($"公司资金  ¥{_res.Money:N0}     空工位  {free}/{_roomMgr.TotalCapacity}",
                 $"Studio funds  ¥{_res.Money:N0}     Open seats  {free}/{_roomMgr.TotalCapacity}");
             odds.Text = TalentT($"下次抽取 · 运气 {luck}/{EmployeeManager.MaxTalentLuck}", $"Next draw · Luck {luck}/{EmployeeManager.MaxTalentLuck}") + "\n" + string.Join("    ",
-                Enumerable.Range(1,4).Select(i => $"{Employee.TalentRankCode(i)}  {EmployeeManager.TalentRankPercent(i,luck):0.###}%"));
+                Enumerable.Range(1,4).Select(i => $"{Employee.TalentRankCode(i)}  {EmployeeManager.TalentRankPercent(i,luck):0.#####}%"));
             draw.Disabled = playing || _empMgr.TalentAvailability(1) != EmployeeManager.DrawStatus.Ready;
             ten.Disabled = playing || _empMgr.TalentAvailability(10) != EmployeeManager.DrawStatus.Ready;
             if (message.Length > 0) notice.Text = message;

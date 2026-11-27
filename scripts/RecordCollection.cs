@@ -18,6 +18,7 @@ internal static class RecordCollection
     private static bool _loaded;
     private const string ProfilePath = "user://record_collection.json";
     internal static string Selected { get; private set; } = "";
+    internal static string LastCollected { get; private set; } = "";
     internal static bool Complete => Count == TrackIds.Length;
     internal static int Count { get { LoadProfile(); return Library.Count; } }
     internal static string Title(string id) {
@@ -44,16 +45,23 @@ internal static class RecordCollection
             string selected = root.GetProperty("selected").GetString() ?? "";
             Library.UnionWith(records);
             Selected = Library.Contains(selected) ? selected : "";
+            if (root.TryGetProperty("lastCollected", out var last) && last.ValueKind == JsonValueKind.String && Library.Contains(last.GetString()))
+                LastCollected = last.GetString();
         } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException) {
             GD.PushWarning($"Unable to read record collection: {e.Message}");
         }
     }
 
-    internal static void Merge(IEnumerable<string> tracks)
+    internal static void Merge(IEnumerable<string> tracks, string lastCollected = "")
     {
         LoadProfile();
         bool changed = false;
         foreach (string id in tracks) if (Array.IndexOf(TrackIds, id) >= 0) changed |= Library.Add(id);
+        if ((changed || LastCollected.Length == 0) && Library.Contains(lastCollected) && LastCollected != lastCollected)
+        {
+            LastCollected = lastCollected;
+            changed = true;
+        }
         if (changed) SaveProfile();
     }
 
@@ -71,7 +79,7 @@ internal static class RecordCollection
         string path = ProjectSettings.GlobalizePath(ProfilePath);
         string temp = path + ".tmp";
         try {
-            File.WriteAllText(temp, JsonSerializer.Serialize(new { tracks = TrackIds.Where(Library.Contains), selected = Selected }));
+            File.WriteAllText(temp, JsonSerializer.Serialize(new { tracks = TrackIds.Where(Library.Contains), selected = Selected, lastCollected = LastCollected }));
             File.Move(temp, path, true);
         } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
             GD.PushWarning($"Unable to save record collection: {e.Message}");
@@ -126,7 +134,7 @@ public partial class GameManager
             bool newForPlayer = !RecordCollection.Owns(player);
             bool newForRival = _rivalRecords.Add(rival);
             _playerRecords.Add(player);
-            RecordCollection.Merge(_playerRecords);
+            RecordCollection.Merge(_playerRecords, newForPlayer ? player : "");
             result = new(player, rival, newForPlayer, newForRival, newForPlayer && RecordCollection.Complete);
             return true;
         } finally { _drawingRecords = false; }
@@ -135,9 +143,10 @@ public partial class GameManager
     private string SaveRecordShop() => JsonSerializer.Serialize(new {
         seed = _recordSeed, rounds = _recordRounds, player = _playerRecords, rival = _rivalRecords,
         // Mirror the profile library into regular game saves for cross-PC restore.
-        library = RecordCollection.TrackIds.Where(RecordCollection.Owns)
+        library = RecordCollection.TrackIds.Where(RecordCollection.Owns),
+        lastCollected = RecordCollection.LastCollected
     });
-    private static (Guid seed, long rounds, HashSet<string> player, HashSet<string> rival, HashSet<string> library) ReadRecordShop(JsonElement block)
+    private static (Guid seed, long rounds, HashSet<string> player, HashSet<string> rival, HashSet<string> library, string lastCollected) ReadRecordShop(JsonElement block)
     {
         Guid seed = block.GetProperty("seed").GetGuid();
         long rounds = block.GetProperty("rounds").GetInt64();
@@ -145,14 +154,16 @@ public partial class GameManager
         var rival = RecordCollection.ReadTracks(block.GetProperty("rival"));
         var library = RecordCollection.ReadTracks(block.GetProperty("library"));
         if (rounds < Math.Max(player.Count, rival.Count) || !player.IsSubsetOf(library)) throw new JsonException("Invalid record shop history");
-        return (seed, rounds, player, rival, library);
+        string lastCollected = block.TryGetProperty("lastCollected", out var last) && last.ValueKind == JsonValueKind.String
+            && library.Contains(last.GetString()) ? last.GetString() : "";
+        return (seed, rounds, player, rival, library, lastCollected);
     }
     private void RestoreRecordShop(JsonElement root)
     {
         if (root.TryGetProperty("recordShop", out var block)) {
             var data = ReadRecordShop(block);
             (_recordSeed, _recordRounds, _playerRecords, _rivalRecords) = (data.seed, data.rounds, data.player, data.rival);
-            RecordCollection.Merge(data.library);
+            RecordCollection.Merge(data.library, data.lastCollected);
             return;
         }
         _recordSeed = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(root.GetRawText())).AsSpan(0, 16));
