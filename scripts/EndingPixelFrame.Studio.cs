@@ -3,6 +3,62 @@ using System;
 
 internal partial class PixelFrame
 {
+    private void EmptyOffice()
+    {
+        Room("475868", "928678", "534950", 166);
+        Window(36, 21, 287, 96, 4, true);
+        Box(343, 37, 95, 41, Walnut);
+        Box(346, 40, 89, 35, "997b63");
+        for (int i = 0; i < 5; i++)
+        {
+            int x = 354 + i * 16;
+            Box(x, 47, 8, 3, Paper);
+            Line(x + 4, 57, x + 4, 64, Ink);
+            Box(x + 2, 63, 3, 1, Cream);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            int x = 31 + 142 * i;
+            Desk(x, 147, 131, 31, "71615c");
+            Screen(x + 19, 116, 66, 38, Slate, 0, false);
+            if (((int)(Age + i) % 4) < 2) Box(x + 83, 154, 2, 1, Amber);
+            Box(x + 19, 169, 50, 4, Indigo);
+            for (int key = 0; key < 12; key++) Box(x + 20 + 4 * key, 170, 2, 1, Slate);
+            // The final chair slowly rolls back from the desk.
+            int seat = x + 37 + (i == 2 ? (int)(11 * After(1, 5)) : 0);
+            Box(seat, 174, 31, 23, BlueBlack);
+            Box(seat + 3, 176, 25, 15, "526469");
+            Box(seat - 2, 199, 37, 5, Indigo);
+            Box(seat + 15, 204, 4, 14, Slate);
+            Line(seat + 17, 216, seat - 1, 222, Ink, 2);
+            Line(seat + 17, 216, seat + 33, 222, Ink, 2);
+        }
+        int drift = (int)(18 * After(0, 12));
+        for (int i = 0; i < 4; i++)
+        {
+            int x = 36 + i * 69 + drift;
+            Poly(new Color(ColorOf(Amber), .17f), (x, 193), (x + 49, 193), (x + 120, 269), (x + 71, 269));
+        }
+        Plant(448, 192, 26);
+        Specks(89, 94, 203, 86, 18, 14, new Color(ColorOf(Light), .54f), true);
+    }
+
+    private void ClosedStudio()
+    {
+        LastLight();
+        Box(137, 173, 39, 25, "a88368");
+        Box(137, 173, 39, 3, Paper);
+        Box(140, 181, 18, 2, Rose);
+        Box(140, 186, 29, 1, Walnut);
+        Box(140, 190, 24, 1, Walnut);
+        Box(97, 213, 45, 27, "725647");
+        Box(97, 211, 45, 6, "a5836c");
+        Box(115, 216, 9, 13, "c8aa7f");
+        Box(283, 212, 37, 23, "725647");
+        Box(283, 210, 37, 5, "a5836c");
+        Box(296, 213, 8, 11, "c8aa7f");
+    }
+
     private void LastLight()
     {
         Room("242e47", "3e4a61", "4c3d4b", 178, 268);

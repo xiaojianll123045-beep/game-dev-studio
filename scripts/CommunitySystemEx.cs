@@ -32,23 +32,23 @@ public partial class CommunitySystemEx : Node
         string[] templates = recentProj.FinalScore switch
         {
             >= 85 => new[] {
-                $"{recentProj.Name} 是我今年玩过最爽的游戏！#神作",
-                $"二周目通关，{recentProj.Name} 的世界观太沉浸了",
-                $"{recentProj.Name} 的 {recentProj.Genre} + {recentProj.Theme} 组合绝了！" },
+                Loc.TrF("sim.community.best", recentProj.Name),
+                Loc.TrF("sim.community.second_run", recentProj.Name),
+                Loc.TrF("sim.community.genre_theme", recentProj.Name, recentProj.Genre.Name(), recentProj.Theme.Name()) },
             >= 60 => new[] {
-                $"{recentProj.Name} 还不错，但还可以更好",
-                $"有料！{recentProj.Name} 值得一试",
-                $"{recentProj.Name} 的评分有点低了，我觉得挺好玩的" },
+                Loc.TrF("sim.community.decent", recentProj.Name),
+                Loc.TrF("sim.community.worth_it", recentProj.Name),
+                Loc.TrF("sim.community.underrated", recentProj.Name) },
             _ => new[] {
-                $"{recentProj.Name} 有点失望…希望下作能改进",
-                $"这Bug也太多了吧 {recentProj.Name}",
-                $"退款了，{recentProj.Name} 优化太差" }
+                Loc.TrF("sim.community.letdown", recentProj.Name),
+                Loc.TrF("sim.community.buggy", recentProj.Name),
+                Loc.TrF("sim.community.refund", recentProj.Name) }
         };
 
         Feed.Add(new CommunityPost
         {
             AuthorName = GetRandomName(),
-            Platform = new[] { "贴吧", "Reddit", "Steam评测", "B站", "Discord" }[new Random().Next(5)],
+            Platform = new[] { Loc.Tr("sim.community.tieba"), "Reddit", Loc.Tr("sim.community.steam_reviews"), Loc.Tr("sim.community.bilibili"), "Discord" }[new Random().Next(5)],
             Content = templates[new Random().Next(templates.Length)],
             Upvotes = new Random().Next(10, 5000),
             PostType = recentProj.FinalScore >= 70 ? "praise" : "complaint",
@@ -60,7 +60,7 @@ public partial class CommunitySystemEx : Node
 
     private string GetRandomName()
     {
-        string[] names = { "游戏发烧友88", "熬夜打工人", "独立游戏爱好者", "画面党", "剧情控", "Steam收集者", "老玩家" };
+        string[] names = { Loc.Tr("sim.community.user_enthusiast"), Loc.Tr("sim.community.user_night_shift"), Loc.Tr("sim.community.user_indie"), Loc.Tr("sim.community.user_graphics"), Loc.Tr("sim.community.user_story"), Loc.Tr("sim.community.user_collector"), Loc.Tr("sim.community.user_veteran") };
         return names[new Random().Next(names.Length)];
     }
 
@@ -69,7 +69,7 @@ public partial class CommunitySystemEx : Node
     {
         def.IsActive = true;
         Seasons.Add(def);
-        _gm.ShowToast("🎮", $"《{gameName}》第{def.SeasonNumber}赛季开启！", Colors.Cyan);
+        _gm.ShowToast("🎮", Loc.TrF("sim.community.season_start", gameName, def.SeasonNumber), Colors.Cyan);
     }
 
     private void ProcessSeasons()
@@ -81,7 +81,7 @@ public partial class CommunitySystemEx : Node
             if (s.ActiveMonths >= s.DurationMonths)
             {
                 s.IsActive = false;
-                _gm.ShowToast("🏁", $"《{s.GameName}》赛季结束", Colors.Gray);
+                _gm.ShowToast("🏁", Loc.TrF("sim.community.season_end", s.GameName), Colors.Gray);
             }
         }
     }
@@ -101,7 +101,7 @@ public partial class CommunitySystemEx : Node
         var proj = Services.GameDevManager.CompletedProjects.LastOrDefault();
         if (proj == null) return;
 
-        string[] outlets = { "IGN", "Gamespot", "游民星空", "Famitsu", "PC Gamer" };
+        var outlets = Enumerable.Range(1, 5).Select(index => Loc.Tr($"review.outlet_{index}"));
         foreach (var outlet in outlets)
         {
             float score = Mathf.Clamp(proj.FinalScore + new Random().Next(-10, 10), 20, 100);
@@ -109,8 +109,8 @@ public partial class CommunitySystemEx : Node
             {
                 OutletName = outlet,
                 Score = score,
-                Excerpt = score switch { >= 85 => "必玩神作！", >= 70 => "值得一试", >= 50 => "中规中矩", _ => "令人失望" },
-                Verdict = score >= 70 ? "推荐" : "不推荐"
+                Excerpt = score switch { >= 85 => Loc.Tr("sim.community.review_best"), >= 70 => Loc.Tr("sim.community.review_good"), >= 50 => Loc.Tr("sim.community.review_average"), _ => Loc.Tr("sim.community.review_poor") },
+                Verdict = score >= 70 ? Loc.Tr("sim.community.recommend") : Loc.Tr("sim.community.avoid")
             });
         }
     }

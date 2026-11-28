@@ -200,6 +200,7 @@ public partial class GameManager
                 hint = chapter switch
                 {
                     Chapter.Plan when panel.FindChild("ProjectUpfrontCost", true, false) != null => "tut.spotlight.budget",
+                    Chapter.Plan when panel.FindChild("ProjectDirectionNext", true, false) is Button { Disabled: false } => "tut.spotlight.direction_ready",
                     Chapter.Plan => "tut.spotlight.wizard",
                     Chapter.Team => "tut.spotlight.assign",
                     Chapter.Finance => "tut.spotlight.report",

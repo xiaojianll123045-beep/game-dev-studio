@@ -6,11 +6,17 @@ using System.Text.Json;
 public partial class GameManager
 {
     private SoftwareState _software = new();
+    internal SoftwareState ModSoftware => _software;
     public bool SoftwareProjectOccupied => _software.Current != null;
     private int SoftwareYear => 2024 + GameYear;
     public static void ValidateSoftware(string json) => SoftwareState.Parse(json);
     private string SoftwareSave() => JsonSerializer.Serialize(_software);
-    private void SoftwareLoad(string json) => _software = SoftwareState.Parse(json);
+    private int _lastSoftwareDay;
+    private void SoftwareLoad(string json)
+    {
+        _software = SoftwareState.Parse(json, BusinessDay);
+        _lastSoftwareDay = BusinessDay;
+    }
 
     private bool SoftwareKnows(string id) => _techMgr?.ResearchedTech.GetValueOrDefault(id) == true;
     private bool SoftwareStaffAvailable(Employee employee) => !employee.OnVacation && employee.SickDays == 0 &&
@@ -35,6 +41,13 @@ public partial class GameManager
         return 35 + Math.Clamp(level,0,10)*6;
     }
     private double SoftwareRate(SoftwareProject p, int stage, Employee lead, double leadShare, double helpers)
+    {
+        if (!GameplayInterceptors.Listening("software.production_rate")) return BaseSoftwareRate(p, stage, lead, leadShare, helpers);
+        return (double)GameplayInterceptors.Number("software.production_rate", new() { ["p"] = p?.Name ?? "", ["stage"] = stage, ["lead"] = lead?.Name ?? "", ["leadShare"] = leadShare, ["helpers"] = helpers },
+            () => BaseSoftwareRate(p, stage, lead, leadShare, helpers), 0, 100000);
+    }
+
+    private double BaseSoftwareRate(SoftwareProject p, int stage, Employee lead, double leadShare, double helpers)
     {
         double skill = stage switch {0 => (SoftwareSkill(lead,0)+SoftwareSkill(lead,2))/2, 1 => SoftwareSkill(lead,0), _ => .65*SoftwareSkill(lead,0)+.35*SoftwareSkill(lead,1)};
         double capacity = leadShare*(1 + Math.Max(-.12,(skill-45)*.007)) + Math.Min(2,helpers*.14);
@@ -73,15 +86,6 @@ public partial class GameManager
         _software.Draft = null;
         return true;
     }
-    private bool SoftwareAcceptCompleted(SoftwareProject p)
-    {
-        if (p == null || p.Progress != 100 || p.LaunchDay != 0 || SoftwareProjectOccupied || VoiceProjectOccupied ||
-            _software.Library.Any(r => string.Equals(r.Plan.Name,p.Name,StringComparison.OrdinalIgnoreCase))) return false;
-        // Older saves can contain an already-due application on the shelf.
-        SoftwareResolvePermits(p, BusinessDay);
-        _software.Current = p;
-        return true;
-    }
     private static readonly int[,] SoftwareStageWeights = { {37,9,41,8}, {62,13,13,12}, {55,22,14,9} };
     private static readonly int[] SoftwareBaseAllocation = {28,28,28,16};
     private void SoftwareDevelop(SoftwareProject p)
@@ -115,64 +119,44 @@ public partial class GameManager
             if (polishing || p.Progress == 100) break;
         }
     }
-    private static void SoftwareResolvePermits(SoftwareProject p, int today)
-    {
-        if (p.CopyrightDue > 0 && p.CopyrightDue <= today) p.CopyrightDue = -1;
-        if (p.LicenseDue > 0 && p.LicenseDue <= today) p.LicenseDue = -1;
-    }
-    private bool SoftwareApplyPermit(SoftwareProject p, bool copyright)
-    {
-        if (p != _software.Current || p.LaunchDay != 0) return false;
-        if (copyright)
-        {
-            if (p.CopyrightDue != 0 || p.Ai > 0) return false;
-            p.CopyrightDue = BusinessDay+7;
-        }
-        else
-        {
-            if (p.LicenseDue != 0 || !_res.SpendMoney(SoftwareLicenseFee,"software_permit")) return false;
-            p.LicenseDue = BusinessDay+30;
-        }
-        return true;
-    }
-    private int SoftwareLicenseFee => SoftwareYear >= 2026 ? 4800 : 4633;
     private void SoftwareRework(SoftwareProject p)
     {
         if (p != _software.Current || p.LaunchDay != 0 || p.Ai == 0) return;
-        p.Ai = p.CopyrightDue = p.LicenseDue = 0;
+        p.Ai = 0;
         p.Progress = p.Defects = 0;
         Array.Clear(p.Metrics);
     }
-    private string SoftwareSubmitBlock(SoftwareProject p)
+    private bool SoftwareCanConfigureRelease(SoftwareProject project) =>
+        project != null && (project == _software.Current || _side.Shelf.Contains(project));
+
+    private string SoftwareSubmitBlock(SoftwareProject project)
     {
-        if (p != _software.Current || p.LaunchDay != 0) return BusinessText("档期已锁定。", "Release schedule locked.");
-        if (p.Progress < 100) return BusinessText("请先完成三个开发阶段。", "Complete all three development stages.");
-        if (p.Ai > 50) return BusinessText("AI 占比超过 50%，需要无 AI 返工。", "AI use exceeds 50%. Rework without AI.");
-        if (p.Quality < SoftwareMarket.Minimum[p.Platform] || p.Bugs > SoftwareMarket.BugLimit(p)) return BusinessText("需要打磨品质或修复缺陷。", "Polish quality or reduce the defect count.");
-        if (!SoftwareMarket.Supports(p)) return BusinessText("此渠道不支持广告，请调整盈利方式。", "This channel does not carry ads. Change the business model.");
-        if (!p.Overseas && p.HasAds && p.CopyrightDue != -1) return BusinessText("国内广告需要已获批的软著。", "Domestic advertising requires an approved copyright registration.");
-        if (!p.Overseas && (p.HasPurchases || p.Mode == SoftwareMode.Buyout) && p.LicenseDue != -1) return BusinessText("国内内购或买断需要已获批的版号。", "Domestic purchases and buyouts require an approved publishing license.");
-        if ((p.Deal == SoftwareDeal.Sponsored && p.Mode != SoftwareMode.Free) || (p.Deal == SoftwareDeal.Guarantee && p.Mode == SoftwareMode.Free)) return BusinessText("盈利方式与合同不符。", "The business model is incompatible with this contract.");
-        if (_res.Money < SoftwareMarket.Fee(p,SoftwareYear)) return BusinessText("现金不足以支付发行费。", "Insufficient cash for the platform fee.");
+        if (!SoftwareCanConfigureRelease(project)) return BusinessText("该软件已不在待发行列表。", "This software is no longer available to release.");
+        if (project.Progress < 100) return BusinessText("完成开发后即可发行。", "Complete development to publish.");
         return "";
     }
-    private bool SoftwareSubmit(SoftwareProject p)
+
+    private bool SoftwareSubmit(SoftwareProject project)
     {
-        if (SoftwareSubmitBlock(p).Length > 0 || !_res.SpendMoney(SoftwareMarket.Fee(p,SoftwareYear),"software_launch")) return false;
-        p.LaunchDay = BusinessDay + SoftwareMarket.LaunchIn(p);
-        if (p.LaunchDay == BusinessDay) SoftwareTrade(SoftwarePublish(p));
+        if (SoftwareSubmitBlock(project).Length > 0) return false;
+        project.LaunchDay = BusinessDay;
+        var release = SoftwarePublish(project);
+        SoftwareTrade(release, new SoftwareMarket.MarketDay(BusinessDay, _software.Library));
         return true;
     }
-    private SoftwareRelease SoftwarePublish(SoftwareProject p)
+
+    private SoftwareRelease SoftwarePublish(SoftwareProject project)
     {
-        var r = SoftwareMarket.Forecast(p,SoftwareYear,_fanMgr.TotalFans);
-        _software.Library.Add(r);
-        _software.Current = null;
-        return r;
+        var release = SoftwareMarket.Forecast(project, SoftwareYear, _fanMgr.TotalFans);
+        _software.Library.Add(release);
+        if (_software.Current == project) _software.Current = null;
+        else _side.Shelf.Remove(project);
+        return release;
     }
-    private void SoftwareTrade(SoftwareRelease r)
+
+    private void SoftwareTrade(SoftwareRelease r, SoftwareMarket.MarketDay market)
     {
-        long users = SoftwareMarket.Trade(r,BusinessDay);
+        long users = SoftwareMarket.Trade(r, BusinessDay, market, listed: true);
         if (users > 0) _fanMgr.ChangeFans(casual:(int)Math.Max(1,users*(40+r.Rating)/500));
     }
     private int SoftwareUpdateDays(SoftwareUpdate kind)
@@ -196,41 +180,54 @@ public partial class GameManager
         r.Bugs = Math.Max(0,r.Bugs-fixes);
         r.Rating = Math.Min(100,r.Rating+(kind == SoftwareUpdate.Content ? 4 : kind == SoftwareUpdate.Compatibility ? 1 : 0));
         r.Updates++;
-        long newUsers = r.Users/(12L+3L*r.Updates) * (kind == SoftwareUpdate.Content ? 150 : kind == SoftwareUpdate.Compatibility ? 50 : 0)/100;
-        newUsers = Math.Min(newUsers,r.Audience-r.Users);
-        r.Users += newUsers;
-        if (r.Plan.Mode != SoftwareMode.Buyout) r.Active += newUsers;
         r.LastUpdate = kind;
         r.UpdatedDay = BusinessDay;
         r.Maintenance = SoftwareUpdate.None;
         r.MaintenanceDue = 0;
     }
-    // Day 31 is the first day of month two. The parent advances business before closing month one.
+    private void SoftwareCloseMonth(int month)
+    {
+        // Collect store remittances before paying any title's service bill from company cash.
+        var closing = _software.Library.Where(r => r.LastCloseMonth < month && r.Plan.LaunchDay <= month * BusinessDaysPerMonth).ToList();
+        foreach (var r in closing)
+        {
+            long income = r.Pending;
+            if (income > 0)
+            {
+                _res.EarnMoney(income, "software");
+                _devMgr.TotalRevenue += income;
+                _devMgr.MonthlyRevenueLog.Add((month, r.Plan.Name, income));
+                r.Paid += income;
+            }
+            r.LastCloseMonth = month;
+            r.LastClose = r.Period;
+            r.Period = new();
+        }
+        foreach (var r in closing)
+        {
+            long payment = (long)Math.Min(r.Overdue, Math.Max(0d, _res.Money));
+            if (payment > 0 && _res.SpendMoney(payment, "software_service", r.Plan.Name)) r.ServicePaid += payment;
+        }
+    }
+    // Day 31 closes month one before its first new sale or renewal.
     private void SoftwareAdvanceDay()
     {
         int today = BusinessDay;
-        if ((today-1)%BusinessDaysPerMonth == 0)
-            foreach (var r in _software.Library)
-            {
-                long income = r.Pending;
-                if (income == 0) continue;
-                _res.EarnMoney(income,"software");
-                _devMgr.TotalRevenue += income;
-                _devMgr.MonthlyRevenueLog.Add(((today-1)/BusinessDaysPerMonth,r.Plan.Name,income));
-                r.Paid += income;
-            }
-        foreach (var staged in _side.Shelf) SoftwareResolvePermits(staged, today);
+        if (today <= _lastSoftwareDay) return;
+        _lastSoftwareDay = today;
+        if ((today - 1) % BusinessDaysPerMonth == 0) SoftwareCloseMonth((today - 1) / BusinessDaysPerMonth);
         var p = _software.Current;
         if (p != null)
         {
-            SoftwareResolvePermits(p, today);
             if (p.LaunchDay == 0) SoftwareDevelop(p);
+            // Honor automatic launch dates already scheduled in older saves.
             else if (p.LaunchDay <= today) SoftwarePublish(p);
         }
+        var market = new SoftwareMarket.MarketDay(today, _software.Library);
         foreach (var r in _software.Library)
         {
             if (r.MaintenanceDue > 0 && r.MaintenanceDue <= today) SoftwareFinishUpdate(r);
-            SoftwareTrade(r);
+            SoftwareTrade(r, market);
         }
     }
 }

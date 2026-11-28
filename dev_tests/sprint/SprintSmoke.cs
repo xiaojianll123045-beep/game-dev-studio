@@ -18,7 +18,7 @@ public partial class SprintSmoke : Node
     {
         try
         {
-            GlobalSettings.NewGame = true;
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = false;
             GlobalSettings.AutoSaveEnabled = false;
             var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
@@ -27,6 +27,7 @@ public partial class SprintSmoke : Node
             GetTree().Root.AddChild(gm);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             gm.Paused = true;
+            gm.GetNode<SoundManager>("SoundManager").StopBgm();
             var sprint = gm.GetNode<SprintSystem>("SprintSystem");
             var dev = Services.GameDevManager;
             var team = new Team { Task = TeamTask.DevelopGame };
@@ -35,7 +36,17 @@ public partial class SprintSmoke : Node
             const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance;
             const BindingFlags saved = BindingFlags.NonPublic | BindingFlags.Static;
             var stack = (Stack<Panel>)typeof(GameManager).GetField("_openPanels", hidden).GetValue(gm);
-            void Open() => typeof(GameManager).GetMethod("ShowSprintPlanning", hidden).Invoke(gm, new object[] { team });
+            void Offer() => typeof(GameManager).GetMethod("QueueSprintPlanning", hidden).Invoke(gm, new object[] { team });
+            void Answer(int index)
+            {
+                var events = (System.Collections.IEnumerable)typeof(GameManager).GetField("_studioEvents", hidden).GetValue(gm);
+                var message = events.Cast<object>().Last(e => (string)e.GetType().GetProperty("Key").GetValue(e) == $"sprint:{team.GetHashCode()}");
+                var options = (GameManager.StudioEventOption[])message.GetType().GetProperty("Options").GetValue(message);
+                typeof(GameManager).GetMethod("OpenStudioEventDetail", hidden).Invoke(gm, new[] { message });
+                Check(typeof(GameManager).GetField("_openStudioEvent", hidden).GetValue(gm) == message, $"could not open inbox invitation, modal={gm.IsAnyModalOpen}, windows={stack.Count}");
+                typeof(GameManager).GetMethod("ApplyStudioEventOption", hidden).Invoke(gm, new object[] { message, options[index] });
+            }
+            void Open() => Answer(0);
             JsonObject Save(GameProject p) => JsonNode.Parse((string)typeof(GameManager).GetMethod("SerializeProj", saved).Invoke(null, new object[] { p })).AsObject();
             GameProject Load(JsonObject json) => (GameProject)typeof(GameManager).GetMethod("DeserializeProj", saved).Invoke(null, new object[] { JsonSerializer.SerializeToElement(json) });
             static Button ButtonOn(Panel panel, string key) => panel.GetChildren().OfType<Button>().Single(b => b.Text == Loc.Tr(key));
@@ -47,7 +58,8 @@ public partial class SprintSmoke : Node
             bool modal = gm.IsAnyModalOpen;
             var p = Fresh();
             Check(sprint.ShouldPlanSprint(team) && Load(Save(p)).CanAskDirection, "fresh project lost its offer");
-            Open(); Open();
+            Offer(); Open();
+            typeof(GameManager).GetMethod("ShowSprintPlanning", hidden).Invoke(gm, new object[] { team });
             var panel = stack.Peek();
             Check(stack.Count == depth + 1 && panel != lower && gm.IsAnyModalOpen == modal, "opening changed the lower stack or opened twice");
             var pending = Load(Save(p));
@@ -75,21 +87,24 @@ public partial class SprintSmoke : Node
             Press(confirm); Press(confirm);
             sprint.ExecuteSprint(team, new() { task });
             Check(stack.Count == depth && stack.Peek() == lower && gm.IsAnyModalOpen == modal, "confirm popped the lower panel");
-            Check(before == 1 && after == 1 && p.MonthsSpent == 3 && p.LastSprintMonth == 3 && p.DevLog.Count == 1 &&
+            Check(before == 1 && after == 1 && p.MonthsSpent == 3 && p.LastSprintMonth == 3 && p.DevLog.Single() == Loc.TrF("sim.sprint.record", 2, p.DevProgress) &&
                 Mathf.IsEqualApprox(p.DevProgress, 0.10f) && p.GameplayScore == 4 && p.AudioScore == 2.5f && p.BugCount == 3, "duplicate or incorrect settlement");
             p.MonthsSpent += 6;
             Check(!sprint.ShouldPlanSprint(team) && !Load(Save(p)).CanAskDirection, "later month or reload offered sprint again");
 
             foreach (bool escape in new[] { false, true })
             {
-                p = Fresh(); Open(); panel = stack.Peek();
+                p = Fresh(); Offer(); Open(); panel = stack.Peek();
                 if (escape) gm._Input(new InputEventKey { Pressed = true, Keycode = Key.Escape });
                 else Press(ButtonOn(panel, "ui.close"));
-                Open();
-                Check(stack.Count == depth && stack.Peek() == lower && !lower.IsQueuedForDeletion() &&
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                Check(p.SprintPlanningPending, "closing the panel lost the inbox invitation");
+                Answer(1);
+                Offer();
+                Check(!p.SprintPlanningPending && stack.Count == depth && stack.Peek() == lower && !lower.IsQueuedForDeletion() &&
                     gm.IsAnyModalOpen == modal && p.MonthsSpent == 0 && !Load(Save(p)).CanAskDirection, "dismissal lost lower panel, settled, or offered again");
             }
-            p = Fresh(); Open(); panel = stack.Peek();
+            p = Fresh(); Offer(); Open(); panel = stack.Peek();
             panel.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().First().ButtonPressed = true;
             var replacement = Fresh();
             Press(ButtonOn(panel, "sprint.confirm"));
@@ -116,6 +131,9 @@ public partial class SprintSmoke : Node
             legacy["phase"] = (int)DevPhase.Developing; legacy["lastSprint"] = 0; legacy["directionPrompted"] = false;
             Check(!Load(legacy).CanAskDirection, "legacy settlement ignored");
             GD.Print("SPRINT PASS");
+            gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            gm.QueueFree();
+            await ToSignal(GetTree().CreateTimer(.5), SceneTreeTimer.SignalName.Timeout);
             GetTree().Quit();
         }
         catch (Exception ex) { GD.PrintErr($"SPRINT FAIL: {ex}"); GetTree().Quit(1); }

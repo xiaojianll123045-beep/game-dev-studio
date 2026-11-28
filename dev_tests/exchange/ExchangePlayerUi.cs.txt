@@ -102,7 +102,8 @@ public partial class ExchangePlayerUi : Node
     }
     private async Task TicketFeedback(string part, string shot)
     {
-        var receipt = LabelContaining(part);
+        var receipt = (Label)Desk.FindChild("ExchangeTicketReceipt", true, false);
+        Require(receipt.Text.Contains(part), $"receipt expected {part}, got {receipt.Text}");
         Record(InView(receipt), $"ticket feedback within visible scroll area: {receipt.Text} (y={Rect(receipt).Position.Y:0}, viewport top={Rect(Scroller(receipt)).Position.Y:0})");
         await Shot(shot);
     }
@@ -115,6 +116,8 @@ public partial class ExchangePlayerUi : Node
             await Frames(8); await Click(Button(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(12);
             game = (GameManager)GetTree().CurrentScene;
             await Click(Button(game, "▶ " + Loc.Tr("founder.start")));
+            if (Controls<Button>(game).FirstOrDefault(b => b.Name == "DeclineTutorial" || b.Name == "SkipSpotlight") is { } skip) await Click(skip);
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             Loc.SetLang(1); // Locale fixture for the quote and receipt assertions.
             var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
             if (!game.Paused) await Click(clock);

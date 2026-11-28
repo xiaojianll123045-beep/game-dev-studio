@@ -1,0 +1,14 @@
+Godot Engine v4.7.stable.mono.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.6790 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+L10N zh About [开发：王大爷工作室] closed=True
+L10N en About [Developer: Uncle Wang Studio] closed=True
+L10N menu [New Game] founder -> tutorial -> en desk
+L10N en development [Overall progress 37%] team [Dev: Paper Comet]
+L10N en post-release [Orchid Station · Score 86 · Sales 43,210 · Brand 0.00 · Actions: 0]
+L10N en speedrun [⚡ Speedrunners find a shortcut | Speedrunners found a bug in Glass Orbit that lets them skip an entire level.] [Patch the bug (bugs −5) | Call it a feature (sales +2%) | Ban discussion (sales −7%)]
+L10N en major_review [⭐ IGN publishes its review | IGN gave Glass Orbit a score of 83. The editor's take surprised the team.] [Buy a promoted spot (¥20,000, sales +10%) | Share the review (sales +4%) | Argue publicly (sales −8%, fans +200)]
+L10N zh development [整体进度 37%] team [开发《Paper Comet》]
+L10N zh post-release [《Orchid Station》 评分:86 销量:43,210 品牌力:0.00  已操作:0次]
+L10N zh speedrun [⚡ 速通玩家盯上你了！ | 速通社区发现《Glass Orbit》有严重漏洞可以跳过整个关卡！] [修复漏洞(BUG-5) | 这是特性！(销量+2%) | 封禁讨论(销量-7%)]
+L10N zh major_review [⭐ IGN评测来了！ | IGN给《Glass Orbit》打了83分！编辑评价出人意料。] [买推荐位(¥2万,销量+10%) | 正常转发(销量+4%) | 骂战(销量-8%,粉丝+200)]
+L10N PASS

@@ -10,6 +10,7 @@ Copy-Item -LiteralPath (Join-Path $root 'scripts'), (Join-Path $root 'locales'),
 $null = New-Item -ItemType Directory -Path (Join-Path $scratch 'assets')
 Get-ChildItem -LiteralPath (Join-Path $root 'assets') -Filter '*.json' | Copy-Item -Destination (Join-Path $scratch 'assets')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'CorporateSmoke.cs.txt') -Destination (Join-Path $scratch 'CorporateSmoke.cs')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'StudioMarketRiskSmoke.cs.txt') -Destination (Join-Path $scratch 'StudioMarketRiskSmoke.cs')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'CorporateSmoke.tscn.txt') -Destination (Join-Path $scratch 'CorporateSmoke.tscn')
 (Get-Content -LiteralPath (Join-Path $root 'GameTycoon.csproj')) | Where-Object { $_ -notmatch 'steam_api64.dll' } | Set-Content (Join-Path $scratch 'GameTycoon.csproj')
 @"

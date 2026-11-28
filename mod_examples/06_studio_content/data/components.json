@@ -1,0 +1,16 @@
+[
+  {
+    "id": "field_recording_kit",
+    "name": "Field Recording Kit",
+    "category": "Audio",
+    "synergy_tags": [
+      "sound"
+    ],
+    "effects": [
+      {
+        "attr": "audio",
+        "bonus": 14
+      }
+    ]
+  }
+]

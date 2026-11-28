@@ -13,6 +13,7 @@ namespace Godot {
         public virtual void _Ready() { }
     }
     public struct Color { public Color(float r,float g,float b) { } }
+    public static class Colors { public static Color SeaGreen, DarkOrange; }
     public static class GD { public static void Print(string s) { } }
     public static class Mathf {
         public static int Max(int a,int b) => Math.Max(a,b);
@@ -26,7 +27,7 @@ namespace Godot {
 }
 public static class ModAPI {
     public enum MonthlyPhase { /*PHASES*/ }
-    public enum GameHook { BeforeMonthEnd, AfterMonthEnd, BeforeServerUpgrade, AfterServerUpgrade }
+    public enum GameHook { BeforeMonthEnd, AfterMonthEnd, BeforeServerUpgrade, AfterServerUpgrade, BeforeLoanTaken, AfterLoanRepaid }
     public enum Features { EngineSystem, ServerSystem }
     public static bool EngineEnabled = true;
     public static bool IsFeatureEnabled(Features f) => f != Features.EngineSystem || EngineEnabled;
@@ -34,12 +35,15 @@ public static class ModAPI {
     public static void FireHooks(GameHook h,Dictionary<string,object> args=null) { }
 }
 public static class Loc {
+    public static int CurrentLang => 1;
     public static string Tr(string key) => key;
     public static string TrF(string key,params object[] args) => key;
 }
 public static class GlobalSettings { public static bool NewGame; public static float StartingMoney, StartingInspiration, MaxInspiration; }
 public class AchievementManager { public void OnMoneyChanged(float n) { } public void TrackEngine(int gen) { } public void TrackLicense(GameEngine e) { } }
-public static class Services { public static AchievementManager AchievementManager; }
+public enum OfficeEffect { Inspiration }
+public class RoomManager { public int FurniturePoints(OfficeEffect _) => 0; }
+public static class Services { public static AchievementManager AchievementManager; public static RoomManager RoomManager = new(); }
 public class FanManager { public int TotalFans; public void ChangeFans(int casual) => TotalFans += casual; }
 /*CATALOGUE_ENUMS*/
 public class GameProject {
@@ -76,27 +80,36 @@ public class TechManager {
     public Dictionary<string,bool> ResearchedTech = new();
     /*TECH*/
 }
-public class AIStudio {
-    public bool HasPlayerEngine; public string Name; public Dictionary<string,bool> TechLevels = new();
-    public float Money, LastQuarterProfit, LastQuarterRevenue, LastQuarterExpense; public int EmployeeCount=1;
-    public class Release { public int Sales, ReleaseMonth; }
-    public List<Release> Releases = new();
-}
-public class CompetitorAI {
+/*AI_STUDIO*/
+/*STUDIO_SHARES*/
+/*MARKET_RISK*/
+public class FounderProfile { public string CompanyName, Name; }
+public partial class CompetitorAI {
+    public List<AIStudio> Studios = new();
+    public List<(AIStudio studio, AIStudio.AIGameRelease game, int monthsUntil)> UpcomingReleases = new();
+    private int _gameMonth;
+    internal static string NewsDate(int month) => month.ToString();
+    private void PushNews(string icon, string title, string detail, Color color) { }
+    public void ReviewQuarter() { _gm.GameMonth += 3; ReviewCompanyMarket(); RebuildStudioPortfolios(); }
     private GameManager _gm; private ResourceManager _res; private TechManager _techMgr;
     public CompetitorAI(GameManager gm, ResourceManager res, TechManager tech) => (_gm,_res,_techMgr) = (gm,res,tech);
     public void Sign(AIStudio studio) => CheckEnginePurchase(studio);
     /*PURCHASE*/
     public static void PayMonthly(AIStudio studio) { /*AI_MONTH_COST*/ }
-    public static void Release(AIStudio studio, AIStudio.Release game) {
+    public static void Release(AIStudio studio, AIStudio.AIGameRelease game) {
         studio.Releases.Add(game); var info = (studio,game); /*AI_RELEASE*/
     }
     public static void Report(AIStudio studio, int _gameMonth) { var rng = new RandomNumberGenerator(); /*AI_QUARTER*/ }
 }
-public class LoanSystem { public float Principal; public int RemainingMonths; }
+/*LOAN*/
+public class VictoryManager { public bool IsRetained(string name) => false; public float WagesDue; public void NoteUnpaidWages() {} }
 public class GameManager : Node {
     internal int BusinessDay => GameMonth * BusinessDaysPerMonth + 1;
     public LoanSystem Loan = new();
+    private VictoryManager _victoryMgr = new();
+    public VictoryManager Endings => _victoryMgr;
+    private bool _gameOver = false;
+    /*CLOSE_ACCOUNT*/
     public int GameMonth; public List<GameEngine> Engines = new();
     public ResourceManager _res = new(); public ServerManager _serverMgr = new(); public GameDevManager _devMgr = new(); public FanManager Fans = new();
     public TechManager _techMgr; private TeamManager _teamMgr = new(); private AchievementManager _achMgr = new(); public CompetitorAI Ai;
@@ -211,12 +224,12 @@ public static class Audit {
         var g=new GameManager(); var r=g._res; r.Money=0;
         r.EarnMoney(12000,"loan"); r.EarnMoney(2000,"ipo"); r.EarnMoney(500,"game_sales");
         r.SpendMoney(2000,"buy_stock"); r.EarnMoney(2100,"stock");
-        g.Loan.Principal=12000; g.Loan.RemainingMonths=12;
-        g.Inject=phase=>{ if (phase=="LoanProcessing") r.SpendMoney(1120,"loan_payment"); };
+        g.Loan.Principal=12000; g.Loan.RemainingMonths=12; g.Loan.MonthlyPayment=1120; g.Loan.BillNext();
+        g.Inject=phase=>{ if (phase=="LoanProcessing" && r.SpendMoney(1120,"loan_payment")) g.Loan.ApplyPayment(1120); };
         g.Month(); var row=g._devMgr.MonthlyProfitLog.Single();
         Eq(r.MonthlyIncome,16600,"cash receipts"); Eq(r.MonthlyExpense,3120,"cash expenses");
         Eq(row.revenue,500,"operating revenue for credit"); Eq(row.expense,120,"interest expense");
-        g.Inject=null; r.SpendMoney(800,"loan_payoff"); r.SpendMoney(100,"dividend"); g.Month();
+        g.Inject=null; if (!r.SpendMoney(g.Loan.GetEarlyPayoff(),"loan_payoff")) throw new Exception("payoff failed"); g.Loan.PayOff(); r.SpendMoney(100,"dividend"); g.Month();
         row=g._devMgr.MonthlyProfitLog.Last(); Eq(row.revenue,0,"next month revenue"); Eq(row.expense,0,"payoff and dividends");
     }
     static void ExistingSubscriptions() {
@@ -254,15 +267,51 @@ public static class Audit {
         Eq(p.MonthsOnMarket,9,"paid catalogue age"); Eq(p.MarketingExtensionMonths,1,"paid lifetime extension");
     }
     static void Quarter(bool release) {
-        var s=new AIStudio{Money=100000};
+        var s=new AIStudio{Money=100000, EmployeeCount=1};
         for(int m=1;m<=3;m++) { CompetitorAI.PayMonthly(s); if(m==2 && release) CompetitorAI.Release(s,new(){Sales=1000,ReleaseMonth=m}); }
         float opening = s.Money; CompetitorAI.Report(s,3);
         Eq(s.Money,release ? 108700 : 88000,"quarter closing cash"); Eq(s.Money-opening,release ? 700 : 0,"quarter cash adjustment");
         Eq(s.LastQuarterProfit, release ? 8700 : -12000,"reported profit"); Eq(s.LastQuarterExpense,12000,"reported expense");
     }
     static void Insolvency() {
-        var s=new AIStudio{Money=5000}; for(int i=0;i<3;i++) CompetitorAI.PayMonthly(s); CompetitorAI.Report(s,3); Eq(s.Money,-7000,"operating debt");
-        s.EmployeeCount=100; CompetitorAI.PayMonthly(s); Eq(s.Money,-50000,"debt floor");
+        var game = new GameManager();
+        var debtor = new AIStudio { Name="Debtor", Money=5000, EmployeeCount=1, IsListed=true };
+        debtor.Shareholders[StudioShares.Player] = 1;
+        debtor.Shareholders[StudioShares.Public] = debtor.SharesOutstanding - 1;
+        var holding = new AIStudio { Name="Holding", IsListed=true, SharePrice=100, SharesOutstanding=1000 };
+        holding.Shareholders[debtor.Name] = 700;
+        holding.Shareholders[StudioShares.Public] = 300;
+        game.Ai.Studios.AddRange(new[] { debtor, holding });
+        float playerCash = game._res.Money;
+        void Quarter() { CompetitorAI.Report(debtor, game.GameMonth + 3); game.Ai.ReviewQuarter(); }
+        for (int i=0; i<3; i++) CompetitorAI.PayMonthly(debtor);
+        Quarter();
+        Eq(debtor.Money, 5000 - 3 * 4000, "first quarter cash after payroll and rent");
+        if (debtor.MarketStatus != StudioMarketStatus.LiquidityWatch) throw new Exception("missing first cash warning");
+        debtor.EmployeeCount=100;
+        float opening=debtor.Money;
+        float monthlyCost=debtor.EmployeeCount * (3000 + 1000);
+        CompetitorAI.PayMonthly(debtor);
+        Eq(debtor.Money, opening - monthlyCost, "full monthly cost carried below the old floor");
+        for (int i=0; i<2; i++) CompetitorAI.PayMonthly(debtor);
+        Quarter();
+        Eq(debtor.Money, opening - 3 * monthlyCost, "second quarter retained deficit");
+        if (debtor.MarketStatus != StudioMarketStatus.Suspended || holding.Shareholders[debtor.Name] != 700)
+            throw new Exception("second cash warning prematurely liquidated shares");
+        for (int i=0; i<3; i++) CompetitorAI.PayMonthly(debtor);
+        float debtBeforeSale = -debtor.Money;
+        Quarter();
+        Eq(debtBeforeSale, 2407000, "three quarters of recorded operating costs");
+        Eq(holding.TradingVolume, 700, "shares actually sold");
+        Eq(holding.Shareholders[StudioShares.Public], 1000, "public register after sale");
+        Eq(debtor.MarketRecord.UnpaidDebtAtClosure ?? -1, debtBeforeSale - 700 * 100, "cash sale reduces creditor balance once");
+        if (debtor.IsOperating || debtor.MarketStatus != StudioMarketStatus.Bankrupt || debtor.PlayerShares != 0)
+            throw new Exception("insolvent company retained operating or shareholder rights");
+        Eq(debtor.MarketRecord.PlayerCashPaid, 0, "zero equity recovery");
+        game.Ai.ReviewQuarter();
+        Eq(holding.TradingVolume, 700, "archived liquidation cannot sell twice");
+        Eq(debtor.MarketRecord.UnpaidDebtAtClosure ?? -1, 2337000, "archived creditor balance");
+        Eq(game._res.Money, playerCash, "no shareholder credit during insolvency");
     }
     public static void Run() {
         int failed=0;

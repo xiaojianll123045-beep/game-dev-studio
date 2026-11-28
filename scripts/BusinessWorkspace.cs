@@ -34,7 +34,7 @@ public partial class GameManager
     private const int BusinessFieldHeight = 32;
     private const int BusinessFieldPadding = 10;
 
-    private static void StyleBusinessPicker(OptionButton picker)
+    internal static void StyleBusinessPicker(OptionButton picker)
     {
         BusinessButtonColors(picker, BusinessFieldFill, DeskInk);
         foreach (var state in new[] { "normal", "hover", "pressed", "disabled" })
@@ -60,7 +60,7 @@ public partial class GameManager
         menu.AddThemeConstantOverride("item_end_padding", 4);
     }
 
-    private static void StyleBusinessInput(LineEdit input)
+    internal static void StyleBusinessInput(LineEdit input)
     {
         input.CustomMinimumSize = new(0, BusinessFieldHeight);
         input.AddThemeFontSizeOverride("font_size", 14);
@@ -74,7 +74,7 @@ public partial class GameManager
         input.AddThemeStyleboxOverride("focus", ring);
     }
 
-    private static void StyleBusinessNumber(SpinBox box)
+    internal static void StyleBusinessNumber(SpinBox box)
     {
         box.CustomMinimumSize = new(0, BusinessFieldHeight);
         box.Alignment = HorizontalAlignment.Left;
@@ -143,12 +143,13 @@ public partial class GameManager
         var status = new Label { Name = "AccountStatus", MouseFilter = Control.MouseFilterEnum.Ignore };
         Theme.ApplyLabel(status, 14, Colors.White);
         header.AddChild(status);
-        var close = Theme.CreateButton("×", CloseAll);
+        var close = Theme.CreateButton("×", () => CloseManagementPanel(panel));
         close.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         close.CustomMinimumSize = new(32, 32);
         close.TooltipText = BusinessText("关闭（Esc）", "Close (Esc)");
         BusinessButtonColors(close, new Color("e4ede7"), DeskInk);
         header.AddChild(close);
+        panel.AddMinimizeButton(title.Text, close);
 
         var nav = new HBoxContainer(); panel.AddChild(nav);
         nav.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);

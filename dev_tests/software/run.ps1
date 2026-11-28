@@ -19,7 +19,8 @@ if ($Mode -ne 'smoke') {
 [IO.File]::WriteAllText((Join-Path $fixture 'project.godot'),$config)
 $project = Get-Content -LiteralPath (Join-Path $root 'GameTycoon.csproj') | Where-Object {$_ -notmatch 'steam_api64.dll'}
 [IO.File]::WriteAllLines((Join-Path $fixture 'GameTycoon.csproj'),[string[]]$project)
-$dotnet = (Get-Command dotnet.exe).Source
+$dotnet = (Get-Command dotnet.exe -ErrorAction SilentlyContinue).Source
+if (!$dotnet) { $dotnet = Join-Path $env:ProgramFiles 'dotnet/dotnet.exe' }
 & $dotnet build (Join-Path $fixture 'GameTycoon.csproj') -p:NuGetAudit=false -v:q -clp:ErrorsOnly
 if ($LASTEXITCODE) { throw "Fixture build failed in $fixture" }
 $engine = (Get-Command $Godot -CommandType Application).Source

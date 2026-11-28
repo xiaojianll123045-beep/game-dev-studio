@@ -78,8 +78,8 @@ public partial class MarketTrendManager : Node
         TrendHistory.Add(Loc.TrF("trend.history_fmt", _gm.GameYear, _gm.MonthInYear, trend.Description));
         MonthsUntilNextTrend = 24 + rng.Next(24);
 
-        _gm.ShowPopup(Loc.Tr("trend.popup_title"),
-            $"{trend.Name}\n{trend.Description}\n\n{Loc.TrF("trend.popup_details", string.Join("、", trend.BoostedGenres.Take(3).Select(g => g.Name())), string.Join("、", trend.PenalizedGenres.Take(3).Select(g => g.Name())))}", new Color(0.2f, 0.6f, 1f));
+        _gm.ShowPopup(Loc.Tr("trend.popup_title"), $"{trend.Name}\n{trend.Description}\n\n{trend.AffectedMarkets()}",
+            new Color(0.2f, 0.6f, 1f));
     }
 
     private MarketTrend PickTrend(Random rng)
@@ -357,6 +357,14 @@ public class MarketTrend
     public float ScoreBonus { get; set; }      // 评分加成
     public float SalesBonus { get; set; }      // 销量加成倍率
     public int RemainingMonths { get; set; }
+
+    internal string AffectedMarkets()
+    {
+        string separator = Loc.CurrentLang == 0 ? "、" : ", ";
+        var boosts = BoostedGenres.Select(g => g.Name()).Concat(BoostedThemes.Select(t => t.Name()));
+        var penalties = PenalizedGenres.Select(g => g.Name()).Concat(PenalizedThemes.Select(t => t.Name()));
+        return Loc.TrF("sim.market.trend_effects", string.Join(separator, boosts), string.Join(separator, penalties));
+    }
 }
 
 /// <summary>
@@ -371,11 +379,11 @@ public class MarketHypeCycle
     public int MonthsLeft { get; set; }            // 剩余月份
     public int PhaseMonths { get; set; }           // 当前阶段月数
 
-    public string PopularityLabel => Popularity > 0.8f ? "🔥 火爆"
-        : Popularity > 0.6f ? "📈 热门"
-        : Popularity > 0.4f ? "📊 平稳"
-        : Popularity > 0.2f ? "📉 降温"
-        : "❄ 寒冬";
+    public string PopularityLabel => Popularity > 0.8f ? Loc.Tr("sim.popularity.hot")
+        : Popularity > 0.6f ? Loc.Tr("sim.popularity.rising")
+        : Popularity > 0.4f ? Loc.Tr("sim.popularity.steady")
+        : Popularity > 0.2f ? Loc.Tr("sim.popularity.cooling")
+        : Loc.Tr("sim.popularity.slump");
 
     public float SalesBonus => 1f + (Popularity - 0.5f) * 0.4f; // 0.8-1.2
     public float ScoreBonus => (Popularity - 0.5f) * 8f;         // -4到+4

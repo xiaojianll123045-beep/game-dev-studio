@@ -118,7 +118,7 @@ public partial class GameManager
                 parent.AddChild(card);
                 var body = new VBoxContainer(); card.AddChild(body);
                 Line(body, TalentRosterName(employee), 18, employee.IsZeroTalent ? DeskGold : DeskPaper);
-                Line(body, TalentT($"月薪 ¥{employee.Salary:N0}", $"Monthly salary ¥{employee.Salary:N0}") + "    " + GetTraitName(employee.Trait) + "    " +
+                Line(body, TalentT($"月薪 ¥{employee.Salary:N0}", $"Monthly salary ¥{employee.Salary:N0}") + "    " + GetEmployeeTraitName(employee) + "    " +
                     string.Join("   ", employee.Skills.OrderByDescending(kv => kv.Value.Level).Where(kv => kv.Value.Level > 0).Select(kv => $"{kv.Key.Name()} Lv{kv.Value.Level}")), 14, DeskMint);
                 var buttons = new HFlowContainer(); body.AddChild(buttons);
                 var sign = ActionButton(buttons, "SignCandidate", TalentT("签约入职", "Sign candidate"), DeskTeal, 126);

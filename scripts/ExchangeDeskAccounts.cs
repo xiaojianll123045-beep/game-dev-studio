@@ -22,10 +22,23 @@ public partial class GameManager
         BusinessButton(page, "转回工作室", "Withdraw to studio", () => XAct(() => x.Fund(XAmount(), false)));
         BusinessButton(page, "偿还利息及本金", "Repay interest and principal", () => XAct(() => x.Repay(XAmount())));
         BusinessLabel(page, "日息 0.03%。初始担保比例 200%，低于 150% 需追保。下一交易日仍不足将按可用深度强平。", "Interest 0.03% per day. Initial coverage 200%. Below 150%, top up by the next session or holdings may be liquidated against available bids.");
+        XLives(page, () =>
+        {
+            var bid = x.Book(id, false); var ask = x.Book(id, true);
+            string Best(List<ExchangeLevel> side) => side.Count == 0 ? "—" : $"{XPrice(side[0].Price)} × {side[0].Shares:N0}";
+            return XStatus(x, id) + BusinessText($" · 买一 {Best(bid)} · 卖一 {Best(ask)}", $" · Best bid {Best(bid)} · Best ask {Best(ask)}");
+        });
         var ticket = ExchangeTicket(page);
+        var tradeReceipt = BusinessLabel(page, "", ""); tradeReceipt.Name = "ExchangeRiskReceipt"; tradeReceipt.Hide();
+        void Trade(Func<ExchangeText> action)
+        {
+            tradeReceipt.Text = XText(action()); tradeReceipt.Show(); _businessDaily?.Invoke();
+            _businessScroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, tradeReceipt);
+        }
+        BusinessLabel(page, "融资单按市价整笔成交，深度不足则拒单。", "Margin orders require full market depth for the requested quantity.");
         XSelect(page, new[] { "1×", "1.5×", "2×" }, _exchangeLeverage, i => _exchangeLeverage = i);
-        BusinessButton(page, "融资市价买入", "Buy at market on margin", () => XAct(() => x.MarginTrade(id, true, XQuantity(ticket.Quantity.Text), new[] { 100, 150, 200 }[_exchangeLeverage])));
-        BusinessButton(page, "融资市价卖出还款", "Sell margin shares at market", () => XAct(() => x.MarginTrade(id, false, XQuantity(ticket.Quantity.Text))));
+        BusinessButton(page, "融资市价买入", "Buy at market on margin", () => Trade(() => x.MarginTrade(id, true, XQuantity(ticket.Quantity.Text), new[] { 100, 150, 200 }[_exchangeLeverage])));
+        BusinessButton(page, "融资市价卖出还款", "Sell margin shares at market", () => Trade(() => x.MarginTrade(id, false, XQuantity(ticket.Quantity.Text))));
         BusinessLabel(page, "融券账户", "Stock borrowing");
         XLives(page, () =>
         {
@@ -33,9 +46,9 @@ public partial class GameManager
             return BusinessText($"{XName(id)} 可借 {pool} 股，年费率 {ExchangeModel.BorrowRate(id) / 100m:F2}%。欠款 ¥{x.S.ShortDebt:N0}。", $"{XName(id)}: {pool} available, annual borrow rate {ExchangeModel.BorrowRate(id) / 100m:F2}%. Arrears ¥{x.S.ShortDebt:N0}.") +
             string.Concat(x.S.Shorts.Select(p => $"\n{XName(p.Key)} ×{p.Value.Shares}  " + BusinessText($"冻结抵押 ¥{p.Value.Collateral:N0}，还券市值 ¥{ExchangeModel.Gross(p.Value.Shares, x.Mark(p.Key)):N0}", $"collateral ¥{p.Value.Collateral:N0}, liability ¥{ExchangeModel.Gross(p.Value.Shares, x.Mark(p.Key)):N0}") + (p.Value.Liquidating ? BusinessText(" · 强平中", " · forced cover") : "")));
         });
-        BusinessLabel(page, "借券卖出缴存 50% 保证金，卖款冻结。按自然日计费并补偿股息。净担保低于借券市值的 30% 时强平。使用上方股数与限价。", "Post 50% collateral to short. Sale proceeds stay locked. Borrow fees accrue daily and dividends are owed. Forced cover starts below 30% net margin. Use the share count and limit above.");
-        BusinessButton(page, "借券卖出", "Sell short", () => XAct(() => x.ShortTrade(id, false, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text))));
-        BusinessButton(page, "买券归还", "Buy to cover", () => XAct(() => x.ShortTrade(id, true, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text))));
+        BusinessLabel(page, "借券卖出缴存 50% 保证金，卖款冻结。按自然日计费并补偿股息。净担保低于借券市值的 30% 时强平。按上方限价或市价成交，余量立即撤销。", "Post 50% collateral to short. Sale proceeds stay locked. Borrow fees accrue daily and dividends are owed. Forced cover starts below 30% net margin. Short and cover tickets take available depth at the entered price or better. Any remainder cancels.");
+        BusinessButton(page, "借券卖出", "Sell short", () => Trade(() => x.ShortTrade(id, false, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text))));
+        BusinessButton(page, "买券归还", "Buy to cover", () => Trade(() => x.ShortTrade(id, true, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text))));
     }
     private static string XPolicy(int p) => p switch { 1 => BusinessText("留存储备", "Retain earnings"), 2 => BusinessText("再投资", "Reinvest"), _ => BusinessText("分红优先", "Pay dividends") };
     private int XPercent() => int.TryParse(_exchangePct, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : -1;

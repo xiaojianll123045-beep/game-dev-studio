@@ -75,7 +75,7 @@ public partial class SteamManager
 
     public static void UnlockAchievement(string id)
     {
-        if (id == null || !_achMap.ContainsKey(id)) return;
+        if (id == null || (!_achMap.ContainsKey(id) && !VictoryManager.IsKnown(id))) return;
         if (_syncStarted) BindAchievementUser(CurrentAchievementUser());
         _pending.Add(id);
     }
@@ -184,7 +184,7 @@ public partial class SteamManager
         var batch = new HashSet<string>(StringComparer.Ordinal);
         foreach (string id in new List<string>(_pending))
         {
-            string name = _achMap[id];
+            string name = _achMap.GetValueOrDefault(id, id); // Registered endings use their exact catalogue ID.
             if (!names.Contains(name))
             {
                 if (!names.Contains(id))

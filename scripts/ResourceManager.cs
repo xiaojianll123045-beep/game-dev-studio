@@ -17,6 +17,7 @@ public partial class ResourceManager : Node
     public double PackRevenue { get; set; }
 
     // ===== 灵感 =====
+    internal const float MonthlyInspirationPerOfficePoint = 0.1f;
     public float Inspiration { get; set; } = 30f;         // 当前灵感
     public float MaxInspiration { get; set; } = 100f;     // 灵感上限
 
@@ -45,6 +46,7 @@ public partial class ResourceManager : Node
     // 现金总额包含资本流动；经营利润图只取经营部分。
     internal float MonthlyCapitalInflow { get; set; }
     internal float MonthlyCapitalOutflow { get; set; }
+    internal float OperatingCashFlow => (MonthlyIncome - MonthlyCapitalInflow) - (MonthlyExpense - MonthlyCapitalOutflow);
     internal const int CashbookLimit = 500;
     internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail);
     private readonly List<CashEntry> _cashbook = new();
@@ -74,6 +76,19 @@ public partial class ResourceManager : Node
 
     internal void SetCashDuringPlay(float value, string category = "cash_adjustment", string detail = null)
     {
+        if (!float.IsFinite(value)) return;
+        // These operating receipts arrive as absolute balance updates (with optional IP detail).
+        if (category is "venue" or "merch_sales" or "adaptation" or "award_prize" && value > Money)
+        {
+            OpenMonthlyLedger();
+            MonthlyIncome += value - Money;
+            TotalRevenue += value - Money;
+        }
+        RecordCashChange(value, category, detail);
+    }
+
+    private void RecordCashChange(float value, string category, string detail = null)
+    {
         var achievements = _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
         if (Money < 1000) achievements?.OnMoneyChanged(Money);
         float delta = value - Money;
@@ -91,21 +106,28 @@ public partial class ResourceManager : Node
 
     internal bool SpendMoney(float amount, string category, string detail)
     {
+        if (!float.IsFinite(amount) || amount < 0) return false;
+        if (category == "loan_payoff" && _gm != null)
+        {
+            if (!_gm.Loan.HasActiveLoan || amount != _gm.Loan.GetEarlyPayoff() || Money - amount < _gm.SeniorDue) return false;
+            _gm.PaySeniorBills();
+        }
         if (Money >= amount)
         {
             OpenMonthlyLedger();
-            SetCashDuringPlay(Money - amount, category, detail);
+            RecordCashChange(Money - amount, category, detail);
             MonthlyExpense += amount;
             switch (category)
             {
                 case "buy_stock":
                 case "dividend":
-                case "loan_payoff":
                     MonthlyCapitalOutflow += amount;
                     break;
-                case "loan_payment" when _gm?.Loan is { RemainingMonths: > 0 } loan:
-                    // 扣款成功后才减少剩余本金；本期等额本金以外的利息仍是费用。
-                    MonthlyCapitalOutflow += Mathf.Min(amount, loan.Principal / loan.RemainingMonths);
+                case "loan_payoff":
+                    MonthlyCapitalOutflow += _gm.Loan.Principal;
+                    break;
+                case "loan_payment" when _gm != null:
+                    MonthlyCapitalOutflow += _gm.Loan.CapitalInPayment(amount);
                     break;
                 case "salary": SalaryExpense += amount; break;
                 case "office_move":
@@ -126,8 +148,10 @@ public partial class ResourceManager : Node
     /// </summary>
     public void EarnMoney(float amount, string source)
     {
+        if (!float.IsFinite(amount) || !float.IsFinite(Money + amount)) return;
+        if (amount < 0) { SpendMoney(-amount, source); return; }
         OpenMonthlyLedger();
-        SetCashDuringPlay(Money + amount, source);
+        RecordCashChange(Money + amount, source);
         MonthlyIncome += amount;
         // Only receipts for work, sales, or licensing count toward expansion packs.
         if (amount > 0 && source is ("game_sales" or "outsource" or "engine" or "engine_license" or
@@ -135,7 +159,7 @@ public partial class ResourceManager : Node
             "bundle" or "collab" or "collector" or "deluxe" or "education" or "mod_workshop" or "movie_rights" or
             "ost" or "strategy_guide" or "subscription" or "textbook" or "emergency_contract"))
             PackRevenue += amount;
-        if (source != "stock") TotalRevenue += amount; // Selling a holding returns capital, not operating revenue.
+        if (source is not ("loan" or "ipo" or "acquisition" or "stock" or "office_resale")) TotalRevenue += amount;
 
         switch (source)
         {
@@ -143,6 +167,7 @@ public partial class ResourceManager : Node
             case "ipo":
             case "acquisition":
             case "stock":
+            case "office_resale":
                 MonthlyCapitalInflow += amount;
                 break;
             case "engine": EngineIncome += amount; break;
@@ -211,6 +236,10 @@ public partial class ResourceManager : Node
     /// </summary>
     public void MonthEndSettle()
     {
+        // Once per company month, regardless of the number of teams or open windows.
+        int inspirationPoints = Services.RoomManager.FurniturePoints(OfficeEffect.Inspiration);
+        if (inspirationPoints > 0) GainInspiration(inspirationPoints * MonthlyInspirationPerOfficePoint);
+
         // ── 月度营销投放：每¥1万 ≈ 获取玩家选择的粉丝量 ──
         if (MonthlyMarketingBudget > 0 && SpendMoney(MonthlyMarketingBudget, "ongoing_marketing"))
         {
@@ -234,10 +263,11 @@ public partial class ResourceManager : Node
         if (InsuranceExpiryMonth > 0)
         {
             int monthsLeft = InsuranceExpiryMonth - _gm.GameMonth;
-            if (monthsLeft == 1)
+            if (monthsLeft == 1 && (HasLegalInsurance || HasCyberInsurance))
             {
-                string which = HasLegalInsurance ? "法务顾问" : HasCyberInsurance ? "网络安全" : "保险";
-                _gm.ShowToast("⚠ 保险即将到期", $"{which}将在下月到期，请及时续费", new Color(0.9f, 0.6f, 0.2f), 4f);
+                string coverage = HasLegalInsurance && HasCyberInsurance ? Loc.Tr("interface.insurance.both") :
+                    HasLegalInsurance ? Loc.Tr("interface.insurance.legal") : Loc.Tr("interface.insurance.cyber");
+                _gm.ShowToast(Loc.Tr("interface.insurance.warning"), Loc.TrF("interface.insurance.renew", coverage), new Color(0.9f, 0.6f, 0.2f), 4f);
             }
         }
 
@@ -245,7 +275,7 @@ public partial class ResourceManager : Node
         if (_gm.GameMonth > InsuranceExpiryMonth)
         {
             if (HasLegalInsurance || HasCyberInsurance)
-                _gm.ShowToast("保险已到期", "法务/网络安全保护已失效，请尽快续费", new Color(0.9f, 0.3f, 0.2f), 5f);
+                _gm.ShowToast(Loc.Tr("interface.insurance.expired"), Loc.Tr("interface.insurance.lapsed"), new Color(0.9f, 0.3f, 0.2f), 5f);
             HasLegalInsurance = false;
             HasCyberInsurance = false;
         }
@@ -276,7 +306,7 @@ public partial class ResourceManager : Node
         {
             int newLicenses = 5 + Random.Shared.Next(6);
             engine.LicenseCount += newLicenses;
-            _gm.ShowToast("技术峰会举办成功", $"引擎声誉+12\n吸引了{newLicenses}个新授权用户", new Color(0.3f, 0.6f, 0.9f));
+            _gm.ShowToast(Loc.Tr("interface.investment.summit"), Loc.TrF("interface.investment.summit_result", newLicenses), new Color(0.3f, 0.6f, 0.9f));
         }
         return true;
     }
@@ -296,7 +326,7 @@ public partial class ResourceManager : Node
                 studio.FundedMonth = _gm.GameMonth;
                 engine.LicenseCount++;
                 Services.AchievementManager?.TrackLicense(engine);
-                _gm.ShowToast("独立游戏基金", $"资助了{studio.Name}\n该工作室获得¥500,000资金", new Color(0.5f, 0.7f, 0.3f));
+                _gm.ShowToast(Loc.Tr("interface.investment.fund"), Loc.TrF("interface.investment.grant", studio.Name, 500000), new Color(0.5f, 0.7f, 0.3f));
             }
         }
         return true;
@@ -345,12 +375,12 @@ public partial class ResourceManager : Node
             engine.Reputation = Mathf.Min(100, engine.Reputation + 5);
             engine.LicenseCount += 3;
         }
-        _gm.ShowToast("🌱 生态繁荣！", $"你资助的{studioName}大获成功！\n《{gameName}》评分{score:F0}分\n引擎声誉+5, +3授权", new Color(0.3f, 0.8f, 0.5f), 6f);
+        _gm.ShowToast(Loc.Tr("interface.investment.hit"), Loc.TrF("interface.investment.hit_result", studioName, gameName, score), new Color(0.3f, 0.8f, 0.5f), 6f);
     }
     public void ShowEcoFailure(string studioName)
     {
         var engine = _gm.Engines.Count > 0 ? _gm.Engines[0] : null;
         if (engine != null) engine.Reputation = Mathf.Max(10, engine.Reputation - 2);
-        _gm.ShowToast("📉 投资失利", $"{studioName}的新作表现不佳\n你的投资眼光被市场质疑\n引擎声誉-2", new Color(0.8f, 0.4f, 0.3f), 5f);
+        _gm.ShowToast(Loc.Tr("interface.investment.loss"), Loc.TrF("interface.investment.loss_result", studioName), new Color(0.8f, 0.4f, 0.3f), 5f);
     }
 }

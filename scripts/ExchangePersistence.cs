@@ -19,7 +19,7 @@ internal sealed partial class ExchangeModel
         });
         return new() { IncludeFields = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, TypeInfoResolver = resolver };
     }
-    internal string Save() => JsonSerializer.Serialize(new Snapshot(2, S), Json);
+    internal string Save() => JsonSerializer.Serialize(new Snapshot(3, S), Json);
     private ExchangeModel(IExchangeWallet wallet, ExchangeState state) { Wallet = wallet; S = state; }
     internal static ExchangeModel Load(string json, IExchangeWallet wallet, int day)
     {
@@ -34,8 +34,23 @@ internal sealed partial class ExchangeModel
         using var document = JsonDocument.Parse(json);
         if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("version", out var version) || !version.TryGetInt32(out var v)) throw new JsonException("Missing exchange version");
         if (v == 1) json = UpgradeCloseHistory(json);
+        if (v is 1 or 2)
+        {
+            // Keep the old prices, weights and consumed depth for the remainder of this day.
+            var root = JsonNode.Parse(json).AsObject();
+            if (root["state"] is not JsonObject state || state["bars"] is not JsonArray bars || bars.Count != Stocks.Length)
+                throw new JsonException("Invalid legacy book");
+            state["legacyBook"] = true;
+            foreach (var item in bars)
+            {
+                if (item is not JsonObject bar) throw new JsonException("Invalid legacy quote");
+                bar["executions"] = new JsonObject();
+            }
+            root["version"] = 3;
+            json = root.ToJsonString();
+        }
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json, Json);
-        if (snapshot?.Version != 2 || snapshot.State == null) throw new JsonException("Unknown exchange snapshot");
+        if (snapshot?.Version != 3 || snapshot.State == null) throw new JsonException("Unknown exchange snapshot");
         var model = new ExchangeModel(null, snapshot.State);
         model.CheckState();
         return model.S;
@@ -73,6 +88,7 @@ internal sealed partial class ExchangeModel
         Require(Day is >= 1 and <= 365250 && S.NextId is > 0 and < long.MaxValue && S.StudioBps is >= -100 and <= 100, "calendar or order sequence");
         Require(S.Bars?.Length == Stocks.Length && S.Orders?.Count <= 64 && S.Log?.Count <= 512 && S.Stakes?.Count <= Targets.Length && S.Shorts?.Count <= 32 && S.Long?.Count <= 48 && S.Spot != null, "collections");
         Require(Cash(S.MarginCash) && S.Principal is >= 0 and <= 500000 && Cash(S.InterestUnits) && Cash(S.ShortDebt) && Cash(S.Dividends) && Math.Abs((decimal)S.Realized) <= 1_000_000_000_000 && S.CallDay >= 0 && S.CallDay <= Day, "account balances");
+        Require(!S.LegacyDailyDepth || S.LegacyBook, "legacy depth mode");
         for (int i = 0; i < S.Bars.Length; i++)
         {
             var b = S.Bars[i];
@@ -85,8 +101,25 @@ internal sealed partial class ExchangeModel
                 Require(c.Day > previousDay && c.Day <= b.Date && Weekday(c.Day) && c.Low >= 1 && c.High <= MaxPrice && c.Low <= Math.Min(c.Open, c.Close) && Math.Max(c.Open, c.Close) <= c.High && c.Volume is >= 6500 and <= 2_500_000, "OHLCV tape");
                 previousDay = c.Day;
             }
-            int cap = Open && Tradable(i) ? Session(i).Volume / 6500 * Lot : 0;
-            Require(Lots(b.AsksUsed, b.Close == b.Upper ? 0 : cap) && Lots(b.BidsUsed, b.Close == b.Lower ? 0 : cap) && b.Dividend >= 0 && b.Dividend <= b.Previous / 10, "depth");
+            Require(b.Executions != null && b.Executions.Count <= b.History.Count * 7, "execution tape");
+            if (b.Executions.Count > 0)
+            {
+                var dates = b.History.Select(c => c.Day).ToHashSet();
+                foreach (var (slot, f) in b.Executions)
+                {
+                    Require(slot >= 0 && slot % 8 < 7 && dates.Contains(slot / 8) && f != null && f.Shares > 0 && Lots(f.Shares, 4 * (2_500_000 / 6500) * Lot)
+                        && f.Low >= 1 && f.High <= MaxPrice && f.Low <= f.High
+                        && (f.Auction == 0 || slot % 8 == 0 && f.Auction >= f.Low && f.Auction <= f.High)
+                        && (f.Last == 0 ? f.Auction > 0 : f.Last >= f.Low && f.Last <= f.High), "execution print");
+                }
+            }
+            if (!S.LegacyBook && Open && Tradable(i))
+            {
+                int printed = b.Executions.GetValueOrDefault(Day * 8 + LastHour - FirstHour)?.Shares ?? 0;
+                Require(printed == (long)b.AsksUsed + b.BidsUsed, "closing fills vs consumed depth");
+            }
+            int Capacity(bool asks) => Book(i, asks, fullDepth: true).Sum(l => l.Shares);
+            Require(Lots(b.AsksUsed, Capacity(true)) && Lots(b.BidsUsed, Capacity(false)) && b.Dividend >= 0 && b.Dividend <= b.Previous / 10, "depth");
         }
         foreach (var holdings in new[] { S.Spot, S.Long }) foreach (var (id, h) in holdings)
             {

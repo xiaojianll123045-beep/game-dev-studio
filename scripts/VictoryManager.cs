@@ -16,11 +16,11 @@ public partial class VictoryManager : Node
 {
     internal const string Comeback = "ending_last_light", Research = "ending_open_source",
         Publisher = "ending_publisher", Takeover = "ending_boardroom", Hosting = "ending_servers",
-        Travel = "ending_last_record";
+        Travel = "ending_last_record", Bankruptcy = "ending_bankruptcy", EmptyOffice = "ending_empty_office";
     internal static readonly EndingDefinition[] Endings = {
         new(Comeback), new(Research), new(Publisher), new(Takeover), new(Hosting), new(Travel, true),
         new("ending_hall_of_fame"), new("ending_industry_giant"), new("ending_tech_pioneer"),
-        new("ending_100m_copies"), new("ending_legendary_studio"), new("ending_eternal")
+        new("ending_100m_copies"), new("ending_legendary_studio"), new("ending_eternal"), new(Bankruptcy, true), new(EmptyOffice, true)
     };
 
     internal sealed class Progress

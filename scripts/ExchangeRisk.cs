@@ -62,9 +62,17 @@ internal sealed partial class ExchangeModel
         {
             RemovePosition(S.Long, id, qty); MarginProceeds(NetSale(gross));
         }
-        Consume(id, buy, qty); Reassess();
-        Log($"融资{(buy ? "买入" : "卖出")} {Stocks[id].Code} ×{qty} · ¥{gross} + 费用 ¥{fee}", $"Margin {(buy ? "buy" : "sale")} {Stocks[id].Code} ×{qty} · gross ¥{gross}, fee ¥{fee}");
-        return Done;
+        foreach (var fill in fills) RecordExecution(id, buy, fill);
+        Reassess();
+        return RiskReceipt(id, buy ? "融资买入" : "融资卖出", buy ? "Margin buy" : "Margin sale", qty, qty, gross, fee);
+    }
+    private ExchangeText RiskReceipt(int id, string zh, string en, int filled, int qty, long gross, long fee)
+    {
+        string avg = AveragePrice(gross, filled);
+        var receipt = new ExchangeText($"{Stocks[id].Code} {zh} · {filled}/{qty} 股 · 均价 {avg} · 费用 ¥{fee:N0}" + (filled < qty ? " · 余量已撤销" : ""),
+            $"{Stocks[id].Code} {en} · {filled}/{qty} shares · avg {avg} · fee ¥{fee:N0}" + (filled < qty ? " · remainder cancelled" : ""));
+        Log(receipt.Zh, receipt.En);
+        return receipt;
     }
     private void Reassess()
     {
@@ -73,13 +81,27 @@ internal sealed partial class ExchangeModel
         S.CallDay = Day; Log("担保比例跌破 150%，下个交易日可能强平。", "Coverage below 150%. Liquidation may start next session.");
     }
     private static int CodeHash(int id) { int h = 0; foreach (char c in Stocks[id].Code) h = unchecked(31 * h + c); return h & int.MaxValue; }
-    internal static int BorrowRate(int id) => 600 + 50 * (CodeHash(id) % 13);
-    internal static int BorrowPool(int id) => (100 + CodeHash(id) % 301) * Lot;
+    internal static int BorrowRate(int id)
+    {
+        if (!GameplayInterceptors.Listening("exchange.borrow_rate")) return BaseBorrowRate(id);
+        return (int)GameplayInterceptors.Number("exchange.borrow_rate", new() { ["id"] = id },
+            () => BaseBorrowRate(id), 0, 100000);
+    }
+
+    private static int BaseBorrowRate(int id) => 600 + 50 * (CodeHash(id) % 13);
+    internal static int BorrowPool(int id)
+    {
+        if (!GameplayInterceptors.Listening("exchange.borrow_pool")) return BaseBorrowPool(id);
+        return (int)GameplayInterceptors.Number("exchange.borrow_pool", new() { ["id"] = id },
+            () => BaseBorrowPool(id), 0, 2000000000);
+    }
+
+    private static int BaseBorrowPool(int id) => (100 + CodeHash(id) % 301) * Lot;
     internal ExchangeText ShortTrade(int id, bool cover, int qty, int limit)
     {
         if (!Open || !Tradable(id)) return ErrorSession;
         if (!ValidSize(qty)) return ErrorSize;
-        if (limit < 0 || limit > MaxPrice) return new("价格无效。", "Invalid price.");
+        if (!ValidLimit(id, limit)) return ErrorLimit;
         var loan = S.Shorts.GetValueOrDefault(id);
         if (cover && qty > (loan?.Shares ?? 0)) return new("还券股数超过借券持仓。", "Cover exceeds borrowed shares.");
         if (!cover && (S.ShortDebt > 0 || loan?.Liquidating == true || qty + (loan?.Shares ?? 0) > BorrowPool(id) || (loan == null && S.Shorts.Count >= 32)))
@@ -98,25 +120,27 @@ internal sealed partial class ExchangeModel
         else
         {
             long cost = gross + Fee(true, gross);
-            if (cost - loan.Collateral * n / loan.Shares > Wallet.Available) return ErrorCash;
-            CloseShort(id, n, cost, "买券归还", "Cover");
+            if (!CloseShort(id, n, cost, "买券归还", "Cover", voluntary: true)) return ErrorCash;
         }
-        Consume(id, cover, n);
-        return new($"成交 {n}/{qty} 股。", $"Executed {n}/{qty} shares.");
+        foreach (var fill in fills) RecordExecution(id, cover, fill);
+        return RiskReceipt(id, cover ? "买券归还" : "借券卖出", cover ? "Cover" : "Short sale", n, qty, gross, Fee(cover, gross));
     }
     private long Collect(long due)
     {
         long paid = Math.Min(due, Wallet.Available);
         return paid > 0 && Wallet.Spend(paid) ? paid : 0;
     }
-    private void CloseShort(int id, int qty, long cost, string zh, string en)
+    private bool CloseShort(int id, int qty, long cost, string zh, string en, bool voluntary = false)
     {
         var loan = S.Shorts[id]; long released = loan.Collateral * qty / loan.Shares;
+        long due = Math.Max(0, cost - released);
+        if (voluntary && due > 0 && !Wallet.Spend(due)) return false;
         loan.Shares -= qty; loan.Collateral -= released;
         if (loan.Shares == 0) S.Shorts.Remove(id);
-        if (released >= cost) { if (released > cost) Wallet.Credit(released - cost); }
-        else S.ShortDebt += cost - released - Collect(cost - released);
+        if (released > cost) Wallet.Credit(released - cost);
+        if (!voluntary && due > 0) S.ShortDebt += due - Collect(due);
         Log($"{zh} {Stocks[id].Code} ×{qty} · 成本 ¥{cost}，解冻 ¥{released}", $"{en} {Stocks[id].Code} ×{qty} · cost ¥{cost}, released ¥{released}");
+        return true;
     }
     private void ChargeShort(int id, long fee, string zh, string en)
     {
@@ -141,7 +165,8 @@ internal sealed partial class ExchangeModel
             var h = S.Long[id];
             var fills = Preview(id, false, Math.Min(MaxOrder, h.Shares - h.Today));
             int n = fills.Sum(l => l.Shares); if (n == 0) continue;
-            Consume(id, false, n); RemovePosition(S.Long, id, n); MarginProceeds(NetSale(FillGross(fills))); Reassess();
+            foreach (var fill in fills) RecordExecution(id, false, fill);
+            RemovePosition(S.Long, id, n); MarginProceeds(NetSale(FillGross(fills))); Reassess();
             Log($"融资强平 {Stocks[id].Code} ×{n}", $"Margin liquidation {Stocks[id].Code} ×{n}");
         }
         foreach (var (id, loan) in S.Shorts.OrderBy(p => p.Key).ToArray())
@@ -151,7 +176,8 @@ internal sealed partial class ExchangeModel
             if (!loan.Liquidating) continue;
             var fills = Preview(id, true, Math.Min(MaxOrder, loan.Shares)); int n = fills.Sum(l => l.Shares);
             if (n == 0) continue;
-            long gross = FillGross(fills); Consume(id, true, n); CloseShort(id, n, gross + Fee(true, gross), "融券强平", "Forced cover");
+            foreach (var fill in fills) RecordExecution(id, true, fill);
+            long gross = FillGross(fills); CloseShort(id, n, gross + Fee(true, gross), "融券强平", "Forced cover");
         }
     }
 }

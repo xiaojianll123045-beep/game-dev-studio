@@ -1,6 +1,12 @@
 extends Control
 
+signal frame_ready(frame: Panel, close: Button)
+
 var english := false
+var window_factory: Callable
+
+func _new_frame() -> Panel:
+	return window_factory.call() if window_factory.is_valid() else Panel.new()
 
 func _text(zh: String, en: String) -> String:
 	return en if english else zh

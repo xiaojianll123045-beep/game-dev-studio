@@ -26,24 +26,42 @@ public static class Loc
     /// <summary>当前语言是否为 RTL</summary>
     public static bool IsRTL => false;
 
-    private static Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
+    // Explicit resource paths work in both the editor and an exported PCK.
+    private static readonly string[] LocaleSections = { "", "tutorial/", "development/", "simulation/", "interface/", "modui/" };
+    private static readonly Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
     public static void Init()
     {
         for (int i = 0; i < LangNames.Length; i++)
         {
             _dicts[i] = new Dictionary<string, string>();
-            string path = $"res://locales/{LangNames[i]}.json";
-            if (!Godot.FileAccess.FileExists(path)) continue;
-            using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-            string raw = f.GetAsText();
-            ParseSimpleJson(_dicts[i], raw);
-
-            // 加载教程子文件
-            string tutPath = $"res://locales/tutorial/{LangNames[i]}.json";
-            if (Godot.FileAccess.FileExists(tutPath))
+            foreach (string section in LocaleSections)
             {
-                using var f2 = Godot.FileAccess.Open(tutPath, Godot.FileAccess.ModeFlags.Read);
-                ParseSimpleJson(_dicts[i], f2.GetAsText());
+                string path = $"res://locales/{section}{LangNames[i]}.json";
+                if (!Godot.FileAccess.FileExists(path)) continue;
+                using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+                if (file == null)
+                {
+                    GD.PushError($"Cannot open {path}: {Godot.FileAccess.GetOpenError()}");
+                    continue;
+                }
+                try
+                {
+                    using var document = System.Text.Json.JsonDocument.Parse(file.GetAsText());
+                    if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+                    {
+                        GD.PushError($"Expected a translation dictionary in {path}");
+                        continue;
+                    }
+                    foreach (var entry in document.RootElement.EnumerateObject())
+                    {
+                        _dicts[i][entry.Name] = entry.Value.ValueKind == System.Text.Json.JsonValueKind.String
+                            ? entry.Value.GetString() : entry.Value.GetRawText();
+                    }
+                }
+                catch (System.Text.Json.JsonException error)
+                {
+                    GD.PushError($"Invalid translations in {path}: {error.Message}");
+                }
             }
         }
 
@@ -147,76 +165,6 @@ public static class Loc
         }
         return CurrentLang == 0 ? new[] { "玩法", "视觉", "音频", "文案", "稳定", "线上" }
             : new[] { "Gameplay", "Visuals", "Audio", "Story", "Stability", "Online" };
-    }
-
-    private static string DecodeUnicodeEscapes(string s)
-    {
-        if (string.IsNullOrEmpty(s) || !s.Contains("\\u")) return s;
-        return System.Text.RegularExpressions.Regex.Replace(s, @"\\u([0-9a-fA-F]{4})",
-            m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
-    }
-
-    private static void ParseSimpleJson(Dictionary<string, string> dict, string raw)
-    {
-        int i = 0;
-        while (i < raw.Length)
-        {
-            // skip to "
-            while (i < raw.Length && raw[i] != '"') i++;
-            if (i >= raw.Length) break;
-            i++; // skip "
-            int keyStart = i;
-            while (i < raw.Length && raw[i] != '"') i++;
-            string key = raw.Substring(keyStart, i - keyStart);
-            i++; // skip "
-            // skip to :
-            while (i < raw.Length && raw[i] != ':') i++;
-            i++; // skip :
-            // skip whitespace
-            while (i < raw.Length && (raw[i] == ' ' || raw[i] == '\r' || raw[i] == '\n' || raw[i] == '\t')) i++;
-            if (i >= raw.Length) break;
-            if (raw[i] == '"')
-            {
-                i++; // skip "
-                int valStart = i;
-                while (i < raw.Length)
-                {
-                    if (raw[i] == '\\')
-                    {
-                        i++; // skip backslash
-                        if (i < raw.Length && raw[i] == 'u') { i += 5; continue; } // skip \uXXXX
-                        i++; // skip escaped char like \", \n, \\
-                        continue;
-                    }
-                    if (raw[i] == '"') break;
-                    i++;
-                }
-                string val = raw.Substring(valStart, i - valStart)
-                    .Replace("\\n", "\n").Replace("\\\"", "\"").Replace("\\t", "\t").Replace("\\r", "\r").Replace("\\\\", "\\");
-                val = DecodeUnicodeEscapes(val);
-                dict[key] = val;
-                i++; // skip "
-            }
-            else if (raw[i] == '[')
-            {
-                // JSON array value: read until ]
-                int arrStart = i;
-                i++; // skip [
-                int depth = 1;
-                while (i < raw.Length && depth > 0)
-                {
-                    if (raw[i] == '[') depth++;
-                    else if (raw[i] == ']') depth--;
-                    if (raw[i] == '"') { i++; while (i < raw.Length && raw[i] != '"') { if (raw[i] == '\\') i++; i++; } }
-                    i++;
-                }
-                string arrVal = raw.Substring(arrStart, i - arrStart);
-                dict[key] = arrVal;
-            }
-            // skip to next
-            while (i < raw.Length && raw[i] != ',' && raw[i] != '}') i++;
-            if (i < raw.Length && raw[i] == ',') i++;
-        }
     }
 
     /// <summary>当前语言代码</summary>

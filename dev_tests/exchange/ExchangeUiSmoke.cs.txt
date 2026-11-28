@@ -17,6 +17,7 @@ public partial class ExchangeUiSmoke : Node
     private LineEdit[] Inputs => Panel.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().Where(l=>l.IsVisibleInTree()).ToArray();
     private static void Edit(LineEdit box,string text) { box.Text=text; box.EmitSignal(LineEdit.SignalName.TextChanged,text); }
     private async Task Tab(int index) { var box=Panel.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().First(); box.Select(index); box.EmitSignal(OptionButton.SignalName.ItemSelected,(long)index); await Frames(); }
+    private string Ticket(string name) => ((Label)Panel.FindChild(name,true,false)).Text;
     private JsonNode State() => JsonNode.Parse((string)Invoke("ExchangeSave"))["state"];
     private async Task Click(string text) { Press(Find(Panel,text)); await Frames(); }
     private void Days(int days) { gm.Paused=false; Invoke("AdvanceStudioTime",(days+.002f)/30f); gm.Paused=true; }
@@ -33,6 +34,8 @@ public partial class ExchangeUiSmoke : Node
                 Loc.SetLang(lang); Press(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();
                 Press(Find(gm.UiLayer,lang==0 ? "证券交易所" : "Stock exchange")); await Frames();
                 Check(Find(Panel,lang==0 ? "买入" : "Buy")!=null,"translated ticket");
+                Check(Ticket("ExchangeTicketPreview").Contains(lang==0 ? "下单预估" : "Order estimate"),"localized estimate");
+                Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains(lang==0 ? "买卖价差" : "Spread")),"localized spread");
                 if(lang==0) { gm.CloseAll(); await Frames(); }
             }
             var field=Inputs[0]; field.GrabFocus(); Edit(field,"300"); int day=State()["day"].GetValue<int>(); Days(1); await Frames();
@@ -43,7 +46,12 @@ public partial class ExchangeUiSmoke : Node
             Check(ranges.GetItemText(3)=="140 bars"&&((Label)Panel.FindChild("ExchangeCandleDetail",true,false)).Text.Contains("15:00")&&Inputs[0]==field&&field.Text=="300","hourly candles and ticket coexist");
             periods.Select(0); periods.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
             Check(ranges.GetItemText(3)=="260 days"&&!((Label)Panel.FindChild("ExchangeCandleDetail",true,false)).Text.Contains("15:00"),"daily candles");
-            float cash=gm.ResMgr.Money; await Click("Buy"); Check(State()["spot"]["0"]["shares"].GetValue<int>()==300&&gm.ResMgr.Money<cash,$"spot wallet: {State()["spot"]} before {cash} after {gm.ResMgr.Money}, qty {Inputs[0].Text}, log {State()["log"]}");
+            var model=(ExchangeModel)typeof(GameManager).GetProperty("Exchange",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(gm);
+            var q=model.QuoteSpot(0,true,300,0); int volume=model.Chart(0,false,1)[0].Volume;
+            Check(Ticket("ExchangeTicketPreview").Contains($"need ¥{q.Debit:N0}") && Ticket("ExchangeTicketPreview").Contains("300/300"),"ticket estimate reflects inputs");
+            float cash=gm.ResMgr.Money; await Click("Buy");
+            Check(cash-gm.ResMgr.Money==q.Debit && Ticket("ExchangeTicketReceipt").Contains($"Avg {ExchangeModel.AveragePrice(q.Gross,q.Filled)}"),"cash and execution receipt agree with preview");
+            Check(Ticket("ExchangeCandleDetail").Contains($"Vol {volume+300:N0}"),"live candle includes executed volume"); Check(State()["spot"]["0"]["shares"].GetValue<int>()==300&&gm.ResMgr.Money<cash,$"spot wallet: {State()["spot"]} before {cash} after {gm.ResMgr.Money}, qty {Inputs[0].Text}, log {State()["log"]}");
             Edit(Inputs[0],"100"); Edit(Inputs[1],(State()["bars"][0]["lower"].GetValue<int>()/100m).ToString("F2",System.Globalization.CultureInfo.InvariantCulture)); await Click("Buy");
             Check(State()["orders"].AsArray().Count==1,"resting buy");
             string file="user://exchange-smoke.json"; var before=State(); cash=gm.ResMgr.Money;
@@ -54,6 +62,7 @@ public partial class ExchangeUiSmoke : Node
             Check(State()["orders"].AsArray().Count==0&&gm.ResMgr.Money>cash,"cancel restored order");
             await Tab(2); Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains("Effective D")),"news");
             await Tab(3); await Click("Deposit margin cash"); await Click("Buy at market on margin"); await Click("Sell short");
+            Check(Ticket("ExchangeRiskReceipt").Contains("Short sale") && Ticket("ExchangeRiskReceipt").Contains("fee"),"stock loan receipt");
             Check(State()["principal"].GetValue<long>()>0&&State()["shorts"]["0"]["shares"].GetValue<int>()==100,"credit and short");
             await Tab(4); await Click("Submit stake transaction"); Days(3); await Frames(); await Click("Confirm closing");
             Check(State()["stakes"]["0"]["percent"].GetValue<int>()==51,"closing"); var roster=gm.GetNode<EmployeeManager>("EmployeeManager").Employees; int employees=roster.Count;

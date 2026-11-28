@@ -28,6 +28,8 @@ var level_label: Label
 var next_label: Label
 var pause_overlay: ColorRect = null
 
+const HORIZONTAL_KEYS := {KEY_A: -1, KEY_LEFT: -1, KEY_D: 1, KEY_RIGHT: 1}
+var held_horizontal_keys: Array[int] = []
 var das_timer = 0.0
 var das_delay = 0.17
 var das_interval = 0.05
@@ -60,7 +62,7 @@ func start_game():
 	current_piece = null; next_piece = null
 	pause_overlay = null
 	piece_bag.clear()
-	das_dir = 0
+	_clear_horizontal_input()
 	_build_ui()
 	game_over = false  # 新游戏开始
 	_spawn_piece()
@@ -71,7 +73,7 @@ func _build_ui():
 		panel.queue_free()
 	var pw = COLS * CELL + 210
 	var ph = ROWS * CELL + 60
-	panel = Panel.new()
+	panel = _new_frame()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
@@ -143,7 +145,7 @@ func _build_ui():
 	panel.add_child(level_label)
 
 	var controls = Label.new()
-	controls.text = _text("← → 移动\n↑ 旋转 · ↓ 慢降\n空格 直接落下\nP 暂停", "← → Move\n↑ Rotate · ↓ Soft drop\nSpace: hard drop\nP: pause")
+	controls.text = _text("A/D 或 ←/→ 移动\nW 或 ↑ 旋转\nS、↓ 或空格 速降\nP 暂停", "A/D or ←/→ Move\nW or ↑ Rotate\nS, ↓ or Space Hard drop\nP Pause")
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.add_theme_color_override("font_color", Color("a6bdc4"))
 	controls.position = Vector2(ox, 216)
@@ -160,6 +162,7 @@ func _build_ui():
 	close_btn.size = Vector2(24, 24)
 	close_btn.pressed.connect(self._close)
 	panel.add_child(close_btn)
+	frame_ready.emit(panel, close_btn)
 
 func _landing_position() -> Vector2:
 	var landing: Vector2 = piece_pos
@@ -316,30 +319,42 @@ func _update_ui():
 func _process(delta):
 	if not started or game_over or paused: return
 	drop_timer += delta
-	var soft_drop = Input.is_key_pressed(KEY_DOWN)
-	if drop_timer >= (minf(0.055, drop_interval) if soft_drop else drop_interval):
+	if drop_timer >= drop_interval:
 		drop_timer = 0.0
 		if not _move(0, 1):
 			_lock_piece()
 			_draw_grid()
-	# DAS (Delayed Auto Shift) — 长按支持
-	var left = Input.is_key_pressed(KEY_LEFT)
-	var right = Input.is_key_pressed(KEY_RIGHT)
-	if left or right:
-		var dir = -1 if left else 1
-		if dir != das_dir:
-			das_dir = dir; das_timer = 0.0; das_initial = true
-			_move(dir, 0)
-		else:
-			das_timer += delta
-			if das_initial and das_timer >= das_delay:
-				das_initial = false; das_timer = 0.0
-				_move(dir, 0)
-			elif not das_initial and das_timer >= das_interval:
-				das_timer = 0.0
-				_move(dir, 0)
-	else:
-		das_dir = 0
+	if das_dir != 0:
+		das_timer += delta
+		var repeat_delay = das_delay if das_initial else das_interval
+		if das_timer >= repeat_delay:
+			das_initial = false
+			das_timer -= repeat_delay
+			_move(das_dir, 0)
+
+func _clear_horizontal_input():
+	held_horizontal_keys.clear()
+	das_dir = 0
+	das_timer = 0.0
+	das_initial = true
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_clear_horizontal_input()
+
+func _horizontal_input(event: InputEventKey):
+	if event.echo or paused:
+		return
+	held_horizontal_keys.erase(event.keycode)
+	if event.pressed:
+		held_horizontal_keys.append(event.keycode)
+	var direction: int = 0 if held_horizontal_keys.is_empty() else HORIZONTAL_KEYS[held_horizontal_keys.back()]
+	if direction != das_dir:
+		das_dir = direction
+		das_timer = 0.0
+		das_initial = true
+		if direction != 0:
+			_move(direction, 0)
 
 func _input(ev):
 	if game_over:
@@ -347,14 +362,19 @@ func _input(ev):
 			start_game()
 		return
 	if not started or game_over: return
+	if ev is InputEventKey and HORIZONTAL_KEYS.has(ev.keycode):
+		_horizontal_input(ev)
+		get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		match ev.keycode:
-			KEY_UP:
+			KEY_UP, KEY_W:
 				if not paused: _rotate()
-			KEY_SPACE:
+			KEY_DOWN, KEY_S, KEY_SPACE:
 				if not paused: _hard_drop()
 			KEY_P:
 				paused = not paused
+				_clear_horizontal_input()
 				if paused:
 					var pw = panel.size.x; var ph = panel.size.y
 					pause_overlay = ColorRect.new()

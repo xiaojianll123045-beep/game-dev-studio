@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class GameManager
+{
+    private void TestCompanyMarketRisk(Action<bool, string> check)
+    {
+        _competitor.Studios.Clear();
+        _competitor.UpcomingReleases.Clear();
+        AIStudio Add(string name, float price, float cash)
+        {
+            var s = new AIStudio { Name = name, SharePrice = price, Money = cash, IsListed = true, SharesOutstanding = 100 };
+            s.Shareholders[StudioShares.Public] = 100;
+            _competitor.Studios.Add(s);
+            return s;
+        }
+        void CloseQuarter() { GameMonth += 3; _competitor.TestQuarterClose(); }
+        void CloseWindows() { while (_openPanels.TryPeek(out var panel)) CloseManagementPanel(panel); }
+        bool HasText(Node node, string text) => node.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == text);
+        bool HasHoldingRow(string name) => _companyList.GetChildren().Any(row => row.HasMeta("company_key") && row.GetMeta("company_key").AsString() == name);
+        Founder.CompanyName = "North Star Games"; Founder.Name = "River";
+        var low = Add("Low", 4, 250);
+        var owner = Add("Owner", 30, 1000);
+        StudioShares.Transfer(low, StudioShares.Public, StudioShares.Player, 10);
+        StudioShares.Transfer(low, StudioShares.Public, owner.Name, 40);
+        var liquidity = Add("Liquidity", 90, -1);
+        var unlisted = Add("Private", 0, -1);
+        unlisted.IsListed = false; unlisted.SharesOutstanding = 0; unlisted.Shareholders.Clear();
+        var privateStake = Add("Private equity", 0, 6000);
+        privateStake.IsListed = false;
+        StudioShares.Transfer(privateStake, StudioShares.Public, StudioShares.Player, 3);
+        CloseQuarter();
+        check(low.MarketStatus == StudioMarketStatus.LowPriceWatch && low.CanTradeShares && liquidity.MarketStatus == StudioMarketStatus.LiquidityWatch && unlisted.IsOperating, "separate low quote and cash warnings; private shortfall has grace");
+        ShowCompanyDetail(low.Name, false, low, _devMgr);
+        check(HasText(_openPanels.Peek(), "North Star Games") && !low.Shareholders.ContainsKey("North Star Games"), "display custom studio name while accounting uses the stable player key");
+        ShowStudioTrade(low, StudioShares.Player, 10, low.SharePrice);
+        var confirm = _openPanels.Peek().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("comp.sell_confirm"));
+        unlisted.Money = 1;
+        CloseQuarter();
+        check(low.MarketStatus == StudioMarketStatus.Suspended && !low.CanTradeShares && !liquidity.CanTradeShares && unlisted.MarketStatus == StudioMarketStatus.Private, "both suspension routes; private studio recovers");
+        float cash = _res.Money;
+        confirm.EmitSignal(BaseButton.SignalName.Pressed);
+        check(low.PlayerShares == 10 && _res.Money == cash && !_competitor.TryTradeStudioShares(low, StudioShares.Public, 1, 4), "old UI sell ticket and direct buy both rejected under suspension");
+        var detail = _openPanels.Peek();
+        check(!detail.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.TooltipText == Loc.Tr("comp.tip_sell")) && detail.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains(low.MarketStatusLabel)), "open detail reflects the halt and keeps register visible");
+        CloseWindows();
+        ShowCompanyPanel();
+        var filter = (CheckButton)_companyPanel.FindChild("CompanyHoldingsFilter", true, false);
+        filter.ButtonPressed = true;
+        check(HasHoldingRow(low.Name) && HasHoldingRow(privateStake.Name) && !HasHoldingRow(owner.Name) && !HasHoldingRow(unlisted.Name), "actual My holdings control includes suspended and private equity only");
+        CloseWindows();
+        using var rng = new RandomNumberGenerator { Seed = 420 };
+        for (int i = 0; i < 25; i++) _competitor.TestCorporateTrading(rng);
+        check(low.TradingVolume == 0 && low.Shareholders[owner.Name] == 40 && owner.Portfolio[low.Name] == 40, "AI cannot trade suspended shares; locked holdings stay indexed");
+        const string slot = "user://market-risk-test.json";
+        check(SaveGame(slot) && LoadGame(slot), "round trip while suspended");
+        AIStudio Find(string name) => _competitor.Studios.Single(s => s.Name == name);
+        low = Find("Low"); liquidity = Find("Liquidity"); owner = Find("Owner");
+        check(low.MarketStatus == StudioMarketStatus.Suspended && !low.CanTradeShares && low.PlayerShares == 10 && owner.Portfolio[low.Name] == 40, "loaded suspension and cross-holdings available before trading");
+        liquidity.Money = 1000;
+        _res.OpenMonthlyLedger();
+        float ownerCash = owner.Money, capital = _res.MonthlyCapitalInflow, revenue = _res.TotalRevenue;
+        CloseQuarter();
+        check(liquidity.CanTradeShares && liquidity.MarketStatus == StudioMarketStatus.Listed, "solvent quote reopens");
+        check(low.MarketStatus == StudioMarketStatus.Delisted && low.IsOperating && !low.CanTradeShares && low.PlayerShares == 10 && low.Money == 250 && owner.Portfolio[low.Name] == 40, "cash-short delisting preserves private equity and frozen corporate holdings");
+        check(SaveGame(slot) && LoadGame(slot), "round trip with unsettled delisted equity");
+        low = Find("Low"); owner = Find("Owner");
+        Loc.SetLang(0); ShowCompanyPanel();
+        check(HasHoldingRow(low.Name) && _competitor.HasPlayerRights(low), "delisted claimant remains in holdings after reload and language change");
+        ShowStudioMarketDetail(low);
+        check(HasText(_openPanels.Peek(), "North Star Games") && low.PlayerShares == 10 && low.MarketRecord.RedemptionPrice == 4, "restored holder identity and redemption terms survive language switch");
+        CloseManagementPanel(_openPanels.Peek());
+        Founder.CompanyName = "独立游戏工作室"; Founder.Name = "林晓";
+        ShowStudioMarketDetail(low);
+        check(HasText(_openPanels.Peek(), "林晓") && low.Shareholders.ContainsKey(StudioShares.Player), "custom founder takes precedence over a default studio name");
+        CloseManagementPanel(_openPanels.Peek());
+        low.Money = 410;
+        CloseQuarter();
+        check(low.Shareholders.Count == 0 && low.SharesOutstanding == 0 && low.Money == 10 && !HasHoldingRow(low.Name), "fully funded redemption removes the position from the open filtered market");
+        check(low.MarketRecord.PlayerSharesClosed == 10 && low.MarketRecord.PlayerCashPaid == 40 && _res.Money == cash + 40 && owner.Money == ownerCash + 160 && !owner.Portfolio.ContainsKey(low.Name), "player and corporate shareholder receive equal cash per share; mirrors cleared");
+        check(_res.TotalRevenue == revenue && _res.MonthlyCapitalInflow == capital + 40, "redemption posts to capital rather than turnover");
+        CloseWindows();
+        check(SaveGame(slot) && LoadGame(slot), "round trip after settlement");
+        low = Find("Low"); owner = Find("Owner");
+        CloseQuarter();
+        check(_res.Money == cash + 40 && low.MarketRecord.PlayerCashPaid == 40 && !low.CanTradeShares, "archive receipt survives reload without another payment");
+
+        var insolvent = Add("Debtor", 500, -80);
+        var rescued = Add("Rescued", 40, -60);
+        var rebound = Add("Rebound", 15, 500);
+        rebound.MarketRecord.LowPriceQuarters = 2;
+        var pendingExit = Add("Unpaid redemption", 0, -300);
+        pendingExit.IsListed = false; pendingExit.MarketRecord.Delisted = true; pendingExit.MarketRecord.RedemptionPrice = 3;
+        pendingExit.BankruptcyCounter = 2;
+        StudioShares.Transfer(pendingExit, StudioShares.Public, StudioShares.Player, 3);
+        var frozen = Add("Frozen", 4, 1000);
+        var collateralized = Add("Illiquid", 40, -8);
+        collateralized.BankruptcyCounter = 2;
+        StudioShares.Transfer(frozen, StudioShares.Public, collateralized.Name, 2);
+        frozen.MarketRecord.LowPriceQuarters = 1;
+        insolvent.BankruptcyCounter = rescued.BankruptcyCounter = 2;
+        StudioShares.Transfer(insolvent, StudioShares.Public, StudioShares.Player, 6);
+        StudioShares.Transfer(insolvent, StudioShares.Public, owner.Name, 10);
+        StudioShares.Transfer(owner, StudioShares.Public, insolvent.Name, 1);
+        StudioShares.Transfer(owner, StudioShares.Public, rescued.Name, 3);
+        StudioShares.Transfer(frozen, StudioShares.Public, insolvent.Name, 2);
+        _competitor.UpcomingReleases.Add((insolvent, new AIStudio.AIGameRelease { Name = "Never ships" }, 4));
+        CloseQuarter();
+        check(rebound.CanTradeShares && rebound.MarketRecord.LowPriceQuarters == 0, "quote recovery lifts a low-price suspension");
+        check(pendingExit.MarketRecord.Bankrupt && pendingExit.MarketRecord.PlayerSharesClosed == 3 && pendingExit.PlayerShares == 0 && pendingExit.MarketRecord.PlayerCashPaid == 0 && !_competitor.HasPlayerRights(pendingExit), "subsequent insolvency settles an unpaid private redemption without a fictitious cash credit");
+        check(collateralized.IsOperating && collateralized.MarketStatus == StudioMarketStatus.Suspended && collateralized.Money == -8 && collateralized.Portfolio[frozen.Name] == 2, "cash-backed suspended holding buys time without a fictitious sale");
+        check(rescued.IsOperating && rescued.CanTradeShares && rescued.Money == 0 && owner.Shareholders[rescued.Name] == 1, "sufficient registered holdings service debt before bankruptcy");
+        check(insolvent.MarketStatus == StudioMarketStatus.Bankrupt && !insolvent.IsOperating && insolvent.MarketRecord.PlayerSharesClosed == 6 && insolvent.MarketRecord.PlayerCashPaid == 0 && _res.Money == cash + 40, "uncovered debt wipes equity once regardless of high share quote");
+        // ¥80 shortfall less one registered share actually sold for ¥30. The two frozen shares
+        // go to creditors in kind and do not generate cash at their quoted price.
+        check(insolvent.MarketRecord.UnpaidDebtAtClosure == 50 && pendingExit.MarketRecord.UnpaidDebtAtClosure == 300 &&
+            rescued.MarketRecord.UnpaidDebtAtClosure == null && collateralized.MarketRecord.UnpaidDebtAtClosure == null,
+            "closure records only the unpaid cash claim after real sales");
+        check(insolvent.SharesOutstanding == 0 && insolvent.Shareholders.Count == 0 && !owner.Portfolio.ContainsKey(insolvent.Name) && !owner.Shareholders.ContainsKey(insolvent.Name) && insolvent.Portfolio.Count == 0 && frozen.Shareholders[StudioShares.Creditors] == 2 && frozen.Shareholders.Values.Sum() == 100, "both legs of cross-holdings resolved; frozen assets pass to creditors without trade");
+        check(!CorpActions.Execute(ActionType.Poach, insolvent) && !_competitor.UpcomingReleases.Any(r => r.studio == insolvent), "closed studio cannot be targeted or release scheduled games");
+        check(SaveGame(slot) && LoadGame(slot), "round trip after insolvency");
+        insolvent = Find("Debtor"); low = Find("Low");
+        _competitor.UpcomingReleases.Add((insolvent, new AIStudio.AIGameRelease { Name = "Stale" }, 1));
+        low.Money = 1_000_000; low.Reputation = 90;
+        var privateFailure = Add("Private failure", 0, -10_000_000); privateFailure.IsListed = false; privateFailure.Shareholders.Clear(); privateFailure.BankruptcyCounter = 2;
+        for (int i = 0; i < 3; i++) { GameMonth++; _competitor.MonthlyUpdate(); }
+        check(privateFailure.MarketRecord.Bankrupt && insolvent.EmployeeCount == 0 && insolvent.Releases.Count == 0 && insolvent.Money == 0 && !low.IsListed && _res.Money == cash + 40, "normal monthly loop reviews cash, skips archived studios, blocks repeat IPO and repeat credits");
+        check(insolvent.MarketRecord.UnpaidDebtAtClosure == 50 && insolvent.MarketRiskDetail.Contains($"¥{50:N2}") &&
+            Find("Frozen").Shareholders[StudioShares.Creditors] == 2, "cash claim and in-kind transfer survive reload and later quarters");
+        var legacy = JsonNode.Parse(SerializeStudio(owner)).AsObject(); legacy.Remove("marketRisk"); legacy["bkCounter"] = 5; legacy["money"] = -1;
+        legacy["sh"] = new JsonObject { ["Our Holdings"] = 4, ["玩家"] = 6, ["公众"] = 90 };
+        var migrated = DeserializeStudio(JsonSerializer.SerializeToElement(legacy));
+        check(migrated.PlayerShares == 10 && migrated.BankruptcyCounter == 1 && migrated.CanTradeShares, "legacy risk counter alone never liquidates bilingual holdings");
+        legacy["listed"] = false; legacy["sPrice"] = 0; legacy["money"] = 0; legacy["sh"] = new JsonObject();
+        var legacyClosure = DeserializeStudio(JsonSerializer.SerializeToElement(legacy)).MarketRecord;
+        check(legacyClosure.Bankrupt && legacyClosure.UnpaidDebtAtClosure == null, "legacy closure with no surviving balance has an unknown claim");
+    }
+}
+
+public partial class CompetitorAI
+{
+    internal void TestQuarterClose()
+    {
+        ReviewCompanyMarket();
+        RebuildStudioPortfolios();
+        CompanyMarketChanged?.Invoke();
+    }
+}

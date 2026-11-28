@@ -1,0 +1,194 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class FatigueSmoke : Node
+{
+    private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    private GameManager gm;
+    private EmployeeManager Staff => Services.EmployeeManager;
+    private TeamManager Teams => Services.TeamManager;
+    private GameDevManager Dev => Services.GameDevManager;
+    private int checks, failures, nextId = 10;
+
+    private object Call(object target, string method, params object[] args) => target.GetType().GetMethods(Private)
+        .Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
+    private void Equal(string label, float actual, float expected)
+    {
+        checks++;
+        bool ok = Math.Abs(actual - expected) < .001f;
+        if (!ok) failures++;
+        GD.Print($"FATIGUE {(ok ? "OK" : "MISMATCH")} {label} = {actual:0.###} (expected {expected:0.###})");
+    }
+    private void Require(bool ok, string reason) { if (!ok) throw new InvalidOperationException(reason); }
+    private Employee Add(string name, EmployeeTrait trait = EmployeeTrait.None)
+    {
+        var e = new Employee { Id = nextId++, Name = name, Trait = trait, Fatigue = 40, Satisfaction = 80 };
+        e.Skills[SkillType.Program] = new SkillLevelInfo { Level = 1, Efficiency = 1, ExpToNext = 300 };
+        Staff.Employees.Add(e);
+        return e;
+    }
+    private Team Work(string name, params Employee[] members)
+    {
+        var team = Teams.CreateTeam(name, members.ToList());
+        var proj = new GameProject { Name = name, Phase = DevPhase.Planning, EstimatedMonths = 1000, DirectionPrompted = true };
+        Dev.Projects.Add(proj);
+        Require(Dev.StartDevelopment(proj, team), "could not start " + name);
+        return team;
+    }
+    private void Time(float delta)
+    {
+        gm.Paused = false;
+        Call(gm, "AdvanceStudioTime", delta);
+        gm.Paused = true;
+    }
+    private void Payroll() => Staff.MonthlyExpSettle(Teams.GetActiveTeams(), Teams);
+    private void Reset()
+    {
+        Teams.Teams.Clear(); Staff.Employees.Clear(); Dev.Projects.Clear(); Dev.CompletedProjects.Clear();
+        gm.ResMgr.Money = 5000000;
+        gm.Engines.ForEach(e => e.TechDebt = 0);
+    }
+    private void MonthlyAndSlots()
+    {
+        Reset();
+        var plain = Add("working"); var dup = Add("duplicate"); var finish = Add("finish"); var idle = Add("idle");
+        var idleTeam = Add("idle-team"); var trainee = Add("training"); var idleTrainee = Add("training-idle");
+        var vacation = Add("vacation"); var captain = Add("captain"); var ambitious = Add("ambitious", EmployeeTrait.Ambitious);
+        var workaholic = Add("workaholic", EmployeeTrait.Workaholic); var chill = Add("chill", EmployeeTrait.Chill);
+        var main = Work("main", plain, dup, trainee, vacation, captain, ambitious, workaholic, chill);
+        captain.IsCaptain = true; main.Captain = captain;
+        Teams.CreateTeam("idle", new() { idleTeam, idleTrainee });
+        Work("overlap").Members.Add(dup); // Legacy/mod team references the same payroll employee twice.
+        var finishing = Work("finishing", finish).CurrentProject;
+        finishing.MarketingSprintStarted = true; finishing.DevProgress = 1;
+        vacation.OnVacation = true;
+        Require(gm.ResMgr.TrainEmployee(trainee) && gm.ResMgr.TrainEmployee(idleTrainee), "training failed");
+        Equal("training.at-action", trainee.Fatigue, 30);
+        gm.MonthProgress = 0; Time(.5f);
+        Equal("day15.working", plain.Fatigue, 40);
+        const string mid = "user://fatigue-mid.json", closed = "user://fatigue-closed.json";
+        Require((bool)Call(gm,"SaveGame", mid), "mid-month save failed");
+        int start = gm.GameMonth;
+        Time(.5f);
+        Equal("month.closed", gm.GameMonth, start+1);
+        Equal("working", plain.Fatigue, 43); Equal("duplicate", dup.Fatigue, 43);
+        Equal("duplicate.work-months", dup.MonthsEmployed, 1); Equal("finish", finish.Fatigue, 43);
+        Equal("idle", idle.Fatigue, 35); Equal("idle-team", idleTeam.Fatigue, 35);
+        Equal("training", trainee.Fatigue, 30); Equal("training-idle", idleTrainee.Fatigue, 30);
+        Equal("training.months-left", trainee.TrainingLeaveMonths, 0); Equal("vacation", vacation.Fatigue, 35);
+        Equal("captain", captain.Fatigue, 41.5f); Equal("ambitious", ambitious.Fatigue, 43.6f);
+        Equal("workaholic", workaholic.Fatigue, 41.5f); Equal("chill", chill.Fatigue, 42.1f);
+        Require((bool)Call(gm,"LoadGame", mid), "mid-month load failed");
+        Employee Loaded(Employee old) => Staff.Employees.Single(e => e.Id == old.Id);
+        Equal("load.mid-month-progress", gm.MonthProgress, .5f); Equal("load.mid-training", Loaded(trainee).Fatigue, 30);
+        Equal("load.mid-vacation-flag", Loaded(vacation).OnVacation ? 1 : 0, 1);
+        Time(.5f);
+        Equal("load.finish-month", Loaded(finish).Fatigue, 43); Equal("load.duplicate", Loaded(dup).Fatigue, 43);
+        Equal("load.vacation", Loaded(vacation).Fatigue, 35); Equal("load.training-month", Loaded(trainee).Fatigue, 30);
+        Require((bool)Call(gm,"SaveGame", closed) && (bool)Call(gm,"LoadGame", closed), "closed slot failed");
+        Equal("load.closed", Loaded(plain).Fatigue, 43);
+        Payroll(); Equal("load.retry-closed-payroll", Loaded(plain).Fatigue, 43);
+        Equal("load.retry-closed-trainee", Loaded(trainee).Fatigue, 30);
+        Require((bool)Call(gm,"LoadGame", closed), "closed slot retry failed");
+        Time(.25f); Equal("load.next-day-no-replay", Loaded(plain).Fatigue, 43);
+        Time(.75f); Equal("load.next-month", Loaded(plain).Fatigue, 46);
+        Equal("load.back-from-training", Loaded(trainee).Fatigue, 33); Equal("load.after-finish-idle", Loaded(finish).Fatigue, 38);
+        var legacy = JsonNode.Parse(FileAccess.GetFileAsString(mid));
+        legacy["meta"].AsObject().Remove("lastWorkMonth");
+        foreach (var row in legacy["employees"].AsArray()) foreach (var field in new[] {"onVacation", "mentalHealth", "hasCounselling"}) row.AsObject().Remove(field);
+        const string oldSlot = "user://fatigue-legacy.json";
+        using (var f = FileAccess.Open(oldSlot, FileAccess.ModeFlags.Write)) f.StoreString(legacy.ToJsonString());
+        Require((bool)Call(gm,"LoadGame",oldSlot), "legacy slot failed");
+        Payroll(); Equal("legacy.fatigue", Loaded(plain).Fatigue, 40); Equal("legacy.health", Loaded(plain).MentalHealth, 100);
+    }
+    private void Additions()
+    {
+        Reset();
+        gm.GameMonth++;
+        var worker = Add("worker", EmployeeTrait.Workaholic); var trainee = Add("trainee"); var away = Add("vacation");
+        trainee.TrainingLeaveMonths = 1; away.OnVacation = true;
+        var team = Work("polish", worker, trainee, away);
+        var proj = team.CurrentProject; proj.Phase = DevPhase.Polishing; proj.PolishStrat = PolishStrategy.Extreme;
+        Dev.ProcessMonthlyPolish(team); Equal("extreme.before-base", worker.Fatigue, 55);
+        Payroll(); Equal("extreme.with-trait-base", worker.Fatigue, 56.5f);
+        Equal("extreme.trainee", trainee.Fatigue, 40); Equal("extreme.vacation", away.Fatigue, 35);
+        proj.PolishMonths = 3; Dev.ProcessMonthlyPolish(team); Equal("extreme.month4", worker.Fatigue, 64);
+        gm.Engines[0].TechDebt = 80; Call(gm, "MonthEndPhase_EmployeeFatigueTick"); Equal("debt.80", worker.Fatigue, 64);
+        gm.Engines[0].TechDebt = 81; trainee.Fatigue = 99;
+        Call(gm, "MonthEndPhase_EmployeeFatigueTick"); Equal("debt.81", worker.Fatigue, 69); Equal("debt.cap", trainee.Fatigue, 100);
+        gm.Engines[0].TechDebt = 0;
+        worker.MentalHealth = 5; away.MentalHealth = 5; away.HasCounselling = true;
+        const string slot = "user://fatigue-health.json";
+        Require((bool)Call(gm,"SaveGame",slot) && (bool)Call(gm,"LoadGame",slot), "health slot failed");
+        Equal("health.load.level", Staff.Employees.Single(e=>e.Id==away.Id).MentalHealth, 5);
+        Equal("health.load.support", Staff.Employees.Single(e=>e.Id==away.Id).HasCounselling ? 1 : 0, 1);
+        gm.GetNode<EmployeeSystemEx>("EmployeeSystemEx").MonthlyTick();
+        Equal("health.load.extra", Staff.Employees.Single(e=>e.Id==worker.Id).Fatigue, 74);
+        Equal("health.load.counselling", Staff.Employees.Single(e=>e.Id==away.Id).Fatigue, 40);
+    }
+    private void PolishOrder()
+    {
+        Reset(); gm.GameMonth++;
+        Teams.CreateTeam("idle-1", new()); Teams.CreateTeam("idle-2", new());
+        var worker = Add("polisher"); var team = Work("staffed", worker); var staffed = team.CurrentProject;
+        staffed.Phase = DevPhase.Polishing; staffed.PolishMonths = 2; staffed.PolishStrat = PolishStrategy.Extreme;
+        var other = new GameProject {Name = "unattended", Phase = DevPhase.Polishing}; Dev.Projects.Add(other);
+        Call(gm,"MonthEndPhase_TeamDevelopment");
+        Equal("polish-order.staffed-month", staffed.PolishMonths, 3); Equal("polish-order.other-month", other.PolishMonths, 1);
+        Payroll(); Equal("polish-order.extreme-total", worker.Fatigue, 58);
+    }
+    private void ChoicesAndModifiers()
+    {
+        Reset();
+        var worker = Add("worker"); var onLeave = Add("on-leave"); var later = Add("later"); var idle = Add("idle");
+        var team = Work("standup", worker, onLeave, later); worker.Fatigue = 60; onLeave.TrainingLeaveMonths = 1;
+        gm.ResMgr.Inspiration = 0; gm.GameMonth += 4;
+        Call(Dev, "TriggerMonthlyStandup", team.CurrentProject, team);
+        var events = (IEnumerable)typeof(GameManager).GetField("_studioEvents", Private).GetValue(gm);
+        var item = events.Cast<object>().Last(e=>(string)e.GetType().GetProperty("Title").GetValue(e)==Loc.Tr("devpol.fatigue"));
+        var answer = ((GameManager.StudioEventOption[])item.GetType().GetProperty("Options").GetValue(item))[1];
+        onLeave.TrainingLeaveMonths = 0; later.OnVacation = true; // Player answers after the rotation.
+        answer.Apply(); answer.Apply();
+        Equal("standup.push-once", worker.Fatigue, 65); Equal("standup.absent-at-offer", onLeave.Fatigue, 40);
+        Equal("standup.absent-at-answer", later.Fatigue, 40);
+        var debt = gm.GetNode<TechDebtManager>("TechDebtManager"); gm.Engines[0].TechDebt = 55;
+        debt.CrunchMode = debt.LeverageUnlocked = true; debt.LastCrunchMonth = -1; float satisfaction = worker.Satisfaction;
+        Dev.ProcessMonthlyDev(team); Call(gm,"MonthEndPhase_TechDebtTick");
+        Equal("996.before-payroll", worker.Fatigue,65); Equal("996.satisfaction-delta", worker.Satisfaction-satisfaction,-3);
+        Equal("996.months",debt.ActiveCrunchMonths,1);
+        var rooms = Services.RoomManager; rooms.PurchasedBonusRooms.Add(BonusRoom.Lounge);
+        var itemDef = OfficeFurniture.Items.First(i=>i.Effect==OfficeEffect.Recovery);
+        Require(rooms.PlaceFurniture(itemDef.Id, Vector2I.Zero,0), "recovery furniture setup failed");
+        BalanceModDB.Overrides["fatigue.monthly_gain"] = 2; BalanceModDB.Overrides["trait.workaholic.fatigue"] = .4f;
+        worker.Trait = EmployeeTrait.Workaholic; Payroll();
+        Equal("mod.base-times-trait", worker.Fatigue, 65.8f); Equal("idle.room-and-furniture", idle.Fatigue,40-5*(1.2f+itemDef.Points*.01f));
+        worker.IsCaptain = true; worker.Fatigue = 100; BalanceModDB.Overrides.Clear(); worker.Trait = EmployeeTrait.None;
+        gm.GameMonth++; Payroll(); Equal("captain.cap-after-net-gain",worker.Fatigue,100);
+    }
+    public override async void _Ready()
+    {
+        try {
+            GlobalSettings.EnsureLoaded(); GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>(); gm.Founder.HasCreated = true;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); GetTree().Root.AddChild(gm); gm.Paused = true;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            ModMethodOverride.RegisterOverride("monthly_StoryEventsTick", (_,_,_)=>null); // Isolate optional random story actions.
+            MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers();
+            foreach (var audio in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>())
+            {
+                audio.Stop(); audio.Stream = null;
+            }
+            gm.QueueFree();
+            for (int i = 0; i < 20; i++) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            GD.Print($"FATIGUE {(failures==0?"PASS":"FAIL")} {checks} checks, {failures} mismatches");
+            GetTree().Quit(failures==0?0:1);
+        } catch (Exception e) { GD.PrintErr("FATIGUE ERROR " + e); GetTree().Quit(1); }
+    }
+}

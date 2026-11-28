@@ -1,0 +1,109 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int n) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool pass, string message) { if (!pass) throw new Exception(message); }
+    private static void Run(object target, string name, params object[] args) => target.GetType().GetMethod(name,
+        BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, args);
+    private static Button Button(Node root, string text) => root.FindChildren("*", "Button", true, false)
+        .OfType<Button>().First(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text);
+    private static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+    private static Label[] Labels(Node root) => root.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
+    private static float Contrast(Color a, Color b) {
+        static float Luminance(Color c) => .2126f * c.R + .7152f * c.G + .0722f * c.B;
+        float x = Luminance(a.SrgbToLinear()), y = Luminance(b.SrgbToLinear());
+        return (Mathf.Max(x,y)+.05f)/(Mathf.Min(x,y)+.05f);
+    }
+
+    public override async void _Ready()
+    {
+        try {
+            await Frames(60);
+            GlobalSettings.Language = 0;
+            Loc.CurrentLang = 0;
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            GlobalSettings.Save();
+            Press(Button(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(8);
+            var gm = (GameManager)GetTree().CurrentScene;
+            Press(Button(gm, "▶ " + Loc.Tr("founder.start"))); await Frames(12);
+            gm.Paused = true;
+            var dev = gm.GetNode<GameDevManager>("GameDevManager");
+            var active = new OutsourceTask { Name = "Active job", Accepted = true, Remaining = 2, Duration = 2 };
+            gm.OutsourceTaskPool.Add(active);
+            for (int i = 0; i < 2000; i++) gm.OutsourceTaskPool.Add(new() { Name = "Offer " + i, Remaining = 1 });
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Run(gm, "ShowContractsPanel"); watch.Stop(); await Frames(15);
+            var sheet = gm.UiLayer.GetChildren().OfType<DragPanel>().Last(p => p.IsVisibleInTree());
+            Check(gm.OutsourceTaskPool.Count == 9 && gm.OutsourceTaskPool.Contains(active), "Bound pending offers, preserve active work");
+            Check(!Labels(sheet).Any(l => l.Text == "Offer 1991") && Labels(sheet).Any(l => l.Text == "Offer 1999") && Labels(sheet).Count(l => l.Text == active.Name) == 1, "Offer rotation or active section");
+            Check(sheet.FindChildren("*", "Button", true, false).OfType<Button>().Count(b => b.Text == Loc.Tr("dev.take_contract")) == 8, "Only pending offers have accept buttons");
+            Press(Button(sheet, Loc.Tr("popup.reject"))); Check(!gm.OutsourceTaskPool.Any(t => t.Name == "Offer 1999"), "Reject newest offer");
+            GD.Print($"FEEDBACK contracts: 2,000 stale offers -> 8 rows; opening {watch.Elapsed.TotalMilliseconds:F1} ms");
+            gm.CloseManagementPanel(sheet); await Frames(3);
+            foreach (int lang in new[]{0,1}) {
+                Loc.CurrentLang = lang;
+                Check(new[]{"外包#8495", "Contract #8495", "Outsource #8495"}.All(old =>
+                    OutsourceTask.RestoreTitle(old, SkillType.Audio) == Loc.Tr("workui.contract.Audio.2")) &&
+                    OutsourceTask.RestoreTitle("Custom #8495", SkillType.Audio) == "Custom #8495", "Legacy contract titles");
+                for (int month = 0; month < 240; month++) Run(gm, "RefreshOutsourcePool");
+                Check(gm.OutsourceTaskPool.Count == 9 && gm.OutsourceTaskPool.Contains(active), "Long-run rotation");
+                foreach (var offer in gm.OutsourceTaskPool.Where(o => !o.Accepted))
+                    Check(Enumerable.Range(0,3).Any(i => offer.Name == Loc.Tr($"workui.contract.{offer.RequiredSkill}.{i}")) && !offer.Name.Contains("workui.") && offer.Duration == offer.Remaining, "Skill-specific localized work and duration");
+            }
+            Loc.CurrentLang = 0;
+            var menu = new DevMenu(gm);
+            var deal = new GameDevManager.PublishedDeal { GameName="海边的工作室", StudioName="北岸游戏", MarketingCost=100000, RoyaltyRate=.2f };
+            dev.AvailableDeals.Add(deal);
+            for (int attempt = 0; attempt < 2; attempt++) {
+                Run(menu,"ShowNegotiationPopup",deal); await Frames(22);
+                var dlg = gm.UiLayer.GetNode<DragPanel>("PublishingNegotiation");
+                var sliders = dlg.FindChildren("*","HSlider",true,false).OfType<HSlider>().ToArray();
+                sliders[0].Value=.34; sliders[1].Value=125000;
+                Check(!deal.IsNegotiating && deal.PlayerOfferMarketing == 0, "Preview changed the deal");
+                Check(Labels(dlg).Any(l => l.Text == Loc.TrF("deal.marketing", 125000)) && Labels(dlg).Any(l => l.Text == Loc.TrF("deal.royalty", .34)), "Live slider labels");
+                foreach (var label in Labels(dlg).Where(l => l.Text != Loc.Tr("deal.title")))
+                    Check(Contrast(label.GetThemeColor("font_color"), WorkspaceUi.Paper) >= 4.5f, "Low contrast: " + label.Text);
+                foreach (var text in new[]{Loc.Tr("ui.confirm"),Loc.Tr("ui.cancel")}) {
+                    var b=Button(dlg,text);
+                    Check(Contrast(b.GetThemeColor("font_color"), ((StyleBoxFlat)b.GetThemeStylebox("normal")).BgColor)>=4.5f,"Low button contrast");
+                }
+                if (attempt == 0) {
+                    await Frames(3);
+                    using var picture = GetViewport().GetTexture().GetImage();
+                    picture.SavePng(ProjectSettings.GlobalizePath("res://negotiation.png"));
+                }
+                Press(Button(dlg, Loc.Tr(attempt == 0 ? "ui.cancel" : "ui.confirm"))); await Frames(3);
+                Check(deal.IsNegotiating == (attempt == 1), "Confirm/cancel semantics");
+            }
+            Check(deal.PlayerOfferMarketing==125000 && Mathf.IsEqualApprox(deal.PlayerOfferRoyalty,.34f), "Committed terms");
+            var p = new GameProject { Name="债务验证", Phase=DevPhase.Developing, TechDebt=100 };
+            Check(p.NextMonthBugFromDebt == 300 && Mathf.IsEqualApprox(p.NextMonthSlowFromDebt,.1f), "Debt forecast for 100");
+            var popup = new GameDevPopup(gm); popup.ShowProjectStatus(p); await Frames(5);
+            var refactor = Button(gm.UiLayer, Loc.TrF("dev.refactor_urgent", 50, 2.5));
+            Press(refactor);
+            Check(p.TechDebt == 50 && Mathf.IsEqualApprox(p.NextMonthSlowFromDebt,.05f), "Refactor via project details and refresh forecast");
+            p.TechDebt = 15; Check(p.NextMonthBugFromDebt==0 && p.NextMonthSlowFromDebt==0, "No interest below threshold");
+            popup.Close(); await Frames(3);
+            var employees=gm.GetNode<EmployeeManager>("EmployeeManager");
+            employees.Employees.Clear(); gm.GetNode<ResourceManager>("ResourceManager").Money=0;
+            gm.QueueStudioEvent("Approve sound", "Listen to the recording", Colors.White, GameManager.StudioOption("Approve",()=>{}));
+            Run(gm,"ShowStudioTasks"); await Frames(15);
+            var tasks=gm.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
+            Check(Labels(tasks).Any(l=>l.Text==Loc.Tr("tasks.empty_roster")) && Labels(tasks).Any(l=>l.Text==Loc.TrF("tasks.decision","Approve sound")),"Contextual staffing and decision tasks");
+            Button(tasks,Loc.Tr("tasks.ledger")); Button(tasks,Loc.Tr("tut.reference"));
+            Press(Button(tasks,Loc.Tr("tasks.respond"))); await Frames(4);
+            Check(gm.UiLayer.HasNode("StudioEventDetail"), "Task action should open the pending decision");
+            gm.QueueFree();
+            await Frames(8);
+            GC.Collect(); GC.WaitForPendingFinalizers();
+            await Frames(3);
+            GD.Print("FEEDBACK PASS"); GetTree().Quit();
+        } catch(Exception ex) { GD.PushError(ex.ToString()); GetTree().Quit(1); }
+    }
+}

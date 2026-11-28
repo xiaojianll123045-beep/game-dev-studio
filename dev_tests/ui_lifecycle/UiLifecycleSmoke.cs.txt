@@ -79,14 +79,14 @@ public partial class UiLifecycleSmoke : Node
         var search = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.IsVisibleInTree());
         search.GrabFocus();
         ui.ShowAchievementGallery();
-        var gallery = gm.UiLayer.GetChildren().OfType<CanvasLayer>().Single();
+        var gallery = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(gm.IsTopManagementPanel);
         int choices = 0;
         gm.ShowPopup("First info", "Information before a decision", Colors.Gray);
         gm.ShowChoicePopup("Choose", "Choose one", "A!", "B!", () => choices++, () => choices++, Colors.Gray);
         gm.ShowTriChoicePopup("Choose again", "Choose one", "1!", "2!", "3!", () => choices++, () => choices++, () => choices++, Colors.Gray);
         gm.ShowPopup("Info", "Queued info", Colors.Gray);
         Escape();
-        Check(gallery.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc skipped the higher achievement canvas");
+        Check(gallery.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc skipped the frontmost achievement window");
         await Frames(2);
         Check(!gm.IsAnyModalOpen && choices == 0, "An event opened a modal or ran without player input");
         Escape();
@@ -174,6 +174,7 @@ public partial class UiLifecycleSmoke : Node
             ButtonWith(Page(), key == "tech" ? research : oldTab);
         }
         await ClickLink(Page(), shop);
+        Check(Page().FindChild("DeskNavBack", true, false) == null, "Child window drew a global breadcrumb");
         Check(Page().Name == "RecordShop", "More did not open the record shop");
         Escape(); await Frames(3);
         ButtonWith(Page(), shop);
@@ -188,13 +189,74 @@ public partial class UiLifecycleSmoke : Node
         Escape(); await Frames(3);
 
         await ClickLink(dock, Loc.Tr("desk.nav_dev"));
-        Page().Size = new Vector2(310, 350);
+        var development = (DragPanel)Page();
+        development.Size = new Vector2(440, 350);
         await Frames(3);
-        await ClickLink(Page(), research);
+        var tool = ButtonWith(development, research);
+        development.GetChildren().OfType<ScrollContainer>().Single().EnsureControlVisible(tool);
+        await Frames(3);
+        await ClickLink(development, research);
         Check(Page().Name == "AiResearchDesk", "Develop did not open the same AI desk");
-        Click(Page().GetNode<Button>("DeskNavBack")); await Frames(3);
-        ButtonWith(Page(), Loc.Tr("dev.game_management"));
         Escape(); await Frames(3);
+        Check(Page() == development, "Closing AI research lost the development desk");
+        Escape(); await Frames(3);
+    }
+
+    private async Task CheckMinimizedWindows(GameManager game)
+    {
+        var first = game.MakeWorkspaceWindow("Fixture A", new(500, 360), new(300, 200));
+        var scroll = game.AddScroll(first);
+        var fields = new VBoxContainer();
+        scroll.AddChild(fields);
+        var input = new LineEdit { Text = "Uncommitted draft" };
+        fields.AddChild(input);
+        fields.AddChild(new Control { CustomMinimumSize = new(0, 600) });
+        var second = game.MakeWorkspaceWindow("Fixture B", new(480, 340), new(300, 200));
+        first.Position = new(50, 95);
+        second.Position = new(560, 100);
+        await Frames(4);
+        scroll.ScrollVertical = 60;
+        Vector2 originalSize = first.Size;
+        Click(first.GetNode<Button>("WindowMinimize"));
+        Click(second.GetNode<Button>("WindowMinimize"));
+        await Frames(3);
+        var cards = game.UiLayer.GetChildren().OfType<DragPanel>().Where(p => p.IsCompactCard).ToArray();
+        Check(cards.Length == 2 && !first.Visible && !second.Visible && !input.IsVisibleInTree(), "Minimized content still covers the desktop");
+        var a = cards.Single(p => p.GetChildren().OfType<Label>().Any(l => l.Text == "Fixture A"));
+        var b = cards.Single(p => p != a);
+        var start = a.GetGlobalTransformWithCanvas() * new Vector2(40, 20);
+        var end = start + new Vector2(130, 145);
+        var viewport = GetViewport();
+        viewport.PushInput(new InputEventMouseMotion { Position = start, GlobalPosition = start }, true);
+        viewport.PushInput(new InputEventMouseButton { Position = start, GlobalPosition = start, ButtonIndex = MouseButton.Left, Pressed = true }, true);
+        viewport.PushInput(new InputEventMouseMotion { Position = end, GlobalPosition = end, ButtonMask = MouseButtonMask.Left }, true);
+        await Frames(3);
+        viewport.PushInput(new InputEventMouseButton { Position = end, GlobalPosition = end, ButtonIndex = MouseButton.Left }, true);
+        Check(a.Position.DistanceTo(new Vector2(180, 240)) < 2, "Minimized card did not drag");
+        var position = a.Position;
+        Click(a.GetNode<Button>("WindowRestore")); await Frames(3);
+        Check(first.Visible && first.Size == originalSize && first.Position == position && scroll.ScrollVertical == 60 && input.Text == "Uncommitted draft", "Restore lost the page state or geometry");
+        Escape(); await Frames(3);
+        Check(!IsInstanceValid(first) && IsInstanceValid(b), "Esc closed the wrong window");
+        Click(b.GetNode<Button>("WindowClose")); await Frames(3);
+        Check(!IsInstanceValid(second) && !IsInstanceValid(b), "Closing card left its hidden window alive");
+
+        foreach (string id in new[] { "battlecity", "tetris", "minesweeper", "snake" })
+        {
+            typeof(StudioArcade).GetMethod("Launch", BindingFlags.NonPublic | BindingFlags.Static)!
+                .Invoke(null, new object[] { game.UiLayer, game, id });
+            await Frames(4);
+            var arcade = game.UiLayer.GetNode<CanvasLayer>("StudioArcade");
+            var arcadeGame = arcade.GetNode<Control>(id);
+            var frame = arcadeGame.GetChildren().OfType<DragPanel>().Single();
+            Click(frame.GetNode<Button>("WindowMinimize")); await Frames(3);
+            var compact = arcadeGame.GetNode<DragPanel>("MinimizedWindow");
+            Check(!frame.Visible && !game.IsAnyModalOpen && !arcadeGame.IsProcessingInput(), $"{id} kept capturing the desktop while minimized");
+            Click(compact.GetNode<Button>("WindowRestore")); await Frames(3);
+            Check(frame.Visible && game.IsAnyModalOpen, $"{id} did not restore");
+            Escape(); await Frames(4);
+            Check(!StudioArcade.IsPlaying && !game.IsAnyModalOpen, $"{id} left the desktop locked");
+        }
     }
 
     private sealed class EventRolls : Random
@@ -247,8 +309,105 @@ public partial class UiLifecycleSmoke : Node
         await Frames(3);
     }
 
+    private async Task CheckFanPetition(GameManager game)
+    {
+        var tech = game.GetNode<TechManager>("TechManager");
+        var ids = new[] { "genre_mmo", "theme_cyber", "net_v2" };
+        var saved = ids.ToDictionary(id => id, id => tech.ResearchedTech.TryGetValue(id, out bool unlocked) ? unlocked : (bool?)null);
+        foreach (var id in ids) tech.ResearchedTech[id] = false;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var queue = typeof(GameManager).GetMethod("QueueFanPetition", flags);
+        int originalLanguage = Loc.CurrentLang;
+        foreach (int lang in new[] { 0, 1 })
+        {
+            Loc.SetLang(lang);
+            tech.ResearchedTech[ids[0]] = tech.ResearchedTech[ids[1]] = false;
+            queue.Invoke(game, new object[] { GameGenre.MMO, GameTheme.Cyberpunk });
+            await Frames(4);
+            var petition = OpenMessage(game, "◆  " + Loc.Tr("popup.fan_petition"));
+            bool HasLabel(string text) => petition.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains(text));
+            Check(HasLabel(TechTreeData.AllTech[ids[0]].Name) && HasLabel(TechTreeData.AllTech[ids[1]].Name) &&
+                HasLabel(Loc.TrF("popup.fan_prerequisites", TechTreeData.AllTech[ids[2]].Name)), "The petition is missing its research or prerequisite guidance");
+            var researchLink = ButtonWith(petition, Loc.Tr("popup.fan_open_research"));
+            Press(researchLink);
+            await Frames(4);
+            var research = game.UiLayer.GetNode<DragPanel>("AiResearchDesk");
+            Check(((Button)research.FindChild("ResearchTab", true, false)).ButtonPressed && ((Button)research.FindChild("FirstResearch", true, false)).ButtonPressed,
+                "The petition did not open new research directly");
+            game.CloseManagementPanel(research);
+            tech.ResearchedTech[ids[0]] = tech.ResearchedTech[ids[1]] = true;
+            await Frames(24);
+            Check(HasLabel(Loc.Tr("popup.fan_all_unlocked")) && !researchLink.Visible,
+                "The open petition did not update its requirements after research");
+            Press(ButtonWith(petition, Loc.Tr("popup.fan_ignore")));
+            await Frames(4);
+        }
+        Loc.SetLang(originalLanguage);
+        foreach (var (id, previous) in saved)
+            if (previous.HasValue) tech.ResearchedTech[id] = previous.Value;
+            else tech.ResearchedTech.Remove(id);
+    }
+
+    private async Task CheckCompanyListLayout(GameManager gm)
+    {
+        int originalLang = Loc.CurrentLang;
+        var dev = Services.GameDevManager;
+        bool originalListing = dev.IsListed;
+        try
+        {
+            foreach (int lang in new[] { 0, 1 })
+            foreach (bool listed in new[] { false, true })
+            {
+                Loc.SetLang(lang);
+                dev.IsListed = listed;
+                gm.Call("ShowMorePanel");
+                await Frames(3);
+                Click(ButtonWith(gm.UiLayer, Loc.Tr("desk.nav_company")));
+                await Frames(20);
+                var panel = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(gm.IsTopManagementPanel);
+                var title = panel.GetChildren().OfType<Label>().Single(l => l.Text == Loc.Tr("ui.company_list"));
+                var holdings = (CheckButton)panel.FindChild("CompanyHoldingsFilter", true, false);
+                var toolbar = holdings.GetParent<HFlowContainer>();
+                var market = toolbar.GetParent<VBoxContainer>();
+                var stats = market.GetChildren().OfType<Label>().ToArray();
+                var actions = toolbar.GetChildren().OfType<Button>().ToArray();
+                Check(stats.Length == (listed ? 3 : 2) && actions.Length == 2, "Missing company market statistics or actions");
+                foreach (var requested in new[] { panel.Size, panel.MinimumWindowSize })
+                {
+                    panel.Size = requested;
+                    await Frames(4);
+                    var bounds = panel.GetGlobalRect();
+                    var labels = stats.Prepend(title).ToArray();
+                    var headerItems = labels.Cast<Control>().Concat(actions).ToArray();
+                    for (int i = 0; i < headerItems.Length; i++)
+                    {
+                        var item = headerItems[i];
+                        var rect = item.GetGlobalRect();
+                        Check(item.IsVisibleInTree() && rect.HasArea() && bounds.Grow(.5f).Encloses(rect),
+                            $"Company header outside {requested} ({lang}, listed={listed}): {item.Name} {rect}");
+                        foreach (var other in headerItems.Skip(i + 1))
+                            Check(!rect.Intersects(other.GetGlobalRect()), $"Company header overlap: {item.Name} and {other.Name}");
+                    }
+                    float gap = stats.Min(label => label.GetGlobalRect().Position.Y) - title.GetGlobalRect().End.Y;
+                    var table = panel.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+                    Check(gap > 0 && table.Size.Y > 0 && table.GetGlobalRect().Position.Y >= actions.Max(b => b.GetGlobalRect().End.Y),
+                        "Company title, market statistics, toolbar and table must occupy distinct vertical areas");
+                    GD.Print($"COMPANY LAYOUT {Loc.LangNames[lang]} {panel.Size} listed={listed} title-to-stats={gap:F1}px");
+                }
+                gm.CloseManagementPanel(panel);
+                await Frames(3);
+            }
+        }
+        finally
+        {
+            Loc.SetLang(originalLang);
+            dev.IsListed = originalListing;
+        }
+    }
+
     private async Task CheckCompanyWindows(GameManager gm)
     {
+        await CheckCompanyListLayout(gm);
         gm.Call("ShowCompanyPanel");
         var companyList = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => gm.IsTopManagementPanel(p));
         var competitors = Services.CompetitorAI.Studios.Take(2).ToArray();
@@ -274,7 +433,7 @@ public partial class UiLifecycleSmoke : Node
         await Frames(3);
         Check(!IsInstanceValid(reopened), "The company list cannot be reopened and closed with details open");
         gm.UiLayer.MoveChild(first, -1);
-        Click(ButtonWith(first, "✕"));
+        Click(first.GetNode<Button>("WindowClose"));
         await Frames(3);
         Check(!IsInstanceValid(first) && second.IsVisibleInTree(), "The raised company detail cannot close after its list");
         Escape();
@@ -382,9 +541,9 @@ public partial class UiLifecycleSmoke : Node
             var reference = gm.GetNode<EncyclopediaManager>("EncyclopediaManager");
             help.ShowEncyclopedia();
             var handbook = Top();
-            var search = handbook.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single();
-            var results = handbook.FindChildren("*", "ItemList", true, false).OfType<ItemList>().Single();
-            var article = handbook.FindChildren("*", "RichTextLabel", true, false).OfType<RichTextLabel>().Single();
+            var search = (LineEdit)handbook.FindChild("EncyclopediaSearch", true, false);
+            var results = (ItemList)handbook.FindChild("EncyclopediaIndex", true, false);
+            var article = (RichTextLabel)handbook.FindChild("EncyclopediaArticle", true, false);
             search.EmitSignal(LineEdit.SignalName.TextChanged, "HOR");
             Check(article.Text.Contains(reference.GetGenreInfo("HOR").description), "Search did not display its first result");
             int themeIndex = Enumerable.Range(0, results.ItemCount).Single(i =>
@@ -586,8 +745,10 @@ public partial class UiLifecycleSmoke : Node
             await Frames(3);
             await CheckGameEscape(gm);
             await CheckDeskNavigation(gm);
+            await CheckMinimizedWindows(gm);
             await CheckWorkspaceResize(gm);
             await CheckCompanyWindows(gm);
+            await CheckFanPetition(gm);
             await CheckProjectBugEvents(gm);
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));

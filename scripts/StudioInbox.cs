@@ -37,7 +37,9 @@ public partial class GameManager
     private readonly List<(Button button, Func<bool> available)> _studioOptionStates = new();
     private DragPanel _studioTaskWindow;
     private VBoxContainer _studioTaskRows;
-    private (GameProject project, DevPhase phase, int progress, bool review, int completed, int guideStep) _taskSnapshot;
+    private readonly record struct TaskSnapshot(int GuideStep, bool EmptyRoster = false, bool NeedsTeam = false,
+        float CashShortfall = 0, StudioEvent Decision = null);
+    private TaskSnapshot _taskSnapshot;
 
     internal static StudioEventOption StudioOption(string label, Action apply) => new(label, () => {
         apply?.Invoke();
@@ -86,7 +88,7 @@ public partial class GameManager
         // A desk child shares its scaling and stays behind every management window.
         _studioMessages = new Panel { Name = "StudioMessages", ClipContents = true };
         _studioMessageButtons.Clear();
-        _studioMessages.AddThemeStyleboxOverride("panel", Theme.Panel(DeskPaper, null, 8, 0, 3));
+        Theme.ApplyPanel(_studioMessages, DeskPaper);
         _desk.AddChild(_studioMessages);
         _studioMessages.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
         _studioMessages.OffsetLeft = -236;
@@ -95,7 +97,7 @@ public partial class GameManager
         _studioNoticeHeight = 0;
         _desk.Resized += FitStudioMessages;
 
-        var header = DeskPanel(_studioMessages, 0, 0, 220, 36, DeskInk, 7);
+        var header = DeskCardHeader(_studioMessages, 220, 36);
         header.MouseFilter = Control.MouseFilterEnum.Ignore;
         DeskLabel(header, Loc.Tr("inbox.messages"), 13, DeskPaper, 12, 0, 142, 36);
         _studioMessageCount = DeskLabel(header, "", 12, DeskMint, 156, 0, 52, 36);
@@ -147,7 +149,7 @@ public partial class GameManager
         foreach (var (button, available) in _studioOptionStates)
             if (IsInstanceValid(button)) button.Disabled = !available();
         if (IsInstanceValid(_studioTaskWindow) && !_studioTaskWindow.IsQueuedForDeletion() &&
-            (_taskSnapshot.guideStep != _tutorialMgr.DisplayStep || (!_browseTutorial && _taskSnapshot != ReadTaskSnapshot())))
+            (_taskSnapshot.GuideStep != _tutorialMgr.DisplayStep || (!_browseTutorial && _taskSnapshot != ReadTaskSnapshot())))
             RenderStudioTasks();
     }
 
@@ -237,6 +239,7 @@ public partial class GameManager
         content.AddChild(new ColorRect { Color = DeskTeal.Lerp(item.Accent, .6f), CustomMinimumSize = new(0, 3),
             MouseFilter = Control.MouseFilterEnum.Ignore });
         content.AddChild(StudioInboxText(item.Message, 15, DeskInk));
+        if (item.Key == FanPetitionEventKey) BuildFanPetitionRequirements(content);
         if (item.Options.Length == 0)
         {
             // Keep acknowledgement reachable even when a long report fills the scroll area.
@@ -343,13 +346,15 @@ public partial class GameManager
         return label;
     }
 
-    private (GameProject project, DevPhase phase, int progress, bool review, int completed, int guideStep) ReadTaskSnapshot()
+    private TaskSnapshot ReadTaskSnapshot()
     {
-        int guideStep = _tutorialMgr.DisplayStep;
-        if (guideStep >= 0 || _browseTutorial) return (null, DevPhase.Idle, 0, false, 0, guideStep);
-        var project = _devMgr.Projects.Where(p => !p.IsReleased).OrderBy(PhaseOrder).FirstOrDefault();
-        return (project, project?.Phase ?? DevPhase.Idle, Mathf.RoundToInt((project?.DevProgress ?? 0) * 100),
-            GameDevManager.NeedsPlaytestReview(project), _devMgr.CompletedProjects.Count, guideStep);
+        if (_tutorialMgr.Active || _browseTutorial) return new(_tutorialMgr.DisplayStep);
+        bool empty = _empMgr.Employees.Count == 0;
+        bool needsTeam = !empty && _devMgr.Projects.Any(p => p.Phase == DevPhase.Planning) &&
+            !_teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
+        float fixedCosts = _empMgr.Employees.Sum(e => e.Salary) + _roomMgr.TotalMonthlyRent;
+        return new(-1, empty, needsTeam, Mathf.Ceil(Mathf.Max(0, fixedCosts - _res.Money)),
+            _studioEvents.FirstOrDefault(item => item.Options.Length > 0));
     }
 
     private void RenderStudioTasks()
@@ -370,31 +375,28 @@ public partial class GameManager
             RenderTutorialChapter(_studioTaskRows);
             return;
         }
-        var project = _taskSnapshot.project;
-        int stage = project == null ? 0 : project.Phase == DevPhase.Planning ? 1 :
-            GameDevManager.NeedsPlaytestReview(project) ? 3 : project.Phase == DevPhase.Developing ? 2 : 3;
-        bool firstRelease = project == null && _devMgr.CompletedProjects.Any(p => p.IsReleased);
-        if (project != null) _studioTaskRows.AddChild(StudioInboxText(project.Name, 17, DeskTeal));
-        string[] steps = { "plan", "team", "develop", "release" };
-        for (int i = 0; i < steps.Length; i++)
+        WorkspaceUi.Heading(_studioTaskRows, Loc.Tr("tasks.operations"));
+        void AddTask(string message, string actionKey, Action open)
         {
-            bool done = i < stage || firstRelease;
-            string state = done ? "✓  " : i == stage ? "➜  " : "○  ";
-            _studioTaskRows.AddChild(StudioInboxText(state + Loc.Tr("inbox.step_" + steps[i]), 15,
-                done ? DeskTeal : i == stage ? DeskInk : DeskSlate));
+            var card = WorkspaceUi.Card(_studioTaskRows);
+            card.AddChild(WorkspaceUi.Text(message, 15));
+            var button = WorkspaceUi.ActionButton(Loc.Tr(actionKey), () => {
+                CloseManagementPanel(_studioTaskWindow);
+                open();
+            });
+            button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+            card.AddChild(button);
         }
-        string description = firstRelease ? Loc.Tr("inbox.next_game") : Loc.Tr("inbox.hint_" + steps[stage]);
-        if (project != null && stage == 2) description += $" ({project.DevProgress:P0})";
-        _studioTaskRows.AddChild(StudioInboxText(description, 14, DeskSlate));
-        var go = Theme.CreateButton(Loc.Tr(firstRelease ? "inbox.start_next" : "inbox.open_step"), () => {
-            if (project == null) { OpenDeskProjectWizard(); return; }
-            _openDevPopup?.Close();
-            _openDevPopup = new GameDevPopup(this);
-            if (project.Phase == DevPhase.Planning) _openDevPopup.ShowAssignTeam(project);
-            else _openDevPopup.ShowProjectStatus(project);
-        });
-        BusinessButtonColors(go, DeskTeal, Colors.White);
-        _studioTaskRows.AddChild(go);
+        if (_taskSnapshot.EmptyRoster)
+            AddTask(Loc.Tr("tasks.empty_roster"), "tasks.recruit", ShowRecruitPanel);
+        if (_taskSnapshot.CashShortfall > 0)
+            AddTask(Loc.TrF("tasks.shortfall", _taskSnapshot.CashShortfall), "tasks.ledger", ShowFinancePanel);
+        if (_taskSnapshot.NeedsTeam)
+            AddTask(Loc.Tr("tasks.needs_team"), "panel.team_manage", ShowTeamPanel);
+        if (_taskSnapshot.Decision is { } decision)
+            AddTask(Loc.TrF("tasks.decision", decision.Title), "tasks.respond", () => OpenStudioEventDetail(decision));
+        if (!_taskSnapshot.EmptyRoster && !_taskSnapshot.NeedsTeam && _taskSnapshot.CashShortfall == 0 && _taskSnapshot.Decision == null)
+            _studioTaskRows.AddChild(StudioInboxText(Loc.Tr("tasks.quiet"), 15, DeskSlate));
         AddGuideButton(_studioTaskRows, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
     }
 

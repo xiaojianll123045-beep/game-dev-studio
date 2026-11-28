@@ -90,7 +90,7 @@ public static class ModAssemblyLoader
                     name == "System.Reflection.Emit" || name == "System.Reflection.Metadata" ||
                     name.Contains("Reflection"))
                 {
-                    BlockedAssemblies.Add($"[{fileName}] 引用反射命名空间，已拦截");
+                    BlockedAssemblies.Add(Loc.TrF("modui.assembly.reflection", fileName));
                     GD.PrintErr($"[ModAssembly] 已阻止反射程序集: {fileName}");
                     return;
                 }
@@ -102,7 +102,7 @@ public static class ModAssemblyLoader
                 {
                     if (method.GetCustomAttribute<System.Runtime.InteropServices.DllImportAttribute>() != null)
                     {
-                        BlockedAssemblies.Add($"[{fileName}] 检测到 DllImport，已拦截");
+                        BlockedAssemblies.Add(Loc.TrF("modui.assembly.dllimport", fileName));
                         return;
                     }
                 }
@@ -120,7 +120,7 @@ public static class ModAssemblyLoader
                 foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance))
                     if (method.GetCustomAttribute<System.Runtime.InteropServices.DllImportAttribute>() != null)
                     {
-                        BlockedAssemblies.Add($"[{fileName}] 运行时检测到 DllImport，已拦截");
+                        BlockedAssemblies.Add(Loc.TrF("modui.assembly.runtime", fileName));
                         return;
                     }
         }
@@ -138,7 +138,7 @@ public static class ModAssemblyLoader
 
         if (entryTypes.Count == 0)
         {
-            LoadWarnings.Add($"[{fileName}] 未找到 IModEntry 实现");
+            LoadWarnings.Add(Loc.TrF("modui.assembly.no_entry", fileName));
             return;
         }
 
@@ -167,13 +167,12 @@ public static class ModAssemblyLoader
     /// <summary>卸载所有程序集 Mod</summary>
     public static void UnloadAll()
     {
-        foreach (var mod in LoadedAssemblies)
+        foreach (var mod in LoadedAssemblies.ToArray())
         {
             try { mod.OnUnload(); }
             catch (Exception e) { GD.PrintErr($"[ModAssembly] 卸载错误 {mod.Id}: {e.Message}"); }
         }
         LoadedAssemblies.Clear();
-        GC.Collect(); GC.WaitForPendingFinalizers(); // 尽力释放
     }
 
     public static Dictionary<string, byte[]> CollectSaveData()

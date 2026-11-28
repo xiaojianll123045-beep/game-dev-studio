@@ -71,52 +71,116 @@ public partial class GameManager
             new("近十二月经常性净利润","Trailing 12-month normalized profit",f.Profit,profit),
             new("十二月内达标盈利月份","Profitable months in last 12",f.Profitable(floor,12),4),
             new("三月内达标盈利月份","Profitable months in last 3",f.Profitable(floor,3),1),
-            new("公司现金","Company cash",IssuerCash,cash), new("债务上限","Maximum debt",IssuerDebt,Math.Max(cash,f.Revenue/2),true) };
+            new("公司现金（预留申请审计费）","Cash (allowing for filing fee)",IssuerCash,cash + (_issuer.Pending == IssuerBook.Application.None ? IssuerFee : 0)), new("债务上限","Maximum debt",IssuerDebt,Math.Max(cash,f.Revenue/2),true) };
         if (_issuer.Retry > BusinessDay) rules.Add(new("冷静期剩余天数","Cooldown days remaining",_issuer.Retry-BusinessDay,0,true));
         if (_issuer.Delisted > 0) rules.Add(new("退市后达标盈利月份","Profitable months after delisting",f.Profitable(floor,12,_issuer.Delisted+1),6));
         return rules;
     }
     private long IssuerValuation(IssuerFinancials f)
     {
-        long supportedCash = Math.Min(Math.Max(0,IssuerCash),Math.Max(IssuerTarget(IssuerYear,IssuerLiquidityTargets),f.Revenue/2));
-        return Math.Max(IssuerShares/100, f.Revenue*3/4 + Math.Max(0,f.Profit)*5 + Math.Min(0,f.Profit) + supportedCash - IssuerDebt);
+        long operatingValue = f.Revenue * 3 / 4 + Math.Max(0, f.Profit) * 5 + Math.Min(0, f.Profit);
+        long cash = IssuerCash;
+        if (_issuer.Terms?.Legacy == true) {
+            // V1 review/offer contracts were underwritten with limited credit for cash.
+            cash = Math.Clamp(cash, 0, Math.Max(IssuerTarget(IssuerYear, IssuerLiquidityTargets), f.Revenue / 2));
+        }
+        // A funded loan adds both cash and a liability. A placement adds only its net cash.
+        return Math.Max(IssuerShares / 100, operatingValue + cash - IssuerDebt);
     }
     private int IssuerFair(IssuerFinancials f) => IssuerClampPrice(IssuerValuation(f)*100/Math.Max(1,IssuerShares));
     private bool IssuerDistressed(IssuerFinancials f)
     {
-        long min = IssuerTarget(IssuerYear,IssuerLiquidityTargets), debt = IssuerDebt, cash = Math.Max(0,IssuerCash);
-        return (cash < min/2 && debt > min) || debt - cash > Math.Max(min,f.Revenue);
+        long min = IssuerTarget(IssuerYear,IssuerLiquidityTargets), debt = IssuerDebt, cash = IssuerCash;
+        return cash < 0 || (cash < min/2 && debt > min) || debt - cash > Math.Max(min,f.Revenue);
     }
-    private int IssuerNewShares => (int)Math.Min(int.MaxValue-(long)IssuerShares, (IssuerShares+2L)/3);
+    private static int IssuerIssueSize(int existing, IssuerBook.Size size)
+    {
+        int divisor = size switch { IssuerBook.Size.Compact => 5, IssuerBook.Size.Broad => 2, _ => 3 };
+        return (int)Math.Min(int.MaxValue - (long)existing, (existing + (long)divisor - 1) / divisor);
+    }
     private long IssuerFee => Math.Max(1,IssuerTarget(IssuerYear,IssuerLiquidityTargets)/20);
-    private static long IssuerNet(int shares, int cents, int percent) => (long)shares * cents * percent / 10000;
+
+    // Whole-yuan settlement. Retain the original whole-yuan net convention for open V1 books.
+    private sealed record IssuerPlacement(int BaseShares, int Founder, int Issued, int Cents, int FeePercent)
+    {
+        internal int Total => BaseShares + Issued;
+        internal decimal BeforePct => 100m * Founder / Math.Max(1, BaseShares);
+        internal decimal AfterPct => 100m * Founder / Math.Max(1, Total);
+        internal long Gross => (long)Issued * Cents / 100;
+        internal long Net => (long)Issued * Cents * (100 - FeePercent) / 10000;
+        internal long Costs => Gross - Net;
+    }
+    private int IssuerDiscount(IssuerFinancials f, IssuerBook.Size size)
+    {
+        // Larger placements require more buyers. A thinner earnings record and leverage
+        // also raise the concession investors demand against the pre-money valuation.
+        int supply = size switch { IssuerBook.Size.Compact => 5, IssuerBook.Size.Broad => 12, _ => 8 };
+        int thinMonths = 12 - f.Profitable(Math.Max(1, IssuerTarget(IssuerYear, IssuerProfitTargets) / 36), 12);
+        int leverage = (int)Math.Clamp((decimal)IssuerDebt * 10 / Math.Max(1, f.Revenue), 0, 8);
+        return supply + thinMonths + leverage;
+    }
+    private IssuerPlacement IssuerIpoQuote(IssuerFinancials f, IssuerBook.Size choice)
+    {
+        var terms = _issuer.Terms;
+        int existing = terms?.BaseShares ?? IssuerShares;
+        var size = terms?.Size ?? choice;
+        int fair = IssuerFair(f);
+        int discount = terms?.Legacy == true ? 10 : IssuerDiscount(f, size);
+        int cents = _issuer.Pending == IssuerBook.Application.Offering ? _issuer.OfferCents : IssuerClampPrice(fair * (100L - discount) / 100);
+        if (terms?.Legacy == true) cents = Math.Min(cents, fair);
+        return new(existing, existing, IssuerIssueSize(existing, size), cents, 5);
+    }
+    private IssuerPlacement IssuerFollowOn(int shares, int price) => new(IssuerShares, IssuerFounderShares, shares, price, 4);
     private long IssuerBuybackCost(int shares) => ((long)shares * IssuerPrice * 103 + 9999)/10000;
-    private sealed record IssuerLimits(long Dividend, int Buyback, int Refinance, int IssuePrice);
+    private sealed record IssuerLimits(long Dividend, int Buyback, int Refinance, int IssuePrice,
+        string Hold = "", string DividendReason = "", string BuybackReason = "", string IssueReason = "");
     private IssuerLimits IssuerAllowances(IssuerFinancials f)
     {
         var report = _issuer.Reports.FirstOrDefault();
-        int issuePrice = IssuerClampPrice(Math.Min(IssuerPrice,IssuerFair(f))*85L/100);
+        int issuePrice = IssuerClampPrice(Math.Min(IssuerPrice, IssuerFair(f)) * 85L / 100);
+        IssuerLimits Hold(string zh, string en) => new(0, 0, 0, issuePrice, BusinessText(zh, en));
+        if (!_devMgr.IsListed) return new(0, 0, 0, issuePrice);
+        if (_issuer.WarningSince > 0 || IssuerDistressed(f))
+            return Hold("股东资金操作冻结。复核日期和恢复条件见持续上市规则。", "Capital actions frozen. See supervision for the next review and recovery criteria.");
+        if (report == null || BusinessDay - report.Day >= 100)
+            return Hold("等待新的盈利季报。", "Waiting for a current profitable quarterly report.");
         int offset = IssuerMonth % 3;
-        long profit = f.Sum(m => m.NormalProfit,offset,3);
-        if (!_devMgr.IsListed || _issuer.WarningSince > 0 || IssuerDistressed(f) || report == null || BusinessDay-report.Day >= 100 || report.Profit <= 0 || profit <= 0)
-            return new(0,0,0,issuePrice);
-        long reserve = Math.Max(IssuerTarget(IssuerYear,IssuerLiquidityTargets), f.Sum(m => m.Cost,0,3));
-        long surplus = Math.Max(0,IssuerCash - reserve - IssuerDebt);
-        long dividend = report.Day <= Math.Max(_issuer.FirstListed,_issuer.DividendReport) ? 0 :
-            Math.Min(Math.Min(surplus,profit*2/5), (IssuerPrice-1L)*IssuerShares/100);
-        long buy = 0, issue = 0;
-        if (BusinessDay-_issuer.LastBuyback >= 90 && BusinessDay-_issuer.LastFinancing >= 90) {
-            long limit = Math.Min(IssuerPublicShares-(IssuerFounderShares+3L)/4, IssuerShares/20);
-            buy = Math.Min(limit, Math.Min(surplus,profit/2)*10000/(IssuerPrice*103L));
+        long profit = f.Sum(m => m.NormalProfit, offset, 3);
+        if (report.Profit <= 0 || !f.Has(offset, 3) || profit <= 0)
+            return Hold("需要完整季度账目、盈利季报和正的季度经常性利润。", "Requires complete quarterly accounts, a profitable report and positive normalized quarterly earnings.");
+
+        long reserve = Math.Max(IssuerTarget(IssuerYear, IssuerLiquidityTargets), f.Sum(m => m.Cost, 0, 3));
+        long surplus = Math.Max(0, IssuerCash - reserve - IssuerDebt);
+        bool newReport = report.Day > Math.Max(_issuer.FirstListed, _issuer.DividendReport);
+        long dividend = newReport ? Math.Min(Math.Min(surplus, profit * 2 / 5), (IssuerPrice - 1L) * IssuerShares / 100) : 0;
+        string cashRoom = BusinessText($"经营储备 ¥{reserve:N0}，另预留债务后可用 ¥{surplus:N0}。", $"Operating reserve ¥{reserve:N0}. Cash available after debt provision ¥{surplus:N0}.");
+        string dividendReason = dividend > 0 ? "" : !newReport ? BusinessText("等待下一份盈利季报。", "Await the next profitable report.") :
+            surplus == 0 ? cashRoom : BusinessText("可分配利润或除息后股价余量不足。", "Insufficient distributable earnings or ex-dividend price headroom.");
+
+        int buyDay = Math.Max(_issuer.LastBuyback, _issuer.LastFinancing) + 90;
+        long floatRoom = Math.Min(IssuerPublicShares - (IssuerFounderShares + 3L) / 4, IssuerShares / 20);
+        long buy = Math.Min(floatRoom, Math.Min(surplus, profit / 2) * 10000 / (IssuerPrice * 103L));
+        string buyReason = "";
+        if (BusinessDay < buyDay) { buy = 0; buyReason = BusinessText($"最早回购日 {buyDay}。", $"Earliest buyback on day {buyDay}."); }
+        else if (buy <= 0) buyReason = floatRoom <= 0 ? BusinessText("须保留 20% 公众股。", "Must retain 20% public float.") : cashRoom;
+
+        long target = IssuerTarget(IssuerYear, IssuerProfitTargets);
+        int issueDay = Math.Max(_issuer.LastFinancing + 180, _issuer.LastBuyback + 90);
+        long issue = 0;
+        string issueReason = "";
+        if (_issuer.Refinancings >= 2) issueReason = BusinessText("两次增发额度已用完。", "Both follow-on issues have been used.");
+        else if (BusinessDay < issueDay) issueReason = BusinessText($"最早增发日 {issueDay}。", $"Earliest issue on day {issueDay}.");
+        else if (f.Profitable(Math.Max(1, target / 36), 3) < 2 || f.Profit < target)
+            issueReason = BusinessText($"近三月需两月盈利达标，近十二月经常性利润须达 ¥{target:N0}。", $"Requires two qualifying months in the last three and trailing normalized profit of ¥{target:N0}.");
+        else {
+            long limit = Math.Min(2L * IssuerFounderShares / 3 - IssuerPublicShares, IssuerShares / 10);
+            long funds = Math.Min(f.Profit, Math.Max(0, f.Sum(m => m.NormalProfit, 0, 6)) * 2);
+            issue = Math.Min(int.MaxValue - (long)IssuerShares, Math.Min(limit, funds * 10000 / (issuePrice * 96L)));
+            if (issue <= 0 || IssuerFollowOn((int)issue, issuePrice).Net <= 0) {
+                issue = 0;
+                issueReason = BusinessText("股本余量或经营利润支持的发行规模不足。", "Insufficient share headroom or earnings to support an issue.");
+            }
         }
-        long target = IssuerTarget(IssuerYear,IssuerProfitTargets);
-        if (_issuer.Refinancings < 2 && BusinessDay-_issuer.LastFinancing >= 180 && BusinessDay-_issuer.LastBuyback >= 90 &&
-            f.Profitable(Math.Max(1,target/36),3) >= 2 && f.Profit >= target) {
-            long limit = Math.Min(2L*IssuerFounderShares/3-IssuerPublicShares, IssuerShares/10);
-            long funds = Math.Min(f.Profit,Math.Max(0,f.Sum(m=>m.NormalProfit,0,6))*2);
-            issue = Math.Min(int.MaxValue-(long)IssuerShares,Math.Min(limit, funds*10000/(issuePrice*96L)));
-            if (issue <= 0 || IssuerNet((int)issue,issuePrice,96) <= 0) issue = 0;
-        }
-        return new(dividend,(int)Math.Max(0,buy),(int)issue,issuePrice);
+        return new(dividend, (int)Math.Max(0, buy), (int)issue, issuePrice, "", dividendReason, buyReason, issueReason);
     }
 }

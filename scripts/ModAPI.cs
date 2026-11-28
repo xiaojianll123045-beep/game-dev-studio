@@ -21,6 +21,17 @@ public static class ModAPI
 
     public static void Init(GameManager gm) { _gm = gm; }
 
+    internal static void EndSession()
+    {
+        _gm = null;
+        foreach (var handlers in _cancelHooks.Values) handlers.Clear();
+        foreach (var handlers in _actionHooks.Values) handlers.Clear();
+        foreach (var handlers in _cancelHooksEx.Values) handlers.Clear();
+        foreach (var handlers in _actionHooksEx.Values) handlers.Clear();
+        _monthlyCallbacks.Clear(); _eventCallbacks.Clear(); _scoreModifiers.Clear();
+        _saveSerializers.Clear(); _saveDeserializers.Clear(); _features.Clear(); DisabledModFeatures.Clear();
+    }
+
     // ═══════════════ 核心访问 ═══════════════
     public static GameManager GameManager => _gm;
     public static ResourceManager Resource => _res;

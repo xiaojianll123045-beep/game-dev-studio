@@ -19,25 +19,6 @@ public static class BalanceModDB
     public static float Get(string key, float fallback) => Overrides.GetValueOrDefault(key, fallback);
 }
 
-public static class TraitModDB
-{
-    public static List<Dictionary<string, JsonElement>> CustomTraits { get; } = new();
-    public static void MergeFromJson(string json)
-    {
-        try
-        {
-            var doc = JsonDocument.Parse(json);
-            foreach (var el in doc.RootElement.EnumerateArray())
-            {
-                var dict = new Dictionary<string, JsonElement>();
-                foreach (var kv in el.EnumerateObject()) dict[kv.Name] = kv.Value;
-                CustomTraits.Add(dict);
-            }
-        }
-        catch (Exception e) { GD.PrintErr($"[Mod] traits.json parse error: {e.Message}"); }
-    }
-}
-
 public static class EventModDB
 {
     public static List<Dictionary<string, JsonElement>> CustomEvents { get; } = new();

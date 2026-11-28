@@ -1,6 +1,7 @@
 ﻿using Godot;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 
@@ -18,38 +19,39 @@ public class CrisisNode
     public string ChainId;              // 链ID
     public int ChainStep;               // 链步数
 
-    // 触发条件评估
+    // Each operand is a project metric or an invariant numeric literal. Invalid clauses fail closed.
     public bool Evaluate(GameProject proj)
     {
-        if (string.IsNullOrEmpty(TriggerCondition)) return false;
-        // 简单条件解析
-        var parts = TriggerCondition.Split(' ');
-        if (parts.Length < 3) return false;
-
-        string left = parts[0];
-        string op = parts[1];
-        string right = parts[2];
-
-        float leftVal = GetValue(proj, left);
-        float rightVal = float.TryParse(right, out var r) ? r : GetValue(proj, right);
-
-        return op switch
+        if (proj == null || string.IsNullOrWhiteSpace(TriggerCondition)) return false;
+        foreach (var clause in TriggerCondition.Split("&&", StringSplitOptions.TrimEntries))
         {
-            ">" => leftVal > rightVal,
-            ">=" => leftVal >= rightVal,
-            "<" => leftVal < rightVal,
-            "<=" => leftVal <= rightVal,
-            "==" => Mathf.Abs(leftVal - rightVal) < 0.01f,
-            _ => false
-        };
+            int split = clause.AsSpan().IndexOfAny('<', '>', '=');
+            if (split <= 0) return false;
+            int length = split + 1 < clause.Length && clause[split + 1] == '=' ? 2 : 1;
+            float left = Operand(proj, clause[..split].Trim());
+            float right = Operand(proj, clause[(split + length)..].Trim());
+            if (!float.IsFinite(left) || !float.IsFinite(right)) return false;
+            bool matches = clause.Substring(split, length) switch
+            {
+                ">" => left > right,
+                ">=" => left >= right,
+                "<" => left < right,
+                "<=" => left <= right,
+                "==" => Mathf.Abs(left - right) < 0.01f,
+                _ => false
+            };
+            if (!matches) return false;
+        }
+        return true;
     }
 
-    private float GetValue(GameProject proj, string name) => name switch
+    private static float Operand(GameProject proj, string text) => text switch
     {
         "bug" => proj.BugCount,
         "scale" => proj.Scale,
         "debt" => proj.TechDebt,
-        "progress" => proj.DevProgress * 100,
+        // Canonicalize percentage points so a float such as 0.30f stays on the 30% boundary.
+        "progress" => MathF.Round(proj.DevProgress * 100f, 4),
         "gameplay" => proj.GameplayScore,
         "graphics" => proj.GraphicsScore,
         "audio" => proj.AudioScore,
@@ -58,8 +60,9 @@ public class CrisisNode
         "network" => proj.NetworkScore,
         "months" => proj.MonthsSpent,
         "delayCount" => proj.DelayCount,
-        _ => 0
+        _ => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : float.NaN
     };
+
 }
 
 public class CrisisOption
@@ -299,6 +302,8 @@ public partial class CrisisEventTree : Node
             {
                 var parentId = pool.Find(p => p.Id == c.ParentEventId);
                 if (parentId == null || !_triggeredEvents.Contains(parentId.Id)) return false;
+                // Explicit branches are scheduled only by the selected parent option, for that same project.
+                if (parentId.Options.Any(option => option.NextEventId == c.Id)) return false;
                 if (_chainProgress.ContainsKey(c.ChainId) && _chainProgress[c.ChainId] >= c.ChainStep) return false;
             }
 
@@ -445,7 +450,7 @@ public partial class CrisisEventTree : Node
         if (opt.ReputationChange != 0 && devMgr != null)
             devMgr.PublisherReputation = Mathf.Clamp(devMgr.PublisherReputation + opt.ReputationChange / 100f, 0, 1);
 
-        proj?.DevLog.Add($"[危机] {Loc.Tr(crisis.TitleKey)} → {Loc.Tr(opt.LabelKey)}");
+        proj?.DevLog.Add(Loc.TrF("crisis.choice_log", Loc.Tr(crisis.TitleKey), Loc.Tr(opt.LabelKey)));
         ModAPI.FireHooks(ModAPI.GameHook.AfterCrisisChoice);
 
         // 触发下一事件
@@ -453,7 +458,7 @@ public partial class CrisisEventTree : Node
         {
             var pool = GetCrisisPool();
             var next = pool.Find(c => c.Id == opt.NextEventId);
-            if (next != null)
+            if (next != null && !_triggeredEvents.Contains(next.Id) && !_pendingEvents.Any(pending => pending.crisis.Id == next.Id))
             {
                 _pendingEvents.Add((next, proj, _gm.GameMonth + next.DelayMonths));
             }

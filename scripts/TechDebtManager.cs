@@ -271,6 +271,6 @@ public partial class TechDebtManager : Node
         float add = 15 + (float)new Random().NextDouble() * 10;
         proj.TechDebt += add;
         proj.EstimatedMonths *= 0.7f; // 30% 更快
-        proj.DevLog.Add($"复用前作代码，开发工时-30%，技术债务 +{add:F0}");
+        proj.DevLog.Add(Loc.TrF("debt.code_reuse_log", add));
     }
 }

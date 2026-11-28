@@ -23,6 +23,8 @@ internal partial class PixelFrame : Control
         switch (EndingId)
         {
             case VictoryManager.Comeback: LastLight(); break;
+            case VictoryManager.Bankruptcy: ClosedStudio(); break;
+            case VictoryManager.EmptyOffice: EmptyOffice(); break;
             case VictoryManager.Research: OpenSource(); break;
             case VictoryManager.Publisher: PublisherStage(); break;
             case VictoryManager.Takeover: Boardroom(); break;

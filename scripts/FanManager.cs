@@ -77,6 +77,13 @@ public partial class FanManager : Node
     /// </summary>
     public int GetGuaranteedSales()
     {
+        if (!GameplayInterceptors.Listening("fans.guaranteed_sales")) return BaseGetGuaranteedSales();
+        return (int)GameplayInterceptors.Number("fans.guaranteed_sales", new() {  },
+            () => BaseGetGuaranteedSales(), 0, 2000000000);
+    }
+
+    private int BaseGetGuaranteedSales()
+    {
         return DiehardFans;
     }
 
@@ -84,6 +91,13 @@ public partial class FanManager : Node
     /// 信仰加成：评分低于预期时，死忠粉占比高可缓冲
     /// </summary>
     public float GetFaithBonus()
+    {
+        if (!GameplayInterceptors.Listening("fans.loyalty")) return BaseGetFaithBonus();
+        return (float)GameplayInterceptors.Number("fans.loyalty", new() {  },
+            () => BaseGetFaithBonus(), 0, 10);
+    }
+
+    private float BaseGetFaithBonus()
     {
         if (TotalFans == 0) return 0;
         float ratio = (float)DiehardFans / TotalFans;

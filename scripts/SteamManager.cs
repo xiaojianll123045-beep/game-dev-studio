@@ -5,6 +5,7 @@ using Steamworks;
 // Application autoload: Steam callbacks must keep running across menu changes and pauses.
 public partial class SteamManager : Node
 {
+    private const uint AppId = 4960250;
     public static bool Initialized { get; private set; }
     public static string GameLanguage { get; private set; }
     private bool _ownsApi;
@@ -32,9 +33,15 @@ public partial class SteamManager : Node
             }
             _ownsApi = true;
             uint app = SteamUtils.GetAppID().m_AppId;
-            if (app != 4960250)
+            if (app != AppId)
             {
                 GD.PushWarning($"[Steam] Unexpected AppID {app}; Steam features disabled.");
+                ShutDown();
+                return;
+            }
+            if (!SteamApps.BIsSubscribed() && !SteamApps.BIsSubscribedFromFamilySharing())
+            {
+                GD.Print($"[Steam] No license for AppID {app}.");
                 ShutDown();
                 return;
             }
@@ -49,6 +56,18 @@ public partial class SteamManager : Node
             GD.Print($"[Steam] Offline: {e.Message}");
             ShutDown();
         }
+    }
+
+    internal static bool RequireGameLicense(Node scene)
+    {
+#if TOOLS
+        if (OS.HasFeature("editor")) return true;
+#endif
+        if (Initialized) return true;
+
+        scene.ProcessMode = ProcessModeEnum.Disabled;
+        scene.GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/steam_ownership.tscn");
+        return false;
     }
 
     public override void _Process(double delta)

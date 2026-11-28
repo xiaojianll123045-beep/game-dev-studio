@@ -72,8 +72,6 @@ internal static class PlaytestText
         ("media.9.1", "整体协调，是合格的商业作品", "A well-rounded release."),
         ("media.9.2", "整体中规中矩，没有突出亮点", "Competent, with few standout moments."),
         ("media.9.3", "整体质量堪忧，不推荐", "The pieces never quite come together."),
-        ("media.famitsu", "Fami通", "Famitsu"),
-        ("media.gamersky", "游民星空", "GamerSky"),
         ("started", "开始开发。", "Development started."),
         ("engine", "检查引擎兼容性。", "Checking engine compatibility."),
         ("hd", "✓ 2D V2 高清渲染可用", "✓ 2D V2 high-resolution rendering available"),

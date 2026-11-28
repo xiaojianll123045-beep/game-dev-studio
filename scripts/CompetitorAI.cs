@@ -46,7 +46,7 @@ public partial class AIStudio
     public float LastQuarterExpense { get; set; }
     public float ExpectedProfit { get; set; }      // 分析师预期（业绩是否超预期）
     public float DividendRate { get; set; }         // 0~1，分红比例
-    public int BankruptcyCounter { get; set; }     // 资金<0的连续月数
+    public int BankruptcyCounter { get; set; }     // 季末现金为负的连续季度数
     public float TradingVolume { get; set; }       // 本季度交易量
 
     // 股东：谁持有多少股（Key=股东名，Value=股数），StudioShares.Public=市场流通，StudioShares.Founder=创始团队
@@ -401,11 +401,11 @@ public partial class CompetitorAI : Node
         // ── AI公司每月支出（工资+运营）──
         foreach (var studio in Studios)
         {
-            if (studio.IsAcquired) continue;
+            if (!studio.IsOperating) continue;
             float salary = studio.EmployeeCount * 3000f; // 人均¥3000/月
             float rent = studio.EmployeeCount * 1000f;   // 房租运维
             float totalExp = salary + rent;
-            studio.Money = Mathf.Max(-50000f, studio.Money - totalExp);
+            studio.Money -= totalExp;
             // 资金耗尽影响声誉
             if (studio.Money < 10000 && rng.RandiRange(0, 100) < 15)
                 studio.Reputation = Mathf.Max(5, studio.Reputation - rng.RandiRange(1, 5));
@@ -419,7 +419,7 @@ public partial class CompetitorAI : Node
         for (int i = UpcomingReleases.Count - 1; i >= 0; i--)
         {
             var info = UpcomingReleases[i];
-            if (info.studio.IsAcquired || !Studios.Contains(info.studio))
+            if (!info.studio.IsOperating || !Studios.Contains(info.studio))
             {
                 UpcomingReleases.RemoveAt(i);
                 continue;
@@ -472,7 +472,7 @@ public partial class CompetitorAI : Node
                 .Concat(UpcomingReleases.Select(release => release.game.Name)).ToHashSet(StringComparer.Ordinal);
             foreach (var studio in Studios)
             {
-                if (studio.IsAcquired) continue;
+                if (!studio.IsOperating) continue;
                 if (rng.RandiRange(0, 100) > 25) continue;
 
                 CheckEnginePurchase(studio);
@@ -577,7 +577,7 @@ public partial class CompetitorAI : Node
 
             foreach (var studio in Studios)
             {
-                if (studio.IsAcquired) continue;
+                if (!studio.IsOperating) continue;
 
                 // ── 计算本季度真实财务 ──
                 // 季度营收：最近3个月发售的游戏收入 + License收入
@@ -598,36 +598,10 @@ public partial class CompetitorAI : Node
                 studio.LastQuarterProfit = qProfit;
 
                 // 工资/运维已按月实付，销售已在发售时到账。季末只结算本季杂项。
-                studio.Money = Mathf.Max(-50000f, studio.Money + miscellaneous);
-
-                // ── 破产风险 ──
-                if (studio.Money < 0)
-                {
-                    studio.BankruptcyCounter++;
-                    studio.Reputation = Mathf.Max(5, studio.Reputation - rng.RandiRange(2, 8));
-                    // 破产退市
-                    if (studio.BankruptcyCounter >= 6 || studio.Money < -studio.MarketCap * 0.5f)
-                    {
-                        studio.IsListed = false;
-                        studio.SharePrice = 0;
-                        studio.Money = 0;
-                        PushNews("💀", $"{studio.Name} {Loc.Tr("news.bankruptcy")}",
-                            $"{studio.BankruptcyCounter}q loss, insolvent",
-                            new Color(0.6f, 0.15f, 0.1f));
-                        // 持股者的股票清零
-                        studio.Shareholders.Clear();
-                        continue;
-                    }
-                    if (studio.BankruptcyCounter == 3)
-                        PushNews("⚠️", Loc.TrF("news.crisis_title", studio.Name),
-                            Loc.TrF("news.crisis_detail", studio.Money),
-                            new Color(0.9f, 0.5f, 0.1f));
-                }
-                else
-                    studio.BankruptcyCounter = Mathf.Max(0, studio.BankruptcyCounter - 1);
+                studio.Money += miscellaneous;
 
                 // ── IPO ──
-                if (!studio.IsListed && studio.Reputation >= 55
+                if (!studio.IsListed && !studio.MarketRecord.Delisted && studio.Shareholders.Count == 0 && studio.Reputation >= 55
                     && _gameMonth - studio.FoundedMonth > 24
                     && studio.Money > 50000
                     && rng.RandiRange(0, 100) < 10)
@@ -653,7 +627,7 @@ public partial class CompetitorAI : Node
                     continue; // 刚上市不参与波动
                 }
 
-                if (!studio.IsListed) continue;
+                if (!studio.IsListed || studio.SharesOutstanding <= 0) continue;
 
                 // ── PE 定价模型 ──
                 // EPS = 每股收益 = 季度利润 / 总股本
@@ -686,7 +660,7 @@ public partial class CompetitorAI : Node
                 // ── 分红 ──
                 if (qProfit > 0 && studio.DividendRate > 0 && rng.RandiRange(0, 100) < 60)
                 {
-                    float divPerShare = qProfit * studio.DividendRate / studio.SharesOutstanding;
+                    float divPerShare = Mathf.Min(qProfit * studio.DividendRate, Mathf.Max(0, studio.Money)) / studio.SharesOutstanding;
                     if (divPerShare > 0.01f)
                     {
                         float totalDiv = divPerShare * studio.SharesOutstanding;
@@ -719,7 +693,9 @@ public partial class CompetitorAI : Node
             }
 
             // ── 公司间互相买卖股份 ──
+            ReviewCompanyMarket();
             SimulateInterCompanyTrading(rng);
+            CompanyMarketChanged?.Invoke();
         }
 
         // ── 挖角系统：AI 挖玩家墙角 ──
@@ -738,7 +714,7 @@ public partial class CompetitorAI : Node
                 {
                     var target = targets[0];
                     // 找有钱的AI工作室来挖
-                    var richStudios = Studios.Where(s => !s.IsAcquired && s.Money > 50000).ToList();
+                    var richStudios = Studios.Where(s => s.IsOperating && s.Money > 50000).ToList();
                     if (richStudios.Count > 0)
                     {
                         var raider = richStudios[rng.RandiRange(0, richStudios.Count - 1)];
@@ -750,7 +726,7 @@ public partial class CompetitorAI : Node
                             target.OfferCountdown = rng.RandiRange(1, 4);
                             target.TargetCompanyName = raider.Name;
                             raider.Money -= offer * 0.1f; // 挖角定金
-                            _gm.ShowToast("🔍", Loc.TrF("toast.poach_attempt", target.Name, raider.Name), new Color(0.9f, 0.5f, 0.1f));
+                            _gm.ShowToast("🔍", Loc.TrF("interface.employee.poach", Loc.DisplayName(target.Name), raider.Name), new Color(0.9f, 0.5f, 0.1f));
                         }
                     }
                 }
@@ -763,22 +739,14 @@ public partial class CompetitorAI : Node
     /// </summary>
     private void SimulateInterCompanyTrading(RandomNumberGenerator rng)
     {
-        var listed = Studios.Where(s => s.IsListed && !s.IsAcquired).ToList();
-        if (listed.Count < 2) return;
-
-        // Rebuild the portfolio index from the persisted registers before AI trading.
-        foreach (var owner in Studios)
-        {
-            owner.Portfolio.Clear();
-            foreach (var issuer in listed)
-                if (issuer.Shareholders.TryGetValue(owner.Name, out int shares) && shares > 0)
-                    owner.Portfolio[issuer.Name] = shares;
-        }
+        RebuildStudioPortfolios();
+        var listed = Studios.Where(s => s.CanTradeShares).ToList();
+        if (listed.Count == 0) return;
 
         // 每季度有~60%的上市公司进行一次交易
         foreach (var buyer in Studios)
         {
-            if (buyer.IsAcquired) continue;
+            if (!buyer.IsOperating || buyer.MarketStatus == StudioMarketStatus.Suspended) continue;
             if (rng.RandiRange(0, 100) > 60) continue; // 40%概率参与交易
 
             float cashReserve = buyer.Money * (rng.RandiRange(10, 30) / 100f); // 用10%~30%闲置资金投资
@@ -793,7 +761,7 @@ public partial class CompetitorAI : Node
                 var targets = buyer.Portfolio.Where(kv =>
                 {
                     var target = Studios.FirstOrDefault(s => s.Name == kv.Key);
-                    return target is { IsListed: true, IsAcquired: false };
+                    return target?.CanTradeShares == true;
                 }).ToList();
                 if (targets.Count == 0) continue;
 
@@ -926,7 +894,7 @@ public partial class CompetitorAI : Node
     {
         foreach (var s in Studios)
         {
-            if (s.Strategy != AIStrategy.Balanced) continue;
+            if (!s.IsOperating || s.Strategy != AIStrategy.Balanced) continue;
             int roll = rng.RandiRange(0, 100);
             s.Strategy = roll switch
             {
@@ -986,7 +954,7 @@ public partial class CompetitorAI : Node
     public void HandleDefection(Employee emp, string companyName)
     {
         var studio = Studios.FirstOrDefault(s => s.Name == companyName);
-        if (studio == null) return;
+        if (studio == null || !studio.IsOperating) return;
 
         studio.Reputation = Mathf.Min(100, studio.Reputation + 5);
         studio.EmployeeCount++;

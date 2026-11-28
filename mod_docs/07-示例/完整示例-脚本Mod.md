@@ -9,7 +9,7 @@ DevHelper/
 ├── mod.json                 # Mod 清单（英文默认）
 ├── mod_zh.json              # 中文名称/描述
 ├── scripts/
-│   ├── main.gd              # 主入口（OnLoad / OnUnload）
+│   ├── main.gd              # 主入口（OnLoad / _exit_tree）
 │   └── panel.gd             # 统计面板（由 main.gd 实例化）
 └── locale/
     └── zh-CN.json           # 多语言翻译
@@ -53,8 +53,7 @@ var project_count: int = 0
 var _key_cooldown: Dictionary = {}
 
 func OnLoad(gm: Node, bridge) -> void:
-	# bridge 参数已弃用，通过单例访问
-	b = Engine.get_singleton("ModBridge")
+	b = bridge
 	if b == null:
 		push_error("ModBridge 不可用，加载失败")
 		return
@@ -134,11 +133,11 @@ func _save_project() -> void:
 		"auto_fix": auto_fix
 	})
 
-func OnUnload() -> void:
+func _exit_tree() -> void:
 	b.log("开发辅助工具 正在卸载")
 	b.unregister_key(KEY_F1)
 	b.unregister_key(KEY_F2)
-	b.unregister_endpoint("dev_helper", "ping")
+	b.unregister_mod("dev_helper")
 	if panel and is_instance_valid(panel):
 		panel.queue_free()
 		panel = null
@@ -261,7 +260,7 @@ func _fmt(v: float) -> String:
 
 - 所有 `scripts/` 目录下的 `.gd` 文件都会被加载到场景树中（`entry_point` 字段被游戏忽略）。
 - 只有实现了 `OnLoad(gm, bridge)` 的脚本才会收到初始化调用。
-- `bridge` 参数已弃用，始终使用 `Engine.get_singleton("ModBridge")` 获取桥接对象。
-- `OnUnload()` 在 Mod 禁用时调用，用于释放资源。
+- `OnLoad` 收到当前游戏的 `bridge` 参数。
+- `_exit_tree()` 在脚本节点离开场景树时调用。
 - `name` / `description` 优先从 `mod_{lang}.json` 读取，找不到时回退到 `mod.json`。
 - 面板脚本 (`panel.gd`) 不自启动（没有 `OnLoad`），由 `main.gd` 通过 `preload()` 实例化。

@@ -54,11 +54,11 @@ public partial class EndingScreening : CanvasLayer
 
     internal static bool IsShowing(SceneTree tree) => tree.GetFirstNodeInGroup(Group) != null || tree.GetFirstNodeInGroup(TravelEnding.Group) != null;
 
-    internal static bool TryShow(Node host, EndingDefinition ending, string detail)
+    internal static bool TryShow(Node host, EndingDefinition ending, string detail, System.Action onClose = null)
     {
         if (IsShowing(host.GetTree())) return false;
         var screening = new EndingScreening { Name = "EndingScreening", Layer = 200, _ending = ending, _detail = detail,
-            ProcessMode = ProcessModeEnum.Always };
+            ProcessMode = ProcessModeEnum.Always, _onClose = onClose };
         host.AddChild(screening);
         if (host is GameManager game) game.Endings.RecordViewed(ending.Id, detail);
         else
@@ -68,6 +68,8 @@ public partial class EndingScreening : CanvasLayer
         }
         return true;
     }
+
+    private System.Action _onClose;
 
     public override void _Ready()
     {
@@ -91,7 +93,7 @@ public partial class EndingScreening : CanvasLayer
         var title = RecordAlbumMenu.LabelFor(_ending.Title, 26, new Color("f4ecdb"));
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         header.AddChild(title);
-        var exit = MenuManager.SheetButton(Loc.Tr("ending.continue"), true, QueueFree);
+        var exit = MenuManager.SheetButton(Loc.Tr(_onClose == null ? "ending.continue" : "ui.back_menu"), true, QueueFree);
         exit.Name = "Skip";
         exit.CustomMinimumSize = new(150, 38);
         header.AddChild(exit);
@@ -151,6 +153,7 @@ public partial class EndingScreening : CanvasLayer
     public override void _ExitTree()
     {
         GetTree().Paused = _wasPaused;
+        if (_onClose != null) Callable.From(_onClose).CallDeferred();
         if (IsInstanceValid(_previousFocus) && _previousFocus.IsInsideTree() && _previousFocus.IsVisibleInTree())
             _previousFocus.GrabFocus();
     }

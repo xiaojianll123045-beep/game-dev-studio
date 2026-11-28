@@ -51,7 +51,7 @@ public partial class UiLifecycleSmoke : Node
             EndingDefinition Definition(string id) => VictoryManager.Endings.Single(ending => ending.Id == id);
             bool Ready(string id) => endings.Ready(Definition(id));
             bool Seen(string id) => achievements.Unlocked.Contains(id);
-            Check(VictoryManager.Endings.Length == 12 && VictoryManager.Endings.All(e => achievements.AllAchievements.Count(a => a.Id == e.Id) == 1),
+            Check(VictoryManager.Endings.Length == 14 && VictoryManager.Endings.All(e => achievements.AllAchievements.Count(a => a.Id == e.Id) == 1),
                 "Unmapped or duplicate achievement IDs");
             for (int language = 0; language <= 1; language++)
             {
@@ -145,7 +145,7 @@ public partial class UiLifecycleSmoke : Node
             Check(RecordCollection.LastCollected == RecordCollection.TrackIds.Last() && Ready(VictoryManager.Travel) && !Seen(VictoryManager.Travel), "Travel achievement unlocked before screening");
 
             var paid = dev.CompletedProjects[0];
-            paid.Sales = 100_000_000;
+            paid.SetBookedUnits(100_000_000);
             for (int year = 0; year < 10; year++)
                 dev.CompletedProjects.Add(new GameProject { Name = $"Test {year}", OriginalReleaseMonth = year * 12,
                     IsReleased = true, Phase = DevPhase.Released, PublishedReviewScore = 90 });
@@ -155,7 +155,7 @@ public partial class UiLifecycleSmoke : Node
             if (!Services.CompetitorAI.Studios.Any(s => s.IsListed)) Services.CompetitorAI.Studios.Add(rival);
             game.GameMonth = 29 * 12;
             endings.CheckMilestones();
-            Check(VictoryManager.Endings.All(endings.Ready) && VictoryManager.Endings.All(e => !Seen(e.Id)), "All routes should be ready with no achievements until viewing");
+            Check(VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(endings.Ready) && VictoryManager.Endings.All(e => !Seen(e.Id)), "All routes should be ready with no achievements until viewing");
 
             // Simulate an older save with a ready ending not yet present in the profile.
             string slot = GlobalSettings.GetSlotPath(1);
@@ -172,7 +172,7 @@ public partial class UiLifecycleSmoke : Node
             await Frames(4);
             var panel = menu.FindChild("EndingGallery", true, false) as Panel;
             Check(IsInstanceValid(panel), "Main menu did not open a gallery");
-            foreach (var ending in VictoryManager.Endings)
+            foreach (var ending in VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)))
             {
                 var button = panel.FindChild(ending.Id, true, false) as Button;
                 Check(button is { Disabled: false } && button.Text == Loc.Tr("ending.watch"), $"Missing unlocked entry for {ending.Id}");
@@ -192,10 +192,109 @@ public partial class UiLifecycleSmoke : Node
             await Frames(10);
             game = (GameManager)GetTree().CurrentScene;
             var reloadedAchievements = game.GetNode<AchievementManager>("AchievementManager");
-            Check(VictoryManager.Endings.All(ending => reloadedAchievements.Unlocked.Contains(ending.Id)), "Viewed endings did not restore achievements on load");
+            Check(VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(ending => reloadedAchievements.Unlocked.Contains(ending.Id)), "Viewed endings did not restore achievements on load");
             foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
             await Frames(2);
+            typeof(GameManager).GetMethod("ShowGameOver", methods)!.Invoke(game, null);
+            await Frames(4);
+            var notice = game.GetNode<CanvasLayer>("BankruptcyNotice");
+            Check(GetTree().Paused && game.Paused && !EndingAlbum.Viewed(VictoryManager.Bankruptcy), "Bankruptcy did not block the studio immediately");
+            Escape(); await Frames(3);
+            Check(notice.IsInsideTree() && GetTree().Paused, "Esc dismissed the bankruptcy notice");
+            await Frames(195);
+            Check(!IsInstanceValid(notice) && EndingScreening.IsShowing(GetTree()) && EndingAlbum.Viewed(VictoryManager.Bankruptcy),
+                "Ignoring bankruptcy did not automatically start the ending");
+            Escape(); await Frames(8);
+            Check(GetTree().CurrentScene is MenuManager && !GetTree().Paused, "Bankruptcy screening returned to the studio or left the menu paused");
+            foreach (var player in GetTree().CurrentScene.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200);
+            await Frames(3);
+            async Task<GameManager> ContinueStudio()
+            {
+                Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.continue")));
+                await Frames(10);
+                return (GameManager)GetTree().CurrentScene;
+            }
+            async Task CheckDepartures(int route)
+            {
+                game = await ContinueStudio();
+                var staff = Services.EmployeeManager;
+                var founder = staff.Employees.Single(e => e.Id == 1);
+                foreach (var extra in staff.Employees.Where(e => e.Id != 1).ToArray()) staff.FireEmployee(extra);
+                var colleague = new Employee { Id = 8171, Name = "Colleague" };
+                staff.Employees.Add(colleague);
+                var offer = typeof(GameManager).GetMethod("OfferEmergencyContract", methods)!;
+                object EmergencyMessage() => ((System.Collections.IEnumerable)typeof(GameManager)
+                    .GetField("_studioEvents", methods)!.GetValue(game)).Cast<object>()
+                    .SingleOrDefault(item => Equals(item.GetType().GetProperty("Key")!.GetValue(item), "emergency_contract"));
+                GameManager.StudioEventOption accept = null;
+                float cash = game.ResMgr.Money;
+                if (route is 0 or 1)
+                {
+                    founder.OnVacation = colleague.OnVacation = true;
+                    offer.Invoke(game, null);
+                    Check(EmergencyMessage() == null, "Rush work offered with nobody on duty");
+                    founder.OnVacation = colleague.OnVacation = false;
+                    offer.Invoke(game, null);
+                    var message = EmergencyMessage();
+                    Check(message != null, "Staffed studio missing eligible offer");
+                    accept = ((GameManager.StudioEventOption[])message.GetType().GetProperty("Options")!.GetValue(message))[0];
+                    if (route == 1)
+                    {
+                        Check(accept.Apply() && game.ResMgr.Money > cash, "Staffed studio did not receive the rush payment");
+                        var paid = game.ResMgr.Money;
+                        Check(!accept.Apply() && game.ResMgr.Money == paid, "Duplicate rush payment");
+                    }
+                }
+                if (route == 0)
+                {
+                    staff.DismissEmployee(colleague);
+                    Check(!GetTree().Paused, "Founder-only studio triggered the ending");
+                    staff.DismissEmployee(founder);
+                    Check(!accept.Apply() && game.ResMgr.Money == cash, "An old offer paid the empty studio");
+                }
+                else if (route == 1)
+                {
+                    staff.FireEmployee(founder);
+                    Check(!GetTree().Paused, "A colleague still works at the studio");
+                    staff.FireEmployee(colleague);
+                }
+                else if (route == 2)
+                {
+                    staff.DismissEmployee(founder);
+                    Check(!GetTree().Paused, "Firing the founder alone closed a staffed studio");
+                    colleague.Loyalty = 0;
+                    colleague.ConsideringOffer = true;
+                    colleague.OfferCountdown = 0;
+                    colleague.TargetCompanyName = "Other Studio";
+                    typeof(GameManager).GetMethod("MonthEndPhase_EmployeePoaching", methods)!.Invoke(game, null);
+                }
+                else
+                {
+                    staff.Employees.Clear(); // Legacy save with an explicitly empty roster.
+                    Check((bool)typeof(GameManager).GetMethod("SaveGame", methods, null, new[] { typeof(string) }, null)!
+                        .Invoke(game, new object[] { slot }), "Could not write empty-roster fixture");
+                    GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+                    await Frames(6);
+                    game = await ContinueStudio();
+                    staff = Services.EmployeeManager;
+                }
+                await Frames(3);
+                Check(staff.Employees.Count == 0 && GetTree().Paused && game.HasNode("EmptyOfficeNotice"), "Final dismissal did not pause the studio");
+                Escape(); await Frames(2);
+                Check(game.HasNode("EmptyOfficeNotice"), "Escape bypassed the final dismissal");
+                Press(game.GetNode("EmptyOfficeNotice").FindChild("PlayEmptyOfficeEnding", true, false) as Button);
+                await Frames(3);
+                Check(EndingScreening.IsShowing(GetTree()) && EndingAlbum.Viewed(VictoryManager.EmptyOffice)
+                    && Services.AchievementManager.Unlocked.Contains(VictoryManager.EmptyOffice), "Missing screening or achievement");
+                Escape(); await Frames(8);
+                Check(GetTree().CurrentScene is MenuManager && !GetTree().Paused, "Final dismissal did not return to main menu");
+            }
+            await CheckDepartures(0);
+            await CheckDepartures(1);
+            await CheckDepartures(2);
+            await CheckDepartures(3);
             GD.Print("ENDINGS PASS");
             GetTree().Quit();
         }

@@ -34,6 +34,7 @@ public partial class GameManager
         });
 
         AddBusinessCashSummary(page);
+        BusinessButton(page, "打开账本", "Open ledger", ShowFinancePanel);
         var diary = new PanelContainer();
         diary.AddThemeStyleboxOverride("panel", BusinessSurface(new Color("e2eae4"), 16, 11));
         page.AddChild(diary);
@@ -67,6 +68,9 @@ public partial class GameManager
             MarkLocked("software", studio);
             MarkLocked("exchange", market);
             MarkLocked("lottery", lottery);
+            market.info.Text += "\n" + (HasStudioPack("exchange")
+                ? BusinessText("上市治理：游戏公司股市 → 发行人治理", "Listing: Studio stock market → Issuer governance")
+                : BusinessText("上市治理：更多 → 公司 → 上市与股东事务", "Listing: More → Studios → Listing & shareholders"));
             int settlement = BusinessDay + BusinessDaysPerMonth - (BusinessDay - 1) % BusinessDaysPerMonth;
             string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", $"Day {day}    {en}");
             var events = new System.Collections.Generic.List<(int day, string text)> {

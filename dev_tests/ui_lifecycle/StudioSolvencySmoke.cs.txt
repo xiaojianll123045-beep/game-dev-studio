@@ -1,0 +1,133 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private GameManager game;
+    private ResourceManager cash => game.ResMgr;
+    private const string Slot = "user://solvency-test.json";
+    private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string why) { if (!ok) throw new InvalidOperationException(why); }
+    private static void Eq(float actual, float expected, string why) => Check(Math.Abs(actual - expected) < .02, $"{why}: expected {expected}, got {actual}");
+    private object Invoke(string name, params object[] args) => typeof(GameManager).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic, null,
+        args.Select(a => a.GetType()).ToArray(), null)!.Invoke(game, args);
+    private JsonObject State() => JsonNode.Parse((string)Invoke("BuildSaveJson")).AsObject();
+    private void Load(JsonObject data)
+    {
+        using (var file = FileAccess.Open(Slot, FileAccess.ModeFlags.Write)) file.StoreString(data.ToJsonString());
+        Check((bool)Invoke("LoadGame", Slot), "restore failed");
+    }
+    private static Button FindButton(Node node, string text) => node.FindChildren("*", "Button", true, false).OfType<Button>()
+        .LastOrDefault(b => b.IsVisibleInTree() && b.Text == text) ?? throw new InvalidOperationException(text + " not found: " + string.Join(" | ", node.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.Text == text || b.IsVisibleInTree()).Select(b => b.Text + " " + b.IsVisibleInTree())));
+    private static void Press(Button button) { Check(!button.Disabled, "disabled: " + button.Text); button.EmitSignal(BaseButton.SignalName.Pressed); }
+    private int Defaults() => (int)State()["studioSolvency"]["Defaults"];
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "isolated profile required");
+            await Frames(4);
+            GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+            GlobalSettings.TutorialCompleted = true;
+            Press(FindButton(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
+            await Frames(6);
+            game = (GameManager)GetTree().CurrentScene;
+            Press(FindButton(game, "▶ " + Loc.Tr("founder.start")));
+            game.Paused = true;
+            GlobalSettings.AutoSaveEnabled = false;
+            await Frames(4);
+            var skip = game.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.IsVisibleInTree() && b.Text == Loc.Tr("tut.skip"));
+            if (skip != null) { Press(skip); await Frames(3); }
+            Loc.SetLang(1);
+            foreach (var e in Services.EmployeeManager.Employees) e.Salary = 0;
+            Services.EmployeeManager.Employees.First().Salary = 3000;
+            cash.Money = 0;
+            cash.EarnMoney(1000, "game_sales");
+            Invoke("OnMonthEnd");
+            Eq(cash.Money, 0, "partial payroll used cash");
+            Eq(game.Endings.WagesDue, 2000, "unpaid payroll");
+            Eq(game.StudioDue, 5500, "first close retained wages + garage rent + starter upkeep");
+            Eq(cash.MonthlyExpense, 1000, "only cash paid is expensed");
+            Check(cash.TotalRevenue >= 1000 && Defaults() == 1, "grace period after prior revenue");
+            var warning = State();
+            var rows = cash.Cashbook.ToArray();
+            Load(warning); Load(warning);
+            foreach (string phase in new[]{"PaySalaries","PayRent","EngineMaintenance","LoanProcessing","GameOverCheck"}) Invoke("MonthEndPhase_" + phase);
+            Check(cash.Cashbook.SequenceEqual(rows) && Defaults() == 1, "same close / restore double charge");
+            Eq(game.StudioDue, 5500, "repeat assessment");
+            Check(!cash.SpendMoney(1, "training") && !cash.SpendMoney(-1, "salary"), "voluntary debit");
+
+            // Click the desktop ledger, then borrow using the same credit UI as the competition desk.
+            Press((Button)typeof(GameManager).GetField("_deskLedgerButton", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game));
+            await Frames(3);
+            Check(game.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("2 closes left")), "grace missing on ledger");
+            Press(FindButton(game, "Loans"));
+            await Frames(3);
+            Press(FindButton(game, Loc.TrF("workui.corp.borrow", 50000)));
+            Eq(cash.Money, 50000, "borrowed cash");
+            Eq(cash.TotalRevenue, 1000, "loan inflates lifetime revenue");
+            await Frames(38);
+            Press(FindButton(game, "Pay bills due"));
+            Eq(cash.Money, 44500, "cured with finance action");
+            Eq(game.StudioDue, 0, "no arrears after cure");
+            Check(Defaults() == 0 && game.Endings.WagesDue == 0, "cure removed observation and comeback wage debt");
+            Check(cash.Cashbook.TakeLast(3).Select(e => e.Category).SequenceEqual(new[]{"salary","rent","engine_maintenance"}), "payment priority");
+            game.CloseAll(); await Frames(3);
+
+            // Make the next monthly bill exactly 1,060 (1,000 principal + 60 interest).
+            game.Loan = new(); Check(game.Loan.TakeLoan(12000, 100000), "test loan");
+            cash.Money = 6500 + 90;
+            Invoke("OnMonthEnd");
+            Eq(game.Loan.Due, 970, "partially paid installment"); Eq(game.Loan.Principal, 11970, "capital reduced only after debit");
+            Eq(cash.MonthlyCapitalOutflow, 30, "interest is operating");
+            Check(Defaults() == 1 && game.Loan.OverdueMonths == 1, "new observation starts at one");
+            var partial = State(); Load(partial);
+            Eq(game.Loan.Due, 970, "restored installment"); Eq(game.Loan.GetEarlyPayoff(),11970,"no future interest");
+            cash.Money = 0; Invoke("OnMonthEnd");
+            Eq(game.Loan.Due, 2030, "second installment matures");
+            Eq(game.Loan.GetEarlyPayoff(), 12030, "early payoff includes accrued interest once");
+            var second = State();
+            cash.Money = game.SeniorDue + game.Loan.GetEarlyPayoff() - 1;
+            Check(!cash.SpendMoney(game.Loan.GetEarlyPayoff(), "loan_payoff"), "payoff jumped senior bills");
+            float payout = game.Loan.GetEarlyPayoff(); cash.Money += 1;
+            Check(cash.SpendMoney(payout, "loan_payoff"), "funded payoff"); game.Loan.PayOff();
+            Eq(cash.Money, 0, "senior bills + payoff"); Eq(cash.MonthlyCapitalOutflow, 11970, "payoff capital separated");
+            Eq(game.StudioDue, 0, "paid loan left ghost bill");
+            Invoke("OnMonthEnd"); Check(Defaults() == 1, "payoff cure persisted into next close");
+
+            var legacy = warning.DeepClone().AsObject(); legacy.Remove("studioSolvency"); legacy.Remove("loan"); Load(legacy);
+            Eq(game.StudioDue, 2000, "legacy wage-only slot"); Check(!game.Loan.HasActiveLoan && Defaults()==1, "slot isolation");
+            legacy["loan"] = new JsonObject { ["principal"]=12000, ["months"]=6, ["payment"]=1060, ["overdue"]=2 };
+            Load(legacy); Eq(game.Loan.Principal, 6000, "legacy outstanding principal"); Eq(game.Loan.Due, 2120, "legacy overdue installments");
+            Load(State()); Eq(game.Loan.Due, 2120, "legacy loan migrated once");
+            Load(second); Invoke("OnMonthEnd"); await Frames(4);
+            var notice = game.GetNode<CanvasLayer>("BankruptcyNotice");
+            var report = notice.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.Text.Contains("consecutive defaults")).Text;
+            Check(Defaults()==3 && GetTree().Paused && report.Contains($"unpaid ¥{game.StudioDue:N2}") && report.Contains($"principal ¥{game.Loan.Principal:N2}"), "terminal lock / report");
+            var terminal = State(); var m = game.GameMonth; rows = cash.Cashbook.ToArray();
+            Invoke("OnMonthEnd"); Invoke("MonthEndPhase_GameOverCheck");
+            Check(m == game.GameMonth && rows.SequenceEqual(cash.Cashbook) && game.FindChildren("BankruptcyNotice*", "CanvasLayer", true, false).Count==1,"terminal replay");
+            // Reload the terminal slot in a fresh main scene and let the forced screening take over.
+            using (var file = FileAccess.Open(GlobalSettings.GetSlotPath(1), FileAccess.ModeFlags.Write)) file.StoreString(terminal.ToJsonString());
+            foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200); await Frames(3);
+            GetTree().Paused = false; GetTree().ChangeSceneToFile("res://scenes/menu.tscn"); await Frames(8);
+            Press(FindButton(GetTree().CurrentScene, Loc.Tr("menu.continue"))); await Frames(10);
+            game=(GameManager)GetTree().CurrentScene;
+            Check(game.HasNode("BankruptcyNotice") && GetTree().Paused && Defaults()==3 && cash.Cashbook.SequenceEqual(rows),"terminal slot restore");
+            await Frames(195);
+            Check(EndingScreening.IsShowing(GetTree()) && EndingAlbum.Detail(VictoryManager.Bankruptcy).Contains($"{game.StudioDue:N2}"), "forced screening real report");
+            GetViewport().PushInput(new InputEventKey { Keycode=Key.Escape, Pressed=true }); await Frames(8);
+            Check(GetTree().CurrentScene is MenuManager && !GetTree().Paused, "forced return to menu");
+            foreach (var player in GetTree().CurrentScene.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200); await Frames(3);
+            GD.Print("SOLVENCY PASS"); GetTree().Quit();
+        }
+        catch(Exception ex) { GD.PushError("SOLVENCY FAIL " + ex); GetTree().Quit(1); }
+    }
+}

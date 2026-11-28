@@ -344,7 +344,7 @@ public static class ModSandbox
 					{
 						if (debugStr.Contains(pattern, StringComparison.OrdinalIgnoreCase))
 						{
-							result.Issues.Add($"检测到敏感命名空间引用: {pattern}");
+							result.Issues.Add(Loc.TrF("modui.sandbox.sensitive_namespace", pattern));
 							result.Passed = false;
 						}
 					}
@@ -402,13 +402,34 @@ public static class ModSandbox
     }
 
 	public static void ClearLog() => _log.Clear();
-	public static string GetLogText()
+	public static string GetLogText() => FormatLog(false);
+
+	private static string FormatLog(bool localized)
 	{
 		var sb = new System.Text.StringBuilder();
 		foreach (var e in _log)
-			sb.AppendLine($"[{e.Timestamp}] [{e.Result}] [{e.ModId}] {e.Action}: {e.Target}");
+		{
+			string action = localized ? DisplayAction(e.Action) : e.Action;
+			sb.AppendLine($"[{e.Timestamp}] [{e.Result}] [{e.ModId}] {action}: {e.Target}");
+		}
 		return sb.ToString();
 	}
+
+	// The API event and on-disk log retain their diagnostic action and result tokens.
+	private static string DisplayAction(string action) => action switch
+	{
+		"路径白名单通过" => Loc.Tr("modui.sandbox.allowed"),
+		"路径重定向" => Loc.Tr("modui.sandbox.redirected"),
+		"路径被阻止" => Loc.Tr("modui.sandbox.blocked"),
+		"权限已授予" => Loc.Tr("modui.sandbox.granted"),
+		"权限已被拒绝" => Loc.Tr("modui.sandbox.denied"),
+		"网络被阻止（绝对严格）" => Loc.Tr("modui.sandbox.no_network"),
+		"网络配额超限" => Loc.Tr("modui.sandbox.quota"),
+		"权限被拒绝(Read)" => Loc.Tr("modui.sandbox.read_denied"),
+		"权限被拒绝(Write)" => Loc.Tr("modui.sandbox.write_denied"),
+		"权限被拒绝(ReadWrite)" => Loc.Tr("modui.sandbox.rw_denied"),
+		_ => action
+	};
 
 	// ══════════════════ 持久化 ══════════════════
 
@@ -472,32 +493,32 @@ public static class ModSandbox
 	/// <summary>供 ModConsole 使用的安全日志命令</summary>
 	public static void RegisterConsoleCommands()
 	{
-		ModConsole.RegisterCommand("sandbox_log", "查看沙箱安全日志", "sandbox_log",
-			_ => ModConsole.Print(GetLogText()));
-		ModConsole.RegisterCommand("sandbox_mode", "查看/设置沙箱模式 (open/strict/absolute)", "sandbox_mode [模式]",
+		ModConsole.RegisterBuiltin("sandbox_log",
+			_ => ModConsole.Print(FormatLog(true)));
+		ModConsole.RegisterBuiltin("sandbox_mode",
 			args =>
 			{
-				if (args.Length == 0)
-					ModConsole.Print($"当前沙箱模式: {Mode}");
-				else if (args[0].ToLower() == "open")
-				{ Mode = SandboxMode.Open; ModConsole.Print("沙箱模式 → 开放"); }
-				else if (args[0].ToLower() == "strict")
-				{ Mode = SandboxMode.Strict; ModConsole.Print("沙箱模式 → 严格"); }
-				else if (args[0].ToLower() == "absolute")
-				{ Mode = SandboxMode.AbsoluteStrict; ModConsole.Print("沙箱模式 → 绝对严格"); }
+				if (args.Length <= 1)
+					ModConsole.Print(Loc.TrF("modui.sandbox.current_mode", Loc.Tr(Mode switch { SandboxMode.Open => "sandbox.mode_open", SandboxMode.Strict => "sandbox.mode_strict", _ => "sandbox.mode_absolute" })));
+				else if (args[1].ToLower() == "open")
+				{ Mode = SandboxMode.Open; ModConsole.Print(Loc.Tr("sandbox.mode_open")); }
+				else if (args[1].ToLower() == "strict")
+				{ Mode = SandboxMode.Strict; ModConsole.Print(Loc.Tr("sandbox.mode_strict")); }
+				else if (args[1].ToLower() == "absolute")
+				{ Mode = SandboxMode.AbsoluteStrict; ModConsole.Print(Loc.Tr("sandbox.mode_absolute")); }
 			});
-		ModConsole.RegisterCommand("sandbox_perms", "查看 Mod 权限", "sandbox_perms [modId]",
+		ModConsole.RegisterBuiltin("sandbox_perms",
 			args =>
 			{
-				if (args.Length == 0)
+				if (args.Length <= 1)
 				{
 					foreach (var kv in _permissions)
-						ModConsole.Print($"  {kv.Key}: {kv.Value.Count} 条权限");
+						ModConsole.Print(Loc.TrF("modui.sandbox.permission_count", kv.Key, kv.Value.Count));
 				}
-				else if (_permissions.TryGetValue(args[0], out var perms))
+				else if (_permissions.TryGetValue(args[1], out var perms))
 					foreach (var p in perms) ModConsole.Print($"  {p}");
 				else
-					ModConsole.Print("未找到该 Mod 的权限记录");
+					ModConsole.Print(Loc.Tr("modui.sandbox.no_permissions"));
 			});
 	}
 

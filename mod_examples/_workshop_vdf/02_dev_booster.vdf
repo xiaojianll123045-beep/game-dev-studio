@@ -4,7 +4,7 @@
 	"contentfolder" "E:\编程\Ai\游戏开发商\mod_examples\02_dev_booster"
 	"previewfile" "E:\编程\Ai\游戏开发商\mod_examples\_workshop_thumbs\02_dev_booster.png"
 	"visibility" "0"
-	"title" "🚀 Dev Booster"
-	"description" "Max out your active project's scores and clear bugs instantly with F6. Shows how to access projects, employees, and tech."
-	"changenote" "Initial upload - Example mod for Game Developer Tycoon"
+	"title" "🚀 开发加速器 / Dev Booster"
+	"description" "按 F5 拉满项目评分，F6 清除员工疲劳并拉满技能，F7 解锁全部科技。 Press F5 to max out project scores, F6 to clear fatigue and max out employee skills, or F7 to unlock all technologies."
+	"changenote" "首次发布游戏示例 Mod。 Initial release of this example mod."
 }

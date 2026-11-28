@@ -116,7 +116,11 @@ public partial class UiLifecycleSmoke : Node
             Check((bool)Invoke(gm, "SaveGame", slot) && (bool)Invoke(gm, "LoadGame", slot), "Staged team product was not saved");
             Invoke(gm, "ShowSideSoftwareDesk"); await Frames(2);
             Press(Find(gm.UiLayer, "Release shelf · Team planner"));
-            Check(State(gm)["business"]["software"]["Current"]["Name"].GetValue<string>() == "Team planner" &&
+            await Frames(2);
+            Check(State(gm)["business"]["teams"]["Shelf"].AsArray().Count == 1, "Opening release settings removed the product");
+            Press(Find(gm.UiLayer, "Publish now"));
+            var software = State(gm)["business"]["software"];
+            Check(software["Current"] == null && software["Library"].AsArray().Count(item => item["Plan"]["Name"].GetValue<string>() == "Team planner") == 1 &&
                 State(gm)["business"]["teams"]["Shelf"].AsArray().Count == 0, "Staged product duplicated or lost during handover");
             foreach (var audio in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) audio.Stop();
             OS.DelayMsec(200); await Frames(2);

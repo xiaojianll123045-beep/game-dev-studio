@@ -110,6 +110,8 @@ public static class ModMethodOverride
                 try { h(args, null); } catch (Exception e) { GD.PrintErr($"[ModOverride] After error [{method}]: {e.Message}"); }
     }
 
+    internal static void Clear() { _overrides.Clear(); _beforeHooks.Clear(); _afterHooks.Clear(); }
+
     /// <summary>构造参数字典</summary>
     public static Dictionary<string, object> Args(params (string, object)[] pairs)
     {

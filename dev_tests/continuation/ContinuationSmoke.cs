@@ -84,12 +84,13 @@ public partial class ContinuationSmoke : Node
             Check(dev.MonthlyProfitLog.Contains((5,50000,6000)) && dev.MonthlyRevenueLog.Contains((5,live.Name,37440)) && dev.TotalRevenue == 37440, "company reports");
             Check(res.TotalRevenue == 38440 && res.MonthlyIncome == 949 && res.MonthlyExpense == 721 && res.HasLegalInsurance && res.MonthlyMarketingBudget == 1250, "current ledger");
             Check(res.MonthlyLedgerClosed && res.MonthlyCapitalInflow == 345 && res.MonthlyCapitalOutflow == 123, "closing ledger and financing survive a load");
-            dev.ProcessMonthlySales(); Check(live.Revenue > 39000 && live.MonthlySalesHistory.Count == 2, "sales after resuming");
-            live.IsLongTail = true; live.MonthsOnMarket = 36; dev.ProcessMonthlySales(); Check(live.MonthsOnMarket == 37, "extended sales window");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            gm.GameMonth++; dev.ProcessMonthlySales(); Check(live.Revenue > 39000 && live.MonthlySalesHistory.Count == 2, "sales after resuming");
+            live.IsLongTail = true; live.MonthsOnMarket = 36; gm.GameMonth++; dev.ProcessMonthlySales(); Check(live.MonthsOnMarket == 37, "extended sales window");
             live.MonthsOnMarket = 48; dev.ProcessMonthlySales(); Check(live.MonthsOnMarket == 48, "extended sales end");
             live.MonthsOnMarket = 9; live.ApplyOngoingMarketing(); live.ApplyOngoingMarketing();
             Check(live.MarketingExtensionMonths == 12 && live.MonthsOnMarket == 8, "marketing cap survives load");
-            live.PriceModel = PriceModel.Free; live.MonthsOnMarket = 29; dev.ProcessMonthlySales();
+            live.PriceModel = PriceModel.Free; live.MonthsOnMarket = 29; gm.GameMonth++; dev.ProcessMonthlySales();
             Check(live.MonthsOnMarket == 30 && live.SalesLifetimeMonths == 30, "free mod kit sales window");
             live.ApplyOngoingMarketing(); dev.ProcessMonthlySales(); Check(live.MonthsOnMarket == 30, "expired free title");
             var legacy = save.DeepClone().AsObject(); legacy.Remove("studioFinance"); legacy.Remove("consoleCycle"); legacy["meta"].AsObject().Remove("MonthProgress");
@@ -104,10 +105,12 @@ public partial class ContinuationSmoke : Node
             Check(gm.Loan.RemainingMonths == 5 && Math.Abs(gm.Loan.GetEarlyPayoff()-50000)<1, "legacy loan principal migration");
             float startingCash = res.Money = 200000;
             gm.Loan = new(); gm.Loan.TakeLoan(120000,200000); float monthly = gm.Loan.MonthlyPayment;
-            res.Money = 0; loanPhase.Invoke(gm,null); Check(gm.Loan.RemainingMonths == 12 && gm.Loan.OverdueMonths == 1,"unpaid installment kept outstanding");
-            res.Money = startingCash; loanPhase.Invoke(gm,null);
+            var closeLoan = typeof(GameManager).GetMethod("CloseSolvency", flags)!;
+            void CloseInstallment() { gm.GameMonth++; loanPhase.Invoke(gm,null); closeLoan.Invoke(gm,null); }
+            res.Money = 0; CloseInstallment(); Check(gm.Loan.RemainingMonths == 12 && gm.Loan.OverdueMonths == 1,"unpaid installment kept outstanding");
+            res.Money = startingCash; typeof(GameManager).GetMethod("SettleDue", flags)!.Invoke(gm,null);
             Check(Math.Abs(gm.Loan.GetEarlyPayoff()-110000)<1 && gm.Loan.OverdueMonths == 0,"early payoff subtracts principal paid");
-            for(int i=1;i<12;i++) loanPhase.Invoke(gm,null);
+            for(int i=1;i<12;i++) CloseInstallment();
             Check(!gm.Loan.HasActiveLoan && Math.Abs(startingCash-res.Money-monthly*12)<1,"all twelve installments charged");
             var menu = GD.Load<PackedScene>("res://scenes/menu.tscn").Instantiate<MenuManager>();
             GlobalSettings.SoundEnabled = false; GlobalSettings.MusicEnabled = true;
@@ -122,6 +125,10 @@ public partial class ContinuationSmoke : Node
             menu.Call("ApplyMusicVol");
             Check(!music.Playing, "menu can be muted immediately");
             if(failures.Count>0) throw new InvalidOperationException(string.Join(", ",failures));
+            // Release the music players before shutting down the headless audio server.
+            gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            menu.QueueFree(); gm.QueueFree();
+            await ToSignal(GetTree().CreateTimer(.20), SceneTreeTimer.SignalName.Timeout);
             GD.Print($"PASS continuation ({cases} checks)"); GetTree().Quit();
         }
         catch(Exception ex) { GD.PushError("FAIL continuation: " + ex); GetTree().Quit(1); }

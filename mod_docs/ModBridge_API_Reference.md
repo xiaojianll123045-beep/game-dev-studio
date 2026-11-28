@@ -1,27 +1,17 @@
 # ModBridge API Reference — GDScript Mod Development
 
-Your GDScript mod receives two parameters in `OnLoad(gm, bridge)`:
+[Official gameplay mod kit](Gameplay_Mod_Kit.en.md) · [Documentation home](README.md)
 
-| Param | Type | Access |
-|-------|------|--------|
-| `gm` | `GameManager` (Node3D) | Root game manager node (null at menu) |
-| `bridge` | `ModBridge` (Node) | **Deprecated**, always null. Use the global singleton `ModBridge` instead |
+Script mods receive the active game manager and its bridge in `OnLoad(game, bridge)`. Use the bridge argument to register hooks or access live game data. Menu DLC scripts have a separate lifecycle.
 
-Recommended way to access the bridge:
 ```gdscript
-var b = Engine.get_singleton("ModBridge")
+func OnLoad(_game, bridge):
+    bridge.log("Mod loaded")
 ```
-
-You can also reach it by node path (in-game only, null at menu):
-```gdscript
-var b = get_node("/root/GameManager/ModBridge")
-```
-
-**Note:** The `bridge` parameter in `OnLoad` is always null. Use the `ModBridge` singleton instead.
 
 ---
 
-## All Bridge Methods
+## Common bridge methods
 
 ### 🌐 Language
 | GDScript | Description |
@@ -202,7 +192,7 @@ extends Node
 var b = null
 
 func OnLoad(gm, bridge):
-	b = Engine.get_singleton("ModBridge")
+	b = bridge
 	b.log("My mod loaded!")
 	b.add_money(500000)
 	b.unlock_tech("3d_v1")
@@ -228,7 +218,7 @@ Balance tweaks go in `data/balance.json`. See `mod_examples/03_balance_tweaker/`
 
 - `Input.is_key_just_pressed()` does NOT exist in Godot 4. Use `_process` + `is_key_pressed` + debounce flag.
 - C# static classes (`ModAPI`, `TechTreeData`) are NOT accessible from GDScript. Always use `bridge.*`.
-- The mod file must be in `res://mods/your_mod_name/` with a `mod.json` manifest.
+- Install the folder containing `mod.json` under `mods/` beside the executable.
 - **Debug logging**: Press F9 in-game to view the Mod log. The log is automatically saved to `user://mod_log.txt` — packaged game users can share this file with mod authors for debugging.
 - **Console**: Press `~` or F12 to open the ModConsole. Common commands:
 

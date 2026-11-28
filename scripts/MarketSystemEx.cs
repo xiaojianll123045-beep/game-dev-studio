@@ -33,7 +33,7 @@ public partial class MarketSystemEx : Node
     private (string Name, bool IsPlayer) GetNomineeWithHighestScore()
     {
         float bestScore = 0;
-        var winner = (Name: "未知工作室", IsPlayer: false);
+        var winner = (Name: Loc.Tr("sim.market.unknown_studio"), IsPlayer: false);
         foreach (var studio in _compAI.Studios)
         {
             foreach (var release in studio.Releases)
@@ -47,7 +47,7 @@ public partial class MarketSystemEx : Node
         {
             if (project.FinalScore <= bestScore) continue;
             bestScore = project.FinalScore;
-            winner = (_gm.Founder?.CompanyName ?? "玩家", true);
+            winner = (_gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), true);
         }
         return winner;
     }
@@ -58,7 +58,7 @@ public partial class MarketSystemEx : Node
         float playerScore = _devMgr.PlayerTrust + _gm.ResMgr.Money / 100000f;
         if (bestRival != null && bestRival.Reputation + bestRival.Fans / 1000f >= playerScore)
             return (bestRival.Name, false);
-        return (_gm.Founder?.CompanyName ?? "玩家", true);
+        return (_gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), true);
     }
 
     // ── 工作室排行榜 ──
@@ -67,7 +67,7 @@ public partial class MarketSystemEx : Node
         var list = new List<(string, float)>();
         foreach (var s in _compAI.Studios.Where(s => !s.IsAcquired))
             list.Add((s.Name, s.Reputation + s.Fans / 1000f + s.EmployeeCount * 2));
-        var companyName = _gm.Founder?.CompanyName ?? "玩家";
+        var companyName = _gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default");
         list.Add((companyName, _devMgr.PlayerTrust + _gm.ResMgr.Money / 100000f + _empMgr.Employees.Count * 2));
         return list.OrderByDescending(x => x.Item2).Select((x, i) => (i + 1, x.Item1, x.Item2)).ToList();
     }
@@ -78,16 +78,15 @@ public partial class MarketSystemEx : Node
     public bool ApplyPatent(string techId)
     {
         if (Patents.ContainsKey(techId)) return false;
-        Patents[techId] = new PatentInfo { HolderName = _gm.Founder?.CompanyName ?? "玩家", TechId = techId, GrantedMonth = _gm.GameMonth };
-        _gm.ShowToast("📜", $"专利申请成功：{techId}", Colors.LightBlue);
+        Patents[techId] = new PatentInfo { HolderName = _gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), TechId = techId, GrantedMonth = _gm.GameMonth };
+        _gm.ShowToast("📜", Loc.TrF("sim.market.patent", TechTreeData.AllTech.TryGetValue(techId, out var tech) ? tech.Name : techId), Colors.LightBlue);
         return true;
     }
 
     // ── 人才市场 ──
     public void GenerateGraduateBatch()
     {
-        _gm.ShowToast("🎓", GameManager.TalentT("毕业季到了！想扩招，可到团队页打开「员工抽卡」。",
-            "Graduation season! Open Talent draw in Team to grow your studio."), Colors.Green);
+        _gm.ShowToast("🎓", Loc.Tr("sim.market.graduation"), Colors.Green);
     }
 
     // ── CEO人格系统 ──

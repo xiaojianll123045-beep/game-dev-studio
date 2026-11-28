@@ -22,23 +22,27 @@ public partial class GameManager
 
     internal static string GetTraitName(EmployeeTrait trait) => Loc.Tr(TraitKey(trait));
 
+    internal static string GetEmployeeTraitName(Employee employee) => employee.CustomTrait?.DisplayName ?? GetTraitName(employee.Trait);
+
     private static IEnumerable<string> EmployeeTalentEffects(Employee employee)
     {
         string trait = TraitKey(employee.Trait);
-        if (trait == "trait.none") yield break;
+        var custom = employee.CustomTrait;
+        if (custom == null && trait == "trait.none") yield break;
 
         float efficiency = employee.GetTraitEfficiencyMod();
         float fatigue = employee.GetTraitFatigueMod();
-        float satisfaction = employee.GetSatisfactionDecay();
+        float satisfaction = employee.GetTraitSatisfactionDecay();
         if (!Mathf.IsEqualApprox(efficiency, 1f)) yield return Loc.TrF("emp.talent_efficiency", efficiency);
         if (!Mathf.IsEqualApprox(fatigue, 1f)) yield return Loc.TrF("emp.talent_fatigue", fatigue);
         if (!Mathf.IsEqualApprox(satisfaction, 1f)) yield return Loc.TrF("emp.talent_satisfaction", satisfaction);
-        yield return Loc.Tr(trait + ".event");
+        if (custom == null) yield return Loc.Tr(trait + ".event");
+        else if (custom.Description.Length != 0) yield return custom.Description;
     }
 
     internal static string EmployeeTalentSummary(Employee employee)
     {
-        var lines = new List<string> { TalentRosterName(employee), Loc.TrF("emp.talent_fmt", GetTraitName(employee.Trait)) };
+        var lines = new List<string> { TalentRosterName(employee), Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)) };
         lines.AddRange(EmployeeTalentEffects(employee));
         return string.Join("\n", lines);
     }
@@ -54,7 +58,7 @@ public partial class GameManager
         string name = TalentRosterName(employee);
         if (!string.IsNullOrWhiteSpace(role)) name = $"{role} {name}";
         AddLine("EmployeeName", name, 12, DeskInk);
-        AddLine("EmployeeTalent", GetTraitName(employee.Trait), 11, employee.Trait == EmployeeTrait.None ? DeskMuted : DeskTeal);
+        AddLine("EmployeeTalent", GetEmployeeTraitName(employee), 11, employee.CustomTrait == null && employee.Trait == EmployeeTrait.None ? DeskMuted : DeskTeal);
 
         void AddLine(string nodeName, string text, int fontSize, Color color)
         {
@@ -76,7 +80,7 @@ public partial class GameManager
         scroll.AddChild(content);
 
         AddLine("EmployeeName", TalentRosterName(employee), 22, DeskInk);
-        AddLine("EmployeeTalent", Loc.TrF("emp.talent_fmt", GetTraitName(employee.Trait)), 16, DeskTeal);
+        AddLine("EmployeeTalent", Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)), 16, DeskTeal);
         foreach (string effect in EmployeeTalentEffects(employee))
             AddLine("TalentEffect", effect, 14, DeskSlate);
 

@@ -39,6 +39,13 @@ public partial class Employee
     public int LastTrainAbsoluteMonth { get; set; }       // 上次培训的绝对月份（GameMonth + GameYear*12）
     public int TrainingCooldown(int currentMonth)
     {
+        if (!GameplayInterceptors.Listening("employee.training_cooldown")) return BaseTrainingCooldown(currentMonth);
+        return (int)GameplayInterceptors.Number("employee.training_cooldown", new() { ["currentMonth"] = currentMonth, ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseTrainingCooldown(currentMonth), 0, 1200);
+    }
+
+    private int BaseTrainingCooldown(int currentMonth)
+    {
         // Existing saves store month + 12 * (year + 1), with a 12-month gap at each year boundary.
         if (LastTrainAbsoluteMonth < 12) return 0;
         int stamp = LastTrainAbsoluteMonth - 12;
@@ -116,7 +123,9 @@ public partial class Employee
 
     // 特质
     public EmployeeTrait Trait { get; set; } = EmployeeTrait.None;
-    public string GetTraitsDesc() => Trait switch
+    public string CustomTraitId { get; internal set; } = "";
+    internal ModEmployeeTrait CustomTrait => TraitModDB.Find(CustomTraitId);
+    public string GetTraitsDesc() => CustomTrait?.DisplayName ?? Trait switch
     {
         EmployeeTrait.Workaholic => Loc.Tr("emp.trait_workaholic"),
         EmployeeTrait.Social => Loc.Tr("emp.trait_social"),
@@ -138,6 +147,14 @@ public partial class Employee
     /// </summary>
     public float GetTraitEfficiencyMod()
     {
+        if (!GameplayInterceptors.Listening("employee.trait_efficiency")) return BaseGetTraitEfficiencyMod();
+        return (float)GameplayInterceptors.Number("employee.trait_efficiency", new() { ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseGetTraitEfficiencyMod(), 0, 100);
+    }
+
+    private float BaseGetTraitEfficiencyMod()
+    {
+        if (CustomTrait is {} custom) return custom.Efficiency;
         float def = Trait switch
         {
             EmployeeTrait.Workaholic => 1.1f,
@@ -154,6 +171,14 @@ public partial class Employee
     /// </summary>
     public float GetTraitFatigueMod()
     {
+        if (!GameplayInterceptors.Listening("employee.trait_fatigue")) return BaseGetTraitFatigueMod();
+        return (float)GameplayInterceptors.Number("employee.trait_fatigue", new() { ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseGetTraitFatigueMod(), 0, 100);
+    }
+
+    private float BaseGetTraitFatigueMod()
+    {
+        if (CustomTrait is {} custom) return custom.Fatigue;
         float def = Trait switch
         {
             EmployeeTrait.Workaholic => 0.5f,
@@ -169,16 +194,38 @@ public partial class Employee
     /// </summary>
     public float GetSatisfactionEfficiencyMod()
     {
+        if (!GameplayInterceptors.Listening("employee.morale_efficiency")) return BaseGetSatisfactionEfficiencyMod();
+        return (float)GameplayInterceptors.Number("employee.morale_efficiency", new() { ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseGetSatisfactionEfficiencyMod(), 0, 100);
+    }
+
+    private float BaseGetSatisfactionEfficiencyMod()
+    {
         if (Satisfaction >= 80) return 1.10f;
         if (Satisfaction < 30) return 0.80f;
         return 1.0f;
     }
 
-    /// <summary>
-    /// 满意度月度自然衰减（根据特质）
-    /// </summary>
+    internal const float MonthlySatisfactionPerOfficePoint = 0.15f;
+
+    // The month-end caller subtracts this signed loss before the single 0..100 clamp.
     public float GetSatisfactionDecay()
     {
+        var rooms = Services.RoomManager;
+        int points = GodotObject.IsInstanceValid(rooms) ? rooms.FurniturePoints(OfficeEffect.Satisfaction) : 0;
+        return GetTraitSatisfactionDecay() - points * MonthlySatisfactionPerOfficePoint;
+    }
+
+    internal float GetTraitSatisfactionDecay()
+    {
+        if (!GameplayInterceptors.Listening("employee.trait_morale")) return BaseGetTraitSatisfactionDecay();
+        return (float)GameplayInterceptors.Number("employee.trait_morale", new() { ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseGetTraitSatisfactionDecay(), 0, 100);
+    }
+
+    private float BaseGetTraitSatisfactionDecay()
+    {
+        if (CustomTrait is {} custom) return custom.SatisfactionDecay;
         float baseDecay = 1.0f;
         float def = Trait switch
         {
@@ -196,7 +243,7 @@ public partial class Employee
     /// </summary>
     public void AddMemory(string memory)
     {
-        Memories.Add($"[第{MonthsEmployed / 12 + 1}年] {memory}");
+        Memories.Add(Loc.TrF("interface.employee.memory", MonthsEmployed / 12 + 1, memory));
         if (Memories.Count > 10) Memories.RemoveAt(0);
     }
 
@@ -223,6 +270,13 @@ public partial class Employee
     /// 获取效率倍率
     /// </summary>
     public float GetEfficiency(SkillType type)
+    {
+        if (!GameplayInterceptors.Listening("employee.efficiency")) return BaseGetEfficiency(type);
+        return (float)GameplayInterceptors.Number("employee.efficiency", new() { ["type"] = type.ToString(), ["id"] = Id, ["name"] = Name ?? "" },
+            () => BaseGetEfficiency(type), 0, 1000);
+    }
+
+    private float BaseGetEfficiency(SkillType type)
     {
         return Skills.TryGetValue(type, out var info) ? info.Efficiency : 0.5f;
     }

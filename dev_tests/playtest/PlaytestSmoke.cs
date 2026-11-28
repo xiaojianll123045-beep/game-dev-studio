@@ -229,7 +229,7 @@ public partial class PlaytestSmoke : Node
             dev.Projects.Add(large);
             dev.TryApplyPlaytest(large, PlaytestChoice.Keep);
             dev.ReleaseGameDirect(large);
-            Check(large.IsReleased && large.Sales > 0 && Mathf.IsEqualApprox(large.Revenue, large.Sales * 40f * 0.18f * 0.70f),
+            Check(large.IsReleased && large.Sales > 0 && large.Revenue == large.Sales * 28f,
                 "launch timing / actual unit count not reflected in original receipts");
             var research = Services.TechManager.ResearchedTech;
             research["cross_v1"] = research["cross_v2"] = false;
@@ -252,7 +252,7 @@ public partial class PlaytestSmoke : Node
             port.Phase = DevPhase.ReadyToRelease;
             dev.ReleaseGameDirect(port);
             Check(port.IsReleased && port.Sales > 0 && port.Sales <= large.Sales * 0.55 &&
-                Mathf.IsEqualApprox(port.Revenue, port.Sales * port.SuggestedPrice * 0.18f * 0.65f), "port audience or sales ledger wrong");
+                port.Revenue == (float)Math.Round(port.Sales * (double)port.SuggestedPrice * .65, MidpointRounding.AwayFromZero), "port audience or sales ledger wrong");
             Check(dev.NextPortPlatform(port) == null, "recursive port offered");
             research = Services.TechManager.ResearchedTech;
             research["cross_v2"] = true;

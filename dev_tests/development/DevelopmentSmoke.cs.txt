@@ -1,0 +1,145 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+public partial class DevelopmentSmoke : Node
+{
+    private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    private const BindingFlags Static = BindingFlags.NonPublic | BindingFlags.Static;
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+    private static void Near(float actual, float expected, string message) =>
+        Check(Math.Abs(actual - expected) < .001f, $"{message}: {actual} vs {expected}");
+    private static readonly Regex Han = new(@"[\u3400-\u9fff]");
+    private static void English(string text) => Check(!string.IsNullOrWhiteSpace(text) && !Han.IsMatch(text) &&
+        !text.Contains("development.") && !text.Contains("{0"), $"Unexpected English text: {text}");
+    private static IEnumerable<Control> Controls(Node n)
+    {
+        if (n.IsQueuedForDeletion()) yield break;
+        if (n is Control c) yield return c;
+        foreach (Node child in n.GetChildren()) foreach (var control in Controls(child)) yield return control;
+    }
+    private static string[] Texts(Panel panel) => Controls(panel).Select(c => c switch { Label l => l.Text, Button b => b.Text, _ => "" })
+        .Where(t => !string.IsNullOrWhiteSpace(t)).ToArray();
+    private static Panel PanelOf(object popup) => (Panel)popup.GetType().GetField("_panel", Private).GetValue(popup);
+    private static GameProject LoadLegacy(GameProject src, float storedFit)
+    {
+        var row = JsonNode.Parse((string)typeof(GameManager).GetMethod("SerializeProj", Static).Invoke(null, new object[] { src })).AsObject();
+        row["compat"] = storedFit;
+        using var doc = JsonDocument.Parse(row.ToJsonString());
+        return (GameProject)typeof(GameManager).GetMethod("DeserializeProj", Static).Invoke(null, new object[] { doc.RootElement });
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = false;
+            GlobalSettings.Language = 1;
+            var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            gm.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(gm);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            gm.Paused = true;
+            gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            Loc.SetLang(1);
+            var dev = Services.GameDevManager;
+            var menu = new DevMenu(gm);
+            var table = (Dictionary<(GameGenre,GameTheme),float>)typeof(GameDevManager).GetField("Compatibility", Static).GetValue(null);
+            var estimate = typeof(DevMenu).GetMethod("EstimateRawScore", Private);
+            var selG = typeof(DevMenu).GetField("_selGenre", Private);
+            var selT = typeof(DevMenu).GetField("_selTheme", Private);
+            float techFactor = 1 + Services.TechManager.ResearchedTech.Count(kv => kv.Value) * .03f;
+            int pairs = 0;
+            foreach (var genre in Enum.GetValues<GameGenre>()) foreach (var theme in Enum.GetValues<GameTheme>())
+            {
+                string context = $"{genre}/{theme}";
+                Check(table.TryGetValue((genre,theme), out float fit), "missing authored pair " + context);
+                Near(GameDevManager.GetCompat(genre,theme), fit, context);
+                float bonus = fit >= .9f ? 15 : fit <= .25f ? -30 : fit <= .4f ? -15 : 0;
+                selG.SetValue(menu, genre); selT.SetValue(menu, theme);
+                float planned = (30*.2f + (25+fit*15)*.3f + 20*.1f + 15*.15f + 10*.1f + 50*.15f)*techFactor;
+                Near((float)estimate.Invoke(menu,null), Math.Clamp(planned + bonus + 25,10,95), "menu estimate " + context);
+                var p = dev.CreateProject("Player title",genre,theme,Platform.PC,12,MarketingStrategy.LowKey,0);
+                Near(p.GenreThemeCompatibility,fit,"project " + context);
+                Check(p.DevLog.Contains(PlaytestText.Get("mismatch")) == (fit < .4f), "schedule " + context);
+                Check(p.DevLog.Contains(PlaytestText.Get("project",p.Name,genre.Name(),theme.Name(),fit)), "greenlight log " + context);
+                English(p.AutoTagline);
+                p.GraphicsScore = p.GameplayScore = p.AudioScore = p.StoryScore = p.NetworkScore = p.StabilityScore = 50;
+                p.Scale = .5f; p.BugCount = 0;
+                Near(GameDevManager.PreviewReviewScore(p), 50+bonus, "review estimate " + context);
+                dev.Projects.Remove(p);
+                pairs++;
+            }
+            Check(pairs == table.Count, "unused compatibility entries");
+            GD.Print($"DEVELOPMENT CASE {pairs} authored pairs: menu estimate, kickoff, schedule, tagline and review preview");
+
+            var draft = new GameProject { Name="星河 Player", IPName="玩家IP", Genre=GameGenre.FPS,Theme=GameTheme.Romance,Phase=DevPhase.Planning };
+            draft = LoadLegacy(draft,.99f);
+            Near(draft.GenreThemeCompatibility, .15f, "pending legacy fit");
+            draft.Theme = GameTheme.War;
+            Near(draft.GenreThemeCompatibility, 1, "pivot");
+            draft.MarkReleased(); draft.FinalScore=81.5f; draft.PublishedReviewScore=82; draft.Phase=DevPhase.Released; draft.Sales=200000; draft.MonthsOnMarket=1;
+            draft = LoadLegacy(draft,.37f);
+            dev.Projects.Add(draft);
+            dev.ReleaseGameDirect(draft);
+            Near(draft.GenreThemeCompatibility,.37f,"historical fit"); Near(GameDevManager.PreviewReviewScore(draft),81.5f,"historical score");
+            Check(draft.ReleaseReviewScore==82 && draft.Sales==200000 && draft.Name=="星河 Player" && draft.IPName=="玩家IP", "legacy release changed");
+            var sequel=dev.CreatePostReleaseContent(draft,PostReleaseType.Sequel);
+            Check(sequel.Genre != draft.Genre && sequel.Name == "星河 Player — Sequel" && sequel.IPName == draft.IPName, "sequel identity");
+            Near(sequel.GenreThemeCompatibility,table[(sequel.Genre,sequel.Theme)],"sequel after genre change");
+            Check(sequel.DevLog.Any(s=>s.Contains("Started Sequel for 星河 Player")), "localized sequel log");
+            GD.Print("DEVELOPMENT CASE legacy pending project, pivot, settled save, sequel and custom names");
+
+            foreach (var tech in TechTreeData.AllTech.Values) { English(tech.Name); English(tech.Description); English(tech.TagDescription); }
+            foreach (var comp in GameComponentDB.All) { English(comp.Name); English(comp.Description); }
+            var mod = new GameComponent { Id="example_custom_component",Name="作品名",Description="作者描述" };
+            Check(mod.Name()=="作品名" && mod.CompDesc()=="作者描述", "mod fallback lost");
+            var h=HouseData.Data[HouseTier.Garage]; var r=BonusRoomData.Data[BonusRoom.MeetingRoom]; var save=TechTreeData.AllTech["save_system"];
+            Check(save.TagDescription==Loc.Tr("tech.tag.save_system") && h.Name=="Garage Startup" && r.Name=="Meeting Room", "English data");
+            foreach (DevPhase phase in Enum.GetValues<DevPhase>()) { English(phase.Name()); Check(!phase.Name().StartsWith("phase."), "phase " + phase); }
+            Loc.SetLang(0); Check(Han.IsMatch(h.Name) && Han.IsMatch(r.BonusDesc) && Han.IsMatch(save.TagDescription), "cached data did not switch language"); Loc.SetLang(1);
+            menu.RenderPostRelease(); var panel=PanelOf(menu);
+            Controls(panel).OfType<Button>().Single(b=>b.Text=="▶ Expand").EmitSignal(Button.SignalName.Pressed);
+            var postText=Texts(panel);
+            foreach (var t in postText) English(t.Replace("星河 Player","Player").Replace("玩家IP","IP"));
+            Check(postText.Contains("Start project") && postText.Any(t=>t.Contains("200,000")),"post-release actions or units");
+            menu.RenderFinanceOps(); foreach (var t in Texts(PanelOf(menu))) English(t.Replace("星河 Player","Player"));
+            menu.Close();
+            GD.Print("DEVELOPMENT CASE technology, components, phase names, Chinese/English switching and live post-release controls");
+            // Use the player-facing detail panel and release command on opposite ends of the table.
+            GameProject Publish(GameTheme theme, float expectedPreview)
+            {
+                var p = dev.CreateProject("Review " + theme, GameGenre.FPS, theme, Platform.PC, 12, MarketingStrategy.LowKey, 0);
+                p.GraphicsScore = p.GameplayScore = p.AudioScore = p.StoryScore = p.NetworkScore = p.StabilityScore = 50;
+                p.BugCount = 0;
+                p.Phase = DevPhase.ReadyToRelease;
+                var popup = new GameDevPopup(gm);
+                popup.ShowProjectStatus(p);
+                string grade = expectedPreview >= 50 ? "C" : "D";
+                Check(Texts(PanelOf(popup)).Contains(Loc.TrF("dev.est_score", expectedPreview, grade)), "detail panel preview " + theme);
+                popup.Close();
+                dev.TryApplyPlaytest(p, PlaytestChoice.Keep);
+                dev.ReleaseGameDirect(p);
+                Check(p.IsReleased && p.PublishedReviewScore.HasValue, "did not settle " + theme);
+                Near(p.GenreThemeCompatibility, table[(p.Genre, theme)], "published compatibility");
+                Near(GameDevManager.PreviewReviewScore(p), p.FinalScore, "settled preview");
+                return p;
+            }
+            var weak = Publish(GameTheme.Romance, 20);
+            var strong = Publish(GameTheme.War, 65);
+            Check(strong.FinalScore > weak.FinalScore, $"release direction: {strong.FinalScore} vs {weak.FinalScore}");
+            GD.Print($"DEVELOPMENT CASE actual detail previews 20 / 65; finalized reviews {weak.FinalScore:F1} / {strong.FinalScore:F1}");
+            GD.Print("DEVELOPMENT PASS"); GetTree().Quit();
+        }
+        catch(Exception ex) { GD.PrintErr("DEVELOPMENT FAIL " + ex); GetTree().Quit(1); }
+    }
+}

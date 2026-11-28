@@ -19,7 +19,7 @@ public partial class UiLifecycleSmoke : Node
     private static Panel Top(GameManager gm) => gm.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
     private async Task Capture(string name)
     {
-        await Frames(4);
+        await Frames(12);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using var img = GetViewport().GetTexture().GetImage();
         string path = Path.Combine(System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://visual-output.txt")), name+".png");
@@ -27,6 +27,200 @@ public partial class UiLifecycleSmoke : Node
     }
     private static object RunOn(GameManager game, string method, params object[] args) =>
         typeof(GameManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, args);
+
+    private async Task CheckCompanyDetails(GameManager game, string language)
+    {
+        bool chinese = Loc.CurrentLang == 0;
+        var studio = new AIStudio
+        {
+            Name = chinese ? "千网络" : "Thousand Network",
+            IsListed = true, SharesOutstanding = 1000, SharePrice = 25, Money = 319040, Fans = 4528,
+            Shareholders = new() { [StudioShares.Founder] = 420, [StudioShares.Institution] = 180,
+                [StudioShares.Public] = 350, [StudioShares.Player] = 50 },
+            PriceHistory = new() { (1, 43), (2, 28), (3, 20), (4, 131), (5, 194), (6, 116), (7, 66), (8, 25) }
+        };
+        string[] titles = chinese ? new[] { "夜行花园", "最后的收音机失约", "漆黑古道的钟楼与无名海岸的最后一种颜色" }
+            : new[] { "Garden After Dark", "The Last Missed Radio Call", "Clocktower of the Forgotten Road and the Last Color of the Nameless Coast" };
+        for (int i = 0; i < titles.Length; i++)
+            studio.Releases.Add(new AIStudio.AIGameRelease { Name = titles[i], Score = 54 + 14 * i, Sales = 18394 + 9202 * i });
+        Services.CompetitorAI.Studios.Add(studio);
+        RunOn(game, "ShowCompanyPanel");
+        var list = Top(game);
+        RunOn(game, "ShowCompanyDetail", studio.Name, false, studio, Services.GameDevManager);
+        var detail = Top(game);
+        var scroll = detail.GetChildren().OfType<ScrollContainer>().Single();
+        var grid = (GridContainer)detail.FindChild("CompanyDetailMetrics", true, false);
+        var market = (BoxContainer)detail.FindChild("CompanyDetailMarket", true, false);
+        var chart = (Control)detail.FindChild("CompanyDetailChart", true, false);
+        var holdings = (VBoxContainer)detail.FindChild("CompanyDetailHoldings", true, false);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            if (pass != 0) detail.Size = new(410, 470);
+            await Frames(8);
+            Check(grid.Columns == (pass == 0 ? 5 : 2) && market.Vertical == (pass != 0), "Company details did not reflow");
+            Check(chart.GetRect().Position.Y >= 22 && chart.GetRect().End.X <= ((Control)chart.GetParent()).Size.X + 1,
+                "Price chart overlaps the heading or extends beyond the card");
+            Check(market.GetGlobalRect().End.X <= scroll.GetGlobalRect().End.X &&
+                holdings.GetChildren().OfType<HBoxContainer>().All(row => row.GetGlobalRect().Encloses(((Control)row.GetChild(1)).GetGlobalRect())),
+                "Holdings rows or trade buttons overflow the window");
+            await Capture((pass == 0 ? "company-detail_" : "company-detail-compact_") + language);
+        }
+        var buy = Find(holdings, Loc.Tr("comp.detail_buy"));
+        scroll.EnsureControlVisible(buy);
+        await Frames();
+        Click(buy);
+        await Frames();
+        var trade = Top(game);
+        Check(trade != detail && detail.Visible && list.Visible, "Trade ticket closed a company window");
+        var quantity = trade.FindChildren("*", "HSlider", true, false).OfType<HSlider>().Single();
+        quantity.Value = 10;
+        Click(Find(trade, Loc.Tr("ui.confirm_buy")));
+        await Frames();
+        Check(Top(game) == detail && detail.Size == new Vector2(410, 470) && studio.Shareholders[StudioShares.Player] == 60 &&
+            holdings.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text == $"{.06:P0}"),
+            "Stock order did not refresh its original detail in place");
+        var sell = Find(holdings, Loc.Tr("comp.detail_sell"));
+        scroll.EnsureControlVisible(sell);
+        await Frames();
+        Click(sell);
+        await Frames();
+        trade = Top(game);
+        quantity = trade.FindChildren("*", "HSlider", true, false).OfType<HSlider>().Single();
+        quantity.Value = 10;
+        Click(Find(trade, Loc.Tr("comp.sell_confirm")));
+        await Frames();
+        Check(Top(game) == detail && studio.Shareholders[StudioShares.Player] == 50, "Sell button did not act on our holdings");
+        game.CloseManagementPanel(detail);
+        game.CloseManagementPanel(list);
+        Services.CompetitorAI.Studios.Remove(studio);
+        await Frames();
+    }
+
+    private async Task CheckManagementWindows(GameManager game, string language)
+    {
+        RunOn(game, "ShowCompanyPanel");
+        var company = Top(game);
+        await Capture("company_" + language);
+        RunOn(game, "ShowAttackPanel", new object[] { null });
+        var competition = Top(game);
+        await Capture("competition_" + language);
+        var grid = (GridContainer)competition.FindChild("CompetitionActions", true, false);
+        Check(grid.Columns == 2 && grid.GetChildren().OfType<PanelContainer>().Count() == 7, "Competition actions failed to build the wide grid");
+        competition.Size = new(460, 460);
+        await Frames(8);
+        Check(grid.Columns == 1 && grid.GetGlobalRect().End.X < competition.GetGlobalRect().End.X,
+            "Competition action cards are clipped in the compact window");
+        var picker = (OptionButton)competition.FindChild("CompetitionTarget", true, false);
+        if (picker.ItemCount > 1)
+        {
+            picker.Select(1);
+            picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+            await Frames();
+        }
+        Check(Top(game) == competition && company.Visible && competition.Size == new Vector2(460, 460),
+            "Changing target replaced, resized, or closed a management window");
+        Click(Find(competition, Loc.Tr("workui.corp.history")));
+        await Frames();
+        Check(competition.FindChild("CompetitionTarget", true, false) == null, "History failed to replace the actions page");
+        Click(Find(competition, Loc.Tr("workui.corp.credit")));
+        await Frames();
+        Check(company.Visible && Top(game) == competition, "Switching to loans dismissed another window");
+        game.CloseAll();
+        await Frames();
+
+        RunOn(game, "ShowProjectPanel");
+        var projects = Top(game);
+        await Capture("projects_" + language);
+        Click(Find(projects, Loc.Tr("proj.new_project")));
+        var wizard = Top(game);
+        await Capture("game-types_" + language);
+        foreach (var group in wizard.FindChildren("*", "HFlowContainer", true, false).OfType<HFlowContainer>().Take(2))
+            group.GetChild<Button>(0).EmitSignal(Button.SignalName.Pressed);
+        Find(wizard, Loc.Tr("dev.next_step")).EmitSignal(Button.SignalName.Pressed);
+        await Capture("game-plan_" + language);
+        wizard.Size = new(530, 430);
+        await Frames(8);
+        var columns = (BoxContainer)wizard.FindChild("PlanningColumns", true, false);
+        var upfront = (Label)wizard.FindChild("ProjectUpfrontCost", true, false);
+        Check(columns.Vertical && columns.GetGlobalRect().End.X < wizard.GetGlobalRect().End.X &&
+            wizard.GetGlobalRect().Encloses(upfront.GetGlobalRect()), "Narrow planning clipped fields or the cost summary");
+        game.CloseAll();
+        await Frames();
+    }
+
+    private async Task CheckDevelopmentAndReference(GameManager game, string language)
+    {
+        var dev = game.GetNode<GameDevManager>("GameDevManager");
+        var project = new GameProject { Name = Loc.CurrentLang == 0 ? "潮汐电台" : "Tidal Radio", Phase = DevPhase.Developing,
+            Genre = GameGenre.RPG, Theme = GameTheme.Romance, Platform = Platform.PC, DevProgress = .48f };
+        dev.Projects.Add(project);
+        Click(Find(game.UiLayer.GetNode<Control>("StudioDesk"), Loc.Tr("desk.nav_dev")));
+        await Frames();
+        var development = Top(game);
+        await Capture("development_" + language);
+        project.DevProgress = .76f;
+        await Frames(30);
+        Check(development.FindChildren("*", "ProgressBar", true, false).OfType<ProgressBar>().Any(bar => Math.Abs(bar.Value - 76) < 1),
+            "The development overview did not update project progress in place");
+        development.Size = new Vector2(440, 435);
+        await Frames(8);
+        var columns = (BoxContainer)development.FindChild("DevelopmentColumns", true, false);
+        Check(columns.Vertical && columns.GetGlobalRect().End.X < development.GetGlobalRect().End.X,
+            "Compact development columns did not stack within the viewport");
+        var button = Find(development, Loc.Tr("desk.review"));
+        var developmentScroll = development.GetChildren().OfType<ScrollContainer>().Single();
+        developmentScroll.EnsureControlVisible(button);
+        await Frames();
+        Click(button);
+        await Frames();
+        Check(Top(game) != development && development.Visible, "Opening a project closed the development center");
+        game.CloseAll();
+        dev.Projects.Remove(project);
+        await Frames();
+
+        var ui = game.GetNode<UISystemEx>("UISystemEx");
+        ui.ShowEncyclopedia();
+        var handbook = Top(game);
+        await Capture("encyclopedia_" + language);
+        handbook.Size = new Vector2(480, 395);
+        await Frames();
+        var split = (BoxContainer)handbook.FindChild("EncyclopediaColumns", true, false);
+        var compactIndex = (OptionButton)handbook.FindChild("EncyclopediaCompactIndex", true, false);
+        Check(compactIndex.Visible && compactIndex.ItemCount > 1 && handbook.GetGlobalRect().Encloses(split.GetGlobalRect()),
+            "The narrow handbook clipped its reading pane or lost the directory");
+        var search = (LineEdit)handbook.FindChild("EncyclopediaSearch", true, false);
+        search.Text = "save_system";
+        search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+        var article = (RichTextLabel)handbook.FindChild("EncyclopediaArticle", true, false);
+        Check(article.Text.Contains(game.GetNode<EncyclopediaManager>("EncyclopediaManager").GetTechInfo("save_system").description),
+            "The resized handbook did not open the selected article");
+        await Capture("encyclopedia-compact_" + language);
+        Check(article.Size.Y >= 100, "The compact directory left too little room for the article");
+
+        var achievements = Services.AchievementManager;
+        var previous = achievements.Unlocked.ToArray();
+        achievements.Unlocked.Clear();
+        achievements.Unlocked.UnionWith(previous.Take(3));
+        ui.ShowAchievementGallery();
+        var gallery = Top(game);
+        Check(handbook.Visible && gallery != handbook && !game.IsAnyModalOpen, "The achievement gallery blocked other windows");
+        await Capture("achievements_" + language);
+        var cards = (GridContainer)gallery.FindChild("AchievementCards", true, false);
+        Check(cards.Columns == 2, "Achievements did not fill two columns at the default width");
+        gallery.Size = new Vector2(460, 420);
+        await Frames();
+        Check(cards.Columns == 1 && cards.GetGlobalRect().End.X < gallery.GetGlobalRect().End.X, "Achievement cards overflowed the compact window");
+        Click(Find(gallery, Loc.Tr("workui.ach.earned")));
+        await Frames();
+        Check(cards.GetChildCount() == 3, "Unlocked filter returned the wrong number of cards");
+        var locked = achievements.AllAchievements.First(item => !achievements.Unlocked.Contains(item.Id));
+        achievements.Unlocked.Add(locked.Id);
+        await Frames(32);
+        Check(cards.GetChildCount() == 4, "Gallery did not update when a new achievement was unlocked");
+        achievements.Unlocked.UnionWith(previous);
+        game.CloseAll();
+        await Frames();
+    }
 
     private async Task CheckSoftwareAlignment(GameManager game, string language)
     {
@@ -159,10 +353,39 @@ public partial class UiLifecycleSmoke : Node
         try {
             Check(Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Not a fixture");
             await Frames();
-            Click(Find(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(8);
+            var menu = GetTree().CurrentScene;
+            Click(Find(menu, Loc.Tr("menu.settings"))); await Frames();
+            var display = (OptionButton)menu.FindChild("SettingsDisplayMode", true, false);
+            var resolution = (OptionButton)menu.FindChild("SettingsResolution", true, false);
+            var window = GetWindow();
+            int monitor = window.CurrentScreen;
+            display.Select(1);
+            display.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+            await Frames(12);
+            Check(window.Borderless && window.Position == DisplayServer.ScreenGetPosition(monitor) &&
+                window.Size == DisplayServer.ScreenGetSize(monitor) && resolution.Disabled,
+                $"Borderless window does not match the selected display: {window.Position} / {window.Size}");
+            display.Select(0);
+            display.EmitSignal(OptionButton.SignalName.ItemSelected, 0L);
+            await Frames(12);
+            Check(!window.Borderless && !resolution.Disabled, "Windowed mode did not restore the resolution control");
+            await Capture("main-settings");
+            GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }, true);
+            await Frames();
+            Click(Find(menu, Loc.Tr("menu.about"))); await Frames();
+            var about = (DragPanel)menu.FindChild("AboutSheet", true, false);
+            Check(about.Visible && about.FindChildren("*", "LinkButton", true, false).Count == 4, "About page credits or licenses did not display");
+            await Capture("about");
+            GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }, true);
+            await Frames();
+            Click(Find(menu, Loc.Tr("menu.new_game"))); await Frames(8);
             var gm = (GameManager)GetTree().CurrentScene;
             Find(gm, "▶ " + Loc.Tr("founder.start")).EmitSignal(BaseButton.SignalName.Pressed);
-            gm.Paused=true; await Frames();
+            await Frames(16);
+            if (gm.FindChild("DeclineTutorial", true, false) is Button decline)
+                decline.EmitSignal(Button.SignalName.Pressed);
+            gm.Paused = true;
+            await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.CloseAll(); await Frames();
             gm.ResMgr.EarnMoney(350_000, "game_sales");
@@ -177,12 +400,23 @@ public partial class UiLifecycleSmoke : Node
                 typeof(GameManager).GetMethod("BuildHUD", BindingFlags.Instance|BindingFlags.NonPublic).Invoke(gm, null);
                 string suffix = lang == 0 ? "schinese" : "english";
                 await Capture("studio_"+suffix);
+                void Escape() => GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }, true);
+                Escape(); await Frames();
+                var pause = (DragPanel)gm.FindChild("PauseSheet", true, false);
+                await Capture("pause_" + suffix);
+                Click(Find(pause, Loc.Tr("ui.settings"))); await Frames();
+                await Capture("game-settings_" + suffix);
+                Escape(); await Frames();
+                Escape(); await Frames();
                 Click(Find(gm.UiLayer.GetNode<Control>("StudioDesk"), Loc.Tr("desk.nav_teams")));
                 var teamWindow = (DragPanel)Top(gm);
                 await Capture("team-management_"+suffix);
                 teamWindow.Size = teamWindow.MinimumWindowSize;
                 await Capture("team-management-compact_"+suffix);
                 gm.CloseAll(); await Frames();
+                await CheckManagementWindows(gm, suffix);
+                await CheckCompanyDetails(gm, suffix);
+                await CheckDevelopmentAndReference(gm, suffix);
                 await CheckSoftwareAlignment(gm, suffix);
                 await CheckPolishedDesk(gm, suffix);
                 Click(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();

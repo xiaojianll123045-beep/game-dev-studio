@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -12,7 +11,13 @@ internal sealed class IssuerBook
     internal sealed record Bar(int Day, int Open, int High, int Low, int Close);
     internal sealed record Notice(int Day, string Zh, string En);
     internal enum Application { None, Review, Offering }
-    [JsonRequired] public int Version { get; set; } = 1;
+    internal enum Size { Compact, Standard, Broad }
+    internal sealed record Filing([property: JsonRequired] Size Size, [property: JsonRequired] int BaseShares,
+        [property: JsonRequired] long Audit, [property: JsonRequired] bool Legacy);
+    // V1 stored the offer ceiling, but not the share register or the paid audit fee.
+    public Filing Terms { get; set; }
+    public int CureSince { get; set; }
+    [JsonRequired] public int Version { get; set; } = 2;
     [JsonRequired] public int Through { get; set; }
     [JsonRequired] public Application Pending { get; set; }
     [JsonRequired] public int PhaseEnd { get; set; }
@@ -36,8 +41,9 @@ internal sealed class IssuerBook
     {
         if (json == "") return new();
         if (json == null || json.Length > 160000) throw new JsonException("Invalid issuer section");
-        var b = JsonSerializer.Deserialize<IssuerBook>(json);
-        if (b == null || b.Version != 1 || b.Through < 0 || !Enum.IsDefined(b.Pending) || b.PhaseEnd < 0 || b.Retry < 0 ||
+        using var doc = JsonDocument.Parse(json);
+        var b = doc.RootElement.Deserialize<IssuerBook>();
+        if (b == null || b.Version is not (1 or 2) || b.Through < 0 || !Enum.IsDefined(b.Pending) || b.PhaseEnd < 0 || b.Retry < 0 ||
             b.FounderShares < 0 || b.OfferCents is < 0 or > 10000000 || b.Refinancings is < 0 or > 2 ||
             b.LossQuarters < 0 || b.DistressedMonths < 0 || (b.Pending == Application.None) != (b.PhaseEnd == 0) ||
             (b.Pending == Application.Offering) != (b.OfferCents > 0) || (b.FirstListed > 0) != (b.FounderShares > 0) ||
@@ -49,6 +55,14 @@ internal sealed class IssuerBook
             (b.FirstListed > 0 && b.LastFinancing < b.FirstListed) ||
             (b.Pending != Application.None && b.FirstListed > 0 && b.Delisted == 0) || (b.WarningSince > 0 && b.Delisted > 0))
             throw new JsonException("Inconsistent issuer history");
+        if (b.Version == 2 && (!doc.RootElement.TryGetProperty(nameof(CureSince), out _) ||
+            !doc.RootElement.TryGetProperty(nameof(Terms), out _) || (b.Pending == Application.None) != (b.Terms == null)))
+            throw new JsonException("Incomplete issuer terms");
+        if ((b.Version == 1 && (b.Terms != null || b.CureSince != 0)) ||
+            (b.Terms is {} t && (!Enum.IsDefined(t.Size) || t.BaseShares <= 0 || t.Audit <= 0 || t.Audit > 1000000000 ||
+                ((t.Legacy || b.Delisted > 0) && t.Size != Size.Standard))) ||
+            (b.CureSince != 0 && (b.WarningSince == 0 || b.CureSince < b.WarningSince || b.CureSince > b.Through)))
+            throw new JsonException("Invalid issuer terms or remediation date");
         long last = (long)b.Through + 1;
         foreach (var r in b.Reports) {
             if (r == null || b.FirstListed == 0 || r.Day < b.FirstListed || r.Day >= last || r.Year < 1 || r.Quarter is < 1 or > 4 ||

@@ -4,7 +4,7 @@
 	"contentfolder" "E:\编程\Ai\游戏开发商\mod_examples\01_money_helper"
 	"previewfile" "E:\编程\Ai\游戏开发商\mod_examples\_workshop_thumbs\01_money_helper.png"
 	"visibility" "0"
-	"title" "💰 Monthly Money Helper"
-	"description" "Gives you ¥50,000 every month. A simple working example of a GDScript mod."
-	"changenote" "Initial upload - Example mod for Game Developer Tycoon"
+	"title" "💰 资金助手 / Money Helper"
+	"description" "加载时获得 ¥50,000。按数字键 0 再获得 ¥100,000。 Receive ¥50,000 when the mod loads. Press 0 for another ¥100,000."
+	"changenote" "首次发布游戏示例 Mod。 Initial release of this example mod."
 }

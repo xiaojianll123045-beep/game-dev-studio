@@ -28,7 +28,7 @@ public partial class TeamManager : Node
     private void InitStartingTeam()
     {
         var all = new List<Employee>(_empMgr.Employees);
-        var captain = all.FirstOrDefault(e => e.Name == Loc.Tr("team.founder")) ?? all.FirstOrDefault(e => e.CanMentor);
+        var captain = all.FirstOrDefault(e => e.Id == 1) ?? all.FirstOrDefault(e => e.CanMentor);
         CreateTeam(Loc.Tr("team.initial"), all, captain);
     }
 

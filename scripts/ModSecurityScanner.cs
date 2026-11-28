@@ -20,6 +20,7 @@ public struct DangerPattern
     public int Line;
     public string Code;
     public string Reason;
+    internal ModRiskLevel OperationRisk;
 }
 
 public class ScanResult
@@ -35,25 +36,25 @@ public class ScanResult
 
 public static class ModSecurityScanner
 {
-    private static readonly Dictionary<string, string> DangerPatterns = new()
+    private static readonly Dictionary<string, (string ReasonKey, ModRiskLevel Risk)> DangerPatterns = new()
     {
-        { @"OS\.execute\s*\(", "执行外部命令" },
-        { @"OS\.shell_open\s*\(", "打开外部程序" },
-        { @"FileAccess\.open\s*\(", "文件操作" },
-        { @"FileAccess\.remove\s*\(", "删除文件" },
-        { @"DirAccess\.remove\s*\(", "删除文件" },
-        { @"DirAccess\.rename\s*\(", "重命名文件" },
-        { @"DirAccess\.copy\s*\(", "复制文件" },
-        { @"\.dll\b", "加载 DLL" },
-        { @"CSharpScript", "加载 C# 脚本" },
-        { @"GD\.Load\s*\(", "加载外部代码" },
-        { @"load\s*\(\s*""res", "加载外部资源" },
-        { @"preload\s*\(\s*""res", "预加载外部资源" },
-        { @"HTTPRequest", "网络请求" },
-        { @"System\.Diagnostics\.Process", ".NET 进程调用" },
-        { @"System\.IO\.File", ".NET 文件操作" },
-        { @"System\.Net\.WebClient", ".NET 网络请求" },
-        { @"System\.Reflection\.Assembly", ".NET 反射加载" },
+        { @"OS\.execute\s*\(", ("modui.scan.execute", ModRiskLevel.High) },
+        { @"OS\.shell_open\s*\(", ("modui.scan.shell_open", ModRiskLevel.Low) },
+        { @"FileAccess\.open\s*\(", ("modui.scan.file_access", ModRiskLevel.Medium) },
+        { @"FileAccess\.remove\s*\(", ("modui.scan.delete", ModRiskLevel.High) },
+        { @"DirAccess\.remove\s*\(", ("modui.scan.delete", ModRiskLevel.High) },
+        { @"DirAccess\.rename\s*\(", ("modui.scan.rename", ModRiskLevel.Medium) },
+        { @"DirAccess\.copy\s*\(", ("modui.scan.copy", ModRiskLevel.Medium) },
+        { @"\.dll\b", ("modui.scan.dll", ModRiskLevel.Low) },
+        { @"CSharpScript", ("modui.scan.csharp", ModRiskLevel.Low) },
+        { @"GD\.Load\s*\(", ("modui.scan.load_code", ModRiskLevel.Low) },
+        { @"load\s*\(\s*""res", ("modui.scan.load_resource", ModRiskLevel.Low) },
+        { @"preload\s*\(\s*""res", ("modui.scan.preload", ModRiskLevel.Low) },
+        { @"HTTPRequest", ("modui.scan.network", ModRiskLevel.Low) },
+        { @"System\.Diagnostics\.Process", ("modui.scan.process", ModRiskLevel.High) },
+        { @"System\.IO\.File", ("modui.scan.dotnet_file", ModRiskLevel.Medium) },
+        { @"System\.Net\.WebClient", ("modui.scan.dotnet_network", ModRiskLevel.Low) },
+        { @"System\.Reflection\.Assembly", ("modui.scan.reflection", ModRiskLevel.High) },
     };
 
     private static readonly string[] DangerousExtensions = { ".dll", ".exe", ".ps1", ".bat", ".cmd", ".vbs", ".js", ".py" };
@@ -139,7 +140,8 @@ public static class ModSecurityScanner
                         File = System.IO.Path.GetFileName(filePath),
                         Line = i + 1,
                         Code = line.Truncate(80),
-                        Reason = kv.Value
+                        Reason = Loc.Tr(kv.Value.ReasonKey),
+                        OperationRisk = kv.Value.Risk
                     });
                 }
             }
@@ -150,11 +152,8 @@ public static class ModSecurityScanner
     {
         bool hasDll = result.DllFiles.Count > 0;
         bool hasScriptFile = result.ScriptFiles.Count > 0;
-        bool hasCriticalPattern = result.Patterns.Any(p =>
-            p.Reason.Contains("执行") || p.Reason.Contains("删除") ||
-            p.Reason.Contains(".NET 进程") || p.Reason.Contains(".NET 反射"));
-        bool hasFileOp = result.Patterns.Any(p =>
-            p.Reason.Contains("文件操作") || p.Reason.Contains("重命名") || p.Reason.Contains("复制"));
+        bool hasCriticalPattern = result.Patterns.Any(p => p.OperationRisk == ModRiskLevel.High);
+        bool hasFileOp = result.Patterns.Any(p => p.OperationRisk == ModRiskLevel.Medium);
         bool hasAnyPattern = result.Patterns.Count > 0;
 
         if (hasScriptFile)

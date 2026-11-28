@@ -195,7 +195,8 @@ public static class Theme
     /// <summary>给 Panel 应用面板样式</summary>
     public static void ApplyPanel(Panel panel, Color? bg = null, Color? border = null, int radius = 8, float borderW = 0, int shadowSize = 0)
     {
-        panel.AddThemeStyleboxOverride("panel", Panel(bg, border, radius, borderW, shadowSize));
+        // ClipContents crops the outer shadow at the control's rectangular bounds.
+        panel.AddThemeStyleboxOverride("panel", Panel(bg, border, radius, borderW, panel.ClipContents ? 0 : shadowSize));
     }
 
     /// <summary>给 Panel 应用卡片样式</summary>

@@ -261,7 +261,7 @@ public static class CardUI
 
         foreach (var p in targets)
         {
-            var btn = new Button { Text = $"🎮 {p.Name} ({DevPhaseName(p.Phase)}) {p.DevProgress:F0}%",
+            var btn = new Button { Text = $"🎮 {p.Name} ({p.Phase.Name()}) {p.DevProgress * 100:F0}%",
                 Position = new(15, pady), Size = new(vp.X * 0.5f - 30, 28), Flat = false };
             btn.AddThemeFontSizeOverride("font_size", 12);
             btn.Pressed += () => {
@@ -377,16 +377,6 @@ public static class CardUI
         tween.TweenCallback(Callable.From(closing.QueueFree));
         _drawerOpen = false;
     }
-
-    private static string DevPhaseName(DevPhase p) => p switch
-    {
-        DevPhase.Planning => Loc.Tr("phase.Planning"),
-        DevPhase.Developing => Loc.Tr("phase.Developing"),
-        DevPhase.Polishing => Loc.Tr("phase.Polishing"),
-        DevPhase.Marketing => Loc.Tr("phase.Marketing"),
-        DevPhase.Released => Loc.Tr("phase.Released"),
-        _ => ""
-    };
 
     private static Color RarityColor(CardRarity r, float alpha) => r switch
     {

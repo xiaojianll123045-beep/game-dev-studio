@@ -11,7 +11,8 @@ public static class GlobalSettings
     private const int DefaultDisplayMode = 1;
     private const int DefaultResolution = 4;
     public static bool IsFullscreen => DisplayMode == 2;
-    public static string DisplayHint => Loc.Tr(IsFullscreen ? "set.fullscreen_resolution_hint" : "set.display_hint");
+    public static bool UsesDesktopResolution => DisplayMode is 1 or 2;
+    public static string DisplayHint => Loc.Tr(UsesDesktopResolution ? "set.fullscreen_resolution_hint" : "set.windowed_resolution_hint");
     public static int FpsCap = 0;
     public static bool VSync = true;
 
@@ -181,16 +182,24 @@ public static class GlobalSettings
     {
         ValidateDisplaySettings();
         if (DisplayServer.GetName() == "headless") return;
+        int screen = window.CurrentScreen;
         if (IsFullscreen)
         {
-            // Godot sizes fullscreen to the current monitor. The resolution setting is for windowed modes.
             window.Mode = Window.ModeEnum.Fullscreen;
             return;
         }
 
         window.Mode = Window.ModeEnum.Windowed;
         window.Borderless = DisplayMode == 1;
-        var workArea = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
+        if (window.Borderless)
+        {
+            // Use the entire display, including the area behind the taskbar.
+            window.Position = DisplayServer.ScreenGetPosition(screen);
+            window.Size = DisplayServer.ScreenGetSize(screen);
+            return;
+        }
+
+        var workArea = DisplayServer.ScreenGetUsableRect(screen);
         var frame = (window.GetSizeWithDecorations() - window.Size).Max(Vector2I.Zero);
         var available = (workArea.Size - frame).Max(Vector2I.One);
         var requested = Resolutions[Resolution];

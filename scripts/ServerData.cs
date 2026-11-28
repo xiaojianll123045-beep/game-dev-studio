@@ -130,6 +130,13 @@ public static class ServerData
 
     internal static int TitleDemand(GameProject game, int month)
     {
+        if (!GameplayInterceptors.Listening("hosting.title_demand")) return BaseTitleDemand(game, month);
+        return (int)GameplayInterceptors.Number("hosting.title_demand", new() { ["game"] = game?.Name ?? "", ["month"] = month },
+            () => BaseTitleDemand(game, month), 0, 2000000000);
+    }
+
+    private static int BaseTitleDemand(GameProject game, int month)
+    {
         if (!OnSale(game, month) || !game.OnlineServices) return 0;
         // Continued sales and catalogue extensions keep older titles serviceable at a lower concurrency rate.
         int year = (int)Math.Clamp(((long)month - game.OriginalReleaseMonth) / 12, 0, 3);

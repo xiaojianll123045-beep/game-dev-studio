@@ -1,0 +1,175 @@
+using System;
+using Godot;
+
+internal static class SettingsSheet
+{
+    internal static DragPanel Build(Vector2 viewport, Action close, Action audioChanged,
+        Action<int> languageChanged, string[] controls = null)
+    {
+        var size = new Vector2(590, 592).Min(viewport - new Vector2(32, 32));
+        var panel = new DragPanel { Name = "SettingsSheet", Position = ((viewport - size) / 2).Round(),
+            Size = size, MinimumWindowSize = new(400, 280), DragZoneHeight = 46, ClipContents = true };
+        Action done = () => { GlobalSettings.Save(); close(); };
+        var body = WorkspaceUi.SheetBody(panel, Loc.Tr("set.title"), done, out var scroll);
+
+        var display = Section(body, "set.video_section");
+        var mode = Option("SettingsDisplayMode", Array.ConvertAll(GlobalSettings.ModeNames, Loc.Tr), GlobalSettings.DisplayMode);
+        var resolution = Option("SettingsResolution", GlobalSettings.ResNames, GlobalSettings.Resolution);
+        var hint = WorkspaceUi.Text(GlobalSettings.DisplayHint, 12, WorkspaceUi.Muted);
+        resolution.Disabled = GlobalSettings.UsesDesktopResolution;
+        mode.ItemSelected += index =>
+        {
+            GlobalSettings.DisplayMode = (int)index;
+            resolution.Disabled = GlobalSettings.UsesDesktopResolution;
+            hint.Text = GlobalSettings.DisplayHint;
+            GlobalSettings.ApplyDisplay(panel.GetWindow());
+            GlobalSettings.Save();
+        };
+        resolution.ItemSelected += index =>
+        {
+            GlobalSettings.Resolution = (int)index;
+            GlobalSettings.ApplyDisplay(panel.GetWindow());
+            GlobalSettings.Save();
+        };
+        Row(display, "set.display", mode);
+        Row(display, "set.resolution", resolution);
+        display.AddChild(hint);
+        var fps = Option("SettingsFps", Array.ConvertAll(GlobalSettings.FpsOptions,
+            value => value == 0 ? Loc.Tr("set.fps_unlimited") : Loc.TrF("set.fps_fmt", value)),
+            Math.Max(0, Array.IndexOf(GlobalSettings.FpsOptions, GlobalSettings.FpsCap)));
+        fps.ItemSelected += index =>
+        {
+            Engine.MaxFps = GlobalSettings.FpsCap = GlobalSettings.FpsOptions[index];
+            GlobalSettings.Save();
+        };
+        Row(display, "set.fps", fps);
+        Toggle(display, "set.vsync", GlobalSettings.VSync, enabled =>
+        {
+            GlobalSettings.VSync = enabled;
+            DisplayServer.WindowSetVsyncMode(enabled ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        });
+
+        var general = Section(body, "set.general_section");
+        var language = Option("SettingsLanguage", Loc.PreferenceLabels, Loc.PreferenceIndex);
+        language.ItemSelected += index => languageChanged((int)index);
+        Row(general, "set.lang", language);
+
+        var audio = Section(body, "set.audio_section");
+        Toggle(audio, "set.sound", GlobalSettings.SoundEnabled, enabled => { GlobalSettings.SoundEnabled = enabled; audioChanged(); });
+        Volume(audio, "set.sound_volume", GlobalSettings.SoundVolume, value => { GlobalSettings.SoundVolume = value; audioChanged(); });
+        Toggle(audio, "set.music", GlobalSettings.MusicEnabled, enabled => { GlobalSettings.MusicEnabled = enabled; audioChanged(); });
+        Volume(audio, "set.music_volume", GlobalSettings.MusicVolume, value => { GlobalSettings.MusicVolume = value; audioChanged(); });
+
+        var saves = Section(body, "set.save_section");
+        var slot = Option("SettingsSaveSlot", Array.ConvertAll(new[] { 1, 2, 3, 4, 5 }, GlobalSettings.SaveSlotLabel), GlobalSettings.SaveSlot - 1);
+        slot.ItemSelected += index => { GlobalSettings.SaveSlot = (int)index + 1; GlobalSettings.Save(); };
+        Row(saves, "set.save_slot", slot);
+        var autoSave = Option("SettingsAutoSave", Array.ConvertAll(GlobalSettings.AutoSaveNames, Loc.Tr),
+            GlobalSettings.AutoSaveEnabled ? Math.Max(0, Array.IndexOf(GlobalSettings.AutoSaveValues, GlobalSettings.AutoSaveIntervalMonths)) : 0);
+        autoSave.ItemSelected += index =>
+        {
+            GlobalSettings.AutoSaveIntervalMonths = GlobalSettings.AutoSaveValues[index];
+            GlobalSettings.AutoSaveEnabled = index > 0;
+            GlobalSettings.Save();
+        };
+        Row(saves, "set.autosave", autoSave);
+        var path = new LineEdit { Name = "SettingsSavePath", Text = GlobalSettings.CustomSavePath, PlaceholderText = Loc.Tr("set.save_path_hint") };
+        GameManager.StyleBusinessInput(path);
+        path.TextChanged += text => GlobalSettings.CustomSavePath = text.Trim();
+        path.FocusExited += GlobalSettings.Save;
+        Row(saves, "set.save_path", path);
+        saves.AddChild(WorkspaceUi.Text(Loc.Tr("set.path_hint"), 12, WorkspaceUi.Muted));
+
+        var custom = ModBridge.GetCustomSettings();
+        if (controls != null || custom.Count > 0)
+        {
+            var mods = Section(body, "set.mod_section");
+            if (controls != null)
+            {
+                var sandbox = Option("SettingsSandbox", new[] { Loc.Tr("sandbox.mode_open"), Loc.Tr("sandbox.mode_strict"), Loc.Tr("sandbox.mode_absolute") }, (int)ModSandbox.Mode);
+                sandbox.ItemSelected += index => ModSandbox.Mode = (ModSandbox.SandboxMode)index;
+                Row(mods, "sandbox.mode_label", sandbox);
+            }
+            foreach (var setting in custom)
+            {
+                mods.AddChild(WorkspaceUi.Text(setting.label, 14));
+                try { setting.render.Call(mods, 34f); }
+                catch (Exception ex) { GD.PrintErr($"[ModSetting] {setting.id} render error: {ex.Message}"); }
+            }
+        }
+        if (controls != null)
+        {
+            var keys = Section(body, "desk.controls");
+            foreach (var key in controls) keys.AddChild(WorkspaceUi.Text(key, 13, WorkspaceUi.Muted));
+        }
+
+        var closeButton = WorkspaceUi.ActionButton(Loc.Tr("menu.close"), done, primary: true);
+        panel.AddChild(closeButton);
+        closeButton.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        closeButton.OffsetLeft = -126;
+        closeButton.OffsetRight = -18;
+        closeButton.OffsetTop = -47;
+        closeButton.OffsetBottom = -12;
+        scroll.OffsetBottom = -58;
+        return panel;
+    }
+
+    private static VBoxContainer Section(VBoxContainer body, string key)
+    {
+        var card = WorkspaceUi.Card(body);
+        WorkspaceUi.Heading(card, Loc.Tr(key));
+        return card;
+    }
+
+    private static OptionButton Option(string name, string[] options, int index)
+    {
+        var option = new OptionButton { Name = name, FitToLongestItem = false,
+            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        foreach (var item in options) option.AddItem(item);
+        option.Selected = index;
+        WorkspaceUi.ButtonStyle(option);
+        return option;
+    }
+
+    private static void Row(VBoxContainer card, string key, Control value)
+    {
+        var row = new HBoxContainer { CustomMinimumSize = new(0, 34) };
+        row.AddThemeConstantOverride("separation", 12);
+        var label = WorkspaceUi.Text(Loc.Tr(key), 14);
+        label.CustomMinimumSize = new(132, 0);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(label);
+        value.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddChild(value);
+        card.AddChild(row);
+    }
+
+    private static void Toggle(VBoxContainer card, string key, bool initial, Action<bool> apply)
+    {
+        var toggle = new CheckBox { ButtonPressed = initial, Text = Loc.Tr("set.sound_enable") };
+        Theme.StyleToggle(toggle);
+        toggle.Toggled += enabled => { apply(enabled); GlobalSettings.Save(); };
+        Row(card, key, toggle);
+    }
+
+    private static void Volume(VBoxContainer card, string key, float initial, Action<float> apply)
+    {
+        var group = new HBoxContainer();
+        group.AddThemeConstantOverride("separation", 8);
+        var slider = new HSlider { MinValue = 0, MaxValue = 100, Value = initial,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        var percent = WorkspaceUi.Text($"{initial:0}%", 13, WorkspaceUi.Muted);
+        percent.CustomMinimumSize = new(43, 0);
+        percent.HorizontalAlignment = HorizontalAlignment.Right;
+        percent.VerticalAlignment = VerticalAlignment.Center;
+        slider.ValueChanged += value =>
+        {
+            percent.Text = $"{value:0}%";
+            apply((float)value);
+            GlobalSettings.Save();
+        };
+        group.AddChild(slider);
+        group.AddChild(percent);
+        Row(card, key, group);
+    }
+}

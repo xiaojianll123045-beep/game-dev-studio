@@ -19,9 +19,9 @@ public partial class SprintSystemEx : Node
     // ── Scrum Board 冲突系统 ──
     private static readonly Dictionary<(string, string), string> TaskConflicts = new()
     {
-        [("core_combat", "tech_perf")] = "人手冲突：战斗系统与性能优化需要同一批引擎程序员",
-        [("content_art", "polish_ui")] = "美术资源争抢：新内容和UI打磨共用美术池",
-        [("core_ai", "tech_net")] = "架构冲突：AI系统与网络模块的底层设计矛盾",
+        [("core_combat", "tech_perf")] = "sim.sprint.engine_conflict",
+        [("content_art", "polish_ui")] = "sim.sprint.art_conflict",
+        [("core_ai", "tech_net")] = "sim.sprint.architecture_conflict",
     };
 
     public List<(string, string, string)> GetConflicts(List<string> selectedTasks)
@@ -30,7 +30,7 @@ public partial class SprintSystemEx : Node
         foreach (var kv in TaskConflicts)
         {
             if (selectedTasks.Contains(kv.Key.Item1) && selectedTasks.Contains(kv.Key.Item2))
-                result.Add((kv.Key.Item1, kv.Key.Item2, kv.Value));
+                result.Add((kv.Key.Item1, kv.Key.Item2, Loc.Tr(kv.Value)));
         }
         return result;
     }

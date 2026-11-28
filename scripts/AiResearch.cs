@@ -7,7 +7,8 @@ internal enum AiAttemptResult { Blocked, Failed, Succeeded }
 
 public partial class TechManager
 {
-    internal const int AiDrawPrice = 3_000;
+    internal static int AiDrawPrice => !GameplayInterceptors.Listening(GameplayInterceptors.AiPrice) ? 3000 : (int)GameplayInterceptors.Number(
+        GameplayInterceptors.AiPrice, new(), () => 3000, 0, 1000000000);
     internal const int MaxAiLevel = 5, MaxMastery = 5, AiTokenReward = 12;
     private const int InventoryLimit = 1_000_000_000;
     private int _selectedAssistant;
@@ -44,11 +45,12 @@ public partial class TechManager
         int cost = 3 + difficulty + rank * 2;
         var rooms = _gm.GetNode<RoomManager>("RoomManager");
         float efficiency = _gm.EraResearchSpeedMul * (1f + _gm.Founder.GetResearchSpeedBonus())
-            * (1f + rooms.GetResearchSpeedBonus());
+            * (1f + rooms.GetResearchSpeedBonus() + rooms.FurniturePoints(OfficeEffect.Research) * 0.01f);
         int baseCost = Math.Max(1, (int)Math.Ceiling(cost * (1d - credit) / efficiency));
         // Round the discount up so even the small research card saves one token on costs above one.
         int discount = (baseCost * AiDiscount + 99) / 100;
-        return Math.Max(1, baseCost - discount);
+        return !GameplayInterceptors.Listening(GameplayInterceptors.AiCost) ? Math.Max(1, baseCost - discount) : (int)GameplayInterceptors.Number(
+            GameplayInterceptors.AiCost, new() { ["tech"] = id, ["rank"] = rank, ["assistant"] = AiSelected }, () => Math.Max(1, baseCost - discount), 1, InventoryLimit);
     }
 
     internal int ResearchChance(string id, bool stone)
@@ -56,7 +58,9 @@ public partial class TechManager
         if (id == null || !TechTreeData.AllTech.TryGetValue(id, out var tech) || Mastery(id) >= MaxMastery) return 0;
         if (stone) return 100;
         int specialty = AiSpecialist(tech.PrimarySkill) == AiSelected ? 8 : 0;
-        return Math.Clamp(82 - 4 * Math.Clamp(tech.Level, 0, 8) - 9 * Mastery(id) + 5 * (AiLevel(AiSelected) - 1) + specialty, 20, 95);
+        int BaseChance() => Math.Clamp(82 - 4 * Math.Clamp(tech.Level, 0, 8) - 9 * Mastery(id) + 5 * (AiLevel(AiSelected) - 1) + specialty, 20, 95);
+        return !GameplayInterceptors.Listening(GameplayInterceptors.AiChance) ? BaseChance() : (int)GameplayInterceptors.Number(
+            GameplayInterceptors.AiChance, new() { ["tech"] = id, ["assistant"] = AiSelected }, () => BaseChance(), 0, 100);
     }
 
     private bool EligibleForResearch(string id, bool stone)

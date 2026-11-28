@@ -31,8 +31,20 @@ public partial class UiLifecycleSmoke : Node
 
     private void MoveMouse(Vector2 point)
     {
-        GetViewport().WarpMouse(point);
         GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+    }
+
+    // Re-issue the pointer position after layout/focus changes. A native motion event can
+    // otherwise replace the single synthetic event while the hidden fixture is starting.
+    private async Task HoverResource(TutorialResourceTile tile, Control explanation, Func<Vector2> point)
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            MoveMouse(point());
+            await Frames(1);
+            if (GetViewport().GuiGetHoveredControl() == tile && explanation.Visible && ContainsText(explanation, tile.Explanation)) return;
+        }
+        throw new InvalidOperationException($"{tile.Name} hover failed; actual target {GetViewport().GuiGetHoveredControl()?.GetPath()}");
     }
 
     private void Click(Control control)
@@ -74,6 +86,7 @@ public partial class UiLifecycleSmoke : Node
             for (int language = 0; language <= 1; language++)
             {
                 GlobalSettings.Language = language;
+                GlobalSettings.DisplayMode = 0;
                 GlobalSettings.TutorialCompleted = false;
                 GlobalSettings.CustomSavePath = "";
                 GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
@@ -102,8 +115,7 @@ public partial class UiLifecycleSmoke : Node
                     foreach (var metric in new[]{"cash", "ideas", "fans", "staff", "trust", "best"})
                     {
                         var resource = (TutorialResourceTile)desk.FindChild("Resource_" + metric, true, false);
-                        MoveMouse(Center(resource)); await Frames(5);
-                        Check(explanation.Visible && ContainsText(explanation, resource.Explanation), $"{metric} hover help is missing outside tutorial");
+                        await HoverResource(resource, explanation, () => Center(resource));
                     }
                     Click(desk.GetNode<Button>("StudioTasks")); await Frames(7);
                     var window = game.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
@@ -121,10 +133,9 @@ public partial class UiLifecycleSmoke : Node
                 Check(Button(card, "ContinueSpotlight").Disabled, "Continue should wait until the player sees the explanation");
                 GetWindow().Size = new Vector2I(1024, 576);
                 await Frames(10);
-                var tileOrigin = tile.GetGlobalTransformWithCanvas();
                 foreach (float y in new[]{12f, 39f})
                 {
-                    MoveMouse(tileOrigin * new Vector2(tile.Size.X / 2, y)); await Frames(6);
+                    await HoverResource(tile, explanation, () => tile.GetGlobalTransformWithCanvas() * new Vector2(tile.Size.X / 2, y));
                     Check(GetViewport().GuiGetHoveredControl() == tile && explanation.Visible &&
                         ContainsText(explanation, tile.Explanation) && tile.Explanation.Contains("30 / 100"),
                         "Both the title and value should open the real explanation after resizing");
@@ -135,7 +146,10 @@ public partial class UiLifecycleSmoke : Node
                 Check(ContainsText(game.UiLayer, Loc.Tr("dev.select_genre")), "The highlighted project button did not receive the click");
                 Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartGenres.First().Name())); await Frames(6);
                 Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartThemes.First().Name())); await Frames(6);
-                PressText(game.UiLayer, Loc.Tr("dev.next_step")); await Frames(8);
+                var next = Button(game.UiLayer, "ProjectDirectionNext");
+                Check(ContainsText(card, Loc.Tr("tut.spotlight.direction_ready")), "The guide did not point to the unlocked action");
+                Click(next); await Frames(8);
+                Check(ContainsText(card, Loc.Tr("tut.spotlight.budget")), "The plan did not show the new budget instructions");
                 Click(FindButtonText(game.UiLayer, Loc.Tr("dev.create_assign"))); await Frames(8);
                 var dev = game.GetNode<GameDevManager>("GameDevManager");
                 var project = dev.Projects.Single();

@@ -94,27 +94,22 @@ public partial class SoftwareSmoke : Node
             Check(Panel()==form && input.Text.Contains("Ledger") && genre.Selected==1,"Daily refresh replaced form");
             Press("确认立项"); var p=Current();
             Check(gm.SoftwareProjectOccupied && p.Genre==1 && p.Metrics.Length==4 && p.Allocation.Sum()==100,"Accepted plan");
-            float initial=cash.Money;
-            Check((bool)Call("SoftwareApplyPermit",p,false) && !(bool)Call("SoftwareApplyPermit",p,false) && cash.Money<initial,"Charge license once");
-            int license=p.LicenseDue;
-            Check((bool)Call("SoftwareApplyPermit",p,true),"Submit copyright");
-            Advance(7); Check(p.CopyrightDue==-1 && p.LicenseDue==license && p.Stage==0,"Permit calendar");
+            Check(!(bool)Call("SoftwareSubmit",p) && Studio().Library.Count == 0, "Incomplete project cannot publish");
             string inDev=Save(); float balance=cash.Money;
             GameManager.ValidateSoftware(inDev); Call("SoftwareLoad",inDev); p=Current();
             Check(Save()==inDev && cash.Money==balance,"Restore in-development project without payment");
             bool stageTwo=false,stageThree=false;
             for(int i=0;i<350 && p.Progress<100;i++) {Advance(1); stageTwo|=p.Stage==1; stageThree|=p.Stage==2;}
-            Check(p.Progress==100 && stageTwo && stageThree && p.LicenseDue==-1 && p.Quality>=20,"Complete all three stages and license");
+            Check(p.Progress==100 && stageTwo && stageThree && p.Quality>=20,"Complete all three stages");
             Loc.SetLang(1); Call("ShowSoftwareProduction",p);
             Press("Move to release shelf");
             Check(!gm.SoftwareProjectOccupied && (string)Call("SoftwareStartBlock",new SoftwareProject{Name=p.Name})!="","Shelf releases slot and reserves name");
             Press("Release shelf · "+p.Name);
-            Press("Release setup & preflight");
             float beforeLaunch=cash.Money;
-            Check(!Button("Submit for release").Disabled,"Preflight accepts domestic buyout with license");
-            Press("Submit for release");
+            Check(!Button("Publish now").Disabled,"Completed domestic buyout can publish from the shelf");
+            Press("Publish now");
             var r=Studio().Library.Single();
-            Check(!gm.SoftwareProjectOccupied && r.Users>0 && r.Orders==r.Users+r.Refunds && r.Pending>0 && r.Paid==0 && cash.Money==beforeLaunch-SoftwareMarket.Fee(p,2025),"First-day sales and one platform fee");
+            Check(!gm.SoftwareProjectOccupied && r.Users>0 && r.Orders==r.Users+r.Refunds && r.Pending>0 && r.Paid==0 && cash.Money==beforeLaunch && r.Plan.LaunchDay==Day(),"Immediate sales without a release fee");
             Check(!(bool)Call("SoftwareSubmit",p),"Duplicate launch");
             Side(JsonSerializer.Serialize(new {Jobs=new[]{new {Kind=2,Name="Team update",Origin=r.Plan.Name}}}));
             Check(!(bool)Call("SoftwareMaintain",r,SoftwareUpdate.Stability) && r.MaintenanceDue==0,"Parallel maintenance order reserves this title");
@@ -123,12 +118,12 @@ public partial class SoftwareSmoke : Node
             int bugs=r.Bugs; Advance(7);
             Check(r.Bugs<bugs && r.Updates==1 && r.MaintenanceDue==0,"Stability update completes");
             int untilNext=30-((Day()-1)%30); Advance(untilNext-1);
-            float prePay=cash.Money, income=cash.MonthlyIncome; long receivable=r.Pending;
+            float prePay=cash.Money, income=cash.MonthlyIncome; long receivable=r.Pending, expense=r.Period.Service; float priorExpense=cash.MonthlyExpense;
             long devLifetime=dev.TotalRevenue; long totalSales=dev.MonthlyRevenueLog.Sum(e=>e.revenue);
             string slot="user://software-smoke-"+Guid.NewGuid().ToString("N")+".json";
             Check((bool)Call("SaveGame",slot),"Save mother game before payout");
             Advance(1);
-            Check(cash.Money==prePay+receivable && cash.MonthlyIncome==income+receivable && dev.TotalRevenue==devLifetime+receivable && dev.MonthlyRevenueLog.Sum(e=>e.revenue)==totalSales+receivable && r.Paid>=receivable,"Month-end transfer into cash and reports");
+            Check(cash.Money==prePay+receivable-expense && cash.MonthlyExpense==priorExpense+expense && cash.MonthlyIncome==income+receivable && dev.TotalRevenue==devLifetime+receivable && dev.MonthlyRevenueLog.Sum(e=>e.revenue)==totalSales+receivable && r.Paid>=receivable,"Month-end transfer into cash and reports");
             string first=Save(); float paidBalance=cash.Money; long reported=dev.TotalRevenue;
             Check((bool)Call("LoadGame",slot) && cash.Money==prePay && Studio().Library.Single().Pending==receivable,"Load before payout");
             Advance(1);
@@ -138,21 +133,42 @@ public partial class SoftwareSmoke : Node
             Check(Blocked(bad.ToJsonString()) && Blocked("{}") && Blocked("null") && Blocked("[]"),"Reject corrupt nested saves");
             GameManager.ValidateSoftware(""); Call("SoftwareLoad","");
             Check(!gm.SoftwareProjectOccupied && Studio().Library.Count==0 && cash.Money==paidBalance,"Legacy slot isolation");
-            // Delayed mobile release with ads and purchases. Ineligible routes never charge.
-            var mobile=new SoftwareProject{Name="Pocket tools",Platform=1,Overseas=true,Mode=SoftwareMode.Combined,Deal=SoftwareDeal.Joint,Delay=8,Progress=100,Metrics=new double[]{80,80,80,80}};
-            Check((bool)Call("SoftwareAcceptCompleted",mobile),"Completed team delivery");
-            mobile.Overseas=false; float unchanged=cash.Money;
-            Check(!(bool)Call("SoftwareSubmit",mobile) && cash.Money==unchanged,"Missing permits must block submission");
-            mobile.Overseas=true; mobile.Platform=0; Check(!(bool)Call("SoftwareSubmit",mobile),"Channel blocks ads");
-            mobile.Platform=1; Check((bool)Call("SoftwareSubmit",mobile) && gm.SoftwareProjectOccupied,"Delayed schedule locks slot");
-            int wait=mobile.LaunchDay-Day(); Advance(wait-1); Check(Studio().Library.Count==0,"No early launch");
-            var frozen=Save(); Call("SoftwareLoad",frozen); Advance(1);
-            var live=Studio().Library.Single(); Check(live.AdIncome>0 && live.PurchaseIncome>0 && live.SalesIncome==0 && live.Active>0,"Combined income after review");
+            var occupied = new SoftwareProject { Name = "In development", Progress = 12 };
+            Studio().Current = occupied;
+            var mobile = new SoftwareProject { Name = "Pocket tools", Mode = SoftwareMode.Combined, Deal = SoftwareDeal.Joint,
+                Progress = 100, Metrics = new double[] { 80, 80, 80, 80 } };
+            Side(JsonSerializer.Serialize(new { Shelf = new[] { mobile } }));
+            Loc.SetLang(1);
+            Call("ShowSideSoftwareDesk");
+            Press("Release shelf · Pocket tools");
+            Press("Publish now");
+            var live = Studio().Library.Single();
+            Check(Studio().Current == occupied && live.Plan.LaunchDay == Day(), "Shelf release leaves occupied main slot intact");
+            Check(live.AdIncome > 0 && live.PurchaseIncome > 0 && live.SalesIncome == 0 && live.Active > 0,
+                "Domestic ads and purchases on PC use the normal sales simulation");
             Check((bool)Call("SoftwareMaintain",live,SoftwareUpdate.Content),"Start content update"); Advance(21);
             Check(live.LastUpdate==SoftwareUpdate.Content && live.Rating>SoftwareMarket.Rating(live.Plan),"Content improves reviews and discovery");
-            var ai=new SoftwareProject{Name="AI pilot",Year=2026,Ai=75,Progress=100,Metrics=new double[]{90,90,90,90},Overseas=true};
-            Check((bool)Call("SoftwareAcceptCompleted",ai) && !(bool)Call("SoftwareApplyPermit",ai,true) && !(bool)Call("SoftwareSubmit",ai),"AI restriction and copyright");
-            Call("SoftwareRework",ai); Check(ai.Ai==0 && ai.Progress==0 && ai.Metrics.Sum()==0,"Manual rebuild");
+            var ai = new SoftwareProject { Name = "AI pilot", Year = 2026, Ai = 100, Progress = 100, Defects = 95,
+                Price = 1000000, Mode = SoftwareMode.Buyout };
+            Studio().Current = ai;
+            float priorCash = cash.Money;
+            cash.Money = 0;
+            Check((bool)Call("SoftwareSubmit", ai) && Studio().Current == null && cash.Money == 0 &&
+                Studio().Library.Last().Rating == 0 && Studio().Library.Last().Users == 0,
+                "A fully AI-made buggy title can launch with no cash and can sell zero copies");
+            cash.Money = priorCash;
+
+            var legacy = JsonNode.Parse(JsonSerializer.Serialize(new SoftwareProject { Name = "Legacy queue", Progress = 100, LaunchDay = Day() + 7 }));
+            legacy["CopyrightDue"] = 1000;
+            legacy["LicenseDue"] = 1500;
+            legacy["Delay"] = 7;
+            var legacySave = JsonNode.Parse(Save());
+            legacySave["Current"] = legacy;
+            GameManager.ValidateSoftware(legacySave.ToJsonString());
+            Call("SoftwareLoad", legacySave.ToJsonString());
+            live = Studio().Library.Single(release => release.Plan.Name == "Pocket tools");
+            Check((bool)Call("SoftwareSubmit", Current()) && Studio().Library.Last().Plan.LaunchDay == Day(),
+                "Previously scheduled software can bypass its old launch date");
             // Use the game's actual month-end entry point for the final month and compare the operating report.
             int remainder=30-((Day()-1)%30);
             Advance(remainder-1);
@@ -164,6 +180,73 @@ public partial class SoftwareSmoke : Node
             Check(gm.GameMonth==closingMonth && live.Paid-priorReceipts==settlement && settlement>0,"Mother calendar settled this month");
             Check(dev.MonthlyRevenueLog.Any(e=>e.month==closingMonth && e.gameName==live.Plan.Name && e.revenue==settlement) &&
                 dev.MonthlyProfitLog.Any(e=>e.month==closingMonth && e.revenue>=settlement),"Operating profit and per-title sales agree on the software settlement");
+            // Feed a real v1-shaped record through the load and settlement owners. Historical channel
+            // figures were already net. Reapplying today's commission would underpay this title.
+            var oldDay = Day();
+            var oldSoftware = JsonSerializer.Serialize(new { Version = 1, Library = new [] { new {
+                Plan = new { Name="V1 store", Progress=100, LaunchDay=oldDay-4, Mode=3 }, Audience=900L,
+                Users=10, Orders=12, Refunds=2, SalesIncome=260, Guarantee=100, Paid=140, Rating=50
+            } } });
+            Call("SoftwareLoad",oldSoftware);
+            var migrated = Studio().Library.Single();
+            Check(migrated.Revenue==360 && migrated.Pending==220 && migrated.Gross==0 && migrated.LastTradeDay==oldDay,"V1 receipt and date migration");
+            Advance(30);
+            Check(migrated.Paid==360 && migrated.LastClose.Receipts==220 && migrated.PlatformFees==0,"V1 outstanding receipt settled once at face value");
+
+            Call("SoftwareLoad","");
+            SoftwareRelease Launch(SoftwareMode mode, SoftwareDeal deal = SoftwareDeal.Self)
+            {
+                var plan = new SoftwareProject { Name=mode.ToString(), Mode=mode, Deal=deal, Progress=100, Platform=1,
+                    Features=7, Metrics=new double[]{85,85,85,85}, MonthlyPrice=12 };
+                Studio().Current = plan;
+                Check((bool)Call("SoftwareSubmit", plan), "Real launch " + mode);
+                return Studio().Library.Last();
+            }
+            var freeApp = Launch(SoftwareMode.Free);
+            var adApp = Launch(SoftwareMode.Ads, SoftwareDeal.Sponsored);
+            var iapApp = Launch(SoftwareMode.Purchases);
+            var mixed = Launch(SoftwareMode.Combined,SoftwareDeal.Joint);
+            var box = Launch(SoftwareMode.Buyout);
+            var sub = Launch(SoftwareMode.Subscription);
+            Check(freeApp.Active>0 && freeApp.Revenue==0 && freeApp.ServiceCosts>0 && freeApp.OperatingResult<0,"Free launch earns users, costs real service money");
+            Check(adApp.Guarantee==3000 && adApp.AdIncome>0 && adApp.PurchaseIncome==0 && iapApp.PurchaseIncome>0 && iapApp.AdIncome==0 && mixed.PublisherFees>0,"Channels charge independently on actual trades");
+            Check(box.SalesIncome==box.Orders*box.Plan.Price && box.RefundAmount==box.Refunds*box.Plan.Price && box.PlatformFees>0,"Buyout order, refunds and commission reconcile");
+            Check(sub.Competition>freeApp.Competition && sub.Active==sub.Users && sub.SubscriptionIncome==sub.Users*12,"Competition and subscription signup");
+            var segment = new SoftwareMarket.MarketDay(Day(), Studio().Library);
+            var isolated = new SoftwareMarket.MarketDay(Day(), Array.Empty<SoftwareRelease>());
+            SoftwareRelease Probe(SoftwareMarket.MarketDay market, int price)
+            {
+                var plan = sub.Plan.LaunchPreview(Day()); plan.MonthlyPrice = price;
+                var release = SoftwareMarket.Forecast(plan, 2025, 0);
+                SoftwareMarket.Trade(release, Day(), market, listed:false);
+                return release;
+            }
+            Check(Probe(segment,12).Users < Probe(isolated,12).Users && Probe(segment,120).Users < Probe(segment,12).Users,
+                "Matched launches lose signups to competing products and to higher pricing");
+            long firstCohort=sub.Users;
+            Advance(29);
+            Check(sub.SubscriptionIncome==sub.Users*12 && sub.Active==sub.Users && freeApp.Active<freeApp.Users,"Retention and no early renewal");
+            string renewalSlot="user://software-renewal.json";
+            Check((bool)Call("SaveGame",renewalSlot),"Save before first renewal");
+            Advance(1);
+            long renewed=sub.SubscriptionIncome/12-sub.Users;
+            Check(freeApp.ServicePaid>0 && renewed>0 && renewed<firstCohort && sub.Active==sub.Users-(firstCohort-renewed) && sub.RenewalBuckets.Sum()==sub.Active,"Thirty-day cohort renews and churns exactly once");
+            string afterRenewal=Save();
+            Call("SoftwareAdvanceDay"); Call("SoftwareTrade",sub,new SoftwareMarket.MarketDay(Day(),Studio().Library));
+            Check(afterRenewal==Save(),"Direct duplicate daily and trade callbacks are inert");
+            Check((bool)Call("LoadGame",renewalSlot),"Reload before first renewal"); Advance(1);
+            Check(afterRenewal==Save(),"All six channels, subscriber cohorts and cost carries replay exactly");
+            var corrupt=JsonNode.Parse(afterRenewal); corrupt["Library"][5]["RenewalBuckets"][0]=999999999;
+            Check(Blocked(corrupt.ToJsonString()),"Reject inconsistent subscriber cohorts");
+            Advance(60);
+            sub=Studio().Library.Last();
+            Check(SoftwareMarket.Phase(Day()-sub.Plan.LaunchDay)==3 && sub.LastClose.NewUsers<firstCohort*30 && sub.SeasonalDemand!=1.14,"Older titles reach long-tail demand");
+            Call("SoftwareLoad",""); freeApp=Launch(SoftwareMode.Free);
+            cash.Money=0; Advance(30);
+            long overdue=freeApp.Overdue;
+            Check(overdue>0 && freeApp.ServicePaid==0 && cash.Money==0,"Unfunded service bill stays due");
+            cash.EarnMoney(1_000_000,"game_sales"); Advance(30);
+            Check(freeApp.Overdue==0 && freeApp.ServicePaid>=overdue && freeApp.OperatingResult==-freeApp.ServiceCosts,"Arrears cleared by a later cash payment");
             gm.QueueFree();
             for (int i=0;i<8;i++) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GD.Print($"SOFTWARE PASS ({_checks} checks)"); GetTree().Quit();

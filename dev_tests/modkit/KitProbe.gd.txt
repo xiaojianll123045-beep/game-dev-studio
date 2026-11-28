@@ -1,0 +1,29 @@
+extends Node
+
+var kit
+func OnLoad(_gm, api):
+    kit = api
+    assert(kit.gameplay_hook("exchange.fee", "before", _replace, 0) > 0)
+    assert(kit.gameplay_hook("exchange.fee", "after", _add, 5) > 0)
+    assert(kit.gameplay_hook("exchange.fee", "after", _multiply, 10) > 0)
+    assert(kit.gameplay_hook("month.PayRent", "before", _skip, 0) > 0)
+    assert(kit.gameplay_hook("month.PayRent", "after", _after_month, 0) > 0)
+    assert(kit.gameplay_hook("unknown", "after", _multiply, 0) == 0)
+    var token = kit.gameplay_hook("employee.training_cooldown", "before", _cooldown, 0)
+    assert(token > 0)
+    kit.set_meta("cooldown_token", token)
+    assert(kit.reflect_set_cell("software.Interest", 0, 0, 41))
+
+func _replace(_point, args, _result):
+    return 3 if args.buy else null
+func _add(_point, _args, amount):
+    return amount + 1
+func _multiply(_point, _args, amount):
+    return amount * 2
+func _skip(_point, _args, _result):
+    return false
+func _after_month(_point, _args, ran):
+    kit.set_meta("month_ran", ran)
+
+func _cooldown(_point, args, _result):
+    return 5000 if args.currentMonth == 42 else null

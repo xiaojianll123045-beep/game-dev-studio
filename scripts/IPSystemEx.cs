@@ -64,7 +64,7 @@ public partial class IPSystemEx : Node
             ip.Adaptations.Add(new MediaAdaptation
             {
                 MediaType = type,
-                Title = $"{ip.Name} {type}版",
+                Title = Loc.TrF("sim.ip.adaptation", ip.Name, Loc.Tr("sim.media." + type)),
                 Quality = quality,
                 Revenue = revenue,
                 FanBoost = quality > 75 ? (int)(ip.FanCount * 0.3f) : (int)(ip.FanCount * 0.05f),
@@ -75,7 +75,7 @@ public partial class IPSystemEx : Node
             ip.FanCount += ip.Adaptations.Last().FanBoost;
             _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue, "adaptation", ip.Name);
             ip.LastAdaptationMonth = _gm.GameMonth;
-            _gm.ShowToast("🎬", $"{ip.Name} 改编{type}大获成功！收入¥{revenue:N0}", Colors.Gold);
+            _gm.ShowToast("🎬", Loc.TrF("sim.ip.hit", ip.Name, Loc.Tr("sim.media." + type), revenue), Colors.Gold);
         }
     }
 
@@ -87,14 +87,14 @@ public partial class IPSystemEx : Node
         if (!_communityContent.ContainsKey(ipName))
             _communityContent[ipName] = new List<string>();
 
-        string[] types = { "同人图", "同人文", "MMD", "攻略", "速通视频" };
+        string[] types = { Loc.Tr("sim.ip.fan_art"), Loc.Tr("sim.ip.fan_fiction"), "MMD", Loc.Tr("sim.ip.guide"), Loc.Tr("sim.ip.speedrun") };
         string content = $"{types[new Random().Next(types.Length)]} - {GetRandomTitle()}";
         _communityContent[ipName].Add(content);
     }
 
     private string GetRandomTitle()
     {
-        string[] titles = { "粉丝创作热潮", "社区活动火爆", "角色人气投票", "同人作品展" };
+        string[] titles = { Loc.Tr("sim.ip.creations"), Loc.Tr("sim.ip.event"), Loc.Tr("sim.ip.poll"), Loc.Tr("sim.ip.showcase") };
         return titles[new Random().Next(titles.Length)];
     }
 }

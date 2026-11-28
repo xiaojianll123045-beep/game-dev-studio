@@ -7,6 +7,7 @@ internal static class StudioArcade
 {
     private static readonly string[] BuiltInIds = { "battlecity", "minesweeper", "snake", "tetris" };
     private static CanvasLayer _activeGame;
+    private static bool _minimized;
 
     public static bool IsBuiltIn(string id) => BuiltInIds.Contains(id, StringComparer.OrdinalIgnoreCase);
     public static bool IsPlaying => GodotObject.IsInstanceValid(_activeGame);
@@ -74,11 +75,13 @@ internal static class StudioArcade
         var previousFocus = parent.GetViewport().GuiGetFocusOwner();
         previousFocus?.ReleaseFocus();
         _activeGame = layer;
+        _minimized = false;
         if (studio != null) studio.IsAnyModalOpen = true;
         layer.TreeExited += () =>
         {
             _activeGame = null;
-            if (GodotObject.IsInstanceValid(studio)) studio.IsAnyModalOpen = false;
+            if (GodotObject.IsInstanceValid(studio) && !_minimized) studio.IsAnyModalOpen = false;
+            _minimized = false;
             if (GodotObject.IsInstanceValid(previousFocus) && previousFocus.IsVisibleInTree())
                 previousFocus.CallDeferred(Control.MethodName.GrabFocus);
         };
@@ -89,6 +92,30 @@ internal static class StudioArcade
         layer.AddChild(game);
         game.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         game.TreeExited += () => { if (!layer.IsQueuedForDeletion()) layer.QueueFree(); };
+        game.Set("window_factory", Callable.From(() => new DragPanel { Resizable = false }));
+        game.Connect("frame_ready", Callable.From<DragPanel, Button>((frame, close) =>
+        {
+            frame.AddMinimizeButton(Loc.Tr($"arcade.{id}"), close, shade);
+            bool processes = game.IsProcessing();
+            bool physics = game.IsPhysicsProcessing();
+            bool input = game.IsProcessingInput();
+            bool unhandled = game.IsProcessingUnhandledInput();
+            frame.PresentationChanged += () =>
+            {
+                _minimized = frame.IsMinimized;
+                if (_minimized)
+                {
+                    if (game.HasMethod("_clear_inputs")) game.Call("_clear_inputs");
+                    if (game.HasMethod("_clear_horizontal_input")) game.Call("_clear_horizontal_input");
+                }
+                game.SetProcess(processes && !_minimized);
+                game.SetPhysicsProcess(physics && !_minimized);
+                game.SetProcessInput(input && !_minimized);
+                game.SetProcessUnhandledInput(unhandled && !_minimized);
+                foreach (var timer in game.GetChildren().OfType<Timer>()) timer.Paused = _minimized;
+                if (GodotObject.IsInstanceValid(studio)) studio.IsAnyModalOpen = !_minimized;
+            };
+        }));
         game.Call("start");
     }
 
@@ -101,6 +128,6 @@ internal static class StudioArcade
             if (key.Pressed && !key.Echo) _activeGame.QueueFree();
             viewport.SetInputAsHandled();
         }
-        return true;
+        return !_minimized || input is InputEventKey { Keycode: Key.Escape };
     }
 }

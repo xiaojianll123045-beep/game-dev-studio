@@ -1,0 +1,227 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+// Autoload only in the fixture. Menu/settings/new game keep their production callbacks.
+public partial class LocalizationSmoke : Node
+{
+    private GameManager game;
+    private readonly List<string> faults = new();
+    private bool English => Loc.CurrentLangCode == "en";
+    private const string ProjectName = "Paper Comet";
+    private const string ReleaseName = "Glass Orbit";
+    private static readonly Regex Han = new(@"[\u3400-\u9fff\uf900-\ufaff]");
+    private static readonly Regex RawKey = new(@"^(?:[a-z][a-z0-9_]*\.)+[a-zA-Z0-9_]+$");
+
+    private async Task Frames(int n = 4) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static IEnumerable<T> Visible<T>(Node root) where T : Control => root.FindChildren("*", "", true, false)
+        .OfType<T>().Where(c => c.IsVisibleInTree() && !c.IsQueuedForDeletion());
+    private static string[] Texts(Node root) => Visible<Control>(root).Select(c => c switch {
+        Label label => label.Text, RichTextLabel rich => rich.GetParsedText(), Button button => button.Text, _ => ""
+    }).Where(text => text.Length != 0).ToArray();
+    private static void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+    private static Button ButtonText(Node root, string text) => Visible<Button>(root).FirstOrDefault(b => !b.Disabled && b.Text == text)
+        ?? throw new Exception($"Missing button '{text}' in {root.Name}. Buttons: {string.Join(" | ", Visible<Button>(root).Select(b => b.Text))}");
+    private void Check(bool ok, string message)
+    {
+        if (ok) return;
+        faults.Add(message);
+        GD.Print("L10N FAIL " + message);
+    }
+    private void CheckSurface(string name, Node root, params string[] expected)
+    {
+        var actual = Texts(root);
+        foreach (var text in expected) Check(actual.Contains(text), $"{name} expected [{text}] in [{string.Join(" | ", actual)}]");
+        foreach (var text in actual.Distinct())
+            Check(!(English && Han.IsMatch(text)) && !RawKey.IsMatch(text) && !Regex.IsMatch(text, @"\{\d+[^}]*\}"),
+                $"{name} ({Loc.CurrentLangCode}) untranslated [{text}]");
+    }
+    private void Click(Button button)
+    {
+        var point = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+        foreach (bool down in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point,
+                ButtonIndex = MouseButton.Left, Pressed = down }, true);
+    }
+    private void Escape()
+    {
+        foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = down });
+    }
+    private async Task Snap(string name)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        if (image.IsEmpty() || image.SavePng(ProjectSettings.GlobalizePath("res://" + name + ".png")) != Error.Ok)
+            throw new Exception("Could not capture " + name);
+    }
+    private async Task Language(Node root, int index)
+    {
+        var picker = Visible<OptionButton>(root).Single(b => b.Name == "SettingsLanguage");
+        picker.Select(index);
+        picker.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+        await Frames(15);
+        Check(Loc.PreferenceIndex == index && Loc.CurrentLang == index, "Settings selection lost: " + index);
+    }
+    private async Task About(MenuManager menu, string credit)
+    {
+        Click(ButtonText(menu, Loc.Tr("menu.about")));
+        await Frames(12);
+        var sheet = Visible<DragPanel>(menu).Single(p => p.Name == "AboutSheet");
+        var author = Visible<RichTextLabel>(sheet).SingleOrDefault(l => l.GetParsedText() == credit);
+        var scroll = Visible<ScrollContainer>(sheet).Single();
+        Check(author != null && author.GetGlobalRect().HasArea() && scroll.GetGlobalRect().Encloses(author.GetGlobalRect()) &&
+            GetViewport().GetVisibleRect().Encloses(author.GetGlobalRect()), $"{Loc.CurrentLangCode} About expected visible [{credit}] in [{string.Join(" | ", Texts(sheet))}]");
+        await Snap(Loc.CurrentLangCode + "-about");
+        Click(sheet.GetNode<Button>("WindowClose")); await Frames();
+        Check(!sheet.IsVisibleInTree(), "About did not close");
+        GD.Print($"L10N {Loc.CurrentLangCode} About [{author?.GetParsedText()}] closed={!sheet.IsVisibleInTree()}");
+    }
+    private DragPanel Top() => game.UiLayer.GetChildren().OfType<DragPanel>().Single(game.IsTopManagementPanel);
+    private async Task OpenTab(string key)
+    {
+        Press(ButtonText(game.UiLayer.GetNode("StudioDesk/Navigation"), Loc.Tr("desk.nav_" + key)));
+        await Frames(12);
+    }
+    private async Task Workspaces()
+    {
+        string lang = Loc.CurrentLangCode;
+        Press(Visible<Button>(game.UiLayer).Single(b => b.Name == "DeskLedger")); await Frames(12);
+        var rows = Top().FindChild("CashbookRows", true, false);
+        string service = Loc.TrF("cashbook.detail", English ? "Software service costs" : "软件服务费", ProjectName);
+        Check(Visible<Label>(rows).Any(l => l.Text == service && l.TooltipText == service),
+            $"{lang} cashbook expected [{service}] in [{string.Join(" | ", Texts(rows))}]");
+        GD.Print($"L10N {lang} cashbook [{service}]");
+        Escape(); await Frames();
+        await OpenTab("dev");
+        string progress = Loc.TrF("workui.project.progress", 37);
+        Check(progress.Contains("37"), lang + " workui.project.progress dropped percentage");
+        CheckSurface("development", Top(), ProjectName, progress, Loc.Tr("workui.dev.title"));
+        await Snap(lang + "-development");
+        Escape(); await Frames();
+        await OpenTab("teams");
+        string assignment = Loc.TrF("status.developing_game", ProjectName);
+        Check(assignment.Contains(ProjectName), lang + " status.developing_game dropped name");
+        CheckSurface("teams", Top(), assignment, Loc.Tr("panel.col_members"), Loc.Tr("panel.col_task"));
+        await Snap(lang + "-teams");
+        GD.Print($"L10N {lang} development [{progress}] team [{assignment}]");
+        Escape(); await Frames();
+
+        // Project management -> post-release uses the separate development catalog.
+        var published = new GameProject { Name = "Orchid Station", IsReleased = true, Phase = DevPhase.Released,
+            FinalScore = 86, Sales = 43210, MonthsOnMarket = 3 };
+        Services.GameDevManager.Projects.Add(published);
+        await OpenTab("projects");
+        Press(ButtonText(Top(), Loc.Tr("proj.post_release"))); await Frames(12);
+        string sales = Loc.TrF("development.post.game", published.Name, published.FinalScore, published.Sales, published.BrandPower)
+            + Loc.TrF("development.post.actions", published.PostReleaseCount);
+        Check(sales.Contains(published.Name) && sales.Contains(published.Sales.ToString("N0")), lang + " post-release lost sales units");
+        CheckSurface("post-release", Top(), sales, Loc.Tr("development.post.title"));
+        GD.Print($"L10N {lang} post-release [{sales}]");
+        await Snap(lang + "-post-release");
+        Escape(); await Frames(); Escape(); await Frames();
+        Services.GameDevManager.Projects.Remove(published);
+    }
+    private async Task ReleaseEvent(string id)
+    {
+        var story = game.GetNode<StoryEvents>("StoryEvents");
+        var dev = Services.GameDevManager;
+        // Mark the other production candidates as already seen (save/restore API).
+        // No copied event strings or direct popup construction in this fixture.
+        var source = FileAccess.GetFileAsString("res://scripts/StoryEvents.cs");
+        var candidates = Regex.Matches(source, "_triggeredEvents\\.Contains\\(\"([^\"]+)\"\\)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        if (!candidates.Remove(id)) throw new Exception("Missing release candidate " + id);
+        story.SetTriggeredEvents(candidates);
+        var release = new GameProject { Name = ReleaseName, IsReleased = true, Phase = DevPhase.Released, FinalScore = 83,
+            Sales = 10000, LaunchBugEventTriggered = true };
+        dev.CompletedProjects.Add(release);
+        string title = story.PickReleaseEvent(release, dev);
+        if (!story.GetTriggeredEvents().Contains(id) || string.IsNullOrEmpty(title)) throw new Exception("Failed to isolate " + id);
+        await Frames(15);
+        Press(ButtonText(game.UiLayer.GetNode("StudioDesk/StudioMessages"), "◆  " + title));
+        await Frames(16);
+        var window = game.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+        var answers = Visible<Button>(window).Where(b => b.GetParent() is VBoxContainer).ToArray();
+        string key = "evt." + id + ".";
+        string description = Loc.TrF(key + "desc", ReleaseName, 83);
+        var rendered = Visible<Label>(window).Select(l => l.Text).ToArray();
+        CheckSurface(key, window, Loc.Tr(key + "title"), description);
+        Check(rendered.Any(t => t.Contains(ReleaseName) && (id != "major_review" || t.Contains("83"))), key + "missing project name/score in rendered body");
+        Check(answers.Select(b => b.Text).SequenceEqual(new[] { "optA", "optB", "optC" }.Select(s => Loc.Tr(key + s))),
+            key + "wrong choices: " + string.Join(" | ", answers.Select(b => b.Text)));
+        GD.Print($"L10N {Loc.CurrentLangCode} {id} [{string.Join(" | ", rendered)}] [{string.Join(" | ", answers.Select(b => b.Text))}]");
+        await Snap(Loc.CurrentLangCode + "-" + id);
+        Press(answers[1]); await Frames();
+        Check(!IsInstanceValid(window) && release.Sales == (id == "major_review" ? 10400 : 10200), key + "option B did not resolve the decision");
+        string result = release.DevLog.LastOrDefault() ?? "";
+        Check(result.Length > 0 && result == Loc.Tr($"sim.release.{id}.logB") && !(English && Han.IsMatch(result)) && !RawKey.IsMatch(result),
+            key + "option B log: " + result);
+        dev.CompletedProjects.Remove(release);
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            if (!System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("localization-")) throw new Exception("Profile isolation failed");
+            await Frames(80);
+            var menu = (MenuManager)GetTree().CurrentScene;
+            if (Loc.CurrentLang != 0)
+            {
+                Press(ButtonText(menu, Loc.Tr("menu.settings"))); await Frames(); await Language(menu, 0);
+                menu = (MenuManager)GetTree().CurrentScene;
+            }
+            await About(menu, "开发：王大爷工作室");
+            Press(ButtonText(menu, Loc.Tr("menu.settings")));
+            await Frames(); await Language(menu, 1);
+            menu = (MenuManager)GetTree().CurrentScene;
+            await About(menu, "Developer: Uncle Wang Studio");
+            var play = ButtonText(menu, Loc.Tr("menu.new_game"));
+            Check(!Han.IsMatch(play.Text) && !RawKey.IsMatch(play.Text), "menu English play caption: " + play.Text);
+            await Snap("en-menu");
+            string menuCaption = play.Text;
+            Click(play); await Frames(18);
+            game = (GameManager)GetTree().CurrentScene;
+            var start = ButtonText(game, "▶ " + Loc.Tr("founder.start"));
+            Check(English && !Han.IsMatch(start.Text), "founder did not stay in English");
+            Press(start); await Frames(18);
+            var offer = game.GetNode<Control>("TutorialLayer/TutorialOffer");
+            CheckSurface("tutorial offer", offer, Loc.Tr("tut.offer.title"));
+            await Snap("en-offer");
+            Press((Button)offer.FindChild("DeclineTutorial", true, false)); await Frames();
+            game.Paused = true;
+            var project = new GameProject { Name = ProjectName, Phase = DevPhase.Developing, DevProgress = .37f };
+            Services.GameDevManager.Projects.Add(project);
+            var team = Services.TeamManager.Teams[0];
+            team.CurrentProject = project;
+            team.Task = TeamTask.DevelopGame;
+            GD.Print($"L10N menu [{menuCaption}] founder -> tutorial -> {Loc.CurrentLangCode} desk");
+            Check(Services.ResourceManager.SpendMoney(7, "software_service", ProjectName), "Could not post service charge");
+            foreach (int language in new[] { 1, 0 })
+            {
+                if (language == 0)
+                {
+                    Escape(); await Frames();
+                    Press(ButtonText(game.UiLayer, Loc.Tr("ui.settings"))); await Frames();
+                    await Language(game, 0);
+                    Escape(); await Frames();
+                    if (Visible<Button>(game.UiLayer).Any(b => b.Text == Loc.Tr("proj.resume_btn"))) { Escape(); await Frames(); }
+                    Check(Han.IsMatch(ButtonText(game.UiLayer.GetNode("StudioDesk/Navigation"), Loc.Tr("desk.nav_teams")).Text), "HUD did not switch to Chinese");
+                }
+                await Workspaces();
+                await ReleaseEvent("speedrun");
+                await ReleaseEvent("major_review");
+            }
+        }
+        catch (Exception ex) { Check(false, ex.ToString()); }
+        // The dummy audio mixer runs in real time even at fixed frame rate.
+        GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+        foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+        OS.DelayMsec(250);
+        await Frames(4);
+        GD.Print(faults.Count == 0 ? "L10N PASS" : $"L10N FAILED ({faults.Count})");
+        GetTree().Quit(faults.Count == 0 ? 0 : 1);
+    }
+}

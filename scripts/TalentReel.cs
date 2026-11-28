@@ -113,7 +113,7 @@ public partial class TalentReel : Control
     {
         string path = "res://assets/sounds/" + file;
         var player = new AudioStreamPlayer { Name = nodeName, MaxPolyphony = 1 };
-        if (ResourceLoader.Exists(path)) player.Stream = ResourceLoader.Load<AudioStream>(path);
+        player.Stream = ModAssetOverride.Load<AudioStream>(path);
         owner.AddChild(player);
         return player;
     }

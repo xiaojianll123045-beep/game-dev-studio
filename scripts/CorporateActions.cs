@@ -19,6 +19,8 @@ public class CorporateActions
     {
         _gm = gm;
         _compAI = compAI;
+        // New-game/load binding runs after all issuers have been restored.
+        compAI.RestoreCompanyMarket(gm.GameMonth);
     }
 
     /// <summary>获取某行动的冷却剩余月数</summary>
@@ -79,9 +81,10 @@ public class CorporateActions
 
     internal string BlockReason(ActionType type, AIStudio target)
     {
-        if (!Enum.IsDefined(type) || target == null || target.IsAcquired || _compAI == null || !_compAI.Studios.Contains(target) ||
+        if (!Enum.IsDefined(type) || target == null || !target.IsOperating || _compAI == null || !_compAI.Studios.Contains(target) ||
             (type == ActionType.HostileTakeover && _gm.Endings is { } endings && (endings.HasPendingTakeover || endings.IsRetained(target.Name))))
             return Loc.Tr("corp.unavailable");
+        if (type == ActionType.HostileTakeover && target.MarketStatus == StudioMarketStatus.Suspended) return target.MarketStatusLabel;
         int cooldown = GetCooldownRemaining(type);
         if (cooldown > 0) return Loc.TrF("ui.cd_months", cooldown);
         if (type == ActionType.PriceWar && target.PriceWarReleasesLeft > 0)
@@ -134,7 +137,7 @@ public class CorporateActions
                     // 被识破反噬
                     var devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
                     if (devMgr != null) devMgr.PublisherReputation = Math.Max(0, devMgr.PublisherReputation - 0.1f);
-                    log = Loc.TrF("corp.press_fail", target.Name);
+                    log = Loc.TrF("interface.corp.press_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;
@@ -149,7 +152,7 @@ public class CorporateActions
                 }
                 else
                 {
-                    log = Loc.TrF("corp.sue_fail", target.Name);
+                    log = Loc.TrF("interface.corp.sue_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;
@@ -169,7 +172,7 @@ public class CorporateActions
                 }
                 else
                 {
-                    log = Loc.TrF("corp.takeover_fail", target.Name);
+                    log = Loc.TrF("interface.corp.takeover_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;
@@ -186,7 +189,7 @@ public class CorporateActions
                 {
                     // 失败：我方声誉受损
                     _gm.GetNode<GameDevManager>("GameDevManager").PublisherReputation = Math.Max(0, _gm.GetNode<GameDevManager>("GameDevManager").PublisherReputation - 0.08f);
-                    log = Loc.TrF("corp.pricewar_fail", target.Name);
+                    log = Loc.TrF("interface.corp.pricewar_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;
@@ -203,7 +206,7 @@ public class CorporateActions
                 }
                 else
                 {
-                    log = Loc.TrF("corp.exclusive_fail", target.Name);
+                    log = Loc.TrF("interface.corp.exclusive_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;
@@ -224,7 +227,7 @@ public class CorporateActions
                 {
                     // 败诉：我方赔偿
                     _gm.GetNode<GameDevManager>("GameDevManager").PublisherReputation = Math.Max(0, _gm.GetNode<GameDevManager>("GameDevManager").PublisherReputation - 0.1f);
-                    log = Loc.TrF("corp.ip_fail", target.Name);
+                    log = Loc.TrF("interface.corp.ip_fail", target.Name);
                     color = new Color(0.9f, 0.3f, 0.3f);
                 }
                 break;

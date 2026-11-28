@@ -1,27 +1,17 @@
 # ModBridge API 参考 —— GDScript Mod 开发
 
-你的 GDScript Mod 在 `OnLoad(gm, bridge)` 中接收两个参数：
+[官方玩法 Mod 工具](Gameplay_Mod_Kit.zh.md) · [文档首页](README.md)
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `gm` | `GameManager` (Node3D) | 游戏主管理器节点（菜单时为 null） |
-| `bridge` | `ModBridge` (Node) | **已废弃**，始终为 null。请使用全局单例 `ModBridge` |
+脚本 Mod 在 `OnLoad(game, bridge)` 中收到当前游戏管理器及其桥接对象。可直接通过 `bridge` 注册钩子、读取玩法数据。菜单 DLC 脚本有独立的生命周期。
 
-获取 bridge 的方式（推荐）：
 ```gdscript
-var b = Engine.get_singleton("ModBridge")
+func OnLoad(_game, bridge):
+    bridge.log("Mod 已加载")
 ```
-
-也可以通过节点路径获取（仅游戏运行时有效，菜单时为 null）：
-```gdscript
-var b = get_node("/root/GameManager/ModBridge")
-```
-
-**注意：** `OnLoad` 的 `bridge` 参数始终为 null，请改为使用全局单例 `ModBridge`。
 
 ---
 
-## 全部 Bridge 方法
+## 常用 Bridge 方法
 
 ### 🌐 语言
 | GDScript 调用 | 说明 |
@@ -205,7 +195,7 @@ extends Node
 var b = null
 
 func OnLoad(gm, bridge):
-	b = Engine.get_singleton("ModBridge")
+	b = bridge
 	b.log("Mod 已加载！")
 	b.add_money(500000)
 	b.unlock_tech("3d_v1")
@@ -231,7 +221,7 @@ var _f1 = false
 
 - Godot 4 中没有 `Input.is_key_just_pressed()`。请用 `_process` + `is_key_pressed` + 防抖标志。
 - C# 静态类（`ModAPI`、`TechTreeData`）**无法从 GDScript 访问**。始终使用 `bridge.*`。
-- Mod 文件必须放在 `res://mods/你的Mod名字/` 下，并包含 `mod.json` 清单文件。
+- 将含有 `mod.json` 的 Mod 文件夹放入游戏程序旁的 `mods/`。
 - **调试日志**：游戏中按 F9 查看 Mod 日志。日志会自动保存到 `user://mod_log.txt`，打包后用户可将此文件发给 Mod 作者。
 - **控制台**：按 `~` 或 F12 打开 ModConsole，输入 `help` 查看命令列表。常用命令：
 

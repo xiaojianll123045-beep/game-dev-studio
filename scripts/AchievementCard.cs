@@ -22,8 +22,8 @@ public static class AchievementCard
         {
             Triggered.Add("first_million");
             var best = released.Where(p => p.Sales >= 1_000_000).OrderByDescending(p => p.Sales).First();
-            Show(gm, "🏆 首款百万销量！", $"《{best.Name}》销量突破100万！",
-                $"评分: {best.ReleaseReviewScore:F0}  |  销量: {best.Sales:N0}",
+            Show(gm, Loc.Tr("interface.card.million_title"), Loc.TrF("interface.card.million_body", best.Name),
+                Loc.TrF("interface.card.sales", best.ReleaseReviewScore, best.Sales),
                 best.Genre.Name(), year);
         }
 
@@ -34,8 +34,8 @@ public static class AchievementCard
             if (last5.All(p => p.ReleaseReviewScore >= 85))
             {
                 Triggered.Add("five_high");
-                Show(gm, "🔥 五连高分神话！", "连续5款游戏评分85+！",
-                    $"最高: {last5.Max(p => p.ReleaseReviewScore):F0}  |  平均: {last5.Average(p => p.ReleaseReviewScore):F0}",
+                Show(gm, Loc.Tr("interface.card.streak_title"), Loc.Tr("interface.card.streak_body"),
+                    Loc.TrF("interface.card.streak_stats", last5.Max(p => p.ReleaseReviewScore), last5.Average(p => p.ReleaseReviewScore)),
                     "", year);
             }
         }
@@ -44,8 +44,8 @@ public static class AchievementCard
         if (!Triggered.Contains("decade") && gm.GameMonth >= 120)
         {
             Triggered.Add("decade");
-            Show(gm, "🎂 十年老店！", "公司经营满10年！",
-                $"累计游戏: {released.Count}  |  总粉丝: {gm.GetNode<FanManager>("FanManager")?.TotalFans ?? 0}",
+            Show(gm, Loc.Tr("interface.card.decade_title"), Loc.Tr("interface.card.decade_body"),
+                Loc.TrF("interface.card.decade_stats", released.Count, gm.GetNode<FanManager>("FanManager")?.TotalFans ?? 0),
                 "", year);
         }
 
@@ -56,8 +56,8 @@ public static class AchievementCard
             if (competitor != null && competitor.Studios.Count == 0)
             {
                 Triggered.Add("dominate");
-                Show(gm, "👑 行业霸主！", "所有AI工作室已被击败！",
-                    $"登顶市场！成为唯一的游戏公司",
+                Show(gm, Loc.Tr("interface.card.dominate_title"), Loc.Tr("interface.card.dominate_body"),
+                    Loc.Tr("interface.card.dominate_stats"),
                     "", year);
             }
         }
@@ -67,8 +67,8 @@ public static class AchievementCard
         {
             Triggered.Add("perfect");
             var perfect = released.Where(p => p.ReleaseReviewScore >= 95).OrderByDescending(p => p.ReleaseReviewScore).First();
-            Show(gm, "💎 传世神作！", $"《{perfect.Name}》获得95+评分！",
-                $"评分: {perfect.ReleaseReviewScore:F0}  |  销量: {perfect.Sales:N0}",
+            Show(gm, Loc.Tr("interface.card.perfect_title"), Loc.TrF("interface.card.perfect_body", perfect.Name),
+                Loc.TrF("interface.card.sales", perfect.ReleaseReviewScore, perfect.Sales),
                 perfect.Genre.Name(), year);
         }
 
@@ -76,32 +76,32 @@ public static class AchievementCard
         if (!Triggered.Contains("billionaire") && res.Money >= 100_000_000)
         {
             Triggered.Add("billionaire");
-            Show(gm, "💰 身价过亿！", "公司资金突破1亿！",
-                $"总资产: ¥{res.Money:N0}  |  累计收入: ¥{res.TotalRevenue:N0}",
+            Show(gm, Loc.Tr("interface.card.cash_title"), Loc.Tr("interface.card.cash_body"),
+                Loc.TrF("interface.card.cash_stats", res.Money, res.TotalRevenue),
                 "", year);
         }
     }
 
-    private static readonly string[] Quotes = {
-        "成功不是偶然，是每一个加班的夜晚。",
-        "做游戏，我们是认真的。",
-        "像素之间，皆是热爱。",
-        "不是因为有了希望才坚持，而是坚持了才有希望。",
-        "每一行代码，都在改变世界。",
-        "Game Over? 不，这是新的开始。",
-        "玩家笑了，我们就赢了。",
-        "用创意改变世界，用代码实现梦想。",
+    private static readonly string[] QuoteKeys = {
+        "interface.card.quote.0",
+        "interface.card.quote.1",
+        "interface.card.quote.2",
+        "interface.card.quote.3",
+        "interface.card.quote.4",
+        "interface.card.quote.5",
+        "interface.card.quote.6",
+        "interface.card.quote.7",
     };
 
     private static void Show(GameManager gm, string title, string message, string data, string genre, int year)
     {
         // 卡片内容准备
         var rng = new Random(year + message.Length);
-        string quote = Quotes[rng.Next(Quotes.Length)];
+        string quote = Loc.Tr(QuoteKeys[rng.Next(QuoteKeys.Length)]);
         string cardText = $"{title}\n\n{message}\n\n{data}\n\n“{quote}”\n\nGame Developer Tycoon";
 
         // 弹窗展示（未来可以扩展为保存截图）
-        gm.ShowToast("📸 成就解锁！", cardText, new Color(0.9f, 0.7f, 0.2f));
+        gm.ShowToast(Loc.Tr("ach.unlock_title"), cardText, new Color(0.9f, 0.7f, 0.2f));
 
         // 实际截图保存到 user://screenshots/
         SaveCardImage(title, message, data, quote, year, gm.Founder?.CompanyName ?? "");

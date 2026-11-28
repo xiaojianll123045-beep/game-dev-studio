@@ -95,28 +95,57 @@ public partial class GameManager
     }
     private void ExchangeQuotePage(VBoxContainer page, ExchangeModel x, int id)
     {
-        var co = ExchangeModel.Stocks[id]; var b = x.S.Bars[id]; string sector = BusinessText(ExchangeCatalog.SectorsZh[co.Sector], ExchangeCatalog.SectorsEn[co.Sector]);
-        XLives(page, () =>
+        var co = ExchangeModel.Stocks[id]; var b = x.S.Bars[id];
+        var columns = new BoxContainer(); columns.AddThemeConstantOverride("separation", 16); page.AddChild(columns);
+        var quote = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var order = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        columns.AddChild(quote); columns.AddChild(order);
+        void Fit() => columns.Vertical = page.Size.X < 680;
+        page.Resized += Fit; Fit();
+        XLives(quote, () =>
         {
-            decimal pct = b.Previous > 0 ? (b.Close - b.Previous) * 100m / b.Previous : 0;
-            return $"{sector}   ·   {XStatus(x, id)}   ·   {XPrice(x.Mark(id))}  {pct:+0.00;-0.00;0.00}%\n" +
-                BusinessText($"行情 D{b.Date}    开 {XPrice(b.Open)}    高 {XPrice(b.High)}    低 {XPrice(b.Low)}    成交量 {b.Volume:N0}\n价格区间 {XPrice(b.Lower)}–{XPrice(b.Upper)}    消息影响 {b.NewsBps:+#;-#;0} 基点", $"Bar D{b.Date}    O {XPrice(b.Open)}    H {XPrice(b.High)}    L {XPrice(b.Low)}    Volume {b.Volume:N0}\nPrice band {XPrice(b.Lower)}–{XPrice(b.Upper)}    News {b.NewsBps:+#;-#;0} bp");
+            string status = XStatus(x, id);
+            if (b.Date == 0) return $"{XName(id)} · {status}";
+            var d = x.Consolidated(id, b.Print());
+            decimal pct = (d.Close - b.Previous) * 100m / b.Previous;
+            string sector = BusinessText(ExchangeCatalog.SectorsZh[co.Sector], ExchangeCatalog.SectorsEn[co.Sector]);
+            string extra = x.Day >= x.ExitDay(id) ? BusinessText($" · 清算价 {XPrice(x.Mark(id))}", $" · Settlement {XPrice(x.Mark(id))}") : "";
+            return $"{sector} · {status}{extra}\n" + BusinessText($"D{d.Day} 最新成交 {XPrice(d.Close)}", $"D{d.Day} Last {XPrice(d.Close)}") + $"  {pct:+0.00;-0.00;0.00}%\n" +
+                BusinessText($"开 {XPrice(d.Open)}   高 {XPrice(d.High)}   低 {XPrice(d.Low)}\n成交量 {d.Volume:N0} 股 · 估值参考 {XPrice(b.Close)}\n价格区间 {XPrice(b.Lower)}–{XPrice(b.Upper)}", $"O {XPrice(d.Open)}   H {XPrice(d.High)}   L {XPrice(d.Low)}\nVolume {d.Volume:N0} shares · Mark {XPrice(b.Close)}\nPrice band {XPrice(b.Lower)}–{XPrice(b.Upper)}");
         });
-        ExchangeCandles(page, x, id);
-        XLives(page, () =>
+        XLives(quote, () =>
         {
             var asks = x.Book(id, true); var bids = x.Book(id, false);
+            if (!x.Open || !x.Tradable(id)) return BusinessText("盘口关闭", "Book closed");
+            string spread = bids.Count > 0 && asks.Count > 0 ? XPrice(asks[0].Price - bids[0].Price) : "—";
             string Level(List<ExchangeLevel> side, int i) => i < side.Count ? $"{XPrice(side[i].Price)} × {side[i].Shares:N0}" : "—";
-            return BusinessText("五档盘口     买盘  /  卖盘", "Order book     Bid  /  Ask") + "\n" + string.Join("\n", Enumerable.Range(0, 5).Select(i => $"{i + 1}     {Level(bids, i)}    /    {Level(asks, i)}"));
+            return BusinessText($"买卖价差 {spread} · 五档盘口\n买盘 / 卖盘（价 × 股）", $"Spread {spread} · Order book\nBid / Ask (price × shares)") + "\n" +
+                string.Join("\n", Enumerable.Range(0, 5).Select(i => $"{i + 1}     {Level(bids, i)}    /    {Level(asks, i)}")) + "\n" +
+                BusinessText($"买盘共 {bids.Sum(l => l.Shares):N0} 股 · 卖盘共 {asks.Sum(l => l.Shares):N0} 股", $"Bid depth {bids.Sum(l => l.Shares):N0} · Ask depth {asks.Sum(l => l.Shares):N0}");
         });
-        XLives(page, () => BusinessText($"现货持仓 {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} 股，可卖 {x.Sellable(id)} 股。", $"Spot: {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} shares, {x.Sellable(id)} sellable."));
-        var ticket = ExchangeTicket(page);
-        var receipt = BusinessLabel(page, "", "");
+        XLives(order, () => BusinessText($"现货持仓 {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} 股，可卖 {x.Sellable(id)} 股。", $"Spot: {x.S.Spot.GetValueOrDefault(id)?.Shares ?? 0} shares, {x.Sellable(id)} sellable."));
+        var ticket = ExchangeTicket(order);
+        var preview = BusinessLabel(order, "", ""); preview.Name = "ExchangeTicketPreview";
+        string Estimate(bool buy)
+        {
+            int qty = XQuantity(ticket.Quantity.Text), limit = XLimit(ticket.Limit.Text);
+            var q = x.QuoteSpot(id, buy, qty, limit);
+            string side = buy ? BusinessText("买入", "Buy") : BusinessText("卖出", "Sell");
+            if (q.Error != default) return $"{side} · {XText(q.Error)}";
+            string avg = ExchangeModel.AveragePrice(q.Gross, q.Filled);
+            string rest = q.Resting > 0 ? BusinessText($" · 挂单 {q.Resting} 股", $" · rest {q.Resting}") : qty > q.Filled ? BusinessText($" · 撤余 {qty - q.Filled} 股", $" · cancel {qty - q.Filled}") : "";
+            string money = buy ? BusinessText($"需 ¥{q.Debit:N0}（含冻结 ¥{q.Held:N0}）", $"need ¥{q.Debit:N0} (¥{q.Held:N0} held)") : BusinessText($"净收 ¥{q.Gross - q.Fee:N0}", $"net ¥{q.Gross - q.Fee:N0}");
+            return $"{side} · {q.Filled}/{qty} @ {avg}{rest}\n" + BusinessText($"费用 ¥{q.Fee:N0} · {money}", $"Fee ¥{q.Fee:N0} · {money}");
+        }
+        void Refresh() => preview.Text = BusinessText("下单预估", "Order estimate") + "\n" + Estimate(true) + "\n" + Estimate(false);
+        ticket.Quantity.TextChanged += _ => Refresh(); ticket.Limit.TextChanged += _ => Refresh(); Refresh(); BusinessDaily(Refresh);
+        var receipt = BusinessLabel(order, "", ""); receipt.Name = "ExchangeTicketReceipt";
         receipt.Visible = _exchangeNotice.Zh != null;
         if (receipt.Visible) receipt.Text = XText(_exchangeNotice);
-        BusinessButton(page, "买入", "Buy", () => Submit(true));
-        BusinessButton(page, "卖出", "Sell", () => Submit(false));
-        BusinessLabel(page, "市价单余量自动撤销。限价单余量保留，买单冻结现金，卖单冻结股份。买入后下一交易日可卖。", "Market remainders cancel. Resting limits reserve cash or shares. Purchases become sellable on the next trading day.");
+        BusinessButton(order, "买入", "Buy", () => Submit(true));
+        BusinessButton(order, "卖出", "Sell", () => Submit(false));
+        BusinessLabel(order, "市价余量撤销，限价余量挂单。买入后下一交易日可卖。", "Market remainders cancel. Limit remainders rest. Purchases settle next trading day.");
+        ExchangeCandles(page, x, id);
 
         void Submit(bool buy)
         {
@@ -137,7 +166,9 @@ public partial class GameManager
                 string.Join("\n", x.S.Spot.Select(p => XName(p.Key) + BusinessText($"  {p.Value.Shares} 股，可卖 {x.Sellable(p.Key)}，成本 ¥{p.Value.Cost:N0}", $"  {p.Value.Shares} shares, {x.Sellable(p.Key)} sellable, cost ¥{p.Value.Cost:N0}")));
         });
         BusinessLabel(page, "在途委托", "Open orders");
-        if (x.S.Orders.Count == 0) BusinessLabel(page, "无挂单。", "No resting orders.");
+        var empty = BusinessLabel(page, "无挂单。", "No resting orders.");
+        void UpdateEmpty() => empty.Visible = x.S.Orders.Count == 0;
+        UpdateEmpty(); BusinessDaily(UpdateEmpty);
         foreach (var o in x.S.Orders.ToArray())
         {
             var btn = BusinessButton(page, "撤单", "Cancel", () => XAct(() => x.Cancel(o.Id)));
@@ -146,7 +177,7 @@ public partial class GameManager
                 btn.Disabled = !x.S.Orders.Contains(o);
                 string held = o.Buy ? BusinessText($"冻结 ¥{o.Escrow:N0}", $"¥{o.Escrow:N0} held")
                     : BusinessText($"冻结 {o.Remaining:N0} 股", $"{o.Remaining:N0} shares held");
-                string status = btn.Disabled ? BusinessText("已结束", "Closed")
+                string status = btn.Disabled ? (o.Remaining == 0 ? BusinessText("已全部成交", "Filled") : BusinessText("余量已撤销", "Remainder cancelled"))
                     : BusinessText($"余 {o.Remaining}/{o.Qty}，{held} · 撤单", $"{o.Remaining}/{o.Qty} left, {held} · Cancel");
                 btn.Text = $"#{o.Id}  {XName(o.Issuer)}  {BusinessText(o.Buy ? "买" : "卖", o.Buy ? "Buy" : "Sell")} {XPrice(o.Limit)}  {status}";
             }

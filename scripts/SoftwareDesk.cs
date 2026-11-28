@@ -9,7 +9,7 @@ public partial class GameManager
     private static readonly (string zh,string en)[] SoftwareStages = {("需求设计","Requirements design"),("功能开发","Feature development"),("测试交付","Testing & delivery")};
     private static readonly (string zh,string en)[] SoftwareAxes = {("程序","Programming"),("美术","Art"),("独创性","Originality"),("音频","Audio")};
     private static readonly (string zh,string en)[] SoftwareFeatures = {("导入导出","Import / export"),("数据备份","Data backup"),("报表统计","Reports & statistics")};
-    private static readonly (string zh,string en)[] SoftwareModes = {("免费","Free"),("广告","Ads"),("内购","In-app purchases"),("买断","Buyout"),("广告＋内购","Ads + purchases")};
+    private static readonly (string zh,string en)[] SoftwareModes = {("免费","Free"),("广告","Ads"),("内购","In-app purchases"),("买断","Buyout"),("广告＋内购","Ads + purchases"),("订阅","Subscription")};
     private static readonly (string zh,string en)[] SoftwareUpdates = {("无","None"),("稳定性修复","Stability fixes"),("兼容性优化","Compatibility update"),("内容更新","Content update")};
     private static readonly (string zh,string en)[] SoftwareFocus = {("赶功能","Build features"),("打磨品质","Polish quality"),("稳定性优先","Prioritize stability")};
     private static string SoftwareName((string zh,string en) text) => BusinessText(text.zh,text.en);
@@ -148,9 +148,11 @@ public partial class GameManager
     private static string SoftwareEtaText(int days) => days<0 ? BusinessText("等待可用工时","Waiting for available staff") : BusinessText($"预计剩余 {days} 天",$"{days} days remaining");
     private string SoftwareProgressText(SoftwareProject p)
     {
-        if (p.LaunchDay > 0) return $"{p.Name}  ·  "+BusinessText($"已提交，第 {p.LaunchDay} 天上线。",$"Submitted for launch on day {p.LaunchDay}.");
+        if (p.LaunchDay > 0) return BusinessText($"{p.Name} · 原定第 {p.LaunchDay} 天上线，也可立即发行。",
+            $"{p.Name} · Scheduled for day {p.LaunchDay}. You can publish now.");
         string phase = p.Progress == 100 ? BusinessText("开发完成","Development complete") : SoftwareName(SoftwareStages[p.Stage]);
-        return $"{p.Name}  ·  {phase}  ·  {p.Progress:F1}%\n"+BusinessText($"基础品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个",$"Base quality {p.Quality:F1} · {p.Bugs} defects") + " · " + SoftwareEtaText(SoftwareDaysLeft(p));
+        double displayedProgress = p.Progress >= 100 ? 100 : Math.Min(p.Progress, 99.9);
+        return $"{p.Name}  ·  {phase}  ·  {displayedProgress:F1}%\n"+BusinessText($"基础品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个",$"Base quality {p.Quality:F1} · {p.Bugs} defects") + " · " + SoftwareEtaText(SoftwareDaysLeft(p));
     }
     private void ShowSoftwareProduction(SoftwareProject p)
     {
@@ -160,7 +162,14 @@ public partial class GameManager
         if (p.LaunchDay>0)
         {
             void Review() => status.Text = _software.Current==p ? SoftwareProgressText(p) : BusinessText($"《{p.Name}》已上线。",$"{p.Name} is live.");
-            Review(); BusinessDaily(Review);
+            var publish = BusinessButton(page, "发行设置", "Release settings", () => ShowSoftwareLaunch(p));
+            void RefreshScheduledRelease()
+            {
+                Review();
+                publish.Disabled = !SoftwareCanConfigureRelease(p);
+            }
+            RefreshScheduledRelease();
+            BusinessDaily(RefreshScheduledRelease);
             BusinessButton(page,"查看作品库","View catalog",ShowSoftwareLibrary);
         }
         else
@@ -172,18 +181,13 @@ public partial class GameManager
             SoftwarePick(page,"开发策略","Development focus",SoftwareFocus,p.Focus,i=>{p.Focus=i; update();});
             BusinessLabel(page,"赶功能最快。打磨品质和稳定性优先可在测试和完工后继续修复缺陷。","Feature development is fastest. Quality and stability work can fix defects during testing and after completion.");
             var shelf=BusinessButton(page,"移至待发行货架","Move to release shelf",()=>{if (p==_software.Current && p.Progress==100 && p.LaunchDay==0) StageBusinessSoftware(p);});
-            var copyright=BusinessButton(page,"申请软著","Register copyright",()=>{SoftwareApplyPermit(p,true); update();});
-            var license=BusinessButton(page,"申请版号","Apply for publishing license",()=>{SoftwareApplyPermit(p,false); update();});
-            if (p.Ai>0) BusinessButton(page,"无 AI 返工（重置开发与资质）","Rebuild without AI (resets progress and permits)",()=>{SoftwareRework(p); ShowSoftwareProduction(p);});
-            BusinessButton(page,"发行配置与预检","Release setup & preflight",()=>ShowSoftwareLaunch(p));
-            string Permit(int due) => due<0 ? BusinessText("已批准","Approved") : due>0 ? BusinessText($"第 {due} 天核准",$"Due day {due}") : BusinessText("可申请","Available");
+            if (p.Ai > 0)
+                BusinessButton(page, "无 AI 返工（重置开发进度）", "Rebuild without AI (resets progress)", () => { SoftwareRework(p); ShowSoftwareProduction(p); });
+            BusinessButton(page, "发行设置", "Release settings", () => ShowSoftwareLaunch(p));
             update=()=>{
                 shelf.Visible=p.Progress==100;
                 status.Text=SoftwareProgressText(p); progress.Value=p.Progress;
                 metrics.Text=string.Join("  ·  ",Enumerable.Range(0,4).Select(i=>$"{SoftwareName(SoftwareAxes[i])} {p.Metrics[i]:F0}"));
-                copyright.Text=BusinessText("软著登记 · 免费","Copyright registration · Free")+"  ·  "+(p.Ai>0 ? BusinessText("AI 项目不适用","Unavailable for AI projects") : Permit(p.CopyrightDue));
-                license.Text=BusinessText("版号申请","Publishing license")+$"  ·  ¥{SoftwareLicenseFee:N0}  ·  "+Permit(p.LicenseDue);
-                copyright.Disabled=p.CopyrightDue!=0 || p.Ai>0; license.Disabled=p.LicenseDue!=0 || _res.Money<SoftwareLicenseFee;
             };
             update(); BusinessDaily(update);
         }

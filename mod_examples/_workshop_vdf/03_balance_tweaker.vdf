@@ -4,7 +4,7 @@
 	"contentfolder" "E:\编程\Ai\游戏开发商\mod_examples\03_balance_tweaker"
 	"previewfile" "E:\编程\Ai\游戏开发商\mod_examples\_workshop_thumbs\03_balance_tweaker.png"
 	"visibility" "0"
-	"title" "⚖️ Balance Tweaker"
-	"description" "A data-only mod that adjusts game balance. No scripts needed — just override balance values."
-	"changenote" "Initial upload - Example mod for Game Developer Tycoon"
+	"title" "⚖️ 平衡调整器 / Balance Tweaker"
+	"description" "纯数据 Mod，调整游戏平衡。无需脚本——只需覆盖数值即可。 A data-only mod that adjusts game balance. No scripts needed — just override balance values."
+	"changenote" "首次发布游戏示例 Mod。 Initial release of this example mod."
 }

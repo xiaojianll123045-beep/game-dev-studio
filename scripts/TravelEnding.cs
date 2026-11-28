@@ -42,7 +42,7 @@ public partial class TravelEnding : CanvasLayer
         return true;
     }
 
-    private static Texture2D Texture(string path) => ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+    private static Texture2D Texture(string path) => ModAssetOverride.Load<Texture2D>(path);
 
     public override void _Ready()
     {
@@ -69,7 +69,7 @@ public partial class TravelEnding : CanvasLayer
         skip.OffsetLeft = -110; skip.OffsetRight = -16; skip.OffsetTop = 10; skip.OffsetBottom = 50;
         skip.GrabFocus();
 
-        _score = new AudioStreamPlayer { Name = "FilmScore", Stream = GD.Load<AudioStream>(RecordCollection.PathFor(RecordCollection.LastCollected.Length == 0 ? "casa_bossa_nova" : RecordCollection.LastCollected)) };
+        _score = new AudioStreamPlayer { Name = "FilmScore", Stream = ModAssetOverride.Load<AudioStream>(RecordCollection.PathFor(RecordCollection.LastCollected.Length == 0 ? "casa_bossa_nova" : RecordCollection.LastCollected)) };
         AddChild(_score);
         UpdateShot();
         UpdateScore();

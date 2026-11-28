@@ -11,7 +11,12 @@ public partial class IPUniverse
 {
     public string Id { get; set; }                // 唯一标识
     public string Name { get; set; }               // 系列名
-    public string WorldDescription { get; set; }   // 世界观描述（自动融合生成）
+    private string _customWorldDescription;
+    public string WorldDescription
+    {
+        get => _customWorldDescription ?? GenerateWorldDesc(Genres, Themes);
+        set => _customWorldDescription = value;
+    }
     public int FanCount { get; set; } = 100;       // IP 独立粉丝
     public int HeatLevel { get; set; } = 1;        // 热度等级 1~10
     public float HeatProgress { get; set; }        // 热度进度 0~1 升级
@@ -40,39 +45,45 @@ public partial class IPUniverse
     {
         Id = id;
         Name = name;
-        WorldDescription = GenerateWorldDesc(new HashSet<string>(), new HashSet<string>());
     }
 
     // ═══════════════════ 世界观融合 ═══════════════════
 
     private static readonly Dictionary<string, string[]> WorldTemplates = new()
     {
-        ["Fantasy"] = new[] { "剑与魔法的传奇大陆", "被古老魔法笼罩的神秘世界", "龙与骑士的史诗家园" },
-        ["SciFi"] = new[] { "银河系的星际联邦", "赛博朋克风格的未来都市", "人类殖民的边疆星域" },
-        ["Modern"] = new[] { "与现代社会无异的日常世界", "隐藏着超凡力量的平凡都市", "科技与人性交织的现代舞台" },
-        ["Historical"] = new[] { "被历史尘埃掩埋的古代王国", "文艺复兴时期的繁荣城邦", "战争与和平交织的年代" },
-        ["PostApoc"] = new[] { "文明崩溃后的荒芜废土", "末日幸存者重建的家园", "辐射笼罩下的最后堡垒" },
-        ["Horror"] = new[] { "被黑暗笼罩的诅咒之地", "不可名状之物栖息的深渊", "绝望与恐惧交织的噩梦" },
-        ["Comedy"] = new[] { "充满欢笑与意外的滑稽世界", "荒诞离奇的幽默宇宙", "轻松愉快的幻想乡" },
-        ["Romance"] = new[] { "情感交织的温柔世界", "爱与羁绊编织的故事舞台", "心动与泪水的物语" },
-        ["War"] = new[] { "硝烟弥漫的战火大地", "英雄与战略的钢铁舞台", "永无止境的战场" },
-        ["Mystery"] = new[] { "充满谜团的迷雾之城", "真相隐藏在每一个角落", "逻辑与直觉交锋的舞台" },
+        ["Fantasy"] = new[] { "sim.world.Fantasy.1", "sim.world.Fantasy.2", "sim.world.Fantasy.3" },
+        ["SciFi"] = new[] { "sim.world.SciFi.1", "sim.world.SciFi.2", "sim.world.SciFi.3" },
+        ["Modern"] = new[] { "sim.world.Modern.1", "sim.world.Modern.2", "sim.world.Modern.3" },
+        ["Historical"] = new[] { "sim.world.Historical.1", "sim.world.Historical.2", "sim.world.Historical.3" },
+        ["PostApoc"] = new[] { "sim.world.PostApoc.1", "sim.world.PostApoc.2", "sim.world.PostApoc.3" },
+        ["Horror"] = new[] { "sim.world.Horror.1", "sim.world.Horror.2", "sim.world.Horror.3" },
+        ["Comedy"] = new[] { "sim.world.Comedy.1", "sim.world.Comedy.2", "sim.world.Comedy.3" },
+        ["Romance"] = new[] { "sim.world.Romance.1", "sim.world.Romance.2", "sim.world.Romance.3" },
+        ["War"] = new[] { "sim.world.War.1", "sim.world.War.2", "sim.world.War.3" },
+        ["Mystery"] = new[] { "sim.world.Mystery.1", "sim.world.Mystery.2", "sim.world.Mystery.3" },
     };
+
+    private static string DisplayTag(string group, string id)
+    {
+        string key = $"{group}.{id}";
+        return Loc.HasKey(key) ? Loc.Tr(key) : id;
+    }
 
     public string GenerateWorldDesc(HashSet<string> genres, HashSet<string> themes)
     {
-        if (themes.Count == 0) return "未知世界";
+        if (themes.Count == 0) return Loc.Tr("sim.world.unknown");
         var primary = themes.First();
-        var secondary = themes.Skip(1).FirstOrDefault();
-        var genreStr = genres.Count > 0 ? $"[{string.Join("/", genres)}]" : "";
 
+        string description;
         if (WorldTemplates.TryGetValue(primary, out var templates))
         {
             var rng = new Random(GameTitles.Count + 1);
-            string baseDesc = templates[rng.Next(templates.Length)];
-            return string.IsNullOrEmpty(genreStr) ? baseDesc : $"{baseDesc} ({genreStr})";
+            description = Loc.Tr(templates[rng.Next(templates.Length)]);
         }
-        return $"{primary}风格的世界 ({genreStr})";
+        else description = Loc.TrF("sim.world.themed", DisplayTag("theme", primary));
+
+        if (genres.Count == 0) return description;
+        return $"{description} ([{string.Join("/", genres.Select(genre => DisplayTag("genre", genre)))}])";
     }
 
     // ═══════════════════ 核心逻辑 ═══════════════════
@@ -91,7 +102,7 @@ public partial class IPUniverse
         if (score > BestScore) BestScore = score;
 
         // 世界观融合
-        WorldDescription = GenerateWorldDesc(Genres, Themes);
+        _customWorldDescription = null;
 
         // 饥饿清零
         HungerYears = 0;
@@ -164,10 +175,10 @@ public partial class IPUniverse
     /// <summary>热度等级名称</summary>
     public string HeatLabel => HeatLevel switch
     {
-        1 => "冷淡", 2 => "微温", 3 => "温和", 4 => "热门",
-        5 => "火爆", 6 => "炽热", 7 => "传说", 8 => "神话",
-        9 => "不朽", 10 => "永恒",
-        _ => "未知"
+        1 => Loc.Tr("sim.heat.cold"), 2 => Loc.Tr("sim.heat.lukewarm"), 3 => Loc.Tr("sim.heat.warm"), 4 => Loc.Tr("sim.heat.popular"),
+        5 => Loc.Tr("sim.heat.red_hot"), 6 => Loc.Tr("sim.heat.blazing"), 7 => Loc.Tr("sim.heat.legendary"), 8 => Loc.Tr("sim.heat.mythic"),
+        9 => Loc.Tr("sim.heat.immortal"), 10 => Loc.Tr("sim.heat.eternal"),
+        _ => Loc.Tr("mod_risk.unknown")
     };
 
     /// <summary>首月销量加成系数</summary>

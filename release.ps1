@@ -26,6 +26,14 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
     }
 }
 
+function Copy-ModKitDocs([string]$SourceRoot, [string]$ContentRoot) {
+    Copy-Item -LiteralPath (Join-Path $SourceRoot 'mod_docs') -Destination $ContentRoot -Recurse
+    $examples = New-Item -ItemType Directory -Path (Join-Path $ContentRoot 'mod_docs/examples') -Force
+    foreach ($name in '04_gameplay_toolkit', '05_total_conversion', '06_studio_content') {
+        Copy-Item -LiteralPath (Join-Path $SourceRoot "mod_examples/$name") -Destination $examples.FullName -Recurse
+    }
+}
+
 function Find-Godot {
     $command = Get-Command 'godot-mono.exe' -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
@@ -118,13 +126,15 @@ try {
         if (-not $version.Success) { throw 'Set a numeric config/version in project.godot before releasing.' }
         & (Join-Path $PSScriptRoot 'set_version.ps1') -ver $version.Groups[1].Value -cfg (Join-Path $source 'export_presets.cfg')
 
+        # Package authored sample files before the editor generates import metadata.
+        Copy-ModKitDocs $source $content
+
         # The editor imports against the Debug assembly. Export publishes its own Release assembly.
         Invoke-Checked dotnet @('build', (Join-Path $source 'GameTycoon.csproj'), '--configuration', 'Debug')
         Invoke-Checked $GodotPath @('--headless', '--path', $source, '--editor', '--import')
         Invoke-Checked $GodotPath @('--headless', '--path', $source, '--export-release', 'Windows Desktop', (Join-Path $content 'GameTycoon.exe'))
 
         Copy-Item -LiteralPath (Join-Path $source 'SteamLibs\steam_api64.dll'), (Join-Path $source 'MUSIC-NOTICES.txt') -Destination $content
-        Copy-Item -LiteralPath (Join-Path $source 'mod_docs') -Destination $content -Recurse
         foreach ($file in @('GameTycoon.exe', 'GameTycoon.pck', 'data_GameTycoon_windows_x86_64\GameTycoon.dll')) {
             if (-not (Test-Path -LiteralPath (Join-Path $content $file) -PathType Leaf)) {
                 throw "The export is missing $file."

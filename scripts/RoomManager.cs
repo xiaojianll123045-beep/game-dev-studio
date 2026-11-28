@@ -46,7 +46,8 @@ public partial class RoomManager : Node
         _house = new StudioRoom();
         _building.AddChild(_house);
         _house.Position = Vector3.Zero;
-        _house.Setup(tier);
+        _house.Setup(tier, _empMgr.Employees.Count);
+        RebuildFurniture();
         SpawnEmployees();
         UpdateTotalRent();
         _gm.AdjustCameraToHouse(HouseData.Data[tier].Size);
@@ -97,7 +98,7 @@ public partial class RoomManager : Node
 
     public void PayMonthlyRent()
     {
-        _res.SpendMoney(TotalMonthlyRent, "rent");
+        _gm.BillStudioRent(TotalMonthlyRent);
     }
 
     public float GetBonusForSkill(SkillType skillType)
@@ -112,6 +113,13 @@ public partial class RoomManager : Node
 
     public float GetResearchSpeedBonus()
     {
+        if (!GameplayInterceptors.Listening("office.research_bonus")) return BaseGetResearchSpeedBonus();
+        return (float)GameplayInterceptors.Number("office.research_bonus", new() {  },
+            () => BaseGetResearchSpeedBonus(), 0, 100);
+    }
+
+    private float BaseGetResearchSpeedBonus()
+    {
         return PurchasedBonusRooms.Contains(BonusRoom.ServerRoom) ? 0.1f : 0;
     }
 
@@ -121,6 +129,13 @@ public partial class RoomManager : Node
     }
 
     public float GetFatigueRecoveryBonus()
+    {
+        if (!GameplayInterceptors.Listening("office.recovery_bonus")) return BaseGetFatigueRecoveryBonus();
+        return (float)GameplayInterceptors.Number("office.recovery_bonus", new() {  },
+            () => BaseGetFatigueRecoveryBonus(), 0, 100);
+    }
+
+    private float BaseGetFatigueRecoveryBonus()
     {
         return PurchasedBonusRooms.Contains(BonusRoom.Lounge) ? 0.2f : 0;
     }
@@ -135,7 +150,10 @@ public partial class RoomManager : Node
         foreach (var c in _building.GetChildren()) c.QueueFree();
         _house = new StudioRoom();
         _building.AddChild(_house);
-        _house.Setup(tier);
+        _house.Setup(tier, _empMgr.Employees.Count);
+        RebuildFurniture();
+        UpdateTotalRent();
+        _gm.AdjustCameraToHouse(HouseData.Data[tier].Size);
         RefreshEmployees();
     }
 
@@ -151,6 +169,7 @@ public partial class RoomManager : Node
             ch.QueueFree();
         _characters.Clear();
 
+        _house.UpdateStaffDesks(_empMgr.Employees.Count);
         var positions = _house.WorkstationPositions;
         var rotations = _house.WorkstationRotationY;
         var employees = _empMgr.Employees;

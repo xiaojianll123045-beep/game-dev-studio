@@ -37,7 +37,7 @@ public partial class EmployeeSystemEx : Node
         {
             emp.DreamFulfilled = true;
             emp.Satisfaction = Mathf.Min(100, emp.Satisfaction + 25);
-            emp.RecordMemory($"梦想实现！{GetDreamName(emp.Dream)}");
+            emp.RecordMemory(Loc.TrF("sim.dream.fulfilled", GetDreamName(emp.Dream)));
         }
 
         if (emp.DreamUrgency > 80 && !fulfilled)
@@ -46,12 +46,12 @@ public partial class EmployeeSystemEx : Node
 
     private string GetDreamName(EmployeeDream d) => d switch
     {
-        EmployeeDream.MakeMasterpiece => "做出一款传世神作",
-        EmployeeDream.StartOwnStudio => "自己开工作室",
-        EmployeeDream.BuyHome => "买房安家",
-        EmployeeDream.LearnMastery => "精通一门技能",
-        EmployeeDream.MentorNextGen => "培养出优秀后辈",
-        _ => "实现梦想"
+        EmployeeDream.MakeMasterpiece => Loc.Tr("sim.dream.masterpiece"),
+        EmployeeDream.StartOwnStudio => Loc.Tr("sim.dream.studio"),
+        EmployeeDream.BuyHome => Loc.Tr("sim.dream.home"),
+        EmployeeDream.LearnMastery => Loc.Tr("sim.dream.mastery"),
+        EmployeeDream.MentorNextGen => Loc.Tr("sim.dream.mentor"),
+        _ => Loc.Tr("sim.dream.fallback")
     };
 
     // ── 心理健康系统 ──
@@ -107,7 +107,7 @@ public partial class EmployeeSystemEx : Node
             {
                 ProposerId = emp.Id,
                 Title = $"{GetRandomProposalName()}",
-                Description = $"{emp.Name}的创意提案",
+                Description = Loc.TrF("sim.proposal.by", emp.Name),
                 EstimatedMonths = 1 + new Random().Next(3),
                 ScoreImpact = 5 + new Random().Next(20),
                 RiskLevel = (float)new Random().NextDouble() * 0.5f,
@@ -119,7 +119,7 @@ public partial class EmployeeSystemEx : Node
 
     private string GetRandomProposalName()
     {
-        string[] names = { "重写渲染管线", "美术资源翻新", "物理引擎升级", "UI大改版", "音效系统重构", "网络协议优化" };
+        string[] names = { Loc.Tr("sim.proposal.renderer"), Loc.Tr("sim.proposal.art"), Loc.Tr("sim.proposal.physics"), Loc.Tr("sim.proposal.ui"), Loc.Tr("sim.proposal.audio"), Loc.Tr("sim.proposal.network") };
         return names[new Random().Next(names.Length)];
     }
 }

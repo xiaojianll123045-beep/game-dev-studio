@@ -76,7 +76,7 @@ public partial class FounderLegacy : Node
     private void ApplyHeir(HeirType heir)
     {
         CurrentHeir = heir;
-        Milestones.Add($"[年{_gm.GameYear}] 传承{SuccessionCount}: {heir}");
+        Milestones.Add(Loc.TrF("interface.founder.succession", _gm.GameYear, SuccessionCount, Loc.Tr($"legacy.heir_{heir}")));
         switch (heir)
         {
             case HeirType.ProductVisionary:

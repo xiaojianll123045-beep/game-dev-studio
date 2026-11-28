@@ -14,17 +14,12 @@ public partial class EmployeeManager : Node
     private int _nextId = 2; // Id 1 is reserved for the founder, including after loading a save.
 
     // 随机名字池 — 从locale读取，支持多语言
-    private static string[] GetFirstNames() {
-        var raw = Loc.Tr("person.firstnames");
-        if (raw.Contains(',') || raw.Contains('،'))
-            return Loc.SplitLocaleList(raw);
-        return raw.ToCharArray().Select(c => c.ToString()).ToArray();
-    }
-    private static string[] GetLastNames() {
-        var raw = Loc.Tr("person.lastnames");
-        if (raw.Contains(',') || raw.Contains('،'))
-            return Loc.SplitLocaleList(raw);
-        return raw.ToCharArray().Select(c => c.ToString()).ToArray();
+    private static string[] RecruitNames(string key)
+    {
+        string raw = Loc.Tr(key);
+        var builtIn = raw.Contains(',') || raw.Contains('،') ? Loc.SplitLocaleList(raw) : raw.Select(c => c.ToString()).ToArray();
+        var extra = NameDB.GetNames(key + "." + Loc.CurrentLangCode);
+        return extra.Length == 0 ? builtIn : builtIn.Concat(extra).Distinct().ToArray();
     }
     private static readonly SkillType[] SkillTypes = {
         SkillType.Program, SkillType.Art, SkillType.Audio, SkillType.Network, SkillType.AI
@@ -78,7 +73,9 @@ public partial class EmployeeManager : Node
     {
         float[] defaults = { 5000, 20000, 80000, 300000, 800000 };
         int idx = Mathf.Min(level, defaults.Length - 1);
-        return BalanceModDB.Get($"hire.cost.level{idx}", defaults[idx]);
+        float baseCost = BalanceModDB.Get($"hire.cost.level{idx}", defaults[idx]);
+        return !GameplayInterceptors.Listening(GameplayInterceptors.Hire) ? baseCost : (float)GameplayInterceptors.Number(
+            GameplayInterceptors.Hire, new() { ["level"] = level }, () => baseCost, 0, 1000000000);
     }
 
     public override void _Ready()
@@ -150,8 +147,8 @@ public partial class EmployeeManager : Node
     private Employee GenerateRecruit(int? drawLevel, int? proposedId)
     {
         using var rng = new RandomNumberGenerator();
-        var fns = GetFirstNames(); var lns = GetLastNames();
-        bool spacedName = Loc.CurrentLang == 10 || (drawLevel.HasValue && Loc.CurrentLang == 1);
+        var fns = RecruitNames("person.firstnames"); var lns = RecruitNames("person.lastnames");
+        bool spacedName = Loc.CurrentLang == 1;
         var emp = CreateEmployee(fns[rng.RandiRange(0, fns.Length - 1)] +
                                   (spacedName ? " " : "") +
                                   lns[rng.RandiRange(0, lns.Length - 1)], drawLevel ?? 0, proposedId);
@@ -195,7 +192,9 @@ public partial class EmployeeManager : Node
         if (rng.RandiRange(0, 99) < 80)
         {
             var traits = System.Enum.GetValues<EmployeeTrait>().Where(t => t != EmployeeTrait.None).ToArray();
-            emp.Trait = traits[rng.RandiRange(0, traits.Length - 1)];
+            int slot = rng.RandiRange(0, traits.Length + TraitModDB.Count - 1);
+            if (slot < traits.Length) emp.Trait = traits[slot];
+            else emp.CustomTraitId = TraitModDB.IdAt(slot - traits.Length);
         }
 
         return emp;
@@ -341,6 +340,7 @@ public partial class EmployeeManager : Node
         if (playerDismissal && emp.Id == 1) Services.AchievementManager?.TrackFiredCEO();
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
         ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeLeave);
+        _gm.CheckEmptyOfficeEnding();
     }
 
     /// <summary>
@@ -351,33 +351,37 @@ public partial class EmployeeManager : Node
         float total = 0;
         foreach (var e in Employees)
             total += e.Salary;
-        if (GetParent<GameManager>().Endings is { } endings) endings.PayPayroll(total);
-        else _res.SpendMoney(total, "salary");
+        GetParent<GameManager>().BillStudioWages(total);
     }
+
+    internal int LastWorkMonth { get; set; } = -1;
 
     /// <summary>
     /// 每月工时结算：给所有被分配到任务的员工加EXP
     /// </summary>
     public void MonthlyExpSettle(List<Team> activeTeams, TeamManager teamMgr)
     {
+        if (LastWorkMonth == _gm.GameMonth) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeMonthlyExpSettle);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMonthlyExpSettle)) return;
+        LastWorkMonth = _gm.GameMonth;
+        // Each payroll employee has one work or recovery entry, even for overlapping team rosters.
+        var unassigned = Employees.ToHashSet();
+        float fatigueBase = BalanceModDB.Get("fatigue.monthly_gain", 3f);
         foreach (var team in activeTeams)
         {
             if (team.Task == TeamTask.None) continue;
 
             foreach (var emp in team.Members)
             {
+                if (!unassigned.Remove(emp)) continue;
                 emp.MonthsEmployed++;
 
-                // 培训休假员工不增加疲劳
-                if (emp.TrainingLeaveMonths > 0) continue;
+                if (emp.TrainingLeaveMonths > 0 || emp.OnVacation) continue;
 
                 // 疲劳增长（受特质影响，Mod 可通过 BalanceModDB 覆盖基础值）
-                float fatigueBase = BalanceModDB.Get("fatigue.monthly_gain", 3f);
-                emp.Fatigue = Mathf.Min(100, emp.Fatigue + fatigueBase * emp.GetTraitFatigueMod());
-                if (emp.IsCaptain)
-                    emp.Fatigue = Mathf.Max(0, emp.Fatigue - 1.5f);
+                float gain = fatigueBase * emp.GetTraitFatigueMod() - (emp.IsCaptain ? 1.5f : 0f);
+                emp.Fatigue = Mathf.Clamp(emp.Fatigue + gain, 0, 100);
 
                 // 队长加成
                 bool hasCaptainBonus = team.Captain != null && team.Captain != emp &&
@@ -393,23 +397,25 @@ public partial class EmployeeManager : Node
             }
         }
 
-        // 空闲员工疲劳恢复
+        // Lounge and furniture both scale the existing five-point idle recovery.
+        float idleRecovery = 5f * (1f + _rooms.GetFatigueRecoveryBonus() + _rooms.FurniturePoints(OfficeEffect.Recovery) * 0.01f);
         foreach (var emp in Employees)
         {
-            if (activeTeams.Any(t => t.Members.Contains(emp))) continue;
-            emp.Fatigue = Mathf.Max(0, emp.Fatigue - 5f);
-        }
-        // Training leave ends for the entire payroll, including idle and unassigned staff.
-        foreach (var emp in Employees)
+            // TrainEmployee already applied training relief when the leave started.
             if (emp.TrainingLeaveMonths > 0) emp.TrainingLeaveMonths--;
+            else if (unassigned.Contains(emp) || emp.OnVacation)
+                emp.Fatigue = Mathf.Max(0, emp.Fatigue - idleRecovery);
+        }
         ModAPI.FireHooks(ModAPI.GameHook.AfterMonthlyExpSettle);
     }
 
     public void RemoveEmployee(Employee emp)
     {
-        if (emp == null || !Employees.Contains(emp)) return;
-        Employees.Remove(emp);
+        if (emp == null || !Employees.Remove(emp)) return;
+        GetNode<TeamManager>("../TeamManager").RemoveFromAllTeams(emp);
+        _res.TotalEmployees = Employees.Count;
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
+        _gm.CheckEmptyOfficeEnding();
     }
 
     private bool IsSkillMatched(SkillType skill, TeamTask task, Team team)

@@ -62,7 +62,7 @@ public partial class EconomySystemEx : Node
         {
             CreativePotential -= required;
             CreativeBreakthroughCount++;
-            _gm.ShowToast("创意突破!", $"灵感上限突破至 {100 + CreativeBreakthroughCount * 25}", Colors.Purple);
+            _gm.ShowToast(Loc.Tr("sim.inspiration.breakthrough"), Loc.TrF("sim.inspiration.new_cap", 100 + CreativeBreakthroughCount * 25), Colors.Purple);
             return true;
         }
         return false;

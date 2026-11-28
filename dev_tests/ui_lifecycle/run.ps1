@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput)
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -7,11 +7,11 @@ $null = New-Item -ItemType Directory -Path $scratch
 $null = New-Item -ItemType Directory -Path (Join-Path $scratch 'SteamLibs')
 Copy-Item -LiteralPath (Join-Path $root 'SteamLibs/Steamworks.NET.dll'),(Join-Path $root 'SteamLibs/Steamworks.NET-LICENSE.txt') -Destination (Join-Path $scratch 'SteamLibs')
 Write-Host "UI fixture: $scratch"
-foreach ($name in 'scripts','scenes','assets','achievement_icons','encyclopedia','locales','icon.svg','icon.svg.import') {
+foreach ($name in 'scripts','scenes','assets','minigames','achievement_icons','encyclopedia','locales','icon.svg','icon.svg.import') {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
 }
 # This autoload drives the real main scene and survives its menu -> game transition.
-$driver = if ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
+$driver = if ($Feedback) { 'FeedbackSmoke.cs.txt' } elseif ($Solvency) { 'StudioSolvencySmoke.cs.txt' } elseif ($Office) { '../office/OfficeSmoke.cs.txt' } elseif ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot $driver) -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
 $config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
 if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
@@ -30,7 +30,7 @@ $engine = (Get-Command $Godot -CommandType Application).Source
 function Run-Godot([string] $name, [string] $options) {
     $log = Join-Path $scratch "$name.log"
     $stderr = Join-Path $scratch "$name-stderr.log"
-    $display = if (($VisualOutput -or $Tutorial) -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
+    $display = if (($Feedback -or $VisualOutput -or $Tutorial -or $Office) -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
     $process = Start-Process -FilePath $engine -WindowStyle Hidden -Wait -PassThru `
         -ArgumentList "$display --path `"$scratch`" $options --log-file `"$log`"" `
         -RedirectStandardOutput (Join-Path $scratch "$name-stdout.log") -RedirectStandardError $stderr
@@ -45,6 +45,6 @@ if ($VisualOutput) {
 }
 Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400'
 $log = Join-Path $scratch 'ui.log'
-$expected = if ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } else { 'UI LIFECYCLE PASS' }
+$expected = if ($Feedback) { 'FEEDBACK PASS' } elseif ($Solvency) { 'SOLVENCY PASS' } elseif ($Office) { 'OFFICE PASS' } elseif ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } else { 'UI LIFECYCLE PASS' }
 if (!(Select-String -LiteralPath $log -Quiet -Pattern ('^' + $expected + '$'))) { throw "UI fixture did not finish. See $log" }
 Write-Host "$expected ($log)"

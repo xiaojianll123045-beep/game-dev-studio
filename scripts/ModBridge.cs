@@ -21,6 +21,7 @@ public partial class ModBridge : Node
     public void Init(GameManager gm)
     {
         _gm = gm;
+        _gameplayHooks.Start();
         _res = gm.GetNodeOrNull<ResourceManager>("ResourceManager");
         _dev = gm.GetNodeOrNull<GameDevManager>("GameDevManager");
         _emp = gm.GetNodeOrNull<EmployeeManager>("EmployeeManager");
@@ -44,6 +45,7 @@ public partial class ModBridge : Node
 
     // ═══════════════ 语言 ═══════════════
     public string get_lang() => Loc.LangNames[Loc.CurrentLang];
+    public string mod_text(string key) => Loc.Tr(key);
 
     // ═══════════════ 资金 ═══════════════
     public float get_money() => _res?.Money ?? 0;

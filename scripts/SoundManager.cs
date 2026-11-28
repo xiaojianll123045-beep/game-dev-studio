@@ -21,7 +21,7 @@ public partial class SoundManager : Node
         for (int i = 0; i < bgmFiles.Length; i++)
         {
             string path = $"res://assets/sounds/{bgmFiles[i]}";
-            var stream = ResourceLoader.Load<AudioStream>(path);
+            var stream = ModAssetOverride.Load<AudioStream>(path);
             if (stream != null)
                 _bgmTracks[i] = stream;
         }
@@ -45,7 +45,7 @@ public partial class SoundManager : Node
     private AudioStream AddPlayerLoad(string path)
     {
         if (!FileAccess.FileExists(path)) { GD.Print($"WAV not found: {path}"); return null; }
-        var res = ResourceLoader.Load<AudioStream>(path);
+        var res = ModAssetOverride.Load<AudioStream>(path);
         if (res != null) { GD.Print($"Loaded WAV: {path}"); return res; }
         // fallback: manual parse
         using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
@@ -84,7 +84,7 @@ public partial class SoundManager : Node
         GD.Print($"SFX: loading {file}...");
 
         // 方案A: ResourceLoader
-        var res = ResourceLoader.Load<AudioStream>(path);
+        var res = ModAssetOverride.Load<AudioStream>(path);
         if (res != null)
         {
             GD.Print($"SFX: {file} ResourceLoader type={res.GetType().Name}");

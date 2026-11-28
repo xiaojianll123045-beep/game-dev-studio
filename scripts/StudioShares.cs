@@ -6,7 +6,7 @@ using System.Linq;
 internal static class StudioShares
 {
     internal const string Player = "comp.player_tag", Public = "comp.shareholder_public",
-        Founder = "compname.founder", Institution = "stock.holder_institution";
+        Founder = "compname.founder", Institution = "stock.holder_institution", Creditors = "comp.creditor_estate";
 
     internal static string FromLegacy(string key) => key switch
     {
@@ -17,7 +17,17 @@ internal static class StudioShares
         _ => key
     };
 
-    internal static string Label(string key) => key is Player or Public or Founder or Institution ? Loc.Tr(key) : key;
+    internal static string Label(string key) => key == Creditors ? (Loc.CurrentLang == 0 ? "债权人" : "Creditors")
+        : key is Player or Public or Founder or Institution ? Loc.Tr(key) : key;
+
+    // Presentation only. Never write a player-supplied display name into an issuer register.
+    internal static string PlayerLabel(FounderProfile founder)
+    {
+        string company = founder?.CompanyName?.Trim(), person = founder?.Name?.Trim();
+        if (!string.IsNullOrEmpty(company) && company is not ("Indie Studio" or "独立游戏工作室")) return company;
+        if (!string.IsNullOrEmpty(person) && person is not ("Founder" or "创始人")) return person;
+        return !string.IsNullOrEmpty(company) ? company : !string.IsNullOrEmpty(person) ? person : Label(Player);
+    }
 
     internal static float SaleProceeds(int quantity, float price) => (float)(Math.Floor(quantity * (double)price * 0.99 * 100) / 100);
 
@@ -32,9 +42,9 @@ internal static class StudioShares
 
 public partial class CompetitorAI
 {
-    internal bool TryTradeStudioShares(AIStudio issuer, string seller, int quantity, float quotedPrice)
+    public bool TryTradeStudioShares(AIStudio issuer, string seller, int quantity, float quotedPrice)
     {
-        if (issuer is not { IsListed: true, IsAcquired: false } || !Studios.Contains(issuer) ||
+        if (issuer?.CanTradeShares != true || !Studios.Contains(issuer) ||
             !float.IsFinite(quotedPrice) || quotedPrice <= 0 || quotedPrice != issuer.SharePrice ||
             quantity <= 0 || quantity > issuer.SharesOutstanding || string.IsNullOrEmpty(seller) || seller == StudioShares.Founder ||
             issuer.Shareholders.GetValueOrDefault(seller) < quantity) return false;
@@ -61,6 +71,7 @@ public partial class CompetitorAI
             if (left == 0) counterparty.Portfolio.Remove(issuer.Name);
             else counterparty.Portfolio[issuer.Name] = left;
         }
+        CompanyMarketChanged?.Invoke();
         return true;
     }
 }

@@ -287,11 +287,12 @@ public enum ComponentCategory { Visual, Audio, Gameplay, Story, Stability, Onlin
 public struct GameComponent
 {
     public string Id { get; set; }
-    public string Name { get; set; }
+    private string _rawName, _rawDescription;
+    public string Name { get => EnumNames.Translated($"comp.{Id}", _rawName ?? Id); set => _rawName = value; }
     public ComponentCategory Category { get; set; }
     public string RequiredTech { get; set; }     // 需要解锁的科技ID，空=默认可用
     public string[] SynergyTags { get; set; }    // 联动标签，同标签组件装备多个时触发加成
-    public string Description { get; set; }
+    public string Description { get => EnumNames.Translated($"comp.{Id}_desc", _rawDescription ?? ""); set => _rawDescription = value; }
     /// <summary>对属性的加成（Graphics/Gameplay/Audio/Story/Network/Stability）</summary>
     public (string attr, float bonus)[] Effects { get; set; }
 }
@@ -301,43 +302,43 @@ public static class GameComponentDB
 {
     public static readonly GameComponent[] All = {
         // ── 视觉效果类 ──
-        new() { Id="dynamic_light", Name="动态光照", Category=ComponentCategory.Visual, RequiredTech="3d_v1", SynergyTags=new[]{"lighting","3d"}, Description="实时光影效果，画面+10", Effects=new[] { ("graphics", 10f) } },
-        new() { Id="ray_trace", Name="光线追踪", Category=ComponentCategory.Visual, RequiredTech="3d_v3", SynergyTags=new[]{"lighting","premium"}, Description="顶级光影，画面+25但需强力引擎", Effects=new[] { ("graphics", 25f) } },
-        new() { Id="cell_shade", Name="卡通渲染", Category=ComponentCategory.Visual, RequiredTech="2d_v2", SynergyTags=new[]{"style","2d"}, Description="独特美术风格，画面+8，趣味+5", Effects=new[] { ("graphics", 8f), ("gameplay", 5f) } },
-        new() { Id="pixel_art", Name="像素美学", Category=ComponentCategory.Visual, RequiredTech="", SynergyTags=new[]{"retro","style","2d"}, Description="复古像素风，画面-5但核心玩法+8", Effects=new[] { ("graphics", -5f), ("gameplay", 8f) } },
-        new() { Id="destruction", Name="可破坏场景", Category=ComponentCategory.Visual, RequiredTech="3d_v2", SynergyTags=new[]{"physics","action"}, Description="场景可破坏，画面+12 稳定性-5", Effects=new[] { ("graphics", 12f), ("stability", -5f) } },
-        new() { Id="weather", Name="天气系统", Category=ComponentCategory.Visual, RequiredTech="", SynergyTags=new[]{"dynamic","atmosphere"}, Description="动态天气，画面+5，沉浸感+5", Effects=new[] { ("graphics", 5f), ("story", 5f) } },
+        new() { Id="dynamic_light", Category=ComponentCategory.Visual, RequiredTech="3d_v1", SynergyTags=new[]{"lighting","3d"}, Effects=new[] { ("graphics", 10f) } },
+        new() { Id="ray_trace", Category=ComponentCategory.Visual, RequiredTech="3d_v3", SynergyTags=new[]{"lighting","premium"}, Effects=new[] { ("graphics", 25f) } },
+        new() { Id="cell_shade", Category=ComponentCategory.Visual, RequiredTech="2d_v2", SynergyTags=new[]{"style","2d"}, Effects=new[] { ("graphics", 8f), ("gameplay", 5f) } },
+        new() { Id="pixel_art", Category=ComponentCategory.Visual, RequiredTech="", SynergyTags=new[]{"retro","style","2d"}, Effects=new[] { ("graphics", -5f), ("gameplay", 8f) } },
+        new() { Id="destruction", Category=ComponentCategory.Visual, RequiredTech="3d_v2", SynergyTags=new[]{"physics","action"}, Effects=new[] { ("graphics", 12f), ("stability", -5f) } },
+        new() { Id="weather", Category=ComponentCategory.Visual, RequiredTech="", SynergyTags=new[]{"dynamic","atmosphere"}, Effects=new[] { ("graphics", 5f), ("story", 5f) } },
 
         // ── 音频类 ──
-        new() { Id="dynamic_music", Name="动态配乐", Category=ComponentCategory.Audio, RequiredTech="dynamic_music", SynergyTags=new[]{"dynamic","atmosphere","premium"}, Description="情境感知配乐，音频+15", Effects=new[] { ("audio", 15f) } },
-        new() { Id="spatial_sound", Name="空间音频", Category=ComponentCategory.Audio, RequiredTech="spatial_audio", SynergyTags=new[]{"3d","immersion"}, Description="3D定位音效，音频+12", Effects=new[] { ("audio", 12f) } },
-        new() { Id="voice_acting", Name="配音叙事", Category=ComponentCategory.Audio, RequiredTech="", SynergyTags=new[]{"story","premium"}, Description="全语音，剧情+10 音频+5", Effects=new[] { ("audio", 5f), ("story", 10f) } },
-        new() { Id="procedural_audio", Name="程序化音效", Category=ComponentCategory.Audio, RequiredTech="ai_v1", SynergyTags=new[]{"procedural","style"}, Description="算法生成音效，音频+6 原创性+5", Effects=new[] { ("audio", 6f), ("gameplay", 5f) } },
+        new() { Id="dynamic_music", Category=ComponentCategory.Audio, RequiredTech="dynamic_music", SynergyTags=new[]{"dynamic","atmosphere","premium"}, Effects=new[] { ("audio", 15f) } },
+        new() { Id="spatial_sound", Category=ComponentCategory.Audio, RequiredTech="spatial_audio", SynergyTags=new[]{"3d","immersion"}, Effects=new[] { ("audio", 12f) } },
+        new() { Id="voice_acting", Category=ComponentCategory.Audio, RequiredTech="", SynergyTags=new[]{"story","premium"}, Effects=new[] { ("audio", 5f), ("story", 10f) } },
+        new() { Id="procedural_audio", Category=ComponentCategory.Audio, RequiredTech="ai_v1", SynergyTags=new[]{"procedural","style"}, Effects=new[] { ("audio", 6f), ("gameplay", 5f) } },
 
         // ── 玩法类 ──
-        new() { Id="open_world", Name="开放世界", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"dynamic","action","3d","big"}, Description="无缝大地图，趣味+20 稳定性-8", Effects=new[] { ("gameplay", 20f), ("stability", -8f) } },
-        new() { Id="stealth", Name="潜行系统", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"action","atmosphere"}, Description="潜行暗杀玩法，趣味+10", Effects=new[] { ("gameplay", 10f) } },
-        new() { Id="skill_tree", Name="技能树", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"rpg","progression"}, Description="角色成长系统，趣味+12", Effects=new[] { ("gameplay", 12f) } },
-        new() { Id="crafting", Name="制造系统", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"rpg","progression"}, Description="材料合成制造，趣味+8", Effects=new[] { ("gameplay", 8f) } },
-        new() { Id="multiplayer", Name="多人联机", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","big"}, Description="在线多人，网络+15 趣味+5 稳定-10", Effects=new[] { ("network", 15f), ("gameplay", 5f), ("stability", -10f) } },
-        new() { Id="roguelike_gen", Name="程序生成", Category=ComponentCategory.Gameplay, RequiredTech="ai_v2", SynergyTags=new[]{"procedural","replay"}, Description="随机关卡生成，趣味+15 稳定-5", Effects=new[] { ("gameplay", 15f), ("stability", -5f) } },
-        new() { Id="physics_play", Name="物理玩法", Category=ComponentCategory.Gameplay, RequiredTech="3d_v1", SynergyTags=new[]{"physics","action"}, Description="物理引擎驱动玩法，趣味+10", Effects=new[] { ("gameplay", 10f) } },
+        new() { Id="open_world", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"dynamic","action","3d","big"}, Effects=new[] { ("gameplay", 20f), ("stability", -8f) } },
+        new() { Id="stealth", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"action","atmosphere"}, Effects=new[] { ("gameplay", 10f) } },
+        new() { Id="skill_tree", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"rpg","progression"}, Effects=new[] { ("gameplay", 12f) } },
+        new() { Id="crafting", Category=ComponentCategory.Gameplay, RequiredTech="", SynergyTags=new[]{"rpg","progression"}, Effects=new[] { ("gameplay", 8f) } },
+        new() { Id="multiplayer", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","big"}, Effects=new[] { ("network", 15f), ("gameplay", 5f), ("stability", -10f) } },
+        new() { Id="roguelike_gen", Category=ComponentCategory.Gameplay, RequiredTech="ai_v2", SynergyTags=new[]{"procedural","replay"}, Effects=new[] { ("gameplay", 15f), ("stability", -5f) } },
+        new() { Id="physics_play", Category=ComponentCategory.Gameplay, RequiredTech="3d_v1", SynergyTags=new[]{"physics","action"}, Effects=new[] { ("gameplay", 10f) } },
 
         // ── 剧情类 ──
-        new() { Id="branching_narrative", Name="分支剧情", Category=ComponentCategory.Story, RequiredTech="save_system", SynergyTags=new[]{"story","replay"}, Description="多结局分支，剧情+18", Effects=new[] { ("story", 18f) } },
-        new() { Id="ai_dialogue", Name="AI生成对话", Category=ComponentCategory.Story, RequiredTech="ai_v2", SynergyTags=new[]{"procedural","story"}, Description="NPC对话由AI实时生成，剧情+12 趣味+8", Effects=new[] { ("story", 12f), ("gameplay", 8f) } },
-        new() { Id="lore_system", Name="世界观典籍", Category=ComponentCategory.Story, RequiredTech="", SynergyTags=new[]{"story","rpg","immersion"}, Description="内置百科全书，剧情+8", Effects=new[] { ("story", 8f) } },
-        new() { Id="moral_system", Name="道德抉择", Category=ComponentCategory.Story, RequiredTech="", SynergyTags=new[]{"story","replay","immersion"}, Description="善恶选择影响世界，剧情+10 趣味+5", Effects=new[] { ("story", 10f), ("gameplay", 5f) } },
+        new() { Id="branching_narrative", Category=ComponentCategory.Story, RequiredTech="save_system", SynergyTags=new[]{"story","replay"}, Effects=new[] { ("story", 18f) } },
+        new() { Id="ai_dialogue", Category=ComponentCategory.Story, RequiredTech="ai_v2", SynergyTags=new[]{"procedural","story"}, Effects=new[] { ("story", 12f), ("gameplay", 8f) } },
+        new() { Id="lore_system", Category=ComponentCategory.Story, RequiredTech="", SynergyTags=new[]{"story","rpg","immersion"}, Effects=new[] { ("story", 8f) } },
+        new() { Id="moral_system", Category=ComponentCategory.Story, RequiredTech="", SynergyTags=new[]{"story","replay","immersion"}, Effects=new[] { ("story", 10f), ("gameplay", 5f) } },
 
         // ── 稳定性类 ──
-        new() { Id="auto_save", Name="自动存档", Category=ComponentCategory.Stability, RequiredTech="save_system", SynergyTags=new[]{"qol","big"}, Description="防丢档，稳定+10", Effects=new[] { ("stability", 10f) } },
-        new() { Id="unit_test", Name="自动化测试", Category=ComponentCategory.Stability, RequiredTech="testing_v1", SynergyTags=new[]{"qol"}, Description="减少BUG生成，稳定+15", Effects=new[] { ("stability", 15f) } },
-        new() { Id="cloud_save", Name="云存档", Category=ComponentCategory.Stability, RequiredTech="net_v1", SynergyTags=new[]{"social","qol"}, Description="跨设备同步，稳定+5 网络+5", Effects=new[] { ("stability", 5f), ("network", 5f) } },
+        new() { Id="auto_save", Category=ComponentCategory.Stability, RequiredTech="save_system", SynergyTags=new[]{"qol","big"}, Effects=new[] { ("stability", 10f) } },
+        new() { Id="unit_test", Category=ComponentCategory.Stability, RequiredTech="testing_v1", SynergyTags=new[]{"qol"}, Effects=new[] { ("stability", 15f) } },
+        new() { Id="cloud_save", Category=ComponentCategory.Stability, RequiredTech="net_v1", SynergyTags=new[]{"social","qol"}, Effects=new[] { ("stability", 5f), ("network", 5f) } },
 
         // ── 线上类 ──
-        new() { Id="leaderboards", Name="排行榜", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","replay"}, Description="全球排行，趣味+6", Effects=new[] { ("gameplay", 6f) } },
-        new() { Id="coop", Name="合作模式", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","action"}, Description="双人/多人合作，网络+10 趣味+10", Effects=new[] { ("network", 10f), ("gameplay", 10f) } },
-        new() { Id="live_ops", Name="在线运营", Category=ComponentCategory.Online, RequiredTech="net_v2", SynergyTags=new[]{"social","big"}, Description="定期活动更新，长尾收入+30%", Effects=new[] { ("network", 8f) } },
+        new() { Id="leaderboards", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","replay"}, Effects=new[] { ("gameplay", 6f) } },
+        new() { Id="coop", Category=ComponentCategory.Online, RequiredTech="net_v1", SynergyTags=new[]{"social","action"}, Effects=new[] { ("network", 10f), ("gameplay", 10f) } },
+        new() { Id="live_ops", Category=ComponentCategory.Online, RequiredTech="net_v2", SynergyTags=new[]{"social","big"}, Effects=new[] { ("network", 8f) } },
     };
 
     /// <summary>获取已解锁的组件</summary>
@@ -403,10 +404,12 @@ public static class GameComponentDB
                 if (existing >= 0) _modComponents[existing] = comp;
                 else _modComponents.Add(comp);
             }
-            GD.Print($"[Mod][GameComponentDB] 已合并 {doc.RootElement.GetArrayLength()} 个组件");
+            GD.Print($"[Mod][GameComponentDB] Merged {doc.RootElement.GetArrayLength()} components");
         }
         catch (Exception e) { GD.PrintErr($"[Mod] components.json parse error: {e.Message}"); }
     }
+
+    internal static void ClearModComponents() => _modComponents.Clear();
 
     /// <summary>获取包含 Mod 组件的完整列表</summary>
     public static GameComponent[] GetAllWithMods()
@@ -560,7 +563,7 @@ public struct SkillLevelInfo
 public struct TechInfo
 {
     public string Id { get; set; }
-    public string Name { get { string key = $"tech.{Id}"; string r = Loc.Tr(key); return r == key ? (_rawName ?? Id) : r; } set { _rawName = value; } }
+    public string Name { get => EnumNames.Translated($"tech.{Id}", _rawName ?? Id); set => _rawName = value; }
     private string _rawName;
     public TechBranch Branch { get; set; }
     public int Level { get; set; }
@@ -570,12 +573,16 @@ public struct TechInfo
     public SkillType? SecondarySkill { get; set; }
     public int SecondarySkillLevel { get; set; }
     public string Prerequisite { get; set; }
-    public string Description { get; set; }
-    public string EffectDescription { get { string key = $"tech.effect.{Id}"; string r = Loc.Tr(key); return r == key ? (_rawEffect ?? "") : r; } set { _rawEffect = value; } }
-    private string _rawEffect;
-    public string TagDescription { get { string key = $"tech.desc.{Id}"; string r = Loc.Tr(key); return r == key ? (_rawTag ?? "") : r; } set { _rawTag = value; } }
-    private string _rawTag;
+    // The catalog calls the technical description "effect" and the gameplay effect "tag".
+    private string _rawDescription, _rawTag;
+    public string Description { get => EnumNames.Translated($"tech.effect.{Id}", _rawDescription ?? ""); set => _rawDescription = value; }
+    public string EffectDescription { get => Description; set => Description = value; }
+    public string TagDescription { get => EnumNames.Translated($"tech.tag.{Id}", _rawTag ?? ""); set => _rawTag = value; }
     public bool IsResearched { get; set; }
+
+    internal TechInfo(string id, TechBranch branch, int level, int manMonths,
+        SkillType priSkill, int priLevel, SkillType? secSkill, int secLevel, string prereq)
+        : this(id, null, branch, level, manMonths, priSkill, priLevel, secSkill, secLevel, prereq, null, null) { }
 
     public TechInfo(string id, string name, TechBranch branch, int level, int manMonths,
         SkillType priSkill, int priLevel, SkillType? secSkill, int secLevel,
@@ -585,14 +592,16 @@ public struct TechInfo
         RequiredManMonths = manMonths;
         PrimarySkill = priSkill; PrimarySkillLevel = priLevel;
         SecondarySkill = secSkill; SecondarySkillLevel = secLevel;
-        Prerequisite = prereq; _rawEffect = effect; _rawTag = desc;
+        Prerequisite = prereq; _rawDescription = desc; _rawTag = effect;
         IsResearched = false;
     }
 }
 
 public struct HouseInfo
 {
-    public string Name { get; set; }
+    internal HouseTier Tier;
+    private string _name;
+    public string Name { get => _name ?? Tier.Name(); set => _name = value; }
     public int Capacity { get; set; }
     public float MoveCost { get; set; }         // 搬家费用
     public float MonthlyRent { get; set; }      // 月租
@@ -603,11 +612,14 @@ public struct HouseInfo
 
 public struct BonusRoomInfo
 {
-    public string Name { get; set; }
+    internal BonusRoom Room;
+    private string _name;
+    public string Name { get => _name ?? Room.Name(); set => _name = value; }
     public int Capacity { get; set; }
     public float Cost { get; set; }
     public float MonthlyRent { get; set; }
-    public string BonusDesc { get; set; }
+    private string _bonusDesc;
+    public string BonusDesc { get => _bonusDesc ?? Room.BonusDesc(); set => _bonusDesc = value; }
 }
 
 public struct OutsourceContract
@@ -638,6 +650,32 @@ public static class GameInitialUnlocks
         GameTheme.Comedy, GameTheme.Horror, GameTheme.Mystery, GameTheme.Romance,
         GameTheme.War, GameTheme.School
     };
+
+    internal static string GenreResearchId(GameGenre genre)
+    {
+        if (Array.IndexOf(StartGenres, genre) >= 0) return null;
+        string id = "genre_" + genre.ToString().ToLowerInvariant();
+        return TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Branch == TechBranch.GenreUnlock ? id : null;
+    }
+
+    internal static string ThemeResearchId(GameTheme theme)
+    {
+        if (Array.IndexOf(StartThemes, theme) >= 0) return null;
+        string suffix = theme switch
+        {
+            GameTheme.Cyberpunk => "cyber",
+            GameTheme.Steampunk => "steam",
+            _ => theme.ToString().ToLowerInvariant()
+        };
+        string id = "theme_" + suffix;
+        return TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Branch == TechBranch.ThemeUnlock ? id : null;
+    }
+
+    internal static bool IsGenreUnlocked(GameGenre genre, TechManager tech) =>
+        Array.IndexOf(StartGenres, genre) >= 0 || (GenreResearchId(genre) is { } id && tech.IsResearched(id));
+
+    internal static bool IsThemeUnlocked(GameTheme theme, TechManager tech) =>
+        Array.IndexOf(StartThemes, theme) >= 0 || (ThemeResearchId(theme) is { } id && tech.IsResearched(id));
 }
 
 /// <summary>
@@ -647,11 +685,11 @@ public static class HouseData
 {
     public static readonly Dictionary<HouseTier, HouseInfo> Data = new()
     {
-        [HouseTier.Garage] = new HouseInfo { Name = "车库创业", Capacity = 2, MoveCost = 0, MonthlyRent = 1500, Size = new Vector3(7, 2.2f, 5), Color = new Color(0.55f, 0.45f, 0.35f), WindowCount = 2 },
-        [HouseTier.SmallOffice] = new HouseInfo { Name = "小办公室", Capacity = 5, MoveCost = 80000, MonthlyRent = 5000, Size = new Vector3(8, 2.4f, 6), Color = new Color(0.6f, 0.65f, 0.7f), WindowCount = 4 },
-        [HouseTier.MediumOffice] = new HouseInfo { Name = "中办公室", Capacity = 12, MoveCost = 300000, MonthlyRent = 15000, Size = new Vector3(12, 2.8f, 9), Color = new Color(0.65f, 0.7f, 0.75f), WindowCount = 6 },
-        [HouseTier.LargeOffice] = new HouseInfo { Name = "大办公楼", Capacity = 25, MoveCost = 800000, MonthlyRent = 40000, Size = new Vector3(16, 3.2f, 12), Color = new Color(0.7f, 0.75f, 0.8f), WindowCount = 10 },
-        [HouseTier.HighRise] = new HouseInfo { Name = "豪华大楼", Capacity = 50, MoveCost = 2500000, MonthlyRent = 120000, Size = new Vector3(22, 4.0f, 16), Color = new Color(0.75f, 0.8f, 0.85f), WindowCount = 16 },
+        [HouseTier.Garage] = new HouseInfo { Tier = HouseTier.Garage, Capacity = 2, MoveCost = 0, MonthlyRent = 1500, Size = new Vector3(7, 2.2f, 5), Color = new Color(0.55f, 0.45f, 0.35f), WindowCount = 2 },
+        [HouseTier.SmallOffice] = new HouseInfo { Tier = HouseTier.SmallOffice, Capacity = 5, MoveCost = 80000, MonthlyRent = 5000, Size = new Vector3(8, 2.4f, 6), Color = new Color(0.6f, 0.65f, 0.7f), WindowCount = 4 },
+        [HouseTier.MediumOffice] = new HouseInfo { Tier = HouseTier.MediumOffice, Capacity = 12, MoveCost = 300000, MonthlyRent = 15000, Size = new Vector3(12, 2.8f, 9), Color = new Color(0.65f, 0.7f, 0.75f), WindowCount = 6 },
+        [HouseTier.LargeOffice] = new HouseInfo { Tier = HouseTier.LargeOffice, Capacity = 25, MoveCost = 800000, MonthlyRent = 40000, Size = new Vector3(16, 3.2f, 12), Color = new Color(0.7f, 0.75f, 0.8f), WindowCount = 10 },
+        [HouseTier.HighRise] = new HouseInfo { Tier = HouseTier.HighRise, Capacity = 50, MoveCost = 2500000, MonthlyRent = 120000, Size = new Vector3(22, 4.0f, 16), Color = new Color(0.75f, 0.8f, 0.85f), WindowCount = 16 },
     };
 
     public static HouseTier NextTier(HouseTier current)
@@ -676,17 +714,23 @@ public static class BonusRoomData
 {
     public static readonly Dictionary<BonusRoom, BonusRoomInfo> Data = new()
     {
-        [BonusRoom.MeetingRoom] = new BonusRoomInfo { Name = "会议室", Capacity = 0, Cost = 30000, MonthlyRent = 4000, BonusDesc = "团队默契+10%" },
-        [BonusRoom.ServerRoom] = new BonusRoomInfo { Name = "服务器机房", Capacity = 0, Cost = 100000, MonthlyRent = 10000, BonusDesc = "研发速度+10%" },
-        [BonusRoom.ArtStudio] = new BonusRoomInfo { Name = "美术工作室", Capacity = 2, Cost = 80000, MonthlyRent = 8000, BonusDesc = "美术效率+15%" },
-        [BonusRoom.AudioLab] = new BonusRoomInfo { Name = "音频实验室", Capacity = 2, Cost = 60000, MonthlyRent = 6000, BonusDesc = "音频效率+15%" },
-        [BonusRoom.Lounge] = new BonusRoomInfo { Name = "休息区", Capacity = 0, Cost = 40000, MonthlyRent = 5000, BonusDesc = "疲劳恢复+20%" },
+        [BonusRoom.MeetingRoom] = new BonusRoomInfo { Room = BonusRoom.MeetingRoom, Capacity = 0, Cost = 30000, MonthlyRent = 4000 },
+        [BonusRoom.ServerRoom] = new BonusRoomInfo { Room = BonusRoom.ServerRoom, Capacity = 0, Cost = 100000, MonthlyRent = 10000 },
+        [BonusRoom.ArtStudio] = new BonusRoomInfo { Room = BonusRoom.ArtStudio, Capacity = 2, Cost = 80000, MonthlyRent = 8000 },
+        [BonusRoom.AudioLab] = new BonusRoomInfo { Room = BonusRoom.AudioLab, Capacity = 2, Cost = 60000, MonthlyRent = 6000 },
+        [BonusRoom.Lounge] = new BonusRoomInfo { Room = BonusRoom.Lounge, Capacity = 0, Cost = 40000, MonthlyRent = 5000 },
     };
 }
 
 // ═══════════════════════ 枚举中文名（支持国际化） ═══════════════════════
 public static class EnumNames
 {
+    internal static string Translated(string key, string fallback)
+    {
+        string text = Loc.Tr(key);
+        return text == key ? fallback : text;
+    }
+    internal static string SynergyName(string tag) => Translated($"synergy.{tag}", tag);
     public static string Name(this GameGenre g) => Loc.Tr($"genre.{g}");
     public static string Name(this GameTheme t) => Loc.Tr($"theme.{t}");
     public static string Name(this Platform p) => Loc.Tr($"plat.{p}");
@@ -697,7 +741,7 @@ public static class EnumNames
     public static string Name(this BonusRoom b) => Loc.Tr($"room.{b}");
     public static string Name(this HouseTier h) => Loc.Tr($"house.{h}");
     public static string BonusDesc(this BonusRoom b) => Loc.Tr($"room.{b}_desc");
-    public static string Name(this GameComponent c) => Loc.Tr($"comp.{c.Id}");
-    public static string CompDesc(this GameComponent c) => Loc.Tr($"comp.{c.Id}_desc");
+    public static string Name(this GameComponent c) => c.Name;
+    public static string CompDesc(this GameComponent c) => c.Description;
     public static string Name(this ComponentCategory cat) => Loc.Tr($"compcat.{cat}");
 }

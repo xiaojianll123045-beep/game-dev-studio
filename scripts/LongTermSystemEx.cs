@@ -50,7 +50,7 @@ public partial class LongTermSystemEx : Node
         {
             PhaseMonths = 0;
             CurrentPhase = (EconomyPhase)(((int)CurrentPhase + 1) % 4);
-            _gm.ShowToast("📈", $"经济周期进入：{CurrentPhase}", Colors.Yellow);
+            _gm.ShowToast("📈", Loc.TrF("sim.longterm.phase", Loc.Tr("sim.phase." + CurrentPhase)), Colors.Yellow);
 
             if (_eco != null)
             {
@@ -80,11 +80,11 @@ public partial class LongTermSystemEx : Node
             LastOKRYear = _gm.GameYear;
             CurrentOKRs = new List<OkrGoal>
             {
-                new OkrGoal { Id = "okr_3games", Name = "快速迭代", Desc = "2年内发售3款游戏", Progress = 0 },
-                new OkrGoal { Id = "okr_90avg", Name = "精品策略", Desc = "2年内平均评分≥85", Progress = 0 },
-                new OkrGoal { Id = "okr_50m", Name = "营收冲刺", Desc = "2年内总收入≥5000万", Progress = 0 },
+                new OkrGoal { Id = "okr_3games", Name = Loc.Tr("card.rapid_iter"), Desc = Loc.Tr("sim.longterm.games_desc"), Progress = 0 },
+                new OkrGoal { Id = "okr_90avg", Name = Loc.Tr("sim.longterm.quality"), Desc = Loc.Tr("sim.longterm.quality_desc"), Progress = 0 },
+                new OkrGoal { Id = "okr_50m", Name = Loc.Tr("sim.longterm.revenue"), Desc = Loc.Tr("sim.longterm.revenue_desc"), Progress = 0 },
             };
-            _gm.ShowToast("🎯", "新OKR目标已设定！", Colors.Cyan);
+            _gm.ShowToast("🎯", Loc.Tr("sim.longterm.objectives"), Colors.Cyan);
         }
 
         if (CurrentOKRs.Count > 0)
@@ -102,13 +102,13 @@ public partial class LongTermSystemEx : Node
                 if (goal.Progress >= 1f && !goal.IsCompleted)
                 {
                     goal.IsCompleted = true;
-                    _gm.ShowToast("🎯", $"{goal.Name} 完成！", Colors.Gold);
+                    _gm.ShowToast("🎯", Loc.TrF("sim.longterm.objective_done", goal.Name), Colors.Gold);
                 }
             }
             if (CurrentOKRs.Count > 0 && CurrentOKRs.All(g => g.IsCompleted))
             {
                 CurrentOKRs.Clear();
-                _gm.ShowToast("🏆", "所有 OKR 已完成！新的目标将在下个周期生成", Colors.Gold);
+                _gm.ShowToast("🏆", Loc.Tr("sim.longterm.all_done"), Colors.Gold);
             }
         }
     }
@@ -122,7 +122,7 @@ public partial class LongTermSystemEx : Node
         FounderLife.SocialNetwork = Mathf.Min(100, FounderLife.SocialNetwork + 0.1f);
 
         if (FounderLife.Health < 20 && new Random().NextDouble() < 0.02f)
-            _gm.ShowPopup("💔 健康警报", "您的健康状况堪忧，建议适当休息", Colors.Red);
+            _gm.ShowPopup(Loc.Tr("sim.longterm.health_title"), Loc.Tr("sim.longterm.health_body"), Colors.Red);
     }
 
     // ── 组织架构 ──
@@ -141,7 +141,7 @@ public partial class LongTermSystemEx : Node
         if (newStage != OrgStage)
         {
             OrgStage = newStage;
-            _gm.ShowToast("🏢", $"公司组织架构升级至：{OrgStage}", Colors.Green);
+            _gm.ShowToast("🏢", Loc.TrF("sim.longterm.structure", Loc.Tr("sim.structure." + OrgStage)), Colors.Green);
         }
     }
 
@@ -182,6 +182,6 @@ public partial class LongTermSystemEx : Node
     public void PrepareNewGamePlus()
     {
         GameSettingsEx.NgPlusLevel++;
-        _gm.ShowPopup("✨ 新游戏+", $"第{GameSettingsEx.NgPlusLevel}周目开启！继承部分资产开始新旅程", Colors.Gold);
+        _gm.ShowPopup(Loc.Tr("sim.longterm.ng_title"), Loc.TrF("sim.longterm.ng_body", GameSettingsEx.NgPlusLevel), Colors.Gold);
     }
 }

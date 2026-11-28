@@ -98,6 +98,38 @@ public partial class SteamManager
         Callback<UserStatsStored_t>.Dispatch(new UserStatsStored_t { m_nGameID = game, m_eResult = result });
     private static void UntilRetry() => TickAchievementSync(121);
 
+    private static void CheckEndingSync(string[] publishedNames)
+    {
+        const string emptyOffice = "ending_empty_office", unknown = "ending_unknown_mod";
+        string[] endings = Array.ConvertAll(VictoryManager.Endings, ending => ending.Id);
+        Check(VictoryManager.IsKnown(emptyOffice), "empty office is a registered ending");
+        Fresh(publishedNames);
+        // These additional names exist only in the simulated SDK schema.
+        SteamUserStats.Names.AddRange(new[] { emptyOffice.ToUpperInvariant(), "ACH_ENDING_EMPTY_OFFICE", unknown });
+        foreach (string id in endings) { UnlockAchievement(id); UnlockAchievement(id); }
+        UnlockAchievement(unknown);
+        UnlockAchievement(emptyOffice.ToUpperInvariant());
+        Check(_pending.SetEquals(endings), "only registered endings queued once across album and save replays");
+        TickAchievementSync(0);
+        Check(SteamUserStats.Reads.Count == 0 && SteamUserStats.Sets.Count == 0 && SteamUserStats.Stores == 0,
+            "unpublished endings stay pending without reading case variants, aliases or unknown IDs");
+        SteamUserStats.Names.Add(emptyOffice);
+        UntilRetry();
+        Check(SteamUserStats.Reads.SequenceEqual(new[] { emptyOffice }) && SteamUserStats.Sets.SequenceEqual(new[] { emptyOffice }),
+            "empty office syncs by its exact newly published name");
+        Ack();
+        Check(!_pending.Contains(emptyOffice) && _pending.Count == endings.Length - 1, "ACK clears only the published ending");
+        SteamUserStats.Names.AddRange(endings.Where(id => id != emptyOffice));
+        UntilRetry(); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Count == endings.Length && SteamUserStats.Sets.ToHashSet().SetEquals(endings),
+            "every registered ending uses its exact ID once published");
+        int stores = SteamUserStats.Stores;
+        foreach (string id in endings) UnlockAchievement(id);
+        TickAchievementSync(0);
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Count == endings.Length && SteamUserStats.Stores == stores,
+            "loading confirmed endings again is read-only");
+    }
+
     public static string RunTests(string[] ids, string[] names)
     {
         Check(ids.Length == 49 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
@@ -190,6 +222,7 @@ public partial class SteamManager
         SteamUser.User++; UnlockAchievement("first_hit"); TickAchievementSync(0); Ack();
         Check(SteamUserStats.Sets.Count == 1 && SteamUserStats.Sets[0] == "一鸣惊人" && _pending.Count == 0,
             "first new-account unlock survives the switch without the previous account's queue");
+        CheckEndingSync(names);
         StopAchievementSync();
         return $"PASS {checks} Steam sync assertions (48 published API names, simulated SDK only)";
     }

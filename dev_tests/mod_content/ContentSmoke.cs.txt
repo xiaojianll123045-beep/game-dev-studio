@@ -1,0 +1,89 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class ContentSmoke : Node
+{
+    private const string Pack = "06_studio_content";
+    private const string Trait = "sound_studio.field_recordist";
+    private const string Component = "field_recording_kit";
+    private const string Icon = "res://assets/icons/home.svg";
+    private int checks;
+    private void Check(bool passed, string description)
+    {
+        if (!passed) throw new Exception(description);
+        checks++;
+    }
+    private async System.Threading.Tasks.Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+    public override void _EnterTree()
+    {
+        using var enabled = Godot.FileAccess.Open("user://mods_enabled.json", Godot.FileAccess.ModeFlags.Write);
+        enabled.StoreString(JsonSerializer.Serialize(new[] { Pack }));
+        GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+        GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            await Frames(25);
+            var game = (GameManager)GetTree().CurrentScene;
+            game.Paused = true;
+            Check(ModManager.ModStatus[Pack] == "OK" && TraitModDB.Count == 1, "real data pack registered");
+            var worker = Enumerable.Range(0, 1200).Select(_ => Services.EmployeeManager.GenerateRecruit()).First(e => e.CustomTraitId == Trait);
+            Check(worker.Trait == EmployeeTrait.None && Mathf.IsEqualApprox(worker.GetTraitEfficiencyMod(), 1.15f)
+                && Mathf.IsEqualApprox(worker.GetTraitFatigueMod(), .85f) && Mathf.IsEqualApprox(worker.GetTraitSatisfactionDecay(), .9f), "recruited trait computation");
+            Loc.SetLang(0); Check(GameManager.EmployeeTalentSummary(worker).Contains("现场录音师"), "Chinese recruit tooltip");
+            Loc.SetLang(1); Check(GameManager.EmployeeTalentSummary(worker).Contains("Stays focused"), "English recruit tooltip");
+            Check(GameComponentDB.GetUnlocked(Services.TechManager).Any(c => c.Id == Component), "component selection");
+            var dev = Services.GameDevManager;
+            GameProject Project(string name, System.Collections.Generic.List<string> ids) => dev.CreateProject(name, GameGenre.RPG, GameTheme.Fantasy,
+                Platform.PC, 3, MarketingStrategy.LowKey, 0, componentIds: ids);
+            float baseline = Project("Plain", null).AudioScore;
+            Check(Mathf.IsEqualApprox(Project("Recorded", new(){ Component }).AudioScore, baseline + 14f), "component actually changes project score");
+            var image = ModAssetOverride.Load<Texture2D>(Icon);
+            Check(image is ImageTexture && image.GetWidth() == 32 && game.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.Icon == image), "dock shows mod SVG");
+            var player = game.GetNode<AudioStreamPlayer>("SoundManager/ClickPlayer");
+            Check(player.Stream is AudioStreamWav wav && wav.MixRate == 11025, "actual click sound decodes raw mod WAV");
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var save = typeof(GameManager).GetMethod("SerializeEmp", flags);
+            var load = typeof(GameManager).GetMethod("DeserializeEmp", flags);
+            using var saved = JsonDocument.Parse((string)save.Invoke(null, new object[] { worker }));
+            Employee Restore() => (Employee)load.Invoke(null, new object[] { saved.RootElement });
+            Check(Restore().CustomTraitId == Trait, "employee serializer preserves trait id");
+            var first = new ModManifest { Id = "core" };
+            var second = new ModManifest { Id = "addon", Dependencies = new() { "core" } };
+            ModManager.UseCustomLoadOrder = true; ModManager.LoadOrderConfig[second.Id] = -10;
+            Check(ModManager.LoadSequence(new[] { second, first }).SequenceEqual(new[] { first, second }), "dependency before higher-priority addon");
+            first.Dependencies.Add(second.Id);
+            Check(ModManager.LoadSequence(new[] { second, first }).Count == 0, "hard dependency cycle skipped");
+            first.Dependencies.Clear(); second.Dependencies.Clear();
+            first.OptionalDependencies.Add(second.Id); second.OptionalDependencies.Add(first.Id);
+            Check(ModManager.LoadSequence(new[] { second, first }).Count == 2, "optional dependency cycle still works");
+            int callbacks = 0; ModAPI.RegisterMonthlyCallback(() => callbacks++);
+            game.GetNode<SoundManager>("SoundManager").StopBgm();
+            var manifest = ModManager.LoadedMods.Single(m => m.Id == Pack);
+            ModManager.SetEnabled(manifest, false);
+            GetTree().ChangeSceneToFile("res://scenes/main.tscn"); await Frames(30);
+            ModAPI.ProcessMonthlyCallbacks();
+            Check(callbacks == 0 && !ModManager.ActiveScriptMods.Any(), "previous session callbacks cleared");
+            var neutral = Restore();
+            Check(neutral.CustomTraitId == Trait && neutral.GetTraitEfficiencyMod() == 1 && TraitModDB.Count == 0, "absent mod keeps dormant saved id");
+            Check(!ModAssetOverride.HasOverride(Icon) && !GameComponentDB.GetAllWithMods().Any(c => c.Id == Component), "base assets and component list restored");
+            ModManager.SetEnabled(manifest, true);
+            GetTree().ChangeSceneToFile("res://scenes/main.tscn"); await Frames(30);
+            Check(Restore().GetTraitEfficiencyMod() == worker.GetTraitEfficiencyMod() && TraitModDB.Count == 1
+                && GameComponentDB.GetAllWithMods().Count(c => c.Id == Component) == 1, "content restored exactly once after re-enable");
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            foreach (var playerNode in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) playerNode.Stop();
+            OS.DelayMsec(250); await Frames(4);
+            GD.Print($"MOD CONTENT PASS {checks} checks"); GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("MOD CONTENT FAIL " + ex); GetTree().Quit(1); }
+    }
+}

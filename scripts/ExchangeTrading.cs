@@ -2,6 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// A spot ticket quotes only the visible contra-side and reserves only its resting remainder.
+internal sealed class ExchangeSpotQuote
+{
+    internal List<ExchangeLevel> Fills = new();
+    internal int Filled, Resting;
+    internal long Gross, Fee, Held, Debit;
+    internal ExchangeText Error;
+}
 internal sealed partial class ExchangeModel
 {
     internal int Sellable(int id) => S.Spot.TryGetValue(id, out var h) ? h.Shares - h.Today - S.Orders.Where(o => o.Issuer == id && !o.Buy).Sum(o => o.Remaining) : 0;
@@ -11,29 +19,49 @@ internal sealed partial class ExchangeModel
         return gross + Fee(true, prior + gross) - Fee(true, prior);
     }
     internal static long FillGross(IEnumerable<ExchangeLevel> fills) => fills.Sum(l => Gross(l.Shares, l.Price));
+    private static ExchangeText ErrorLimit => new("限价超出今日涨跌停范围。", "Limit is outside today’s price band.");
+    private bool ValidLimit(int id, int limit) => limit == 0 || limit >= S.Bars[id].Lower && limit <= S.Bars[id].Upper;
+    internal ExchangeSpotQuote QuoteSpot(int id, bool buy, int qty, int limit)
+    {
+        var q = new ExchangeSpotQuote();
+        if (!Open || !Tradable(id)) q.Error = ErrorSession;
+        else if (!ValidSize(qty)) q.Error = ErrorSize;
+        else if (!ValidLimit(id, limit)) q.Error = ErrorLimit;
+        else if (!buy && qty > Sellable(id)) q.Error = ErrorHold;
+        else if (buy && (S.Spot.GetValueOrDefault(id)?.Shares ?? 0) + S.Orders.Where(o => o.Buy && o.Issuer == id).Sum(o => o.Remaining) + qty > 5_000_000)
+            q.Error = new("超过单只持仓上限。", "Position limit exceeded.");
+        if (q.Error != default) return q;
+
+        q.Fills = Preview(id, buy, qty, limit);
+        q.Filled = q.Fills.Sum(l => l.Shares);
+        q.Resting = limit == 0 ? 0 : qty - q.Filled;
+        q.Gross = FillGross(q.Fills);
+        q.Fee = Fee(buy, q.Gross);
+        q.Held = buy ? Reserve(q.Resting, limit, q.Gross) : 0;
+        q.Debit = buy ? q.Gross + q.Fee + q.Held : 0;
+        if (limit == 0 && q.Filled == 0) q.Error = ErrorBook;
+        else if (q.Resting > 0 && S.Orders.Count >= 64) q.Error = new("在途委托已满。", "Open order limit reached.");
+        else if (q.Debit > Wallet.Available) q.Error = ErrorCash;
+        return q;
+    }
+    internal static string AveragePrice(long gross, int filled) => filled == 0 ? "—" : $"¥{(decimal)gross / filled:N3}";
     internal ExchangeText Submit(int id, bool buy, int qty, int limit)
     {
-        if (!Open || !Tradable(id)) return ErrorSession;
-        if (!ValidSize(qty)) return ErrorSize;
-        var b = S.Bars[id];
-        if (limit != 0 && (limit < b.Lower || limit > b.Upper)) return new("限价超出今日涨跌停范围。", "Limit is outside today’s price band.");
-        if (!buy && qty > Sellable(id)) return ErrorHold;
-        if (buy && (S.Spot.GetValueOrDefault(id)?.Shares ?? 0) + S.Orders.Where(o => o.Buy && o.Issuer == id).Sum(o => o.Remaining) + qty > 5_000_000)
-            return new("超过单只持仓上限。", "Position limit exceeded.");
-        var fills = Preview(id, buy, qty, limit);
-        int filled = fills.Sum(l => l.Shares);
-        bool market = limit == 0;
-        if (market && filled == 0) return ErrorBook;
-        if (!market && filled < qty && S.Orders.Count >= 64) return new("在途委托已满。", "Open order limit reached.");
-        long gross = FillGross(fills);
-        long escrow = !buy ? 0 : market ? gross + Fee(true, gross) : Reserve(qty, limit, 0);
-        if (escrow > 0 && !Wallet.Spend(escrow)) return ErrorCash;
-        var o = new ExchangeOrder { Id = S.NextId++, Issuer = id, Qty = qty, Remaining = qty, Buy = buy, Limit = limit, Escrow = escrow };
-        foreach (var l in fills) Settle(o, l, false);
-        if (!market && o.Remaining > 0) S.Orders.Add(o);
-        string zh = filled == qty ? "全部成交" : market ? "余量已撤销" : "余量挂单";
-        string en = filled == qty ? "filled" : market ? "remainder cancelled" : "remainder resting";
-        return new($"#{o.Id} 成交 {filled}/{qty} 股，{zh}。", $"#{o.Id} {filled}/{qty} shares executed, {en}.");
+        var q = QuoteSpot(id, buy, qty, limit);
+        if (q.Error != default) return q.Error;
+        if (q.Debit > 0 && !Wallet.Spend(q.Debit)) return ErrorCash;
+        var o = new ExchangeOrder { Id = S.NextId++, Issuer = id, Qty = qty, Remaining = qty, Buy = buy, Limit = limit, Escrow = q.Debit };
+        foreach (var l in q.Fills) Settle(o, l, false);
+        if (q.Resting > 0) S.Orders.Add(o);
+        string zh = q.Filled == qty ? "全部成交" : limit == 0 ? "余量已撤销" : "余量挂单";
+        string en = q.Filled == qty ? "filled" : limit == 0 ? "remainder cancelled" : "remainder resting";
+        string heldZh = buy ? $"冻结 ¥{q.Held:N0}" : $"冻结 {q.Resting:N0} 股";
+        string heldEn = buy ? $"¥{q.Held:N0} held" : $"{q.Resting:N0} shares held";
+        string avg = AveragePrice(q.Gross, q.Filled);
+        var receipt = new ExchangeText($"#{o.Id} {Stocks[id].Code} {(buy ? "买入" : "卖出")} · 成交 {q.Filled}/{qty} 股，{zh}。\n均价 {avg} · 费用 ¥{q.Fee:N0} · 现金{(buy ? "支出" : "入账")} ¥{(buy ? q.Debit : NetSale(q.Gross)):N0} · {heldZh}",
+            $"#{o.Id} {Stocks[id].Code} {(buy ? "Buy" : "Sell")} · {q.Filled}/{qty} shares executed, {en}.\nAvg {avg} · fee ¥{q.Fee:N0} · cash {(buy ? "out" : "in")} ¥{(buy ? q.Debit : NetSale(q.Gross)):N0} · {heldEn}");
+        Log(receipt.Zh, receipt.En);
+        return receipt;
     }
     private static ExchangePosition AddPosition(Dictionary<int, ExchangePosition> holdings, int id, int shares, long cost)
     {
@@ -53,7 +81,7 @@ internal sealed partial class ExchangeModel
         long gross = Gross(fill.Shares, fill.Price), prior = o.FilledGross;
         o.FilledGross += gross; o.Remaining -= fill.Shares;
         long fee = Fee(o.Buy, o.FilledGross) - Fee(o.Buy, prior);
-        if (!auction) Consume(o.Issuer, o.Buy, fill.Shares);
+        RecordExecution(o.Issuer, o.Buy, fill, auction);
         if (o.Buy)
         {
             long cost = gross + fee;
@@ -62,8 +90,11 @@ internal sealed partial class ExchangeModel
             if (o.Limit > 0)
             {
                 long keep = Reserve(o.Remaining, o.Limit, o.FilledGross);
-                if (o.Escrow > keep) Wallet.Credit(o.Escrow - keep);
-                o.Escrow = keep;
+                if (o.Escrow > keep)
+                {
+                    Wallet.Credit(o.Escrow - keep);
+                    o.Escrow = keep;
+                }
             }
         }
         else
@@ -84,8 +115,11 @@ internal sealed partial class ExchangeModel
         if (o == null) return new("委托已完成或已撤销。", "Order already filled or cancelled.");
         S.Orders.Remove(o);
         if (o.Escrow > 0) Wallet.Credit(o.Escrow);
-        Log($"撤销 #{id}，解冻 {o.Remaining} 股对应的资金或股份。", $"Cancelled #{id}, released reserve for {o.Remaining} shares.");
-        return Done;
+        string held = o.Buy ? $"¥{o.Escrow:N0}" : $"{o.Remaining:N0}";
+        var receipt = new ExchangeText($"#{id} 已撤销余单 {o.Remaining:N0} 股，解冻 {held}{(o.Buy ? "" : " 股")}。",
+            $"#{id} cancelled {o.Remaining:N0} remaining shares. Released {held}{(o.Buy ? "" : " shares")}.");
+        Log(receipt.Zh, receipt.En);
+        return receipt;
     }
     private static bool Cross(bool buy, int limit, int price) => buy ? limit >= price : limit <= price;
     private void MatchPending()
@@ -157,7 +191,11 @@ internal sealed partial class ExchangeModel
                     long cash = Gross(spot.Shares, price); Wallet.Credit(cash); S.Realized += cash - spot.Cost;
                     Log($"{Stocks[id].Code} 退市清算 ¥{cash}", $"{Stocks[id].Code} delisting settlement ¥{cash}");
                 }
-                if (S.Long.Remove(id, out var h)) MarginProceeds(Gross(h.Shares, price));
+                if (S.Long.Remove(id, out var h))
+                {
+                    long cash = Gross(h.Shares, price); MarginProceeds(cash);
+                    Log($"{Stocks[id].Code} 融资仓退市清算 ¥{cash}，优先偿债。", $"{Stocks[id].Code} margin delisting settlement ¥{cash}, applied to debt first.");
+                }
                 if (S.Shorts.TryGetValue(id, out var loan)) CloseShort(id, loan.Shares, Gross(loan.Shares, price), "退市", "Delisted");
                 continue;
             }

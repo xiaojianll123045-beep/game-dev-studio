@@ -20,6 +20,27 @@ public static class ModManager
     /// <summary>Mod 加载状态：modId → "OK" / "SKIP:..." / "FAIL:..."</summary>
     public static Dictionary<string, string> ModStatus { get; } = new();
 
+    // ModStatus is public. Keep its diagnostic tokens stable for mod callers.
+    private const string NeedsVersion = "SKIP:需要 v";
+    private const string MissingDependency = "SKIP:缺依赖 ";
+    private const string Conflict = "FAIL:冲突";
+    private const string Unconfirmed = "SKIP:未确认风险";
+
+    internal static string DisplayStatus(string id)
+    {
+        if (!ModStatus.TryGetValue(id, out var status)) return "?";
+        return status switch
+        {
+            "OK" => Loc.Tr("modui.load.ok"),
+            Conflict => Loc.Tr("modui.load.conflict"),
+            Unconfirmed => Loc.Tr("modui.load.unconfirmed"),
+            _ when status.StartsWith(NeedsVersion, StringComparison.Ordinal) => Loc.TrF("modui.load.version", status[NeedsVersion.Length..]),
+            _ when status.StartsWith(MissingDependency, StringComparison.Ordinal) => Loc.TrF("modui.load.dependency", status[MissingDependency.Length..]),
+            _ when status.StartsWith("FAIL:", StringComparison.Ordinal) => Loc.TrF("modui.load.failed", status[5..]),
+            _ => status
+        };
+    }
+
     /// <summary>当前游戏版本</summary>
     public static string GameVersion => ProjectSettings.GetSetting("application/config/version").AsString();
 
@@ -117,8 +138,8 @@ public static class ModManager
         {
             if (!string.IsNullOrEmpty(mod.MinGameVersion) && CompareVersion(mod.MinGameVersion, GameVersion) > 0)
             {
-                ModStatus[mod.Id] = $"SKIP:需要 v{mod.MinGameVersion}";
-                string msg = $"[{mod.Name}] 需要 v{mod.MinGameVersion}，当前 v{GameVersion}，跳过";
+                ModStatus[mod.Id] = NeedsVersion + mod.MinGameVersion;
+                string msg = Loc.TrF("modui.load.version_log", mod.Name, mod.MinGameVersion, GameVersion);
                 LoadErrors.Add(msg); DlcManager.Log("Mod", msg);
                 skipIds.Add(mod.Id);
             }
@@ -126,8 +147,9 @@ public static class ModManager
             {
                 if (enabledIds.Contains(conflict))
                 {
-                    ModStatus[mod.Id] = "FAIL:冲突";
-                    string msg = $"[{mod.Name}] 与 [{conflict}] 冲突";
+                    ModStatus[mod.Id] = Conflict;
+                    skipIds.Add(mod.Id);
+                    string msg = Loc.TrF("modui.load.conflict_log", mod.Name, conflict);
                     LoadErrors.Add(msg); DlcManager.Log("Mod", msg);
                 }
             }
@@ -135,8 +157,8 @@ public static class ModManager
             {
                 if (!enabledIds.Contains(dep))
                 {
-                    ModStatus[mod.Id] = $"SKIP:缺依赖 {dep}";
-                    string msg = $"[{mod.Name}] 缺少依赖 [{dep}]，跳过";
+                    ModStatus[mod.Id] = MissingDependency + dep;
+                    string msg = Loc.TrF("modui.load.dependency_log", mod.Name, dep);
                     LoadErrors.Add(msg); DlcManager.Log("Mod", msg);
                     skipIds.Add(mod.Id);
                 }
@@ -145,27 +167,29 @@ public static class ModManager
 
         // 拓扑排序：被依赖的 Mod 先加载
         var valid = enabled.Where(m => !skipIds.Contains(m.Id)).ToList();
-        var sorted = TopologicalSort(valid);
-
-        // 应用自定义加载顺序（如果启用）
-        if (UseCustomLoadOrder && LoadOrderConfig.Count > 0)
+        foreach (var mod in LoadSequence(valid))
         {
-            sorted = ApplyCustomLoadOrder(sorted);
-        }
-
-        foreach (var mod in sorted)
-        {
+            string missing = mod.Dependencies.FirstOrDefault(id => ModStatus.GetValueOrDefault(id) != "OK");
+            if (missing != null)
+            {
+                ModStatus[mod.Id] = MissingDependency + missing;
+                string message = Loc.TrF("modui.load.dependency_log", mod.Name, missing);
+                LoadErrors.Add(message);
+                DlcManager.Log("Mod", message);
+                continue;
+            }
             var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
             if (scan.RiskLevel >= ModRiskLevel.Medium && !ConfirmedRiskyMods.Contains(mod.Id))
             {
-                ModStatus[mod.Id] = "SKIP:未确认风险";
-                DlcManager.Log("Mod", $"[{mod.Name}] SKIP — risk not confirmed");
+                ModStatus[mod.Id] = Unconfirmed;
+                DlcManager.Log("Mod", Loc.TrF("modui.load.unconfirmed_log", mod.Name));
                 continue;
             }
 
             ApplyMod(mod, gm);
+            if (ModStatus.TryGetValue(mod.Id, out string status) && status.StartsWith("FAIL:", StringComparison.Ordinal)) continue;
             ModStatus[mod.Id] = "OK";
-            DlcManager.Log("Mod", $"[{mod.Name}] loaded OK (type={mod.Type})");
+            DlcManager.Log("Mod", Loc.TrF("modui.load.loaded_log", mod.Name, mod.TypeLabel));
             foreach (var err in LoadErrors.FindAll(e => e.Contains($"[{mod.Name}]")))
                 DlcManager.Log("Mod", err);
         }
@@ -189,81 +213,63 @@ public static class ModManager
         return 0;
     }
 
-    private static List<ModManifest> TopologicalSort(List<ModManifest> mods)
+    // User priority breaks ties between ready mods. A hard dependency always loads first.
+    internal static List<ModManifest> LoadSequence(IEnumerable<ModManifest> mods)
     {
-        var idToMod = mods.ToDictionary(m => m.Id);
-        var visited = new HashSet<string>();
+        var pending = mods.OrderBy(m => UseCustomLoadOrder ? GetLoadOrder(m.Id) : 0).ToList();
+        var waiting = pending.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
         var result = new List<ModManifest>();
-        var inProgress = new HashSet<string>();
-
-        void Dfs(ModManifest mod)
+        while (pending.Count > 0)
         {
-            if (visited.Contains(mod.Id)) return;
-            if (inProgress.Contains(mod.Id))
+            var ready = pending.Where(m => !m.Dependencies.Any(waiting.Contains));
+            // An optional dependency cycle can be broken without dropping either mod.
+            var next = ready.FirstOrDefault(m => !m.OptionalDependencies.Any(waiting.Contains)) ?? ready.FirstOrDefault();
+            if (next == null)
             {
-                LoadErrors.Add($"[{mod.Name}] 检测到循环依赖");
-                return;
+                foreach (var mod in pending)
+                {
+                    string message = Loc.TrF("modui.load.cycle", mod.Name);
+                    LoadErrors.Add(message);
+                    ModStatus[mod.Id] = MissingDependency + mod.Dependencies.First(waiting.Contains);
+                }
+                break;
             }
-            inProgress.Add(mod.Id);
-            // 硬依赖：必须存在
-            foreach (var dep in mod.Dependencies)
-            {
-                if (idToMod.TryGetValue(dep, out var depMod))
-                    Dfs(depMod);
-            }
-            // 可选依赖：存在则排序，不存在跳过
-            foreach (var dep in mod.OptionalDependencies)
-            {
-                if (idToMod.TryGetValue(dep, out var depMod))
-                    Dfs(depMod);
-            }
-            inProgress.Remove(mod.Id);
-            visited.Add(mod.Id);
-            result.Add(mod);
+            result.Add(next);
+            waiting.Remove(next.Id);
+            pending.Remove(next);
         }
-
-        foreach (var mod in mods)
-            Dfs(mod);
-
         return result;
     }
 
-    /// <summary>
-    /// 应用自定义加载顺序。
-    /// 策略：先按用户指定优先级分组，组内保持拓扑排序结果以确保依赖关系正确。
-    /// </summary>
-    private static List<ModManifest> ApplyCustomLoadOrder(List<ModManifest> topoSorted)
+    internal static void EndGameplaySession()
     {
-        // 按优先级分组：有自定义优先级的和没有的
-        var customPriority = new List<ModManifest>();  // 有自定义优先级
-        var noPriority = new List<ModManifest>();       // 无自定义优先级（保持拓扑序）
-
-        foreach (var mod in topoSorted)
-        {
-            if (LoadOrderConfig.ContainsKey(mod.Id))
-                customPriority.Add(mod);
-            else
-                noPriority.Add(mod);
-        }
-
-        // 按自定义优先级排序（数字越小越先加载）
-        customPriority.Sort((a, b) => GetLoadOrder(a.Id).CompareTo(GetLoadOrder(b.Id)));
-
-        // 合并：自定义优先级的在前，无优先级的在后（保持拓扑序）
-        var result = new List<ModManifest>();
-        result.AddRange(customPriority);
-        result.AddRange(noPriority);
-
-        GD.Print($"[Mod] 自定义加载顺序已应用：{customPriority.Count} 个自定义 + {noPriority.Count} 个默认");
-        return result;
+        ActiveScriptMods.Clear();
+        ModAPI.EndSession();
+        ModMethodOverride.Clear();
+        ModAssetOverride.Clear();
+        TraitModDB.Clear();
+        GameComponentDB.ClearModComponents();
+        TechTreeData.RestoreAfterMods();
+        NameDB.Clear();
+        BalanceModDB.Overrides.Clear();
+        EventModDB.CustomEvents.Clear();
+        AchievementModDB.CustomAchievements.Clear();
+        CrisisModDB.CustomCrisisNodes.Clear();
+        BlackSwanModDB.CustomBlackSwans.Clear();
+        BlackSwanManager.ClearModTemplates();
     }
 
     /// <summary>应用单个 Mod</summary>
     public static void ApplyMod(ModManifest mod, GameManager gm)
     {
-        if (mod.IsLanguage) { ModSandbox.RegisterMod(mod.Id, mod.Name); ApplyLanguageMod(mod, gm); }
-        else if (mod.IsData) { ModSandbox.RegisterMod(mod.Id, mod.Name); ApplyDataMod(mod, gm); }
-        else if (mod.HasScripts) { ModSandbox.RegisterMod(mod.Id, mod.Name); ApplyScriptMod(mod, gm); }
+        if (mod.IsLanguage || mod.IsData || mod.HasScripts)
+        {
+            ModSandbox.RegisterMod(mod.Id, mod.Name);
+            ModAssetOverride.Apply(mod);
+            LoadModLocales(mod);
+            if (mod.IsData || mod.HasScripts) ApplyDataMod(mod, gm);
+            if (mod.HasScripts) ApplyScriptMod(mod, gm);
+        }
 
         // 从 Mod 文件夹加载程序集
         string asmDir = mod.Folder + "/assemblies";
@@ -416,7 +422,7 @@ public static class ModManager
         {
             parts.Add($"\n⚠️ {Loc.Tr("mod_risk.danger_patterns")}:");
             foreach (var p in scan.Patterns.Take(10))
-                parts.Add($"   {mod.Id} 第{p.Line}行: {p.Code} ← {p.Reason}");
+                parts.Add($"   {p.File}:{p.Line}: {p.Code} ← {p.Reason}");
         }
 
         if (scan.DllFiles.Count > 0)
@@ -465,11 +471,11 @@ public static class ModManager
 
     // ── 语言 Mod ──
 
-    private static void ApplyLanguageMod(ModManifest mod, GameManager gm)
+    private static void LoadModLocales(ModManifest mod)
     {
         // 扫描 mod 目录下的 locale/*.json 文件
         var localeDir = mod.Folder + "/locale";
-        var dir = DirAccess.Open(localeDir);
+        using var dir = DirAccess.Open(localeDir);
         if (dir == null) return;
 
         dir.ListDirBegin();
@@ -492,7 +498,6 @@ public static class ModManager
             }
         }
         dir.ListDirEnd();
-        GD.Print($"[Mod] 语言 Mod 已加载: {mod.Name}");
     }
 
     // ── 数据 Mod ──
@@ -579,7 +584,7 @@ public static class ModManager
                     catch (Exception ex)
                     {
                         ModStatus[mod.Id] = $"FAIL:{ex.Message}";
-                        string msg = $"[Mod] 脚本执行失败 {mod.Name}/{file}: {ex.Message}";
+                        string msg = Loc.TrF("modui.load.script_error", mod.Name, file, ex.Message);
                         GD.PrintErr(msg);
                         DlcManager.Log("Mod", msg);
                     }
@@ -679,51 +684,15 @@ public static class ModManager
         SaveLoadOrderConfig();
     }
 
-    // ── JSON 解析（与 Loc.ParseSimpleJson 相同实现） ──
-
-    private static void ParseSimpleJson(Dictionary<string, string> dict, string raw)
+    private static void ParseSimpleJson(Dictionary<string, string> entries, string raw)
     {
-        int i = 0;
-        while (i < raw.Length)
+        try
         {
-            while (i < raw.Length && raw[i] != '"') i++;
-            if (i >= raw.Length) break;
-            i++; int keyStart = i;
-            while (i < raw.Length && raw[i] != '"') i++;
-            string key = raw.Substring(keyStart, i - keyStart);
-            i++;
-            while (i < raw.Length && raw[i] != ':') i++;
-            i++;
-            while (i < raw.Length && (raw[i] == ' ' || raw[i] == '\r' || raw[i] == '\n' || raw[i] == '\t')) i++;
-            if (i >= raw.Length) break;
-            if (raw[i] == '"')
-            {
-                i++; int valStart = i;
-                while (i < raw.Length)
-                {
-                    if (raw[i] == '\\') { i++; if (i < raw.Length && raw[i] == 'u') i += 5; else i++; continue; }
-                    if (raw[i] == '"') break;
-                    i++;
-                }
-                string val = raw.Substring(valStart, i - valStart).Replace("\\n", "\n").Replace("\\\"", "\"").Replace("\\t", "\t").Replace("\\r", "\r").Replace("\\\\", "\\");
-                dict[key] = val;
-                i++;
-            }
-            else if (raw[i] == '[')
-            {
-                int arrStart = i; i++; int depth = 1;
-                while (i < raw.Length && depth > 0)
-                {
-                    if (raw[i] == '[') depth++;
-                    else if (raw[i] == ']') depth--;
-                    if (raw[i] == '"') { i++; while (i < raw.Length && raw[i] != '"') { if (raw[i] == '\\') i++; i++; } }
-                    i++;
-                }
-                dict[key] = raw.Substring(arrStart, i - arrStart);
-            }
-            while (i < raw.Length && raw[i] != ',' && raw[i] != '}') i++;
-            if (i < raw.Length && raw[i] == ',') i++;
+            using var document = JsonDocument.Parse(raw);
+            foreach (var item in document.RootElement.EnumerateObject())
+                entries[item.Name] = item.Value.ValueKind == JsonValueKind.String ? item.Value.GetString() : item.Value.GetRawText();
         }
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { GD.PushWarning($"[Mod] Invalid JSON dictionary: {e.Message}"); }
     }
 
     // ── Mod 设置系统（每个 Mod 可读取自己的 settings.json） ──

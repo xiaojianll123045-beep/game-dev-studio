@@ -305,7 +305,7 @@ void ModAPI.Log(string msg);  // 输出 [Mod] 前缀的日志
 
 ## 钩子系统（GameHook）
 
-`ModAPI.GameHook` 枚举定义了 **68 个**钩子点，分为 Before/After 对以及独立事件。
+`ModAPI.GameHook` 枚举定义了 **60 个**事件名，分为 Before/After 对以及独立事件。GDScript 玩法拦截点见[官方工具指南](../Gameplay_Mod_Kit.zh.md)。
 
 ### 钩子枚举值
 

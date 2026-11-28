@@ -93,7 +93,7 @@ public partial class ServerSmoke : Node
             var popup = new GameDevPopup(_game); popup.ShowProjectStatus(draft);
             var release = Buttons(_game.UiLayer).Single(b => b.Text == Loc.Tr("proj.btn_release"));
             Check(!release.Disabled, "release button disabled"); release.EmitSignal(BaseButton.SignalName.Pressed); await Frames();
-            Check(draft.IsReleased && draft.Sales > 0 && dev.CompletedProjects.Contains(draft) && draft.DevLog.Contains(Loc.TrF("dev.online_bonus", launch)), "player release did not receive launch boost");
+            Check(draft.IsReleased && draft.Sales > 0 && dev.CompletedProjects.Contains(draft) && draft.Market?.Factors.SingleOrDefault(f => f.Key == "hosting") is { } hosting && Mathf.IsEqualApprox((float)hosting.Value, 1f + launch), "player release did not receive launch boost");
             int demand = draft.Sales * 15 / 100;
             Check(host.CurrentDemand == demand && demand > 0, "real released title contributes units");
             popup.Close(); _game.CloseAll();
@@ -125,10 +125,23 @@ public partial class ServerSmoke : Node
             await Reload(legacy); await OpenServers(); await Click(At("Game0")); await Click(At("Tenants"));
             Check(host.CurrentDemand == demand && dev.CompletedProjects[0].OnlineServices && ReferenceEquals(dev.CompletedProjects[0], dev.Projects[0]), "legacy title activated through desk");
             Check(Text.Contains($"{demand:N0}"), "visible real title demand");
-            var want = ServerData.Quote(ServerTier.Basic, demand, true);
+            var relay = dev.CompletedProjects[0];
+            int openingSales = relay.Sales;
             Call("OnMonthEnd");
-            Check(Math.Abs(delta-want.Net) <= 1 && gross == want.Revenue && debits == want.Fee && host.LastReceipt.GameRevenue == want.GameRevenue && host.LastReceipt.TenantRevenue == want.TenantRevenue, "enabled title actual cash and receipt");
-            GD.Print($"SERVER RELEASE {lang} Relay sold {draft.Sales}, launch bonus {launch:P0}, demand {demand}, served {want.Served}, studio {want.GameRevenue}, tenant {want.TenantRevenue}, fee {debits}, net {delta}");
+            // Monthly sales book before hosting closes. Reconcile the new units against the release we loaded.
+            var salesReceipt = relay.Market?.Receipts.SingleOrDefault(r => r.Month == _game.GameMonth);
+            Check(salesReceipt is { Units: > 0 } && relay.Sales == openingSales + salesReceipt.Units,
+                $"Relay sales at close {_game.GameMonth}: opening {openingSales}, booked {salesReceipt?.Units}, total {relay.Sales}");
+            int closeDemand = (int)((long)relay.Sales * 15 / 100);
+            Check(host.CurrentDemand == closeDemand, $"hosting demand at close: expected {closeDemand}, actual {host.CurrentDemand}");
+            var want = ServerData.Quote(ServerTier.Basic, closeDemand, true);
+            var receipt = host.LastReceipt;
+            Check(receipt is { Paid: true } && receipt.Month == _game.GameMonth && receipt.GameRevenue == want.GameRevenue &&
+                receipt.TenantRevenue == want.TenantRevenue && receipt.Fee == want.Fee,
+                $"hosting receipt at demand {closeDemand}: expected {want}, actual {receipt}");
+            Check(Math.Abs(delta - want.Net) <= 1 && gross == want.Revenue && debits == want.Fee,
+                $"hosting ledger: expected income {want.Revenue}, fee {want.Fee}, net {want.Net}; actual {gross}, {debits}, {delta}");
+            GD.Print($"SERVER RELEASE {lang} Relay sold {openingSales} + {salesReceipt.Units}, launch bonus {launch:P0}, demand {demand} -> {closeDemand}, served {want.Served}, studio {want.GameRevenue}, tenant {want.TenantRevenue}, fee {debits}, net {delta}");
             Check((bool)Call("SaveGame", billed), "write settled slot");
             await Reload(billed); await OpenServers();
             Check(host.TakeTenants && Text.Contains(zh ? "第 1 期实收" : "Close 1 actual") && Text.Contains($"¥{want.GameRevenue:N0}"), "actual receipt through normal UI after load");

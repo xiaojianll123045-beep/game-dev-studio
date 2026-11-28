@@ -42,7 +42,7 @@ func start_game():
 func _build_ui():
 	if panel != null: panel.queue_free()
 	var pw = GRID_W + 220; var ph = GRID_H + 60
-	panel = Panel.new()
+	panel = _new_frame()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
@@ -95,6 +95,7 @@ func _build_ui():
 	close_btn.position = Vector2(pw - 30, 6); close_btn.size = Vector2(24, 24)
 	close_btn.pressed.connect(self._close)
 	panel.add_child(close_btn)
+	frame_ready.emit(panel, close_btn)
 
 	food_label = Label.new()
 	food_label.text = "🍎"

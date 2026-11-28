@@ -1,0 +1,410 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+
+// run.ps1 copies this driver to UiLifecycleSmoke.cs in the isolated game project.
+public partial class UiLifecycleSmoke : Node
+{
+    private GameManager game;
+    private RoomManager room;
+    private readonly OfficeItem first = OfficeFurniture.Items.First(i => i.Effect != OfficeEffect.None);
+    private int language;
+    private string visualOutput;
+    private float Cash => game.ResMgr.Money;
+    private string Locale => language == 0 ? "zh" : "en";
+
+    private void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException($"[office {Locale}] {message}");
+    }
+
+    private async Task Frames(int count = 4)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static T Named<T>(Node root, string name) where T : Node => root.FindChild(name, true, false) as T
+        ?? throw new InvalidOperationException($"Missing {name} under {root.GetPath()}");
+
+    private static Button ByText(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>()
+        .FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text)
+        ?? throw new InvalidOperationException($"Missing visible button '{text}' under {root.GetPath()}");
+
+    private void Hover(Vector2 point) => GetViewport().PushInput(new InputEventMouseMotion {
+        Position = point, GlobalPosition = point
+    }, true);
+
+    private void ClickAt(Vector2 point)
+    {
+        foreach (bool down in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point,
+                ButtonIndex = MouseButton.Left, Pressed = down, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+    }
+
+    private void Click(Button button)
+    {
+        var point = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+        Hover(point);
+        var hit = GetViewport().GuiGetHoveredControl();
+        Check(button.IsVisibleInTree() && !button.Disabled && (hit == button || (hit != null && button.IsAncestorOf(hit))),
+            $"Cannot click '{button.Text}' at {point}. Pointer hit {hit?.GetPath()}");
+        ClickAt(point);
+    }
+
+    private void Escape()
+    {
+        foreach (bool down in new[] { true, false })
+            GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = down }, true);
+    }
+
+    private IEnumerable<Vector2I> Cells()
+    {
+        for (int y = 0; y < room.GridSize.Y; y++)
+            for (int x = 0; x < room.GridSize.X; x++) yield return new(x, y);
+    }
+
+    private void ExpectFurniture(OfficeItem item, Vector2I cell, int facing)
+    {
+        var p = room.FurnitureAt(cell);
+        Check(p != null && p.Id == item.Id && p.X == cell.X && p.Y == cell.Y && p.Facing == facing,
+            $"Expected {item.Id} at {cell} facing {facing}, got {p}");
+    }
+
+    private void CheckModel(Vector2I cell)
+    {
+        var p = room.FurnitureAt(cell);
+        var house = game.BuildingNode.GetChildren().OfType<StudioRoom>().Single(h => !h.IsQueuedForDeletion());
+        var pose = new Basis(Vector3.Up, p.Facing * Mathf.Pi / 2);
+        var mesh = house.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+            .SingleOrDefault(m => m.IsVisibleInTree() && m.GlobalPosition.IsEqualApprox(house.ToGlobal(room.CellCenter(cell))));
+        Check(mesh?.Mesh != null && mesh.Mesh.GetSurfaceCount() > 0 && mesh.GlobalBasis.Orthonormalized().IsEqualApprox(house.GlobalBasis * pose),
+            $"Missing or incorrectly oriented 3D model for {p}");
+    }
+
+    private (Vector2I cell, Vector2 point) TargetCell(Camera3D camera, Control floor, bool reverse = false)
+    {
+        var house = game.BuildingNode.GetChildren().OfType<StudioRoom>().Single(h => !h.IsQueuedForDeletion());
+        foreach (var cell in (reverse ? Cells().Reverse() : Cells()).Where(c => room.FurnitureAt(c) == null))
+        {
+            var world = house.ToGlobal(room.CellCenter(cell));
+            var point = camera.UnprojectPosition(world);
+            if (camera.IsPositionBehind(world) || !GetViewport().GetVisibleRect().HasPoint(point)) continue;
+            Hover(point);
+            if (GetViewport().GuiGetHoveredControl() == floor) return (cell, point);
+        }
+        throw new InvalidOperationException("No empty plot cell receives pointer input through OfficeBuildFloor");
+    }
+
+    private async Task<Vector2I> BuilderClick(bool startPaused)
+    {
+        game.Paused = startPaused;
+        var view = GetViewport();
+        var hud = Named<Button>(game.UiLayer, "OpenOfficeBuilder");
+        Check(hud.Text == (language == 0 ? "建造模式" : "Build mode"), $"Wrong HUD label '{hud.Text}'");
+        var original = view.GetCamera3D();
+        var pose = original.GlobalTransform;
+        var projection = original.GetCameraProjection();
+        var onEntry = game.MonthProgress;
+        int month = game.GameMonth;
+        bool pressed = false;
+        void OnPress() => pressed = true;
+        hud.Pressed += OnPress;
+        Click(hud);
+        hud.Pressed -= OnPress;
+        Check(pressed, "Build HUD did not receive the pointer click");
+        Check(game.OfficeBuilding, $"Build entry did not open (founder={game.Founder.HasCreated}, modal={game.IsAnyModalOpen}, tutorial={game.GetNode<TutorialManager>("TutorialManager").Active})");
+        await Frames();
+        var layer = Named<CanvasLayer>(game, "OfficeBuildLayer");
+        var floor = Named<Control>(layer, "OfficeBuildFloor");
+        var editor = view.GetCamera3D();
+        Check(layer.Visible && floor.IsVisibleInTree() && !game.UiLayer.Visible && game.Paused && editor == original && editor.Projection == Camera3D.ProjectionType.Perspective && editor.GlobalTransform.IsEqualApprox(pose),
+            "Build mode should inherit the office perspective, hide the HUD and pause the clock");
+        int ListedItems() => layer.FindChildren("Item_*", "Button", true, false).Count;
+        Check(ListedItems() == OfficeFurniture.Items.Count, "All should show every functional and decorative item");
+        var all = ByText(layer, language == 0 ? "全部" : "All");
+        Click(ByText(layer, language == 0 ? "功能家具" : "Furniture"));
+        Check(ListedItems() == OfficeFurniture.Items.Count(i => i.Effect != OfficeEffect.None), "Furniture category leaked décor");
+        Click(all);
+        var pivot = view.GetVisibleRect().GetCenter();
+        void DragCamera(Vector2 delta)
+        {
+            Hover(pivot);
+            view.PushInput(new InputEventMouseButton { Position = pivot, ButtonIndex = MouseButton.Right, Pressed = true, ButtonMask = MouseButtonMask.Right }, true);
+            view.PushInput(new InputEventMouseMotion { Position = pivot + new Vector2(45,10), Relative = delta, ButtonMask = MouseButtonMask.Right }, true);
+            view.PushInput(new InputEventMouseButton { Position = pivot + new Vector2(45,10), ButtonIndex = MouseButton.Right }, true);
+        }
+        DragCamera(new Vector2(1060, -55));
+        Check(editor.GlobalBasis.Z.Dot(pose.Basis.Z) < .25f && room.FurnitureCount == 0, "Right-drag should orbit around the plot without building");
+        var beforeZoom = editor.GlobalPosition;
+        Hover(pivot);
+        foreach (bool wheelDown in new[] { true, false })
+            view.PushInput(new InputEventMouseButton { Position = pivot, ButtonIndex = MouseButton.WheelUp, Pressed = wheelDown }, true);
+        Check(editor.GlobalPosition.DistanceTo(beforeZoom) > 1f, "Wheel zoom did not move the build camera");
+        float before = Cash;
+        int points = room.FurniturePoints(first.Effect), count = room.FurnitureCount;
+        var (cell, point) = TargetCell(editor, floor);
+        ClickAt(point);
+        await Frames();
+        var added = room.FurnitureAt(cell);
+        Check(added?.Id == first.Id && room.FurnitureCount == count + 1 && Cash == before - first.Price &&
+            room.FurniturePoints(first.Effect) == points + first.Points, $"Floor click at {point} did not purchase {first.Id} at {cell}");
+        ExpectFurniture(first, cell, 0);
+        CheckModel(cell);
+        ClickAt(point);
+        Check(room.FurnitureCount == count + 1 && Cash == before - first.Price, "Clicking an occupied tile charged twice");
+
+        // Exercise catalogue tabs, placement, arrange, rotation, relocation and resale as a player.
+        var extras = new List<Vector2I>();
+        var group = OfficeFurniture.Items.Where(i => i.Category == first.Category).ToArray();
+        void PlaceFromCatalogue(OfficeItem item, bool reverse)
+        {
+            var button = Named<Button>(layer, "Item_" + item.Id);
+            Check(button.Text.Contains(language == 0 ? item.Zh : item.En), "Incorrect localized item title: " + button.Text);
+            Click(button);
+            var (other, target) = TargetCell(editor, floor, reverse);
+            float wallet = Cash;
+            ClickAt(target);
+            ExpectFurniture(item, other, 0);
+            Check(Cash == wallet - item.Price, $"Catalogue purchase price for {item.Id}");
+            extras.Add(other);
+        }
+        DragCamera(new Vector2(-1300, 30));
+        point = editor.UnprojectPosition(game.BuildingNode.ToGlobal(room.CellCenter(cell)));
+        PlaceFromCatalogue(group[2], true);
+        PlaceFromCatalogue(group[3], false);
+        Click(ByText(layer, language == 0 ? "纯装饰" : "Décor"));
+        await Frames();
+        var plant = OfficeFurniture.Items.First(i => i.Effect == OfficeEffect.None);
+        PlaceFromCatalogue(plant, true);
+        Click(ByText(layer, language == 0 ? "整理家具" : "Arrange"));
+        Hover(point);
+        ClickAt(point);
+        Click(ByText(layer, language == 0 ? "旋转 R" : "Rotate R"));
+        ExpectFurniture(first, cell, 1);
+        var (destination, destinationPoint) = TargetCell(editor, floor);
+        float beforeMove = Cash;
+        ClickAt(destinationPoint);
+        ExpectFurniture(first, destination, 1);
+        Check(room.FurnitureAt(cell) == null && Cash == beforeMove, "Arrange did not move the selected item for free");
+        cell = destination;
+        var exit = Named<Button>(layer, "ExitOfficeBuilder");
+        Check(exit.Text == (language == 0 ? "完成建造" : "Finish building"), "Wrong localized exit label");
+        Hover(exit.GetGlobalTransformWithCanvas() * (exit.Size / 2));
+        if (visualOutput != null)
+        {
+            await Frames();
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            string path = Path.Combine(visualOutput, $"office-builder-{Locale}.png");
+            using var image = view.GetTexture().GetImage();
+            Check(image != null && !image.IsEmpty() && image.SavePng(path) == Error.Ok, "Could not save " + path);
+            GD.Print($"OFFICE SCREENSHOT {path}");
+        }
+        var sellCell = extras.Last();
+        var plantPoint = editor.UnprojectPosition(game.BuildingNode.ToGlobal(room.CellCenter(sellCell)));
+        Hover(plantPoint);
+        ClickAt(plantPoint);
+        float beforeSale = Cash;
+        var sell = layer.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree() &&
+            b.Text.StartsWith(language == 0 ? "回收" : "Sell", StringComparison.Ordinal));
+        Click(sell);
+        Check(Cash == beforeSale + plant.Price / 2 && room.FurnitureAt(sellCell) == null, "UI resale did not return half price");
+        extras.Remove(sellCell);
+        Check(month == game.GameMonth && onEntry == game.MonthProgress, "Simulation advanced while building");
+        Click(exit);
+        await Frames();
+        Check((!IsInstanceValid(layer) || !layer.Visible) && game.UiLayer.Visible && hud.IsVisibleInTree() && game.Paused == startPaused,
+            "Exiting did not restore the HUD and prior clock state");
+        Check(view.GetCamera3D() == original && original.GlobalTransform.IsEqualApprox(pose) && original.GetCameraProjection() == projection,
+            "Exiting did not restore the original camera, pose and projection");
+        Check(startPaused ? game.MonthProgress == onEntry : game.MonthProgress > onEntry, "Restored clock state did not take effect");
+        foreach (var extra in extras) Check(room.SellFurniture(extra), $"Could not clear {extra}");
+        return cell;
+    }
+
+    private void Rejected(string action, Func<bool> attempt)
+    {
+        string layout = room.SerializeFurniture();
+        float cash = Cash;
+        var effects = Enum.GetValues<OfficeEffect>();
+        var points = effects.Select(room.FurniturePoints).ToArray();
+        Check(!attempt() && Cash == cash && room.SerializeFurniture() == layout && points.SequenceEqual(effects.Select(room.FurniturePoints)),
+            $"{action} should fail without changing cash, placements or points");
+    }
+
+    private Vector2I CheckTransactions(Vector2I source)
+    {
+        var free = Cells().First(c => room.FurnitureAt(c) == null);
+        var outside = new Vector2I(room.GridSize.X, 0);
+        Check(!room.OnPlot(outside) && !room.OnPlot(new(0, -1)) && room.OnPlot(free), "Plot bounds are inconsistent");
+        Rejected("unknown catalogue ID", () => room.PlaceFurniture("missing_fixture_item", free, 0));
+        Rejected("overlap", () => room.PlaceFurniture(first.Id, source, 0));
+        Rejected("outside plot", () => room.PlaceFurniture(first.Id, outside, 0));
+        Rejected("move outside plot", () => room.MoveFurniture(source, new(-1, 0), 1));
+        Rejected("move empty cell", () => room.MoveFurniture(free, source, 1));
+        Rejected("sell empty cell", () => room.SellFurniture(free));
+        float wallet = Cash;
+        game.ResMgr.Money = first.Price - 1;
+        try { Rejected("insufficient funds", () => room.PlaceFurniture(first.Id, free, 0)); }
+        finally { game.ResMgr.Money = wallet; }
+
+        var decor = OfficeFurniture.Items.First(i => i.Effect == OfficeEffect.None);
+        Check(room.PlaceFurniture(decor.Id, free, 0) && Cash == wallet - decor.Price && room.FurniturePoints(OfficeEffect.None) == 0,
+            "Decoration has the wrong purchase price or grants points");
+        Rejected("move to occupied cell", () => room.MoveFurniture(source, free, 1));
+        Check(room.SellFurniture(free) && room.FurnitureAt(free) == null && Cash == wallet - decor.Price + decor.Price / 2,
+            "Decoration resale did not return half its purchase price");
+        Rejected("double resale", () => room.SellFurniture(free));
+        float beforeMove = Cash;
+        Check(room.MoveFurniture(source, free, 1) && room.FurnitureAt(source) == null, "Move left stale occupancy");
+        ExpectFurniture(first, free, 1);
+        Check(room.MoveFurniture(free, free, 3), "Could not rotate in place");
+        ExpectFurniture(first, free, 3);
+        Check(Cash == beforeMove && room.FurnitureCount == 1 && room.FurniturePoints(first.Effect) == first.Points,
+            "Move or rotation changed wallet, item count or points");
+        CheckModel(free);
+        return free;
+    }
+
+    private async Task UseSlot(bool save, int slot)
+    {
+        Escape(); await Frames();
+        var pause = Named<DragPanel>(game, "PauseSheet");
+        Click(ByText(pause, Loc.Tr(save ? "ui.save_game" : "ui.load_game")));
+        await Frames();
+        var label = game.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Single(l => l.IsVisibleInTree() && l.Text == GlobalSettings.GetSaveSlotName(slot));
+        string action = Loc.Tr(save ? "ui.save_btn" : "ui.load_btn");
+        var row = label.GetParent().GetChildren().OfType<Button>().Single(b => b.Text == action &&
+            b.GetRect().HasPoint(new(b.Position.X + 1, label.GetRect().GetCenter().Y)));
+        Click(row); await Frames(8);
+        Check(!IsInstanceValid(row), $"Slot {slot} {(save ? "save" : "load")} failed");
+        if (save) { Escape(); await Frames(); }
+    }
+
+    private void CheckCap()
+    {
+        const int cap = 20;
+        var high = OfficeFurniture.Items.First(i => i.Points == 4 && i.Effect != first.Effect);
+        var cells = Cells().Where(c => room.FurnitureAt(c) == null).Take(6).ToArray();
+        Check(cells.Length == 6, "Need six empty cells to cross the 20-point cap");
+        int raw = 0;
+        foreach (var cell in cells)
+        {
+            Check(room.PlaceFurniture(high.Id, cell, 0), $"Could not place {high.Id} at {cell}");
+            raw += high.Points;
+            Check(room.FurniturePoints(high.Effect) == Math.Min(cap, raw), $"Wrong capped bonus at {raw} raw points");
+        }
+        foreach (var cell in cells)
+        {
+            Check(room.SellFurniture(cell), "Could not sell cap fixture");
+            raw -= high.Points;
+            Check(room.FurniturePoints(high.Effect) == Math.Min(cap, raw), $"Selling from overflow lost points at {raw}");
+        }
+        Check(room.FurniturePoints(first.Effect) == first.Points, "One category affected another category's bonus");
+    }
+
+    private async Task CheckPersistence(Vector2I cell)
+    {
+        var oldSize = room.GridSize;
+        float before = Cash;
+        var next = HouseData.NextTier(room.CurrentTier);
+        Check(room.MoveToBiggerHouse() && room.CurrentTier == next && Cash == before - HouseData.Data[next].MoveCost,
+            "Office upgrade did not charge its listed cost and advance the tier");
+        await Frames();
+        ExpectFurniture(first, cell, 3);
+        CheckModel(cell);
+        var newCell = Cells().First(c => c.X >= oldSize.X || c.Y >= oldSize.Y);
+        var decor = OfficeFurniture.Items.First(i => i.Effect == OfficeEffect.None);
+        Check(room.PlaceFurniture(decor.Id, newCell, 2), "Could not use unlocked space after upgrade");
+        CheckCap();
+        before = Cash;
+        await UseSlot(true, 1);
+        string SlotPath(int n) => ProjectSettings.GlobalizePath(GlobalSettings.GetSlotPath(n));
+        var slot = JsonNode.Parse(File.ReadAllText(SlotPath(1))).AsObject();
+        var data = slot["room"].AsObject();
+        var saved = data["Furniture"].AsArray();
+        Check(saved.Count == 2 && saved.Any(p => (string)p["Id"] == first.Id && (int)p["X"] == cell.X &&
+            (int)p["Y"] == cell.Y && (int)p["Facing"] == 3), "Real slot missing the moved and rotated item");
+        Check(room.SellFurniture(cell) && room.SellFurniture(newCell) && room.FurnitureCount == 0, "Could not mutate the saved layout");
+        await UseSlot(false, 1);
+        ExpectFurniture(first, cell, 3);
+        ExpectFurniture(decor, newCell, 2);
+        CheckModel(cell); CheckModel(newCell);
+        Check(room.CurrentTier == next && Cash == before && room.FurnitureCount == 2 && room.FurniturePoints(first.Effect) == first.Points,
+            "Reload changed the budget, house or reconstructed bonuses");
+
+        // Old slots lack room.Furniture. Inject malformed/stale entries into a separate slot as well.
+        var damaged = saved.DeepClone().AsArray();
+        damaged.Add(saved[0].DeepClone());
+        damaged.Add(new JsonObject { ["Id"] = "removed_item", ["X"] = 0, ["Y"] = 0 });
+        damaged.Add(new JsonObject { ["Id"] = first.Id, ["X"] = -1, ["Y"] = 0 });
+        damaged.Add(new JsonObject { ["Id"] = first.Id, ["X"] = "bad", ["Y"] = 0 });
+        data["Furniture"] = damaged;
+        File.WriteAllText(SlotPath(2), slot.ToJsonString());
+        data.Remove("Furniture");
+        File.WriteAllText(SlotPath(3), slot.ToJsonString());
+        await UseSlot(false, 2);
+        ExpectFurniture(first, cell, 3); ExpectFurniture(decor, newCell, 2);
+        Check(room.FurnitureCount == 2 && room.FurniturePoints(first.Effect) == first.Points && Cash == before,
+            "Invalid or duplicate save entries leaked into layout, funds or effects");
+        await UseSlot(false, 3);
+        Check(room.CurrentTier == next && Cash == before && room.FurnitureCount == 0 &&
+            Cells().All(c => room.FurnitureAt(c) == null) && Enum.GetValues<OfficeEffect>().All(e => room.FurniturePoints(e) == 0),
+            "Loading an old slot into a furnished game did not clear the old layout and points");
+        GD.Print("OFFICE slots, legacy compatibility, upgrade, transactions and cap passed");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            string id = Path.GetFileName(Path.TrimEndingDirectorySeparator(ProjectSettings.GlobalizePath("res://")));
+            Check(id.StartsWith("ui-lifecycle-") && Path.GetFileName(OS.GetUserDataDir()) == id, "Expected an isolated project and player profile");
+            string outputFile = ProjectSettings.GlobalizePath("res://visual-output.txt");
+            if (File.Exists(outputFile)) visualOutput = File.ReadAllText(outputFile);
+            GlobalSettings.DisplayMode = 0;
+            GlobalSettings.Resolution = 4;  // 1280 x 720
+            GlobalSettings.CustomSavePath = "";
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+            for (language = 0; language < 2; language++)
+            {
+                GlobalSettings.Language = language;
+                GlobalSettings.Save();
+                if (language == 1) GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+                await Frames(language == 0 ? 75 : 12);
+                Click(Named<Button>(GetTree().CurrentScene, "Play"));
+                await Frames(10);
+                game = (GameManager)GetTree().CurrentScene;
+                Check(Loc.CurrentLang == language, "Game loaded the wrong locale");
+                room = game.GetNode<RoomManager>("RoomManager");
+                Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+                var start = ByText(game, "▶ " + Loc.Tr("founder.start"));
+                for (Node p = start.GetParent(); p != null; p = p.GetParent())
+                    if (p is ScrollContainer scroll) scroll.EnsureControlVisible(start);
+                await Frames(); Click(start); await Frames();
+                Check(room.CurrentTier == HouseTier.Garage && room.FurnitureCount == 0, "New studio should have an empty garage plot");
+                // A non-default player zoom catches restoring a default camera instead of its entry pose.
+                var camera = GetViewport().GetCamera3D();
+                var initial = camera.GlobalPosition;
+                var center = GetViewport().GetVisibleRect().GetCenter();
+                foreach (bool down in new[] { true, false })
+                    GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = down,
+                    Position = center, GlobalPosition = center }, true);
+                await Frames();
+                Check(!camera.GlobalPosition.IsEqualApprox(initial), "Could not establish non-default camera zoom");
+                var cell = await BuilderClick(startPaused: language == 1);
+                game.Paused = true;
+                if (language == 0) await CheckPersistence(CheckTransactions(cell));
+                GD.Print($"OFFICE {Locale} builder passed");
+                foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            }
+            GD.Print("OFFICE PASS"); GetTree().Quit();
+        }
+        catch (Exception e) { GD.PushError($"OFFICE FAIL ({Locale}) {e}"); GetTree().Quit(1); }
+    }
+}

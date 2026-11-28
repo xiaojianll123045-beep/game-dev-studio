@@ -41,7 +41,7 @@
   "crisis.talent_war_opt_c_result": "骨干留下，普通员工不满，信任下降。代码质量受影响。",
 
   "crisis.scope_creep_title": "📐 需求蔓延",
-  "crisis.scope_creep_desc": "项目做到一半，团队不断想出"加一个功能就好了"的点子。再不加就来不及了，但加了肯定延期。",
+  "crisis.scope_creep_desc": "项目做到一半，团队不断想出“加一个功能就好了”的点子。再不加就来不及了，但加了肯定延期。",
   "crisis.scope_creep_opt_a": "✨ 加入所有新功能",
   "crisis.scope_creep_opt_a_result": "玩法评分大涨！但项目大幅延期，Bug 增加。团队筋疲力竭。",
   "crisis.scope_creep_opt_b": "📋 严格按原计划",
@@ -50,7 +50,7 @@
   "crisis.scope_creep_opt_c_result": "进度追上来了，但代码质量下降，技术债务增加。",
 
   "crisis.publisher_crunch_title": "🏢 发行商施压",
-  "crisis.publisher_crunch_desc": "发行商要求提前发售！"再不出就没档期了"。要么加班赶工，要么花钱延期。",
+  "crisis.publisher_crunch_desc": "发行商要求提前发售！“再不出就没档期了”。要么加班赶工，要么花钱延期。",
   "crisis.publisher_crunch_opt_a": "😰 全员加班冲刺",
   "crisis.publisher_crunch_opt_a_result": "项目如期完成，但员工幸福感下降，Bug 激增，信任受损。",
   "crisis.publisher_crunch_opt_b": "💵 花钱延期（¥120,000）",
@@ -77,7 +77,7 @@
   "crisis.review_bomb_opt_c_result": "更新改善了部分问题但进度严重拖慢，销量受损。",
 
   "crisis.engine_debt_title": "⚙️ 引擎技术债爆发",
-  "crisis.engine_debt_desc": "引擎底层代码已经堆了太多临时方案和"以后再说"的烂摊子。现在终于爆了：编译时间翻倍，崩溃率飙升。",
+  "crisis.engine_debt_desc": "引擎底层代码已经堆了太多临时方案和“以后再说”的烂摊子。现在终于爆了：编译时间翻倍，崩溃率飙升。",
   "crisis.engine_debt_opt_a": "🧹 重构底层（¥100,000）",
   "crisis.engine_debt_opt_a_result": "花大价钱重构，技术债务大减，稳定性提升。",
   "crisis.engine_debt_opt_b": "🩹 局部修补",

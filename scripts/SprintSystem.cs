@@ -64,6 +64,13 @@ public partial class SprintSystem : Node
     /// <summary>获取团队的可用点数（编程+美术效率综合）</summary>
     public int GetAvailablePoints(Team team)
     {
+        if (!GameplayInterceptors.Listening("sprint.points")) return BaseGetAvailablePoints(team);
+        return (int)GameplayInterceptors.Number("sprint.points", new() { ["team"] = team?.Name ?? "" },
+            () => BaseGetAvailablePoints(team), 0, 1000000);
+    }
+
+    private int BaseGetAvailablePoints(Team team)
+    {
         if (team?.CurrentProject == null) return 0;
         float progSkill = team.GetTotalSkillLevel(SkillType.Program);
         float artSkill = team.GetTotalSkillLevel(SkillType.Art);
@@ -108,7 +115,7 @@ public partial class SprintSystem : Node
         proj.MonthsSpent += 3;
         proj.LastSprintMonth = proj.MonthsSpent;
         proj.DevProgress = Mathf.Min(1f, proj.DevProgress + selected.Sum(t => t.ProgressGain));
-        proj.DevLog.Add($"[冲刺] 完成 {selected.Length} 项任务，进度 {proj.DevProgress:P1}");
+        proj.DevLog.Add(Loc.TrF("sim.sprint.record", selected.Length, proj.DevProgress));
 
         // 检查是否进入下一阶段
         if (proj.DevProgress >= 1f && proj.Phase == DevPhase.Developing)

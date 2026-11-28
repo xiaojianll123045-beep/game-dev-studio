@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -11,18 +11,17 @@ public partial class MenuManager : Node
 	private StudioMenuHome _home;
 	private ColorRect _scrim;
 	private Panel _activePanel;
-	private CheckBox _vsyncCb;
 	private AudioStreamPlayer _menuMusic;
 	private string _menuTrack = "";
 
-	private int _fpsCap = 0;
-	private bool _vsync = true;
 	private float _uiScale = 1.0f;
 
 	// ── UI 缩放：Control.Scale + PivotOffset，所有子控件自动等比缩放 ──
 
 	public override void _Ready()
 	{
+		if (!SteamManager.RequireGameLicense(this)) return;
+
 		// ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
 		ModSandbox.Init();
 
@@ -48,8 +47,6 @@ public partial class MenuManager : Node
 		RefreshManifestText();
 
 		_uiScale = 1.0f; // UI 缩放已隐藏
-		_fpsCap = GlobalSettings.FpsCap;
-		_vsync = GlobalSettings.VSync;
 		GlobalSettings.ApplyAll(GetWindow());
 		BuildUI();
 		StudioBootIntro.PlayOnce(this);
@@ -105,7 +102,7 @@ public partial class MenuManager : Node
 		if (_menuLogOverlay == null)
 		{
 			SyncPanels(); // A sheet may open or queue deletion before the deferred focus update.
-			if (_activePanel == null) return;
+			if (_activePanel == null && !_ui.GetChildren().OfType<DragPanel>().Any(p => p.IsCompactCard && p.IsVisibleInTree())) return;
 		}
 		if (key.Pressed && !key.Echo)
 		{
@@ -127,6 +124,12 @@ public partial class MenuManager : Node
 
 	private void CloseTopPanel()
 	{
+		var compact = _ui.GetChildren().OfType<DragPanel>().LastOrDefault(p => p.IsCompactCard && p.IsVisibleInTree() && !p.IsQueuedForDeletion());
+		if (compact != null && (_activePanel == null || compact.GetIndex() > _activePanel.GetIndex()))
+		{
+			UiEscape.Dismiss(compact);
+			return;
+		}
 		if (_activePanel == null || !GodotObject.IsInstanceValid(_activePanel)) return;
 		if (_activePanel == _settingsPanel) { _settingsPanel.Hide(); GlobalSettings.Save(); }
 		else if (_activePanel == _loadPanel || _activePanel == _aboutPanel) _activePanel.Hide();
@@ -142,9 +145,9 @@ public partial class MenuManager : Node
 		return l;
 	}
 
-	private Panel MkPanel(float x, float y, float w, float h)
+	private DragPanel MkPanel(float x, float y, float w, float h)
 	{
-		var p = new Panel { Position = new(x, y), Size = new(w, h) };
+		var p = new DragPanel { Position = new(x, y), Size = new(w, h) };
 		p.AddThemeStyleboxOverride("panel", StudioMenuHome.Box(StudioMenuHome.Paper, StudioMenuHome.Ink));
 		return p;
 	}
@@ -156,15 +159,6 @@ public partial class MenuManager : Node
 		BorderColor = new(border, 0.5f),
 		CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4,
 		CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4
-	};
-
-	private static StyleBoxFlat MkOptBg() => new()
-	{
-		BgColor = new Color(0.97f, 0.96f, 0.94f, 0.95f),
-		BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-		BorderColor = new Color(0.55f, 0.55f, 0.55f, 0.4f),
-		CornerRadiusTopLeft = 3, CornerRadiusTopRight = 3,
-		CornerRadiusBottomLeft = 3, CornerRadiusBottomRight = 3
 	};
 
 	public override void _ExitTree()
@@ -278,7 +272,7 @@ public partial class MenuManager : Node
 	private void SyncPanels()
 	{
 		if (!IsInsideTree() || !_ui.IsInsideTree()) return;
-		var panels = _ui.GetChildren().OfType<Panel>().Where(p => p.Visible && !p.IsQueuedForDeletion()).ToList();
+		var panels = _ui.GetChildren().OfType<Panel>().Where(p => p.Visible && !p.IsQueuedForDeletion() && p is not DragPanel { IsCompactCard: true }).ToList();
 		var top = panels.LastOrDefault();
 		if (top == _activePanel) return;
 		_activePanel = top;
@@ -294,339 +288,76 @@ public partial class MenuManager : Node
 		first?.GrabFocus();
 	}
 
-	private void AddSettingRow(Panel parent, string label, float x, float y)
-	{
-		var l = new Label { Text = label, Position = new(x, y + 1), Size = new(90, 20) };
-		l.AddThemeFontSizeOverride("font_size", 11);
-		l.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
-		parent.AddChild(l);
-	}
-
 	private void BuildSettingsPanel(float cx, float cy)
 	{
-		float pw = 540, ph = 660;
-		var dp = new DragPanel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph),
-			MinimumWindowSize = new(460, 320), ClipContents = true };
-		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.3f, 0.3f, 0.3f, 0.3f) });
-		_settingsPanel = dp;
-		_settingsPanel.Visible = false;
-		_ui.AddChild(_settingsPanel);
-
-		// 标题栏
-		var titleLbl = LUI.Label(Loc.Tr("set.title"), 16, new Color(0.10f, 0.14f, 0.22f));
-		titleLbl.Position = new(20, 8);
-		_settingsPanel.AddChild(titleLbl);
-
-		// 可滚动内容区域（标题与关闭按钮之间）
-		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-		_settingsPanel.AddChild(scroll);
-		scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		scroll.OffsetLeft = 20; scroll.OffsetRight = -20;
-		scroll.OffsetTop = 42; scroll.OffsetBottom = -56;
-
-		// 内容根布局
-		var root = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		root.AddThemeConstantOverride("separation", 12);
-		scroll.AddChild(root);
-		// 上下边距（用空控件撑开）
-		root.AddChild(new Control { CustomMinimumSize = new(0, 8) });
-
-		// 每行高度固定 28px（OptionButton 等控件的最小合理高度）
-		const float rowH = 34;
-
-		// ── 显示设置 ──
-		var modeButton = MkOpt(new[] { Loc.Tr("set.window"), Loc.Tr("set.borderless"), Loc.Tr("set.fullscreen") }, GlobalSettings.DisplayMode);
-		AddSettingRowLayout(root, Loc.Tr("set.display"), modeButton, rowH);
-		var hint = new Label { Text = GlobalSettings.DisplayHint, CustomMinimumSize = new(0, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
-		hint.AddThemeFontSizeOverride("font_size", 10);
-		hint.AddThemeColorOverride("font_color", new Color(0.6f, 0.3f, 0.3f));
-		{ var hb = RowHBox(18); hb.Add(new Control { CustomMinimumSize = new(16, 0) }); hb.Add(hint); root.AddChild(hb); }
-
-		var resolutionButton = MkOpt(GlobalSettings.ResNames, GlobalSettings.Resolution);
-		resolutionButton.Disabled = GlobalSettings.IsFullscreen;
-		modeButton.ItemSelected += i =>
+		_settingsPanel = SettingsSheet.Build(new Vector2(cx * 2, cy * 2), () => _settingsPanel.Hide(), ApplyMusicVol, index =>
 		{
-			GlobalSettings.DisplayMode = (int)i;
-			resolutionButton.Disabled = GlobalSettings.IsFullscreen;
-			hint.Text = GlobalSettings.DisplayHint;
-			GlobalSettings.ApplyDisplay(GetWindow());
-			GlobalSettings.Save();
-		};
-		resolutionButton.ItemSelected += i =>
-		{
-			GlobalSettings.Resolution = (int)i;
-			GlobalSettings.ApplyDisplay(GetWindow());
-			GlobalSettings.Save();
-		};
-		AddSettingRowLayout(root, Loc.Tr("set.resolution"), resolutionButton, rowH);
-
-		// 帧率
-		var fpsSlider = new HSlider { MinValue = 0, MaxValue = GlobalSettings.FpsOptions.Length - 1, Step = 1, CustomMinimumSize = new(0, rowH) };
-		int initFpsIdx = System.Array.IndexOf(GlobalSettings.FpsOptions, _fpsCap);
-		if (initFpsIdx < 0) initFpsIdx = 0;
-		fpsSlider.Value = initFpsIdx;
-		var fpsLabel = LUI.Label(_fpsCap == 0 ? Loc.Tr("set.fps_off") : $"{_fpsCap} FPS", 11, Colors.Black, rowH);
-		fpsSlider.ValueChanged += (v) =>
-		{
-			int i = (int)v; _fpsCap = GlobalSettings.FpsOptions[i];
-			fpsLabel.Text = _fpsCap == 0 ? Loc.Tr("set.fps_unlimited") : Loc.TrF("set.fps_fmt", _fpsCap);
-			Engine.MaxFps = _fpsCap; GlobalSettings.FpsCap = _fpsCap;
-		};
-		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.fps"), 11, Colors.Black, rowH)); hb.Add(fpsSlider, 1); hb.Add(fpsLabel); root.AddChild(hb); }
-
-		// 垂直同步
-		_vsyncCb = new CheckBox { Text = Loc.Tr("set.vsync_enable"), ButtonPressed = _vsync };
-		_vsyncCb.AddThemeFontSizeOverride("font_size", 11);
-		Theme.StyleToggle(_vsyncCb);
-		_vsyncCb.Toggled += (on) => { _vsync = on; DisplayServer.WindowSetVsyncMode(on ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled); GlobalSettings.VSync = on; };
-		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.vsync"), 11, Colors.Black, rowH)); hb.Add(_vsyncCb); hb.Add(new Control(), 1); root.AddChild(hb); }
-
-		// 分隔线
-		root.AddChild(new ColorRect { Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), CustomMinimumSize = new(0, 1) });
-
-		// ── UI 缩放（已隐藏，功能保留但背景缩放问题暂未修复）──
-		//float[] scales = { 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f, 1.5f, 1.7f, 2.0f };
-		//string[] scaleNames = { "0.5x", "0.6x", "0.7x", "0.8x", "0.9x", "1.0x", "1.1x", "1.2x", "1.3x", "1.5x", "1.7x", "2.0x" };
-		//int selScale = 5;
-		//for (int si = 0; si < scales.Length; si++)
-		//	if (Mathf.Abs(scales[si] - _uiScale) < 0.05f) selScale = si;
-		//var scaleOpt = MkOpt(scaleNames, selScale);
-		//scaleOpt.ItemSelected += (long i) => { _uiScale = scales[i]; GlobalSettings.UIScale = _uiScale; _ui.Scale = new Vector2(_uiScale, _uiScale); GlobalSettings.Save(); };
-		//AddSettingRowLayout(root, Loc.Tr("set.ui_scale"), scaleOpt, rowH);
-
-		// 语言
-		var langOpt = new OptionButton();
-		foreach (string label in Loc.PreferenceLabels) langOpt.AddItem(label);
-		langOpt.Selected = Loc.PreferenceIndex;
-		langOpt.AddThemeFontSizeOverride("font_size", 11);
-		langOpt.CustomMinimumSize = new(200, rowH);
-		langOpt.ItemSelected += i => {
-			Loc.SelectPreference((int)i);
+			Loc.SelectPreference(index);
 			GlobalSettings.Save();
 			GetTree().ReloadCurrentScene();
-		};
-		AddSettingRowLayout(root, Loc.Tr("set.lang"), langOpt, rowH);
-
-		// ── 音效开关 ──
-		var soundCb = new CheckBox { Text = Loc.Tr("set.sound_enable"), ButtonPressed = GlobalSettings.SoundEnabled };
-		soundCb.AddThemeFontSizeOverride("font_size", 11);
-		Theme.StyleToggle(soundCb);
-		soundCb.Toggled += (on) => { GlobalSettings.SoundEnabled = on; ApplyMusicVol(); GlobalSettings.Save(); };
-		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.sound"), 11, Colors.Black, rowH)); hb.Add(soundCb); hb.Add(new Control(), 1); root.AddChild(hb); }
-
-		// 音效音量
-		{
-			var slider = new HSlider { MinValue = 0, MaxValue = 100, Value = GlobalSettings.SoundVolume, CustomMinimumSize = new(150, 0) };
-			slider.ValueChanged += (v) => { GlobalSettings.SoundVolume = (float)v; GlobalSettings.Save(); };
-			{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.sound_volume"), 11, Colors.Black, rowH)); hb.Add(slider); hb.Add(new Control(), 1); root.AddChild(hb); }
-		}
-
-		// 音乐开关
-		{
-			var musicCb = new CheckBox { Text = Loc.Tr("set.music_enable"), ButtonPressed = GlobalSettings.MusicEnabled };
-			musicCb.AddThemeFontSizeOverride("font_size", 11);
-			Theme.StyleToggle(musicCb);
-			musicCb.Toggled += (on) => { GlobalSettings.MusicEnabled = on; ApplyMusicVol(); GlobalSettings.Save(); };
-			{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.music"), 11, Colors.Black, rowH)); hb.Add(musicCb); hb.Add(new Control(), 1); root.AddChild(hb); }
-		}
-
-		// 音乐音量
-		{
-			var slider = new HSlider { MinValue = 0, MaxValue = 100, Value = GlobalSettings.MusicVolume, CustomMinimumSize = new(150, 0) };
-			slider.ValueChanged += (v) => { GlobalSettings.MusicVolume = (float)v; ApplyMusicVol(); GlobalSettings.Save(); };
-			{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.music_volume"), 11, Colors.Black, rowH)); hb.Add(slider); hb.Add(new Control(), 1); root.AddChild(hb); }
-		}
-
-		// ── Mod 自定义设置项 ──
-		foreach (var cs in ModBridge.GetCustomSettings())
-		{
-			root.AddChild(new ColorRect { Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), CustomMinimumSize = new(0, 1) });
-			root.AddChild(LUI.Label(cs.label, 12, new Color(0.10f, 0.14f, 0.22f), 30));
-			try { cs.render.Call(root, rowH); } catch (Exception ex) { GD.PrintErr($"[ModSetting] {cs.id} render error: {ex.Message}"); }
-		}
-
-		// 分隔线 + 存档设置标题
-		root.AddChild(new ColorRect { Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), CustomMinimumSize = new(0, 1) });
-		root.AddChild(LUI.Label(Loc.Tr("set.save_section"), 12, new Color(0.10f, 0.14f, 0.22f), rowH + 4));
-
-		// 存档位
-		var slotOpt = new OptionButton();
-		for (int i = 1; i <= 5; i++) slotOpt.AddItem(GlobalSettings.SaveSlotLabel(i));
-		slotOpt.Selected = GlobalSettings.SaveSlot - 1;
-		slotOpt.AddThemeFontSizeOverride("font_size", 11); slotOpt.CustomMinimumSize = new(200, rowH);
-		slotOpt.ItemSelected += (long i) => GlobalSettings.SaveSlot = (int)i + 1;
-		AddSettingRowLayout(root, Loc.Tr("set.save_slot"), slotOpt, rowH);
-
-		// 自动存档
-		var autoOpt = new OptionButton();
-		foreach (var n in GlobalSettings.AutoSaveNames) autoOpt.AddItem(GlobalSettings.AutoSaveDisplayName(n));
-		int autoIdx = System.Array.IndexOf(GlobalSettings.AutoSaveValues, GlobalSettings.AutoSaveIntervalMonths);
-		autoOpt.Selected = autoIdx < 0 ? 0 : autoIdx;
-		autoOpt.AddThemeFontSizeOverride("font_size", 11); autoOpt.CustomMinimumSize = new(200, rowH);
-		autoOpt.ItemSelected += (long i) => { GlobalSettings.AutoSaveIntervalMonths = GlobalSettings.AutoSaveValues[i]; GlobalSettings.AutoSaveEnabled = i > 0; };
-		AddSettingRowLayout(root, Loc.Tr("set.autosave"), autoOpt, rowH);
-
-		// 存档路径
-		var pathEdit = new LineEdit { Text = GlobalSettings.CustomSavePath, PlaceholderText = Loc.Tr("set.save_path_hint"), CustomMinimumSize = new(0, rowH) };
-		pathEdit.AddThemeFontSizeOverride("font_size", 10);
-		pathEdit.TextChanged += (txt) => GlobalSettings.CustomSavePath = txt.Trim();
-		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.save_path"), 11, Colors.Black, rowH)); hb.Add(pathEdit, 1); root.AddChild(hb); }
-		root.AddChild(LUI.Label(Loc.Tr("set.path_hint"), 8, new Color(0.4f, 0.45f, 0.55f), 16));
-		// 底部撑开
-		root.AddChild(new Control { CustomMinimumSize = new(0, 12) });
-
-		// 关闭按钮（固定在面板底部，在 ScrollContainer 之外）
-		float bw = 120, bh = 34;
-		var closeBtn = new Button { Text = Loc.Tr("set.cancel"), Flat = true };
-		closeBtn.AddThemeFontSizeOverride("font_size", 13);
-		closeBtn.AddThemeColorOverride("font_color", Colors.Black);
-		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-		closeBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.90f, 0.89f, 0.86f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.45f, 0.5f, 0.55f, 0.3f) });
-		closeBtn.Pressed += () => { _settingsPanel.Hide(); GlobalSettings.Save(); };
-		_settingsPanel.AddChild(closeBtn);
-		closeBtn.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
-		closeBtn.OffsetLeft = -bw / 2; closeBtn.OffsetRight = bw / 2;
-		closeBtn.OffsetTop = -bh - 12; closeBtn.OffsetBottom = -12;
-	}
-
-	private static LinearLayout RowHBox(float h)
-	{
-		var hb = LUI.HBox(8);
-		hb.CustomMinimumSize = new(0, h);
-		return hb;
-	}
-
-	private void AddSettingRowLayout(Control parent, string labelText, Control widget, float rowH)
-	{
-		var row = LUI.HBox(8);
-		row.CustomMinimumSize = new(0, rowH);
-		row.Add(LUI.Label(labelText, 11, Colors.Black, rowH));
-		widget.CustomMinimumSize = new(widget.CustomMinimumSize.X > 0 ? widget.CustomMinimumSize.X : 200, rowH);
-		row.Add(widget);
-		row.Add(new Control(), 1);
-		parent.AddChild(row);
-	}
-
-	private OptionButton MkOpt(string[] names, int selected)
-	{
-		var opt = new OptionButton();
-		foreach (var n in names) opt.AddItem(n);
-		opt.Selected = selected;
-		opt.AddThemeFontSizeOverride("font_size", 11);
-		opt.AddThemeColorOverride("font_color", Colors.White);
-		opt.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.15f, 0.18f, 0.22f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-		opt.CustomMinimumSize = new(200, 26);
-		return opt;
+		});
+		_settingsPanel.Hide();
+		_ui.AddChild(_settingsPanel);
 	}
 
 	private void BuildAboutPanel(float cx, float cy)
 	{
-		float pw = 700, ph = 600;
-		_aboutPanel = MkPanel(cx - pw / 2, cy - ph / 2, pw, ph);
-		_aboutPanel.Visible = false;
-		_ui.AddChild(_aboutPanel);
+		var viewport = new Vector2(cx * 2, cy * 2);
+		var size = new Vector2(680, 580).Min(viewport - new Vector2(36, 36));
+		var panel = new DragPanel { Name = "AboutSheet", Position = ((viewport - size) / 2).Round(),
+			Size = size, MinimumWindowSize = new(385, 260), DragZoneHeight = 46, ClipContents = true };
+		_aboutPanel = panel;
+		panel.Hide();
+		_ui.AddChild(panel);
+		var body = WorkspaceUi.SheetBody(panel, Loc.Tr("menu.about"), panel.Hide, out _);
 
-		_aboutPanel.AddChild(MkLabel(Loc.Tr("menu.about"), pw / 2 - 50, 10, 100, 24, 16, new Color(0.10f, 0.14f, 0.22f), HorizontalAlignment.Center));
-		_aboutPanel.AddChild(new ColorRect { Position = new(20, 38), Size = new(pw - 40, 1), Color = new Color(0.70f, 0.72f, 0.75f, 0.25f), MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		string[] lines = {
-			Loc.Tr("about.dev"),
-			Loc.Tr("about.qq"),
-			Loc.Tr("about.email"),
-			Loc.Tr("about.group"),
-			Loc.Tr("about.github"),
-			Loc.Tr("about.ai_credit"),
-		};
-		float ly = 44;
-		foreach (var line in lines)
+		void AddRichText(VBoxContainer parent, string key)
 		{
-			var lbl = new RichTextLabel { Position = new(40, ly), Size = new(pw - 80, 24), BbcodeEnabled = true,
-				SelectionEnabled = true, FocusMode = Control.FocusModeEnum.Click };
-			lbl.Text = "[center]" + line + "[/center]";
-			lbl.AddThemeFontSizeOverride("normal_font_size", 14);
-			lbl.AddThemeColorOverride("default_color", StudioMenuHome.Ink);
-			lbl.AddThemeColorOverride("selection_color", new Color(0.6f, 0.7f, 0.9f, 0.3f));
-			lbl.MetaClicked += meta => OS.ShellOpen(meta.ToString());
-			_aboutPanel.AddChild(lbl);
-			ly += 25;
+			var text = new RichTextLabel { Text = Loc.Tr(key), BbcodeEnabled = true,
+				FitContent = true, ScrollActive = false, SelectionEnabled = true,
+				AutowrapMode = TextServer.AutowrapMode.WordSmart };
+			text.AddThemeFontSizeOverride("normal_font_size", 14);
+			text.AddThemeColorOverride("default_color", WorkspaceUi.Ink);
+			text.MetaClicked += meta => OS.ShellOpen(meta.AsString());
+			parent.AddChild(text);
 		}
 
-		_aboutPanel.AddChild(MkLabel(Loc.Tr("about.music_credit"), 40, ly, pw - 80, 28, 18,
-			StudioMenuHome.Ink, HorizontalAlignment.Center));
-		ly += 34;
-		var credits = new GridContainer { Columns = 3, Position = new(50, ly), Size = new(pw - 100, 0) };
-		credits.AddThemeConstantOverride("h_separation", 24);
-		credits.AddThemeConstantOverride("v_separation", 4);
-		_aboutPanel.AddChild(credits);
-		var focus = StudioMenuHome.Box(Colors.Transparent, StudioMenuHome.Teal, 2);
-		focus.SetExpandMarginAll(2);
+		var contact = WorkspaceUi.Card(body);
+		WorkspaceUi.Heading(contact, Loc.Tr("about.contact_heading"));
+		foreach (string key in new[] { "dev", "qq", "email", "group", "github", "ai_credit" })
+			AddRichText(contact, "about." + key);
 
-		void AddCreditLink(string track, string caption, string url)
-		{
-			var link = new LinkButton { Text = caption, Uri = url, TooltipText = url,
-				AccessibilityName = $"{track} — {caption}", FocusMode = Control.FocusModeEnum.All,
-				SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-			link.AddThemeFontSizeOverride("font_size", 16);
-			foreach (string state in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
-				link.AddThemeColorOverride(state, StudioMenuHome.Teal);
-			link.AddThemeStyleboxOverride("focus", focus);
-			credits.AddChild(link);
-		}
-
+		var music = WorkspaceUi.Card(body);
+		WorkspaceUi.Heading(music, Loc.Tr("about.music_credit"));
 		void AddTrack(string title, string isrc)
 		{
-			var credit = new Label { Text = $"{title} — Kevin MacLeod", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-			credit.AddThemeFontSizeOverride("font_size", 17);
-			credit.AddThemeColorOverride("font_color", StudioMenuHome.Ink);
-			credits.AddChild(credit);
-			AddCreditLink(title, Loc.Tr("about.music_source"), $"https://incompetech.com/music/royalty-free/index.html?isrc={isrc}");
-			AddCreditLink(title, "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/");
+			var row = WorkspaceUi.Stack(3);
+			row.AddChild(WorkspaceUi.Text($"{title} — Kevin MacLeod", 15));
+			var links = WorkspaceUi.Actions();
+			void AddLink(string caption, string uri)
+			{
+				var link = new LinkButton { Text = caption, Uri = uri, TooltipText = uri,
+					AccessibilityName = $"{title} — {caption}", FocusMode = Control.FocusModeEnum.All };
+				foreach (string color in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
+					link.AddThemeColorOverride(color, WorkspaceUi.Accent);
+				links.AddChild(link);
+			}
+			AddLink(Loc.Tr("about.music_source"), $"https://incompetech.com/music/royalty-free/index.html?isrc={isrc}");
+			AddLink("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/");
+			row.AddChild(links);
+			music.AddChild(row);
 		}
-
 		AddTrack("Casa Bossa Nova", "USUAN1600012");
 		AddTrack("Thinking Music", "USUAN1600060");
-		ly += credits.GetCombinedMinimumSize().Y + 10;
 
-		// 特别鸣谢 → 按钮，点击打开独立页面
-		var thanksBtn = new Button { Text = Loc.Tr("about.thanks"), Position = new(pw / 2 - 80, ly + 6), Size = new(160, 28), CustomMinimumSize = new(160, 28), Flat = true };
-		thanksBtn.AddThemeFontSizeOverride("font_size", 12);
-		thanksBtn.AddThemeColorOverride("font_color", Colors.Black);
-		thanksBtn.AddThemeColorOverride("font_focus_color", Colors.Black);
-		thanksBtn.AddThemeColorOverride("font_hover_color", Colors.Black);
-		thanksBtn.AddThemeColorOverride("font_pressed_color", Colors.Black);
-		thanksBtn.AddThemeColorOverride("font_hover_pressed_color", Colors.Black);
-		thanksBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.90f, 0.89f, 0.86f), new(0.45f, 0.5f, 0.55f)));
-		thanksBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.4f, 0.55f)));
-		thanksBtn.Pressed += () => { if (_aboutPanel != null) _aboutPanel.Visible = false; ShowThanksPanel(_ui.Size.X / 2, _ui.Size.Y / 2); };
-		_aboutPanel.AddChild(thanksBtn);
-		ly += 38;
-
-		ly += 6;
-		var tip = new Label { Text = Loc.Tr("about.copy_tip"), Position = new(pw / 2 - 130, ly), Size = new(260, 18) };
-		tip.AddThemeFontSizeOverride("font_size", 10);
-		tip.AddThemeColorOverride("font_color", new Color(0.4f, 0.5f, 0.6f));
-		tip.HorizontalAlignment = HorizontalAlignment.Center;
-		_aboutPanel.AddChild(tip);
-
-		var devotion = new RichTextLabel { BbcodeEnabled = true, Position = new(20, ly + 24), Size = new(pw - 40, ph - 82 - (ly + 24)), AutowrapMode = TextServer.AutowrapMode.Word };
-		devotion.Text = "[center]" + Loc.Tr("about.devotion") + "[/center]";
-		devotion.AddThemeFontSizeOverride("normal_font_size", 13);
-		devotion.AddThemeColorOverride("default_color", new Color(0.40f, 0.45f, 0.50f));
-		devotion.AddThemeColorOverride("meta_color", new Color(0.2f, 0.4f, 0.8f));
-		devotion.MetaClicked += (meta) => OS.ShellOpen(meta.ToString());
-		_aboutPanel.AddChild(devotion);
-
-		_aboutPanel.AddChild(MkLabel("Godot 4.7 Mono  |  C# .NET 8.0", pw / 2 - 150, ph - 78, 300, 18, 10, new Color(0.20f, 0.25f, 0.32f), HorizontalAlignment.Center));
-		_aboutPanel.AddChild(MkLabel(Loc.Tr("menu.esc_close"), pw / 2 - 100, ph - 56, 200, 16, 9, new Color(0.25f, 0.30f, 0.36f), HorizontalAlignment.Center));
-
-		var closeBtn = new Button { Text = Loc.Tr("menu.close"), Position = new(pw / 2 - 50, ph - 36), Size = new(100, 28), CustomMinimumSize = new(100, 28), Flat = true };
-		closeBtn.AddThemeFontSizeOverride("font_size", 12);
-		closeBtn.AddThemeColorOverride("font_color", new Color(0.15f, 0.18f, 0.22f));
-		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.40f, 0.40f, 0.40f));
-		closeBtn.AddThemeStyleboxOverride("normal", MakeStyle(new(0.90f, 0.89f, 0.86f), new(0.45f, 0.5f, 0.55f)));
-		closeBtn.AddThemeStyleboxOverride("hover", MakeStyle(new(0.80f, 0.79f, 0.76f), new(0.3f, 0.4f, 0.55f)));
-		closeBtn.Pressed += () => _aboutPanel.Visible = false;
-		_aboutPanel.AddChild(closeBtn);
+		var community = WorkspaceUi.Card(body);
+		WorkspaceUi.Heading(community, Loc.Tr("about.community_heading"));
+		AddRichText(community, "about.devotion");
+		var thanks = WorkspaceUi.ActionButton(Loc.Tr("about.thanks"), () => ShowThanksPanel(_ui.Size.X / 2, _ui.Size.Y / 2));
+		Theme.ApplyButtonTextColor(thanks, Colors.Black);
+		thanks.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+		community.AddChild(thanks);
+		body.AddChild(WorkspaceUi.Text("Godot 4.7 Mono  ·  C# .NET 8.0", 12, WorkspaceUi.Muted));
 	}
 
 	// 特别鸣谢 ─ 弹出独立页面
@@ -666,7 +397,7 @@ public partial class MenuManager : Node
 		if (list.Count == 0) return;
 		float pw = 460, ph = 60 + list.Count * 52;
 		if (ph > 500) ph = 500;
-		_thanksPanel = new Panel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
+		_thanksPanel = new DragPanel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
 		var ps = new StyleBoxFlat { BgColor = new Color(0.98f, 0.975f, 0.97f) };
 		ps.SetCornerRadiusAll(8);
 		ps.ShadowColor = new Color(0, 0, 0, 0.18f);
@@ -713,6 +444,7 @@ public partial class MenuManager : Node
 		closeX.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
 		closeX.Pressed += () => { _thanksPanel.QueueFree(); _thanksPanel = null; };
 		_thanksPanel.AddChild(closeX);
+		((DragPanel)_thanksPanel).AddMinimizeButton(Loc.Tr("about.thanks"), closeX);
 	}
 	private void ShowThanksPanel(float cx, float cy)
 	{
@@ -787,7 +519,8 @@ public partial class MenuManager : Node
 
 	private void OnLoadGame()
 	{
-		RebuildLoadPanel();
+		if (_loadPanel is DragPanel { IsMinimized: true } card) card.RestoreWindow();
+		else RebuildLoadPanel();
 	}
 
 	private void BuildLoadPanel(float cx, float cy)
@@ -804,6 +537,7 @@ public partial class MenuManager : Node
 		close.Position = new(pw - 114, ph - 53);
 		close.Size = new(90, 34);
 		_loadPanel.AddChild(close);
+		((DragPanel)_loadPanel).AddTitleButtons(Loc.Tr("ui.load_title"), _loadPanel.Hide);
 	}
 
 	internal static Button SheetButton(string text, bool primary, Action action)
@@ -892,8 +626,8 @@ public partial class MenuManager : Node
 		return summary;
 	}
 
-	private void OnSettings() { if (_settingsPanel != null) _settingsPanel.Visible = true; }
-	private void OnAbout() { if (_aboutPanel != null) _aboutPanel.Visible = true; }
+	private void OnSettings() => (_settingsPanel as DragPanel)?.ShowOrRestore();
+	private void OnAbout() => (_aboutPanel as DragPanel)?.ShowOrRestore();
 
 	// ══════════════════ Mod 列表 ══════════════════
 
@@ -916,6 +650,8 @@ public partial class MenuManager : Node
 		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		closeBtn.Pressed += () => dp.QueueFree();
 		dp.AddChild(closeBtn);
+		dp.AddMinimizeButton(title.Text, closeBtn);
+		title.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		// 自定义加载顺序开关
 		var orderToggle = new CheckBox { Text = Loc.Tr("mod.custom_order"), ButtonPressed = ModManager.UseCustomLoadOrder, Position = new(20, 36), Size = new(200, 20) };
@@ -938,6 +674,7 @@ public partial class MenuManager : Node
 		botClose.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		botClose.Pressed += () => dp.QueueFree();
 		dp.AddChild(botClose);
+		dp.AddTitleButtons(title.Text, () => dp.QueueFree());
 
 		var scroll = new ScrollContainer { Position = new(0, 62), Size = new(pw, ph - 118), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		var content = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -1192,6 +929,10 @@ public partial class MenuManager : Node
 		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		closeBtn.Pressed += () => dp.QueueFree();
 		dp.AddChild(closeBtn);
+		dp.AddMinimizeButton(title.Text, closeBtn);
+		title.Size = new(pw - 92, 26);
+		title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		title.MouseFilter = titleBar.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		float y = 50;
 		var cfg = ModSandbox.GetModConfig(modId);
@@ -1700,7 +1441,7 @@ public partial class MenuManager : Node
 		_menuLogOverlay.AddChild(shade);
 		shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		var vp = GetViewport().GetVisibleRect().Size;
-		var panel = new Panel { Position = new(40, 40), Size = new(vp.X - 80, vp.Y - 80) };
+		var panel = new DragPanel { Position = new(40, 40), Size = new(vp.X - 80, vp.Y - 80) };
 		panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.08f, 0.08f, 0.12f, 0.95f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
 		_menuLogOverlay.AddChild(panel);
 
@@ -1721,10 +1462,13 @@ public partial class MenuManager : Node
 		label.AddThemeColorOverride("font_color", new Color(0.7f, 0.8f, 0.9f));
 		scroll.AddChild(label);
 
-		var close = new Button { Text = Loc.Tr("menu.close"), Position = new(panel.Size.X - 100, 10), Size = new(80, 28) };
+		var close = new Button { Text = "×", Position = new(panel.Size.X - 42, 10), Size = new(32, 28) };
 		close.AddThemeFontSizeOverride("font_size", 12);
 		close.Pressed += CloseMenuLog;
 		panel.AddChild(close);
+		panel.AddMinimizeButton(Loc.Tr("menu.mod_log_title"), close, shade);
+		panel.PresentationChanged += () => _ui.FocusBehaviorRecursive = panel.IsMinimized
+			? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
 		close.GrabFocus();
 	}
 }

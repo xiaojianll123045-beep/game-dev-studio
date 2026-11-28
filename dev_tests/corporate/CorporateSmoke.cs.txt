@@ -83,8 +83,8 @@ public partial class GameManager
             Loc.SetLang(lang);
             string status = lang == 0 ? "价格战 · 后续 3 款游戏销量降低 20%" : "Price war · next 3 release(s) sell 20% fewer copies";
             OnTabClick(8);
-            Press(Controls<Button>().First(b => b.Text == Loc.Tr("corp.target_btn")));
-            Check(HasLabel(status) && Controls<Button>().Any(b => b.Text.Contains(Loc.Tr("corp.pricewar")) && b.Disabled), "active price war is visible and disabled");
+            var priceWarCard = Controls<Label>().Single(l => l.Text == Loc.Tr("corp.pricewar")).GetParent();
+            Check(HasLabel(status) && priceWarCard.GetChildren().OfType<Button>().Single().Disabled, "active price war is visible and disabled");
             Check(HasLabel(Loc.TrF("corp.failure_fee", 100000)), "maximum liability on action screen");
             CloseScreens(); ShowCompanyDetail(rival.Name, false, rival, _devMgr);
             Check(HasLabel(status), "rival detail shows remaining releases");
@@ -114,7 +114,7 @@ public partial class GameManager
         rival.SharePrice = 50;
         for (int lang = 0; lang < 2; lang++)
         {
-            Loc.SetLang(lang); ShowSellStockPopup(rival, 10, 50);
+            Loc.SetLang(lang); ShowStudioTrade(rival, StudioShares.Player, 10, 50);
             Controls<HSlider>().Single().Value = 10;
             Check(HasLabel(lang == 0 ? "扣除 1% 手续费后实收 ¥495.00" : "Net after 1% fee: ¥495.00"), "localized net proceeds");
             if (lang == 0) { CloseTop(); continue; }
@@ -152,6 +152,7 @@ public partial class GameManager
         Queue(rival,"A"); Queue(rival,"B"); Queue(rival,"C"); _competitor.MonthlyUpdate();
         Check(rival.Releases.Count(r => r.Sales == 800) == 3 && rival.Releases.Count(r => r.Sales == 1000) == 1 && rival.PriceWarReleasesLeft == 0, "exactly three total discounted releases");
         Queue(rival,"Cancelled"); Check(CorpActions.Execute(ActionType.HostileTakeover, rival, win), "takeover");
+        Endings.ResolveTakeover(false);
         Check(!_competitor.UpcomingReleases.Any(r => r.studio == rival) && !_competitor.TryTradeStudioShares(rival, StudioShares.Player, 1, 50), "removed studio cannot sell old shares or release games");
 
         var legacy = JsonNode.Parse(SerializeStudio(rival)).AsObject(); legacy.Remove("priceWarLeft");
@@ -178,6 +179,7 @@ public partial class GameManager
                 throw new InvalidOperationException("AI trade changed total supply or desynchronized the counterparty");
         }
         Check(sawSale, "AI sold real registered shares");
+        TestCompanyMarketRisk(Check);
         GD.Print($"Corporate checks passed: {checks}");
     }
 }

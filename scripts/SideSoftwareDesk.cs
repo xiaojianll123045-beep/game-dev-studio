@@ -14,7 +14,9 @@ public partial class GameManager
         public string Name { get; set; }
         public string Origin { get; set; }
         public int Genre { get; set; }
-        public bool Paid { get; set; }
+        public bool Paid { get; set; } // V1 work orders stored only the buyout choice.
+        public SoftwareMode? Mode { get; set; }
+        public int? MaterialsPaid { get; set; }
         public bool Paused { get; set; }
         public double Done { get; set; }
         public double SkillWork { get; set; }
@@ -26,6 +28,7 @@ public partial class GameManager
         public List<SideJob> Jobs { get; set; } = new();
         public List<SoftwareProject> Shelf { get; set; } = new();
     }
+    private static int SideMaterials(SideKind kind, int size) => kind switch { SideKind.Update => 0, SideKind.Sequel => 1350 * (1 + size), _ => 2025 * (1 + size) };
     private static readonly int[,] Targets = { { 11, 19, 33 }, { 13, 22, 37 }, { 7, 11, 16 } };
     private SideOffice _side = new();
     private static bool SameTitle(string a, string b) => string.Equals(a, b?.Trim(), StringComparison.OrdinalIgnoreCase);
@@ -38,7 +41,7 @@ public partial class GameManager
         var office = JsonSerializer.Deserialize<SideOffice>(json);
         if (office?.Jobs == null || office.Shelf == null || office.Jobs.Count > 6 || office.Jobs.Any(j =>
             j == null || !Enum.IsDefined(j.Kind) || j.Size is < 0 or > 2 || string.IsNullOrWhiteSpace(j.Name) ||
-            j.Genre is < 0 or > 3 || j.Done < 0 || j.Done > j.Target || j.SkillWork < 0 || j.Allocation == null ||
+            j.Genre is < 0 or > 3 || (j.Mode.HasValue && !Enum.IsDefined(j.Mode.Value)) || j.MaterialsPaid < 0 || j.Done < 0 || j.Done > j.Target || j.SkillWork < 0 || j.Allocation == null ||
             j.Allocation.Any(a => a.Key < 0 || a.Value is < 0 or > 100 || a.Value % 25 != 0))) throw new JsonException("Invalid parallel jobs");
         if (office.Jobs.Where(j => !j.Paused).SelectMany(j => j.Allocation).GroupBy(a => a.Key).Any(g => g.Sum(a => a.Value) > 100)) throw new JsonException("Overallocated work");
         foreach (var p in office.Shelf)
@@ -89,8 +92,8 @@ public partial class GameManager
             {
                 int rating = Math.Clamp((int)Math.Round(32 + .46 * job.SkillWork / job.Target + 7 * job.Size), 28, 94);
                 _side.Shelf.Add(new SoftwareProject { Name = job.Name, Genre = job.Genre, Year = SoftwareYear, Scope = job.Size,
-                    Progress = 100, Defects = Math.Max(1, 9 - rating / 12), Metrics = Enumerable.Repeat((double)rating, 4).ToArray(),
-                    Mode = job.Paid ? SoftwareMode.Buyout : SoftwareMode.Free, Overseas = job.Paid });
+                    Progress = 100, MaterialsPaid = job.MaterialsPaid ?? SideMaterials(job.Kind, job.Size), Defects = Math.Max(1, 9 - rating / 12), Metrics = Enumerable.Repeat((double)rating, 4).ToArray(),
+                    Mode = job.Mode ?? (job.Paid ? SoftwareMode.Buyout : SoftwareMode.Free), Overseas = job.Paid });
             }
             _side.Jobs.Remove(job);
             ShowToast(BusinessText("团队已交付", "Team delivery"), job.Name, DeskTeal);
@@ -101,23 +104,8 @@ public partial class GameManager
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("并行软件项目", "Team software projects");
         BusinessButton(page, "新建团队工单", "New team work order", ShowSideOrder);
-        foreach (var p in _side.Shelf)
-        {
-            var btn = BusinessButton(page, $"待发行 · {p.Name}", $"Release shelf · {p.Name}", () => {
-                if (!_side.Shelf.Contains(p) || !SoftwareAcceptCompleted(p)) return;
-                _side.Shelf.Remove(p);
-                ShowSoftwareProduction(p);
-            });
-            void RefreshSlot()
-            {
-                btn.Disabled = SoftwareProjectOccupied || VoiceProjectOccupied;
-                btn.TooltipText = btn.Disabled
-                    ? BusinessText("主档期被占用，空闲后可调入。", "The main slot is occupied. Move this title in when it becomes available.")
-                    : BusinessText("调入主档期，安排审核和发行。", "Move to the main slot to arrange review and release.");
-            }
-            RefreshSlot();
-            BusinessDaily(RefreshSlot);
-        }
+        foreach (var project in _side.Shelf)
+            BusinessButton(page, $"待发行 · {project.Name}", $"Release shelf · {project.Name}", () => ShowSoftwareLaunch(project));
         foreach (var j in _side.Jobs)
         {
             var button = BusinessButton(page, j.Name, j.Name, () => ShowSideJob(j));
@@ -138,16 +126,17 @@ public partial class GameManager
         var source = VoiceOption(page, _software.Library.Select(r => r.Plan.Name));
         var genre = VoiceOption(page, SoftwareGenres.Select(SoftwareName));
         var size = VoiceOption(page, new[] { BusinessText("精简", "Lean"), BusinessText("标准", "Standard"), BusinessText("精品", "Premium") });
-        var paid = VoiceOption(page, new[] { BusinessText("免费发行", "Free release"), BusinessText("买断发行", "Buyout release") });
+        var model = VoiceOption(page, SoftwareModes.Select(SoftwareName));
         var status = BusinessLabel(page, "", "");
-        int Cost() => (SideKind)kind.Selected switch { SideKind.Update => 0, SideKind.Sequel => 1350 * (1 + size.Selected), _ => 2025 * (1 + size.Selected) };
+        int Cost() => SideMaterials((SideKind)kind.Selected, size.Selected);
         var submit = BusinessButton(page, "安排工单", "Schedule work order", () => {
             if (!CanSubmit()) return;
             var origin = source.Selected >= 0 ? _software.Library[source.Selected] : null;
             SideKind k = (SideKind)kind.Selected;
-            if (Cost() > 0 && !_res.SpendMoney(Cost(), "software_production")) return;
-            var job = new SideJob { Kind = k, Size = size.Selected, Name = k == SideKind.Update ? origin.Plan.Name : name.Text.Trim(),
-                Origin = k == SideKind.Original ? null : origin.Plan.Name, Genre = k == SideKind.Original ? genre.Selected : origin.Plan.Genre, Paid = paid.Selected == 1 };
+            int materials = Cost();
+            if (materials > 0 && !_res.SpendMoney(materials, "software_production", name.Text.Trim())) return;
+            var job = new SideJob { Kind = k, Size = size.Selected, MaterialsPaid = materials, Name = k == SideKind.Update ? origin.Plan.Name : name.Text.Trim(),
+                Origin = k == SideKind.Original ? null : origin.Plan.Name, Genre = k == SideKind.Original ? genre.Selected : origin.Plan.Genre, Mode = (SoftwareMode)model.Selected, Paid = model.Selected == (int)SoftwareMode.Buyout };
             int free = 100 - SideReserved(0);
             if (free > 0) job.Allocation[0] = free;
             _side.Jobs.Add(job);
@@ -164,12 +153,12 @@ public partial class GameManager
         {
             var k = (SideKind)kind.Selected;
             source.Visible = k != SideKind.Original; genre.Visible = k == SideKind.Original;
-            name.Visible = paid.Visible = k != SideKind.Update;
+            name.Visible = model.Visible = k != SideKind.Update;
             status.Text = BusinessText($"预付物料 ¥{Cost():N0}   ·   工作量 {Targets[(int)k, size.Selected]} 人日", $"Materials ¥{Cost():N0}   ·   {Targets[(int)k, size.Selected]} person-days");
             if (k != SideKind.Original && source.Selected < 0) status.Text += "\n" + BusinessText("先发行一款软件才能为它安排续作或更新。", "Release a title before scheduling its sequel or update.");
             submit.Disabled = !CanSubmit();
         }
-        foreach (var option in new[] { kind, source, genre, size, paid }) option.ItemSelected += _ => Refresh();
+        foreach (var option in new[] { kind, source, genre, size, model }) option.ItemSelected += _ => Refresh();
         name.TextChanged += _ => Refresh(); BusinessDaily(Refresh); Refresh();
     }
     private void ShowSideJob(SideJob job)

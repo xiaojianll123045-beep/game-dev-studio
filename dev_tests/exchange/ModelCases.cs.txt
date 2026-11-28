@@ -7,7 +7,8 @@ internal sealed class Wallet(long initial = 5_000_000) : IExchangeWallet
 {
     public long Available { get; set; } = initial;
     public int Writes;
-    public bool Spend(long n) { if (n <= 0 || n > Available) return false; Available-=n; Writes++; return true; }
+    public bool RefuseSpend;
+    public bool Spend(long n) { if (RefuseSpend || n <= 0 || n > Available) return false; Available-=n; Writes++; return true; }
     public void Credit(long n) { if (n<=0) throw new Exception("Unexpected credit"); Available+=n; Writes++; }
 }
 internal static class Cases
@@ -61,7 +62,7 @@ internal static class Cases
         x.Submit(id,true,20_000,limit); x.Submit(id,true,20_000,limit); var first=x.S.Orders.First(); var second=x.S.Orders.Last();
         Reload(ref x,w); x.Advance(2); var b=x.S.Bars[id];
         Check(!x.S.Orders.Any(o=>o.Id==first.Id && o.Remaining>0 && x.S.Orders.Any(p=>p.Id==second.Id && p.Remaining<20000)),"FIFO");
-        int filled=40000-x.S.Orders.Sum(o=>o.Remaining); Check(filled>b.AsksUsed,"opening auction supplied shares");
+        int filled=40000-x.S.Orders.Sum(o=>o.Remaining); Eq(b.Volume+filled,x.Chart(id,false,1)[0].Volume,"opening and continuous executions consolidated"); Check(filled>b.AsksUsed,"opening auction supplied shares");
         Check(x.S.Log.Any(t=>t.En.Contains($"#{first.Id} ")),"older order traded");
         var nextDay=x.S.Log.Where(t=>t.En.StartsWith("D2  ")&&t.En.Contains($"#{first.Id} ")).ToArray();
         Check(nextDay.Any(t=>t.En.Contains("08:00 #")),"opening auction print");
@@ -69,7 +70,7 @@ internal static class Cases
         foreach(var t in nextDay.Where(t=>!t.En.Contains("08:00 #"))) {
             var parts=t.En.Split(' ',StringSplitOptions.RemoveEmptyEntries);
             int hour=int.Parse(parts[2].Substring(0,2)), shares=int.Parse(parts[5]);
-            var session=x.Hours(id,b.Print())[hour-9]; Check(shares<=session.Volume/6500*100,"print fits hourly supply");
+            var session=x.Chart(id,true,7)[hour-9]; Check(shares<=session.Volume/6500*100,"print fits hourly supply");
         }
         Eq(5_000_000L,w.Available+x.S.Spot[id].Cost+x.S.Orders.Sum(o=>o.Escrow),"cross-session accounting");
     }
@@ -98,6 +99,9 @@ internal static class Cases
         var loan=x.S.Shorts[id]; Check(loan.Collateral>cash-w.Available,"proceeds locked"); Eq(bids-1000,x.Book(id,false).Sum(v=>v.Shares),"shared short depth");
         x.ShortTrade(id,true,300,0); Eq(700,loan.Shares,"partial cover"); Reload(ref x,w); cash=w.Available;
         long fee=ExchangeModel.Up(ExchangeModel.Gross(700,x.Mark(id))*ExchangeModel.BorrowRate(id),3_650_000);
+        Eq(2000+300,x.Chart(id,false,1)[0].Volume-x.S.Bars[id].Volume,"margin sale, borrowed sale and cover all print once");
+        old=x.Save(); var reject=x.ShortTrade(id,false,100,x.S.Bars[id].Lower-1); Eq(old,x.Save(),"out-of-band short atomic");
+        Check(reject.En.Contains("price band"),"short price protection");
         x.Advance(9); Eq(cash-fee,w.Available,"borrow fee"); old=x.Save(); x.Advance(9); Eq(old,x.Save(),"same-day risk dedup");
         x.ShortTrade(id,true,700,0); Eq(0,x.S.Shorts.Count,"cover all");
         // Shock the long account below maintenance. A call precedes liquidation by one session.
@@ -106,7 +110,8 @@ internal static class Cases
         Eq(0,x.S.Long.Count,"margin liquidation"); Check(x.Debt>0,"residual debt"); x.Fund(x.Debt,true); x.Repay(x.Debt); Eq(0L,x.Debt,"pay deficiency");
         // A forced cover can consume collateral and post a residual liability, an elective cover cannot.
         x.S.Shorts[id]=new(){Shares=300,Collateral=1}; w.Available=0; old=x.Save(); x.ShortTrade(id,true,300,0); Eq(old,x.Save(),"voluntary cover cash gate");
-        x.Advance(12); Eq(0,x.S.Shorts.Count,"forced cover"); Check(x.S.ShortDebt>0,"short arrears persist");
+        w.Available=10000; w.RefuseSpend=true; x.ShortTrade(id,true,300,0); Eq(old,x.Save(),"declined voluntary cover never becomes forced debt");
+        w.RefuseSpend=false; w.Available=0; x.Advance(12); Eq(300,x.Chart(id,false,1)[0].Volume-x.S.Bars[id].Volume,"forced cover prints once"); Eq(0,x.S.Shorts.Count,"forced cover"); Check(x.S.ShortDebt>0,"short arrears persist");
         Reload(ref x,w); w.Available=x.S.ShortDebt; x.Advance(13); Eq(0L,x.S.ShortDebt,"subsequent arrears payment");
     }
     static void Acquisitions() {
@@ -126,7 +131,17 @@ internal static class Cases
         x.Advance(x.HaltDay(id)); Eq(ExchangeModel.ErrorSession,x.Submit(id,true,100,0),"halt"); x.Advance(x.HaltDay(id)+7); Check(x.Tradable(id),"resumption");
         int exit=x.ExitDay(id); x.Advance(exit-1); while(!x.Open) { x=new ExchangeModel(w,x.Day-1,11); }
         x.Submit(id,true,100,0); x.Fund(20000,true); x.MarginTrade(id,true,100); x.ShortTrade(id,false,100,0); x.Submit(id,true,100,x.S.Bars[id].Lower);
-        Check(x.S.Orders.Count>0&&x.S.Long.Count>0&&x.S.Shorts.Count>0,"delisting fixtures"); x.Advance(exit);
+        Check(x.S.Orders.Count>0&&x.S.Long.Count>0&&x.S.Shorts.Count>0,"delisting fixtures"); x.Advance(exit-1);
+        var last=x.Chart(id,false,1)[0]; long cash=w.Available, collateral=x.S.Shorts[id].Collateral;
+        int px=Math.Max(1,x.S.Bars[id].Close/2); long refund=x.S.Orders.Single().Escrow;
+        long borrowFee=ExchangeModel.Up(ExchangeModel.Gross(100,x.Mark(id))*ExchangeModel.BorrowRate(id),3650000);
+        long expectedDebt=x.S.Principal+ExchangeModel.Up(x.S.InterestUnits+x.S.Principal*3,10000);
+        long marginBefore=x.S.MarginCash, basis=x.S.Spot[id].Cost, realized=x.S.Realized;
+        x.Advance(exit);
+        Eq(cash-borrowFee+refund+px+collateral-px,w.Available,"delist wallet incl. reserve, spot, cover and collateral");
+        Eq(realized+px-basis,x.S.Realized,"delist realized result"); Eq(Math.Max(0,expectedDebt-px),x.Debt,"margin delist debt");
+        Eq(marginBefore+Math.Max(0,px-expectedDebt),x.S.MarginCash,"margin delist proceeds");
+        Eq(last,x.Chart(id,false,1)[0],"cash settlement outside the tape"); Eq(0,x.Book(id,true).Count,"delisted book closed");
         Check(x.S.Orders.Count+x.S.Spot.Count+x.S.Long.Count+x.S.Shorts.Count==0,"delisting clears every book"); Reload(ref x,w);
         x=new ExchangeModel(w); x.Advance(89); x.Submit(0,true,1000,0); x.Advance(92); Eq(ExchangeModel.Gross(1000,x.S.Bars[0].Dividend),x.S.Dividends,"ex-date dividend"); Check(x.S.Dividends>0,"dividend paid");
     }
@@ -143,8 +158,8 @@ internal static class Cases
         var w=new Wallet(); var x=new ExchangeModel(w,1,73); int id=96; // This reference issuer never retires.
         x.Advance(380);
         var daily=x.Chart(id,false,260); Eq(260,daily.Length,"daily history bound");
-        foreach(var d in daily) {
-            var hours=x.Hours(id,d); Eq(7,hours.Length,"seven sessions"); Eq(9,hours[0].Hour,"open hour"); Eq(15,hours[^1].Hour,"close hour");
+        foreach(var d in x.S.Bars[id].History) {
+            var hours=x.HoursFromBaseline(id,d); Eq(7,hours.Length,"seven sessions"); Eq(9,hours[0].Hour,"open hour"); Eq(15,hours[^1].Hour,"close hour");
             Eq(d.Open,hours[0].Open,"daily open"); Eq(d.Close,hours[^1].Close,"daily close");
             Eq(d.High,hours.Max(h=>h.High),"daily high"); Eq(d.Low,hours.Min(h=>h.Low),"daily low"); Eq(d.Volume,hours.Sum(h=>h.Volume),"volume conservation");
             for(int i=0;i<hours.Length;i++) {
@@ -155,7 +170,8 @@ internal static class Cases
         foreach(int size in ExchangeModel.DayRanges) Eq(size,x.Chart(id,false,size).Length,"day range");
         foreach(int size in ExchangeModel.HourRanges) Eq(size,x.Chart(id,true,size).Length,"hour range");
         var hourly=x.Chart(id,true,140); Reload(ref x,w); Check(hourly.SequenceEqual(x.Chart(id,true,140))&&daily.SequenceEqual(x.Chart(id,false,260)),"chart round trip");
-        var lastHour=hourly[^1]; Eq(lastHour.Volume/6500*100,x.Book(id,true).Sum(l=>l.Shares),"book volume uses published close hour");
+        var lastHour=hourly[^1]; int available=x.Book(id,true).Sum(l=>l.Shares);
+        Check(available>0 && available<=lastHour.Volume/6500*100,"available depth is a slice of the baseline hour");
         x.Advance(381); // Wednesday; daily turnover refreshes but past OHLCV stays identical.
         Check(x.Chart(id,false,260).Contains(daily[^1]),"settled bar immutable");
         var json=JsonNode.Parse(x.Save()); json["state"]["bars"][id]["history"][0][3]=ExchangeModel.MaxPrice;
@@ -169,5 +185,52 @@ internal static class Cases
         Eq(y.S.Bars[0].Print(),upgraded.Chart(0,false,15).Single(),"v1 genuine latest OHLCV"); Check(upgraded.S.LegacyDailyDepth,"v1 daily book retained");
         upgraded.Advance(2); Check(!upgraded.S.LegacyDailyDepth,"v2 rolls to hourly book");
     }
-    static void Main() { foreach(Action test in new Action[]{Spot,Auction,News,Risk,Acquisitions,Lifecycle,Persistence,Candles}) {test(); Console.WriteLine("PASS "+test.Method.Name);} }
+    static void QuoteAndTape() {
+        var w=new Wallet(); var x=new ExchangeModel(w); const int id=0;
+        var raw=x.S.Bars[id].Print(); int mark=x.Mark(id);
+        var asks=x.Book(id,true); var bids=x.Book(id,false);
+        Check(asks[0].Price>mark && bids[0].Price<mark,"two-sided spread around reference");
+        int qty=asks[0].Shares+100, limit=asks[0].Price;
+        string before=x.Save(); var q=x.QuoteSpot(id,true,qty,limit);
+        Eq(before,x.Save(),"quote has no side effects"); Eq(asks[0].Shares,q.Filled,"quote first level"); Eq(100,q.Resting,"limit remainder");
+        w.Available=q.Debit; var receipt=x.Submit(id,true,qty,limit);
+        Check(receipt.En.Contains("remainder resting") && receipt.Zh.Contains("均价"),"bilingual partial receipt");
+        Eq(0L,w.Available,"debit as quoted"); Eq(q.Held,x.S.Orders.Single().Escrow,"quoted escrow"); Eq(q.Gross+q.Fee,x.S.Spot[id].Cost,"quoted fill cost");
+        Eq(asks[1],x.Book(id,true)[0],"best ask moves to live second level"); Eq(raw.Volume+q.Filled,x.Chart(id,false,1)[0].Volume,"only executions print");
+        x.Cancel(x.S.Orders.Single().Id); Eq(q.Held,w.Available,"release exactly unfilled reserve");
+        w.Available=1000000; int cap=x.Book(id,true).Sum(l=>l.Shares); var sweep=x.QuoteSpot(id,true,cap+500,0);
+        x.Submit(id,true,cap+500,0); Eq(0,x.S.Orders.Count,"IOC never rests"); Eq(0,x.Book(id,true).Count,"empty ask side");
+        x.Submit(id,true,100,0); Eq(raw.Volume+q.Filled+cap,x.Chart(id,false,1)[0].Volume,"IOC remainder and rejection do not print");
+        Eq(sweep.Fills[^1].Price,x.Chart(id,false,1)[0].Close,"last actual execution"); Eq(mark,x.Mark(id),"valuation reference fixed");
+        int traded=q.Filled+cap; var daily=x.Chart(id,false,1)[0]; var hours=x.Chart(id,true,7);
+        Eq(daily.Volume,hours.Sum(h=>h.Volume),"consolidated hourly turnover"); Eq(daily.High,hours.Max(h=>h.High),"consolidated high");
+        Eq(daily.Low,hours.Min(h=>h.Low),"consolidated low"); Eq(daily.Close,hours[^1].Close,"consolidated close"); Reload(ref x,w);
+        var corrupt=JsonNode.Parse(x.Save()); corrupt["state"]["bars"][id]["executions"][(x.Day*8+6).ToString()]["shares"]=100;
+        Reject(()=>ExchangeModel.Validate(corrupt.ToJsonString()));
+        Eq(daily,x.Chart(id,false,1)[0],"saved consolidated print"); x.Advance(2); Eq(daily,x.Chart(id,false,2)[0],"past settled print immutable");
+        q=x.QuoteSpot(id,false,traded,0); long cash=w.Available; x.Submit(id,false,traded,0);
+        Eq(cash+q.Gross-q.Fee,w.Available,"seller receives quoted net"); Eq(x.S.Bars[id].Volume+q.Filled,x.Chart(id,false,1)[0].Volume,"sale turnover");
+        x.Advance(380); Check(!x.S.Bars[id].Executions.Keys.Any(k=>k/8<=2),"execution archive evicted with daily bars"); Reload(ref x,w);
+
+        // Keep the same price and range while varying only baseline turnover.
+        x=new ExchangeModel(w); var bar=x.S.Bars[id]; bar.Volume=650000; bar.HourCache=null;
+        var quiet=x.Book(id,true); bar.Volume=2463500; bar.HourCache=null; var busy=x.Book(id,true);
+        Check(busy[0].Price<quiet[0].Price && busy.Sum(l=>l.Shares)>quiet.Sum(l=>l.Shares),"active book tighter and deeper");
+        x=new ExchangeModel(w); var improved=x.QuoteSpot(id,true,100,x.S.Bars[id].Upper);
+        w.Available=improved.Debit; Check(w.Available<ExchangeModel.Reserve(100,x.S.Bars[id].Upper,0),"limit price improvement fixture");
+        x.Submit(id,true,100,x.S.Bars[id].Upper); Eq(0L,w.Available,"marketable limit needs actual spend, not full limit notional");
+    }
+    static void LegacyHourly() {
+        var w=new Wallet(); var x=new ExchangeModel(w); x.S.LegacyBook=true;
+        var ask=x.Book(0,true)[0]; x.Submit(0,true,ask.Shares+100,ask.Price);
+        var ladder=x.Book(0,true); var order=x.S.Orders.Single(); var cost=x.S.Spot[0].Cost;
+        var doc=JsonNode.Parse(x.Save()); doc["version"]=2; doc["state"].AsObject().Remove("legacyBook");
+        foreach(var b in doc["state"]["bars"].AsArray()) b.AsObject().Remove("executions");
+        int writes=w.Writes; var migrated=ExchangeModel.Load(doc.ToJsonString(),w,x.Day);
+        Check(migrated.S.LegacyBook && !migrated.S.LegacyDailyDepth && ladder.SequenceEqual(migrated.Book(0,true)),"v2 keeps exact remaining hourly ladder");
+        Eq(writes,w.Writes,"migration side effects"); Eq(order.Escrow,migrated.S.Orders.Single().Escrow,"v2 reserve"); Eq(cost,migrated.S.Spot[0].Cost,"v2 basis");
+        Eq(x.S.Bars[0].Volume,migrated.Chart(0,false,1)[0].Volume,"keep actual archived v2 volume");
+        migrated.ShortTrade(0,false,100,0); Reload(ref migrated,w); migrated.Advance(2); Check(!migrated.S.LegacyBook,"new ladder from next session");
+    }
+    static void Main() { foreach(Action test in new Action[]{Spot,Auction,News,Risk,Acquisitions,Lifecycle,Persistence,Candles,QuoteAndTape,LegacyHourly}) {test(); Console.WriteLine("PASS "+test.Method.Name);} }
 }

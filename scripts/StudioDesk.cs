@@ -20,7 +20,7 @@ public partial class GameManager
     private string _lastCash;
     private (int count, int month, long income, long expense) _ledgerKey;
 
-    private bool CanUseDeskWindows => !IsAnyModalOpen && _pausePanel == null && _saveLoadPanel == null;
+    private bool CanUseDeskWindows => !IsAnyModalOpen && !IsExpandedSheet(_pausePanel) && !IsExpandedSheet(_saveLoadPanel);
 
     private static string DeskText(string key) => Loc.Tr("desk." + key);
     private static Label DeskLabel(Control host, string text, int size, Color color, float x, float y, float w, float h)
@@ -37,9 +37,19 @@ public partial class GameManager
     private static Panel DeskPanel(Control host, float x, float y, float w, float h, Color color, int radius = 8)
     {
         var panel = new Panel { Position = new(x, y), Size = new(w, h) };
-        panel.AddThemeStyleboxOverride("panel", Theme.Panel(color, null, radius, 0, 3));
+        Theme.ApplyPanel(panel, color, radius: radius, shadowSize: 3);
         host.AddChild(panel);
         return panel;
+    }
+
+    private static Panel DeskCardHeader(Control card, float width, float height)
+    {
+        var header = new Panel { Size = new(width, height), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var style = Theme.Panel(DeskInk);
+        style.CornerRadiusBottomLeft = style.CornerRadiusBottomRight = 0;
+        header.AddThemeStyleboxOverride("panel", style);
+        card.AddChild(header);
+        return header;
     }
 
     private static StyleBoxFlat DeskButtonSurface(Color color)
@@ -134,7 +144,6 @@ public partial class GameManager
         BuildDeskDock(viewport);
         BuildStudioMessages();
         ShowNextStudioNotice();
-        _uiSysEx?.InitUI(_uiLayer);
         _soundMgr?.PlayGameBgm();
         _lastCash = null;
         _ledgerKey = (-1, 0, 0, 0);
@@ -183,8 +192,7 @@ public partial class GameManager
     private void BuildProductionBrief()
     {
         var card = DeskPanel(_desk, 16, 80, 292, 224, DeskPaper);
-        var banner = DeskPanel(card, 0, 0, 292, 66, DeskInk);
-        banner.MouseFilter = Control.MouseFilterEnum.Ignore;
+        var banner = DeskCardHeader(card, 292, 66);
         var statusChip = DeskPanel(banner, 169, 9, 109, 20, DeskSlate, 4);
         statusChip.MouseFilter = Control.MouseFilterEnum.Ignore;
         DeskLabel(banner, DeskText("brief"), 12, DeskMint, 14, 8, 151, 20);
@@ -271,9 +279,9 @@ public partial class GameManager
         {
             var (tab, key, icon) = entries[i];
             var button = DeskButton(dock, tab == MoreTab ? MoreLabel : DeskText("nav_" + key),
-                () => { if (!IsAnyModalOpen && _pausePanel == null && _saveLoadPanel == null) OnTabClick(tab); }, 6 + i * w, 6, w - 3, 36,
+                () => { if (CanUseDeskWindows) OnTabClick(tab); }, 6 + i * w, 6, w - 3, 36,
                 i < 2 ? new Color("d4e6d9") : new Color("eef0e6"), DeskInk, 12);
-            if (icon != null && w >= 89) { button.Icon = ResourceLoader.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
+            if (icon != null && w >= 89) { button.Icon = ModAssetOverride.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
             button.TooltipText = tab == MoreTab ? MoreLabel : Loc.Tr("hud." + key);
         }
         float y = vp.Y - DeskToolsRowInset;
@@ -301,6 +309,8 @@ public partial class GameManager
         _newsTickerLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _newsTickerLabel.OffsetLeft = inset + badgeWidth + gap;
         _newsTickerLabel.OffsetRight = -gap;
+        var build = DeskButton(_desk, BusinessText("建造模式", "Build mode"), OpenOfficeBuilder, 14, y + 2, 112, 30, DeskTeal, Colors.White, 13);
+        build.Name = "OpenOfficeBuilder";
         _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
             vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12);
         _deskTaskGuide.Name = "StudioTasks";
@@ -311,7 +321,7 @@ public partial class GameManager
         for (int i = 0; i < tools.Length; i++)
         {
             int index = i;
-            DeskButton(_desk, DeskText(tools[i]), () => { if (index == 2 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
+            DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
         }
     }
 
@@ -328,7 +338,7 @@ public partial class GameManager
         sc.AddChild(list);
         void Item(string text, Action open)
         {
-            var button = Theme.CreateButton(text, () => OpenDeskChild(open, MoreLabel, () => OnTabClick(MoreTab)));
+            var button = Theme.CreateButton(text, () => OpenDeskChild(open, () => OnTabClick(MoreTab)));
             BusinessButtonColors(button, new Color("dee8e0"), DeskInk);
             list.AddChild(button);
         }
@@ -343,32 +353,19 @@ public partial class GameManager
 
     internal void OpenDevMenuResearch()
     {
-        OpenDeskChild(ShowAiResearchDesk, DeskText("nav_dev"), () => {
+        OpenDeskChild(ShowAiResearchDesk, () => {
             _openPopup = new DevMenu(this);
             _openPopup.Show();
         });
     }
 
-    private void OpenDeskChild(Action open, string parentLabel, Action back)
+    private const string DeskReturnAction = "desk_return_action";
+
+    private void OpenDeskChild(Action open, Action back)
     {
-        CloseAll();
+        CloseAll(keepMinimized: true);
         open();
-        if (!_openPanels.TryPeek(out var panel)) return;
-        // Keep the return target in the HUD strip opposite the clock, outside the page layout.
-        var button = Theme.CreateButton("‹ " + parentLabel);
-        button.Name = "DeskNavBack";
-        button.TopLevel = true;
-        panel.AddChild(button);
-        button.Position = new(12, 4);
-        button.CustomMinimumSize = new(0, 30);
-        button.TooltipText = Loc.Tr("ui.back") + " (Esc)";
-        BusinessButtonColors(button, DeskSlate, DeskPaper);
-        button.Pressed += () => {
-            if (!IsTopManagementPanel(button.GetParent<Panel>())) return;
-            CloseAll();
-            back();
-        };
-        UiEscape.Bind(button, button);
+        if (_openPanels.TryPeek(out var panel)) panel.SetMeta(DeskReturnAction, Callable.From(back));
     }
 
     private void UpdateHUDTimeSensitive()

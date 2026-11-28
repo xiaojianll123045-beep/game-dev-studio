@@ -39,14 +39,16 @@ var enemy_labels: Dictionary = {}
 var bullet_labels: Dictionary = {}
 var bullet_id_counter = 0
 
-var left = false
-var right = false
-var up = false
-var down = false
+const MOVE_KEYS := {KEY_UP: 0, KEY_W: 0, KEY_RIGHT: 1, KEY_D: 1, KEY_DOWN: 2, KEY_S: 2, KEY_LEFT: 3, KEY_A: 3}
+var held_move_keys: Array[int] = []
+var queued_direction := -1
+var fire_held := false
+var fire_buffer := 0.0
+var player_motion: Tween
 var shoot_timer = 0.0
 var shoot_cooldown = 0.25
 var move_timer = 0.0
-var move_interval = 0.12
+const MOVE_INTERVAL := 0.105
 
 var dirs = {0: Vector2(0,-1), 1: Vector2(1,0), 2: Vector2(0,1), 3: Vector2(-1,0)}
 var dir_chars = {0: "▲", 1: "▶", 2: "▼", 3: "◀"}
@@ -63,11 +65,6 @@ var layout_templates = [
 ]
 
 func start():
-	var st = Timer.new()
-	st.wait_time = 0.05; st.one_shot = false
-	st.timeout.connect(func(): if not game_over and not won and Input.is_key_pressed(KEY_SPACE): _player_shoot())
-	add_child(st)
-	if is_inside_tree(): st.start()
 	start_game()
 
 func start_game():
@@ -81,13 +78,16 @@ func start_game():
 	spawn_timer = 1.0
 	shoot_timer = 0.0
 	move_timer = 0.0
-	left = false; right = false; up = false; down = false
+	_clear_inputs()
+	bullet_move_timer = 0.0
 	_build_ui(); next_wave()
 
 func _build_ui():
-	if panel != null: panel.queue_free()
+	if panel != null:
+		panel.hide()
+		panel.queue_free()
 	var pw = GRID_W + 202; var ph = GRID_H + 60
-	panel = Panel.new()
+	panel = _new_frame()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
@@ -138,7 +138,7 @@ func _build_ui():
 	panel.add_child(wave_label)
 
 	info_label = Label.new()
-	info_label.text = _text("方向键 / WASD 移动\n空格 射击\n守住下方基地", "Arrows / WASD: move\nSpace: fire\nProtect the base")
+	info_label.text = _text("方向键 / WASD 移动\n按住空格 连射\n守住下方基地", "Arrows / WASD: move\nHold Space: auto-fire\nProtect the base")
 	info_label.add_theme_font_size_override("font_size", 12)
 	info_label.add_theme_color_override("font_color", Color("a6bdc4"))
 	info_label.position = Vector2(ox, 110); info_label.size = Vector2(158, 90)
@@ -152,9 +152,13 @@ func _build_ui():
 	close_btn.position = Vector2(pw - 30, 6); close_btn.size = Vector2(24, 24)
 	close_btn.pressed.connect(self._close)
 	panel.add_child(close_btn)
+	frame_ready.emit(panel, close_btn)
 
 	player_label = Label.new()
-	player_label.add_theme_font_size_override("font_size", 18)
+	player_label.add_theme_font_size_override("font_size", 19)
+	player_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	player_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	player_label.size = Vector2(CELL, CELL)
 	player_label.add_theme_color_override("font_color", Color(0.9, 0.8, 0.2))
 	panel.add_child(player_label)
 
@@ -189,25 +193,65 @@ func _draw_tile(row: int, col: int):
 		Tile.BASE: tile.color = Color("6ed2bd")
 		_: tile.color = Color("111e29") if (row + col) % 2 == 0 else Color("172631")
 
+func _clear_inputs():
+	held_move_keys.clear()
+	queued_direction = -1
+	fire_held = false
+	fire_buffer = 0.0
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_clear_inputs()
+
 func _input(ev):
+	if not ev is InputEventKey or ev.echo or panel == null:
+		return
 	if game_over:
-		if ev is InputEventKey and ev.pressed and not ev.echo and (ev.keycode == KEY_ENTER or ev.keycode == KEY_R):
+		if ev.pressed and (ev.keycode == KEY_ENTER or ev.keycode == KEY_R):
 			start_game()
 		return
-	if won: return
-	if ev is InputEventKey and ev.pressed and not ev.echo:
-		match ev.keycode:
-			KEY_LEFT, KEY_A: left = true
-			KEY_RIGHT, KEY_D: right = true
-			KEY_UP, KEY_W: up = true
-			KEY_DOWN, KEY_S: down = true
-			KEY_SPACE: _player_shoot()
-	if ev is InputEventKey and not ev.pressed:
-		match ev.keycode:
-			KEY_LEFT, KEY_A: left = false
-			KEY_RIGHT, KEY_D: right = false
-			KEY_UP, KEY_W: up = false
-			KEY_DOWN, KEY_S: down = false
+	if won:
+		return
+	if MOVE_KEYS.has(ev.keycode):
+		held_move_keys.erase(ev.keycode)
+		if ev.pressed:
+			held_move_keys.append(ev.keycode)
+			queued_direction = MOVE_KEYS[ev.keycode]
+			player.dir = queued_direction
+		elif not held_move_keys.is_empty():
+			queued_direction = MOVE_KEYS[held_move_keys.back()]
+			player.dir = queued_direction
+		_draw_player()
+	elif ev.keycode == KEY_SPACE:
+		fire_held = ev.pressed
+		if ev.pressed:
+			fire_buffer = 0.12
+	if MOVE_KEYS.has(ev.keycode) or ev.keycode == KEY_SPACE:
+		get_viewport().set_input_as_handled()
+
+func _move_player():
+	var direction: int = queued_direction
+	if direction < 0 and not held_move_keys.is_empty():
+		direction = MOVE_KEYS[held_move_keys.back()]
+	if direction < 0:
+		return
+	queued_direction = -1
+	player.dir = direction
+	var step: Vector2 = dirs[direction]
+	var nx: int = player.x + int(step.x)
+	var ny: int = player.y + int(step.y)
+	if nx < 0 or nx >= COLS or ny < 0 or ny >= ROWS or grid[ny][nx] != Tile.EMPTY or _tank_at(nx, ny):
+		return
+	player.x = nx
+	player.y = ny
+	move_timer += MOVE_INTERVAL
+	if is_instance_valid(player_motion):
+		player_motion.kill()
+	player_motion = create_tween()
+	player_motion.tween_property(player_label, "position", _player_position(), MOVE_INTERVAL * 0.86)
+
+func _player_position() -> Vector2:
+	return Vector2(20 + player.x * CELL, 10 + player.y * CELL)
 
 func next_wave():
 	wave += 1
@@ -219,29 +263,33 @@ func next_wave():
 	_draw_tile(ROWS-4, COLS/2)
 	var health = 3 if player == null else mini(3, player.hp + 1)
 	player = {x = COLS/2, y = ROWS-4, dir = 0, hp = health, invincible_timer = 2.0}
+	if is_instance_valid(player_motion):
+		player_motion.kill()
+	move_timer = 0.0
+	player_label.position = _player_position()
+	player_label.show()
+	bullets.clear()
+	for label in bullet_labels.values():
+		label.queue_free()
+	bullet_labels.clear()
+	bullet_move_timer = 0.0
 	_draw_player(); _update_ui()
 
-func _process(delta):
-	if panel == null or game_over or won: return
-	shoot_timer -= delta
-	move_timer -= delta
+func _physics_process(delta):
+	if panel == null or game_over or won:
+		return
+	shoot_timer = maxf(0.0, shoot_timer - delta)
 	if player != null:
 		player.invincible_timer -= delta
-	if player != null and move_timer <= 0:
-		var dir = -1
-		if up: dir = 0
-		elif right: dir = 1
-		elif down: dir = 2
-		elif left: dir = 3
-		if dir >= 0:
-			player.dir = dir
-			var d = dirs[dir]
-			var nx = player.x + d.x; var ny = player.y + d.y
-			if nx >= 0 and nx < COLS and ny >= 0 and ny < ROWS and grid[ny][nx] == Tile.EMPTY:
-				var blocked = _tank_at(nx, ny)
-				if not blocked:
-					player.x = nx; player.y = ny; move_timer = move_interval
-	if player != null: _draw_player()
+		move_timer = maxf(-delta, move_timer - delta)
+		if move_timer <= 0.0:
+			_move_player()
+		if fire_held or fire_buffer > 0.0:
+			if shoot_timer <= 0.0:
+				_player_shoot()
+				fire_buffer = 0.0
+		fire_buffer = maxf(0.0, fire_buffer - delta)
+		_draw_player()
 	spawn_timer -= delta
 	if spawn_timer <= 0 and enemies_spawned < enemies_per_wave:
 		spawn_timer = spawn_interval; _spawn_enemy()
@@ -295,7 +343,11 @@ func _process(delta):
 				if player != null and abs(player.x - b.x) < 1 and abs(player.y - b.y) < 1:
 					if player.invincible_timer <= 0:
 						player.hp -= 1; player.invincible_timer = 1.5; _add_explosion(player.x, player.y)
-						if player.hp <= 0: player = null; game_over = true; _game_over_msg(_text("坦克被摧毁！", "Tank destroyed!"))
+						if player.hp <= 0:
+							player = null
+							player_label.hide()
+							game_over = true
+							_game_over_msg(_text("坦克被摧毁！", "Tank destroyed!"))
 						else: _draw_player()
 					if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 					continue
@@ -361,9 +413,7 @@ func _draw_player():
 	var color = Color(0.9, 0.8, 0.2)
 	if player.invincible_timer > 0:
 		color = Color(1,1,1) if int(player.invincible_timer * 4) % 2 == 0 else color
-	player_label.text = dir_chars.get(player.dir, "▲") + "❤" + str(player.hp)
-	player_label.position = Vector2(20 + player.x * CELL - 4, 10 + player.y * CELL - 4)
-	player_label.size = Vector2(CELL + 8, CELL)
+	player_label.text = dir_chars.get(player.dir, "▲")
 	player_label.add_theme_color_override("font_color", color)
 
 func _draw_enemy(e):

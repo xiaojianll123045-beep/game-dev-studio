@@ -4,7 +4,9 @@ using System.Collections.Generic;
 
 public partial class GameManager
 {
-    internal void ShowAiResearchDesk()
+    internal void ShowAiResearchDesk() => OpenAiResearchDesk(false);
+
+    private void OpenAiResearchDesk(bool startNewResearch)
     {
         // OpenDeskChild owns the return destination. Keep this same panel while changing tabs.
         var panel = MakePanel(BusinessText("AI 研发工作台", "AI Research Desk"));
@@ -12,7 +14,7 @@ public partial class GameManager
         panel.Size = panel.Size.Min(new Vector2(840, 610));
         panel.Position = ((GetViewport().GetVisibleRect().Size - panel.Size) / 2).Round();
         SetupEmpSelectAllKeys(panel, null);
-        new AiDeskView(this, panel).Build();
+        new AiDeskView(this, panel).Build(startNewResearch);
     }
 
     private sealed class AiDeskView(GameManager game, DragPanel panel)
@@ -90,7 +92,7 @@ public partial class GameManager
             return button;
         }
 
-        internal void Build()
+        internal void Build(bool startNewResearch)
         {
             var nav = new HBoxContainer();
             panel.AddChild(nav);
@@ -115,7 +117,8 @@ public partial class GameManager
             account = Line(status);
             for (int i = 0; i < pages.Length; i++) pages[i] = Stack(sheet, 9);
             BuildCapsules(); BuildAssistants(); BuildResearch();
-            ShowTab(Capsules);
+            firstUnlocks = startNewResearch;
+            ShowTab(startNewResearch ? Research : Capsules);
             var timer = new Timer { WaitTime = .3 }; panel.AddChild(timer);
             timer.Timeout += () => { if (Active) Refresh(); };
             timer.Start();

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 
 /// <summary>
 /// 贷款系统 — 公司财务运营中的借贷机制
@@ -27,6 +29,13 @@ public class LoanSystem
     /// <summary>根据公司资产和声誉计算最大贷款额度</summary>
     public float GetMaxLoanAmount(float cash, float monthlyRevenue, int reputation, bool isListed)
     {
+        if (!GameplayInterceptors.Listening("loan.limit")) return BaseGetMaxLoanAmount(cash, monthlyRevenue, reputation, isListed);
+        return (float)GameplayInterceptors.Number("loan.limit", new() { ["cash"] = cash, ["monthlyRevenue"] = monthlyRevenue, ["reputation"] = reputation, ["isListed"] = isListed },
+            () => BaseGetMaxLoanAmount(cash, monthlyRevenue, reputation, isListed), 0, 1000000000000);
+    }
+
+    private float BaseGetMaxLoanAmount(float cash, float monthlyRevenue, int reputation, bool isListed)
+    {
         float baseAmount = 200_000 + cash * 0.5f + monthlyRevenue * 12;
         float repMult = 1f + reputation / 100f;
         if (isListed) repMult += 0.5f;
@@ -35,6 +44,13 @@ public class LoanSystem
 
     /// <summary>根据贷款额计算利率</summary>
     public float CalcInterestRate(float loanAmount, float maxLoan)
+    {
+        if (!GameplayInterceptors.Listening("loan.interest")) return BaseCalcInterestRate(loanAmount, maxLoan);
+        return (float)GameplayInterceptors.Number("loan.interest", new() { ["loanAmount"] = loanAmount, ["maxLoan"] = maxLoan },
+            () => BaseCalcInterestRate(loanAmount, maxLoan), 0, 10);
+    }
+
+    private float BaseCalcInterestRate(float loanAmount, float maxLoan)
     {
         float ratio = loanAmount / maxLoan;
         if (ratio < 0.25f) return 0.005f;   // 小额 0.5%
@@ -57,28 +73,75 @@ public class LoanSystem
         return true;
     }
 
-    /// <summary>提前还款</summary>
-    public float GetEarlyPayoff() => Principal;
+    // A billed installment is part of Principal, never a second principal liability.
+    internal sealed record Installment(float Capital, float Interest);
+    private readonly List<Installment> _due = new();
+    internal float DueInterest => _due.Sum(row => row.Interest);
+    internal float Due => _due.Sum(row => row.Capital + row.Interest);
+    internal IReadOnlyList<Installment> Installments => _due;
 
-    /// <summary>还清贷款</summary>
+    internal void BillNext()
+    {
+        int future = RemainingMonths - _due.Count;
+        if (!HasActiveLoan || future <= 0) return;
+        float capital = Math.Max(0, Principal - _due.Sum(row => row.Capital)) / future;
+        _due.Add(new(capital, Math.Max(0, MonthlyPayment - capital)));
+    }
+
+    // Oldest installment first, interest before capital within the installment.
+    internal float FirstDue => _due.Count == 0 ? 0 : _due[0].Interest + _due[0].Capital;
+    internal float CapitalInPayment(float payment) => _due.Count == 0 ? 0 :
+        Math.Clamp(payment - _due[0].Interest, 0, _due[0].Capital);
+
+    internal void ApplyPayment(float payment)
+    {
+        if (payment <= 0 || payment > FirstDue) throw new ArgumentOutOfRangeException(nameof(payment));
+        var bill = _due[0];
+        bool full = payment == FirstDue;
+        float capital = full ? bill.Capital : CapitalInPayment(payment);
+        Principal = Math.Max(0, Principal - capital);
+        if (full)
+        {
+            _due.RemoveAt(0);
+            RemainingMonths--;
+        }
+        else _due[0] = new(bill.Capital - capital, Math.Max(0, bill.Interest - payment));
+        if (_due.Count == 0) OverdueMonths = 0;
+        if (RemainingMonths == 0) PayOff();
+    }
+
+    public float GetEarlyPayoff() => Principal + DueInterest;
+
     public void PayOff()
     {
         Principal = 0;
         RemainingMonths = OverdueMonths = 0;
         MonthlyPayment = 0;
+        _due.Clear();
         ModAPI.FireHooks(ModAPI.GameHook.AfterLoanRepaid);
     }
 
-    // The installment is fixed. Only a successful debit reduces the outstanding principal.
+    // Compatibility for callers that already debited a complete installment.
     public float ProcessMonthly()
     {
-        if (!HasActiveLoan) return 0;
-        float installment = MonthlyPayment;
-        Principal -= Principal / RemainingMonths;
-        RemainingMonths--;
-        OverdueMonths = 0;
-        if (RemainingMonths == 0) PayOff();
-        return installment;
+        if (_due.Count == 0) BillNext();
+        float payment = FirstDue;
+        if (payment > 0) ApplyPayment(payment);
+        return payment;
+    }
+
+    internal void RestoreInstallments(JsonElement loan)
+    {
+        if (loan.TryGetProperty("installments", out var block))
+        {
+            var rows = block.Deserialize<List<Installment>>();
+            if (rows == null || rows.Count > RemainingMonths || rows.Any(row => row == null ||
+                !float.IsFinite(row.Capital + row.Interest) || row.Capital < 0 || row.Interest < 0 || row.Capital + row.Interest <= 0) ||
+                rows.Sum(row => row.Capital) > Principal + Math.Max(.01f, Principal * .000001f))
+                throw new JsonException("Invalid outstanding installments");
+            _due.AddRange(rows);
+        }
+        else for (int i = 0; i < Math.Min(OverdueMonths, RemainingMonths); i++) BillNext();
     }
 
     public Dictionary<string, object> Serialize()
@@ -89,13 +152,14 @@ public class LoanSystem
             ["rate"] = InterestRate,
             ["months"] = RemainingMonths,
             ["payment"] = MonthlyPayment,
+            ["installments"] = JsonSerializer.SerializeToElement(_due),
             ["overdue"] = OverdueMonths
         };
     }
 
     public static LoanSystem Deserialize(Dictionary<string, object> d)
     {
-        return new()
+        var result = new LoanSystem
         {
             Principal = Convert.ToSingle(d.GetValueOrDefault("principal", 0f)),
             InterestRate = Convert.ToSingle(d.GetValueOrDefault("rate", 0.01f)),
@@ -103,5 +167,7 @@ public class LoanSystem
             MonthlyPayment = Convert.ToSingle(d.GetValueOrDefault("payment", 0f)),
             OverdueMonths = Convert.ToInt32(d.GetValueOrDefault("overdue", 0))
         };
+        result.RestoreInstallments(JsonSerializer.SerializeToElement(d));
+        return result;
     }
 }

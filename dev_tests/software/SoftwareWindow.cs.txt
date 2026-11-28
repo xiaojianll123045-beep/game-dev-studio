@@ -95,6 +95,8 @@ public partial class SoftwareWindow : Node
         await Press("返回工作台","Back to studio"); await Press("规划新软件","Plan new software");
         Check(Preserved(), $"draft after studio round trip: {Controls<LineEdit>().First().Text}");
         await Press("证券交易所","Stock exchange"); await Click(Button("×"));
+        game.CloseAll();
+        await Frames();
         var brief = game.UiLayer.GetNode<Control>("StudioDesk").FindChildren("*","Button",true,false).OfType<Button>().Single(x=>x.Text==L("规划软件","Plan software"));
         await Click(brief);
         Check(Preserved(), $"draft from main brief: {Controls<LineEdit>().First().Text}");
@@ -134,6 +136,10 @@ public partial class SoftwareWindow : Node
             await Press("确认立项","Start development");
             var p = Studio.Current;
             Check(p!=null && Studio.Draft==null,"starting the project clears its draft");
+            await Press("发行设置", "Release settings");
+            Check(Button(L("立即发行", "Publish now")).Disabled && Controls<Label>().Any(l =>
+                l.Text == L("完成开发后即可发行。", "Complete development to publish.")), "unfinished software is the only launch gate");
+            await Press("返回开发", "Back to development");
             string[] stages = {L("需求设计","Requirements design"), L("功能开发","Feature development"), L("测试交付","Testing & delivery"), L("开发完成","Development complete")};
             for (int i=0; i<stages.Length; i++) {
                 for (int n=0; n<100 && (p.Progress==100 ? 3 : p.Stage)<i; n++) await Days(1);
@@ -141,50 +147,42 @@ public partial class SoftwareWindow : Node
                 Check(status != null && p.Name == "Ledger", $"stage {status?.Text.Replace('\n',' ')}");
                 if (i == 2) await Shot("stage-qa");
             }
-            await Press("发行配置与预检","Release setup & preflight");
-            Check(Button(L("确认提交发行","Submit for release")).Disabled && Controls<Label>().Any(l=>l.Text==L("暂不能发行","Release blocked")) && Controls<Label>().Any(l=>l.Text.Contains(L("已获批的版号","approved publishing license"))),"domestic buyout blocked without license");
-            await Shot("preflight-blocked");
-            await Press("返回开发与资质","Back to development & permits");
-            float balance = game.ResMgr.Money;
-            string license = L("版号申请","Publishing license");
-            await Click(Button(license)); await Click(Button(license));
-            int due = p.LicenseDue;
-            Check(due == Day+30 && balance-game.ResMgr.Money == 4633 && Button(license).Disabled,"license charged once on repeated clicks");
-            await Press("软著登记","Copyright registration");
-            await Press("移至待发行货架","Move to release shelf");
-            await Press("新建团队工单","New team work order");
+            await Press("发行设置", "Release settings");
+            Check(!Button(L("立即发行", "Publish now")).Disabled, "completed domestic buyout is ready without a license");
+            await Press("返回开发", "Back to development");
+            await Press("移至待发行货架", "Move to release shelf");
+            await Press("新建团队工单", "New team work order");
             input = Controls<LineEdit>().First(); await Click(input); TypeName(input,"Tools"); await Frames();
-            Select(Controls<OptionButton>().Last(),1); // Overseas buyout.
-            await Press("安排工单","Schedule work order");
+            Select(Controls<OptionButton>().Last(),(int)SoftwareMode.Subscription);
+            await Press("安排工单", "Schedule work order");
             await Days(22);
-            await Press("待发行 · Tools","Release shelf · Tools");
-            await Press("发行配置与预检","Release setup & preflight");
-            Select(Controls<OptionButton>().Last(),1); // Guarantee; five days of preparation.
-            await Press("确认提交发行","Submit for release");
-            int launch = Studio.Current.LaunchDay;
-            await Press("软件工作台","Software studio");
-            await Press("并行团队与待发行软件","Parallel teams & release shelf");
-            string row = L("待发行 · Ledger","Release shelf · Ledger");
-            var slot = Button(row);
-            Check(slot.Disabled && launch>Day, $"shelf blocked during Tools review until {launch}");
-            await Days(launch-Day);
-            Check(Studio.Current == null && Studio.Library.Single().Plan.Name=="Tools" && !slot.Disabled, $"Tools live, Ledger shelf disabled={slot.Disabled}");
-            await Shot("slot-released");
-            await Days(due-Day-1);
-            Check(p.CopyrightDue == -1 && p.LicenseDue == due, $"day before license: copyright={p.CopyrightDue}, license={p.LicenseDue}");
-            await Days(1);
-            // On the baseline, navigate back in to observe the independent permit issue too.
-            if (slot.Disabled) { await Press("软件工作台","Software studio"); await Press("并行团队与待发行软件","Parallel teams & release shelf"); }
-            await Click(Button(row));
-            Check(p.CopyrightDue == -1 && p.LicenseDue == -1,$"shelved permit due={due}, returned copyright={p.CopyrightDue}, license={p.LicenseDue}");
-            await Press("发行配置与预检","Release setup & preflight");
-            var submit = Button(L("确认提交发行","Submit for release"));
-            Check(!submit.Disabled && Controls<Label>().Any(l=>l.Text==L("预检通过","Ready to submit")), $"same-day release enabled={!submit.Disabled}");
-            await Shot("preflight");
-            if (submit.Disabled) await Days(1);
-            float beforeFee = game.ResMgr.Money; await Click(submit);
-            var r = Studio.Library.Single(w=>w.Plan.Name=="Ledger");
-            Check(r.Paid==0 && r.Pending>0 && beforeFee-game.ResMgr.Money==SoftwareMarket.Fee(p,2025),$"first day orders={r.Orders}, refunds={r.Refunds}, receivable={r.Pending}, fee={beforeFee-game.ResMgr.Money}");
+            await Press("待发行 · Tools", "Release shelf · Tools");
+            var model=Controls<OptionButton>().ElementAt(1);
+            Check(model.Selected==(int)SoftwareMode.Subscription,"work order preserves its subscription choice on the shelf");
+            Select(model,(int)SoftwareMode.Free);
+            Check(!Controls<SpinBox>().Any(),"free model has no price field");
+            Select(model,(int)SoftwareMode.Subscription);
+            var monthly = Controls<SpinBox>().Single(); monthly.Value=12;
+            Select(Controls<OptionButton>().Last(),1);
+            string forecast = Controls<Label>().Single(l => l.Text.Contains(L("首日预计", "day one:"))).Text;
+            await Press("立即发行", "Publish now");
+            Check(Studio.Current == null && Studio.Library.Single().Plan.LaunchDay == Day, "team project and guarantee contract launch immediately");
+            var sub=Studio.Library.Single();
+            Check(sub.Plan.Mode==SoftwareMode.Subscription && sub.Users>0 && sub.SubscriptionIncome==12*sub.Users && sub.Plan.MaterialsPaid==2025 &&
+                forecast.Contains(L($"渠道应收 ¥{sub.Pending:N0}", $"¥{sub.Pending:N0} receivable")), "subscription price, materials and forecast match actual release");
+            await Press("软件工作台", "Software studio");
+            await Press("并行团队与待发行软件", "Parallel teams & release shelf");
+            var active = new SoftwareProject { Name = "Upcoming", Progress = 5 };
+            Studio.Current = active;
+            await Press("待发行 · Ledger", "Release shelf · Ledger");
+            var submit = Button(L("立即发行", "Publish now"));
+            Check(!submit.Disabled && Controls<Label>().Any(l => l.Text == L("可以发行", "Ready to publish")), "shelf release works while the main slot is busy");
+            await Shot("ready-to-publish");
+            float before = game.ResMgr.Money;
+            await Click(submit);
+            var r = Studio.Library.Single(w => w.Plan.Name == "Ledger");
+            Check(r.Plan.LaunchDay == Day && r.Paid == 0 && r.Pending > 0 && before == game.ResMgr.Money && Studio.Current == active,
+                $"first day orders={r.Orders}, refunds={r.Refunds}, receivable={r.Pending}, no fee and main project retained");
             int settlement = ((Day-1)/30+1)*30+1;
             await Days(settlement-Day-1);
             long pending = r.Pending, paidBefore = r.Paid;
@@ -197,6 +195,15 @@ public partial class SoftwareWindow : Node
             await Press("返回作品库", "Back to catalog");
             await Press("Ledger · 销售与维护", "Ledger · Sales & maintenance");
             Check(r.Paid == paidBefore+pending && Controls<Label>().Any(l => l.Text.Contains(paidText)), "reopening sales keeps the same receipt");
+            await Press("返回作品库", "Back to catalog");
+            await Press("Tools · 销售与维护", "Tools · Sales & maintenance");
+            await Days(sub.Plan.LaunchDay+30-Day);
+            string report=string.Join("\n",Controls<Label>().Select(l=>l.Text));
+            Check(sub.Period.Renewals>0 && report.Contains(L($"续订 {sub.Period.Renewals:N0}", $"{sub.Period.Renewals:N0} renewals")) &&
+                report.Contains(L($"订阅 ¥{sub.SubscriptionIncome:N0}", $"Subscription ¥{sub.SubscriptionIncome:N0}")) &&
+                report.Contains(L($"累计产品损益 ¥{sub.OperatingResult:N0}", $"Lifetime product profit ¥{sub.OperatingResult:N0}")) &&
+                report.Contains(L($"渠道费 ¥{sub.PlatformFees:N0}", $"Channel fees ¥{sub.PlatformFees:N0}")),"report reconciles renewals, fees and profit after a real calendar month");
+            await Shot("subscription-report");
             if (failures.Count != 0) throw new Exception(string.Join(" | ",failures));
             game.QueueFree(); await Frames(8);
             GD.Print("SOFTWARE PASS window " + (english ? "en" : "zh")); GetTree().Quit();

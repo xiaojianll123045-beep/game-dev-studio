@@ -59,7 +59,7 @@ public static class DlcManager
             foreach (var id in _enabledDlcIds) arr.Add(id);
             var json = arr.ToJsonString();
             using var f = FileAccess.Open("user://dlc_enabled.json", FileAccess.ModeFlags.Write);
-            if (f != null) { f.StoreString(json); Log("DlcManager", $"saved {_enabledDlcIds.Count} enabled DLCs"); }
+            if (f != null) { f.StoreString(json); Log("DlcManager", Loc.TrF("modui.log.saved", _enabledDlcIds.Count)); }
         }
         catch (Exception ex) { GD.PrintErr($"[DLC] save failed: {ex.Message}"); }
     }
@@ -78,14 +78,14 @@ public static class DlcManager
                 var id = el.GetString();
                 if (!string.IsNullOrEmpty(id) && !StudioArcade.IsBuiltIn(id)) _enabledDlcIds.Add(id);
             }
-            Log("DlcManager", $"loaded {_enabledDlcIds.Count} enabled DLCs");
+            Log("DlcManager", Loc.TrF("modui.log.loaded", _enabledDlcIds.Count));
         }
         catch (Exception ex) { GD.PrintErr($"[DLC] load failed: {ex.Message}"); }
     }
 
     public static void ScanAll()
     {
-        Log("DlcManager", "=== DLC Scan Start ===");
+        Log("DlcManager", Loc.Tr("modui.log.scan"));
         _loaded.Clear();
         _activeMinigames.Clear();
         // 扫 exe 同目录（安装包根目录），用户放 DLC/ 文件夹在旁边
@@ -96,7 +96,7 @@ public static class DlcManager
         ScanDlcFrom("res://DLC/");
         LoadEnabled();
         HasScanned = true;
-        Log("DlcManager", $"DLC scan done, {_loaded.Count} total, {_activeMinigames.Count} minigames, {_enabledDlcIds.Count} enabled");
+        Log("DlcManager", Loc.TrF("modui.log.scan_done", _loaded.Count, _activeMinigames.Count, _enabledDlcIds.Count));
         // 执行已启用 DLC 脚本（注册设置项等，不依赖 GameManager）
         foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
         {
@@ -108,7 +108,7 @@ public static class DlcManager
                 // 暂时不加入场景树，只调用 OnLoad 注册设置
                 n.Call("OnLoad", new Variant(), new Variant());
                 n.QueueFree();
-                Log("DLC", $"[{dlc.Name}] script registered");
+                Log("DLC", Loc.TrF("modui.log.registered", dlc.Name));
             }
             catch (Exception ex) { GD.PrintErr($"[DLC] script reg error for {dlc.Name}: {ex.Message}"); }
         }
@@ -129,7 +129,7 @@ public static class DlcManager
                 parent.AddChild(n);
                 MarkRunning(dlc.Id, n);
                 n.Call("OnLoad", parent, new Variant());
-                Log("DLC", $"[{dlc.Name}] script executed");
+                Log("DLC", Loc.TrF("modui.log.executed", dlc.Name));
             }
             catch (Exception ex) { GD.PrintErr($"[DLC] script exec error for {dlc.Name}: {ex.Message}"); }
         }
@@ -199,7 +199,7 @@ public static class DlcManager
                 if (!string.IsNullOrEmpty(m.Scene) && FileAccess.FileExists(m.Scene))
                 {
                     m.LoadedScene = ResourceLoader.Load<PackedScene>(m.Scene);
-                    Log("DLC", $"[{m.Name}] scene loaded: {m.Scene}");
+                    Log("DLC", Loc.TrF("modui.log.scene", m.Name, m.Scene));
                 }
                 // 尝试加载 scripts/ 下的 GDScript
                 var scriptPath = folder + "/scripts";
@@ -217,7 +217,7 @@ public static class DlcManager
                             {
                                 var gdPath = scriptPath + "/" + sf;
                                 m.LoadedScript = ResourceLoader.Load<Script>(gdPath);
-                                Log("DLC", $"[{m.Name}] script loaded: {sf}");
+                                Log("DLC", Loc.TrF("modui.log.script", m.Name, sf));
                                 break;
                             }
                         }
@@ -230,12 +230,12 @@ public static class DlcManager
                     _activeMinigames.Add(m);
 
                 GD.Print($"[DLC] loaded: {m.Name} v{m.Version} (type={m.Type})");
-                Log("DLC", $"[{m.Name}] loaded v{m.Version} type={m.Type}");
+                Log("DLC", Loc.TrF("modui.log.entry", m.Name, m.Version, m.Type));
             }
             catch (Exception ex)
             {
                 GD.PrintErr($"[DLC] failed to load {name}: {ex.Message}");
-                Log("DLC", $"[{name}] FAILED: {ex.Message}");
+                Log("DLC", Loc.TrF("modui.log.failed", name, ex.Message));
             }
         }
         dir.ListDirEnd();
@@ -273,7 +273,7 @@ public static class DlcManager
                                 if (err == Error.Ok)
                                 {
                                     script = gd;
-                                    Log("DLC", $"[{dlc.Name}] script loaded from source OK: {sf}");
+                                    Log("DLC", Loc.TrF("modui.log.source", dlc.Name, sf));
                                 }
                                 else
                                 {
@@ -283,13 +283,13 @@ public static class DlcManager
                             }
                             else
                             {
-                                Log("DLC", $"[{dlc.Name}] fallback to ResourceLoader for non-extends: {sf}");
+                                Log("DLC", Loc.TrF("modui.log.fallback", dlc.Name, sf));
                                 script = ResourceLoader.Load<Script>(gdPath);
                             }
                         }
                         else
                         {
-                            Log("DLC", $"[{dlc.Name}] empty source, fallback to ResourceLoader");
+                            Log("DLC", Loc.TrF("modui.log.empty", dlc.Name));
                             script = ResourceLoader.Load<Script>(gdPath);
                         }
                         break;
@@ -319,7 +319,7 @@ public static class DlcManager
             gm.AddChild(inst);
             return inst;
         }
-        Log("DlcManager", $"LaunchMinigame: no valid scene or script for {dlc.Name}");
+        Log("DlcManager", Loc.TrF("modui.log.no_scene", dlc.Name));
         return null;
     }
 
@@ -353,7 +353,7 @@ public static class DlcManager
     {
         _logText = "=== Mod Log ===\n";
         FileAccess.Open(_logPath, FileAccess.ModeFlags.Write)?.StoreString(_logText);
-        Log("DlcManager", "Log cleared");
+        Log("DlcManager", Loc.Tr("modui.log.cleared"));
     }
 
     private static string GetStr(JsonElement e, string key, string fallback) =>

@@ -82,7 +82,7 @@ func StartNew(nr: int, nc: int, nm: int):
 			ch.queue_free()
 		panel.queue_free()
 
-	panel = Panel.new()
+	panel = _new_frame()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
@@ -122,7 +122,7 @@ func StartNew(nr: int, nc: int, nm: int):
 	diff_row.position = Vector2(pw/2 - 140, 44)
 	diff_row.size = Vector2(280, 24)
 
-	for diff in [[_text("初级 9×9", "Easy 9×9"), 9, 9, 10], [_text("中级 16×16", "Medium 16×16"), 16, 16, 40], [_text("高级 30×16", "Expert 30×16"), 30, 16, 99]]:
+	for diff in [[_text("初级 9×9", "Easy 9×9"), 9, 9, 10], [_text("中级 16×16", "Medium 16×16"), 16, 16, 40], [_text("高级 30×16", "Expert 30×16"), 16, 30, 99]]:
 		var btn = Button.new()
 		btn.text = diff[0]
 		btn.flat = true; btn.add_theme_font_size_override("font_size", 11)
@@ -142,6 +142,7 @@ func StartNew(nr: int, nc: int, nm: int):
 	close_x_btn.size = Vector2(24, 24)
 	close_x_btn.pressed.connect(self._close)
 	panel.add_child(close_x_btn)
+	frame_ready.emit(panel, close_x_btn)
 
 	# 雷区容器（裁剪超出部分，保持固定尺寸）
 	_init_pw = pw; _init_ph = ph; _init_cs = cell_size
@@ -428,6 +429,7 @@ func _GameOver():
 	panel.add_child(msg)
 
 func _CheckWin():
+	if won: return
 	var revealed_count = 0
 	for r in range(rows):
 		for c in range(cols):

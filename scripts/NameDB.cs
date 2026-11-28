@@ -9,6 +9,8 @@ public static class NameDB
 {
     private static readonly Dictionary<string, List<string>> _data = new();
 
+    internal static void Clear() => _data.Clear();
+
     /// <summary>获取指定类别的名称列表</summary>
     public static string[] GetNames(string category)
     {
@@ -27,7 +29,8 @@ public static class NameDB
                 if (!_data.ContainsKey(category))
                     _data[category] = new List<string>();
                 foreach (var el in kv.Value.EnumerateArray())
-                    _data[category].Add(el.GetString());
+                    if (el.ValueKind == JsonValueKind.String && el.GetString()?.Trim() is { Length: > 0 } name && !_data[category].Contains(name))
+                        _data[category].Add(name);
             }
             GD.Print($"[Mod][NameDB] 已合并名称数据");
         }

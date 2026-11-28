@@ -20,8 +20,15 @@ public partial class DragPanel : Panel
     private int _resizeEdge;
 
     private const float ResizeMargin = 6f;
+    public bool Resizable { get; set; } = true;
     public Vector2 MinimumWindowSize { get; set; } = new(300, 200);
     public event System.Action Activated;
+
+    private DragPanel _compactCard;
+    private bool _compact;
+    internal bool IsCompactCard => _compact;
+    public bool IsMinimized => IsInstanceValid(_compactCard) && !_compactCard.IsQueuedForDeletion();
+    public event System.Action PresentationChanged;
 
     private float _scale = 1f;
     private bool _ready;
@@ -31,11 +38,161 @@ public partial class DragPanel : Panel
     /// <summary>自定义拖拽条高度（默认36）</summary>
     public float DragZoneHeight { get; set; } = 36f;
 
+    // Reuse the window's existing close action for the title bar and the compact card.
+    // A sibling card keeps the original content laid out at its original size, even when hidden.
+    public Button AddMinimizeButton(string title, Button close, CanvasItem backdrop = null)
+    {
+        var button = new Button { Name = "WindowMinimize", Text = "−", Flat = close.Flat,
+            FocusMode = close.FocusMode, MouseDefaultCursorShape = CursorShape.PointingHand,
+            TooltipText = Loc.CurrentLang == 0 ? "最小化" : "Minimize",
+            CustomMinimumSize = close.CustomMinimumSize, SizeFlagsVertical = close.SizeFlagsVertical };
+        foreach (string style in new[] { "normal", "hover", "pressed", "disabled", "focus" })
+            if (close.HasThemeStyleboxOverride(style)) button.AddThemeStyleboxOverride(style, close.GetThemeStylebox(style));
+        foreach (string color in new[] { "font_color", "font_hover_color", "font_pressed_color" })
+            if (close.HasThemeColorOverride(color)) button.AddThemeColorOverride(color, close.GetThemeColor(color));
+        button.AddThemeFontSizeOverride("font_size", close.GetThemeFontSize("font_size"));
+        var bar = (Control)close.GetParent();
+        bar.AddChild(button);
+        bar.MoveChild(button, close.GetIndex());
+        if (bar is not Container)
+        {
+            float width = Mathf.Max(26 * _scale, close.Size.X);
+            button.AnchorLeft = button.AnchorRight = close.AnchorLeft;
+            button.AnchorTop = close.AnchorTop;
+            button.AnchorBottom = close.AnchorBottom;
+            button.OffsetRight = close.OffsetLeft - 4 * _scale;
+            button.OffsetLeft = button.OffsetRight - width;
+            button.OffsetTop = close.OffsetTop;
+            button.OffsetBottom = close.OffsetBottom;
+        }
+        button.Pressed += () => Minimize(title, close, backdrop);
+        return button;
+    }
+
+    public Button AddTitleButtons(string title, System.Action close, CanvasItem backdrop = null)
+    {
+        var button = new Button { Name = "WindowClose", Text = "×", Flat = true,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+            TooltipText = Loc.CurrentLang == 0 ? "关闭" : "Close" };
+        button.Pressed += close;
+        AddChild(button);
+        button.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        button.OffsetLeft = -38 * _scale;
+        button.OffsetRight = -8 * _scale;
+        button.OffsetTop = 6 * _scale;
+        button.OffsetBottom = 34 * _scale;
+        AddMinimizeButton(title, button, backdrop);
+        return button;
+    }
+
+    private void Minimize(string title, Button close, CanvasItem backdrop)
+    {
+        if (!IsVisibleInTree() || IsMinimized || IsQueuedForDeletion()) return;
+        var card = new DragPanel { Name = "MinimizedWindow", _compact = true, DragZoneHeight = 40 };
+        _compactCard = card;
+        card.SetScale(_scale);
+        card.AddThemeStyleboxOverride("panel", ThemePanel());
+        card.Size = new Vector2(290, 40) * _scale;
+
+        var label = new Label { Text = title, MouseFilter = MouseFilterEnum.Ignore,
+            VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        label.AddThemeColorOverride("font_color", new Color("f4f2eb"));
+        label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(15 * _scale));
+        card.AddChild(label);
+        label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        label.OffsetLeft = 12 * _scale;
+        label.OffsetRight = -80 * _scale;
+
+        bool hadBackdrop = IsInstanceValid(backdrop) && backdrop.Visible;
+        var restore = card.CompactButton("▣", Loc.CurrentLang == 0 ? "恢复窗口" : "Restore window", 70,
+            () => RestoreWindow());
+        restore.Name = "WindowRestore";
+        void Dismiss()
+        {
+            if (close.Disabled) return;
+            close.EmitSignal(BaseButton.SignalName.Pressed);
+            // Close actions can hide a reusable window instead of freeing it.
+            if (!IsQueuedForDeletion()) RemoveCompactCard();
+        }
+        var cardClose = card.CompactButton("×", Loc.CurrentLang == 0 ? "关闭" : "Close", 36, Dismiss);
+        cardClose.Name = "WindowClose";
+        UiEscape.Bind(card, Dismiss);
+        if (HasMeta("menu_dismissible")) card.SetMeta("menu_dismissible", true);
+        _restoreBackdrop = hadBackdrop ? backdrop : null;
+        var position = GlobalPosition;
+        _dragging = _resizing = false;
+        _resizeEdge = 0;
+        Hide();
+        if (hadBackdrop) backdrop.Hide();
+        GetParent().AddChild(card);
+        card.PlaceWithinViewport(position);
+        PresentationChanged?.Invoke();
+    }
+
+    private CanvasItem _restoreBackdrop;
+
+    public void ShowOrRestore()
+    {
+        if (IsMinimized) RestoreWindow();
+        else Show();
+    }
+
+    public void RestoreWindow()
+    {
+        if (!IsMinimized) return;
+        var position = _compactCard.GlobalPosition;
+        if (IsInstanceValid(_restoreBackdrop)) _restoreBackdrop.Show();
+        RemoveCompactCard();
+        PlaceWithinViewport(position);
+        Show();
+        BringToFront();
+        PresentationChanged?.Invoke();
+    }
+
+    private void RemoveCompactCard()
+    {
+        if (IsInstanceValid(_compactCard)) { _compactCard.Hide(); _compactCard.QueueFree(); }
+        _compactCard = null;
+        _restoreBackdrop = null;
+    }
+
+    private void PlaceWithinViewport(Vector2 position)
+    {
+        var corner = (GetViewport().GetVisibleRect().Size - Size).Max(Vector2.Zero);
+        GlobalPosition = position.Clamp(Vector2.Zero, corner);
+    }
+
+    private static StyleBoxFlat ThemePanel() => new()
+    {
+        BgColor = new Color("25383d"), BorderColor = new Color("607a7c"),
+        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
+        ShadowColor = new Color(0, 0, 0, .24f), ShadowSize = 4
+    };
+
+    private Button CompactButton(string icon, string tooltip, float right, System.Action action)
+    {
+        var button = new Button { Text = icon, Flat = true, TooltipText = tooltip,
+            MouseDefaultCursorShape = CursorShape.PointingHand };
+        button.AddThemeColorOverride("font_color", new Color("f4f2eb"));
+        button.AddThemeColorOverride("font_hover_color", Colors.White);
+        button.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(17 * _scale));
+        AddChild(button);
+        button.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        button.OffsetLeft = -right * _scale;
+        button.OffsetRight = (28 - right) * _scale;
+        button.OffsetTop = 5 * _scale;
+        button.OffsetBottom = 35 * _scale;
+        button.Pressed += action;
+        return button;
+    }
+
     public override void _Ready()
     {
         _ready = true;
         MouseFilter = MouseFilterEnum.Stop;
         GuiInput += OnPanelInput;
+        if (_compact) GetViewport().SizeChanged += KeepCompactCardOnScreen;
         if (ClipContents)
         {
             Draw += DrawResizeGrip;
@@ -113,6 +270,7 @@ public partial class DragPanel : Panel
 
     private int GetResizeEdge(Vector2 localPos)
     {
+        if (_compact || !Resizable) return 0;
         var s = Size;
         float margin = ResizeMargin * _scale;
         if (localPos.X < 0 || localPos.X > s.X || localPos.Y < 0 || localPos.Y > s.Y)
@@ -159,10 +317,7 @@ public partial class DragPanel : Panel
 
             if (_dragging)
             {
-                var newPos = mousePos - _dragOffset;
-                newPos.X = Mathf.Clamp(newPos.X, 0, Mathf.Max(0, vpSize.X - Size.X));
-                newPos.Y = Mathf.Clamp(newPos.Y, 0, Mathf.Max(0, vpSize.Y - Size.Y));
-                GlobalPosition = newPos;
+                PlaceWithinViewport(mousePos - _dragOffset);
             }
 
             if (_resizing)
@@ -196,11 +351,15 @@ public partial class DragPanel : Panel
         });
     }
 
+    private void KeepCompactCardOnScreen() => PlaceWithinViewport(GlobalPosition);
+
     public override void _ExitTree()
     {
         if (_ready)
         {
             GuiInput -= OnPanelInput;
+            if (_compact) GetViewport().SizeChanged -= KeepCompactCardOnScreen;
+            RemoveCompactCard();
         }
     }
 }

@@ -1,0 +1,197 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class KitSmoke : Node
+{
+    private const string Toolkit = "04_gameplay_toolkit", Conversion = "05_total_conversion";
+    private const string Payload = "{\"take\":4}";
+    private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+    private string _mode;
+    private int _checks;
+    private readonly BinarySpy _spy = new();
+
+    public override void _EnterTree()
+    {
+        _mode = OS.GetCmdlineUserArgs().Single();
+        GlobalSettings.TutorialCompleted = true;
+        GlobalSettings.AutoSaveEnabled = false;
+        GlobalSettings.LoadGame = _mode == "load";
+        GlobalSettings.NewGame = !GlobalSettings.LoadGame;
+        var enabled = _mode == "base" ? new[] {Toolkit, "kit_probe"} : new[] {Toolkit, "kit_probe", Conversion};
+        using var f = Godot.FileAccess.Open("user://mods_enabled.json", Godot.FileAccess.ModeFlags.Write);
+        f.StoreString(System.Text.Json.JsonSerializer.Serialize(enabled));
+        foreach (var id in enabled) ModManager.ConfirmedRiskyMods.Add(id);
+        ModAssemblyLoader.LoadedAssemblies.Add(_spy);
+    }
+
+    private void Check(bool ok, string detail)
+    {
+        if (!ok) throw new Exception(detail);
+        _checks++;
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private sealed class BinarySpy : IModEntry
+    {
+        public string Id => "mod-kit-spy";
+        public string Name => "Spy";
+        public string Version => "1";
+        public int Got;
+        public void OnLoad(GameManager g) { }
+        public void OnUnload() { }
+        public void OnSave(BinaryWriter w) => w.Write(261);
+        public void OnLoadSave(BinaryReader r) => Got = r.ReadInt32();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            await Frames(18);
+            if (_mode == "conversion") await PlayConversion();
+            else
+            {
+                Check(GetTree().CurrentScene is GameManager, "expected base game scene");
+                var game = (GameManager)GetTree().CurrentScene;
+                game.Paused = true;
+                game.GetNode<SoundManager>("SoundManager").StopBgm();
+                var bridge = game.GetNode<ModBridge>("ModBridge");
+                if (_mode == "base") TestBase(game, bridge);
+                else
+                {
+                    Check(game.HasNode($"Mod_{Conversion}_main"), "05 must be loaded alongside the base slot");
+                    Check(bridge.gameplay_slot_get("kit_probe") == Payload && _spy.Got == 261, "existing slot restored on startup");
+                    Check(TechManager.AiDrawPrice == 1500, "04 remains active after loading a slot");
+                }
+            }
+            // Give the headless audio mixer time to release playback before engine shutdown.
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            await Frames(32);
+            GD.Print($"MODKIT PASS {_mode} {_checks} checks");
+            GetTree().Quit();
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"MODKIT FAIL {_mode} {e}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private void TestBase(GameManager game, ModBridge b)
+    {
+        var points = b.gameplay_points();
+        int months = points.Count(p => p.StartsWith("month.", StringComparison.Ordinal));
+        var expectedMonths = Enum.GetNames<ModAPI.MonthlyPhase>().Select(n => "month." + n);
+        Check(months == 44 && points.Length - months == 42 && points.Distinct().Count() == points.Length &&
+              expectedMonths.All(points.Contains) && points.Contains("game.review"), "gameplay point catalog");
+        GD.Print($"MODKIT catalog {points.Length} points ({points.Length - months} numeric + {months} monthly), {b.reflect_models().Length} models, {b.reflect_tables().Count} tables");
+        Check(TechManager.AiDrawPrice == 1500, "04 halves the real AI draw price");
+        Check(ExchangeModel.Fee(true, 10000) == 8 && ExchangeModel.Fee(false, 10000) == 22, "fee prefix, fallback and ordered postfixes");
+        var emp = new Employee {Name="Inspector", Salary=1000};
+        Check(emp.TrainingCooldown(42) == 1200 && emp.TrainingCooldown(10) == 0, "cooldown arguments, clamp and fallback");
+        long token = b.GetMeta("cooldown_token").AsInt64();
+        Check(b.gameplay_unhook(token) && !b.gameplay_unhook(token) && emp.TrainingCooldown(42) == 0, "unhook restores the decision");
+        bool ran = false;
+        typeof(GameManager).GetMethod("DoMonthPhase", PrivateInstance).Invoke(game, new object[]{ModAPI.MonthlyPhase.PayRent, (Action)(() => ran = true)});
+        Check(!ran && b.HasMeta("month_ran") && !b.GetMeta("month_ran").AsBool(), "monthly veto reported to after hook");
+        TestModels(game, b, emp);
+        TestTables(b);
+
+        Check(b.gameplay_slot_set("kit_probe", Payload) && !b.gameplay_slot_set("kit_probe", "{") && b.gameplay_slot_get("kit_probe") == Payload, "invalid JSON preserves slot data");
+        Check(b.gameplay_slot_set("erase", "123") && b.gameplay_slot_set("erase", "") && b.gameplay_slot_get("erase") == "", "empty payload removes key");
+        bool FileCall(string name) => (bool)typeof(GameManager).GetMethod(name, PrivateInstance, null, new[]{typeof(string)}, null)
+            .Invoke(game, new object[]{GlobalSettings.GetSavePath()});
+        Check(FileCall("SaveGame"), "save base slot");
+        Check(b.gameplay_slot_set("kit_probe", "123") && FileCall("LoadGame"), "reload base slot");
+        Check(_spy.Got == 261 && b.gameplay_slot_get("kit_probe") == Payload, "binary and script payloads restored");
+    }
+
+    private void TestModels(GameManager game, ModBridge b, Employee emp)
+    {
+        string[] models = {"employee", "project", "released", "team", "stock", "furniture", "software", "software_release"};
+        Check(b.reflect_models().ToHashSet().SetEquals(models), "model catalog");
+        Services.EmployeeManager.Employees.Add(emp);
+        int index = Services.EmployeeManager.Employees.IndexOf(emp);
+        Check(b.reflect_schema("employee").ContainsKey("Salary") && b.reflect_get("employee", index, "Name").AsString() == emp.Name, "live employee metadata");
+        Check(b.reflect_set("employee", index, "Salary", 1400) && emp.Salary == 1400 && !b.reflect_set("employee", index, "Salary", -1), "employee range");
+        Check(!b.reflect_set("employee", index, "Id", 10) && b.reflect_get("employee", -1, "Name").VariantType == Variant.Type.Nil, "read-only ID and missing row");
+        Services.EmployeeManager.Employees.Remove(emp);
+
+        var team = game.GetNode<TeamManager>("TeamManager").Teams[0];
+        Check(b.reflect_get("team", 0, "Name").AsString() == team.Name && b.reflect_set("team", 0, "ProdSlider", .25) && team.ProdSlider == .25f && !b.reflect_set("team", 0, "ProdSlider", 2), "team slider");
+        Check(b.reflect_count("stock") == ExchangeCatalog.Stocks.Length && b.reflect_get("stock", 0, "Code").AsString() == ExchangeCatalog.Stocks[0].Code && !b.reflect_set("stock", 0, "Issue", 1), "stock catalog is read-only");
+        Check(b.reflect_count("furniture") == OfficeFurniture.Items.Count && b.reflect_get("furniture", 0, "Id").AsString() == OfficeFurniture.Items[0].Id && !b.reflect_set("furniture", 0, "BasePrice", 1), "furniture catalog is read-only");
+
+        var dev = game.GetNode<GameDevManager>("GameDevManager");
+        var project = new GameProject {Name="Test game"};
+        dev.Projects.Add(project);
+        int row = dev.Projects.IndexOf(project);
+        Check(b.reflect_set("project", row, "SuggestedPrice", 36) && project.SuggestedPrice == 36, "active game price");
+        project.IsReleased = true;
+        dev.CompletedProjects.Add(project);
+        int released = dev.CompletedProjects.IndexOf(project);
+        Check(b.reflect_get("released", released, "Name").AsString() == project.Name && !b.reflect_set("released", released, "SuggestedPrice", 1) && !b.reflect_set("project", row, "SuggestedPrice", 1), "released games read-only through either view");
+        dev.Projects.Remove(project);
+        dev.CompletedProjects.Remove(project);
+
+        var software = game.ModSoftware;
+        Check(b.reflect_count("software") == 0, "no active software project");
+        var app = software.Current = new SoftwareProject {Name="Test app"};
+        Check(b.reflect_count("software") == 1 && b.reflect_get("software", 0, "Mode").AsString() == app.Mode.ToString(), "active software and enum value");
+        var priceField = b.reflect_schema("software")["Price"].AsGodotDictionary();
+        Check(priceField["writable"].AsBool() && priceField["min"].AsInt32() == 1 && b.reflect_set("software", 0, "Price", 54) && app.Price == 54 && !b.reflect_set("software", 0, "Price", 1.5), "integer software price and metadata");
+        Check(b.reflect_set("software", 0, "Defects", 2.5) && app.Defects == 2.5 && !b.reflect_set("software", 0, "Defects", 101), "software defects range");
+        var release = new SoftwareRelease {Plan=app, Users=12345678901L};
+        software.Library.Add(release);
+        software.Current = null;
+        int releaseRow = software.Library.IndexOf(release);
+        Check(b.reflect_count("software") == 0 && b.reflect_get("software_release", releaseRow, "Users").AsInt64() == release.Users && !b.reflect_set("software_release", releaseRow, "Users", 5), "software release is live and read-only");
+        software.Library.Remove(release);
+    }
+
+    private void TestTables(ModBridge b)
+    {
+        var tables = b.reflect_tables();
+        var mix = tables["software.Mix"].AsGodotDictionary();
+        Check(tables.Count == 10 && mix["columns"].AsInt32() == 4 && mix["type"].AsString() == "Int32", "software table schema");
+        Check(b.reflect_cell("software.Interest", 0).AsInt32() == 41 && !b.reflect_set_cell("software.Interest", 0, 0, 1.5) && !b.reflect_set_cell("software.Mix", 0, 4, 1), "typed cells and bounds");
+        var app = new SoftwareProject {Genre=0, Platform=0, Year=2026};
+        long audience = SoftwareMarket.Audience(app, 2026);
+        Check(b.reflect_set_cell("software.Interest", 0, 0, 82) && Math.Abs(SoftwareMarket.Audience(app, 2026) - 2 * audience) <= 1, "table changes actual software forecast");
+    }
+
+    private async Task PlayConversion()
+    {
+        var stage = GetTree().CurrentScene;
+        Check(stage is CenterContainer && stage.Name == "BeatStudio", "05 new game must launch BeatStudio");
+        Check(TechManager.AiDrawPrice == 3000, "04 hook removed when base game exits");
+        Check(ModManager.ActiveScriptMods.Count == 0 && !ModAssemblyLoader.LoadedAssemblies.Contains(_spy), "base-game script and assembly registrations cleared");
+        var app = new SoftwareProject {Genre=0, Platform=0, Year=2026};
+        Check(SoftwareMarket.Audience(app, 2026) == 340000L * 1000 * 67 * 39 / 10000, "software table restored on scene change");
+        var record = (Button)stage.FindChild("RecordBeat", owned:false);
+        var back = (Button)stage.FindChild("ReturnToMenu", owned:false);
+        var tally = stage.Get("tally").As<Label>();
+        for (int i = 1; i <= 4; i++)
+        {
+            Check(!record.Disabled, $"can record beat {i}");
+            record.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(stage.Get("recorded").AsInt32() == i && (i == 4 || tally.Text.Contains($"{i} / 4")), $"tally after beat {i}");
+        }
+        Check(record.Disabled && tally.Text is "Take complete" or "录音完成", "completed take");
+        back.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(10);
+        Check(GetTree().CurrentScene is MenuManager, "05 return button opens the real main menu");
+    }
+}

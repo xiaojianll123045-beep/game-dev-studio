@@ -7,7 +7,7 @@ using Godot;
 public class ModManifest
 {
     public string Id { get; set; }          // 唯一标识（文件夹名）
-    public string Name { get; set; } = "未命名 Mod";
+    public string Name { get; set; } = Loc.Tr("modui.unnamed");
     public string Version { get; set; } = "1.0";
     public string Author { get; set; } = "";
     public string Description { get; set; } = "";
@@ -18,6 +18,14 @@ public class ModManifest
     public string MinGameVersion { get; set; } = "0.1";
     public string IconPath { get; set; } = "";
     public string Folder { get; set; }      // 实际路径
+
+    internal string TypeLabel => Type switch
+    {
+        "script" => Loc.Tr("mod.script"),
+        "language" => Loc.Tr("mod.lang"),
+        "data" => Loc.Tr("mod.data"),
+        _ => Type
+    };
 
     public bool HasScripts => Type == "script";
     public bool IsLanguage => Type == "language";

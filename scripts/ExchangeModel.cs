@@ -25,7 +25,14 @@ internal sealed partial class ExchangeModel
     private static int NextOpen(int day) { while (!Weekday(day)) day++; return day; }
     internal static long Up(long n, long divisor) => (n + divisor - 1) / divisor;
     internal static long Gross(int shares, int cents) => (long)shares * cents / 100;
-    internal static long Fee(bool buy, long gross) => gross == 0 ? 0 : Math.Max(5, Up(gross * 3, 10000)) + (buy ? 0 : Up(gross * 5, 10000));
+    internal static long Fee(bool buy, long gross)
+    {
+        if (gross == 0) return 0;
+        long commission = Math.Max(5, Up(gross * 3, 10000));
+        long cost = buy ? commission : Math.Min(gross, commission + Up(gross * 5, 10000));
+        return !GameplayInterceptors.Listening(GameplayInterceptors.Fee) ? cost : (long)GameplayInterceptors.Number(
+            GameplayInterceptors.Fee, new() { ["buy"] = buy, ["gross"] = gross }, () => cost, 0, buy ? 1000000000 : gross);
+    }
     internal static bool ValidSize(int shares) => shares is >= Lot and <= MaxOrder && shares % Lot == 0;
     internal static bool ValidId(int id) => (uint)id < Stocks.Length;
     internal static ExchangeText ErrorCash => new("工作室资金不足。", "Insufficient studio cash.");
@@ -124,12 +131,17 @@ internal sealed partial class ExchangeModel
             b.Low = Math.Max(b.Lower, Math.Min(b.Open, b.Close) - Math.Max(1, reference / 170));
             b.Volume = (100 + Mix(Day, co.Salt + 1) % 280) * 6500;
             b.Date = Day;
-            if (b.History.Count == MaxHistory) b.History.RemoveAt(0);
+            if (b.History.Count == MaxHistory)
+            {
+                int expired = b.History[0].Day;
+                for (int slot = 0; slot < 7; slot++) b.Executions.Remove(expired * 8 + slot);
+                b.History.RemoveAt(0);
+            }
             b.History.Add(b.Print());
         }
     }
     // Five stable price slots, with 2:3:4:5:6 weights as in StockDepth.ladder.
-    internal List<ExchangeLevel> Book(int id, bool asks, bool auction = false)
+    internal List<ExchangeLevel> Book(int id, bool asks, bool auction = false, bool fullDepth = false)
     {
         var levels = new List<ExchangeLevel>(5);
         if (!Open || !Tradable(id)) return levels;
@@ -137,17 +149,31 @@ internal sealed partial class ExchangeModel
         int edge = asks ? b.Upper : b.Lower;
         if (center == edge) return levels;
         int tick = Math.Max(1, center / 1250), sign = asks ? 1 : -1;
-        int first = Math.Clamp(center + (auction ? -2 : 1) * sign * tick, b.Lower, b.Upper);
-        int lots = session.Volume / 6500, count = Math.Min(Math.Min(5, lots), 1 + Math.Abs(edge - first) / tick);
+        int halfSpread = tick, lots = session.Volume / 6500;
+        if (!S.LegacyBook)
+        {
+            // Quiet names and wide intraday ranges cost more to cross. Demand pressure
+            // thins the offer side on up moves and the bid side on down moves.
+            int activity = Math.Clamp(b.Volume / 6500, 100, 380);
+            int rangeBps = (int)Math.Min(2500, (long)(b.High - b.Low) * 10000 / b.Previous);
+            int spreadBps = 8 + (380 - activity) / 10 + rangeBps / 32;
+            halfSpread = (int)Up((long)center * spreadBps, 10000);
+            tick = Math.Max(1, (halfSpread + 1) / 2);
+            int pressure = Math.Clamp((center - b.Previous) * 400 / b.Previous, -18, 18);
+            if (lots > 0) lots = Math.Max(1, lots * (82 - sign * pressure) / 100);
+        }
+        int offset = auction ? -2 * tick : halfSpread;
+        int first = Math.Clamp(center + offset * sign, b.Lower, b.Upper);
+        int count = Math.Min(Math.Min(5, lots), 1 + Math.Abs(edge - first) / tick);
         int weights = count * (count + 3) / 2, assigned = 0;
-        int used = auction ? 0 : asks ? b.AsksUsed : b.BidsUsed;
+        int used = auction || fullDepth ? 0 : asks ? b.AsksUsed : b.BidsUsed;
         for (int i = 0; i < count; i++)
         {
             int qty = i == count - 1 ? lots - assigned : 1 + (lots - count) * (2 + i) / weights;
             assigned += qty;
             int available = Math.Max(0, qty * Lot - used);
             used = Math.Max(0, used - qty * Lot);
-            levels.Add(new(first + i * sign * tick, available));
+            if (available > 0) levels.Add(new(first + i * sign * tick, available));
         }
         return levels;
     }
@@ -162,7 +188,6 @@ internal sealed partial class ExchangeModel
         }
         return fills;
     }
-    private void Consume(int id, bool buy, int n) { if (buy) S.Bars[id].AsksUsed += n; else S.Bars[id].BidsUsed += n; }
     internal void Log(string zh, string en)
     {
         if (S.Log.Count == 512) S.Log.RemoveAt(0);
@@ -172,7 +197,7 @@ internal sealed partial class ExchangeModel
     {
         while (Day < to)
         {
-            S.Day++; S.LegacyDailyDepth = false; S.StudioBps = Math.Clamp(studioBps, -100, 100);
+            S.Day++; S.LegacyBook = S.LegacyDailyDepth = false; S.StudioBps = Math.Clamp(studioBps, -100, 100);
             // Friday purchases remain unsettled throughout the weekend.
             if (Open)
                 foreach (var h in S.Spot.Values.Concat(S.Long.Values)) h.Today = 0;
@@ -190,6 +215,7 @@ internal sealed class ExchangeBar
 {
     public int Date, Open, High, Low, Close, Previous, Lower, Upper, Dividend, Volume, NewsBps, AsksUsed, BidsUsed;
     public List<ExchangeCandle> History = new();
+    public Dictionary<int, ExchangeExecution> Executions = new();
     internal ExchangeCandle[] HourCache;
     internal ExchangeCandle Print() => new(Date, -1, Open, High, Low, Close, Volume);
 }
@@ -202,7 +228,7 @@ internal sealed class ExchangeOrder
 internal sealed class ExchangeState
 {
     public int Day, Seed, CallDay, StudioBps;
-    public bool LegacyDailyDepth;
+    public bool LegacyDailyDepth, LegacyBook;
     public long NextId = 1, Realized, Dividends, MarginCash, Principal, InterestUnits, ShortDebt;
     public ExchangeBar[] Bars = new ExchangeBar[ExchangeModel.Stocks.Length];
     public Dictionary<int, ExchangePosition> Spot = new(), Long = new();

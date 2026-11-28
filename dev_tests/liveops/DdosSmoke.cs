@@ -153,6 +153,28 @@ public partial class DdosSmoke : Node
             EventModDB.CustomEvents.Add(eventData);
             var crisis = gm.GetNode<CrisisEventTree>("CrisisEventTree");
             typeof(CrisisEventTree).GetField("_rng", Private).SetValue(crisis, new AlwaysHit());
+            var pool = crisis.GetCrisisPool();
+            var feature = pool.Single(node => node.Id == "feature_creep_1");
+            var outage = pool.Single(node => node.Id == "server_crash_1");
+            var conditions = new GameProject { Scale = .5f, NetworkScore = 1, MonthsSpent = 3, BugCount = 21 };
+            foreach (var (progress, expected) in new[] { (.29f, false), (.30f, false), (.31f, true), (.69f, true), (.70f, false), (.8f, false) })
+            {
+                conditions.DevProgress = progress;
+                Check(feature.Evaluate(conditions) == expected, $"feature creep progress boundary {progress}");
+            }
+            Check(!outage.Evaluate(conditions), "positive network score bypassed the minimum month");
+            conditions.MonthsSpent = 4;
+            Check(outage.Evaluate(conditions), "eligible network did not pass both clauses");
+            bool Evaluates(string expression) => new CrisisNode { TriggerCondition = expression }.Evaluate(conditions);
+            Check(Evaluates("1 > 0") && Evaluates("bug>20 && scale >= 0.5 && 1==network"), "literal operands and compact conditions");
+            foreach (string expression in new[] { "", "1>0 &&", "bogus == 0", "bug>typo", "1=1", "1>0 junk", "NaN<1", "bug>0 || 1>0", "bug>0 && && 1>0" })
+                Check(!Evaluates(expression), $"invalid crisis condition passed: {expression}");
+            var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+            try {
+                System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+                Check(Evaluates("0.5 <= scale"), "condition depended on the OS decimal separator");
+            } finally { System.Globalization.CultureInfo.CurrentCulture = previousCulture; }
+            GD.Print("CRISIS CONDITIONS PASS");
             void EventSources(ServerTier tier, bool enabled, bool attack, bool crash)
             {
                 host.CurrentTier = tier; target.OnlineServices = enabled;
@@ -176,6 +198,11 @@ public partial class DdosSmoke : Node
             EventModDB.CustomEvents.Remove(eventData);
             var chain = crisis.GetCrisisPool().Single(c => c.Id == "server_crash_1");
             var step = typeof(CrisisEventTree).GetMethod("ApplyCrisisChoice", Private);
+            gm.GameMonth += 2;
+            crisis.CheckEvents(target, null);
+            gm.GameMonth += 2;
+            crisis.CheckEvents(target, null);
+            Check(!crisis.GetTriggeredEvents().Contains("server_chaos_1"), "unanswered parent automatically took the escalation branch");
             target.OnlineServices = false; float staleCash = cash.Money;
             step.Invoke(crisis, new object[]{chain, 0, target, null});
             Check(cash.Money == staleCash, "stale story choice charged offline title");

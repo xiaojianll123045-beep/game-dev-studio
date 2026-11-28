@@ -15,7 +15,6 @@ func OnLoad(game_manager, bridge):
 	print("[CheatMenu] loaded")
 
 func _open():
-	var vp = get_viewport().get_visible_rect().size
 	panel = Panel.new()
 	panel.anchor_right = 1.0; panel.anchor_bottom = 1.0
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -32,21 +31,21 @@ func _open():
 	ui.add_theme_constant_override("separation", 4)
 	sc.add_child(ui)
 
-	_t("✧ CHEAT  [F3]")
-	_s(); _h("💰 MONEY")
+	_t(b.mod_text("cheat_menu.title"))
+	_s(); _h(b.mod_text("cheat_menu.money"))
 	_b("+¥1,000,000", "_m1", Color(0.8, 0.9, 0.3))
-	_s(); _h("⚡ INSPIRATION")
-	_b("Fill", "_i1", Color(0.6, 0.8, 1.0))
-	_s(); _h("📊 PROJECTS")
-	_b("Fix Bugs", "_clr_bugs", Color(0.3, 0.9, 0.6))
-	_b("Max Scores", "_max_scores", Color(0.3, 0.9, 0.6))
-	_s(); _h("🔬 TECH")
-	_b("Unlock All", "_all_tech", Color(0.9, 0.5, 0.3))
-	_s(); _h("👥 EMPLOYEES")
-	_b("Zero Fatigue", "_zf", Color(0.7, 0.6, 1.0))
-	_b("Max Skills", "_ms", Color(0.7, 0.6, 1.0))
+	_s(); _h(b.mod_text("cheat_menu.inspiration"))
+	_b(b.mod_text("cheat_menu.fill"), "_i1", Color(0.6, 0.8, 1.0))
+	_s(); _h(b.mod_text("cheat_menu.projects"))
+	_b(b.mod_text("cheat_menu.bugs"), "_clr_bugs", Color(0.3, 0.9, 0.6))
+	_b(b.mod_text("cheat_menu.scores"), "_max_scores", Color(0.3, 0.9, 0.6))
+	_s(); _h(b.mod_text("cheat_menu.tech"))
+	_b(b.mod_text("cheat_menu.unlock"), "_all_tech", Color(0.9, 0.5, 0.3))
+	_s(); _h(b.mod_text("cheat_menu.employees"))
+	_b(b.mod_text("cheat_menu.fatigue"), "_zf", Color(0.7, 0.6, 1.0))
+	_b(b.mod_text("cheat_menu.skills"), "_ms", Color(0.7, 0.6, 1.0))
 	_s()
-	var c = Button.new(); c.text = "✕ CLOSE"
+	var c = Button.new(); c.text = b.mod_text("cheat_menu.close")
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.custom_minimum_size = Vector2(160, 32)
 	c.add_theme_font_size_override("font_size", 13)
