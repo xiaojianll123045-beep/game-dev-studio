@@ -578,6 +578,8 @@ public partial class UiLifecycleSmoke : Node
             Check(gm.IsAnyModalOpen && start.IsVisibleInTree() && !gm.FindChildren("*", "Button", true, false).OfType<Button>()
                 .Any(b => b.Text == Loc.Tr("proj.resume_btn")), "Esc bypassed founder creation");
             Press(start);
+            await Frames(5);
+            Press((Button)gm.GetNode<Control>("TutorialLayer/TutorialOffer").FindChild("DeclineTutorial", true, false));
             gm.Paused = true;
             // Keep unrelated achievement announcements from covering the target controls.
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));

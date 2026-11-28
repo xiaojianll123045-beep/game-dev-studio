@@ -1,0 +1,251 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Chapter = TutorialManager.Chapter;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int n)
+    {
+        while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private static Button Button(Node root, string name) => (Button)root.FindChild(name, true, false);
+    private static void Press(Button button)
+    {
+        Check(button is { Disabled: false } && button.IsVisibleInTree(), "Expected an enabled, visible button");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private static void PressText(Node root, string text) => Press(root.FindChildren("*", "Button", true, false).OfType<Button>()
+        .First(button => button.IsVisibleInTree() && !button.Disabled && button.Text == text));
+
+    private static Vector2 Center(Control control) => control.GetGlobalTransformWithCanvas() * (control.Size / 2);
+
+    private void MoveMouse(Vector2 point)
+    {
+        GetViewport().WarpMouse(point);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+    }
+
+    private void Click(Control control)
+    {
+        var point = Center(control);
+        MoveMouse(point);
+        foreach (bool pressed in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton {
+                Position = point, GlobalPosition = point, ButtonIndex = MouseButton.Left, Pressed = pressed,
+                ButtonMask = pressed ? MouseButtonMask.Left : 0
+            }, true);
+    }
+
+    private static Button FindButtonText(Node root, string text) => root.FindChildren("*", "Button", true, false)
+        .OfType<Button>().First(button => button.IsVisibleInTree() && !button.Disabled && button.Text == text);
+
+    private static bool ContainsText(Node root, string text) => root.FindChildren("*", "Label", true, false)
+        .OfType<Label>().Any(label => label.IsVisibleInTree() && label.Text == text);
+
+    private static void CheckClockLabel(Button clock, string expected)
+    {
+        var font = clock.GetThemeFont("font");
+        var fontSize = clock.GetThemeFontSize("font_size");
+        var panel = clock.GetThemeStylebox("normal");
+        Check(clock.Text == expected && font.GetStringSize(expected, fontSize: fontSize).X + panel.GetMinimumSize().X <= clock.Size.X,
+            $"The clock should show the full action label: {expected}");
+    }
+
+    private static bool Slot(GameManager game, string method, string path) => (bool)typeof(GameManager)
+        .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(string) }, null)
+        .Invoke(game, new object[] { path });
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Profile isolation missing");
+            await Frames(75);
+            for (int language = 0; language <= 1; language++)
+            {
+                GlobalSettings.Language = language;
+                GlobalSettings.TutorialCompleted = false;
+                GlobalSettings.CustomSavePath = "";
+                GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+                GlobalSettings.Save();
+                Press(Button(GetTree().CurrentScene, "Play"));
+                await Frames(8);
+                var game = (GameManager)GetTree().CurrentScene;
+                var tutorial = game.GetNode<TutorialManager>("TutorialManager");
+                var desk = game.UiLayer.GetNode<Control>("StudioDesk");
+                Check(!tutorial.Active && game.FindChild("TutorialOffer", true, false) == null,
+                    "The invitation should wait for the founder form");
+                PressText(game, "▶ " + Loc.Tr("founder.start"));
+                await Frames(16);
+                var offer = game.GetNode<CanvasLayer>("TutorialLayer").GetNode<Control>("TutorialOffer");
+                var mask = game.GetNode<TutorialMask>("TutorialLayer/TutorialMask");
+                var explanation = game.GetNode<Control>("TutorialLayer/ResourceExplanation");
+                Check(Loc.CurrentLang == language && offer.IsVisibleInTree() && !tutorial.Active, "Missing localized opt-in prompt");
+                var brief = Button(desk, "ProductionBriefAction");
+                Click(brief); await Frames(4);
+                Check(GetViewport().GuiGetHoveredControl() == mask, "Invitation must capture outside clicks");
+                if (language == 0)
+                {
+                    Click(Button(offer, "DeclineTutorial")); await Frames(6);
+                    Check(!tutorial.Active && !mask.Visible && !game.Paused && GlobalSettings.TutorialCompleted,
+                        "Declining the invitation should return immediately to the desk");
+                    foreach (var metric in new[]{"cash", "ideas", "fans", "staff", "trust", "best"})
+                    {
+                        var resource = (TutorialResourceTile)desk.FindChild("Resource_" + metric, true, false);
+                        MoveMouse(Center(resource)); await Frames(5);
+                        Check(explanation.Visible && ContainsText(explanation, resource.Explanation), $"{metric} hover help is missing outside tutorial");
+                    }
+                    Click(desk.GetNode<Button>("StudioTasks")); await Frames(7);
+                    var window = game.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
+                    Click(Button(window, "TutorialReference")); await Frames(6);
+                    Check(ContainsText(window, Loc.Tr("tut.staff.body")), "Skipped guide is still readable from Tasks");
+                    Click(Button(window, "RestartTutorial"));
+                }
+                else Click(Button(offer, "StartTutorial"));
+                await Frames(10);
+                var card = game.GetNode<Control>("TutorialLayer/TutorialSpotlight");
+                var tile = (TutorialResourceTile)desk.FindChild("Resource_ideas", true, false);
+                Check(tutorial.Current == Chapter.Resources && mask.Visible && card.Visible && game.Paused, "Starting should illuminate the first step and pause time");
+                Click(brief); await Frames(4);
+                Check(GetViewport().GuiGetHoveredControl() == mask, "The guide must capture clicks outside the bright area");
+                Check(Button(card, "ContinueSpotlight").Disabled, "Continue should wait until the player sees the explanation");
+                GetWindow().Size = new Vector2I(1024, 576);
+                await Frames(10);
+                var tileOrigin = tile.GetGlobalTransformWithCanvas();
+                foreach (float y in new[]{12f, 39f})
+                {
+                    MoveMouse(tileOrigin * new Vector2(tile.Size.X / 2, y)); await Frames(6);
+                    Check(GetViewport().GuiGetHoveredControl() == tile && explanation.Visible &&
+                        ContainsText(explanation, tile.Explanation) && tile.Explanation.Contains("30 / 100"),
+                        "Both the title and value should open the real explanation after resizing");
+                }
+                Click(Button(card, "ContinueSpotlight")); await Frames(8);
+                Check(tutorial.Current == Chapter.Plan && !explanation.Visible, "Continue should advance after hovering");
+                Click(brief); await Frames(10);
+                Check(ContainsText(game.UiLayer, Loc.Tr("dev.select_genre")), "The highlighted project button did not receive the click");
+                Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartGenres.First().Name())); await Frames(6);
+                Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartThemes.First().Name())); await Frames(6);
+                PressText(game.UiLayer, Loc.Tr("dev.next_step")); await Frames(8);
+                Click(FindButtonText(game.UiLayer, Loc.Tr("dev.create_assign"))); await Frames(8);
+                var dev = game.GetNode<GameDevManager>("GameDevManager");
+                var project = dev.Projects.Single();
+                Check(tutorial.Current == Chapter.Team, "A planned project should advance to team assignment");
+                string slot = $"user://tutorial-{language}.json";
+                Check(Slot(game, "SaveGame", slot), "Could not save tutorial progress");
+                Click(FindButtonText(game.UiLayer, Loc.Tr("dev.assign_dev"))); await Frames(8);
+                Check(tutorial.Current == Chapter.Develop, "Team assignment should advance to development");
+                var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
+                string resume = language == 0 ? "切换为继续" : "Switch to Running";
+                string pause = language == 0 ? "切换为暂停" : "Switch to Paused";
+                CheckClockLabel(clock, resume);
+                Click(clock); await Frames(7);
+                Check(!game.Paused, "Clock should receive clicks above the dimmed desk while a project is open");
+                CheckClockLabel(clock, pause);
+                Click(clock); await Frames(7);
+                Check(game.Paused, "Clock should pause again through the spotlight");
+                CheckClockLabel(clock, resume);
+
+                var team = game.GetNode<TeamManager>("TeamManager").Teams.Single(t => t.CurrentProject == project);
+                typeof(GameManager).GetMethod("QueueSprintPlanning", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(game, new object[] { team });
+                await Frames(10);
+                var inbox = desk.GetNode<Control>("StudioMessages");
+                var messageTitle = Loc.TrF("sprint.title", project.Name);
+                var message = FindButtonText(inbox, "◆  " + messageTitle);
+                var projectWindow = game.UiLayer.GetChildren().OfType<DragPanel>().Single();
+                var originalPosition = projectWindow.Position;
+                Check(mask.Allows(Center(message)) && !card.GetGlobalRect().Intersects(message.GetGlobalRect()),
+                    "The pending sprint row should stay lit and clear of the guide while the project is open and the clock is paused");
+                Click(message); await Frames(8);
+                var detail = game.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+                Check(ContainsText(card, Loc.Tr("tut.spotlight.sprint_detail")), "Opening the sprint message should guide the next click");
+                game.CloseManagementPanel(detail); await Frames(6);
+
+                projectWindow.Position = new(390, 68);
+                await Frames(6);
+                var shortcut = Button(card, "OpenSpotlightSprint");
+                Check(projectWindow.GetGlobalRect().HasPoint(Center(message)) && shortcut.IsVisibleInTree(),
+                    "A window covering the sprint row should expose the guide shortcut");
+                Click(shortcut); await Frames(8);
+                projectWindow.Position = originalPosition;
+                detail = game.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+                var arrange = FindButtonText(detail, Loc.Tr("inbox.sprint_open"));
+                Check(mask.Allows(Center(arrange)) && !card.GetGlobalRect().Intersects(arrange.GetGlobalRect()),
+                    "Plan sprint must stay reachable inside the message panel");
+                Click(arrange); await Frames(9);
+                var plan = GetTree().GetNodesInGroup("sprint_planning").OfType<Panel>().Single();
+                var option = plan.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().First();
+                Click(option); await Frames(5);
+                var confirm = FindButtonText(plan, Loc.Tr("sprint.confirm"));
+                Check(option.ButtonPressed && mask.Allows(Center(confirm)) && !card.GetGlobalRect().Intersects(confirm.GetGlobalRect()),
+                    "The spotlight must allow task selection and avoid covering Start Sprint");
+                Click(confirm); await Frames(8);
+                Check(!project.SprintPlanningPending && project.LastSprintMonth >= 0 && !IsInstanceValid(plan),
+                    "The guided sprint must be playable from the inbox through confirmation");
+                project.DevProgress = .54f;
+                game.MarkHUDDirty(); await Frames(5);
+                Check(tutorial.Current == Chapter.Release, "Playtest threshold should advance to the release chapter");
+                project.Phase = DevPhase.ReadyToRelease;
+                Check(dev.TryApplyPlaytest(project, PlaytestChoice.Keep), "Playtest decision could not be applied");
+                dev.ReleaseGameDirect(project);
+                Check(project.IsReleased && tutorial.Current == Chapter.Finance, "Release should advance to accounting");
+                await Frames(7);
+                var review = game.UiLayer.GetNode<Control>("ReleaseReviewOverlay/ReleaseReview");
+                Check(mask.Allows(Center(review)), "The release review should be highlighted before opening the ledger");
+                var skip = review.GetNode<Button>("SkipReviewAnimation");
+                var media = review.GetNode<ScrollContainer>("MediaReviewList");
+                var closeReview = review.GetNode<Button>("CloseReleaseReview");
+                var rows = media.FindChildren("*", "HBoxContainer", true, false).OfType<HBoxContainer>()
+                    .Select(row => row.GetParent<Control>()).ToArray();
+                Check(ContainsText(review, Loc.Tr("dev.score_reveal")) && skip.Visible && !closeReview.Visible &&
+                    rows.Length == 10 && rows.All(row => row.Modulate.A == 0f), "The review should start in its animated state");
+                if (language == 0) Click(skip);
+                else
+                {
+                    await Frames(90);
+                    Check(rows.First().Modulate.A > .99f && rows.Last().Modulate.A == 0f,
+                        "The list click should be tested partway through the staggered reveal");
+                    Click(media);
+                }
+                Check(!skip.Visible && closeReview.Visible && rows.All(row => row.Modulate.A == 1f) &&
+                    !ContainsText(review, Loc.Tr("dev.score_reveal")) && !ContainsText(review, Loc.Tr("dev.sales_reveal")),
+                    "Skipping should immediately reveal the score, sales and all reviews without dismissing the page");
+                Click(closeReview); await Frames(7);
+                Check(!IsInstanceValid(review), "The review should close through the highlighted window");
+                game.CloseAll(); await Frames(7);
+                Click(Button(desk, "DeskLedger")); await Frames(8);
+                Check(game.UiLayer.FindChild("Cashbook", true, false) != null, "Highlighted ledger button should open the cashbook");
+                if (language == 1)
+                {
+                    Click(Button(card, "ContinueSpotlight")); await Frames(7);
+                    Check(!tutorial.Active && !mask.Visible && GlobalSettings.TutorialCompleted, "Finishing in the cashbook should clear the spotlight");
+                    GlobalSettings.TutorialCompleted = false;
+                }
+                game.CloseAll(); await Frames(5);
+                Check(Slot(game, "LoadGame", slot) && tutorial.Current == Chapter.Team, "Reload did not restore the saved chapter");
+                await Frames(7);
+                Click(Button(card, "SkipSpotlight")); await Frames(5);
+                Check(!tutorial.Active && !card.Visible && !mask.Visible && GlobalSettings.TutorialCompleted &&
+                    Slot(game, "LoadGame", slot) && !tutorial.Active, "Skipping should survive reloading an older tutorial save");
+                foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+                GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+                await Frames(12);
+            }
+            OS.DelayMsec(200);
+            await Frames(3);
+            GD.Print("TUTORIAL PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError("TUTORIAL FAIL " + error); GetTree().Quit(1); }
+    }
+}

@@ -37,7 +37,7 @@ public partial class GameManager
     private readonly List<(Button button, Func<bool> available)> _studioOptionStates = new();
     private DragPanel _studioTaskWindow;
     private VBoxContainer _studioTaskRows;
-    private (GameProject project, DevPhase phase, int progress, bool review, int completed) _taskSnapshot;
+    private (GameProject project, DevPhase phase, int progress, bool review, int completed, int guideStep) _taskSnapshot;
 
     internal static StudioEventOption StudioOption(string label, Action apply) => new(label, () => {
         apply?.Invoke();
@@ -147,7 +147,8 @@ public partial class GameManager
         foreach (var (button, available) in _studioOptionStates)
             if (IsInstanceValid(button)) button.Disabled = !available();
         if (IsInstanceValid(_studioTaskWindow) && !_studioTaskWindow.IsQueuedForDeletion() &&
-            _taskSnapshot != ReadTaskSnapshot()) RenderStudioTasks();
+            (_taskSnapshot.guideStep != _tutorialMgr.DisplayStep || (!_browseTutorial && _taskSnapshot != ReadTaskSnapshot())))
+            RenderStudioTasks();
     }
 
     private void RenderStudioMessages()
@@ -315,13 +316,14 @@ public partial class GameManager
             RaiseManagementPanel(_studioTaskWindow);
             return;
         }
-        var window = MakeWorkspaceWindow(Loc.Tr("inbox.tasks"), new(495, 332), new(330, 245));
+        var window = MakeWorkspaceWindow(Loc.Tr("inbox.tasks"), new(540, 390), new(330, 245));
         window.Name = "StudioTaskGuide";
         _studioTaskWindow = window;
         window.TreeExiting += () => {
             if (_studioTaskWindow != window) return;
             _studioTaskWindow = null;
             _studioTaskRows = null;
+            _browseTutorial = false;
         };
         var scroll = AddScroll(window);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -341,11 +343,13 @@ public partial class GameManager
         return label;
     }
 
-    private (GameProject project, DevPhase phase, int progress, bool review, int completed) ReadTaskSnapshot()
+    private (GameProject project, DevPhase phase, int progress, bool review, int completed, int guideStep) ReadTaskSnapshot()
     {
+        int guideStep = _tutorialMgr.DisplayStep;
+        if (guideStep >= 0 || _browseTutorial) return (null, DevPhase.Idle, 0, false, 0, guideStep);
         var project = _devMgr.Projects.Where(p => !p.IsReleased).OrderBy(PhaseOrder).FirstOrDefault();
         return (project, project?.Phase ?? DevPhase.Idle, Mathf.RoundToInt((project?.DevProgress ?? 0) * 100),
-            GameDevManager.NeedsPlaytestReview(project), _devMgr.CompletedProjects.Count);
+            GameDevManager.NeedsPlaytestReview(project), _devMgr.CompletedProjects.Count, guideStep);
     }
 
     private void RenderStudioTasks()
@@ -356,6 +360,16 @@ public partial class GameManager
             child.QueueFree();
         }
         _taskSnapshot = ReadTaskSnapshot();
+        if (_browseTutorial)
+        {
+            RenderTutorialReference(_studioTaskRows);
+            return;
+        }
+        if (_tutorialMgr.Active)
+        {
+            RenderTutorialChapter(_studioTaskRows);
+            return;
+        }
         var project = _taskSnapshot.project;
         int stage = project == null ? 0 : project.Phase == DevPhase.Planning ? 1 :
             GameDevManager.NeedsPlaytestReview(project) ? 3 : project.Phase == DevPhase.Developing ? 2 : 3;
@@ -381,6 +395,7 @@ public partial class GameManager
         });
         BusinessButtonColors(go, DeskTeal, Colors.White);
         _studioTaskRows.AddChild(go);
+        AddGuideButton(_studioTaskRows, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
     }
 
     private void QueueSprintPlanning(Team team)
@@ -391,13 +406,14 @@ public partial class GameManager
         RestoreSprintPlanning(team);
     }
 
+    private static string SprintMessageKey(Team team) => $"sprint:{team.GetHashCode()}";
+
     private void RestoreSprintPlanning(Team team)
     {
         var project = team.CurrentProject;
         if (project is not { SprintPlanningPending: true, CanReceiveDirection: true }) return;
         bool Valid() => team.CurrentProject == project && team.Task == TeamTask.DevelopGame && project.CanReceiveDirection;
-        string key = $"sprint:{team.GetHashCode()}";
-        QueueStudioEvent(key, Valid, Loc.TrF("sprint.title", project.Name), Loc.Tr("inbox.sprint"), DeskTeal,
+        QueueStudioEvent(SprintMessageKey(team), Valid, Loc.TrF("sprint.title", project.Name), Loc.Tr("inbox.sprint"), DeskTeal,
             new StudioEventOption(Loc.Tr("inbox.sprint_open"), () => {
                 CloseStudioEventDetail();
                 ShowSprintPlanning(team);

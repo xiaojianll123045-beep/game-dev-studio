@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using Chapter = TutorialManager.Chapter;
 
 /// <summary>The studio desk lives below modal windows and reads the same projects the simulation advances.</summary>
 public partial class GameManager
@@ -9,7 +10,7 @@ public partial class GameManager
         DeskMuted = new("566764"), DeskTeal = new("176b5e"), DeskMint = new("a6dfc9"), DeskGold = new("f6c572");
     private Control _desk;
     private Label _studioTitle, _briefTitle, _briefStatus, _briefNote, _ledgerValue, _ledgerPeriod, _cycleLabel;
-    private Button _briefButton, _briefSoftware;
+    private Button _briefButton, _briefSoftware, _deskLedgerButton;
     private ColorRect[] _stageMarkers;
     private readonly Label[] _stageCaptions = new Label[4];
     private Action _briefBusinessAction;
@@ -85,13 +86,13 @@ public partial class GameManager
         _clockBar.OffsetTop = 3;
         _clockBar.OffsetBottom = 39;
         _clockBar.AddThemeStyleboxOverride("panel", Theme.Panel(DeskInk, null, 5));
-        _clockDate = DeskLabel(_clockBar, "", 12, DeskMint, 7, 0, 83, 30);
-        _speedOpt = new OptionButton { Position = new(91, 2), Size = new(47, 27) };
+        _clockDate = DeskLabel(_clockBar, "", 12, DeskMint, 7, 0, 64, 30);
+        _speedOpt = new OptionButton { Position = new(75, 2), Size = new(44, 27) };
         Theme.StyleOptionButton(_speedOpt);
         for (int n = 1; n <= 8; n++) _speedOpt.AddItem($"{n}×");
         _speedOpt.ItemSelected += n => SetGameSpeed((int)n + 1);
         _clockBar.AddChild(_speedOpt);
-        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 141, 2, 101, 27, DeskSlate, DeskPaper, 12);
+        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 122, 2, 120, 27, DeskSlate, DeskPaper, 12);
         _pauseBtn.Name = "ToggleTime";
         var track = new ColorRect { Position = new(7, 31), Size = new(234, 3), Color = DeskSlate,
             MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -162,14 +163,19 @@ public partial class GameManager
         float[] weights = { 1.45f, 1.05f, 1.12f, .82f, .82f, .8f };
         string[] keys = { "cash", "ideas", "fans", "staff", "trust", "best" };
         var values = new Label[keys.Length];
+        _resourceTiles = new TutorialResourceTile[keys.Length];
         for (int i = 0; i < keys.Length; i++)
         {
             float cell = (right - 61 - brandW) * weights[i] / 6.06f;
             header.AddChild(new ColorRect { Position = new(left, 14), Size = new(1, 35), Color = DeskSlate, MouseFilter = Control.MouseFilterEnum.Ignore });
-            DeskLabel(header, DeskText(keys[i]), 11, DeskMint, left + 9, 6, cell - 11, 20);
-            values[i] = DeskLabel(header, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, left + 9, 25, cell - 11, 30);
+            var tile = new TutorialResourceTile { Name = $"Resource_{keys[i]}", Position = new(left + 2, 3), Size = new(cell - 3, 56) };
+            header.AddChild(tile);
+            _resourceTiles[i] = tile;
+            DeskLabel(tile, DeskText(keys[i]), 11, DeskMint, 7, 3, cell - 11, 20);
+            values[i] = DeskLabel(tile, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, 7, 22, cell - 11, 30);
             left += cell;
         }
+        _inspirationTile = _resourceTiles[1];
         (_moneyLabel, _inspirationLabel, _fanLabel, _empLabel, _trustLabel, _bestScoreLabel) = (values[0], values[1], values[2], values[3], values[4], values[5]);
 
     }
@@ -200,6 +206,7 @@ public partial class GameManager
         _briefProgress.Position = new(14, 165); _briefProgress.Size = new(264, 4);
         card.AddChild(_briefProgress);
         _briefButton = DeskButton(card, "", OpenBriefAction, 14, 178, 264, 32, DeskTeal, Colors.White);
+        _briefButton.Name = "ProductionBriefAction";
         _briefSoftware = DeskButton(card, BusinessText("规划软件", "Plan software"), () => { if (!IsUIPanelOpen) ShowSoftwarePlan(); },
             150, 178, 128, 32, new Color("dce9df"), DeskTeal);
     }
@@ -208,9 +215,10 @@ public partial class GameManager
     {
         var ledger = DeskPanel(_desk, width - 236, 80, 220, 148, DeskPaper);
         DeskLabel(ledger, DeskText("ledger"), 12, DeskTeal, 14, 8, 140, 20);
-        DeskButton(ledger, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
+        _deskLedgerButton = DeskButton(ledger, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
         _ledgerValue = DeskLabel(ledger, "", 20, DeskInk, 14, 31, 194, 27);
         _ledgerPeriod = DeskLabel(ledger, "", 11, DeskMuted, 14, 59, 194, 18);
+        _deskLedgerButton.Name = "DeskLedger";
         var plot = new Control { Position = new(14, 80), Size = new(192, 35), MouseFilter = Control.MouseFilterEnum.Stop };
         plot.Draw += () => DrawProfitPlot(plot);
         ledger.AddChild(plot);
@@ -293,9 +301,9 @@ public partial class GameManager
         _newsTickerLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _newsTickerLabel.OffsetLeft = inset + badgeWidth + gap;
         _newsTickerLabel.OffsetRight = -gap;
-        var taskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
+        _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
             vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12);
-        taskGuide.Name = "StudioTasks";
+        _deskTaskGuide.Name = "StudioTasks";
         var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
         business.Name = "BusinessHub";
         string[] tools = { "cards", "awards", "guide" };
@@ -381,11 +389,17 @@ public partial class GameManager
         _dateLabel.Text = Loc.TrF("date.year_month_fmt", 2024 + GameYear, MonthInYear);
         _inspirationLabel.Text = $"{_res.Inspiration:F0} / {_res.MaxInspiration:F0}";
         _fanLabel.Text = $"{_fanMgr.TotalFans:N0}";
-        _fanLabel.MouseFilter = Control.MouseFilterEnum.Pass;
-        _fanLabel.TooltipText = Loc.TrF("fan.topbar", _fanMgr.TotalFans, _fanMgr.DiehardFans);
         _empLabel.Text = $"{_empMgr.Employees.Count} / {_roomMgr.TotalCapacity}";
         _trustLabel.Text = $"{_devMgr.PlayerTrust:F0}";
         _bestScoreLabel.Text = _devMgr.CompletedProjects.Count == 0 ? "—" : $"{_devMgr.CompletedProjects.Max(p => p.FinalScore):F0}";
+        _resourceTiles[0].Explanation = Loc.TrF("tut.tooltip.cash", $"{_res.Money:N0}");
+        _resourceTiles[1].Explanation = Loc.TrF("tut.tooltip.ideas", _res.Inspiration, _res.MaxInspiration);
+        _resourceTiles[2].Explanation = Loc.TrF("tut.tooltip.fans", _fanMgr.TotalFans, _fanMgr.DiehardFans);
+        _resourceTiles[3].Explanation = Loc.TrF("tut.tooltip.staff", _empMgr.Employees.Count, _roomMgr.TotalCapacity);
+        _resourceTiles[4].Explanation = Loc.TrF("tut.tooltip.trust", _devMgr.PlayerTrust);
+        _resourceTiles[5].Explanation = Loc.TrF("tut.tooltip.best", _bestScoreLabel.Text);
+        _tutorialMgr.RecheckCondition();
+        _deskTaskGuide.TooltipText = Loc.Tr(_tutorialMgr.Active ? "tut.active_tip" : "tut.reference_tip");
         _debtWarnLabel.Text = Loc.TrF("desk.debt", _debtMgr.ComputeTotalDebt());
         _cycleLabel.Text = DeskText("cycle_" + _longTermSys.CurrentPhase.ToString().ToLowerInvariant());
         var log = _devMgr.MonthlyProfitLog;
@@ -409,13 +423,15 @@ public partial class GameManager
     private void UpdateProductionBrief()
     {
         if (_desk == null) return;
-        _focusProject = _devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Released).MinBy(PhaseOrder);
+        bool followingGame = _tutorialMgr.Active && _tutorialMgr.Current is Chapter.Plan or Chapter.Team or Chapter.Develop or Chapter.Release;
+        _focusProject = followingGame ? FindTutorialProject() :
+            _devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Released).MinBy(PhaseOrder);
         _briefBusinessAction = null;
         var p = _focusProject;
         bool offerSoftware = p == null && _software.Current == null && !VoiceProjectOccupied && _side.Shelf.Count == 0 && _side.Jobs.Count == 0;
         _briefSoftware.Visible = offerSoftware;
         _briefButton.Size = new(offerSoftware ? 128 : 264, 32);
-        if (p == null && UpdateBusinessBrief()) return;
+        if (p == null && !followingGame && UpdateBusinessBrief()) return;
         for (int i = 0; i < _stageCaptions.Length; i++) _stageCaptions[i].Text = DeskText("stage" + i);
         var last = _devMgr.CompletedProjects.LastOrDefault();
         int stage = p == null ? 0 : p.Phase switch { DevPhase.Planning => 1, DevPhase.Developing => 2, _ => 3 };
@@ -514,6 +530,11 @@ public partial class GameManager
     private void OpenBriefAction()
     {
         if (!CanUseDeskWindows) return;
+        if (_tutorialMgr.Active && _tutorialMgr.Current is Chapter.Plan or Chapter.Team or Chapter.Develop or Chapter.Release)
+        {
+            PerformTutorialAction(_tutorialMgr.Current);
+            return;
+        }
         UpdateProductionBrief();
         if (_briefBusinessAction != null) { _briefBusinessAction(); return; }
         if (_focusProject == null) { OpenDeskProjectWizard(); return; }

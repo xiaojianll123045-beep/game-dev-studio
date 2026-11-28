@@ -529,18 +529,15 @@ public partial class GameManager : Node3D
                     break;
                 }
             }
-            // 显示教程弹窗（如果有的话）
-            for (int i = 0; i < _uiLayer.GetChildCount(); i++)
-                if (_uiLayer.GetChild(i) is TutorialPopup tp)
-                    tp.Visible = true;
         }
 
     }
 
     private void StartTutorialDeferred()
     {
-        if (GlobalSettings.NewGame && !_tutorialMgr.TutorialCompleted)
-            _tutorialMgr.StartTutorial();
+        if (!GlobalSettings.NewGame || GlobalSettings.LoadGame || !Founder.HasCreated) return;
+        if (_tutorialMgr.TutorialCompleted || _tutorialMgr.Active || _tutorialOfferPending || _tutorialOfferOpen) return;
+        _tutorialOfferPending = true;
     }
 
     public override void _Process(double delta)
@@ -552,10 +549,11 @@ public partial class GameManager : Node3D
     private void ProcessGameTick(double delta)
     {
         if (_res == null) return; // 防御：初始化未完成时跳过
+        UpdateTutorialPresentation();
         UpdateCameraPos();
-        if (!IsUIPanelOpen) HandleCameraKeys((float)delta);
+        if (!IsUIPanelOpen && !TutorialCapturesInput) HandleCameraKeys((float)delta);
 
-        if (HasStudioClock && !Paused)
+        if (HasStudioClock && !Paused && !_tutorialOfferOpen && !_tutorialOfferPending)
         {
             AdvanceStudioTime((float)delta * BaseMonthSpeed * _gameSpeed);
         }
@@ -611,6 +609,7 @@ public partial class GameManager : Node3D
     public override void _Input(InputEvent @event)
     {
         if (StudioArcade.RouteInput(@event, GetViewport())) return;
+        if (HandleTutorialInput(@event)) return;
         if (@event is InputEventKey { Keycode: Key.Space } space && HasStudioClock
             && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
         {
@@ -1327,7 +1326,7 @@ public partial class GameManager : Node3D
     private void MonthEndPhase_TutorialTick()
     {
         if (!ModAPI.IsFeatureEnabled(ModAPI.Features.TutorialSystem)) return;
-        _tutorialMgr.MonthlyTick();
+        _tutorialMgr.RecheckCondition();
     }
 
     private void MonthEndPhase_VictoryCheck()
@@ -1945,8 +1944,7 @@ public partial class GameManager : Node3D
             _achMgr.TrackFounderNames();
             _founderOverlay.QueueFree(); _founderOverlay = null;
             _soundMgr?.PlayGameBgm();
-            // The production brief now guides the first project directly from the desk.
-            _tutorialMgr.SkipAll();
+            StartTutorialDeferred();
             RefreshHUD();
             // 恢复全部 HUD 可见
             for (int i = 0; i < _uiLayer.GetChildCount(); i++)
@@ -4028,7 +4026,9 @@ public partial class GameManager : Node3D
 
     private void ShowFinancePanel()
     {
-        var p = MakePanel(DeskText("finance"));
+        var p = _tutorialMgr.Active && _tutorialMgr.Current == TutorialManager.Chapter.Finance
+            ? MakeWorkspaceWindow(DeskText("finance"), new(880, 570), new(540, 360))
+            : MakePanel(DeskText("finance"));
         var sc = AddScroll(p);
         sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         var c = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -5155,7 +5155,10 @@ public partial class GameManager : Node3D
 
         var vp = GetViewport().GetVisibleRect().Size;
         float S(float v) => v * UIScale;
-        var panel = new Panel { Position = new(S(40), S(40)), Size = new(vp.X - S(80), vp.Y - S(80)) };
+        float width = vp.X - S(80);
+        // Leave the guide beside the sprint form so the action buttons stay clear.
+        if (_tutorialMgr.Active) width = Mathf.Min(width, S(880));
+        var panel = new Panel { Position = new(S(40), S(40)), Size = new(width, vp.Y - S(80)) };
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
             BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
             BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.5f), CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
@@ -5226,7 +5229,7 @@ public partial class GameManager : Node3D
             PopTopPanel();
             _sprintSys.ConfirmPlan(team, proj, selected.ToList());
             proj.SprintPlanningPending = false;
-            RemoveStudioEvent($"sprint:{team.GetHashCode()}");
+            RemoveStudioEvent(SprintMessageKey(team));
         };
         panel.AddChild(confirmBtn);
         var closeBtn = new Button { Text = Loc.Tr("ui.close"), Position = new(panel.Size.X - S(128), panel.Size.Y - S(60)), Size = new(S(108), S(36)) };
@@ -6116,6 +6119,7 @@ public partial class GameManager : Node3D
                 int tutStep = tutorial.TryGetProperty("CurrentStep", out var ts) ? ts.GetInt32() : -1;
                 _tutorialMgr.LoadProgress(tutStep, tutCompleted);
             }
+            else _tutorialMgr.LoadProgress(-1, true);
             // debt
             if (d.TryGetProperty("debt", out var debt))
             {

@@ -2227,11 +2227,11 @@ public partial class GameDevManager : Node
         float pw = S(540), ph = S(520);
 
         // 全屏遮罩拦截所有鼠标事件（含滚轮）
-        var overlay = new ColorRect { Color = new Color(0, 0, 0, 0.35f), MouseFilter = Control.MouseFilterEnum.Stop };
+        var overlay = new ColorRect { Name = "ReleaseReviewOverlay", Color = new Color(0, 0, 0, 0.35f), MouseFilter = Control.MouseFilterEnum.Stop };
         overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _gm.UiLayer.AddChild(overlay);
 
-        var panel = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
+        var panel = new Panel { Name = "ReleaseReview", Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
         panel.MouseFilter = Control.MouseFilterEnum.Stop;
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
@@ -2273,25 +2273,27 @@ public partial class GameDevManager : Node
         }
 
         // ── 0.5秒后揭晓评分：数字跳动 + 颜色闪变 ──
-        var reveal = scoreReveal.CreateTween();
-        reveal.TweenInterval(0.5f);
-        reveal.TweenCallback(Callable.From(() =>
+        void RevealScoreAndSales()
         {
             scoreReveal.Text = Loc.TrF("dev.score_final", score, grade);
             scoreReveal.AddThemeColorOverride("font_color", gradeColor);
 
             salesLabel.Text = Loc.TrF("dev.sales_final", proj.Sales, proj.Revenue, stars);
             salesLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.85f, 1f));
-        }));
+        }
+
+        var reveal = scoreReveal.CreateTween();
+        reveal.TweenInterval(0.5f);
+        reveal.TweenCallback(Callable.From(RevealScoreAndSales));
         reveal.TweenProperty(scoreReveal, "scale", new Vector2(1.15f, 1.15f), 0.15f);
         reveal.TweenProperty(scoreReveal, "scale", Vector2.One, 0.25f);
 
         // ── 10家媒体评测逐条飞入 ──
         var mediaNames = new[] { "IGN", "GameSpot", "PC Gamer", "Metacritic", "Edge", "Kotaku", "Eurogamer", PlaytestText.Get("media.famitsu"), PlaytestText.Get("media.gamersky"), "3DM" };
         var rng = new Random(proj.Name.GetHashCode());
-        var scroll = new ScrollContainer { Position = new(S(16), S(122)), Size = new(pw - S(32), S(320)) };
-        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-        var list = new VBoxContainer();
+        var scroll = new ScrollContainer { Name = "MediaReviewList", Position = new(S(16), S(122)), Size = new(pw - S(32), S(320)),
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var list = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         scroll.AddChild(list);
         panel.AddChild(scroll);
 
@@ -2303,7 +2305,9 @@ public partial class GameDevManager : Node
             list.AddChild(feedback);
         }
 
-        for (int i = 0; i < 10; i++)
+        var mediaRows = new List<Control>(mediaNames.Length);
+        var mediaAnimation = panel.CreateTween().SetParallel();
+        for (int i = 0; i < mediaNames.Length; i++)
         {
             float bias = -(float)(rng.NextDouble() * 25);
             float mediaScore = Mathf.Clamp(score + bias, 5, 98);
@@ -2312,9 +2316,10 @@ public partial class GameDevManager : Node
             int band = mediaScore >= 85 ? 0 : mediaScore >= 70 ? 1 : mediaScore >= 50 ? 2 : 3;
             string comment = PlaytestText.Get($"media.{i}.{band}");
 
-            var row = new VBoxContainer { CustomMinimumSize = new(0, S(42)), Modulate = new Color(1, 1, 1, 0) };
+            var row = new VBoxContainer { CustomMinimumSize = new(0, S(42)), Modulate = new Color(1, 1, 1, 0),
+                MouseFilter = Control.MouseFilterEnum.Ignore };
 
-            var topRow = new HBoxContainer();
+            var topRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
             var mediaLabel = new Label { Text = mediaNames[i], CustomMinimumSize = new(S(75), S(18)) };
             mediaLabel.AddThemeFontSizeOverride("font_size", 12);
             mediaLabel.AddThemeColorOverride("font_color", new Color(0.6f, 0.65f, 0.7f));
@@ -2331,20 +2336,55 @@ public partial class GameDevManager : Node
             commentLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.73f, 0.78f));
             row.AddChild(commentLabel);
             list.AddChild(row);
+            mediaRows.Add(row);
 
             // 每条延迟0.3秒飞入
             float delay = 1.0f + i * 0.3f;
-            row.CreateTween().TweenProperty(row, "modulate:a", 1f, 0.3f).SetDelay(delay);
+            mediaAnimation.TweenProperty(row, "modulate:a", 1f, 0.3f).SetDelay(delay);
         }
 
-        // 关闭按钮（等媒体全部展示完才显示）
-        var closeBtn = new Button { Text = Loc.Tr("ui.got_it"), Position = new((pw - S(120)) / 2, ph - S(44)), Size = new(S(120), S(36)), Modulate = new Color(1, 1, 1, 0) };
+        var footerSize = new Vector2(S(144), S(36));
+        var footerPosition = new Vector2((pw - footerSize.X) / 2, ph - S(44));
+        var closeBtn = new Button { Name = "CloseReleaseReview", Text = Loc.Tr("ui.got_it"),
+            Position = footerPosition, Size = footerSize, Visible = false };
         closeBtn.AddThemeFontSizeOverride("font_size", 15);
         closeBtn.Pressed += overlay.QueueFree;
-        UiEscape.Bind(overlay, closeBtn);
+        UiEscape.Bind(overlay, overlay.QueueFree);
         panel.AddChild(closeBtn);
 
-        closeBtn.CreateTween().TweenProperty(closeBtn, "modulate:a", 1f, 0.3f).SetDelay(4.5f);
+        var skipBtn = new Button { Name = "SkipReviewAnimation", Text = Loc.Tr("dev.skip_review_animation"),
+            Position = footerPosition, Size = footerSize, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        skipBtn.AddThemeFontSizeOverride("font_size", 15);
+        panel.AddChild(skipBtn);
+
+        void CompleteReview()
+        {
+            RevealScoreAndSales();
+            scoreReveal.Scale = Vector2.One;
+            foreach (var row in mediaRows) row.Modulate = Colors.White;
+            scroll.MouseDefaultCursorShape = Control.CursorShape.Arrow;
+            bool transferFocus = skipBtn.HasFocus();
+            skipBtn.Hide();
+            closeBtn.Show();
+            if (transferFocus) closeBtn.GrabFocus();
+        }
+
+        void SkipAnimation()
+        {
+            if (!skipBtn.Visible) return;
+            reveal.Kill();
+            mediaAnimation.Kill();
+            CompleteReview();
+        }
+
+        skipBtn.Pressed += SkipAnimation;
+        scroll.GuiInput += input =>
+        {
+            if (!skipBtn.Visible || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
+            scroll.AcceptEvent();
+            SkipAnimation();
+        };
+        mediaAnimation.TweenCallback(Callable.From(CompleteReview)).SetDelay(4.5f);
     }
 
     // ══════════════════ 月度销售处理 ══════════════════

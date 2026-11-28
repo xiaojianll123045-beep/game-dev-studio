@@ -3,66 +3,83 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>新手指引 — 开局弹一个简介，其余靠玩家自己探索</summary>
+/// <summary>Optional first-release walkthrough. The save stores the current chapter.</summary>
 public partial class TutorialManager : Node
 {
-    private GameManager _gm;
+    internal enum Chapter { Resources, Plan, Team, Develop, Release, Finance }
+    internal static readonly string[] ChapterKeys = { "resources", "plan", "team", "develop", "release", "finance" };
+    private GameManager _game;
     public bool TutorialCompleted { get; private set; }
+    public int CurrentStepIndex { get; private set; } = -1;
+    internal bool Active => CurrentStepIndex >= 0 && !TutorialCompleted;
+    internal Chapter Current => (Chapter)CurrentStepIndex;
+    internal int DisplayStep => Active ? CurrentStepIndex : -1;
 
     public override void _Ready()
     {
-        _gm = GetNode<GameManager>("..");
-        if (GlobalSettings.TutorialCompleted)
-            TutorialCompleted = true;
+        _game = GetNode<GameManager>("..");
+        TutorialCompleted = GlobalSettings.TutorialCompleted;
     }
 
     public void StartTutorial()
     {
-        if (TutorialCompleted) return;
-        _gm.ShowPopup(Loc.Tr("tut.welcome"),
-            Loc.Tr("tut.welcome_msg"),
-            new Color(0.2f, 0.6f, 1f));
-        TutorialCompleted = true;
-        GlobalSettings.TutorialCompleted = true;
+        if (!TutorialCompleted && !Active) SetChapter(Chapter.Resources);
     }
 
-    public void StartIfNewGame() { }
-    public void MonthlyTick() { }
-    public void SkipAll() { TutorialCompleted = true; GlobalSettings.TutorialCompleted = true; }
     public void ResetTutorial()
     {
         TutorialCompleted = false;
         GlobalSettings.TutorialCompleted = false;
-        _gm.ShowPopup(Loc.Tr("tut.skipped_title"), Loc.Tr("tut.skipped_desc"), new Color(0.9f, 0.5f, 0.2f));
-    }
-    public void LoadProgress(int stepIndex, bool completed)
-    {
-        if (completed) { TutorialCompleted = true; GlobalSettings.TutorialCompleted = true; }
+        GlobalSettings.Save();
+        SetChapter(Chapter.Resources);
     }
 
-    // ── 旧接口兼容 ──
-    public int CurrentStepIndex { get; set; } = -1;
-    public bool CurrentStepCompleted { get; set; }
-    public Node ActivePopup { get; set; }
-    public void ShowCurrentStep() { }
-    public void NotifyAction(string n) { }
-    public void DismissPopup() { }
-    public void AdvanceStep() { }
-    public void RecheckCondition() { }
-    public void RefreshPopup() { }
+    public void SkipAll()
+    {
+        TutorialCompleted = true;
+        CurrentStepIndex = -1;
+        GlobalSettings.TutorialCompleted = true;
+        GlobalSettings.Save();
+        _game.MarkHUDDirty();
+    }
+
+    public void LoadProgress(int stepIndex, bool completed)
+    {
+        TutorialCompleted = completed || GlobalSettings.TutorialCompleted;
+        CurrentStepIndex = !TutorialCompleted && stepIndex >= 0 && stepIndex < ChapterKeys.Length ? stepIndex : -1;
+        _game.MarkHUDDirty();
+    }
+
+    internal void FinishResources()
+    {
+        if (!Active || Current != Chapter.Resources) return;
+        SetChapter(_game.ReadTutorialBusinessChapter());
+    }
+
+    internal void RecheckCondition()
+    {
+        if (!Active || Current == Chapter.Resources) return;
+        var next = _game.ReadTutorialBusinessChapter();
+        // The playtest can send a build back into development before its release date.
+        if (Current == Chapter.Release && next == Chapter.Develop) return;
+        SetChapter(next);
+    }
+
+    public void NotifyAction(string action)
+    {
+        if (action is "project_created" or "development_started" or "project_polishing" or "game_released")
+            RecheckCondition();
+    }
+
+    private void SetChapter(Chapter chapter)
+    {
+        if (CurrentStepIndex == (int)chapter) return;
+        CurrentStepIndex = (int)chapter;
+        _game.MarkHUDDirty();
+    }
+
     public List<GameGenre> GetAvailableGenres() => Enum.GetValues<GameGenre>().ToList();
     public List<GameTheme> GetAvailableThemes() => Enum.GetValues<GameTheme>().ToList();
     public bool CanResearchTech => true;
     public bool CanCommercializeEngine => true;
-}
-
-// TutorialPopup 引用的旧数据结构
-public class TutorialStep
-{
-    public string Id;
-    public string Title;
-    public string Description;
-    public string[] ActionsToWatch;
-    public Func<bool> Condition;
-    public string TipHighlight;
 }
