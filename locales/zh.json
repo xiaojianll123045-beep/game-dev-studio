@@ -2665,7 +2665,7 @@
     "ui.project":  "📋 项目",
     "ui.project_done":  "  《{0}》评分{1:F0} 销量{2:N0} 收入¥{3:N0}",
     "ui.public":  "公众",
-    "ui.quit_game":  "❌ 退出游戏",
+    "ui.quit_game":  "退出游戏（不保存）",
     "ui.recruit":  "招聘员工",
     "ui.released_games":  "已发售游戏",
     "ui.rename_save":  "重命名存档位 {0}",

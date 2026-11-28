@@ -1573,7 +1573,7 @@
   "ui.save_game": "💾 Save",
   "ui.load_game": "📂 Load",
   "ui.settings": "⏰ Settings",
-  "ui.quit_game": "❌ Quit",
+  "ui.quit_game": "Quit Without Saving",
   "ui.save_title": "Save Progress",
   "ui.load_title": "Load Game",
   "ui.save_to": "Save to",

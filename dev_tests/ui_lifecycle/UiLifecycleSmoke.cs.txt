@@ -655,12 +655,25 @@ public partial class UiLifecycleSmoke : Node
             await CheckReleaseAfterReentry(gm);
             await CheckPendingChoicesAcrossSave((GameManager)GetTree().CurrentScene);
             gm = (GameManager)GetTree().CurrentScene;
+            GlobalSettings.SoundEnabled = false;
+            Escape();
+            await Frames(2);
             // Fixed-FPS frames run faster than the audio mixer. Let it release active playbacks before shutdown.
             foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
             await Frames(2);
-            GD.Print("UI LIFECYCLE PASS");
-            GetTree().Quit();
+            var quit = ButtonWith(gm.UiLayer, Loc.Tr("ui.quit_game"));
+            string[] SlotHashes() => Enumerable.Range(1, 5).Select(GlobalSettings.GetSlotPath)
+                .Append(GlobalSettings.GetAutoSavePath())
+                .Select(path => FileAccess.FileExists(path) ? FileAccess.GetSha256(path) : null).ToArray();
+            var beforeQuit = SlotHashes();
+            TreeExiting += () => {
+                if (beforeQuit.SequenceEqual(SlotHashes())) GD.Print("UI LIFECYCLE PASS");
+                else GD.PushError("Quit Without Saving changed a save slot");
+            };
+            Click(quit);
+            await Frames(4);
+            throw new InvalidOperationException("Clicking Quit Without Saving did not exit the game");
         }
         catch (Exception e) { GD.PushError("UI LIFECYCLE FAIL " + e); GetTree().Quit(1); }
     }

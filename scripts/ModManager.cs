@@ -21,7 +21,7 @@ public static class ModManager
     public static Dictionary<string, string> ModStatus { get; } = new();
 
     /// <summary>当前游戏版本</summary>
-    public const string GameVersion = "0.1";
+    public static string GameVersion => ProjectSettings.GetSetting("application/config/version").AsString();
 
     private const string ModsRoot = "res://mods/";
     private const string ConfigPath = "user://mods_enabled.json";
