@@ -1,5 +1,7 @@
 param([string]$ver, [string]$cfg)
-$c = Get-Content $cfg -Raw
-$c = $c -replace '(?<=file_version=").*?(?=")', $ver
-$c = $c -replace '(?<=product_version=").*?(?=")', $ver
-Set-Content $cfg $c -NoNewLine
+
+$cfgPath = (Resolve-Path -LiteralPath $cfg -ErrorAction Stop).ProviderPath
+$contents = [IO.File]::ReadAllText($cfgPath)
+$contents = $contents -replace '(?<=file_version=").*?(?=")', $ver
+$contents = $contents -replace '(?<=product_version=").*?(?=")', $ver
+[IO.File]::WriteAllText($cfgPath, $contents)

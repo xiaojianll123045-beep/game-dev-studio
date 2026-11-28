@@ -3,7 +3,7 @@
 一个以独立游戏开发为主题的经营模拟/沙盒策略游戏。
 An indie game dev business sim / sandbox strategy game.
 
-Built with Godot 4.7 (Mono / C# .NET 8).
+Built with Godot 4.7 (Mono / C# .NET 9).
 
 ---
 
@@ -53,8 +53,26 @@ Mod examples 见 `mod_examples/` 目录。
 ## 构建 / Build
 
 ```bash
-# 确保安装了 .NET 8 SDK 和 Godot 4.7 Mono
+# 确保安装了 .NET 9 SDK 和 Godot 4.7 Mono
 # 然后用 Godot 打开 project.godot 即可
+```
+
+---
+
+## 发布 Windows 版 / Release for Windows
+
+在 `master` 上提交游戏改动，或先用 `git add` 暂存要提交的文件。双击 `release.bat`。有暂存文件时，脚本会显示清单并询问提交说明。随后从该提交导出 Windows 版、上传到 SteamPipe，再推送同一个提交到 GitHub。拿到 BuildID 后，在 Steamworks 后台选择要上线的构建。
+
+首次运行请输入 Steam 登录账号。脚本会使用 SteamCMD 的登录缓存。如果需要完成登录或 Steam Guard，请先打开同一个 `steamcmd.exe` 登录一次。可用 `-SteamCmdPath` 或 `GDS_STEAMCMD_PATH` 指定 SteamCMD，使用 `-GodotPath` 或 `GDS_GODOT_PATH` 指定 Godot 4.7 Mono 的 `*_console.exe`。构建包、日志和记录 BuildID 与 Git 提交的 `release.txt` 位于 `%LOCALAPPDATA%\GameDeveloperStudio\Release`。
+
+Commit the game changes on `master`, or stage the intended files with `git add`, then run `release.bat`. The script exports the committed source, uploads the Windows build to SteamPipe and pushes the same commit to GitHub. Select the resulting BuildID in Steamworks when ready. Use the SteamCMD installation where your Steam account is already signed in.
+
+```powershell
+# 仅构建到本地暂存目录 / Build and stage locally
+powershell -ExecutionPolicy Bypass -File .\release.ps1 -BuildOnly
+
+# Steam 已上传时仅推送源码 / Push the source after Steam upload
+powershell -ExecutionPolicy Bypass -File .\release.ps1 -GitHubOnly
 ```
 
 ---
