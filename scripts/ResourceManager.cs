@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -44,7 +45,21 @@ public partial class ResourceManager : Node
     // 现金总额包含资本流动；经营利润图只取经营部分。
     internal float MonthlyCapitalInflow { get; set; }
     internal float MonthlyCapitalOutflow { get; set; }
+    internal const int CashbookLimit = 500;
+    internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail);
+    private readonly List<CashEntry> _cashbook = new();
+    internal IReadOnlyList<CashEntry> Cashbook => _cashbook;
+    internal int CashbookRevision { get; private set; }
     private GameManager _gm;
+
+    internal void RestoreCashbook(IEnumerable<CashEntry> entries)
+    {
+        _cashbook.Clear();
+        if (entries != null)
+            _cashbook.AddRange(entries.Where(entry => entry != null && entry.Day > 0 && entry.Amount != 0 &&
+                float.IsFinite(entry.Amount) && float.IsFinite(entry.Balance)).TakeLast(CashbookLimit));
+        CashbookRevision++;
+    }
 
     public override void _Ready()
     {
@@ -57,23 +72,29 @@ public partial class ResourceManager : Node
         }
     }
 
-    internal void SetCashDuringPlay(float value)
+    internal void SetCashDuringPlay(float value, string category = "cash_adjustment", string detail = null)
     {
         var achievements = _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
         if (Money < 1000) achievements?.OnMoneyChanged(Money);
+        float delta = value - Money;
         Money = value;
+        if (delta != 0 && float.IsFinite(delta) && float.IsFinite(value))
+        {
+            _cashbook.Add(new CashEntry(_gm?.BusinessDay ?? 1, delta, value, category, detail));
+            if (_cashbook.Count > CashbookLimit) _cashbook.RemoveAt(0);
+            CashbookRevision++;
+        }
         achievements?.OnMoneyChanged(value);
     }
 
-    /// <summary>
-    /// 消耗资金（只能用于4项：工资/租金/宣发/外包）
-    /// </summary>
-    public bool SpendMoney(float amount, string category)
+    public bool SpendMoney(float amount, string category) => SpendMoney(amount, category, null);
+
+    internal bool SpendMoney(float amount, string category, string detail)
     {
         if (Money >= amount)
         {
             OpenMonthlyLedger();
-            SetCashDuringPlay(Money - amount);
+            SetCashDuringPlay(Money - amount, category, detail);
             MonthlyExpense += amount;
             switch (category)
             {
@@ -87,7 +108,10 @@ public partial class ResourceManager : Node
                     MonthlyCapitalOutflow += Mathf.Min(amount, loan.Principal / loan.RemainingMonths);
                     break;
                 case "salary": SalaryExpense += amount; break;
+                case "office_move":
+                case "office_room":
                 case "rent": RentExpense += amount; break;
+                case "project_marketing":
                 case "marketing": MarketingExpense += amount; break;
                 case "ongoing_marketing": MarketingExpense += amount; break;
                 case "outsource": OutsourceExpense += amount; break;
@@ -103,7 +127,7 @@ public partial class ResourceManager : Node
     public void EarnMoney(float amount, string source)
     {
         OpenMonthlyLedger();
-        SetCashDuringPlay(Money + amount);
+        SetCashDuringPlay(Money + amount, source);
         MonthlyIncome += amount;
         // Only receipts for work, sales, or licensing count toward expansion packs.
         if (amount > 0 && source is ("game_sales" or "outsource" or "engine" or "engine_license" or

@@ -12,6 +12,7 @@ public partial class DragPanel : Panel
 
     private bool _dragging;
     private Vector2 _dragOffset;
+    private Vector2 _gesturePointer;
     private bool _resizing;
     private Vector2 _resizeStartSize;
     private Vector2 _resizeStartPos;
@@ -19,8 +20,8 @@ public partial class DragPanel : Panel
     private int _resizeEdge;
 
     private const float ResizeMargin = 6f;
-    private const float DragBarHeight = 36f;
-    private static readonly Vector2 MinSize = new(300, 200);
+    public Vector2 MinimumWindowSize { get; set; } = new(300, 200);
+    public event System.Action Activated;
 
     private float _scale = 1f;
     private bool _ready;
@@ -35,10 +36,33 @@ public partial class DragPanel : Panel
         _ready = true;
         MouseFilter = MouseFilterEnum.Stop;
         GuiInput += OnPanelInput;
+        if (ClipContents)
+        {
+            Draw += DrawResizeGrip;
+            Resized += QueueRedraw;
+        }
+    }
+
+    private void DrawResizeGrip()
+    {
+        var color = new Color("83949a");
+        for (int inset = 8; inset <= 16; inset += 4)
+            DrawLine(Size - new Vector2(inset, 4) * _scale, Size - new Vector2(4, inset) * _scale, color, 1);
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (!_ready || !IsVisibleInTree() || IsQueuedForDeletion()) return;
+        if (input is InputEventMouseMotion motion && (_dragging || _resizing))
+            _gesturePointer = GetCanvasTransform().AffineInverse() * motion.Position;
+        if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
+        var hovered = GetViewport().GuiGetHoveredControl();
+        if (hovered == this || (hovered != null && IsAncestorOf(hovered))) BringToFront();
     }
 
     private void BringToFront()
     {
+        if (Activated != null) { Activated.Invoke(); return; }
         var p = GetParent();
         if (p != null && p.GetChildCount() > 0 && p.GetChild(p.GetChildCount() - 1) != this)
             p.MoveChild(this, p.GetChildCount() - 1);
@@ -50,16 +74,18 @@ public partial class DragPanel : Panel
         {
             if (mb.Pressed)
             {
-                var localPos = GetLocalMousePosition();
+                var localPos = mb.Position;
+                _gesturePointer = GetGlobalTransform() * localPos;
 
                 // 边缘缩放优先
                 _resizeEdge = GetResizeEdge(localPos);
                 if (_resizeEdge != 0)
                 {
                     _resizing = true;
+                    _dragging = false;
                     _resizeStartSize = Size;
                     _resizeStartPos = GlobalPosition;
-                    _resizeStartMouse = GetGlobalMousePosition();
+                    _resizeStartMouse = _gesturePointer;
                     BringToFront();
                     AcceptEvent();
                     return;
@@ -71,7 +97,7 @@ public partial class DragPanel : Panel
                 {
                     _dragging = true;
                     _resizing = false;
-                    _dragOffset = GetGlobalMousePosition() - GlobalPosition;
+                    _dragOffset = _gesturePointer - GlobalPosition;
                     BringToFront();
                     AcceptEvent();
                 }
@@ -87,14 +113,17 @@ public partial class DragPanel : Panel
 
     private int GetResizeEdge(Vector2 localPos)
     {
-        var s = Size / _scale;
+        var s = Size;
+        float margin = ResizeMargin * _scale;
         if (localPos.X < 0 || localPos.X > s.X || localPos.Y < 0 || localPos.Y > s.Y)
             return 0;
+        var bottomRight = s - localPos;
+        if (ClipContents && bottomRight.X + bottomRight.Y <= 22 * _scale) return 2 | 8;
         int edge = 0;
-        if (localPos.X <= ResizeMargin) edge |= 1;
-        if (localPos.X >= s.X - ResizeMargin) edge |= 2;
-        if (localPos.Y <= ResizeMargin) edge |= 4;
-        if (localPos.Y >= s.Y - ResizeMargin) edge |= 8;
+        if (localPos.X <= margin) edge |= 1;
+        if (localPos.X >= s.X - margin) edge |= 2;
+        if (localPos.Y <= margin) edge |= 4;
+        if (localPos.Y >= s.Y - margin) edge |= 8;
         return edge;
     }
 
@@ -118,12 +147,12 @@ public partial class DragPanel : Panel
             if (!_ready) return;
 
             var vpSize = GetViewport().GetVisibleRect().Size;
-            var mousePos = GetGlobalMousePosition();
+            var mousePos = _gesturePointer;
 
             if (!_resizing && !_dragging)
             {
                 var localPos = GetLocalMousePosition();
-                float sX = Size.X / _scale, sY = Size.Y / _scale;
+                float sX = Size.X, sY = Size.Y;
                 bool mouseInside = localPos.X >= 0 && localPos.X <= sX && localPos.Y >= 0 && localPos.Y <= sY;
                 MouseDefaultCursorShape = mouseInside ? GetEdgeCursor(GetResizeEdge(localPos)) : CursorShape.Arrow;
             }
@@ -131,8 +160,8 @@ public partial class DragPanel : Panel
             if (_dragging)
             {
                 var newPos = mousePos - _dragOffset;
-                newPos.X = Mathf.Clamp(newPos.X, 0, vpSize.X - Size.X);
-                newPos.Y = Mathf.Clamp(newPos.Y, 0, vpSize.Y - Size.Y);
+                newPos.X = Mathf.Clamp(newPos.X, 0, Mathf.Max(0, vpSize.X - Size.X));
+                newPos.Y = Mathf.Clamp(newPos.Y, 0, Mathf.Max(0, vpSize.Y - Size.Y));
                 GlobalPosition = newPos;
             }
 
@@ -141,20 +170,22 @@ public partial class DragPanel : Panel
                 var mouseDelta = mousePos - _resizeStartMouse;
                 var newSize = _resizeStartSize;
                 var newPos = _resizeStartPos;
+                var minSize = MinimumWindowSize.Min(vpSize);
+                var farEdge = _resizeStartPos + _resizeStartSize;
 
                 if ((_resizeEdge & 2) != 0)
-                    newSize.X = Mathf.Max(_resizeStartSize.X + mouseDelta.X, MinSize.X);
+                    newSize.X = Mathf.Clamp(_resizeStartSize.X + mouseDelta.X, minSize.X, Mathf.Max(minSize.X, vpSize.X - newPos.X));
                 if ((_resizeEdge & 8) != 0)
-                    newSize.Y = Mathf.Max(_resizeStartSize.Y + mouseDelta.Y, MinSize.Y);
+                    newSize.Y = Mathf.Clamp(_resizeStartSize.Y + mouseDelta.Y, minSize.Y, Mathf.Max(minSize.Y, vpSize.Y - newPos.Y));
                 if ((_resizeEdge & 1) != 0)
                 {
-                    float dx = Mathf.Min(mouseDelta.X, _resizeStartSize.X - MinSize.X);
+                    float dx = Mathf.Clamp(mouseDelta.X, -_resizeStartPos.X, Mathf.Max(-_resizeStartPos.X, farEdge.X - minSize.X - _resizeStartPos.X));
                     newSize.X = _resizeStartSize.X - dx;
                     newPos.X = _resizeStartPos.X + dx;
                 }
                 if ((_resizeEdge & 4) != 0)
                 {
-                    float dy = Mathf.Min(mouseDelta.Y, _resizeStartSize.Y - MinSize.Y);
+                    float dy = Mathf.Clamp(mouseDelta.Y, -_resizeStartPos.Y, Mathf.Max(-_resizeStartPos.Y, farEdge.Y - minSize.Y - _resizeStartPos.Y));
                     newSize.Y = _resizeStartSize.Y - dy;
                     newPos.Y = _resizeStartPos.Y + dy;
                 }

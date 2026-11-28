@@ -37,6 +37,8 @@ public partial class GameManager
             nameof(GameProject.EACompleted), nameof(GameProject.HasAttendedShow), nameof(GameProject.AttendedShow),
             nameof(GameProject.ShowDemoScore), nameof(GameProject.Crowdfunding), nameof(GameProject.PivotInfo),
             nameof(GameProject.DesignChoices), nameof(GameProject.OnlineServices),
+            nameof(GameProject.SprintPlanningPending), nameof(GameProject.LaunchBugEventTriggered),
+            nameof(GameProject.StreamerMemeDecisionPending),
         };
         for (int i = type.Properties.Count - 1; i >= 0; i--)
             if (!names.Contains(type.Properties[i].Name)) type.Properties.RemoveAt(i);
@@ -79,7 +81,7 @@ public partial class GameManager
         List<GameDevManager.PublishingLabel> Labels, List<string> AcquiredIPs);
     private sealed record StudioFinance(StudioLedger Ledger, StockMarket Stock, Publishing Publishing,
         long GameRevenue, List<SalesEntry> Sales, List<ProfitEntry> Profits, float PlayerTrust,
-        int ConsecutiveDelays, int BrokenPromises, List<float> TrustHistory);
+        int ConsecutiveDelays, int BrokenPromises, List<float> TrustHistory, ResourceManager.CashEntry[] Cashbook = null);
 
     private string SaveStudioFinance()
     {
@@ -96,7 +98,7 @@ public partial class GameManager
         return JsonSerializer.Serialize(new StudioFinance(ledger, stock, publishing, dev.TotalRevenue,
             dev.MonthlyRevenueLog.Select(x => new SalesEntry(x.month, x.gameName, x.revenue)).ToList(),
             dev.MonthlyProfitLog.Select(x => new ProfitEntry(x.month, x.revenue, x.expense)).ToList(),
-            dev.PlayerTrust, dev.ConsecutiveDelays, dev.BrokenPromises, dev.TrustHistory));
+            dev.PlayerTrust, dev.ConsecutiveDelays, dev.BrokenPromises, dev.TrustHistory, _res.Cashbook.ToArray()));
     }
 
     private void RestoreStudioFinance(JsonElement root)
@@ -105,6 +107,7 @@ public partial class GameManager
         var saved = root.TryGetProperty("studioFinance", out var block) ? block.Deserialize<StudioFinance>() : null;
         // A legacy slot has only cumulative net game receipts, not an itemized cash book.
         var ledger = saved?.Ledger;
+        _res.RestoreCashbook(saved?.Cashbook);
         dev.TotalRevenue = saved?.GameRevenue ?? (long)dev.CompletedProjects.Sum(p => (double)p.Revenue);
         _res.TotalRevenue = ledger?.TotalRevenue ?? dev.TotalRevenue;
         _res.MonthlyIncome = ledger?.MonthlyIncome ?? 0;

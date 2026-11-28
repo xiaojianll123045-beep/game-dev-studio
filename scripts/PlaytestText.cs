@@ -23,6 +23,7 @@ internal static class PlaytestText
         ("plan.production", "制作计划", "Production"), ("plan.business", "发行与定位", "Publishing & positioning"),
         ("plan.invalid", "请输入 0 至 5,000,000 的整数宣发预算。", "Enter a whole marketing budget from 0 to 5,000,000."),
         ("plan.broke", "宣发预算 ¥{0:N0}，资金缺口 ¥{1:N0}。", "Marketing costs ¥{0:N0}. Short by ¥{1:N0}."),
+        ("plan.free", "立项无需预付 · 余额 ¥{0:N0}", "No upfront payment · Cash ¥{0:N0}"),
         ("plan.spend", "立项支付宣发费 ¥{0:N0}，剩余 ¥{1:N0}。", "Pay ¥{0:N0} for marketing now. Cash left ¥{1:N0}."),
         ("price", "（建议 ¥{0:F0}）", "(Suggested ¥{0:F0})"),
         ("insurance", "🛡 {0} +{1:F0}%（剩余 {2} 个月）", "🛡 {0} +{1:F0}% ({2} months left)"),

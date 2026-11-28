@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -14,6 +15,12 @@ public partial class UiLifecycleSmoke : Node
 
     private static Button ButtonWith(Node root, string text) => root.FindChildren("*", "Button", true, false)
         .OfType<Button>().First(b => b.IsVisibleInTree() && !b.Disabled && !b.IsQueuedForDeletion() && b.Text == text);
+    private static Control Messages(GameManager gm) => gm.UiLayer.GetNode<Control>("StudioDesk/StudioMessages");
+    private static DragPanel OpenMessage(GameManager gm, string text)
+    {
+        Press(ButtonWith(Messages(gm), text));
+        return gm.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+    }
     private static void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
     private static void Check(bool ok, string message)
     {
@@ -81,22 +88,37 @@ public partial class UiLifecycleSmoke : Node
         Escape();
         Check(gallery.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc skipped the higher achievement canvas");
         await Frames(2);
-        Check(gm.IsAnyModalOpen, "Closing gallery unlocked the encyclopedia below it");
+        Check(!gm.IsAnyModalOpen && choices == 0, "An event opened a modal or ran without player input");
         Escape();
-        Check(ButtonWith(gm, "B!").IsVisibleInTree(), "Esc on information did not advance the event queue");
-        Escape();
-        Check(choices == 0 && !PauseVisible() && search.IsVisibleInTree(), "Esc skipped a required choice");
-        Press(ButtonWith(gm, "B!"));
-        Escape();
-        Check(choices == 1 && ButtonWith(gm, "3!").IsVisibleInTree(), "Esc skipped a required three-way choice");
-        Press(ButtonWith(gm, "3!"));
-        Escape(); // Acknowledge the info page through the same queue as its OK button.
-        Escape(); // No frame between key presses: the queued page must already be excluded.
-        Check(choices == 2 && !search.IsVisibleInTree() && !gm.IsAnyModalOpen && !PauseVisible(), "Queue or cached modal lock stuck");
+        Check(!search.IsVisibleInTree() && !PauseVisible(), "Focused encyclopedia search swallowed Esc");
         ui.ShowEncyclopedia();
-        search.GrabFocus();
+        search = gm.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.IsVisibleInTree());
+        Check(!gm.UiLayer.HasNode("StudioEventDetail"), "An event opened above the encyclopedia");
+        var entries = Messages(gm).FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
+        Check(Array.FindIndex(entries, b => b.Text == "◆  Choose") < Array.FindIndex(entries, b => b.Text == "·  First info"),
+            "Decisions should come before reports");
+        var detail = OpenMessage(gm, "◆  Choose");
+        Check(detail.Modulate.A < 1 && !gm.IsAnyModalOpen, "Message did not animate or opened a modal");
         Escape();
-        Check(!search.IsVisibleInTree() && !gm.IsAnyModalOpen, "Focused search swallowed Esc on reopening");
+        Check(detail.IsQueuedForDeletion() && search.IsVisibleInTree() && choices == 0, "Esc handled a choice or closed the lower window");
+        await Frames(2);
+        var answer = ButtonWith(OpenMessage(gm, "◆  Choose"), "B!");
+        Press(answer);
+        Press(answer);
+        await Frames(2);
+        Press(ButtonWith(OpenMessage(gm, "◆  Choose again"), "3!"));
+        await Frames(2);
+        Press(ButtonWith(OpenMessage(gm, "·  First info"), Loc.Tr("ui.got_it")));
+        await Frames(2);
+        Check(choices == 2 && !gm.UiLayer.HasNode("StudioEventDetail") && search.IsVisibleInTree() && !gm.IsAnyModalOpen,
+            "Resolving messages blocked the encyclopedia or duplicated a choice");
+        Press(gm.UiLayer.GetNode<Button>("StudioDesk/StudioTasks"));
+        var tasks = gm.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
+        Escape();
+        Check(tasks.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc closed the window below the task guide");
+        Escape();
+        Check(!search.IsVisibleInTree() && !PauseVisible(), "Esc left the encyclopedia open");
+        await Frames(2);
 
         var raised = new DragPanel(); var newer = new Panel();
         gm.PushPanel(raised); gm.PushPanel(newer);
@@ -175,6 +197,56 @@ public partial class UiLifecycleSmoke : Node
         Escape(); await Frames(3);
     }
 
+    private sealed class EventRolls : Random
+    {
+        private readonly Queue<double> _rolls;
+        public EventRolls(params double[] rolls) => _rolls = new Queue<double>(rolls);
+        public override double NextDouble() => _rolls.TryDequeue(out var roll) ? roll : 0.99;
+    }
+
+    private async Task CheckProjectBugEvents(GameManager gm)
+    {
+        var dev = Services.GameDevManager;
+        var liveOps = gm.GetNode<LiveOpsSystem>("LiveOpsSystem");
+        var rngField = typeof(LiveOpsSystem).GetField("_rng", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var check = typeof(LiveOpsSystem).GetMethod("CheckCrises", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var savedRng = rngField.GetValue(liveOps);
+        GameProject AddRelease(string name)
+        {
+            var project = new GameProject { Name = name, IsReleased = true, Phase = DevPhase.Released, Sales = 30000 };
+            dev.CompletedProjects.Add(project);
+            liveOps.InitGameMetrics(project);
+            return project;
+        }
+        void Roll(GameProject project, params double[] rolls)
+        {
+            rngField.SetValue(liveOps, new EventRolls(rolls));
+            check.Invoke(liveOps, new object[] { project.Name });
+        }
+        var first = AddRelease("Fixture serious bug");
+        var second = AddRelease("Fixture streamer bug");
+        Roll(first, 0.01);
+        Check(first.LaunchBugEventTriggered && !second.LaunchBugEventTriggered, "Bug allowance was not claimed per release");
+        await Frames(2);
+        Check(!gm.UiLayer.HasNode("StudioEventDetail"), "A Bug event opened a detail window automatically");
+        Press(ButtonWith(OpenMessage(gm, "◆  " + Loc.Tr("liveops.bug_exploit")), Loc.Tr("liveops.rollback")));
+        Roll(first, 0.01, 0.01);
+        await Frames(2);
+        Check(!Messages(gm).FindChildren("*", "Button", true, false).OfType<Button>()
+            .Any(button => button.Text == "◆  " + Loc.Tr("liveops.streamer_crash")), "A project triggered both Bug events");
+        Roll(second, 0.99, 0.01);
+        await Frames(2);
+        Press(ButtonWith(OpenMessage(gm, "◆  " + Loc.Tr("liveops.streamer_crash")), Loc.Tr("liveops.silent_fix")));
+        Check(second.LaunchBugEventTriggered, "A second project could not trigger a different Bug event");
+        foreach (var project in new[] { first, second })
+        {
+            liveOps.GameMetrics.Remove(project.Name);
+            dev.CompletedProjects.Remove(project);
+        }
+        rngField.SetValue(liveOps, savedRng);
+        await Frames(3);
+    }
+
     private async Task CheckCompanyWindows(GameManager gm)
     {
         gm.Call("ShowCompanyPanel");
@@ -244,7 +316,7 @@ public partial class UiLifecycleSmoke : Node
             Check(gm.Paused && dev.CompletedProjects.Last() == launched && Shows(launched) && !Shows(old),
                 "The new release did not replace the previous game on the paused desk");
             Escape();
-            FinishReleaseEvents(gm);
+            await FinishReleaseEvents(gm);
             Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
             await Frames(3);
             old = launched;
@@ -274,12 +346,170 @@ public partial class UiLifecycleSmoke : Node
             "Reload duplicated a repaired release");
     }
 
-    private static void FinishReleaseEvents(GameManager gm)
+    private async Task CheckWorkspaceResize(GameManager gm)
     {
-        var popupField = typeof(GameManager).GetField("_toastPanel", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        for (int i = 0; i < 8 && popupField.GetValue(gm) is Panel popup; i++)
-            Press(popup.FindChildren("*", "Button", true, false).OfType<Button>().Last());
-        Check(popupField.GetValue(gm) == null, "A launch event did not dismiss after choosing an option");
+        int previousLanguage = Loc.CurrentLang;
+        var dev = Services.GameDevManager;
+        var team = Services.TeamManager.Teams[0];
+        var project = new GameProject { Name = new string('W', 58), Phase = DevPhase.Planning };
+        dev.Projects.Add(project);
+        DragPanel Top() => gm.UiLayer.GetChildren().OfType<DragPanel>().Single(gm.IsTopManagementPanel);
+        void OpenTab(int index) => typeof(GameManager).GetMethod("OnTabClick", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(gm, new object[] { index });
+        Vector2 Corner(Control control) => control.GetGlobalRect().End;
+        async Task Drag(Vector2 start, Vector2 offset)
+        {
+            var viewport = GetViewport();
+            void Move(Vector2 point, MouseButtonMask mask) => viewport.PushInput(new InputEventMouseMotion {
+                Position = point, GlobalPosition = point, ButtonMask = mask
+            }, true);
+            void Button(Vector2 point, bool down) => viewport.PushInput(new InputEventMouseButton {
+                Position = point, GlobalPosition = point, ButtonIndex = MouseButton.Left, Pressed = down,
+                ButtonMask = down ? MouseButtonMask.Left : 0
+            }, true);
+            Move(start, 0);
+            Button(start, true);
+            Move(start + offset, MouseButtonMask.Left);
+            await Frames(2);
+            Button(start + offset, false);
+            await Frames(2);
+        }
+
+        foreach (int lang in new[] { 0, 1 })
+        {
+            Loc.SetLang(lang);
+            var help = gm.GetNode<UISystemEx>("UISystemEx");
+            var reference = gm.GetNode<EncyclopediaManager>("EncyclopediaManager");
+            help.ShowEncyclopedia();
+            var handbook = Top();
+            var search = handbook.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single();
+            var results = handbook.FindChildren("*", "ItemList", true, false).OfType<ItemList>().Single();
+            var article = handbook.FindChildren("*", "RichTextLabel", true, false).OfType<RichTextLabel>().Single();
+            search.EmitSignal(LineEdit.SignalName.TextChanged, "HOR");
+            Check(article.Text.Contains(reference.GetGenreInfo("HOR").description), "Search did not display its first result");
+            int themeIndex = Enumerable.Range(0, results.ItemCount).Single(i =>
+                results.GetItemText(i) == $"{reference.GetThemeInfo("HOR").name} · {Loc.Tr("encyclopedia.theme")}");
+            results.EmitSignal(ItemList.SignalName.ItemSelected, themeIndex);
+            Check(article.Text.Contains(reference.GetThemeInfo("HOR").description), "Selecting a theme opened the genre with the same ID");
+            search.EmitSignal(LineEdit.SignalName.TextChanged, "save_system");
+            Check(article.Text.Contains(reference.GetTechInfo("save_system").description), "Search did not load the technology article");
+            Escape();
+            await Frames(2);
+            OpenTab(3);
+            var teamWindow = Top();
+            teamWindow.Size = teamWindow.MinimumWindowSize;
+            await Frames(4);
+            var heading = (Control)teamWindow.FindChild("TeamColumns", true, false);
+            var hint = (Control)teamWindow.FindChild("TeamRowHint", true, false);
+            Check(hint.GetGlobalRect().Position.Y >= teamWindow.GlobalPosition.Y + teamWindow.DragZoneHeight + 8 &&
+                heading.GetGlobalRect().Position.Y > Corner(hint).Y,
+                "Team table or its hint overlaps the title bar");
+            var columns = heading.GetChildren().OfType<Label>().ToArray();
+            var sample = teamWindow.FindChildren("*", "Label", true, false).OfType<Label>().First(l => l.Text == team.Name);
+            var row = sample.GetParent().GetChildren().OfType<Label>().ToArray();
+            Check(columns.Length == 4 && row.Length == 4 && columns.Zip(row).All(pair =>
+                Mathf.IsEqualApprox(pair.First.GlobalPosition.X, pair.Second.GlobalPosition.X)) && Corner(row.Last()).X < Corner(teamWindow).X,
+                "Team table header and rows failed to resize and stay aligned");
+            var actions = (Control)teamWindow.FindChild("TeamActions", true, false);
+            Check(Corner(actions).Y < Corner(teamWindow).Y && actions.GetChildren().OfType<Button>().All(b => Corner(b).X < Corner(teamWindow).X),
+                "Team actions escaped the window");
+
+            OpenTab(1);
+            var projectWindow = Top();
+            projectWindow.Size = projectWindow.MinimumWindowSize;
+            await Frames(4);
+            var projectRow = (Control)projectWindow.FindChild("ActiveProjectRow", true, false);
+            Check(teamWindow.Visible && projectRow.GetChildren().OfType<Button>().All(button => Corner(button).X < Corner(projectWindow).X),
+                "Narrowing the projects window clipped an action or closed the team window");
+            var oldSize = projectWindow.Size;
+            var oldPosition = projectWindow.Position;
+            await Drag(Corner(projectWindow) - new Vector2(10, 10), new Vector2(55, 35));
+            Check(projectWindow.Size.IsEqualApprox(oldSize + new Vector2(55, 35)), "The visible bottom-right grip did not resize the projects window");
+            await Drag(projectWindow.GetGlobalRect().Position + new Vector2(150, 23), new Vector2(35, -20));
+            Check(projectWindow.Position.IsEqualApprox(oldPosition + new Vector2(35, -20)) && teamWindow.Visible,
+                "Dragging a title moved the wrong window or dismissed the team window");
+            Press(ButtonWith(projectWindow, Loc.Tr("proj.new_project")));
+            var wizard = Top();
+            foreach (var flow in wizard.FindChildren("*", "HFlowContainer", true, false).OfType<HFlowContainer>().Take(2))
+                Press(flow.GetChildren().OfType<Button>().First());
+            Press(ButtonWith(wizard, Loc.Tr("dev.next_step")));
+            var nameInput = (LineEdit)wizard.FindChild("ProjectName", true, false);
+            var cards = (BoxContainer)wizard.FindChild("PlanningColumns", true, false);
+            nameInput.Text = "Kept on resize";
+            wizard.Size = wizard.MinimumWindowSize;
+            await Frames(4);
+            Check(cards.Vertical, "The planning cards did not stack in a narrow window");
+            wizard.Size = new Vector2(900, wizard.Size.Y);
+            await Frames(4);
+            Check(!cards.Vertical && nameInput.Text == "Kept on resize", "Widening planning did not bring back two columns or lost the draft name");
+            Escape(); Escape(); Escape();
+            await Frames(3);
+        }
+        dev.Projects.Remove(project);
+        Loc.SetLang(previousLanguage);
+    }
+
+    private async Task CheckPendingChoicesAcrossSave(GameManager gm)
+    {
+        const string slot = "user://inbox-pending.json";
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var dev = Services.GameDevManager;
+        var story = gm.GetNode<StoryEvents>("StoryEvents");
+        var crises = gm.GetNode<CrisisEventTree>("CrisisEventTree");
+        var project = new GameProject { Name = "Pending crisis", Phase = DevPhase.Developing, DevProgress = 0.5f, GameplayScore = 30 };
+        var release = new GameProject { Name = "Pending streamer", Phase = DevPhase.Released, IsReleased = true,
+            LaunchBugEventTriggered = true, StreamerMemeDecisionPending = true, Sales = 30000, BugCount = 6 };
+        dev.Projects.Add(project);
+        dev.CompletedProjects.Add(release);
+        var crisis = crises.GetCrisisPool().Single(c => c.Id == "feature_creep_1");
+        typeof(CrisisEventTree).GetMethod("TriggerEvent", flags)!.Invoke(crises, new object[] { crisis, project, null });
+        story.RestoreReleaseDecisions(dev);
+
+        bool Save() => (bool)typeof(GameManager).GetMethod("SaveGame", flags, null, new[] { typeof(string) }, null)!
+            .Invoke(gm, new object[] { slot });
+        async Task Reload()
+        {
+            var status = new Label();
+            typeof(GameManager).GetMethod("UseSaveSlot", flags)!.Invoke(gm, new object[] { slot, false, status });
+            Check(status.Text.Length == 0, "Could not load an inbox choice save");
+            status.Free();
+            await Frames(4);
+            gm.Paused = true;
+        }
+        void Choose(string title, string label) => Press(ButtonWith(OpenMessage(gm, "◆  " + Loc.Tr(title)), label));
+
+        Check(Save(), "Could not save queued crisis and streamer choices");
+        await Reload();
+        Check(!gm.UiLayer.HasNode("StudioEventDetail"), "Loading pending choices opened a message");
+        Choose("evt.streamer_meme.title", Loc.Tr("evt.streamer_meme.optB"));
+        await Frames(2);
+        Choose(crisis.TitleKey, $"{Loc.Tr(crisis.Options[0].LabelKey)} · {Loc.Tr(crisis.Options[0].ResultDescKey)}");
+        release = dev.CompletedProjects.Single(p => p.Name == "Pending streamer");
+        project = dev.Projects.Single(p => p.Name == "Pending crisis");
+        Check(!release.StreamerMemeDecisionPending && release.LaunchBugEventTriggered && release.BugCount == 3 && release.Sales == 30600 &&
+            Mathf.IsEqualApprox(project.GameplayScore, 38), "Selecting restored inbox choices did not apply effects to the reloaded projects");
+        Check(Save(), "Could not save resolved inbox choices");
+        await Reload();
+        var buttons = Messages(gm).FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
+        Check(!buttons.Any(b => b.Text == "◆  " + Loc.Tr("evt.streamer_meme.title") || b.Text == "◆  " + Loc.Tr(crisis.TitleKey)),
+            "Resolved inbox choices were offered again after a second load");
+        gm.GameMonth += 3;
+        crises.CheckEvents(dev.Projects.Single(p => p.Name == "Pending crisis"), null);
+        await Frames(2);
+        ButtonWith(Messages(gm), "◆  " + Loc.Tr("crisis.creep_again_title"));
+    }
+
+    private async Task FinishReleaseEvents(GameManager gm)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            await Frames(2);
+            var entry = Messages(gm).FindChildren("*", "Button", true, false).OfType<Button>()
+                .FirstOrDefault(b => b.Text.StartsWith("◆  ") || b.Text.StartsWith("·  "));
+            if (entry == null) break;
+            var detail = OpenMessage(gm, entry.Text);
+            Press(detail.FindChildren("*", "Button", true, false).OfType<Button>().Last(b => !b.Disabled));
+        }
     }
 
     private void Click(Button button)
@@ -354,7 +584,9 @@ public partial class UiLifecycleSmoke : Node
             await Frames(3);
             await CheckGameEscape(gm);
             await CheckDeskNavigation(gm);
+            await CheckWorkspaceResize(gm);
             await CheckCompanyWindows(gm);
+            await CheckProjectBugEvents(gm);
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_game")));
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.save_btn")));
@@ -368,7 +600,7 @@ public partial class UiLifecycleSmoke : Node
             Escape();
             await Frames(300);
             Check(!IsInstanceValid(early) && !IsInstanceValid(mask), "Early close left the review on screen");
-            FinishReleaseEvents(gm);
+            await FinishReleaseEvents(gm);
             Press(ButtonWith(gm.UiLayer, Loc.Tr("dev.confirm")));
             await Frames(3);
 
@@ -396,7 +628,7 @@ public partial class UiLifecycleSmoke : Node
             Click(close);
             await Frames(2);
             Check(!IsInstanceValid(normal), "Completed review stayed open");
-            FinishReleaseEvents(gm);
+            await FinishReleaseEvents(gm);
             foreach (string path in new[] { "res://scenes/menu.tscn", "res://scenes/main.tscn", "res://scenes/studio_room.tscn" })
             {
                 long uid = ResourceLoader.GetResourceUid(path);
@@ -419,6 +651,7 @@ public partial class UiLifecycleSmoke : Node
                     "In-game language selection was lost");
             }
             await CheckReleaseAfterReentry(gm);
+            await CheckPendingChoicesAcrossSave((GameManager)GetTree().CurrentScene);
             gm = (GameManager)GetTree().CurrentScene;
             // Fixed-FPS frames run faster than the audio mixer. Let it release active playbacks before shutdown.
             foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();

@@ -9,7 +9,7 @@ public partial class UISystemEx : Node
     private Control _uiLayer;
     private Panel _tooltipPanel;
     private Label _tooltipLabel;
-    private ColorRect _encyOverlay; // 百科缓存，避免每次重建
+    private DragPanel _encyWindow;
 
     public void InitUI(Control uiLayer)
     {
@@ -19,57 +19,56 @@ public partial class UISystemEx : Node
 
     public void ShowEncyclopedia()
     {
-        if (_encyOverlay != null && GodotObject.IsInstanceValid(_encyOverlay))
+        if (GodotObject.IsInstanceValid(_encyWindow) && !_encyWindow.IsQueuedForDeletion())
         {
-            _encyOverlay.Visible = !_encyOverlay.Visible;
-            _gm.IsAnyModalOpen = _encyOverlay.Visible;
+            _gm.RaiseManagementPanel(_encyWindow);
             return;
         }
-        var encyMgr = Services.GameManager?.GetNodeOrNull<EncyclopediaManager>("EncyclopediaManager");
-        if (encyMgr == null) { _gm.ShowPopup("提示", "百科数据未加载，请先构建项目", Colors.Gray); return; }
+        var encyMgr = _gm.GetNodeOrNull<EncyclopediaManager>("EncyclopediaManager");
+        if (encyMgr == null) return;
 
-        _gm.IsAnyModalOpen = true;
-        _encyOverlay = new ColorRect { Color = new Color(0, 0, 0, 0.6f) };
-        _encyOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _encyOverlay.MouseFilter = Control.MouseFilterEnum.Stop;
-        _encyOverlay.TreeExiting += () => { if (_encyOverlay.Visible) _gm.IsAnyModalOpen = false; _encyOverlay = null; };
+        var panel = _gm.MakeWorkspaceWindow("📖 " + Loc.Tr("encyclopedia.title"), new(860, 565), new(525, 310));
+        _encyWindow = panel;
+        panel.TreeExiting += () => { if (_encyWindow == panel) _encyWindow = null; };
+        var layout = new VBoxContainer();
+        panel.AddChild(layout);
+        layout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        layout.OffsetLeft = 14; layout.OffsetRight = -14; layout.OffsetTop = 50; layout.OffsetBottom = -15;
+        layout.AddThemeConstantOverride("separation", 10);
+        var searchBox = new LineEdit { PlaceholderText = Loc.Tr("encyclopedia.search") };
+        layout.AddChild(searchBox);
+        var columns = new HSplitContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        layout.AddChild(columns);
+        var navigation = new VBoxContainer { CustomMinimumSize = new(150, 0) };
+        columns.AddChild(navigation);
+        var leftList = new ItemList { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SelectMode = ItemList.SelectModeEnum.Single };
+        navigation.AddChild(leftList);
+        var backBtn = Theme.CreateButton(Loc.Tr("encyclopedia.back"));
+        backBtn.Hide();
+        navigation.AddChild(backBtn);
+        var article = new VBoxContainer { CustomMinimumSize = new(235, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        columns.AddChild(article);
+        var rightTitle = new Label { TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        Theme.ApplyLabel(rightTitle, 19, Theme.AccentDark);
+        article.AddChild(rightTitle);
 
-        var panel = new Panel();
-        panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
-        panel.Size = new Vector2(800, 580);
-        panel.Position -= panel.Size / 2;
-
-        var title = new Label { Text = "\U0001f4d6 " + Loc.Tr("encyclopedia.title"), Position = new Vector2(16, 10), Size = new Vector2(400, 30) };
-        title.AddThemeFontSizeOverride("font_size", 20);
-        panel.AddChild(title);
-
-        var closeBtn = new Button { Text = "\u2715", Position = new Vector2(770, 4), Size = new Vector2(24, 24) };
-        closeBtn.Pressed += () => { _encyOverlay.Visible = false; _gm.IsAnyModalOpen = false; };
-        panel.AddChild(closeBtn);
-        UiEscape.Bind(_encyOverlay, closeBtn);
-
-        var searchBox = new LineEdit { PlaceholderText = Loc.Tr("encyclopedia.search"), Position = new Vector2(440, 10), Size = new Vector2(330, 28) };
-        panel.AddChild(searchBox);
-
-        var leftList = new ItemList { Position = new Vector2(10, 46), Size = new Vector2(190, 490), SelectMode = ItemList.SelectModeEnum.Single };
-        var backBtn = new Button { Text = Loc.Tr("encyclopedia.back"), Position = new Vector2(10, 540), Size = new Vector2(190, 28), Visible = false };
-        panel.AddChild(backBtn);
-        panel.AddChild(leftList);
-
-        var rightBg = new Panel { Position = new Vector2(210, 46), Size = new Vector2(580, 490) };
-        panel.AddChild(rightBg);
-
-        var rightTitle = new Label { Position = new Vector2(218, 52), Size = new Vector2(564, 26) };
-        rightTitle.AddThemeFontSizeOverride("font_size", 16);
-        panel.AddChild(rightTitle);
-
-        var rightContent = new RichTextLabel { Position = new Vector2(218, 80), Size = new Vector2(564, 432), BbcodeEnabled = true };
-        rightContent.ScrollActive = true;
-        panel.AddChild(rightContent);
-
-        var statusLabel = new Label { Position = new Vector2(218, 514), Size = new Vector2(564, 18) };
-        statusLabel.AddThemeFontSizeOverride("font_size", 10);
-        panel.AddChild(statusLabel);
+        // Use the platform's regular CJK UI font. The rich-text bold style was synthesizing a heavy fallback.
+        var readingFont = new SystemFont {
+            FontNames = new[] { "Microsoft YaHei UI", "Noto Sans CJK SC", "PingFang SC", "sans-serif" },
+            FontWeight = 400
+        };
+        var rightContent = new RichTextLabel { BbcodeEnabled = true, ScrollActive = true,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        rightContent.AddThemeFontOverride("normal_font", readingFont);
+        rightContent.AddThemeFontOverride("bold_font", readingFont);
+        rightContent.AddThemeFontSizeOverride("normal_font_size", 15);
+        rightContent.AddThemeFontSizeOverride("bold_font_size", 16);
+        rightContent.AddThemeConstantOverride("line_separation", 6);
+        rightContent.AddThemeColorOverride("default_color", Theme.TextPrimary);
+        article.AddChild(rightContent);
+        var statusLabel = new Label { TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        Theme.ApplyLabel(statusLabel, 11, Theme.TextSecondary);
+        article.AddChild(statusLabel);
 
         var categories = new List<(string key, string label)>
         {
@@ -81,6 +80,8 @@ public partial class UISystemEx : Node
 
         string currentCategory = "";
         List<(string id, string name)> currentItemList = new();
+        List<(string type, string id, string name)> searchResults = new();
+        string separator = Loc.CurrentLang == 0 ? "、" : ", ";
 
         void ShowMainCategories()
         {
@@ -180,6 +181,11 @@ public partial class UISystemEx : Node
             text += "[b]" + Loc.Tr("encyclopedia.desc") + "[/b]\n" + info.description + "\n\n";
             if (info.base_score_bonus != 0)
                 text += "[b]" + Loc.Tr("encyclopedia.score_bonus") + "[/b] +" + info.base_score_bonus + "\n\n";
+            if (info.compatible_themes.Count > 0)
+            {
+                var themes = info.compatible_themes.Select(id => encyMgr.GetThemeInfo(id)?.name ?? id);
+                text += "[b]" + Loc.Tr("encyclopedia.compat_themes") + "[/b]\n" + string.Join(separator, themes) + "\n\n";
+            }
             text += "[b]" + Loc.Tr("encyclopedia.tips") + "[/b]\n" + info.tips;
             rightContent.Text = text;
             statusLabel.Text = "ID: " + info.id;
@@ -192,14 +198,11 @@ public partial class UISystemEx : Node
             rightTitle.Text = info.name;
             string text = "";
             text += "[b]" + Loc.Tr("encyclopedia.desc") + "[/b]\n" + info.description + "\n\n";
-            text += "[b]" + Loc.Tr("encyclopedia.compat_genres") + "[/b]\n";
-            var allGenres = encyMgr.GetAllGenres();
-            var compatNames = info.compatible_genres.Select(gid =>
+            if (info.compatible_genres.Count > 0)
             {
-                var g = allGenres.FirstOrDefault(gr => gr.id == gid);
-                return g != null ? g.name : gid;
-            });
-            text += string.Join("\u3001", compatNames);
+                var genres = info.compatible_genres.Select(id => encyMgr.GetGenreInfo(id)?.name ?? id);
+                text += "[b]" + Loc.Tr("encyclopedia.compat_genres") + "[/b]\n" + string.Join(separator, genres);
+            }
             rightContent.Text = text;
             statusLabel.Text = "ID: " + info.id;
         }
@@ -216,7 +219,7 @@ public partial class UISystemEx : Node
             {
                 var names = info.prerequisites.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(id => encyMgr.GetTechInfo(id)?.name ?? id);
-                text += "[b]" + Loc.Tr("encyclopedia.prereq") + "[/b] " + string.Join(Loc.CurrentLang == 0 ? "、" : ", ", names) + "\n";
+                text += "[b]" + Loc.Tr("encyclopedia.prereq") + "[/b] " + string.Join(separator, names) + "\n";
             }
             text += "\n[b]" + GameManager.AiResearchLabel + "[/b]\n" + Loc.Tr("encyclopedia.ai_research_help") + "\n";
             text += "\n[b]" + Loc.Tr("encyclopedia.desc") + "[/b]\n" + info.description + "\n\n";
@@ -234,7 +237,7 @@ public partial class UISystemEx : Node
             string text = "";
             foreach (var sec in cat.sections)
             {
-                text += "[b]" + sec.heading + "[/b]\n" + sec.content + "\n\n";
+                text += "[color=#176b5e][font_size=17]" + sec.heading + "[/font_size][/color]\n" + sec.content + "\n\n";
             }
             rightContent.Text = text;
             statusLabel.Text = "";
@@ -283,66 +286,56 @@ public partial class UISystemEx : Node
                         ShowMechanicsDetail(currentItemList[idx].id);
                     break;
                 case "search":
-                    if (idx >= 0 && idx < currentItemList.Count)
-                        ShowSearchResult(currentItemList[idx].id);
+                    if (idx < searchResults.Count) ShowSearchResult(searchResults[idx]);
                     break;
             }
         }
 
-        void ShowSearchResult(string itemId)
+        void ShowSearchResult((string type, string id, string name) result)
         {
-            var genre = encyMgr.GetGenreInfo(itemId);
-            if (genre != null) { ShowGenreDetail(itemId); return; }
-            var theme = encyMgr.GetThemeInfo(itemId);
-            if (theme != null) { ShowThemeDetail(itemId); return; }
-            var tech = encyMgr.GetTechInfo(itemId);
-            if (tech != null) { ShowTechDetail(itemId); return; }
-            // Show mechanics category directly
-            currentCategory = "mechanics";
-            ShowMechanicsDetail(itemId);
+            switch (result.type)
+            {
+                case "genre": ShowGenreDetail(result.id); break;
+                case "theme": ShowThemeDetail(result.id); break;
+                case "tech": ShowTechDetail(result.id); break;
+                case "mechanics": ShowMechanicsDetail(result.id); break;
+            }
         }
 
         searchBox.TextChanged += (text) =>
         {
+            leftList.Clear();
             if (string.IsNullOrWhiteSpace(text))
             {
                 ShowMainCategories();
-                leftList.Clear();
-                foreach (var cat in categories)
-                    leftList.AddItem(cat.label);
-                currentCategory = "";
+                foreach (var category in categories) leftList.AddItem(category.label);
                 return;
             }
-            var results = encyMgr.Search(text);
-            leftList.Clear();
-            currentItemList.Clear();
+            searchResults = encyMgr.Search(text.Trim());
             currentCategory = "search";
-            if (results.Count == 0)
+            backBtn.Show();
+            if (searchResults.Count == 0)
             {
                 leftList.AddItem(Loc.Tr("encyclopedia.no_results"));
+                leftList.SetItemDisabled(0, true);
                 rightTitle.Text = "";
                 rightContent.Text = "";
                 statusLabel.Text = "";
                 return;
             }
-            foreach (var r in results)
+            foreach (var result in searchResults)
             {
-                var dict = (System.Collections.IDictionary)r;
-                string type = dict["type"]?.ToString() ?? "";
-                string id = dict["id"]?.ToString() ?? "";
-                string name = dict["name"]?.ToString() ?? "";
-                string prefix = type switch { "genre" => "", "theme" => "", "tech" => "", _ => "" };
-                leftList.AddItem(prefix + name);
-                currentItemList.Add((id, name));
+                string category = categories.First(item => item.key == result.type).label;
+                string caption = $"{result.name} · {category}";
+                leftList.SetItemTooltip(leftList.AddItem(caption), caption);
             }
             leftList.Select(0);
-            rightTitle.Text = "";
-            rightContent.Text = Loc.Tr("encyclopedia.select_item");
-            statusLabel.Text = "";
+            ShowSearchResult(searchResults[0]);
         };
 
         backBtn.Pressed += () =>
         {
+            searchBox.Text = "";
             ShowMainCategories();
             leftList.Clear();
             foreach (var cat in categories)
@@ -356,8 +349,6 @@ public partial class UISystemEx : Node
             leftList.AddItem(cat.label);
         ShowMainCategories();
 
-        _encyOverlay.AddChild(panel);
-        _uiLayer.AddChild(_encyOverlay);
     }
 
     private string GetCategoryDesc(string key)

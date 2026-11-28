@@ -19,6 +19,8 @@ public partial class GameManager
     private string _lastCash;
     private (int count, int month, long income, long expense) _ledgerKey;
 
+    private bool CanUseDeskWindows => !IsAnyModalOpen && _pausePanel == null && _saveLoadPanel == null;
+
     private static string DeskText(string key) => Loc.Tr("desk." + key);
     private static Label DeskLabel(Control host, string text, int size, Color color, float x, float y, float w, float h)
     {
@@ -122,12 +124,15 @@ public partial class GameManager
         EnsureStudioClockBar();
         _desk = new Control { Name = "StudioDesk", MouseFilter = Control.MouseFilterEnum.Ignore };
         _uiLayer.AddChild(_desk);
+        _uiLayer.MoveChild(_desk, 0);
         _desk.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var viewport = GetViewport().GetVisibleRect().Size;
         BuildDeskHeader(viewport.X);
         BuildProductionBrief();
         BuildLedger(viewport.X);
         BuildDeskDock(viewport);
+        BuildStudioMessages();
+        ShowNextStudioNotice();
         _uiSysEx?.InitUI(_uiLayer);
         _soundMgr?.PlayGameBgm();
         _lastCash = null;
@@ -136,6 +141,9 @@ public partial class GameManager
         UpdateHUDFull();
         UpdateProductionBrief();
         _liveOpsSys.RestorePendingChoice();
+        GetNode<StoryEvents>("StoryEvents").RestoreReleaseDecisions(_devMgr);
+        foreach (var team in _teamMgr.Teams) RestoreSprintPlanning(team);
+        RefreshStudioInboxBadge();
     }
 
     private void BuildDeskHeader(float width)
@@ -200,7 +208,7 @@ public partial class GameManager
     {
         var ledger = DeskPanel(_desk, width - 236, 80, 220, 148, DeskPaper);
         DeskLabel(ledger, DeskText("ledger"), 12, DeskTeal, 14, 8, 140, 20);
-        DeskButton(ledger, DeskText("finance"), () => { if (!IsUIPanelOpen) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
+        DeskButton(ledger, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
         _ledgerValue = DeskLabel(ledger, "", 20, DeskInk, 14, 31, 194, 27);
         _ledgerPeriod = DeskLabel(ledger, "", 11, DeskMuted, 14, 59, 194, 18);
         var plot = new Control { Position = new(14, 80), Size = new(192, 35), MouseFilter = Control.MouseFilterEnum.Stop };
@@ -243,12 +251,11 @@ public partial class GameManager
 
     private void BuildDeskDock(Vector2 vp)
     {
-        bool hasDlc = DlcManager.ActiveMinigames.Any(d => DlcManager.IsDlcEnabled(d.Id)) || DlcManager.ModMinigames.Count > 0;
         (int tab, string key, string icon)[] entries = {
             (0, "dev", "play"), (1, "projects", "file-text"), (3, "teams", "users"),
             (4, "employees", "user"), (9, "room", "home"), (MoreTab, "more", null), (10, "dlc", "play")
         };
-        int count = entries.Length - (hasDlc ? 0 : 1);
+        int count = entries.Length;
         var dock = DeskPanel(_desk, 12, vp.Y - 58, vp.X - 24, 48, DeskInk);
         dock.Name = "Navigation";
         float w = (dock.Size.X - 12) / count;
@@ -263,13 +270,32 @@ public partial class GameManager
         }
         float y = vp.Y - DeskToolsRowInset;
         const float wireHeight = 34;
-        var wire = DeskPanel(_desk, 14, vp.Y - DeskNewsBottomInset - wireHeight, Math.Min(vp.X - 415, 515), wireHeight, DeskPaper, 5);
-        DeskButton(wire, DeskText("wire"), () => { if (!IsUIPanelOpen) ShowNewsHistoryPanel(); }, 4, 4, 75, 26, new Color("e2e9df"), DeskTeal, 11);
-        _newsTickerLabel = DeskLabel(wire, DeskText("no_news"), 12, DeskInk, 87, 3, wire.Size.X - 96, 28);
-        _newsTickerLabel.MouseFilter = Control.MouseFilterEnum.Pass; // Show detail on hover and pass clicks to the strip.
-        _newsTickerLabel.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-        wire.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-        wire.GuiInput += input => { if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } && !IsUIPanelOpen) ShowNewsHistoryPanel(); };
+        var wire = DeskPanel(_desk, 14, vp.Y - DeskNewsBottomInset - wireHeight,
+            Math.Max(120, Math.Min(vp.X - 415, 515)), wireHeight, DeskPaper, 5);
+        wire.Name = "IndustryNewsTicker";
+        _desk.MoveChild(wire, 0);
+        wire.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _newsTickerButton = DeskButton(wire, "", () => { if (CanUseDeskWindows) ShowNewsHistoryPanel(); },
+            0, 0, wire.Size.X, wireHeight, Colors.Transparent, DeskTeal, 11);
+        _newsTickerButton.Name = "OpenNewsHistory";
+        _newsTickerButton.AccessibilityName = DeskText("wire");
+        _newsTickerButton.TooltipText = Loc.Tr("ui.history_log");
+        _newsTickerButton.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+        const float badgeWidth = 75, inset = 4, gap = 8;
+        var newsTag = DeskLabel(_newsTickerButton, DeskText("wire"), 11, DeskTeal, inset, inset, badgeWidth, wireHeight - 2 * inset);
+        newsTag.Name = "NewsBadge";
+        newsTag.HorizontalAlignment = HorizontalAlignment.Center;
+        newsTag.AddThemeStyleboxOverride("normal", Theme.Panel(new Color("e2e9df"), null, 5));
+
+        _newsTickerLabel = DeskLabel(_newsTickerButton, DeskText("no_news"), 12, DeskInk, 0, 0, 0, 0);
+        _newsTickerLabel.Name = "NewsHeadline";
+        _newsTickerLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _newsTickerLabel.OffsetLeft = inset + badgeWidth + gap;
+        _newsTickerLabel.OffsetRight = -gap;
+        var taskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
+            vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12);
+        taskGuide.Name = "StudioTasks";
         var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
         business.Name = "BusinessHub";
         string[] tools = { "cards", "awards", "guide" };
@@ -277,7 +303,7 @@ public partial class GameManager
         for (int i = 0; i < tools.Length; i++)
         {
             int index = i;
-            DeskButton(_desk, DeskText(tools[i]), () => { if (!IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
+            DeskButton(_desk, DeskText(tools[i]), () => { if (index == 2 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
         }
     }
 
@@ -342,6 +368,7 @@ public partial class GameManager
         UpdateStudioClockBar();
         _refreshBusinessHeader?.Invoke();
         if (_desk == null) return;
+        RefreshStudioInboxBadge();
         string cash = $"¥{_res.Money:N0}";
         if (cash != _lastCash) { _moneyLabel.Text = cash; _lastCash = cash; }
 
@@ -478,6 +505,7 @@ public partial class GameManager
 
     private void OpenDeskProjectWizard()
     {
+        _openDevPopup?.Close();
         _openDevPopup = new GameDevPopup(this);
         _openDevPopup.Show();
         _openDevPopup.RenderStep0_SelectProject();
@@ -485,10 +513,11 @@ public partial class GameManager
 
     private void OpenBriefAction()
     {
-        if (IsUIPanelOpen) return;
+        if (!CanUseDeskWindows) return;
         UpdateProductionBrief();
         if (_briefBusinessAction != null) { _briefBusinessAction(); return; }
         if (_focusProject == null) { OpenDeskProjectWizard(); return; }
+        _openDevPopup?.Close();
         _openDevPopup = new GameDevPopup(this);
         if (_focusProject.Phase == DevPhase.Planning) _openDevPopup.ShowAssignTeam(_focusProject);
         else _openDevPopup.ShowProjectStatus(_focusProject);

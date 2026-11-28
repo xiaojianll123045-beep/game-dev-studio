@@ -134,11 +134,19 @@ public static class Loc
     public static string[] ParseModNames()
     {
         string raw = Tr("dev.mod_names");
-        if (string.IsNullOrWhiteSpace(raw) || !raw.StartsWith("["))
-            return new[] { "Core", "Visual", "Audio", "Story", "Stability", "Online" };
-        var trimmed = raw.Trim().Trim('[').Trim(']');
-        var names = new List<string>(SplitLocaleList(trimmed));
-        return names.Count >= 6 ? names.ToArray() : new[] { "Core", "Visual", "Audio", "Story", "Stability", "Online" };
+        if (!string.IsNullOrWhiteSpace(raw) && raw.TrimStart().StartsWith("["))
+        {
+            try
+            {
+                var names = System.Text.Json.JsonSerializer.Deserialize<string[]>(raw);
+                if (names is { Length: >= 6 } && names.All(name => !string.IsNullOrWhiteSpace(name))) return names;
+            }
+            catch (System.Text.Json.JsonException) { /* A mod may supply the legacy comma-separated form. */ }
+            var legacy = SplitLocaleList(raw.Trim().Trim('[', ']')).Select(name => name.Trim('"')).ToArray();
+            if (legacy.Length >= 6) return legacy;
+        }
+        return CurrentLang == 0 ? new[] { "玩法", "视觉", "音频", "文案", "稳定", "线上" }
+            : new[] { "Gameplay", "Visuals", "Audio", "Story", "Stability", "Online" };
     }
 
     private static string DecodeUnicodeEscapes(string s)

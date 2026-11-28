@@ -86,7 +86,7 @@ public class DevMenu
 
     public void Close()
     {
-        if (_panel != null && GodotObject.IsInstanceValid(_panel)) _panel.QueueFree();
+        if (_panel != null && GodotObject.IsInstanceValid(_panel)) { _panel.Hide(); _panel.QueueFree(); }
         if (_scorePanel != null && GodotObject.IsInstanceValid(_scorePanel)) _scorePanel.QueueFree();
         _panel = null; _scorePanel = null;
     }
@@ -94,31 +94,12 @@ public class DevMenu
     /// <summary>外部直接跳转到引擎管理页</summary>
     private void InitPanel(string titleKey)
     {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float m = Sf(40);
-        _panel = new Panel
-        {
-            Position = new(m, m),
-            Size = new(vp.X - m * 2, vp.Y - m * 2),
-            MouseFilter = Control.MouseFilterEnum.Stop
-        };
-        Theme.ApplyPanel(_panel, new Color(0.97f, 0.96f, 0.94f, 0.96f), new Color(0.2f, 0.4f, 0.8f, 0.5f), 10, 2, 4);
-
-        var title = new Label { Text = Loc.Tr(titleKey), Position = new(Sf(20), Sf(12)), Size = new(_panel.Size.X - Sf(80), Sf(30)) };
-        title.AddThemeFontSizeOverride("font_size", 22);
-        title.AddThemeColorOverride("font_color", Theme.AccentDark);
-        _panel.AddChild(title);
-
-        var closeBtn = MkCloseBtn(_panel.Size.X - Sf(50), Sf(8));
-        closeBtn.Pressed += () => { _gm.CloseAll(); };
-        _panel.AddChild(closeBtn);
-
-        _pageHost = new ScrollContainer { Position = new(Sf(20), Sf(50)), Size = new(_panel.Size.X - Sf(40), _panel.Size.Y - Sf(60)) };
-        _pageHost.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-        _pageInner = new VBoxContainer { CustomMinimumSize = new(0, 0) };
+        _pagePool.Clear();
+        _panel = _gm.MakeWorkspaceWindow(Loc.Tr(titleKey), new(880, 560), new(540, 320));
+        _pageHost = _gm.AddScroll(_panel);
+        _pageHost.HorizontalScrollMode = ScrollContainer.ScrollMode.Auto;
+        _pageInner = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _pageHost.AddChild(_pageInner);
-        _panel.AddChild(_pageHost);
-        _gm.PushPanel(_panel);
     }
 
     public void ShowEnginePage()
@@ -210,8 +191,7 @@ public class DevMenu
         _content.AddChild(MkL(Loc.Tr("devmenu.select_type"), 22, Theme.AccentDark));
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
 
-        int columns = Math.Clamp((int)((_pageHost.Size.X - Sf(16)) / (Sf(200) + 4)), 1, 3);
-        var grid = new GridContainer { Columns = columns };
+        var grid = new HFlowContainer { Name = "DevelopmentCards" };
 
         AddMenuBtn(grid, "🎮", Loc.Tr("devmenu.new_project_btn"), Loc.Tr("devmenu.new_project_desc"), () =>
         {
@@ -253,7 +233,7 @@ public class DevMenu
         _content.AddChild(grid);
     }
 
-    private void AddMenuBtn(GridContainer grid, string icon, string title, string desc, Action action)
+    private void AddMenuBtn(Container grid, string icon, string title, string desc, Action action)
     {
         var btn = new Button { CustomMinimumSize = new(Sf(200), Sf(90)) };
         btn.AddThemeStyleboxOverride("disabled", new StyleBoxFlat());
@@ -1365,7 +1345,7 @@ public class DevMenu
             { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
             float months = baseMonths; // 基础工期，CreateProject会自行应用各种乘数
             string projName = string.IsNullOrWhiteSpace(_customProjName)
-                ? Loc.TrF("devpop.proj_name", _selGenre!.Value.Name(), Guid.NewGuid().ToString()[..4])
+                ? GameTitles.Unique(_selTheme!.Value, _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal))
                 : _customProjName;
             var proj = _devMgr.CreateProject(true, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
                 philosophy: _selPhilosophy, customPrice: _selCustomPrice, designProfile: _selDesign.Select(v => v / 100f).ToArray(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);

@@ -98,7 +98,7 @@ public class CorporateActions
         if (BlockReason(type, target) != null) return false;
         bool success = rng.NextDouble() < GetBaseSuccessRate(type, target);
         int payment = GetCost(type) + (success ? 0 : FailureLiability(type));
-        if (!_gm.ResMgr.SpendMoney(payment, $"corp_action_{type}")) return false;
+        if (!_gm.ResMgr.SpendMoney(payment, $"corp_action_{type}", target.Name)) return false;
 
         Cooldowns[type] = _gm.GameMonth;
         string log;

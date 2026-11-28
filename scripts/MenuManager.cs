@@ -112,6 +112,7 @@ public partial class MenuManager : Node
 
 	public override void _Input(InputEvent @event)
 	{
+		if (StudioArcade.RouteInput(@event, GetViewport())) return;
 		if (@event is not InputEventKey { Keycode: Key.Escape } key) return;
 		if (_menuLogOverlay == null)
 		{
@@ -128,6 +129,7 @@ public partial class MenuManager : Node
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (StudioArcade.IsPlaying) return;
 		var args = ModMethodOverride.Args(("event", @event));
 		ModMethodOverride.CallVoid("menumanager_unhandled_input", args, () =>
 		{
@@ -225,19 +227,13 @@ public partial class MenuManager : Node
 
 	private void BuildUI()
 	{
-		if (DlcManager.Loaded.Count == 0) DlcManager.ScanAll();
-		var games = new List<DlcManifest>();
-		if (DlcManager.EnabledDlcCount > 0 && GodotObject.IsInstanceValid(Services.GameManager))
-			games.AddRange(DlcManager.ActiveMinigames.Where(d => DlcManager.IsDlcEnabled(d.Id)));
+		if (!DlcManager.HasScanned) DlcManager.ScanAll();
 
 		_home = new StudioMenuHome { Name = "StudioMenu" };
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum,
-			OnAbout, () => GetTree().Quit(), games.Count == 0 ? null : () => {
-				if (games.Count == 1) LaunchMinigameFromMenu(games[0]);
-				else ShowMinigamePicker(games);
-			});
+			OnAbout, () => GetTree().Quit(), () => StudioArcade.ShowPicker(_ui));
 		RefreshSaveActions();
 		_home.RestoreFocus();
 
@@ -1467,51 +1463,6 @@ public partial class MenuManager : Node
 		botClose.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		botClose.Pressed += () => dp.QueueFree();
 		dp.AddChild(botClose);
-	}
-
-	private void LaunchMinigameFromMenu(DlcManifest dlc)
-	{
-		if (dlc.LoadedScript != null)
-		{
-			var n = new Node { Name = "MG_" + dlc.Id };
-			n.SetScript(dlc.LoadedScript);
-			_ui.AddChild(n);
-			DlcManager.MarkRunning(dlc.Id, n);
-			try { n.Call("OnLoad", Services.GameManager, new Variant()); } catch { }
-		}
-	}
-
-	private void ShowMinigamePicker(IReadOnlyList<DlcManifest> games)
-	{
-		var modGames = DlcManager.ModMinigames.ToList();
-		var menu = new PopupMenu();
-		int i = 0;
-		foreach (var g in games)
-		{
-			menu.AddItem($"{g.Name} v{g.Version}", i);
-			menu.SetItemTooltip(i, g.Description);
-			i++;
-		}
-		int dlcCount = i;
-		foreach (var m in modGames)
-		{
-			menu.AddItem(m.Name, i);
-			i++;
-		}
-		menu.Position = (Vector2I)(GetViewport().GetMousePosition());
-		menu.IdPressed += (long id) =>
-		{
-			if (id >= 0 && id < dlcCount)
-				LaunchMinigameFromMenu(games[(int)id]);
-			else if (id >= dlcCount && id < dlcCount + modGames.Count)
-			{
-				var cb = modGames[(int)id - dlcCount].LaunchFunc;
-				cb.Call();
-			}
-			menu.QueueFree();
-		};
-		_ui.AddChild(menu);
-		menu.Popup();
 	}
 
 	private void ShowModRiskConfirm(ModManifest mod, Action onAccept, Action onDecline)

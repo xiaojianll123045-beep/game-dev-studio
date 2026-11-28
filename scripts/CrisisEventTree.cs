@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 /// <summary>危机事件链节点</summary>
 public class CrisisNode
@@ -292,15 +293,10 @@ public partial class CrisisEventTree : Node
         // 过滤出可触发的事件
         var candidates = pool.Where(c =>
         {
-            if (!HostingAllows(c, proj)) return false;
+            if (_triggeredEvents.Contains(c.Id) || _pendingEvents.Any(item => item.crisis.Id == c.Id) || !HostingAllows(c, proj)) return false;
             // 没有父事件 or 父事件已触发且在正确步数
-            if (string.IsNullOrEmpty(c.ParentEventId))
+            if (!string.IsNullOrEmpty(c.ParentEventId))
             {
-                if (_triggeredEvents.Contains(c.Id)) return false;
-            }
-            else
-            {
-                string chainKey = $"{c.ChainId}_{c.ChainStep - 1}";
                 var parentId = pool.Find(p => p.Id == c.ParentEventId);
                 if (parentId == null || !_triggeredEvents.Contains(parentId.Id)) return false;
                 if (_chainProgress.ContainsKey(c.ChainId) && _chainProgress[c.ChainId] >= c.ChainStep) return false;
@@ -337,7 +333,48 @@ public partial class CrisisEventTree : Node
     }
 
     private HashSet<string> _triggeredEvents = new();
-    private List<(CrisisNode crisis, GameProject proj, int triggerMonth)> _pendingEvents = new();
+    private readonly List<(CrisisNode crisis, GameProject proj, int triggerMonth)> _pendingEvents = new();
+    private readonly Dictionary<string, (CrisisNode crisis, GameProject project)> _pendingChoices = new();
+
+    private sealed record SavedCrisis(string Id, int ProjectIndex, bool Completed, int? DueMonth);
+    private sealed record SaveState(string[] Triggered, Dictionary<string, int> ChainProgress, SavedCrisis[] Pending);
+
+    internal string SerializeState()
+    {
+        var pending = new List<SavedCrisis>();
+        void Add(CrisisNode crisis, GameProject project, int? dueMonth)
+        {
+            if (!HostingAllows(crisis, project)) return;
+            int completedIndex = _devMgr.CompletedProjects.IndexOf(project);
+            int index = completedIndex >= 0 ? completedIndex : _devMgr.Projects.IndexOf(project);
+            if (index >= 0) pending.Add(new(crisis.Id, index, completedIndex >= 0, dueMonth));
+        }
+        foreach (var (crisis, project, dueMonth) in _pendingEvents) Add(crisis, project, dueMonth);
+        foreach (var (crisis, project) in _pendingChoices.Values) Add(crisis, project, null);
+        return JsonSerializer.Serialize(new SaveState(_triggeredEvents.ToArray(), _chainProgress, pending.ToArray()));
+    }
+
+    internal void RestoreState(JsonElement save)
+    {
+        _pendingChoices.Clear();
+        _pendingEvents.Clear();
+        var state = save.TryGetProperty("crisisEvents", out var data) ? data.Deserialize<SaveState>() : null;
+        _triggeredEvents = new(state?.Triggered ?? Array.Empty<string>());
+        _chainProgress = state?.ChainProgress ?? new();
+        if (state?.Pending == null || state.Pending.Length == 0) return;
+
+        var definitions = GetCrisisPool();
+        foreach (var saved in state.Pending)
+        {
+            var projects = saved.Completed ? _devMgr.CompletedProjects : _devMgr.Projects;
+            if (saved.ProjectIndex < 0 || saved.ProjectIndex >= projects.Count) continue;
+            var crisis = definitions.Find(node => node.Id == saved.Id);
+            var project = projects[saved.ProjectIndex];
+            if (crisis == null || !HostingAllows(crisis, project)) continue;
+            if (saved.DueMonth is int month) _pendingEvents.Add((crisis, project, month));
+            else ShowCrisisDialog(crisis, project, null);
+        }
+    }
 
     private bool HostingAllows(CrisisNode crisis, GameProject proj) =>
         crisis.ChainId != "server_crash" ||
@@ -345,9 +382,8 @@ public partial class CrisisEventTree : Node
 
     private void TriggerEvent(CrisisNode crisis, GameProject proj, Team team)
     {
-        if (!HostingAllows(crisis, proj)) return;
+        if (!HostingAllows(crisis, proj) || !_triggeredEvents.Add(crisis.Id)) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeCrisisTrigger);
-        _triggeredEvents.Add(crisis.Id);
         if (!string.IsNullOrEmpty(crisis.ChainId))
         {
             _chainProgress[crisis.ChainId] = crisis.ChainStep;
@@ -359,62 +395,19 @@ public partial class CrisisEventTree : Node
 
     private void ShowCrisisDialog(CrisisNode crisis, GameProject proj, Team team)
     {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        var panel = new Panel { Position = new(vp.X * 0.15f, vp.Y * 0.2f), Size = new(vp.X * 0.7f, vp.Y * 0.6f) };
-        Theme.ApplyPanel(panel, new Color(0.97f, 0.96f, 0.94f, 0.97f), Theme.Danger, 12, 2, 6);
-        _gm.UiLayer.AddChild(panel);
-
-        float y = 15;
-        var title = new Label
-        {
-            Text = $"🔥 {Loc.Tr(crisis.TitleKey)}",
-            Position = new(20, y), Size = new(panel.Size.X - 40, 30)
-        };
-        title.AddThemeFontSizeOverride("font_size", 20);
-        title.AddThemeColorOverride("font_color", Theme.Danger);
-        panel.AddChild(title);
-
-        y += 40;
-        var chainInfo = string.IsNullOrEmpty(crisis.ChainId) ? "" : $" [{Loc.Tr("crisis.chain")} {crisis.ChainStep}/3]";
-        var desc = new Label
-        {
-            Text = Loc.Tr(crisis.DescKey) + chainInfo,
-            Position = new(20, y), Size = new(panel.Size.X - 40, 80),
-            AutowrapMode = TextServer.AutowrapMode.Word
-        };
-        desc.AddThemeFontSizeOverride("font_size", 14);
-        desc.AddThemeColorOverride("font_color", Theme.TextPrimary);
-        panel.AddChild(desc);
-
-        y += 100;
-        foreach (var opt in crisis.Options)
-        {
-            int idx = crisis.Options.IndexOf(opt);
-            var btn = Theme.CreateButton(Loc.Tr(opt.LabelKey), () => { ApplyCrisisChoice(crisis, idx, proj, team); panel.QueueFree(); });
-            btn.Position = new(20, y);
-            btn.Size = new(panel.Size.X - 40, 36);
-            btn.AddThemeFontSizeOverride("font_size", 14);
-            panel.AddChild(btn);
-
-            var effectHint = new Label
+        string chain = string.IsNullOrEmpty(crisis.ChainId) ? "" : $" [{Loc.Tr("crisis.chain")} {crisis.ChainStep}/3]";
+        if (!_pendingChoices.TryAdd(crisis.Id, (crisis, proj))) return;
+        bool IsPending() => _pendingChoices.ContainsKey(crisis.Id) && HostingAllows(crisis, proj) &&
+            (_devMgr.Projects.Contains(proj) || _devMgr.CompletedProjects.Contains(proj));
+        var options = crisis.Options.Select((option, index) => new GameManager.StudioEventOption(
+            $"{Loc.Tr(option.LabelKey)} · {Loc.Tr(option.ResultDescKey)}", () =>
             {
-                Text = Loc.Tr(opt.ResultDescKey),
-                Position = new(25, y + 38), Size = new(panel.Size.X - 50, 30)
-            };
-            effectHint.AddThemeFontSizeOverride("font_size", 10);
-            effectHint.AddThemeColorOverride("font_color", Theme.TextSecondary);
-            panel.AddChild(effectHint);
-
-            y += 80;
-        }
-
-        // 关闭按钮
-        var closeBtn = Theme.CreateButton(Loc.Tr("dlg.cancel"), () => panel.QueueFree());
-        UiEscape.Bind(panel, closeBtn);
-        closeBtn.Position = new(20, y);
-        closeBtn.Size = new(panel.Size.X - 40, 30);
-        closeBtn.AddThemeFontSizeOverride("font_size", 11);
-        panel.AddChild(closeBtn);
+                if (!IsPending() || !_pendingChoices.Remove(crisis.Id)) return false;
+                ApplyCrisisChoice(crisis, index, proj, team);
+                return true;
+            })).ToArray();
+        _gm.QueueStudioEvent($"crisis:{crisis.Id}", IsPending, Loc.Tr(crisis.TitleKey),
+            Loc.Tr(crisis.DescKey) + chain, Theme.Danger, options);
     }
 
     private void ApplyCrisisChoice(CrisisNode crisis, int optionIdx, GameProject proj, Team team)

@@ -31,6 +31,78 @@ public partial class GameManager
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
     }
 
+    private static readonly Color BusinessFieldFill = new("e5ece7");
+    private const int BusinessFieldHeight = 32;
+    private const int BusinessFieldPadding = 10;
+
+    private static void StyleBusinessPicker(OptionButton picker)
+    {
+        BusinessButtonColors(picker, BusinessFieldFill, DeskInk);
+        foreach (var state in new[] { "normal", "hover", "pressed", "disabled" })
+        {
+            var style = state == "disabled" ? BusinessSurface(new Color("e8e8e1"), BusinessFieldPadding, 5)
+                : (StyleBoxFlat)picker.GetThemeStylebox(state).Duplicate();
+            style.ContentMarginLeft = BusinessFieldPadding;
+            style.ContentMarginRight = BusinessFieldPadding;
+            picker.AddThemeStyleboxOverride(state, style);
+        }
+        picker.AddThemeFontSizeOverride("font_size", 14);
+        picker.AddThemeConstantOverride("arrow_margin", 8);
+        picker.AddThemeConstantOverride("modulate_arrow", 1);
+        picker.CustomMinimumSize = new(0, BusinessFieldHeight);
+        var menu = picker.GetPopup();
+        menu.AddThemeStyleboxOverride("panel", BusinessSurface(DeskPaper, 8, 6));
+        menu.AddThemeStyleboxOverride("hover", BusinessSurface(BusinessFieldFill, 8, 3));
+        menu.AddThemeColorOverride("font_color", DeskInk);
+        menu.AddThemeColorOverride("font_hover_color", DeskInk);
+        menu.AddThemeFontSizeOverride("font_size", 14);
+        menu.AddThemeConstantOverride("v_separation", 9);
+        menu.AddThemeConstantOverride("item_start_padding", 4);
+        menu.AddThemeConstantOverride("item_end_padding", 4);
+    }
+
+    private static void StyleBusinessInput(LineEdit input)
+    {
+        input.CustomMinimumSize = new(0, BusinessFieldHeight);
+        input.AddThemeFontSizeOverride("font_size", 14);
+        input.AddThemeColorOverride("font_color", DeskInk);
+        input.AddThemeColorOverride("caret_color", DeskInk);
+        input.AddThemeColorOverride("font_placeholder_color", DeskSlate);
+        input.AddThemeStyleboxOverride("normal", BusinessSurface(BusinessFieldFill, BusinessFieldPadding, 5));
+        input.AddThemeStyleboxOverride("read_only", BusinessSurface(new Color("e8e8e1"), BusinessFieldPadding, 5));
+        var ring = Theme.Panel(Colors.Transparent, DeskTeal, 6, 2);
+        ring.DrawCenter = false;
+        input.AddThemeStyleboxOverride("focus", ring);
+    }
+
+    private static void StyleBusinessNumber(SpinBox box)
+    {
+        box.CustomMinimumSize = new(0, BusinessFieldHeight);
+        box.Alignment = HorizontalAlignment.Left;
+        var input = box.GetLineEdit();
+        StyleBusinessInput(input);
+        var field = (StyleBoxFlat)input.GetThemeStylebox("normal").Duplicate();
+        field.CornerRadiusTopRight = field.CornerRadiusBottomRight = 0;
+        input.AddThemeStyleboxOverride("normal", field);
+
+        box.AddThemeConstantOverride("buttons_width", 26);
+        box.AddThemeConstantOverride("field_and_buttons_separation", 0);
+        box.AddThemeConstantOverride("buttons_vertical_separation", 0);
+        foreach (var side in new[] { "up", "down" })
+        {
+            foreach (var (suffix, color) in new[] { ("", BusinessFieldFill), ("_hovered", BusinessFieldFill.Lerp(DeskInk, .10f)),
+                ("_pressed", BusinessFieldFill.Lerp(DeskInk, .19f)), ("_disabled", BusinessFieldFill) })
+            {
+                var style = BusinessSurface(color, 0, 0, 0);
+                if (side == "up") style.CornerRadiusTopRight = 6;
+                else style.CornerRadiusBottomRight = 6;
+                box.AddThemeStyleboxOverride(side + "_background" + suffix, style);
+            }
+            foreach (var state in new[] { "", "_hover", "_pressed", "_disabled" })
+                box.AddThemeColorOverride(side + state + "_icon_modulate", DeskInk);
+        }
+    }
+
     private VBoxContainer BusinessPage(string zh, string en, BusinessSection section = BusinessSection.Software, string viewKey = null)
     {
         string key = $"{section}/{en}/{viewKey}";

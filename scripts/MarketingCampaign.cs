@@ -24,26 +24,31 @@ internal sealed record MarketingAction(string LabelKey, int Cost, int BaseHype, 
 
 public partial class GameDevManager
 {
-    private MarketingPopup _marketingPopup;
-
-    // Present only a currently actionable month, even after loading or waiting behind another panel.
-    // The general event queue never holds marketing callbacks.
     public override void _Process(double delta)
     {
-        if (GodotObject.IsInstanceValid(_marketingPopup) || Services.TeamManager == null) return;
+        if (Services.TeamManager == null) return;
         int month = _gm.GameMonth;
         foreach (var team in Services.TeamManager.Teams)
         {
-            var p = team.CurrentProject;
-            if (team.Task != TeamTask.DevelopGame || p?.Phase != DevPhase.Marketing || p.MarketingOfferedMonth == month) continue;
-            if (p.MarketingStartMonth < 0) UpdateMarketingTurn(p); // In-flight legacy save.
-            if (!MarketingDue(p, month) || !_gm.CanPresentMarketingPopup) continue;
-            p.MarketingOfferedMonth = month;
+            var project = team.CurrentProject;
+            if (team.Task != TeamTask.DevelopGame || project?.Phase != DevPhase.Marketing || project.MarketingOfferedMonth == month) continue;
+            if (project.MarketingStartMonth < 0) UpdateMarketingTurn(project);
+            if (!MarketingDue(project, month)) continue;
+            project.MarketingOfferedMonth = month;
             ModAPI.FireHooks(ModAPI.GameHook.BeforeMarketing);
-            if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMarketing) || !IsCurrentMarketingChoice(p, month)) return;
-            _marketingPopup = new MarketingPopup();
-            _marketingPopup.Open(_gm, this, p, month, _res);
-            return;
+            if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMarketing) || !IsCurrentMarketingChoice(project, month)) continue;
+
+            string title = Loc.TrF("dev.marketing_title", project.MarketingSprintMonths - project.MarketingSprintSpent);
+            string text = Loc.TrF("dev.marketing_status", project.Name, project.MarketingSprintSpent + 1,
+                project.MarketingSprintMonths, project.MarketingHype);
+            var choices = MarketingAction.Choices.Select(action => new GameManager.StudioEventOption(action.Label, () => {
+                if (TryApplyMarketing(project, month, action)) return true;
+                if (!action.Affordable(_res.Money)) _gm.ShowToast(Loc.Tr("ui.insufficient_funds"), action.Label, Theme.Warning);
+                return false;
+            }, () => action.Affordable(_res.Money))).ToArray();
+            _gm.QueueStudioEvent($"marketing:{team.GetHashCode()}:{month}",
+                () => month == _gm.GameMonth && MarketingDue(project, month) && Projects.Contains(project),
+                title, text, Theme.Accent, choices);
         }
     }
 

@@ -63,7 +63,7 @@ public partial class RoomManager : Node
         var nextTier = HouseData.NextTier(CurrentTier);
         var info = HouseData.Data[nextTier];
 
-        if (!_res.SpendMoney(info.MoveCost, "rent")) return false;
+        if (!_res.SpendMoney(info.MoveCost, "office_move")) return false;
 
         CurrentTier = nextTier;
         BuildHouse(CurrentTier);
@@ -81,7 +81,7 @@ public partial class RoomManager : Node
         ModAPI.FireHooks(ModAPI.GameHook.BeforeOfficeUpgrade);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeOfficeUpgrade)) return false;
         var info = BonusRoomData.Data[type];
-        if (!_res.SpendMoney(info.Cost, "rent")) return false;
+        if (!_res.SpendMoney(info.Cost, "office_room")) return false;
 
         PurchasedBonusRooms.Add(type);
         UpdateTotalRent();

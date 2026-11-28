@@ -10,11 +10,15 @@ public partial class GameManager
     {
         var mode = new OptionButton { Name = "ExchangeChartPeriod" };
         var range = new OptionButton { Name = "ExchangeChartRange" };
-        Theme.StyleOptionButton(mode); Theme.StyleOptionButton(range);
+        StyleBusinessPicker(mode); StyleBusinessPicker(range);
         mode.AddItem(BusinessText("日 K 线", "Daily candles"));
         mode.AddItem(BusinessText("小时 K 线", "Hourly candles"));
         mode.Select(_exchangeHourly ? 1 : 0);
-        var toolbar = new HBoxContainer(); page.AddChild(toolbar); toolbar.AddChild(mode); toolbar.AddChild(range);
+        var toolbar = new HFlowContainer();
+        toolbar.AddThemeConstantOverride("h_separation", 8);
+        page.AddChild(toolbar);
+        toolbar.AddChild(mode);
+        toolbar.AddChild(range);
         var plot = new Control
         {
             Name = "ExchangeCandles",

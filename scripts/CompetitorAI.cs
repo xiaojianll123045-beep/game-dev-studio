@@ -88,6 +88,69 @@ public partial class CompetitorAI : Node
         public string Detail;
         public Color Color;
     }
+    internal static string NewsDate(int month) => $"{2025 + month / 12}.{month % 12 + 1:D2}";
+
+    private static readonly System.Text.RegularExpressions.Regex LegacyReleaseDate = new(
+        @"(?<zh>预计 )(?<month>[0-9]+) 月发售$|(?<en>Est\. Month )(?<month>[0-9]+)$");
+
+    internal static string RepairLegacySniperName(string text, string studio)
+    {
+        if (text == null) return string.Empty;
+        return text.Replace("{0}狙击作{1}{3}", $"{studio}狙击作")
+            .Replace("{0} Sniper {1}{3}", $"{studio} Sniper");
+    }
+
+    private static string StripNewsIcon(string headline, string icon)
+    {
+        string text = (headline ?? string.Empty).TrimStart();
+        if (string.IsNullOrEmpty(icon)) return text;
+        while (text.StartsWith(icon, StringComparison.Ordinal)) text = text[icon.Length..].TrimStart(' ', '\uFE0F');
+        return text;
+    }
+
+    internal static string NewsHeadline(NewsItem item, bool includeIcon = true)
+    {
+        string text = StripNewsIcon(item.Headline, item.Emoji);
+        if (item.Emoji == "🎮")
+        {
+            foreach (var (separator, closing) in new[] { (" 发售《", "》"), (" Releases ", "") })
+            {
+                int split = text.IndexOf(separator, StringComparison.Ordinal);
+                if (split < 0 || !text.EndsWith(closing, StringComparison.Ordinal)) continue;
+                string studio = text[..split];
+                int titleStart = split + separator.Length;
+                string title = text[titleStart..(text.Length - closing.Length)];
+                text = text[..titleStart] + GameTitles.RepairLegacy(title, studio) + closing;
+                break;
+            }
+        }
+        return includeIcon && !string.IsNullOrEmpty(item.Emoji) ? $"{item.Emoji} {text}" : text;
+    }
+
+    internal static string NewsDetail(NewsItem item)
+    {
+        string text = item.Detail ?? string.Empty;
+        string headline = StripNewsIcon(item.Headline, item.Emoji);
+        bool chinese = headline.EndsWith(" 公布新游戏计划", StringComparison.Ordinal);
+        string suffix = chinese ? " 公布新游戏计划" : " Announces New Game";
+        if (!headline.EndsWith(suffix, StringComparison.Ordinal)) return text;
+        string studio = headline[..^suffix.Length];
+        text = RepairLegacySniperName(text, studio);
+        string opening = chinese ? "《" : "";
+        string closing = chinese ? "》" : "  ";
+        if (text.StartsWith(opening, StringComparison.Ordinal))
+        {
+            int end = text.IndexOf(closing, StringComparison.Ordinal);
+            if (end >= opening.Length)
+                text = opening + GameTitles.RepairLegacy(text[opening.Length..end], studio) + text[end..];
+        }
+        var match = LegacyReleaseDate.Match(text);
+        if (!match.Success || !int.TryParse(match.Groups["month"].Value, out int releaseMonth) || releaseMonth > 120000)
+            return text;
+        string date = NewsDate(releaseMonth);
+        return text[..match.Index] + (chinese ? $"预计 {date} 发售" : $"Est. release {date}");
+    }
+
     public List<NewsItem> NewsFeed { get; private set; } = new();
     public int MaxNews = 10000;
 
@@ -213,6 +276,7 @@ public partial class CompetitorAI : Node
         var rng = new RandomNumberGenerator();
         int count = rng.RandiRange(90, 115);
         var usedNames = new HashSet<string>();
+        var usedTitles = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < count; i++)
         {
             // 生成不重名公司（最多尝试100次）
@@ -248,11 +312,11 @@ public partial class CompetitorAI : Node
                 int releaseMonth = studio.FoundedMonth + rng.RandiRange(1, Mathf.Max(2, monthsAlive - 1));
                 var game = new AIStudio.AIGameRelease
                 {
-                    Name = Loc.TrF("compname.ai_game", studio.Name, Guid.NewGuid().ToString()[..3]),
                     ReleaseMonth = releaseMonth,
                     Genre = genres[rng.RandiRange(1, genres.Length - 1)],
                     Theme = themes[rng.RandiRange(1, themes.Length - 1)],
                 };
+                game.Name = GameTitles.Unique(game.Theme, usedTitles);
                 float baseScore = studio.Reputation * 0.5f + rng.RandiRange(15, 45);
                 game.Score = Mathf.Clamp(baseScore, 25, 92);
                 game.Sales = (int)(game.Score * 200 + game.Score * game.Score * 8 + rng.RandiRange(-500, 500));
@@ -378,7 +442,7 @@ public partial class CompetitorAI : Node
                 int scoreI = (int)info.game.Score;
                 string grade = scoreI >= 90 ? "🔥" : scoreI >= 75 ? "👍" : "👎";
                 PushNews("🎮", Loc.TrF("news.release_title", info.studio.Name, info.game.Name),
-                    $"{info.game.Genre.ToString()}×{info.game.Theme.ToString()}  " + Loc.TrF("news.release_detail", info.game.Score, grade, FormatSales(info.game.Sales)),
+                    $"{info.game.Genre.Name()}×{info.game.Theme.Name()}  " + Loc.TrF("news.release_detail", info.game.Score, grade, FormatSales(info.game.Sales)),
                     info.game.Score >= 80 ? new Color(0.3f, 0.8f, 0.4f) : new Color(0.8f, 0.8f, 0.3f));
 
                 // ── 玩家资助的工作室发布游戏 → 生态反馈 ──
@@ -404,6 +468,8 @@ public partial class CompetitorAI : Node
         AllocateStudioStrategies(rng);
         if (rng.RandiRange(0, 3) == 0)
         {
+            var usedTitles = Studios.SelectMany(studio => studio.Releases.Select(game => game.Name))
+                .Concat(UpcomingReleases.Select(release => release.game.Name)).ToHashSet(StringComparer.Ordinal);
             foreach (var studio in Studios)
             {
                 if (studio.IsAcquired) continue;
@@ -425,7 +491,6 @@ public partial class CompetitorAI : Node
                             game.Genre = playerTop.Value.Item1;
                             game.Theme = playerTop.Value.Item2;
                             devMonths = Math.Max(2, (int)(devMonths * 0.8f)); // -20%开发时间
-                            game.Name = Loc.TrF("comp.game_copycat", studio.Name, game.Genre.ToString(), game.Theme.ToString(), Guid.NewGuid().ToString()[..3]);
                         }
                         else goto default;
                         break;
@@ -436,10 +501,10 @@ public partial class CompetitorAI : Node
                         if (playerPlanning.HasValue && rng.RandiRange(0, 100) < 50)
                         {
                             game.Genre = playerPlanning.Value;
+                            game.Theme = (GameTheme)rng.RandiRange(0, Enum.GetValues<GameTheme>().Length - 1);
                             int playerTarget = GetPlayerTargetMonth();
                             // 至少需要 4 个月开发时间，不能草草赶工自杀
                             devMonths = Mathf.Clamp(playerTarget - _gameMonth - 1, 4, 18);
-                            game.Name = Loc.TrF("comp.game_sniper", studio.Name, game.Genre.ToString(), Guid.NewGuid().ToString()[..3]);
                         }
                         else goto default;
                         break;
@@ -449,7 +514,6 @@ public partial class CompetitorAI : Node
                         var (nicheG, nicheT) = GetNicheCombo(rng);
                         game.Genre = nicheG;
                         game.Theme = nicheT;
-                        game.Name = Loc.TrF("comp.game_niche", studio.Name, game.Genre.ToString(), game.Theme.ToString(), Guid.NewGuid().ToString()[..3]);
                         break;
 
                     default:
@@ -457,10 +521,10 @@ public partial class CompetitorAI : Node
                         var themes = Enum.GetValues<GameTheme>();
                         game.Genre = genres[rng.RandiRange(1, genres.Length - 1)];
                         game.Theme = themes[rng.RandiRange(1, themes.Length - 1)];
-                        game.Name = Loc.TrF("comp.game_hit", studio.Name, Guid.NewGuid().ToString()[..4]);
                         break;
                 }
 
+                game.Name = GameTitles.Unique(game.Theme, usedTitles);
                 game.ReleaseMonth = _gameMonth + devMonths;
 
                 float baseScore = studio.Reputation * 0.5f + rng.RandiRange(20, 40);
@@ -477,7 +541,7 @@ public partial class CompetitorAI : Node
 
                 UpcomingReleases.Add((studio, game, devMonths));
                 PushNews("🎮", Loc.TrF("news.announce_title", studio.Name),
-                    Loc.TrF("news.announce_detail", game.Name, game.Genre.ToString(), game.Theme.ToString(), game.ReleaseMonth),
+                    Loc.TrF("news.announce_detail", game.Name, game.Genre.Name(), game.Theme.Name(), NewsDate(_gm.GameMonth + devMonths)),
                     studio.Strategy == AIStrategy.Aggressive ? new Color(1f, 0.4f, 0.3f) :
                     studio.Strategy == AIStrategy.Copycat ? new Color(0.9f, 0.5f, 0.2f) :
                     new Color(0.4f, 0.7f, 1f));
@@ -797,7 +861,7 @@ public partial class CompetitorAI : Node
 
     public void PushNews(string emoji, string headline, string detail, Color color)
     {
-        NewsFeed.Insert(0, new NewsItem { Month = _gameMonth, Emoji = emoji, Headline = headline, Detail = detail, Color = color });
+        NewsFeed.Insert(0, new NewsItem { Month = _gm?.GameMonth ?? _gameMonth, Emoji = emoji, Headline = headline, Detail = detail, Color = color });
         while (NewsFeed.Count > MaxNews) NewsFeed.RemoveAt(NewsFeed.Count - 1);
     }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Godot;
 using System.Collections.Generic;
@@ -105,6 +105,9 @@ public partial class GameProject
     }
 
     // Only the live sprint panel has permission to finish a previously offered choice.
+    public bool SprintPlanningPending;
+    public bool LaunchBugEventTriggered;
+    public bool StreamerMemeDecisionPending;
     internal bool SprintPanelOpen { get; set; }
     public int BugCount { get; set; }             // BUG数量
 
@@ -890,7 +893,7 @@ public partial class GameDevManager : Node
         ModAPI.FireHooks(ModAPI.GameHook.BeforeProjectCreate);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeProjectCreate)) return null;
         if (fundMarketing && (!float.IsFinite(marketingBudget) || marketingBudget < 0 ||
-            marketingBudget > 0 && !_res.SpendMoney(marketingBudget, "marketing"))) return null;
+            marketingBudget > 0 && !_res.SpendMoney(marketingBudget, "project_marketing", name))) return null;
 
 
         float suggestedPrice = priceModel == PriceModel.Free ? 0 :
@@ -3241,10 +3244,5 @@ public partial class GameDevManager : Node
         return CountGenreThemeUses(genre, theme) == 0;
     }
 
-    private static string GeneratePublishedGameName(GameGenre g, GameTheme t)
-    {
-        string[] prefixes = { "幻", "星", "暗", "龙", "光", "影", "铁", "炎", "冰", "风", "虚空", "极限", "传说", "永恒", "深渊" };
-        string[] suffixes = { "之旅", "传奇", "战争", "传说", "纪元", "编年史", "觉醒", "起源", "回归", "远征", "征程", "之刃", "之心", "契约" };
-        return $"{prefixes[Random.Shared.Next(prefixes.Length)]}之{suffixes[Random.Shared.Next(suffixes.Length)]}";
-    }
+    private static string GeneratePublishedGameName(GameGenre genre, GameTheme theme) => GameTitles.Generate(theme);
 }

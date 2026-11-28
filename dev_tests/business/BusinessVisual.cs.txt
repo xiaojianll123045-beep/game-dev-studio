@@ -25,6 +25,135 @@ public partial class UiLifecycleSmoke : Node
         string path = Path.Combine(System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://visual-output.txt")), name+".png");
         Check(img != null && img.SavePng(path)==Error.Ok, "Screenshot failed: "+path);
     }
+    private static object RunOn(GameManager game, string method, params object[] args) =>
+        typeof(GameManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, args);
+
+    private async Task CheckSoftwareAlignment(GameManager game, string language)
+    {
+        var software = (SoftwareState)typeof(GameManager).GetField("_software", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+        var previous = software.Current;
+        var project = new SoftwareProject { Name = Loc.CurrentLang == 0 ? "潮汐手记" : "Tidal Notes", Progress = 100, Price = 36 };
+        software.Current = project;
+        RunOn(game, "ShowSoftwareLaunch", project);
+        var panel = Top(game);
+        foreach (Vector2 size in new Vector2[] { new(900, 580), new(460, 430) })
+        {
+            panel.Size = size;
+            await Frames(8);
+            var fields = panel.FindChildren("*", "HBoxContainer", true, false).OfType<HBoxContainer>()
+                .Where(row => row.IsVisibleInTree() && row.GetChildCount() == 2 && row.GetChild(0) is Label && row.GetChild(1) is OptionButton or SpinBox)
+                .Select(row => (Control)row.GetChild(1)).ToArray();
+            Check(fields.Length == 5, "Unexpected buyout controls");
+            var first = fields[0].GetGlobalRect();
+            foreach (var field in fields)
+            {
+                var rect = field.GetGlobalRect();
+                Check(Math.Abs(rect.Position.X - first.Position.X) <= 1 && Math.Abs(rect.End.X - first.End.X) <= 1 &&
+                      Math.Abs(rect.Size.Y - first.Size.Y) <= 1, "Software fields did not share column edges and height");
+                var input = field is SpinBox number ? (Control)number.GetLineEdit() : field;
+                Check(input.GetThemeStylebox("normal").GetMargin(Side.Left) == 10 && Math.Abs(input.GetGlobalRect().Position.X - first.Position.X) <= 1,
+                    "Software text was not inset or aligned");
+                if (field is SpinBox) Check(Math.Abs(rect.End.X - input.GetGlobalRect().End.X - 26) <= 1, "Step arrows did not use the shared right-hand inset");
+            }
+            await Capture((size.X > 500 ? "software-release_" : "software-release-compact_") + language);
+        }
+        software.Current = previous;
+        game.CloseAll();
+        await Frames();
+    }
+
+    private async Task CheckPolishedDesk(GameManager game, string language)
+    {
+        RunOn(game, "ShowExchangeDesk");
+        var exchange = Top(game);
+        await Frames();
+        var pickers = exchange.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().ToArray();
+        Check(pickers.Length >= 4 && pickers.All(picker => picker.GetThemeStylebox("normal").GetMargin(Side.Left) == 10),
+            "Exchange picker text touches the edge");
+        await Capture("exchange-fields_" + language);
+        game.CloseAll();
+        await Frames();
+
+        var titles = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        var random = new Random(7378);
+        for (int i = 0; i < 10000; i++)
+            titles.Add(GameTitles.Generate((GameTheme)(i % Enum.GetValues<GameTheme>().Length), random));
+        Check(titles.Count >= 9950, "Insufficient random title diversity");
+        GD.Print($"TITLE POOL {language}: {titles.Count}/10000 distinct. Sample: {string.Join(" / ", titles.Take(4))}");
+        var oldNews = new CompetitorAI.NewsItem { Emoji = "🎮", Headline = "🎮 🎮 潮工作室 公布新游戏计划",
+            Detail = "《潮工作室大作95de》  AVG×Comedy  预计 15 月发售" };
+        var oldRelease = new CompetitorAI.NewsItem { Emoji = "🎮", Headline = "🎮 🎮 潮工作室 发售《潮工作室大作95de》" };
+        string fixedTitle = GameTitles.RepairLegacy("潮工作室大作95de", "潮工作室");
+        Check(GameTitles.RepairLegacy("My custom title b45a", "潮工作室") == "My custom title b45a" &&
+            CompetitorAI.NewsHeadline(oldNews) == "🎮 潮工作室 公布新游戏计划" &&
+            CompetitorAI.NewsDetail(oldNews).Contains($"《{fixedTitle}》") &&
+            CompetitorAI.NewsHeadline(oldRelease).Contains($"《{fixedTitle}》"), "Legacy titles or duplicate icons were not repaired consistently");
+
+        var project = new GameProject { Name = fixedTitle, Phase = DevPhase.Developing, Genre = GameGenre.RPG, Theme = GameTheme.Romance };
+        var projectPopup = new GameDevPopup(game);
+        projectPopup.Show();
+        typeof(GameDevPopup).GetField("_currentProj", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(projectPopup, project);
+        typeof(GameDevPopup).GetMethod("RenderStep3_Status", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(projectPopup, null);
+        var window = Top(game);
+        window.Size = new(640, 470);
+        await Frames(8);
+        var modules = (HFlowContainer)window.FindChild("InspirationModules", true, false);
+        var expected = Loc.CurrentLang == 0 ? new[] { "玩法", "视觉", "音频", "文案", "稳定", "线上" }
+            : new[] { "Gameplay", "Visuals", "Audio", "Story", "Stability", "Online" };
+        Check(modules.GetChildren().OfType<Button>().Select(button => button.Text).SequenceEqual(expected), "Inspiration modules lost their full labels");
+        var page = window.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First();
+        page.EnsureControlVisible((Control)window.FindChild("ProjectResources", true, false));
+        await Capture("project-resources_" + language);
+        game.CloseAll();
+        await Frames();
+
+        string report = Loc.CurrentLang == 0
+            ? $"技术债务 0/100\n员工满意度 72/100\n资金 ¥338,500\n\n《{fixedTitle}》75%\n\n潮工作室发售《{fixedTitle}》(84分)"
+            : $"Technical debt 0/100\nStaff satisfaction 72/100\nCash ¥338,500\n\n{fixedTitle} · 75%\n\nTidal Studio released {fixedTitle} (84)";
+        string quarterTitle = Loc.TrF("inbox.quarter", 1, 2);
+        game.ShowPopup(quarterTitle, report, Theme.Info);
+        string feedbackTitle = Loc.CurrentLang == 0 ? "处理发售反馈" : "Review release feedback";
+        game.ShowChoicePopup(feedbackTitle, report,
+            Loc.CurrentLang == 0 ? "安排更新" : "Schedule an update", Loc.Tr("ui.close"), null, null, Theme.Info);
+        await Frames(16);
+        var dock = game.UiLayer.GetNode<Panel>("StudioDesk/StudioMessages");
+        var quarter = Find(dock, "·  " + quarterTitle);
+        Check(!game.UiLayer.HasNode("StudioEventDetail") && dock.GetGlobalRect().Encloses(quarter.GetGlobalRect()),
+            "Message appeared as a center dialog or overflowed the dock");
+        await Capture("messages_" + language);
+        Click(quarter);
+        await Frames(18);
+        var detail = game.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+        detail.Size = new(340, 245);
+        await Capture("message-detail_" + language);
+        Click(Find(detail, Loc.Tr("ui.got_it")));
+        await Frames();
+        Check(!game.UiLayer.HasNode("StudioEventDetail"), "Acknowledging a report did not close its detail");
+        Click(Find(dock, "◆  " + feedbackTitle));
+        await Frames(18);
+        detail = game.UiLayer.GetNode<DragPanel>("StudioEventDetail");
+        var feedbackScroll = detail.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+        var closeFeedback = Find(detail, Loc.Tr("ui.close"));
+        feedbackScroll.EnsureControlVisible(closeFeedback);
+        await Frames();
+        Click(closeFeedback);
+        await Frames();
+        Check(!game.UiLayer.HasNode("StudioEventDetail"), "Selecting an option did not close its detail");
+
+        game.ShowToast(Loc.TrF("inbox.quarter", 1, 2), report, Theme.Info);
+        await Frames(22);
+        var notice = game.UiLayer.GetNode<Panel>("StudioDesk/Notice");
+        var noticeBody = (ScrollContainer)notice.FindChild("NoticeBody", true, false);
+        Check(((StyleBoxFlat)notice.GetThemeStylebox("panel")).ShadowSize == 0 &&
+              !noticeBody.GetVScrollBar().Visible && noticeBody.GetChild<Label>(0).Text == report, "Short notice is clipped or has a shadow");
+        await Capture("quarter-notice_" + language);
+        Vector2 point = noticeBody.GetGlobalTransformWithCanvas() * (noticeBody.Size / 2);
+        GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point, ButtonIndex = MouseButton.Left, Pressed = true }, true);
+        GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point, ButtonIndex = MouseButton.Left, Pressed = false }, true);
+        await Frames();
+        Check(game.UiLayer.GetNodeOrNull<Panel>("StudioDesk/Notice") == null, "Click on notice body did not dismiss");
+    }
+
     public override async void _Ready()
     {
         try {
@@ -36,9 +165,10 @@ public partial class UiLifecycleSmoke : Node
             gm.Paused=true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.CloseAll(); await Frames();
-            gm.ResMgr.EarnMoney(50_000, "game_sales");
+            gm.ResMgr.EarnMoney(350_000, "game_sales");
             var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", BindingFlags.Instance | BindingFlags.NonPublic);
             Check((bool)buy.Invoke(gm, new object[] { "software" }), "Could not buy software pack");
+            Check((bool)buy.Invoke(gm, new object[] { "exchange" }), "Could not buy exchange pack");
             for (int lang = 0; lang < 2; lang++) {
                 Loc.SetLang(lang);
                 // Recreate the HUD the same way changing language in Settings does.
@@ -47,6 +177,14 @@ public partial class UiLifecycleSmoke : Node
                 typeof(GameManager).GetMethod("BuildHUD", BindingFlags.Instance|BindingFlags.NonPublic).Invoke(gm, null);
                 string suffix = lang == 0 ? "schinese" : "english";
                 await Capture("studio_"+suffix);
+                Click(Find(gm.UiLayer.GetNode<Control>("StudioDesk"), Loc.Tr("desk.nav_teams")));
+                var teamWindow = (DragPanel)Top(gm);
+                await Capture("team-management_"+suffix);
+                teamWindow.Size = teamWindow.MinimumWindowSize;
+                await Capture("team-management-compact_"+suffix);
+                gm.CloseAll(); await Frames();
+                await CheckSoftwareAlignment(gm, suffix);
+                await CheckPolishedDesk(gm, suffix);
                 Click(gm.UiLayer.GetNode<Button>("StudioDesk/BusinessHub")); await Frames();
                 var panel = Top(gm);
                 var grid = (GridContainer)panel.FindChild("Departments", true, false);

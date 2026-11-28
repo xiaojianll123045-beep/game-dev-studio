@@ -129,9 +129,9 @@ public partial class EncyclopediaManager : Node
         return idx >= 0 ? Loc.Tr(BranchNameKeys[idx]) : branchKey;
     }
 
-    public List<object> Search(string query)
+    internal List<(string type, string id, string name)> Search(string query)
     {
-        var results = new List<object>();
+        var results = new List<(string type, string id, string name)>();
         if (string.IsNullOrWhiteSpace(query)) return results;
         var data = GetData();
         if (data == null) return results;
@@ -140,17 +140,17 @@ public partial class EncyclopediaManager : Node
         foreach (var g in data.genre_guide)
         {
             if (g.id.Contains(query, comp) || g.name.Contains(query, comp))
-                results.Add(new { type = "genre", id = g.id, name = g.name });
+                results.Add(("genre", g.id, g.name));
         }
         foreach (var t in data.theme_guide)
         {
             if (t.id.Contains(query, comp) || t.name.Contains(query, comp))
-                results.Add(new { type = "theme", id = t.id, name = t.name });
+                results.Add(("theme", t.id, t.name));
         }
         foreach (var t in data.tech_tree)
         {
             if (t.id.Contains(query, comp) || t.name.Contains(query, comp))
-                results.Add(new { type = "tech", id = t.id, name = t.name });
+                results.Add(("tech", t.id, t.name));
         }
         // Search mechanics sections
         data.mechanics.DeserializeItems();
@@ -161,7 +161,7 @@ public partial class EncyclopediaManager : Node
             // Match category title
             if (catId.Contains(query, comp) || cat.title.Contains(query, comp))
             {
-                results.Add(new { type = "mechanics", id = catId, name = cat.title });
+                results.Add(("mechanics", catId, cat.title));
                 continue;
             }
             // Match section headings/content
@@ -169,7 +169,7 @@ public partial class EncyclopediaManager : Node
             {
                 if (sec.heading.Contains(query, comp) || sec.content.Contains(query, comp))
                 {
-                    results.Add(new { type = "mechanics", id = catId, name = $"{cat.title} > {sec.heading}" });
+                    results.Add(("mechanics", catId, $"{cat.title} > {sec.heading}"));
                     break;
                 }
             }

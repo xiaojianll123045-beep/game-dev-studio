@@ -59,24 +59,25 @@ public partial class LiveOpsSystem : Node
         public Dictionary<string, LiveOpsMetrics> Metrics { get; set; }
         public bool DdosResolved { get; set; }
         public string PendingDdosGame { get; set; }
+        public Dictionary<string, string> PendingCrises { get; set; }
     }
 
     private static readonly JsonSerializerOptions SaveOptions = new() { IncludeFields = true };
     private bool _ddosResolved;
     private string _pendingDdosGame;
-    private Panel _ddosPanel;
+    private Dictionary<string, string> _pendingCrises = new();
+    private static string EventKey(string gameName) => $"liveops:{gameName}";
 
     internal string SerializeState() => JsonSerializer.Serialize(new SaveState
     {
-        Metrics = GameMetrics, DdosResolved = _ddosResolved, PendingDdosGame = _pendingDdosGame
+        Metrics = GameMetrics, DdosResolved = _ddosResolved, PendingDdosGame = _pendingDdosGame, PendingCrises = _pendingCrises
     }, SaveOptions);
 
     internal void RestoreState(JsonElement save, bool legacyDdosSeen)
     {
-        if (IsInstanceValid(_ddosPanel)) _ddosPanel.QueueFree();
-        _ddosPanel = null;
         var state = save.TryGetProperty("liveOps", out var data) ? data.Deserialize<SaveState>(SaveOptions) : null;
         GameMetrics = state?.Metrics ?? new();
+        _pendingCrises = state?.PendingCrises ?? new();
         // Old builds never recorded monthly attacks. Grandfather existing release catalogues.
         _ddosResolved = state?.DdosResolved ?? (legacyDdosSeen || _devMgr.CompletedProjects.Count > 0);
         _pendingDdosGame = state?.PendingDdosGame;
@@ -94,16 +95,20 @@ public partial class LiveOpsSystem : Node
     internal void RecheckHosting()
     {
         if (_pendingDdosGame == null || IsHosted(_pendingDdosGame)) return;
-        if (IsInstanceValid(_ddosPanel)) _ddosPanel.QueueFree();
-        _ddosPanel = null;
+        _gm.RemoveStudioEvent(EventKey(_pendingDdosGame));
         _pendingDdosGame = null;
     }
 
     internal void RestorePendingChoice()
     {
         RecheckHosting();
-        if (_pendingDdosGame != null && !IsInstanceValid(_ddosPanel))
-            ShowCrisis(_pendingDdosGame, DdosEvent);
+        if (_pendingDdosGame != null) QueueCrisis(_pendingDdosGame, DdosEvent);
+        foreach (var pair in _pendingCrises.ToArray())
+        {
+            var crisis = CrisisPool.FirstOrDefault(evt => evt.TitleKey == pair.Value && evt.TitleKey != DdosEvent.TitleKey);
+            if (crisis.TitleKey != null && GameMetrics.ContainsKey(pair.Key)) QueueCrisis(pair.Key, crisis);
+            else _pendingCrises.Remove(pair.Key);
+        }
     }
 
     public Dictionary<string, LiveOpsMetrics> GameMetrics { get; private set; } = new();
@@ -153,12 +158,7 @@ public partial class LiveOpsSystem : Node
         }
     }
 
-    private void CheckCrises(string gameName)
-    {
-        if (!GameMetrics.ContainsKey(gameName)) return;
-        var m = GameMetrics[gameName];
-
-        var pool = new List<LiveOpsEvent>
+    private static readonly List<LiveOpsEvent> CrisisPool = new()
         {
             DdosEvent,
             new LiveOpsEvent
@@ -198,9 +198,15 @@ public partial class LiveOpsSystem : Node
             },
         };
 
-        foreach (var evt in pool)
+    private void CheckCrises(string gameName)
+    {
+        if (!GameMetrics.TryGetValue(gameName, out var m) || _pendingCrises.ContainsKey(gameName) || gameName == _pendingDdosGame) return;
+        var project = _devMgr.CompletedProjects.LastOrDefault(p => p.IsReleased && p.Name == gameName);
+        foreach (var evt in CrisisPool)
         {
             bool isDdos = evt.TitleKey == DdosEvent.TitleKey;
+            bool isBug = evt.TitleKey is "liveops.bug_exploit" or "liveops.streamer_crash";
+            if (isBug && (project == null || project.LaunchBugEventTriggered)) continue;
             if (isDdos && (_ddosResolved || _pendingDdosGame != null || !IsHosted(gameName))) continue;
             if (_rng.NextDouble() > evt.Probability) continue;
             if (evt.Condition == "dau>10000" && m.DAU < 10000) continue;
@@ -208,61 +214,34 @@ public partial class LiveOpsSystem : Node
             if (evt.Condition == "dau>2000" && m.DAU < 2000) continue;
 
             if (isDdos) _pendingDdosGame = gameName;
-            ShowCrisis(gameName, evt);
+            else _pendingCrises[gameName] = evt.TitleKey;
+            if (isBug) project.LaunchBugEventTriggered = true;
+            QueueCrisis(gameName, evt);
             break; // 每月只触发一个
         }
     }
 
-    private void ShowCrisis(string gameName, LiveOpsEvent evt)
+    private void QueueCrisis(string gameName, LiveOpsEvent evt)
     {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        var panel = new Panel { Position = new(vp.X * 0.2f, vp.Y * 0.25f), Size = new(vp.X * 0.6f, vp.Y * 0.5f) };
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.96f, 0.94f, 0.97f),
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.8f, 0.5f, 0.2f, 0.7f), CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
-            CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10 });
         bool isDdos = evt.TitleKey == DdosEvent.TitleKey;
-        if (isDdos) _ddosPanel = panel;
         var catalogue = GameMetrics;
-        _gm.UiLayer.AddChild(panel);
-
-        float y = 15;
-        var title = new Label { Text = $"📊 {Loc.Tr(evt.TitleKey)}", Position = new(20, y), Size = new(panel.Size.X - 40, 30) };
-        title.AddThemeFontSizeOverride("font_size", 18); title.AddThemeColorOverride("font_color", new Color(0.7f, 0.3f, 0.1f));
-        panel.AddChild(title); y += 40;
-
-        var desc = new Label { Text = isDdos ? Loc.TrF(evt.DescKey, gameName) : Loc.Tr(evt.DescKey), Position = new(20, y), Size = new(panel.Size.X - 40, 60),
-            AutowrapMode = TextServer.AutowrapMode.Word };
-        desc.AddThemeFontSizeOverride("font_size", 13); desc.AddThemeColorOverride("font_color", new Color(0.2f, 0.2f, 0.25f));
-        panel.AddChild(desc); y += 80;
-
-        foreach (var opt in evt.Options)
-        {
-            var btn = new Button { Text = Loc.Tr(opt.LabelKey), Position = new(20, y), Size = new(panel.Size.X - 40, 34) };
-            btn.AddThemeFontSizeOverride("font_size", 13);
-            var capturedOpt = opt;
-            btn.Pressed += () =>
+        bool Valid() => catalogue == GameMetrics && catalogue.ContainsKey(gameName) &&
+            (isDdos ? _pendingDdosGame == gameName && IsHosted(gameName) : _pendingCrises.GetValueOrDefault(gameName) == evt.TitleKey);
+        var choices = evt.Options.Select(option => new GameManager.StudioEventOption(Loc.Tr(option.LabelKey), () => {
+            if (!Valid()) return false;
+            if (option.MoneyCost > 0 && !_res.SpendMoney(option.MoneyCost, "liveops"))
             {
-                if (panel.IsQueuedForDeletion() || catalogue != GameMetrics) return;
-                if (isDdos) { RecheckHosting(); if (panel != _ddosPanel) return; }
-                if (capturedOpt.MoneyCost > 0 && !_res.SpendMoney(capturedOpt.MoneyCost, "liveops"))
-                {
-                    _gm.ShowToast("📊", Loc.Tr("ui.insufficient_funds"), Colors.OrangeRed);
-                    return;
-                }
-                panel.QueueFree();
-                if (isDdos)
-                {
-                    _ddosResolved = true;
-                    _pendingDdosGame = null;
-                    _ddosPanel = null;
-                }
-                capturedOpt.Effect?.Invoke(GameMetrics[gameName]);
-                if (capturedOpt.TrustCost > 0) _devMgr.PlayerTrust = Mathf.Max(0, _devMgr.PlayerTrust - capturedOpt.TrustCost);
-                _gm.ShowToast("📊", Loc.Tr(capturedOpt.ResultKey), new Color(0.4f, 0.7f, 0.4f));
-            };
-            panel.AddChild(btn);
-            y += 42;
-        }
+                _gm.ShowToast("📊", Loc.Tr("ui.insufficient_funds"), Colors.OrangeRed);
+                return false;
+            }
+            if (isDdos) { _ddosResolved = true; _pendingDdosGame = null; }
+            else _pendingCrises.Remove(gameName);
+            option.Effect?.Invoke(catalogue[gameName]);
+            _devMgr.PlayerTrust = Mathf.Max(0, _devMgr.PlayerTrust - option.TrustCost);
+            _gm.ShowToast("📊", Loc.Tr(option.ResultKey), new Color(0.4f, 0.7f, 0.4f));
+            return true;
+        })).ToArray();
+        string details = isDdos ? Loc.TrF(evt.DescKey, gameName) : $"{gameName}\n\n{Loc.Tr(evt.DescKey)}";
+        _gm.QueueStudioEvent(EventKey(gameName), Valid, Loc.Tr(evt.TitleKey), details, Theme.Warning, choices);
     }
 }

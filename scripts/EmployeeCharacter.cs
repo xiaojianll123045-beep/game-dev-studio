@@ -9,38 +9,27 @@ public partial class EmployeeCharacter : Node3D
 {
     public Employee Employee { get; set; }
 
+    private const float HeadRadius = .11f;
+    private readonly MeshInstance3D[] _eyes = new MeshInstance3D[2];
+    private readonly MeshInstance3D[] _mouthCorners = new MeshInstance3D[2];
+    private int? _mouthCurve;
+    private float _eyeHeight;
+    private float _blinkPeriod;
     private MeshInstance3D _handL;
     private MeshInstance3D _handR;
     private Vector3 _handBaseL, _handBaseR;
     private float _animPhase;
 
-    // 头顶贡献球
-    private MeshInstance3D _progBall;   // 蓝色程序球
-    private MeshInstance3D _artBall;    // 橙色美术球
-    private float _progBallTimer;       // 球显示计时器
-    private float _artBallTimer;
-    private Color _progColor = new(0.25f, 0.55f, 1.0f);
-    private Color _artColor = new(1.0f, 0.55f, 0.15f);
-
-    private static readonly Color[] ShirtColors = {
-        new(0.2f, 0.45f, 0.75f),  // 蓝
-        new(0.75f, 0.25f, 0.25f),  // 红
-        new(0.2f, 0.65f, 0.3f),   // 绿
-        new(0.7f, 0.5f, 0.15f),   // 橙
-        new(0.55f, 0.25f, 0.65f),  // 紫
-        new(0.15f, 0.55f, 0.6f),   // 青
-        new(0.7f, 0.65f, 0.15f),   // 黄
-        new(0.5f, 0.35f, 0.6f),    // 粉紫
-    };
-
     public void Build(Employee emp)
     {
         Employee = emp;
-        var shirt = ShirtColors[emp.Id % ShirtColors.Length];
+        var shirt = new Color("17191f");
+        var suspenders = new Color("f1ece2");
         var skin = new Color(1f, 0.85f, 0.7f);
-        var pants = new Color(0.15f, 0.15f, 0.25f);
+        var pants = new Color("c3bfc2");
         var shoes = new Color(0.1f, 0.08f, 0.08f);
-        var hair = new Color(0.1f, 0.08f, 0.06f);
+        var hair = new Color("282329");
+        var fringe = new Color("3d353a");
 
         // 坐姿坐标约定：
         // Y=0 = 椅面（世界 Y=0.38）
@@ -80,21 +69,29 @@ public partial class EmployeeCharacter : Node3D
         float torsoSX = 0.26f;
         float torsoSZ = 0.14f;
         AddBox(V3(0, torsoCY, 0), V3(torsoSX, torsoSY, torsoSZ), shirt);
+        AddBox(V3(0, .095f, .074f), V3(.186f, .102f, .025f), pants);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            AddBox(V3(side * .072f, .245f, .078f), V3(.033f, .219f, .017f), suspenders, -side * .07f);
+            AddBox(V3(side * .072f, .366f, 0), V3(.033f, .017f, .152f), suspenders);
+            AddBox(V3(side * .072f, .24f, -.078f), V3(.032f, .211f, .017f), suspenders, -side * .13f);
+            AddBox(V3(side * .071f, .134f, .091f), V3(.025f, .023f, .008f), new Color("8d878b"));
+        }
 
         // ═══════════ 头 ═══════════
-        float headR = 0.11f;
-        float headCY = torsoCY + torsoSY / 2 + headR - 0.01f;  // 0.21 + 0.16 + 0.11 - 0.01 = 0.47
-        AddSphere(V3(0, headCY, 0.01f), headR, skin);
+        float headCY = torsoCY + torsoSY / 2 + HeadRadius - .01f;
+        var headCenter = V3(0, headCY, .01f);
+        AddSphere(headCenter, HeadRadius, skin);
+        BuildFace(headCenter);
 
-        // 眼睛 (在头的前表面 Z+)
-        float eyeY = headCY + 0.02f;
-        float eyeZ = headR - 0.01f;
-        AddBox(V3(-0.035f, eyeY, eyeZ), V3(0.022f, 0.022f, 0.015f), Colors.Black);
-        AddBox(V3(0.035f, eyeY, eyeZ), V3(0.022f, 0.022f, 0.015f), Colors.Black);
-
-        // 头发
-        float hairCY = headCY + headR - 0.01f;
-        AddBox(V3(0, hairCY, -0.02f), V3(0.22f, 0.05f, 0.14f), hair);
+        // 中分的两束刘海向外落下，正中留出发缝。
+        AddBox(V3(0, headCY + .042f, -.050f), V3(.184f, .135f, .116f), hair);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            AddBox(V3(side * .055f, headCY + .097f, .022f), V3(.095f, .049f, .153f), hair, -side * .20f);
+            AddBox(V3(side * .053f, headCY + .075f, .094f), V3(.094f, .042f, .045f), fringe, -side * .55f);
+            AddBox(V3(side * .090f, headCY + .026f, .047f), V3(.031f, .072f, .078f), hair, -side * .10f);
+        }
 
         // ═══════════ 上臂 — 肩→肘，紧贴躯干侧面 ═══════════
         // 肩: (±0.17, 0.35, 0.05)  肘: (±0.17, 0.22, 0.05)
@@ -129,20 +126,10 @@ public partial class EmployeeCharacter : Node3D
         _handR = AddSphereRet(V3(uaCX - 0.01f, handY, handZ), 0.035f, skin);
         _handBaseL = _handL.Position;
         _handBaseR = _handR.Position;
-        _animPhase = Employee == null ? 0f : (float)(Employee.Id * 1.7);
-
-        // 创始人标识
-        if (emp.IsCaptain && emp.GetHighestLevel() >= 5)
-        {
-            AddBox(V3(0.11f, headCY + 0.06f, 0.06f), V3(0.03f, 0.03f, 0.03f), new Color(1f, 0.85f, 0.2f));
-        }
-
-        // 头顶贡献球（程序蓝/美术橙）
-        float ballY = headCY + headR + 0.06f;
-        _progBall = AddSphereRet(V3(-0.07f, ballY, 0.01f), 0.04f, _progColor);
-        _artBall = AddSphereRet(V3(0.07f, ballY, 0.01f), 0.04f, _artColor);
-        _progBall.Visible = false;
-        _artBall.Visible = false;
+        int employeeId = Employee?.Id ?? 0;
+        _animPhase = employeeId * 1.7f;
+        _blinkPeriod = 3.7f + (uint)employeeId % 7 * .31f;
+        UpdateFace(_animPhase);
 
         // ── 可点击区域：包围盒覆盖整个小人 ──
         var area = new Area3D();
@@ -178,54 +165,75 @@ public partial class EmployeeCharacter : Node3D
             float dr = Mathf.Sin(t * 6.0f + Mathf.Pi) * 0.012f;
             _handL.Position = _handBaseL + new Vector3(0, dl, 0);
             _handR.Position = _handBaseR + new Vector3(0, dr, 0);
-
-            float dt = (float)delta;
-            float ballBaseY = 0.60f;
-
-            if (Employee?.LastProgContrib > 0.01f)
-                _progBallTimer = 2.5f;
-            _progBallTimer -= dt;
-            if (_progBallTimer > 0 && Employee != null)
-            {
-                float fade = Mathf.Min(1f, _progBallTimer / 0.5f);
-                float scale = Mathf.Clamp(Employee.LastProgContrib * 0.03f, 0.03f, 0.10f);
-                float bob = Mathf.Sin(t * 4f) * 0.015f;
-                _progBall.Visible = true;
-                _progBall.Scale = Vector3.One * scale * fade;
-                _progBall.Position = new Vector3(-0.07f, ballBaseY + bob, 0.01f);
-            }
-            else
-            {
-                _progBall.Visible = false;
-            }
-
-            if (Employee?.LastArtContrib > 0.01f)
-                _artBallTimer = 2.5f;
-            _artBallTimer -= dt;
-            if (_artBallTimer > 0 && Employee != null)
-            {
-                float fade = Mathf.Min(1f, _artBallTimer / 0.5f);
-                float scale = Mathf.Clamp(Employee.LastArtContrib * 0.03f, 0.03f, 0.10f);
-                float bob = Mathf.Sin(t * 4f + Mathf.Pi) * 0.015f;
-                _artBall.Visible = true;
-                _artBall.Scale = Vector3.One * scale * fade;
-                _artBall.Position = new Vector3(0.07f, ballBaseY + bob, 0.01f);
-            }
-            else
-            {
-                _artBall.Visible = false;
-            }
+            UpdateFace(t);
         });
     }
 
-    private void AddBox(Vector3 pos, Vector3 size, Color color)
+    private void BuildFace(Vector3 headCenter)
+    {
+        var face = new Node3D { Name = "Face", Position = headCenter };
+        AddChild(face);
+        var eyeInk = new Color("302128");
+        var mouthInk = new Color("703b40");
+        for (int i = 0; i < _eyes.Length; i++)
+        {
+            float side = i == 0 ? -1f : 1f;
+            _eyes[i] = AddBox(Vector3.Zero, V3(.025f, .030f, .012f), eyeInk, parent: face);
+            _eyes[i].Name = i == 0 ? "LeftEye" : "RightEye";
+            PlaceFacePart(_eyes[i], side * .039f, .009f, 0);
+            _mouthCorners[i] = AddBox(Vector3.Zero, V3(.016f, .009f, .012f), mouthInk, parent: face);
+            _mouthCorners[i].Name = i == 0 ? "LeftMouthCorner" : "RightMouthCorner";
+        }
+        var mouth = AddBox(Vector3.Zero, V3(.028f, .009f, .012f), mouthInk, parent: face);
+        mouth.Name = "MouthCenter";
+        PlaceFacePart(mouth, 0, -.040f, 0);
+        _mouthCurve = null;
+        _eyeHeight = 0f;
+    }
+
+    private static void PlaceFacePart(MeshInstance3D part, float x, float y, float roll)
+    {
+        // The back half of each mesh sits inside the sphere and the front follows its surface.
+        float z = Mathf.Sqrt(HeadRadius * HeadRadius - x * x - y * y);
+        var surface = new Vector3(x, y, z);
+        part.Transform = new Transform3D(Basis.LookingAt(surface.Normalized(), Vector3.Up, true) *
+            new Basis(Vector3.Back, roll), surface);
+    }
+
+    private void UpdateFace(float time)
+    {
+        bool tired = Employee?.Fatigue >= 75;
+        bool unhappy = Employee?.Satisfaction < 30;
+        bool happy = Employee?.Satisfaction >= 80;
+        int curve = tired || unhappy ? -1 : happy ? 1 : 0;
+        if (_mouthCurve != curve)
+        {
+            for (int i = 0; i < _mouthCorners.Length; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                PlaceFacePart(_mouthCorners[i], side * .018f, -.040f + curve * .0045f, side * curve * .42f);
+            }
+            _mouthCurve = curve;
+        }
+
+        const float halfBlink = .075f;
+        float blink = Mathf.Clamp(Mathf.Abs(Mathf.PosMod(time, _blinkPeriod) - halfBlink) / halfBlink, .16f, 1f);
+        float height = blink * (tired ? .53f : 1f);
+        if (_eyeHeight == height) return;
+        foreach (var eye in _eyes) eye.Scale = new Vector3(1f, height, 1f);
+        _eyeHeight = height;
+    }
+
+    private MeshInstance3D AddBox(Vector3 pos, Vector3 size, Color color, float roll = 0f, Node3D parent = null)
     {
         var mi = new MeshInstance3D();
         mi.Mesh = new BoxMesh();
         ((BoxMesh)mi.Mesh).Size = size;
         mi.Position = pos;
+        mi.Rotation = V3(0, 0, roll);
         mi.MaterialOverride = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.6f };
-        AddChild(mi);
+        (parent ?? this).AddChild(mi);
+        return mi;
     }
 
     private void AddSphere(Vector3 pos, float radius, Color color)

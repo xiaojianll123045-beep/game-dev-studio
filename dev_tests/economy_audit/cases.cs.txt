@@ -95,6 +95,7 @@ public class CompetitorAI {
 }
 public class LoanSystem { public float Principal; public int RemainingMonths; }
 public class GameManager : Node {
+    internal int BusinessDay => GameMonth * BusinessDaysPerMonth + 1;
     public LoanSystem Loan = new();
     public int GameMonth; public List<GameEngine> Engines = new();
     public ResourceManager _res = new(); public ServerManager _serverMgr = new(); public GameDevManager _devMgr = new(); public FanManager Fans = new();

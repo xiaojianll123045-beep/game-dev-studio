@@ -37,14 +37,23 @@ public partial class GameManager
     private void XAct(Func<ExchangeText> action) { _exchangeNotice = action(); ShowExchangeDesk(); }
     private static OptionButton XSelect(VBoxContainer page, IEnumerable<string> choices, int selected, Action<int> choose)
     {
-        var box = new OptionButton(); Theme.StyleOptionButton(box);
+        var box = new OptionButton { FitToLongestItem = false, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        StyleBusinessPicker(box);
         foreach (string item in choices) box.AddItem(item);
-        box.Select(selected); box.ItemSelected += index => choose((int)index); page.AddChild(box); return box;
+        box.Select(selected);
+        if (box.Selected >= 0) box.TooltipText = box.GetItemText(box.Selected);
+        box.ItemSelected += index => choose((int)index);
+        page.AddChild(box);
+        return box;
     }
     private static LineEdit XInput(VBoxContainer page, string zh, string en, string text, Action<string> changed)
     {
         BusinessLabel(page, zh, en);
-        var input = new LineEdit { Text = text, MaxLength = 15 }; input.TextChanged += changed.Invoke; page.AddChild(input); return input;
+        var input = new LineEdit { Text = text, MaxLength = 15 };
+        StyleBusinessInput(input);
+        input.TextChanged += changed.Invoke;
+        page.AddChild(input);
+        return input;
     }
     private void XLives(VBoxContainer page, Func<string> content)
     {

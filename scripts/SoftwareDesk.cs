@@ -21,26 +21,35 @@ public partial class GameManager
     }
     private static HBoxContainer SoftwareRow(VBoxContainer page,string zh,string en)
     {
-        var row = new HBoxContainer();
+        var row = new HBoxContainer { Name = "SoftwareField" };
+        row.AddThemeConstantOverride("separation", 12);
         page.AddChild(row);
         var caption = new Label { Text=BusinessText(zh,en), SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,
-            AutowrapMode=TextServer.AutowrapMode.WordSmart };
-        caption.AddThemeColorOverride("font_color",DeskInk);
+            AutowrapMode=TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
+        Theme.ApplyLabel(caption, 14, DeskInk);
         row.AddChild(caption);
         return row;
     }
     private static OptionButton SoftwarePick(VBoxContainer page,string zh,string en,(string zh,string en)[] options,int selected,Action<int> change)
     {
-        var pick = new OptionButton {SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
+        var pick = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, FitToLongestItem = false,
+            ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        StyleBusinessPicker(pick);
         SoftwareRow(page,zh,en).AddChild(pick);
         foreach (var text in options) pick.AddItem(SoftwareName(text));
         pick.Select(selected);
-        pick.ItemSelected += index => change((int)index);
+        pick.TooltipText = pick.GetItemText(selected);
+        pick.ItemSelected += index =>
+        {
+            pick.TooltipText = pick.GetItemText((int)index);
+            change((int)index);
+        };
         return pick;
     }
     private static SpinBox SoftwareNumber(VBoxContainer page,string zh,string en,int min,int max,int value,Action<int> change)
     {
         var box = new SpinBox {MinValue=min,MaxValue=max,Step=1,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
+        StyleBusinessNumber(box);
         SoftwareRow(page,zh,en).AddChild(box);
         box.ValueChanged += n => change((int)n);
         return box;
@@ -76,6 +85,7 @@ public partial class GameManager
         p.Year = SoftwareYear;
         Action refresh = () => {};
         var title = new LineEdit {Text=p.Name,MaxLength=64,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
+        StyleBusinessInput(title);
         SoftwareRow(page,"产品名称","Product name").AddChild(title);
         title.TextChanged += text => { p.Name=text; refresh(); };
         SoftwarePick(page,"软件种类","Category",SoftwareGenres,p.Genre,i => {p.Genre=i; refresh();});

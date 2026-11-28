@@ -45,7 +45,7 @@ public class GameDevPopup
     private MarketingStrategy _selectedMkt = MarketingStrategy.Normal;
     private float _selectedMonths = 12f;
     private bool _onlineServices;
-    private float _selectedBudget = 50000f;
+    private float _selectedBudget;
     private float _selectedScale = 0.5f;            // 规模 0~1
     private string _projectName;
     private HBoxContainer _planFooter;
@@ -72,7 +72,7 @@ public class GameDevPopup
         _debtMgr = gm.GetNode<TechDebtManager>("TechDebtManager");
     }
 
-    public void Close() { if (_panel != null && GodotObject.IsInstanceValid(_panel)) { _panel.QueueFree(); _panel = null; } }
+    public void Close() { if (_panel != null && GodotObject.IsInstanceValid(_panel)) { _panel.Hide(); _panel.QueueFree(); } }
 
     /// <summary>直接从外部打开指定项目的开发状态页（不经过创建立项流程）</summary>
     public void ShowProjectStatus(GameProject proj)
@@ -86,36 +86,11 @@ public class GameDevPopup
 
     public void Show()
     {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float margin = S(40);
-
-        _panel = new Panel
-        {
-            Position = new(margin, margin),
-            Size = new(vp.X - margin * 2, vp.Y - margin * 2),
-        };
-        Theme.ApplyPanel(_panel, new Color(0.97f, 0.96f, 0.94f, 0.98f), new Color(0.2f, 0.4f, 0.8f, 0.5f), 10, 2, 4);
-
-        var title = new Label { Text = Loc.Tr("devpop.title"), Position = new(S(20), S(12)), Size = new(_panel.Size.X - S(80), S(30)) };
-        title.AddThemeFontSizeOverride("font_size", 22);
-        title.AddThemeColorOverride("font_color", Theme.AccentDark);
-        _panel.AddChild(title);
-
-        var closeBtn = new Button { Text = "✕", Position = new(_panel.Size.X - S(50), S(8)), Size = new(S(35), S(30)), Flat = true };
-        closeBtn.AddThemeFontSizeOverride("font_size", 18);
-        closeBtn.AddThemeColorOverride("font_color", Theme.Danger);
-        closeBtn.AddThemeColorOverride("font_hover_color", Theme.TextMuted);
-        closeBtn.AddThemeColorOverride("font_pressed_color", Theme.TextPrimary);
-        closeBtn.Pressed += () => _gm.CloseAll();
-        _panel.AddChild(closeBtn);
-
-        _scroll = new ScrollContainer { Position = new(S(20), S(50)), Size = new(_panel.Size.X - S(40), _panel.Size.Y - S(60)) };
-        _scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        _panel = _gm.MakeWorkspaceWindow(Loc.Tr("devpop.title"), new(880, 570), new(600, 360));
+        _scroll = _gm.AddScroll(_panel);
+        _scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Auto;
         _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _scroll.AddChild(_content);
-        _panel.AddChild(_scroll);
-
-        _gm.PushPanel(_panel);
     }
 
     private void ClearContent()
@@ -124,7 +99,7 @@ public class GameDevPopup
         {
             _planFooter.QueueFree();
             _planFooter = null;
-            _scroll.Size = new(_scroll.Size.X, _panel.Size.Y - S(60));
+            _scroll.OffsetBottom = -S(12);
         }
         foreach (var c in _content.GetChildren()) { _content.RemoveChild(c); c.QueueFree(); }
         _scroll.ScrollVertical = 0;
@@ -158,7 +133,7 @@ public class GameDevPopup
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
 
         _content.AddChild(MakeLabel(Loc.Tr("dev.select_genre"), 13, Theme.TextSecondary));
-        var grid = new GridContainer { Columns = 5 };
+        var grid = new HFlowContainer();
         var unlockedGenres = GetUnlockedGenres();
 
         foreach (var genre in unlockedGenres)
@@ -174,7 +149,7 @@ public class GameDevPopup
 
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
         _content.AddChild(MakeLabel(Loc.Tr("dev.select_theme"), 13, Theme.TextSecondary));
-        var grid2 = new GridContainer { Columns = 5 };
+        var grid2 = new HFlowContainer();
         var unlockedThemes = GetUnlockedThemes();
 
         foreach (var theme in unlockedThemes)
@@ -321,10 +296,8 @@ public class GameDevPopup
         string themeName = _selectedTheme.Value.Name();
         if (_defaultNameTheme != themeName || _defaultName == null || _devMgr.Projects.Any(p => p.Name == _defaultName))
         {
-            string stem = PlaytestText.Get("plan.default", themeName);
-            _defaultName = stem;
-            int suffix = 2;
-            while (_devMgr.Projects.Any(p => p.Name == _defaultName)) _defaultName = $"{stem} {suffix++}";
+            var usedNames = _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal);
+            _defaultName = GameTitles.Unique(_selectedTheme.Value, usedNames);
             _defaultNameTheme = themeName;
         }
         var nameRow = new HBoxContainer();
@@ -346,10 +319,14 @@ public class GameDevPopup
         StyleInput(nameInput);
         _content.AddChild(nameRow);
 
-        BoxContainer columns = _scroll.Size.X >= S(760) ? new HBoxContainer() : new VBoxContainer();
-        columns.Name = "PlanningColumns";
+        var columns = new BoxContainer { Name = "PlanningColumns", Vertical = _scroll.Size.X < S(760) };
         columns.AddThemeConstantOverride("separation", (int)S(14));
         _content.AddChild(columns);
+        // Keep the form controls and typed values in place when switching between one and two columns.
+        var scroll = _scroll;
+        void Reflow() { if (!columns.IsQueuedForDeletion()) columns.Vertical = scroll.Size.X < S(760); }
+        scroll.Resized += Reflow;
+        columns.TreeExiting += () => { if (GodotObject.IsInstanceValid(scroll)) scroll.Resized -= Reflow; };
         VBoxContainer Card(string title)
         {
             var card = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
@@ -603,9 +580,9 @@ public class GameDevPopup
             business.AddChild(row);
         }
 
-        var btnRow = new HBoxContainer { Position = new(S(20), _panel.Size.Y - S(56)), Size = new(_scroll.Size.X, S(40)) };
+        var btnRow = new HBoxContainer();
         _planFooter = btnRow;
-        _scroll.Size = new(_scroll.Size.X, _panel.Size.Y - S(118));
+        _scroll.OffsetBottom = -S(66);
         var backBtn = MakeBtn(Loc.Tr("dev.back"), 100, 36);
         backBtn.Pressed += () => { RenderStep0_SelectProject(); };
         btnRow.AddChild(backBtn);
@@ -613,6 +590,7 @@ public class GameDevPopup
         var createBtn = MakeBtn(Loc.Tr("dev.create_assign"), 180, 36);
         Theme.ApplyPrimaryButton(createBtn);
         var budgetNote = MakeLabel("", 13, Theme.TextPrimary, HorizontalAlignment.Center);
+        budgetNote.Name = "ProjectUpfrontCost";
         budgetNote.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         budgetNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         btnRow.AddChild(budgetNote);
@@ -625,6 +603,7 @@ public class GameDevPopup
             createBtn.Disabled = submitting || !affordable;
             budgetNote.Text = !valid ? PlaytestText.Get("plan.invalid") : !affordable
                 ? PlaytestText.Get("plan.broke", budget, budget - _res.Money)
+                                : budget == 0 ? PlaytestText.Get("plan.free", _res.Money)
                 : PlaytestText.Get("plan.spend", budget, _res.Money - budget);
             budgetNote.AddThemeColorOverride("font_color", affordable ? Theme.TextPrimary : Theme.Danger);
         }
@@ -661,6 +640,7 @@ public class GameDevPopup
                     _debtMgr.ApplyCodeReuse(proj);
                 }
                 _onlineServices = false;
+                _selectedBudget = 0;
                 _currentProj = proj;
                 RenderStep2_AssignTeam();
             }
@@ -669,6 +649,9 @@ public class GameDevPopup
         createBtn.AddThemeColorOverride("font_disabled_color", Theme.TextSecondary);
         btnRow.AddChild(createBtn);
         _panel.AddChild(btnRow);
+        btnRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
+        btnRow.OffsetLeft = S(20); btnRow.OffsetRight = -S(20);
+        btnRow.OffsetTop = -S(57); btnRow.OffsetBottom = -S(15);
     }
 
     // ===== Step 2: 分配团队 =====
@@ -713,7 +696,7 @@ public class GameDevPopup
         }
 
         var backBtn = MakeBtn(Loc.Tr("dev.back"), 100, 36);
-        backBtn.Pressed += () => { _gm.CloseAll(); _gm.RefreshHUD(); };
+        backBtn.Pressed += () => { Close(); _gm.RefreshHUD(); };
         _content.AddChild(backBtn);
     }
 
@@ -762,7 +745,7 @@ public class GameDevPopup
         }
 
         var backBtn = MakeBtn(Loc.Tr("dev.back"), 100, 36);
-        backBtn.Pressed += () => { _gm.CloseAll(); _gm.RefreshHUD(); };
+        backBtn.Pressed += () => { Close(); _gm.RefreshHUD(); };
         _content.AddChild(backBtn);
     }
 
@@ -787,7 +770,7 @@ public class GameDevPopup
             _content.AddChild(MakeLabel(Loc.Tr("dev.no_active"), 14, Theme.TextSecondary));
 
         var closeBtn = MakeBtn(Loc.Tr("dev.close"), 100, 36);
-        closeBtn.Pressed += () => _gm.CloseAll();
+        closeBtn.Pressed += () => Close();
         _content.AddChild(closeBtn);
     }
 
@@ -839,12 +822,12 @@ public class GameDevPopup
 
         // ══ 3. 六大模块进度 ══
         _content.AddChild(MakeLabel("══ " + Loc.Tr("dev.quad_content") + " ══", 13, c));
-        AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore, SkillType.Program);
-        AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual, SkillType.Art);
-        AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio, SkillType.Audio);
-        AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory, SkillType.Program);
-        AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability, SkillType.Program);
-        AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline, SkillType.Network);
+        AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore);
+        AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual);
+        AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio);
+        AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory);
+        AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability);
+        AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline);
         float estRaw = proj.GraphicsScore * 0.2f + proj.GameplayScore * 0.3f + proj.AudioScore * 0.1f + proj.StoryScore * 0.15f + proj.NetworkScore * 0.1f + proj.StabilityScore * 0.15f;
         float est = estRaw * (0.9f + proj.Scale * 0.2f) - proj.BugCount * 0.3f;
         string estGrade = est >= 85 ? "A" : est >= 70 ? "B" : est >= 50 ? "C" : "D";
@@ -960,30 +943,44 @@ public class GameDevPopup
             _ => proj.Phase.Name()
         };
         string monet = proj.PriceModel == PriceModel.Free ? Loc.TrF("dev.free_ad", proj.AdIntensity * 100) : Loc.TrF("dev.buy_price", proj.SuggestedPrice);
-        _content.AddChild(MakeLabel($"{proj.Name} {proj.Genre.Name()} × {proj.Theme.Name()} {Loc.Tr("dev.scale")}{proj.Scale * 100:F0}% {monet}", 13, Theme.TextPrimary));
+        var projectSummary = MakeLabel($"{proj.Name} · {proj.Genre.Name()} × {proj.Theme.Name()} {Loc.Tr("dev.scale")}{proj.Scale * 100:F0}% {monet}", 13, Theme.TextPrimary);
+        projectSummary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _content.AddChild(projectSummary);
         _content.AddChild(MakeLabel(phase, 12, new Color(0.15f, 0.45f, 0.15f)));
 
         RenderPlaytestAndRelease(proj);
 
         if (proj.Phase == DevPhase.Developing)
         {
-                float quadW = (_panel.Size.X - S(50)) / 2;
-                float quadH = S(170);
+                var topRow = new BoxContainer { Name = "ProjectMetrics" };
+                var botRow = new BoxContainer { Name = "ProjectOperations" };
+                foreach (var row in new[] { topRow, botRow }) row.AddThemeConstantOverride("separation", (int)S(8));
+                var scroll = _scroll;
+                void FitDashboard() => topRow.Vertical = botRow.Vertical = scroll.Size.X < S(700);
+                scroll.Resized += FitDashboard;
+                topRow.TreeExiting += () => { if (GodotObject.IsInstanceValid(scroll)) scroll.Resized -= FitDashboard; };
+                FitDashboard();
 
-                var topRow = new HBoxContainer();
-                topRow.AddThemeConstantOverride("separation", (int)S(8));
+                PanelContainer DashboardCard(Color fill, Color border, string name = "DashboardCard")
+                {
+                    var card = new PanelContainer { Name = name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+                    var surface = Theme.Panel(fill, border, 6, 1);
+                    surface.ContentMarginLeft = surface.ContentMarginRight = S(10);
+                    surface.ContentMarginTop = surface.ContentMarginBottom = S(8);
+                    card.AddThemeStyleboxOverride("panel", surface);
+                    return card;
+                }
 
                 // ── 左上：内容象限 ──
-                var qContent = new Panel { CustomMinimumSize = new(quadW, quadH) };
-                qContent.AddThemeStyleboxOverride("panel", Theme.Panel(Theme.InfoBg, new Color(0.3f, 0.5f, 0.8f, 0.3f), 4, 1));
-                var vQ1 = new VBoxContainer { Position = new(S(6), S(4)) };
+                var qContent = DashboardCard(Theme.InfoBg, new Color(0.3f, 0.5f, 0.8f, 0.3f));
+                var vQ1 = new VBoxContainer();
                 vQ1.AddChild(MakeLabel("\U0001F9E9 " + Loc.Tr("dev.quad_content"), 11, Theme.AccentDark));
-                AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore, SkillType.Program);
-                AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual, SkillType.Art);
-                AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio, SkillType.Audio);
-                AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory, SkillType.Program);
-                AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability, SkillType.Program);
-                AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline, SkillType.Network);
+                AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore, vQ1);
+                AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual, vQ1);
+                AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio, vQ1);
+                AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory, vQ1);
+                AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability, vQ1);
+                AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline, vQ1);
                 float estRaw = proj.GraphicsScore * 0.2f + proj.GameplayScore * 0.3f + proj.AudioScore * 0.1f + proj.StoryScore * 0.15f + proj.NetworkScore * 0.1f + proj.StabilityScore * 0.15f;
                 float est = estRaw * (0.9f + proj.Scale * 0.2f) - proj.BugCount * 0.3f;
                 string estGrade = est >= 85 ? "A" : est >= 70 ? "B" : est >= 50 ? "C" : "D";
@@ -992,27 +989,19 @@ public class GameDevPopup
                 topRow.AddChild(qContent);
 
                 // ── 右上：技术象限 ──
-                var qTech = new Panel { CustomMinimumSize = new(quadW, quadH) };
-                qTech.AddThemeStyleboxOverride("panel", Theme.Panel(new Color(0.98f, 0.94f, 0.92f, 0.9f), new Color(0.8f, 0.3f, 0.2f, 0.35f), 4, 1));
-                var vQ2 = new VBoxContainer { Position = new(S(6), S(4)) };
+                var qTech = DashboardCard(new Color("faefea"), new Color(0.8f, 0.3f, 0.2f, 0.35f));
+                var vQ2 = new VBoxContainer();
                 bool memDanger = proj.MemoryOverLimit, fpsDanger = proj.FpsBelowTarget;
                 Color techTitleColor = (memDanger || fpsDanger) ? new Color(0.85f, 0.15f, 0.1f) : new Color(0.55f, 0.25f, 0.15f);
                 vQ2.AddChild(MakeLabel("\u2699\uFE0F " + Loc.Tr("dev.quad_tech"), 11, techTitleColor));
                 float memPct = proj.PlatformMemoryLimit > 0 ? Mathf.Clamp(proj.MemoryUsage / proj.PlatformMemoryLimit, 0, 1.5f) : 0;
                 Color memColor = memPct > 1f ? new Color(0.9f, 0.1f, 0.1f) : memPct > 0.8f ? new Color(0.9f, 0.6f, 0.1f) : new Color(0.2f, 0.7f, 0.3f);
                 vQ2.AddChild(MakeLabel(Loc.TrF("dev.mem_gauge", proj.MemoryUsage, proj.PlatformMemoryLimit), 11, memColor));
-                float mbw = quadW - S(90), mbh = S(12);
-                var memWrap = new Control { CustomMinimumSize = new(0, mbh + S(2)), MouseFilter = Control.MouseFilterEnum.Ignore };
-                memWrap.AddChild(new ColorRect { Position = new(0, 0), Size = new(mbw, mbh), Color = new Color(0.25f, 0.25f, 0.28f, 0.4f) });
-                memWrap.AddChild(new ColorRect { Position = new(0, 0), Size = new(mbw * Mathf.Min(memPct, 1.5f) / 1.5f, mbh), Color = memColor });
-                if (memDanger)
-                {
-                    var warnLb = new Label { Text = "\u26A0", Position = new(mbw + S(4), -S(2)), Size = new(S(18), mbh + S(4)) };
-                    warnLb.AddThemeFontSizeOverride("font_size", 12);
-                    warnLb.AddThemeColorOverride("font_color", new Color(0.9f, 0.2f, 0.2f));
-                    memWrap.AddChild(warnLb);
-                }
-                vQ2.AddChild(memWrap);
+                var memoryBar = new ProgressBar { MaxValue = 150, Value = memPct * 100, ShowPercentage = false,
+                    CustomMinimumSize = new(0, S(10)), MouseFilter = Control.MouseFilterEnum.Ignore };
+                memoryBar.AddThemeStyleboxOverride("background", Theme.Panel(new Color("e2d8cf"), null, 3));
+                memoryBar.AddThemeStyleboxOverride("fill", Theme.Panel(memColor, null, 3));
+                vQ2.AddChild(memoryBar);
                 Color fpsColor = fpsDanger ? new Color(0.9f, 0.1f, 0.1f) : proj.FpsEstimate < 45 ? new Color(0.9f, 0.6f, 0.1f) : new Color(0.2f, 0.65f, 0.3f);
                 vQ2.AddChild(MakeLabel(Loc.TrF("dev.fps_label", proj.FpsEstimate, proj.PlatformFpsTarget), 11, fpsColor));
                 float crashPct = proj.CrashRate * 100;
@@ -1025,31 +1014,33 @@ public class GameDevPopup
                 _content.AddChild(topRow);
 
                 // ── 左下：资源象限 ──
-                var botRow = new HBoxContainer();
-                botRow.AddThemeConstantOverride("separation", (int)S(8));
-                var qRes = new Panel { CustomMinimumSize = new(quadW, quadH) };
-                qRes.AddThemeStyleboxOverride("panel", Theme.Panel(Theme.SuccessBg, new Color(0.3f, 0.7f, 0.3f, 0.3f), 4, 1));
-                var vQ3 = new VBoxContainer { Position = new(S(6), S(4)) };
+                var qRes = DashboardCard(Theme.SuccessBg, new Color(0.3f, 0.7f, 0.3f, 0.3f), "ProjectResources");
+                var vQ3 = new VBoxContainer();
                 vQ3.AddChild(MakeLabel("\U0001F4A1 " + Loc.Tr("dev.quad_res"), 11, new Color(0.15f, 0.5f, 0.15f)));
                 if (!_readOnly)
                 {
                     string[] modNames = Loc.ParseModNames();
-                    var inspRow = new HBoxContainer();
+                    var inspRow = new HFlowContainer { Name = "InspirationModules" };
                     for (int i = 0; i < 6; i++)
                     {
-                        int idx = i; string sn = modNames[i]; string sl = sn.Length > 2 ? sn[..2] : sn;
-                        var btn = MakeBtn(sl, 48, 20, 9);
-                        btn.TooltipText = Loc.TrF("dev.inspire_btn", sn);
-                        btn.Pressed += () => { InjectInspiration(proj, idx); RenderStep3_Status(); };
+                        int module = i;
+                        string moduleName = modNames[i];
+                        var btn = MakeBtn(moduleName, 48, 24, 11);
+                        btn.TooltipText = Loc.TrF("dev.inspire_btn", moduleName);
+                        btn.Pressed += () =>
+                        {
+                            int scrollPosition = _scroll.ScrollVertical;
+                            InjectInspiration(proj, module);
+                            RenderStep3_Status();
+                            _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
+                        };
                         inspRow.AddChild(btn);
                     }
                     vQ3.AddChild(inspRow);
-                    vQ3.AddChild(MakeLabel(Loc.TrF("dev.inspire_cost", _res.Inspiration), 10, new Color(0.3f, 0.35f, 0.4f)));
                 }
-                else
-                {
-                    vQ3.AddChild(MakeLabel(Loc.TrF("dev.inspire_cost", _res.Inspiration), 10, new Color(0.3f, 0.35f, 0.4f)));
-                }
+                var inspiration = MakeLabel(Loc.TrF("dev.inspire_cost", _res.Inspiration), 10, Theme.TextSecondary);
+                inspiration.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                vQ3.AddChild(inspiration);
                 var storyEvt2 = _gm.GetNode<StoryEvents>("StoryEvents");
                 if (storyEvt2 != null && storyEvt2.Fragments.Count > 0)
                 {
@@ -1069,10 +1060,9 @@ public class GameDevPopup
                 qRes.AddChild(vQ3); botRow.AddChild(qRes);
 
                 // ── 右下：风险象限 ──
-                var qRisk = new Panel { CustomMinimumSize = new(quadW, quadH) };
-                Color riskBg = proj.TechDebt > 50 ? new Color(0.98f, 0.90f, 0.82f, 0.95f) : new Color(0.95f, 0.95f, 0.90f, 0.9f);
-                qRisk.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = riskBg, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.8f, 0.6f, 0.1f, 0.35f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-                var vQ4 = new VBoxContainer { Position = new(S(6), S(4)) };
+                Color riskBg = proj.TechDebt > 50 ? new Color("fae6d1") : new Color("f5f2e6");
+                var qRisk = DashboardCard(riskBg, new Color(0.8f, 0.6f, 0.1f, 0.35f));
+                var vQ4 = new VBoxContainer();
                 Color riskTitle = proj.TechDebt > 50 ? new Color(0.75f, 0.15f, 0.05f) : new Color(0.45f, 0.35f, 0.15f);
                 vQ4.AddChild(MakeLabel("\u26A0 " + Loc.Tr("dev.quad_risk"), 11, riskTitle));
                 vQ4.AddChild(MakeLabel(Loc.TrF("dev.debt_val", proj.TechDebt), 11, riskTitle));
@@ -1139,7 +1129,7 @@ public class GameDevPopup
         {
             var label = MakeLabel(text, 13, Theme.TextPrimary);
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.CustomMinimumSize = new(Mathf.Max(100, _scroll.Size.X - S(36)), 0);
+            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             _content.AddChild(label);
         }
 
@@ -1167,7 +1157,7 @@ public class GameDevPopup
                 row.AddChild(button);
                 var terms = MakeLabel(details, 12, Theme.TextSecondary);
                 terms.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-                terms.CustomMinimumSize = new(Mathf.Max(100, _scroll.Size.X - S(218)), 0);
+                terms.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
                 row.AddChild(terms);
                 _content.AddChild(row);
             }
@@ -1213,36 +1203,31 @@ public class GameDevPopup
         _content.AddChild(release);
     }
 
-    private void AddModuleBar(string label, float progress, SkillType skill)
+    private void AddModuleBar(string label, float progress, VBoxContainer parent = null)
     {
         float pct = Mathf.Clamp(progress * 100, 0, 100);
         var barColor = pct switch
         {
-            < 25 => new Color(0.9f, 0.3f, 0.2f),
-            < 50 => new Color(0.95f, 0.6f, 0.2f),
-            < 75 => new Color(0.85f, 0.8f, 0.15f),
-            _ => new Color(0.2f, 0.75f, 0.3f)
+            < 25 => new Color("c46a60"),
+            < 50 => new Color("ce8e4f"),
+            < 75 => new Color("bda350"),
+            _ => new Color("419375")
         };
-
-        float lw = S(70), bw = S(140), bh = S(12), rowH = S(18);
-
-        // 裸 Control 承载所有子元素：VBoxContainer 只给 Control 分空间，不动内部
-        var ctrl = new Control { CustomMinimumSize = new(0, rowH), MouseFilter = Control.MouseFilterEnum.Ignore };
-        // 标签
-        var lb = new Label { Text = label, Position = new(0, 0), Size = new(lw, rowH) };
-        lb.AddThemeFontSizeOverride("font_size", 11);
-        lb.AddThemeColorOverride("font_color", new Color(0.25f, 0.28f, 0.32f));
-        ctrl.AddChild(lb);
-        // 底条
-        ctrl.AddChild(new ColorRect { Position = new(lw, S(2)), Size = new(bw, bh), Color = new Color(0.25f, 0.25f, 0.28f, 0.4f) });
-        // 填充条
-        ctrl.AddChild(new ColorRect { Position = new(lw, S(2)), Size = new(bw * pct / 100f, bh), Color = barColor });
-        // 百分比
-        var pctLb = new Label { Text = $"{pct:F0}%", Position = new(lw + bw + S(4), 0), Size = new(S(36), rowH) };
-        pctLb.AddThemeFontSizeOverride("font_size", 9);
-        pctLb.AddThemeColorOverride("font_color", new Color(0.30f, 0.33f, 0.37f));
-        ctrl.AddChild(pctLb);
-        _content.AddChild(ctrl);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", (int)S(8));
+        (parent ?? _content).AddChild(row);
+        var caption = MakeLabel(label, 11, Theme.TextPrimary);
+        caption.CustomMinimumSize = new(S(96), 0);
+        row.AddChild(caption);
+        var bar = new ProgressBar { Value = pct, ShowPercentage = false, CustomMinimumSize = new(S(44), S(9)),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        bar.AddThemeStyleboxOverride("background", Theme.Panel(new Color("d4dedf"), null, 3));
+        bar.AddThemeStyleboxOverride("fill", Theme.Panel(barColor, null, 3));
+        row.AddChild(bar);
+        var percentage = MakeLabel($"{pct:F0}%", 10, Theme.TextSecondary, HorizontalAlignment.Right);
+        percentage.CustomMinimumSize = new(S(34), 0);
+        row.AddChild(percentage);
     }
 
     private void InjectInspiration(GameProject proj, int moduleIdx)
@@ -1309,7 +1294,7 @@ public class GameDevPopup
         }
 
         var closeBtn = MakeBtn(Loc.Tr("dev.confirm"), 100, 36);
-        closeBtn.Pressed += () => _gm.CloseAll();
+        closeBtn.Pressed += () => Close();
         _content.AddChild(closeBtn);
     }
 }

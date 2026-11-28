@@ -38,7 +38,7 @@ public static class DlcManager
     public static IReadOnlyList<ModMinigame> ModMinigames => _modMinigames;
     public static bool IsDlcRunning(string id) => _runningDlcIds.Contains(id);
     public static bool IsDlcEnabled(string id) => _enabledDlcIds.Contains(id);
-    public static int EnabledDlcCount => _enabledDlcIds.Count;
+    public static bool HasScanned { get; private set; }
     public static void EnableDlc(string id) { _enabledDlcIds.Add(id); SaveEnabled(); }
     public static void DisableDlc(string id) { _enabledDlcIds.Remove(id); _runningDlcIds.Remove(id); SaveEnabled(); }
     public static void MarkRunning(string id, Node trackNode) { _runningDlcIds.Add(id); if (trackNode != null) trackNode.TreeExited += () => _runningDlcIds.Remove(id); }
@@ -76,7 +76,7 @@ public static class DlcManager
             foreach (var el in doc.RootElement.EnumerateArray())
             {
                 var id = el.GetString();
-                if (!string.IsNullOrEmpty(id)) _enabledDlcIds.Add(id);
+                if (!string.IsNullOrEmpty(id) && !StudioArcade.IsBuiltIn(id)) _enabledDlcIds.Add(id);
             }
             Log("DlcManager", $"loaded {_enabledDlcIds.Count} enabled DLCs");
         }
@@ -95,6 +95,7 @@ public static class DlcManager
         // 扫 res://DLC（开发环境用，导出后 PCK 已排除 DLC）
         ScanDlcFrom("res://DLC/");
         LoadEnabled();
+        HasScanned = true;
         Log("DlcManager", $"DLC scan done, {_loaded.Count} total, {_activeMinigames.Count} minigames, {_enabledDlcIds.Count} enabled");
         // 执行已启用 DLC 脚本（注册设置项等，不依赖 GameManager）
         foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
@@ -144,7 +145,7 @@ public static class DlcManager
         {
             var name = dir.GetNext();
             if (string.IsNullOrEmpty(name)) break;
-            if (name.StartsWith(".")) continue;
+            if (name.StartsWith(".") || StudioArcade.IsBuiltIn(name)) continue;
             if (!dir.CurrentIsDir()) continue;
 
             string folder = root + name;

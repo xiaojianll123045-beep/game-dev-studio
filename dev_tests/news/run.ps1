@@ -34,7 +34,7 @@ Run-Engine 'awards' '--fixed-fps 60 --quit-after 1200 res://news.tscn -- awards'
 if (!(Select-String -LiteralPath (Join-Path $fixture 'awards.log') -Pattern '^NEWS AWARDS PASS$' -Quiet)) { throw 'Annual award checks incomplete' }
 Write-Host 'Annual award checks passed'
 if ($AwardsOnly) { return }
-Run-Engine 'news' '--fixed-fps 60 --quit-after 3000 res://news.tscn'
+Run-Engine 'news' '--fixed-fps 60 --quit-after 3000 res://news.tscn -- english'
 $log = Join-Path $fixture 'news.log'
 if (!(Select-String -LiteralPath $log -Pattern '^NEWS POINTER PASS' -Quiet)) { throw "Incomplete. See $log" }
 (Select-String -LiteralPath $log -Pattern '^NEWS ').Line

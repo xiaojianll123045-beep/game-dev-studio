@@ -34,17 +34,29 @@ public partial class DdosSmoke : Node
                 .GetMethod(method, Private, args.Select(arg => arg.GetType()).ToArray()).Invoke(gm, args);
             async Task Reload(string path, Action beforeFree = null)
             {
-                Call("LoadGame", path);
+                Check((bool)Call("LoadGame", path), "could not reload DDoS fixture");
                 Call("ClearHUD");
                 beforeFree?.Invoke();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 Call("BuildHUD");
             }
-            Panel[] Attacks() => gm.UiLayer.GetChildren().OfType<Panel>()
-                .Where(p => !p.IsQueuedForDeletion() && p.GetChildren().OfType<Label>().Any(l => l.Text.Contains("DDoS"))).ToArray();
-            Button Option(int i) => Attacks().Single().GetChildren().OfType<Button>().ElementAt(i);
             static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+            Button[] Attacks()
+            {
+                Call("RenderStudioMessages");
+                return gm.UiLayer.GetNode<Panel>("StudioDesk/StudioMessages")
+                    .FindChildren("*", "Button", true, false).OfType<Button>()
+                    .Where(b => b.Text == "◆  " + Loc.Tr("liveops.server_ddos")).ToArray();
+            }
+            Node AttackCard()
+            {
+                Press(Attacks().Single());
+                return gm.UiLayer.GetChildren().OfType<DragPanel>()
+                    .Single(p => p.Visible && !p.IsQueuedForDeletion() && p.Name.ToString().Contains("StudioEventDetail"));
+            }
+            Button Option(int i) => AttackCard().FindChildren("*", "Button", true, false).OfType<Button>()
+                .Single(b => b.Text == Loc.Tr(i == 0 ? "liveops.buy_protection" : "liveops.ignore_ddos"));
             void Advance(int months)
             {
                 for (int i = 0; i < months; i++) { gm.GameMonth++; ops.MonthlyUpdate(); }
@@ -69,9 +81,12 @@ public partial class DdosSmoke : Node
             Advance(1);
             Check(Attacks().Length == 0, "low DAU triggered a DDoS");
             Release("Game A", 120000); Release("Game B", 120000);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Advance(12);
+            Check(!gm.UiLayer.GetChildren().OfType<DragPanel>().Any(p => p.Visible && p.Name == "StudioEventDetail"),
+                "an attack opened a window without player input");
             Check(Attacks().Length == 1, "attacks stacked across titles or months");
-            Check(Attacks()[0].GetChildren().OfType<Label>().Any(l => l.Text.Contains("Game A")), "missing affected title");
+            Check(AttackCard().FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("Game A")), "missing affected title");
             Call("SaveGame", pending);
             var invalid = JsonNode.Parse(FileAccess.GetFileAsString(pending)).AsObject();
             invalid["server"]["Tier"] = 0;
@@ -95,6 +110,7 @@ public partial class DdosSmoke : Node
             Check(Attacks().Length == 1, "unaffordable protection resolved the attack");
             cash.Money = 80000;
             float prevCost = ops.GameMetrics["Game A"].OpCost;
+            paid = Option(0);
             Press(paid); Press(paid);
             Check(Attacks().Length == 0 && cash.Money == 50000 && ops.GameMetrics["Game A"].OpCost == prevCost + 5000, "paid resolution double-settled");
             Call("SaveGame", done);

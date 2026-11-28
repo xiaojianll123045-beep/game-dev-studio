@@ -6,7 +6,7 @@ public partial class GameManager
 {
     private const int BusinessDaysPerMonth = 30;
     private int _settledBusinessDays;
-    private int BusinessDay => _settledBusinessDays + 1;
+    internal int BusinessDay => _settledBusinessDays + 1;
     private Panel _businessPanel;
     private string _businessTitle;
     private ScrollContainer _businessScroll;

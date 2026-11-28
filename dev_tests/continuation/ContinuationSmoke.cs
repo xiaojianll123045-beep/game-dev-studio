@@ -57,7 +57,10 @@ public partial class ContinuationSmoke : Node
             dev.TotalRevenue = 37440; res.TotalRevenue = 38440; res.MonthlyIncome = 949; res.MonthlyExpense = 721;
             res.HasLegalInsurance = true; res.InsuranceExpiryMonth = 14; res.MonthlyMarketingBudget = 1250;
             res.MonthlyCapitalInflow = 345; res.MonthlyCapitalOutflow = 123; res.MonthlyLedgerClosed = true;
+            var savedTransactions = res.Cashbook.ToArray();
+            Check(savedTransactions.Any(entry => entry.Category == "dev_kit" && entry.Amount < 0), "dev kit purchase was not recorded");
             var save = JsonNode.Parse((string)build.Invoke(gm,null)).AsObject();
+            res.RestoreCashbook(null);
             dev.IsListed = dev.IsPublisher = false; dev.IPOProceeds = 0; dev.PriceHistory.Clear(); dev.AvailableDeals.Clear();
             dev.PublishedProjects.Clear(); dev.MonthlyProfitLog.Clear(); dev.MonthlyRevenueLog.Clear(); dev.TotalRevenue = 0;
             res.MonthlyExpense = res.MonthlyIncome = res.TotalRevenue = res.MonthlyMarketingBudget = 0; res.HasLegalInsurance = false;
@@ -65,6 +68,7 @@ public partial class ContinuationSmoke : Node
             gm.MonthProgress = 0;
             nextConsole.Invoke(gm,null); nextConsole.Invoke(gm,null);
             Load(save);
+            Check(res.Cashbook.SequenceEqual(savedTransactions), "itemized cashbook survived save and load");
             float beforeKit = res.Money;
             Check(gm.CurrentConsoleGen == 1 && gm.BuyDevKitNext() && res.Money == beforeKit, "purchased console kit remains paid");
             nextConsole.Invoke(gm,null); nextConsole.Invoke(gm,null);
@@ -93,6 +97,7 @@ public partial class ContinuationSmoke : Node
             Load(legacy); live=dev.Projects.Single(p=>p.IsReleased);
             Check(live.TotalLifetimeSales == live.Sales * live.SuggestedPrice && gm.MonthProgress == 0, "legacy sales and calendar");
             Check(!dev.IsListed && !dev.IsPublisher && dev.AvailableDeals.Count == 0 && dev.MonthlyProfitLog.Count == 0, "legacy slot isolation");
+            Check(res.Cashbook.Count == 0, "legacy slot inherited transactions from another save");
             Check(res.TotalRevenue == live.Revenue && dev.TotalRevenue == (long)live.Revenue, "legacy ledger derived from this slot");
             legacy["loan"]["principal"] = 120000; legacy["loan"]["months"] = 5; legacy["loan"]["payment"] = 11000;
             legacy["loan"].AsObject().Remove("outstandingPrincipal"); Load(legacy);
@@ -105,8 +110,8 @@ public partial class ContinuationSmoke : Node
             for(int i=1;i<12;i++) loanPhase.Invoke(gm,null);
             Check(!gm.Loan.HasActiveLoan && Math.Abs(startingCash-res.Money-monthly*12)<1,"all twelve installments charged");
             var menu = GD.Load<PackedScene>("res://scenes/menu.tscn").Instantiate<MenuManager>();
-            GetTree().Root.AddChild(menu);
             GlobalSettings.SoundEnabled = false; GlobalSettings.MusicEnabled = true;
+            GetTree().Root.AddChild(menu);
             for (int i=0; i<10; i++) menu._Process(1.0/60);
             var music = menu.GetNode<AudioStreamPlayer>("MenuMusic");
             Check(!music.Playing, "menu honors master mute at startup");

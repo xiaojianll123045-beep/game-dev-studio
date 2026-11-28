@@ -1,6 +1,5 @@
-extends Node
+extends "res://minigames/arcade_game.gd"
 
-var gm: Node
 var board: Array
 var revealed: Array
 var flagged: Array
@@ -9,7 +8,7 @@ var cols: int = 9
 var mine_count: int = 10
 var cell_size: int = 32
 var offset_x: int = 40
-var offset_y: int = 80
+var offset_y: int = 106
 var game_over: bool = false
 var first_click: bool = true
 var flag_mode: bool = false
@@ -19,7 +18,6 @@ var started: bool = false
 var won: bool = false
 
 var cells: Array = []
-var flag_labels: Array = []
 var timer_label: Label
 var mine_counter: Label
 var panel: Panel
@@ -31,7 +29,6 @@ var _dragging: bool = false
 var _drag_start: Vector2 = Vector2()
 var _drag_cell_r: int = -1
 var _drag_cell_c: int = -1
-var _modal_overlay = null
 var grid_container: Control
 var _init_pw: float = 0
 var _init_ph: float = 0
@@ -41,17 +38,7 @@ var diff_row: HBoxContainer
 var close_x_btn: Button
 var bottom_bar: HBoxContainer
 
-func OnLoad(_gm, bridge):
-	gm = _gm
-	if gm != null:
-		var uilayer = gm.get("UiLayer")
-		if uilayer != null:
-			_modal_overlay = ColorRect.new()
-			_modal_overlay.color = Color(0, 0, 0, 0.35)
-			_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-			_modal_overlay.set_anchors_and_offsets_preset(15)
-			uilayer.add_child(_modal_overlay)
-		gm.set("IsAnyModalOpen", true)
+func start():
 	StartGame()
 	var t = Timer.new()
 	t.wait_time = 0.5; t.one_shot = false
@@ -74,11 +61,20 @@ func StartNew(nr: int, nc: int, nm: int):
 	board = []
 	revealed = []
 	flagged = []
+	for row in range(rows):
+		var reveal_row = []
+		var flag_row = []
+		reveal_row.resize(cols)
+		flag_row.resize(cols)
+		reveal_row.fill(false)
+		flag_row.fill(false)
+		revealed.append(reveal_row)
+		flagged.append(flag_row)
 	cells = []
 
-	cell_size = clamp(600 / max(rows, cols), 20, 48)
+	cell_size = clampi(520 / max(rows, cols), 20, 48)
 	var pw = cols * cell_size + 80
-	var ph = rows * cell_size + 130
+	var ph = rows * cell_size + offset_y + 66
 
 	if panel != null:
 		for ch in panel.get_children():
@@ -87,20 +83,16 @@ func StartNew(nr: int, nc: int, nm: int):
 		panel.queue_free()
 
 	panel = Panel.new()
-	panel.anchor_left = 0.5; panel.anchor_top = 0.5
+	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
 	add_child(panel)
 
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg = StyleBoxFlat.new()
-	bg.bg_color = Color(0.85, 0.85, 0.87)
-	bg.corner_radius_top_left = 8; bg.corner_radius_top_right = 8
-	bg.corner_radius_bottom_left = 8; bg.corner_radius_bottom_right = 8
-	panel.add_theme_stylebox_override("panel", bg)
+	_style_frame(panel, Color("e5eeea"))
 
 	title_label = Label.new()
-	title_label.text = "💣 扫雷"
+	title_label.text = _text("扫雷", "Minesweeper")
 	title_label.add_theme_font_size_override("font_size", 22)
 	title_label.add_theme_color_override("font_color", Color(0.12, 0.14, 0.18))
 	title_label.position = Vector2(pw/2 - 80, 8)
@@ -126,14 +118,15 @@ func StartNew(nr: int, nc: int, nm: int):
 	panel.add_child(timer_label)
 
 	diff_row = HBoxContainer.new()
+	diff_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	diff_row.position = Vector2(pw/2 - 140, 44)
 	diff_row.size = Vector2(280, 24)
 
-	for diff in [["初级 9×9", 9, 9, 10], ["中级 16×16", 16, 16, 40], ["高级 30×16", 30, 16, 99]]:
+	for diff in [[_text("初级 9×9", "Easy 9×9"), 9, 9, 10], [_text("中级 16×16", "Medium 16×16"), 16, 16, 40], [_text("高级 30×16", "Expert 30×16"), 30, 16, 99]]:
 		var btn = Button.new()
 		btn.text = diff[0]
-		btn.flat = true; btn.add_theme_font_size_override("font_size", 10)
-		btn.add_theme_color_override("font_color", Color(0.4, 0.4, 0.4))
+		btn.flat = true; btn.add_theme_font_size_override("font_size", 11)
+		btn.add_theme_color_override("font_color", Color("28665b") if diff[1] == rows and diff[2] == cols else Color("405154"))
 		var dr = diff[1]; var dc = diff[2]; var dm = diff[3]
 		btn.pressed.connect(self._Reset.bind(dr, dc, dm))
 		diff_row.add_child(btn)
@@ -141,12 +134,13 @@ func StartNew(nr: int, nc: int, nm: int):
 
 	close_x_btn = Button.new()
 	close_x_btn.text = "✕"
+	close_x_btn.tooltip_text = _text("关闭（Esc）", "Close (Esc)")
 	close_x_btn.flat = true
 	close_x_btn.add_theme_font_size_override("font_size", 14)
 	close_x_btn.add_theme_color_override("font_color", Color(0.8, 0.3, 0.3))
 	close_x_btn.position = Vector2(pw - 30, 6)
 	close_x_btn.size = Vector2(24, 24)
-	close_x_btn.pressed.connect(self._Close)
+	close_x_btn.pressed.connect(self._close)
 	panel.add_child(close_x_btn)
 
 	# 雷区容器（裁剪超出部分，保持固定尺寸）
@@ -155,14 +149,14 @@ func StartNew(nr: int, nc: int, nm: int):
 	grid_container.clip_contents = true
 	grid_container.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid_container.position = Vector2(offset_x, offset_y)
-	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs + 38)
+	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs)
 	panel.add_child(grid_container)
 
 	for r in range(rows):
 		cells.append([])
 		for c in range(cols):
 			var cr = ColorRect.new()
-			cr.color = Color(0.7, 0.75, 0.8)
+			cr.color = Color("b5ccc7")
 			cr.size = Vector2(cell_size - 2, cell_size - 2)
 			cr.position = Vector2(c * cell_size, r * cell_size)
 			var cap_r = r; var cap_c = c
@@ -178,25 +172,30 @@ func StartNew(nr: int, nc: int, nm: int):
 	bottom_bar.position = Vector2(offset_x, offset_y + rows * _init_cs + 6)
 	bottom_bar.size = Vector2(cols * _init_cs, 32)
 	var close_txt = Button.new()
-	close_txt.text = "✕ 关闭"
+	close_txt.text = _text("✕ 关闭", "✕ Close")
 	close_txt.flat = true
 	close_txt.add_theme_font_size_override("font_size", 12)
 	close_txt.add_theme_color_override("font_color", Color(0.6, 0.2, 0.2))
-	close_txt.pressed.connect(self._Close)
+	close_txt.pressed.connect(self._close)
 	bottom_bar.add_child(close_txt)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_bar.add_child(spacer)
 	panel.add_child(bottom_bar)
+	var hint = Label.new()
+	hint.text = _text("左键翻开 · 右键插旗 · 滚轮缩放", "Left: reveal · Right: flag · Wheel: zoom")
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color("405154"))
+	bottom_bar.add_child(hint)
 
 	# mode_btn 放在最后，确保在最上层可点击
 	mode_btn = Button.new()
-	mode_btn.text = "⛏ 挖掘"
+	mode_btn.text = _text("⛏ 挖掘", "⛏ Reveal")
 	mode_btn.flat = true
 	mode_btn.add_theme_font_size_override("font_size", 12)
 	mode_btn.add_theme_color_override("font_color", Color(0.2, 0.3, 0.6))
-	mode_btn.position = Vector2(pw/2 - 40, 72)
-	mode_btn.size = Vector2(80, 24)
+	mode_btn.position = Vector2(pw/2 - 48, 75)
+	mode_btn.size = Vector2(96, 26)
 	mode_btn.pressed.connect(self._ToggleMode)
 	panel.add_child(mode_btn)
 
@@ -206,7 +205,7 @@ func StartNew(nr: int, nc: int, nm: int):
 
 func _ToggleMode():
 	flag_mode = not flag_mode
-	mode_btn.text = "🚩 标记" if flag_mode else "⛏ 挖掘"
+	mode_btn.text = _text("🚩 标记", "🚩 Flag") if flag_mode else _text("⛏ 挖掘", "⛏ Reveal")
 	mode_btn.add_theme_color_override("font_color", Color(0.8, 0.5, 0.1) if flag_mode else Color(0.2, 0.3, 0.6))
 
 func _Reset(r: int, c: int, m: int):
@@ -246,11 +245,13 @@ func _ZoomOut():
 
 func _RefreshLayout():
 	if _init_pw <= 0: return
+	_pan_x = clampf(_pan_x, minf(0.0, cols * (_init_cs - cell_size)), 0.0)
+	_pan_y = clampf(_pan_y, minf(0.0, rows * (_init_cs - cell_size)), 0.0)
 	# 面板和 UI 固定不动
 	panel.offset_left = -_init_pw/2; panel.offset_top = -_init_ph/2
 	panel.offset_right = _init_pw/2; panel.offset_bottom = _init_ph/2
 	# 裁剪容器固定初始尺寸，超出部分自动隐藏
-	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs + 38)
+	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs)
 	for r in range(rows):
 		for c in range(cols):
 			var cr = cells[r][c]
@@ -267,18 +268,6 @@ func _RefreshLayout():
 		bottom_bar.position = Vector2(offset_x, offset_y + rows * _init_cs + 6)
 		bottom_bar.size = Vector2(cols * _init_cs, 32)
 
-func _Close():
-	if _modal_overlay != null:
-		_modal_overlay.queue_free()
-		_modal_overlay = null
-	if gm != null:
-		gm.set("IsAnyModalOpen", false)
-	if panel != null:
-		panel.queue_free()
-		panel = null
-	queue_free()
-
-	
 
 func _OnCellInput(ev: InputEvent, r: int, c: int):
 	if game_over or won: return
@@ -302,18 +291,15 @@ func _OnCellInput(ev: InputEvent, r: int, c: int):
 				_drag_start = get_viewport().get_mouse_position()
 				get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		if not _dragging:
-			_dragging = true
 		var mp = get_viewport().get_mouse_position()
+		if not _dragging:
+			if mp.distance_to(_drag_start) < 5.0: return
+			_dragging = true
 		_pan_x += mp.x - _drag_start.x; _pan_y += mp.y - _drag_start.y
 		_drag_start = mp; _RefreshLayout()
 
 func _ToggleFlag(r: int, c: int):
 	if r < 0 or r >= rows or c < 0 or c >= cols: return
-	if first_click:
-		_GenerateBoard(r, c)
-		first_click = false
-		started = true
 	if revealed[r][c]: return
 	flagged[r][c] = not flagged[r][c]
 	_UpdateCellVisual(r, c)
@@ -321,14 +307,13 @@ func _ToggleFlag(r: int, c: int):
 	mine_counter.text = "💣 " + str(mines_remaining)
 
 func _RevealCell(r: int, c: int):
-	if r < 0 or r >= rows or c < 0 or c >= cols: return
+	if game_over or won or r < 0 or r >= rows or c < 0 or c >= cols: return
+	if flagged[r][c] or revealed[r][c]: return
 
 	if first_click:
 		_GenerateBoard(r, c)
 		first_click = false
 		started = true
-
-	if revealed[r][c] or flagged[r][c]: return
 
 	revealed[r][c] = true
 
@@ -347,17 +332,11 @@ func _RevealCell(r: int, c: int):
 	_CheckWin()
 
 func _GenerateBoard(safe_r: int, safe_c: int):
-	board = []
-	revealed = []
-	flagged = []
-	for r in range(rows):
-		board.append([])
-		revealed.append([])
-		flagged.append([])
-		for c in range(cols):
-			board[r].append(0)
-			revealed[r].append(false)
-			flagged[r].append(false)
+	for row in range(rows):
+		var values = []
+		values.resize(cols)
+		values.fill(0)
+		board.append(values)
 
 	var rng = RandomNumberGenerator.new()
 	var placed = 0
@@ -392,7 +371,7 @@ func _UpdateCellVisual(r: int, c: int):
 	elif flagged[r][c]:
 		cr.color = Color(0.9, 0.5, 0.1)
 	else:
-		cr.color = Color(0.7, 0.75, 0.8)
+		cr.color = Color("b5ccc7")
 
 	# 移除旧 label
 	for ch in cr.get_children():
@@ -421,6 +400,16 @@ func _UpdateCellVisual(r: int, c: int):
 		lbl.text = "💣"
 		lbl.add_theme_color_override("font_color", Color(0, 0, 0))
 		cr.add_child(lbl)
+	elif flagged[r][c]:
+		var flag = Label.new()
+		flag.text = "⚑"
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		flag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		flag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		flag.size = cr.size
+		flag.add_theme_color_override("font_color", Color("482c0f"))
+		flag.add_theme_font_size_override("font_size", clamp(cell_size - 12, 8, 22))
+		cr.add_child(flag)
 
 func _GameOver():
 	game_over = true
@@ -430,13 +419,13 @@ func _GameOver():
 				revealed[r][c] = true
 				_UpdateCellVisual(r, c)
 	var msg = Label.new()
-	msg.text = "💥 踩雷了！点难度重开"
+	msg.text = _text("踩雷了！选择难度重开", "Mine hit! Pick a difficulty to restart")
 	msg.add_theme_font_size_override("font_size", 16)
 	msg.add_theme_color_override("font_color", Color(0.9, 0.2, 0.2))
-	msg.position = Vector2(_pan_x, rows * cell_size + _pan_y + 10)
-	msg.size = Vector2(cols * cell_size, 30)
+	msg.position = Vector2(offset_x, offset_y + rows * _init_cs + 34)
+	msg.size = Vector2(cols * _init_cs, 30)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	grid_container.add_child(msg)
+	panel.add_child(msg)
 
 func _CheckWin():
 	var revealed_count = 0
@@ -446,23 +435,14 @@ func _CheckWin():
 	if revealed_count == rows * cols - mine_count:
 		won = true
 		var msg = Label.new()
-		msg.text = "🎉 你赢了！耗时 " + str(int(timer)) + " 秒"
+		msg.text = _text("清雷成功！用时 ", "Board cleared in ") + str(int(timer)) + _text(" 秒", "s")
 		msg.add_theme_font_size_override("font_size", 16)
 		msg.add_theme_color_override("font_color", Color(0.2, 0.7, 0.3))
-		msg.position = Vector2(_pan_x, rows * cell_size + _pan_y + 10)
-		msg.size = Vector2(cols * cell_size, 30)
+		msg.position = Vector2(offset_x, offset_y + rows * _init_cs + 34)
+		msg.size = Vector2(cols * _init_cs, 30)
 		msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		grid_container.add_child(msg)
+		panel.add_child(msg)
 		for r in range(rows):
 			for c in range(cols):
 				if flagged[r][c] and board[r][c] != -1:
 					_ToggleFlag(r, c)
-
-func OnUnload():
-	if _modal_overlay != null:
-		_modal_overlay.queue_free()
-		_modal_overlay = null
-	if gm != null:
-		gm.set("IsAnyModalOpen", false)
-	if panel != null:
-		panel.queue_free()

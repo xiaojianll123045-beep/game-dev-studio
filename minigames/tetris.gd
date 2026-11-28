@@ -1,9 +1,7 @@
-extends Node
+extends "res://minigames/arcade_game.gd"
 
-var gm: Node
 var panel: Panel
 var grid_container: Control
-var _modal_overlay = null
 
 const COLS = 10
 const ROWS = 20
@@ -13,7 +11,6 @@ var grid: Array = []
 var current_piece = null
 var next_piece = null
 var piece_pos = Vector2()
-var piece_rotation = 0
 var score = 0
 var lines = 0
 var level = 1
@@ -21,6 +18,8 @@ var game_over = false
 var started = false
 var paused = false
 var drop_timer = 0.0
+var next_blocks: Array[ColorRect] = []
+var piece_bag: Array = []
 var drop_interval = 0.5
 var preview_cells: Array = []
 var score_label: Label
@@ -46,17 +45,7 @@ var pieces = {
 }
 var piece_order = ["I","O","T","S","Z","J","L"]
 
-func OnLoad(_gm, bridge):
-	gm = _gm
-	if gm != null:
-		var uilayer = gm.get("UiLayer")
-		if uilayer != null:
-			_modal_overlay = ColorRect.new()
-			_modal_overlay.color = Color(0, 0, 0, 0.35)
-			_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-			_modal_overlay.set_anchors_and_offsets_preset(15)
-			uilayer.add_child(_modal_overlay)
-		gm.set("IsAnyModalOpen", true)
+func start():
 	start_game()
 
 func start_game():
@@ -69,6 +58,9 @@ func start_game():
 	score = 0; lines = 0; level = 1; started = true; paused = false
 	drop_interval = 0.5; drop_timer = 0.0
 	current_piece = null; next_piece = null
+	pause_overlay = null
+	piece_bag.clear()
+	das_dir = 0
 	_build_ui()
 	game_over = false  # 新游戏开始
 	_spawn_piece()
@@ -77,19 +69,15 @@ func start_game():
 func _build_ui():
 	if panel != null:
 		panel.queue_free()
-	var pw = COLS * CELL + 180
+	var pw = COLS * CELL + 210
 	var ph = ROWS * CELL + 60
 	panel = Panel.new()
-	panel.anchor_left = 0.5; panel.anchor_top = 0.5
+	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
-	var bg = StyleBoxFlat.new()
-	bg.bg_color = Color(0.12, 0.12, 0.15)
-	bg.corner_radius_top_left = 8; bg.corner_radius_top_right = 8
-	bg.corner_radius_bottom_left = 8; bg.corner_radius_bottom_right = 8
-	panel.add_theme_stylebox_override("panel", bg)
+	_style_frame(panel, Color("15232c"))
 
 	grid_container = Control.new()
 	grid_container.clip_contents = true
@@ -98,6 +86,7 @@ func _build_ui():
 	grid_container.size = Vector2(COLS * CELL, ROWS * CELL)
 	panel.add_child(grid_container)
 
+	preview_cells.clear()
 	for r in range(ROWS):
 		preview_cells.append([])
 		for c in range(COLS):
@@ -110,7 +99,7 @@ func _build_ui():
 
 	var ox = COLS * CELL + 30
 	var info = Label.new()
-	info.text = "🎮 俄罗斯方块"
+	info.text = _text("方块叠叠", "Block Stack")
 	info.add_theme_font_size_override("font_size", 16)
 	info.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
 	info.position = Vector2(ox, 10)
@@ -118,44 +107,52 @@ func _build_ui():
 	panel.add_child(info)
 
 	next_label = Label.new()
-	next_label.text = "下一个"
+	next_label.text = _text("下一个", "Next")
 	next_label.add_theme_font_size_override("font_size", 12)
 	next_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.7))
 	next_label.position = Vector2(ox, 40)
 	next_label.size = Vector2(140, 20)
 	panel.add_child(next_label)
+	next_blocks.clear()
+	for index in range(4):
+		var block = ColorRect.new()
+		block.size = Vector2(15, 15)
+		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(block)
+		next_blocks.append(block)
 
 	score_label = Label.new()
 	score_label.add_theme_font_size_override("font_size", 13)
 	score_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	score_label.position = Vector2(ox, 80)
+	score_label.position = Vector2(ox, 123)
 	score_label.size = Vector2(140, 20)
 	panel.add_child(score_label)
 
 	lines_label = Label.new()
 	lines_label.add_theme_font_size_override("font_size", 13)
 	lines_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	lines_label.position = Vector2(ox, 105)
+	lines_label.position = Vector2(ox, 148)
 	lines_label.size = Vector2(140, 20)
 	panel.add_child(lines_label)
 
 	level_label = Label.new()
 	level_label.add_theme_font_size_override("font_size", 13)
 	level_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	level_label.position = Vector2(ox, 130)
+	level_label.position = Vector2(ox, 173)
 	level_label.size = Vector2(140, 20)
 	panel.add_child(level_label)
 
 	var controls = Label.new()
-	controls.text = "← → 移动\n↑ 旋转\n↓ 加速\n空格 硬降\nP 暂停"
-	controls.add_theme_font_size_override("font_size", 9)
-	controls.add_theme_color_override("font_color", Color(0.4, 0.4, 0.5))
-	controls.position = Vector2(ox, 170)
+	controls.text = _text("← → 移动\n↑ 旋转 · ↓ 慢降\n空格 直接落下\nP 暂停", "← → Move\n↑ Rotate · ↓ Soft drop\nSpace: hard drop\nP: pause")
+	controls.add_theme_font_size_override("font_size", 12)
+	controls.add_theme_color_override("font_color", Color("a6bdc4"))
+	controls.position = Vector2(ox, 216)
 	controls.size = Vector2(140, 100)
 	panel.add_child(controls)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
+	close_btn.tooltip_text = _text("关闭（Esc）", "Close (Esc)")
 	close_btn.flat = true
 	close_btn.add_theme_font_size_override("font_size", 14)
 	close_btn.add_theme_color_override("font_color", Color(0.8, 0.3, 0.3))
@@ -164,20 +161,27 @@ func _build_ui():
 	close_btn.pressed.connect(self._close)
 	panel.add_child(close_btn)
 
+func _landing_position() -> Vector2:
+	var landing: Vector2 = piece_pos
+	while not _collides(current_piece.blocks, landing + Vector2.DOWN):
+		landing += Vector2.DOWN
+	return landing
+
 func _draw_grid():
-	for r in range(ROWS):
-		for c in range(COLS):
-			var color = Color(0.15, 0.15, 0.18)
-			if grid[r][c] != null:
-				color = grid[r][c]
-			elif current_piece != null:
-				for b in current_piece.blocks:
-					var br = int(piece_pos.y + b.y)
-					var bc = int(piece_pos.x + b.x)
-					if r == br and c == bc:
-						color = current_piece.color
-			if preview_cells[r][c] != null and is_instance_valid(preview_cells[r][c]):
-				preview_cells[r][c].color = color
+	for row in range(ROWS):
+		for col in range(COLS):
+			var background = Color("10212d") if (row + col) % 2 == 0 else Color("142631")
+			preview_cells[row][col].color = background if grid[row][col] == null else grid[row][col]
+	if current_piece == null or game_over: return
+	var landing := _landing_position()
+	for block in current_piece.blocks:
+		var ghost: Vector2 = landing + block
+		if ghost.y >= 0:
+			preview_cells[int(ghost.y)][int(ghost.x)].color = Color("12222c").lerp(current_piece.color, 0.32)
+	for block in current_piece.blocks:
+		var cell: Vector2 = piece_pos + block
+		if cell.y >= 0:
+			preview_cells[int(cell.y)][int(cell.x)].color = current_piece.color
 
 func _spawn_piece():
 	if next_piece == null:
@@ -185,24 +189,28 @@ func _spawn_piece():
 	current_piece = next_piece
 	next_piece = _random_piece()
 	piece_pos = Vector2(3, 0)
-	piece_rotation = 0
+	for index in range(next_blocks.size()):
+		next_blocks[index].position = next_piece.blocks[index] * 17 + Vector2(COLS * CELL + 30, 66)
+		next_blocks[index].color = next_piece.color
 	if _collides(current_piece.blocks, piece_pos):
 		game_over = true
 		_draw_grid()
 		_update_ui()
 		_show_game_over()
+	else:
+		_draw_grid()
 
 func _show_game_over():
 	var pw = panel.size.x; var ph = panel.size.y
 	var lbl = Label.new()
-	lbl.text = "💀 游戏结束"
+	lbl.text = _text("游戏结束", "Game over")
 	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
 	lbl.position = Vector2(pw/2 - 80, ph/2 - 40)
 	lbl.size = Vector2(160, 30); lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(lbl)
 	var rst = Button.new()
-	rst.text = "↻ 重新开始"
+	rst.text = _text("↻ 重新开始", "↻ Restart")
 	rst.flat = true
 	rst.add_theme_font_size_override("font_size", 14)
 	rst.add_theme_color_override("font_color", Color(0.8, 0.8, 0.9))
@@ -212,9 +220,12 @@ func _show_game_over():
 	panel.add_child(rst)
 
 func _random_piece():
-	var idx = randi() % piece_order.size()
-	var p = pieces[piece_order[idx]]
-	return {blocks = p.blocks.duplicate(), color = p.color}
+	if piece_bag.is_empty():
+		piece_bag.assign(piece_order)
+		piece_bag.shuffle()
+	var kind = piece_bag.pop_back()
+	var piece = pieces[kind]
+	return {kind = kind, blocks = piece.blocks.duplicate(), color = piece.color}
 
 func _rotate_blocks(blocks):
 	var rotated = []
@@ -236,7 +247,12 @@ func _lock_piece():
 	for b in current_piece.blocks:
 		var bx = int(piece_pos.x + b.x)
 		var by = int(piece_pos.y + b.y)
-		if by >= 0 and by < ROWS and bx >= 0 and bx < COLS:
+		if by < 0:
+			game_over = true
+			_draw_grid()
+			_show_game_over()
+			return
+		if by < ROWS and bx >= 0 and bx < COLS:
 			grid[by][bx] = current_piece.color
 	_clear_lines()
 	_spawn_piece()
@@ -273,6 +289,7 @@ func _move(dx, dy):
 	return false
 
 func _rotate():
+	if current_piece.kind == "O": return
 	var rotated = _rotate_blocks(current_piece.blocks)
 	if not _collides(rotated, piece_pos):
 		current_piece.blocks = rotated
@@ -285,19 +302,22 @@ func _rotate():
 	_draw_grid()
 
 func _hard_drop():
-	while _move(0, 1):
-		pass
+	var landing := _landing_position()
+	score += 2 * int(landing.y - piece_pos.y)
+	piece_pos = landing
+	drop_timer = 0.0
 	_lock_piece()
 
 func _update_ui():
-	score_label.text = "得分: " + str(score)
-	lines_label.text = "行数: " + str(lines)
-	level_label.text = "级别: " + str(level)
+	score_label.text = _text("得分  ", "Score  ") + str(score)
+	lines_label.text = _text("行数  ", "Lines  ") + str(lines)
+	level_label.text = _text("级别  ", "Level  ") + str(level)
 
 func _process(delta):
 	if not started or game_over or paused: return
 	drop_timer += delta
-	if drop_timer >= drop_interval:
+	var soft_drop = Input.is_key_pressed(KEY_DOWN)
+	if drop_timer >= (minf(0.055, drop_interval) if soft_drop else drop_interval):
 		drop_timer = 0.0
 		if not _move(0, 1):
 			_lock_piece()
@@ -305,7 +325,6 @@ func _process(delta):
 	# DAS (Delayed Auto Shift) — 长按支持
 	var left = Input.is_key_pressed(KEY_LEFT)
 	var right = Input.is_key_pressed(KEY_RIGHT)
-	var down = Input.is_key_pressed(KEY_DOWN)
 	if left or right:
 		var dir = -1 if left else 1
 		if dir != das_dir:
@@ -321,8 +340,6 @@ func _process(delta):
 				_move(dir, 0)
 	else:
 		das_dir = 0
-	if down:
-		_move(0, 1)
 
 func _input(ev):
 	if game_over:
@@ -332,8 +349,10 @@ func _input(ev):
 	if not started or game_over: return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		match ev.keycode:
-			KEY_UP: _rotate()
-			KEY_SPACE: _hard_drop()
+			KEY_UP:
+				if not paused: _rotate()
+			KEY_SPACE:
+				if not paused: _hard_drop()
 			KEY_P:
 				paused = not paused
 				if paused:
@@ -341,10 +360,10 @@ func _input(ev):
 					pause_overlay = ColorRect.new()
 					pause_overlay.color = Color(0, 0, 0, 0.6)
 					pause_overlay.size = Vector2(pw, ph)
-					pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+					pause_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 					panel.add_child(pause_overlay)
 					var lbl = Label.new()
-					lbl.text = "⏸ 暂停\n按 P 继续"
+					lbl.text = _text("暂停\n按 P 继续", "Paused\nPress P to resume")
 					lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 					lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 					lbl.add_theme_font_size_override("font_size", 24)
@@ -355,28 +374,8 @@ func _input(ev):
 					if pause_overlay != null:
 						pause_overlay.queue_free()
 						pause_overlay = null
-	elif ev is InputEventMouseButton:
+	elif ev is InputEventMouseButton and ev.pressed and not paused and panel.get_global_rect().has_point(ev.position):
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_rotate()
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_hard_drop()
-
-func _close():
-	if _modal_overlay != null:
-		_modal_overlay.queue_free()
-		_modal_overlay = null
-	if gm != null:
-		gm.set("IsAnyModalOpen", false)
-	if panel != null:
-		panel.queue_free()
-		panel = null
-	queue_free()
-
-func OnUnload():
-	if _modal_overlay != null:
-		_modal_overlay.queue_free()
-		_modal_overlay = null
-	if gm != null:
-		gm.set("IsAnyModalOpen", false)
-	if panel != null:
-		panel.queue_free()

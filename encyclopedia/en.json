@@ -4,177 +4,177 @@
       "id": "RPG",
       "name": "Role-Playing",
       "description": "Players assume the roles of characters in a fictional world, advancing through combat, dialogue, and exploration. Focuses on character growth, deep storytelling, and world immersion.",
-      "compatible_themes": ["FAN", "MYT", "SCI", "HIS", "DUN", "WAR", "APO"],
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
       "base_score_bonus": 0,
-      "tips": "Best compatibility with Fantasy and Myth themes. Skill Tree and Branching Narrative components work well. Research Save System first, or suffer -20 penalty."
+      "tips": "Fantasy and Mythology are strong matches. Skill Trees and Branching Narrative strengthen gameplay or story."
     },
     {
       "id": "ACT",
       "name": "Action",
       "description": "Emphasizes player reflexes, hand-eye coordination, and skill. Features real-time combat, platforming, and fast-paced interactive gameplay.",
-      "compatible_themes": ["FAN", "CYP", "APO", "MYT", "NIN", "DUN", "WAR", "WES"],
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
       "base_score_bonus": 0,
-      "tips": "Physics engine is essential for Action games. Ninja and Cyberpunk themes offer unique combat styles."
+      "tips": "Post-Apocalyptic and Cyberpunk pair well. Physics Gameplay is an option for improving gameplay."
     },
     {
       "id": "AVG",
       "name": "Adventure",
       "description": "Focuses on exploration, puzzle-solving, and narrative. Players interact with characters and environments to advance the story.",
-      "compatible_themes": ["FAN", "LOV", "MYS", "SCH", "MYT", "MOD", "SCI", "VIC", "HIS", "HOR"],
-      "base_score_bonus": 5,
-      "tips": "Adventure games benefit greatly from Branching Narrative and Voice Acting components. Romance and Mystery themes work best."
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Romance and Mystery are strong matches. Consider Branching Narrative to improve story."
     },
     {
       "id": "SLG",
       "name": "Strategy",
       "description": "Players use tactical planning, resource management, and strategic decision-making to achieve goals. Emphasizes foresight over quick reflexes.",
-      "compatible_themes": ["WAR", "HIS", "SPA", "MOD", "FAN", "SCI", "CYP"],
+      "compatible_themes": ["WAR", "HIS", "SPA"],
       "base_score_bonus": 0,
-      "tips": "War and Historical themes pair naturally with Strategy games. AI Behavior Tree tech significantly boosts depth."
+      "tips": "War and Historical are strong matches. Compare Sci-Fi and check current market trends when planning."
     },
     {
       "id": "FPS",
       "name": "First-Person Shooter",
       "description": "First-person perspective combat focused on precision aiming, quick reflexes, and tactical teamwork. Balances immersion with adrenaline.",
-      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA", "HOR"],
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
       "base_score_bonus": 0,
-      "tips": "War and Cyberpunk are the most popular themes. 3D Spatial Audio provides a significant immersion boost."
+      "tips": "War, Modern and Cyberpunk pair well. Spatial Audio increases starting audio."
     },
     {
       "id": "RAC",
       "name": "Racing",
       "description": "Players race vehicles on tracks or open roads, pursuing speed and precision. Includes customization, drifting, and boost mechanics.",
-      "compatible_themes": ["MOD", "CYP", "SCI", "APO", "SPA", "STE"],
+      "compatible_themes": ["MOD", "CYP"],
       "base_score_bonus": 0,
-      "tips": "Modern and Cyberpunk themes suit Racing best. Physics engine (physics_v1) is essential."
+      "tips": "Research the Racing genre first. Compare Modern and Cyberpunk, then choose components to suit the budget."
     },
     {
       "id": "SIM",
       "name": "Simulation",
       "description": "Simulates real or fictional systems, letting players manage, build, or experience specific roles. Authenticity and detail are key.",
-      "compatible_themes": ["MOD", "HIS", "SPA", "SCI", "SCH", "CYP", "STE", "WOR"],
+      "compatible_themes": ["MOD", "WOR"],
       "base_score_bonus": 0,
-      "tips": "Modern theme is the safest choice. Workplace theme has a unique niche audience."
+      "tips": "Modern is a strong match. Keep project scale within what the team can finish on schedule."
     },
     {
       "id": "SPO",
       "name": "Sports",
       "description": "Simulates athletic competitions. Players control athletes or teams, combining mechanical skill with tactical strategy.",
-      "compatible_themes": ["MOD", "SCH", "COM", "SCI", "FAN", "CYP"],
+      "compatible_themes": ["MOD", "SCH"],
       "base_score_bonus": 0,
-      "tips": "Modern sports are most popular. School and Comedy themes attract specific audiences."
+      "tips": "Modern and School pair well with Sports. Check current market trends before choosing components."
     },
     {
       "id": "MUS",
       "name": "Music",
       "description": "Players perform actions in rhythm with music, emphasizing timing and musical appreciation. Includes note charts and track creation.",
-      "compatible_themes": ["COM", "MOD", "LOV", "SCH", "FAN", "CYP", "SCI"],
-      "base_score_bonus": 5,
-      "tips": "Dynamic Music tech directly benefits this type. Prioritize audio research for quality."
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Research the Music genre to select it. Audio technologies improve starting audio on new projects."
     },
     {
       "id": "FTG",
       "name": "Fighting",
       "description": "Players engage in close-quarters combat using combos, blocks, and counters. Demands precision inputs and matchup knowledge.",
-      "compatible_themes": ["FAN", "MYT", "MOD", "CYP", "NIN", "HIS", "SCI", "PIR"],
+      "compatible_themes": ["NIN", "FAN", "MYT"],
       "base_score_bonus": 0,
-      "tips": "Ninja and Fantasy themes are a natural fit. Frame Sync tech is required for fair online play."
+      "tips": "Compare the compatibility of themes such as Ninja. Choose online components and hosting separately to suit the project."
     },
     {
       "id": "MOBA",
       "name": "MOBA",
       "description": "Two teams compete on a symmetrical map, controlling heroes with unique abilities to destroy the enemy base through teamwork and strategy.",
-      "compatible_themes": ["FAN", "SCI", "MYT", "CYP", "SPA", "APO"],
+      "compatible_themes": ["FAN", "SCI"],
       "base_score_bonus": 0,
-      "tips": "MOBA requires strong network tech (net_v2) and Frame Sync. Balance is critical for success."
+      "tips": "MOBA research requires Online V1. Choose online components and company hosting separately."
     },
     {
       "id": "MMO",
       "name": "MMO",
       "description": "Thousands of players coexist in a persistent virtual world, exploring, battling, and socializing. Massive scale and persistence define this genre.",
-      "compatible_themes": ["FAN", "SCI", "SPA", "MYT", "CYP", "HIS", "STE"],
+      "compatible_themes": ["FAN", "SCI", "SPA"],
       "base_score_bonus": 0,
-      "tips": "MMO requires net_v3 for thousands of concurrent players. Live Ops are key for retention."
+      "tips": "MMO research requires Online V2. When hosting a title, watch server capacity and costs."
     },
     {
       "id": "RTS",
       "name": "Real-Time Strategy",
       "description": "Players gather resources, build bases, train armies, and command battles in real-time. Macro management and micro control are both essential.",
-      "compatible_themes": ["WAR", "SCI", "HIS", "MOD", "FAN", "SPA", "CYP"],
+      "compatible_themes": ["WAR", "SCI", "HIS"],
       "base_score_bonus": 0,
-      "tips": "War and Sci-Fi are the golden combo for RTS. Pathfinding and AI tech are critical."
+      "tips": "War and Sci-Fi are useful matches. RTS research requires AI Behavior Trees V1."
     },
     {
       "id": "HOR",
       "name": "Horror",
       "description": "Creates tension, dread, and fear through psychological and visceral means. Jump scares and oppressive atmospheres are common tools.",
-      "compatible_themes": ["HOR", "MYS", "APO", "DEE", "CYP", "DUN", "VIC", "SCH", "MOD"],
-      "base_score_bonus": 10,
-      "tips": "Horror theme is a perfect match. 3D Spatial Audio and quality sound design contribute enormously to atmosphere."
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Horror is an excellent match for the Horror genre. The theme and genre each have their own research unlock."
     },
     {
       "id": "SAN",
       "name": "Sandbox",
       "description": "Provides players with a highly free virtual world to explore, create, and modify. No fixed path—players define their own goals.",
-      "compatible_themes": ["MOD", "SPA", "SCI", "FAN", "APO", "CYP", "STE", "WES"],
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
       "base_score_bonus": 0,
-      "tips": "Open World component is core to Sandbox. Memory Management V2 is needed for large-scale worlds."
+      "tips": "Sandbox research requires Memory Management V2. Watch complexity when choosing components."
     },
     {
       "id": "ROG",
       "name": "Roguelike",
       "description": "Characterized by permadeath, procedural generation, and turn-based/real-time combat. Each run is unique, emphasizing replayability.",
-      "compatible_themes": ["FAN", "SCI", "HOR", "MYT", "APO", "SPA", "DUN", "CYP"],
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
       "base_score_bonus": 0,
-      "tips": "Dungeon and Fantasy themes are classic Roguelike pairings. Procedural Generation component boosts replay value."
+      "tips": "Roguelike research requires Pathfinding. The Procedural Generation component improves gameplay at a stability cost."
     },
     {
       "id": "VNA",
       "name": "Visual Novel",
       "description": "Text-driven storytelling with character portraits, CG backgrounds, and music. Player choices affect story branches and endings.",
-      "compatible_themes": ["LOV", "SCH", "MYS", "MOD", "HIS", "FAN", "HOR", "COM", "VIC", "SCI"],
-      "base_score_bonus": 5,
-      "tips": "Romance and School themes are the most popular. Strong 2D rendering is needed for beautiful art."
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Romance and School are strong matches. Story components can improve starting story quality."
     },
     {
       "id": "PZL",
       "name": "Puzzle",
       "description": "Players solve challenges using logic, pattern recognition, and spatial reasoning. From simple brain teasers to complex mechanical puzzles.",
-      "compatible_themes": ["COM", "MOD", "MYS", "SCH", "FAN", "SCI", "LOV", "DUN", "MYT"],
-      "base_score_bonus": 5,
-      "tips": "Comedy and Mystery themes enhance puzzle engagement. Puzzle design is the core of quality."
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Comedy and Modern pair well. Check market trends, then use components to improve the attributes you need."
     },
     {
       "id": "PTY",
       "name": "Party",
       "description": "Multiplayer fun with a collection of mini-games, perfect for gatherings. Easy to learn, with a cheerful and social atmosphere.",
-      "compatible_themes": ["COM", "MOD", "SCH", "WOR", "FAN", "NIN", "PIR", "SPA", "LOV"],
-      "base_score_bonus": 5,
-      "tips": "Comedy and School themes pair perfectly with Party games. No complex tech needed—great for early studios."
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Comedy and School are strong matches. A small project can help you test demand while keeping the schedule and costs manageable."
     },
     {
       "id": "TOW",
       "name": "Tower Defense",
       "description": "Players build defensive towers along a fixed path to stop enemies from reaching their goal. Strategic placement and upgrade choices matter.",
-      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN", "CYP", "SPA", "MYT", "STE"],
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
       "base_score_bonus": 0,
-      "tips": "War and Fantasy themes are most popular. Pathfinding AI tech directly benefits this type."
+      "tips": "War and Fantasy are strong matches. Weigh component complexity against what your team can handle."
     },
     {
       "id": "SUR",
       "name": "Survival",
       "description": "Players gather resources, build shelters, and fight dangers to survive in harsh environments. Resource management and crisis response are core.",
-      "compatible_themes": ["APO", "DEE", "HOR", "DUN", "SPA", "PIR", "WAR", "HIS", "MOD", "WES"],
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
       "base_score_bonus": 0,
-      "tips": "Post-Apocalyptic and Deep Sea themes offer the most immersive survival experiences."
+      "tips": "Post-Apocalyptic is a strong match. Compare alternatives such as Deep Sea against current market trends."
     },
     {
       "id": "CIN",
       "name": "Interactive Movie",
       "description": "Cinematic narrative experiences where player choices shape the story. High-quality presentation, cinematography, and music are the core appeal.",
-      "compatible_themes": ["MYS", "MOD", "LOV", "HOR", "CYP", "SCI", "APO", "HIS", "WES", "DEE", "VIC"],
-      "base_score_bonus": 5,
-      "tips": "Mystery and Modern themes showcase Interactive Movies best. Strong 2D/3D rendering is needed for cinematic quality."
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Compare Mystery and Modern. Visual and story components improve their respective starting attributes."
     }
   ],
   "theme_guide": [
@@ -182,172 +182,172 @@
       "id": "FAN",
       "name": "Fantasy",
       "description": "A world of magic, swords, dragons, elves, and dwarves. Unlimited imagination and the most universally appealing theme.",
-      "compatible_genres": ["RPG", "ACT", "AVG", "FTG", "MOBA", "MMO", "ROG", "TOW", "SAN", "RTS"]
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
     },
     {
       "id": "SCI",
       "name": "Sci-Fi",
       "description": "Future technology, alien civilizations, AI, and space exploration. Explores technology's profound impact on society.",
-      "compatible_genres": ["RPG", "ACT", "FPS", "MOBA", "MMO", "RTS", "ROG", "TOW", "SAN", "SIM"]
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
     },
     {
       "id": "MOD",
       "name": "Modern",
       "description": "Set in the contemporary real world. Highly relatable for simulation and sports games.",
-      "compatible_genres": ["FPS", "RAC", "SIM", "SPO", "MUS", "PTY", "SAN", "PZL", "SUR", "CIN", "HOR"]
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
     },
     {
       "id": "HIS",
       "name": "Historical",
       "description": "Set in real historical periods, from ancient civilizations to modern wars. Historically accurate worlds offer unique educational immersion.",
-      "compatible_genres": ["RPG", "SLG", "RTS", "FTG", "SIM", "TOW", "SUR", "AVG", "VNA"]
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
     },
     {
       "id": "APO",
       "name": "Post-Apocalyptic",
       "description": "A wasteland after civilization's collapse. Survivors struggle in ruins—bleak, cruel, yet hopeful.",
-      "compatible_genres": ["ACT", "FPS", "SUR", "HOR", "TOW", "ROG", "SAN", "RPG", "RAC"]
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
     },
     {
       "id": "CYP",
       "name": "Cyberpunk",
       "description": "High-tech, low-life dystopian future. Neon-lit cities, cybernetic enhancements, hacker culture, and megacorporation rule.",
-      "compatible_genres": ["ACT", "FPS", "RAC", "FTG", "MOBA", "MMO", "HOR", "CIN", "SLG", "RPG", "SAN"]
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
     },
     {
       "id": "STE",
       "name": "Steampunk",
-      "description": "A Victorian-era world powered by steam. Gears, brass, goggles, and airships—a romantic fusion of retro and sci-fi.",
-      "compatible_genres": ["RPG", "ACT", "FPS", "SLG", "SAN", "TOW", "MMO", "SUR", "CIN", "VNA"]
+      "description": "A Victorian-era world powered by steam. Gears, brass, goggles, and airships—a romantic fusion of retro and sci-fi. No pairing currently reaches 80% compatibility. Compare exact values when planning a project.",
+      "compatible_genres": []
     },
     {
       "id": "HOR",
       "name": "Horror",
       "description": "Fear-driven theme featuring supernatural phenomena, monsters, and psychological terror. Seeks thrills and tension.",
-      "compatible_genres": ["HOR", "ROG", "SUR", "AVG", "CIN", "FPS", "MUS"]
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
     },
     {
       "id": "COM",
       "name": "Comedy",
       "description": "Humorous and lighthearted, with funny scenarios, exaggerated characters, and absurd dialogue. A cheerful gaming experience.",
-      "compatible_genres": ["PTY", "MUS", "PZL", "SPO", "AVG", "VNA", "SIM", "RAC"]
+      "compatible_genres": ["PTY", "MUS", "PZL"]
     },
     {
       "id": "LOV",
       "name": "Romance",
       "description": "Centered on romantic relationships. Players bond with characters through interaction. Sweet and heartwarming emotional experiences.",
-      "compatible_genres": ["VNA", "AVG", "MUS", "CIN", "SIM", "PZL", "RPG"]
+      "compatible_genres": ["VNA", "CIN", "AVG"]
     },
     {
       "id": "WAR",
       "name": "War",
       "description": "Military conflict from ancient battles to modern warfare. Tactics, strategy, and patriotism intertwine.",
-      "compatible_genres": ["SLG", "RTS", "FPS", "TOW", "SUR", "ACT", "RPG", "HIS"]
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
     },
     {
       "id": "MYS",
       "name": "Mystery",
       "description": "Centered on puzzles, detective investigations, and psychological games. Players gather clues and deduce the truth.",
-      "compatible_genres": ["CIN", "HOR", "AVG", "VNA", "PZL", "RPG", "MUS", "ACT", "TOW"]
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
     },
     {
       "id": "SCH",
       "name": "School",
       "description": "Set in school life—youth, friendship, club activities, and academic challenges. A warm and relaxing daily atmosphere.",
-      "compatible_genres": ["VNA", "AVG", "SPO", "PTY", "MUS", "PZL", "SIM", "SUR", "ACT"]
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
     },
     {
       "id": "MYT",
       "name": "Mythology",
       "description": "Based on global myths and legends—gods, heroes, monsters, and epic tales. Deep cultural heritage meets grand fantasy worlds.",
-      "compatible_genres": ["RPG", "ACT", "FTG", "MOBA", "MMO", "ROG", "TOW", "AVG", "SLG", "PZL"]
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
     },
     {
       "id": "WES",
       "name": "Western",
-      "description": "Set in the American Wild West—cowboys, revolvers, bounty hunters, and desert towns. Rugged frontier romanticism.",
-      "compatible_genres": ["ACT", "FPS", "SUR", "AVG", "CIN", "RPG", "PTY", "SLG", "TOW"]
+      "description": "Set in the American Wild West—cowboys, revolvers, bounty hunters, and desert towns. Rugged frontier romanticism. No pairing currently reaches 80% compatibility. Compare exact values when planning a project.",
+      "compatible_genres": []
     },
     {
       "id": "SPA",
       "name": "Space",
       "description": "Set in outer space—space travel, alien civilizations, space stations, and galactic warfare. The romance of exploring the infinite unknown.",
-      "compatible_genres": ["SCI", "SAN", "MMO", "SLG", "SUR", "FPS", "RAC", "TOW", "ROG", "ACT"]
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
     },
     {
       "id": "NIN",
       "name": "Ninja",
       "description": "Centered on Japanese ninja culture—stealth, assassination, shuriken, and katanas. Mysterious and elegant Eastern martial arts.",
-      "compatible_genres": ["ACT", "FTG", "PTY", "SLG", "TOW", "RPG", "FPS"]
+      "compatible_genres": ["ACT", "FTG"]
     },
     {
       "id": "PIR",
       "name": "Pirate",
       "description": "Set in the Golden Age of Piracy—sailing, plundering, treasure, and rum. Uninhibited high-seas adventure.",
-      "compatible_genres": ["ACT", "SUR", "TOW", "PTY", "AVG", "RPG", "FTG", "SAN"]
+      "compatible_genres": ["ACT", "SUR"]
     },
     {
       "id": "VIC",
       "name": "Victorian",
-      "description": "Set in 19th century Victorian era—Industrial Revolution, strict social etiquette, and Gothic aesthetics. Elegance meets darkness.",
-      "compatible_genres": ["AVG", "VNA", "CIN", "HOR", "SIM", "SLG", "RPG", "ACT"]
+      "description": "Set in 19th century Victorian era—Industrial Revolution, strict social etiquette, and Gothic aesthetics. Elegance meets darkness. No pairing currently reaches 80% compatibility. Compare exact values when planning a project.",
+      "compatible_genres": []
     },
     {
       "id": "DEE",
       "name": "Deep Sea",
       "description": "Set in the deep ocean—mysterious sea creatures, shipwrecks, and pressure hazards. Claustrophobic abyss exploration.",
-      "compatible_genres": ["SUR", "HOR", "CIN", "AVG", "RPG", "SAN", "TOW", "FTG"]
+      "compatible_genres": ["SUR"]
     },
     {
       "id": "DUN",
       "name": "Dungeon",
       "description": "Labyrinthine underground complexes filled with monsters, traps, treasure, and unknown dangers. Classic subterranean adventure.",
-      "compatible_genres": ["ROG", "RPG", "ACT", "TOW", "SUR", "HOR", "PZL", "AVG", "FTG"]
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
     },
     {
       "id": "WOR",
       "name": "Workplace",
       "description": "Set in modern office life—office politics, project management, and career development. Realistic workplace ecosystem simulation.",
-      "compatible_genres": ["SIM", "PTY", "AVG", "VNA", "PZL", "SAN", "CIN"]
+      "compatible_genres": ["SIM"]
     }
   ],
   "tech_tree": [
-    {"id":"save_system","name":"Save System","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Basic save/load","effect":"Required for RPG/AVG, -20 score penalty if missing"},
-    {"id":"memory_v1","name":"Memory Mgmt V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Basic memory management","effect":"Stability +10%, Bug rate -5%"},
-    {"id":"memory_v2","name":"Memory Mgmt V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Advanced memory scheduling","effect":"Stability +15%, enables open world"},
-    {"id":"physics_v1","name":"Physics Engine V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Rigid body collision","effect":"Required for ACT/Racing"},
-    {"id":"physics_v2","name":"Physics Engine V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Cloth/fluid simulation","effect":"Graphics realism +10"},
-    {"id":"multithread","name":"Multithreading","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Multi-core CPU utilization","effect":"Development speed +20%"},
-    {"id":"2d_v1","name":"2D Rendering V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Pixel art (start with)","effect":"Enables pixel art"},
-    {"id":"2d_v2","name":"2D Rendering V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"HD character rendering","effect":"2D graphics cap +15"},
-    {"id":"2d_v3","name":"2D Rendering V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Skeletal animation","effect":"2D dev speed +25%, dynamic characters"},
-    {"id":"2d_v4","name":"2D Rendering V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K/particle effects","effect":"Graphics cap +15, speed +30%"},
-    {"id":"2d_v5","name":"2D Rendering V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Ultimate hand-painted","effect":"2D mastery, speed +100%, max graphics possible"},
-    {"id":"3d_v1","name":"3D Rendering V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Low-poly/unlit 3D","effect":"Enables low-poly 3D"},
-    {"id":"3d_v2","name":"3D Rendering V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Standard/rasterized","effect":"PS2~PS3 level 3D"},
-    {"id":"3d_v3","name":"3D Rendering V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"PBR/global illumination","effect":"Ray tracing, next-gen graphics"},
-    {"id":"3d_v4","name":"3D Rendering V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Real-time path tracing","effect":"Cinematic rendering, score can reach 100"},
-    {"id":"daynight","name":"Day/Night Cycle","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Day/night cycle","effect":"Open world immersion +15"},
-    {"id":"volumetric","name":"Volumetric Clouds","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Volumetric fog","effect":"Scene atmosphere +10"},
-    {"id":"audio_v1","name":"Sound Library V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Basic sound effects","effect":"Has audio, not immersion-breaking"},
-    {"id":"audio_v2","name":"Sound Library V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Realistic sound effects","effect":"Audio quality +20"},
-    {"id":"dynamic_music","name":"Dynamic Music","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Seamless combat/exploration music","effect":"Music score +15"},
-    {"id":"spatial_audio","name":"3D Spatial Audio","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"3D positional audio","effect":"FPS/Horror immersion +20"},
-    {"id":"net_v1","name":"Networking V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"P2P two-player","effect":"Enables 2-player online"},
-    {"id":"net_v2","name":"Networking V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"C/S 32-player","effect":"Small server multiplayer"},
-    {"id":"net_v3","name":"Networking V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO 1000-player","effect":"Massive multiplayer, operation required"},
-    {"id":"frame_sync","name":"Frame Sync","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Frame synchronization","effect":"Required for Fighting/MOBA, or negative reviews"},
-    {"id":"cloud_save","name":"Cloud Save","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Cloud save/load","effect":"Cross-platform save, retention +10%"},
-    {"id":"ai_v1","name":"AI Behavior Tree V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Basic patrol/attack","effect":"NPCs have simple logic"},
-    {"id":"ai_v2","name":"AI Behavior Tree V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"Complex decision AI","effect":"NPC tactical cooperation, SLG/RPG +20"},
-    {"id":"pathfinding","name":"Pathfinding","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Auto pathfinding","effect":"Required for RTS/open world"},
-    {"id":"ml_ai","name":"Machine Learning AI","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"NPC learns player habits","effect":"Dynamic difficulty, legendary experience"},
-    {"id":"gen_story","name":"Procedural Story","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Auto-generates side quests","effect":"Open world originality +25"},
-    {"id":"cross_v1","name":"Cross-Platform V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"PC to console port","effect":"Multi-platform release, sales ×1.2"},
-    {"id":"cross_v2","name":"Cross-Platform V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Full platform sync","effect":"PC/console/mobile sync, sales ×1.5"},
-    {"id":"hardware_design","name":"Console Hardware Design","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Hardware design","effect":"Unlocks ultimate project (needs hardware engineer)"},
-    {"id":"console_os","name":"Console OS","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Console operating system","effect":"Store/friend system"},
-    {"id":"sdk","name":"SDK","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Third-party SDK","effect":"Sell dev kits to third parties"},
+    {"id":"save_system","name":"Save System","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Basic save/load","effect":"Unlocks the Branching Narrative and Autosave components. Also required for Online V1 and Generative Story."},
+    {"id":"memory_v1","name":"Memory Mgmt V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Basic memory management","effect":"Adds 10 points to a new game project’s starting stability."},
+    {"id":"memory_v2","name":"Memory Mgmt V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Advanced memory scheduling","effect":"Adds 15 points to starting stability. Also required for the Sandbox genre and Multithreading."},
+    {"id":"physics_v1","name":"Physics Engine V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Rigid body collision","effect":"Prerequisite for Physics Engine V2."},
+    {"id":"physics_v2","name":"Physics Engine V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Cloth/fluid simulation","effect":"Can be unlocked and upgraded for tech mastery."},
+    {"id":"multithread","name":"Multithreading","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Multi-core CPU utilization","effect":"Multiplies a new game project’s estimated development time by 0.8. Also required for Machine Learning AI."},
+    {"id":"2d_v1","name":"2D Rendering V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Pixel art (start with)","effect":"Available at the start and required for 2D Rendering V2."},
+    {"id":"2d_v2","name":"2D Rendering V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"HD character rendering","effect":"Adds 15 points to starting visuals. Also required for 2D Rendering V3 and 3D Rendering V1."},
+    {"id":"2d_v3","name":"2D Rendering V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Skeletal animation","effect":"Adds 10 points to starting visuals and multiplies estimated development time by 0.75."},
+    {"id":"2d_v4","name":"2D Rendering V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K/particle effects","effect":"Adds 15 points to starting visuals and multiplies estimated development time by 0.7."},
+    {"id":"2d_v5","name":"2D Rendering V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Ultimate hand-painted","effect":"Adds 20 points to starting visuals and multiplies estimated development time by 0.5."},
+    {"id":"3d_v1","name":"3D Rendering V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Low-poly/unlit 3D","effect":"Adds 10 points to starting visuals and unlocks components such as Dynamic Lighting and Physics Gameplay."},
+    {"id":"3d_v2","name":"3D Rendering V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Standard/rasterized","effect":"Adds 15 points to starting visuals and unlocks the Destructible Environments component."},
+    {"id":"3d_v3","name":"3D Rendering V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"PBR/global illumination","effect":"Adds 20 points to starting visuals and unlocks the Ray Tracing component."},
+    {"id":"3d_v4","name":"3D Rendering V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Real-time path tracing","effect":"Adds 25 points to starting visuals."},
+    {"id":"daynight","name":"Day/Night Cycle","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Day/night cycle","effect":"Can be unlocked and upgraded for tech mastery."},
+    {"id":"volumetric","name":"Volumetric Clouds","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Volumetric fog","effect":"Can be unlocked and upgraded for tech mastery."},
+    {"id":"audio_v1","name":"Sound Library V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Basic sound effects","effect":"Prerequisite for Sound Library V2."},
+    {"id":"audio_v2","name":"Sound Library V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Realistic sound effects","effect":"Adds 20 points to starting audio and unlocks research for Dynamic Music."},
+    {"id":"dynamic_music","name":"Dynamic Music","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Seamless combat/exploration music","effect":"Adds 15 points to starting audio."},
+    {"id":"spatial_audio","name":"3D Spatial Audio","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"3D positional audio","effect":"Adds 10 points to starting audio across all genres."},
+    {"id":"net_v1","name":"Networking V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"P2P two-player","effect":"Adds 15 points to starting network quality and unlocks components such as Multiplayer, Leaderboards, Co-op and Cloud Saves."},
+    {"id":"net_v2","name":"Networking V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"C/S 32-player","effect":"Adds 20 points to starting network quality, unlocks the Live Ops component and is required for the MMO genre."},
+    {"id":"net_v3","name":"Networking V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO 1000-player","effect":"Adds 25 points to starting network quality. Hosting depends on the project’s Online Services setting and the studio’s server."},
+    {"id":"frame_sync","name":"Frame Sync","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Frame synchronization","effect":"Can be unlocked and upgraded for tech mastery."},
+    {"id":"cloud_save","name":"Cloud Save","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Cloud save/load","effect":"Can be unlocked and upgraded for tech mastery. The project component with the same name unlocks through Online V1."},
+    {"id":"ai_v1","name":"AI Behavior Tree V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Basic patrol/attack","effect":"Unlocks the Procedural Audio component and is required for AI Behavior Trees V2 and the RTS genre."},
+    {"id":"ai_v2","name":"AI Behavior Tree V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"Complex decision AI","effect":"Adds 20 points to starting AI and unlocks components such as Procedural Generation and AI Dialogue."},
+    {"id":"pathfinding","name":"Pathfinding","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Auto pathfinding","effect":"Research prerequisite for the Roguelike genre."},
+    {"id":"ml_ai","name":"Machine Learning AI","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"NPC learns player habits","effect":"Adds 30 points to starting AI. Requires both AI Behavior Trees V2 and Multithreading."},
+    {"id":"gen_story","name":"Procedural Story","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Auto-generates side quests","effect":"Adds 15 points to starting gameplay."},
+    {"id":"cross_v1","name":"Cross-Platform V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"PC to console port","effect":"Unlocks the Console platform when starting a game project."},
+    {"id":"cross_v2","name":"Cross-Platform V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Full platform sync","effect":"Unlocks Mobile and All Platforms for new game projects and also meets the porting requirement for Console."},
+    {"id":"hardware_design","name":"Console Hardware Design","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Hardware design","effect":"Research prerequisite for the studio’s own console project in Development."},
+    {"id":"console_os","name":"Console OS","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Console operating system","effect":"Research prerequisite for the Developer SDK."},
+    {"id":"sdk","name":"SDK","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Third-party SDK","effect":"Can be unlocked and upgraded for tech mastery."},
     {"id":"genre_rac","name":"Racing Genre","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Unlock racing games","effect":"Unlocks Racing type"},
     {"id":"genre_sim","name":"Simulation Genre","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Unlock simulation games","effect":"Unlocks Simulation type"},
     {"id":"genre_spo","name":"Sports Genre","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Unlock sports games","effect":"Unlocks Sports type"},
@@ -377,154 +377,157 @@
     "development_flow": {
       "title": "Development Flow",
       "sections": [
-        {"heading": "Project Initiation", "content": "Choose game name, genre, theme, and target platform. The system calculates genre-theme compatibility (0~1), with ≥0.8 being excellent and <0.4 causing +60% development time."},
-        {"heading": "Planning Phase", "content": "Assign teams to the project, choose marketing strategy and pricing. Equip game components to enhance specific attributes, but each component adds complexity."},
-        {"heading": "Development Phase", "content": "Teams work on 6 modules (Core Gameplay, Visuals, Audio, Story, Stability, Online). Progress is made monthly based on team skills. Resource allocation can be adjusted."},
-        {"heading": "Polish Phase", "content": "Choose a polish strategy (Standard/Deep/Extreme) to improve quality at the cost of extra time. Fix bugs and optimize performance."},
-        {"heading": "Testing Phase", "content": "QA testing finds and fixes bugs. The test report evaluates game stability. High bug counts negatively impact final score and sales."},
-        {"heading": "Marketing Sprint", "content": "3~5 months of pre-release marketing. Invest budget to boost hype. A large gap between hype and actual score reduces player trust and sales."},
-        {"heading": "Release & Operations", "content": "The game enters long-tail sales after launch. Post-release content (patches, DLC, expansions, sequels) can extend the product lifecycle."}
+        {"heading": "Project Initiation", "content": "Start a project in Development and choose its genre, theme, platform and scale. Compatibility below 40% lengthens the estimate. Pairings at 90% or above get a release score bonus."},
+        {"heading": "Planning Phase", "content": "Set the pricing and components, then assign an idle team. Components have their own effects and research requirements. Scale also affects time and cost."},
+        {"heading": "Development Phase", "content": "Teams advance six modules as game time passes. Adjust resource allocation in the development status view. The studio time controls remain available while management windows are open."},
+        {"heading": "Polish Phase", "content": "Development moves into polish when progress is complete. Extra polish adds project time. Use the project status to decide whether to improve quality further or move toward release."},
+        {"heading": "Testing Phase", "content": "Run QA from the release preparation view to see bugs found and fixed and the breakdown of quality. You can reopen the report. QA can run with unresolved bugs."},
+        {"heading": "Marketing Sprint", "content": "If you start a pre-release campaign, choose a monthly activity from Studio Messages. Advertising and conventions cost money. A demo or devlog is free. Months with no choice are skipped as time advances."},
+        {"heading": "Release & Operations", "content": "The launch settles first-month sales, followed by monthly long-tail sales. Release and operations events that need attention appear in Studio Messages on the right. Select a row to open its details or choices. Streamer bug incidents and serious bug crises share one trigger per project, so a title can get at most one of them."}
       ]
     },
     "employee_system": {
       "title": "Employee System",
       "sections": [
-        {"heading": "Skill System", "content": "Employees have 5 skills: Program, Art, Audio, Network, AI. Each skill ranges from 0~5; higher levels mean greater efficiency. An employee's overall capability is a weighted combination of their skills. High-level employees significantly reduce project timelines."},
-        {"heading": "Employee Traits", "content": "Each employee has one of 12 unique traits: Workaholic (fatigue halved), Genius (+1 all skills), Perfectionist (quality bonus but slower speed), Social (team chemistry doubled), TechClean (auto-reduces tech debt), Sensitive (efficiency plummets under pressure), Mentor (accelerates junior growth), Nostalgic (satisfaction scales with tenure), and more. Traits have a significant impact on development."},
+        {"heading": "Skill System", "content": "Employees have five skills: programming, art, audio, networking and AI. Skill levels and efficiency affect team output. Recruitment rarity is tracked separately from skill growth."},
+        {"heading": "Employee Traits", "content": "Candidate profiles show employee traits. Compare them alongside skills, efficiency and monthly salary."},
         {"heading": "Satisfaction & Fatigue", "content": "Employees accumulate fatigue each month; overtime accelerates fatigue buildup. High fatigue reduces efficiency and satisfaction. Low satisfaction makes employees vulnerable to poaching by competitors. You can boost satisfaction through paid leave, salary increases, and better office conditions."},
-        {"heading": "Mental Health & Burnout", "content": "Chronic high-pressure work leads to Burnout in 4 stages: Mild (-10% efficiency), Moderate (-25% efficiency), Severe (may skip work), Crisis (may quit voluntarily). Burnout triggers crisis events requiring player intervention. Proper rest scheduling is essential to prevent burnout."},
-        {"heading": "Friendship & Rivalry", "content": "Employees naturally form friendships or rivalries over time. Friendship boosts Team Chemistry for better collaboration. Rivalry lowers chemistry but can drive each other to grow faster. Long-term co-location in the same team deepens these relationships."},
-        {"heading": "Talent Draw & Hiring", "content": "Open Talent draw in Team or Employees. Draw one for ¥5,000 or ten for ¥50,000, then sign or pass on each candidate. Passing slightly raises future SSR and UR odds. Signing someone resets luck. Each pass adds 0.02 percentage points to SSR and 0.00005 to UR, up to 200 passes, when UR reaches 0.02%. The base R/SR/SSR/UR rates are 80.99%/15%/4%/0.01%. All ten candidates use your luck when you start the draw. Zero appears with an independent 0.002% chance per slot. Sign Zero to unlock One in 50,000. Salaries range from ¥10,000 to ¥25,000. An employee keeps their original rank."},
-        {"heading": "Training & Growth", "content": "Employees gain experience through project participation and auto-level up when experience is sufficient. Employees with the Mentor trait accelerate the growth of lower-level teammates. External training courses (costing funds) can target specific skill improvements."},
-        {"heading": "Team Building & Chemistry", "content": "Assigning employees to project groups forms a team. Each team needs a captain. Total team skill determines development efficiency, but Chemistry is equally important—high chemistry gives bonus efficiency, low chemistry causes penalties. Long-term co-location gradually improves chemistry."},
-        {"heading": "Employee Dreams & Loyalty", "content": "Each employee has a personal dream, such as creating a 90+ score masterpiece, becoming a team lead, or starting their own studio. Fulfilling these dreams greatly boosts satisfaction and loyalty. Loyal employees are harder to poach and will actively reject competitor offers."},
+        {"heading": "Mental Health & Burnout", "content": "Sustained pressure harms mental health. Burnout is classified into mild, moderate, severe and crisis stages according to mental health. Allow time to rest and watch for crisis decisions."},
+        {"heading": "Friendship & Rivalry", "content": "People build relationships by working together. Consider team chemistry, skills and the current assignment when organizing a team."},
+        {"heading": "Talent Draw & Hiring", "content": "Open Talent draw in Team or Employees. One draw costs ¥5,000 and ten cost ¥50,000. Skip the reveal if you wish, then sign or pass on each candidate. Base R/SR/SSR/UR odds are 80.99%/15%/4%/0.01%. Passing raises SSR and UR odds on future draws, with luck capped at 200 passes and reset by a successful hire. A batch uses luck at the start of the draw. Each slot also has an independent 0.002% chance of Zero. Sign Zero for the achievement. Hiring requires a free workstation."},
+        {"heading": "Training & Growth", "content": "Employees gain skill experience from work. Choose Training in the employee menu for ¥30,000 per person. Individual training grants experience in the strongest skill. The employee stays on staff and sits out development for one month. Training has a cooldown."},
+        {"heading": "Team Building & Chemistry", "content": "Manage members and captains in Team Management, then assign idle teams to projects. Skills, chemistry and staff availability all affect output."},
+        {"heading": "Employee Dreams & Loyalty", "content": "Employee profiles track dreams and loyalty. When retaining staff, watch satisfaction, fatigue, pay and poaching messages."},
         {"heading": "Poaching & Attrition", "content": "Employees may receive poaching offers from competitors. High satisfaction/loyalty employees auto-reject offers. You can choose to counter with a raise or let them go. Poached employees may end up at competitor studios, working against you."}
       ]
     },
     "economy_system": {
       "title": "Economy System",
       "sections": [
-        {"heading": "Revenue Sources", "content": "Main sources: game sales, publishing royalties, engine licensing/subscriptions, DLC/expansion revenue, merchandise/IP licensing. Revenue is affected by score, platform, and marketing."},
+        {"heading": "Revenue Sources", "content": "Income includes game and software sales, contracts, publishing shares, and engine and voice bank licensing. A server also lets you earn hosting revenue. Once business income reaches a milestone, buy a Studio Pack with company funds to unlock software, voice banks, securities or lottery in the current save."},
         {"heading": "Expenses", "content": "Main costs: employee salaries (largest monthly cost), office rent, marketing, tech research, outsourcing, platform licensing fees, loan interest."},
-        {"heading": "Cash Flow Management", "content": "Monitor monthly cash flow (Green/Yellow/Orange/Red/Black alert). Cash flow crisis triggers emergency events. Aim for 3-6 months of operating reserves."},
-        {"heading": "Financing", "content": "Options: bank loans (requires credit rating), investors/VC, crowdfunding, IPO. Different methods affect control and dividend policies."},
-        {"heading": "Economic Cycles", "content": "The macroeconomy cycles through Boom, Recession, Depression, and Recovery phases, affecting game sales and market conditions."}
+        {"heading": "Cash Flow Management", "content": "Use Finance to track income and spending. Keep cash for payroll, rent and committed project costs, especially before the first receipts from a release."},
+        {"heading": "Financing", "content": "Apply for a loan in Finance. Limits depend on cash, recent revenue, reputation and listing status. Handle listing and later equity financing under Listing & Shareholders at the exchange."},
+        {"heading": "Economic Cycles", "content": "Genre and theme trends change the release environment over time. The stock exchange has its own quotes. Check market reports and trading screens for their respective trends."}
       ]
     },
     "market_system": {
       "title": "Market System",
       "sections": [
-        {"heading": "Game Scoring", "content": "Final score is a weighted calculation of 6 quality attributes, influenced by genre-theme compatibility, tech bonuses, components, and polish. Tiers: D<10, C<20, B<35, A<55, S<80, SS≥80."},
+        {"heading": "Game Scoring", "content": "Release scoring starts with visuals, gameplay, audio, story, network quality and stability, then applies factors such as bugs, compatibility, publicity and pricing. Theme articles list pairings at 80% compatibility or higher. The positive release score adjustment starts at 90%."},
         {"heading": "Sales Calculation", "content": "Sales are affected by score, platform base, marketing hype, brand power, price, and market competition. High-scoring games get word-of-mouth bonuses."},
         {"heading": "Market Competition", "content": "AI competitors develop similar genre/theme games simultaneously. Competition affects sales. Monitor competitor activity to adjust strategy."},
         {"heading": "Market Trends", "content": "Player preferences change over time. Certain genres/themes enter trending periods with sales bonuses. Watch market reports for trends."},
-        {"heading": "Fans & Brand", "content": "Each successful release builds a fan base. Fan count affects day-one sales of subsequent games. Brand Power is based on cumulative average scores."}
+        {"heading": "Fans & Brand", "content": "Releases affect the size of your fan base, which can contribute sales to future titles. Each title’s IP brand power is based on its own sales and rating."}
       ]
     },
     "tech_system": {
       "title": "Tech System",
       "sections": [
         {"heading": "Tech Branches", "content": "The tech tree has 6 main branches: ProgramBase, Render2D, Render3D, Audio, Network, AI. Plus 3 special branches: Platform, GenreUnlock, ThemeUnlock."},
-        {"heading": "First unlock", "content": "Enable AI research, choose an assistant and select a tech whose prerequisites you have met. Check the token cost and success chance. An attempt spends the selected assistant’s tokens. The first success unlocks the tech while your teams keep developing games. Work months and employee skill levels in older tech records describe team research. The AI Research Desk shows the current token cost and success chance."},
-        {"heading": "Capsules and assistants", "content": "Each draw costs ¥3,000. Spark, Prism and Echo tokens each have a 32% chance to drop. A token draw gives 12 tokens for that assistant. An Enhancement Stone (2%) guarantees one successful attempt. An Upgrade Pack (2%) raises one assistant by one level. Assistants can reach level 5. An assistant’s level and specialty affect the chance of success."},
-        {"heading": "Effects & Bonuses", "content": "Researched techs automatically apply to new projects: boost quality attributes, unlock new genres/themes, improve dev efficiency, and unlock game components."},
+        {"heading": "First unlock", "content": "Open the AI Research Desk from Development or More. Enable research, choose an assistant and select a technology. The first unlock requires all prerequisites. Attempts resolve immediately and spend the assistant’s tokens even on failure. Teams can work on other projects at the same time."},
+        {"heading": "Capsules and assistants", "content": "Each capsule costs ¥3,000. Spark, Prism and Echo each have a 32% chance to yield 12 of their own tokens. Enhancement Stones and Upgrade Packs each have a 2% chance. A stone guarantees one attempt and still requires tokens. An upgrade pack raises one chosen assistant by a level, up to level 5. Level and specialty affect success odds."},
+        {"heading": "Effects & Bonuses", "content": "Some technologies improve starting attributes or shorten estimates for new games. Others unlock components, genres, themes or platforms. The encyclopedia’s technology level describes difficulty. The research desk displays mastery separately."},
         {"heading": "Tech mastery", "content": "Unlocking a tech grants mastery level 1. Research it again to raise mastery, up to level 5. Each level from 2 onward adds 0.5% to game development speed. A level 5 tech contributes 2%, and the combined mastery bonus is capped at 20%."},
-        {"heading": "Loading an older save", "content": "Teams assigned to research become available again. For each unfinished tech, the fraction of work already completed reduces the token cost of the first AI research attempt on that tech."},
-        {"heading": "Research Strategy", "content": "Early priority: Save System, 2D Rendering V2, and basic Audio. Mid-game: choose 3D/Network/AI branches based on direction. Late-game: pursue top techs like Real-time Path Tracing and ML AI."}
+        {"heading": "Loading an older save", "content": "Teams researching in older saves become available. Legacy progress discounts the first token cost for that technology and is consumed when the attempt resolves."},
+        {"heading": "Research Strategy", "content": "Start with prerequisites for the project you are planning. Tokens come from capsules and are stored separately per assistant. Compare the cost and odds for an assistant with the right specialty or enough tokens."}
       ]
     },
     "founder_system": {
       "title": "Founder System",
       "sections": [
         {"heading": "Creating a Founder", "content": "At game start, you create your Founder by allocating points across 6 skills (Program, Art, Audio, Network, AI, Business), each ranging 1~10 with 8 points to distribute beyond bases. Skill allocation determines your initial development capabilities and research direction."},
-        {"heading": "Founder Traits", "content": "Choose from 6 Founder traits: Visionary (quality cap +5), Technical (research efficiency +15%, which can lower AI research token costs), Business (revenue +10%), Indie (small team efficiency +20%), RiskTaker (better high-risk decision outcomes), Balanced (+1 all skills). The trait is permanent and shapes your entire playthrough."},
-        {"heading": "Founder Growth", "content": "Founders improve skills through project participation but cannot be trained through conventional means. Founders provide stable baseline output on projects and never cause chemistry conflicts. Founders are immune to poaching mechanics."},
-        {"heading": "Founder Legacy", "content": "When a Founder retires or meets certain conditions, the Legacy system triggers. You must choose a successor from existing employees. The successor inherits some Founder attributes and Studio DNA bonuses. Legacy succession is key to maintaining competitiveness in the late game."}
+        {"heading": "Founder Traits", "content": "Visionary raises the score cap. Technical improves research efficiency and can lower token costs. Business raises starting cash, Indie increases fan growth, Risk Taker improves high-risk odds and Balanced boosts the starting founder employee’s skills."},
+        {"heading": "Founder Growth", "content": "The founder also occupies a workstation on the studio roster. The starting professional skills determine this member’s initial capabilities."},
+        {"heading": "Founder Legacy", "content": "At succession milestones, choose a successor archetype for the studio. The selection screen explains what each option does."}
       ]
     },
     "design_canvas": {
-      "title": "Design Canvas",
+      "title": "Project Design",
       "sections": [
-        {"heading": "Design Decision Tree", "content": "During project planning, you can enter the Design Canvas to make design decisions: Core Loop (action/turn-based/real-time), Combat System (visible/random/none), Perspective (2D/3D/first-person), Art Style (realistic/cartoon/pixel). Each choice influences quality attribute weighting."},
-        {"heading": "Innovation & Appeal", "content": "Design decisions generate Innovation and Appeal scores. High-Innovation games attract media attention and have higher score potential but risk being too niche. High-Appeal games cater to mainstream tastes with more stable sales. Balancing both is the key to great design."},
-        {"heading": "Design Combinations", "content": "Different decision combinations affect the final game's attribute weights. For example, Action Core + First-Person + Realistic Art boosts Graphics and Gameplay caps significantly, but may sacrifice Story and Audio potential. Certain combos unlock hidden quality bonuses."},
-        {"heading": "Design Unlocks", "content": "Some design options require specific tech research or prior project experience to unlock. For example, 3D Rendering V1 is needed to choose a 3D perspective. Unlocked options persist across future projects, building your studio's design repertoire."}
+        {"heading": "Project Design", "content": "Set the genre, theme, platform, scale and pricing when starting a project. Use components to shape its gameplay, visuals and audio."},
+        {"heading": "Compatibility & Market", "content": "Compatibility, market trends and the novelty of the pairing can affect performance. Compare themes and genres when deciding whether to follow demand or try a new pairing."},
+        {"heading": "Design Combinations", "content": "Component effects are shown during planning. Focus development time on the attributes most important to the project."},
+        {"heading": "Design Unlocks", "content": "Unlock genres, themes and component prerequisites in the AI Research Desk, then return to Development to configure the new project."}
       ]
     },
     "components_system": {
       "title": "Game Components System",
       "sections": [
-        {"heading": "Component Assembly", "content": "During project planning, you can equip game Components. There are 30+ components across 3 categories: Gameplay (Open World, Skill Tree, Branching Narrative), Tech (Ray Tracing, Dynamic Physics), and Content (Extensive Text, Voice Acting). Each component adds development complexity."},
-        {"heading": "Attribute Effects", "content": "Each component boosts specific quality attributes. For example, Open World greatly improves Gameplay and Graphics scores but adds program complexity; Voice Acting boosts Audio and Story scores but requires Audio skill support. Choosing the right components is key to making high-quality games."},
-        {"heading": "Synergy Effects", "content": "When equipped components share the same Tag, a Synergy bonus triggers. For example, equipping both Dynamic Lighting and Ray Tracing triggers the lighting tag synergy, providing extra graphics score bonuses. Mastering synergies separates expert players from novices."},
-        {"heading": "Complexity Management", "content": "Each component adds to project complexity—higher complexity means longer development and more bugs. You must balance component quantity against project scope. High tech debt amplifies the negative effects of added components."}
+        {"heading": "Component Assembly", "content": "Equip gameplay, visual, audio, story, online or stability components when planning a project. The available list depends on completed research."},
+        {"heading": "Attribute Effects", "content": "Components can raise some attributes and lower others. Multiplayer, for example, improves network quality and gameplay at a stability cost. Compare the displayed trade-offs."},
+        {"heading": "Synergy Effects", "content": "Shared component tags create synergy that adds to starting gameplay. Check the preview while planning."},
+        {"heading": "Complexity Management", "content": "More components generally add complexity. Watch the estimate, performance and bugs, and take on what the team can handle."}
       ]
     },
     "tech_debt_system": {
       "title": "Tech Debt System",
       "sections": [
-        {"heading": "What is Tech Debt", "content": "Technical Debt represents hidden quality issues accumulated in a project. Rushing deadlines, adding components, and skipping tech tree prerequisites all increase debt. 4 tiers: Healthy (<25), Warning (25~50), Dangerous (50~75), Critical (>75). Higher debt means more bugs and slower development."},
-        {"heading": "996 Crunch Mode", "content": "You can enable 996 crunch mode to accelerate development, at the cost of accelerated tech debt buildup, doubled employee fatigue, and decreased satisfaction. 996 is a double-edged sword—good for short sprints but prolonged use causes burnout and mass resignations."},
-        {"heading": "Refactoring & Fixes", "content": "You can perform a Big Refactor to significantly reduce tech debt, but development pauses during refactoring. Refactoring efficiency depends on employees with the TechClean trait. Small refactors can be done anytime, reducing debt without pausing development."},
-        {"heading": "Debt Crisis", "content": "When tech debt reaches 90+, a debt crisis event may trigger—severe architectural issues causing progress rollback and attribute penalties. At debt 100, the project crashes and loses substantial progress. Maintaining healthy debt levels is essential for project success."},
-        {"heading": "Sequel Debt Inheritance", "content": "Sequels inherit a portion of the predecessor's tech debt. The inheritance ratio depends on code reuse rate—higher reuse means faster development but more inherited debt. Legacy code may also generate new debt over time."}
+        {"heading": "What is Tech Debt", "content": "Technical debt represents the maintenance burden on projects and engines. Overall debt is Healthy through 30 and moves into higher risk tiers above 30, 60 and 80. Individual projects are also affected by their own debt."},
+        {"heading": "996 Crunch Mode", "content": "The project status view offers 996 crunch when eligible. Crunch provides a short-term push at the cost of debt and fatigue risks."},
+        {"heading": "Refactoring & Fixes", "content": "The development status view offers partial refactoring for eligible projects. Spend project time to reduce debt. Engines have separate refactoring controls."},
+        {"heading": "Debt Crisis", "content": "Accumulated debt can slow development, add bugs and trigger debt crises. Check the warnings in the project status view."},
+        {"heading": "Sequel Debt Inheritance", "content": "When planning a sequel, compare the effects of each strategy on the schedule, quality and technical burden. Reusing past work can save preparation time while carrying forward maintenance work."}
       ]
     },
     "post_release_system": {
       "title": "Post-Release Operations",
       "sections": [
-        {"heading": "Post-Release Content Types", "content": "After release, you can create various post-launch content: Bug Fix Patches (quick reputation recovery), Content Updates (new features/levels), Skin DLCs (low-cost revenue), Expansions (medium content packs), Remasters (graphics upgrade + re-release), Ports (new platforms), Sequels (new project with brand bonus), and Mod Kits (activate community creativity)."},
-        {"heading": "Content Planning Strategy", "content": "Different content types offer different ROI. Bug fix patches are low-cost but significantly improve口碑. Expansions drive a sales resurgence but take time to develop. Mod kits don't generate direct revenue but extend game longevity. Recommended: release 1~2 patches first, then decide based on sales performance."},
-        {"heading": "Sequel Mechanics", "content": "Sequels inherit some fans, brand power, and player expectations from the predecessor. You can choose the code reuse ratio—higher reuse speeds development but inherits more tech debt. Final score requirements are higher for sequels of well-regarded predecessors, as player expectations rise."},
-        {"heading": "Long-Tail Sales", "content": "Games don't disappear after launch—they enter a long-tail sales period with diminishing monthly sales. Content updates, discount promotions, and streamer coverage can create sales resurgences. High-quality games can generate revenue for years."}
+        {"heading": "Post-Release Content Types", "content": "Select a released game in Development to plan eligible patches, content updates, skin DLC, expansions, remasters, ports, sequels or mod tools."},
+        {"heading": "Content Planning Strategy", "content": "Each add-on has its own requirements. Patches are useful for fixing bugs, while expansions require a minimum rating. Compare the estimated time, cost and effect on the follow-up screen."},
+        {"heading": "Sequel Mechanics", "content": "Sequels require the original to meet rating and sales thresholds, and can benefit from its IP brand power. Compare inherited quality, time and cost when choosing a strategy."},
+        {"heading": "Long-Tail Sales", "content": "Games don't disappear after launch—they enter a long-tail sales period with diminishing monthly sales. Content updates, discount promotions, and streamer coverage can create sales resurgences. High-quality games can generate revenue for years."},
+        {"heading": "Servers & Online Services", "content": "New studios start without a server. Choose Online Services when planning a game. Buy or upgrade hosting capacity under More → Servers. You can also change hosting for titles still on sale from that screen. Launch sales benefits depend on reliability and spare capacity. Hosting settles fees and revenue monthly, with optional tenants using spare capacity. DDoS can occur only for a hosted title still on sale. Resolving that event uses up its occurrence for the save."},
+        {"heading": "Record Collection & Holiday Film", "content": "A round at More → Record Shop costs ¥10,000,000. The player and AI rival each draw independently and duplicates are possible. The rival’s result does not change your collection. Both tracks can be chosen as menu music in Record Collection. Complete the set to play the holiday film."},
+        {"heading": "Ending Album", "content": "Meet an ending’s conditions, then play its film from More → Ending Album. The associated achievement is recorded when playback starts. Viewed endings can be replayed and the studio can keep operating."}
       ]
     },
     "engine_business_system": {
       "title": "Engine Business System",
       "sections": [
-        {"heading": "Engine development", "content": "Unlocked technologies add features to your in-house engine that benefit future games. AI assistants research new techs using their own tokens while your teams work on projects."},
-        {"heading": "Business Model Selection", "content": "5 business models: Closed (in-house only, no external revenue), Open Source (free public access, community contributions boost engine level), Buyout (one-time license fee for large cash influx), Subscription (monthly licensing fees for stable cash flow), Royalty (free to use but takes a cut of game sales)."},
-        {"heading": "Market Share", "content": "Engine market share affects third-party developer preferences and your brand appeal. High market share attracts more external developers, generating sustained licensing revenue. Market share is influenced by both engine quality and business model choice."},
-        {"heading": "Engine Perk System", "content": "Researched techs are automatically converted into Engine Perks (multithreaded rendering, physics engine, network middleware, etc.). These perks directly benefit games developed on your engine. The quality and quantity of perks are the core competitive advantage for attracting third-party developers."}
+        {"heading": "Engine development", "content": "Technologies unlock at the AI Research Desk. Assign an idle team in Development to build or upgrade an engine, then select a finished engine when planning a game."},
+        {"heading": "Business Model Selection", "content": "Keep an engine in-house or choose open source, buyout, subscription or royalties. The business view shows license counts and revenue. Open source can raise engine reputation."},
+        {"heading": "Market Share", "content": "The engine view shows share, reputation, licenses and earnings. Use them to track the engine business."},
+        {"heading": "Engine Perk System", "content": "Integrated technologies determine engine capabilities. Capabilities and positioning determine its perks. Check an engine’s perks before choosing it for a project."}
       ]
     },
     "competitor_system": {
       "title": "Competitor System",
       "sections": [
-        {"heading": "AI Studios", "content": "The market contains multiple AI-controlled competitor studios, each with their own funds, reputation, tech level, employees, and fan base. Competitors independently initiate projects, develop, and release games, competing with you for market share. Competitor count and strength grow over time."},
-        {"heading": "Competitor Strategies", "content": "AI competitors use 4 behavioral strategies: Balanced (all-around stable development), Aggressive (launches competing games near your release dates), Copycat (clones your high-scoring genre/theme combos), NicheHunter (targets underserved combos to avoid direct competition). You can observe competitor tendencies through market reports."},
+        {"heading": "AI Studios", "content": "Rival studios start, develop and release their own games. Use the company list and news to follow their projects and business activity."},
+        {"heading": "Competitor Strategies", "content": "Rival genres, release timing and business decisions vary. Check rivals under More → Studios and available competitive actions under More → Rivalry."},
         {"heading": "Employee Poaching", "content": "Competitors may poach your employees. Acceptance depends on employee satisfaction, loyalty, and the competitor's offer. You can also proactively poach competitor employees for a cost, with success rate affected by target satisfaction and your reputation. Poaching damages studio relations."},
-        {"heading": "Market Competition Effects", "content": "When multiple games of the same genre/theme release simultaneously, the market becomes diluted, reducing sales for each title. Competitor high-score games also raise player quality expectations. Avoid direct competition by staggering release dates or choosing differentiated genres."},
-        {"heading": "Market News Feed", "content": "Monthly news reports cover studio activities—new project announcements, game releases, employee changes, financial events. Following the news helps you understand market shifts and predict competitor moves. News tone is affected by market sentiment—optimistic in bull markets, negative in bears."}
+        {"heading": "Market Competition Effects", "content": "Competition around launch can affect market performance. Look at rival releases, market trends and timing when planning or releasing a game."},
+        {"heading": "Market News Feed", "content": "Select the studio news bar to see earlier headlines. Studio Messages on the right contains events that need a decision or acknowledgement. Select an entry to open it. Time-sensitive choices can expire as time advances."}
       ]
     },
     "fan_community_system": {
       "title": "Fan & Community System",
       "sections": [
-        {"heading": "Two-Tier Fan System", "content": "Fans are split into two tiers: Casual and Diehard. Casual fans can be attracted through marketing but churn easily. Diehard fans require high-quality games and long-term brand building to cultivate, but are extremely loyal. Diehard fans automatically purchase new releases (baseline sales) and actively defend your reputation even when scores dip."},
-        {"heading": "Fan Growth & Attrition", "content": "Each game release attracts new fans, proportional to score and sales. A natural attrition rate applies monthly. Total fan count affects initial awareness and first-week sales of new games. Hosting Fan Festival events can provide a short-term fan boost."},
-        {"heading": "Brand Power & Faith Bonus", "content": "Brand Power is based on the average score of all your released games. Higher Brand Power increases diehard conversion rate. When diehard ratio exceeds a threshold, the Faith Bonus activates—even if a new game scores poorly, diehard fans generate positive reviews to offset criticism."},
-        {"heading": "Community Interaction", "content": "The player community vocalizes through social media: cheers for high scores, protests for low scores, complaints about delays and excessive DLC. Community sentiment affects neutral player conversion rates (casual-to-diehard and diehard-to-lost). Take community feedback seriously, but don't let it dictate your every move."},
-        {"heading": "Fan Petitions", "content": "The fan community occasionally launches petitions—demanding classic remakes, specific genre sequels, multiplayer modes, etc. Responding to petitions greatly boosts fan satisfaction but may disrupt your development plans. Declining petitions reduces satisfaction but preserves development autonomy."}
+        {"heading": "Two-Tier Fan System", "content": "Fans are split into casual and diehard groups. Release performance affects fan growth, and fans can contribute to a new title’s launch sales."},
+        {"heading": "Fan Growth & Attrition", "content": "Fan gains at release depend on quality and market performance. Fan totals also change in later months."},
+        {"heading": "Brand Power & Faith Bonus", "content": "Meeting the diehard fan requirements can trigger a Faith sales bonus at launch. IP brand power is tracked separately and comes from a title’s own rating and sales."},
+        {"heading": "Community Interaction", "content": "The community system generates posts and media updates. Watch Studio Messages for operational issues and activities that need attention."},
+        {"heading": "Fan Petitions", "content": "Fans sometimes request titles. Release a project that meets a petition’s conditions to earn its reward."}
       ]
     },
     "office_room_system": {
       "title": "Office & Room System",
       "sections": [
-        {"heading": "Office Tiers", "content": "5 office tiers: Garage (starting, has a bed for overtime without satisfaction penalty), Small Office (rent 5k/month), Medium Office (rent 15k/month), Large Office (rent 50k/month), High-Rise (rent 150k/month). Higher-tier offices accommodate more employees and provide global efficiency bonuses."},
-        {"heading": "Bonus Rooms", "content": "You can build a meeting room, server room, art studio, audio lab and lounge. The meeting room helps build team chemistry, the art studio and audio lab improve work in their respective disciplines, and the lounge speeds fatigue recovery."},
-        {"heading": "3D Office Environment", "content": "The office is rendered in 3D with desks, computers, monitors, chairs, bookshelves, plants, and tea sets. Employees appear at their workstations. Different office tiers have different layouts—the garage is a personal workshop style, while the high-rise features an open-plan layout. Room upgrades are visually reflected in the 3D scene."},
-        {"heading": "Rent & Upgrade Strategy", "content": "Rent is paid monthly and is a significant fixed cost. Upgrading requires a one-time investment and construction time. Recommended: upgrade when employee count is about to exceed the current cap, or upgrade early when funds allow to gain efficiency bonuses. The garage phase is the toughest but also the most entrepreneurial."},
-        {"heading": "Quick Access Tip", "content": "Click the 'Office' button (🏠 icon) on the bottom navigation bar to open the room panel. There you can view current office info, upgrade to a larger office, and purchase bonus rooms. When employee count approaches the workstation limit, visit the room panel to upgrade and expand capacity—otherwise you won't be able to hire new staff."}
+        {"heading": "Office Tiers", "content": "Offices progress from Garage through Small, Medium, Large and High-Rise. Base workstation counts are 2, 5, 12, 25 and 50. Base monthly rents are ¥1,500, ¥5,000, ¥15,000, ¥40,000 and ¥120,000."},
+        {"heading": "Bonus Rooms", "content": "The meeting room improves chemistry. Art and audio rooms improve their disciplines and add two workstations each. The lounge speeds fatigue recovery. The office server room can lower research token costs. Buy game hosting servers under More → Servers."},
+        {"heading": "3D Office Environment", "content": "The office is rendered in 3D. Moving to a larger office changes the layout, with employees shown at workstations."},
+        {"heading": "Rent & Upgrade Strategy", "content": "Moving takes effect once you pay the one-time fee. Bonus rooms add to monthly rent. When seats run short, choose an expansion your ongoing income can support."},
+        {"heading": "Quick Access Tip", "content": "Use Office to check workstations, rent, upgrades and bonus rooms. When full, make space before drawing and signing talent."}
       ]
     },
     "sprint_system": {
       "title": "Sprint Development System",
       "sections": [
-        {"heading": "Sprint Cycles", "content": "Development follows a Scrum-style Sprint cycle. Each sprint lasts approximately 3 months. At the start of each sprint, you plan which development modules to prioritize and how to allocate resources."},
-        {"heading": "Sprint Planning", "content": "At the start of each sprint, you adjust resource allocation across 6 development modules (Core Gameplay, Visuals, Audio, Story, Stability, Online Services). Concentrating resources on priority modules accelerates their progress at the expense of others."},
-        {"heading": "Sprint Review", "content": "Each sprint ends with a review, summarizing development output, bug generation, and team efficiency. Good sprint reviews boost team morale; poor sprint performance may trigger negative events."},
-        {"heading": "Mid-Sprint Adjustments", "content": "If progress falls behind schedule, you can make mid-sprint adjustments—overtime, resource reallocation, or feature scope cuts. Scope cuts help catch up quickly but reduce the final game score."}
+        {"heading": "One Direction Choice", "content": "A project gets at most one request for direction during development. Sprint planning is one possible event, and a different direction event may take that opportunity."},
+        {"heading": "Sprint Planning", "content": "Open the sprint entry in Studio Messages, choose Plan sprint, then select tasks and confirm. The budget depends on programming and art skills and project scale. The combined cost of selected tasks must fit the budget."},
+        {"heading": "Sprint Results", "content": "Confirmation resolves the selected tasks immediately. It affects progress, module quality and bug counts and adds three months to the project’s recorded time. Each task counts once."},
+        {"heading": "Tasks & Resource Allocation", "content": "Toggling tasks changes the current plan’s point cost. Resource allocation is adjusted separately in project status and affects module progress over time."}
       ]
     },
     "card_system": {
@@ -535,47 +538,47 @@
         {"heading": "Card Effect Types", "content": "Project cards can advance development, boost attributes, reduce tech debt or restore team energy. Read Documentation reduces research token costs by 5%, Tech Breakthrough by 40% and Tech Down by 100%. Every tier costs at least one token belonging to the selected assistant."},
         {"heading": "Getting Free Cards", "content": "3 free cards are granted at game start. Free card slots refresh at the beginning of each year—old cards are cleared and 3 new ones are drawn. Free cards have basic effects but cost nothing, making them ideal for early projects. Free slot capacity is 3 cards."},
         {"heading": "Buying Cards", "content": "The Card Shop lets you spend money or inspiration to purchase cards. Inventory refreshes every 3 months, randomly generating Common (4~6), Rare (2~4), Epic (1~2), and Legendary (30% chance for 1) cards. Purchased cards go into paid slots (max 5). Legendary card purchases are limited to 1 per quarter."},
-        {"heading": "Using Cards", "content": "Open the card drawer and choose a project card to see games in development. For a research card, confirm the discount to consume the card. Only one discount can be ready at a time. The next AI research attempt that spends tokens uses the discount whether it succeeds or fails. Cancelling or having too few tokens leaves the discount ready."},
-        {"heading": "Card Strategy", "content": "Common cards are good for early-stage project acceleration. Rare cards offer the best value-for-money for mid-game sprints. Epic cards pack a punch for high-score project pushes. Legendary cards are extremely rare and expensive but can turn the tide at critical moments. Note: 'Market Monopoly' is a double-edged sword—all attributes -20 but market domination. Manage your card slots wisely; use cards before free slots refresh to avoid waste."}
+        {"heading": "Using Cards", "content": "Choose a project card in the drawer and select a game in development. Confirm a research card to prepare a single discount. The next paid token attempt consumes it on either outcome."},
+        {"heading": "Card Strategy", "content": "Prioritize cards that address the current bottleneck. Use free cards before the yearly refresh, and check storage and prices before buying."}
       ]
     },
     "stock_system": {
       "title": "Stock Market & IPO System",
       "sections": [
-        {"heading": "Going Public (IPO)", "content": "When your studio has been operating for 5+ years, has 30+ employees, and annual profit exceeds ¥500,000, you can launch an IPO. The IPO raises ¥3~6 million in one-time funding. The issue price is determined by a PE (Price-to-Earnings) model based on profitability, publisher reputation, and market conditions."},
-        {"heading": "Stock Pricing Model", "content": "Stock prices follow a PE-based model: Price = EPS × Industry PE × Growth Premium × Sentiment Premium. Industry PE ranges from 5~40x based on reputation and market cap. Market sentiment follows bull/bear cycles. Prices converge toward fair value at 30% per quarter, preventing instant spikes or crashes."},
-        {"heading": "Market Sentiment & Cycles", "content": "Market sentiment affects all listed companies systematically. The sentiment value fluctuates between 0.75~1.30, driven by a random walk with sine wave cycles, naturally forming five phases: Bull (>1.20), Rising (>1.05), Stable (>0.95), Falling (>0.80), Bear (≤0.80). All valuations are premium in bull markets and discounted in bears."},
-        {"heading": "Stock Trading", "content": "In the company details panel, you can view stock prices, market caps, and shareholder distributions for all listed companies. You can buy and sell AI competitor stocks—buying costs funds, selling returns cash. Large sell orders create volume impact that depresses prices. You cannot trade your own company's stock (insider trading restrictions)."},
-        {"heading": "Dividend System", "content": "Listed companies can distribute a portion of profits as dividends to shareholders. The DividendRate determines what fraction of profit is paid out. Dividends provide a small boost to the stock price after payment. A reasonable dividend policy attracts more investors and can improve market valuation."},
-        {"heading": "Market Index", "content": "The market index is the normalized total market cap of all listed companies divided by company count (baseline 1000). An index above 1000 indicates a rising market; below 900 signals a downturn. The index reflects overall economic conditions and aggregate corporate earnings."},
-        {"heading": "Stock Price Factors", "content": "Key factors affecting stock prices: quarterly profit (strongest driver, profit growth directly boosts EPS), profit acceleration (triggers 1.2x growth premium), market sentiment (bull/bear environment), trading volume (large orders create price impact), dividends (post-dividend price boost), company reputation (higher reputation raises PE multiples). Sustained losses cause severe price declines and potential delisting."},
-        {"heading": "Bankruptcy & Delisting", "content": "When a company's funds remain negative, it suffers sustained losses, or debts exceed assets, it may trigger bankruptcy and delisting. Delisted stock becomes worthless, and the company loses access to public market financing. AI competitors can also go bankrupt, be acquired, or be liquidated due to poor management."}
+        {"heading": "Going Public (IPO)", "content": "After buying the Trading Desk pack, open Business → Stock Exchange → Listing & Shareholders. Meet the listed finance and operating conditions, then submit for review and wait out the offering period."},
+        {"heading": "Stock Pricing Model", "content": "The issuer view displays valuation and share price using company reports and operating data. Other exchange securities have their own quotes and trading history."},
+        {"heading": "Market Sentiment & Cycles", "content": "Quotes change over trading days. Review individual charts, order books and recent trades before choosing how to place an order."},
+        {"heading": "Stock Trading", "content": "Trade from the exchange’s cash account or use its margin, shorting and derivatives tools. The trade screens show margin, fees, available funds and position limits."},
+        {"heading": "Dividend System", "content": "After listing, use the shareholder view for dividends, buybacks or refinancing. Limits depend on reports, funds and current status."},
+        {"heading": "Market Index", "content": "Use quotes for the market overview and the account pages for positions and orders."},
+        {"heading": "Stock Price Factors", "content": "Financial health and sustained losses affect listing eligibility. Follow disclosed quarterly reports and risk alerts."},
+        {"heading": "Bankruptcy & Delisting", "content": "Persistent distress can lead to a listing warning and delisting. Return to profitability and meet the waiting period and other requirements to apply for relisting."}
       ]
     },
     "localization_system": {
       "title": "Localization & Multi-language",
       "sections": [
-        {"heading": "Language Support", "content": "The game supports Simplified Chinese and English interface languages, switchable from the main menu settings. Language changes require a scene reload to take full effect. All game text (UI, events, encyclopedia, etc.) uses the Loc.Tr/TrF key-value system. Mod developers can extend language support via language mods."},
-        {"heading": "Mod Language Packs", "content": "Mods can create custom language packs under mods/your_mod/locale/. Language packs use JSON key-value pairs and can override any game text. They support zh.json and en.json files, dynamically merged into the game dictionary via Loc.MergeDictionary."},
-        {"heading": "DLC Multi-language", "content": "DLC display names and descriptions support multi-language. Place dlc_zh.json and dlc_en.json files in the DLC directory for Chinese/English names and descriptions. The game auto-loads the matching language file based on current system language, falling back to dlc.json defaults."},
+        {"heading": "Language Support", "content": "The interface supports Simplified Chinese and English. Choose a language in Settings. Automatic mode checks the Steam game language first, then the system locale."},
+        {"heading": "Mod Language Packs", "content": "Mods can provide zh.json and en.json key-value translations in their locale directory. Entries merge into the corresponding language dictionary."},
+        {"heading": "DLC Multi-language", "content": "DLC can provide dlc_zh.json and dlc_en.json alongside dlc.json. Localized names and descriptions follow the current game language, with fallback to the manifest defaults."},
         {"heading": "Mod Display Name Multi-language", "content": "Mod display names also support multi-language. Place mod_zh.json and mod_en.json alongside mod.json. The game reads mod_{lang}.json first, falling back to name/description in mod.json."}
       ]
     },
     "qa_testing_system": {
       "title": "QA Testing & Quality Assurance",
       "sections": [
-        {"heading": "Testing Process", "content": "During the testing phase, you can run the QA testing process. QA scans the current project and generates a test report containing quality scores, bug counts, tech debt levels, and performance analysis. The test report is essential for determining if the project meets release standards."},
-        {"heading": "Bug Management", "content": "Bugs accumulate during development. Bug count is affected by tech debt, project complexity, and team experience. Too many bugs severely impact the final score. QA testing can find and fix bugs; code reviews can reduce bug generation. Zero bugs is a necessary pre-release target."},
-        {"heading": "Quality Score", "content": "The QA test report's Composite Score is the core quality metric. It's influenced by six module qualities, bug count, tech debt level, and memory usage. A score of 80+ is excellent, 90+ is outstanding, and 100 is perfect. Scores below 60 are not recommended for release."}
+        {"heading": "Testing Process", "content": "Run QA during release preparation to produce a report. The first run samples current bugs and fixes half of those found, rounded down. You can reopen the saved report later."},
+        {"heading": "Bug Management", "content": "Bugs accumulate during development. Use stability work, polish, refactoring and QA to prepare for release. Remaining bugs affect the release rating."},
+        {"heading": "Quality Breakdown", "content": "The QA report lists stars and percentages for visuals, gameplay, audio, story, stability and AI/design. The release rating is calculated separately at launch."}
       ]
     },
     "mod_support_system": {
       "title": "Mod Support System",
       "sections": [
-        {"heading": "Mod Types", "content": "Three mod types are supported: data mods modify game values, configurations, and content definitions without code; script mods add custom logic and features via GDScript; language mods provide translation and localization. A single mod can contain multiple content types."},
-        {"heading": "Mod Installation", "content": "Mod folders go in the mods/ directory next to the game executable. Each mod has its own subfolder with a mod.json manifest and optional mod_zh.json/mod_en.json display names. Mods are loaded in dependency-sorted topological order."},
+        {"heading": "Mod Types", "content": "A mod can contain data, scripts and localization and declares its loading information in a manifest."},
+        {"heading": "Mod Installation", "content": "Place each local mod in its own subfolder under mods with a mod.json manifest. When Steam is active, installed Workshop subscriptions are also discovered. Check them in Mod Management."},
         {"heading": "ModBridge API", "content": "Script mods receive a ModBridge object in OnLoad(gm, bridge) and access the game API via bridge.* methods. Available APIs include: money management, inspiration, tech operations, employee operations, UI notifications, key registration, custom minigames, and inter-mod communication. All methods use snake_case naming."},
-        {"heading": "Mod Security Scan", "content": "Mods are security-scanned before loading. The scanner detects dangerous GDScript patterns (OS.execute, FileAccess, etc.), DLL files, and script files (.bat/.ps1). Risks are classified by severity; high-risk mods require multi-level user confirmation."},
+        {"heading": "Mod Security Scan", "content": "Mod content is scanned before loading. Check the Mod Management screen for risk notices before enabling scripts or assemblies."},
         {"heading": "Inter-Mod Communication", "content": "Mods can communicate via ModCommAPI. Use register_endpoint to register communication endpoints, send_message to message a specific mod, and broadcast_message to broadcast to all mods. Endpoint names are case-insensitive. Supports both C# delegates and GDScript Callables."}
       ]
     }

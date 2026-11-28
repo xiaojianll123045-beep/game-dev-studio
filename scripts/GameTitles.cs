@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+internal static class GameTitles
+{
+    private readonly record struct Phrase(string Chinese, string English);
+
+    private static Phrase[] Phrases(string chinese, string english)
+    {
+        var zh = chinese.Split('|');
+        var en = english.Split('|');
+        if (zh.Length != en.Length) throw new ArgumentException("The title vocabulary must have both translations.");
+        var result = new Phrase[zh.Length];
+        for (int i = 0; i < zh.Length; i++) result[i] = new(zh[i], en[i]);
+        return result;
+    }
+
+    private static readonly Phrase[] Settings = Phrases(
+        "荒原|旧城|长街|远山|群岛|灰港|边界|大桥|回廊|地平线|长夜|石门|钟楼|雾海|旅店|车站|码头|灯塔|雪线|城墙|废墟|花园|矿井|深井|观测站|高塔|北境|驿站|航线|墓园|营地|岬角|天台|舞台|原野|山谷|广场|窄巷|河口|壁炉|雨棚|天幕|哨所|峡湾|剧院|檐下|主街|密室",
+        "Badlands|Old Town|Long Avenue|Distant Hills|Isles|Grey Harbor|Border|Great Bridge|Gallery|Horizon|Long Night|Stone Gate|Clocktower|Fogbank|Inn|Railway Station|Docks|Lighthouse|Snowline|City Walls|Ruins|Gardens|Mine|Deep Well|Observatory|High Tower|Northlands|Waystation|Sea Route|Graveyard|Camp|Headland|Rooftop|Stage|Open Fields|Valley|Town Square|Narrow Lane|Estuary|Hearth|Shelter|Canopy|Outpost|Fjord|Theater|Eaves|Main Street|Locked Room");
+
+    private static readonly Phrase[] Adjectives = Phrases(
+        "迷途|沉默|褪色|最后的|未眠的|流浪|陌生|遗忘|破碎|潮湿|遥远|逆流|复写|未寄出的|无名|秘密|赤色|蓝色|夜行|倒转|第七|半透明|缓慢|燃烧|隐秘|迟来的|百年|微光|冬日|雨中|晚来的|终点的|地下|潮汐|空白|备用|深夜|失落|冰封|上锁的|过期的|无人认领的|被淹没的|悄然消失的|偏离轨道的|无人知晓的|灰色|镀金",
+        "Wayward|Silent|Faded|Final|Sleepless|Wandering|Unfamiliar|Forgotten|Broken|Rain-Soaked|Distant|Upstream|Copied|Unsent|Nameless|Secret|Crimson|Blue|Nightbound|Inverted|Seventh|Translucent|Slow|Burning|Hidden|Belated|Century-Old|Dim|Wintry|Drenched|Late|Terminal|Underground|Tidal|Blank|Spare|Midnight|Lost|Frozen|Locked|Expired|Unclaimed|Sunken|Vanishing|Off-Course|Unknown|Grey|Gilded");
+
+    private static readonly Phrase[] Events = Phrases(
+        "黎明|晚潮|远行|重逢|告别|来信|回声|誓约|停电|长眠|孤旅|重启|预兆|失序|归来|失踪|复苏|低语|迷航|启航|密谈|初雪|倒计时|复刻|断章|交错|微雨|隔岸|余烬|天明|回望|未完|返航|封存|逆转|暮色|回顾|留声|梦醒|雨季|换班|失约|出走|消磁|夜航|断讯|苏醒|开幕",
+        "Dawn|Evening Tide|Departure|Reunion|Farewell|Letters|Echoes|Oath|Blackout|Long Sleep|Solitude|Restart|Omen|Disorder|Homecoming|Disappearance|Revival|Whispers|Lost Course|Setting Sail|Private Talks|First Snow|Countdown|Reprise|Fragments|Crossings|Drizzle|Far Shore|Embers|Daybreak|Retrospect|Unfinished Business|Return Voyage|Sealed Record|Reversal|Dusk|Remembrance|Recordings|Waking Dream|Rainy Season|Shift Change|Broken Promise|Walkout|Memory Wipe|Night Flight|Signal Loss|Awakening|Opening Night");
+
+    private static readonly Phrase[] Anchors = Phrases(
+        "月冠|魔像|龙碑|秘林|星核|跃迁门|仿生人|零号舱|旧磁带|便签|通勤车|收音机|古道|王印|商队|铜简|避难所|净水站|尘暴|空罐头|霓虹|黑芯片|义体|数据巷|黄铜|阀轮|蒸汽钟|飞空艇|鬼灯|空屋|脚步声|黑窗|笑场|误会|替身|罐头笑声|红线|手写信|旧照片|两封信|前线|岗哨|军号|和约|密钥|暗室|线索|不在场证明|黑板|校铃|走廊|放学路|群星图|神谕|石守卫|天火|边城|马鞍|列车|决斗场|脉冲星|轨道|月背|救生舱|手里剑|纸门|影步|忍书|藏宝图|海怪|断桅|无旗舰|怀表|长手套|煤烟|花窗|潮沟|潜水钟|磷光|海床|地穴|翻板|宝匣|守门人|茶水间|工牌|会议室|打卡机",
+        "Moon Crown|Golem|Dragonstone|Enchanted Wood|Star Core|Jump Gate|Synthetic|Chamber Zero|Cassette|Note|Commuter Train|Radio|Ancient Road|Royal Seal|Caravan|Bronze Tablet|Shelter|Water Station|Dust Storm|Empty Tin|Neon|Black Chip|Prosthetic|Data Alley|Brass|Valve Wheel|Steam Clock|Airship|Ghost Lamp|Empty House|Footsteps|Dark Window|Bloopers|Misunderstanding|Stand-In|Laugh Track|Red Thread|Handwritten Letter|Old Photograph|Two Letters|Frontline|Sentry Post|Bugle|Truce|Cipher|Darkroom|Clue|Alibi|Blackboard|School Bell|Corridor|Road Home|Star Chart|Oracle|Stone Guardian|Heavenfire|Frontier Town|Saddle|Train|Dueling Ground|Pulsar|Orbit|Far Side|Lifeboat|Shuriken|Paper Door|Shadow Step|Secret Scroll|Treasure Map|Sea Monster|Broken Mast|Flagless Ship|Pocket Watch|Long Gloves|Coal Smoke|Stained Glass|Tidal Trench|Diving Bell|Phosphorescence|Seabed|Catacomb|Trapdoor|Treasure Chest|Gatekeeper|Break Room|Name Badge|Meeting Room|Time Clock");
+
+    private static readonly Regex LegacyTail = new(
+        @"^(?:大作|代表作|跟风作|蓝海作|狙击作| Blockbuster | Copycat | Niche | Sniper | #)[A-Za-z ]*[0-9a-f]{3,4}$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    internal static string Generate(GameTheme theme, Random random = null, int? language = null)
+    {
+        random ??= Random.Shared;
+        bool chinese = (language ?? Loc.CurrentLang) == 0;
+        int themeIndex = Math.Clamp((int)theme, 0, Anchors.Length / 4 - 1);
+        var anchor = Anchors[themeIndex * 4 + random.Next(4)];
+        var setting = Settings[random.Next(Settings.Length)];
+        var adjective = Adjectives[random.Next(Adjectives.Length)];
+        var moment = Events[random.Next(Events.Length)];
+        return (chinese, random.Next(6)) switch
+        {
+            (true, 0) => $"{adjective.Chinese}{anchor.Chinese}：{setting.Chinese}{moment.Chinese}",
+            (true, 1) => $"{setting.Chinese}{moment.Chinese}录：{adjective.Chinese}{anchor.Chinese}",
+            (true, 2) => $"{anchor.Chinese}{moment.Chinese}：{adjective.Chinese}{setting.Chinese}",
+            (true, 3) => $"{setting.Chinese}{moment.Chinese}：{adjective.Chinese}{anchor.Chinese}",
+            (true, 4) => $"{adjective.Chinese}{anchor.Chinese}{moment.Chinese}",
+            (true, _) => $"{anchor.Chinese}与{setting.Chinese}{moment.Chinese}",
+            (false, 0) => $"{adjective.English} {anchor.English}: {moment.English} at the {setting.English}",
+            (false, 1) => $"The {adjective.English} {anchor.English} of the {setting.English}: {moment.English}",
+            (false, 2) => $"{anchor.English}: {moment.English} beyond the {adjective.English} {setting.English}",
+            (false, 3) => $"{moment.English} at the {setting.English}: {adjective.English} {anchor.English}",
+            (false, 4) => $"{moment.English} of the {adjective.English} {anchor.English}",
+            _ => $"{moment.English} at the {setting.English} — {anchor.English}"
+        };
+    }
+
+    internal static string Unique(GameTheme theme, HashSet<string> used)
+    {
+        string title;
+        do { title = Generate(theme); } while (!used.Add(title));
+        return title;
+    }
+
+    internal static string RepairLegacy(string title, string studio, int? language = null)
+    {
+        if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(studio) ||
+            !title.StartsWith(studio, StringComparison.Ordinal) || !LegacyTail.IsMatch(title[studio.Length..]))
+            return title;
+
+        // A saved announcement and its release use the same replacement title.
+        uint hash = 2166136261;
+        foreach (char c in title) hash = unchecked((hash ^ c) * 16777619);
+        int detectedLanguage = title[studio.Length] == ' ' ? 1 : 0;
+        return Generate((GameTheme)(hash % (Anchors.Length / 4)), new Random((int)hash), language ?? detectedLanguage);
+    }
+}

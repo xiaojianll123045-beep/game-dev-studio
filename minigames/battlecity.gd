@@ -1,8 +1,6 @@
-extends Node
+extends "res://minigames/arcade_game.gd"
 
-var gm: Node
 var panel: Panel
-var _modal_overlay = null
 
 const CELL = 24
 const COLS = 26
@@ -31,6 +29,8 @@ var spawn_interval = 2.0
 var base_alive = true
 
 var player_label: Label
+var terrain: Control
+var tiles: Array[ColorRect] = []
 var info_label: Label
 var score_label: Label
 var wave_label: Label
@@ -38,7 +38,6 @@ var high_label: Label
 var enemy_labels: Dictionary = {}
 var bullet_labels: Dictionary = {}
 var bullet_id_counter = 0
-var restart_label: Label = null
 
 var left = false
 var right = false
@@ -63,17 +62,7 @@ var layout_templates = [
 	{r = [5,6,10,11,15,16,20,21], c = [3,7,11,15,19,23]},
 ]
 
-func OnLoad(_gm, bridge):
-	gm = _gm
-	if gm != null:
-		var uilayer = gm.get("UiLayer")
-		if uilayer != null:
-			_modal_overlay = ColorRect.new()
-			_modal_overlay.color = Color(0, 0, 0, 0.35)
-			_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-			_modal_overlay.set_anchors_and_offsets_preset(15)
-			uilayer.add_child(_modal_overlay)
-		gm.set("IsAnyModalOpen", true)
+func start():
 	var st = Timer.new()
 	st.wait_time = 0.05; st.one_shot = false
 	st.timeout.connect(func(): if not game_over and not won and Input.is_key_pressed(KEY_SPACE): _player_shoot())
@@ -85,31 +74,46 @@ func start_game():
 	grid = []; enemies = []; bullets = []; explosions = []
 	score = 0; wave = 0; game_over = false; won = false; base_alive = true
 	player = null
+	enemy_labels.clear()
+	bullet_labels.clear()
+	bullet_id_counter = 0
+	wave_timer = 0.0
+	spawn_timer = 1.0
+	shoot_timer = 0.0
+	move_timer = 0.0
+	left = false; right = false; up = false; down = false
 	_build_ui(); next_wave()
 
 func _build_ui():
 	if panel != null: panel.queue_free()
-	var pw = GRID_W + 160; var ph = GRID_H + 60
+	var pw = GRID_W + 202; var ph = GRID_H + 60
 	panel = Panel.new()
-	panel.anchor_left = 0.5; panel.anchor_top = 0.5
+	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
 	panel.offset_right = pw/2; panel.offset_bottom = ph/2
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
-	var bg = StyleBoxFlat.new()
-	bg.bg_color = Color(0.08, 0.08, 0.1)
-	bg.corner_radius_top_left = 8; bg.corner_radius_top_right = 8
-	bg.corner_radius_bottom_left = 8; bg.corner_radius_bottom_right = 8
-	panel.add_theme_stylebox_override("panel", bg)
+	_style_frame(panel, Color("15232c"))
 
-	var container = Control.new()
-	container.clip_contents = true; container.mouse_filter = Control.MOUSE_FILTER_PASS
-	container.position = Vector2(20, 10); container.size = Vector2(GRID_W, GRID_H)
-	panel.add_child(container)
+	terrain = Control.new()
+	terrain.clip_contents = true
+	terrain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	terrain.position = Vector2(20, 10)
+	terrain.size = Vector2(GRID_W, GRID_H)
+	panel.add_child(terrain)
+	tiles.clear()
+	for row in range(ROWS):
+		for col in range(COLS):
+			var tile = ColorRect.new()
+			tile.size = Vector2.ONE * (CELL - 1)
+			tile.position = Vector2(col, row) * CELL
+			tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			terrain.add_child(tile)
+			tiles.append(tile)
 
 	var ox = GRID_W + 30
 	var title = Label.new()
-	title.text = "🎮 坦克大战"
+	title.text = _text("坦克防线", "Tank Defense")
 	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
 	title.position = Vector2(ox, 10); title.size = Vector2(120, 24)
@@ -134,14 +138,15 @@ func _build_ui():
 	panel.add_child(wave_label)
 
 	info_label = Label.new()
-	info_label.text = "WASD/方向键 移动\n空格 射击\n滚轮 旋转/硬降\n波次越深越难！"
-	info_label.add_theme_font_size_override("font_size", 9)
-	info_label.add_theme_color_override("font_color", Color(0.4, 0.4, 0.5))
-	info_label.position = Vector2(ox, 110); info_label.size = Vector2(120, 90)
+	info_label.text = _text("方向键 / WASD 移动\n空格 射击\n守住下方基地", "Arrows / WASD: move\nSpace: fire\nProtect the base")
+	info_label.add_theme_font_size_override("font_size", 12)
+	info_label.add_theme_color_override("font_color", Color("a6bdc4"))
+	info_label.position = Vector2(ox, 110); info_label.size = Vector2(158, 90)
 	panel.add_child(info_label)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"; close_btn.flat = true
+	close_btn.tooltip_text = _text("关闭（Esc）", "Close (Esc)")
 	close_btn.add_theme_font_size_override("font_size", 14)
 	close_btn.add_theme_color_override("font_color", Color(0.8, 0.3, 0.3))
 	close_btn.position = Vector2(pw - 30, 6); close_btn.size = Vector2(24, 24)
@@ -172,22 +177,19 @@ func _build_map():
 	grid[ROWS-3][bc-1] = Tile.BRICK; grid[ROWS-3][bc] = Tile.BRICK; grid[ROWS-3][bc+1] = Tile.BRICK
 
 func _draw_map():
-	for ch in panel.get_children():
-		if ch is ColorRect and ch != player_label: ch.queue_free()
-	for r in range(ROWS):
-		for c in range(COLS):
-			var t = grid[r][c]
-			if t != Tile.EMPTY:
-				var cr = ColorRect.new()
-				cr.position = Vector2(20 + c * CELL, 10 + r * CELL)
-				cr.size = Vector2(CELL, CELL)
-				match t:
-					Tile.BRICK: cr.color = Color(0.6, 0.3, 0.1)
-					Tile.WALL: cr.color = Color(0.4, 0.4, 0.45)
-					Tile.BASE: cr.color = Color(0.9, 0.8, 0.2)
-				panel.add_child(cr)
+	for row in range(ROWS):
+		for col in range(COLS):
+			_draw_tile(row, col)
 
-func _unhandled_input(ev):
+func _draw_tile(row: int, col: int):
+	var tile := tiles[row * COLS + col]
+	match grid[row][col]:
+		Tile.BRICK: tile.color = Color("a0654c")
+		Tile.WALL: tile.color = Color("88a0a5")
+		Tile.BASE: tile.color = Color("6ed2bd")
+		_: tile.color = Color("111e29") if (row + col) % 2 == 0 else Color("172631")
+
+func _input(ev):
 	if game_over:
 		if ev is InputEventKey and ev.pressed and not ev.echo and (ev.keycode == KEY_ENTER or ev.keycode == KEY_R):
 			start_game()
@@ -199,15 +201,13 @@ func _unhandled_input(ev):
 			KEY_RIGHT, KEY_D: right = true
 			KEY_UP, KEY_W: up = true
 			KEY_DOWN, KEY_S: down = true
+			KEY_SPACE: _player_shoot()
 	if ev is InputEventKey and not ev.pressed:
 		match ev.keycode:
 			KEY_LEFT, KEY_A: left = false
 			KEY_RIGHT, KEY_D: right = false
 			KEY_UP, KEY_W: up = false
 			KEY_DOWN, KEY_S: down = false
-	if ev is InputEventMouseButton and ev.pressed:
-		if ev.button_index == MOUSE_BUTTON_WHEEL_UP: _player_shoot()
-		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN: _player_shoot()
 
 func next_wave():
 	wave += 1
@@ -215,15 +215,19 @@ func next_wave():
 	enemies_spawned = 0; enemies_killed = 0
 	spawn_interval = max(0.8, 2.0 - wave * 0.08)
 	_build_map(); _draw_map()
-	player = {x = COLS/2, y = ROWS-4, dir = 0, hp = 3, invincible_timer = 2.0}
+	grid[ROWS-4][COLS/2] = Tile.EMPTY
+	_draw_tile(ROWS-4, COLS/2)
+	var health = 3 if player == null else mini(3, player.hp + 1)
+	player = {x = COLS/2, y = ROWS-4, dir = 0, hp = health, invincible_timer = 2.0}
 	_draw_player(); _update_ui()
 
 func _process(delta):
 	if panel == null or game_over or won: return
 	shoot_timer -= delta
 	move_timer -= delta
-	if player != null and move_timer <= 0:
+	if player != null:
 		player.invincible_timer -= delta
+	if player != null and move_timer <= 0:
 		var dir = -1
 		if up: dir = 0
 		elif right: dir = 1
@@ -237,7 +241,7 @@ func _process(delta):
 				var blocked = _tank_at(nx, ny)
 				if not blocked:
 					player.x = nx; player.y = ny; move_timer = move_interval
-			_draw_player()
+	if player != null: _draw_player()
 	spawn_timer -= delta
 	if spawn_timer <= 0 and enemies_spawned < enemies_per_wave:
 		spawn_timer = spawn_interval; _spawn_enemy()
@@ -261,20 +265,22 @@ func _process(delta):
 	var new_bullets = []
 	for b in bullets:
 		if bullet_ready:
-			b.timer -= delta; if b.timer <= 0: continue
 			var d = dirs[b.dir]; b.x += d.x; b.y += d.y
 			if bullet_labels.has(b.id): bullet_labels[b.id].position = Vector2(20 + b.x * CELL, 10 + b.y * CELL - 4)
 			if b.x < 0 or b.x >= COLS or b.y < 0 or b.y >= ROWS:
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 				continue
 			if grid[b.y][b.x] == Tile.BRICK:
-				grid[b.y][b.x] = Tile.EMPTY; _draw_map(); _add_explosion(b.x, b.y)
+				grid[b.y][b.x] = Tile.EMPTY; _draw_tile(b.y, b.x); _add_explosion(b.x, b.y)
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 				continue
 			if grid[b.y][b.x] == Tile.BASE:
-				base_alive = false; game_over = true; _add_explosion(b.x, b.y)
+				if not b.is_player_bullet:
+					base_alive = false; game_over = true; _add_explosion(b.x, b.y)
+					_game_over_msg(_text("基地被摧毁！", "Base destroyed!"))
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
-				_game_over_msg("💥 基地被摧毁！"); continue
+				if game_over: break
+				continue
 			if b.is_player_bullet:
 				var hit = false
 				for e in enemies:
@@ -289,7 +295,7 @@ func _process(delta):
 				if player != null and abs(player.x - b.x) < 1 and abs(player.y - b.y) < 1:
 					if player.invincible_timer <= 0:
 						player.hp -= 1; player.invincible_timer = 1.5; _add_explosion(player.x, player.y)
-						if player.hp <= 0: player = null; game_over = true; _game_over_msg("💥 坦克被摧毁！")
+						if player.hp <= 0: player = null; game_over = true; _game_over_msg(_text("坦克被摧毁！", "Tank destroyed!"))
 						else: _draw_player()
 					if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 					continue
@@ -318,8 +324,9 @@ func _spawn_enemy():
 	var e = {x = s.x, y = s.y, dir = 2, hp = 1, move_timer = 0.2, shoot_timer = 1.0, id = id}
 	enemies.append(e); enemies_spawned += 1
 	var lbl = Label.new()
-	lbl.text = "🔻"; lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
+	lbl.text = dir_chars[e.dir]; lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
 	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", Color("f27f76"))
 	panel.add_child(lbl); enemy_labels[id] = lbl
 
 func _player_shoot():
@@ -327,9 +334,8 @@ func _player_shoot():
 	shoot_timer = shoot_cooldown; _fire_bullet(player, true)
 
 func _fire_bullet(src, is_player):
-	var b = {x = float(src.x), y = float(src.y), dir = src.dir, timer = 2.0, is_player_bullet = is_player, id = bullet_id_counter}
+	var b = {x = int(src.x), y = int(src.y), dir = src.dir, is_player_bullet = is_player, id = bullet_id_counter}
 	bullet_id_counter += 1
-	var d = dirs[src.dir]; b.x += d.x; b.y += d.y
 	if b.x >= 0 and b.x < COLS and b.y >= 0 and b.y < ROWS:
 		bullets.append(b)
 		var lbl = Label.new()
@@ -344,7 +350,10 @@ func _add_explosion(x, y):
 	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 18)
 	panel.add_child(lbl)
 	var t = Timer.new(); t.wait_time = 0.3; t.one_shot = true
-	t.timeout.connect(func(): if is_instance_valid(lbl): lbl.queue_free())
+	t.timeout.connect(func():
+		if is_instance_valid(lbl): lbl.queue_free()
+		t.queue_free()
+	)
 	add_child(t); t.start()
 
 func _draw_player():
@@ -359,13 +368,15 @@ func _draw_player():
 
 func _draw_enemy(e):
 	var lbl = enemy_labels.get(e.id)
-	if lbl != null: lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
+	if lbl != null:
+		lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
+		lbl.text = dir_chars[e.dir]
 
 func _game_over_msg(msg):
 	_info_msg(msg)
 	if score > high_score: high_score = score
 	var go = Label.new()
-	go.text = "按 Enter 或 R 重新开始"
+	go.text = _text("Enter / R 重开", "Enter / R to restart")
 	go.add_theme_font_size_override("font_size", 14)
 	go.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
 	go.position = Vector2(panel.size.x/2 - 100, panel.size.y/2 + 20)
@@ -381,18 +392,7 @@ func _info_msg(msg):
 	panel.add_child(lbl)
 
 func _update_ui():
-	score_label.text = "得分: " + str(score)
-	wave_label.text = "波次: " + str(wave)
-	high_label.text = "最高: " + str(high_score)
-	if player != null: score_label.text = "得分: " + str(score) + "  ❤x" + str(player.hp)
-
-func _close():
-	if _modal_overlay != null: _modal_overlay.queue_free(); _modal_overlay = null
-	if gm != null: gm.set("IsAnyModalOpen", false)
-	if panel != null: panel.queue_free(); panel = null
-	queue_free()
-
-func OnUnload():
-	if _modal_overlay != null: _modal_overlay.queue_free(); _modal_overlay = null
-	if gm != null: gm.set("IsAnyModalOpen", false)
-	if panel != null: panel.queue_free()
+	score_label.text = _text("得分  ", "Score  ") + str(score)
+	wave_label.text = _text("波次  ", "Wave  ") + str(wave)
+	high_label.text = _text("最高  ", "Best  ") + str(high_score)
+	if player != null: score_label.text = _text("得分  ", "Score  ") + str(score) + "  ❤x" + str(player.hp)

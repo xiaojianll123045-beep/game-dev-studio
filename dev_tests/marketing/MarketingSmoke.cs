@@ -34,8 +34,22 @@ public partial class MarketingSmoke : Node
                 MarketingStartMonth = gm.GameMonth, MarketingSprintStarted = true, MarketingSprintMonths = 5 };
             var project = team.CurrentProject = Project();
             dev.Projects.Add(project);
-            MarketingPopup Panel() => gm.UiLayer.GetChildren().OfType<MarketingPopup>().Single(p => !p.IsQueuedForDeletion());
-            Button[] Buttons() => Panel().FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
+            Button[] Offers()
+            {
+                gm.Call("RenderStudioMessages");
+                return gm.UiLayer.GetNode<Panel>("StudioDesk/StudioMessages")
+                    .FindChildren("*", "Button", true, false).OfType<Button>()
+                    .Where(b => b.Text.StartsWith("◆  ")).ToArray();
+            }
+            Button[] Buttons()
+            {
+                string title = Loc.TrF("dev.marketing_title", project.MarketingSprintMonths - project.MarketingSprintSpent);
+                Press(Offers().Single(b => b.Text == "◆  " + title));
+                var detail = gm.UiLayer.GetChildren().OfType<DragPanel>()
+                    .Single(p => p.Visible && !p.IsQueuedForDeletion() && p.Name == "StudioEventDetail");
+                var all = detail.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
+                return MarketingAction.Choices.Select(choice => all.Single(button => button.Text == choice.Label)).ToArray();
+            }
             static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
             async System.Threading.Tasks.Task NextMonth()
             {
@@ -48,9 +62,10 @@ public partial class MarketingSmoke : Node
             }
             cash.Money = cash.MonthlyExpense = cash.MarketingExpense = 0;
             dev._Process(0);
-            var first = Panel();
+            Check(!gm.UiLayer.HasNode("StudioEventDetail"), "Marketing opened a window by itself");
+            var first = Offers().Single();
             dev.ProcessMonthlyDev(team); dev._Process(0);
-            Check(Panel() == first, "duplicate offer in one project month");
+            Check(Offers().Single() == first, "duplicate offer in one project month");
             var buttons = Buttons();
             Check(buttons.Length == 4 && buttons[0].Disabled && buttons[1].Disabled && !buttons[2].Disabled && !buttons[3].Disabled, "zero-cash choices");
             Press(buttons[0]);
@@ -64,7 +79,7 @@ public partial class MarketingSmoke : Node
             await NextMonth();
             buttons = Buttons();
             cash.Money = 80000;
-            Panel()._Process(0);
+            gm.Call("RefreshStudioInboxBadge");
             Check(!buttons[0].Disabled && buttons[1].Disabled, "live affordability");
             cash.Money--;
             Press(buttons[0]);
@@ -79,7 +94,7 @@ public partial class MarketingSmoke : Node
             Press(expired);
             Check(project.MarketingSprintSpent == 3 && cash.Money == 120000, "stale month callback");
             dev.ProcessMonthlyDev(team);
-            Panel()._Process(0);
+            gm.Call("RefreshStudioInboxBadge");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             dev._Process(0);

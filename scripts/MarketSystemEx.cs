@@ -22,7 +22,7 @@ public partial class MarketSystemEx : Node
         if (!game.IsPlayer && !studio.IsPlayer) return;
 
         _devMgr.PlayerTrust = Mathf.Min(100, _devMgr.PlayerTrust + 10);
-        _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000);
+        _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000, "award_prize");
 
         var titles = new List<string>(2);
         if (game.IsPlayer) titles.Add(Loc.Tr("award.game_of_year"));

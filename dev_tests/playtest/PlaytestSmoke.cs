@@ -58,12 +58,14 @@ public partial class PlaytestSmoke : Node
                 var budget = (LineEdit)panel.FindChild("MarketingBudget", true, false);
                 var online = (CheckBox)panel.FindChild("OnlineServices", true, false);
                 Check(!online.ButtonPressed, "network services should be opt-in");
+                var upfrontCost = panel.FindChild("ProjectUpfrontCost", true, false) as Label;
+                Check(budget.Text == "0" && upfrontCost?.Text == PlaytestText.Get("plan.free", res.Money), "project should be free to start by default");
                 online.ButtonPressed = lang == 1;
                 var create = ButtonNamed(Loc.Tr("dev.create_assign"));
                 var cards = panel.FindChild("PlanningColumns", true, false).GetChildren().OfType<PanelContainer>().ToArray();
                 Check(cards.Length == 2 && cards[0].Size.X > 400 && cards[1].GlobalPosition.X >= cards[0].GetGlobalRect().End.X,
                     "planning columns: " + string.Join(", ", cards.Select(x => x.GetGlobalRect())) + " panel: " + panel.GetGlobalRect());
-                Check(create.GetGlobalRect().End.Y <= panel.GetGlobalRect().End.Y && name.Text.Contains(GameInitialUnlocks.StartThemes[0].Name()),
+                Check(create.GetGlobalRect().End.Y <= panel.GetGlobalRect().End.Y && !string.IsNullOrWhiteSpace(name.Text) && name.Text == name.PlaceholderText,
                     "default title or pinned confirmation missing");
                 string snapshotDir = OS.GetEnvironment("PLAYTEST_SCREENSHOTS");
                 if (!string.IsNullOrEmpty(snapshotDir))
@@ -72,18 +74,41 @@ public partial class PlaytestSmoke : Node
                     GetViewport().GetTexture().GetImage().SavePng(Path.Combine(snapshotDir, $"planning-{lang}.png"));
                 }
                 int count = dev.Projects.Count;
+                int entries = res.Cashbook.Count;
                 res.Money = 10000;
                 budget.Text = "15000"; budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
                 create.EmitSignal(BaseButton.SignalName.Pressed);
-                Check(create.Disabled && count == dev.Projects.Count && res.Money == 10000, "broke wizard created project or took money");
-                budget.Text = "5000"; budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
+                Check(create.Disabled && count == dev.Projects.Count && res.Money == 10000 && res.Cashbook.Count == entries,
+                    "broke wizard created a project, took money, or logged a rejected charge");
+                int payment = lang == 0 ? 0 : 5000;
+                budget.Text = payment.ToString(); budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
                 name.Text = lang == 1 ? "  Paper Harbour  " : "";
                 string expectedName = lang == 1 ? "Paper Harbour" : name.PlaceholderText;
                 create.EmitSignal(BaseButton.SignalName.Pressed);
                 create.EmitSignal(BaseButton.SignalName.Pressed);
                 var project = dev.Projects.Last();
-                Check(dev.Projects.Count == count + 1 && project.Name == expectedName && res.Money == 5000 && project.MarketingBudget == 5000 && project.OnlineServices == (lang == 1),
+                Check(dev.Projects.Count == count + 1 && project.Name == expectedName && res.Money == 10000 - payment && project.MarketingBudget == payment && project.OnlineServices == (lang == 1),
                     "wizard title / single marketing charge");
+                Check(res.Cashbook.Count == entries + (payment > 0 ? 1 : 0), "free project or duplicate confirm added a transaction");
+                if (payment > 0)
+                {
+                    var entry = res.Cashbook.Last();
+                    Check(entry.Category == "project_marketing" && entry.Detail == project.Name && entry.Day == gm.BusinessDay &&
+                        entry.Amount == -payment && entry.Balance == res.Money, "project payment cashbook details");
+                    gm.Call("ShowFinancePanel");
+                    var cashbook = gm.UiLayer.FindChild("Cashbook", true, false);
+                    var rows = cashbook.FindChild("CashbookRows", true, false);
+                    bool HasEntry() => rows.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains(project.Name));
+                    Check(HasEntry(), "project payment missing from displayed ledger");
+                    var filter = cashbook.FindChild("CashbookFilter", true, false) as OptionButton;
+                    filter.Select(2);
+                    filter.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
+                    Check(!HasEntry(), "expense showed under the income filter");
+                    filter.Select(1);
+                    filter.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+                    Check(HasEntry(), "expense missing under the expense filter");
+                    gm.CloseManagementPanel((Panel)cashbook.GetParent().GetParent().GetParent());
+                }
                 ButtonNamed(Loc.Tr("dev.assign_dev")).EmitSignal(BaseButton.SignalName.Pressed);
                 var assigned = teams.Single(t => t.CurrentProject == project);
                 Check(project.Phase == DevPhase.Developing, "new project not assigned");
@@ -116,13 +141,6 @@ public partial class PlaytestSmoke : Node
                     gm._Process(0.5);
                     Check(gm.GameMonth == month + 1 && project.DevProgress > 0 && panel.IsInsideTree(),
                         "an open monitor did not advance production at month-end");
-                    // Close any random event opened by this particular month-end before the next test.
-                    for (int n = 0; n < 20; n++)
-                    {
-                        var overlay = (Panel)typeof(GameManager).GetField("_toastPanel", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(gm);
-                        if (overlay == null) break;
-                        overlay.FindChildren("*", "Button", true, false).OfType<Button>().First().EmitSignal(BaseButton.SignalName.Pressed);
-                    }
                     panel.GetNode<Godot.Timer>("ProjectStatusRefresh").EmitSignal(Godot.Timer.SignalName.Timeout);
                     int businessDay = gm.GameMonth * 30 + (int)(gm.MonthProgress * 30) + 1;
                     Check(gm.GetNode<Panel>("StudioOverlay/Clock").GetChildren().OfType<Label>().Any(l => l.Text == $"第 {businessDay} 天"),

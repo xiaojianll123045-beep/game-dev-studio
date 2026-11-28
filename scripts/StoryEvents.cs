@@ -165,6 +165,13 @@ public partial class StoryEvents : Node
         if (pool.Count == 0) return null;
 
         var evt = pool[new Random().Next(pool.Count)];
+        if (evt.id == "streamer_meme")
+        {
+            proj.LaunchBugEventTriggered = true;
+            proj.StreamerMemeDecisionPending = true;
+            QueueStreamerMemeDecision(proj);
+            return Loc.Tr("evt.streamer_meme.title");
+        }
         _triggeredEvents.Add(evt.id);
 
         if (_gm != null && GodotObject.IsInstanceValid(_gm))
@@ -191,6 +198,40 @@ public partial class StoryEvents : Node
     };
 
     // ══════════════════ P0 扩展：大批量发售日事件生成器 ══════════════════
+
+    internal void RestoreReleaseDecisions(GameDevManager devMgr)
+    {
+        foreach (var project in devMgr.CompletedProjects.Where(project => project.StreamerMemeDecisionPending))
+            QueueStreamerMemeDecision(project);
+    }
+
+    private void QueueStreamerMemeDecision(GameProject project)
+    {
+        if (!GodotObject.IsInstanceValid(_gm)) return;
+        var dev = _gm.GetNode<GameDevManager>("GameDevManager");
+        bool IsPending() => project.StreamerMemeDecisionPending && project.IsReleased &&
+            dev.CompletedProjects.Contains(project);
+
+        GameManager.StudioEventOption Choice(string suffix, string log, float salesMultiplier, Action extra = null) =>
+            new(Loc.Tr("evt.streamer_meme.opt" + suffix), () =>
+            {
+                if (!IsPending()) return false;
+                project.StreamerMemeDecisionPending = false;
+                project.Sales = (int)(project.Sales * salesMultiplier);
+                project.DevLog.Add(log);
+                extra?.Invoke();
+                Services.AchievementManager?.OnReleaseSalesChanged(project);
+                return true;
+            });
+
+        _gm.QueueStudioEvent($"story:streamer_meme:{dev.CompletedProjects.IndexOf(project)}", IsPending,
+            Loc.Tr("evt.streamer_meme.title"), Loc.TrF("evt.streamer_meme.desc", project.Name), Theme.Warning,
+            Choice("A", "官方转发表情包，推波助澜", 1.08f,
+                () => _gm.GetNodeOrNull<FanManager>("FanManager")?.ChangeFans(casual: 500)),
+            Choice("B", "修复BUG，表情包热度自然消退", 1.02f,
+                () => project.BugCount = Mathf.Max(0, project.BugCount - 3)),
+            Choice("C", "发律师函要求下架表情包", 0.85f));
+    }
 
     private void ReleaseEvents_GeneratePool(List<(string id, string title, string desc, Action onA, Action onB, Action onC, string optA, string optB, string optC)> pool, GameProject proj, GameDevManager devMgr)
     {
@@ -264,14 +305,10 @@ public partial class StoryEvents : Node
                 () => { proj.DevLog.Add("免费提供教学使用"); if (fanMgr != null) fanMgr.ChangeFans(casual: 300); },
                 () => { proj.DevLog.Add("拒绝，担心学生批评游戏"); },
                 Loc.Tr("evt.education_use.optA"), Loc.Tr("evt.education_use.optB"), Loc.Tr("evt.education_use.optC")));
-        if (proj.FinalScore >= 70 && !_triggeredEvents.Contains("streamer_meme"))
-            pool.Add(("streamer_meme", Loc.Tr("evt.streamer_meme.title"), Loc.TrF("evt.streamer_meme.desc", proj.Name),
-                () => { proj.DevLog.Add("官方转发表情包，推波助澜"); proj.Sales = (int)(proj.Sales * 1.08f); if (fanMgr != null) fanMgr.ChangeFans(casual: 500); },
-                () => { proj.DevLog.Add("修复BUG，表情包热度自然消退"); proj.BugCount = Mathf.Max(0, proj.BugCount - 3); proj.Sales = (int)(proj.Sales * 1.02f); },
-                () => { proj.DevLog.Add("发律师函要求下架表情包"); proj.Sales = (int)(proj.Sales * 0.85f); },
-                Loc.Tr("evt.streamer_meme.optA"), Loc.Tr("evt.streamer_meme.optB"), Loc.Tr("evt.streamer_meme.optC")));
+        if (proj.FinalScore >= 70 && !proj.LaunchBugEventTriggered)
+            pool.Add(("streamer_meme", null, null, null, null, null, null, null, null));
         if (proj.Sales > 50000 && !_triggeredEvents.Contains("collector_edition"))
-            pool.Add(("collector_edition", "📦 典藏版呼声高涨！", "玩家强烈要求《{proj.Name}》推出实体典藏版。",
+            pool.Add(("collector_edition", "📦 典藏版呼声高涨！", $"玩家强烈要求《{proj.Name}》推出实体典藏版。",
                 () => { if (_res != null) _res.SpendMoney(100000, "production"); if (_res != null) _res.EarnMoney(300000, "collector"); proj.DevLog.Add("制作典藏版限量发售，净赚¥20万"); if (fanMgr != null) fanMgr.ChangeFans(diehard: 200); },
                 () => { proj.DevLog.Add("推出数字豪华版替代"); if (_res != null) _res.EarnMoney(80000, "deluxe"); },
                 () => { proj.DevLog.Add("不考虑实体版，环保"); },
@@ -1473,7 +1510,7 @@ public partial class StoryEvents : Node
                 report += $"🏢 {r.studio.Name}发售《{r.game.Name}》({r.game.Score:F0}分)\n";
         }
 
-        _gm.ShowToast($"📊 Q{_gm.GameMonth / 3 % 4 + 1} · 第{_gm.GameYear}年", report, new Color(0.4f, 0.7f, 0.9f), 8f);
+        _gm.QueueStudioEvent(Loc.TrF("inbox.quarter", _gm.GameMonth / 3 % 4 + 1, _gm.GameYear), report, Theme.Accent);
     }
 
     // ══════════════════ 叙事增强：开发里程碑事件 ══════════════════

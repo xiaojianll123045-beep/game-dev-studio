@@ -26,10 +26,8 @@ public partial class ReleaseSmoke : Node
             var tech = new TechManager { Name = "TechManager" };
             var ach = new AchievementManager { Name = "AchievementManager" };
             gm.AddChild(dev); gm.AddChild(tech); gm.AddChild(ach); ach._Ready();
-            // Queue popups so the silent load path is observable without opening a window.
-            var ui = new Control(); var panel = new Panel(); gm.AddChild(ui); ui.AddChild(panel);
-            Field("_uiLayer").SetValue(gm, ui); Field("_toastPanel").SetValue(gm, panel);
-            var queue = (ICollection)Field("_popupQueue").GetValue(gm);
+            // The inbox receives event announcements without opening a window.
+            var queue = (ICollection)Field("_studioEvents").GetValue(gm);
             var founder = new Team(); founder.Members.Add(new Employee { Id = 1 });
             var staff = new Team(); staff.Members.Add(new Employee { Id = 2 });
             GameProject Ship(int score = 60, int month = 0, PostReleaseType type = PostReleaseType.None)
