@@ -26,8 +26,7 @@ public partial class GameManager
         var ring = Theme.Panel(Colors.Transparent, new Color("c98732"), 6, 2);
         ring.DrawCenter = false;
         button.AddThemeStyleboxOverride("focus", ring);
-        foreach (string state in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
-            button.AddThemeColorOverride(state, ink);
+        Theme.ApplyButtonTextColor(button, ink);
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
     }
 
@@ -174,6 +173,7 @@ public partial class GameManager
         var sc = AddScroll(panel);
         sc.OffsetLeft = 16; sc.OffsetRight = -16; sc.OffsetTop = 108;
         sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        sc.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
         sc.FollowFocus = true;
         _businessScroll = sc;
         var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };

@@ -6,8 +6,12 @@ public static class GlobalSettings
     public static float UIScale = 1.0f;
     public static bool NewGame;
     public static bool LoadGame;
-    public static int DisplayMode = 1;
-    public static int Resolution = 4;
+    public static int DisplayMode = DefaultDisplayMode;
+    public static int Resolution = DefaultResolution;
+    private const int DefaultDisplayMode = 1;
+    private const int DefaultResolution = 4;
+    public static bool IsFullscreen => DisplayMode == 2;
+    public static string DisplayHint => Loc.Tr(IsFullscreen ? "set.fullscreen_resolution_hint" : "set.display_hint");
     public static int FpsCap = 0;
     public static bool VSync = true;
 
@@ -164,32 +168,41 @@ public static class GlobalSettings
             }
         }
         catch { }
+        ValidateDisplaySettings();
     }
 
-    public static void ApplyAll()
+    private static void ValidateDisplaySettings()
     {
-        // 显示模式
-        if (DisplayMode == 2)
+        if (DisplayMode < 0 || DisplayMode >= ModeNames.Length) DisplayMode = DefaultDisplayMode;
+        if (Resolution < 0 || Resolution >= Resolutions.Length) Resolution = DefaultResolution;
+    }
+
+    public static void ApplyDisplay(Window window)
+    {
+        ValidateDisplaySettings();
+        if (DisplayServer.GetName() == "headless") return;
+        if (IsFullscreen)
         {
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+            // Godot sizes fullscreen to the current monitor. The resolution setting is for windowed modes.
+            window.Mode = Window.ModeEnum.Fullscreen;
+            return;
         }
-        else if (DisplayMode == 1)
-        {
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, true);
-        }
-        else
-        {
-            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, false);
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-        }
-        // 分辨率
-        var r = Resolutions[Resolution];
-        DisplayServer.WindowSetSize(r);
-        // 居中
-        var screen = DisplayServer.ScreenGetSize();
-        DisplayServer.WindowSetPosition(new Vector2I((screen.X - r.X) / 2, (screen.Y - r.Y) / 2));
-        // FPS
+
+        window.Mode = Window.ModeEnum.Windowed;
+        window.Borderless = DisplayMode == 1;
+        var workArea = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
+        var frame = (window.GetSizeWithDecorations() - window.Size).Max(Vector2I.Zero);
+        var available = (workArea.Size - frame).Max(Vector2I.One);
+        var requested = Resolutions[Resolution];
+        float fit = Mathf.Min(1f, Mathf.Min((float)available.X / requested.X, (float)available.Y / requested.Y));
+        window.Size = (Vector2I)((Vector2)requested * fit).Floor().Max(Vector2.One);
+        var clientOffset = window.Position - window.GetPositionWithDecorations();
+        window.Position = workArea.Position + (workArea.Size - window.GetSizeWithDecorations()) / 2 + clientOffset;
+    }
+
+    public static void ApplyAll(Window window)
+    {
+        ApplyDisplay(window);
         Engine.MaxFps = FpsCap;
         // VSync
         DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);

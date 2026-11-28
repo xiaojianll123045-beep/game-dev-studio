@@ -710,6 +710,7 @@ public class DevMenu
 
         // ── AI授权开关 ──
         var licenseAI = new CheckButton { Text = Loc.Tr("devmenu.allow_ai_license"), ButtonPressed = _techMgr.EngineOpenForLicense, SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd };
+        Theme.StyleToggle(licenseAI);
         licenseAI.Toggled += (v) => {
             _techMgr.EngineOpenForLicense = v;
             _gm.ShowToast(v ? Loc.Tr("devmenu.ai_license_on") : Loc.Tr("devmenu.ai_license_off"), "", v ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.7f, 0.3f, 0.2f));
@@ -981,6 +982,7 @@ public class DevMenu
         {
             var reuseRow = new HBoxContainer();
             _reuseCheck = new CheckBox();
+            Theme.StyleToggle(_reuseCheck);
             _reuseCheck.AddThemeFontSizeOverride("font_size", 12);
             if (_isSequel) _reuseCheck.ButtonPressed = true;
             reuseRow.AddChild(_reuseCheck);
@@ -1007,9 +1009,7 @@ public class DevMenu
         _content.AddChild(platRow);
         var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
             TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _selOnlineServices };
-        online.AddThemeColorOverride("font_color", Theme.TextPrimary);
-        online.AddThemeColorOverride("font_hover_color", Theme.TextPrimary);
-        online.AddThemeColorOverride("font_focus_color", Theme.TextPrimary);
+        Theme.StyleToggle(online);
         online.Toggled += enabled => _selOnlineServices = enabled;
         _content.AddChild(online);
 
@@ -1153,20 +1153,14 @@ public class DevMenu
             var cb = new CheckBox { Text = Loc.Tr($"design.philosophy.{ph.ToString().ToLower()}.name"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             var phCaptured = ph;
             cb.AddThemeFontSizeOverride("font_size", 12);
-            cb.SelfModulate = new Color(0.15f, 0.18f, 0.22f);
-            cb.MouseEntered += () => { if (!cb.ButtonPressed) cb.SelfModulate = new Color(0.4f, 0.4f, 0.4f); };
-            cb.MouseExited += () => { if (!cb.ButtonPressed) cb.SelfModulate = new Color(0.15f, 0.18f, 0.22f); };
-            if (ph == _selPhilosophy) { cb.ButtonPressed = true; cb.SelfModulate = new Color(0, 0.6f, 0.1f); }
+            Theme.StyleToggle(cb);
+            cb.ButtonPressed = ph == _selPhilosophy;
             cb.Toggled += (on) => {
-                cb.SelfModulate = on ? new Color(0, 0.6f, 0.1f) : new Color(0.15f, 0.18f, 0.22f);
                 if (!on) return;
                 _selPhilosophy = phCaptured;
                 foreach (Node child in philoGroup.GetChildren())
                     if (child is CheckBox other && other != cb)
-                    {
-                        other.ButtonPressed = false;
-                        other.SelfModulate = new Color(0.15f, 0.18f, 0.22f);
-                    }
+                        other.SetPressedNoSignal(false);
                 (string n, string d) = _selPhilosophy switch {
                     DesignPhilosophy.Innovative => (Loc.Tr("design.philosophy.innovative.name"), Loc.Tr("design.philosophy.innovative.desc")),
                     DesignPhilosophy.Polished => (Loc.Tr("design.philosophy.polished.name"), Loc.Tr("design.philosophy.polished.desc")),

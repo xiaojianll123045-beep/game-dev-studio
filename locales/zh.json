@@ -1711,6 +1711,7 @@
     "set.name_abbr_desc":  "阿拉伯语名字太长时显示简短缩写",
     "set.path_hint":  "例: C:\\存档\\save.json 或 user://my_save.json",
     "set.resolution":  "分辨率",
+    "set.fullscreen_resolution_hint":  "全屏使用桌面分辨率。",
     "set.save":  "保存",
     "set.save_3month":  "每3月",
     "set.save_6month":  "每6月",

@@ -356,9 +356,7 @@ public class GameDevPopup
         {
             _reuseCheck = new CheckBox { Text = Loc.Tr("dev.reuse_code") };
             _reuseCheck.AddThemeFontSizeOverride("font_size", 12);
-            _reuseCheck.AddThemeColorOverride("font_color", new Color(1f, 0.7f, 0.3f));
-            _reuseCheck.AddThemeColorOverride("font_hover_color", new Color(0.40f, 0.40f, 0.40f));
-            _reuseCheck.AddThemeColorOverride("icon_hover_color", new Color(0.40f, 0.40f, 0.40f));
+            Theme.StyleToggle(_reuseCheck);
             production.AddChild(_reuseCheck);
         }
 
@@ -378,9 +376,7 @@ public class GameDevPopup
         production.AddChild(platRow);
         var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
             TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _onlineServices };
-        online.AddThemeColorOverride("font_color", Theme.TextPrimary);
-        online.AddThemeColorOverride("font_focus_color", Theme.TextPrimary);
-        online.AddThemeColorOverride("font_hover_color", Theme.TextPrimary);
+        Theme.StyleToggle(online);
         online.Toggled += enabled => _onlineServices = enabled;
         production.AddChild(online);
 

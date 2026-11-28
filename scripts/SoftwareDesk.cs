@@ -97,7 +97,7 @@ public partial class GameManager
         {
             int flag=1<<i;
             var check = new CheckBox {Text=SoftwareName(SoftwareFeatures[i]), ButtonPressed=(p.Features & flag)!=0};
-            check.AddThemeColorOverride("font_color",DeskInk);
+            Theme.StyleToggle(check, DeskInk);
             page.AddChild(check);
             check.Toggled += on => {p.Features = on ? p.Features|flag : p.Features & ~flag; refresh();};
         }

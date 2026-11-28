@@ -302,6 +302,7 @@
   "set.display": "Display",
   "set.display_hint": "⚠ Borderless may flicker with IME input, use Windowed or Fullscreen",
   "set.resolution": "Resolution",
+  "set.fullscreen_resolution_hint": "Fullscreen uses the desktop resolution.",
   "set.fps": "FPS Cap",
   "set.vsync": "VSync",
   "set.autosave": "Auto Save",

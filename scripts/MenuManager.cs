@@ -11,16 +11,10 @@ public partial class MenuManager : Node
 	private StudioMenuHome _home;
 	private ColorRect _scrim;
 	private Panel _activePanel;
-	private Window _menuWindow;
-	private Vector2I _oldCanvasSize;
-	private Window.ContentScaleAspectEnum _oldCanvasAspect;
-	private OptionButton _modeBtn, _resBtn;
 	private CheckBox _vsyncCb;
 	private AudioStreamPlayer _menuMusic;
 	private string _menuTrack = "";
 
-	private int _resIdx = 4;
-	private int _modeIdx = 1;
 	private int _fpsCap = 0;
 	private bool _vsync = true;
 	private float _uiScale = 1.0f;
@@ -54,16 +48,9 @@ public partial class MenuManager : Node
 		RefreshManifestText();
 
 		_uiScale = 1.0f; // UI 缩放已隐藏
-		_resIdx = GlobalSettings.Resolution;
-		_modeIdx = GlobalSettings.DisplayMode;
 		_fpsCap = GlobalSettings.FpsCap;
 		_vsync = GlobalSettings.VSync;
-		GlobalSettings.ApplyAll();
-		_menuWindow = GetWindow();
-		_oldCanvasSize = _menuWindow.ContentScaleSize;
-		_oldCanvasAspect = _menuWindow.ContentScaleAspect;
-		_menuWindow.ContentScaleSize = new(960, 720);
-		_menuWindow.ContentScaleAspect = Window.ContentScaleAspectEnum.Expand;
+		GlobalSettings.ApplyAll(GetWindow());
 		BuildUI();
 		if (_loadFailed)
 		{
@@ -187,11 +174,6 @@ public partial class MenuManager : Node
 			_menuMusic.Stop();
 			_menuMusic.Stream = null;
 		}
-		if (GodotObject.IsInstanceValid(_menuWindow))
-		{
-			_menuWindow.ContentScaleSize = _oldCanvasSize;
-			_menuWindow.ContentScaleAspect = _oldCanvasAspect;
-		}
 	}
 
 	private static void LoadMenuTranslations()
@@ -309,7 +291,8 @@ public partial class MenuManager : Node
 	private void BuildSettingsPanel(float cx, float cy)
 	{
 		float pw = 540, ph = 660;
-		var dp = new DragPanel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
+		var dp = new DragPanel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph),
+			MinimumWindowSize = new(460, 320), ClipContents = true };
 		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.3f, 0.3f, 0.3f, 0.3f) });
 		_settingsPanel = dp;
 		_settingsPanel.Visible = false;
@@ -321,8 +304,11 @@ public partial class MenuManager : Node
 		_settingsPanel.AddChild(titleLbl);
 
 		// 可滚动内容区域（标题与关闭按钮之间）
-		var scroll = new ScrollContainer { Position = new(20, 42), Size = new(pw - 40, ph - 42 - 56) };
+		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		_settingsPanel.AddChild(scroll);
+		scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		scroll.OffsetLeft = 20; scroll.OffsetRight = -20;
+		scroll.OffsetTop = 42; scroll.OffsetBottom = -56;
 
 		// 内容根布局
 		var root = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -335,17 +321,30 @@ public partial class MenuManager : Node
 		const float rowH = 34;
 
 		// ── 显示设置 ──
-		_modeBtn = MkOpt(new[] { Loc.Tr("set.window"), Loc.Tr("set.borderless"), Loc.Tr("set.fullscreen") }, _modeIdx);
-		_modeBtn.ItemSelected += (long i) => ApplyDisplayMode((int)i);
-		AddSettingRowLayout(root, Loc.Tr("set.display"), _modeBtn, rowH);
-		var hint = new Label { Text = Loc.Tr("set.display_hint"), CustomMinimumSize = new(0, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
+		var modeButton = MkOpt(new[] { Loc.Tr("set.window"), Loc.Tr("set.borderless"), Loc.Tr("set.fullscreen") }, GlobalSettings.DisplayMode);
+		AddSettingRowLayout(root, Loc.Tr("set.display"), modeButton, rowH);
+		var hint = new Label { Text = GlobalSettings.DisplayHint, CustomMinimumSize = new(0, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
 		hint.AddThemeFontSizeOverride("font_size", 10);
 		hint.AddThemeColorOverride("font_color", new Color(0.6f, 0.3f, 0.3f));
 		{ var hb = RowHBox(18); hb.Add(new Control { CustomMinimumSize = new(16, 0) }); hb.Add(hint); root.AddChild(hb); }
 
-		_resBtn = MkOpt(GlobalSettings.ResNames, _resIdx);
-		_resBtn.ItemSelected += (long i) => ApplyResolution((int)i);
-		AddSettingRowLayout(root, Loc.Tr("set.resolution"), _resBtn, rowH);
+		var resolutionButton = MkOpt(GlobalSettings.ResNames, GlobalSettings.Resolution);
+		resolutionButton.Disabled = GlobalSettings.IsFullscreen;
+		modeButton.ItemSelected += i =>
+		{
+			GlobalSettings.DisplayMode = (int)i;
+			resolutionButton.Disabled = GlobalSettings.IsFullscreen;
+			hint.Text = GlobalSettings.DisplayHint;
+			GlobalSettings.ApplyDisplay(GetWindow());
+			GlobalSettings.Save();
+		};
+		resolutionButton.ItemSelected += i =>
+		{
+			GlobalSettings.Resolution = (int)i;
+			GlobalSettings.ApplyDisplay(GetWindow());
+			GlobalSettings.Save();
+		};
+		AddSettingRowLayout(root, Loc.Tr("set.resolution"), resolutionButton, rowH);
 
 		// 帧率
 		var fpsSlider = new HSlider { MinValue = 0, MaxValue = GlobalSettings.FpsOptions.Length - 1, Step = 1, CustomMinimumSize = new(0, rowH) };
@@ -364,7 +363,7 @@ public partial class MenuManager : Node
 		// 垂直同步
 		_vsyncCb = new CheckBox { Text = Loc.Tr("set.vsync_enable"), ButtonPressed = _vsync };
 		_vsyncCb.AddThemeFontSizeOverride("font_size", 11);
-		_vsyncCb.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
+		Theme.StyleToggle(_vsyncCb);
 		_vsyncCb.Toggled += (on) => { _vsync = on; DisplayServer.WindowSetVsyncMode(on ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled); GlobalSettings.VSync = on; };
 		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.vsync"), 11, Colors.Black, rowH)); hb.Add(_vsyncCb); hb.Add(new Control(), 1); root.AddChild(hb); }
 
@@ -397,11 +396,7 @@ public partial class MenuManager : Node
 		// ── 音效开关 ──
 		var soundCb = new CheckBox { Text = Loc.Tr("set.sound_enable"), ButtonPressed = GlobalSettings.SoundEnabled };
 		soundCb.AddThemeFontSizeOverride("font_size", 11);
-		soundCb.AddThemeColorOverride("font_color", Colors.Black);
-		soundCb.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-		soundCb.AddThemeColorOverride("font_hover_pressed_color", new Color(0.4f, 0.4f, 0.4f));
-		soundCb.AddThemeColorOverride("font_pressed_color", Colors.Black);
-		soundCb.AddThemeColorOverride("font_focus_color", Colors.Black);
+		Theme.StyleToggle(soundCb);
 		soundCb.Toggled += (on) => { GlobalSettings.SoundEnabled = on; ApplyMusicVol(); GlobalSettings.Save(); };
 		{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.sound"), 11, Colors.Black, rowH)); hb.Add(soundCb); hb.Add(new Control(), 1); root.AddChild(hb); }
 
@@ -416,11 +411,7 @@ public partial class MenuManager : Node
 		{
 			var musicCb = new CheckBox { Text = Loc.Tr("set.music_enable"), ButtonPressed = GlobalSettings.MusicEnabled };
 			musicCb.AddThemeFontSizeOverride("font_size", 11);
-			musicCb.AddThemeColorOverride("font_color", Colors.Black);
-			musicCb.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-			musicCb.AddThemeColorOverride("font_hover_pressed_color", new Color(0.4f, 0.4f, 0.4f));
-			musicCb.AddThemeColorOverride("font_pressed_color", Colors.Black);
-			musicCb.AddThemeColorOverride("font_focus_color", Colors.Black);
+			Theme.StyleToggle(musicCb);
 			musicCb.Toggled += (on) => { GlobalSettings.MusicEnabled = on; ApplyMusicVol(); GlobalSettings.Save(); };
 			{ var hb = RowHBox(rowH); hb.Add(LUI.Label(Loc.Tr("set.music"), 11, Colors.Black, rowH)); hb.Add(musicCb); hb.Add(new Control(), 1); root.AddChild(hb); }
 		}
@@ -477,10 +468,11 @@ public partial class MenuManager : Node
 		closeBtn.AddThemeColorOverride("font_color", Colors.Black);
 		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
 		closeBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.90f, 0.89f, 0.86f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, BorderColor = new Color(0.45f, 0.5f, 0.55f, 0.3f) });
-		closeBtn.Size = new(bw, bh);
-		closeBtn.Position = new((pw - bw) / 2, ph - bh - 12);
 		closeBtn.Pressed += () => { _settingsPanel.Hide(); GlobalSettings.Save(); };
 		_settingsPanel.AddChild(closeBtn);
+		closeBtn.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+		closeBtn.OffsetLeft = -bw / 2; closeBtn.OffsetRight = bw / 2;
+		closeBtn.OffsetTop = -bh - 12; closeBtn.OffsetBottom = -12;
 	}
 
 	private static LinearLayout RowHBox(float h)
@@ -713,37 +705,6 @@ public partial class MenuManager : Node
 		_RebuildThanksPanel(cx, cy);
 	}
 
-	private void ApplyDisplayMode(int idx)
-	{
-		_modeIdx = idx;
-		GlobalSettings.DisplayMode = idx;
-		if (idx == 2)
-			DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
-		else if (idx == 1)
-		{
-			DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-			DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, true);
-		}
-		else
-		{
-			DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, false);
-			DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-		}
-		GlobalSettings.Save();
-		ApplyResolution(_resIdx);
-	}
-
-	private void ApplyResolution(int idx)
-	{
-		_resIdx = idx;
-		GlobalSettings.Resolution = idx;
-		GlobalSettings.Save();
-		var res = GlobalSettings.Resolutions[idx];
-		DisplayServer.WindowSetSize(res);
-		var screen = DisplayServer.ScreenGetSize();
-		DisplayServer.WindowSetPosition(new Vector2I((screen.X - res.X) / 2, (screen.Y - res.Y) / 2));
-	}
-
 	private void OnNewGame() { GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GetTree().ChangeSceneToFile("res://scenes/main.tscn"); }
 
 	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
@@ -945,7 +906,7 @@ public partial class MenuManager : Node
 		// 自定义加载顺序开关
 		var orderToggle = new CheckBox { Text = Loc.Tr("mod.custom_order"), ButtonPressed = ModManager.UseCustomLoadOrder, Position = new(20, 36), Size = new(200, 20) };
 		orderToggle.AddThemeFontSizeOverride("font_size", 11);
-		orderToggle.AddThemeColorOverride("font_color", new Color(0.3f, 0.35f, 0.45f));
+		Theme.StyleToggle(orderToggle);
 		dp.AddChild(orderToggle);
 
 		// 重置顺序按钮
@@ -1104,6 +1065,7 @@ public partial class MenuManager : Node
 					}
 
 					var toggle = new CheckBox { ButtonPressed = enabled, Position = new(pw - 60, 4) };
+					Theme.StyleToggle(toggle);
 					var mRef = m;
 					toggle.Toggled += (b) =>
 					{

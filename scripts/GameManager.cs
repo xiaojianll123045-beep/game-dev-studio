@@ -5112,7 +5112,7 @@ public partial class GameManager : Node3D
         {
             var row = new HBoxContainer();
             var cb = new CheckBox();
-            cb.AddThemeColorOverride("font_color", new Color(0.08f, 0.12f, 0.20f));
+            Theme.StyleToggle(cb);
             var label = new Label { Text = Loc.Tr(task.NameKey), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             label.AddThemeFontSizeOverride("font_size", 13);
             label.AddThemeColorOverride("font_color", new Color(0.08f, 0.12f, 0.20f));
@@ -5411,25 +5411,29 @@ public partial class GameManager : Node3D
             root.AddChild(row);
         }
         {
-            var opt = new OptionButton();
-            opt.AddItem(Loc.Tr("set.window"));
-            opt.AddItem(Loc.Tr("set.borderless"));
-            opt.AddItem(Loc.Tr("set.fullscreen"));
-            opt.Selected = GlobalSettings.DisplayMode;
-            Theme.StyleOptionButton(opt);
-            opt.ItemSelected += (long i) => { GlobalSettings.DisplayMode = (int)i; GlobalSettings.ApplyAll(); };
-            AddRow(Loc.Tr("set.display"), opt);
-            var hint = new Label { Text = Loc.Tr("set.display_hint"), CustomMinimumSize = new(0, 18) };
+            var modeButton = MkOpt(System.Array.ConvertAll(GlobalSettings.ModeNames, GlobalSettings.ModeDisplayName), GlobalSettings.DisplayMode);
+            var resolutionButton = MkOpt(GlobalSettings.ResNames, GlobalSettings.Resolution);
+            resolutionButton.Disabled = GlobalSettings.IsFullscreen;
+            AddRow(Loc.Tr("set.display"), modeButton);
+            var hint = new Label { Text = GlobalSettings.DisplayHint, CustomMinimumSize = new(0, 18) };
             hint.AddThemeFontSizeOverride("font_size", 10);
             hint.AddThemeColorOverride("font_color", new Color(0.6f, 0.3f, 0.3f));
             { var hb = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; hb.AddThemeConstantOverride("separation", 8); hb.AddChild(new Control { CustomMinimumSize = new(138, 0) }); hb.AddChild(hint); root.AddChild(hb); }
-        }
-
-        // 分辨率
-        {
-            var opt = MkOpt(GlobalSettings.ResNames, GlobalSettings.Resolution);
-            opt.ItemSelected += (long i) => { GlobalSettings.Resolution = (int)i; GlobalSettings.ApplyAll(); };
-            AddRow(Loc.Tr("set.resolution"), opt);
+            modeButton.ItemSelected += i =>
+            {
+                GlobalSettings.DisplayMode = (int)i;
+                resolutionButton.Disabled = GlobalSettings.IsFullscreen;
+                hint.Text = GlobalSettings.DisplayHint;
+                GlobalSettings.ApplyDisplay(GetWindow());
+                GlobalSettings.Save();
+            };
+            resolutionButton.ItemSelected += i =>
+            {
+                GlobalSettings.Resolution = (int)i;
+                GlobalSettings.ApplyDisplay(GetWindow());
+                GlobalSettings.Save();
+            };
+            AddRow(Loc.Tr("set.resolution"), resolutionButton);
         }
         {
             string[] fpsLabels = new string[GlobalSettings.FpsOptions.Length];
@@ -5442,8 +5446,7 @@ public partial class GameManager : Node3D
         {
             var chk = new CheckBox { Text = Loc.Tr("set.vsync"), ButtonPressed = GlobalSettings.VSync };
             chk.AddThemeFontSizeOverride("font_size", 11);
-            chk.AddThemeColorOverride("font_color", Colors.Black);
-            chk.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
+            Theme.StyleToggle(chk);
             chk.Toggled += (b) => { GlobalSettings.VSync = b; DisplayServer.WindowSetVsyncMode(b ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled); };
             AddRow("", chk);
         }
@@ -5465,11 +5468,7 @@ public partial class GameManager : Node3D
         {
             var chk = new CheckBox { Text = Loc.Tr("set.sound_enable"), ButtonPressed = GlobalSettings.SoundEnabled };
             chk.AddThemeFontSizeOverride("font_size", 11);
-            chk.AddThemeColorOverride("font_color", Colors.Black);
-            chk.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-            chk.AddThemeColorOverride("font_hover_pressed_color", new Color(0.4f, 0.4f, 0.4f));
-            chk.AddThemeColorOverride("font_pressed_color", Colors.Black);
-            chk.AddThemeColorOverride("font_focus_color", Colors.Black);
+            Theme.StyleToggle(chk);
             chk.Toggled += (on) => { GlobalSettings.SoundEnabled = on; GlobalSettings.Save(); };
             AddRow(Loc.Tr("set.sound"), chk);
         }
@@ -5483,11 +5482,7 @@ public partial class GameManager : Node3D
         {
             var chk = new CheckBox { Text = Loc.Tr("set.music_enable"), ButtonPressed = GlobalSettings.MusicEnabled };
             chk.AddThemeFontSizeOverride("font_size", 11);
-            chk.AddThemeColorOverride("font_color", Colors.Black);
-            chk.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-            chk.AddThemeColorOverride("font_hover_pressed_color", new Color(0.4f, 0.4f, 0.4f));
-            chk.AddThemeColorOverride("font_pressed_color", Colors.Black);
-            chk.AddThemeColorOverride("font_focus_color", Colors.Black);
+            Theme.StyleToggle(chk);
             chk.Toggled += (on) => { GlobalSettings.MusicEnabled = on; _soundMgr?.RefreshVolume(); GlobalSettings.Save(); };
             AddRow(Loc.Tr("set.music"), chk);
         }

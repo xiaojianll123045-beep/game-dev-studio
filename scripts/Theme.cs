@@ -149,9 +149,7 @@ public static class Theme
         btn.AddThemeStyleboxOverride("pressed", p);
         btn.AddThemeStyleboxOverride("disabled", d);
         btn.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-        btn.AddThemeColorOverride("font_color", TextPrimary);
-        btn.AddThemeColorOverride("font_hover_color", TextPrimary);
-        btn.AddThemeColorOverride("font_pressed_color", TextPrimary);
+        ApplyButtonTextColor(btn, TextPrimary);
     }
 
     /// <summary>填充按钮（主色）</summary>
@@ -163,9 +161,28 @@ public static class Theme
         btn.AddThemeStyleboxOverride("normal", n);
         btn.AddThemeStyleboxOverride("hover", h);
         btn.AddThemeStyleboxOverride("pressed", p);
-        btn.AddThemeColorOverride("font_color", White);
-        btn.AddThemeColorOverride("font_hover_color", White);
-        btn.AddThemeColorOverride("font_pressed_color", White);
+        ApplyButtonTextColor(btn, White);
+    }
+
+    internal static void ApplyButtonTextColor(Button button, Color color)
+    {
+        button.AddThemeColorOverride("font_color", color);
+        button.AddThemeColorOverride("font_hover_color", color);
+        button.AddThemeColorOverride("font_pressed_color", color);
+        button.AddThemeColorOverride("font_hover_pressed_color", color);
+        button.AddThemeColorOverride("font_focus_color", color);
+    }
+
+    /// <summary>浅色面板上的复选框和开关，共用文字颜色与键盘焦点样式。</summary>
+    internal static void StyleToggle(Button toggle, Color? ink = null)
+    {
+        ApplyButtonTextColor(toggle, ink ?? TextPrimary);
+        toggle.AddThemeColorOverride("font_disabled_color", TextSecondary);
+        var focus = Panel(Colors.Transparent, Accent, 4, 2);
+        focus.DrawCenter = false;
+        focus.SetExpandMarginAll(2);
+        toggle.AddThemeStyleboxOverride("focus", focus);
+        toggle.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
     }
 
     /// <summary>给 Label 应用文字样式</summary>
@@ -213,9 +230,6 @@ public static class Theme
     {
         var btn = new Button { Text = text ?? "" };
         btn.AddThemeFontSizeOverride("font_size", 13);
-        btn.AddThemeColorOverride("font_color", TextPrimary);
-        btn.AddThemeColorOverride("font_hover_color", TextPrimary);
-        btn.AddThemeColorOverride("font_pressed_color", TextPrimary);
         if (primary) { ApplyPrimaryButton(btn); }
         else { ApplyButton(btn); }
         if (onClick != null) btn.Pressed += onClick;
