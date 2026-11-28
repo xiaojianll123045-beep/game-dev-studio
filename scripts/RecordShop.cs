@@ -28,7 +28,8 @@ public partial class GameManager
         player.AddThemeColorOverride("font_color", DeskPaper);
         rival.AddThemeColorOverride("font_color", DeskMint);
         bool confirm = false, revealing = false;
-        Button buy = null, cancel = null, watch = null;
+        Button buy = null, cancel = null;
+        Label ticket = null;
         var library = new Label[RecordCollection.TrackIds.Length];
         bool Active() => GodotObject.IsInstanceValid(panel) && !panel.IsQueuedForDeletion() && IsTopManagementPanel(panel);
         string Receipt(string id, bool fresh) => RecordCollection.Title(id) + (fresh ? BusinessText(" · 新唱片", " · New") : BusinessText(" · 重复", " · Duplicate"));
@@ -37,7 +38,7 @@ public partial class GameManager
             buy.Text = confirm ? BusinessText("确认支付 ¥10,000,000", "Confirm payment of ¥10,000,000") : BusinessText("抽唱片 · ¥10,000,000", "Draw a record · ¥10,000,000");
             buy.Disabled = _res.Money < RecordDrawPrice || revealing;
             cancel.Visible = confirm;
-            watch.Visible = RecordCollection.Complete;
+            ticket.Visible = RecordCollection.Complete;
             for (int i = 0; i < library.Length; i++) {
                 string id = RecordCollection.TrackIds[i];
                 library[i].Text = $"{(RecordCollection.Owns(id) ? "●" : "○")}  {RecordCollection.Title(id)}";
@@ -67,8 +68,8 @@ public partial class GameManager
         // Rows remain reachable by the same scroll container on short viewports.
         var shelf = new VBoxContainer(); body.AddChild(shelf);
         for (int i = 0; i < library.Length; i++) library[i] = BusinessLabel(shelf, "", "");
-        watch = BusinessButton(body, "领取车票 · 播放旅行结局", "Take your ticket · Play the travel ending", () => { if (Active() && RecordCollection.Complete) TravelEnding.Show(this); });
-        watch.Name = "TravelTicket";
+        ticket = BusinessLabel(body, "旅行结局已解锁，回到主菜单的「结局图鉴」即可观看。", "The holiday film is unlocked. Watch it in the Ending album on the main menu.");
+        ticket.Name = "TravelTicket";
         long displayedCash = (long)_res.Money;
         var walletTimer = new Timer { WaitTime = .4 }; panel.AddChild(walletTimer);
         walletTimer.Timeout += () => {

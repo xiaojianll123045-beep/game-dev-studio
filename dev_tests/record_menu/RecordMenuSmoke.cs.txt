@@ -134,14 +134,14 @@ public partial class RecordMenuSmoke : Node
                 Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
                 await Frames(4);
                 gm.ShowRecordShop(); await Frames(4);
-                var ticket = Child<Button>(gm, "TravelTicket");
-                ticket.GrabFocus(); await Frames(4); // Scroll to the ticket in a short window.
+                var ticket = Child<Label>(gm, "TravelTicket");
+                Check(ticket.IsVisibleInTree() && ticket.Text.Contains(Loc.Tr("ending.album")), "Record shop directs players to the main-menu gallery");
                 bool clockPaused = gm.Paused;
-                Click(ticket); await Frames(6);
+                TravelEnding.Show(gm); await Frames(6);
                 var gameMusic = gm.GetNode<AudioStreamPlayer>("SoundManager/BgmPlayer");
                 Check(gameMusic.StreamPaused && Child<AudioStreamPlayer>(gm, "FilmScore").Playing, "Game BGM overlap");
                 Click(Child<Button>(gm, "Skip")); await Frames(3);
-                Check(!gameMusic.StreamPaused && gameMusic.Playing && !GetTree().Paused && gm.Paused == clockPaused && ticket.HasFocus(), $"Game return: streamPaused={gameMusic.StreamPaused}, playing={gameMusic.Playing}, treePaused={GetTree().Paused}, clock={clockPaused}->{gm.Paused}, focus={GetViewport().GuiGetFocusOwner()?.GetPath()}, film={Child<TravelEnding>(gm, "TravelEnding") != null}");
+                Check(!gameMusic.StreamPaused && gameMusic.Playing && !GetTree().Paused && gm.Paused == clockPaused, $"Game return: streamPaused={gameMusic.StreamPaused}, playing={gameMusic.Playing}, treePaused={GetTree().Paused}, clock={clockPaused}->{gm.Paused}, focus={GetViewport().GuiGetFocusOwner()?.GetPath()}, film={Child<TravelEnding>(gm, "TravelEnding") != null}");
                 GetTree().Paused = true; TravelEnding.Show(gm); await Frames(2);
                 Child<TravelEnding>(gm, "TravelEnding").QueueFree(); await Frames(3);
                 Check(GetTree().Paused, "Pre-existing tree pause lost"); GetTree().Paused = false;

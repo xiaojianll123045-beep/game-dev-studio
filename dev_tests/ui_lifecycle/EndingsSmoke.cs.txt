@@ -91,6 +91,8 @@ public partial class UiLifecycleSmoke : Node
             Services.CompetitorAI.Studios.Add(rival);
             Check(game.CorpActions.Execute(ActionType.HostileTakeover, rival, new FixedRoll(0)) && endings.HasPendingTakeover,
                 "Successful takeover did not ask about the brand");
+            game.Call("ShowEndingAlbum");
+            await Frames(3);
             Press(ButtonWith(game, Loc.Tr("ending.keep_brand")));
             Check(rival.Shareholders.GetValueOrDefault(StudioShares.Player) == 51 && rival.Shareholders.Values.Sum() == 100 && !Ready(VictoryManager.Takeover),
                 "Retaining a brand did not transfer control or prematurely unlocked");
@@ -155,24 +157,42 @@ public partial class UiLifecycleSmoke : Node
             endings.CheckMilestones();
             Check(VictoryManager.Endings.All(endings.Ready) && VictoryManager.Endings.All(e => !Seen(e.Id)), "All routes should be ready with no achievements until viewing");
 
-            game.Call("ShowEndingAlbum");
+            // Simulate an older save with a ready ending not yet present in the profile.
+            string slot = GlobalSettings.GetSlotPath(1);
+            Check((bool)typeof(GameManager).GetMethod("SaveGame", methods, null, new[] { typeof(string) }, null)!
+                .Invoke(game, new object[] { slot }), "Could not persist eligible endings");
+            var entries = (Dictionary<string, string>)typeof(EndingAlbum).GetField("_entries", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            Check(entries.Remove("unwatched:" + VictoryManager.Comeback), "No unlock persisted before screening");
+            var exitingAudio = game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>();
+            foreach (var player in exitingAudio) player.Stop();
+            GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+            await Frames(6);
+            var menu = GetTree().CurrentScene;
+            Press(ButtonWith(menu, Loc.Tr("ending.album")));
             await Frames(4);
+            var panel = menu.FindChild("EndingGallery", true, false) as Panel;
+            Check(IsInstanceValid(panel), "Main menu did not open a gallery");
             foreach (var ending in VictoryManager.Endings)
             {
-                var panel = game.UiLayer.GetNode<Panel>("EndingAlbum");
-                Press(panel.FindChild(ending.Id, true, false) as Button);
+                var button = panel.FindChild(ending.Id, true, false) as Button;
+                Check(button is { Disabled: false } && button.Text == Loc.Tr("ending.watch"), $"Missing unlocked entry for {ending.Id}");
+                button.GrabFocus();
+                Press(button);
                 await Frames(2);
-                Check(Seen(ending.Id) && EndingAlbum.Viewed(ending.Id) && GetTree().Paused && EndingScreening.IsShowing(GetTree()),
-                    $"Missing award and/or paused screening for {ending.Id}");
+                Check(EndingAlbum.Viewed(ending.Id) && GetTree().Paused && EndingScreening.IsShowing(GetTree()),
+                    $"Missing viewed state and/or paused screening for {ending.Id}");
                 Escape();
                 await Frames(3);
-                Check(!GetTree().Paused && game.Paused && !EndingScreening.IsShowing(GetTree()) && IsInstanceValid(panel),
-                    $"Closing {ending.Id} changed the underlying pause or panel");
+                Check(!GetTree().Paused && !EndingScreening.IsShowing(GetTree()) && IsInstanceValid(panel) &&
+                    button.Text == Loc.Tr("ending.replay") && button.HasFocus(), $"Closing {ending.Id} did not return to the gallery");
             }
-            Check(SaveOrLoad("SaveGame"), "Could not persist the ending gallery");
-            using var saved = SaveFileIO.Read("user://ending-smoke.json");
-            Check(VictoryManager.ReadProgress(saved.RootElement).Viewed.Count == 12 && SaveOrLoad("LoadGame") &&
-                VictoryManager.Endings.All(e => Seen(e.Id)), "Viewed endings and awards did not round-trip");
+            Escape(); await Frames(3);
+            Check(!IsInstanceValid(panel), "Esc did not dismiss the gallery");
+            Press(ButtonWith(menu, Loc.Tr("menu.continue")));
+            await Frames(10);
+            game = (GameManager)GetTree().CurrentScene;
+            var reloadedAchievements = game.GetNode<AchievementManager>("AchievementManager");
+            Check(VictoryManager.Endings.All(ending => reloadedAchievements.Unlocked.Contains(ending.Id)), "Viewed endings did not restore achievements on load");
             foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
             await Frames(2);

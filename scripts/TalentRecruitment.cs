@@ -127,7 +127,11 @@ public partial class GameManager
                     if (!Active() || playing) return;
                     var status = _empMgr.SignCandidate(employee);
                     if (!Alive()) return;
-                    if (status == EmployeeManager.DrawStatus.Ready) ShowDecisions(TalentT($"已签约 {Loc.DisplayName(employee.Name)} · 运气归零", $"Signed {Loc.DisplayName(employee.Name)} · luck reset"));
+                    if (status == EmployeeManager.DrawStatus.Ready)
+                    {
+                        RefreshRosterWindows();
+                        ShowDecisions(TalentT($"已签约 {Loc.DisplayName(employee.Name)} · 运气归零", $"Signed {Loc.DisplayName(employee.Name)} · luck reset"));
+                    }
                     else ShowDecisions(status == EmployeeManager.DrawStatus.Full ? TalentT("工位已满。", "All seats are occupied.") : TalentT("签约未完成。", "Signing did not complete."));
                 };
                 var pass = ActionButton(buttons, "PassCandidate", TalentT("放弃候选人", "Pass candidate"), DeskSlate, 122);

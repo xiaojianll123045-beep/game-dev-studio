@@ -330,7 +330,7 @@ public partial class GameManager
         Item(DeskText("nav_company"), ShowCompanyPanel);
         Item(DeskText("nav_attack"), () => ShowAttackPanel());
         Item(BusinessText("唱片店", "Record shop"), ShowRecordShop);
-        Item(Loc.Tr("ending.album"), ShowEndingAlbum);
+        Item(Loc.Tr("ending.routes"), ShowEndingAlbum);
     }
 
     internal void OpenDevMenuResearch()

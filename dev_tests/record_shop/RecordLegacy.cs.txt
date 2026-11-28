@@ -39,7 +39,7 @@ public partial class RecordShopSmoke
             "old collection should start at 0/2 with the original menu theme");
         Check(Retired.Concat(Tracks).All(id => !RecordCollection.Owns(id)), "migration granted a record");
         var page = await OpenShop();
-        Check(!Named(page,"TravelTicket").IsVisibleInTree() && HasText(page,"Collection 0/2") && HasText(page,"Rival 0/2"),
+        Check(!((Label)page.FindChild("TravelTicket", true, false)).IsVisibleInTree() && HasText(page,"Collection 0/2") && HasText(page,"Rival 0/2"),
             "six-track save exposed a ticket or credited a new song");
         await CloseShop(page);
         SlotAction("SaveGame", 3);

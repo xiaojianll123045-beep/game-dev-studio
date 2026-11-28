@@ -52,6 +52,7 @@ public partial class MenuManager : Node
 		_vsync = GlobalSettings.VSync;
 		GlobalSettings.ApplyAll(GetWindow());
 		BuildUI();
+		StudioBootIntro.PlayOnce(this);
 		if (_loadFailed)
 		{
 			_loadFailed = false;
@@ -99,7 +100,7 @@ public partial class MenuManager : Node
 
 	public override void _Input(InputEvent @event)
 	{
-		if (StudioArcade.RouteInput(@event, GetViewport())) return;
+		if (EndingScreening.IsShowing(GetTree()) || StudioArcade.RouteInput(@event, GetViewport())) return;
 		if (@event is not InputEventKey { Keycode: Key.Escape } key) return;
 		if (_menuLogOverlay == null)
 		{
@@ -116,7 +117,7 @@ public partial class MenuManager : Node
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (StudioArcade.IsPlaying) return;
+		if (EndingScreening.IsShowing(GetTree()) || StudioArcade.IsPlaying) return;
 		var args = ModMethodOverride.Args(("event", @event));
 		ModMethodOverride.CallVoid("menumanager_unhandled_input", args, () =>
 		{
@@ -214,7 +215,7 @@ public partial class MenuManager : Node
 		_home = new StudioMenuHome { Name = "StudioMenu" };
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum,
+		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum, ShowEndingGallery,
 			OnAbout, () => GetTree().Quit(), () => StudioArcade.ShowPicker(_ui));
 		RefreshSaveActions();
 		_home.RestoreFocus();
@@ -240,6 +241,7 @@ public partial class MenuManager : Node
 			if (child is Panel panel)
 			{
 				if (panel is RecordAlbumMenu album) album.Fit(_ui.Size);
+				if (panel is EndingGalleryMenu gallery) gallery.Fit(_ui.Size);
 				panel.Position = ((_ui.Size - panel.Size) / 2).Round();
 			}
 	}
@@ -249,6 +251,18 @@ public partial class MenuManager : Node
 		var album = new RecordAlbumMenu { Name = "RecordAlbum" };
 		_ui.AddChild(album);
 		album.Build(_menuTrack, id => SetMenuTrack(id, true));
+		CenterPanels();
+	}
+
+	private void ShowEndingGallery()
+	{
+		// Recover already-earned routes from saves created before the profile tracked them.
+		for (int slot = 1; slot <= 5; slot++) SaveFileIO.ImportEndingProgress(GlobalSettings.GetSlotReadPath(slot));
+		SaveFileIO.ImportEndingProgress(GlobalSettings.GetAutoSavePath());
+		EndingAlbum.QueueSteamAchievements();
+		var gallery = new EndingGalleryMenu { Name = "EndingGallery" };
+		_ui.AddChild(gallery);
+		gallery.Build();
 		CenterPanels();
 	}
 

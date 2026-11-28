@@ -18,10 +18,10 @@ public partial class StudioMenuHome : Control
 	private float _headerRule, _footerRule;
 	private Button _lastAction;
 
-	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, About, Exit, Gamepad }
+	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad }
 
 	internal void Build(Action newGame, Action resume, Action load, Action settings, Action mods,
-		Action dlc, Action records, Action about, Action quit, Action minigames)
+		Action dlc, Action records, Action endings, Action about, Action quit, Action minigames)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		_art = new StudioMenuWorkbench { Name = "Workbench", MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
@@ -54,6 +54,7 @@ public partial class StudioMenuHome : Control
 		_tools.Add(ActionButton(Loc.Tr("menu.dlc"), Glyph.Dlc, dlc, utility: true));
 		if (minigames != null) _tools.Add(ActionButton(Loc.Tr("menu.minigames"), Glyph.Gamepad, minigames, utility: true));
 		_tools.Add(ActionButton(RecordAlbumMenu.MenuTitle, Glyph.Records, records, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("ending.album"), Glyph.Endings, endings, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.about"), Glyph.About, about, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.exit"), Glyph.Exit, quit, utility: true));
 		Resized += Arrange;
@@ -253,6 +254,10 @@ public partial class StudioMenuHome : Control
 				case Glyph.Mods: Stroke(new(2,6),new(10,2),new(18,6),new(10,10),new(2,6),new(2,14),new(10,18),new(18,14),new(18,6)); Stroke(new(10,10),new(10,18)); break;
 				case Glyph.Dlc: Stroke(new(2,7),new(10,3),new(18,7),new(10,11),new(2,7)); Stroke(new(2,11),new(10,15),new(18,11)); Stroke(new(2,15),new(10,19),new(18,15)); break;
 				case Glyph.Records: Ring(10,10,8); Ring(10,10,2); DrawArc(new(10,10), 5, -2.9f, -1.5f, 8, color, 1.5f, true); break;
+                case Glyph.Endings:
+                    Stroke(new(2,5), new(18,5), new(18,16), new(2,16), new(2,5));
+                    DrawColoredPolygon(new Vector2[] { new(8,7), new(14,10.5f), new(8,14) }, color);
+                    break;
 				case Glyph.About: Ring(10,10,8); Stroke(new(10,9),new(10,15)); DrawCircle(new(10,6),1,color); break;
 				case Glyph.Exit: Stroke(new(9,3),new(3,3),new(3,17),new(9,17)); Stroke(new(8,10),new(18,10),new(14,6)); Stroke(new(18,10),new(14,14)); break;
 				case Glyph.Gamepad: Stroke(new(3,6),new(17,6),new(19,15),new(16,16),new(13,13),new(7,13),new(4,16),new(1,15),new(3,6)); Stroke(new(4,9),new(8,9)); DrawCircle(new(14,9),1,color); break;

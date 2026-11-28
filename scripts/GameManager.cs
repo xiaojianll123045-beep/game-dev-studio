@@ -566,6 +566,12 @@ public partial class GameManager : Node3D
             UpdateHUDFull();
             UpdateProductionBrief();
         }
+        _rosterRefreshTime += delta;
+        if (_rosterRefreshTime >= 0.2)
+        {
+            _rosterRefreshTime = 0;
+            RefreshRosterWindows();
+        }
         if (!HasStudioClock || Paused) return;
 
         // 开发分数每0.5秒刷新
@@ -2097,23 +2103,6 @@ public partial class GameManager : Node3D
         return b;
     }
 
-    private static string GetTraitName(EmployeeTrait trait) => trait switch
-    {
-        EmployeeTrait.Workaholic => Loc.Tr("trait.workaholic"),
-        EmployeeTrait.Social => Loc.Tr("trait.social"),
-        EmployeeTrait.Sensitive => Loc.Tr("trait.sensitive"),
-        EmployeeTrait.Genius => Loc.Tr("trait.genius"),
-        EmployeeTrait.Mentor => Loc.Tr("trait.mentor"),
-        EmployeeTrait.LoneWolf => Loc.Tr("trait.lone_wolf"),
-        EmployeeTrait.Perfectionist => Loc.Tr("trait.perfectionist"),
-        EmployeeTrait.Chill => Loc.Tr("trait.chill"),
-        EmployeeTrait.Ambitious => Loc.Tr("trait.ambitious"),
-        EmployeeTrait.Nostalgic => Loc.Tr("trait.nostalgic"),
-        EmployeeTrait.TechClean => Loc.Tr("trait.tech_clean"),
-        EmployeeTrait.Lucky => Loc.Tr("trait.lucky"),
-        _ => Loc.Tr("trait.none")
-    };
-
     // ==================== 各面板 ====================
     // 旧科技入口沿用原标签 ID，统一进入 AI 研发。
 
@@ -2390,13 +2379,72 @@ public partial class GameManager : Node3D
     private int _lastEmpClickIndex = -1;
     private int _hoveredEmpId = -1;
     private string _hoveredTeamName;
-    private bool _teamListNeedRebuild = true;
     private Dictionary<VBoxContainer, List<Employee>> _empListSources = new();
     private List<Employee> _activePanelEmpSource;     // 当前面板的员工来源（Ctrl+A用）
     private Action _activePanelOnSelectChanged;        // 选择变化回调
     private Action _activePanelEnterAction;            // 当前面板的回车操作
     private Action _activePanelSelectAllAction;        // 当前面板的 Ctrl+A 全选操作
-    private Action _refreshEmployeeList;               // 当前员工面板的刷新回调（就地更新，不关不重开）
+    private DragPanel _allEmployeesPanel;
+    private readonly Dictionary<Panel, Action> _rosterRefreshers = new();
+    private double _rosterRefreshTime;
+
+    private void RefreshRosterWindows()
+    {
+        if (_rosterRefreshers.Count == 0) return;
+        _selectedEmployees.IntersectWith(_empMgr.Employees.Select(employee => employee.Id));
+        foreach (var (panel, refresh) in _rosterRefreshers)
+            if (!panel.IsQueuedForDeletion()) refresh();
+    }
+
+    private void TrackRoster(Panel panel, Func<int> signature, Action refresh)
+    {
+        // Keep the window and scroll container alive. Daily simulation and mods can mutate the same lists.
+        int? previous = null;
+        void Update()
+        {
+            int current = signature();
+            if (previous == current) return;
+            previous = current;
+            refresh();
+        }
+        _rosterRefreshers.Add(panel, Update);
+        panel.TreeExiting += () => _rosterRefreshers.Remove(panel);
+        Update();
+    }
+
+    private static void AddEmployeeRosterState(ref HashCode hash, Employee employee)
+    {
+        hash.Add(employee);
+        hash.Add(employee.Name);
+        hash.Add(employee.TeamName);
+        hash.Add(employee.Salary);
+        hash.Add(MathF.Round(employee.Fatigue));
+        hash.Add(MathF.Round(employee.Satisfaction));
+        hash.Add(employee.Fatigue > 70 ? 2 : employee.Fatigue > 40 ? 1 : 0);
+        hash.Add(employee.Satisfaction > 70 ? 2 : employee.Satisfaction > 40 ? 1 : 0);
+        hash.Add(employee.TrainingLeaveMonths);
+        hash.Add(employee.IsCaptain);
+        hash.Add(employee.IsChiefArchitect);
+        hash.Add(employee.Trait);
+        foreach (var skill in employee.Skills.Values) hash.Add(skill.Level);
+    }
+
+    private static void ReplaceRosterRows(VBoxContainer list, ScrollContainer scroll, Action build)
+    {
+        int top = scroll.ScrollVertical, left = scroll.ScrollHorizontal;
+        foreach (var row in list.GetChildren())
+        {
+            list.RemoveChild(row);
+            row.QueueFree();
+        }
+        build();
+        // Restore after the containers have recalculated the scrollbar ranges.
+        Callable.From(() => {
+            if (!IsInstanceValid(scroll) || !scroll.IsInsideTree()) return;
+            scroll.ScrollVertical = top;
+            scroll.ScrollHorizontal = left;
+        }).CallDeferred();
+    }
 
     private void ShowTeamPanel()
     {
@@ -2406,6 +2454,7 @@ public partial class GameManager : Node3D
         {
             var p = MakeWorkspaceWindow(Loc.Tr("panel.team_manage"), new(700, 455), new(440, 280));
             _teamPanel = p;
+            p.Name = "TeamOverview";
 
             var body = new VBoxContainer { Name = "TeamBody" };
             p.AddChild(body);
@@ -2433,7 +2482,7 @@ public partial class GameManager : Node3D
             var tableHeading = new PanelContainer();
             tableHeading.AddThemeStyleboxOverride("panel", headerSurface);
             tableHeading.AddChild(header);
-            _teamList = new VBoxContainer();
+            _teamList = new VBoxContainer { Name = "TeamRows" };
             _teamList.AddThemeConstantOverride("separation", (int)(UIScale * 2));
             table.AddChild(tableHeading);
             table.AddChild(_teamList);
@@ -2451,7 +2500,7 @@ public partial class GameManager : Node3D
                 var members = idle.Take(cnt).ToList();
                 var captain = members.FirstOrDefault(e => e.CanMentor);
                 _teamMgr.CreateTeam(Loc.TrF("ui.team_fmt", _teamMgr.Teams.Count + 1), members, captain);
-                ShowTeamPanel();
+                RefreshRosterWindows();
             };
             botBar.AddChild(createTeamBtn);
 
@@ -2462,24 +2511,44 @@ public partial class GameManager : Node3D
             var recruitBtn = MakeTalentEntryButton();
             botBar.AddChild(recruitBtn);
 
+            var list = _teamList;
+            var scroll = _teamScroll;
+            TrackRoster(p, TeamOverviewSignature, () => ReplaceRosterRows(list, scroll, () => BuildTeamOverviewRows(list)));
         }
         RaiseManagementPanel(_teamPanel);
+    }
 
-        // ── 重建列表行 ──
-        foreach (var child in _teamList.GetChildren())
+    private int TeamOverviewSignature()
+    {
+        var hash = new HashCode();
+        hash.Add(_empMgr.Employees.Count);
+        hash.Add(_empMgr.Employees.Sum(e => e.Salary));
+        hash.Add(_teamMgr.GetIdleEmployees().Count);
+        foreach (var team in _teamMgr.Teams)
         {
-            _teamList.RemoveChild(child);
-            child.QueueFree();
+            hash.Add(team);
+            hash.Add(team.Name);
+            hash.Add(team.Members.Count);
+            hash.Add(team.Members.Sum(e => e.Salary));
+            hash.Add(team.Task);
+            hash.Add(team.CurrentProject?.Name);
+            hash.Add(team.TargetTech?.Name);
+            hash.Add(team.CurrentContract?.Name);
+            hash.Add(team.OutsourceMonthsRemaining);
         }
+        return hash.ToHashCode();
+    }
 
+    private void BuildTeamOverviewRows(VBoxContainer list)
+    {
         if (_teamMgr.Teams.Count == 0)
         {
-            _teamList.AddChild(MkPLabel(Loc.Tr("panel.team_empty"), 13, new Color(0.6f, 0.3f, 0.2f)));
+            list.AddChild(MkPLabel(Loc.Tr("panel.team_empty"), 13, new Color(0.6f, 0.3f, 0.2f)));
         }
         else foreach (var team in _teamMgr.Teams)
         {
             var row = MakeTeamRow(team);
-            _teamList.AddChild(row);
+            list.AddChild(row);
         }
 
         // ── 汇总行 ──
@@ -2499,7 +2568,7 @@ public partial class GameManager : Node3D
         sumHb.AddChild(TeamCell(Loc.TrF("ui.monthly", totalSalary), 2, DeskTeal));
         sumHb.AddChild(TeamCell(Loc.TrF("panel.team_summary_unassigned", idleEmp), 3, DeskSlate));
         sumPc.AddChild(sumHb);
-        _teamList.AddChild(sumPc);
+        list.AddChild(sumPc);
     }
 
     /// <summary>员工行高亮：完全照搬 ApplyPCRowHighlight，读 _hoveredEmpId</summary>
@@ -2559,35 +2628,6 @@ public partial class GameManager : Node3D
                 }
             }
         }
-    }
-
-    private delegate void EmpRowBuilder(VBoxContainer list, Employee emp, int idx, List<Employee> source);
-
-    private void RebuildEmpListInPlace(VBoxContainer list, List<Employee> source, EmpRowBuilder builder)
-    {
-        if (!_empListSources.ContainsKey(list)) return;
-        // 隐藏列表避免重建闪烁，保存滚动位置
-        var scroll = list.GetParent() as ScrollContainer;
-        int oldPos = scroll?.ScrollVertical ?? 0;
-        list.Visible = false;
-
-        var children = list.GetChildren();
-        PanelContainer summaryPc = null;
-        if (children.Count > 0 && children[children.Count - 1] is PanelContainer lastPc)
-            summaryPc = lastPc;
-
-        var toRemove = new System.Collections.Generic.List<Node>();
-        foreach (var ch in children)
-            if (ch != summaryPc) toRemove.Add(ch);
-        foreach (var ch in toRemove) { list.RemoveChild(ch); ch.QueueFree(); }
-        for (int i = 0; i < source.Count; i++)
-            builder(list, source[i], i, source);
-        if (summaryPc != null) list.AddChild(summaryPc);
-        _empListSources[list] = source;
-
-        // 恢复可见和滚动位置
-        list.Visible = true;
-        if (scroll != null) scroll.ScrollVertical = oldPos;
     }
 
     private void ApplyAllEmpHighlights()
@@ -2681,6 +2721,7 @@ public partial class GameManager : Node3D
             ProcessSelect(ctrl, shift);
             DlcManager.Log("Select", $"left-click emp {emp.Id} ctrl={ctrl} shift={shift} → sel=[{string.Join(",", _selectedEmployees)}]");
             RefreshEmpListHighlights(row);
+            if (mb.DoubleClick && !ctrl && !shift) ShowEmployeeTalent(emp);
 
             void ProcessSelect(bool c, bool s)
             {
@@ -2721,7 +2762,7 @@ public partial class GameManager : Node3D
         _activePanelOnSelectChanged = onSelChanged;
         _activePanelEnterAction = onEnter;
         // 统一的全选回调（_Input 直接调用，不依赖事件路由）
-        _activePanelSelectAllAction = source != null && source.Count > 0
+        _activePanelSelectAllAction = source != null
             ? () =>
             {
                 _selectedEmployees.Clear();
@@ -2815,7 +2856,6 @@ public partial class GameManager : Node3D
 
         // 双击打开团队员工管理
         Team tRef = team;
-        float lastClickTime = 0;
         pc.GuiInput += (ie) =>
         {
             if (!(ie is InputEventMouseButton mb) || !mb.Pressed)
@@ -2825,12 +2865,8 @@ public partial class GameManager : Node3D
                 ShowTeamContextMenu(tRef);
                 return;
             }
-            if (mb.ButtonIndex != MouseButton.Left)
-                return;
-            float now = (float)Time.GetTicksMsec() / 1000f;
-            if (now - lastClickTime < 0.5f)
+            if (mb.ButtonIndex == MouseButton.Left && mb.DoubleClick)
                 ShowTeamEmployeeDetail(tRef);
-            lastClickTime = now;
         };
 
         // 悬停
@@ -2843,64 +2879,103 @@ public partial class GameManager : Node3D
     /// <summary>团队员工管理弹窗（双击团队打开）</summary>
     private void ShowTeamEmployeeDetail(Team team)
     {
-        var S = (Func<float, float>)(v => v * UIScale);
-        var p = MakePanel($"👥 {team.Name} - 员工管理");
+        float S(float size) => size * UIScale;
+        var p = MakeWorkspaceWindow(team.Name, new(650, 440), new(420, 270));
+        p.Name = "TeamEmployees";
+        var body = new VBoxContainer();
+        p.AddChild(body);
+        body.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        body.OffsetLeft = S(16); body.OffsetRight = -S(16);
+        body.OffsetTop = S(ManagementHeaderHeight + 12); body.OffsetBottom = -S(14);
+        body.AddThemeConstantOverride("separation", 8);
+        var info = MkPLabel("", 12, DeskSlate);
+        info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        body.AddChild(info);
 
-        // 团队信息行
-        float teamSalary = team.Members.Sum(m => m.Salary);
-        string taskInfo = team.Task switch
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        body.AddChild(scroll);
+        var table = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        scroll.AddChild(table);
+        var header = new HBoxContainer();
+        header.AddThemeConstantOverride("separation", (int)S(4));
+        table.AddChild(header);
+        string[] columns = { "panel.col_employee", "panel.col_level", "panel.col_status", "panel.col_salary", "panel.col_fatigue", "panel.col_satisfaction" };
+        float[] widths = { S(130), S(50), S(55), S(75), S(60), S(60) };
+        for (int i = 0; i < columns.Length; i++)
         {
-            TeamTask.None => Loc.Tr("status.idle"),
-            TeamTask.DevelopGame => Loc.TrF("status.developing_game", team.CurrentProject?.Name ?? "???"),
-            TeamTask.ResearchTech => Loc.Tr("status.researching_tech"),
-            TeamTask.Refactor => Loc.Tr("status.refactoring"),
-            TeamTask.DevelopEngine => Loc.Tr("status.developing_engine"),
-            TeamTask.Outsource => Loc.Tr("status.outsourcing"),
-            _ => Loc.Tr("status.busy")
-        };
-        var infoBar = new HBoxContainer { Position = new(S(20), S(8)) };
-        infoBar.AddChild(MkPLabel(Loc.TrF("toast.team_info_status", taskInfo, team.GetChemistryBonus()*100f, teamSalary), 12, new Color(0.3f, 0.35f, 0.4f)));
-        p.AddChild(infoBar);
+            var label = MkPLabel(Loc.Tr(columns[i]), 12, DeskInk);
+            label.CustomMinimumSize = new(widths[i], 0);
+            label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            header.AddChild(label);
+        }
+        var list = new VBoxContainer { Name = "TeamEmployeeRows" };
+        table.AddChild(list);
+        var source = new List<Employee>();
+        RegisterEmpList(list, source);
+        SetupEmpSelectAllKeys(p, source);
 
-        // 右键提示
-        var hintLabel = MkPLabel(Loc.Tr("panel.all_emp_hint"), 10, new Color(0.55f, 0.58f, 0.6f));
-        hintLabel.Position = new(S(22), S(28));
-        p.AddChild(hintLabel);
+        var actions = new HFlowContainer();
+        body.AddChild(actions);
+        actions.AddChild(Theme.CreateButton(Loc.Tr("panel.btn_back_team_list"), () => {
+            CloseManagementPanel(p);
+            ShowTeamPanel();
+        }));
+        var bbq = Theme.CreateButton(Loc.Tr("panel.btn_bbq"), () => {
+            if (!_teamMgr.Teams.Contains(team)) return;
+            if (_res.TeamBuilding(team))
+            {
+                ShowToast(Loc.Tr("toast.team_building_title"), Loc.TrF("toast.team_building_msg", team.Name), new Color(0.3f, 0.7f, 0.4f));
+                RefreshRosterWindows();
+            }
+            else ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 20000), new Color(0.9f, 0.3f, 0.2f));
+        });
+        actions.AddChild(bbq);
 
-        // 表头
-        float y0 = S(54);
-        var header = new HBoxContainer { Position = new(S(20), y0) };
-        header.AddThemeConstantOverride("separation", (int)(S(4)));
-        void AddH(string text, float w) { var l = MkPLabel(text, 12, new Color(0.08f, 0.12f, 0.2f)); l.CustomMinimumSize = new(w, 0); header.AddChild(l); }
-        AddH(Loc.Tr("panel.col_employee"), S(130));
-        AddH(Loc.Tr("panel.col_level"), S(50));
-        AddH(Loc.Tr("panel.col_status"), S(55));
-        AddH(Loc.Tr("panel.col_salary"), S(75));
-        AddH(Loc.Tr("panel.col_fatigue"), S(60));
-        AddH(Loc.Tr("panel.col_satisfaction"), S(60));
-        p.AddChild(header);
+        TrackRoster(p, () => {
+            var hash = new HashCode();
+            hash.Add(_teamMgr.Teams.Contains(team));
+            hash.Add(team.Name);
+            hash.Add(team.Task);
+            hash.Add(team.GetChemistryBonus());
+            hash.Add(team.CurrentProject?.Name);
+            foreach (var employee in team.Members) AddEmployeeRosterState(ref hash, employee);
+            return hash.ToHashCode();
+        }, () => {
+            bool active = _teamMgr.Teams.Contains(team);
+            var members = active ? team.Members.ToArray() : Array.Empty<Employee>();
+            if (!members.SequenceEqual(source)) _lastEmpClickIndex = -1;
+            source.Clear();
+            source.AddRange(members);
+            float teamSalary = source.Sum(e => e.Salary);
+            string taskInfo = team.Task switch
+            {
+                TeamTask.None => Loc.Tr("status.idle"),
+                TeamTask.DevelopGame => Loc.TrF("status.developing_game", team.CurrentProject?.Name ?? "???"),
+                TeamTask.ResearchTech => Loc.Tr("status.researching_tech"),
+                TeamTask.Refactor => Loc.Tr("status.refactoring"),
+                TeamTask.DevelopEngine => Loc.Tr("status.developing_engine"),
+                TeamTask.Outsource => Loc.Tr("status.outsourcing"),
+                _ => Loc.Tr("status.busy")
+            };
+            info.Text = active ? $"{team.Name} · {Loc.TrF("toast.team_info_status", taskInfo, team.GetChemistryBonus() * 100f, teamSalary)}"
+                : Loc.Tr("toast.team_disbanded");
+            bbq.Disabled = !active;
+            ReplaceRosterRows(list, scroll, () => BuildTeamEmployeeRows(team, list, source, teamSalary));
+        });
+    }
 
-        // 滚动列表
-        float scrollH = p.Size.Y - y0 - S(100);
-        var scroll = new ScrollContainer { Position = new(S(20), y0 + S(20)), Size = new(p.Size.X - S(40), scrollH) };
-        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-        var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        RegisterEmpList(list, team.Members);
-        list.AddThemeConstantOverride("separation", (int)(S(2)));
-        scroll.AddChild(list);
-        p.AddChild(scroll);
-
-        SetupEmpSelectAllKeys(p, team.Members);
-
-        for (int ei = 0; ei < team.Members.Count; ei++)
+    private void BuildTeamEmployeeRows(Team team, VBoxContainer list, List<Employee> source, float teamSalary)
+    {
+        float S(float size) => size * UIScale;
+        if (source.Count == 0) list.AddChild(MkPLabel(Loc.Tr("toast.no_employee_dev"), 13, DeskMuted));
+        for (int ei = 0; ei < source.Count; ei++)
         {
-            var emp = team.Members[ei];
+            var emp = source[ei];
             int avgLv = emp.Skills.Count > 0 ? (int)emp.Skills.Values.Average(s => s.Level) : 0;
             Color fatigueC = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
             Color satC = emp.Satisfaction > 70 ? new Color(0.2f, 0.7f, 0.3f) : emp.Satisfaction > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.9f, 0.2f, 0.2f);
-            string icon = emp.IsCaptain ? "👤" : "  ";
-            string traitTag = emp.Trait != EmployeeTrait.None ? $" {GetTraitName(emp.Trait)}" : "";
-            string status = emp.TrainingLeaveMonths > 0 ? $"培训中({emp.TrainingLeaveMonths}月)" : "-";
+            string icon = emp.IsCaptain ? "👤" : emp.IsChiefArchitect ? "★" : "";
+            string status = emp.TrainingLeaveMonths > 0 ? Loc.TrF("status.training", emp.TrainingLeaveMonths) : Loc.Tr("status.none");
 
             var (pc, hb) = MakeEmpRowContainer(emp);
             void AddL(string text, float w, int r, int g, int b)
@@ -2913,57 +2988,25 @@ public partial class GameManager : Node3D
                 hb.AddChild(l);
             }
 
-            AddL($"{icon} {TalentRosterName(emp)}{traitTag}", S(130), 8, 17, 28);
+            AddEmployeeIdentity(hb, emp, icon, S(130));
             AddL(Loc.TrF("ui.lv", avgLv), S(50), 76, 128, 89);
             AddL(status, S(55), emp.TrainingLeaveMonths > 0 ? 200 : 120, emp.TrainingLeaveMonths > 0 ? 100 : 120, emp.TrainingLeaveMonths > 0 ? 40 : 120);
             AddL($"¥{emp.Salary:N0}", S(75), 38, 51, 76);
             AddL($"{emp.Fatigue:F0}%", S(60), (int)(fatigueC.R * 255), (int)(fatigueC.G * 255), (int)(fatigueC.B * 255));
             AddL($"{emp.Satisfaction:F0}%", S(60), (int)(satC.R * 255), (int)(satC.G * 255), (int)(satC.B * 255));
 
-            AttachEmpClickHandler(pc, emp, ei, team.Members, team);
+            AttachEmpClickHandler(pc, emp, ei, source, team);
             list.AddChild(pc);
         }
 
         // 汇总行
-        int eCnt = team.Members.Count;
-        float avgFat = eCnt > 0 ? team.Members.Average(m => m.Fatigue) : 0;
-        float avgS = eCnt > 0 ? team.Members.Average(m => m.Satisfaction) : 0;
+        int eCnt = source.Count;
+        float avgFat = eCnt > 0 ? source.Average(m => m.Fatigue) : 0;
+        float avgS = eCnt > 0 ? source.Average(m => m.Satisfaction) : 0;
         AddListSummary(list,
             new[] { Loc.TrF("ui.summary_emp", eCnt), "", "", $"¥{teamSalary:N0}", $"{avgFat:F0}%", $"{avgS:F0}%" },
             new[] { S(130), S(50), S(55), S(75), S(60), S(60) });
 
-        // 底部操作
-        float botY = p.Size.Y - S(58);
-        var botBar = new HBoxContainer { Position = new(S(20), botY) };
-        botBar.AddThemeConstantOverride("separation", (int)(S(12)));
-
-        var backBtn = new Button { Text = Loc.Tr("panel.btn_back_team_list"), Flat = true };
-        backBtn.AddThemeFontSizeOverride("font_size", 12);
-        backBtn.AddThemeColorOverride("font_color", new Color(0f, 0f, 0f));
-        backBtn.AddThemeColorOverride("font_hover_color", new Color(0.45f, 0.45f, 0.45f));
-        backBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.60f, 0.60f, 0.60f, 0.5f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        backBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.18f, 0.18f, 0.18f, 0.75f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        backBtn.Pressed += () => ShowTeamPanel();
-        botBar.AddChild(backBtn);
-
-        var bbqBtn = new Button { Text = Loc.Tr("panel.btn_bbq"), Flat = true };
-        bbqBtn.AddThemeFontSizeOverride("font_size", 12);
-        bbqBtn.AddThemeColorOverride("font_color", new Color(0f, 0f, 0f));
-        bbqBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.60f, 0.60f, 0.60f, 0.5f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        bbqBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.18f, 0.18f, 0.18f, 0.75f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        var tRef = team;
-        bbqBtn.Pressed += () =>
-        {
-            if (_res.TeamBuilding(tRef))
-            {
-                ShowToast(Loc.Tr("toast.team_building_title"), Loc.TrF("toast.team_building_msg", tRef.Name), new Color(0.3f, 0.7f, 0.4f));
-                CloseAll();
-                ShowTeamPanel();
-            }
-            else ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 20000), new Color(0.9f, 0.3f, 0.2f));
-        };
-        botBar.AddChild(bbqBtn);
-        p.AddChild(botBar);
     }
 
     /// <summary>单击3D小人：关闭所有弹窗，打开员工菜单</summary>
@@ -3000,6 +3043,10 @@ public partial class GameManager : Node3D
 
         menu.AddItem(Loc.TrF("menu.emp_title", TalentRosterName(emp)));
         menu.SetItemDisabled(0, true);
+        menu.AddSeparator();
+
+        const int talentId = 7;
+        menu.AddItem(Loc.Tr("emp.talent_open"), talentId);
         menu.AddSeparator();
 
         // 从团队移除
@@ -3043,7 +3090,7 @@ public partial class GameManager : Node3D
                     if (fromTeam != null)
                     {
                         _teamMgr.RemoveFromTeam(fromTeam, emp);
-                        _refreshEmployeeList?.Invoke();
+                        RefreshRosterWindows();
                         ShowToast("已移除", $"{Loc.DisplayName(emp.Name)} 已离开{fromTeam.Name}", new Color(0.7f, 0.5f, 0.2f));
                     }
                     break;
@@ -3056,14 +3103,17 @@ public partial class GameManager : Node3D
                         if (fromTeam.Captain != null) fromTeam.Captain.IsCaptain = false;
                         emp.IsCaptain = true;
                         fromTeam.Captain = emp;
-                        _refreshEmployeeList?.Invoke();
+                        RefreshRosterWindows();
                         ShowToast(Loc.Tr("toast.captain_set"), Loc.TrF("toast.captain_msg", Loc.DisplayName(emp.Name), fromTeam.Name), new Color(0.3f, 0.7f, 0.4f));
                     }
+                    break;
+                case talentId:
+                    ShowEmployeeTalent(emp);
                     break;
                 case trainId:
                     if (_res.TrainEmployee(emp, allSkills: true))
                     {
-                        _refreshEmployeeList?.Invoke();
+                        RefreshRosterWindows();
                         ShowToast(Loc.Tr("toast.training_start"), Loc.TrF("toast.training_msg", Loc.DisplayName(emp.Name)), Theme.Success);
                     }
                     else if (_res.Money < ResourceManager.TrainingFee)
@@ -3072,7 +3122,7 @@ public partial class GameManager : Node3D
                 case 5: // 解雇
                     _empMgr.DismissEmployee(emp);
                     _roomMgr.RefreshEmployees();
-                    _refreshEmployeeList?.Invoke();
+                    RefreshRosterWindows();
                     ShowToast("已解雇", $"{Loc.DisplayName(emp.Name)} 已离开公司", new Color(0.8f, 0.2f, 0.2f));
                     break;
             }
@@ -3116,8 +3166,7 @@ public partial class GameManager : Node3D
             {
                 var targetTeam = teams[idx];
                 _teamMgr.AddToTeam(targetTeam, emp);
-                DlcManager.Log("Assign", $"assigned emp {emp.Id} to team, refresh={( _refreshEmployeeList == null ? "NULL" : "set")}");
-                _refreshEmployeeList?.Invoke();
+                RefreshRosterWindows();
                 ShowToast(Loc.Tr("toast.assign_ok"), Loc.TrF("toast.assign_msg", Loc.DisplayName(emp.Name), targetTeam.Name), new Color(0.3f, 0.7f, 0.4f));
             }
             else if (idx == teams.Count)
@@ -3179,12 +3228,12 @@ public partial class GameManager : Node3D
                         }
                     }
                     ShowToast(Loc.Tr("toast.group_train"), Loc.TrF("toast.group_train_msg", cost, tRef.Name), new Color(0.3f, 0.7f, 0.5f));
-                    CloseAll(); ShowTeamPanel();
+                    RefreshRosterWindows();
                     break;
                 case 4:
                     _teamMgr.DisbandTeam(tRef);
                     ShowToast(Loc.Tr("toast.team_disbanded"), tRef.Name, new Color(0.8f, 0.3f, 0.2f));
-                    CloseAll(); ShowTeamPanel();
+                    RefreshRosterWindows();
                     break;
             }
             menu.QueueFree();
@@ -3206,7 +3255,7 @@ public partial class GameManager : Node3D
 
         var btnH = new HBoxContainer { Position = new(20, 70) };
         var okBtn = new Button { Text = Loc.Tr("dlg.confirm") };
-        okBtn.Pressed += () => { if (!string.IsNullOrWhiteSpace(tb.Text)) { team.Name = tb.Text; ShowToast(Loc.Tr("toast.team_rename_ok"), Loc.TrF("toast.team_rename_msg", team.Name), new Color(0.3f, 0.7f, 0.4f)); dlg.QueueFree(); CloseAll(); ShowTeamPanel(); } };
+        okBtn.Pressed += () => { if (!string.IsNullOrWhiteSpace(tb.Text)) { team.Name = tb.Text; ShowToast(Loc.Tr("toast.team_rename_ok"), Loc.TrF("toast.team_rename_msg", team.Name), new Color(0.3f, 0.7f, 0.4f)); dlg.QueueFree(); RefreshRosterWindows(); } };
         btnH.AddChild(okBtn);
         var cancelBtn = new Button { Text = Loc.Tr("dlg.cancel") };
         cancelBtn.Pressed += () => dlg.QueueFree();
@@ -3258,7 +3307,7 @@ public partial class GameManager : Node3D
                     }
                     ShowToast(Loc.Tr("toast.batch_train"), Loc.TrF("toast.batch_train_msg", done, cost), new Color(0.3f, 0.7f, 0.5f));
                     _selectedEmployees.Clear();
-                    CloseAll(); ShowTeamPanel();
+                    RefreshRosterWindows();
                     break;
                 case 2: // 分配团队
                     ShowBatchAssignPopup(employees);
@@ -3271,7 +3320,7 @@ public partial class GameManager : Node3D
                     }
                     _roomMgr.RefreshEmployees();
                     ShowToast(Loc.Tr("toast.batch_fire"), Loc.TrF("toast.batch_fire_msg", employees.Count), new Color(0.8f, 0.2f, 0.2f));
-                    CloseAll(); ShowTeamPanel();
+                    RefreshRosterWindows();
                     break;
             }
             _ctxMenuOpen = false; menu.QueueFree();
@@ -3308,14 +3357,14 @@ public partial class GameManager : Node3D
             {
                 var t = teams[idx];
                 foreach (var e in emps) _teamMgr.AddToTeam(t, e);
-                _refreshEmployeeList?.Invoke();
+                RefreshRosterWindows();
                 ShowToast(Loc.Tr("toast.batch_assign"), Loc.TrF("toast.batch_assign_msg", emps.Count, t.Name), new Color(0.3f, 0.7f, 0.4f));
             }
             else if (idx == teams.Count)
             {
                 var captain = emps.FirstOrDefault(e => e.CanMentor);
                 var newTeam = _teamMgr.CreateTeam(Loc.TrF("ui.team_fmt", _teamMgr.Teams.Count + 1), emps, captain);
-                _refreshEmployeeList?.Invoke();
+                RefreshRosterWindows();
                 ShowToast(Loc.Tr("toast.team_created"), Loc.TrF("toast.team_created_msg", newTeam.Name, emps.Count), new Color(0.3f, 0.7f, 0.5f));
             }
             _selectedEmployees.Clear();
@@ -3329,7 +3378,15 @@ public partial class GameManager : Node3D
     /// <summary>查看所有员工面板</summary>
     private void ShowAllEmployeesPanel()
     {
+        if (IsInstanceValid(_allEmployeesPanel) && _allEmployeesPanel.IsInsideTree() && !_allEmployeesPanel.IsQueuedForDeletion())
+        {
+            RaiseManagementPanel(_allEmployeesPanel);
+            RefreshRosterWindows();
+            return;
+        }
         var p = MakeWorkspaceWindow(Loc.Tr("panel.all_employees_title"), new(735, 475), new(440, 275));
+        _allEmployeesPanel = p;
+        p.Name = "AllEmployees";
         var body = new VBoxContainer();
         p.AddChild(body);
         body.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -3360,36 +3417,54 @@ public partial class GameManager : Node3D
         AddHCol(Loc.Tr("panel.col_satisfaction"), UIScale * 60);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         var table = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        var list = new VBoxContainer();
-        RegisterEmpList(list, _empMgr.Employees);
+        var list = new VBoxContainer { Name = "EmployeeRows" };
+        var source = new List<Employee>();
+        RegisterEmpList(list, source);
         list.AddThemeConstantOverride("separation", (int)(UIScale * 2));
         table.AddChild(header);
         table.AddChild(list);
         scroll.AddChild(table);
         body.AddChild(scroll);
 
-        SetupEmpSelectAllKeys(p, _empMgr.Employees);
-        _refreshEmployeeList = () =>
+        var actions = new HFlowContainer();
+        actions.AddChild(Theme.CreateButton(Loc.Tr("panel.team_manage"), ShowTeamPanel));
+        var batch = Theme.CreateButton("", ShowBatchEmployeeMenu);
+        actions.AddChild(batch);
+        actions.AddChild(MakeTalentEntryButton());
+        body.AddChild(actions);
+        void UpdateBatch()
         {
-            DlcManager.Log("Refresh", "queuing AllEmployeesPanel rebuild via timer");
-            var t = new Timer { WaitTime = 0.01f, OneShot = true };
-            AddChild(t);
-            t.Timeout += () => { DlcManager.Log("Refresh", "timer fired, rebuilding AllEmployeesPanel"); _lastEmpClickIndex = -1; if (IsInstanceValid(p) && !p.IsQueuedForDeletion()) ShowAllEmployeesPanel(); t.QueueFree(); };
-            t.Start();
-        };
+            batch.Visible = _selectedEmployees.Count > 1;
+            if (batch.Visible) batch.Text = Loc.TrF("ui.batch_op_fmt", _selectedEmployees.Count);
+        }
+        SetupEmpSelectAllKeys(p, source, UpdateBatch);
+        UpdateBatch();
+        TrackRoster(p, () => {
+            UpdateBatch();
+            var hash = new HashCode();
+            foreach (var employee in _empMgr.Employees) AddEmployeeRosterState(ref hash, employee);
+            return hash.ToHashCode();
+        }, () => {
+            if (!_empMgr.Employees.SequenceEqual(source)) _lastEmpClickIndex = -1;
+            source.Clear();
+            source.AddRange(_empMgr.Employees);
+            ReplaceRosterRows(list, scroll, () => BuildAllEmployeeRows(list, source));
+        });
+    }
 
-        if (_empMgr.Employees.Count == 0)
+    private void BuildAllEmployeeRows(VBoxContainer list, List<Employee> source)
+    {
+        if (source.Count == 0)
         {
             list.AddChild(MkPLabel(Loc.Tr("toast.no_employee_dev"), 13, new Color(0.6f, 0.3f, 0.2f)));
         }
-        else for (int ei = 0; ei < _empMgr.Employees.Count; ei++)
+        else for (int ei = 0; ei < source.Count; ei++)
         {
-            var emp = _empMgr.Employees[ei];
+            var emp = source[ei];
             int avgLv = emp.Skills.Count > 0 ? (int)emp.Skills.Values.Average(s => s.Level) : 0;
             Color fatigueC = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
             Color satC = emp.Satisfaction > 70 ? new Color(0.2f, 0.7f, 0.3f) : emp.Satisfaction > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.9f, 0.2f, 0.2f);
             string tags = emp.IsCaptain ? "👤" : emp.IsChiefArchitect ? "★" : "";
-            string traitText = emp.Trait != EmployeeTrait.None ? $" {GetTraitName(emp.Trait)}" : "";
             string status = emp.TrainingLeaveMonths > 0 ? Loc.TrF("status.training", emp.TrainingLeaveMonths) : Loc.Tr("status.none");
 
             var (pc, hb) = MakeEmpRowContainer(emp);
@@ -3402,7 +3477,7 @@ public partial class GameManager : Node3D
                 l.MouseFilter = Control.MouseFilterEnum.Ignore;
                 hb.AddChild(l);
             }
-            AddL($" {tags} {TalentRosterName(emp)}{traitText}", UIScale * 135, 8, 17, 28);
+            AddEmployeeIdentity(hb, emp, tags, UIScale * 135);
             AddL(Loc.TrF("ui.lv", avgLv), UIScale * 50, 30, 50, 35);
             AddL(status, UIScale * 55, emp.TrainingLeaveMonths > 0 ? 200 : 120, emp.TrainingLeaveMonths > 0 ? 100 : 120, emp.TrainingLeaveMonths > 0 ? 40 : 120);
             AddL(emp.TeamName ?? "-", UIScale * 85, 18, 22, 30);
@@ -3410,23 +3485,15 @@ public partial class GameManager : Node3D
             AddL($"{emp.Fatigue:F0}%", UIScale * 60, (int)(fatigueC.R * 255), (int)(fatigueC.G * 255), (int)(fatigueC.B * 255));
             AddL($"{emp.Satisfaction:F0}%", UIScale * 60, (int)(satC.R * 255), (int)(satC.G * 255), (int)(satC.B * 255));
 
-            AttachEmpClickHandler(pc, emp, ei, _empMgr.Employees, _teamMgr.Teams.Find(x => x.Name == emp.TeamName));
+            AttachEmpClickHandler(pc, emp, ei, source, _teamMgr.Teams.Find(x => x.Name == emp.TeamName));
             list.AddChild(pc);
         }
 
-        // 底部操作栏（含批量操作按钮）
-        var actions = new HFlowContainer();
-        actions.AddChild(Theme.CreateButton(Loc.Tr("panel.team_manage"), ShowTeamPanel));
-        if (_selectedEmployees.Count > 1)
-            actions.AddChild(Theme.CreateButton(Loc.TrF("ui.batch_op_fmt", _selectedEmployees.Count), ShowBatchEmployeeMenu));
-        actions.AddChild(MakeTalentEntryButton());
-        body.AddChild(actions);
-
         // 汇总行在列表末尾
-        int totalEmp = _empMgr.Employees.Count;
-        float totalSalary = _empMgr.Employees.Sum(e => e.Salary);
-        float avgFatigue = totalEmp > 0 ? _empMgr.Employees.Average(e => e.Fatigue) : 0;
-        float avgSat = totalEmp > 0 ? _empMgr.Employees.Average(e => e.Satisfaction) : 0;
+        int totalEmp = source.Count;
+        float totalSalary = source.Sum(e => e.Salary);
+        float avgFatigue = totalEmp > 0 ? source.Average(e => e.Fatigue) : 0;
+        float avgSat = totalEmp > 0 ? source.Average(e => e.Satisfaction) : 0;
         var sumPc = new PanelContainer();
         sumPc.SizeFlagsHorizontal = Control.SizeFlags.Fill;
         sumPc.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.92f, 0.90f, 0.86f, 0.6f), BorderWidthTop = 1, BorderColor = new Color(0.4f, 0.45f, 0.5f, 0.3f) });
@@ -3441,7 +3508,7 @@ public partial class GameManager : Node3D
             sumHb.AddChild(l);
         }
         AddSumL(Loc.TrF("ui.summary_fmt", Loc.TrF("ui.people_count", totalEmp)), UIScale * 135, 20, 20, 25);
-        AddSumL($"  {GetTraitName(EmployeeTrait.None)}", UIScale * 50, 20, 20, 25);
+        AddSumL("", UIScale * 50, 20, 20, 25);
         AddSumL("", UIScale * 55, 20, 20, 25);
         AddSumL("", UIScale * 85, 20, 20, 25);
         AddSumL(Loc.TrF("ui.monthly", totalSalary), UIScale * 80, 15, 55, 20);
@@ -3746,25 +3813,22 @@ public partial class GameManager : Node3D
 
         SetupEmpSelectAllKeys(p, _empMgr.Employees);
 
-        var sorted = _empMgr.Employees.OrderByDescending(e => e.GetHighestLevel()).ToList();
+        var sorted = new List<Employee>();
         RegisterEmpList(list, sorted);
-        EmpRowBuilder simpleBuilder = (lst, e, ei, src) =>
+        void BuildRow(VBoxContainer lst, Employee e, int ei, List<Employee> src)
         {
             int avgLv = e.Skills.Count > 0 ? (int)e.Skills.Values.Average(s => s.Level) : 0;
             string tags = e.IsCaptain ? "👤" : e.IsChiefArchitect ? "★" : "";
-            string traitText = e.Trait != EmployeeTrait.None ? $" {GetTraitName(e.Trait)}" : "";
             Color satColor = e.Satisfaction > 70 ? new Color(0.3f, 0.9f, 0.3f) : e.Satisfaction > 40 ? new Color(0.9f, 0.8f, 0.3f) : new Color(0.9f, 0.3f, 0.3f);
             var (pc, hb) = MakeEmpRowContainer(e);
             void AddL(string text, float w, int r, int g, int b) { var l = new Label { Text = text, CustomMinimumSize = new(w, UIScale * 30) }; l.AutowrapMode = TextServer.AutowrapMode.Word; l.AddThemeFontSizeOverride("font_size", 12); l.AddThemeColorOverride("font_color", new Color(r / 255f, g / 255f, b / 255f)); l.MouseFilter = Control.MouseFilterEnum.Ignore; hb.AddChild(l); }
-            AddL($" {tags} {TalentRosterName(e)}{traitText}", UIScale * 180, 8, 17, 28);
+            AddEmployeeIdentity(hb, e, tags, UIScale * 180);
             AddL(Loc.TrF("ui.lv", avgLv), UIScale * 50, 30, 50, 35);
             AddL(e.TeamName ?? "-", UIScale * 100, 18, 22, 30);
             AddL($"{e.Satisfaction:F0}%", UIScale * 80, (int)(satColor.R * 255), (int)(satColor.G * 255), (int)(satColor.B * 255));
             AttachEmpClickHandler(pc, e, ei, src);
             lst.AddChild(pc);
-        };
-        for (int ei = 0; ei < sorted.Count; ei++) simpleBuilder(list, sorted[ei], ei, sorted);
-        _refreshEmployeeList = () => { _lastEmpClickIndex = -1; RebuildEmpListInPlace(list, _empMgr.Employees.OrderByDescending(e => e.GetHighestLevel()).ToList(), simpleBuilder); };
+        }
 
         float botY = p.Size.Y - UIScale * 55;
         var backBtn = new Button { Text = "← 返回", Flat = true };
@@ -3788,27 +3852,40 @@ public partial class GameManager : Node3D
         recruitBtn.Position = new(UIScale * (_selectedEmployees.Count > 1 ? 315 : 155), botY);
         p.AddChild(recruitBtn);
 
-        int totalEmp = _empMgr.Employees.Count;
-        float avgSat = totalEmp > 0 ? _empMgr.Employees.Average(e => e.Satisfaction) : 0;
-        var sumPc = new PanelContainer();
-        sumPc.SizeFlagsHorizontal = Control.SizeFlags.Fill;
-        sumPc.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.92f, 0.90f, 0.86f, 0.6f), BorderWidthTop = 1, BorderColor = new Color(0.4f, 0.45f, 0.5f, 0.3f) });
-        var sumHb = new HBoxContainer();
-        sumHb.AddThemeConstantOverride("separation", (int)(UIScale * 4));
-        void AddSumL(string text, float w, int r, int g, int b)
-        {
-            var l = new Label { Text = text, CustomMinimumSize = new(w, 0) };
-            l.AddThemeFontSizeOverride("font_size", 12);
-            l.AddThemeColorOverride("font_color", new Color(r / 255f, g / 255f, b / 255f));
-            l.MouseFilter = Control.MouseFilterEnum.Ignore;
-            sumHb.AddChild(l);
-        }
-        AddSumL(Loc.TrF("ui.summary_fmt", Loc.TrF("ui.people_count", totalEmp)), UIScale * 180, 20, 20, 25);
-        AddSumL("", UIScale * 50, 20, 20, 25);
-        AddSumL("", UIScale * 100, 20, 20, 25);
-        AddSumL($"{avgSat:F0}%", UIScale * 80, 18, 18, 25);
-        sumPc.AddChild(sumHb);
-        list.AddChild(sumPc);
+        TrackRoster(p, () => {
+            var hash = new HashCode();
+            foreach (var employee in _empMgr.Employees) AddEmployeeRosterState(ref hash, employee);
+            return hash.ToHashCode();
+        }, () => {
+            var current = _empMgr.Employees.OrderByDescending(e => e.GetHighestLevel()).ToArray();
+            if (!current.SequenceEqual(sorted)) _lastEmpClickIndex = -1;
+            sorted.Clear();
+            sorted.AddRange(current);
+            ReplaceRosterRows(list, scroll, () => {
+                for (int i = 0; i < sorted.Count; i++) BuildRow(list, sorted[i], i, sorted);
+                int totalEmp = _empMgr.Employees.Count;
+                float avgSat = totalEmp > 0 ? _empMgr.Employees.Average(e => e.Satisfaction) : 0;
+                var sumPc = new PanelContainer();
+                sumPc.SizeFlagsHorizontal = Control.SizeFlags.Fill;
+                sumPc.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.92f, 0.90f, 0.86f, 0.6f), BorderWidthTop = 1, BorderColor = new Color(0.4f, 0.45f, 0.5f, 0.3f) });
+                var sumHb = new HBoxContainer();
+                sumHb.AddThemeConstantOverride("separation", (int)(UIScale * 4));
+                void AddSumL(string text, float w, int r, int g, int b)
+                {
+                    var l = new Label { Text = text, CustomMinimumSize = new(w, 0) };
+                    l.AddThemeFontSizeOverride("font_size", 12);
+                    l.AddThemeColorOverride("font_color", new Color(r / 255f, g / 255f, b / 255f));
+                    l.MouseFilter = Control.MouseFilterEnum.Ignore;
+                    sumHb.AddChild(l);
+                }
+                AddSumL(Loc.TrF("ui.summary_fmt", Loc.TrF("ui.people_count", totalEmp)), UIScale * 180, 20, 20, 25);
+                AddSumL("", UIScale * 50, 20, 20, 25);
+                AddSumL("", UIScale * 100, 20, 20, 25);
+                AddSumL($"{avgSat:F0}%", UIScale * 80, 18, 18, 25);
+                sumPc.AddChild(sumHb);
+                list.AddChild(sumPc);
+            });
+        });
     }
 
     // ═══════════════════════════════════════════════

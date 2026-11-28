@@ -75,8 +75,8 @@ public partial class VictoryManager : Node
 
     private void Offer(string id, string detail = "")
     {
-        if (_progress.Ready.TryAdd(id, detail) && !EndingAlbum.Viewed(id))
-            _game.ShowToast(Loc.Tr("ending.ready"), Loc.Tr($"ending.{id}.title"), new Color("378a81"));
+        if (!_progress.Ready.TryAdd(id, detail) || !EndingAlbum.Unlock(id, detail)) return;
+        _game.ShowToast(Loc.Tr("ending.ready"), Loc.Tr($"ending.{id}.title"), new Color("378a81"));
     }
 
     internal bool View(EndingDefinition ending)
@@ -119,7 +119,7 @@ public partial class VictoryManager : Node
         _progress = ReadProgress(root);
         foreach (var project in _development.PublishedProjects.Where(project => project.IsReleased))
             NotePartnerLaunch(project);
-        foreach (var (id, detail) in _progress.Viewed) EndingAlbum.MarkViewed(id, detail);
+        EndingAlbum.Import(_progress);
         ReconcileAchievements();
     }
 
@@ -295,20 +295,25 @@ public partial class VictoryManager : Node
 internal static class EndingAlbum
 {
     private const string PathInProfile = "user://ending_album.json";
-    private static Dictionary<string, string> _viewed;
+    // Preserve the original id → detail entries so existing replay records stay readable.
+    private const string UnwatchedPrefix = "unwatched:";
+    private static Dictionary<string, string> _entries;
 
     private static void Load()
     {
-        if (_viewed != null) return;
-        _viewed = new();
+        if (_entries != null) return;
+        _entries = new();
         string path = ProjectSettings.GlobalizePath(PathInProfile);
         if (!File.Exists(path)) return;
         try
         {
             var entries = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path));
-            if (entries != null)
-                foreach (var (id, detail) in entries)
-                    if (VictoryManager.IsKnown(id)) _viewed[id] = detail ?? "";
+            if (entries == null) return;
+            foreach (var (key, detail) in entries)
+            {
+                string id = key.StartsWith(UnwatchedPrefix, StringComparison.Ordinal) ? key[UnwatchedPrefix.Length..] : key;
+                if (VictoryManager.IsKnown(id)) _entries[key] = detail ?? "";
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -316,17 +321,46 @@ internal static class EndingAlbum
         }
     }
 
-    internal static bool Viewed(string id) { Load(); return _viewed.ContainsKey(id); }
-    internal static string Detail(string id) { Load(); return _viewed.GetValueOrDefault(id) ?? ""; }
+    internal static bool Viewed(string id) { Load(); return _entries.ContainsKey(id); }
+    internal static bool Available(string id) => Viewed(id) || _entries.ContainsKey(UnwatchedPrefix + id) ||
+        (id == VictoryManager.Travel && RecordCollection.Complete);
+    internal static string Detail(string id) { Load(); return _entries.GetValueOrDefault(id) ?? _entries.GetValueOrDefault(UnwatchedPrefix + id) ?? ""; }
+
+    internal static bool Unlock(string id, string detail)
+    {
+        if (Viewed(id) || !_entries.TryAdd(UnwatchedPrefix + id, detail ?? "")) return false;
+        Save();
+        return true;
+    }
+
+    internal static void Import(VictoryManager.Progress progress)
+    {
+        Load();
+        bool changed = false;
+        foreach (var (id, detail) in progress.Viewed)
+        {
+            changed |= _entries.TryAdd(id, detail ?? "");
+            changed |= _entries.Remove(UnwatchedPrefix + id);
+        }
+        foreach (var (id, detail) in progress.Ready)
+            if (!_entries.ContainsKey(id)) changed |= _entries.TryAdd(UnwatchedPrefix + id, detail ?? "");
+        if (changed) Save();
+    }
 
     internal static void MarkViewed(string id, string detail)
     {
-        Load();
-        if (!_viewed.TryAdd(id, detail ?? "")) return;
+        if (Viewed(id)) return;
+        _entries.Remove(UnwatchedPrefix + id);
+        _entries.Add(id, detail ?? "");
+        Save();
+    }
+
+    private static void Save()
+    {
         string path = ProjectSettings.GlobalizePath(PathInProfile);
         try
         {
-            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(_viewed));
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(_entries));
             File.Move(path + ".tmp", path, overwrite: true);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -339,6 +373,7 @@ internal static class EndingAlbum
     {
         Load();
         if (!ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem)) return;
-        foreach (string id in _viewed.Keys) SteamManager.UnlockAchievement(id);
+        foreach (var ending in VictoryManager.Endings)
+            if (_entries.ContainsKey(ending.Id)) SteamManager.UnlockAchievement(ending.Id);
     }
 }

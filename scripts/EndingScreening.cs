@@ -6,7 +6,7 @@ public partial class GameManager
     private void ShowEndingAlbum()
     {
         Endings.CheckMilestones();
-        var panel = MakePanel(Loc.Tr("ending.album"));
+        var panel = MakePanel(Loc.Tr("ending.routes"));
         panel.Name = "EndingAlbum";
         var scroll = AddScroll(panel);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -14,7 +14,7 @@ public partial class GameManager
         var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(list);
-        list.AddChild(RecordAlbumMenu.LabelFor(Loc.Tr("ending.album_hint"), 15, DeskMuted));
+        list.AddChild(RecordAlbumMenu.LabelFor(Loc.Tr("ending.routes_hint"), 15, DeskMuted));
 
         void AddAction(string title, System.Action action)
         {
@@ -36,38 +36,7 @@ public partial class GameManager
         foreach (var engine in Endings.ResearchCandidates.Where(engine => engine.BizModel != EngineBizModel.OpenSource))
             AddAction(Loc.TrF("ending.publish_engine", engine.Name), () => Endings.PublishResearch(engine));
 
-        foreach (var ending in VictoryManager.Endings)
-        {
-            bool ready = Endings.Ready(ending);
-            bool hidden = ending.Hidden && !ready;
-            var card = new PanelContainer();
-            card.AddThemeStyleboxOverride("panel", BusinessSurface(DeskPaper, 14, 8, 6));
-            list.AddChild(card);
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 16);
-            card.AddChild(row);
-            var description = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            row.AddChild(description);
-            description.AddChild(RecordAlbumMenu.LabelFor(hidden ? Loc.Tr("ending.secret") : ending.Title, 18, DeskInk));
-            var subtitle = RecordAlbumMenu.LabelFor(hidden ? Loc.Tr("ending.secret_hint") : ending.Description, 14, DeskMuted);
-            subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            description.AddChild(subtitle);
-            var status = Endings.Status(ending.Id);
-            if (!ready && status.Length > 0)
-                description.AddChild(RecordAlbumMenu.LabelFor(status, 13, DeskTeal));
-
-            string ButtonText() => Loc.Tr(!ready ? "ending.locked" : EndingAlbum.Viewed(ending.Id) ? "ending.replay" : "ending.watch");
-            Button watch = null;
-            watch = Theme.CreateButton(ButtonText(), () => {
-                if (Endings.View(ending)) watch.Text = ButtonText();
-            });
-            watch.Name = ending.Id;
-            watch.Disabled = !ready;
-            watch.CustomMinimumSize = new(138, 38);
-            watch.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            BusinessButtonColors(watch, ready ? DeskTeal : new Color("dce9df"), ready ? DeskPaper : DeskInk);
-            row.AddChild(watch);
-        }
+        EndingGalleryMenu.AddCards(list, Endings.Ready, Endings.Status);
     }
 }
 
@@ -85,13 +54,18 @@ public partial class EndingScreening : CanvasLayer
 
     internal static bool IsShowing(SceneTree tree) => tree.GetFirstNodeInGroup(Group) != null || tree.GetFirstNodeInGroup(TravelEnding.Group) != null;
 
-    internal static bool TryShow(GameManager game, EndingDefinition ending, string detail)
+    internal static bool TryShow(Node host, EndingDefinition ending, string detail)
     {
-        if (IsShowing(game.GetTree())) return false;
+        if (IsShowing(host.GetTree())) return false;
         var screening = new EndingScreening { Name = "EndingScreening", Layer = 200, _ending = ending, _detail = detail,
             ProcessMode = ProcessModeEnum.Always };
-        game.AddChild(screening);
-        game.Endings.RecordViewed(ending.Id, detail);
+        host.AddChild(screening);
+        if (host is GameManager game) game.Endings.RecordViewed(ending.Id, detail);
+        else
+        {
+            EndingAlbum.MarkViewed(ending.Id, detail);
+            EndingAlbum.QueueSteamAchievements();
+        }
         return true;
     }
 

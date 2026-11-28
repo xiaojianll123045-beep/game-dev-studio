@@ -166,10 +166,11 @@ public partial class TalentSmoke : Node
     {
         async Task Open() {
             Invoke(game, "ShowAllEmployeesPanel"); await Frames();
-            Press(Find<Button>("OpenTalentDraw")); await Frames();
+            Press(Find<DragPanel>("AllEmployees").FindChild("OpenTalentDraw", true, false) as Button); await Frames();
         }
         int start = staff.Employees.Count;
         float money = cash.Money;
+        Invoke(game, "ShowTeamPanel"); await Frames();
         await Open();
         var ten = Find<Button>("DrawTenTalent");
         Check(!ten.Disabled && !Find<Button>("DrawTalent").Disabled, "both buttons available with one seat");
@@ -184,7 +185,82 @@ public partial class TalentSmoke : Node
         Press(passes[0]); await Frames();
         Check(staff.PendingTalent.Count == 9 && staff.TalentLuck == 1 && cash.Money == money-50000 && staff.Employees.Count == start, "row pass without refund");
         Check(game.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains("UR  0.01005%")), "display first pass at full precision");
+        var roster = Find<DragPanel>("AllEmployees");
+        var rosterRows = Find<VBoxContainer>("EmployeeRows");
+        var overview = Find<DragPanel>("TeamOverview");
+        var teamRows = Find<VBoxContainer>("TeamRows");
+        var teams = game.GetNode<TeamManager>("TeamManager");
+        var team = teams.Teams.First();
+        var candidate = staff.PendingTalent[0];
+        candidate.Trait = EmployeeTrait.Workaholic;
         Press(Buttons("SignCandidate").First()); await Frames();
         Check(staff.PendingTalent.Count == 8 && staff.Employees.Count == start+1 && staff.TalentLuck == 0 && cash.Money == money-50000, "row signing joins without charge");
+        Check(Find<DragPanel>("AllEmployees") == roster && EmployeeRow(rosterRows, candidate.Id) != null,
+            "signing updates the live roster without replacing its window");
+        bool HasLabel(Node rows, string text) => rows.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == text);
+        Check(Find<DragPanel>("TeamOverview") == overview && HasLabel(teamRows, Loc.TrF("panel.team_summary_unassigned", 1)),
+            "team overview refreshed its unassigned count after hiring");
+        Invoke(game, "ShowTeamEmployeeDetail", team); await Frames(4);
+        var details = Find<DragPanel>("TeamEmployees");
+        var detailRows = Find<VBoxContainer>("TeamEmployeeRows");
+        Check(teams.AddToTeam(team, candidate), "assign the hired employee");
+        await Frames(25);
+        Check(Find<DragPanel>("TeamEmployees") == details && EmployeeRow(detailRows, candidate.Id) != null &&
+            HasLabel(teamRows, Loc.TrF("panel.team_summary_unassigned", 0)) && HasLabel(rosterRows, team.Name),
+            "live membership refreshed all three windows while the clock was paused");
+        teams.RemoveFromTeam(team, candidate); await Frames(25);
+        Check(EmployeeRow(detailRows, candidate.Id) == null && EmployeeRow(rosterRows, candidate.Id) != null &&
+            HasLabel(teamRows, Loc.TrF("panel.team_summary_unassigned", 1)), "moving an employee out updates open lists");
+
+        var selected = (HashSet<int>)typeof(GameManager).GetField("_selectedEmployees", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+        selected.Add(candidate.Id);
+        var fillers = Enumerable.Range(5000, 22).Select(id => new Employee { Id = id, Name = $"Roster {id}", Salary = 100 }).ToArray();
+        staff.Employees.AddRange(fillers); await Frames(25);
+        var scroll = roster.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+        scroll.ScrollVertical = 150;
+        fillers[^1].Salary += 500; await Frames(25);
+        Check(scroll.ScrollVertical == 150 && selected.Contains(candidate.Id) && Find<DragPanel>("AllEmployees") == roster,
+            "live refresh preserves scroll offset and selected employee");
+        foreach (var filler in fillers) staff.Employees.Remove(filler);
+        await Frames(25);
+        await CheckHiredTalent(candidate.Id, candidate.TalentRank);
+        string slot = GlobalSettings.GetSlotPath(1);
+        Check((bool)Invoke(game, "SaveGame", slot), "save hired talent");
+        game.CloseAll(); await Frames();
+        Check((bool)Invoke(game, "LoadGame", slot), "reload hired talent");
+        await CheckHiredTalent(candidate.Id, candidate.TalentRank);
+    }
+
+    static PanelContainer EmployeeRow(Node rows, int id) => rows.GetChildren().OfType<PanelContainer>()
+        .SingleOrDefault(row => row.HasMeta("_empId") && row.GetMeta("_empId").AsInt32() == id);
+
+    async Task CheckHiredTalent(int employeeId, int rank)
+    {
+        game.CloseAll(); await Frames();
+        var employee = staff.Employees.Single(e => e.Id == employeeId);
+        Check(employee.Trait == EmployeeTrait.Workaholic && employee.TalentRank == rank, "hired trait and rank match candidate");
+        Invoke(game, "ShowAllEmployeesPanel"); await Frames(4);
+        var row = game.UiLayer.FindChildren("*", "PanelContainer", true, false).OfType<PanelContainer>()
+            .Single(c => c.IsVisibleInTree() && c.HasMeta("_empId") && c.GetMeta("_empId").AsInt32() == employeeId);
+        var name = (Label)row.FindChild("EmployeeName", true, false);
+        var talent = (Label)row.FindChild("EmployeeTalent", true, false);
+        string expected = Loc.Tr("trait.workaholic");
+        Check(name.Text.Contains($"[{Employee.TalentRankCode(rank)}]") && talent.Text == expected, "roster shows rarity and localized talent on separate lines");
+        Check(talent.Position.Y >= name.Position.Y + name.Size.Y && talent.Size.X > 0, "talent is laid out below the name");
+        var pressPosition = row.GetGlobalRect().GetCenter();
+        var viewport = game.GetViewport();
+        viewport.PushInput(new InputEventMouseMotion { Position = pressPosition, GlobalPosition = pressPosition }, true);
+        Check(viewport.GuiGetHoveredControl() == row, "roster row can be clicked");
+        viewport.PushInput(new InputEventMouseButton { Position = pressPosition, GlobalPosition = pressPosition,
+            ButtonIndex = MouseButton.Left, Pressed = true, DoubleClick = true }, true);
+        viewport.PushInput(new InputEventMouseButton { Position = pressPosition, GlobalPosition = pressPosition,
+            ButtonIndex = MouseButton.Left, Pressed = false }, true);
+        await Frames(4);
+        var window = Find<DragPanel>("EmployeeTalentWindow");
+        var texts = window.FindChildren("*", "Label", true, false).OfType<Label>().Select(label => label.Text).ToArray();
+        Check(texts.Contains(Loc.TrF("emp.talent_fmt", expected)) && texts.Contains(Loc.TrF("emp.talent_efficiency", 1.1f))
+            && texts.Contains(Loc.TrF("emp.talent_fatigue", 0.5f)) && texts.Contains(Loc.Tr("trait.workaholic.event")), "talent window lists the actual effects");
+        viewport.PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }); await Frames();
+        Check(!GodotObject.IsInstanceValid(window) && GodotObject.IsInstanceValid(row), "closing talent keeps the roster open");
     }
 }

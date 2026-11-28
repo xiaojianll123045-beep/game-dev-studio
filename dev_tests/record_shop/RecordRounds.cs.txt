@@ -47,16 +47,16 @@ public partial class RecordShopSmoke
             Check(!pair.EndingUnlocked && !RecordCollection.Complete && RecordCollection.Count == players.Count,$"early ticket on round {i+1}");
         }
         Check(rivals.Count == 2 && players.Count == 1,"AI-first fixture");
-        var shop = await OpenShop(); var ticket = Named(shop,"TravelTicket");
+        var shop = await OpenShop(); var ticket = (Label)shop.FindChild("TravelTicket", true, false);
         Check(HasText(shop, "Collection 1/2") && HasText(shop, "Rival 2/2"), "shop shows wrong collection totals");
         Check(!ticket.IsVisibleInTree(),"ticket exposed with only rival complete");
         var buy = Named(shop,"DrawRecord"); await Click(buy); Wallet(2*Price,2*Price); Check(!ticket.Visible,"ticket on quote");
         await Click(buy); await Frames(48); Wallet(Price,3*Price); ExpectRound(3);
-        Check(RecordCollection.Complete && RecordCollection.Count == 2 && ticket.IsVisibleInTree() && !ticket.Disabled,"player's second record did not unlock ticket");
+        Check(RecordCollection.Complete && RecordCollection.Count == 2 && ticket.IsVisibleInTree() && ticket.Text.Contains("Ending album"),"player's second record did not unlock ticket");
         Check(HasText(shop,"Collection complete") && HasText(shop,"Your pick  Thinking Music · New"),"missing unlock receipt");
         await CloseShop(shop); var last = Draw(3);
         Check(!last.PlayerNew && !last.RivalNew && !last.EndingUnlocked,"duplicate after completion repeated unlock");
-        shop = await OpenShop(); Check(Named(shop,"TravelTicket").IsVisibleInTree(),"unlocked ticket lost on reopen");
+        shop = await OpenShop(); Check(((Label)shop.FindChild("TravelTicket", true, false)).IsVisibleInTree(),"unlocked ticket lost on reopen");
         Log("collection: AI completed round 2 (player 1/2, ticket hidden). Player completed round 3. Both picks duplicated on round 4.");
     }
 }

@@ -2516,6 +2516,7 @@ public class DevMenu
             nameBtn.AddThemeFontSizeOverride("font_size", 11);
             nameBtn.AddThemeColorOverride("font_color", nameColor);
             nameBtn.Alignment = HorizontalAlignment.Left;
+            nameBtn.TooltipText = GameManager.EmployeeTalentSummary(emp);
             var e = emp;
             nameBtn.Pressed += () => ShowEmployeeDetail(e);
             row.AddChild(nameBtn);
@@ -2603,7 +2604,7 @@ public class DevMenu
         if (emp.IsHardwareEngineer) roles += "硬件工程师 ";
         var infoLabel = new Label
         {
-            Text = $"- 入职: {emp.MonthsEmployed}个月 ({emp.CompanyYears}年)\n- 月薪: ¥{emp.Salary:N0}{leaveInfo}\n{teamInfo}\n- 角色: {(string.IsNullOrEmpty(roles) ? "开发者" : roles)}\n- 特质: {(emp.Trait != EmployeeTrait.None ? emp.Trait.ToString() : "无")}\n- 完成项目: {emp.ProjectsCompleted}个 | 最高评分: {emp.HighScoreProjects:F0}",
+            Text = $"- 入职: {emp.MonthsEmployed}个月 ({emp.CompanyYears}年)\n- 月薪: ¥{emp.Salary:N0}{leaveInfo}\n{teamInfo}\n- 角色: {(string.IsNullOrEmpty(roles) ? "开发者" : roles)}\n- {Loc.TrF("emp.talent_fmt", GameManager.GetTraitName(emp.Trait))}\n- 完成项目: {emp.ProjectsCompleted}个 | 最高评分: {emp.HighScoreProjects:F0}",
             Position = new(S(14), ly), Size = new(pw - S(28), S(85))
         };
         infoLabel.AddThemeFontSizeOverride("font_size", 11);

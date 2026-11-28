@@ -84,6 +84,22 @@ internal static class SaveFileIO
         return false;
     }
 
+    internal static void ImportEndingProgress(string path)
+    {
+        if (!Godot.FileAccess.FileExists(path)) return;
+        try
+        {
+            using var doc = Read(path);
+            ValidateAndReadHeader(doc.RootElement);
+            EndingAlbum.Import(VictoryManager.ReadProgress(doc.RootElement));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or
+            InvalidDataException or InvalidOperationException or FormatException or ArgumentException or NotSupportedException or System.Collections.Generic.KeyNotFoundException)
+        {
+            GD.PushWarning($"Unable to read ending progress from save: {error.Message}");
+        }
+    }
+
     internal static JsonElement LoadRoot(JsonElement root)
     {
         ValidateAndReadHeader(root);
