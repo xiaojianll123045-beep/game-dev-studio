@@ -59,7 +59,7 @@ public partial class GameManager
             string snapshot = string.Join("\n", active.Select(project =>
                 $"{project.Name}|{project.Phase}|{project.DevProgress:F4}|{project.BugCount}|{GameDevManager.NeedsPlaytestReview(project)}")) +
                 "\n" + published.Count + "\n" + string.Join("\n", recent.Select(project => $"{project.Name}|{project.Sales}|{project.FinalScore}"));
-            if (snapshot == lastSnapshot) return;
+            if (snapshot == lastSnapshot || (lastSnapshot != null && WorkspaceUi.HasPendingButtonPress(pipeline))) return;
             lastSnapshot = snapshot;
             int offset = scroll.ScrollVertical;
             counts.Text = Loc.TrF("workui.dev.counts", active.Length, published.Count);

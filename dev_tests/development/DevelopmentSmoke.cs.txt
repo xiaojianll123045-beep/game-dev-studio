@@ -178,6 +178,40 @@ public partial class DevelopmentSmoke : Node
             Action(PanelOf(hardwareWindow), PlaytestText.Get("release.hardware")).EmitSignal(BaseButton.SignalName.Pressed);
             Check(hardware.IsReleased && !dev.CompletedProjects.Contains(hardware), "hardware launch recorded as a game");
             GD.Print("DEVELOPMENT CASE console game mouse release across a month boundary; retry after Mod veto; separate hardware launch");
+            foreach (string entry in new[] { "ShowProjectPanel", "ShowDevCenterPanel" })
+            {
+                foreach (var overlay in gm.UiLayer.GetChildren().OfType<ColorRect>().Where(n => n.Name.ToString().Contains("ReleaseReviewOverlay")))
+                    overlay.QueueFree();
+                var candidate = dev.CreateProject(entry, GameGenre.FPS, GameTheme.War, Platform.Console, 12, MarketingStrategy.LowKey, 0);
+                candidate.Phase = DevPhase.ReadyToRelease;
+                dev.TryApplyPlaytest(candidate, PlaytestChoice.Keep);
+                typeof(GameManager).GetMethod(entry, Private).Invoke(gm, null);
+                var listing = (Panel)typeof(GameManager).GetField("_openPanel", Private).GetValue(gm);
+                var prepare = Action(listing, Loc.Tr("desk.release"));
+                async System.Threading.Tasks.Task PointAt(Panel host, Button target)
+                {
+                    for (int i=0; i<5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    host.GetChildren().OfType<ScrollContainer>().Single().EnsureControlVisible(target);
+                    for (int i=0; i<3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    point = target.GetGlobalRect().GetCenter();
+                }
+                await PointAt(listing, prepare);
+                Click(true);
+                gm.GameMonth++;
+                candidate.BugCount++;
+                listing.GetChildren().OfType<Timer>().Single().EmitSignal(Timer.SignalName.Timeout);
+                Check(prepare.IsInsideTree() && !prepare.IsQueuedForDeletion(), entry + " discarded the held launch action");
+                Click(false);
+                var details = (GameDevPopup)typeof(GameManager).GetField("_openDevPopup", Private).GetValue(gm);
+                var detailsPanel = PanelOf(details);
+                var publish = Action(detailsPanel, Loc.Tr("proj.btn_release"));
+                await PointAt(detailsPanel, publish);
+                Click(true); Click(false);
+                Check(candidate.IsReleased && dev.CompletedProjects.Count(p => p == candidate) == 1, entry + " did not publish selected console title exactly once");
+                details.Close();
+                listing.QueueFree();
+                GD.Print("DEVELOPMENT CASE console game launched from " + entry + " during refresh");
+            }
             foreach (int language in new[] { 0, 1 })
             {
                 Loc.SetLang(language);

@@ -146,6 +146,11 @@ internal static class WorkspaceUi
         return bar;
     }
 
+    // Replacing a pressed control before input is released drops its Pressed signal.
+    internal static bool HasPendingButtonPress(Control content) => Input.IsMouseButtonPressed(MouseButton.Left) ||
+        content.GetViewport().GuiGetFocusOwner() is BaseButton { ToggleMode: false } button &&
+        content.IsAncestorOf(button) && button.GetDrawMode() == BaseButton.DrawMode.Pressed;
+
     internal static void Clear(Container content)
     {
         foreach (var child in content.GetChildren())

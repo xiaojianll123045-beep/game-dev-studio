@@ -4827,6 +4827,7 @@ public partial class GameManager : Node3D
         timer.Timeout += () =>
         {
             if (observedMonth == GameMonth && observedActive == _devMgr.Projects.Count && observedReleased == _devMgr.CompletedProjects.Count) return;
+            if (WorkspaceUi.HasPendingButtonPress(records)) return;
             observedMonth = GameMonth;
             observedActive = _devMgr.Projects.Count;
             observedReleased = _devMgr.CompletedProjects.Count;

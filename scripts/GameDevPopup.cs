@@ -34,10 +34,7 @@ public class GameDevPopup
         _statusTimer.Timeout += () =>
         {
             if (!_gm.IsTopManagementPanel(_panel) || _panel.IsQueuedForDeletion() || _lastStatusMonth == _gm.GameMonth) return;
-            // A monthly redraw between mouse-down and mouse-up would destroy the pressed button.
-            if (Input.IsMouseButtonPressed(MouseButton.Left) ||
-                _panel.GetViewport().GuiGetFocusOwner() is BaseButton { ToggleMode: false } button &&
-                button.GetDrawMode() == BaseButton.DrawMode.Pressed) return;
+            if (WorkspaceUi.HasPendingButtonPress(_content)) return;
             int scrollPosition = _scroll.ScrollVertical;
             RenderStep3_Status();
             _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
