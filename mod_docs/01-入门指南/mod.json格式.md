@@ -2,7 +2,7 @@
 
 `mod.json` 是每个模组的配置文件，必须放置在模组文件夹的根目录。
 
-**只包含配置信息**（版本、作者、类型等），**不包含显示名称和描述**。显示名称和描述放在 `mod_{语言代码}.json` 中。
+最小清单是 `{}`（数据 Mod）。本地安装布局为 `mods/<文件夹名>/mod.json`。加载器先扫描程序旁的 `mods/`，再扫描 `res://mods/` 的直属非点号目录，同路径或同 ID 只保留首次发现者。工坊使用已安装订阅目录下的 `mod.json`，ID 为 `.workshop-<PublishedFileId>`。
 
 ## 字段说明
 
@@ -17,12 +17,12 @@
 | `optional_dependencies` | Array | 否 | 可选依赖的模组 ID 列表 |
 | `conflicts` | Array | 否 | 冲突的模组 ID 列表 |
 
-> **注意：** 以下字段代码当前**忽略**（保留供未来使用）：
+> **注意：** 以下字段代码当前**忽略**：
 > `entry_point`、`hooks`、`tags`、`screenshots`、`license`、`repository`、`compatibility`
 
 ---
 
-## 多语言显示名称（必须）
+## 多语言显示名称（可选）
 
 在 `mod.json` 同级目录下创建 `mod_{语言代码}.json` 文件来提供不同语言的显示名称和描述：
 
@@ -40,7 +40,7 @@
 }
 ```
 
-游戏会根据当前系统语言自动加载对应的 `mod_{lang}.json`。如果找不到对应语言的文件，会加载 `mod_zh.json`（或兼容旧版从 `mod.json` 读取 `name`/`description`）。
+游戏按当前游戏语言选 `mod_zh.json` 或 `mod_en.json`。只有该文件不存在时，才从 `mod.json` 读取 `name` 和 `description`。语言文件存在但缺字段时保留默认值（文件夹名、空描述），不会逐字段回退或改读另一种语言。
 
 ## 完整示例
 
@@ -60,7 +60,7 @@
 ```json
 {
   "name": "高级平衡调整",
-  "description": "全面调整游戏经济与战斗平衡"
+  "description": "调整游戏开发的基础评分"
 }
 ```
 
@@ -68,7 +68,7 @@
 ```json
 {
   "name": "Advanced Balance Tweak",
-  "description": "Comprehensive adjustments to game economy and combat balance"
+  "description": "Adjusts initial game development scores"
 }
 ```
 
@@ -82,9 +82,8 @@
 
 ## 注意事项
 
-- `name` 和 `description` **不要写在 `mod.json` 中**，请使用 `mod_zh.json` / `mod_en.json`
-- `id` 由文件夹名自动确定，**无需在 json 中指定**
-- `dependencies` 中指定的模组会在当前模组之前加载
-- `optional_dependencies` 中的模组存在时也会优先加载
-- `conflicts` 中指定的模组不能同时启用
-- `min_game_version` 支持语义化版本比较
+- `id` 字段不参与识别。依赖和冲突填写实际 ID（区分大小写）。
+- `dependencies` 要求所列模组已启用且成功应用，否则跳过当前模组。硬依赖循环及等待该循环的模组也会被跳过。
+- `optional_dependencies` 让可加载的可选依赖尽量先应用。可选循环会打破平局，自定义顺序只影响具备加载条件的候选项。
+- `conflicts` 列出的 ID 已启用时跳过声明冲突的一方。单向声明不会自动禁用另一方。
+- `min_game_version` 按点分隔逐段比较整数，缺失或不可解析的段按 0。要求高于游戏版本时跳过当前模组。

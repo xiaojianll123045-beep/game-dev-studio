@@ -82,7 +82,11 @@ public partial class GameManager
             terms.Visible = ready;
             submit.Disabled = !ready;
         };
-        refresh(); BusinessDaily(refresh);
+        refresh();
+        BusinessDaily(() => {
+            if (SoftwareCanConfigureRelease(p)) refresh();
+            else ShowSoftwareLibrary(); // A scheduled title went live while its settings were open.
+        });
     }
     private void ShowSoftwareLibrary()
     {

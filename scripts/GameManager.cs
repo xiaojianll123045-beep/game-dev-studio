@@ -14,7 +14,7 @@ public partial class GameManager : Node3D
     public bool Paused { get; set; }
     private bool _gameOver;
     private bool _loadedEmployeeRoster;
-    private bool HasStudioClock => Founder.HasCreated && !_gameOver;
+    internal bool HasStudioClock => Founder.HasCreated && !_gameOver;
 
     // 倍速 1~8，快捷键数字键/小键盘
     private int _gameSpeed = 1;
@@ -302,15 +302,6 @@ public partial class GameManager : Node3D
 
 
 
-        // Mod 控制台（预创建让 _Input 能接收 F12 事件）
-        if (!InputMap.HasAction("toggle_console"))
-        {
-            InputMap.AddAction("toggle_console");
-            var evt = new InputEventKey { Keycode = Key.F12 };
-            InputMap.ActionAddEvent("toggle_console", evt);
-        }
-        ModConsole.Init(this);
-
         ModMethodOverride.CallVoid("game_init_mod_loaded", ModMethodOverride.Args(), () => { });
 
         // ── 加载页 ──
@@ -400,7 +391,6 @@ public partial class GameManager : Node3D
         // 所有子节点就绪后再注册全局服务定位器
         Services.Initialize(this);
         CardUI.Init(this);
-        ModConsole.CreateNow(); // 预创建控制台（_uiLayer 已就绪）
         // 游戏启动时重新执行 DLC 脚本（带完整 GameManager）
         DlcManager.ExecuteDlcScripts(this);
         ModMethodOverride.CallVoid("game_init_nodes_ready", ModMethodOverride.Args(), () => { });
@@ -1215,7 +1205,7 @@ public partial class GameManager : Node3D
             if (_gameOver) return;
             if (emp.ConsideringOffer)
             {
-                if (!emp.CanBePoached)
+                if (!emp.CanLeaveVoluntarily)
                 {
                     emp.ConsideringOffer = false;
                     emp.OfferAmount = 0;
@@ -1605,23 +1595,21 @@ public partial class GameManager : Node3D
             emp.Satisfaction = Mathf.Clamp(emp.Satisfaction + satDelta, 0, 100);
 
             // 2. 低满意度→离职风险（怀恨者+被嫉恨者均保护，给恩怨事件链留触发时间）
-            if (emp.Satisfaction < 20 && rng.Next(100) < 15 && !emp.HoldingGrudge && !emp.IsGrudgeTarget)
+            if (emp.CanLeaveVoluntarily && emp.Satisfaction < 20 && rng.Next(100) < 15 && !emp.HoldingGrudge && !emp.IsGrudgeTarget)
             {
                 _empMgr.FireEmployee(emp);
                 if (_gameOver) return;
                 if (_empMgr.Employees.Contains(emp)) continue;
-                _roomMgr?.RefreshEmployees();
                 ShowPopup(Loc.Tr("popup.emp_leave"), Loc.TrF("popup.emp_leave_msg", Loc.DisplayName(emp.Name), emp.GetTraitsDesc(), emp.Satisfaction), new Color(0.9f, 0.3f, 0.3f));
                 continue;
             }
 
             // 3. 高债务→额外离职（怀恨者+被嫉恨者同样受保护）
-            if (totalDebt > 85 && rng.Next(100) < 5 && !emp.HoldingGrudge && !emp.IsGrudgeTarget)
+            if (emp.CanLeaveVoluntarily && totalDebt > 85 && rng.Next(100) < 5 && !emp.HoldingGrudge && !emp.IsGrudgeTarget)
             {
                 _empMgr.FireEmployee(emp);
                 if (_gameOver) return;
                 if (_empMgr.Employees.Contains(emp)) continue;
-                _roomMgr?.RefreshEmployees();
                 ShowPopup(Loc.Tr("popup.overwhelm"), Loc.TrF("popup.overwhelm_msg", Loc.DisplayName(emp.Name), totalDebt), new Color(0.9f, 0.4f, 0.1f));
                 continue;
             }
@@ -1902,7 +1890,7 @@ public partial class GameManager : Node3D
         var nameLabel = new Label { Text = Loc.Tr("founder.name") };
         nameLabel.AddThemeFontSizeOverride("font_size", 13); nameLabel.AddThemeColorOverride("font_color", Theme.TextPrimary);
         nameRow.AddChild(nameLabel);
-        var nameInput = new LineEdit { Text = Founder.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var nameInput = new LineEdit { Name = "FounderNameInput", Text = Founder.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         nameInput.AddThemeFontSizeOverride("font_size", 13); nameRow.AddChild(nameInput);
         var compLabel = new Label { Text = Loc.Tr("founder.company") };
         compLabel.AddThemeFontSizeOverride("font_size", 13); compLabel.AddThemeColorOverride("font_color", Theme.TextPrimary);
@@ -2036,6 +2024,7 @@ public partial class GameManager : Node3D
                 _res.SetCashDuringPlay(_res.Money * Founder.GetStartingMoneyMultiplier(), "founder_funding");
             _empMgr.ApplyFounderSkills();
             Founder.HasCreated = true;
+            _roomMgr.RefreshNameplates();
             _achMgr.TrackFounderNames();
             _founderOverlay.QueueFree(); _founderOverlay = null;
             _soundMgr?.PlayGameBgm();
@@ -3225,7 +3214,6 @@ public partial class GameManager : Node3D
                     break;
                 case 5: // 解雇
                     _empMgr.DismissEmployee(emp);
-                    _roomMgr.RefreshEmployees();
                     RefreshRosterWindows();
                     ShowToast(Loc.Tr("toast.fired"), Loc.TrF("toast.fired_msg", Loc.DisplayName(emp.Name)), new Color(0.8f, 0.2f, 0.2f));
                     break;
@@ -3417,7 +3405,6 @@ public partial class GameManager : Node3D
                         _empMgr.DismissEmployee(e);
                         _selectedEmployees.Remove(e.Id);
                     }
-                    _roomMgr.RefreshEmployees();
                     ShowToast(Loc.Tr("toast.batch_fire"), Loc.TrF("toast.batch_fire_msg", employees.Count), new Color(0.8f, 0.2f, 0.2f));
                     RefreshRosterWindows();
                     break;
@@ -5019,18 +5006,20 @@ public partial class GameManager : Node3D
 
     private void UseSaveSlot(string path, bool isSave, Label status)
     {
-        if (isSave ? !SaveGame(path) : !LoadGame(path))
-        {
-            status.Text = Loc.Tr(isSave ? "save.write_failed" : "save.load_failed");
-            return;
-        }
+        if (!ApplySaveSlot(path, isSave)) status.Text = Loc.Tr(isSave ? "save.write_failed" : "save.load_failed");
+    }
+
+    internal bool ApplySaveSlot(string path, bool isSave)
+    {
+        if (!(isSave ? SaveGame(path) : LoadGame(path))) return false;
         CloseSaveLoad();
-        if (isSave) return;
+        if (isSave) return true;
         FounderOverlayCleanup();
         ClosePauseMenu();
         ClearHUD();
         Callable.From(BuildHUD).CallDeferred();
         if (_loadedEmployeeRoster) Callable.From(CheckEmptyOfficeEnding).CallDeferred();
+        return true;
     }
 
     /// <summary>载入存档前清理创始人画面</summary>
@@ -6070,7 +6059,7 @@ public partial class GameManager : Node3D
     // ══════════════════ 员工留人弹窗 ══════════════════
     private void ShowEmployeeRetentionDialog(Employee emp)
     {
-        if (emp == null || !emp.ConsideringOffer) return;
+        if (emp == null || !emp.CanLeaveVoluntarily || !emp.ConsideringOffer) return;
 
         float counterCost = emp.OfferAmount * 1.2f;
         string msg = Loc.TrF("story.poach_offer_msg", emp.Name, emp.TargetCompanyName, emp.OfferAmount);
@@ -6102,7 +6091,7 @@ public partial class GameManager : Node3D
 
     private void LetEmployeeGo(Employee emp)
     {
-        if (emp == null) return;
+        if (emp == null || !emp.CanLeaveVoluntarily) return;
         emp.ConsideringOffer = false;
 
         // 王牌离职触发事件

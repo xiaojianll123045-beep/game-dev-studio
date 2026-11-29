@@ -563,7 +563,7 @@ public partial class StoryEvents : Node
         {
             if (!e.HoldingGrudge || e.Satisfaction > 25) continue;
             var target = emps.FirstOrDefault(x => x.Id == e.GrudgeTargetId);
-            if (target == null) continue;
+            if (target == null || !target.CanLeaveVoluntarily) continue;
             if (_triggeredEvents.Contains($"grudge_slack_{e.Id}")) continue;
             _triggeredEvents.Add($"grudge_slack_{e.Id}");
             e.HoldingGrudge = false; // 怨恨已释放
@@ -591,7 +591,7 @@ public partial class StoryEvents : Node
         for (int i = emps.Count - 1; i >= 0; i--)
         {
             var e = emps[i];
-            if (!e.CanBePoached || !e.HoldingGrudge) continue;
+            if (!e.CanLeaveVoluntarily || !e.HoldingGrudge) continue;
             if (_triggeredEvents.Contains($"grudge_poach_{e.Id}")) continue;
             // 50% 概率触发（怨恨积累后）
             if (rng.Next(100) < 50) continue;
@@ -685,7 +685,7 @@ public partial class StoryEvents : Node
         }
         if (emps.Count >= 3 && !_triggeredEvents.Contains($"salary_negotiate_{_gm.GameMonth}"))
         {
-            var topPerformer = emps.OrderByDescending(e => e.GetHighestLevel()).FirstOrDefault(e => e.Salary > 0);
+            var topPerformer = emps.OrderByDescending(e => e.GetHighestLevel()).FirstOrDefault(e => e.CanLeaveVoluntarily && e.Salary > 0);
             if (topPerformer != null)
             {
                 _triggeredEvents.Add($"salary_negotiate_{_gm.GameMonth}");
@@ -747,7 +747,7 @@ public partial class StoryEvents : Node
         }
         if (!_triggeredEvents.Contains($"resign_scare_{_gm.GameMonth}"))
         {
-            var unhappy = emps.Where(e => e.Satisfaction < 30).OrderBy(e => e.Satisfaction).FirstOrDefault();
+            var unhappy = emps.Where(e => e.CanLeaveVoluntarily && e.Satisfaction < 30).OrderBy(e => e.Satisfaction).FirstOrDefault();
             if (unhappy != null && emps.Count >= 3)
             {
                 _triggeredEvents.Add($"resign_scare_{_gm.GameMonth}");
@@ -809,7 +809,7 @@ public partial class StoryEvents : Node
         // ── 更多内部事件 ──
         if (!_triggeredEvents.Contains($"pay_raise_petition_{_gm.GameMonth}"))
         {
-            var lowSat = emps.Where(e => e.Satisfaction < 30).ToList();
+            var lowSat = emps.Where(e => e.CanLeaveVoluntarily && e.Satisfaction < 30).ToList();
             if (lowSat.Count >= 2)
             {
                 _triggeredEvents.Add($"pay_raise_petition_{_gm.GameMonth}");
@@ -1027,7 +1027,7 @@ public partial class StoryEvents : Node
                     emp.Satisfaction += 3;
                     _gm.ShowPopup(Loc.Tr("story.genius_idea"), Loc.TrF("story.genius_idea_msg", emp.Name), new Color(0.2f, 0.7f, 0.9f));
                 }
-                if (emp.CanBePoached && rng.Next(100) < 8 && emp.MonthsEmployed > 12)
+                if (emp.CanLeaveVoluntarily && rng.Next(100) < 8 && emp.MonthsEmployed > 12)
                 {
                     // 天才跳槽
                     _gm.ShowPopup(Loc.Tr("story.genius_leave"), Loc.TrF("story.genius_leave_msg", emp.Name, emp.Salary * 0.5f), new Color(0.9f, 0.3f, 0.3f));

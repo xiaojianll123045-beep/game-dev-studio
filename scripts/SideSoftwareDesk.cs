@@ -34,6 +34,8 @@ public partial class GameManager
     private static bool SameTitle(string a, string b) => string.Equals(a, b?.Trim(), StringComparison.OrdinalIgnoreCase);
     private bool SideSoftwareNameReserved(string name) => _side.Jobs.Any(j => j.Kind != SideKind.Update && SameTitle(j.Name, name)) || _side.Shelf.Any(p => SameTitle(p.Name, name));
     private bool SidePatchReserved(SoftwareRelease r) => _side.Jobs.Any(j => j.Kind == SideKind.Update && SameTitle(j.Origin, r.Plan.Name));
+    // Work orders store the founder in allocation slot 0; the payroll roster uses employee ID 1.
+    private static int SidePersonId(Employee employee) => employee.IsFounder ? 0 : employee.Id;
     private int SideReserved(int person, SideJob except = null) => _side.Jobs.Where(j => !j.Paused && j != except).Sum(j => j.Allocation.GetValueOrDefault(person));
     private static SideOffice ReadSide(string json)
     {
@@ -63,17 +65,15 @@ public partial class GameManager
     {
         // Even when a person moves to an active game team, payroll belongs to the base game.
         if (_side.Jobs.Count == 0) return;
-        var staff = _empMgr.Employees.Where(e => !e.OnVacation && e.SickDays == 0 && e.TrainingLeaveMonths == 0 &&
-            !_teamMgr.Teams.Any(t => t.Task != TeamTask.None && t.Members.Contains(e))).ToDictionary(e => e.Id, e => e);
+        var staff = _empMgr.Employees.Where(SoftwareStaffAvailable).ToDictionary(SidePersonId);
         foreach (var job in _side.Jobs.ToArray())
         {
             if (job.Paused) continue;
             foreach (var (id, share) in job.Allocation)
             {
-                bool founder = id == 0;
-                if (!founder && !staff.ContainsKey(id)) continue;
-                double skill = founder ? 10 * Founder.Programming : 20 * staff[id].GetSkillLevel(SkillType.Program);
-                double available = founder && (SoftwareProjectOccupied || VoiceProjectOccupied) ? .4 : 1;
+                if (!staff.TryGetValue(id, out var employee)) continue;
+                double skill = employee.IsFounder ? 10 * Founder.Programming : 20 * employee.GetSkillLevel(SkillType.Program);
+                double available = employee.IsFounder && (SoftwareProjectOccupied || VoiceProjectOccupied) ? .4 : 1;
                 double work = Math.Min(job.Target - job.Done, (.65 + skill / 125) * share / 100 * available);
                 job.Done += work;
                 job.SkillWork += work * skill;
@@ -138,7 +138,7 @@ public partial class GameManager
             var job = new SideJob { Kind = k, Size = size.Selected, MaterialsPaid = materials, Name = k == SideKind.Update ? origin.Plan.Name : name.Text.Trim(),
                 Origin = k == SideKind.Original ? null : origin.Plan.Name, Genre = k == SideKind.Original ? genre.Selected : origin.Plan.Genre, Mode = (SoftwareMode)model.Selected, Paid = model.Selected == (int)SoftwareMode.Buyout };
             int free = 100 - SideReserved(0);
-            if (free > 0) job.Allocation[0] = free;
+            if (free > 0 && _empMgr.Employees.Any(e => e.IsFounder)) job.Allocation[0] = free;
             _side.Jobs.Add(job);
             ShowSideJob(job);
         });
@@ -173,9 +173,10 @@ public partial class GameManager
             if (job.Paused && job.Allocation.Any(a => SideReserved(a.Key, job) + a.Value > 100)) { status.Text = BusinessText("工时已改派，请先降低占用。", "Hours have been reassigned. Reduce the allocations first."); return; }
             job.Paused = !job.Paused; ShowSideJob(job);
         });
-        var people = _empMgr.Employees.Where(e => e.Id != 1).Select(e => (e.Id, e.Name)).Prepend((0, BusinessText("创始人", "Founder")));
-        foreach (var (id, label) in people)
+        foreach (var employee in _empMgr.Employees.OrderByDescending(e => e.IsFounder))
         {
+            int id = SidePersonId(employee);
+            string label = employee.IsFounder ? BusinessText("创始人", "Founder") : employee.Name;
             BusinessLabel(page, label, label);
             var choice = VoiceOption(page, new[] { "0%", "25%", "50%", "75%", "100%" }, job.Allocation.GetValueOrDefault(id) / 25);
             for (int i = 1; i <= 4; i++) choice.SetItemDisabled(i, !job.Paused && SideReserved(id, job) + i * 25 > 100);

@@ -26,6 +26,7 @@ public partial class StudioRoom : Node3D
     private const float ChairOffset = DeskDepth / 2 + 0.20f;
     private const float RowPitch = 1.50f; // 包含桌子、椅背及椅后间距
     private const float WallThickness = 0.15f;
+    private const float CutawayOpacity = 0.24f;
     private const float SillTop = 0.28f;
     private static readonly Color Ink = new("243b48"), Iron = new("435d65"), Pine = new("31675e");
     private static readonly Color Sage = new("87ada2"), Mint = new("b7e1d0"), Glass = new("9dc9cb");
@@ -39,6 +40,7 @@ public partial class StudioRoom : Node3D
     private bool _buildingMode;
     private Node3D _shell, _staffDesks;
     private BoxMesh _cube;
+    private StandardMaterial3D _cutawayMaterial;
     private SurfaceTool _contacts;
     private Transform3D _frame = Transform3D.Identity;
     private enum Wall { Back, Left, Right, Front }
@@ -91,6 +93,13 @@ public partial class StudioRoom : Node3D
             }
         };
 
+        if (_cutawayMaterial == null)
+        {
+            _cutawayMaterial = (StandardMaterial3D)_cube.Material.Duplicate();
+            _cutawayMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            _cutawayMaterial.AlbedoColor = new Color(Colors.White, CutawayOpacity);
+        }
+
         BeginContacts();
         BuildBase(w, d);
         FlushBoxes("Foundation", _shell);
@@ -113,8 +122,9 @@ public partial class StudioRoom : Node3D
         foreach (var (mesh, outward, limit) in _walls)
         {
             // 越过墙面才切墙；滞回避免沿墙平移时来回闪动。
-            bool show = !BuildingMode && (camera == null || outward.Dot(eye) < limit + (mesh.Visible ? 0.10f : -0.10f));
-            if (mesh.Visible != show) mesh.Visible = show;
+            bool faded = mesh.MaterialOverride != null;
+            bool shouldFade = BuildingMode || (camera != null && outward.Dot(eye) >= limit + (faded ? -0.10f : 0.10f));
+            if (faded != shouldFade) mesh.MaterialOverride = shouldFade ? _cutawayMaterial : null;
         }
     }
 

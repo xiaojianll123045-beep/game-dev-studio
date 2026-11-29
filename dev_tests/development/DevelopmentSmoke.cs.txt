@@ -49,6 +49,7 @@ public partial class DevelopmentSmoke : Node
             GetTree().Root.AddChild(gm);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             gm.Paused = true;
+            GlobalSettings.SoundEnabled = false;
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
             Loc.SetLang(1);
             var dev = Services.GameDevManager;
@@ -138,6 +139,72 @@ public partial class DevelopmentSmoke : Node
             var strong = Publish(GameTheme.War, 65);
             Check(strong.FinalScore > weak.FinalScore, $"release direction: {strong.FinalScore} vs {weak.FinalScore}");
             GD.Print($"DEVELOPMENT CASE actual detail previews 20 / 65; finalized reviews {weak.FinalScore:F1} / {strong.FinalScore:F1}");
+            foreach (var overlay in gm.UiLayer.GetChildren().OfType<ColorRect>().Where(node => node.Name.ToString().Contains("ReleaseReviewOverlay")))
+                overlay.QueueFree();
+            var consoleGame = dev.CreateProject("Console release", GameGenre.FPS, GameTheme.War, Platform.Console, 12, MarketingStrategy.LowKey, 0);
+            consoleGame.Phase = DevPhase.Polishing;
+            var releaseWindow = new GameDevPopup(gm);
+            releaseWindow.ShowProjectStatus(consoleGame);
+            var releasePanel = PanelOf(releaseWindow);
+            Button Action(Panel panel, string label) => Controls(panel).OfType<Button>().Single(button => button.Text == label && button.IsVisibleInTree());
+            Action(releasePanel, PlaytestText.Get("Keep")).EmitSignal(BaseButton.SignalName.Pressed);
+            var launch = Action(releasePanel, Loc.Tr("proj.btn_release"));
+            bool veto = true;
+            ModAPI.RegisterCancelHook(ModAPI.GameHook.BeforeGameRelease, () => veto);
+            launch.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(!consoleGame.IsReleased && Texts(releasePanel).Contains(PlaytestText.Get("release.mod_cancelled")), "silent release veto");
+            veto = false;
+            for (int i=0; i<5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            releasePanel.GetChildren().OfType<ScrollContainer>().Single().EnsureControlVisible(launch);
+            for (int i=0; i<3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Vector2 point = launch.GetGlobalRect().GetCenter();
+            void Click(bool down) => GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down,
+                Position = point, GlobalPosition = point }, true);
+            Click(true);
+            gm.GameMonth++;
+            releasePanel.GetNode<Timer>("ProjectStatusRefresh").EmitSignal(Timer.SignalName.Timeout);
+            Check(!launch.IsQueuedForDeletion(), "release control replaced mid-click");
+            Click(false);
+            Check(consoleGame.IsReleased && dev.CompletedProjects.Count(p => p == consoleGame) == 1 &&
+                Texts(releasePanel).Contains(Loc.TrF("dev.release_result", consoleGame.Name)), "console game release click did not settle");
+            dev.ReleaseGameDirect(consoleGame);
+            Check(dev.CompletedProjects.Count(p => p == consoleGame) == 1, "duplicate console game release");
+            releaseWindow.Close();
+            var hardware = dev.CreateProject("Console prototype", GameGenre.SAN, GameTheme.Modern, Platform.Console, 24, MarketingStrategy.Hype, 0);
+            hardware.PostRelease = PostReleaseType.ConsoleHardware;
+            hardware.Phase = DevPhase.ReadyToRelease;
+            var hardwareWindow = new GameDevPopup(gm);
+            hardwareWindow.ShowProjectStatus(hardware);
+            Action(PanelOf(hardwareWindow), PlaytestText.Get("release.hardware")).EmitSignal(BaseButton.SignalName.Pressed);
+            Check(hardware.IsReleased && !dev.CompletedProjects.Contains(hardware), "hardware launch recorded as a game");
+            GD.Print("DEVELOPMENT CASE console game mouse release across a month boundary; retry after Mod veto; separate hardware launch");
+            foreach (int language in new[] { 0, 1 })
+            {
+                Loc.SetLang(language);
+                var engineMenu = new DevMenu(gm);
+                engineMenu.ShowEnginePage();
+                var enginePanel = PanelOf(engineMenu);
+                Action(enginePanel, Loc.Tr("devmenu.new_engine_btn")).EmitSignal(BaseButton.SignalName.Pressed);
+                var selected = (List<string>)typeof(DevMenu).GetField("_selectedTechs", Private).GetValue(engineMenu);
+                selected.AddRange(TechTreeData.AllTech.Keys);
+                typeof(DevMenu).GetMethod("RenderEngineBiz", Private).Invoke(engineMenu,null);
+                enginePanel.Size = enginePanel.CustomMinimumSize;
+                for (int i=0; i<6; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var scroller = enginePanel.GetChildren().OfType<ScrollContainer>().Single();
+                var startEngine = Action(enginePanel, Loc.Tr("devmenu.start_engine"));
+                var back = Action(enginePanel, Loc.Tr("devmenu.back_list"));
+                foreach (var action in new[] { startEngine, back })
+                    Check(action.GlobalPosition.X >= scroller.GlobalPosition.X - 1 && action.GetGlobalRect().End.X <= scroller.GetGlobalRect().End.X + 1, "offscreen engine action");
+                Check(!scroller.GetHScrollBar().Visible && startEngine.Disabled,"engine layout or name gate");
+                var edit = Controls(enginePanel).OfType<LineEdit>().Single(x=>x.IsVisibleInTree());
+                edit.Text = "Test engine"; edit.EmitSignal(LineEdit.SignalName.TextChanged, edit.Text);
+                engineMenu.OnMonthChanged();
+                Check(!startEngine.Disabled && !edit.IsQueuedForDeletion(), "name didn't unlock engine without a redraw");
+                back.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(Action(enginePanel, Loc.Tr("devmenu.new_engine_btn")) != null, "back to engine list");
+                engineMenu.Close();
+            }
+            GD.Print("DEVELOPMENT CASE all engine technologies selected at minimum window width in Chinese and English");
             GD.Print("DEVELOPMENT PASS"); GetTree().Quit();
         }
         catch(Exception ex) { GD.PrintErr("DEVELOPMENT FAIL " + ex); GetTree().Quit(1); }

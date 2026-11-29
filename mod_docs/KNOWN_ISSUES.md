@@ -2,18 +2,15 @@
 
 ## 1. 脚本 Mod 非真热加载
 
-`ModManager.ApplyScriptMod` 创建新 Node 并设置脚本，但卸载时仅 `QueueFree`，不清除静态状态。
-`ModAssemblyLoader.UnloadAll()` 调用 `OnUnload()`，但 .NET 程序集一旦加载无法卸载（.NET 固有限制）。
+离开本体场景时，`ModBridge._ExitTree` 撤销本场景的玩法钩子、恢复改过的平衡表，并调用 `EndGameplaySession` 清除活动脚本列表、C# 回调和已合并的玩法数据。`ModAssemblyLoader.UnloadAll()` 调用入口的 `OnUnload()` 并清空入口列表。程序集由 `Assembly.LoadFrom` 载入进程，更新本地 DLL 时应重新启动游戏。
 
-## 2. 安全扫描易绕过
+## 2. 风险确认与沙箱接口
 
-`DangerPatterns` 仅通过正则匹配检测危险代码，可轻松绕过（如 `OS["execute"]`、字符串拼接）。
-没有沙箱或权限系统。
+加载器使用 `ModSecurityScanner` 扫描内容并按风险请求确认。`ModSandbox` 提供路径重定向、权限和日志，`ModBridge` 提供 `sandbox_*` 接口。扫描结果和这些接口都不能保证第三方代码安全。只启用信任的脚本和程序集。
 
-## 3. 依赖循环无优雅降级
+## 3. 依赖循环
 
-拓扑排序检测到循环依赖时仅打印错误，继续加载可能导致非确定性行为。
-可选依赖（OptionalDependencies）在排序中的处理路径不明确。
+`LoadSequence` 会跳过硬依赖循环及被该循环阻塞的模组，并记录加载错误。仅有可选依赖循环时仍会选取一个硬依赖已就绪的候选继续加载。
 
 ## 4. ModMethodOverride 性能开销
 
@@ -22,8 +19,7 @@
 
 ## 5. UI 注入能力有限
 
-JSON 声明的 UI 仅支持基础控件，缺少 `size_flags`、`expand` 等布局约束。
-硬坐标（x/y/w/h）在不同分辨率下布局异常。
+`ModUIPatch.BuildControl` 支持 `expand_h`、`expand_v` 和 `shrink_center`。使用固定坐标与尺寸的面板仍需在目标分辨率下检查布局。
 
 ## 6. Mod 间通信无类型安全
 
@@ -34,6 +30,6 @@ JSON 声明的 UI 仅支持基础控件，缺少 `size_flags`、`expand` 等布�
 
 `CrisisModDB`、`BlackSwanModDB`、`TraitModDB`、`EventModDB` 的 JSON 解析逻辑高度相似，可用泛型抽象。
 
-## 8. 无 Mod 更新机制
+## 8. 本地模组与工坊更新
 
-没有版本检查和自动更新能力。
+本地模组需手动替换文件。`min_game_version` 用于检查游戏兼容性。工坊下载和更新由 Steam 管理，游戏刷新已安装订阅目录，在进入游戏场景时应用当次可用的版本。

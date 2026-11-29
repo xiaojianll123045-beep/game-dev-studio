@@ -181,6 +181,8 @@ public class DevMenu
         var p = GetPage(key);
         p.Visible = true;
         foreach (var c in p.GetChildren()) c.QueueFree();
+        _pageHost.HorizontalScrollMode = key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine
+            ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto;
         _activePageKey = key;
         _content = p;
     }
@@ -189,7 +191,7 @@ public class DevMenu
     public void OnMonthChanged()
     {
         // 只重绘有进度/状态变化的页面
-        if (_activePageKey == "engine") RenderEngineBiz();
+        if (_activePageKey == "engine" && _enginePage == EnginePage.Overview) RenderEngineBiz();
         else if (_activePageKey == "team") RenderTeamAssign();
         else if (_activePageKey == "outsource") RenderOutsource();
     }
@@ -514,13 +516,12 @@ public class DevMenu
         var nameRow = new HBoxContainer();
         nameRow.AddChild(MkL(Loc.Tr("devmenu.engine_name"), 14, Theme.TextPrimary));
         var nameEdit = new LineEdit { CustomMinimumSize = new(Sf(220), 0), Size = new(Sf(220), 0), ExpandToTextLength = false, Text = _newEngineName, PlaceholderText = Loc.Tr("devmenu.engine_name_hint") };
-        nameEdit.TextChanged += (s) => _newEngineName = s;
         nameRow.AddChild(nameEdit);
         _content.AddChild(nameRow);
 
         // 引擎定位
         _content.AddChild(MkL("", 4, Colors.Transparent));
-        var posRow = new HBoxContainer();
+        var posRow = WorkspaceUi.Actions();
         posRow.AddChild(MkL(Loc.Tr("devmenu.engine_pos"), 14, Theme.TextPrimary));
         foreach (EnginePosition pos in Enum.GetValues<EnginePosition>())
         {
@@ -540,15 +541,15 @@ public class DevMenu
             .ToList();
         if (availTechs.Count == 0)
         {
-            _content.AddChild(MkL(Loc.Tr("devmenu.no_tech"), 12, new Color(0.5f, 0.5f, 0.5f)));
+            _content.AddChild(MkL(Loc.Tr(_selectedTechs.Count == 0 ? "devmenu.no_tech" : "devmenu.all_selected"), 12, new Color(0.5f, 0.5f, 0.5f)));
         }
         else
         {
             foreach (var tech in availTechs.Take(12))
             {
                 float addTime = tech.RequiredManMonths * 0.5f;
-                var row = new HBoxContainer();
-                row.AddChild(MkL($"{tech.Name} (+{addTime:F0}m  +{addTime:F0})", 12, new Color(0.6f, 0.7f, 0.8f)));
+                var row = WorkspaceUi.Actions();
+                row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, addTime), 12));
                 var addBtn = MkB(Loc.Tr("devmenu.add"), 60, 24, 10);
                 var tt = tech; addBtn.Pressed += () => { _selectedTechs.Add(tt.Id); RenderEngineBiz(); };
                 row.AddChild(addBtn); _content.AddChild(row);
@@ -557,47 +558,52 @@ public class DevMenu
 
         if (_selectedTechs.Count > 0)
         {
-            _content.AddChild(MkL(Loc.TrF("devmenu.selected", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, new Color(0.15f, 0.45f, 0.15f)));
+            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.selected", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
             float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
             float extraDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-            _content.AddChild(MkL(Loc.TrF("devmenu.total_months_prefix", months + extraMonths, extraDebt), 13, new Color(1f, 0.7f, 0.3f)));
+            _content.AddChild(MkL(Loc.TrF("devmenu.total_months", (int)(months + extraMonths), extraDebt), 13, Theme.TextPrimary));
         }
 
-        if (!string.IsNullOrWhiteSpace(_newEngineName))
+        var actions = WorkspaceUi.Actions();
+        _content.AddChild(actions);
+        var startBtn = MkB(Loc.Tr("devmenu.start_engine"), 200, 40, 14);
+        startBtn.Disabled = string.IsNullOrWhiteSpace(_newEngineName);
+        WorkspaceUi.ButtonStyle(startBtn, primary: true);
+        nameEdit.TextChanged += text => {
+            _newEngineName = text;
+            startBtn.Disabled = string.IsNullOrWhiteSpace(text);
+        };
+        startBtn.Pressed += () =>
         {
-            var startBtn = MkB(Loc.Tr("devmenu.start_engine"), 200, 40, 14);
-            startBtn.Pressed += () =>
+            if (_res.Money < cost) { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", cost), new Color(0.9f, 0.3f, 0.3f)); return; }
+            var team = _teamMgr.Teams.Find(t => t.Task == TeamTask.None && t.GetTotalSkillLevel(SkillType.Program) >= 3);
+            if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.need_team"), new Color(0.9f, 0.5f, 0.2f)); return; }
+            _res.SpendMoney(cost, "devmenu");
+            float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
+            float extraDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
+            var eng = new GameEngine
             {
-                if (_res.Money < cost) { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", cost), new Color(0.9f, 0.3f, 0.3f)); return; }
-                var team = _teamMgr.Teams.Find(t => t.Task == TeamTask.None && t.GetTotalSkillLevel(SkillType.Program) >= 3);
-                if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.need_team"), new Color(0.9f, 0.5f, 0.2f)); return; }
-                _res.SpendMoney(cost, "devmenu");
-                float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-                float extraDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-                var eng = new GameEngine
-                {
-                    Name = _newEngineName, Generation = 0, TechDebt = extraDebt,
-                    AppliedTechs = new List<string>(_selectedTechs),
-                    Position = _newEnginePos,
-                    IsDeveloping = true, DevMonthsRemaining = (int)(months + extraMonths), DevTeam = team,
-                    DevPhaseName = Loc.Tr("devmenu.dev_phase")
-                };
-                eng.UpdateCapabilities();
-                eng.DerivePerks();
-                team.Task = TeamTask.DevelopEngine;
-                team.CurrentProject = null;
-                _gm.Engines.Add(eng);
-                if (eng.TechDebt > 0) Services.AchievementManager?.TrackDebtIncurred();
-                _enginePage = EnginePage.Overview;
-                _gm.ShowPopup(Loc.Tr("devmenu.engine_start"), Loc.TrF("devmenu.engine_start_msg", eng.Name, 0f), new Color(0.3f, 0.8f, 1f));
-                RenderEngineBiz();
+                Name = _newEngineName, Generation = 0, TechDebt = extraDebt,
+                AppliedTechs = new List<string>(_selectedTechs),
+                Position = _newEnginePos,
+                IsDeveloping = true, DevMonthsRemaining = (int)(months + extraMonths), DevTeam = team,
+                DevPhaseName = Loc.Tr("devmenu.dev_phase")
             };
-            _content.AddChild(startBtn);
-        }
+            eng.UpdateCapabilities();
+            eng.DerivePerks();
+            team.Task = TeamTask.DevelopEngine;
+            team.CurrentProject = null;
+            _gm.Engines.Add(eng);
+            if (eng.TechDebt > 0) Services.AchievementManager?.TrackDebtIncurred();
+            _enginePage = EnginePage.Overview;
+            _gm.ShowPopup(Loc.Tr("devmenu.engine_start"), Loc.TrF("devmenu.engine_start_msg", eng.Name, 0f), new Color(0.3f, 0.8f, 1f));
+            RenderEngineBiz();
+        };
+        actions.AddChild(startBtn);
 
         var back = MkB(Loc.Tr("devmenu.back_list"), 150, 30, 12);
         back.Pressed += () => { _enginePage = EnginePage.Overview; RenderEngineBiz(); };
-        _content.AddChild(back);
+        actions.AddChild(back);
     }
 
     private void RenderUpgradeEngine()
@@ -622,8 +628,8 @@ public class DevMenu
             foreach (var tech in avail.Take(10))
             {
                 float addTime = tech.RequiredManMonths * 0.6f;
-                var row = new HBoxContainer();
-                row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, tech.RequiredManMonths * 0.3f), 12, new Color(0.6f, 0.7f, 0.8f)));
+                var row = WorkspaceUi.Actions();
+                row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, tech.RequiredManMonths * 0.3f), 12));
                 var addBtn = MkB(Loc.Tr("devmenu.add"), 50, 24, 10);
                 var tt = tech; addBtn.Pressed += () => { _selectedTechs.Add(tt.Id); RenderEngineBiz(); };
                 row.AddChild(addBtn); _content.AddChild(row);
@@ -634,7 +640,7 @@ public class DevMenu
         {
             float totalMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.6f);
             float totalDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.3f);
-            _content.AddChild(MkL(Loc.TrF("devmenu.sel_integrate", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, new Color(0.15f, 0.45f, 0.15f)));
+            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.sel_integrate", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
             _content.AddChild(MkL(Loc.TrF("devmenu.est_integrate", totalMonths, totalDebt), 13, new Color(1f, 0.7f, 0.3f)));
             var goBtn = MkB(Loc.Tr("devmenu.start_upgrade"), 140, 36, 13);
             goBtn.Pressed += () =>

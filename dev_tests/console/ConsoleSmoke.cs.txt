@@ -1,0 +1,50 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int n)
+    {
+        while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+    private void Press(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>()
+        .Last(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text).EmitSignal(BaseButton.SignalName.Pressed);
+    public override async void _Ready()
+    {
+        try
+        {
+            if (!System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-")) throw new Exception("Not an isolated profile");
+            await Frames(8);
+            GD.PushError("console fixture error");
+            GD.PushWarning("console fixture warning");
+            ModConsole.Toggle();
+            var terminal = GetNode<Window>("/root/ConsoleRuntime/Terminal");
+            var input = (LineEdit)terminal.FindChild("Command", true, false);
+            input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge on");
+            input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge off");
+            input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge on");
+            ModConsole.Toggle();
+            GD.Print("CONSOLE READY " + System.Environment.ProcessId);
+            while (!FileAccess.FileExists("res://start.fixture")) await Frames(1);
+            Press(GetTree().CurrentScene, Loc.Tr("menu.new_game"));
+            await Frames(6);
+            var game = (GameManager)GetTree().CurrentScene;
+            Press(game, "▶ " + Loc.Tr("founder.start"));
+            game.Paused = true;
+            await Frames(4);
+            ModConsole.RegisterCommand("Version", "Override for this scene", "Version", _ => ModConsole.Print("fixture version"));
+            var finished = new GameProject { Name = "Completed fixture game", Phase = DevPhase.Released };
+            finished.MarkReleased();
+            Services.GameDevManager.Projects.Add(finished);
+            Services.GameDevManager.Projects.Add(new GameProject { Name = "Active fixture game", Phase = DevPhase.Planning });
+            ModConsole.RegisterCommand("fixture_echo", "Echo arguments", "fixture_echo ...", args => ModConsole.Print(string.Join("|", args.Skip(1))));
+            ModConsole.RegisterCommand("fixture_menu", "Return to menu", "fixture_menu", _ => GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/menu.tscn"));
+            GD.Print("CONSOLE STUDIO");
+            while (!FileAccess.FileExists("res://stop.fixture")) await Frames(1);
+            GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PushError(ex.ToString()); GetTree().Quit(1); }
+    }
+}

@@ -120,7 +120,14 @@ public partial class UiLifecycleSmoke : Node
                     Click(desk.GetNode<Button>("StudioTasks")); await Frames(7);
                     var window = game.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
                     Click(Button(window, "TutorialReference")); await Frames(6);
-                    Check(ContainsText(window, Loc.Tr("tut.staff.body")), "Skipped guide is still readable from Tasks");
+                    var guideScroll = window.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First(sc => sc.IsAncestorOf(Button(window, "GuideTopic_staff")));
+                    guideScroll.EnsureControlVisible(Button(window, "GuideTopic_staff")); await Frames(4);
+                    Check(!ContainsText(window, Loc.Tr("tut.staff.body")), "The full guide should open as a compact topic list");
+                    Click(Button(window, "GuideTopic_staff")); await Frames(3);
+                    Check(ContainsText(window, Loc.Tr("tut.staff.body")), "The recruitment topic did not expand");
+                    Click(Button(window, "GuideTopic_staff")); await Frames(3);
+                    Check(!ContainsText(window, Loc.Tr("tut.staff.body")), "The recruitment topic did not collapse");
+                    guideScroll.EnsureControlVisible(Button(window, "RestartTutorial")); await Frames(4);
                     Click(Button(window, "RestartTutorial"));
                 }
                 else Click(Button(offer, "StartTutorial"));

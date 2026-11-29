@@ -80,7 +80,7 @@ public partial class GameManager
         List<GameDevManager.PublishingLabel> Labels, List<string> AcquiredIPs);
     private sealed record StudioFinance(StudioLedger Ledger, StockMarket Stock, Publishing Publishing,
         long GameRevenue, List<SalesEntry> Sales, List<ProfitEntry> Profits, float PlayerTrust,
-        int ConsecutiveDelays, int BrokenPromises, List<float> TrustHistory, ResourceManager.CashEntry[] Cashbook = null);
+        int ConsecutiveDelays, int BrokenPromises, List<float> TrustHistory, ResourceManager.CashEntry[] Cashbook = null, bool CountsDeliveredContent = false);
 
     private string SaveStudioFinance()
     {
@@ -97,13 +97,14 @@ public partial class GameManager
         return JsonSerializer.Serialize(new StudioFinance(ledger, stock, publishing, dev.TotalRevenue,
             dev.MonthlyRevenueLog.Select(x => new SalesEntry(x.month, x.gameName, x.revenue)).ToList(),
             dev.MonthlyProfitLog.Select(x => new ProfitEntry(x.month, x.revenue, x.expense)).ToList(),
-            dev.PlayerTrust, dev.ConsecutiveDelays, dev.BrokenPromises, dev.TrustHistory, _res.Cashbook.ToArray()));
+            dev.PlayerTrust, dev.ConsecutiveDelays, dev.BrokenPromises, dev.TrustHistory, _res.Cashbook.ToArray(), CountsDeliveredContent: true));
     }
 
     private void RestoreStudioFinance(JsonElement root)
     {
         var dev = _devMgr;
         var saved = root.TryGetProperty("studioFinance", out var block) ? block.Deserialize<StudioFinance>() : null;
+        dev.RestoreLegacyProjectLinks(migrateCounts: saved?.CountsDeliveredContent != true);
         // A legacy slot has only cumulative net game receipts, not an itemized cash book.
         var ledger = saved?.Ledger;
         _res.RestoreCashbook(saved?.Cashbook);

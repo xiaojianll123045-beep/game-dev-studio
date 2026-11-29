@@ -542,6 +542,7 @@
   "dev.assign_title": "Assign Team",
   "dev.pending_proj": "Pending: {0} {1}×{2} - {3}",
   "dev.team_row": "Team[{0}] ({1}mbrs) ",
+  "devmenu.all_selected": "All researched technologies are selected.",
   "devmenu.no_tech": "No techs to integrate. Research first.",
   "devmenu.add": "+Integrate",
   "devmenu.selected": "Selected: {0}",

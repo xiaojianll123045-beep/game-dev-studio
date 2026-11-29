@@ -89,11 +89,12 @@ internal sealed partial class ExchangeModel
     }
 
     private static int BaseBorrowRate(int id) => 600 + 50 * (CodeHash(id) % 13);
+    private const int MaxBorrowPool = 2_000_000_000;
     internal static int BorrowPool(int id)
     {
         if (!GameplayInterceptors.Listening("exchange.borrow_pool")) return BaseBorrowPool(id);
         return (int)GameplayInterceptors.Number("exchange.borrow_pool", new() { ["id"] = id },
-            () => BaseBorrowPool(id), 0, 2000000000);
+            () => BaseBorrowPool(id), 0, MaxBorrowPool);
     }
 
     private static int BaseBorrowPool(int id) => (100 + CodeHash(id) % 301) * Lot;

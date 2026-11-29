@@ -321,18 +321,12 @@ public partial class EmployeeManager : Node
 
     private void RemoveFromCompany(Employee emp, bool playerDismissal)
     {
-        if (emp == null || !Employees.Contains(emp)) return;
+        if (emp == null || (!playerDismissal && !emp.CanLeaveVoluntarily) || !Employees.Contains(emp)) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeEmployeeLeave);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeLeave)) return;
         emp.TeamName = null;
         emp.IsCaptain = false;
-        // 从所有团队中移除
-        var teamMgr = GetNode<TeamManager>("../TeamManager");
-        foreach (var team in teamMgr.Teams)
-        {
-            team.Members.Remove(emp);
-            if (team.Captain == emp) { team.Captain = team.Members.FirstOrDefault(); }
-        }
+        GetNode<TeamManager>("../TeamManager").RemoveFromAllTeams(emp);
         if (playerDismissal && emp.Id != 1)
             GetParent<GameManager>().Endings?.NoteLayoff(Employees.Sum(employee => employee.Salary));
         if (!Employees.Remove(emp)) return;
@@ -340,6 +334,7 @@ public partial class EmployeeManager : Node
         if (playerDismissal && emp.Id == 1) Services.AchievementManager?.TrackFiredCEO();
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
         ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeLeave);
+        _rooms.ScheduleRosterRefresh();
         _gm.CheckEmptyOfficeEnding();
     }
 
@@ -415,6 +410,7 @@ public partial class EmployeeManager : Node
         GetNode<TeamManager>("../TeamManager").RemoveFromAllTeams(emp);
         _res.TotalEmployees = Employees.Count;
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
+        _rooms.ScheduleRosterRefresh();
         _gm.CheckEmptyOfficeEnding();
     }
 

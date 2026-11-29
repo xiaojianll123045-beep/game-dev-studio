@@ -169,7 +169,7 @@ internal sealed class SoftwareState
                 r.Period = new SoftwarePeriod { Receipts = r.Pending };
             }
             Require(names.Add(r.Plan.Name) && r.Plan.LaunchDay > 0 && r.Rating is >= 0 and <= 100 && r.Bugs is >= 0 and <= 100 &&
-                r.Audience is > 0 and <= 4_000_000_000 && r.Demand is >= 0 and <= 100000 && r.Users >= 0 && r.Users <= r.Audience &&
+                r.Audience is >= 0 and <= SoftwareMarket.MaxAudience && r.Demand is >= 0 and <= 100000 && r.Users >= 0 && r.Users <= r.Audience &&
                 r.Orders >= 0 && r.Orders <= r.Audience && r.Refunds >= 0 && r.Refunds <= r.Orders &&
                 r.Active >= 0 && r.Active <= r.Users + 1 && r.Reviews >= 0 && r.Reviews <= r.Users && r.Positive >= 0 && r.Positive <= r.Reviews &&
                 new[]{r.TrafficCarry,r.RefundCarry,r.ReviewCarry,r.PositiveCarry,r.AdCarry,r.PurchaseCarry,r.LossCarry,r.PlatformCarry,r.PublisherCarry,r.ServiceCarry}.All(x => x is >= 0 and < 1) &&

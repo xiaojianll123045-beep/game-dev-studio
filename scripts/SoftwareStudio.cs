@@ -139,19 +139,27 @@ public partial class GameManager
     private bool SoftwareSubmit(SoftwareProject project)
     {
         if (SoftwareSubmitBlock(project).Length > 0) return false;
-        project.LaunchDay = BusinessDay;
-        var release = SoftwarePublish(project);
+        var release = SoftwarePublish(project, BusinessDay);
+        if (release == null) return false;
         SoftwareTrade(release, new SoftwareMarket.MarketDay(BusinessDay, _software.Library));
         return true;
     }
 
-    private SoftwareRelease SoftwarePublish(SoftwareProject project)
+    private bool _publishingSoftware;
+    private SoftwareRelease SoftwarePublish(SoftwareProject project, int launchDay)
     {
-        var release = SoftwareMarket.Forecast(project, SoftwareYear, _fanMgr.TotalFans);
-        _software.Library.Add(release);
-        if (_software.Current == project) _software.Current = null;
-        else _side.Shelf.Remove(project);
-        return release;
+        // Forecast invokes synchronous mod hooks. Keep the pending title reserved until its terms are final.
+        if (_publishingSoftware) return null;
+        _publishingSoftware = true;
+        try
+        {
+            var release = SoftwareMarket.Forecast(project.LaunchPreview(launchDay), SoftwareYear, _fanMgr.TotalFans);
+            if (_software.Current == project) _software.Current = null;
+            else if (!_side.Shelf.Remove(project)) return null;
+            _software.Library.Add(release);
+            return release;
+        }
+        finally { _publishingSoftware = false; }
     }
 
     private void SoftwareTrade(SoftwareRelease r, SoftwareMarket.MarketDay market)
@@ -221,7 +229,7 @@ public partial class GameManager
         {
             if (p.LaunchDay == 0) SoftwareDevelop(p);
             // Honor automatic launch dates already scheduled in older saves.
-            else if (p.LaunchDay <= today) SoftwarePublish(p);
+            else if (p.LaunchDay <= today) SoftwarePublish(p, p.LaunchDay);
         }
         var market = new SoftwareMarket.MarketDay(today, _software.Library);
         foreach (var r in _software.Library)

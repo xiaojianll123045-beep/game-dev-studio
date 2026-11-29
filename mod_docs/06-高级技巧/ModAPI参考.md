@@ -1,8 +1,8 @@
 # ModAPI 参考
 
 > **重要：此 API 仅适用于 C# 模组 / 程序集模组。**  
-> GDScript 模组必须通过 `bridge.xxx()` 访问（参见《ModBridge_API_参考.md》）。  
-> GDScript 模组的唯一有效入口点是 `OnLoad(gm, bridge)`，不能使用 `_ready()`。
+> GDScript 常用接口见 [ModBridge 参考](../ModBridge_API_参考.md)。
+> GDScript 的 `OnLoad(gm, bridge)` 由加载器在节点挂树后调用。C# 程序集使用实例入口 `IModEntry.OnLoad(GameManager gm)`。
 
 ---
 
@@ -110,7 +110,7 @@ int   ModAPI.GetMonthInYear();
 int   ModAPI.GetTotalMonths();
 bool  ModAPI.IsPaused();
 void  ModAPI.SetPaused(bool v);
-void  ModAPI.SetSpeed(int speed); // 1-8
+void  ModAPI.SetSpeed(int s); // 1-8
 ```
 
 ---
@@ -338,7 +338,7 @@ void ModAPI.Log(string msg);  // 输出 [Mod] 前缀的日志
 | 主机生命周期 | `BeforeConsoleLifecycle`, `AfterConsoleLifecycle` |
 | 教程 | `BeforeTutorialTick`, `AfterTutorialTick` |
 | 月销售 | `BeforeMonthlySales`, `AfterMonthlySales` |
-| 月支出 | `BeforeMonthlyExpSettle`, `AfterMonthlyExpSettle` |
+| 月度经验结算 | `BeforeMonthlyExpSettle`, `AfterMonthlyExpSettle` |
 | 年度奖项 | `BeforeAnnualAwards`, `AfterAnnualAwards` |
 | 员工满意度 | `BeforeEmployeeSatisfaction`, `AfterEmployeeSatisfaction` |
 
@@ -360,7 +360,7 @@ void ModAPI.RegisterCancelHookEx(GameHook hook, Func<HookContext, bool> handler)
 
 ### HookContext
 
-`ModAPI.HookContext` 用于在钩子之间传递数据。
+每次带参数字典的 `FireHooks` 或 `IsCancelled` 调用会创建自己的 `HookContext`。只有该重载会派发对应的 `Ex` 回调。具体键由调用点提供，例如 `BeforeMonthEnd` 的动作回调收到 `month`。
 
 ```csharp
 public class HookContext
@@ -485,7 +485,7 @@ void ModAPI.TriggerModEvent(string eventId);
 ### 示例 1：在游戏加载时修改资金
 
 ```csharp
-public static void OnLoad(GameManager gm, ModBridge bridge)
+public void OnLoad(GameManager gm)
 {
     ModAPI.RegisterActionHook(ModAPI.GameHook.OnGameLoad, () =>
     {
@@ -495,40 +495,25 @@ public static void OnLoad(GameManager gm, ModBridge bridge)
 }
 ```
 
-### 示例 2：拦截游戏发布并修改评分
+### 示例 2：按条件阻止发布
+
+`GameDevManager.ReleaseGame` 检查无上下文的 `BeforeGameRelease` 取消回调。下例放在程序集入口的 `OnLoad` 中。
 
 ```csharp
-ModAPI.RegisterCancelHookEx(ModAPI.GameHook.BeforeGameRelease, ctx =>
-{
-    var project = ctx.Get<GameProject>("project");
-    if (project != null && project.Name.Contains("测试"))
-    {
-        ModAPI.SetProjectScore(project, "stability", 95);
-        ModAPI.SetProjectScore(project, "gameplay", 90);
-    }
-    return false; // 不取消事件
-});
+ModAPI.RegisterCancelHook(ModAPI.GameHook.BeforeGameRelease, () => ModAPI.GetMoney() < 0);
 ```
 
-### 示例 3：月度回调 + 存档持久化
+### 示例 3：月度回调与存档
 
 ```csharp
-private static string _myData;
+private int _months;
 
-public static void OnLoad(GameManager gm, ModBridge bridge)
+public void OnLoad(GameManager gm)
 {
-    ModAPI.RegisterMonthlyCallback(() =>
-    {
-        float money = ModAPI.GetMoney();
-        ModAPI.Log($"当前资金: {money}");
-    });
-
+    ModAPI.RegisterMonthlyCallback(() => _months++);
     ModAPI.RegisterSaveHandler("my_mod",
-        serializer: () => Json.Serialize(new { lastMoney = ModAPI.GetMoney() }),
-        deserializer: (json) => {
-            var data = Json.Deserialize<Dictionary<string, object>>(json);
-            _myData = data?.GetValueOrDefault("lastMoney")?.ToString();
-        });
+        () => System.Text.Json.JsonSerializer.Serialize(_months),
+        json => _months = System.Text.Json.JsonSerializer.Deserialize<int>(json));
 }
 ```
 
@@ -545,22 +530,12 @@ if (ModAPI.IsFeatureEnabled(ModAPI.Features.CompetitorSystem))
 }
 ```
 
-### 示例 5：HookContext 传递数据
+### 示例 5：从上下文读取当前月份
 
 ```csharp
-ModAPI.RegisterActionHookEx(ModAPI.GameHook.BeforeFanEvent, ctx =>
+ModAPI.RegisterActionHookEx(ModAPI.GameHook.BeforeMonthEnd, ctx =>
 {
-    ctx.Set("modifier", 1.5f);
-    ModAPI.Log("粉丝事件收益倍率已设置为 1.5x");
-});
-
-ModAPI.RegisterActionHookEx(ModAPI.GameHook.AfterFanEvent, ctx =>
-{
-    float modifier = ctx.Get<float>("modifier", 1.0f);
-    int gained = ctx.Get<int>("fansGained", 0);
-    int bonus = (int)(gained * (modifier - 1));
-    ModAPI.AddCasualFans(bonus);
-    ModAPI.Log($"额外获得 {bonus} 名粉丝");
+    ModAPI.Log($"月份：{ctx.Get<int>("month")}");
 });
 ```
 

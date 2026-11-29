@@ -18,7 +18,7 @@ public partial class StudioMenuHome : Control
 	private float _headerRule, _footerRule;
 	private Button _lastAction;
 
-	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad }
+	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad, Console }
 
 	internal void Build(Action newGame, Action resume, Action load, Action settings, Action mods,
 		Action dlc, Action records, Action endings, Action about, Action quit, Action minigames)
@@ -55,6 +55,7 @@ public partial class StudioMenuHome : Control
 		if (minigames != null) _tools.Add(ActionButton(Loc.Tr("menu.minigames"), Glyph.Gamepad, minigames, utility: true));
 		_tools.Add(ActionButton(RecordAlbumMenu.MenuTitle, Glyph.Records, records, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("ending.album"), Glyph.Endings, endings, utility: true));
+		_tools.Add(ActionButton(Loc.Tr("modui.console.menu"), Glyph.Console, ModConsole.Toggle, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.about"), Glyph.About, about, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.exit"), Glyph.Exit, quit, utility: true));
 		Resized += Arrange;
@@ -260,6 +261,7 @@ public partial class StudioMenuHome : Control
                     break;
 				case Glyph.About: Ring(10,10,8); Stroke(new(10,9),new(10,15)); DrawCircle(new(10,6),1,color); break;
 				case Glyph.Exit: Stroke(new(9,3),new(3,3),new(3,17),new(9,17)); Stroke(new(8,10),new(18,10),new(14,6)); Stroke(new(18,10),new(14,14)); break;
+				case Glyph.Console: Stroke(new(2,3),new(18,3),new(18,17),new(2,17),new(2,3)); Stroke(new(5,7),new(8,10),new(5,13)); Stroke(new(10,13),new(15,13)); break;
 				case Glyph.Gamepad: Stroke(new(3,6),new(17,6),new(19,15),new(16,16),new(13,13),new(7,13),new(4,16),new(1,15),new(3,6)); Stroke(new(4,9),new(8,9)); DrawCircle(new(14,9),1,color); break;
 			}
 		}

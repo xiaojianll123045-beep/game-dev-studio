@@ -9,7 +9,8 @@ public partial class Employee
 {
     public string Name { get; set; }
     public int Id { get; set; }
-    internal bool CanBePoached => Id != 1; // ID 1 is reserved for the studio founder.
+    internal bool IsFounder => Id == 1; // Reserved even after an explicit dismissal.
+    internal bool CanLeaveVoluntarily => !IsFounder;
     // Original draw rank. Zero denotes an employee without a recorded draw rank.
     public int TalentRank { get; internal init; }
     public static string TalentRankCode(int rank) => rank switch

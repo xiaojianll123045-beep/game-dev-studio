@@ -151,6 +151,24 @@ public partial class EmployeeCharacter : Node3D
         AddChild(area);
     }
 
+    internal void ShowNameplate(string name, Font font)
+    {
+        var plate = GetNodeOrNull<Label3D>("EmployeeNameplate");
+        if (plate == null)
+        {
+            plate = new Label3D
+            {
+                Name = "EmployeeNameplate", Position = new Vector3(0, .78f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true,
+                NoDepthTest = true, RenderPriority = 3, OutlineRenderPriority = 2,
+                Font = font, FontSize = 30, PixelSize = .0008f, OutlineSize = 6,
+                Modulate = Employee.IsFounder ? new Color("ffe6a1") : Colors.White, OutlineModulate = new Color("25353d")
+            };
+            AddChild(plate);
+        }
+        plate.Text = name;
+    }
+
     private Vector3 V3(float x, float y, float z) => new(x, y, z);
 
     public override void _Process(double delta)

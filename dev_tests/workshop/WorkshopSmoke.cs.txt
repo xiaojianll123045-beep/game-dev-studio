@@ -6,7 +6,7 @@ using System.Reflection;
 using Godot;
 using Steamworks;
 
-internal static class SteamUGC
+internal static partial class SteamUGC
 {
     public const EItemState Ready = EItemState.k_EItemStateSubscribed | EItemState.k_EItemStateInstalled;
     public static bool Online { get => SteamManager.Initialized; set => SteamManager.Initialized = value; }
@@ -92,6 +92,7 @@ public partial class WorkshopSmoke : Node
         typeof(MenuManager).GetField("_ui", flags).SetValue(menu, ui);
         typeof(MenuManager).GetMethod("ShowModList", flags).Invoke(menu, null);
         var panel = ui.GetChild<Panel>(0);
+        WorkshopUploadCases.Run(panel, Check);
         void Poll() => WorkshopSubscriptions.Tick(5);
         SteamUGC.Online = true; WorkshopSubscriptions.OnSteamInitialized();
         Check(ModManager.LoadedMods.Count == 3 && Item(103).Name.Contains("Balance Tweaker"), "menu discovers ready roots, skips duplicates, non-ready items and invalid manifests");

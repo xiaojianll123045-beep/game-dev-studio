@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency, [switch] $Display)
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency, [switch] $Display, [switch] $Console)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -11,7 +11,7 @@ foreach ($name in 'scripts','scenes','assets','minigames','achievement_icons','e
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
 }
 # This autoload drives the real main scene and survives its menu -> game transition.
-$driver = if ($Feedback) { 'FeedbackSmoke.cs.txt' } elseif ($Solvency) { 'StudioSolvencySmoke.cs.txt' } elseif ($Office) { '../office/OfficeSmoke.cs.txt' } elseif ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
+$driver = if ($Console) { '../console/ConsoleSmoke.cs.txt' } elseif ($Feedback) { 'FeedbackSmoke.cs.txt' } elseif ($Solvency) { 'StudioSolvencySmoke.cs.txt' } elseif ($Office) { '../office/OfficeSmoke.cs.txt' } elseif ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot $driver) -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
 $config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
 if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
@@ -39,6 +39,10 @@ function Run-Godot([string] $name, [string] $options) {
     }
 }
 Run-Godot 'import' '--import'
+if ($Console) {
+    & (Join-Path $PSScriptRoot '../console/TestClient.ps1') -Engine $engine -Project $scratch -Client (Join-Path $root 'mod_docs/game-console.ps1')
+    return
+}
 if ($VisualOutput) {
     $output = (New-Item -ItemType Directory -Force -Path $VisualOutput).FullName
     [IO.File]::WriteAllText((Join-Path $scratch 'visual-output.txt'), $output)

@@ -61,11 +61,29 @@ public partial class ExchangeUiSmoke : Node
             Press(Panel.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text.EndsWith("· Cancel"))); await Frames();
             Check(State()["orders"].AsArray().Count==0&&gm.ResMgr.Money>cash,"cancel restored order");
             await Tab(2); Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains("Effective D")),"news");
-            await Tab(3); await Click("Deposit margin cash"); await Click("Buy at market on margin"); await Click("Sell short");
+            await Tab(3);
+            // No TextChanged notification yet. Commit exactly what is on the ticket.
+            cash=gm.ResMgr.Money; Inputs[0].Text="12345"; await Click("Deposit margin cash");
+            Check(State()["marginCash"].GetValue<long>() == 12345 && gm.ResMgr.Money == cash-12345, $"visible margin deposit: subaccount {State()["marginCash"]}, studio debit {cash-gm.ResMgr.Money}");
+            await Click("Buy at market on margin"); await Click("Sell short");
             Check(Ticket("ExchangeRiskReceipt").Contains("Short sale") && Ticket("ExchangeRiskReceipt").Contains("fee"),"stock loan receipt");
             Check(State()["principal"].GetValue<long>()>0&&State()["shorts"]["0"]["shares"].GetValue<int>()==100,"credit and short");
-            await Tab(4); await Click("Submit stake transaction"); Days(3); await Frames(); await Click("Confirm closing");
-            Check(State()["stakes"]["0"]["percent"].GetValue<int>()==51,"closing"); var roster=gm.GetNode<EmployeeManager>("EmployeeManager").Employees; int employees=roster.Count;
+            Check((bool)Invoke("SaveGame",file),"save while stock is available to borrow");
+            var hooks=GameplayInterceptors.Active;
+            var noSupply=Callable.From<string,Godot.Collections.Dictionary,Variant,Variant>((point,args,value)=>0);
+            long token=hooks.Register("exchange.borrow_pool","after",noSupply);
+            try {
+                var beforeLoan=State()["shorts"].DeepClone(); cash=gm.ResMgr.Money;
+                Check(token>0 && (bool)Invoke("LoadGame",file),"load outstanding loan after available supply falls to zero");
+                Check(JsonNode.DeepEquals(beforeLoan,State()["shorts"]) && gm.ResMgr.Money==cash,"existing collateral and studio balance survive load");
+                Invoke("ShowExchangeDesk"); await Frames(); await Tab(3);
+                Check(Panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains(": 0 available")),"no negative borrow availability");
+                await Click("Sell short"); Check(JsonNode.DeepEquals(beforeLoan,State()["shorts"]) && gm.ResMgr.Money==cash,"cannot borrow additional shares");
+                await Click("Buy to cover"); Check(State()["shorts"]["0"]==null,"can return an outstanding loan even when supply is zero");
+            } finally { hooks.Remove(token); }
+            await Tab(4); Inputs[0].Text="53"; await Click("Submit stake transaction");
+            Check(State()["offer"]["to"].GetValue<int>()==53, "locked visible ownership target"); Days(3); await Frames(); await Click("Confirm closing");
+            Check(State()["stakes"]["0"]["percent"].GetValue<int>()==53,"closing"); var roster=gm.GetNode<EmployeeManager>("EmployeeManager").Employees; int employees=roster.Count;
             await Click("Transfer team of 2 and assume payroll"); Check(employees+2==gm.ResMgr.TotalEmployees,"team integration");
             Check((bool)Invoke("SaveGame",file)&&(bool)Invoke("LoadGame",file),"resave positions and team");
             Check(State()["stakes"]["0"]["integrated"].GetValue<bool>()&&gm.GetNode<EmployeeManager>("EmployeeManager").Employees.Count==employees+2,"integrated team reload");

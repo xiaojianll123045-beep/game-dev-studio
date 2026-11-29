@@ -12,7 +12,7 @@ public partial class Team
     public TeamTask Task { get; set; } = TeamTask.None;
 
     // 默契度
-    public Dictionary<int, float> Chemistry { get; set; } = new(); // employeeId -> monthsTogether
+    public Dictionary<int, float> Chemistry { get; set; } = new(); // roster-ordered employee ID pair -> months together
     public const float MaxChemistry = 12f;  // 12个月满默契
 
     // 任务目标
@@ -54,12 +54,13 @@ public partial class Team
         if (Members.Count < 2) return 0;
         float minChem = float.MaxValue;
         int friendPairs = 0;
-        foreach (var a in Members)
+        for (int i = 0; i < Members.Count; i++)
         {
-            foreach (var b in Members)
+            var a = Members[i];
+            for (int j = i + 1; j < Members.Count; j++)
             {
-                if (a.Id >= b.Id) continue;
-                int key = a.Id * 10000 + b.Id;
+                var b = Members[j];
+                int key = ChemistryKey(a, b);
                 if (!Chemistry.TryGetValue(key, out float chem)) chem = 0;
                 if (chem < minChem) minChem = chem;
                 // 战场兄弟：互相是好友的组合额外+5%默契
@@ -72,19 +73,20 @@ public partial class Team
         return baseBonus + friendBonus;
     }
 
+    // Existing saves store these keys in roster order, including when a veteran joins a newer hire.
+    private static int ChemistryKey(Employee first, Employee second) => first.Id * 10000 + second.Id;
+
     /// <summary>
     /// 每月更新默契
     /// </summary>
     public void UpdateChemistry()
     {
         if (Members.Count < 2) return;
-        var keys = new List<int>();
         for (int i = 0; i < Members.Count; i++)
         {
             for (int j = i + 1; j < Members.Count; j++)
             {
-                int key = Members[i].Id * 10000 + Members[j].Id;
-                keys.Add(key);
+                int key = ChemistryKey(Members[i], Members[j]);
                 if (!Chemistry.ContainsKey(key)) Chemistry[key] = 0;
                 Chemistry[key] = Mathf.Min(MaxChemistry, Chemistry[key] + 1);
             }

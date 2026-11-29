@@ -85,6 +85,29 @@ public partial class UiLifecycleSmoke : Node
             $"Missing or incorrectly oriented 3D model for {p}");
     }
 
+    private void CheckCutaway(Camera3D camera, bool building)
+    {
+        var house = game.BuildingNode.GetChildren().OfType<StudioRoom>().Single(h => !h.IsQueuedForDeletion());
+        var shell = house.GetNode<Node3D>("Shell");
+        var eye = house.ToLocal(camera.GetCameraTransform().Origin);
+        int walls = 0;
+        foreach (var (name, normal, limit) in new[] { ("Left", Vector3.Left, house.Info.Size.X / 2),
+            ("Right", Vector3.Right, house.Info.Size.X / 2), ("Back", Vector3.Forward, house.Info.Size.Z / 2),
+            ("Front", Vector3.Back, house.Info.Size.Z / 2) })
+        {
+            var mesh = shell.GetNodeOrNull<MultiMeshInstance3D>(name);
+            if (mesh == null) continue; // the garage has an open front
+            walls++;
+            Check(mesh.IsVisibleInTree(), $"{name} wall disappeared");
+            var material = mesh.MaterialOverride as StandardMaterial3D;
+            float distance = normal.Dot(eye) - limit;
+            if (building || distance > .11f)
+                Check(material?.Transparency == BaseMaterial3D.TransparencyEnum.Alpha && material.AlbedoColor.A is > 0 and < .5f, $"{name} should be translucent");
+            else if (distance < -.11f) Check(material == null, $"{name} did not restore its opaque material");
+        }
+        Check(walls >= 3 && shell.GetNode<MultiMeshInstance3D>("Foundation").MaterialOverride == null, "Floor or wall batches invalid");
+    }
+
     private (Vector2I cell, Vector2 point) TargetCell(Camera3D camera, Control floor, bool reverse = false)
     {
         var house = game.BuildingNode.GetChildren().OfType<StudioRoom>().Single(h => !h.IsQueuedForDeletion());
@@ -123,6 +146,7 @@ public partial class UiLifecycleSmoke : Node
         var editor = view.GetCamera3D();
         Check(layer.Visible && floor.IsVisibleInTree() && !game.UiLayer.Visible && game.Paused && editor == original && editor.Projection == Camera3D.ProjectionType.Perspective && editor.GlobalTransform.IsEqualApprox(pose),
             "Build mode should inherit the office perspective, hide the HUD and pause the clock");
+        CheckCutaway(editor, true);
         int ListedItems() => layer.FindChildren("Item_*", "Button", true, false).Count;
         Check(ListedItems() == OfficeFurniture.Items.Count, "All should show every functional and decorative item");
         var all = ByText(layer, language == 0 ? "全部" : "All");
@@ -220,6 +244,7 @@ public partial class UiLifecycleSmoke : Node
             "Exiting did not restore the HUD and prior clock state");
         Check(view.GetCamera3D() == original && original.GlobalTransform.IsEqualApprox(pose) && original.GetCameraProjection() == projection,
             "Exiting did not restore the original camera, pose and projection");
+        CheckCutaway(original, false);
         Check(startPaused ? game.MonthProgress == onEntry : game.MonthProgress > onEntry, "Restored clock state did not take effect");
         foreach (var extra in extras) Check(room.SellFurniture(extra), $"Could not clear {extra}");
         return cell;
@@ -383,6 +408,8 @@ public partial class UiLifecycleSmoke : Node
                 Check(Loc.CurrentLang == language, "Game loaded the wrong locale");
                 room = game.GetNode<RoomManager>("RoomManager");
                 Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+                string playerName = language == 0 ? "小坚" : "Alex";
+                Named<LineEdit>(game, "FounderNameInput").Text = playerName;
                 var start = ByText(game, "▶ " + Loc.Tr("founder.start"));
                 for (Node p = start.GetParent(); p != null; p = p.GetParent())
                     if (p is ScrollContainer scroll) scroll.EnsureControlVisible(start);
@@ -390,6 +417,22 @@ public partial class UiLifecycleSmoke : Node
                 Check(room.CurrentTier == HouseTier.Garage && room.FurnitureCount == 0, "New studio should have an empty garage plot");
                 // A non-default player zoom catches restoring a default camera instead of its entry pose.
                 var camera = GetViewport().GetCamera3D();
+                void CheckNameplate()
+                {
+                    var plate = game.BuildingNode.FindChildren("EmployeeNameplate", "Label3D", true, false).OfType<Label3D>().Single(p => p.GetParent<EmployeeCharacter>().Employee.IsFounder);
+                    Check(plate.Text == playerName && plate.IsVisibleInTree() && plate.GetParent<EmployeeCharacter>().Employee.IsFounder &&
+                        plate.Billboard == BaseMaterial3D.BillboardModeEnum.Enabled, "Missing the chosen player name above the founder");
+                }
+                CheckNameplate();
+                var staff = Services.EmployeeManager;
+                var recruit = staff.GenerateRecruit();
+                Check(staff.HireEmployee(recruit), "Could not hire the nameplate fixture employee");
+                await Frames();
+                var hiredPlate = game.BuildingNode.FindChildren("EmployeeNameplate", "Label3D", true, false).OfType<Label3D>()
+                    .Single(p => p.GetParent<EmployeeCharacter>().Employee == recruit);
+                Check(hiredPlate.Text == Loc.DisplayName(recruit.Name) && hiredPlate.IsVisibleInTree(), "Hired employee name missing");
+                staff.FireEmployee(recruit); await Frames();
+                Check(!IsInstanceValid(hiredPlate), "Departing employee left a floating name");
                 var initial = camera.GlobalPosition;
                 var center = GetViewport().GetVisibleRect().GetCenter();
                 foreach (bool down in new[] { true, false })
@@ -400,6 +443,7 @@ public partial class UiLifecycleSmoke : Node
                 var cell = await BuilderClick(startPaused: language == 1);
                 game.Paused = true;
                 if (language == 0) await CheckPersistence(CheckTransactions(cell));
+                CheckNameplate();
                 GD.Print($"OFFICE {Locale} builder passed");
                 foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             }

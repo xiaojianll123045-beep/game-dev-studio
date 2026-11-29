@@ -120,7 +120,7 @@ public partial class DragPanel : Panel
         UiEscape.Bind(card, Dismiss);
         if (HasMeta("menu_dismissible")) card.SetMeta("menu_dismissible", true);
         _restoreBackdrop = hadBackdrop ? backdrop : null;
-        var position = GlobalPosition;
+        var position = Position;
         _dragging = _resizing = false;
         _resizeEdge = 0;
         Hide();
@@ -141,7 +141,7 @@ public partial class DragPanel : Panel
     public void RestoreWindow()
     {
         if (!IsMinimized) return;
-        var position = _compactCard.GlobalPosition;
+        var position = _compactCard.Position;
         if (IsInstanceValid(_restoreBackdrop)) _restoreBackdrop.Show();
         RemoveCompactCard();
         PlaceWithinViewport(position);
@@ -159,8 +159,8 @@ public partial class DragPanel : Panel
 
     private void PlaceWithinViewport(Vector2 position)
     {
-        var corner = (GetViewport().GetVisibleRect().Size - Size).Max(Vector2.Zero);
-        GlobalPosition = position.Clamp(Vector2.Zero, corner);
+        Rect2 bounds = ParentViewportBounds();
+        Position = position.Clamp(bounds.Position, (bounds.End - Size).Max(bounds.Position));
     }
 
     private static StyleBoxFlat ThemePanel() => new()
@@ -193,7 +193,7 @@ public partial class DragPanel : Panel
         _ready = true;
         MouseFilter = MouseFilterEnum.Stop;
         GuiInput += OnPanelInput;
-        if (_compact) GetViewport().SizeChanged += KeepCompactCardOnScreen;
+        GetViewport().SizeChanged += FitAfterViewportResize;
         if (ClipContents)
         {
             Draw += DrawResizeGrip;
@@ -212,7 +212,7 @@ public partial class DragPanel : Panel
     {
         if (!_ready || !IsVisibleInTree() || IsQueuedForDeletion()) return;
         if (input is InputEventMouseMotion motion && (_dragging || _resizing))
-            _gesturePointer = GetCanvasTransform().AffineInverse() * motion.Position;
+            _gesturePointer = ViewportToParent() * motion.Position;
         if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
         var hovered = GetViewport().GuiGetHoveredControl();
         if (hovered == this || (hovered != null && IsAncestorOf(hovered))) BringToFront();
@@ -233,7 +233,7 @@ public partial class DragPanel : Panel
             if (mb.Pressed)
             {
                 var localPos = mb.Position;
-                _gesturePointer = GetGlobalTransform() * localPos;
+                _gesturePointer = GetTransform() * localPos;
 
                 // 边缘缩放优先
                 _resizeEdge = GetResizeEdge(localPos);
@@ -242,7 +242,7 @@ public partial class DragPanel : Panel
                     _resizing = true;
                     _dragging = false;
                     _resizeStartSize = Size;
-                    _resizeStartPos = GlobalPosition;
+                    _resizeStartPos = Position;
                     _resizeStartMouse = _gesturePointer;
                     BringToFront();
                     AcceptEvent();
@@ -255,7 +255,7 @@ public partial class DragPanel : Panel
                 {
                     _dragging = true;
                     _resizing = false;
-                    _dragOffset = _gesturePointer - GlobalPosition;
+                    _dragOffset = _gesturePointer - Position;
                     BringToFront();
                     AcceptEvent();
                 }
@@ -305,7 +305,6 @@ public partial class DragPanel : Panel
         {
             if (!_ready) return;
 
-            var vpSize = GetViewport().GetVisibleRect().Size;
             var mousePos = _gesturePointer;
 
             if (!_resizing && !_dragging)
@@ -326,40 +325,50 @@ public partial class DragPanel : Panel
                 var mouseDelta = mousePos - _resizeStartMouse;
                 var newSize = _resizeStartSize;
                 var newPos = _resizeStartPos;
-                var minSize = MinimumWindowSize.Min(vpSize);
+                var bounds = ParentViewportBounds();
+                var minSize = MinimumWindowSize.Min(bounds.Size);
                 var farEdge = _resizeStartPos + _resizeStartSize;
 
                 if ((_resizeEdge & 2) != 0)
-                    newSize.X = Mathf.Clamp(_resizeStartSize.X + mouseDelta.X, minSize.X, Mathf.Max(minSize.X, vpSize.X - newPos.X));
+                    newSize.X = Mathf.Clamp(_resizeStartSize.X + mouseDelta.X, minSize.X, Mathf.Max(minSize.X, bounds.End.X - newPos.X));
                 if ((_resizeEdge & 8) != 0)
-                    newSize.Y = Mathf.Clamp(_resizeStartSize.Y + mouseDelta.Y, minSize.Y, Mathf.Max(minSize.Y, vpSize.Y - newPos.Y));
+                    newSize.Y = Mathf.Clamp(_resizeStartSize.Y + mouseDelta.Y, minSize.Y, Mathf.Max(minSize.Y, bounds.End.Y - newPos.Y));
                 if ((_resizeEdge & 1) != 0)
                 {
-                    float dx = Mathf.Clamp(mouseDelta.X, -_resizeStartPos.X, Mathf.Max(-_resizeStartPos.X, farEdge.X - minSize.X - _resizeStartPos.X));
+                    float dx = Mathf.Clamp(mouseDelta.X, bounds.Position.X - _resizeStartPos.X, Mathf.Max(bounds.Position.X - _resizeStartPos.X, farEdge.X - minSize.X - _resizeStartPos.X));
                     newSize.X = _resizeStartSize.X - dx;
                     newPos.X = _resizeStartPos.X + dx;
                 }
                 if ((_resizeEdge & 4) != 0)
                 {
-                    float dy = Mathf.Clamp(mouseDelta.Y, -_resizeStartPos.Y, Mathf.Max(-_resizeStartPos.Y, farEdge.Y - minSize.Y - _resizeStartPos.Y));
+                    float dy = Mathf.Clamp(mouseDelta.Y, bounds.Position.Y - _resizeStartPos.Y, Mathf.Max(bounds.Position.Y - _resizeStartPos.Y, farEdge.Y - minSize.Y - _resizeStartPos.Y));
                     newSize.Y = _resizeStartSize.Y - dy;
                     newPos.Y = _resizeStartPos.Y + dy;
                 }
 
                 Size = newSize;
-                GlobalPosition = newPos;
+                Position = newPos;
             }
         });
     }
 
-    private void KeepCompactCardOnScreen() => PlaceWithinViewport(GlobalPosition);
+    // Position and Size belong to the parent, even for a scaled desk or a CanvasLayer.
+    private Transform2D ViewportToParent() => GetTransform() * GetGlobalTransformWithCanvas().AffineInverse();
+    private Rect2 ParentViewportBounds() => ViewportToParent() * GetViewport().GetVisibleRect();
+
+    private void FitAfterViewportResize()
+    {
+        _dragging = _resizing = false;
+        if (!_compact && Resizable && ClipContents) Size = Size.Min(ParentViewportBounds().Size);
+        PlaceWithinViewport(Position);
+    }
 
     public override void _ExitTree()
     {
         if (_ready)
         {
             GuiInput -= OnPanelInput;
-            if (_compact) GetViewport().SizeChanged -= KeepCompactCardOnScreen;
+            GetViewport().SizeChanged -= FitAfterViewportResize;
             RemoveCompactCard();
         }
     }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using Godot;
 
 public partial class GameDevManager
 {
@@ -16,7 +15,6 @@ public partial class GameDevManager
         // Static callbacks follow the current scene and do not retain a disposed manager.
         ModAPI.RegisterSaveHandler("core.playtest.v1", () => Services.GameDevManager.SavePlaytests(),
             json => Services.GameDevManager.LoadPlaytests(json));
-        ModAPI.RegisterActionHook(ModAPI.GameHook.OnLoadGame, ScheduleLegacyTeamRebind);
     }
 
     private string SavePlaytests()
@@ -57,31 +55,28 @@ public partial class GameDevManager
         }
     }
 
-    // Older saves deserialize a second project object inside each team. The load hook runs
-    // before the lists are populated; defer until both the base load and optional extension finish.
-    private static void ScheduleLegacyTeamRebind() => Callable.From(() =>
-    {
-        var manager = Services.GameDevManager;
-        if (GodotObject.IsInstanceValid(manager)) manager.RebindLegacyPlaytestTeams();
-    }).CallDeferred();
-
-    private void RebindLegacyPlaytestTeams()
+    private void RebindLegacyProjectTeams()
     {
         var teams = Services.TeamManager.Teams;
         foreach (var team in teams)
         {
             var copy = team.CurrentProject;
-            if (copy == null || copy.PostRelease != PostReleaseType.None || Projects.Contains(copy)) continue;
-            var candidates = Projects.Where(p => !p.IsReleased && p.Phase == copy.Phase && p.Name == copy.Name &&
+            if (copy == null || Projects.Contains(copy)) continue;
+            bool AdvancedFrom(GameProject p) => CanChangeCrew(copy) && CanChangeCrew(p) && copy.MonthsSpent >= p.MonthsSpent &&
+                p.DevLog.Count > 0 && copy.DevLog.Count > p.DevLog.Count && copy.DevLog.Take(p.DevLog.Count).SequenceEqual(p.DevLog);
+            var candidates = Projects.Where(p => !p.IsReleased && (p.Phase == copy.Phase || AdvancedFrom(p)) && p.Name == copy.Name &&
                 p.Genre == copy.Genre && p.Theme == copy.Theme && p.Platform == copy.Platform && p.Scale == copy.Scale &&
                 p.PostRelease == copy.PostRelease && !teams.Any(t => t.CurrentProject == p)).ToList();
             // Differentiate same-name productions by their saved project history. Never guess on a tie.
-            if (candidates.Count > 1) candidates.RemoveAll(p => !p.DevLog.SequenceEqual(copy.DevLog));
+            if (candidates.Count > 1) candidates.RemoveAll(p => !p.DevLog.SequenceEqual(copy.DevLog) && !AdvancedFrom(p));
             if (candidates.Count != 1) continue;
             var project = candidates[0];
             // Saves made again by older builds can contain a stale list entry and a more advanced team copy.
-            if (copy.MonthsSpent > project.MonthsSpent && project.Playtest == null)
+            if ((copy.MonthsSpent > project.MonthsSpent || AdvancedFrom(project)) && project.Playtest == null)
+            {
+                copy.BaseProject = project.BaseProject;
                 Projects[Projects.IndexOf(project)] = copy;
+            }
             else team.CurrentProject = project;
         }
     }

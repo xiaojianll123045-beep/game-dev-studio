@@ -187,6 +187,29 @@ public partial class RoomManager : Node
             _building.AddChild(ch);
             _characters.Add(ch);
         }
+        RefreshNameplates();
+    }
+
+    internal void RefreshNameplates()
+    {
+        var font = _gm.UiLayer?.GetThemeDefaultFont();
+        foreach (var character in _characters)
+        {
+            var employee = character.Employee;
+            if (employee.IsFounder && _gm.Founder?.HasCreated != true) continue;
+            character.ShowNameplate(employee.IsFounder ? _gm.Founder.Name : Loc.DisplayName(employee.Name), font);
+        }
+    }
+
+    private bool _rosterRefreshPending;
+    internal void ScheduleRosterRefresh()
+    {
+        if (_rosterRefreshPending) return;
+        _rosterRefreshPending = true;
+        Callable.From(() => {
+            _rosterRefreshPending = false;
+            SpawnEmployees();
+        }).CallDeferred();
     }
 
     /// <summary>招聘/解雇后刷新角色</summary>

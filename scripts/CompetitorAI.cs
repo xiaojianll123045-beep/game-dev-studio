@@ -731,7 +731,7 @@ public partial class CompetitorAI : Node
     }
 
     internal static Employee SelectPoachingTarget(IEnumerable<Employee> employees) => employees
-        .Where(e => e.CanBePoached && e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer)
+        .Where(e => e.CanLeaveVoluntarily && e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer)
         .MaxBy(e => e.Ambition - e.Loyalty);
 
     /// <summary>

@@ -232,6 +232,56 @@ public partial class FatigueSmoke : Node
             Require(!EventResourceText.HasAmounts("2026-11-29   50%   ¥1,000"), "neutral values must keep their color");
         }
     }
+    private void StaffDepartures()
+    {
+        Reset();
+        var captain = Add("leaving captain");
+        var junior = Add("junior");
+        var mentor = Add("mentor");
+        var relief = Add("relief");
+        var levelThree = new SkillLevelInfo { Level = 3, Efficiency = 2, ExpToNext = 1200 };
+        captain.Skills[SkillType.Program] = mentor.Skills[SkillType.Program] = levelThree;
+        var team = Teams.CreateTeam("production", new() { captain, junior, mentor }, captain);
+        var project = new GameProject { Name = "handoff", Phase = DevPhase.Planning, EstimatedMonths = 100, DirectionPrompted = true };
+        Dev.Projects.Add(project);
+        Require(Dev.StartDevelopment(project, team), "start staffed project");
+        project.DevProgress = .35f;
+
+        Staff.DismissEmployee(captain);
+        Require(!Staff.Employees.Contains(captain) && captain.TeamName == null && !captain.IsCaptain, "dismissed captain still assigned");
+        Equal("departure.successor-id", team.Captain?.Id ?? -1, mentor.Id);
+        Equal("departure.successor-flag", mentor.IsCaptain ? 1 : 0, 1);
+        Equal("departure.chemistry-entries", team.Chemistry.Count, 0);
+        Staff.FireEmployee(mentor);
+        Equal("departure.no-qualified-captain", team.Captain?.Id ?? -1, -1);
+        Staff.FireEmployee(junior);
+        Equal("departure.active-empty-teams", Teams.GetActiveTeams().Count, 0);
+        Equal("departure.team-count", Teams.Teams.Count, 0);
+        var next = Teams.CreateTeam("relief", new() { relief });
+        Require(Dev.HandOverProject(project, next), "relief could not take over after final departure");
+        Equal("departure.preserved-progress", next.CurrentProject.DevProgress, .35f);
+    }
+
+    private void ReassignedChemistry()
+    {
+        Reset();
+        var veteran = Add("veteran");
+        var newcomer = Add("newcomer");
+        Teams.CreateTeam("source", new() { veteran });
+        var team = Work("destination", newcomer);
+        Require(Teams.AddToTeam(team, veteran), "cannot transfer veteran to newer hire's team");
+        veteran.Friends.Add(newcomer.Id);
+        newcomer.Friends.Add(veteran.Id);
+        for (int month = 0; month < 11; month++) Call(gm, "MonthEndPhase_TeamChemistry");
+        Equal("transfer.chemistry-before-year", team.GetChemistryBonus(), 0);
+        Call(gm, "MonthEndPhase_TeamChemistry");
+        Equal("transfer.chemistry-after-year", team.GetChemistryBonus(), .20f);
+        const string slot = "user://transfer-chemistry.json";
+        Require((bool)Call(gm, "SaveGame", slot) && (bool)Call(gm, "LoadGame", slot), "transfer save/load");
+        var restored = Teams.Teams.Single(t => t.Name == "destination");
+        Equal("transfer.chemistry-after-load", restored.GetChemistryBonus(), .20f);
+    }
+
     public override async void _Ready()
     {
         try {
@@ -243,6 +293,7 @@ public partial class FatigueSmoke : Node
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             ModMethodOverride.RegisterOverride("monthly_StoryEventsTick", (_,_,_)=>null); // Isolate optional random story actions.
             MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers(); HandoverAndEventDeltas();
+            StaffDepartures(); ReassignedChemistry();
             foreach (var audio in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>())
             {
                 audio.Stop(); audio.Stream = null;

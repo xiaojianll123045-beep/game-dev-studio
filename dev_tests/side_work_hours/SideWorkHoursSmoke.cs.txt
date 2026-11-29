@@ -1,0 +1,147 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+
+public partial class SideWorkHoursSmoke : Node
+{
+    private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    private GameManager game;
+    private int failures;
+    private object Call(string name, params object[] args) => typeof(GameManager).GetMethod(name, Private,
+        null, args.Select(a => a.GetType()).ToArray(), null).Invoke(game, args);
+    private Panel Desk => (Panel)typeof(GameManager).GetField("_businessPanel", Private).GetValue(game);
+    private JsonNode Order(string name) => JsonNode.Parse((string)Call("SaveBusiness"))["teams"]["Jobs"]
+        .AsArray().Single(j => (string)j["Name"] == name);
+    private static void Require(bool ok, string reason) { if (!ok) throw new InvalidOperationException(reason); }
+    private void Check(bool ok, string reason)
+    {
+        if (ok) return;
+        failures++;
+        GD.Print("HOURS MISMATCH " + reason);
+    }
+    private void Press(string caption) => Desk.FindChildren("*", "Button", true, false).OfType<Button>()
+        .Single(b => b.Text == caption && !b.Disabled).EmitSignal(BaseButton.SignalName.Pressed);
+    private void Schedule(string name)
+    {
+        Call("ShowSideOrder");
+        var input = Desk.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(e => e.PlaceholderText == "Product name");
+        input.Text = name;
+        input.EmitSignal(LineEdit.SignalName.TextChanged, name);
+        Press("Schedule work order");
+    }
+    private void AssignHalf(string employeeName)
+    {
+        var label = Desk.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.Text == employeeName);
+        var share = label.GetParent().GetChild<OptionButton>(label.GetIndex() + 1);
+        share.Select(2);
+        share.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
+    }
+    private void ThroughDay(int day)
+    {
+        game.Paused = false;
+        Call("AdvanceStudioTime", (day + .125f) / 30f - (game.GameMonth + game.MonthProgress));
+        game.Paused = true;
+        Require(game.BusinessDay == day + 1, $"Expected to settle through day {day}, next is {game.BusinessDay}");
+    }
+    private void Measure(string name, string stage, int day, double work, double skill)
+    {
+        var before = Order(name);
+        ThroughDay(day);
+        var after = Order(name);
+        double done = (double)after["Done"] - (double)before["Done"];
+        double weighted = (double)after["SkillWork"] - (double)before["SkillWork"];
+        GD.Print($"HOURS {stage} done={done:F3} skillWork={weighted:F3}");
+        Check(Math.Abs(done - work) < .00001 && Math.Abs(weighted - work * skill) < .00001,
+            $"{stage} expected done={work:F3} skillWork={work * skill:F3}");
+    }
+    private void Run()
+    {
+        const string original = "Founder hours", replacement = "Operator hours";
+        var staff = Services.EmployeeManager;
+        var teams = Services.TeamManager;
+        var founder = staff.Employees.Single(e => e.IsFounder);
+        var colleague = new Employee { Name = "Operator", Satisfaction = 100 };
+        colleague.Skills[SkillType.Program] = new SkillLevelInfo { Level = 2, ExpToNext = 800, Efficiency = 1 };
+        game.ResMgr.EarnMoney(500000, "game_sales");
+        Require(staff.HireEmployee(colleague) && (bool)Call("TryBuyStudioPack", "software"), "Could not set up workshop and colleague");
+        ThroughDay(24);
+        Schedule(original);
+        Require((int)Order(original)["Allocation"]["0"] == 100, "New order should reserve 100% of the founder");
+        Measure(original, "on-duty", 25, .89, 30);
+
+        var production = teams.CreateTeam("Production", new() { founder });
+        var project = new GameProject { Name = "Game", Phase = DevPhase.Planning, EstimatedMonths = 100, DirectionPrompted = true };
+        Services.GameDevManager.Projects.Add(project);
+        Require(Services.GameDevManager.StartDevelopment(project, production), "Could not start production");
+        Measure(original, "assigned-to-game", 26, 0, 0);
+        teams.RemoveFromTeam(production, founder);
+        Measure(original, "back-from-game", 27, .89, 30);
+        Require(game.ResMgr.TrainEmployee(founder), "Could not start training");
+        Measure(original, "training", 28, 0, 0);
+        Measure(original, "through-month-end", 30, 0, 0);
+        Require(founder.TrainingLeaveMonths == 0, "Expected training to end at month close");
+        Measure(original, "back-from-training", 31, .89, 30);
+
+        staff.DismissEmployee(founder);
+        Require(!staff.Employees.Contains(founder) && staff.Employees.Contains(colleague), "Expected only the founder to leave");
+        Measure(original, "dismissed", 32, 0, 0);
+        const string slot = "user://side-hours.json";
+        Require((bool)Call("SaveGame", slot) && (bool)Call("LoadGame", slot), "Could not reload dismissed founder scenario");
+        game.Paused = true;
+        Require(!staff.Employees.Any(e => e.IsFounder), "Founder returned on load");
+        Measure(original, "dismissed-after-load", 33, 0, 0);
+
+        Call("ShowSideSoftwareDesk");
+        var originalButton = Desk.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text.StartsWith(original));
+        originalButton.EmitSignal(BaseButton.SignalName.Pressed);
+        AssignHalf(colleague.Name);
+        Measure(original, "original-order-handed-over", 34, .485, 40);
+        // Release the old reservation so it cannot mask an erroneous default on the next order.
+        Press("Pause and free allocations");
+        Schedule(replacement);
+        Check(Order(replacement)["Allocation"]["0"] == null, "New order reserved hours for a departed founder");
+        var labels = Desk.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
+        Check(!labels.Any(l => l.Text == "Founder"), "Departed founder still has an allocation selector");
+        AssignHalf(colleague.Name);
+        Measure(replacement, "new-order-colleague-only", 35, .485, 40);
+        Require(failures == 0, $"{failures} failed checks");
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            string fixture = Path.GetFileName(Path.TrimEndingDirectorySeparator(ProjectSettings.GlobalizePath("res://")));
+            Require(fixture.StartsWith("side-hours-") && Path.GetFileName(OS.GetUserDataDir()) == fixture, "Expected isolated user data");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.Language = 1;
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            game.Founder.Programming = 3;
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Loc.SetLang(1);
+            game.CloseAll();
+            ModMethodOverride.RegisterOverride("monthly_StoryEventsTick", (_, _, _) => null);
+            ModMethodOverride.RegisterOverride("monthly_EmployeeSatisfaction", (_, _, _) => null);
+            Run();
+            foreach (var audio in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            { audio.Stop(); audio.Stream = null; }
+            await Task.Delay(350);
+            game.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print("HOURS PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PrintErr("HOURS FAIL " + error); GetTree().Quit(1); }
+    }
+}

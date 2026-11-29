@@ -33,7 +33,7 @@ public partial class GameManager
         var key = TutorialManager.ChapterKeys[(int)chapter];
         rows.AddChild(StudioInboxText(Loc.TrF("tut.chapter", (int)chapter + 1, TutorialManager.ChapterKeys.Length,
             Loc.Tr($"tut.{key}.title")), 18, DeskTeal));
-        rows.AddChild(StudioInboxText(Loc.Tr($"tut.{key}.body"), 15, DeskInk));
+        rows.AddChild(StudioInboxText(Loc.Tr($"tut.{key}.nudge"), 15, DeskInk));
         if (chapter is Chapter.Develop or Chapter.Release && FindTutorialProject() is { } project)
             rows.AddChild(StudioInboxText(project.Name, 13, DeskSlate));
 
@@ -90,8 +90,18 @@ public partial class GameManager
             var details = new VBoxContainer();
             details.AddThemeConstantOverride("separation", 4);
             card.AddChild(details);
-            details.AddChild(StudioInboxText(Loc.Tr($"tut.{key}.title"), 16, DeskTeal));
-            details.AddChild(StudioInboxText(Loc.Tr($"tut.{key}.body"), 14, DeskInk));
+            string title = Loc.Tr($"tut.{key}.title");
+            var body = StudioInboxText(Loc.Tr($"tut.{key}.body"), 14, DeskInk);
+            body.Hide();
+            var topic = new Button { Name = $"GuideTopic_{key}", Text = "▸  " + title,
+                Alignment = HorizontalAlignment.Left, ToggleMode = true };
+            BusinessButtonColors(topic, new Color("e3eae0"), DeskInk);
+            topic.Toggled += expanded => {
+                topic.Text = (expanded ? "▾  " : "▸  ") + title;
+                body.Visible = expanded;
+            };
+            details.AddChild(topic);
+            details.AddChild(body);
             rows.AddChild(card);
         }
     }

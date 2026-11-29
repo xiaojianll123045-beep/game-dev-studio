@@ -984,6 +984,7 @@
     "devmenu.no_money":  "资金不足",
     "devmenu.no_money_out_msg":  "余额不足，无法发包！",
     "devmenu.no_team":  "无合适团队",
+    "devmenu.all_selected":  "已选中全部已研发科技。",
     "devmenu.no_tech":  "无可用科技，请先研发。",
     "devmenu.opensource":  "开源免费",
     "devmenu.outsource":  "外包中心",

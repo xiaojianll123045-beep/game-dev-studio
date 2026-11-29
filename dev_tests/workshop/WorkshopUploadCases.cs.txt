@@ -1,0 +1,170 @@
+using System;
+using System.IO;
+using System.Linq;
+using Godot;
+using Steamworks;
+
+// Global types shadow the managed binding only in this isolated test assembly.
+internal static class SteamUser { public static bool BLoggedOn() => SteamManager.Initialized; }
+internal static class SteamUtils { public static AppId_t GetAppID() => new(4960250); }
+internal sealed class CallResult<T> : IDisposable
+{
+    private Action<T, bool> _callback;
+    private static CallResult<T> _current;
+    public static CallResult<T> Create(Action<T, bool> callback) => new() { _callback = callback };
+    public void Set(SteamAPICall_t call)
+    {
+        if (call == SteamAPICall_t.Invalid || _current != null) throw new Exception("invalid callback registration");
+        _current = this;
+        string cli = System.Environment.GetEnvironmentVariable("WORKSHOP_FIXTURE_CLI");
+        if (cli == null) return;
+        Callable.From(() => {
+            if (typeof(T) == typeof(CreateItemResult_t)) SteamUGC.Created(7001, legal: cli == "agreement");
+            else SteamUGC.Submitted(cli == "fail" ? EResult.k_EResultAccessDenied : EResult.k_EResultOK);
+        }).CallDeferred();
+    }
+    public static void Deliver(T result, bool io)
+    {
+        var callback = _current?._callback ?? throw new Exception("No pending callback");
+        _current = null;
+        callback(result, io);
+    }
+    public void Dispose() { if (_current == this) _current = null; }
+}
+
+internal static partial class SteamUGC
+{
+    internal static int Creates, Submits, Visibilities;
+    internal static ulong Target;
+    internal static string Content, Title, Description, Preview, Reject;
+    internal static SteamAPICall_t CreateItem(AppId_t app, EWorkshopFileType type)
+    {
+        if (app.m_AppId != 4960250 || type != EWorkshopFileType.k_EWorkshopFileTypeCommunity) throw new Exception("Wrong item type or app");
+        Creates++;
+        GD.Print("MOCK CreateItem");
+        return Reject == "create" ? SteamAPICall_t.Invalid : new(42);
+    }
+    internal static UGCUpdateHandle_t StartItemUpdate(AppId_t app, PublishedFileId_t id)
+    {
+        if (app.m_AppId != 4960250) throw new Exception("Wrong app");
+        Target = id.m_PublishedFileId;
+        return new(43);
+    }
+    internal static bool SetItemContent(UGCUpdateHandle_t _, string path) { Content = path; return Reject != "content"; }
+    internal static bool SetItemTitle(UGCUpdateHandle_t _, string value) { Title = value; return true; }
+    internal static bool SetItemDescription(UGCUpdateHandle_t _, string value) { Description = value; return true; }
+    internal static bool SetItemPreview(UGCUpdateHandle_t _, string path) { Preview = path; return true; }
+    internal static bool SetItemVisibility(UGCUpdateHandle_t _, ERemoteStoragePublishedFileVisibility value)
+    {
+        Visibilities++;
+        return value == ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic;
+    }
+    internal static SteamAPICall_t SubmitItemUpdate(UGCUpdateHandle_t _, string note)
+    {
+        Submits++;
+        GD.Print($"MOCK SubmitItemUpdate {Target}");
+        return Reject == "submit" ? SteamAPICall_t.Invalid : new(44);
+    }
+    internal static EItemUpdateStatus GetItemUpdateProgress(UGCUpdateHandle_t _, out ulong done, out ulong total)
+    { done = 1; total = 4; return EItemUpdateStatus.k_EItemUpdateStatusUploadingContent; }
+    internal static void Created(ulong id, bool legal = false, bool io = false, EResult code = EResult.k_EResultOK) =>
+        CallResult<CreateItemResult_t>.Deliver(new() { m_eResult = code, m_nPublishedFileId = new(id), m_bUserNeedsToAcceptWorkshopLegalAgreement = legal }, io);
+    internal static void Submitted(EResult code = EResult.k_EResultOK, bool legal = false, bool io = false) =>
+        CallResult<SubmitItemUpdateResult_t>.Deliver(new() { m_eResult = code, m_nPublishedFileId = new(Target), m_bUserNeedsToAcceptWorkshopLegalAgreement = legal }, io);
+}
+
+internal static class WorkshopUploadCases
+{
+    internal static void Run(Panel panel, Action<bool, string> check)
+    {
+        string folder = ProjectSettings.GlobalizePath("res://mods/101");
+        string state = ProjectSettings.GlobalizePath("user://upload-case-state");
+        WorkshopUploadService Start(string target = null, string source = null)
+        {
+            var service = new WorkshopUploadService();
+            service.Start(source ?? folder, target, state);
+            return service;
+        }
+        WorkshopUploadCommand Args(params string[] args) => WorkshopUploadCommand.Parse(Array.Empty<string>(), args);
+        check(Args("--mod-dir", folder) == null && Args("--upload-mod") == new WorkshopUploadCommand(null, null, null), "normal menu unaffected and bare uploader recognized");
+        check(Args("--mod-dir", folder, "--upload-mod", "--published-id=88") == new WorkshopUploadCommand(folder, "88", null), "named directory and ID");
+        foreach (string[] args in new[] { new[]{"--upload-mod", "--mod-dir"}, new[]{"--upload-mod", "--published-id", "0"},
+            new[]{"--upload-mod", "--published-id", "-1"}, new[]{"--upload-mod", "--published-id=18446744073709551616"},
+            new[]{"--upload-mod", "--published-id="}, new[]{"--upload-mod=x", "--mod-dir=y"}, new[]{"--upload-mod", folder, "--typo", "9"} })
+            check(Args(args).Error != null, "reject malformed arguments: " + string.Join(' ', args));
+        check(Start().Phase == UploadPhase.Failed && SteamUGC.Creates == 0, "offline upload stops before UGC");
+        SteamManager.Initialized = true;
+        check(Start("garbage").Phase == UploadPhase.Failed && SteamUGC.Creates == 0, "bad ID never falls back to create");
+        check(Start(source: Path.Combine(folder, "missing")).Phase == UploadPhase.Failed && SteamUGC.Creates == 0, "missing manifest rejected before UGC");
+        string preview = Path.Combine(folder, "preview.png");
+        File.WriteAllBytes(preview, new byte[1048576]);
+        check(Start().Phase == UploadPhase.Failed && SteamUGC.Creates == 0, "oversized preview rejected before UGC");
+        File.WriteAllBytes(preview, new byte[]{1});
+        int sourceCount = Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Length;
+        var attempt = Start();
+        string record = Directory.GetFiles(state, "*.state").Single();
+        check(attempt.Busy && File.ReadAllText(record) == "pending" && Start().Phase == UploadPhase.Failed && SteamUGC.Creates == 1, "pending record and cross-instance lock precede callback");
+        SteamUGC.Created(9001, legal: true);
+        check(attempt.Phase == UploadPhase.Agreement && File.ReadAllText(record) == "draft:9001" && SteamUGC.Submits == 0, "create agreement saves original ID before retry");
+        SteamUGC.Reject = "content";
+        attempt = Start();
+        check(attempt.Phase == UploadPhase.Failed && attempt.Message.Contains("SetItemContent") && attempt.Id == 9001 && SteamUGC.Submits == 0, "failed setter reports operation without submitting");
+        SteamUGC.Reject = "submit";
+        attempt = Start();
+        check(attempt.Phase == UploadPhase.Failed && attempt.Message.Contains("SubmitItemUpdate"), "invalid submit handle cannot hang");
+        SteamUGC.Reject = null;
+        attempt = Start(); attempt.Tick(1);
+        check(attempt.Percent == 25 && SteamUGC.Target == 9001 && SteamUGC.Content == Path.GetFullPath(folder) && SteamUGC.Preview == Path.GetFullPath(preview) && SteamUGC.Title == ModManifest.Load(folder).Name, "retry sends exact content, preview, localized title and progress");
+        SteamUGC.Submitted(EResult.k_EResultAccessDenied);
+        check(attempt.Phase == UploadPhase.Failed && attempt.Message.Contains("AccessDenied"), "submit preserves Steam failure result");
+        attempt = Start(); SteamUGC.Submitted(legal: true);
+        check(attempt.Phase == UploadPhase.Agreement && File.ReadAllText(record) == "item:9001", "submit agreement remains actionable after OK");
+        int visibility = SteamUGC.Visibilities;
+        attempt = Start(); SteamUGC.Submitted();
+        check(attempt.Phase == UploadPhase.Success && SteamUGC.Creates == 1 && SteamUGC.Visibilities == visibility && visibility > 0, "successful retry updates existing ID and retains visibility");
+        attempt = Start("9900"); SteamUGC.Submitted();
+        check(File.ReadAllText(record) == "item:9900" && SteamUGC.Creates == 1 && SteamUGC.Visibilities == visibility, "explicit update replaces local association only after success");
+        File.Delete(record);
+        attempt = Start(); SteamUGC.Created(0, io: true);
+        check(attempt.Phase == UploadPhase.Failed && Start().Phase == UploadPhase.Failed && SteamUGC.Creates == 2, "uncertain CreateItem result blocks duplicate creation across attempts");
+        attempt = Start("9800"); SteamUGC.Submitted(io: true);
+        check(File.ReadAllText(record) == "item:9800" && attempt.Phase == UploadPhase.Failed, "explicit ID recovers pending request even if submit loses callback");
+        attempt = Start(); attempt.Tick(1); attempt.Tick(601);
+        check(attempt.Phase == UploadPhase.Failed && SteamUGC.Creates == 2, "stalled submission can retry existing ID");
+        File.Delete(record);
+        attempt = Start(); attempt.Tick(121);
+        check(attempt.Phase == UploadPhase.Failed && Start().Phase == UploadPhase.Failed && SteamUGC.Creates == 3, "lost create callback remains pending on timeout");
+        File.Delete(record);
+        SteamUGC.Reject = "create";
+        check(Start().Phase == UploadPhase.Failed && !File.Exists(record), "invalid create handle allows a safe retry");
+        SteamUGC.Reject = null;
+        attempt = Start(); attempt.Dispose();
+        check(Start().Phase == UploadPhase.Failed && File.ReadAllText(record) == "pending", "interrupted creation blocks retry after disposal");
+        File.Delete(record);
+        attempt = Start(); SteamUGC.Created(0, code: EResult.k_EResultNoConnection);
+        check(attempt.Message.Contains("NoConnection") && File.ReadAllText(record) == "pending", "uncertain Steam result preserves pending record and raw result");
+        File.Delete(record);
+        attempt = Start(); SteamUGC.Created(0, code: EResult.k_EResultAccessDenied);
+        check(attempt.Phase == UploadPhase.Failed && !File.Exists(record), "definitive refusal without ID leaves creation retryable");
+        attempt = Start(); SteamUGC.Created(9700, code: EResult.k_EResultFail);
+        check(attempt.Id == 9700 && File.ReadAllText(record) == "draft:9700", "even a failed creation reply retains its returned ID");
+        check(Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Length == sourceCount, "bindings remain outside content");
+
+        // Drive the actual menu button, directory picker signal, upload action and result UI.
+        var open = panel.GetChildren().OfType<Button>().Single(b => b.Text == Loc.Tr("upload.title"));
+        open.EmitSignal(Button.SignalName.Pressed);
+        var window = panel.GetChildren().OfType<WorkshopUploadWindow>().Single();
+        window.FindChildren("*", "FileDialog", true, false).Single().EmitSignal(FileDialog.SignalName.DirSelected, folder);
+        window.FindChild("PublishedId", true, false).Set("text", "7777");
+        var send = window.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("upload.send"));
+        send.EmitSignal(Button.SignalName.Pressed);
+        check(send.Disabled && SteamUGC.Target == 7777 && SteamUGC.Description == ModManifest.Load(folder).Description, "footer launches picker and disables double submission");
+        SteamUGC.Submitted(); window._Process(0);
+        check(!send.Disabled && window.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("7777")), "result UI shows item ID and allows retry");
+        window.Free();
+        Loc.SetLang(0);
+        check(Loc.Tr("upload.title") == "上传到创意工坊" && WorkshopContent.Read(folder).Title == ModManifest.Load(folder).Name, "Chinese UI and manifest text");
+        Loc.SetLang(1);
+        SteamManager.Initialized = false;
+    }
+}

@@ -6,7 +6,7 @@ using Godot;
 
 public partial class GameManager
 {
-    private long XAmount() => long.TryParse(_exchangeAmount, NumberStyles.None, CultureInfo.InvariantCulture, out long amount) ? amount : -1;
+    private static long XAmount(string text) => long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out long amount) ? amount : -1;
     private void ExchangeRiskPage(VBoxContainer page, ExchangeModel x, int id)
     {
         BusinessLabel(page, "融资账户", "Margin account");
@@ -17,10 +17,10 @@ public partial class GameManager
                 $"Cash ¥{x.S.MarginCash:N0}    Holdings ¥{x.LongValue:N0}    Principal ¥{x.S.Principal:N0}    Interest ¥{x.Interest:N0}\nEquity ¥{assets - debt:N0}    Coverage {ratio}    Call day {(x.S.CallDay == 0 ? "—" : "D" + x.S.CallDay)}") +
                 string.Concat(x.S.Long.Select(p => $"\n{XName(p.Key)} ×{p.Value.Shares}  " + BusinessText($"可卖 {p.Value.Shares - p.Value.Today}", $"{p.Value.Shares - p.Value.Today} sellable")));
         });
-        XInput(page, "转账或偿债金额（元）", "Transfer or repay (yuan)", _exchangeAmount, s => _exchangeAmount = s);
-        BusinessButton(page, "转入融资账户", "Deposit margin cash", () => XAct(() => x.Fund(XAmount(), true)));
-        BusinessButton(page, "转回工作室", "Withdraw to studio", () => XAct(() => x.Fund(XAmount(), false)));
-        BusinessButton(page, "偿还利息及本金", "Repay interest and principal", () => XAct(() => x.Repay(XAmount())));
+        var amount = XInput(page, "转账或偿债金额（元）", "Transfer or repay (yuan)", _exchangeAmount, s => _exchangeAmount = s);
+        BusinessButton(page, "转入融资账户", "Deposit margin cash", () => XAct(() => x.Fund(XAmount(amount.Text), true)));
+        BusinessButton(page, "转回工作室", "Withdraw to studio", () => XAct(() => x.Fund(XAmount(amount.Text), false)));
+        BusinessButton(page, "偿还利息及本金", "Repay interest and principal", () => XAct(() => x.Repay(XAmount(amount.Text))));
         BusinessLabel(page, "日息 0.03%。初始担保比例 200%，低于 150% 需追保。下一交易日仍不足将按可用深度强平。", "Interest 0.03% per day. Initial coverage 200%. Below 150%, top up by the next session or holdings may be liquidated against available bids.");
         XLives(page, () =>
         {
@@ -42,7 +42,7 @@ public partial class GameManager
         BusinessLabel(page, "融券账户", "Stock borrowing");
         XLives(page, () =>
         {
-            var loan = x.S.Shorts.GetValueOrDefault(id); int pool = ExchangeModel.BorrowPool(id) - (loan?.Shares ?? 0);
+            var loan = x.S.Shorts.GetValueOrDefault(id); int pool = Math.Max(0, ExchangeModel.BorrowPool(id) - (loan?.Shares ?? 0));
             return BusinessText($"{XName(id)} 可借 {pool} 股，年费率 {ExchangeModel.BorrowRate(id) / 100m:F2}%。欠款 ¥{x.S.ShortDebt:N0}。", $"{XName(id)}: {pool} available, annual borrow rate {ExchangeModel.BorrowRate(id) / 100m:F2}%. Arrears ¥{x.S.ShortDebt:N0}.") +
             string.Concat(x.S.Shorts.Select(p => $"\n{XName(p.Key)} ×{p.Value.Shares}  " + BusinessText($"冻结抵押 ¥{p.Value.Collateral:N0}，还券市值 ¥{ExchangeModel.Gross(p.Value.Shares, x.Mark(p.Key)):N0}", $"collateral ¥{p.Value.Collateral:N0}, liability ¥{ExchangeModel.Gross(p.Value.Shares, x.Mark(p.Key)):N0}") + (p.Value.Liquidating ? BusinessText(" · 强平中", " · forced cover") : "")));
         });
@@ -51,7 +51,7 @@ public partial class GameManager
         BusinessButton(page, "买券归还", "Buy to cover", () => Trade(() => x.ShortTrade(id, true, XQuantity(ticket.Quantity.Text), XLimit(ticket.Limit.Text))));
     }
     private static string XPolicy(int p) => p switch { 1 => BusinessText("留存储备", "Retain earnings"), 2 => BusinessText("再投资", "Reinvest"), _ => BusinessText("分红优先", "Pay dividends") };
-    private int XPercent() => int.TryParse(_exchangePct, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : -1;
+    private static int XPercent(string text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : -1;
     private void ExchangeHoldingPage(VBoxContainer page, ExchangeModel x)
     {
         XSelect(page, ExchangeModel.Targets.Select(t => BusinessText(t.Zh, t.En)), _exchangeTarget, i => { _exchangeTarget = i; _exchangeNotice = default; ShowExchangeDesk(); });
@@ -66,11 +66,11 @@ public partial class GameManager
         var preview = BusinessLabel(page, "", "");
         void Quote()
         {
-            var o = x.Plan(id, XPercent());
+            var o = x.Plan(id, XPercent(pct.Text));
             preview.Text = o == null ? BusinessText("请输入新的目标持股。", "Enter a new target stake.") : BusinessText($"现金变动 ¥{o.Delta:+#,0;-#,0;0}    可交割 D{o.Review}", $"Cash change ¥{o.Delta:+#,0;-#,0;0}    Closing day D{o.Review}");
         }
         pct.TextChanged += _ => Quote(); Quote(); BusinessDaily(Quote);
-        BusinessButton(page, "提交股权交易", "Submit stake transaction", () => XAct(() => x.OfferStake(id, XPercent())));
+        BusinessButton(page, "提交股权交易", "Submit stake transaction", () => XAct(() => x.OfferStake(id, XPercent(pct.Text))));
         BusinessLabel(page, "跨越 51% 控股线需尽调 3 天，大额报价需 5 天。交割前不划款，买入控股有溢价，退出折价 12%。", "Crossing 51% control requires a three-day review. Large deals take five days. Cash moves at closing. A control premium applies on entry and a 12% spread on exit.");
         XLives(page, () => x.S.Offer is { } o ? BusinessText($"待交割 {ExchangeModel.Targets[o.Target].Zh}  {o.From}% → {o.To}%    已锁定 ¥{o.Delta:+#,0;-#,0;0}\n尽调估值 ¥{o.Value:N0}，最近利润 ¥{o.LastProfit:N0}。交割 D{o.Review}–D{o.Expires}。",
             $"Pending: {ExchangeModel.Targets[o.Target].En}  {o.From}% → {o.To}%    Locked ¥{o.Delta:+#,0;-#,0;0}\nReviewed valuation ¥{o.Value:N0}, last profit ¥{o.LastProfit:N0}. Close D{o.Review}–D{o.Expires}.") : BusinessText("无待交割报价。", "No pending offer."));

@@ -29,12 +29,26 @@ public partial class UiLifecycleSmoke : Node
     private static void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
     private void Escape() => GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
 
+    private void ConsoleKey() => GetViewport().PushInput(new InputEventKey { Keycode = Key.F10, Pressed = true });
+
     public override async void _Ready()
     {
         try
         {
             Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Profile isolation missing");
             await Frames(4);
+            Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("modui.console.menu")));
+            await Frames(2);
+            Check(ModConsole.IsOpen, "Title menu button did not open the console");
+            var terminal = GetNode<Window>("/root/ConsoleRuntime/Terminal");
+            var command = (LineEdit)terminal.FindChild("Command", true, false);
+            var output = (RichTextLabel)terminal.FindChild("Output", true, false);
+            command.EmitSignal(LineEdit.SignalName.TextSubmitted, "money 99");
+            Check(output.GetParsedText().Contains(Loc.Tr("modui.console.need_studio")), "Menu command response: " + output.GetParsedText());
+            command.EmitSignal(LineEdit.SignalName.TextSubmitted, "version");
+            Check(output.GetParsedText().Contains("v" + ModManager.GameVersion), "Global version command was unavailable");
+            ConsoleKey(); await Frames(2);
+            Check(!ModConsole.IsOpen, "F10 did not close the title console");
             Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(6);
             var game = (GameManager)GetTree().CurrentScene;
@@ -204,7 +218,10 @@ public partial class UiLifecycleSmoke : Node
             await Frames(195);
             Check(!IsInstanceValid(notice) && EndingScreening.IsShowing(GetTree()) && EndingAlbum.Viewed(VictoryManager.Bankruptcy),
                 "Ignoring bankruptcy did not automatically start the ending");
-            Escape(); await Frames(8);
+            ConsoleKey(); await Frames(2);
+            Check(ModConsole.IsOpen, "F10 did not open the console during a paused ending");
+            Press((Button)game.FindChild("EndingScreening", true, false).FindChild("Skip", true, false)); await Frames(8);
+            Check(!ModConsole.IsOpen, "Returning from the ending left the old console open");
             Check(GetTree().CurrentScene is MenuManager && !GetTree().Paused, "Bankruptcy screening returned to the studio or left the menu paused");
             foreach (var player in GetTree().CurrentScene.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
@@ -218,6 +235,15 @@ public partial class UiLifecycleSmoke : Node
             async Task CheckDepartures(int route)
             {
                 game = await ContinueStudio();
+                if (route == 0)
+                {
+                    ConsoleKey(); await Frames(2);
+                    Check(ModConsole.IsOpen, "Could not reopen the console after the ending and reload");
+                    command.EmitSignal(LineEdit.SignalName.TextSubmitted, "where");
+                    Check(output.GetParsedText().Contains(game.SceneFilePath), "Command still targets the previous scene");
+                    ConsoleKey(); await Frames(2);
+                    Check(!ModConsole.IsOpen, "Closing the reloaded console failed");
+                }
                 var staff = Services.EmployeeManager;
                 var founder = staff.Employees.Single(e => e.Id == 1);
                 foreach (var extra in staff.Employees.Where(e => e.Id != 1).ToArray()) staff.FireEmployee(extra);
@@ -256,6 +282,8 @@ public partial class UiLifecycleSmoke : Node
                 else if (route == 1)
                 {
                     staff.FireEmployee(founder);
+                    Check(staff.Employees.Contains(founder) && !GetTree().Paused, "An automatic departure removed the founder");
+                    staff.DismissEmployee(founder);
                     Check(!GetTree().Paused, "A colleague still works at the studio");
                     staff.FireEmployee(colleague);
                 }
@@ -293,6 +321,9 @@ public partial class UiLifecycleSmoke : Node
             await CheckDepartures(1);
             await CheckDepartures(2);
             await CheckDepartures(3);
+            foreach (var player in GetTree().CurrentScene.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200);
+            await Frames(3);
             GD.Print("ENDINGS PASS");
             GetTree().Quit();
         }

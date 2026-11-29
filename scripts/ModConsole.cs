@@ -2,27 +2,26 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 
 /// <summary>
 /// Mod 控制台 — 游戏内命令行终端。
-/// 按 ~ 或 F12 打开，支持自动补全和 Mod 注册自定义命令。
+/// F10 全局切换，支持命令检索、历史记录和 Mod 自定义命令。
 /// </summary>
 public partial class ModConsole : Control
 {
     private static ModConsole _instance;
-    private static GameManager _gm;
-    private static bool _isOpen = false;
-
-    // 控制台 UI 元素
-    private Panel _bg;
+    private static GameManager _gm => IsInstanceValid(_instance) ? _instance.GetTree().CurrentScene as GameManager : null;
+    private Window _terminal;
     private RichTextLabel _output;
     private LineEdit _input;
-    private VBoxContainer _historyBox;
+    private Label _shortcuts;
+    private Control _previousFocus;
+    private readonly Dictionary<Window, Window.WindowInputEventHandler> _subwindows = new();
 
     // 命令注册
-    private static Dictionary<string, ConsoleCommand> _commands = new();
-    private static List<string> _commandHistory = new();
+    private static readonly Dictionary<string, ConsoleCommand> _commands = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, ConsoleCommand> _builtins = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly List<string> _commandHistory = new();
     private static int _historyIndex = -1;
 
     public class ConsoleCommand
@@ -32,97 +31,77 @@ public partial class ModConsole : Control
         public string Usage;
         public Action<string[]> Handler;
         internal bool Builtin;
+        internal bool RequiresStudio;
         internal string HelpDescription => Builtin ? Loc.Tr($"modui.command.{Name}") : Description;
         internal string HelpUsage => Builtin && Loc.HasKey($"modui.args.{Name}")
             ? Name + " " + Loc.Tr($"modui.args.{Name}") : Usage;
     }
 
-    /// <summary>初始化控制台（由 GameManager 调用）</summary>
-    public static void Init(GameManager gm)
-    {
-        _gm = gm;
-        RegisterBuiltinCommands();
-    }
-
     /// <summary>注册命令</summary>
     public static void RegisterCommand(string name, string desc, string usage, Action<string[]> handler)
     {
-        _commands[name.ToLower()] = new ConsoleCommand
+        _commands[name] = new ConsoleCommand
         {
-            Name = name, Description = desc, Usage = usage, Handler = handler
+            Name = name, Description = desc, Usage = usage, Handler = handler, RequiresStudio = true
         };
     }
 
-    internal static void RegisterBuiltin(string name, Action<string[]> handler)
+    internal static void RegisterBuiltin(string name, Action<string[]> handler, bool requiresStudio = false)
     {
-        _commands[name] = new ConsoleCommand { Name = name, Usage = name, Handler = handler, Builtin = true };
+        _builtins[name] = _commands[name] = new ConsoleCommand { Name = name, Usage = name, Handler = handler, Builtin = true, RequiresStudio = requiresStudio };
     }
 
-    /// <summary>预创建控制台节点（让 _Input 能接收事件）</summary>
-    public static void CreateNow()
-    {
-        if (_instance == null)
-        {
-            CreateConsole();
-            if (_instance != null) { _instance.Visible = false; _isOpen = false; }
-        }
-    }
+    public static bool IsOpen => IsInstanceValid(_instance) && _instance._terminal is { Visible: true };
 
     public static void Toggle()
     {
-        if (_instance == null)
-            CreateConsole();
-        _isOpen = !_isOpen;
-        _instance.Visible = _isOpen;
-        if (_isOpen)
-        {
-            _instance._input.PlaceholderText = Loc.Tr("modui.console.prompt");
-            _instance._input.GrabFocus();
-            _instance._input.Text = "";
-        }
+        if (!IsInstanceValid(_instance)) return;
+        if (IsOpen) _instance.CloseTerminal();
+        else _instance.OpenTerminal();
     }
 
-    public static bool IsOpen => _isOpen;
-
-    /// <summary>输出文本到控制台</summary>
     public static void Print(string msg)
     {
-        if (_instance != null && _isOpen)
-            _instance._output.AppendText(msg + "\n");
+        _capture?.Add(msg ?? "");
+        if (IsOpen) _instance._output.AppendText(msg + "\n");
     }
 
-    /// <summary>清除控制台</summary>
-    public static void Clear()
-    {
-        if (_instance != null)
-            _instance._output.Clear();
-    }
+    public static void Clear() => _instance?._output?.Clear();
+
+    // Legacy entry points used by compiled mods. The autoload owns construction and scene lifetime.
+    public static void Init(GameManager gm) => RegisterBuiltinCommands();
+    public static void CreateNow() { if (IsInstanceValid(_instance) && _instance._terminal == null) _instance.BuildTerminal(); }
 
     // ── 内置命令 ──
 
     private static void RegisterBuiltinCommands()
     {
+        RegisterTools();
         RegisterBuiltin("help", (args) => {
-            if (args.Length > 1 && _commands.TryGetValue(args[1].ToLower(), out var cmd))
+            if (args.Length > 1 && _commands.TryGetValue(args[1], out var cmd))
                 Print(Loc.TrF("modui.console.help", cmd.Name, cmd.HelpDescription, cmd.HelpUsage));
             else
                 foreach (var kv in _commands.OrderBy(k => k.Key))
                     Print($"  {kv.Key,-20} {kv.Value.HelpDescription}");
         });
 
-        RegisterBuiltin("modkit", args => {
-            var bridge = _gm?.GetNodeOrNull<ModBridge>("ModBridge");
-            if (bridge == null) return;
-            if (args.Length == 2 && args[1] == "points") Print(string.Join("\n", bridge.gameplay_points()));
-            else if (args.Length == 2 && args[1] == "tables") Print(Godot.Json.Stringify(bridge.reflect_tables(), "  "));
-            else if (args.Length == 3 && args[1] == "schema") Print(Godot.Json.Stringify(bridge.reflect_schema(args[2]), "  "));
-            else Print(Loc.Tr("modui.console.modkit") + "\n" + string.Join(", ", bridge.reflect_models()));
+        RegisterBuiltin("modkit", RunModKit, requiresStudio: true);
+        RegisterBuiltin("version", _ => { SetData(ModManager.GameVersion); Print("v" + ModManager.GameVersion); });
+        RegisterBuiltin("where", _ => Print(_instance.GetTree().CurrentScene?.SceneFilePath ?? "—"));
+        RegisterBuiltin("find", args => {
+            if (args.Length < 2) { Print(Loc.Tr("modui.args.find")); return; }
+            string query = string.Join(" ", args.Skip(1));
+            var matches = _commands.Values.Where(c => c.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                c.HelpDescription?.Contains(query, StringComparison.OrdinalIgnoreCase) == true).OrderBy(c => c.Name).ToArray();
+            if (matches.Length == 0) Print(Loc.Tr("modui.console.no_matches"));
+            foreach (var command in matches) Print($"{command.Name}  {command.HelpDescription}");
         });
         RegisterBuiltin("clear", (args) => Clear());
         RegisterBuiltin("cls", (args) => Clear());
 
         // ── 信息类 ──
         RegisterBuiltin("status", (args) => {
+            SetData(new { money = ModAPI.GetMoney(), inspiration = ModAPI.GetInspiration(), maxInspiration = ModAPI.GetMaxInspiration(), month = ModAPI.GetMonth(), year = ModAPI.GetYear(), staff = ModAPI.GetEmployeeCount(), trust = ModAPI.GetPlayerTrust(), fans = ModAPI.GetTotalFans(), office = ModAPI.GetOfficeTier(), paused = ModAPI.IsPaused(), speed = _gm.GameSpeed });
             Print(Loc.Tr("modui.console.status"));
             Print(Loc.TrF("modui.console.funds", ModAPI.GetMoney()));
             Print(Loc.TrF("modui.console.inspiration", ModAPI.GetInspiration(), ModAPI.GetMaxInspiration()));
@@ -132,7 +111,7 @@ public partial class ModConsole : Control
             Print(Loc.TrF("modui.console.fans", ModAPI.GetTotalFans(), ModAPI.GetDiehardFans()));
             Print(Loc.TrF("modui.console.office", ModAPI.GetOfficeTier()));
             Print(Loc.TrF("modui.console.paused", Loc.Tr(ModAPI.IsPaused() ? "modui.yes" : "modui.no")));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("list_mods", (args) => {
             Print(Loc.TrF("modui.console.mods", ModManager.LoadedMods.Count));
@@ -146,38 +125,40 @@ public partial class ModConsole : Control
         RegisterBuiltin("projects", (args) => {
             var dev = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
             if (dev == null) { Print(Loc.Tr("modui.console.unavailable")); return; }
+            var active = dev.Projects.Where(p => !p.IsReleased).ToArray();
+            SetData(active.Select(p => new { name = p.Name, phase = p.Phase.ToString(), progress = p.DevProgress, bugs = p.BugCount }).ToArray());
             int n = 0;
-            foreach (var p in dev.Projects)
+            foreach (var p in active)
             {
                 n++;
                 Print(Loc.TrF("modui.console.project", n, p.Phase.Name(), p.Name, p.DevProgress * 100, p.BugCount, p.GameplayScore, p.GraphicsScore, p.AudioScore));
             }
             if (n == 0) Print(Loc.Tr("modui.console.empty_projects"));
-        });
+        }, requiresStudio: true);
 
         // ── 作弊类 ──
         RegisterBuiltin("money", (args) => {
-            if (args.Length > 1 && float.TryParse(args[1], out var v)) { ModAPI.SetMoney(v); Print(Loc.TrF("modui.console.money_set", v)); }
+            if (args.Length > 1 && ReadNumber(args[1], out var v) && float.IsFinite(v)) { ModAPI.SetMoney(v); Print(Loc.TrF("modui.console.money_set", v)); }
             else Print(Loc.TrF("modui.console.money_current", ModAPI.GetMoney()));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("inspiration", (args) => {
-            if (args.Length > 1 && float.TryParse(args[1], out var v)) { ModAPI.SetInspiration(v); Print(Loc.TrF("modui.console.inspiration_set", v)); }
+            if (args.Length > 1 && ReadNumber(args[1], out var v) && float.IsFinite(v)) { ModAPI.SetInspiration(v); Print(Loc.TrF("modui.console.inspiration_set", v)); }
             else Print(Loc.TrF("modui.console.inspiration", ModAPI.GetInspiration(), ModAPI.GetMaxInspiration()));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("unlock_tech", (args) => {
             if (args.Length > 1 && args[1] == "all") {
-                foreach (var tid in ModAPI.GetAllTechIds()) ModAPI.UnlockTech(tid);
+                foreach (var tid in TechTreeData.AllTech.Keys) ModAPI.UnlockTech(tid);
                 Print(Loc.Tr("modui.console.all_tech"));
             }
             else if (args.Length > 1) { ModAPI.UnlockTech(args[1]); Print(Loc.TrF("modui.console.tech", args[1])); }
             else Print(Loc.Tr("modui.console.tech_usage"));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("add_fans", (args) => {
             if (args.Length > 1 && int.TryParse(args[1], out var v)) { ModAPI.AddCasualFans(v); Print(Loc.TrF("modui.console.fans_added", v)); }
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("god", (args) => {
             ModAPI.SetMoney(99999999);
@@ -186,39 +167,22 @@ public partial class ModConsole : Control
             foreach (var e in _gm.GetNodeOrNull<EmployeeManager>("EmployeeManager")?.Employees ?? new())
                 e.Fatigue = 0;
             Print(Loc.Tr("modui.console.god"));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("set_speed", (args) => {
             if (args.Length > 1 && int.TryParse(args[1], out var s)) { ModAPI.SetSpeed(Mathf.Clamp(s, 1, 8)); Print(Loc.TrF("modui.console.speed_set", _gm.GameSpeed)); }
             else Print(Loc.TrF("modui.console.speed", _gm.GameSpeed));
-        });
+        }, requiresStudio: true);
 
         // ── 系统类 ──
-        RegisterBuiltin("save", (args) => {
-            int slot = args.Length > 1 && int.TryParse(args[1], out var sv) ? sv : GlobalSettings.SaveSlot;
-            GlobalSettings.SaveSlot = Mathf.Clamp(slot, 1, 5);
-            string path = GlobalSettings.GetSlotPath(GlobalSettings.SaveSlot);
-            var gm = _gm;
-            gm.CallDeferred("SaveGame", path);
-            Print(Loc.TrF("modui.console.saving", GlobalSettings.SaveSlot));
-        });
-
-        RegisterBuiltin("load", (args) => {
-            if (args.Length > 1 && int.TryParse(args[1], out var sv))
-            {
-                GlobalSettings.SaveSlot = Mathf.Clamp(sv, 1, 5);
-                string path = GlobalSettings.GetSlotPath(GlobalSettings.SaveSlot);
-                var gm = _gm;
-                gm.CallDeferred("LoadGame", path);
-                Print(Loc.TrF("modui.console.loading", GlobalSettings.SaveSlot));
-            }
-        });
+        RegisterBuiltin("save", args => UseSlot(args, true), requiresStudio: true);
+        RegisterBuiltin("load", args => UseSlot(args, false), requiresStudio: true);
 
         RegisterBuiltin("test", (args) => {
             Print(Loc.Tr("modui.console.test_start"));
             ModTestRunner.Run(_gm);
             Print(Loc.Tr("modui.console.test_done"));
-        });
+        }, requiresStudio: true);
 
         RegisterBuiltin("reset_mods", (args) => {
             ModManager.ModStatus.Clear();
@@ -242,64 +206,130 @@ public partial class ModConsole : Control
         });
     }
 
-    // ── 控制台 UI 构建 ──
-
-    private static CanvasLayer _consoleLayer;
-    private static void CreateConsole()
-    {
-        if (_gm?.UiLayer == null) return;
-
-        _consoleLayer = new CanvasLayer { Layer = 128 };
-        _gm.AddChild(_consoleLayer);
-
-        _instance = new ModConsole();
-        UiEscape.Bind(_instance, Toggle);
-        _instance.Visible = false;
-        _instance.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _consoleLayer.AddChild(_instance);
-    }
-
+    // The autoload owns the terminal. Each command resolves the current scene at execution time.
     public override void _Ready()
     {
-        Name = "ModConsole";
+        _instance = this;
         MouseFilter = MouseFilterEnum.Ignore;
+        ProcessMode = ProcessModeEnum.Always;
+        RegisterBuiltinCommands();
+        _diagnostics = new ConsoleDiagnostics();
+        OS.AddLogger(_diagnostics);
+        SetProcess(false);
+        if (OS.GetCmdlineUserArgs().Contains("--game-console"))
+        {
+            try { EnablePipe(); }
+            catch (Exception ex) { GD.PushError($"[Console] {ex.Message}"); }
+        }
+        GetTree().SceneChanged += SceneChanged;
+        GetTree().NodeAdded += WatchWindow;
+        GetTree().NodeRemoved += UnwatchWindow;
+    }
 
-        _bg = new Panel();
-        _bg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var bgStyle = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.85f) };
-        _bg.AddThemeStyleboxOverride("panel", bgStyle);
-        _bg.MouseFilter = MouseFilterEnum.Pass;
-        AddChild(_bg);
+    // Embedded dialogs have their own viewport and receive keys before the root viewport.
+    private void WatchWindow(Node node)
+    {
+        if (node is not Window window || window == _terminal || _subwindows.ContainsKey(window)) return;
+        void OnInput(InputEvent input)
+        {
+            if (!IsOpen && window.Visible && input is InputEventKey { Pressed: true, Echo: false } key && ToggleKey(key))
+            {
+                window.SetInputAsHandled();
+                OpenTerminal(window);
+            }
+        }
+        Window.WindowInputEventHandler handler = OnInput;
+        _subwindows.Add(window, handler);
+        window.WindowInput += handler;
+    }
 
-        // 输出区域
-        _output = new RichTextLayout();
-        _output.Size = new Vector2(GetViewportRect().Size.X - 20, GetViewportRect().Size.Y - 80);
-        _output.Position = new Vector2(10, 10);
-        _output.ScrollActive = true;
-        _output.BbcodeEnabled = true;
-        _output.AddThemeColorOverride("default_color", new Color(0.2f, 0.9f, 0.2f));
-        _output.AddThemeFontSizeOverride("font_size", 14);
-        _output.MouseFilter = MouseFilterEnum.Stop;
-        _bg.AddChild(_output);
+    private void UnwatchWindow(Node node)
+    {
+        if (node is Window window && _subwindows.Remove(window, out var handler)) window.WindowInput -= handler;
+    }
 
-        // 输入区域
-        _input = new LineEdit();
-        _input.Position = new Vector2(10, GetViewportRect().Size.Y - 60);
-        _input.Size = new Vector2(GetViewportRect().Size.X - 20, 40);
+    private void SceneChanged()
+    {
+        if (IsOpen) CloseTerminal(restoreFocus: false);
+        _previousFocus = null;
+        // Godot delivers _Input in reverse tree order, including in the arcade and tutorial.
+        GetParent().MoveChild(this, -1);
+        if (GetTree().CurrentScene is { } scene)
+            scene.TreeExiting += ClearSceneCommands;
+    }
+
+    private static void ClearSceneCommands()
+    {
+        foreach (var key in _commands.Where(pair => !pair.Value.Builtin).Select(pair => pair.Key).ToArray())
+        {
+            if (_builtins.TryGetValue(key, out var original)) _commands[key] = original;
+            else _commands.Remove(key);
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        DisablePipe();
+        OS.RemoveLogger(_diagnostics);
+        _diagnostics.Dispose();
+        GetTree().SceneChanged -= SceneChanged;
+        GetTree().NodeAdded -= WatchWindow;
+        GetTree().NodeRemoved -= UnwatchWindow;
+        foreach (var window in _subwindows.Keys.ToArray()) UnwatchWindow(window);
+        if (_instance == this) _instance = null;
+    }
+
+    private void OpenTerminal(Window source = null)
+    {
+        if (_terminal == null) BuildTerminal();
+        _previousFocus = (source ?? GetWindow()).GuiGetFocusOwner();
+        _terminal.Title = Loc.Tr("modui.console.menu");
         _input.PlaceholderText = Loc.Tr("modui.console.prompt");
-        _input.AddThemeFontSizeOverride("font_size", 16);
-        _input.AddThemeColorOverride("font_color", new Color(0.9f, 0.9f, 0.9f));
-        _input.AddThemeColorOverride("placeholder_color", new Color(0.5f, 0.5f, 0.5f));
-        _input.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.1f, 0.1f, 0.1f, 0.8f) });
+        _shortcuts.Text = Loc.Tr("modui.console.keys");
+        _input.Clear();
+        _historyIndex = _commandHistory.Count;
+        _terminal.PopupCenteredClamped(new Vector2I(820, 420), .90f);
+        _input.GrabFocus();
+    }
+
+    private void CloseTerminal(bool restoreFocus = true)
+    {
+        _input.ReleaseFocus();
+        _terminal.Hide();
+        if (restoreFocus && IsInstanceValid(_previousFocus) && _previousFocus.IsVisibleInTree()) _previousFocus.GrabFocus();
+        _previousFocus = null;
+    }
+
+    private void BuildTerminal()
+    {
+        _terminal = new Window { Name = "Terminal", Visible = false, Transient = true, TransientToFocused = true, Exclusive = true,
+            MinSize = new(280, 160), ProcessMode = ProcessModeEnum.Always, WrapControls = false };
+        AddChild(_terminal);
+        _terminal.CloseRequested += () => CloseTerminal();
+        _terminal.WindowInput += RouteTerminalInput;
+        var background = new PanelContainer();
+        background.AddThemeStyleboxOverride("panel", global::Theme.Panel(new Color("172e38"), new Color("507769"), 6, 1, 12));
+        _terminal.AddChild(background);
+        background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var rows = new VBoxContainer();
+        rows.AddThemeConstantOverride("separation", 8);
+        background.AddChild(rows);
+        _shortcuts = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _shortcuts.AddThemeColorOverride("font_color", new Color("acd7c7"));
+        rows.AddChild(_shortcuts);
+        _output = new RichTextLabel { Name = "Output", BbcodeEnabled = false, ScrollFollowing = true,
+            SelectionEnabled = true, SizeFlagsVertical = SizeFlags.ExpandFill };
+        rows.AddChild(_output);
+        _input = new LineEdit { Name = "Command", MaxLength = 2048 };
+        rows.AddChild(_input);
         _input.TextSubmitted += OnInput;
-        _input.MouseFilter = MouseFilterEnum.Stop;
-        _bg.AddChild(_input);
     }
 
     private void OnInput(string text)
     {
-        if (string.IsNullOrEmpty(text)) return;
+        if (string.IsNullOrWhiteSpace(text)) return;
 
+        if (_commandHistory.Count == 100) _commandHistory.RemoveAt(0);
         _commandHistory.Add(text);
         _historyIndex = _commandHistory.Count;
         _input.Text = "";
@@ -310,110 +340,52 @@ public partial class ModConsole : Control
 
     private void ExecuteCommand(string text)
     {
-        var parts = ParseCommand(text);
-        if (parts.Count == 0) return;
-
-        string cmdName = parts[0].ToLower();
-        var args = parts.ToArray();
-
-        if (_commands.TryGetValue(cmdName, out var cmd))
+        if (!ConsoleCommandLine.TryParse(text, out string[] args))
         {
-            try { cmd.Handler(args); }
-            catch (Exception e) { Print(Loc.TrF("modui.console.error", e.Message)); }
+            Print(Loc.Tr("modui.console.quote"));
+            return;
         }
-        else
-        {
-            Print(Loc.TrF("modui.console.unknown", cmdName));
-        }
+        if (args.Length != 0) Dispatch(args, external: false);
     }
 
-    private static List<string> ParseCommand(string text)
-    {
-        var parts = new List<string>();
-        bool inQuote = false;
-        string current = "";
+    private static bool ToggleKey(InputEventKey key) => key.Keycode is Key.F10 or Key.F12;
 
-        foreach (char c in text)
-        {
-            if (c == '"') { inQuote = !inQuote; continue; }
-            if (c == ' ' && !inQuote)
-            {
-                if (!string.IsNullOrEmpty(current)) { parts.Add(current); current = ""; }
-            }
-            else current += c;
-        }
-        if (!string.IsNullOrEmpty(current)) parts.Add(current);
-        return parts;
+    public override void _Input(InputEvent input)
+    {
+        if (input is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (IsOpen) { RouteTerminalInput(input); return; }
+        if (!ToggleKey(key) && !(key.Keycode == Key.Quoteleft && !UiKeyboard.IsTextInput(GetViewport().GuiGetFocusOwner()))) return;
+        OpenTerminal();
+        GetViewport().SetInputAsHandled();
     }
 
-    public override void _Input(InputEvent @event)
+    private void RouteTerminalInput(InputEvent input)
     {
-        if (_gm?.OfficeBuilding == true) return;
-        var viewport = GetViewport();
-        if (@event is InputEventKey ke && UiKeyboard.IsTextInput(viewport.GuiGetFocusOwner()))
+        if (!IsOpen || input is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (ToggleKey(key) || (key.Keycode == Key.Escape && !_input.HasImeText()))
         {
-            // Let the editor/IME own its keys, including punctuation used to open the console.
-            if (!_isOpen || viewport.GuiGetFocusOwner() != _input || _input.HasImeText()) return;
-            if (ke.Keycode is not (Key.F12 or Key.Tab or Key.Up or Key.Down)) return;
+            _terminal.SetInputAsHandled();
+            GetViewport().SetInputAsHandled();
+            CloseTerminal();
+            return;
         }
-        var args = ModMethodOverride.Args(("event", @event));
-        ModMethodOverride.CallVoid("modconsole_input", args, () =>
-        {
-            if (@event.IsActionPressed("toggle_console") ||
-                (@event is InputEventKey key && key.Keycode == Key.F12 && key.Pressed) ||
-                (@event is InputEventKey key2 && key2.Keycode == Key.Quoteleft && key2.Pressed))
+        if (_input.HasImeText()) return;
+        if (key.Keycode is not (Key.Up or Key.Down or Key.Tab)) return;
+        ModMethodOverride.CallVoid("modconsole_input", ModMethodOverride.Args(("event", input)), () => {
+            if (key.Keycode == Key.Tab)
             {
-                Toggle();
-                AcceptEvent();
+                var prefix = _input.Text.Trim();
+                var matches = _commands.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).OrderBy(k => k).ToArray();
+                if (matches.Length == 1) _input.Text = matches[0] + " ";
+                else if (matches.Length > 1) Print(string.Join("  ", matches));
             }
-
-            if (_isOpen && @event is InputEventKey ev && ev.Pressed && ev.Keycode == Key.Up)
+            else
             {
-                if (_commandHistory.Count > 0)
-                {
-                    _historyIndex = Mathf.Max(0, _historyIndex - 1);
-                    _input.Text = _commandHistory[_historyIndex];
-                    _input.SetCaretColumn(_input.Text.Length);
-                }
-                AcceptEvent();
+                _historyIndex = Math.Clamp(_historyIndex + (key.Keycode == Key.Up ? -1 : 1), 0, _commandHistory.Count);
+                _input.Text = _historyIndex == _commandHistory.Count ? "" : _commandHistory[_historyIndex];
             }
-            if (_isOpen && @event is InputEventKey ev2 && ev2.Pressed && ev2.Keycode == Key.Down)
-            {
-                if (_commandHistory.Count > 0)
-                {
-                    _historyIndex = Mathf.Min(_commandHistory.Count - 1, _historyIndex + 1);
-                    _input.Text = _commandHistory[_historyIndex];
-                    _input.SetCaretColumn(_input.Text.Length);
-                }
-                AcceptEvent();
-            }
-            // Tab 自动补全
-            if (_isOpen && @event is InputEventKey tab && tab.Pressed && tab.Keycode == Key.Tab)
-            {
-                string partial = _input.Text.Trim().ToLower();
-                var matches = _commands.Keys.Where(k => k.StartsWith(partial)).OrderBy(k => k).ToList();
-                if (matches.Count == 1)
-                    _input.Text = matches[0] + " ";
-                else if (matches.Count > 1)
-                    Print($"  {string.Join(" ", matches)}");
-                _input.SetCaretColumn(_input.Text.Length);
-                AcceptEvent();
-            }
-        });
-    }
-}
-
-/// <summary>带滚动支持的 RichTextLabel</summary>
-public partial class RichTextLayout : RichTextLabel
-{
-    public new bool ScrollActive { get; set; } = true;
-    public override void _Process(double delta)
-    {
-        var args = ModMethodOverride.Args(("delta", delta));
-        ModMethodOverride.CallVoid("richtextlayout_process", args, () =>
-        {
-            if (ScrollActive)
-                ScrollToLine(GetLineCount() - 1);
+            _input.CaretColumn = _input.Text.Length;
+            _terminal.SetInputAsHandled();
         });
     }
 }

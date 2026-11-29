@@ -138,7 +138,8 @@ internal sealed partial class ExchangeModel
             var h = S.Spot.GetValueOrDefault(group.Key);
             Require(group.Where(o => !o.Buy).Sum(o => o.Remaining) <= (h?.Shares ?? 0) - (h?.Today ?? 0) && group.Where(o => o.Buy).Sum(o => o.Remaining) + (h?.Shares ?? 0) <= 5_000_000, "share reserve");
         }
-        foreach (var (id, loan) in S.Shorts) Require(ValidId(id) && Stocks[id].FirstDay <= Day && Day < ExitDay(id) && loan != null && loan.Shares > 0 && Lots(loan.Shares, BorrowPool(id)) && Cash(loan.Collateral), "stock loan");
+        // Current lendable supply can shrink after a loan was opened. The liability survives.
+        foreach (var (id, loan) in S.Shorts) Require(ValidId(id) && Stocks[id].FirstDay <= Day && Day < ExitDay(id) && loan != null && loan.Shares > 0 && Lots(loan.Shares, MaxBorrowPool) && Cash(loan.Collateral), "stock loan");
         foreach (var (id, h) in S.Stakes) Require((uint)id < Targets.Length && h != null && h.Percent is >= 0 and <= 100 && h.Eligible >= 0 && h.Eligible <= h.Percent && h.Policy is >= 0 and <= 2 && h.NextPolicy is >= 0 and <= 2 && (h.Percent >= 51 || h.Policy + h.NextPolicy == 0) && Cash(h.Reserve) && Cash(h.Paid) && h.Growth is >= 0 and <= 3500 && h.Reports?.Count <= 6 && h.Reports.All(r => r != null && r.Day > 0 && r.Day < Day), "private holding");
         if (S.Offer is { } o1)
         {

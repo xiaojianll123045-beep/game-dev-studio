@@ -23,6 +23,7 @@ internal static class SoftwareMarket
     [GameplayTable(0, 1)]
     private static readonly double[] Keep = {.70,.70,.85,.70,.75};
     internal static int Count(int bits) => BitOperations.PopCount((uint)bits);
+    internal const long MaxAudience = 1_000_000_000_000;
     internal static long Audience(SoftwareProject p, int year)
     {
         int platform = p.Platform, region = p.Overseas ? 1 : 0;
@@ -31,7 +32,7 @@ internal static class SoftwareMarket
         if (year > 2026) pool += pool * Math.Min(30, year - 2026) / 100;
         long baseline = pool * Interest[platform] * Mix[platform,p.Genre] / 10000;
         return !GameplayInterceptors.Listening(GameplayInterceptors.SoftwareAudience) ? baseline : (long)GameplayInterceptors.Number(
-            GameplayInterceptors.SoftwareAudience, new() { ["platform"] = platform, ["genre"] = p.Genre, ["year"] = year, ["overseas"] = p.Overseas }, () => baseline, 0, 1000000000000d);
+            GameplayInterceptors.SoftwareAudience, new() { ["platform"] = platform, ["genre"] = p.Genre, ["year"] = year, ["overseas"] = p.Overseas }, () => baseline, 0, MaxAudience);
     }
     private static double PaidFit(SoftwareProject p)
     {

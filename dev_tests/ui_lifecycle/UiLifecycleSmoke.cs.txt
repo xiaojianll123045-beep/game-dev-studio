@@ -255,6 +255,22 @@ public partial class UiLifecycleSmoke : Node
         Escape(); await Frames(3);
     }
 
+    private async Task CheckScaledWindowResize()
+    {
+        var viewport = new SubViewport { Size = new(1200, 800) };
+        AddChild(viewport);
+        var desk = new Control { Scale = new(1.5f, 1.5f) };
+        viewport.AddChild(desk);
+        var window = new DragPanel { Position = new(400, 250), Size = new(400, 280), ClipContents = true };
+        desk.AddChild(window);
+        viewport.Size = new(480, 300);
+        await Frames(3);
+        var rect = window.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, window.Size);
+        Check(rect.Position.X >= -1 && rect.Position.Y >= -1 && rect.End.X <= 481 && rect.End.Y <= 301,
+            "Resizing a scaled viewport stranded the window: " + rect);
+        viewport.QueueFree();
+    }
+
     private async Task CheckMinimizedWindows(GameManager game)
     {
         var first = game.MakeWorkspaceWindow("Fixture A", new(500, 360), new(300, 200));
@@ -808,6 +824,7 @@ public partial class UiLifecycleSmoke : Node
             CheckFounderPoaching(gm);
             await CheckGameEscape(gm);
             await CheckDeskNavigation(gm);
+            await CheckScaledWindowResize();
             await CheckMinimizedWindows(gm);
             await CheckWorkspaceResize(gm);
             await CheckCompanyWindows(gm);

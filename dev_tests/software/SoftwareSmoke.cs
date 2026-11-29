@@ -247,6 +247,49 @@ public partial class SoftwareSmoke : Node
             Check(overdue>0 && freeApp.ServicePaid==0 && cash.Money==0,"Unfunded service bill stays due");
             cash.EarnMoney(1_000_000,"game_sales"); Advance(30);
             Check(freeApp.Overdue==0 && freeApp.ServicePaid>=overdue && freeApp.OperatingResult==-freeApp.ServiceCosts,"Arrears cleared by a later cash payment");
+            // A scheduled legacy title can go live while its release settings are still open.
+            var scheduled = new SoftwareProject { Name="Scheduled terms", Progress=100, LaunchDay=Day()+1 };
+            Studio().Current=scheduled;
+            Call("ShowSoftwareLaunch",scheduled);
+            var oldMode=Panel().FindChildren("*","OptionButton",true,false).OfType<OptionButton>().ElementAt(1);
+            Advance(1);
+            var scheduledRelease=Studio().Library.Single(r=>r.Plan.Name==scheduled.Name);
+            string published=Save();
+            if (IsInstanceValid(oldMode)) Choose(oldMode,(int)SoftwareMode.Subscription);
+            Check(scheduledRelease.Plan.Mode==SoftwareMode.Buyout && Save()==published && !Blocked(Save()),
+                "Expired release form cannot change a live buyout to subscription or invalidate its save");
+
+            // The forecast calls live Mod hooks before the release is listed.
+            var hooked=new SoftwareProject { Name="Hooked guarantee", Progress=100, Deal=SoftwareDeal.Guarantee, Mode=SoftwareMode.Free };
+            Studio().Current=hooked;
+            var hooks=GameplayInterceptors.Active;
+            int attempts=0; bool duplicate=false;
+            var callback=Callable.From<string,Godot.Collections.Dictionary,Variant,Variant>((point,args,value)=>{
+                attempts++; duplicate=(bool)Call("SoftwareSubmit",hooked); return value;
+            });
+            long token=hooks.Register(GameplayInterceptors.SoftwareAudience,"after",callback);
+            try { Check(token>0 && (bool)Call("SoftwareSubmit",hooked), "Launch with forecast hook"); }
+            finally { hooks.Remove(token); }
+            var matching=Studio().Library.Where(r=>r.Plan.Name==hooked.Name).ToList();
+            Check(attempts==1 && !duplicate && matching.Count==1 && matching.Sum(r=>r.Pending)==6000 && !Blocked(Save()),
+                $"Reentrant launch must accrue one guarantee, got {matching.Count} releases / {matching.Sum(r=>r.Pending)} receivable");
+            int nextClose=30-(Day()-1)%30;
+            Advance(nextClose);
+            Check(matching.Single().Paid==6000 && dev.MonthlyRevenueLog.Count(e=>e.gameName==hooked.Name && e.revenue==6000)==1,
+                "Exactly one guarantee remitted and reported at month end");
+            foreach (long marketSize in new[] { 0L, 1_000_000_000_000L })
+            {
+                var sizeHook=Callable.From<string,Godot.Collections.Dictionary,Variant,Variant>((point,args,value)=>marketSize);
+                token=hooks.Register(GameplayInterceptors.SoftwareAudience,"after",sizeHook);
+                var plan=new SoftwareProject { Name="Audience "+marketSize, Progress=100, Mode=SoftwareMode.Subscription };
+                Studio().Current=plan;
+                try { Check((bool)Call("SoftwareSubmit",plan),"Publish in configured market"); }
+                finally { hooks.Remove(token); }
+                var release=Studio().Library.Last();
+                Check(release.Audience==marketSize && (marketSize>0 || release.Users==0 && release.Pending==0),"Sales respect configured audience");
+                var restored=SoftwareState.Parse(Save(),Day()).Library.Last();
+                Check(restored.Audience==marketSize && restored.Pending==release.Pending,"Restore sales from a supported market size");
+            }
             gm.QueueFree();
             for (int i=0;i<8;i++) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GD.Print($"SOFTWARE PASS ({_checks} checks)"); GetTree().Quit();

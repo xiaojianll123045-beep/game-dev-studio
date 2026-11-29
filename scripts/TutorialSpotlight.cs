@@ -203,6 +203,9 @@ public partial class GameManager
                     Chapter.Plan when panel.FindChild("ProjectDirectionNext", true, false) is Button { Disabled: false } => "tut.spotlight.direction_ready",
                     Chapter.Plan => "tut.spotlight.wizard",
                     Chapter.Team => "tut.spotlight.assign",
+                    Chapter.Release when GameDevManager.NeedsPlaytestReview(FindTutorialProject()) => "tut.spotlight.playtest",
+                    Chapter.Release when _devMgr.CanReleaseNow(FindTutorialProject()) => "tut.spotlight.release",
+                    Chapter.Release => Paused ? "tut.spotlight.resume" : "tut.spotlight.wait_release",
                     Chapter.Finance => "tut.spotlight.report",
                     Chapter.Develop when Paused => "tut.spotlight.resume",
                     _ => hint

@@ -40,7 +40,7 @@ The game's core source code is licensed under **GPL v3**.
 ## Mod 开发 / Mod Development
 
 Mod 系统已就绪，支持：
-- **数据 Mod** — 修改数值、配方、事件等
+- **数据 Mod** — 调整平衡数值，添加开发组件、特质和事件
 - **语言 Mod** — 添加/修改翻译
 - **脚本 Mod** — 用 Godot GDScript 写逻辑扩展
 - **Mod API** — `ModAPI` / `ModBridge` 提供丰富的交互接口

@@ -111,10 +111,12 @@ public partial class GameManager
         track.AddChild(_monthMeter);
     }
 
-    private void ToggleStudioClock()
+    private void ToggleStudioClock() => SetStudioClockPaused(!Paused);
+
+    internal void SetStudioClockPaused(bool paused)
     {
         if (!HasStudioClock) return;
-        Paused = !Paused;
+        Paused = paused;
         UpdateStudioClockBar();
     }
 

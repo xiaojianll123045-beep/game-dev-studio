@@ -114,6 +114,10 @@ public partial class GameSalesSmoke : Node
             Check(original.MonthsOnMarket == 1 && original.Market.Receipts.Count == 1, "launch only once");
             var port = dev.CreatePostReleaseContent(original, PostReleaseType.Port);
             Check(port?.Platform == Platform.Console && dev.NextPortPlatform(original) == Platform.Mobile, "different hardware reserved");
+            var crew = Services.TeamManager.Teams.First(dev.CanTakeProject);
+            Check(dev.StartDevelopment(port, crew), "assign in-flight console port");
+            port.DevProgress = .999f;
+            var production = Save();
             gm.GameMonth++;
             Services.FanManager.DiehardFans = 1000;
             Call("QueueFanPetition", port.Genre, port.Theme);
@@ -159,6 +163,7 @@ public partial class GameSalesSmoke : Node
             var remaster = dev.CreatePostReleaseContent(original, PostReleaseType.Remaster);
             var team = new Team { Name = "Remaster QA" };
             team.Members.Add(gm.GetNode<EmployeeManager>("EmployeeManager").Employees.First());
+            Services.TeamManager.Teams.Add(team);
             Check(dev.StartDevelopment(remaster, team), "remaster enters production");
             remaster.DevProgress = .999f;
             remaster.MarketingSprintStarted = true;
@@ -210,6 +215,121 @@ public partial class GameSalesSmoke : Node
             int migratedSales = original.Sales;
             Load(Save());
             Check(dev.Projects[0].Sales == migratedSales && dev.Projects[0].Market.Receipts.Count == 1, "migrated slot roundtrip");
+            // Lose the snapshot indices exactly as in a pre-link save. A console port and its
+            // production team are separately serialized. Exercise the actual load and both launch entries.
+            Load(save);
+            var staleBase = dev.Projects[0];
+            var oldSlot = production.DeepClone().AsObject();
+            oldSlot.Remove("projectLinks");
+            oldSlot.Remove("modData");
+            oldSlot["studioFinance"].AsObject().Remove("CountsDeliveredContent");
+            // Previous builds had already counted the order at kickoff.
+            oldSlot["projects"][0]["postReleaseCount"] = 1;
+            oldSlot["completed"][0]["postReleaseCount"] = 1;
+            Load(oldSlot);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            crew = Services.TeamManager.Teams.Single(t => t.CurrentProject != null);
+            original = dev.Projects[0]; port = dev.Projects[1];
+            GD.Print($"SALES CASE pre-link console port: crew linked={crew.CurrentProject == port}, source linked={port.BaseProject == original}, next platform={dev.NextPortPlatform(original)}");
+            Check(crew.CurrentProject == port && port.BaseProject == original && dev.NextPortPlatform(original) == Platform.Mobile,
+                "old slot lost its console production team, source or platform reservation");
+            prior = cash.Money;
+            Check(dev.CreatePostReleaseContent(staleBase, PostReleaseType.Port) == null && cash.Money == prior, "previous slot reserved a port in this slot");
+            dev.ProcessMonthlyDev(crew, 100);
+            Check(port.IsReleased && port.Market?.Receipts.Count == 1 && port.Market.Edition?.Source == original.Name && crew.CurrentProject == null,
+                "old console port failed automatic settlement");
+            prior = cash.Money;
+            dev.ReleaseGame(crew); dev.ReleaseGameDirect(port); SalesPhase();
+            Check(cash.Money == prior && dev.CompletedProjects.Count(p => p == port) == 1, "launch replay from a second entry");
+            Load(Save());
+            original = dev.Projects[0]; port = dev.Projects[1];
+            Check(port.BaseProject == original && port.Market.Receipts.Count == 1 && original.PostReleaseCount == 1, "repaired port roundtrip");
+            GD.Print("SALES CASE repaired port: one launch receipt, reserved console platform, retry and resave");
+            var patch = dev.CreatePostReleaseContent(port, PostReleaseType.BugFixPatch);
+            int ordered = port.PostReleaseCount;
+            crew = Services.TeamManager.Teams.First(dev.CanTakeProject);
+            Check(dev.StartDevelopment(patch, crew), "assign patch crew");
+            patch.DevProgress = .999f;
+            dev.ProcessMonthlyDev(crew, 100);
+            GD.Print($"SALES CASE first console patch: count at order={ordered}, delivered={port.PostReleaseCount}");
+            Check(ordered == 0 && patch.IsReleased && port.PostReleaseCount == 1 && !dev.CompletedProjects.Contains(patch), "one patch counted more than once");
+            Load(Save());
+            Check(dev.Projects[1].PostReleaseCount == 1, "patch counted again on reload");
+            var countedTwice = Save();
+            countedTwice["studioFinance"].AsObject().Remove("CountsDeliveredContent");
+            countedTwice["projects"][1]["postReleaseCount"] = 2;
+            countedTwice["completed"][1]["postReleaseCount"] = 2;
+            prior = cash.Money;
+            Load(countedTwice);
+            Check(dev.Projects[1].PostReleaseCount == 1 && cash.Money == prior, "old patch tally not repaired without replay");
+
+            // With a missing parent an older build completed development, then parked the add-on in polishing.
+            port = dev.Projects[1];
+            Loc.SetLang(0);
+            var skin = dev.CreatePostReleaseContent(port, PostReleaseType.SkinDLC);
+            skin.Phase = DevPhase.Polishing; skin.DevProgress = 1;
+            var stranded = Save();
+            stranded.Remove("projectLinks");
+            Loc.SetLang(1);
+            Load(stranded);
+            skin = dev.Projects.Last(); port = dev.Projects[1];
+            Check(skin.BaseProject == port && !skin.IsReleased, "old add-on did not recover its Chinese source log");
+            int incomeEntries = cash.Cashbook.Count(e => e.Category == "skin_dlc");
+            var skinWindow = new GameDevPopup(gm);
+            skinWindow.ShowProjectStatus(skin);
+            var panel = gm.UiLayer.GetChildren().OfType<Panel>().Last();
+            var deliver = panel.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("proj.btn_release"));
+            Check(!deliver.Disabled, "fully built add-on is stranded");
+            Services.FanManager.DiehardFans = 2000;
+            deliver.EmitSignal(BaseButton.SignalName.Pressed);
+            prior = cash.Money;
+            dev.ReleaseGameDirect(skin);
+            Check(skin.IsReleased && port.PostReleaseCount == 2 && !dev.CompletedProjects.Contains(skin) && cash.Money == prior &&
+                cash.Cashbook.Count(e => e.Category == "skin_dlc") == incomeEntries + 1, "add-on income replay or catalogue pollution");
+            GD.Print("SALES CASE pre-link completed add-on delivered via project detail, one DLC payment");
+
+            // Two indistinguishable source releases: the compatibility path must not pick by list order.
+            var twins = oldSlot.DeepClone().AsObject();
+            twins["projects"].AsArray().Add(twins["projects"][0].DeepClone());
+            twins["completed"].AsArray().Add(twins["completed"][0].DeepClone());
+            Load(twins);
+            Check(dev.Projects[1].BaseProject == null, "ambiguous same-name edition linked by guess");
+            // A second save with the old loader could have a developing list row while its team
+            // had already crossed 90% into marketing. The creation log prefix identifies that build.
+            Load(save);
+            var console = dev.CreateProject("Console campaign", GameGenre.FPS, GameTheme.War, Platform.Console, 12, MarketingStrategy.LowKey, 0);
+            crew = Services.TeamManager.Teams.First(dev.CanTakeProject);
+            Check(dev.StartDevelopment(console, crew), "assign original console game");
+            var stalePlan = dev.CreateProject("Later plan", GameGenre.SIM, GameTheme.Modern, Platform.Console, 6, MarketingStrategy.LowKey, 0);
+            int index = dev.Projects.IndexOf(console);
+            console.DevProgress = .89f;
+            var oldListRow = Save()["projects"][index].DeepClone();
+            dev.ProcessMonthlyDev(crew, 100);
+            Check(console.Phase == DevPhase.Marketing, "console game entered marketing");
+            var split = Save();
+            split.Remove("modData");
+            split["projects"][index] = oldListRow;
+            Load(split);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            console = dev.Projects[index];
+            crew = Services.TeamManager.Teams.Single(t => t.CurrentProject?.Name == console.Name);
+            Check(crew.CurrentProject == console && console.Phase == DevPhase.Marketing, "team campaign progress disappeared on load");
+            gm.GameMonth += console.MarketingSprintMonths;
+            dev.ProcessMonthlyDev(crew);
+            dev.ProcessMonthlyDev(crew, 100);
+            Check(console.Phase == DevPhase.Polishing && crew.CurrentProject == null, "canonical game did not finish production");
+            Check(!dev.StartDevelopment(stalePlan, crew) && dev.CanTakeProject(crew), "stale project claimed the idle crew");
+            // Legacy staffed polishing builds and the project list share the same review/workbench entry.
+            crew.CurrentProject = console; crew.Task = TeamTask.DevelopGame;
+            dev.ReleaseGame(crew);
+            var workbench = gm.UiLayer.GetChildren().OfType<Panel>().Last();
+            Button InWorkbench(string title) => workbench.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == title);
+            InWorkbench(PlaytestText.Get("Keep")).EmitSignal(BaseButton.SignalName.Pressed);
+            InWorkbench(Loc.Tr("proj.btn_release")).EmitSignal(BaseButton.SignalName.Pressed);
+            dev.ReleaseGameDirect(console);
+            Check(console.IsReleased && crew.CurrentProject == null && console.Market.Receipts.Count == 1 && dev.CompletedProjects.Count(p => p == console) == 1,
+                "original console game lost or duplicated its launch");
+            GD.Print("SALES CASE original console game recovered marketing progress, finished development and launched once from the workbench");
             GD.Print($"SALES PASS {_checks} checks"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr("SALES FAIL " + e); GetTree().Quit(1); }

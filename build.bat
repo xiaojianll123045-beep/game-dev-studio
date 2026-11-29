@@ -4,7 +4,7 @@ setlocal
 
 set VER=%~1
 if "%VER%"=="" for /f "tokens=2 delims== " %%a in ('findstr /b "config/version" "%~dp0project.godot"') do set VER=%%a
-if "%VER%"=="" set VER=0.1.2
+if "%VER%"=="" set VER=0.1.3
 set VER=%VER:"=%
 set ENG=C:\Users\xijil\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine.Mono_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7-stable_mono_win64\Godot_v4.7-stable_mono_win64.exe
 
@@ -32,6 +32,11 @@ copy /B /Y "%~dp0MUSIC-NOTICES.txt" "%~dp0build\MUSIC-NOTICES.txt" >nul
 if errorlevel 1 goto fail
 
 echo.
+if not exist "%~dp0build\mod_docs" mkdir "%~dp0build\mod_docs"
+for %%F in (game-console.ps1 GAME_CONSOLE.md) do (
+    copy /Y "%~dp0mod_docs\%%F" "%~dp0build\mod_docs\%%F" >nul
+    if errorlevel 1 goto fail
+)
 echo === Done === build\GameTycoon.exe v%VER%
 exit /b 0
 

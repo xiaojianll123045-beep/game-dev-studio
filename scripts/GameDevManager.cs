@@ -1147,7 +1147,7 @@ public partial class GameDevManager : Node
     /// </summary>
     public bool StartDevelopment(GameProject proj, Team team)
     {
-        if (proj.Phase != DevPhase.Planning) return false;
+        if (proj?.Phase != DevPhase.Planning || proj.IsReleased || !Projects.Contains(proj)) return false;
         if (!CanTakeProject(team)) return false;
 
         proj.Phase = DevPhase.Developing;
@@ -1187,13 +1187,15 @@ public partial class GameDevManager : Node
     public void ProcessMonthlyDev(Team team, float speedFactor = 1f)
     {
         if (team.Task != TeamTask.DevelopGame) return;
+        FinishLegacyProjectLoad();
         var proj = team.CurrentProject;
-        if (proj?.Phase == DevPhase.Marketing)
+        if (proj == null || proj.IsReleased || !Projects.Contains(proj)) return;
+        if (proj.Phase == DevPhase.Marketing)
         {
             UpdateMarketingTurn(proj);
             return;
         }
-        if (proj == null || proj.Phase != DevPhase.Developing) return;
+        if (proj.Phase != DevPhase.Developing) return;
         if (!team.Members.Any(WorkingThisMonth)) return;
 
         proj.RecordDevelopmentTeam(team);
@@ -1363,11 +1365,7 @@ public partial class GameDevManager : Node
                     ReleaseGameProject(proj, team);
                     return;
                 }
-                ApplyPostReleaseEffect(proj);
-                proj.Phase = DevPhase.Released;
-                proj.MarkReleased();
-                team.Task = TeamTask.None;
-                team.CurrentProject = null;
+                DeliverAddon(proj, team);
                 return;
             }
 
@@ -1737,27 +1735,53 @@ public partial class GameDevManager : Node
 
     }
 
-    public void ReleaseGame(Team team) => ReleaseGameProject(team?.CurrentProject, team);
+    public void ReleaseGame(Team team)
+    {
+        FinishLegacyProjectLoad();
+        ReleaseGameProject(team?.CurrentProject, team);
+    }
 
     public void ReleaseGameDirect(GameProject proj) => ReleaseGameProject(proj, null);
 
     private void ReleaseGameProject(GameProject proj, Team team)
     {
-        if (!IsReleaseCandidate(proj) || !IsMarketEdition(proj) || !Projects.Contains(proj) || _releasing.Contains(proj)) return;
-        if (NeedsPlaytestReview(proj))
+        if (proj == null || proj.IsReleased) return;
+        if (NeedsPlaytestReview(proj) && IsReleaseCandidate(proj) && Projects.Contains(proj))
         {
             var popup = new GameDevPopup(_gm);
             _gm.SetDevPopup(popup);
             popup.ShowProjectStatus(proj);
             return;
         }
-        if (!CanReleaseNow(proj))
+        string reason = TryLaunchProject(proj, team);
+        if (reason != null) _gm.ShowToast(Loc.Tr("proj.btn_release"), PlaytestText.Get(reason), Theme.AccentDark);
+    }
+
+    // The workbench and programmatic releases use the same checks and settle a project only once.
+    internal string TryLaunchProject(GameProject proj, Team team = null)
+    {
+        var reason = ReleaseBlockReason(proj);
+        if (reason != null) return reason;
+        if (!_releasing.Add(proj)) return "release.busy";
+        try
         {
-            _gm.ShowToast(PlaytestText.Get("title"), PlaytestText.Get("hold"), Theme.AccentDark);
-            return;
+            team ??= Services.TeamManager.Teams.Find(t => t.CurrentProject == proj);
+            if (proj.PostRelease == PostReleaseType.ConsoleHardware)
+            {
+                proj.Phase = DevPhase.Released;
+                proj.MarkReleased();
+                proj.DevLog.Add(PlaytestText.Get("release.hardware_done"));
+                if (team?.CurrentProject == proj) { team.CurrentProject = null; team.Task = TeamTask.None; }
+                _gm.MarkHUDDirty();
+            }
+            else if (!IsMarketEdition(proj)) DeliverAddon(proj, team);
+            else
+            {
+                SettleRelease(proj, team);
+                if (!proj.IsReleased) return "release.mod_cancelled";
+            }
+            return null;
         }
-        _releasing.Add(proj);
-        try { SettleRelease(proj, team ?? Services.TeamManager.Teams.Find(t => t.CurrentProject == proj)); }
         finally { _releasing.Remove(proj); }
     }
 
@@ -2087,6 +2111,7 @@ public partial class GameDevManager : Node
         if (fanMgr != null) fanMgr.CasualFans += noveltyFanBoost;
 
         CompletedProjects.Add(proj);
+        if (proj.BaseProject != null) proj.BaseProject.PostReleaseCount++;
         _gm.MarkHUDDirty();
 
         // The launch is already recorded before optional narrative events run.
@@ -2286,7 +2311,7 @@ public partial class GameDevManager : Node
     /// <summary>每月对所有已发售游戏计算持续销量（长期衰减，细水长流）</summary>
     public void ProcessMonthlySales()
     {
-        RestoreLegacyMarkets();
+        FinishLegacyProjectLoad();
         ModAPI.FireHooks(ModAPI.GameHook.BeforeMonthlySales);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMonthlySales)) return;
         foreach (var proj in Projects)
@@ -2415,7 +2440,8 @@ public partial class GameDevManager : Node
     /// <summary>为已发售游戏创建后续内容项目（8种类型）</summary>
     public GameProject CreatePostReleaseContent(GameProject baseProj, PostReleaseType type, PostReleaseStrategy strategy = PostReleaseStrategy.Balanced)
     {
-        if (baseProj?.IsReleased != true || !IsMarketEdition(baseProj)) return null;
+        if (baseProj?.IsReleased != true || !IsMarketEdition(baseProj) ||
+            (!Projects.Contains(baseProj) && !CompletedProjects.Contains(baseProj))) return null;
         var target = type == PostReleaseType.Port ? NextPortPlatform(baseProj) : null;
         if (type == PostReleaseType.Port && !target.HasValue) return null;
 
@@ -2563,10 +2589,18 @@ public partial class GameDevManager : Node
         ApplyTechBonuses(proj);
         proj.BeginReleaseTracking();
         Projects.Add(proj);
-        baseProj.PostReleaseCount++;
 
         _gm.ShowToast(Loc.Tr("development.post.started"), Loc.TrF("development.post.started_detail", nameSuffix, cost, months), new Color(0.3f, 0.7f, 0.5f));
         return proj;
+    }
+
+    private void DeliverAddon(GameProject project, Team team)
+    {
+        project.Phase = DevPhase.Released;
+        project.MarkReleased();
+        if (team?.CurrentProject == project) { team.CurrentProject = null; team.Task = TeamTask.None; }
+        ApplyPostReleaseEffect(project);
+        _gm.MarkHUDDirty();
     }
 
     /// <summary>后续内容项目开发完成时自动调用——直接将效果应用到原项目</summary>

@@ -34,6 +34,10 @@ public class GameDevPopup
         _statusTimer.Timeout += () =>
         {
             if (!_gm.IsTopManagementPanel(_panel) || _panel.IsQueuedForDeletion() || _lastStatusMonth == _gm.GameMonth) return;
+            // A monthly redraw between mouse-down and mouse-up would destroy the pressed button.
+            if (Input.IsMouseButtonPressed(MouseButton.Left) ||
+                _panel.GetViewport().GuiGetFocusOwner() is BaseButton { ToggleMode: false } button &&
+                button.GetDrawMode() == BaseButton.DrawMode.Pressed) return;
             int scrollPosition = _scroll.ScrollVertical;
             RenderStep3_Status();
             _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
@@ -1127,15 +1131,32 @@ public class GameDevPopup
             delay.Pressed += () => { if (_devMgr.DelayRelease(proj, 1, 0)) RenderStep3_Status(); };
             _content.AddChild(delay);
         }
-        var release = MakeBtn(Loc.Tr("proj.btn_release"), 168, 34);
+        bool hardware = proj.PostRelease == PostReleaseType.ConsoleHardware;
+        var release = MakeBtn(hardware ? PlaytestText.Get("release.hardware") : Loc.Tr("proj.btn_release"), 168, 34);
+        release.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         WorkspaceUi.ButtonStyle(release, primary: true);
-        release.Disabled = !_devMgr.CanReleaseNow(proj);
-        if (release.Disabled) Note(PlaytestText.Get("hold"));
+        var feedback = WorkspaceUi.Text("", 13, WorkspaceUi.Warn);
+        string blocked = _devMgr.ReleaseBlockReason(proj);
+        release.Disabled = blocked != null;
+        feedback.Visible = blocked != null;
+        if (blocked != null) feedback.Text = PlaytestText.Get(blocked);
+        _content.AddChild(feedback);
         release.Pressed += () =>
         {
-            if (!_devMgr.CanReleaseNow(proj)) return;
-            _devMgr.ReleaseGameDirect(proj);
-            if (proj.IsReleased) ShowReleaseResult(proj);
+            string reason = _devMgr.TryLaunchProject(proj);
+            if (reason != null)
+            {
+                feedback.Text = PlaytestText.Get(reason);
+                feedback.Show();
+                return;
+            }
+            if (hardware)
+            {
+                _gm.ShowToast(proj.Name, PlaytestText.Get("release.hardware_done"), WorkspaceUi.Accent);
+                Close();
+            }
+            else if (GameDevManager.IsMarketEdition(proj)) ShowReleaseResult(proj);
+            else Close();
         };
         _content.AddChild(release);
     }

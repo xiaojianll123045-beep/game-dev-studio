@@ -20,6 +20,7 @@ public partial class MenuManager : Node
 
 	public override void _Ready()
 	{
+		if (WorkshopUploadWindow.TryLaunch(this)) return;
 		if (!SteamManager.RequireGameLicense(this)) return;
 		AddChild(new UiKeyboard());
 
@@ -690,8 +691,12 @@ public partial class MenuManager : Node
 		dp.AddChild(resetOrderBtn);
 
 		// Keep actions reachable even with a long subscription list.
+		var upload = SheetButton(Loc.Tr("upload.title"), true, () => WorkshopUploadWindow.Open(dp));
+		upload.Position = new(20, ph - 50);
+		upload.Size = new(224, 32);
+		dp.AddChild(upload);
 		var botClose = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
-		botClose.Position = new(pw / 2 - 50, ph - 50);
+		botClose.Position = new(pw - 120, ph - 50);
 		botClose.Size = new(100, 32);
 		dp.AddChild(botClose);
 

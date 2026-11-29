@@ -25,8 +25,18 @@ public partial class GameDevManager
     public static bool IsReleaseCandidate(GameProject p) => p != null && !p.IsReleased &&
         p.Phase is DevPhase.Polishing or DevPhase.Testing or DevPhase.ReadyToRelease;
 
-    public bool CanReleaseNow(GameProject p) => IsReleaseCandidate(p) && !NeedsPlaytestReview(p) &&
-        (p.Playtest?.ReleaseFromMonth ?? 0) <= _gm.GameMonth && Projects.Contains(p);
+    public bool CanReleaseNow(GameProject p) => ReleaseBlockReason(p) == null;
+
+    internal string ReleaseBlockReason(GameProject p)
+    {
+        if (!IsReleaseCandidate(p) || !Projects.Contains(p)) return "release.unavailable";
+        // A pre-link add-on could finish production without its source and be parked in polishing.
+        if (!IsMarketEdition(p) && p.PostRelease != PostReleaseType.ConsoleHardware &&
+            (!Enum.IsDefined(p.PostRelease) || p.DevProgress < 1 || p.BaseProject?.IsReleased != true)) return "release.not_edition";
+        if (NeedsPlaytestReview(p)) return "release.review";
+        if ((p.Playtest?.ReleaseFromMonth ?? 0) > _gm.GameMonth) return "hold";
+        return null;
+    }
 
     // The preview is also used to settle the choice. No reroll on closing the panel or loading a save.
     internal sealed record PlaytestOffer(PlaytestFocus Focus, float Before, float After, int Fee,
