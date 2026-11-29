@@ -591,7 +591,7 @@ public partial class StoryEvents : Node
         for (int i = emps.Count - 1; i >= 0; i--)
         {
             var e = emps[i];
-            if (!e.HoldingGrudge) continue;
+            if (!e.CanBePoached || !e.HoldingGrudge) continue;
             if (_triggeredEvents.Contains($"grudge_poach_{e.Id}")) continue;
             // 50% 概率触发（怨恨积累后）
             if (rng.Next(100) < 50) continue;
@@ -1027,7 +1027,7 @@ public partial class StoryEvents : Node
                     emp.Satisfaction += 3;
                     _gm.ShowPopup(Loc.Tr("story.genius_idea"), Loc.TrF("story.genius_idea_msg", emp.Name), new Color(0.2f, 0.7f, 0.9f));
                 }
-                if (rng.Next(100) < 8 && emp.MonthsEmployed > 12)
+                if (emp.CanBePoached && rng.Next(100) < 8 && emp.MonthsEmployed > 12)
                 {
                     // 天才跳槽
                     _gm.ShowPopup(Loc.Tr("story.genius_leave"), Loc.TrF("story.genius_leave_msg", emp.Name, emp.Salary * 0.5f), new Color(0.9f, 0.3f, 0.3f));

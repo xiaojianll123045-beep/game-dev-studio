@@ -42,6 +42,7 @@ public partial class DragPanel : Panel
     // A sibling card keeps the original content laid out at its original size, even when hidden.
     public Button AddMinimizeButton(string title, Button close, CanvasItem backdrop = null)
     {
+        if (!IsInGroup(UiEscape.Pages)) UiEscape.Bind(this, close);
         var button = new Button { Name = "WindowMinimize", Text = "−", Flat = close.Flat,
             FocusMode = close.FocusMode, MouseDefaultCursorShape = CursorShape.PointingHand,
             TooltipText = Loc.CurrentLang == 0 ? "最小化" : "Minimize",

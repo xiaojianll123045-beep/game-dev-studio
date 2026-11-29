@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency)
+param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency, [switch] $Display)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -32,7 +32,7 @@ function Run-Godot([string] $name, [string] $options) {
     $stderr = Join-Path $scratch "$name-stderr.log"
     $display = if (($Feedback -or $VisualOutput -or $Tutorial -or $Office) -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
     $process = Start-Process -FilePath $engine -WindowStyle Hidden -Wait -PassThru `
-        -ArgumentList "$display --path `"$scratch`" $options --log-file `"$log`"" `
+        -ArgumentList "$display --path `"$scratch`" --log-file `"$log`" $options" `
         -RedirectStandardOutput (Join-Path $scratch "$name-stdout.log") -RedirectStandardError $stderr
     if ($process.ExitCode -or (Select-String -LiteralPath $log,$stderr -Quiet -Pattern $errors)) {
         throw "UI fixture failed ($name). See $log and $stderr"
@@ -43,8 +43,9 @@ if ($VisualOutput) {
     $output = (New-Item -ItemType Directory -Force -Path $VisualOutput).FullName
     [IO.File]::WriteAllText((Join-Path $scratch 'visual-output.txt'), $output)
 }
-Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400'
+if ($Display) { Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400 -- --display-check' }
+else { Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400' }
 $log = Join-Path $scratch 'ui.log'
-$expected = if ($Feedback) { 'FEEDBACK PASS' } elseif ($Solvency) { 'SOLVENCY PASS' } elseif ($Office) { 'OFFICE PASS' } elseif ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } else { 'UI LIFECYCLE PASS' }
+$expected = if ($Display) { 'DISPLAY CONTROLS PASS' } elseif ($Feedback) { 'FEEDBACK PASS' } elseif ($Solvency) { 'SOLVENCY PASS' } elseif ($Office) { 'OFFICE PASS' } elseif ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } else { 'UI LIFECYCLE PASS' }
 if (!(Select-String -LiteralPath $log -Quiet -Pattern ('^' + $expected + '$'))) { throw "UI fixture did not finish. See $log" }
 Write-Host "$expected ($log)"

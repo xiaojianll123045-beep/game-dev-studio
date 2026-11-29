@@ -9,7 +9,7 @@ internal static class UiEscape
 
     internal static void Bind(Node page, Action close)
     {
-        page.AddToGroup(Pages);
+        if (!page.IsInGroup(Pages)) page.AddToGroup(Pages);
         page.SetMeta(CloseAction, Callable.From(close));
     }
 

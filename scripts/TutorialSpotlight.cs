@@ -366,9 +366,13 @@ public partial class GameManager
         if (!TutorialCapturesInput) return false;
         // Do not forward pointer events to the 3D office or mod shortcuts. The GUI still receives them.
         if (input is InputEventMouse) return true;
-        if (input is InputEventKey { Keycode: Key.Escape })
+        if (input is InputEventKey { Keycode: Key.Escape } escape)
         {
-            if (!_tutorialOfferOpen) return false;
+            if (escape.Pressed && !escape.Echo)
+            {
+                if (_tutorialOfferOpen) AnswerTutorialOffer(false);
+                else if (!TryCloseTopPage()) _tutorialMgr.SkipAll();
+            }
             GetViewport().SetInputAsHandled();
             return true;
         }

@@ -13,25 +13,39 @@ internal static class SettingsSheet
         var body = WorkspaceUi.SheetBody(panel, Loc.Tr("set.title"), done, out var scroll);
 
         var display = Section(body, "set.video_section");
-        var mode = Option("SettingsDisplayMode", Array.ConvertAll(GlobalSettings.ModeNames, Loc.Tr), GlobalSettings.DisplayMode);
+        var modes = new HFlowContainer { Name = "SettingsDisplayMode" };
+        var group = new ButtonGroup();
         var resolution = Option("SettingsResolution", GlobalSettings.ResNames, GlobalSettings.Resolution);
         var hint = WorkspaceUi.Text(GlobalSettings.DisplayHint, 12, WorkspaceUi.Muted);
         resolution.Disabled = GlobalSettings.UsesDesktopResolution;
-        mode.ItemSelected += index =>
+        for (int i = 0; i < GlobalSettings.ModeNames.Length; i++)
         {
-            GlobalSettings.DisplayMode = (int)index;
-            resolution.Disabled = GlobalSettings.UsesDesktopResolution;
-            hint.Text = GlobalSettings.DisplayHint;
-            GlobalSettings.ApplyDisplay(panel.GetWindow());
-            GlobalSettings.Save();
-        };
+            int index = i;
+            var choice = new Button { Name = $"Mode{index}", Text = Loc.Tr(GlobalSettings.ModeNames[index]),
+                ToggleMode = true, ButtonGroup = group, ButtonPressed = index == GlobalSettings.DisplayMode };
+            choice.AddThemeFontSizeOverride("font_size", 13);
+            void Style() => WorkspaceUi.ButtonStyle(choice, primary: choice.ButtonPressed);
+            Style();
+            choice.Toggled += selected =>
+            {
+                Style();
+                if (!selected || GlobalSettings.DisplayMode == index) return;
+                GlobalSettings.DisplayMode = index;
+                resolution.Disabled = GlobalSettings.UsesDesktopResolution;
+                hint.Text = GlobalSettings.DisplayHint;
+                GlobalSettings.ApplyDisplay(panel.GetWindow());
+                GlobalSettings.Save();
+            };
+            modes.AddChild(choice);
+        }
         resolution.ItemSelected += index =>
         {
+            resolution.GetPopup().Hide();
             GlobalSettings.Resolution = (int)index;
             GlobalSettings.ApplyDisplay(panel.GetWindow());
             GlobalSettings.Save();
         };
-        Row(display, "set.display", mode);
+        Row(display, "set.display", modes);
         Row(display, "set.resolution", resolution);
         display.AddChild(hint);
         var fps = Option("SettingsFps", Array.ConvertAll(GlobalSettings.FpsOptions,
@@ -61,9 +75,6 @@ internal static class SettingsSheet
         Volume(audio, "set.music_volume", GlobalSettings.MusicVolume, value => { GlobalSettings.MusicVolume = value; audioChanged(); });
 
         var saves = Section(body, "set.save_section");
-        var slot = Option("SettingsSaveSlot", Array.ConvertAll(new[] { 1, 2, 3, 4, 5 }, GlobalSettings.SaveSlotLabel), GlobalSettings.SaveSlot - 1);
-        slot.ItemSelected += index => { GlobalSettings.SaveSlot = (int)index + 1; GlobalSettings.Save(); };
-        Row(saves, "set.save_slot", slot);
         var autoSave = Option("SettingsAutoSave", Array.ConvertAll(GlobalSettings.AutoSaveNames, Loc.Tr),
             GlobalSettings.AutoSaveEnabled ? Math.Max(0, Array.IndexOf(GlobalSettings.AutoSaveValues, GlobalSettings.AutoSaveIntervalMonths)) : 0);
         autoSave.ItemSelected += index =>
@@ -73,13 +84,6 @@ internal static class SettingsSheet
             GlobalSettings.Save();
         };
         Row(saves, "set.autosave", autoSave);
-        var path = new LineEdit { Name = "SettingsSavePath", Text = GlobalSettings.CustomSavePath, PlaceholderText = Loc.Tr("set.save_path_hint") };
-        GameManager.StyleBusinessInput(path);
-        path.TextChanged += text => GlobalSettings.CustomSavePath = text.Trim();
-        path.FocusExited += GlobalSettings.Save;
-        Row(saves, "set.save_path", path);
-        saves.AddChild(WorkspaceUi.Text(Loc.Tr("set.path_hint"), 12, WorkspaceUi.Muted));
-
         var custom = ModBridge.GetCustomSettings();
         if (controls != null || custom.Count > 0)
         {

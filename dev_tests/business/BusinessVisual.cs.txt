@@ -7,6 +7,17 @@ using Godot;
 
 public partial class UiLifecycleSmoke : Node
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int WindowStyle(IntPtr hwnd, int index);
+
+    private static void CheckWindowControls(Window window)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var handle = (IntPtr)DisplayServer.WindowGetNativeHandle(DisplayServer.HandleType.WindowHandle, window.GetWindowId());
+        const int captionAndButtons = 0x00C00000 | 0x00080000 | 0x00020000 | 0x00010000;
+        Check((WindowStyle(handle, -16) & captionAndButtons) == captionAndButtons, "Missing native caption or system buttons");
+    }
+
     private async Task Frames(int count = 4) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
     private static Button Find(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>().Last(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text);
@@ -355,20 +366,43 @@ public partial class UiLifecycleSmoke : Node
             await Frames();
             var menu = GetTree().CurrentScene;
             Click(Find(menu, Loc.Tr("menu.settings"))); await Frames();
-            var display = (OptionButton)menu.FindChild("SettingsDisplayMode", true, false);
+            var display = (Container)menu.FindChild("SettingsDisplayMode", true, false);
             var resolution = (OptionButton)menu.FindChild("SettingsResolution", true, false);
             var window = GetWindow();
             int monitor = window.CurrentScreen;
-            display.Select(1);
-            display.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
-            await Frames(12);
-            Check(window.Borderless && window.Position == DisplayServer.ScreenGetPosition(monitor) &&
-                window.Size == DisplayServer.ScreenGetSize(monitor) && resolution.Disabled,
-                $"Borderless window does not match the selected display: {window.Position} / {window.Size}");
-            display.Select(0);
-            display.EmitSignal(OptionButton.SignalName.ItemSelected, 0L);
-            await Frames(12);
-            Check(!window.Borderless && !resolution.Disabled, "Windowed mode did not restore the resolution control");
+            Check(window.Mode == Window.ModeEnum.ExclusiveFullscreen && GlobalSettings.DisplayMode == 2,
+                "Fresh settings must start fullscreen");
+            void SelectMode(int i) => display.GetNode<Button>($"Mode{i}").ButtonPressed = true;
+            for (int cycle = 0; cycle < 3; cycle++)
+            {
+                SelectMode(1); await Frames(12);
+                Check(window.Mode == Window.ModeEnum.Fullscreen &&
+                    window.Position == DisplayServer.ScreenGetPosition(monitor) && (window.Size - DisplayServer.ScreenGetSize(monitor)).Abs().LengthSquared() <= 2 && resolution.Disabled,
+                    $"Borderless window does not match the selected display: {window.Position} / {window.Size}");
+                SelectMode(0); await Frames(12);
+                Check(window.Mode == Window.ModeEnum.Windowed && !window.Borderless && !resolution.Disabled, "Windowed mode was not restored");
+                CheckWindowControls(window);
+                resolution.ShowPopup(); await Frames(2);
+                resolution.Select(4); resolution.EmitSignal(OptionButton.SignalName.ItemSelected, 4L);
+                SelectMode(1); SelectMode(0); SelectMode(2); await Frames(12);
+                Check(!resolution.GetPopup().Visible && window.Mode == Window.ModeEnum.ExclusiveFullscreen && resolution.Disabled,
+                    "A stale resize or resolution dropdown survived a fullscreen switch");
+            }
+            SelectMode(0); await Frames(12);
+            foreach (var requested in new[] { new Vector2I(1440, 900), new Vector2I(800, 600), new Vector2I(1280, 720) })
+            {
+                int index = Array.IndexOf(GlobalSettings.Resolutions, requested);
+                resolution.Select(index); resolution.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+                await Frames(12);
+                var client = window.Size;
+                Check(client == requested, $"Wrong window client size {client}, expected {requested}");
+                var logical = window.GetVisibleRect();
+                var canvas = window.GetFinalTransform();
+                Check((canvas * logical.Position).Length() < 2 && (canvas * logical.End - (Vector2)client).Length() < 2,
+                    $"Viewport does not cover {client} at both corners: {canvas * logical.Position}, {canvas * logical.End}");
+                if (requested.X == 1440) await Capture("settings-window-1440x900");
+            }
+            GD.Print("DISPLAY SWITCH PASS");
             await Capture("main-settings");
             GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }, true);
             await Frames();
@@ -386,6 +420,28 @@ public partial class UiLifecycleSmoke : Node
                 decline.EmitSignal(Button.SignalName.Pressed);
             gm.Paused = true;
             await Frames();
+            if (OS.GetCmdlineUserArgs().Contains("--display-check"))
+            {
+                var esc = new InputEventKey { Keycode = Key.Escape, Pressed = true };
+                GetViewport().PushInput(esc, true); await Frames();
+                Click(Find(gm, Loc.Tr("ui.settings"))); await Frames();
+                var sheet = (Control)gm.FindChild("SettingsSheet", true, false);
+                var modes = (Container)sheet.FindChild("SettingsDisplayMode", true, false);
+                Click(modes.GetNode<Button>("Mode1")); await Frames(12);
+                Click(modes.GetNode<Button>("Mode0")); await Frames(12);
+                CheckWindowControls(window);
+                var selector = (OptionButton)sheet.FindChild("SettingsResolution", true, false);
+                selector.Select(8); selector.EmitSignal(OptionButton.SignalName.ItemSelected, 8L); await Frames(12);
+                var nav = (Control)gm.UiLayer.FindChild("Navigation", true, false);
+                Check(Math.Abs(nav.GetGlobalRect().End.Y + 10 - GetViewport().GetVisibleRect().End.Y) < 2, "Dock did not follow window height");
+                Check(sheet.IsVisibleInTree() && selector.IsVisibleInTree() && !selector.Disabled, "Missing in-game settings after switching");
+                await Capture("in-game-window-controls");
+                Click(Find(sheet, Loc.Tr("menu.close"))); await Frames();
+                Click(Find(gm, Loc.Tr("proj.resume_btn"))); await Frames();
+                Click(nav.GetChild<Button>(0)); await Frames();
+                Check(gm.UiLayer.GetChildren().OfType<DragPanel>().Any(p => p.IsVisibleInTree()), "Dock lost hit testing after switching");
+                GD.Print("DISPLAY CONTROLS PASS"); GetTree().Quit(); return;
+            }
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.CloseAll(); await Frames();
             gm.ResMgr.EarnMoney(350_000, "game_sales");

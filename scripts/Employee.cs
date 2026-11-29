@@ -9,6 +9,7 @@ public partial class Employee
 {
     public string Name { get; set; }
     public int Id { get; set; }
+    internal bool CanBePoached => Id != 1; // ID 1 is reserved for the studio founder.
     // Original draw rank. Zero denotes an employee without a recorded draw rank.
     public int TalentRank { get; internal init; }
     public static string TalentRankCode(int rank) => rank switch

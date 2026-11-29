@@ -8,7 +8,7 @@ public static class GlobalSettings
     public static bool LoadGame;
     public static int DisplayMode = DefaultDisplayMode;
     public static int Resolution = DefaultResolution;
-    private const int DefaultDisplayMode = 1;
+    private const int DefaultDisplayMode = 2;
     private const int DefaultResolution = 4;
     public static bool IsFullscreen => DisplayMode == 2;
     public static bool UsesDesktopResolution => DisplayMode is 1 or 2;
@@ -25,6 +25,23 @@ public static class GlobalSettings
 
     // ── 存档设置 ──
     public static int SaveSlot { get; set; } = 1;           // 1~5 存档位
+    // 0 = autosave, 1..5 = manual slots. Store a portable slot rather than a machine-specific path.
+    internal static int LastPlayedSlot { get; private set; } = -1;
+
+    internal static void RememberPlayedSave(string path, bool loaded = false)
+    {
+        for (int slot = 0; slot <= 5; slot++)
+        {
+            if (path != (slot == 0 ? GetAutoSavePath() : GetSlotReadPath(slot))) continue;
+            bool setManualSlot = loaded && slot > 0 && SaveSlot != slot;
+            if (LastPlayedSlot == slot && !setManualSlot) return;
+            LastPlayedSlot = slot;
+            if (setManualSlot) SaveSlot = slot;
+            Save();
+            return;
+        }
+    }
+
     public static bool AutoSaveEnabled { get; set; } = true;
     public static int AutoSaveIntervalMonths { get; set; } = 3; // 0=关, 1/3/6/12 月
     public static string CustomSavePath { get; set; } = "";     // 空=默认user://
@@ -119,7 +136,7 @@ public static class GlobalSettings
 
     public static void Save()
     {
-        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep };
+        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, LastPlayedSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep };
         using var f = FileAccess.Open(CfgPath, FileAccess.ModeFlags.Write);
         if (f != null) f.StoreString(JsonSerializer.Serialize(data));
     }
@@ -145,6 +162,7 @@ public static class GlobalSettings
             if (r.TryGetProperty("FpsCap", out var fps)) FpsCap = fps.GetInt32();
             if (r.TryGetProperty("VSync", out var vs)) VSync = vs.GetBoolean();
             if (r.TryGetProperty("UIScale", out var us)) UIScale = us.GetSingle();
+            LastPlayedSlot = r.TryGetProperty("LastPlayedSlot", out var last) && last.TryGetInt32(out int slot) && slot is >= 0 and <= 5 ? slot : -1;
             if (r.TryGetProperty("SaveSlot", out var ss)) SaveSlot = ss.GetInt32();
             if (r.TryGetProperty("AutoSaveEnabled", out var ae)) AutoSaveEnabled = ae.GetBoolean();
             if (r.TryGetProperty("AutoSaveIntervalMonths", out var ai)) AutoSaveIntervalMonths = ai.GetInt32();
@@ -178,31 +196,45 @@ public static class GlobalSettings
         if (Resolution < 0 || Resolution >= Resolutions.Length) Resolution = DefaultResolution;
     }
 
+    private static int _displayRequest;
+
     public static void ApplyDisplay(Window window)
     {
         ValidateDisplaySettings();
         if (DisplayServer.GetName() == "headless") return;
-        int screen = window.CurrentScreen;
-        if (IsFullscreen)
+        var root = window.GetTree().Root;
+        _ = ApplyDisplayAfterPopup(root, ++_displayRequest, DisplayMode, Resolution, root.CurrentScreen);
+    }
+
+    private static async System.Threading.Tasks.Task ApplyDisplayAfterPopup(Window window, int request, int mode, int resolution, int screen)
+    {
+        var tree = window.GetTree();
+        // Leave the popup's input dispatch and present a frame with the popup hidden before resizing its host.
+        await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        bool Current() => request == _displayRequest && GodotObject.IsInstanceValid(window) && window.IsInsideTree();
+        if (!Current()) return;
+        screen = Mathf.Clamp(screen, 0, DisplayServer.GetScreenCount() - 1);
+        if (mode != 0)
         {
-            window.Mode = Window.ModeEnum.Fullscreen;
+            // Let the window manager own fullscreen geometry. A manually screen-sized borderless
+            // Win32 window can be reclassified as exclusive fullscreen during WM_WINDOWPOSCHANGED.
+            var fullscreen = mode == 1 ? Window.ModeEnum.Fullscreen : Window.ModeEnum.ExclusiveFullscreen;
+            if (window.Mode != fullscreen) window.Mode = fullscreen;
             return;
         }
 
-        window.Mode = Window.ModeEnum.Windowed;
-        window.Borderless = DisplayMode == 1;
-        if (window.Borderless)
-        {
-            // Use the entire display, including the area behind the taskbar.
-            window.Position = DisplayServer.ScreenGetPosition(screen);
-            window.Size = DisplayServer.ScreenGetSize(screen);
-            return;
-        }
-
+        if (window.Mode != Window.ModeEnum.Windowed) window.Mode = Window.ModeEnum.Windowed;
+        if (window.Borderless) window.Borderless = false;
+        window.Unresizable = false;
+        window.MinimizeDisabled = false;
+        window.MaximizeDisabled = false;
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        if (!Current()) return;
         var workArea = DisplayServer.ScreenGetUsableRect(screen);
         var frame = (window.GetSizeWithDecorations() - window.Size).Max(Vector2I.Zero);
         var available = (workArea.Size - frame).Max(Vector2I.One);
-        var requested = Resolutions[Resolution];
+        var requested = Resolutions[resolution];
         float fit = Mathf.Min(1f, Mathf.Min((float)available.X / requested.X, (float)available.Y / requested.Y));
         window.Size = (Vector2I)((Vector2)requested * fit).Floor().Max(Vector2.One);
         var clientOffset = window.Position - window.GetPositionWithDecorations();

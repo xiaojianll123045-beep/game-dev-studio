@@ -70,6 +70,61 @@ public partial class UiLifecycleSmoke : Node
         Check(!rename.IsVisibleInTree(), "Second Esc did not dismiss Load");
     }
 
+    private async Task CheckManagementMenuButtons(MenuManager menu)
+    {
+        Click(ButtonWith(menu, Loc.Tr("mod.title")));
+        await Frames(3);
+        var panel = (DragPanel)ButtonWith(menu, Loc.Tr("set.cancel")).GetParent();
+        var titleButtons = panel.GetChildren().OfType<Button>().Where(b => b.Position.Y < 32).ToArray();
+        Check(titleButtons.Length == 2, "Mod manager has duplicate title controls");
+        Click(panel.GetNode<Button>("WindowMinimize"));
+        await Frames(3);
+        Check(panel.IsMinimized && !panel.Visible, "Mod manager did not minimize");
+        var card = panel.GetParent().GetChildren().OfType<DragPanel>().Single(p => p.IsCompactCard);
+        Click(card.GetNode<Button>("WindowRestore"));
+        await Frames(3);
+        Click(panel.GetNode<Button>("WindowClose"));
+        await Frames(3);
+        Check(!IsInstanceValid(panel), "Mod manager did not close after restore");
+
+        Click(ButtonWith(menu, Loc.Tr("menu.dlc")));
+        await Frames(3);
+        var cancel = ButtonWith(menu, Loc.Tr("set.cancel"));
+        panel = (DragPanel)cancel.GetParent();
+        Check(cancel.HasFocus(), "Empty DLC dialog should focus Cancel");
+        foreach (string state in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color" })
+            Check(cancel.GetThemeColor(state) == StudioMenuHome.Ink, $"DLC Cancel lost its dark text in {state}");
+        Click(cancel);
+        await Frames(3);
+        Check(!IsInstanceValid(panel), "DLC Cancel did not dismiss the dialog");
+    }
+
+    private static void CheckFounderPoaching(GameManager gm)
+    {
+        var founder = Services.EmployeeManager.Employees.Single(e => e.Id == 1);
+        var ordinary = new Employee { Id = 2, Ambition = 75, Loyalty = 25 };
+        var ambition = founder.Ambition;
+        var loyalty = founder.Loyalty;
+        int month = gm.GameMonth;
+        founder.Ambition = 100;
+        founder.Loyalty = 0;
+        gm.GameMonth = 11; // December of year one
+        Check(CompetitorAI.SelectPoachingTarget(new[] { founder }) == null, "Founder-only studio received an offer");
+        Check(CompetitorAI.SelectPoachingTarget(new[] { founder, ordinary }) == ordinary, "Founder displaced an eligible employee");
+        founder.ConsideringOffer = true;
+        founder.OfferAmount = 2500;
+        founder.OfferCountdown = 1;
+        founder.TargetCompanyName = "Rival";
+        var cash = Services.ResourceManager.Money;
+        gm.Call("MonthEndPhase_EmployeePoaching");
+        Check(Services.EmployeeManager.Employees.Contains(founder) && !founder.ConsideringOffer &&
+            founder.OfferCountdown == 0 && founder.OfferAmount == 0 && string.IsNullOrEmpty(founder.TargetCompanyName) &&
+            Services.ResourceManager.Money == cash, "A pending December offer removed the founder or cost money");
+        founder.Ambition = ambition;
+        founder.Loyalty = loyalty;
+        gm.GameMonth = month;
+    }
+
     private async Task CheckGameEscape(GameManager gm)
     {
         bool PauseVisible() => gm.FindChildren("*", "Button", true, false).OfType<Button>()
@@ -129,10 +184,8 @@ public partial class UiLifecycleSmoke : Node
         var required = new DragPanel { Protected = true };
         gm.PushPanel(required);
         gm.ShowPopup("Over protected", "Information", Colors.Gray);
-        Escape(); Escape();
-        Check(!required.IsQueuedForDeletion() && !PauseVisible(), "Esc skipped a protected panel");
-        required.Protected = false;
         Escape();
+        Check(required.IsQueuedForDeletion() && !PauseVisible(), "Esc could not close the frontmost protected sheet");
         CardUI.ToggleDrawer();
         Escape();
         Check(!PauseVisible(), "Drawer Esc opened pause");
@@ -717,6 +770,9 @@ public partial class UiLifecycleSmoke : Node
             foreach (int choice in new[] { 0, 1, 2 })
             {
                 Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.settings")));
+                Check(GetTree().CurrentScene.FindChild("SettingsAutoSave", true, false) != null &&
+                    GetTree().CurrentScene.FindChild("SettingsSavePath", true, false) == null &&
+                    GetTree().CurrentScene.FindChild("SettingsSaveSlot", true, false) == null, "Save settings should offer only autosave");
                 var language = GetTree().CurrentScene.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
                     .Single(o => o.ItemCount == 3 && o.GetItemText(0) == "简体中文" && o.GetItemText(1) == "English");
                 language.Select(choice);
@@ -727,22 +783,29 @@ public partial class UiLifecycleSmoke : Node
                 Check(Loc.CurrentLang == expected && TranslationServer.GetLocale().StartsWith(expected == 0 ? "zh" : "en"),
                     "UI/engine locale mismatch");
             }
+            await CheckManagementMenuButtons((MenuManager)GetTree().CurrentScene);
             await CheckMenuEscape((MenuManager)GetTree().CurrentScene);
             Click(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(6);
             var gm = (GameManager)GetTree().CurrentScene;
             Check(steam == GetNode<SteamManager>("/root/SteamRuntime"), "Scene transition replaced Steam runtime");
-            var start = ButtonWith(gm, "▶ " + Loc.Tr("founder.start"));
-            Escape();
-            Check(gm.IsAnyModalOpen && start.IsVisibleInTree() && !gm.FindChildren("*", "Button", true, false).OfType<Button>()
-                .Any(b => b.Text == Loc.Tr("proj.resume_btn")), "Esc bypassed founder creation");
-            Press(start);
+            Escape(); await Frames(6);
+            Check(GetTree().CurrentScene is MenuManager, "Esc did not cancel founder creation");
+            Escape(); await Frames(2);
+            Check(GetTree().CurrentScene.FindChild("TitleOptions", true, false) != null, "No title options on Esc");
+            Escape(); await Frames(2);
+            Click(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game"))); await Frames(6);
+            gm = (GameManager)GetTree().CurrentScene;
+            Press(ButtonWith(gm, "▶ " + Loc.Tr("founder.start")));
             await Frames(5);
-            Press((Button)gm.GetNode<Control>("TutorialLayer/TutorialOffer").FindChild("DeclineTutorial", true, false));
+            Check(gm.HasNode("TutorialLayer/TutorialOffer"), "No tutorial invitation");
+            Escape(); await Frames(2);
+            Check(!gm.HasNode("TutorialLayer/TutorialOffer"), "Esc did not dismiss tutorial invitation");
             gm.Paused = true;
             // Keep unrelated achievement announcements from covering the target controls.
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             await Frames(3);
+            CheckFounderPoaching(gm);
             await CheckGameEscape(gm);
             await CheckDeskNavigation(gm);
             await CheckMinimizedWindows(gm);

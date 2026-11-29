@@ -94,6 +94,15 @@ public partial class SaveIoSmoke : Node
             Check(Save(absolute) && Load(absolute), "Absolute path round-trip");
             Check(!Save(Path.Combine(absolute, "child.json")), "Invalid parent claimed success");
             string valid = File.ReadAllText(Disk(slot));
+            Check(Save(auto) && Latest() == auto, "Continue ignored the last autosave");
+            File.SetLastWriteTimeUtc(Disk(auto), DateTime.UtcNow.AddHours(2));
+            Check(Load(slot) && Latest() == slot, "Loading a manual slot must override a newer autosave");
+            GlobalSettings.Load();
+            Check(Latest() == slot, "Last played slot was not persisted");
+            Write(slot, "{}");
+            Check(Latest() == auto, "Damaged last played slot did not fall back to a valid autosave");
+            Write(slot, valid);
+            File.Delete(Disk(auto));
             var roster = Services.EmployeeManager.Employees.First();
             int loadHooks = 0;
             ModAPI.RegisterActionHook(ModAPI.GameHook.OnLoadGame, () => loadHooks++);
@@ -217,6 +226,8 @@ public partial class SaveIoSmoke : Node
             Check(Latest() == null, "Continue selected a corrupt-only slot");
             foreach (var dlg in menu.GetChildren().OfType<AcceptDialog>()) { dlg.Hide(); dlg.QueueFree(); }
             Write(bad, valid);
+            // The old game session released its registered mod callbacks on exit.
+            ModAPI.RegisterActionHook(ModAPI.GameHook.OnGameLoad, () => successHooks++);
             Call(menu, "OnContinue");
             await ToSignal(GetTree(), SceneTree.SignalName.SceneChanged);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

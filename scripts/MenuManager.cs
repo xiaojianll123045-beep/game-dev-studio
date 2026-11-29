@@ -21,6 +21,7 @@ public partial class MenuManager : Node
 	public override void _Ready()
 	{
 		if (!SteamManager.RequireGameLicense(this)) return;
+		AddChild(new UiKeyboard());
 
 		// ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
 		ModSandbox.Init();
@@ -97,17 +98,20 @@ public partial class MenuManager : Node
 
 	public override void _Input(InputEvent @event)
 	{
-		if (EndingScreening.IsShowing(GetTree()) || StudioArcade.RouteInput(@event, GetViewport())) return;
+		if (_ui == null || EndingScreening.IsShowing(GetTree()) || StudioArcade.RouteInput(@event, GetViewport())) return;
+		UiKeyboard.ReleaseEditorOnOutsideClick(GetViewport(), @event);
+		if (UiKeyboard.CancelComposition(GetViewport(), @event)) return;
 		if (@event is not InputEventKey { Keycode: Key.Escape } key) return;
 		if (_menuLogOverlay == null)
 		{
 			SyncPanels(); // A sheet may open or queue deletion before the deferred focus update.
-			if (_activePanel == null && !_ui.GetChildren().OfType<DragPanel>().Any(p => p.IsCompactCard && p.IsVisibleInTree())) return;
+
 		}
 		if (key.Pressed && !key.Echo)
 		{
 			if (_menuLogOverlay != null) CloseMenuLog();
-			else CloseTopPanel();
+			else if (_activePanel != null || _ui.GetChildren().OfType<DragPanel>().Any(p => p.IsCompactCard && p.IsVisibleInTree() && !p.IsQueuedForDeletion())) CloseTopPanel();
+			else ShowTitleOptions();
 		}
 		GetViewport().SetInputAsHandled();
 	}
@@ -122,6 +126,17 @@ public partial class MenuManager : Node
 		});
 	}
 
+	private void ShowTitleOptions()
+	{
+		var panel = new DragPanel { Name = "TitleOptions", Size = new(420, 240), MinimumWindowSize = new(300, 210) };
+		var body = WorkspaceUi.SheetBody(panel, Loc.Tr("menu.title"), panel.QueueFree, out _);
+		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.back"), panel.QueueFree, primary: true));
+		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.settings"), () => { OnSettings(); _ui.MoveChild(_settingsPanel, -1); }));
+		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.exit"), () => GetTree().Quit()));
+		_ui.AddChild(panel);
+		CenterPanels();
+	}
+
 	private void CloseTopPanel()
 	{
 		var compact = _ui.GetChildren().OfType<DragPanel>().LastOrDefault(p => p.IsCompactCard && p.IsVisibleInTree() && !p.IsQueuedForDeletion());
@@ -134,7 +149,8 @@ public partial class MenuManager : Node
 		if (_activePanel == _settingsPanel) { _settingsPanel.Hide(); GlobalSettings.Save(); }
 		else if (_activePanel == _loadPanel || _activePanel == _aboutPanel) _activePanel.Hide();
 		else if (_activePanel == _thanksPanel) { _thanksPanel.QueueFree(); _thanksPanel = null; }
-		else if (_activePanel.HasMeta("menu_dismissible")) _activePanel.QueueFree();
+		else if (_activePanel.IsInGroup(UiEscape.Pages)) UiEscape.Dismiss(_activePanel);
+		else _activePanel.QueueFree();
 	}
 
 	private Label MkLabel(string text, float x, float y, float w, float h, float fs, Color color, HorizontalAlignment ha = HorizontalAlignment.Left)
@@ -456,6 +472,12 @@ public partial class MenuManager : Node
 	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
 	private static string FindLatestSave()
 	{
+		int last = GlobalSettings.LastPlayedSlot;
+		if (last >= 0)
+		{
+			string preferred = last == 0 ? GlobalSettings.GetAutoSavePath() : GlobalSettings.GetSlotReadPath(last);
+			if (FileAccess.FileExists(preferred) && SaveFileIO.TryGetSummary(preferred, out _)) return preferred;
+		}
 		string bestPath = null;
 		ulong bestTime = 0;
 
@@ -537,15 +559,21 @@ public partial class MenuManager : Node
 		close.Position = new(pw - 114, ph - 53);
 		close.Size = new(90, 34);
 		_loadPanel.AddChild(close);
-		((DragPanel)_loadPanel).AddTitleButtons(Loc.Tr("ui.load_title"), _loadPanel.Hide);
+		AddLightSheetTitleButtons((DragPanel)_loadPanel, Loc.Tr("ui.load_title"), _loadPanel.Hide);
+	}
+
+	private static void AddLightSheetTitleButtons(DragPanel panel, string title, Action dismiss)
+	{
+		var close = panel.AddTitleButtons(title, dismiss);
+		Theme.StyleToggle(close, StudioMenuHome.Ink);
+		Theme.StyleToggle(panel.GetNode<Button>("WindowMinimize"), StudioMenuHome.Ink);
 	}
 
 	internal static Button SheetButton(string text, bool primary, Action action)
 	{
 		var button = new Button { Text = text, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
 		var ink = primary ? StudioMenuHome.Paper : StudioMenuHome.Ink;
-		foreach (var key in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
-			button.AddThemeColorOverride(key, ink);
+		Theme.ApplyButtonTextColor(button, ink);
 		button.AddThemeFontSizeOverride("font_size", 14);
 		button.AddThemeStyleboxOverride("normal", StudioMenuHome.Box(primary ? StudioMenuHome.Teal : StudioMenuHome.Paper, StudioMenuHome.Line));
 		button.AddThemeStyleboxOverride("hover", StudioMenuHome.Box(primary ? new Color("28796c") : new Color("e2e9dc"), StudioMenuHome.Teal));
@@ -644,13 +672,7 @@ public partial class MenuManager : Node
 		title.Position = new(20, 10);
 		dp.AddChild(title);
 
-		var closeBtn = new Button { Text = "✕", Position = new(pw - 40, 8), Size = new(30, 28), Flat = true };
-		closeBtn.AddThemeFontSizeOverride("font_size", 16);
-		closeBtn.AddThemeColorOverride("font_color", Colors.Black);
-		closeBtn.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-		closeBtn.Pressed += () => dp.QueueFree();
-		dp.AddChild(closeBtn);
-		dp.AddMinimizeButton(title.Text, closeBtn);
+		AddLightSheetTitleButtons(dp, title.Text, dp.QueueFree);
 		title.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		// 自定义加载顺序开关
@@ -668,13 +690,10 @@ public partial class MenuManager : Node
 		dp.AddChild(resetOrderBtn);
 
 		// Keep actions reachable even with a long subscription list.
-		var botClose = new Button { Text = Loc.Tr("set.cancel"), Flat = true, Position = new(pw / 2 - 50, ph - 50), Size = new(100, 32) };
-		botClose.AddThemeFontSizeOverride("font_size", 12);
-		botClose.AddThemeColorOverride("font_color", Colors.Black);
-		botClose.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-		botClose.Pressed += () => dp.QueueFree();
+		var botClose = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
+		botClose.Position = new(pw / 2 - 50, ph - 50);
+		botClose.Size = new(100, 32);
 		dp.AddChild(botClose);
-		dp.AddTitleButtons(title.Text, () => dp.QueueFree());
 
 		var scroll = new ScrollContainer { Position = new(0, 62), Size = new(pw, ph - 118), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		var content = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -1174,11 +1193,9 @@ public partial class MenuManager : Node
 			}
 		}
 
-		var botClose = new Button { Text = Loc.Tr("set.cancel"), Flat = true, Position = new(pw / 2 - 50, Mathf.Max(y + 20, ph - 50)), Size = new(100, 32) };
-		botClose.AddThemeFontSizeOverride("font_size", 12);
-		botClose.AddThemeColorOverride("font_color", Colors.Black);
-		botClose.AddThemeColorOverride("font_hover_color", new Color(0.4f, 0.4f, 0.4f));
-		botClose.Pressed += () => dp.QueueFree();
+		var botClose = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
+		botClose.Position = new(pw / 2 - 50, Mathf.Max(y + 20, ph - 50));
+		botClose.Size = new(100, 32);
 		dp.AddChild(botClose);
 	}
 

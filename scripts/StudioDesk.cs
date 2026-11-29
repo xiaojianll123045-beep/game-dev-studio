@@ -156,9 +156,19 @@ public partial class GameManager
         RefreshStudioInboxBadge();
     }
 
+    // Preserve current offsets while assigning the edge each HUD control should follow.
+    private static void PinDesk(Control control, float left, float top, float right, float bottom)
+    {
+        control.SetAnchor(Side.Right, right);
+        control.SetAnchor(Side.Left, left);
+        control.SetAnchor(Side.Bottom, bottom);
+        control.SetAnchor(Side.Top, top);
+    }
+
     private void BuildDeskHeader(float width)
     {
         var header = DeskPanel(_desk, 0, 0, width, 64, DeskInk, 0);
+        PinDesk(header, 0, 0, 1, 0);
         var mark = new Control { Position = new(15, 14), Size = new(36, 36), MouseFilter = Control.MouseFilterEnum.Ignore };
         mark.Draw += () => {
             mark.DrawRect(new Rect2(0, 0, 36, 36), DeskTeal);
@@ -182,6 +192,11 @@ public partial class GameManager
             _resourceTiles[i] = tile;
             DeskLabel(tile, DeskText(keys[i]), 11, DeskMint, 7, 3, cell - 11, 20);
             values[i] = DeskLabel(tile, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, 7, 22, cell - 11, 30);
+            float start = (left - 61 - brandW) / (right - 61 - brandW);
+            float end = start + weights[i] / 6.06f;
+            PinDesk((Control)header.GetChild(tile.GetIndex() - 1), start, 0, start, 0);
+            PinDesk(tile, start, 0, end, 0);
+            foreach (Control label in tile.GetChildren()) PinDesk(label, 0, 0, 1, 0);
             left += cell;
         }
         _inspirationTile = _resourceTiles[1];
@@ -222,6 +237,7 @@ public partial class GameManager
     private void BuildLedger(float width)
     {
         var ledger = DeskPanel(_desk, width - 236, 80, 220, 148, DeskPaper);
+        PinDesk(ledger, 1, 0, 1, 0);
         DeskLabel(ledger, DeskText("ledger"), 12, DeskTeal, 14, 8, 140, 20);
         _deskLedgerButton = DeskButton(ledger, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
         _ledgerValue = DeskLabel(ledger, "", 20, DeskInk, 14, 31, 194, 27);
@@ -274,6 +290,7 @@ public partial class GameManager
         int count = entries.Length;
         var dock = DeskPanel(_desk, 12, vp.Y - 58, vp.X - 24, 48, DeskInk);
         dock.Name = "Navigation";
+        PinDesk(dock, 0, 1, 1, 1);
         float w = (dock.Size.X - 12) / count;
         for (int i = 0; i < count; i++)
         {
@@ -281,6 +298,7 @@ public partial class GameManager
             var button = DeskButton(dock, tab == MoreTab ? MoreLabel : DeskText("nav_" + key),
                 () => { if (CanUseDeskWindows) OnTabClick(tab); }, 6 + i * w, 6, w - 3, 36,
                 i < 2 ? new Color("d4e6d9") : new Color("eef0e6"), DeskInk, 12);
+            PinDesk(button, (float)i / count, 0, (float)(i + 1) / count, 0);
             if (icon != null && w >= 89) { button.Icon = ModAssetOverride.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
             button.TooltipText = tab == MoreTab ? MoreLabel : Loc.Tr("hud." + key);
         }
@@ -310,18 +328,23 @@ public partial class GameManager
         _newsTickerLabel.OffsetLeft = inset + badgeWidth + gap;
         _newsTickerLabel.OffsetRight = -gap;
         var build = DeskButton(_desk, BusinessText("建造模式", "Build mode"), OpenOfficeBuilder, 14, y + 2, 112, 30, DeskTeal, Colors.White, 13);
+        PinDesk(wire, 0, 1, 0, 1);
+        PinDesk(build, 0, 1, 0, 1);
         build.Name = "OpenOfficeBuilder";
         _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
             vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12);
+        PinDesk(_deskTaskGuide, 1, 1, 1, 1);
         _deskTaskGuide.Name = "StudioTasks";
         var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
+        PinDesk(business, 1, 1, 1, 1);
         business.Name = "BusinessHub";
         string[] tools = { "cards", "awards", "guide" };
         Action[] actions = { CardUI.ToggleDrawer, () => _uiSysEx.ShowAchievementGallery(), () => _uiSysEx.ShowEncyclopedia() };
         for (int i = 0; i < tools.Length; i++)
         {
             int index = i;
-            DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
+            var tool = DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
+            PinDesk(tool, 1, 1, 1, 1);
         }
     }
 

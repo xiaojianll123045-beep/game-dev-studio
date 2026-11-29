@@ -706,13 +706,9 @@ public partial class CompetitorAI : Node
             if (empMgr != null && devMgr != null)
             {
                 // 找最容易被挖的员工：高野心+低忠诚
-                var targets = empMgr.Employees
-                    .Where(e => e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer)
-                    .OrderByDescending(e => e.Ambition - e.Loyalty)
-                    .ToList();
-                if (targets.Count > 0)
+                var target = SelectPoachingTarget(empMgr.Employees);
+                if (target != null)
                 {
-                    var target = targets[0];
                     // 找有钱的AI工作室来挖
                     var richStudios = Studios.Where(s => s.IsOperating && s.Money > 50000).ToList();
                     if (richStudios.Count > 0)
@@ -733,6 +729,10 @@ public partial class CompetitorAI : Node
             }
         }
     }
+
+    internal static Employee SelectPoachingTarget(IEnumerable<Employee> employees) => employees
+        .Where(e => e.CanBePoached && e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer)
+        .MaxBy(e => e.Ambition - e.Loyalty);
 
     /// <summary>
     /// 公司间互相买卖股份，生成交叉持股网络

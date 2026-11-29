@@ -262,6 +262,7 @@ public partial class GameManager : Node3D
     public override void _Ready()
     {
         if (!SteamManager.RequireGameLicense(this)) return;
+        AddChild(new UiKeyboard());
 
         // ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
         ModSandbox.Init();
@@ -427,10 +428,7 @@ public partial class GameManager : Node3D
             if (!GlobalSettings.LoadGame) return;
             string path = MenuManager.GetLoadPathOverride() ?? SavePath;
             loadFailed = !LoadGame(path);
-            if (loadFailed) return;
-            for (int slot = 1; slot <= 5; slot++)
-                if (path == GlobalSettings.GetSlotReadPath(slot)) { GlobalSettings.SaveSlot = slot; break; }
-            ModAPI.FireHooks(ModAPI.GameHook.OnGameLoad);
+            if (!loadFailed) ModAPI.FireHooks(ModAPI.GameHook.OnGameLoad);
         });
         if (loadFailed)
         {
@@ -616,19 +614,22 @@ public partial class GameManager : Node3D
 
     public override void _Input(InputEvent @event)
     {
+        var viewport = GetViewport();
+        UiKeyboard.ReleaseEditorOnOutsideClick(viewport, @event);
+        if (UiKeyboard.CancelComposition(viewport, @event)) return;
         if (OfficeBuilding) { _officeEditor.HandleShortcuts(@event); return; }
         if (_gameOver || StudioArcade.RouteInput(@event, GetViewport())) return;
         if (HandleTutorialInput(@event)) return;
-        if (@event is InputEventKey { Keycode: Key.Space } space && HasStudioClock
-            && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
+        if (@event is InputEventKey { Keycode: Key.Escape } escape)
         {
-            if (space.Pressed && !space.Echo) ToggleStudioClock();
-            GetViewport().SetInputAsHandled();
+            if (escape.Pressed && !escape.Echo && !TryCloseTopPage()) TogglePauseMenu();
+            viewport.SetInputAsHandled();
             return;
         }
-        if (@event is InputEventKey { Keycode: Key.Escape } escape &&
-            (!escape.Pressed || escape.Echo || TryCloseTopPage()))
+        if (@event is InputEventKey && UiKeyboard.IsTextInput(viewport.GuiGetFocusOwner())) return;
+        if (@event is InputEventKey { Keycode: Key.Space } space && HasStudioClock)
         {
+            if (space.Pressed && !space.Echo) ToggleStudioClock();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -648,14 +649,6 @@ public partial class GameManager : Node3D
 
     private void ProcessGameInput(InputEvent @event)
     {
-        // With no page open, keep the normal mod key/override path before opening Pause.
-        if (@event is InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false })
-        {
-            TogglePauseMenu();
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-
         // ── 弹窗打开时拦截鼠标滚轮，防止穿透到3D世界 ──
 
 
@@ -792,9 +785,9 @@ public partial class GameManager : Node3D
         Node top = null;
         foreach (var page in GetTree().GetNodesInGroup(UiEscape.Pages))
             if (IsAncestorOf(page) && page.GetViewport() == GetViewport()) top = UiEscape.Frontmost(top, page);
+        if (_uiLayer == null) return false;
         foreach (var child in _uiLayer.GetChildren())
         {
-            // Standalone event/permission panels have no implicit choice. They absorb Esc.
             if (child == _founderOverlay || child == _pausePanel || child == _saveLoadPanel ||
                 child is Panel panel && child != _tooltipPanel && (panel.MouseFilter != Control.MouseFilterEnum.Ignore || _openPanels.Contains(panel)))
                 top = UiEscape.Frontmost(top, child);
@@ -802,13 +795,14 @@ public partial class GameManager : Node3D
         if (top == null) return false;
         if (top == _pausePanel) ClosePauseMenu();
         else if (top == _saveLoadPanel) CloseSaveLoad();
-        else if (top is Panel managed && _openPanels.Contains(managed) && managed is not DragPanel { Protected: true })
+        else if (top is Panel managed && _openPanels.Contains(managed))
         {
             Callable? back = managed.HasMeta(DeskReturnAction) ? managed.GetMeta(DeskReturnAction).AsCallable() : null;
             CloseManagementPanel(managed);
             back?.Call();
         }
-        else UiEscape.Dismiss(top);
+        else if (top.IsInGroup(UiEscape.Pages)) UiEscape.Dismiss(top);
+        else top.QueueFree();
         return true;
     }
 
@@ -1221,6 +1215,14 @@ public partial class GameManager : Node3D
             if (_gameOver) return;
             if (emp.ConsideringOffer)
             {
+                if (!emp.CanBePoached)
+                {
+                    emp.ConsideringOffer = false;
+                    emp.OfferAmount = 0;
+                    emp.OfferCountdown = 0;
+                    emp.TargetCompanyName = null;
+                    continue;
+                }
                 emp.OfferCountdown--;
                 if (emp.OfferCountdown <= 0)
                     ShowEmployeeRetentionDialog(emp);
@@ -1793,6 +1795,7 @@ public partial class GameManager : Node3D
             layer.QueueFree();
         }
         var play = WorkspaceUi.ActionButton(Loc.Tr("ending.play_bankruptcy"), PlayEnding, primary: true);
+        play.Shortcut = new Shortcut { Events = new Godot.Collections.Array { new InputEventKey { Keycode = Key.Escape } } };
         play.Name = buttonName;
         content.AddChild(play);
         play.CallDeferred(Control.MethodName.GrabFocus);
@@ -1874,6 +1877,7 @@ public partial class GameManager : Node3D
         IsAnyModalOpen = true;
         _founderOverlay.TreeExiting += () => IsAnyModalOpen = false;
         _uiLayer.AddChild(_founderOverlay);
+        UiEscape.Bind(_founderOverlay, BackToMainMenu);
 
         float pw = Math.Min(660, vp.X - S(40));
         float gap = S(4), rowH = S(24), pad = S(8);
@@ -2427,6 +2431,7 @@ public partial class GameManager : Node3D
             overlay.QueueFree(); dlg.QueueFree();
         };
         dlg.AddChild(denyBtn);
+        UiEscape.Bind(dlg, denyBtn);
     }
 
     private void _CallOnAllow(Callable cb) { try { cb.Call(); } catch { } }
@@ -4580,6 +4585,8 @@ public partial class GameManager : Node3D
         AddActionGroup("pause.exit_actions", ("ui.back_menu", BackToMainMenu, false), ("ui.quit_game", QuitGame, true));
 
         _uiLayer.AddChild(_pausePanel);
+        _pausePanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
 
@@ -5120,6 +5127,7 @@ public partial class GameManager : Node3D
         {
             ModAPI.FireHooks(ModAPI.GameHook.OnSaveGame);
             SaveFileIO.WriteAtomic(path, BuildSaveJson());
+            GlobalSettings.RememberPlayedSave(path);
             GD.Print($"[SAVE] OK: {path}");
             return true;
         }
@@ -5589,6 +5597,7 @@ public partial class GameManager : Node3D
             _victoryMgr.Restore(d);
             RestoreSolvency(d);
             _crisisSys.RestoreState(d);
+            GlobalSettings.RememberPlayedSave(path, loaded: true);
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
             return true;
         }

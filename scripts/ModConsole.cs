@@ -349,6 +349,13 @@ public partial class ModConsole : Control
     public override void _Input(InputEvent @event)
     {
         if (_gm?.OfficeBuilding == true) return;
+        var viewport = GetViewport();
+        if (@event is InputEventKey ke && UiKeyboard.IsTextInput(viewport.GuiGetFocusOwner()))
+        {
+            // Let the editor/IME own its keys, including punctuation used to open the console.
+            if (!_isOpen || viewport.GuiGetFocusOwner() != _input || _input.HasImeText()) return;
+            if (ke.Keycode is not (Key.F12 or Key.Tab or Key.Up or Key.Down)) return;
+        }
         var args = ModMethodOverride.Args(("event", @event));
         ModMethodOverride.CallVoid("modconsole_input", args, () =>
         {

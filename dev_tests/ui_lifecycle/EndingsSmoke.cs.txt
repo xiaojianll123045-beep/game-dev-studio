@@ -200,8 +200,7 @@ public partial class UiLifecycleSmoke : Node
             await Frames(4);
             var notice = game.GetNode<CanvasLayer>("BankruptcyNotice");
             Check(GetTree().Paused && game.Paused && !EndingAlbum.Viewed(VictoryManager.Bankruptcy), "Bankruptcy did not block the studio immediately");
-            Escape(); await Frames(3);
-            Check(notice.IsInsideTree() && GetTree().Paused, "Esc dismissed the bankruptcy notice");
+            Check(notice.IsInsideTree() && GetTree().Paused, "Bankruptcy notice did not stay visible");
             await Frames(195);
             Check(!IsInstanceValid(notice) && EndingScreening.IsShowing(GetTree()) && EndingAlbum.Viewed(VictoryManager.Bankruptcy),
                 "Ignoring bankruptcy did not automatically start the ending");
@@ -283,8 +282,7 @@ public partial class UiLifecycleSmoke : Node
                 await Frames(3);
                 Check(staff.Employees.Count == 0 && GetTree().Paused && game.HasNode("EmptyOfficeNotice"), "Final dismissal did not pause the studio");
                 Escape(); await Frames(2);
-                Check(game.HasNode("EmptyOfficeNotice"), "Escape bypassed the final dismissal");
-                Press(game.GetNode("EmptyOfficeNotice").FindChild("PlayEmptyOfficeEnding", true, false) as Button);
+                Check(GetTree().Paused && EndingScreening.IsShowing(GetTree()), "Esc should proceed to the mandatory ending");
                 await Frames(3);
                 Check(EndingScreening.IsShowing(GetTree()) && EndingAlbum.Viewed(VictoryManager.EmptyOffice)
                     && Services.AchievementManager.Unlocked.Contains(VictoryManager.EmptyOffice), "Missing screening or achievement");

@@ -43,11 +43,11 @@ public partial class StudioMenuHome : Control
 		_actions.AddChild(rule);
 		rule.AddChild(new ColorRect { Size = new(38, 3), Position = new(0, 3), Color = Amber, MouseFilter = MouseFilterEnum.Ignore });
 		BuildFeaturedAchievement();
-		_newGame = ActionButton(Loc.Tr("menu.new_game"), Glyph.Play, newGame, primary: true);
+		_resume = ActionButton(Loc.Tr("menu.continue"), Glyph.Resume, resume, primary: true);
 		_saveActions = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		_saveActions.AddThemeConstantOverride("separation", 10);
 		_actions.AddChild(_saveActions);
-		_resume = ActionButton(Loc.Tr("menu.continue"), Glyph.Resume, resume);
+		_newGame = ActionButton(Loc.Tr("menu.new_game"), Glyph.Play, newGame);
 		_load = ActionButton(Loc.Tr("menu.load_game"), Glyph.Folder, load);
 		_tools.Add(ActionButton(Loc.Tr("menu.settings"), Glyph.Settings, settings, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("mod.title"), Glyph.Mods, mods, utility: true));
@@ -91,7 +91,7 @@ public partial class StudioMenuHome : Control
 		_load.FocusMode = hasFiles ? FocusModeEnum.All : FocusModeEnum.None;
 	}
 
-	internal void RestoreFocus() => (_lastAction is { Disabled: false } ? _lastAction : _newGame).GrabFocus();
+	internal void RestoreFocus() => (_lastAction is { Disabled: false } ? _lastAction : _resume.Disabled ? _newGame : _resume).GrabFocus();
 
 	private Label TextLabel(string text, int size, Color color, Control parent = null)
 	{
