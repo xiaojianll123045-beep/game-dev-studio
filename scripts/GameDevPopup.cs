@@ -9,6 +9,7 @@ using Godot;
 public class GameDevPopup
 {
     private readonly GameManager _gm;
+    private EmployeeManager Staff => _gm.GetNode<EmployeeManager>("EmployeeManager");
     private readonly ResourceManager _res;
     private readonly TeamManager _teamMgr;
     private readonly GameDevManager _devMgr;
@@ -27,7 +28,7 @@ public class GameDevPopup
     private void WatchProjectStatus()
     {
         _lastStatusMonth = _gm.GameMonth;
-        if (_statusTimer != null) return;
+        if (_statusTimer != null) { _statusTimer.Start(); return; }
         _statusTimer = new Timer { Name = "ProjectStatusRefresh", WaitTime = 0.2, Autostart = true };
         _panel.AddChild(_statusTimer);
         _statusTimer.Timeout += () =>
@@ -582,11 +583,12 @@ public class GameDevPopup
 
     public void RenderStep2_AssignTeam()
     {
+        _statusTimer?.Stop();
         ClearContent();
         var project = _currentProj ?? _devMgr.Projects.FirstOrDefault(proj => proj.Phase == DevPhase.Planning);
         var overview = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
         WorkspaceUi.Heading(overview, Loc.Tr("dev.assign_team"), project?.Name);
-        var teams = _teamMgr.Teams.Where(team => team.Task == TeamTask.None).ToArray();
+        var teams = _teamMgr.Teams.Where(_devMgr.CanTakeProject).ToArray();
         if (teams.Length == 0)
             WorkspaceUi.Card(_content).AddChild(WorkspaceUi.Text(Loc.Tr("dev.no_idle_team"), 14, WorkspaceUi.Warn));
         foreach (var team in teams)
@@ -600,14 +602,58 @@ public class GameDevPopup
             }
             var assign = WorkspaceUi.ActionButton(Loc.Tr("dev.assign_dev"), () =>
             {
-                if (project != null && _devMgr.StartDevelopment(project, team)) RenderStep3_Status();
+                if (project != null && AssignCrew(project, team)) RenderStep3_Status();
+                else RenderStep2_AssignTeam();
             }, primary: true);
             assign.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
             entry.AddChild(assign);
         }
-        var back = WorkspaceUi.ActionButton(Loc.Tr("dev.back"), () => { Close(); _gm.RefreshHUD(); });
+        if (project != null && (project.Phase == DevPhase.Planning || GameDevManager.CanChangeCrew(project)))
+            AddCrewControls(project);
+        var back = WorkspaceUi.ActionButton(Loc.Tr("dev.back"), () => {
+            if (GameDevManager.CanChangeCrew(project)) RenderStep3_Status();
+            else { Close(); _gm.RefreshHUD(); }
+        });
         back.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         _content.AddChild(back);
+    }
+
+    private bool AssignCrew(GameProject project, Team team) => project.Phase == DevPhase.Planning
+        ? _devMgr.StartDevelopment(project, team) : _devMgr.HandOverProject(project, team);
+
+    private void AddCrewControls(GameProject project)
+    {
+        var owner = _teamMgr.Teams.Find(t => t.CurrentProject == project && t.Task == TeamTask.DevelopGame);
+        var card = WorkspaceUi.Card(_content);
+        WorkspaceUi.Heading(card, Loc.Tr("crew.members"), Loc.Tr("crew.hint"));
+        foreach (var member in owner?.Members.ToArray() ?? Array.Empty<Employee>())
+            card.AddChild(WorkspaceUi.ActionButton(Loc.TrF("crew.remove", member.Name), () => {
+                if (GameDevManager.CanChangeCrew(project) && owner.CurrentProject == project)
+                    _teamMgr.RemoveFromTeam(owner, member);
+                RenderStep2_AssignTeam();
+            }));
+        foreach (var member in Staff.Employees.Where(e => owner?.Members.Contains(e) != true))
+        {
+            var source = _teamMgr.Teams.Find(t => t.Members.Contains(member));
+            string caption = source == null ? Loc.TrF("crew.add", member.Name) : Loc.TrF("crew.transfer", member.Name, source.Name);
+            card.AddChild(WorkspaceUi.ActionButton(caption, () => {
+                if (!_devMgr.Projects.Contains(project) || !Staff.Employees.Contains(member) ||
+                    source != _teamMgr.Teams.Find(t => t.Members.Contains(member)) ||
+                    !(project.Phase == DevPhase.Planning || GameDevManager.CanChangeCrew(project)))
+                { RenderStep3_Status(); return; }
+                var current = _teamMgr.Teams.Find(t => t.CurrentProject == project && t.Task == TeamTask.DevelopGame);
+                if (current != null) _teamMgr.AddToTeam(current, member);
+                else
+                {
+                    int number = 1;
+                    string name;
+                    do { name = Loc.TrF("ui.team_fmt", number++); } while (_teamMgr.Teams.Any(t => t.Name == name));
+                    var team = _teamMgr.CreateTeam(name, new() { member }, member);
+                    if (!AssignCrew(project, team)) _teamMgr.DisbandTeam(team);
+                }
+                RenderStep2_AssignTeam();
+            }));
+        }
     }
 
     // ===== Step 3: 项目状态 =====
@@ -814,6 +860,18 @@ public class GameDevPopup
         overview.AddChild(WorkspaceUi.Text(phase, 14, WorkspaceUi.Accent));
         if (details != null) overview.AddChild(WorkspaceUi.Text(details));
         if (project.Phase == DevPhase.Developing) overview.AddChild(WorkspaceUi.Progress(project.DevProgress));
+        if (GameDevManager.CanChangeCrew(project))
+        {
+            var owner = _teamMgr.Teams.Find(t => t.CurrentProject == project && t.Members.Count > 0);
+            overview.AddChild(WorkspaceUi.Text(owner == null ? Loc.Tr("crew.waiting") : Loc.TrF("crew.current", owner.Name),
+                14, owner == null ? WorkspaceUi.Warn : WorkspaceUi.Ink));
+            var change = WorkspaceUi.ActionButton(Loc.Tr("crew.change"), () => {
+                _currentProj = project;
+                RenderStep2_AssignTeam();
+            }, primary: owner == null);
+            change.Name = "ChangeProjectCrew";
+            overview.AddChild(change);
+        }
     }
 
     private void RenderActiveProjectPanel(GameProject proj)

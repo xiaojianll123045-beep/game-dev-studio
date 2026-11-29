@@ -1148,7 +1148,7 @@ public partial class GameDevManager : Node
     public bool StartDevelopment(GameProject proj, Team team)
     {
         if (proj.Phase != DevPhase.Planning) return false;
-        if (team.Task != TeamTask.None) return false;
+        if (!CanTakeProject(team)) return false;
 
         proj.Phase = DevPhase.Developing;
         team.Task = TeamTask.DevelopGame;
@@ -1156,6 +1156,26 @@ public partial class GameDevManager : Node
         Services.AchievementManager?.CheckProjects(this);
         proj.DevLog.Add(PlaytestText.Get("started"));
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("development_started");
+        return true;
+    }
+
+    internal bool CanTakeProject(Team team) => team != null && team.Members.Count > 0 &&
+        team.Task == TeamTask.None && team.CurrentProject == null && Services.TeamManager.Teams.Contains(team);
+
+    internal static bool CanChangeCrew(GameProject project) => project is { IsReleased: false,
+        Phase: DevPhase.Developing or DevPhase.Marketing };
+
+    internal bool HandOverProject(GameProject project, Team next)
+    {
+        if (!CanChangeCrew(project) || !Projects.Contains(project) || !CanTakeProject(next)) return false;
+        foreach (var old in Services.TeamManager.Teams.Where(t => t.CurrentProject == project))
+        {
+            old.CurrentProject = null;
+            if (old.Task == TeamTask.DevelopGame) old.Task = TeamTask.None;
+        }
+        next.CurrentProject = project;
+        next.Task = TeamTask.DevelopGame;
+        _gm.RestoreSprintPlanning(next);
         return true;
     }
 

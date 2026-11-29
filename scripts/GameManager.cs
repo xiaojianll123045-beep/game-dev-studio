@@ -2323,6 +2323,11 @@ public partial class GameManager : Node3D
             MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         Theme.ApplyLabel(body, 12, Theme.TextPrimary);
         scroll.AddChild(body);
+        if (EventResourceText.HasAmounts(message))
+        {
+            body.Hide(); // Retain the notice's existing text measurement for viewport resizing.
+            scroll.AddChild(EventResourceText.Format(message, body.GetThemeFontSize("font_size"), Theme.TextPrimary, body.GetThemeFont("font")));
+        }
 
         var viewport = GetViewport();
         void FitNotice()

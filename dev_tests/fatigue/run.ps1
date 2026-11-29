@@ -24,7 +24,7 @@ $engine = (Get-Command $Godot -CommandType Application).Source
 & $engine --headless --path $fixture --import *> (Join-Path $fixture 'import.log')
 if ($LASTEXITCODE) { throw "Import failed in $fixture" }
 $log = Join-Path $fixture 'fatigue.log'
-& $engine --headless --path $fixture --fixed-fps 60 --quit-after 1200 res://FatigueSmoke.tscn *> $log
+& $engine --headless --path $fixture --max-fps 120 --quit-after 1200 res://FatigueSmoke.tscn *> $log
 $exit = $LASTEXITCODE
 (Select-String -LiteralPath $log -Pattern '^FATIGUE ').Line
 if ($exit -or !(Select-String -LiteralPath $log -Pattern '^FATIGUE PASS' -Quiet) -or (Select-String -LiteralPath $log -Pattern '^ERROR:|^SCRIPT ERROR:|\[MonthPhase\] Error' -Quiet)) { throw "Fatigue regression failed in $log" }

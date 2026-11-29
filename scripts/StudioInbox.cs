@@ -52,7 +52,11 @@ public partial class GameManager
     internal void QueueStudioEvent(string key, Func<bool> valid, string title, string message, Color color,
         params StudioEventOption[] options)
     {
-        if (key != null && _studioEvents.Any(item => item.Key == key)) return;
+        if (key != null)
+        {
+            _studioEvents.RemoveAll(item => item.Key == key && item.Valid?.Invoke() == false);
+            if (_studioEvents.Any(item => item.Key == key)) return;
+        }
         _studioEvents.Add(new(title, message, color, options.Where(option => !string.IsNullOrWhiteSpace(option.Label)).ToArray(), key, valid));
         // Bound old unread reports, but never drop a decision just because the inbox has many entries.
         if (_studioEvents.Count(item => item.Options.Length == 0) > 150)
@@ -238,7 +242,9 @@ public partial class GameManager
         scroll.AddChild(content);
         content.AddChild(new ColorRect { Color = DeskTeal.Lerp(item.Accent, .6f), CustomMinimumSize = new(0, 3),
             MouseFilter = Control.MouseFilterEnum.Ignore });
-        content.AddChild(StudioInboxText(item.Message, 15, DeskInk));
+        if (EventResourceText.HasAmounts(item.Message))
+            content.AddChild(EventResourceText.Format(item.Message, 15, DeskInk, content.GetThemeDefaultFont()));
+        else content.AddChild(StudioInboxText(item.Message, 15, DeskInk));
         if (item.Key == FanPetitionEventKey) BuildFanPetitionRequirements(content);
         if (item.Options.Length == 0)
         {
@@ -274,6 +280,21 @@ public partial class GameManager
         answer.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         answer.CustomMinimumSize = new(0, 36);
         BusinessButtonColors(answer, DeskTeal, Colors.White);
+        if (EventResourceText.HasAmounts(option.Label))
+        {
+            BusinessButtonColors(answer, BusinessFieldFill, DeskInk);
+            // Keep the native button text for sizing, keyboard navigation and accessibility.
+            var colored = EventResourceText.Format(option.Label, answer.GetThemeFontSize("font_size"), DeskInk,
+                answer.GetThemeFont("font"));
+            colored.VerticalAlignment = VerticalAlignment.Center;
+            answer.AddChild(colored);
+            colored.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            colored.OffsetLeft = 9; colored.OffsetRight = -9;
+            Theme.ApplyButtonTextColor(answer, Colors.Transparent);
+            void Sync() => colored.Visible = !answer.Disabled;
+            answer.Draw += Sync;
+            Sync();
+        }
         if (option.Available != null)
         {
             answer.Disabled = !option.Available();
@@ -297,7 +318,11 @@ public partial class GameManager
         _applyingStudioOption = true;
         try
         {
+            EventResourceText.Balance ReadBalance() => new(_res.Money, _fanMgr.TotalFans, _res.Inspiration, _devMgr.PlayerTrust);
+            var before = ReadBalance();
             if (option.Apply?.Invoke() == false) return;
+            var changes = ReadBalance().ChangesSince(before);
+            if (changes.Length > 0) ShowToast(item.Title, changes, DeskTeal);
             _studioEvents.Remove(item);
             if (_openStudioEvent == item) CloseStudioEventDetail();
             StudioMessagesChanged();
@@ -410,7 +435,7 @@ public partial class GameManager
 
     private static string SprintMessageKey(Team team) => $"sprint:{team.GetHashCode()}";
 
-    private void RestoreSprintPlanning(Team team)
+    internal void RestoreSprintPlanning(Team team)
     {
         var project = team.CurrentProject;
         if (project is not { SprintPlanningPending: true, CanReceiveDirection: true }) return;

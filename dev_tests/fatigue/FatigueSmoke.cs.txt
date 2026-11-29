@@ -63,7 +63,11 @@ public partial class FatigueSmoke : Node
         var main = Work("main", plain, dup, trainee, vacation, captain, ambitious, workaholic, chill);
         captain.IsCaptain = true; main.Captain = captain;
         Teams.CreateTeam("idle", new() { idleTeam, idleTrainee });
-        Work("overlap").Members.Add(dup); // Legacy/mod team references the same payroll employee twice.
+        var overlap = Teams.CreateTeam("overlap", new());
+        overlap.Members.Add(dup); // Deliberately bypass normal membership validation for this malformed save.
+        var overlapProject = new GameProject { Name = "overlap", Phase = DevPhase.Planning, EstimatedMonths = 1000, DirectionPrompted = true };
+        Dev.Projects.Add(overlapProject);
+        Require(Dev.StartDevelopment(overlapProject, overlap), "legacy overlap setup"); // Legacy/mod team references the same payroll employee twice.
         var finishing = Work("finishing", finish).CurrentProject;
         finishing.MarketingSprintStarted = true; finishing.DevProgress = 1;
         vacation.OnVacation = true;
@@ -170,6 +174,64 @@ public partial class FatigueSmoke : Node
         worker.IsCaptain = true; worker.Fatigue = 100; BalanceModDB.Overrides.Clear(); worker.Trait = EmployeeTrait.None;
         gm.GameMonth++; Payroll(); Equal("captain.cap-after-net-gain",worker.Fatigue,100);
     }
+    private void HandoverAndEventDeltas()
+    {
+        Reset();
+        var worker = Add("amanda"); var relief = Add("joel"); var busy = Work("other", Add("lee"));
+        var a = Work("design", worker); var p = a.CurrentProject; p.DevProgress = .23f;
+        var b = Teams.CreateTeam("relief", new() { relief });
+        Require(!Dev.HandOverProject(p, busy) && a.CurrentProject == p, "a busy team must retain its own project");
+        Require(Dev.HandOverProject(p, b) && a.Task == TeamTask.None && a.CurrentProject == null, "live handover");
+        Equal("handover.progress", p.DevProgress, .23f);
+        Teams.RemoveFromAllTeams(relief);
+        const string slot = "user://handover.json";
+        Require((bool)Call(gm,"SaveGame",slot) && (bool)Call(gm,"LoadGame",slot), "orphan save/load");
+        p = Dev.Projects.Single(proj => proj.Name == "design"); a = Teams.Teams.Single(t => t.Name == "design");
+        Require(Dev.HandOverProject(p, a), "resume orphan from save");
+        Dev.ProcessMonthlyDev(a);
+        Require(p.DevProgress > .23f, "new owner must advance the canonical project");
+        Require((bool)Call(gm,"SaveGame",slot) && (bool)Call(gm,"LoadGame",slot), "save/load after reassignment");
+        a = Teams.Teams.Single(t => t.Name == "design"); p = Dev.Projects.Single(proj => proj.Name == "design");
+        Require(a.CurrentProject == p, "restored team must share the canonical project object");
+        Teams.DisbandTeam(a);
+        var popup = new GameDevPopup(gm);
+        gm.SetDevPopup(popup);
+        popup.ShowProjectStatus(p);
+        var switchCrew = gm.UiLayer.FindChild("ChangeProjectCrew", true, false) as Button;
+        Require(switchCrew != null, "a stranded project's status needs a crew selector");
+        switchCrew.EmitSignal(BaseButton.SignalName.Pressed);
+        Button Choice(string text) => gm.UiLayer.FindChildren("*", "Button", true, false).OfType<Button>().Last(b => b.IsVisibleInTree() && b.Text == text);
+        Choice(Loc.TrF("crew.add", "joel")).EmitSignal(BaseButton.SignalName.Pressed);
+        var solo = Teams.Teams.Single(team => team.CurrentProject == p);
+        Require(solo.Members.Single().Name == "joel", "a single employee must resume the project from the UI");
+        Choice(Loc.TrF("crew.add", "amanda")).EmitSignal(BaseButton.SignalName.Pressed);
+        Choice(Loc.TrF("crew.remove", "joel")).EmitSignal(BaseButton.SignalName.Pressed);
+        Require(solo.Members.Single().Name == "amanda", "switching individual crew must preserve the project owner");
+        popup.Close();
+        foreach (int language in new[] { 0, 1 })
+        {
+            Loc.SetLang(language);
+            var before = new EventResourceText.Balance(100000, 0, 20, 50);
+            string delta = new EventResourceText.Balance(50000, 200, 20, 50).ChangesSince(before);
+            Require(delta.Contains("−¥50,000") && delta.Contains("+200") && !delta.Contains("+0"), "mixed event outcome");
+            string option = Loc.Tr("evt.ex_employee.optA");
+            Require(EventResourceText.HasAmounts(option) && option.Contains("−¥") && option.Contains("+200"), "mixed option signs");
+            gm.QueueStudioEvent("crew-event-test", () => true, "Mixed resources", option, Colors.White,
+                GameManager.StudioOption(option, () => { gm.ResMgr.SpendMoney(30000, "pr"); Services.FanManager.ChangeFans(casual: 200); }));
+            var inbox = (IList)typeof(GameManager).GetField("_studioEvents", Private).GetValue(gm);
+            Call(gm, "OpenStudioEventDetail", inbox[inbox.Count - 1]);
+            var detail = gm.UiLayer.FindChildren("StudioEventDetail*", "Panel", true, false).OfType<Panel>().Last(panel => !panel.IsQueuedForDeletion());
+            var button = detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == option);
+            var tint = button.GetChildren().OfType<RichTextLabel>().Single();
+            Require(tint.GetParsedText() == option, "colored choice must preserve all localized option text");
+            var cashBefore = gm.ResMgr.Money;
+            var fansBefore = Services.FanManager.TotalFans;
+            button.EmitSignal(BaseButton.SignalName.Pressed);
+            Require(gm.ResMgr.Money == cashBefore - 30000 && Services.FanManager.TotalFans == fansBefore + 200,
+                "colored choice must still apply both effects once");
+            Require(!EventResourceText.HasAmounts("2026-11-29   50%   ¥1,000"), "neutral values must keep their color");
+        }
+    }
     public override async void _Ready()
     {
         try {
@@ -180,12 +242,13 @@ public partial class FatigueSmoke : Node
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); GetTree().Root.AddChild(gm); gm.Paused = true;
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             ModMethodOverride.RegisterOverride("monthly_StoryEventsTick", (_,_,_)=>null); // Isolate optional random story actions.
-            MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers();
+            MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers(); HandoverAndEventDeltas();
             foreach (var audio in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>())
             {
                 audio.Stop(); audio.Stream = null;
             }
             gm.QueueFree();
+            await System.Threading.Tasks.Task.Delay(350); // Let the audio mixer release the stopped MP3 playback before Godot shuts down.
             for (int i = 0; i < 20; i++) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GD.Print($"FATIGUE {(failures==0?"PASS":"FAIL")} {checks} checks, {failures} mismatches");
             GetTree().Quit(failures==0?0:1);

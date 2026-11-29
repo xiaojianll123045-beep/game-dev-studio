@@ -37,14 +37,12 @@ public partial class TeamManager : Node
     /// </summary>
     public Team CreateTeam(string name, List<Employee> members, Employee captain = null)
     {
+        // The caller may pass an existing team roster. Detaching members mutates that roster.
+        members = members.ToList();
         // 从原团队中移除成员
         foreach (var e in members)
         {
-            if (!string.IsNullOrEmpty(e.TeamName))
-            {
-                var oldTeam = Teams.Find(t => t.Name == e.TeamName);
-                oldTeam?.Members.Remove(e);
-            }
+            RemoveFromAllTeams(e);
             e.TeamName = name;
         }
         var team = new Team { Name = name, Members = members };
@@ -66,6 +64,10 @@ public partial class TeamManager : Node
         if (team.Captain != null)
             team.Captain.IsCaptain = false;
         foreach (var e in team.Members) e.TeamName = null;
+        team.CurrentProject = null;
+        team.Task = TeamTask.None;
+        team.Captain = null;
+        team.Members.Clear();
         team.Chemistry.Clear(); // 拆散归零
         Teams.Remove(team);
     }
@@ -77,8 +79,7 @@ public partial class TeamManager : Node
     {
         if (team.Members.Contains(emp)) return false;
         // 从原队移除
-        foreach (var t in Teams)
-            t.Members.Remove(emp);
+        RemoveFromAllTeams(emp);
         team.Members.Add(emp);
         emp.TeamName = team.Name;
         team.Chemistry.Clear(); // 新成员加入，默契清零
@@ -90,7 +91,7 @@ public partial class TeamManager : Node
     /// </summary>
     public void RemoveFromTeam(Team team, Employee emp)
     {
-        team.Members.Remove(emp);
+        if (!team.Members.Remove(emp)) return;
         emp.TeamName = null;
         emp.IsCaptain = false;
         if (team.Captain == emp)
@@ -99,7 +100,7 @@ public partial class TeamManager : Node
             if (team.Captain != null) team.Captain.IsCaptain = true;
         }
         if (team.Members.Count == 0)
-            Teams.Remove(team);
+            DisbandTeam(team);
         else
             team.Chemistry.Clear();
     }
@@ -196,23 +197,7 @@ public partial class TeamManager : Node
 
     public void RemoveFromAllTeams(Employee emp)
     {
-        foreach (var team in Teams)
-        {
-            if (team.Members.Contains(emp))
-            {
-                if (team.Captain == emp)
-                {
-                    team.Captain = team.Members.Count > 1 ? team.Members.Find(m => m != emp) : null;
-                }
-                team.Members.Remove(emp);
-                if (team.CurrentProject != null && team.Members.Count == 0)
-                {
-                    team.CurrentProject = null;
-                    team.Task = TeamTask.None;
-                }
-            }
-        }
-        emp.TeamName = null;
-        emp.IsCaptain = false;
+        foreach (var team in Teams.Where(t => t.Members.Contains(emp)).ToArray())
+            RemoveFromTeam(team, emp);
     }
 }
