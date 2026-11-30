@@ -87,26 +87,15 @@ public static class BlackSwanManager
             evt.RemainingMonths = evt.DurationMonths;
             ActiveEvents.Add(evt);
 
-            var eRef = evt;
-            gm.ShowChoicePopup(evt.Title, evt.Description,
-                evt.ChoiceATitle, evt.ChoiceBTitle,
-                () =>
-                {
-                    eRef.PlayerResponded = true;
-                    eRef.PlayerChoice = 0;
-                    eRef.OnChoose?.Invoke(0);
-                    gm.ShowToast(eRef.Title, Loc.TrF("interface.swan.chosen", eRef.ChoiceATitle), new Color(0.3f, 0.7f, 0.4f));
-                    ModAPI.FireHooks(ModAPI.GameHook.AfterBlackSwanResponse);
-                },
-                () =>
-                {
-                    eRef.PlayerResponded = true;
-                    eRef.PlayerChoice = 1;
-                    eRef.OnChoose?.Invoke(1);
-                    gm.ShowToast(eRef.Title, Loc.TrF("interface.swan.chosen", eRef.ChoiceBTitle), new Color(0.7f, 0.5f, 0.2f));
-                    ModAPI.FireHooks(ModAPI.GameHook.AfterBlackSwanResponse);
-                },
-                new Color(0.8f, 0.3f, 0.2f));
+            GameManager.StudioEventOption Respond(int choice, string label) => GameManager.StudioOption(label, () => {
+                evt.PlayerResponded = true;
+                evt.PlayerChoice = choice;
+                evt.OnChoose?.Invoke(choice);
+                gm.ShowToast(evt.Title, Loc.TrF("interface.swan.chosen", label), choice == 0 ? Theme.Success : Theme.Warning);
+                ModAPI.FireHooks(ModAPI.GameHook.AfterBlackSwanResponse);
+            });
+            gm.AddStudioEvent($"black_swan:{evt.Id}", () => ActiveEvents.Contains(evt) && !evt.PlayerResponded,
+                evt.Title, evt.Description, Theme.Danger, new[] { Respond(0, evt.ChoiceATitle), Respond(1, evt.ChoiceBTitle) }, true);
         }
     }
 

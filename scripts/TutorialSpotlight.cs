@@ -135,7 +135,7 @@ public partial class GameManager
             return;
         }
 
-        bool showGuide = _tutorialMgr.Active && HasStudioClock && CanUseDeskWindows &&
+        bool showGuide = _tutorialMgr.Active && !ImportantEventWaiting && HasStudioClock && CanUseDeskWindows &&
             IsInstanceValid(_desk) && _desk.IsVisibleInTree();
         if (showGuide) UpdateSpotlight(screen);
         else
@@ -230,6 +230,12 @@ public partial class GameManager
             };
         }
 
+        if (chapter is Chapter.Develop or Chapter.Release && FindTutorialProject()?.StagePlan is { PlannerId: 0 } && sprint == null &&
+            (panel == null || projectWindowOpen))
+        {
+            primary = panel != null ? panel : _briefButton;
+            hint = projectWindowOpen ? "stage_plan.choose" : "tut.spotlight.plan_stage";
+        }
         var primaryRect = sprintRow.HasArea() ? sprintRow : ViewportBounds(primary, screen);
         if (!primaryRect.HasArea())
         {

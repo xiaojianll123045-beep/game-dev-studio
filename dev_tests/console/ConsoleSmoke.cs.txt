@@ -19,13 +19,38 @@ public partial class UiLifecycleSmoke : Node
             await Frames(8);
             GD.PushError("console fixture error");
             GD.PushWarning("console fixture warning");
+            var menuFocus = GetTree().CurrentScene.FindChildren("*", "Button", true, false).OfType<Button>()
+                .First(b => b.IsVisibleInTree() && !b.Disabled && b.FocusMode == Control.FocusModeEnum.All);
+            menuFocus.GrabFocus();
             ModConsole.Toggle();
             var terminal = GetNode<Window>("/root/ConsoleRuntime/Terminal");
             var input = (LineEdit)terminal.FindChild("Command", true, false);
+            await Frames(2);
+            static void Tab(Viewport view, bool pressed, bool echo = false) => view.PushInput(new InputEventKey {
+                Keycode = Key.Tab, PhysicalKeycode = Key.Tab, Pressed = pressed, Echo = echo }, true);
+            var output = (RichTextLabel)terminal.FindChild("Output", true, false);
+            input.Text = "versi";
+            Tab(terminal, true); Tab(terminal, true, true); Tab(terminal, false);
+            if (input.Text != "version " || !input.HasFocus() || input.CaretColumn != input.Text.Length)
+                throw new Exception("Tab did not complete and retain keyboard focus: " + input.Text);
+            input.Text = "cl";
+            var before = output.GetParsedText();
+            Tab(terminal, true);
+            var after = output.GetParsedText();
+            Tab(terminal, true, true); Tab(terminal, false);
+            if (!after.Substring(before.Length).Contains("clear") || after != output.GetParsedText() || !input.HasFocus())
+                throw new Exception("Ambiguous Tab completion lost focus or repeated suggestions");
+            input.Text = "missing_command_xyz";
+            Tab(terminal, true); Tab(terminal, false);
+            if (!input.HasFocus() || input.Text != "missing_command_xyz") throw new Exception("Unmatched Tab escaped the console");
             input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge on");
             input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge off");
             input.EmitSignal(LineEdit.SignalName.TextSubmitted, "bridge on");
             ModConsole.Toggle();
+            await Frames(2);
+            if (!menuFocus.HasFocus()) throw new Exception("Closing the console lost the original menu focus");
+            Tab(GetViewport(), true); Tab(GetViewport(), false);
+            if (menuFocus.HasFocus() || GetViewport().GuiGetFocusOwner() == null) throw new Exception("Menu Tab navigation did not resume");
             GD.Print("CONSOLE READY " + System.Environment.ProcessId);
             while (!FileAccess.FileExists("res://start.fixture")) await Frames(1);
             Press(GetTree().CurrentScene, Loc.Tr("menu.new_game"));

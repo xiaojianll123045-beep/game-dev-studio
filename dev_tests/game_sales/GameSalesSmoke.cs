@@ -305,6 +305,42 @@ public partial class GameSalesSmoke : Node
             console.DevProgress = .89f;
             var oldListRow = Save()["projects"][index].DeepClone();
             dev.ProcessMonthlyDev(crew, 100);
+            void RunPlan(GameProject game, PlanTarget target, Employee planner)
+            {
+                var plan = game.StagePlan;
+                Check(plan?.Target == target && plan.PlannerId == 0, "expected unassigned plan for " + target);
+                int days = GameDevManager.PlanningDays(game, planner);
+                float initialCash = cash.Money;
+                int fee = planner == null ? GameDevManager.PlanningFee(game) : 0;
+                Check(dev.AssignStagePlanner(game, plan, planner) && !dev.AssignStagePlanner(game, plan, planner), "single booking per stage");
+                for (int d = 1; d < days; d++) dev.AdvanceStagePlanningDay();
+                Check(game.StagePlan == plan && cash.Money == initialCash - fee, "planning must consume the quoted days and fee");
+                dev.AdvanceStagePlanningDay();
+                Check(game.StagePlan == null, "planning did not finish");
+            }
+            Check(console.DevProgress == .9f && !console.MarketingSprintStarted, "progress overshot the marketing gate");
+            dev.ProcessMonthlyDev(crew, 100);
+            Check(console.Phase == DevPhase.Developing && console.StagePlan.WorkDone == 0, "unassigned plan advanced");
+            var planningUI = new GameDevPopup(gm);
+            planningUI.ShowProjectStatus(console);
+            var planningWindow = gm.UiLayer.GetChildren().OfType<Panel>().Last();
+            var plannerButton = planningWindow.FindChild("StagePlanner", true, false) as OptionButton;
+            Check(plannerButton?.ItemCount > 1, "no staff picker in project details");
+            plannerButton.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+            dev.AdvanceStagePlanningDay();
+            int workDone = console.StagePlan.WorkDone;
+            Check(workDone > 0, "assigned planner did no work");
+            planningUI.Close();
+            Load(Save());
+            console = dev.Projects[index];
+            crew = Services.TeamManager.Teams.Single(t => t.CurrentProject == console);
+            Check(console.StagePlan.WorkDone == workDone && console.StagePlan.PlannerId > 0, "plan progress lost on reload");
+            var planner = Services.EmployeeManager.Employees.Single(e => e.Id == console.StagePlan.PlannerId);
+            planner.OnVacation = true;
+            dev.AdvanceStagePlanningDay();
+            Check(console.StagePlan.PlannerId == 0 && console.StagePlan.WorkDone == workDone, "unavailable planner lost partial work or stranded project");
+            planner.OnVacation = false;
+            RunPlan(console, PlanTarget.Marketing, planner);
             Check(console.Phase == DevPhase.Marketing, "console game entered marketing");
             var split = Save();
             split.Remove("modData");
@@ -316,7 +352,12 @@ public partial class GameSalesSmoke : Node
             Check(crew.CurrentProject == console && console.Phase == DevPhase.Marketing, "team campaign progress disappeared on load");
             gm.GameMonth += console.MarketingSprintMonths;
             dev.ProcessMonthlyDev(crew);
+            cash.Money = 0;
+            Check(!dev.AssignStagePlanner(console, console.StagePlan, null) && console.StagePlan.PlannerId == 0, "unfunded contractor consumed booking");
+            cash.Money = 500000;
+            RunPlan(console, PlanTarget.FinalDevelopment, null);
             dev.ProcessMonthlyDev(crew, 100);
+            RunPlan(console, PlanTarget.Polish, crew.Members[0]);
             Check(console.Phase == DevPhase.Polishing && crew.CurrentProject == null, "canonical game did not finish production");
             Check(!dev.StartDevelopment(stalePlan, crew) && dev.CanTakeProject(crew), "stale project claimed the idle crew");
             // Legacy staffed polishing builds and the project list share the same review/workbench entry.
@@ -330,6 +371,114 @@ public partial class GameSalesSmoke : Node
             Check(console.IsReleased && crew.CurrentProject == null && console.Market.Receipts.Count == 1 && dev.CompletedProjects.Count(p => p == console) == 1,
                 "original console game lost or duplicated its launch");
             GD.Print("SALES CASE original console game recovered marketing progress, finished development and launched once from the workbench");
+            Load(save);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            var debt = gm.GetNode<TechDebtManager>("TechDebtManager");
+            var engineTech = gm.GetNode<TechManager>("TechManager");
+            var released = dev.Projects[0];
+            Check(dev.CompletedProjects.Contains(released), "test needs a released game in both catalogues");
+            var active = dev.CreateProject(released.Name, GameGenre.FPS, GameTheme.War, Platform.PC, 12, MarketingStrategy.LowKey, 0);
+            crew = Services.TeamManager.Teams.First(dev.CanTakeProject);
+            Check(dev.StartDevelopment(active, crew), "assign a team before cleanup");
+            active.TechDebt = 32.5f;
+            released.TechDebt = 70;
+            gm.Engines[0].TechDebt = 15;
+            engineTech.EngineTechDebt = 3;
+            Load(Save());
+            active = dev.Projects.Last();
+            crew = Services.TeamManager.Teams.Single(t => t.CurrentProject == active);
+            var breakdown = debt.GetBreakdown();
+            Check(breakdown.Active == 32.5 && breakdown.Released == 70 && breakdown.Engines == 18 && breakdown.Risk == 100,
+                "same-title projects, engine iteration and dual-listed release must survive reload and count exactly once");
+            Near(breakdown.Fee, 120500, "quote must include debt above the risk cap");
+            cash.Money = 120499;
+            Check(!debt.TryCommissionCleanup(breakdown.Fee) && cash.Money == 120499 && debt.GetBreakdown() == breakdown, "underfunded order mutated debt or cash");
+            cash.Money = 200000;
+            debt.HasCrashed = true;
+            debt.CrashRecoveryMonths = 2;
+            Call("MonthEndPhase_DebtCrashRecovery");
+            Check(crew.Task == TeamTask.Refactor, "test needs a team in forced refactoring");
+            foreach (int language in new[] { 0, 1 })
+            {
+                Loc.SetLang(language);
+                var debtButton = gm.UiLayer.FindChildren("DeskTechDebt", "Button", true, false).OfType<Button>().Last();
+                debtButton.EmitSignal(BaseButton.SignalName.Pressed);
+                var cleanup = gm.UiLayer.FindChildren("CommissionDebtCleanup", "Button", true, false).OfType<Button>().Last();
+                Check(!cleanup.Disabled && cleanup.Text == Loc.TrF("debt.order", breakdown.Fee) && !cleanup.Text.Contains("debt.order"), "localized desk quote");
+                if (language == 0) continue;
+                active.TechDebt += 1;
+                cleanup.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(cash.Money == 200000 && active.TechDebt == 33.5f && cleanup.Text == Loc.TrF("debt.order", 121500), "stale button must requote before charging");
+                cleanup.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(cleanup.Disabled && debt.ComputeTotalDebt() == 0 && cash.Money == 78500 && !debt.HasCrashed && debt.CrashRecoveryMonths == 0,
+                    "studio cleanup must clear the complete balance and end crash recovery");
+                Check(crew.Task == TeamTask.DevelopGame && crew.CurrentProject == active, "cleanup lost the interrupted assignment");
+                cleanup.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(cash.Money == 78500 && cash.Cashbook.Count(e => e.Category == "debt_cleanup" && e.Amount == -121500) == 1,
+                    "cleanup must book one charge across repeated clicks");
+            }
+            Load(Save());
+            Check(debt.GetBreakdown().Total == 0 && cash.Money == 78500 && cash.Cashbook.Any(e => e.Category == "debt_cleanup"),
+                "cleared debt, cash and ledger must survive save/load");
+            GD.Print("SALES CASE studio cleanup from localized desk button, uncapped quote, crash crew recovery and save/load");
+            gm.Paused = false;
+            gm.ShowImportantEvent("Departure A", "Left", Colors.Orange);
+            gm.ShowImportantEvent("Departure B", "Left", Colors.Orange);
+            Check(gm.Paused, "important events must pause immediately");
+            Panel EventDetail() => gm.UiLayer.GetChildren().OfType<Panel>().Last(w => w.Name.ToString().StartsWith("StudioEventDetail") && !w.IsQueuedForDeletion());
+            foreach (string title in new[] { "Departure A", "Departure B" })
+            {
+                Call("RefreshStudioInboxBadge");
+                var detail = EventDetail();
+                Check(detail.GetMeta("desk_page_title").AsString() == title, "urgent FIFO popup");
+                gm.SetStudioClockPaused(false);
+                Check(gm.Paused, "clock resumed behind urgent event");
+                detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("ui.got_it")).EmitSignal(BaseButton.SignalName.Pressed);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            gm.SetStudioClockPaused(false);
+            Check(!gm.Paused, "clock did not unlock after all urgent notices were read");
+            gm.Paused = true;
+            gm.ShowPopup("Expiry report", "Expires", Colors.White);
+            gm.QueueStudioEvent("timeless", () => true, "Still actionable", "Decision", Colors.White, GameManager.StudioOption("Choose", () => {}));
+            var inboxSave = Save();
+            Check(inboxSave["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report"), "recent report missing from save");
+            gm.GameMonth += 2;
+            Call("RefreshStudioInboxBadge");
+            Call("RenderStudioMessages");
+            Check(!Save()["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report") &&
+                !gm.UiLayer.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.Text.Contains("Still actionable")), "old entries still on the sidebar");
+            Call("ShowStudioTasks");
+            Check(gm.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains("Still actionable")),
+                "valid decision must still be reachable from Task guide");
+            GD.Print("SALES CASE urgent popup queue pauses clock, resolved notices leave immediately, reports expire");
+            var employees = Services.EmployeeManager;
+            var leaver = employees.Employees.FirstOrDefault(e => e.CanLeaveVoluntarily);
+            if (leaver == null) { leaver = employees.GenerateRecruit(); employees.Employees.Add(leaver); }
+            int leaverId = leaver.Id;
+            gm.Paused = false;
+            gm.OfferStaffRetention(leaver);
+            var retaining = Save();
+            Load(retaining);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Call("RefreshStudioInboxBadge");
+            Button Answer(string key) => EventDetail().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr(key));
+            Check(gm.Paused && EventDetail().GetMeta("desk_page_title").AsString() == Loc.Tr("evt.resign_title"), "saved resignation offer missing");
+            cash.Money = 14000;
+            Call("RefreshStudioInboxBadge");
+            Check(Answer("evt.resign_retain").Disabled, "unfunded retention offered");
+            cash.Money = 16000;
+            Call("RefreshStudioInboxBadge");
+            var retain = Answer("evt.resign_retain");
+            retain.EmitSignal(BaseButton.SignalName.Pressed); retain.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(cash.Money == 1000 && employees.Employees.Any(e => e.Id == leaverId), "retaining did not keep employee for one fee");
+            Load(retaining);
+            Call("RefreshStudioInboxBadge");
+            Answer("evt.resign_letgo").EmitSignal(BaseButton.SignalName.Pressed);
+            Call("RefreshStudioInboxBadge");
+            Check(!employees.Employees.Any(e => e.Id == leaverId) && gm.Paused && EventDetail().GetMeta("desk_page_title").AsString() == Loc.Tr("evt.resign_gone"),
+                "departure did not show the follow-up while paused");
+            GD.Print("SALES CASE saved resignation decision, retain once or announce an actual departure");
             GD.Print($"SALES PASS {_checks} checks"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr("SALES FAIL " + e); GetTree().Quit(1); }

@@ -10,7 +10,7 @@ public partial class GameManager
         DeskMuted = new("566764"), DeskTeal = new("176b5e"), DeskMint = new("a6dfc9"), DeskGold = new("f6c572");
     private Control _desk;
     private Label _studioTitle, _briefTitle, _briefStatus, _briefNote, _ledgerValue, _ledgerPeriod, _cycleLabel;
-    private Button _briefButton, _briefSoftware, _deskLedgerButton;
+    private Button _briefButton, _briefSoftware, _deskLedgerButton, _deskDebtButton;
     private ColorRect[] _stageMarkers;
     private readonly Label[] _stageCaptions = new Label[4];
     private Action _briefBusinessAction;
@@ -115,7 +115,7 @@ public partial class GameManager
 
     internal void SetStudioClockPaused(bool paused)
     {
-        if (!HasStudioClock) return;
+        if (!HasStudioClock || (!paused && ImportantEventWaiting)) return;
         Paused = paused;
         UpdateStudioClockBar();
     }
@@ -249,9 +249,11 @@ public partial class GameManager
         plot.Draw += () => DrawProfitPlot(plot);
         ledger.AddChild(plot);
         _profitPlot = plot;
-        _cycleLabel = DeskLabel(ledger, "", 11, DeskMuted, 14, 120, 115, 21);
-        _debtWarnLabel = DeskLabel(ledger, "", 11, DeskMuted, 122, 120, 84, 21);
-        _debtWarnLabel.HorizontalAlignment = HorizontalAlignment.Right;
+        _cycleLabel = DeskLabel(ledger, "", 11, DeskMuted, 14, 120, 101, 21);
+        _deskDebtButton = DeskButton(ledger, "", () => { if (CanUseDeskWindows) ShowDebtDesk(); },
+            117, 118, 89, 25, DeskMint, DeskTeal, 11);
+        _deskDebtButton.Name = "DeskTechDebt";
+        _deskDebtButton.TooltipText = Loc.Tr("debt.desk_hint");
     }
 
     private void DrawProfitPlot(Control plot)
@@ -422,7 +424,7 @@ public partial class GameManager
         _resourceTiles[5].Explanation = Loc.TrF("tut.tooltip.best", _bestScoreLabel.Text);
         _tutorialMgr.RecheckCondition();
         _deskTaskGuide.TooltipText = Loc.Tr(_tutorialMgr.Active ? "tut.active_tip" : "tut.reference_tip");
-        _debtWarnLabel.Text = Loc.TrF("desk.debt", _debtMgr.ComputeTotalDebt());
+        _deskDebtButton.Text = Loc.TrF("desk.debt", _debtMgr.ComputeTotalDebt());
         _cycleLabel.Text = DeskText("cycle_" + _longTermSys.CurrentPhase.ToString().ToLowerInvariant());
         var log = _devMgr.MonthlyProfitLog;
         var last = log.LastOrDefault();
@@ -438,7 +440,7 @@ public partial class GameManager
         }
     }
 
-    private static int PhaseOrder(GameProject p) => GameDevManager.NeedsPlaytestReview(p) ? -1 : p.Phase switch {
+    private static int PhaseOrder(GameProject p) => p.StagePlan is { PlannerId: 0 } ? -2 : GameDevManager.NeedsPlaytestReview(p) ? -1 : p.Phase switch {
         DevPhase.ReadyToRelease or DevPhase.Polishing or DevPhase.Testing => 0,
         DevPhase.Planning => 1, _ => 2 };
 
@@ -471,6 +473,13 @@ public partial class GameManager
         if (reviewDue) _briefNote.Text = DeskText("review_note");
         _briefProgress.Visible = p != null && p.Phase == DevPhase.Developing;
         _briefProgress.Value = p?.DevProgress * 100f ?? 0;
+        if (p?.StagePlan != null)
+        {
+            _briefStatus.Text = p.StagePlan.Title;
+            _briefNote.Text = Loc.Tr(p.StagePlan.PlannerId == 0 ? "stage_plan.choose" : "stage_plan.running");
+            _briefButton.Text = Loc.Tr("stage_plan.open");
+            return;
+        }
         _briefButton.Text = DeskText(reviewDue ? "review" : p == null ? "create" : p.Phase == DevPhase.Planning ? "assign" : stage == 3 && p.Phase != DevPhase.Marketing ? "release" : "inspect");
     }
 

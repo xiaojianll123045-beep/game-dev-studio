@@ -29,6 +29,72 @@ public partial class DevelopmentSmoke : Node
     private static string[] Texts(Panel panel) => Controls(panel).Select(c => c switch { Label l => l.Text, Button b => b.Text, _ => "" })
         .Where(t => !string.IsNullOrWhiteSpace(t)).ToArray();
     private static Panel PanelOf(object popup) => (Panel)popup.GetType().GetField("_panel", Private).GetValue(popup);
+    private static void CheckScaleSlider(Panel panel, int initial, int max, Func<float> readScale)
+    {
+        var label = Controls(panel).OfType<Label>().Single(l => l.Text == Loc.TrF("devpop.scale_only", initial));
+        var slider = label.GetParent().GetChildren().OfType<HSlider>().Single();
+        Check(slider.Value == initial && slider.MinValue == 10 && slider.MaxValue == max && slider.Step == 1, "scale slider range");
+        for (int percent = 10; percent <= max; percent++)
+        {
+            slider.Value = percent;
+            Check(label.Text.EndsWith($" {percent}%"), "scale slider label: " + label.Text);
+            Near(readScale(), percent / 100f, "project scale versus displayed percent");
+        }
+    }
+    private async System.Threading.Tasks.Task CheckResourceAllocation(Panel panel, GameDevManager dev)
+    {
+        var grid = Controls(panel).OfType<GridContainer>().Single(g => g.Name == "ResourceAllocation");
+        var sliders = grid.GetChildren().OfType<HSlider>().ToArray();
+        var create = Controls(panel).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == Loc.Tr("dev.create_assign"));
+        Check(sliders.Select(s => s.Value).SequenceEqual(new double[] { 33, 33, 34 }), "default resource split");
+        Check(sliders.All(s => s.Editable && s.MinValue == 0 && s.MaxValue == 100 && s.Step == 1), "manual slider ranges");
+        async System.Threading.Tasks.Task Layout()
+        {
+            for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Layout();
+        var scroll = panel.GetChildren().OfType<ScrollContainer>().Single();
+        scroll.EnsureControlVisible(sliders[2]);
+        await Layout();
+        var track = sliders[2].GetGlobalRect();
+        var start = track.GetCenter();
+        var end = new Vector2(track.Position.X + track.Size.X * .8f, start.Y);
+        void Mouse(bool pressed, Vector2 at) => GetViewport().PushInput(new InputEventMouseButton {
+            ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at }, true);
+        Mouse(true, start);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = end, GlobalPosition = end,
+            Relative = end - start, ButtonMask = MouseButtonMask.Left }, true);
+        Mouse(false, end);
+        Check(sliders[2].Value > 60 && sliders[0].Value == 33 && sliders[1].Value == 33, "gameplay mouse drag changed the wrong resource");
+        sliders[2].Value = 34;
+        foreach (var size in new[] { panel.Size, panel.CustomMinimumSize })
+        {
+            panel.Size = size;
+            await Layout();
+            float x = sliders[0].GlobalPosition.X, width = sliders[0].Size.X;
+            sliders[2].Value = 100;
+            await Layout();
+            Check(sliders[0].Value == 33 && sliders[1].Value == 33 && create.Disabled, "over-allocation moved another slider or enabled creation");
+            foreach (var slider in sliders)
+            {
+                Near(slider.GlobalPosition.X, x, "resource track left edge");
+                Near(slider.Size.X, width, "resource track width");
+            }
+            sliders[2].Value = 0;
+            Check(create.Disabled && Texts(panel).Contains(Loc.TrF("development.allocation.remaining", 34)), "under-allocation feedback");
+            sliders[2].Value = 34;
+        }
+        sliders[0].Value = 0; sliders[1].Value = 29; sliders[2].Value = 71;
+        Check(!create.Disabled, "valid 0/29/71 distribution rejected");
+        int before = dev.Projects.Count;
+        create.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(dev.Projects.Count == before + 1, "manual allocation did not reach project creation");
+        var project = dev.Projects.Last();
+        var restored = LoadLegacy(project, project.GenreThemeCompatibility);
+        Near(restored.BudgetGraphics, 0, "saved graphics share");
+        Near(restored.BudgetAudio, .29f, "saved audio share");
+        Near(restored.BudgetGameplay, .71f, "saved gameplay share");
+    }
     private static GameProject LoadLegacy(GameProject src, float storedFit)
     {
         var row = JsonNode.Parse((string)typeof(GameManager).GetMethod("SerializeProj", Static).Invoke(null, new object[] { src })).AsObject();
@@ -215,6 +281,36 @@ public partial class DevelopmentSmoke : Node
             foreach (int language in new[] { 0, 1 })
             {
                 Loc.SetLang(language);
+                var plan = new GameDevPopup(gm);
+                plan.Show();
+                plan.RenderStep0_SelectProject();
+                var planPanel = PanelOf(plan);
+                Action(planPanel, GameInitialUnlocks.StartGenres.First().Name()).EmitSignal(BaseButton.SignalName.Pressed);
+                Action(planPanel, GameInitialUnlocks.StartThemes.First().Name()).EmitSignal(BaseButton.SignalName.Pressed);
+                Action(planPanel, Loc.Tr("dev.next_step")).EmitSignal(BaseButton.SignalName.Pressed);
+                CheckScaleSlider(planPanel, 50, 100, () => (float)typeof(GameDevPopup).GetField("_selectedScale", Private).GetValue(plan));
+                await CheckResourceAllocation(planPanel, dev);
+                var previous = new GameProject { Name = "Legacy project", Scale = 0.39700004f };
+                plan.ShowProjectStatus(previous);
+                Check(Texts(planPanel).Contains(Loc.TrF("dev.ro_scale", 40)) && previous.Scale == 0.39700004f, "legacy project scale display");
+                plan.Close();
+
+                var previousMonth = gm.GameMonth;
+                foreach (int month in new[] { 0, 48 })
+                {
+                    gm.GameMonth = month;
+                    var planningMenu = new DevMenu(gm);
+                    planningMenu.Show();
+                    typeof(DevMenu).GetField("_selBudget", Private).SetValue(planningMenu, 0f);
+                    selG.SetValue(planningMenu, GameGenre.FPS);
+                    selT.SetValue(planningMenu, GameTheme.War);
+                    typeof(DevMenu).GetMethod("RenderPlanning", Private).Invoke(planningMenu, null);
+                    CheckScaleSlider(PanelOf(planningMenu), month == 0 ? 40 : 50, month == 0 ? 40 : 100,
+                        () => (float)typeof(DevMenu).GetField("_selScale", Private).GetValue(planningMenu));
+                    await CheckResourceAllocation(PanelOf(planningMenu), dev);
+                    planningMenu.Close();
+                }
+                gm.GameMonth = previousMonth;
                 var engineMenu = new DevMenu(gm);
                 engineMenu.ShowEnginePage();
                 var enginePanel = PanelOf(engineMenu);
@@ -238,6 +334,7 @@ public partial class DevelopmentSmoke : Node
                 Check(Action(enginePanel, Loc.Tr("devmenu.new_engine_btn")) != null, "back to engine list");
                 engineMenu.Close();
             }
+            GD.Print("DEVELOPMENT CASE independent resource sliders, fixed tracks, and saved shares in both planners and languages");
             GD.Print("DEVELOPMENT CASE all engine technologies selected at minimum window width in Chinese and English");
             GD.Print("DEVELOPMENT PASS"); GetTree().Quit();
         }

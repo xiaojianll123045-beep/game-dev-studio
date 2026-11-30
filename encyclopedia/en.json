@@ -379,7 +379,7 @@
       "sections": [
         {"heading": "Project Initiation", "content": "Start a project in Development and choose its genre, theme, platform and scale. Compatibility below 40% lengthens the estimate. Pairings at 90% or above get a release score bonus."},
         {"heading": "Planning Phase", "content": "Set the pricing and components, then assign an idle team. Components have their own effects and research requirements. Scale also affects time and cost."},
-        {"heading": "Development Phase", "content": "Teams advance six modules as game time passes. Adjust resource allocation in the development status view. The studio time controls remain available while management windows are open."},
+        {"heading": "Development Phase", "content": "Teams advance six modules as game time passes. During project planning, set the visuals, audio and gameplay sliders to a combined 100%. The studio time controls remain available while management windows are open."},
         {"heading": "Polish Phase", "content": "Development moves into polish when progress is complete. Extra polish adds project time. Use the project status to decide whether to improve quality further or move toward release."},
         {"heading": "Testing Phase", "content": "Run QA from the release preparation view to see bugs found and fixed and the breakdown of quality. You can reopen the report. QA can run with unresolved bugs."},
         {"heading": "Marketing Sprint", "content": "If you start a pre-release campaign, choose a monthly activity from Studio Messages. Advertising and conventions cost money. A demo or devlog is free. Months with no choice are skipped as time advances."},
@@ -468,7 +468,8 @@
       "sections": [
         {"heading": "What is Tech Debt", "content": "Technical debt represents the maintenance burden on projects and engines. Overall debt is Healthy through 30 and moves into higher risk tiers above 30, 60 and 80. Individual projects are also affected by their own debt."},
         {"heading": "996 Crunch Mode", "content": "The project status view offers 996 crunch when eligible. Crunch provides a short-term push at the cost of debt and fatigue risks."},
-        {"heading": "Refactoring & Fixes", "content": "The development status view offers partial refactoring for eligible projects. Spend project time to reduce debt. Engines have separate refactoring controls."},
+        {"heading": "Reduce debt on one project", "content": "Open a project in development and look under Risk Control. At 20 debt or more, refactoring halves its debt and extends the schedule. You can also play Code Cleanup (−5) or Deep Refactor (−20) on an active project."},
+        {"heading": "Commission a studio-wide refactor", "content": "Select Tech debt at the top right of the desk, or open Tech debt management in Development. Risk tops out at 100. The fee is ¥1,000 per actual point across active projects, released titles and engines. The commission clears all debt and crash effects immediately and appears in the cashbook."},
         {"heading": "Debt Crisis", "content": "Accumulated debt can slow development, add bugs and trigger debt crises. Check the warnings in the project status view."},
         {"heading": "Sequel Debt Inheritance", "content": "When planning a sequel, compare the effects of each strategy on the schedule, quality and technical burden. Reusing past work can save preparation time while carrying forward maintenance work."}
       ]
@@ -531,7 +532,7 @@
         {"heading": "One Direction Choice", "content": "A project gets at most one request for direction during development. Sprint planning is one possible event, and a different direction event may take that opportunity."},
         {"heading": "Sprint Planning", "content": "Open the sprint entry in Studio Messages, choose Plan sprint, then select tasks and confirm. The budget depends on programming and art skills and project scale. The combined cost of selected tasks must fit the budget."},
         {"heading": "Sprint Results", "content": "Confirmation resolves the selected tasks immediately. It affects progress, module quality and bug counts and adds three months to the project’s recorded time. Each task counts once."},
-        {"heading": "Tasks & Resource Allocation", "content": "Toggling tasks changes the current plan’s point cost. Resource allocation is adjusted separately in project status and affects module progress over time."}
+        {"heading": "Tasks & Resource Allocation", "content": "Toggling tasks changes the current plan’s point cost. The resource split you set during planning affects module progress over time. You can review it in the project details."}
       ]
     },
     "card_system": {

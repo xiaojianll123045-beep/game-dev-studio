@@ -136,6 +136,7 @@ public partial class ResourceManager : Node
                 case "project_marketing":
                 case "marketing": MarketingExpense += amount; break;
                 case "ongoing_marketing": MarketingExpense += amount; break;
+                case "stage_planning":
                 case "outsource": OutsourceExpense += amount; break;
             }
             return true;

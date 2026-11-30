@@ -6,7 +6,7 @@ using Godot;
 /// <summary>
 /// 游戏开发弹出窗口 - 独立Popup处理开发全流程
 /// </summary>
-public class GameDevPopup
+public partial class GameDevPopup
 {
     private readonly GameManager _gm;
     private EmployeeManager Staff => _gm.GetNode<EmployeeManager>("EmployeeManager");
@@ -23,17 +23,22 @@ public class GameDevPopup
     private ScrollContainer _scroll;
     private Timer _statusTimer;
     private int _lastStatusMonth;
+    private (GameProject project, ProjectStagePlan plan)[] _visiblePlans = Array.Empty<(GameProject, ProjectStagePlan)>();
+    private (GameProject, ProjectStagePlan)[] VisiblePlans() => (_currentProj == null ? _devMgr.Projects.AsEnumerable() : new[] { _currentProj })
+        .Where(p => p.StagePlan != null).Select(p => (p, p.StagePlan)).ToArray();
     internal bool OwnsPanel(Panel panel) => panel == _panel;
 
     private void WatchProjectStatus()
     {
         _lastStatusMonth = _gm.GameMonth;
+        _visiblePlans = VisiblePlans();
         if (_statusTimer != null) { _statusTimer.Start(); return; }
         _statusTimer = new Timer { Name = "ProjectStatusRefresh", WaitTime = 0.2, Autostart = true };
         _panel.AddChild(_statusTimer);
         _statusTimer.Timeout += () =>
         {
-            if (!_gm.IsTopManagementPanel(_panel) || _panel.IsQueuedForDeletion() || _lastStatusMonth == _gm.GameMonth) return;
+            if (!_gm.IsTopManagementPanel(_panel) || _panel.IsQueuedForDeletion() || (_lastStatusMonth == _gm.GameMonth && _visiblePlans.SequenceEqual(VisiblePlans()))) return;
+            if (_content.FindChildren("StagePlanner", "OptionButton", true, false).OfType<OptionButton>().Any(p => p.GetPopup().Visible)) return;
             if (WorkspaceUi.HasPendingButtonPress(_content)) return;
             int scrollPosition = _scroll.ScrollVertical;
             RenderStep3_Status();
@@ -53,7 +58,7 @@ public class GameDevPopup
     private HBoxContainer _planFooter;
     private string _defaultName;
     private string _defaultNameTheme;
-    private float _graphicsShare = 0.33f, _audioShare = 0.33f;
+    private readonly ProjectResourceAllocation _allocation = new();
     private string _selectedIPName = "";             // IP系列名
     private PriceModel _selectedPrice = PriceModel.BuyToPlay;
     private float _selectedAdIntensity;              // 广告强度 0~1
@@ -331,11 +336,14 @@ public class GameDevPopup
 
         // ── 项目规模滑块 ──
         var scaleRow = new HBoxContainer();
-        string scaleText = Loc.TrF("devpop.scale_only", _selectedScale * 100f);
-        var scaleLabel = MakeLabel(scaleText, 14, Theme.TextPrimary);
+        var scaleSlider = new HSlider { MinValue = 10, MaxValue = 100, Step = 1, Value = Mathf.RoundToInt(_selectedScale * 100), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(S(100), S(16)) };
+        var scaleLabel = MakeLabel(Loc.TrF("devpop.scale_only", scaleSlider.Value), 14, Theme.TextPrimary);
         scaleRow.AddChild(scaleLabel);
-        var scaleSlider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.01, Value = (_selectedScale - 0.1f) / 0.9f, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(S(100), S(16)) };
-        scaleSlider.ValueChanged += (v) => { _selectedScale = Mathf.Clamp((float)v * 0.9f + 0.1f, 0.1f, 1f); scaleLabel.Text = Loc.TrF("devpop.scale_only", _selectedScale * 100f); };
+        scaleSlider.ValueChanged += percent =>
+        {
+            _selectedScale = (float)percent / 100f;
+            scaleLabel.Text = Loc.TrF("devpop.scale_only", percent);
+        };
         scaleRow.AddChild(scaleSlider);
         production.AddChild(scaleRow);
         production.AddChild(WorkspaceUi.Text(Loc.Tr("devpop.scale_hint"), 13, WorkspaceUi.Muted));
@@ -395,33 +403,8 @@ public class GameDevPopup
         priceOpt.ItemSelected += i => { _selectedPrice = i == 0 ? PriceModel.BuyToPlay : PriceModel.Free; ShowPriceFields(); };
         ShowPriceFields();
 
-        // ── 开发资源分配 ──
-        production.AddChild(MakeLabel(Loc.Tr("devmenu.res_alloc"), 14, Theme.TextPrimary));
-        float sG = _graphicsShare, sA = _audioShare, sP = 1 - sG - sA;
-        Label aLabel2 = null!, pLabel2 = null!; HSlider aS = null!;
-        var gRow = new HBoxContainer();
-        var gLabel = MakeLabel($"{Loc.Tr("review.graphics")} {sG*100:F0}%", 13, new Color(0.2f, 0.4f, 0.8f));
-        gRow.AddChild(gLabel);
-        var gS = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.01, Value = sG, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(S(80), S(16)) };
-        gS.ValueChanged += (v) => {
-            sG = _graphicsShare = (float)v; sA = _audioShare = Mathf.Min(sA, 1 - sG); sP = 1 - sG - sA;
-            gLabel.Text = $"{Loc.Tr("review.graphics")} {sG*100:F0}%"; aLabel2.Text = $"{Loc.Tr("review.audio")} {sA*100:F0}%"; pLabel2.Text = $"{Loc.Tr("review.gameplay")} {sP*100:F0}%";
-            aS.MaxValue = 1 - sG; aS.Value = Mathf.Min((float)aS.Value, (float)aS.MaxValue);
-        };
-        gRow.AddChild(gS); production.AddChild(gRow);
-
-        var aRow = new HBoxContainer();
-        aLabel2 = MakeLabel($"{Loc.Tr("review.audio")} {sA*100:F0}%", 13, new Color(0.5f, 0.3f, 0.8f));
-        aRow.AddChild(aLabel2);
-        aS = new HSlider { MinValue = 0, MaxValue = 1 - sG, Step = 0.01, Value = sA, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(S(80), S(16)) };
-        aS.ValueChanged += (v) => { sA = _audioShare = (float)v; sP = 1 - sG - sA; aLabel2.Text = $"{Loc.Tr("review.audio")} {sA*100:F0}%"; pLabel2.Text = $"{Loc.Tr("review.gameplay")} {sP*100:F0}%"; };
-        aRow.AddChild(aS); production.AddChild(aRow);
-
-        var pRow = new HBoxContainer();
-        pLabel2 = MakeLabel($"{Loc.Tr("review.gameplay")} {sP*100:F0}%", 13, new Color(0.8f, 0.3f, 0.2f));
-        pRow.AddChild(pLabel2);
-        pRow.AddChild(MakeLabel(Loc.Tr("devmenu.auto"), 10, new Color(0.15f, 0.15f, 0.15f)));
-        production.AddChild(pRow);
+        var allocationSection = WorkspaceUi.Stack(5);
+        production.AddChild(allocationSection);
 
         // ── 设计方向：5项分配，总和100% ──
         business.AddChild(MakeLabel("", 4, Colors.Transparent));
@@ -518,13 +501,15 @@ public class GameDevPopup
             bool valid = ReadBudget(out long budget);
             bool affordable = valid && (budget == 0 || budget <= _res.Money);
             if (valid) _selectedBudget = budget;
-            createBtn.Disabled = submitting || !affordable;
+            createBtn.Disabled = submitting || !affordable || !_allocation.IsComplete;
             budgetNote.Text = !valid ? PlaytestText.Get("plan.invalid") : !affordable
                 ? PlaytestText.Get("plan.broke", budget, budget - _res.Money)
-                                : budget == 0 ? PlaytestText.Get("plan.free", _res.Money)
+                : !_allocation.IsComplete ? _allocation.StatusText
+                : budget == 0 ? PlaytestText.Get("plan.free", _res.Money)
                 : PlaytestText.Get("plan.spend", budget, _res.Money - budget);
-            budgetNote.AddThemeColorOverride("font_color", affordable ? Theme.TextPrimary : Theme.Danger);
+            budgetNote.AddThemeColorOverride("font_color", affordable && _allocation.IsComplete ? Theme.TextPrimary : Theme.Danger);
         }
+        _allocation.AddControls(allocationSection, UpdateCost);
         budgetInput.TextChanged += _ => UpdateCost();
         UpdateCost();
         createBtn.Pressed += () =>
@@ -549,7 +534,7 @@ public class GameDevPopup
                 months, _selectedMkt, _selectedBudget,
                 _selectedScale, _selectedPrice, _selectedAdIntensity,
                 ipName: ipName, predScore: predScore, predSales: predSales,
-                budgetGraphics: sG, budgetAudio: sA, budgetGameplay: sP,
+                budgetGraphics: _allocation.Graphics, budgetAudio: _allocation.Audio, budgetGameplay: _allocation.Gameplay,
                 customPrice: _selectedPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _selectedDesign.Select(v => v / 100f).ToArray(), onlineServices: _onlineServices);
             if (proj != null)
             {
@@ -1062,6 +1047,7 @@ public class GameDevPopup
     private void RenderPlaytestAndRelease(GameProject proj)
     {
         if (proj.IsReleased) return;
+        if (proj.StagePlan != null) RenderStagePlan(proj);
         void Note(string text)
         {
             var label = MakeLabel(text, 13, Theme.TextPrimary);

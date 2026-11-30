@@ -37,7 +37,7 @@ public partial class GameManager
             nameof(GameProject.ShowDemoScore), nameof(GameProject.Crowdfunding), nameof(GameProject.PivotInfo),
             nameof(GameProject.DesignChoices), nameof(GameProject.OnlineServices),
             nameof(GameProject.SprintPlanningPending), nameof(GameProject.LaunchBugEventTriggered),
-            nameof(GameProject.StreamerMemeDecisionPending),
+            nameof(GameProject.StreamerMemeDecisionPending), nameof(GameProject.StagePlan),
         };
         for (int i = type.Properties.Count - 1; i >= 0; i--)
             if (!names.Contains(type.Properties[i].Name)) type.Properties.RemoveAt(i);

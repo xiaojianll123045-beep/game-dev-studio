@@ -106,7 +106,7 @@ public partial class MarketingSmoke : Node
             Check(project.MarketingSprintSpent == 4 && other.MarketingSprintSpent == 0 && cash.Money == 120000, "old button affected replacement project");
             team.CurrentProject = project;
             Press(buttons[1]); Press(buttons[1]);
-            Check(project.Phase == DevPhase.Developing && project.MonthsSpent == 5 && cash.Money == 0 && cash.MonthlyExpense == 200000 && cash.MarketingExpense == 200000, "final convention settlement");
+            Check(project.Phase == DevPhase.Marketing && project.StagePlan?.Target == PlanTarget.FinalDevelopment && project.MonthsSpent == 5 && cash.Money == 0 && cash.MonthlyExpense == 200000 && cash.MarketingExpense == 200000, "final convention settlement");
             GD.Print("MARKETING PASS");
             GetTree().Quit();
         }

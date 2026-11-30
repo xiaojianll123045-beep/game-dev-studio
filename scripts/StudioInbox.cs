@@ -16,13 +16,21 @@ public partial class GameManager
         public StudioEventOption[] Options { get; } = options;
         public string Key { get; } = key;
         public Func<bool> Valid { get; } = valid;
+        public int CreatedMonth { get; init; }
+        public bool Important { get; init; }
+        public bool Announced { get; set; }
     }
 
-    private sealed record StudioReport(string Title, string Message, string Color);
+    private sealed record StudioReport(string Title, string Message, string Color, int? CreatedMonth = null, bool Important = false);
+    private const int ReportLifetimeMonths = 2;
+    private const int UnreadReportLimit = 8;
     private const float StudioMessagesTop = 240;
     private const float StudioMessageGap = 10;
     private const float StudioMessageRowHeight = 34;
     private const int StudioMessageSpacing = 5;
+    private int _inboxRenderMonth = -1;
+    private int _studioDecisionRevision;
+    private Dictionary<string, int> _restoredEventMonths = new();
     private float _studioNoticeHeight;
     private readonly List<StudioEvent> _studioEvents = new();
     private readonly Dictionary<StudioEvent, Button> _studioMessageButtons = new();
@@ -38,7 +46,7 @@ public partial class GameManager
     private DragPanel _studioTaskWindow;
     private VBoxContainer _studioTaskRows;
     private readonly record struct TaskSnapshot(int GuideStep, bool EmptyRoster = false, bool NeedsTeam = false,
-        float CashShortfall = 0, StudioEvent Decision = null);
+        float CashShortfall = 0, int DecisionRevision = 0);
     private TaskSnapshot _taskSnapshot;
 
     internal static StudioEventOption StudioOption(string label, Action apply) => new(label, () => {
@@ -52,17 +60,59 @@ public partial class GameManager
     internal void QueueStudioEvent(string key, Func<bool> valid, string title, string message, Color color,
         params StudioEventOption[] options)
     {
+        AddStudioEvent(key, valid, title, message, color, options, false);
+    }
+
+    internal void ShowImportantEvent(string title, string message, Color color, params StudioEventOption[] options) =>
+        AddStudioEvent(null, null, title, message, color, options, true);
+
+    internal void OfferStaffRetention(Employee employee)
+    {
+        if (employee == null || !employee.CanLeaveVoluntarily || !_empMgr.Employees.Contains(employee)) return;
+        AddStudioEvent($"resignation:{employee.Id}", () => _empMgr.Employees.Contains(employee),
+            Loc.Tr("evt.resign_title"), Loc.TrF("evt.resign_desc", employee.Name), Theme.Danger,
+            new[] {
+                new StudioEventOption(Loc.Tr("evt.resign_retain"), () => {
+                    if (!_res.SpendMoney(15000, "salary")) return false;
+                    employee.Satisfaction += 25;
+                    return true;
+                }, () => _res.Money >= 15000),
+                StudioOption(Loc.Tr("evt.resign_letgo"), () => {
+                    _empMgr.FireEmployee(employee);
+                    if (!_empMgr.Employees.Contains(employee)) ShowImportantEvent(Loc.Tr("evt.resign_gone"), Loc.TrF("evt.resign_gone_msg", employee.Name), Theme.Danger);
+                })
+            }, true);
+    }
+
+    private void RestoreStaffRetention()
+    {
+        foreach (var employee in _empMgr.Employees)
+            if (_restoredEventMonths.ContainsKey($"resignation:{employee.Id}")) OfferStaffRetention(employee);
+    }
+
+    internal void AddStudioEvent(string key, Func<bool> valid, string title, string message, Color color,
+        StudioEventOption[] options, bool important)
+    {
+        if (important && _gameOver) return;
         if (key != null)
         {
             _studioEvents.RemoveAll(item => item.Key == key && item.Valid?.Invoke() == false);
             if (_studioEvents.Any(item => item.Key == key)) return;
         }
-        _studioEvents.Add(new(title, message, color, options.Where(option => !string.IsNullOrWhiteSpace(option.Label)).ToArray(), key, valid));
-        // Bound old unread reports, but never drop a decision just because the inbox has many entries.
-        if (_studioEvents.Count(item => item.Options.Length == 0) > 150)
-            _studioEvents.RemoveAt(_studioEvents.FindIndex(item => item.Options.Length == 0));
+        _studioEvents.Add(new(title, message, color, options.Where(option => !string.IsNullOrWhiteSpace(option.Label)).ToArray(), key, valid)
+            { CreatedMonth = key != null && _restoredEventMonths.Remove(key, out var month) ? month : GameMonth, Important = important });
+        if (important) SetStudioClockPaused(true);
+        TrimStudioReports();
         StudioMessagesChanged();
     }
+
+    private void TrimStudioReports()
+    {
+        var reports = _studioEvents.Where(e => !e.Important && e.Options.Length == 0 && e != _openStudioEvent).ToArray();
+        foreach (var report in reports.Take(Math.Max(0, reports.Length - UnreadReportLimit))) _studioEvents.Remove(report);
+    }
+
+    private bool ImportantEventWaiting => _openStudioEvent?.Important == true || _studioEvents.Any(e => e.Important && !e.Announced);
 
     internal void RemoveStudioEvent(string key)
     {
@@ -70,20 +120,29 @@ public partial class GameManager
         StudioMessagesChanged();
     }
 
+    private bool OnMessageList(StudioEvent item) => item == _openStudioEvent || item.Important && !item.Announced || GameMonth - item.CreatedMonth < ReportLifetimeMonths;
+
+    private string SaveStudioEventMonths() => JsonSerializer.Serialize(_studioEvents.Where(e => e.Key != null)
+        .ToDictionary(e => e.Key, e => e.CreatedMonth));
+
     private string SaveStudioInbox() => JsonSerializer.Serialize(_studioEvents
         .Where(item => item.Options.Length == 0)
-        .Select(item => new StudioReport(item.Title, item.Message, item.Accent.ToHtml())));
+        .Select(item => new StudioReport(item.Title, item.Message, item.Accent.ToHtml(), item.CreatedMonth, item.Important)));
 
     private void RestoreStudioInbox(JsonElement save)
     {
         _studioEvents.Clear();
+        _restoredEventMonths = save.TryGetProperty("studioEventMonths", out var ages) && ages.ValueKind == JsonValueKind.Object
+            ? ages.Deserialize<Dictionary<string, int>>() ?? new() : new();
         if (save.TryGetProperty("studioInbox", out var data) && data.ValueKind == JsonValueKind.Array)
         {
-            foreach (var report in (data.Deserialize<StudioReport[]>() ?? Array.Empty<StudioReport>()).TakeLast(150))
+            foreach (var report in (data.Deserialize<StudioReport[]>() ?? Array.Empty<StudioReport>()))
                 if (report != null && report.Title != null && report.Message != null)
                     _studioEvents.Add(new(report.Title, report.Message, new Color(report.Color ?? "687b85"),
-                        Array.Empty<StudioEventOption>(), null, null));
+                        Array.Empty<StudioEventOption>(), null, null) { CreatedMonth = report.CreatedMonth ?? GameMonth, Important = report.Important });
         }
+        TrimStudioReports();
+        if (_studioEvents.Any(e => e.Important)) SetStudioClockPaused(true);
         StudioMessagesChanged();
     }
 
@@ -134,13 +193,14 @@ public partial class GameManager
         if (!IsInstanceValid(_studioMessages) || !_studioMessages.IsInsideTree()) return;
         float reserve = _studioNoticeHeight > 0 ? _studioNoticeHeight + StudioMessageGap : 0;
         float available = _desk.Size.Y - StudioMessagesTop - DeskNewsBottomInset - reserve;
-        int rowCount = Math.Max(1, _studioEvents.Count);
+        int rowCount = Math.Max(1, _studioEvents.Count(OnMessageList));
         float preferred = 52 + rowCount * StudioMessageRowHeight + (rowCount - 1) * StudioMessageSpacing;
         _studioMessages.OffsetBottom = StudioMessagesTop + Mathf.Clamp(available, 0, preferred);
     }
 
     private void StudioMessagesChanged()
     {
+        _studioDecisionRevision++;
         if (_studioMessagesDirty) return;
         _studioMessagesDirty = true;
         Callable.From(RenderStudioMessages).CallDeferred();
@@ -148,8 +208,13 @@ public partial class GameManager
 
     private void RefreshStudioInboxBadge()
     {
-        if (_studioEvents.RemoveAll(item => item.Valid != null && !item.Valid()) > 0) StudioMessagesChanged();
+        if (_inboxRenderMonth != GameMonth) StudioMessagesChanged();
+        if (_studioEvents.RemoveAll(item => item.Valid?.Invoke() == false || ((!item.Important || item.Announced) && item != _openStudioEvent &&
+            (item.Options.Length == 0 || item.Key == null) && GameMonth - item.CreatedMonth >= ReportLifetimeMonths)) > 0) StudioMessagesChanged();
         if (_openStudioEvent != null && !_studioEvents.Contains(_openStudioEvent)) CloseStudioEventDetail();
+        if (!_gameOver && !_tutorialOfferOpen && CanUseDeskWindows && _openStudioEvent?.Important != true &&
+            _studioEvents.FirstOrDefault(e => e.Important && !e.Announced) is { } next)
+            OpenStudioEventDetail(next);
         foreach (var (button, available) in _studioOptionStates)
             if (IsInstanceValid(button)) button.Disabled = !available();
         if (IsInstanceValid(_studioTaskWindow) && !_studioTaskWindow.IsQueuedForDeletion() &&
@@ -162,11 +227,14 @@ public partial class GameManager
         _studioMessagesDirty = false;
         if (!IsInstanceValid(_studioMessages) || !_studioMessages.IsInsideTree()) return;
         if (_openStudioEvent != null && !_studioEvents.Contains(_openStudioEvent)) CloseStudioEventDetail();
-        _studioMessageCount.Text = _studioEvents.Count.ToString();
-        _studioMessageEmpty.Visible = _studioEvents.Count == 0;
+        _inboxRenderMonth = GameMonth;
+        var visible = _studioEvents.Where(OnMessageList).OrderBy(entry => entry.Options.Length == 0).ToArray();
+        _studioMessageCount.Text = visible.Length.ToString();
+        _studioMessageEmpty.Visible = visible.Length == 0;
+        _studioMessageEmpty.Text = Loc.Tr(visible.Length == 0 && _studioEvents.Any(e => e.Options.Length > 0) ? "inbox.older_tasks" : "inbox.empty");
         FitStudioMessages();
 
-        foreach (var item in _studioMessageButtons.Keys.Except(_studioEvents).ToArray())
+        foreach (var item in _studioMessageButtons.Keys.Except(visible).ToArray())
         {
             var button = _studioMessageButtons[item];
             _studioMessageRows.RemoveChild(button);
@@ -176,7 +244,7 @@ public partial class GameManager
 
         // Decisions come first. Messages within each section stay in arrival order.
         int index = 1;
-        foreach (var item in _studioEvents.OrderBy(entry => entry.Options.Length == 0))
+        foreach (var item in visible)
         {
             if (!_studioMessageButtons.TryGetValue(item, out var button))
             {
@@ -203,6 +271,7 @@ public partial class GameManager
     {
         var window = _studioEventDetail;
         _studioEventDetail = null;
+        if (_openStudioEvent is { Options.Length: 0 } report && _studioEvents.Remove(report)) StudioMessagesChanged();
         _openStudioEvent = null;
         _studioOptionStates.Clear();
         if (IsInstanceValid(window) && !window.IsQueuedForDeletion()) CloseManagementPanel(window);
@@ -210,7 +279,7 @@ public partial class GameManager
 
     private void OpenStudioEventDetail(StudioEvent item)
     {
-        if (!CanUseDeskWindows || !_studioEvents.Contains(item)) return;
+        if (!CanUseDeskWindows || !_studioEvents.Contains(item) || (_openStudioEvent?.Important == true && _openStudioEvent != item)) return;
         if (item.Valid != null && !item.Valid())
         {
             _studioEvents.Remove(item);
@@ -228,11 +297,18 @@ public partial class GameManager
         window.Name = "StudioEventDetail";
         _studioEventDetail = window;
         _openStudioEvent = item;
+        if (item.Important)
+        {
+            item.Announced = true;
+            SetStudioClockPaused(true);
+            window.GetNodeOrNull<Button>("WindowMinimize")?.Hide();
+        }
         window.TreeExiting += () => {
             if (_studioEventDetail != window) return;
             _studioEventDetail = null;
             _openStudioEvent = null;
             _studioOptionStates.Clear();
+            if (item.Options.Length == 0 && _studioEvents.Remove(item)) StudioMessagesChanged();
         };
         var scroll = AddScroll(window);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -379,7 +455,7 @@ public partial class GameManager
             !_teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
         float fixedCosts = _empMgr.Employees.Sum(e => e.Salary) + _roomMgr.TotalMonthlyRent;
         return new(-1, empty, needsTeam, Mathf.Ceil(Mathf.Max(0, fixedCosts - _res.Money)),
-            _studioEvents.FirstOrDefault(item => item.Options.Length > 0));
+            _studioDecisionRevision);
     }
 
     private void RenderStudioTasks()
@@ -418,9 +494,10 @@ public partial class GameManager
             AddTask(Loc.TrF("tasks.shortfall", _taskSnapshot.CashShortfall), "tasks.ledger", ShowFinancePanel);
         if (_taskSnapshot.NeedsTeam)
             AddTask(Loc.Tr("tasks.needs_team"), "panel.team_manage", ShowTeamPanel);
-        if (_taskSnapshot.Decision is { } decision)
+        var decisions = _studioEvents.Where(e => e.Options.Length > 0).ToArray();
+        foreach (var decision in decisions)
             AddTask(Loc.TrF("tasks.decision", decision.Title), "tasks.respond", () => OpenStudioEventDetail(decision));
-        if (!_taskSnapshot.EmptyRoster && !_taskSnapshot.NeedsTeam && _taskSnapshot.CashShortfall == 0 && _taskSnapshot.Decision == null)
+        if (!_taskSnapshot.EmptyRoster && !_taskSnapshot.NeedsTeam && _taskSnapshot.CashShortfall == 0 && decisions.Length == 0)
             _studioTaskRows.AddChild(StudioInboxText(Loc.Tr("tasks.quiet"), 15, DeskSlate));
         AddGuideButton(_studioTaskRows, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
     }

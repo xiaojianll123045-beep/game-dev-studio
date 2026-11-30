@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 
 /// <summary>
 /// 技术债务系统管理器
@@ -125,21 +126,37 @@ public partial class TechDebtManager : Node
         if (total < 80) _warned80 = false;
     }
 
-    /// <summary>计算全局总债务 = 所有引擎债务 + 所有项目债务</summary>
-    public float ComputeTotalDebt()
+    internal const int CleanupRate = 1000;
+    internal readonly record struct DebtBreakdown(double Active, double Released, double Engines)
     {
-        float total = 0;
-        var devMgr = GM.GetNode<GameDevManager>("GameDevManager");
-        // 引擎债务
-        foreach (var eng in GM.Engines) total += eng.TechDebt;
-        // 项目债务
-        if (devMgr != null)
-        {
-            foreach (var p in devMgr.Projects) total += p.TechDebt;
-            foreach (var p in devMgr.CompletedProjects) total += p.TechDebt;
-        }
-        return Mathf.Min(total, 100);
+        internal double Total => Active + Released + Engines;
+        internal float Risk => (float)Math.Min(Total, 100);
+        internal double Fee => Total > 0 ? Math.Max(1, Math.Round(Total * CleanupRate, MidpointRounding.AwayFromZero)) : 0;
     }
+
+    private readonly HashSet<GameProject> _countedProjects = new(ReferenceEqualityComparer.Instance);
+    private TechManager _tech;
+    private TechManager Tech => _tech ??= GM.GetNode<TechManager>("TechManager");
+
+    internal DebtBreakdown GetBreakdown()
+    {
+        var dev = _devMgr ??= GM.GetNode<GameDevManager>("GameDevManager");
+        double active = 0, released = 0, engines = Tech.EngineTechDebt;
+        foreach (var engine in GM.Engines) engines += engine.TechDebt;
+        // A released game can also remain in the project list. Separate games may share a title.
+        foreach (var game in dev.CompletedProjects)
+            if (_countedProjects.Add(game)) released += game.TechDebt;
+        foreach (var game in dev.Projects)
+            if (_countedProjects.Add(game))
+            {
+                if (game.IsReleased) released += game.TechDebt;
+                else active += game.TechDebt;
+            }
+        _countedProjects.Clear();
+        return new(active, released, engines);
+    }
+
+    public float ComputeTotalDebt() => GetBreakdown().Risk;
 
     /// <summary>计算单个引擎的债务</summary>
     public float ComputeEngineDebt(string engineName)
@@ -157,7 +174,7 @@ public partial class TechDebtManager : Node
         HasCrashed = true;
         CrashRecoveryMonths = 3;
 
-        GM.ShowPopup(
+        GM.ShowImportantEvent(
             Loc.Tr("debt.collapse_title"),
             Loc.Tr("debt.collapse_msg"),
             new Color(1f, 0.2f, 0.2f)
@@ -236,33 +253,46 @@ public partial class TechDebtManager : Node
         }
     }
 
-    /// <summary>完全重构 — 清除引擎债务和所有项目债务</summary>
-    public void FullRefactor(Team team)
+    internal bool TryCommissionCleanup(double quotedFee)
     {
-        int months = team.GetTotalSkillLevel(SkillType.Program) >= 15 ? 1 :
-                     team.GetTotalSkillLevel(SkillType.Program) >= 10 ? 2 : 3;
+        var debt = GetBreakdown();
+        if (quotedFee != debt.Fee || (debt.Total <= 0 && !HasCrashed)) return false;
+        if (quotedFee > 0 && !Res.SpendMoney((float)quotedFee, "debt_cleanup")) return false;
+        ClearStudioDebt();
+        return true;
+    }
 
-        // 清除所有引擎债务
-        foreach (var eng in GM.Engines) eng.TechDebt = 0;
-
-        // 清除所有项目债务
-        var devMgr = GM.GetNode<GameDevManager>("GameDevManager");
-        if (devMgr != null)
-        {
-            foreach (var p in devMgr.Projects) p.TechDebt = 0;
-            foreach (var p in devMgr.CompletedProjects) p.TechDebt = 0;
-        }
-
+    private void ClearStudioDebt()
+    {
+        Tech.EngineTechDebt = 0;
+        foreach (var engine in GM.Engines) engine.TechDebt = 0;
+        var dev = _devMgr ??= GM.GetNode<GameDevManager>("GameDevManager");
+        foreach (var game in dev.Projects) game.TechDebt = 0;
+        foreach (var game in dev.CompletedProjects) game.TechDebt = 0;
+        Res.TechDebt = 0;
+        if (HasCrashed) ResumeCrashTeams();
         HasCrashed = false;
         CrashRecoveryMonths = 0;
-        team.Task = TeamTask.None;
-        team.CurrentProject = null;
+        CrunchMode = LeverageUnlocked = LeverageNotified = _warned80 = false;
+    }
 
-        GM.ShowPopup(
-            Loc.Tr("debt.refactor_done_title"),
-            Loc.TrF("debt.refactor_done_msg", months),
-            new Color(0.3f, 0.8f, 1f)
-        );
+    internal void ResumeCrashTeams()
+    {
+        foreach (var team in GM.GetNode<TeamManager>("TeamManager").Teams)
+        {
+            if (team.Task != TeamTask.Refactor) continue;
+            if (team.CurrentContract != null) team.Task = TeamTask.Outsource;
+            else if (team.CurrentProject is { IsReleased: false }) team.Task = TeamTask.DevelopGame;
+            else if (GM.Engines.Any(e => e.IsDeveloping && e.DevTeam == team)) team.Task = TeamTask.DevelopEngine;
+            else team.Task = TeamTask.None;
+        }
+    }
+
+    // Keep the existing team-based API available to mods.
+    public void FullRefactor(Team team)
+    {
+        ClearStudioDebt();
+        GM.ShowPopup(Loc.Tr("debt.refactor_done_title"), Loc.Tr("debt.refactor_done_msg"), new Color(0.3f, 0.8f, 1f));
     }
 
     /// <summary>复用前作代码（续作时调用）— 减30%开发时间，增加项目债务 15~25</summary>

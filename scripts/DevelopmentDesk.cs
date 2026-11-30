@@ -47,6 +47,7 @@ public partial class GameManager
             _openPopup = new DevMenu(this);
             _openPopup.ShowEnginePage();
         });
+        AddDevelopmentTool(tools, Loc.Tr("debt.desk_title"), Loc.Tr("debt.desk_hint"), ShowDebtDesk);
         AddDevelopmentTool(tools, AiResearchLabel, Loc.Tr("workui.dev.ai_hint"), ShowAiResearchDesk);
         AddDevelopmentTool(tools, Loc.Tr("workui.dev.software"), Loc.Tr("workui.dev.software_hint"), ShowSoftwareDesk);
 
@@ -57,7 +58,7 @@ public partial class GameManager
             var published = _devMgr.CompletedProjects;
             var recent = published.TakeLast(3).Reverse().ToArray();
             string snapshot = string.Join("\n", active.Select(project =>
-                $"{project.Name}|{project.Phase}|{project.DevProgress:F4}|{project.BugCount}|{GameDevManager.NeedsPlaytestReview(project)}")) +
+                $"{project.Name}|{project.Phase}|{project.StagePlan?.Target}|{project.DevProgress:F4}|{project.BugCount}|{GameDevManager.NeedsPlaytestReview(project)}")) +
                 "\n" + published.Count + "\n" + string.Join("\n", recent.Select(project => $"{project.Name}|{project.Sales}|{project.FinalScore}"));
             if (snapshot == lastSnapshot || (lastSnapshot != null && WorkspaceUi.HasPendingButtonPress(pipeline))) return;
             lastSnapshot = snapshot;
@@ -73,7 +74,7 @@ public partial class GameManager
             foreach (var project in active)
             {
                 var card = WorkspaceUi.Card(pipeline, rail: DeskTeal);
-                card.AddChild(WorkspaceUi.Text(project.Phase.Name(), 13, DeskTeal));
+                card.AddChild(WorkspaceUi.Text(project.StagePlan?.Title ?? project.Phase.Name(), 13, DeskTeal));
                 card.AddChild(WorkspaceUi.Text(project.Name, 18));
                 card.AddChild(WorkspaceUi.Text($"{project.Genre.Name()} × {project.Theme.Name()}   ·   {project.Platform.Name()}", 13, DeskSlate));
                 if (project.Phase == DevPhase.Developing)
@@ -83,7 +84,7 @@ public partial class GameManager
                 }
                 string actionLabel = project.Phase == DevPhase.Planning ? "assign" :
                     GameDevManager.NeedsPlaytestReview(project) ? "review" : GameDevManager.IsReleaseCandidate(project) ? "release" : "inspect";
-                var open = WorkspaceUi.ActionButton(DeskText(actionLabel), () => OpenProjectWorkspace(project), primary: true);
+                var open = WorkspaceUi.ActionButton(project.StagePlan != null ? Loc.Tr("stage_plan.open") : DeskText(actionLabel), () => OpenProjectWorkspace(project), primary: true);
                 open.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
                 card.AddChild(open);
             }
@@ -99,6 +100,60 @@ public partial class GameManager
         RefreshPipeline();
         var timer = new Timer { WaitTime = .35, Autostart = true };
         timer.Timeout += RefreshPipeline;
+        window.AddChild(timer);
+    }
+
+    private void ShowDebtDesk()
+    {
+        var window = MakeWorkspaceWindow(Loc.Tr("debt.desk_title"), new(560, 485), new(340, 260));
+        var scroll = AddScroll(window);
+        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var body = WorkspaceUi.Stack();
+        scroll.AddChild(body);
+
+        var summary = WorkspaceUi.Card(body, DeskInk);
+        var risk = WorkspaceUi.Text("", 21, DeskPaper);
+        var sources = WorkspaceUi.Text("", 14, DeskMint);
+        summary.AddChild(risk);
+        summary.AddChild(sources);
+
+        var commission = WorkspaceUi.Card(body);
+        WorkspaceUi.Heading(commission, Loc.Tr("debt.commission"), Loc.TrF("debt.fee_hint", TechDebtManager.CleanupRate));
+        var funds = WorkspaceUi.Text("", 14);
+        commission.AddChild(funds);
+        double quotedFee = 0;
+        var feedback = WorkspaceUi.Text("", 13, DeskTeal);
+        Button order = null;
+        order = WorkspaceUi.ActionButton("", () =>
+        {
+            var paid = _debtMgr.TryCommissionCleanup(quotedFee);
+            feedback.Text = Loc.Tr(paid ? "debt.refactor_done_msg" : "debt.check_quote");
+            feedback.Show();
+            UpdateHUDFull();
+            Refresh();
+        }, primary: true);
+        order.Name = "CommissionDebtCleanup";
+        commission.AddChild(order);
+        commission.AddChild(feedback);
+        feedback.Hide();
+        var guide = WorkspaceUi.Card(body);
+        WorkspaceUi.Heading(guide, Loc.Tr("debt.project_help"), Loc.Tr("debt.project_steps"));
+
+        void Refresh()
+        {
+            var debt = _debtMgr.GetBreakdown();
+            quotedFee = debt.Fee;
+            risk.Text = Loc.TrF("debt.risk_total", debt.Risk);
+            sources.Text = Loc.TrF("debt.sources", debt.Active, debt.Released, debt.Engines, debt.Total);
+            funds.Text = Loc.TrF("debt.available", _res.Money);
+            bool clean = debt.Total <= 0 && !_debtMgr.HasCrashed;
+            bool shortOnCash = quotedFee > 0 && _res.Money < quotedFee;
+            order.Disabled = clean || shortOnCash;
+            order.Text = clean ? Loc.Tr("debt.no_balance") : Loc.TrF(shortOnCash ? "debt.short_funds" : "debt.order", quotedFee);
+        }
+        Refresh();
+        var timer = new Timer { WaitTime = .5, Autostart = true };
+        timer.Timeout += Refresh;
         window.AddChild(timer);
     }
 

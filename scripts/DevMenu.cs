@@ -68,6 +68,7 @@ public class DevMenu
     private bool _selOnlineServices;
     private float _selBudget = 50000f;
     private float _selScale = 0.5f;
+    private readonly ProjectResourceAllocation _allocation = new();
     private PriceModel _selPrice = PriceModel.BuyToPlay;
     private float _selAdIntensity;
     private float _selCustomPrice = -1f;
@@ -1048,16 +1049,16 @@ public class DevMenu
 
         // ── 项目规模滑块 ──
         var scaleRow = new HBoxContainer();
-        float maxScale = _gm.GameYear < 5 ? 0.4f : 1f;
-        if (_selScale > maxScale) _selScale = maxScale;
+        int maxPercent = _gm.GameYear < 5 ? 40 : 100;
+        var scaleSlider = new HSlider { MinValue = 10, MaxValue = maxPercent, Step = 1, Value = Mathf.RoundToInt(_selScale * 100), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
+        _selScale = (float)scaleSlider.Value / 100f;
         Label recPriceLabel = null;
-        var scaleLabel = MkL($"{Loc.Tr("dev.scale")} {_selScale * 100:F0}%", 14, Theme.TextPrimary);
+        var scaleLabel = MkL(Loc.TrF("devpop.scale_only", scaleSlider.Value), 14, Theme.TextPrimary);
         scaleRow.AddChild(scaleLabel);
-        var scaleSlider = new HSlider { MinValue = 0, MaxValue = 1, Value = (_selScale - 0.1f) / (maxScale - 0.1f), Step = 0.01, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
-        scaleSlider.ValueChanged += (v) =>
+        scaleSlider.ValueChanged += percent =>
         {
-            _selScale = Mathf.Clamp((float)v * (maxScale - 0.1f) + 0.1f, 0.1f, maxScale);
-            scaleLabel.Text = $"{Loc.Tr("dev.scale")} {_selScale * 100:F0}%";
+            _selScale = (float)percent / 100f;
+            scaleLabel.Text = Loc.TrF("devpop.scale_only", percent);
             if (recPriceLabel != null)
             {
                 float baseP = Mathf.Lerp(5, 60, _selScale);
@@ -1186,6 +1187,10 @@ public class DevMenu
             philoGroup.AddChild(cb);
         }
         _content.AddChild(philoGroup);
+
+        var createBtn = MkB(Loc.Tr("dev.create_assign"), 180, 36, 13);
+        createBtn.Disabled = !_allocation.IsComplete;
+        _allocation.AddControls(_content, () => createBtn.Disabled = !_allocation.IsComplete);
 
         // ── 设计方向：5项分配，总和100% ──
         _content.AddChild(MkL("", 4, Colors.Transparent));
@@ -1345,9 +1350,9 @@ public class DevMenu
         backBtn.Pressed += () => RenderGenreSelect();
         btnRow.AddChild(backBtn);
 
-        var createBtn = MkB(Loc.Tr("dev.create_assign"), 180, 36, 13);
         createBtn.Pressed += () =>
         {
+            if (!_allocation.IsComplete) return;
             if (_empMgr.Employees.Count == 0)
             { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
             float months = baseMonths; // 基础工期，CreateProject会自行应用各种乘数
@@ -1355,6 +1360,7 @@ public class DevMenu
                 ? GameTitles.Unique(_selTheme!.Value, _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal))
                 : _customProjName;
             var proj = _devMgr.CreateProject(true, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
+                budgetGraphics: _allocation.Graphics, budgetAudio: _allocation.Audio, budgetGameplay: _allocation.Gameplay,
                 philosophy: _selPhilosophy, customPrice: _selCustomPrice, designProfile: _selDesign.Select(v => v / 100f).ToArray(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);
             if (proj == null && _selBudget > _res.Money)
                 _gm.ShowToast(Loc.Tr("dev.mkt_budget"), PlaytestText.Get("plan.broke", _selBudget, _selBudget - _res.Money), Theme.Danger);

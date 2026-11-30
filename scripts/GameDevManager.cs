@@ -1189,7 +1189,7 @@ public partial class GameDevManager : Node
         if (team.Task != TeamTask.DevelopGame) return;
         FinishLegacyProjectLoad();
         var proj = team.CurrentProject;
-        if (proj == null || proj.IsReleased || !Projects.Contains(proj)) return;
+        if (proj == null || proj.IsReleased || (proj.StagePlan is { } plan && plan.WorkDone < PlanningWork(proj)) || !Projects.Contains(proj)) return;
         if (proj.Phase == DevPhase.Marketing)
         {
             UpdateMarketingTurn(proj);
@@ -1266,15 +1266,8 @@ public partial class GameDevManager : Node
         // ── 宣发冲刺期触发 (90%进度) ──
         if (proj.DevProgress >= 0.9f && !proj.MarketingSprintStarted && proj.PostRelease == PostReleaseType.None)
         {
-            proj.MarketingSprintStarted = true;
-            proj.MarketingSprintMonths = 3 + Random.Shared.Next(3); // 3~5个月
-            proj.MarketingSprintSpent = 0;
-            proj.MarketingHype = 10f; // 基础期待值
-            proj.DevProgress = 0.9f; // 卡在90%
-            proj.Phase = DevPhase.Marketing;
-            proj.DevLog.Add(Loc.TrF("dev.marketing_start", proj.MarketingSprintMonths));
-
-            UpdateMarketingTurn(proj);
+            proj.DevProgress = 0.9f;
+            RequestStagePlan(proj, PlanTarget.Marketing);
             return;
         }
 
@@ -1369,14 +1362,8 @@ public partial class GameDevManager : Node
                 return;
             }
 
-            proj.Phase = DevPhase.Polishing;
-            proj.DevLog.Add(PlaytestText.Get("built", proj.MonthsSpent, proj.BugCount));
-            _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("project_polishing");
-            // 释放团队，打磨不需要团队驻留
-            team.Task = TeamTask.None;
-            team.CurrentProject = null;
-
-            _gm.ShowPopup(Loc.Tr("dev.complete_title"), Loc.TrF("dev.complete_msg", proj.Name, proj.MonthsSpent, proj.BugCount, proj.BaseProgramScore, proj.BaseArtScore), new Color(0.3f, 0.8f, 0.3f));
+            if (proj.PostRelease == PostReleaseType.None) RequestStagePlan(proj, PlanTarget.Polish);
+            else CompleteStagePlan(proj, PlanTarget.Polish);
         }
     }
 
@@ -3062,10 +3049,7 @@ public partial class GameDevManager : Node
 
         if (proj.MarketingSprintSpent >= proj.MarketingSprintMonths)
         {
-            // 宣发期结束，恢复开发
-            proj.Phase = DevPhase.Developing;
-            proj.DevProgress = 0.9f; // 从90%继续
-            proj.DevLog.Add(Loc.TrF("dev.marketing_done", proj.MarketingHype));
+            RequestStagePlan(proj, PlanTarget.FinalDevelopment);
         }
     }
 

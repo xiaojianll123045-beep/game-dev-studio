@@ -581,7 +581,7 @@ public partial class StoryEvents : Node
                     _empMgr.FireEmployee(target);
                     e.Satisfaction += 15;
                     e.RecordMemory(Loc.Tr("story.mem_fire_grudge"));
-                    _gm.ShowPopup(Loc.Tr("story.fire_done"), Loc.TrF("story.fire_done_msg", target.Name), new Color(0.9f, 0.3f, 0.3f));
+                    if (!_empMgr.Employees.Contains(target)) _gm.ShowImportantEvent(Loc.Tr("story.fire_done"), Loc.TrF("story.fire_done_msg", target.Name), new Color(0.9f, 0.3f, 0.3f));
                 },
                 new Color(0.85f, 0.2f, 0.2f));
             return Loc.TrF("sim.internal.grudge", e.Name, target.Name);
@@ -617,7 +617,7 @@ public partial class StoryEvents : Node
                         studio.Reputation = Math.Min(100, studio.Reputation + 5);
                     }
                     _empMgr.FireEmployee(e);
-                    _gm.ShowPopup(Loc.Tr("story.poach_done"), Loc.TrF("story.poach_done_msg", e.Name, poacher), new Color(0.8f, 0.5f, 0.1f));
+                    if (!_empMgr.Employees.Contains(e)) _gm.ShowImportantEvent(Loc.Tr("story.poach_done"), Loc.TrF("story.poach_done_msg", e.Name, poacher), new Color(0.8f, 0.5f, 0.1f));
                 },
                 new Color(0.9f, 0.6f, 0.1f));
             return Loc.TrF("sim.internal.poached", e.Name, poacher);
@@ -692,7 +692,7 @@ public partial class StoryEvents : Node
                 _gm.ShowChoicePopup(Loc.Tr("evt.salary_title"), Loc.TrF("evt.salary_desc", topPerformer.Name),
                     Loc.Tr("evt.salary_raise"), Loc.Tr("evt.salary_refuse"),
                     () => { if (_res != null) _res.SpendMoney(5000, "salary"); topPerformer.Satisfaction += 15; },
-                    () => { topPerformer.Satisfaction -= 15; if (rng.Next(100) < 20) { _empMgr.FireEmployee(topPerformer); _gm.ShowPopup(Loc.Tr("evt.salary_left"), Loc.TrF("evt.salary_left_msg", topPerformer.Name), new Color(0.9f, 0.3f, 0.2f)); } },
+                    () => { topPerformer.Satisfaction -= 15; if (rng.Next(100) < 20) { _empMgr.FireEmployee(topPerformer); if (!_empMgr.Employees.Contains(topPerformer)) _gm.ShowImportantEvent(Loc.Tr("evt.salary_left"), Loc.TrF("evt.salary_left_msg", topPerformer.Name), new Color(0.9f, 0.3f, 0.2f)); } },
                     new Color(0.8f, 0.6f, 0.1f));
                 return Loc.TrF("sim.internal.pay_request", topPerformer.Name);
             }
@@ -751,11 +751,7 @@ public partial class StoryEvents : Node
             if (unhappy != null && emps.Count >= 3)
             {
                 _triggeredEvents.Add($"resign_scare_{_gm.GameMonth}");
-                _gm.ShowChoicePopup(Loc.Tr("evt.resign_title"), Loc.TrF("evt.resign_desc", unhappy.Name),
-                    Loc.Tr("evt.resign_retain"), Loc.Tr("evt.resign_letgo"),
-                    () => { if (_res != null) _res.SpendMoney(15000, "salary"); unhappy.Satisfaction += 25; },
-                    () => { _empMgr.FireEmployee(unhappy); _gm.ShowPopup(Loc.Tr("evt.resign_gone"), Loc.TrF("evt.resign_gone_msg", unhappy.Name), new Color(0.8f, 0.5f, 0.2f)); },
-                    new Color(0.8f, 0.2f, 0.2f));
+                _gm.OfferStaffRetention(unhappy);
                 return Loc.TrF("sim.internal.resignation", unhappy.Name);
             }
         }

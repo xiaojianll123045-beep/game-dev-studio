@@ -169,6 +169,7 @@ public partial class TechManager : Node
     /// <summary>增量功能：引擎迭代时加债</summary>
     public void AddEngineFeature()
     {
+        if (EngineTechDebt <= 0) Services.AchievementManager?.TrackDebtIncurred();
         EngineTechDebt = Mathf.Min(100, EngineTechDebt + 8 + Random.Shared.Next(7));
     }
 

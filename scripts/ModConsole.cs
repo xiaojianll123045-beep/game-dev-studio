@@ -306,7 +306,6 @@ public partial class ModConsole : Control
             MinSize = new(280, 160), ProcessMode = ProcessModeEnum.Always, WrapControls = false };
         AddChild(_terminal);
         _terminal.CloseRequested += () => CloseTerminal();
-        _terminal.WindowInput += RouteTerminalInput;
         var background = new PanelContainer();
         background.AddThemeStyleboxOverride("panel", global::Theme.Panel(new Color("172e38"), new Color("507769"), 6, 1, 12));
         _terminal.AddChild(background);
@@ -320,9 +319,15 @@ public partial class ModConsole : Control
         _output = new RichTextLabel { Name = "Output", BbcodeEnabled = false, ScrollFollowing = true,
             SelectionEnabled = true, SizeFlagsVertical = SizeFlags.ExpandFill };
         rows.AddChild(_output);
-        _input = new LineEdit { Name = "Command", MaxLength = 2048 };
+        _input = new TerminalLineEdit { Name = "Command", MaxLength = 2048 };
         rows.AddChild(_input);
         _input.TextSubmitted += OnInput;
+    }
+
+    private partial class TerminalLineEdit : LineEdit
+    {
+        // Handle shortcuts inside the window's input phase, before GUI focus navigation.
+        public override void _Input(InputEvent input) => _instance.RouteTerminalInput(input, GetViewport());
     }
 
     private void OnInput(string text)
@@ -352,25 +357,35 @@ public partial class ModConsole : Control
 
     public override void _Input(InputEvent input)
     {
+        if (IsOpen) { RouteTerminalInput(input, GetViewport()); return; }
         if (input is not InputEventKey { Pressed: true, Echo: false } key) return;
-        if (IsOpen) { RouteTerminalInput(input); return; }
         if (!ToggleKey(key) && !(key.Keycode == Key.Quoteleft && !UiKeyboard.IsTextInput(GetViewport().GuiGetFocusOwner()))) return;
         OpenTerminal();
         GetViewport().SetInputAsHandled();
     }
 
-    private void RouteTerminalInput(InputEvent input)
+    private void RouteTerminalInput(InputEvent input, Viewport source)
     {
-        if (!IsOpen || input is not InputEventKey { Pressed: true, Echo: false } key) return;
-        if (ToggleKey(key) || (key.Keycode == Key.Escape && !_input.HasImeText()))
+        if (!IsOpen || input is not InputEventKey key) return;
+        if (key.Keycode == Key.Tab)
         {
-            _terminal.SetInputAsHandled();
-            GetViewport().SetInputAsHandled();
-            CloseTerminal();
-            return;
+            if (key.AltPressed || key.CtrlPressed || key.MetaPressed || key.ShiftPressed) return;
+            source.SetInputAsHandled();
+            if (!key.Pressed || key.Echo || _input.HasImeText()) return;
+            _input.GrabFocus();
         }
-        if (_input.HasImeText()) return;
-        if (key.Keycode is not (Key.Up or Key.Down or Key.Tab)) return;
+        else
+        {
+            if (!key.Pressed || key.Echo) return;
+            if (ToggleKey(key) || (key.Keycode == Key.Escape && !_input.HasImeText()))
+            {
+                source.SetInputAsHandled();
+                CloseTerminal();
+                return;
+            }
+            if (key.Keycode is not (Key.Up or Key.Down) || _input.HasImeText()) return;
+            source.SetInputAsHandled();
+        }
         ModMethodOverride.CallVoid("modconsole_input", ModMethodOverride.Args(("event", input)), () => {
             if (key.Keycode == Key.Tab)
             {
@@ -385,7 +400,6 @@ public partial class ModConsole : Control
                 _input.Text = _historyIndex == _commandHistory.Count ? "" : _commandHistory[_historyIndex];
             }
             _input.CaretColumn = _input.Text.Length;
-            _terminal.SetInputAsHandled();
         });
     }
 }

@@ -34,6 +34,7 @@ public partial class GameManager
         while (_settledBusinessDays < elapsedDays)
         {
             _settledBusinessDays++;
+            _devMgr.AdvanceStagePlanningDay();
             SoftwareAdvanceDay();
             VoiceAdvanceDay();
             SideAdvanceDay();

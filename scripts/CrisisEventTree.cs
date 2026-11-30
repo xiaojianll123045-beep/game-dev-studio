@@ -411,8 +411,8 @@ public partial class CrisisEventTree : Node
                 ApplyCrisisChoice(crisis, index, proj, team);
                 return true;
             })).ToArray();
-        _gm.QueueStudioEvent($"crisis:{crisis.Id}", IsPending, Loc.Tr(crisis.TitleKey),
-            Loc.Tr(crisis.DescKey) + chain, Theme.Danger, options);
+        _gm.AddStudioEvent($"crisis:{crisis.Id}", IsPending, Loc.Tr(crisis.TitleKey),
+            Loc.Tr(crisis.DescKey) + chain, Theme.Danger, options, crisis.ChainStep >= 3);
     }
 
     private void ApplyCrisisChoice(CrisisNode crisis, int optionIdx, GameProject proj, Team team)

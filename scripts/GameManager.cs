@@ -77,7 +77,7 @@ public partial class GameManager : Node3D
     public Control UiLayer => _uiLayer;
     private Control _uiLayer;
     private Control _uiBg;
-    private Label _moneyLabel, _inspirationLabel, _fanLabel, _dateLabel, _empLabel, _bestScoreLabel, _debtWarnLabel, _trustLabel;
+    private Label _moneyLabel, _inspirationLabel, _fanLabel, _dateLabel, _empLabel, _bestScoreLabel, _trustLabel;
     private Button _pauseBtn, _newsTickerButton;
     private OptionButton _speedOpt;
     private Label _newsTickerLabel;
@@ -556,7 +556,7 @@ public partial class GameManager : Node3D
         UpdateCameraPos();
         if (!IsUIPanelOpen && !TutorialCapturesInput) HandleCameraKeys((float)delta);
 
-        if (HasStudioClock && !Paused && !_tutorialOfferOpen && !_tutorialOfferPending)
+        if (HasStudioClock && !Paused && !ImportantEventWaiting && !_tutorialOfferOpen && !_tutorialOfferPending)
         {
             AdvanceStudioTime((float)delta * BaseMonthSpeed * _gameSpeed);
         }
@@ -1159,7 +1159,9 @@ public partial class GameManager : Node3D
 
     private void MonthEndPhase_TechDebtTick()
     {
+        bool wasRecovering = _debtMgr.CrashRecoveryMonths > 0;
         _debtMgr.MonthlyTick();
+        if (wasRecovering && _debtMgr.CrashRecoveryMonths == 0) _debtMgr.ResumeCrashTeams();
     }
 
     private void MonthEndPhase_MarketTrendTick()
@@ -1600,7 +1602,7 @@ public partial class GameManager : Node3D
                 _empMgr.FireEmployee(emp);
                 if (_gameOver) return;
                 if (_empMgr.Employees.Contains(emp)) continue;
-                ShowPopup(Loc.Tr("popup.emp_leave"), Loc.TrF("popup.emp_leave_msg", Loc.DisplayName(emp.Name), emp.GetTraitsDesc(), emp.Satisfaction), new Color(0.9f, 0.3f, 0.3f));
+                ShowImportantEvent(Loc.Tr("popup.emp_leave"), Loc.TrF("popup.emp_leave_msg", Loc.DisplayName(emp.Name), emp.GetTraitsDesc(), emp.Satisfaction), new Color(0.9f, 0.3f, 0.3f));
                 continue;
             }
 
@@ -1610,7 +1612,7 @@ public partial class GameManager : Node3D
                 _empMgr.FireEmployee(emp);
                 if (_gameOver) return;
                 if (_empMgr.Employees.Contains(emp)) continue;
-                ShowPopup(Loc.Tr("popup.overwhelm"), Loc.TrF("popup.overwhelm_msg", Loc.DisplayName(emp.Name), totalDebt), new Color(0.9f, 0.4f, 0.1f));
+                ShowImportantEvent(Loc.Tr("popup.overwhelm"), Loc.TrF("popup.overwhelm_msg", Loc.DisplayName(emp.Name), totalDebt), new Color(0.9f, 0.4f, 0.1f));
                 continue;
             }
 
@@ -4555,7 +4557,7 @@ public partial class GameManager : Node3D
         _pausePanel.AddChild(card);
         var body = WorkspaceUi.SheetBody(card, Loc.Tr("proj.pause_title"), ClosePauseMenu, out _, overlay);
         var status = WorkspaceUi.Card(body, WorkspaceUi.Soft);
-        status.AddChild(WorkspaceUi.Text(Loc.TrF("proj.pause_header_fmt", GameYear, MonthInYear, _res.Money, _res.TechDebt), 14));
+        status.AddChild(WorkspaceUi.Text(Loc.TrF("proj.pause_header_fmt", GameYear, MonthInYear, _res.Money, _debtMgr.ComputeTotalDebt()), 14));
         body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("proj.resume_btn"), ClosePauseMenu, primary: true));
 
         void AddActionGroup(string key, params (string Key, Action Action, bool Danger)[] entries)
@@ -5048,7 +5050,7 @@ public partial class GameManager : Node3D
         CardUI.ResetDrawer();
         _modalLock = 0;
         _moneyLabel = null; _inspirationLabel = null; _fanLabel = null;
-        _debtWarnLabel = null; _dateLabel = null; _empLabel = null;
+        _deskDebtButton = null; _dateLabel = null; _empLabel = null;
         _trustLabel = null; _bestScoreLabel = null;
         _newsTickerLabel = null; _newsTickerButton = null; _desk = null;
         _focusProject = null; _lastNewsIdx = -1; _newsScrollTimer = 0;
@@ -5157,6 +5159,7 @@ public partial class GameManager : Node3D
         sb.Append("\"studioSolvency\":").Append(SaveSolvency()).Append(',');
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
         sb.Append("\"studioInbox\":").Append(SaveStudioInbox()).Append(',');
+        sb.Append("\"studioEventMonths\":").Append(SaveStudioEventMonths()).Append(',');
         sb.Append("\"recordShop\":").Append(SaveRecordShop()).Append(',');
         sb.Append("\"endings\":").Append(_victoryMgr.SerializeState()).Append(',');
         sb.Append("\"aiResearch\":").Append(_techMgr.SaveAiResearch()).Append(',');
@@ -5171,6 +5174,7 @@ public partial class GameManager : Node3D
 
         // debt
         sb.Append("\"debt\":{");
+        sb.Append($"\"EngineIterationDebt\":{_techMgr.EngineTechDebt:R},");
         sb.Append($"\"HasCrashed\":{JsonBool(_debtMgr.HasCrashed)},");
         sb.Append($"\"CrashRecoveryMonths\":{_debtMgr.CrashRecoveryMonths},");
         sb.Append($"\"CrunchMode\":{JsonBool(_debtMgr.CrunchMode)}");
@@ -5364,7 +5368,6 @@ public partial class GameManager : Node3D
             using var doc = SaveFileIO.Read(path);
             var d = SaveFileIO.LoadRoot(doc.RootElement);
             ModAPI.FireHooks(ModAPI.GameHook.OnLoadGame);
-            RestoreStudioInbox(d);
             // schema version check for future compat
             int saveVersion = d.TryGetProperty("__version", out var verEl) ? verEl.GetInt32() : 1;
 
@@ -5379,6 +5382,7 @@ public partial class GameManager : Node3D
                 float techDebtVal = TryGetPropFloat(meta, "TechDebt", 0);
                 if (_res != null) _res.TechDebt = techDebtVal;
             }
+            RestoreStudioInbox(d);
             // tutorial
             if (d.TryGetProperty("tutorial", out var tutorial))
             {
@@ -5388,8 +5392,10 @@ public partial class GameManager : Node3D
             }
             else _tutorialMgr.LoadProgress(-1, true);
             // debt
+            _techMgr.EngineTechDebt = 0;
             if (d.TryGetProperty("debt", out var debt))
             {
+                _techMgr.EngineTechDebt = TryGetPropFloat(debt, "EngineIterationDebt", 0);
                 if (debt.TryGetProperty("HasCrashed", out var hc)) _debtMgr.HasCrashed = hc.GetBoolean();
                 if (debt.TryGetProperty("CrashRecoveryMonths", out var crm)) _debtMgr.CrashRecoveryMonths = crm.GetInt32();
                 if (debt.TryGetProperty("CrunchMode", out var cm)) _debtMgr.CrunchMode = cm.GetBoolean();
@@ -5587,6 +5593,7 @@ public partial class GameManager : Node3D
             _victoryMgr.Restore(d);
             RestoreSolvency(d);
             _crisisSys.RestoreState(d);
+            RestoreStaffRetention();
             GlobalSettings.RememberPlayedSave(path, loaded: true);
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
             return true;
@@ -6103,11 +6110,11 @@ public partial class GameManager : Node3D
             {
                 compAI.HandleDefection(emp, emp.TargetCompanyName);
             }
-            ShowToast(Loc.Tr("toast.legendary_left"), Loc.TrF("toast.legendary_left_msg", emp.Name, emp.TargetCompanyName), new Color(0.9f, 0.2f, 0.2f));
         }
 
         _empMgr.RemoveEmployee(emp);
         if (_gameOver) return;
-        ShowToast(Loc.Tr("toast.employee_left"), Loc.TrF("toast.employee_left_msg", emp.Name, emp.TargetCompanyName), new Color(0.8f, 0.4f, 0.2f));
+        ShowImportantEvent(Loc.Tr(emp.IsLegendary ? "toast.legendary_left" : "toast.employee_left"),
+            Loc.TrF(emp.IsLegendary ? "toast.legendary_left_msg" : "toast.employee_left_msg", emp.Name, emp.TargetCompanyName), new Color(0.8f, 0.4f, 0.2f));
     }
 }

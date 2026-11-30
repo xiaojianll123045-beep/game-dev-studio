@@ -98,6 +98,10 @@ public partial class UiLifecycleSmoke : Node
                 var desk = game.UiLayer.GetNode<Control>("StudioDesk");
                 Check(!tutorial.Active && game.FindChild("TutorialOffer", true, false) == null,
                     "The invitation should wait for the founder form");
+                var programming = language == 0 ? "编程" : "Programming";
+                var skillHint = Loc.Tr("founder.points_hint");
+                Check(ContainsText(game, programming) && ContainsText(game, skillHint) && skillHint.Contains(programming)
+                    && SkillType.Program.Name() == programming, "Founder and employee programming labels should agree with the hint");
                 PressText(game, "▶ " + Loc.Tr("founder.start"));
                 await Frames(16);
                 var offer = game.GetNode<CanvasLayer>("TutorialLayer").GetNode<Control>("TutorialOffer");
