@@ -111,6 +111,7 @@ public partial class GameManager
             scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
             scroll.FollowFocus = true;
             var sheet = Stack(scroll, 9);
+            game.AddWindowGuide(sheet, "research");
             var status = Card(sheet, new Color("e2e9df"));
             var controls = new HFlowContainer(); status.AddChild(controls);
             power = ActionButton(controls, "AiEnabled", "", () => { Tech.AiEnabled = !Tech.AiEnabled; Refresh(); }, true);

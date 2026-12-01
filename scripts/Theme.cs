@@ -173,10 +173,45 @@ public static class Theme
         button.AddThemeColorOverride("font_focus_color", color);
     }
 
+    private static Texture2D _uncheckedBox, _checkedBox, _uncheckedBoxDisabled, _checkedBoxDisabled;
+
+    private static Texture2D CheckboxIcon(bool checkedState, bool disabled)
+    {
+        // Keep a strong outline even when selected or rendered on a light card.
+        using var image = Image.CreateEmpty(22, 22, false, Image.Format.Rgba8);
+        Color border = new(disabled ? "8d9895" : checkedState ? "16493e" : "526760");
+        Color fill = new(disabled ? (checkedState ? "7b8e86" : "eef0ea") : checkedState ? "217461" : "fffdf7");
+        for (int y = 2; y < 20; y++)
+        for (int x = 2; x < 20; x++)
+        {
+            bool horizontalEdge = x < 4 || x >= 18;
+            bool verticalEdge = y < 4 || y >= 18;
+            if ((x == 2 || x == 19) && (y == 2 || y == 19)) continue;
+            image.SetPixel(x, y, horizontalEdge || verticalEdge ? border : fill);
+        }
+        if (checkedState)
+        {
+            for (int x = 6; x <= 15; x++)
+            {
+                int y = x < 10 ? x + 5 : 22 - x;
+                for (int offset = 0; offset < 3; offset++) image.SetPixel(x, y + offset, Colors.White);
+            }
+        }
+        return ImageTexture.CreateFromImage(image);
+    }
+
     /// <summary>浅色面板上的复选框和开关，共用文字颜色与键盘焦点样式。</summary>
     internal static void StyleToggle(Button toggle, Color? ink = null)
     {
         ApplyButtonTextColor(toggle, ink ?? TextPrimary);
+        if (toggle is CheckBox checkBox)
+        {
+            checkBox.AddThemeIconOverride("unchecked", _uncheckedBox ??= CheckboxIcon(false, false));
+            checkBox.AddThemeIconOverride("checked", _checkedBox ??= CheckboxIcon(true, false));
+            checkBox.AddThemeIconOverride("unchecked_disabled", _uncheckedBoxDisabled ??= CheckboxIcon(false, true));
+            checkBox.AddThemeIconOverride("checked_disabled", _checkedBoxDisabled ??= CheckboxIcon(true, true));
+            checkBox.AddThemeConstantOverride("h_separation", 8);
+        }
         toggle.AddThemeColorOverride("font_disabled_color", TextSecondary);
         var focus = Panel(Colors.Transparent, Accent, 4, 2);
         focus.DrawCenter = false;

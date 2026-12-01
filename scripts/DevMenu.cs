@@ -181,7 +181,11 @@ public class DevMenu
         Clear();
         var p = GetPage(key);
         p.Visible = true;
-        foreach (var c in p.GetChildren()) c.QueueFree();
+        foreach (var child in p.GetChildren())
+        {
+            if (key == "engine" && _enginePage == EnginePage.Overview && child.Name == "WindowGuide") continue;
+            child.QueueFree();
+        }
         _pageHost.HorizontalScrollMode = key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine
             ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto;
         _activePageKey = key;
@@ -455,6 +459,7 @@ public class DevMenu
 
     private void RenderEngineOverview()
     {
+        _gm.AddWindowGuide(_content, "engine");
         _content.AddChild(MkL(Loc.Tr("devmenu.engine_title"), 20, Theme.TextPrimary));
         _content.AddChild(MkL("", 6, Colors.White));
 
@@ -893,6 +898,7 @@ public class DevMenu
     private void RenderPlanning()
     {
         ShowPage("planning");
+        _gm.AddWindowGuide(_content, "planning");
         // 教程通知
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("planning_opened");
         string prefix = _isSequel ? Loc.Tr("devmenu.sequel") : Loc.Tr("devmenu.new_project");

@@ -62,5 +62,14 @@ try {
     $null = New-Item -Type File -Path (Join-Path $Project 'stop.fixture')
     if (!$game.WaitForExit(10000) -or $game.ExitCode) { throw 'Game did not exit cleanly' }
     if ((& $Client -List | ConvertFrom-Json).instances -contains $gameId) { throw 'Leaked pipe' }
+    $restartLog = Join-Path $Project 'sandbox-restart.log'
+    $restart = Start-Process -FilePath $Engine -WindowStyle Hidden -PassThru `
+        -ArgumentList "--headless --path `"$Project`" --log-file `"$restartLog`" --quit-after 180"
+    try {
+        if (!$restart.WaitForExit(10000) -or $restart.ExitCode -or !(Select-String -LiteralPath $restartLog -Quiet -Pattern '^SANDBOX RESTART PASS$')) {
+            throw "Sandbox restart check failed. See $restartLog"
+        }
+    } finally { if (!$restart.HasExited) { $restart.Kill($true) } }
     Write-Host "CONSOLE PASS ($log)"
+    Write-Host "SANDBOX RESTART PASS ($restartLog)"
 } finally { if (!$game.HasExited) { $game.Kill($true) } }

@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using System.Text.Json;
 
 public static class GlobalSettings
@@ -57,6 +58,9 @@ public static class GlobalSettings
     // ── 教程进度 ──
     public static bool TutorialCompleted { get; set; } = false;
     public static int TutorialCurrentStep { get; set; } = -1;
+    internal static bool WindowGuidesEnabled { get; set; } = true;
+    internal static HashSet<string> SeenWindowGuides { get; } = new();
+    internal static ModSandbox.SandboxMode ModSandboxMode { get; set; } = ModSandbox.SandboxMode.Strict;
 
     // ── 存档命名 ──
     public static string[] SaveSlotNames { get; set; } = new string[6]; // [1]~[5] 自定义名称，null=默认
@@ -136,7 +140,7 @@ public static class GlobalSettings
 
     public static void Save()
     {
-        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, LastPlayedSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep };
+        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, LastPlayedSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep, WindowGuidesEnabled, SeenWindowGuides, ModSandboxMode };
         using var f = FileAccess.Open(CfgPath, FileAccess.ModeFlags.Write);
         if (f != null) f.StoreString(JsonSerializer.Serialize(data));
     }
@@ -175,6 +179,14 @@ public static class GlobalSettings
             if (r.TryGetProperty("MusicVolume", out var mv)) MusicVolume = mv.GetSingle();
             if (r.TryGetProperty("TutorialCompleted", out var tc)) TutorialCompleted = tc.GetBoolean();
             if (r.TryGetProperty("TutorialCurrentStep", out var ts)) TutorialCurrentStep = ts.GetInt32();
+            WindowGuidesEnabled = !r.TryGetProperty("WindowGuidesEnabled", out var guides) || guides.ValueKind != JsonValueKind.False;
+            SeenWindowGuides.Clear();
+            if (r.TryGetProperty("SeenWindowGuides", out var seen) && seen.ValueKind == JsonValueKind.Array)
+                foreach (var topic in seen.EnumerateArray())
+                    if (topic.ValueKind == JsonValueKind.String) SeenWindowGuides.Add(topic.GetString());
+            ModSandboxMode = r.TryGetProperty("ModSandboxMode", out var sandbox) && sandbox.ValueKind == JsonValueKind.Number &&
+                sandbox.TryGetInt32(out int mode) && System.Enum.IsDefined((ModSandbox.SandboxMode)mode)
+                ? (ModSandbox.SandboxMode)mode : ModSandbox.SandboxMode.Strict;
             if (r.TryGetProperty("SaveSlotNames", out var snames))
             {
                 SaveSlotNames = new string[6];

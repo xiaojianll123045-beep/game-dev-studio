@@ -191,7 +191,7 @@
   "modui.command.modkit": "浏览官方玩法反射与拦截接口",
   "modui.console.modkit": "modkit points / tables / schema <模型>",
   "modui.console.menu": "F10 控制台",
-  "modui.console.keys": "help 查看命令　·　Tab 补全　·　↑ ↓ 历史　·　Esc 关闭",
+  "modui.console.keys": "help 查看命令　·　Tab 补全／切换候选　·　↑ ↓ 历史　·　Esc 关闭",
   "modui.console.need_studio": "进入正在经营的工作室后可使用此命令。",
   "modui.console.no_matches": "没有匹配的命令。",
   "modui.command.version": "查看游戏版本。",

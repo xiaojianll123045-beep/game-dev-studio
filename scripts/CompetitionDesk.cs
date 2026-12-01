@@ -17,6 +17,7 @@ public partial class GameManager
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         var content = WorkspaceUi.Stack(12);
         scroll.AddChild(content);
+        AddWindowGuide(content, "competition");
         var tabs = WorkspaceUi.Actions();
         content.AddChild(tabs);
         var page = WorkspaceUi.Stack(12);

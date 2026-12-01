@@ -2580,6 +2580,7 @@ public partial class GameManager : Node3D
             table.AddChild(tableHeading);
             table.AddChild(_teamList);
             _teamScroll.AddChild(table);
+            AddWindowGuide(table, "teams");
             body.AddChild(_teamScroll);
             var botBar = new HFlowContainer { Name = "TeamActions" };
             botBar.AddThemeConstantOverride("h_separation", 8);
@@ -3681,8 +3682,11 @@ public partial class GameManager : Node3D
         var window = MakeWorkspaceWindow(Loc.Tr("hud.contracts"), new(750, 510), new(420, 270));
         var scroll = AddScroll(window);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var page = WorkspaceUi.Stack(12);
+        scroll.AddChild(page);
+        AddWindowGuide(page, "contracts");
         var content = WorkspaceUi.Stack(12);
-        scroll.AddChild(content);
+        page.AddChild(content);
         void Render()
         {
             if (!IsInstanceValid(window) || window.IsQueuedForDeletion()) return;
@@ -3909,6 +3913,8 @@ public partial class GameManager : Node3D
         var c = WorkspaceUi.Stack(12);
         sc.AddChild(c);
 
+        AddWindowGuide(c, "ledger");
+
         // 快捷操作按钮行
         var opsRow = WorkspaceUi.Actions();
         opsRow.AddThemeConstantOverride("h_separation", (int)(UIScale * 6));
@@ -4015,6 +4021,7 @@ public partial class GameManager : Node3D
             body.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             body.OffsetLeft = UIScale * 15; body.OffsetRight = -UIScale * 15;
             body.OffsetTop = UIScale * (ManagementHeaderHeight + 10); body.OffsetBottom = -UIScale * 13;
+            AddWindowGuide(body, "companies");
             var market = WorkspaceUi.Card(body, WorkspaceUi.Soft);
             float indexVal = CalcMarketIndex();
             var indexLabel = WorkspaceUi.Text(Loc.TrF("ui.market_index", indexVal), 19);

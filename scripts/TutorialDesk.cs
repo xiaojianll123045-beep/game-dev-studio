@@ -9,6 +9,61 @@ public partial class GameManager
     private TutorialResourceTile[] _resourceTiles;
     private Button _deskTaskGuide;
     private bool _browseTutorial;
+    private static readonly string[] WindowGuideTopics = { "planning", "production", "release", "ledger", "teams", "recruit",
+        "contracts", "research", "engine", "business", "software", "server", "companies", "competition", "exchange", "listing", "lottery", "office", "records" };
+    private static readonly string[] FollowupGuideTopics = { "contracts", "research", "software" };
+
+    internal void AddWindowGuide(VBoxContainer host, string topic)
+    {
+        if (!GlobalSettings.WindowGuidesEnabled || !GlobalSettings.SeenWindowGuides.Add(topic)) return;
+        GlobalSettings.Save();
+
+        var body = WorkspaceUi.Card(host, WorkspaceUi.Soft, rail: DeskTeal);
+        var card = (Control)body.GetParent();
+        card.Name = "WindowGuide";
+        card.SetMeta("guide_topic", topic);
+        host.MoveChild(card, 0);
+
+        var heading = new HBoxContainer();
+        body.AddChild(heading);
+        var title = WorkspaceUi.Text(Loc.Tr($"tut.window.{topic}.title"), 16, DeskTeal);
+        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        title.VerticalAlignment = VerticalAlignment.Center;
+        heading.AddChild(title);
+        var dismiss = WorkspaceUi.ActionButton("×", () => { card.Hide(); card.QueueFree(); });
+        dismiss.Name = "DismissWindowGuide";
+        dismiss.TooltipText = Loc.Tr("tut.window.dismiss");
+        heading.AddChild(dismiss);
+        body.AddChild(WorkspaceUi.Text(Loc.Tr($"tut.window.{topic}.body"), 14));
+
+        card.Modulate = new Color(1, 1, 1, 0);
+        card.CreateTween().TweenProperty(card, "modulate:a", 1f, .16);
+    }
+
+    private string NextWindowGuide() => GlobalSettings.WindowGuidesEnabled &&
+        _devMgr.CompletedProjects.Any(IsTutorialGameRelease)
+        ? FollowupGuideTopics.FirstOrDefault(topic => !GlobalSettings.SeenWindowGuides.Contains(topic)) : null;
+
+    private void RenderFollowupGuide(VBoxContainer parent, string topic)
+    {
+        if (topic == null) return;
+        var card = WorkspaceUi.Card(parent, WorkspaceUi.Soft, rail: DeskTeal);
+        WorkspaceUi.Heading(card, Loc.Tr("tut.window.next"), Loc.Tr($"tut.window.{topic}.title"));
+        string hint = topic == "software" && !HasStudioPack("software") ? "tut.window.software.locked" : $"tut.window.{topic}.next";
+        card.AddChild(WorkspaceUi.Text(Loc.Tr(hint), 14));
+        var open = WorkspaceUi.ActionButton(Loc.Tr("tut.window.open"), () => {
+            CloseManagementPanel(_studioTaskWindow);
+            switch (topic)
+            {
+                case "contracts": ShowContractsPanel(); break;
+                case "research": ShowAiResearchDesk(); break;
+                case "software": ShowSoftwareDesk(); break;
+            }
+        });
+        open.Name = "OpenFollowupGuide";
+        open.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        card.AddChild(open);
+    }
 
     internal Chapter ReadTutorialBusinessChapter()
     {
@@ -45,7 +100,7 @@ public partial class GameManager
         if (chapter == Chapter.Resources)
             AddGuideButton(actions, "ContinueTutorialResources", "tut.understood", _tutorialMgr.FinishResources);
         if (chapter == Chapter.Finance)
-            AddGuideButton(actions, "FinishTutorial", "tut.finish", _tutorialMgr.SkipAll);
+            AddGuideButton(actions, "FinishTutorial", "tut.finish", _tutorialMgr.CompleteTutorial);
         AddGuideButton(actions, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
         AddGuideButton(actions, "SkipTutorial", "tut.skip", _tutorialMgr.SkipAll);
     }
@@ -83,7 +138,14 @@ public partial class GameManager
                 StartSpotlight(reset: true);
             });
         else AddGuideButton(links, "SkipTutorial", "tut.skip", _tutorialMgr.SkipAll);
-        foreach (string key in TutorialManager.ChapterKeys.Append("staff").Append("more"))
+        var tips = new CheckBox { Name = "EnableWindowGuides", Text = Loc.Tr("tut.window.enable"),
+            ButtonPressed = GlobalSettings.WindowGuidesEnabled, CustomMinimumSize = new(0, 34) };
+        Theme.StyleToggle(tips);
+        tips.Toggled += enabled => { GlobalSettings.WindowGuidesEnabled = enabled; GlobalSettings.Save(); };
+        rows.AddChild(tips);
+        var topics = TutorialManager.ChapterKeys.Append("staff").Append("more")
+            .Concat(WindowGuideTopics.Select(topic => "window." + topic));
+        foreach (string key in topics)
         {
             var card = new PanelContainer();
             card.AddThemeStyleboxOverride("panel", BusinessSurface(new Color("eeeae0"), 8, 8, 6));

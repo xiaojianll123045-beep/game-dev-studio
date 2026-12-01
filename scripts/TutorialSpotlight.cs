@@ -103,7 +103,7 @@ public partial class GameManager
         rows.AddChild(actions);
         AddGuideButton(actions, "ContinueSpotlight", "tut.understood", () => {
             if (_tutorialMgr.Current == Chapter.Resources && _tutorialReadInspiration) _tutorialMgr.FinishResources();
-            else if (_tutorialMgr.Current == Chapter.Finance && IsCashbookFrontmost()) _tutorialMgr.SkipAll();
+            else if (_tutorialMgr.Current == Chapter.Finance && IsCashbookFrontmost()) _tutorialMgr.CompleteTutorial();
         }, primary: true);
         _spotlightContinue = actions.GetChild<Button>(0);
         AddGuideButton(actions, "OpenSpotlightSprint", "inbox.sprint_open", () => {

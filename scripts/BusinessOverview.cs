@@ -7,6 +7,7 @@ public partial class GameManager
     private void ShowBusinessHub()
     {
         var page = BusinessPage("经营中心", "Business desk", BusinessSection.Hub);
+        AddWindowGuide(page, "business");
         var packs = BusinessButton(page, "经营礼包", "Studio packs", ShowBusinessPacks);
         BusinessButtonColors(packs, new Color("6f5135"), Colors.White);
         var grid = new GridContainer { Name = "Departments", Columns = 3 };

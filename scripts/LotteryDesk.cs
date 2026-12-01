@@ -114,6 +114,7 @@ public partial class GameManager
     private VBoxContainer LotteryPage(string zh, string en)
     {
         var p = BusinessPage(zh, en, BusinessSection.Lottery);
+        AddWindowGuide(p, "lottery");
         var row = LotteryRow(p);
         foreach (var k in Enum.GetValues<Kind>()) LotteryChoice(row, LotteryStation.NameZh(k), LotteryStation.NameEn(k), () => LotteryShop(k));
         LotteryChoice(row, "我的票", "My tickets", () => LotteryBinder());

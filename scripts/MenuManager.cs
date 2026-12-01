@@ -40,7 +40,7 @@ public partial class MenuManager : Node
 			_canvas.AddChild(tempBridge);  // 加入场景树让子节点能启动 Timer
 		}
 
-		GlobalSettings.Load();
+		GlobalSettings.EnsureLoaded();
 		RecordCollection.LoadProfile();
 		EndingAlbum.QueueSteamAchievements();
 
@@ -414,7 +414,7 @@ public partial class MenuManager : Node
 		if (list.Count == 0) return;
 		float pw = 460, ph = 60 + list.Count * 52;
 		if (ph > 500) ph = 500;
-		_thanksPanel = new DragPanel { Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
+		_thanksPanel = new DragPanel { Name = "SpecialThanks", Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
 		var ps = new StyleBoxFlat { BgColor = new Color(0.98f, 0.975f, 0.97f) };
 		ps.SetCornerRadiusAll(8);
 		ps.ShadowColor = new Color(0, 0, 0, 0.18f);
@@ -455,13 +455,13 @@ public partial class MenuManager : Node
 		}
 		var closeX = new Button { Text = "×", Position = new(pw - 30, 6), Size = new(24, 24), Flat = true };
 		closeX.AddThemeFontSizeOverride("font_size", 16);
-		closeX.AddThemeColorOverride("font_color", new Color(0.45f, 0.50f, 0.60f));
-		closeX.AddThemeColorOverride("font_hover_color", new Color(0.12f, 0.15f, 0.22f));
+		Theme.StyleToggle(closeX, WorkspaceUi.Ink);
 		closeX.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
 		closeX.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
 		closeX.Pressed += () => { _thanksPanel.QueueFree(); _thanksPanel = null; };
 		_thanksPanel.AddChild(closeX);
-		((DragPanel)_thanksPanel).AddMinimizeButton(Loc.Tr("about.thanks"), closeX);
+		var minimize = ((DragPanel)_thanksPanel).AddMinimizeButton(Loc.Tr("about.thanks"), closeX);
+		Theme.StyleToggle(minimize, WorkspaceUi.Ink);
 	}
 	private void ShowThanksPanel(float cx, float cy)
 	{
@@ -959,7 +959,7 @@ public partial class MenuManager : Node
 		title.MouseFilter = titleBar.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		float y = 50;
-		var cfg = ModSandbox.GetModConfig(modId);
+		var cfg = ModSandbox.ReadModConfig(modId);
 
 		// 🔒 沙箱等级
 		var modeTitle = new Label { Text = "🔒 " + Loc.Tr("sandbox.mode_label"), Position = new(16, y), Size = new(pw - 32, 20) };
@@ -978,7 +978,7 @@ public partial class MenuManager : Node
 		dp.AddChild(colorBar);
 
 		string[] modeLabels = { Loc.Tr("sandbox.mode_open"), Loc.Tr("sandbox.mode_strict"), Loc.Tr("sandbox.mode_absolute") };
-		var modeOpt = new OptionButton();
+		var modeOpt = new OptionButton { Name = "ModSandboxMode" };
 		foreach (var m in modeLabels) modeOpt.AddItem(m);
 		modeOpt.Selected = (int)cfg.Mode;
 		modeOpt.Position = new(24, y);
@@ -1006,6 +1006,7 @@ public partial class MenuManager : Node
 		modeOpt.ItemSelected += (long i) =>
 		{
 			cfg.Mode = (ModSandbox.SandboxMode)(int)i;
+			ModSandbox.SaveModConfig(cfg);
 			descLabel.Text = modeDescs[(int)i];
 			descLabel.AddThemeColorOverride("font_color", modeColors[(int)i]);
 			colorBar.Color = modeColors[(int)i];
@@ -1063,7 +1064,7 @@ public partial class MenuManager : Node
 			if (!string.IsNullOrEmpty(p))
 			{
 				cfg.Whitelist.Add(p);
-				ModSandbox.SaveModConfig(modId);
+				ModSandbox.SaveModConfig(cfg);
 				refreshPanel();
 			}
 		};
@@ -1073,7 +1074,7 @@ public partial class MenuManager : Node
 		clearBtn.Pressed += () =>
 		{
 			cfg.Whitelist.Clear();
-			ModSandbox.SaveModConfig(modId);
+			ModSandbox.SaveModConfig(cfg);
 			refreshPanel();
 		};
 
@@ -1105,7 +1106,7 @@ public partial class MenuManager : Node
 		saveBtn.AddThemeColorOverride("font_hover_color", Colors.White);
 		saveBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.2f, 0.55f, 0.3f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
 		saveBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.25f, 0.65f, 0.35f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-		saveBtn.Pressed += () => { ModSandbox.SaveModConfig(modId); dp.QueueFree(); };
+		saveBtn.Pressed += () => dp.QueueFree();
 		dp.AddChild(saveBtn);
 	}
 

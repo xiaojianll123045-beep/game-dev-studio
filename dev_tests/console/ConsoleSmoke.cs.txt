@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 public partial class UiLifecycleSmoke : Node
@@ -17,6 +18,29 @@ public partial class UiLifecycleSmoke : Node
         {
             if (!System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-")) throw new Exception("Not an isolated profile");
             await Frames(8);
+            if (FileAccess.FileExists("res://stop.fixture"))
+            {
+                var saved = ModSandbox.GetModConfig("fixture-mod");
+                if (ModSandbox.Mode != ModSandbox.SandboxMode.AbsoluteStrict || saved.Mode != ModSandbox.SandboxMode.Open ||
+                    !saved.Whitelist.Contains("user://fixture.txt") || ModSandbox.GetModConfig("another-mod").Mode != ModSandbox.SandboxMode.AbsoluteStrict)
+                    throw new Exception("Sandbox settings were lost after restarting");
+                GD.Print("SANDBOX RESTART PASS");
+                GetTree().Quit();
+                return;
+            }
+            var menu = (MenuManager)GetTree().CurrentScene;
+            typeof(MenuManager).GetMethod("ShowModSandboxPanel", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(menu, new object[] { menu.GetNodeOrNull<Control>("."), "fixture-mod", "Fixture mod" });
+            var mode = (OptionButton)menu.FindChild("ModSandboxMode", true, false);
+            if (mode.Selected != (int)ModSandbox.SandboxMode.Strict) throw new Exception("Fresh profile should start strict");
+            var modPanel = mode.GetParent<Control>();
+            modPanel.GetChildren().OfType<LineEdit>().Single().Text = "user://fixture.txt";
+            modPanel.GetChildren().OfType<Button>().Single(b => b.Text == "+").EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(2);
+            mode = (OptionButton)menu.FindChild("ModSandboxMode", true, false);
+            mode.Select((int)ModSandbox.SandboxMode.Open);
+            mode.EmitSignal(OptionButton.SignalName.ItemSelected, (int)ModSandbox.SandboxMode.Open);
+            ((Control)mode.GetParent()).Hide();
             GD.PushError("console fixture error");
             GD.PushWarning("console fixture warning");
             var menuFocus = GetTree().CurrentScene.FindChildren("*", "Button", true, false).OfType<Button>()
@@ -38,8 +62,20 @@ public partial class UiLifecycleSmoke : Node
             Tab(terminal, true);
             var after = output.GetParsedText();
             Tab(terminal, true, true); Tab(terminal, false);
-            if (!after.Substring(before.Length).Contains("clear") || after != output.GetParsedText() || !input.HasFocus())
-                throw new Exception("Ambiguous Tab completion lost focus or repeated suggestions");
+            if (input.Text != "clear " || !after.Substring(before.Length).Contains("clear") || after != output.GetParsedText() || !input.HasFocus())
+                throw new Exception("Ambiguous Tab did not insert a candidate without repeating suggestions");
+            Tab(terminal, true); Tab(terminal, false);
+            if (input.Text != "cls " || output.GetParsedText() != after || !input.HasFocus())
+                throw new Exception("Repeated Tab did not cycle to the next candidate");
+            ModConsole.RegisterCommand("fixture_alpha", "", "", _ => { });
+            ModConsole.RegisterCommand("fixture_alpine", "", "", _ => { });
+            input.Text = "fixt argument";
+            input.CaretColumn = 4;
+            Tab(terminal, true); Tab(terminal, false);
+            if (input.Text != "fixture_alp argument" || input.CaretColumn != "fixture_alp".Length)
+                throw new Exception("Shared prefix completion did not preserve command arguments");
+            Tab(terminal, true); Tab(terminal, false);
+            if (input.Text != "fixture_alpha argument") throw new Exception("Shared prefix did not cycle to its first candidate");
             input.Text = "missing_command_xyz";
             Tab(terminal, true); Tab(terminal, false);
             if (!input.HasFocus() || input.Text != "missing_command_xyz") throw new Exception("Unmatched Tab escaped the console");
@@ -59,6 +95,13 @@ public partial class UiLifecycleSmoke : Node
             Press(game, "▶ " + Loc.Tr("founder.start"));
             game.Paused = true;
             await Frames(4);
+            game.ShowSettingsPanelFromDevMenu();
+            await Frames(3);
+            var sandbox = (OptionButton)game.UiLayer.FindChild("SettingsSandbox", true, false);
+            sandbox.Select((int)ModSandbox.SandboxMode.AbsoluteStrict);
+            sandbox.EmitSignal(OptionButton.SignalName.ItemSelected, (int)ModSandbox.SandboxMode.AbsoluteStrict);
+            if (ModSandbox.Mode != ModSandbox.SandboxMode.AbsoluteStrict) throw new Exception("Settings did not apply the global mode");
+            game.CloseAll();
             ModConsole.RegisterCommand("Version", "Override for this scene", "Version", _ => ModConsole.Print("fixture version"));
             var finished = new GameProject { Name = "Completed fixture game", Phase = DevPhase.Released };
             finished.MarkReleased();

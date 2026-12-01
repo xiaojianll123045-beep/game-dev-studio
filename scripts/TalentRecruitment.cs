@@ -45,6 +45,7 @@ public partial class GameManager
         var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         page.AddThemeConstantOverride("separation", 9);
         scroll.AddChild(page);
+        AddWindowGuide(page, "recruit");
 
         Label Line(VBoxContainer host, string text, int size, Color color)
         {

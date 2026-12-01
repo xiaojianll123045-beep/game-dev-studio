@@ -83,11 +83,38 @@ public partial class UiLifecycleSmoke : Node
         {
             Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Profile isolation missing");
             await Frames(75);
+            var menu = (MenuManager)GetTree().CurrentScene;
+            typeof(MenuManager).GetMethod("OnAbout", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null);
+            PressText(menu, Loc.Tr("about.thanks"));
+            var thanks = (Control)menu.FindChild("SpecialThanks", true, false);
+            foreach (var titleButton in thanks.GetChildren().OfType<Button>())
+            {
+                titleButton.GrabFocus();
+                if (!titleButton.HasFocus() || titleButton.GetThemeColor("font_focus_color") != WorkspaceUi.Ink)
+                    throw new Exception("Thanks title button lost contrast under keyboard focus");
+            }
+            thanks.GetChildren().OfType<Button>().First(b => b.Text == "×").EmitSignal(BaseButton.SignalName.Pressed);
+            typeof(MenuManager).GetMethod("OnSettings", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null);
+            var sheet = (Control)menu.FindChild("SettingsSheet", true, false);
+            foreach (var key in new[] { "set_sound", "set_music", "set_vsync" })
+            {
+                var toggle = (CheckBox)sheet.FindChild(key, true, false);
+                foreach (var icon in new[] { "checked", "unchecked" })
+                {
+                    using var image = toggle.GetThemeIcon(icon).GetImage();
+                    if (image.GetWidth() != 22 || image.GetPixel(2, 8).A < .99f ||
+                        image.GetPixel(3, 8).A < .99f || image.GetPixel(2, 8).G > .45f)
+                        throw new Exception($"{key} {icon} icon is missing a visible two-pixel outline");
+                }
+            }
+            sheet.Hide();
             for (int language = 0; language <= 1; language++)
             {
                 GlobalSettings.Language = language;
                 GlobalSettings.DisplayMode = 0;
                 GlobalSettings.TutorialCompleted = false;
+                GlobalSettings.WindowGuidesEnabled = true;
+                GlobalSettings.SeenWindowGuides.Clear();
                 GlobalSettings.CustomSavePath = "";
                 GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
                 GlobalSettings.Save();
@@ -254,13 +281,37 @@ public partial class UiLifecycleSmoke : Node
                 {
                     Click(Button(card, "ContinueSpotlight")); await Frames(7);
                     Check(!tutorial.Active && !mask.Visible && GlobalSettings.TutorialCompleted, "Finishing in the cashbook should clear the spotlight");
+                    Check(GlobalSettings.WindowGuidesEnabled, "Completing the first-release route should keep feature tips enabled");
+                    Check(GlobalSettings.SeenWindowGuides.Contains("ledger") && !GlobalSettings.SeenWindowGuides.Contains("contracts"),
+                        "Only visiting the ledger should have shown its tip");
+                    game.CloseAll(); await Frames(6);
+                    bool wasPaused = game.Paused;
+                    Press(Button(desk, "StudioTasks")); await Frames(6);
+                    var tasks = game.UiLayer.FindChild("StudioTaskGuide", true, false);
+                    Press(Button(tasks, "OpenFollowupGuide")); await Frames(6);
+                    var tip = (Control)game.UiLayer.FindChild("WindowGuide", true, false);
+                    Check(tip != null && tip.IsVisibleInTree() && tip.GetMeta("guide_topic").AsString() == "contracts" &&
+                        ContainsText(tip, Loc.Tr("tut.window.contracts.body")) && game.Paused == wasPaused,
+                        "Opening the suggested feature should show a localized tip without pausing the game");
+                    var featurePage = tip.GetParent<Control>();
+                    Press(Button(tip, "DismissWindowGuide")); await Frames(6);
+                    Check(!IsInstanceValid(tip) && featurePage.IsVisibleInTree(), "Dismissing the tip should keep its window open");
+                    game.CloseAll(); await Frames(6);
+                    GlobalSettings.Load();
+                    typeof(GameManager).GetMethod("ShowContractsPanel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, null);
+                    await Frames(6);
+                    Check(game.UiLayer.FindChild("WindowGuide", true, false) == null, "A dismissed feature tip reappeared after settings reload");
+                    game.CloseAll(); await Frames(6);
+                    Press(Button(desk, "StudioTasks")); await Frames(6);
+                    tasks = game.UiLayer.FindChild("StudioTaskGuide", true, false);
+                    Check(ContainsText(tasks, Loc.Tr("tut.window.research.title")), "The next task should advance to AI research");
                     GlobalSettings.TutorialCompleted = false;
                 }
                 game.CloseAll(); await Frames(5);
                 Check(Slot(game, "LoadGame", slot) && tutorial.Current == Chapter.Team, "Reload did not restore the saved chapter");
                 await Frames(7);
                 Click(Button(card, "SkipSpotlight")); await Frames(5);
-                Check(!tutorial.Active && !card.Visible && !mask.Visible && GlobalSettings.TutorialCompleted &&
+                Check(!tutorial.Active && !card.Visible && !mask.Visible && GlobalSettings.TutorialCompleted && !GlobalSettings.WindowGuidesEnabled &&
                     Slot(game, "LoadGame", slot) && !tutorial.Active, "Skipping should survive reloading an older tutorial save");
                 foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
                 GetTree().ChangeSceneToFile("res://scenes/menu.tscn");

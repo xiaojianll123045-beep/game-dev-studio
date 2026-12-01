@@ -30,11 +30,19 @@ public partial class TutorialManager : Node
     {
         TutorialCompleted = false;
         GlobalSettings.TutorialCompleted = false;
+        GlobalSettings.WindowGuidesEnabled = true;
+        GlobalSettings.SeenWindowGuides.Clear();
         GlobalSettings.Save();
         SetChapter(Chapter.Resources);
     }
 
     public void SkipAll()
+    {
+        GlobalSettings.WindowGuidesEnabled = false;
+        CompleteTutorial();
+    }
+
+    internal void CompleteTutorial()
     {
         TutorialCompleted = true;
         CurrentStepIndex = -1;

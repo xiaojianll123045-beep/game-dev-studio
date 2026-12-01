@@ -95,7 +95,11 @@ public partial class OfficeBuildEditor : CanvasLayer
         _category.ItemSelected += _ => RefreshCatalogue();
         _catalogueScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         stack.AddChild(_catalogueScroll);
-        _items = WorkspaceUi.Stack(4); _catalogueScroll.AddChild(_items);
+        var catalogue = WorkspaceUi.Stack(7);
+        _catalogueScroll.AddChild(catalogue);
+        _game.AddWindowGuide(catalogue, "office");
+        _items = WorkspaceUi.Stack(4);
+        catalogue.AddChild(_items);
         stack.AddChild(new HSeparator());
         _selection = WorkspaceUi.Text("", 14); stack.AddChild(_selection);
         var actions = new HBoxContainer(); stack.AddChild(actions);

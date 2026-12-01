@@ -16,6 +16,10 @@ public partial class ModConsole : Control
     private LineEdit _input;
     private Label _shortcuts;
     private Control _previousFocus;
+    private string[] _completionMatches = Array.Empty<string>();
+    private string _completionInput, _completionStart, _completionTail;
+    private int _completionIndex;
+    private int _completionCaret;
     private readonly Dictionary<Window, Window.WindowInputEventHandler> _subwindows = new();
 
     // 命令注册
@@ -294,6 +298,7 @@ public partial class ModConsole : Control
 
     private void CloseTerminal(bool restoreFocus = true)
     {
+        ResetCompletion();
         _input.ReleaseFocus();
         _terminal.Hide();
         if (restoreFocus && IsInstanceValid(_previousFocus) && _previousFocus.IsVisibleInTree()) _previousFocus.GrabFocus();
@@ -322,6 +327,7 @@ public partial class ModConsole : Control
         _input = new TerminalLineEdit { Name = "Command", MaxLength = 2048 };
         rows.AddChild(_input);
         _input.TextSubmitted += OnInput;
+        _input.TextChanged += _ => ResetCompletion();
     }
 
     private partial class TerminalLineEdit : LineEdit
@@ -332,6 +338,7 @@ public partial class ModConsole : Control
 
     private void OnInput(string text)
     {
+        ResetCompletion();
         if (string.IsNullOrWhiteSpace(text)) return;
 
         if (_commandHistory.Count == 100) _commandHistory.RemoveAt(0);
@@ -389,17 +396,68 @@ public partial class ModConsole : Control
         ModMethodOverride.CallVoid("modconsole_input", ModMethodOverride.Args(("event", input)), () => {
             if (key.Keycode == Key.Tab)
             {
-                var prefix = _input.Text.Trim();
-                var matches = _commands.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).OrderBy(k => k).ToArray();
-                if (matches.Length == 1) _input.Text = matches[0] + " ";
-                else if (matches.Length > 1) Print(string.Join("  ", matches));
+                CompleteCommand();
+                return;
             }
-            else
-            {
-                _historyIndex = Math.Clamp(_historyIndex + (key.Keycode == Key.Up ? -1 : 1), 0, _commandHistory.Count);
-                _input.Text = _historyIndex == _commandHistory.Count ? "" : _commandHistory[_historyIndex];
-            }
+            ResetCompletion();
+            _historyIndex = Math.Clamp(_historyIndex + (key.Keycode == Key.Up ? -1 : 1), 0, _commandHistory.Count);
+            _input.Text = _historyIndex == _commandHistory.Count ? "" : _commandHistory[_historyIndex];
             _input.CaretColumn = _input.Text.Length;
         });
+    }
+
+    private void ResetCompletion() => _completionInput = null;
+
+    private void CompleteCommand()
+    {
+        string text = _input.Text;
+        if (text == _completionInput && _input.CaretColumn == _completionCaret)
+        {
+            _completionIndex = (_completionIndex + 1) % _completionMatches.Length;
+            ApplyCompletion(_completionMatches[_completionIndex], fullCommand: true);
+            return;
+        }
+
+        ResetCompletion();
+        int start = 0;
+        while (start < text.Length && char.IsWhiteSpace(text[start])) start++;
+        int end = start;
+        while (end < text.Length && !char.IsWhiteSpace(text[end])) end++;
+        if (end < text.Length && _input.CaretColumn > end) return;
+
+        string prefix = text[start..end];
+        _completionMatches = _commands.Keys.Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+        if (_completionMatches.Length == 0) return;
+        _completionStart = text[..start];
+        _completionTail = text[end..];
+        _completionIndex = 0;
+        if (_completionMatches.Length == 1)
+        {
+            ApplyCompletion(_completionMatches[0], fullCommand: true);
+            return;
+        }
+
+        Print(string.Join("  ", _completionMatches));
+        string common = _completionMatches[0];
+        foreach (string match in _completionMatches.Skip(1))
+        {
+            while (!match.StartsWith(common, StringComparison.OrdinalIgnoreCase)) common = common[..^1];
+        }
+        if (common.Length > prefix.Length)
+        {
+            _completionIndex = -1;
+            ApplyCompletion(common, fullCommand: false);
+        }
+        else ApplyCompletion(_completionMatches[0], fullCommand: true);
+    }
+
+    private void ApplyCompletion(string word, bool fullCommand)
+    {
+        string separator = fullCommand && _completionTail.Length == 0 ? " " : "";
+        _input.Text = _completionStart + word + separator + _completionTail;
+        _input.CaretColumn = _completionStart.Length + word.Length + separator.Length;
+        _completionInput = _input.Text;
+        _completionCaret = _input.CaretColumn;
     }
 }

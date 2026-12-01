@@ -191,7 +191,7 @@
   "modui.command.modkit": "Inspect gameplay reflection and interception points",
   "modui.console.modkit": "modkit points / tables / schema <model>",
   "modui.console.menu": "F10 Console",
-  "modui.console.keys": "help for commands  ·  Tab to complete  ·  ↑ ↓ history  ·  Esc to close",
+  "modui.console.keys": "help for commands  ·  Tab to complete or cycle  ·  ↑ ↓ history  ·  Esc to close",
   "modui.console.need_studio": "Open a running studio to use this command.",
   "modui.console.no_matches": "No matching commands.",
   "modui.command.version": "Show the game version.",

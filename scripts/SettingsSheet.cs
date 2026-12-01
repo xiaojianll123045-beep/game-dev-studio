@@ -91,7 +91,7 @@ internal static class SettingsSheet
             if (controls != null)
             {
                 var sandbox = Option("SettingsSandbox", new[] { Loc.Tr("sandbox.mode_open"), Loc.Tr("sandbox.mode_strict"), Loc.Tr("sandbox.mode_absolute") }, (int)ModSandbox.Mode);
-                sandbox.ItemSelected += index => ModSandbox.Mode = (ModSandbox.SandboxMode)index;
+                sandbox.ItemSelected += index => ModSandbox.SetDefaultMode((ModSandbox.SandboxMode)index);
                 Row(mods, "sandbox.mode_label", sandbox);
             }
             foreach (var setting in custom)
@@ -150,7 +150,7 @@ internal static class SettingsSheet
 
     private static void Toggle(VBoxContainer card, string key, bool initial, Action<bool> apply)
     {
-        var toggle = new CheckBox { ButtonPressed = initial, Text = Loc.Tr("set.sound_enable") };
+        var toggle = new CheckBox { Name = key.Replace('.', '_'), ButtonPressed = initial, Text = Loc.Tr("set.sound_enable"), CustomMinimumSize = new(0, 32) };
         Theme.StyleToggle(toggle);
         toggle.Toggled += enabled => { apply(enabled); GlobalSettings.Save(); };
         Row(card, key, toggle);

@@ -17,6 +17,7 @@ public partial class ServerManager
         var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         page.AddThemeConstantOverride("separation", 8);
         scroller.AddChild(page);
+        _gm.AddWindowGuide(page, "server");
         void Line(string value, bool heading = false)
         {
             var label = new Label { Text = value, AutowrapMode = TextServer.AutowrapMode.WordSmart };

@@ -15,6 +15,7 @@ public partial class GameManager
         var body = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         body.AddThemeConstantOverride("separation", 9);
         scroll.AddChild(body);
+        AddWindowGuide(body, "records");
         var headline = BusinessLabel(body, "唱片收藏", "The record collection");
         headline.AddThemeFontSizeOverride("font_size", 24);
         var account = BusinessLabel(body, "", "");

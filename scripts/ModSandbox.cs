@@ -16,6 +16,12 @@ public static class ModSandbox
 	public enum SandboxMode { Open, Strict, AbsoluteStrict }
     public static SandboxMode Mode { get; set; } = SandboxMode.Strict;
 
+    internal static void SetDefaultMode(SandboxMode mode)
+    {
+        Mode = GlobalSettings.ModSandboxMode = mode;
+        GlobalSettings.Save();
+    }
+
 	// ── 安全日志 ──
 	public static string LogDir { get; private set; }
 	private static readonly List<SandboxLogEntry> _log = new();
@@ -48,57 +54,67 @@ public static class ModSandbox
 	private static readonly Dictionary<string, ModSandboxConfig> _modConfigs = new();
 	private const string ConfigFile = "user://mods_sandbox_config.json";
 
-	public static ModSandboxConfig GetModConfig(string modId)
-	{
-		if (_modConfigs.TryGetValue(modId, out var cfg)) return cfg;
-		var ncfg = new ModSandboxConfig { ModId = modId, Mode = Mode };
-		_modConfigs[modId] = ncfg;
-		return ncfg;
-	}
+    internal static ModSandboxConfig ReadModConfig(string modId) =>
+        _modConfigs.TryGetValue(modId, out var config) ? config : new ModSandboxConfig { ModId = modId, Mode = Mode };
 
-	public static void SaveModConfig(string modId)
-	{
-		try
-		{
-			var list = new List<Dictionary<string, object>>();
-			foreach (var kv in _modConfigs)
-			{
-				list.Add(new Dictionary<string, object>
-				{
-					["modId"] = kv.Key,
-					["mode"] = (int)kv.Value.Mode,
-					["whitelist"] = kv.Value.Whitelist
-				});
-			}
-			using var f = FileAccess.Open(ConfigFile, FileAccess.ModeFlags.Write);
-			f.StoreString(JsonSerializer.Serialize(list));
-		}
-		catch { }
-	}
+    internal static void SaveModConfig(ModSandboxConfig config)
+    {
+        _modConfigs[config.ModId] = config;
+        SaveModConfig(config.ModId);
+    }
 
-	private static void LoadModConfigs()
-	{
-		try
-		{
-			if (!FileAccess.FileExists(ConfigFile)) return;
-			using var f = FileAccess.Open(ConfigFile, FileAccess.ModeFlags.Read);
-			var doc = JsonDocument.Parse(f.GetAsText());
-			foreach (var item in doc.RootElement.EnumerateArray())
-			{
-				var cfg = new ModSandboxConfig
-				{
-					ModId = item.GetProperty("modId").GetString(),
-					Mode = (SandboxMode)item.GetProperty("mode").GetInt32(),
-					Whitelist = new List<string>()
-				};
-				if (item.TryGetProperty("whitelist", out var wl))
-					foreach (var p in wl.EnumerateArray())
-						cfg.Whitelist.Add(p.GetString());
-				_modConfigs[cfg.ModId] = cfg;
-			}
-		}
-		catch { }
-	}
+    public static ModSandboxConfig GetModConfig(string modId)
+    {
+        var ncfg = ReadModConfig(modId);
+        _modConfigs[modId] = ncfg;
+        return ncfg;
+    }
+
+    public static void SaveModConfig(string modId)
+    {
+        try
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var kv in _modConfigs)
+            {
+                list.Add(new Dictionary<string, object>
+                {
+                    ["modId"] = kv.Key,
+                    ["mode"] = (int)kv.Value.Mode,
+                    ["whitelist"] = kv.Value.Whitelist
+                });
+            }
+            string path = ProjectSettings.GlobalizePath(ConfigFile);
+            string staged = path + ".tmp";
+            File.WriteAllText(staged, JsonSerializer.Serialize(list));
+            File.Move(staged, path, overwrite: true);
+        }
+        catch (Exception ex) { GD.PushWarning($"[Sandbox] Could not save mod settings: {ex.Message}"); }
+    }
+
+    private static void LoadModConfigs()
+    {
+        try
+        {
+            if (!FileAccess.FileExists(ConfigFile)) return;
+            using var f = FileAccess.Open(ConfigFile, FileAccess.ModeFlags.Read);
+            using var doc = JsonDocument.Parse(f.GetAsText());
+            foreach (var item in doc.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object ||
+                    !item.TryGetProperty("modId", out var id) || id.ValueKind != JsonValueKind.String ||
+                    string.IsNullOrWhiteSpace(id.GetString()) || !item.TryGetProperty("mode", out var mode) ||
+                    mode.ValueKind != JsonValueKind.Number || !mode.TryGetInt32(out int index) ||
+                    !Enum.IsDefined((SandboxMode)index)) continue;
+                var cfg = new ModSandboxConfig { ModId = id.GetString(), Mode = (SandboxMode)index };
+                if (item.TryGetProperty("whitelist", out var wl) && wl.ValueKind == JsonValueKind.Array)
+                    foreach (var p in wl.EnumerateArray())
+                        if (p.ValueKind == JsonValueKind.String) cfg.Whitelist.Add(p.GetString());
+                _modConfigs[cfg.ModId] = cfg;
+            }
+        }
+        catch { }
+    }
 
 	// ── 权限系统 ──
 	private const string PermissionsFile = "user://mods_permissions.json";
@@ -125,6 +141,8 @@ public static class ModSandbox
         if (!DirAccess.DirExistsAbsolute("user://mods_security_logs"))
             DirAccess.MakeDirAbsolute("user://mods_security_logs");
 
+        GlobalSettings.EnsureLoaded();
+        Mode = GlobalSettings.ModSandboxMode;
         LoadPermissions();
         LoadGlobalWhitelist();
         LoadModConfigs();

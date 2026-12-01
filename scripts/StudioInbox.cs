@@ -46,7 +46,7 @@ public partial class GameManager
     private DragPanel _studioTaskWindow;
     private VBoxContainer _studioTaskRows;
     private readonly record struct TaskSnapshot(int GuideStep, bool EmptyRoster = false, bool NeedsTeam = false,
-        float CashShortfall = 0, int DecisionRevision = 0);
+        float CashShortfall = 0, int DecisionRevision = 0, string GuideTopic = null);
     private TaskSnapshot _taskSnapshot;
 
     internal static StudioEventOption StudioOption(string label, Action apply) => new(label, () => {
@@ -455,7 +455,7 @@ public partial class GameManager
             !_teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
         float fixedCosts = _empMgr.Employees.Sum(e => e.Salary) + _roomMgr.TotalMonthlyRent;
         return new(-1, empty, needsTeam, Mathf.Ceil(Mathf.Max(0, fixedCosts - _res.Money)),
-            _studioDecisionRevision);
+            _studioDecisionRevision, NextWindowGuide());
     }
 
     private void RenderStudioTasks()
@@ -499,6 +499,7 @@ public partial class GameManager
             AddTask(Loc.TrF("tasks.decision", decision.Title), "tasks.respond", () => OpenStudioEventDetail(decision));
         if (!_taskSnapshot.EmptyRoster && !_taskSnapshot.NeedsTeam && _taskSnapshot.CashShortfall == 0 && decisions.Length == 0)
             _studioTaskRows.AddChild(StudioInboxText(Loc.Tr("tasks.quiet"), 15, DeskSlate));
+        RenderFollowupGuide(_studioTaskRows, _taskSnapshot.GuideTopic);
         AddGuideButton(_studioTaskRows, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
     }
 

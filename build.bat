@@ -4,7 +4,7 @@ setlocal
 
 set VER=%~1
 if "%VER%"=="" for /f "tokens=2 delims== " %%a in ('findstr /b "config/version" "%~dp0project.godot"') do set VER=%%a
-if "%VER%"=="" set VER=0.1.6
+if "%VER%"=="" set VER=0.1.7
 set VER=%VER:"=%
 set ENG=C:\Users\xijil\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine.Mono_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7-stable_mono_win64\Godot_v4.7-stable_mono_win64.exe
 

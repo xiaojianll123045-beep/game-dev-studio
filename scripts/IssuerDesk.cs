@@ -52,6 +52,7 @@ public partial class GameManager
     {
         IssuerReconcile();
         var page = BusinessPage("上市与股东事务", "Listing & shareholders", BusinessSection.Exchange);
+        AddWindowGuide(page, "listing");
         var summary = BusinessLabel(page,"", "");
         var feedback = BusinessLabel(page,"", ""); feedback.Visible = false;
         Action refresh = null;

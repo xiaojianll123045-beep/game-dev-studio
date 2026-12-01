@@ -41,7 +41,7 @@ public partial class GameDevPopup
             if (_content.FindChildren("StagePlanner", "OptionButton", true, false).OfType<OptionButton>().Any(p => p.GetPopup().Visible)) return;
             if (WorkspaceUi.HasPendingButtonPress(_content)) return;
             int scrollPosition = _scroll.ScrollVertical;
-            RenderStep3_Status();
+            RenderStep3_Status(showGuide: false);
             _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
         };
     }
@@ -101,7 +101,7 @@ public partial class GameDevPopup
         _scroll.AddChild(_content);
     }
 
-    private void ClearContent()
+    private void ClearContent(bool keepGuide = false)
     {
         if (_planFooter != null)
         {
@@ -110,7 +110,12 @@ public partial class GameDevPopup
             _planFooter = null;
             _scroll.OffsetBottom = -S(12);
         }
-        foreach (var c in _content.GetChildren()) { _content.RemoveChild(c); c.QueueFree(); }
+        foreach (var child in _content.GetChildren())
+        {
+            if (keepGuide && child.Name == "WindowGuide") continue;
+            _content.RemoveChild(child);
+            child.QueueFree();
+        }
         _scroll.ScrollVertical = 0;
     }
 
@@ -218,6 +223,7 @@ public partial class GameDevPopup
     private void RenderStep1_Planning()
     {
         ClearContent();
+        _gm.AddWindowGuide(_content, "planning");
         var overview = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
         WorkspaceUi.Heading(overview, Loc.Tr("workui.project.plan"),
             Loc.TrF("dev.selected", _selectedGenre.Value.Name(), _selectedTheme.Value.Name()));
@@ -643,13 +649,18 @@ public partial class GameDevPopup
     }
 
     // ===== Step 3: 项目状态 =====
-    private void RenderStep3_Status()
+    private void RenderStep3_Status(bool showGuide = true)
     {
         WatchProjectStatus();
-        ClearContent();
+        ClearContent(keepGuide: true);
         WorkspaceUi.Heading(_content, Loc.Tr("workui.project.production"));
 
         var activeProjects = _currentProj != null ? new List<GameProject> { _currentProj } : _devMgr.Projects.FindAll(p => !p.IsReleased);
+        if (showGuide && activeProjects.Count > 0 && _content.GetNodeOrNull<Control>("WindowGuide") == null)
+        {
+            bool preparingRelease = activeProjects.Any(p => GameDevManager.NeedsPlaytestReview(p) || GameDevManager.IsReleaseCandidate(p));
+            _gm.AddWindowGuide(_content, preparingRelease ? "release" : "production");
+        }
         if (_readOnly)
         {
             foreach (var proj in activeProjects) RenderReadOnlySpec(proj);

@@ -58,6 +58,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("软件工作台","Software studio");
+        AddWindowGuide(page, "software");
         var p = _software.Current;
         string portfolio = BusinessText("已发行软件","Published software");
         var status = BusinessLabel(page,"","");
@@ -81,6 +82,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("规划新软件","Plan new software");
+        AddWindowGuide(page, "software");
         var p = _software.Draft ??= new SoftwareProject {Name=BusinessText($"软件 {_software.Library.Count+1}",$"Application {_software.Library.Count+1}")};
         p.Year = SoftwareYear;
         Action refresh = () => {};
@@ -158,6 +160,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page=BusinessPage("软件开发","Software development");
+        AddWindowGuide(page, "software");
         var status=BusinessLabel(page,"","");
         if (p.LaunchDay>0)
         {

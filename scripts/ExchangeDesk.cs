@@ -64,6 +64,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("exchange")) return;
         var x = Exchange; var page = BusinessPage("证券交易所", "Stock exchange", BusinessSection.Exchange, _exchangeTab.ToString());
+        AddWindowGuide(page, "exchange");
         XSelect(page, new[] { BusinessText("行情与交易", "Quotes & trading"), BusinessText("投资组合与委托", "Portfolio & orders"), BusinessText("行业新闻", "Industry news"), BusinessText("融资与融券", "Margin & shorts"), BusinessText("控股收购", "Private acquisitions"), BusinessText("游戏公司股市", "Studio stock market") }, _exchangeTab, index => { _exchangeTab = index; _exchangeNotice = default; ShowExchangeDesk(); });
         if (_exchangeTab != 0 && _exchangeNotice.Zh != null) BusinessLabel(page, _exchangeNotice.Zh, _exchangeNotice.En);
         if (_exchangeTab is 0 or 3) XSelect(page, Enumerable.Range(0, ExchangeModel.Stocks.Length).Select(XName), _exchangeStock, index => { _exchangeStock = index; _exchangeLimit = "0"; _exchangeNotice = default; ShowExchangeDesk(); });
