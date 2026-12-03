@@ -1,0 +1,7 @@
+Godot Engine v4.7.stable.mono.official.5b4e0cb0f - https://godotengine.org
+PASS broad IPO: 12345 + 6173 shares at 87.72; gross 541495, costs 27075, net 514420, audit 1250, cash increase 513170, founder 66.66%
+PASS size, risk concessions, locked terms, eligibility and both v1 pending phases
+PASS application, pricing, reports, dividends, capital actions, warning, delisting and relisting
+PASS supervision: warning day 366, suspended day 422, last quote day 421, recovered day 452
+PASS legacy register, bilingual desk, save validation and whole-game reload (124 checks)
+ISSUER GODOT PASS

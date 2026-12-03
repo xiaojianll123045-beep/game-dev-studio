@@ -37,7 +37,8 @@ public partial class GameManager
             nameof(GameProject.ShowDemoScore), nameof(GameProject.Crowdfunding), nameof(GameProject.PivotInfo),
             nameof(GameProject.DesignChoices), nameof(GameProject.OnlineServices),
             nameof(GameProject.SprintPlanningPending), nameof(GameProject.LaunchBugEventTriggered),
-            nameof(GameProject.StreamerMemeDecisionPending), nameof(GameProject.StagePlan),
+            nameof(GameProject.StreamerMemeDecisionPending), nameof(GameProject.StagePlan), nameof(GameProject.ModuleLeads), nameof(GameProject.LeadSampleMonth), nameof(GameProject.LeadSampleDays), nameof(GameProject.LeadLevelDays), nameof(GameProject.ConceptFunBonus), nameof(GameProject.ConceptApprovedDay),
+            nameof(GameProject.ProductionFunEarned),
         };
         for (int i = type.Properties.Count - 1; i >= 0; i--)
             if (!names.Contains(type.Properties[i].Name)) type.Properties.RemoveAt(i);
@@ -54,6 +55,7 @@ public partial class GameManager
             foreach (var field in shape.Properties)
                 if (saved.TryGetProperty(field.Name, out var value))
                     field.Set(project, value.Deserialize(field.PropertyType, ProjectDetailOptions));
+            project.ModuleLeads ??= new();
             return;
         }
         if (!project.IsReleased || project.MonthsOnMarket < 1) return;
@@ -146,7 +148,9 @@ public partial class GameManager
             target.Clear();
             if (entries != null) target.AddRange(entries);
         }
-        Restore(dev.PriceHistory, stock?.Prices?.Select(x => (x.Month, x.Price)));
+        dev.PriceHistory.Clear();
+        if (stock?.Prices != null)
+            foreach (var point in stock.Prices) StudioShares.RecordClose(dev.PriceHistory, point.Month, point.Price);
         Restore(dev.AvailableDeals, publishing?.Deals);
         Restore(dev.PublishedProjects, publishing?.Projects);
         Restore(dev.Labels, publishing?.Labels);

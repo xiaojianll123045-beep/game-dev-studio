@@ -22,8 +22,9 @@ public partial class EndingGalleryMenu : Panel
         var title = RecordAlbumMenu.LabelFor(Loc.Tr("ending.album"), 30, StudioMenuHome.Ink);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         heading.AddChild(title);
-        var unlocked = VictoryManager.Endings.Count(ending => EndingAlbum.Available(ending.Id));
-        heading.AddChild(RecordAlbumMenu.LabelFor(Loc.TrF("ending.unlocked_count", unlocked, VictoryManager.Endings.Length), 17, StudioMenuHome.Teal));
+        var endings = VictoryManager.DisplayedEndings.ToArray();
+        var unlocked = endings.Count(ending => EndingAlbum.Available(ending.Id));
+        heading.AddChild(RecordAlbumMenu.LabelFor(Loc.TrF("ending.unlocked_count", unlocked, endings.Length), 17, StudioMenuHome.Teal));
         var hint = RecordAlbumMenu.LabelFor(Loc.Tr("ending.album_hint"), 16, StudioMenuHome.Ink);
         hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(hint);
@@ -44,7 +45,7 @@ public partial class EndingGalleryMenu : Panel
     internal static void AddCards(VBoxContainer list, Func<EndingDefinition, bool> available,
         Func<string, string> progress = null, Func<EndingDefinition, bool> watch = null)
     {
-        foreach (var ending in VictoryManager.Endings)
+        foreach (var ending in VictoryManager.DisplayedEndings)
         {
             bool ready = available(ending);
             bool hidden = ending.Hidden && !ready;

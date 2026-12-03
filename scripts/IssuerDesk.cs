@@ -40,8 +40,8 @@ public partial class GameManager
     private string IssuerSupervisionText(IssuerFinancials f)
     {
         long min = IssuerTarget(IssuerYear, IssuerLiquidityTargets), netDebtLimit = Math.Max(min, f.Revenue);
-        int nextReview = IssuerMonth * BusinessDaysPerMonth + 2;
-        if (nextReview <= BusinessDay || IssuerMonth == 0) nextReview += BusinessDaysPerMonth;
+        int nextReview = _calendar.Start(IssuerMonth) + 2;
+        if (nextReview <= BusinessDay || IssuerMonth == 0) nextReview = _calendar.Start(IssuerMonth + 1) + 2;
         string review = _devMgr.IsListed ? BusinessText($"月度复核 · 第 {nextReview} 天\n偿债风险连续 {_issuer.DistressedMonths} 月，季度经营或披露连续 {_issuer.LossQuarters} 季未达标。",
             $"Monthly review · day {nextReview}\nConsecutive distressed months {_issuer.DistressedMonths}. Weak or missing quarters {_issuer.LossQuarters}.") : BusinessText("挂牌后的持续上市规则", "Continuing requirements once listed");
         return review + "\n" + BusinessText(

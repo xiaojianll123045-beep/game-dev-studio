@@ -57,6 +57,7 @@ internal static class SaveFileIO
         }
         var header = root.TryGetProperty("meta", out var meta) ? meta : root;
         int month = header.GetProperty("Month").GetInt32();
+        if (month < 0) throw new InvalidDataException("Invalid save header: Month");
         float Number(string key, float fallback)
         {
             float n = header.TryGetProperty(key, out var value) ? value.GetSingle() : fallback;
@@ -75,7 +76,13 @@ internal static class SaveFileIO
         {
             using var doc = Read(path);
             var (month, money, debt) = ValidateAndReadHeader(doc.RootElement);
-            summary = Loc.TrF("save.entry_fmt", month / 12 + 1, month % 12 + 1, money, debt);
+            var root = doc.RootElement;
+            var header = root.TryGetProperty("meta", out var meta) ? meta : root;
+            float progress = header.TryGetProperty("MonthProgress", out var fraction) ? fraction.GetSingle() : 0;
+            if (!root.TryGetProperty("business", out var business) || !business.TryGetProperty("calendarMonth", out _))
+                progress = StudioCalendar.FromLegacyProgress(month, progress);
+            string date = GameManager.FormatStudioDate(month, StudioCalendar.DayIndex(month, progress));
+            summary = Loc.TrF("save.entry_fmt", date, money, debt);
             return true;
         }
         catch (FileNotFoundException) { summary = Loc.Tr("save.empty"); }

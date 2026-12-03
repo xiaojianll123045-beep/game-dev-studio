@@ -18,6 +18,7 @@ internal static class PlaytestText
         ("release.unavailable", "这个项目当前无法发售，请重新打开项目列表查看状态。", "This project is unavailable for launch. Reopen the project list to check its status."),
         ("release.not_edition", "这项后续内容随开发完成交付。", "This add-on is delivered when development finishes."),
         ("release.review", "请先选择试玩反馈的处理方式。", "Choose how to handle the playtest feedback first."),
+        ("release.extension_hold", "发行审核暂停。请到项目里的扩展设置处理审核要求。", "Store review is on hold. Check the expansion section of this project for the required action."),
         ("release.busy", "正在结算本次发售。", "This launch is already being processed."),
         ("release.mod_cancelled", "已启用的 Mod 取消了本次发售。", "An enabled Mod cancelled this launch."),
         ("release.hardware", "主机上市", "Launch console hardware"),

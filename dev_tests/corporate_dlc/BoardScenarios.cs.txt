@@ -1,0 +1,185 @@
+using Godot;
+using System.Linq;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+
+public partial class CorporateDlcSmoke
+{
+    private async Task CheckBoardScenarios(GameManager game, Node dlc, GodotObject model)
+    {
+        const string baseline = "user://corporate-board-baseline.json";
+        const string checkpoint = "user://corporate-board-checkpoint.json";
+        int originalLanguage = Loc.CurrentLang;
+        Check(game.ApplySaveSlot(baseline, true), "Board fixture could not save its baseline");
+
+        Map Agenda(int id) => model.Call("find_resolution", id).AsGodotDictionary();
+        Map LastDecision() => model.Get("state").AsGodotDictionary()["board_history"].AsGodotArray()[0].AsGodotDictionary();
+        string Act(string method, params Variant[] arguments) => model.Call(method, arguments).AsString();
+        void NextMonth()
+        {
+            game.GameMonth++;
+            dlc.Call("close_month", game.GameMonth);
+        }
+        async Task RoundTrip()
+        {
+            Check(game.ApplySaveSlot(checkpoint, true) && game.ApplySaveSlot(checkpoint, false), "Board checkpoint failed");
+            await Frames(6);
+        }
+
+        try
+        {
+            Loc.SetLang(1);
+            // These blobs predate deferred votes, installments and the board history outcome field.
+            model.Call("restore", """{"schema":1,"studios":[]}""");
+            Check(!model.Get("state").AsGodotDictionary()["board_enabled"].AsBool() && Agenda(1).Count == 0,
+                "A pre-board save acquired a pending vote or enabled board approval");
+            model.Call("restore", """
+                {"schema":1,"board_enabled":true,"next_resolution":3,
+                 "resolutions":[{"id":2,"action":"incorporate","target":"Legacy vote","destination":"","amount":120000,"submitted":0}],
+                 "board_history":[{"id":1,"action":"incorporate","target":"Legacy vote","destination":"","amount":120000,"approved":false,"decided":0}]}
+                """);
+            game.ResMgr.SetCashDuringPlay(170000);
+            dlc.Call("open_desk");
+            Click(game, "Board (1)");
+            Check(FindLabel(game, "Rejected") != null, "A legacy board decision did not render");
+            Click(game, "Approve and execute");
+            Check(game.ResMgr.Money == 50000 && Act("decide_resolution", 2, true) == "invalid",
+                "A legacy vote did not execute exactly once");
+            model.Call("reset");
+            Check(model.Call("configure_board", true, 120000).AsBool(), "Could not enable the board");
+            game.ResMgr.SetCashDuringPlay(170000);
+            dlc.Call("open_desk");
+            Click(game, "Subsidiaries");
+            var capital = game.FindChildren("*", "SpinBox", true, false).OfType<SpinBox>()
+                .Single(box => box.IsVisibleInTree() && box.MinValue == 120000);
+            capital.Value = 120000;
+            Check(FindLabel(game, "Setup fee ¥45,000 leaves ¥75,000") != null &&
+                  FindLabel(game, "Funding gap ¥73,500") != null, "Changing the amount did not update the incorporation forecast");
+            var data = model.Call("incorporation_preview", 120000).AsGodotDictionary();
+            var bridge = game.GetNode<Node>("ModBridge");
+            Check(data["after"].AsInt64() == 50000 && data["payroll"].AsInt64() == bridge.Call("corporate_hq_payroll").AsInt64() &&
+                  data["payroll"].AsInt64() > 0 && game.ResMgr.Money == 170000 && Studio(model, "1").Count == 0,
+                "The preview misquoted HQ payroll, moved cash, or created a studio");
+            long salary = data["payroll"].AsInt64();
+            Check(FindLabel(game, $"After full funding · HQ available cash ¥50,000 · covers {50000 / salary} full months") != null,
+                "The HQ payroll runway was not based on post-funding available cash");
+            Check(model.Call("board_first_installment", "incorporate", 120000).AsInt32() == 0 &&
+                  model.Call("board_first_installment", "incorporate", 120001).AsInt32() == 120000,
+                "An installment bypassed the statutory initial capital");
+            capital.Value = 280001;
+            var name = game.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>()
+                .Single(field => field.IsVisibleInTree() && field.PlaceholderText == "Company name");
+            name.Text = "Board Test A";
+            Click(game, "Incorporate");
+            Click(game, "Board (1)");
+            Check(FindButton(game, "Approve and execute").Disabled && !FindButton(game, "Approve and pay first installment").Disabled,
+                "Full and staged approval used the same liquidity test");
+            Click(game, "Defer one month");
+            Check(!dlc.Call("_board_notice_active").AsBool() && Act("decide_resolution", 1, true) == "too_early" &&
+                  Act("stage_resolution", 1) == "too_early" && Act("defer_resolution", 1) == "already_deferred",
+                "A deferred vote remained actionable");
+            await RoundTrip();
+            Check(Act("stage_resolution", 1) == "too_early" && game.ResMgr.Money == 170000, "Reload bypassed the deferral");
+            NextMonth();
+            Check(dlc.Call("_board_notice_active").AsBool(), "Deferred vote did not return to the agenda");
+            dlc.Call("open_desk");
+            Click(game, "Board (1)");
+            Click(game, "Approve and pay first installment");
+            Check(game.ResMgr.Money == 30000 && Studio(model, "1")["cash"].AsInt32() == 95000 &&
+                  Agenda(1)["paid"].AsInt32() == 140000 && !dlc.Call("_board_notice_active").AsBool(),
+                "Incorporation did not debit only the first installment and one setup fee");
+            await RoundTrip();
+            Check(Act("stage_resolution", 1) == "invalid" && Act("decide_resolution", 1, true) == "invalid" &&
+                  Act("review_installment", 1, true) == "too_early" && Act("review_installment", 1, false) == "too_early",
+                "A saved first payment could be replayed or its deadline bypassed");
+            NextMonth();
+            Check(Act("review_installment", 1, true) == "hq_cash" && Agenda(1)["paid"].AsInt32() == 140000,
+                "Balance review ignored a shortfall or consumed the review on failure");
+            int studioCash = Studio(model, "1")["cash"].AsInt32();
+            game.ResMgr.SetCashDuringPlay(900000);
+            dlc.Call("open_desk");
+            Click(game, "Board (1)");
+            Click(game, "Review and pay balance");
+            Check(game.ResMgr.Money == 759999 && Studio(model, "1")["cash"].AsInt32() == studioCash + 140001 &&
+                  Studio(model, "1")["capital"].AsInt32() == 280001 && LastDecision()["paid"].AsInt32() == 280001,
+                "The odd balance was misapplied or charged another incorporation fee");
+            await RoundTrip();
+            Check(Act("review_installment", 1, true) == "invalid" && game.ResMgr.Money == 759999,
+                "Reload allowed a completed installment to post twice");
+
+            Check(Act("request_resolution", "capital", "1", 160000) == "pending" && Act("stage_resolution", 2) == "done",
+                "Could not stage a capital contribution");
+            float afterFirst = game.ResMgr.Money;
+            NextMonth();
+            Check(Act("review_installment", 2, false) == "done" && game.ResMgr.Money == afterFirst &&
+                  LastDecision()["paid"].AsInt32() == 80000 && LastDecision()["outcome"].AsString() == "cancelled",
+                "Cancelling the balance reversed the first payment or sent the second");
+
+            var holding = new AIStudio { Name = "Board Test Holding", SharesOutstanding = 100, Money = 320000 };
+            holding.Shareholders[StudioShares.Player] = 51;
+            holding.Shareholders[StudioShares.Public] = 49;
+            Services.CompetitorAI.Studios.Add(holding);
+            Check(Act("request_resolution", "holding", holding.Name, 120000) == "pending" && Act("stage_resolution", 3) == "done" &&
+                  holding.Money == 380000, "First holding installment did not reach the controlled company");
+            holding.Shareholders[StudioShares.Player] = 50;
+            holding.Shareholders[StudioShares.Public] = 50;
+            float hqCash = game.ResMgr.Money;
+            NextMonth();
+            Check(Act("review_installment", 3, true) == "control" && holding.Money == 380000 && game.ResMgr.Money == hqCash,
+                "A holding without majority control received the balance");
+            NextMonth();
+            dlc.Call("close_month", game.GameMonth);
+            Check(Agenda(3).Count == 0 && LastDecision()["outcome"].AsString() == "expired" && LastDecision()["paid"].AsInt32() == 60000,
+                "Month close did not expire the unpaid balance");
+            await RoundTrip();
+            Check(Act("review_installment", 3, true) == "invalid" && game.ResMgr.Money == hqCash &&
+                  model.Get("state").AsGodotDictionary()["board_history"].AsGodotArray().Count == 3,
+                "Repeated close or reload duplicated a decision or a payment");
+
+            // A valid cash quote can still fail the host's exact-transfer test at large float balances.
+            game.ResMgr.SetCashDuringPlay(33554432);
+            Check(Act("request_resolution", "capital", "1", 120003) == "pending" && Act("stage_resolution", 4) == "transfer" &&
+                  !Agenda(4).ContainsKey("paid") && Act("decide_resolution", 4, true) == "transfer" && Agenda(4).Count > 0 &&
+                  LastDecision()["id"].AsInt32() == 3, "A failed transfer consumed the proposal or left a phantom payment");
+            game.ResMgr.SetCashDuringPlay(2000000);
+            Check(Act("decide_resolution", 4, false) == "done" && model.Call("configure_board", false, 120000).AsBool(),
+                "Could not clear the failed proposal");
+            Check(Act("request_resolution", "incorporate", "Board Test B", 500000) == "done", "Could not create the calendar peer");
+            var managers = Services.EmployeeManager.Employees.Take(2).ToArray();
+            Check(managers.Length == 2, "The board calendar fixture requires two managers");
+            foreach (var (id, lead) in new[] { ("1", managers[0].Id), ("2", managers[1].Id) })
+            {
+                Check(model.Call("configure_studio", id, lead, 0, 3, "indie", 1, true).AsBool() &&
+                      model.Call("start_project", Studio(model, id)).AsBool(), "Could not start a release-calendar project");
+            }
+            int releaseMonth = game.GameMonth + Studio(model, "1")["project"].AsGodotDictionary()["remaining"].AsInt32();
+            var hqProject = new GameProject { Name = "Board HQ Release", Phase = DevPhase.Developing, EstimatedMonths = releaseMonth - game.GameMonth };
+            Services.GameDevManager.Projects.Add(hqProject);
+            var conflicts = model.Call("board_release_conflicts").AsGodotDictionary();
+            Check(conflicts.Values.Any(slot => slot.AsGodotArray().Select(item => item.AsGodotDictionary()["studio_id"].AsString())
+                .Intersect(new[] { "1", "2" }).Count() == 2), "Two actual subsidiary projects did not flag their shared earliest launch month");
+            Check(conflicts[releaseMonth].AsGodotArray().Any(item => item.AsGodotDictionary()["title"].AsString() == hqProject.Name),
+                "The HQ release was missing from the subsidiary conflict");
+            Loc.SetLang(0);
+            dlc.Call("open_desk");
+            Click(game, "董事会");
+            Check(FindLabel(game, "发行档期冲突") != null && FindLabel(game, "预计最早") != null, "Chinese conflict summary missing");
+            int serial = Studio(model, "1")["project"].AsGodotDictionary()["serial"].AsInt32();
+            Click(game, "将 Board Test A 顺延一个月");
+            Check(Studio(model, "1")["project"].AsGodotDictionary()["ship_after"].AsInt32() == releaseMonth + 1 &&
+                  !model.Call("defer_board_release", "1", serial, releaseMonth).AsBool(), "Moving a conflicting release failed or a stale click moved it twice");
+            await RoundTrip();
+            Check(Studio(model, "1")["project"].AsGodotDictionary()["ship_after"].AsInt32() == releaseMonth + 1, "Reload lost the release decision");
+            dlc.Call("open_desk");
+            Click(game, "子公司");
+            Check(FindLabel(game, "出资前") != null && FindLabel(game, "启动资金缺口") != null, "Chinese incorporation preview missing");
+            GD.Print("BOARD SCENARIOS PASS");
+        }
+        finally
+        {
+            Loc.SetLang(originalLanguage);
+            Check(game.ApplySaveSlot(baseline, false), "Board fixture could not restore the baseline");
+            await Frames(6);
+        }
+    }
+}

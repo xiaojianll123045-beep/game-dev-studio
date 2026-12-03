@@ -1,0 +1,299 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+
+public partial class FranchiseSmoke : Node
+{
+    private GameManager _game;
+    private GodotObject _model;
+    private ModBridge _bridge;
+    private const string Independent = "ending_franchise_independent";
+    private const string Media = "ending_franchise_media";
+    private const string Return = "ending_franchise_return";
+
+    private static void Check(bool condition, string reason)
+    {
+        if (!condition) throw new InvalidOperationException(reason);
+    }
+
+    private static void Invoke(Node node, string method) => node.GetType()
+        .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(node, null);
+
+    private async Task Frames(int count = 8)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static void Click(Node root, string text)
+    {
+        var button = root.FindChildren("*", "Button", true, false).OfType<Button>()
+            .FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && b.Text == text);
+        Check(button != null, "Button unavailable: " + text);
+        button.EmitSignal(Button.SignalName.Pressed);
+    }
+
+    private void BindGame()
+    {
+        _game = (GameManager)GetTree().CurrentScene;
+        Check(_game.FranchiseAvailable && DlcManager.IsDlcRunning(GameManager.FranchiseSlot), "Franchise did not mount.");
+        _game.Paused = true;
+        _bridge = _game.GetNode<ModBridge>("ModBridge");
+        _model = _game.GetNode<Node>("DLC_franchise_legacy").Get("model").AsGodotObject();
+    }
+
+    private Map State => _model.Get("state").AsGodotDictionary();
+    private Map Series => State["series"].AsGodotArray()[0].AsGodotDictionary();
+    private Map Deal(int index) => Series["deals"].AsGodotArray()[index].AsGodotDictionary();
+    private string SeriesId => Series["id"].AsString();
+    private AchievementManager Achievements => _game.GetNode<AchievementManager>("AchievementManager");
+    private bool EndingReady(string id) => _game.Endings.Ready(VictoryManager.Endings.Single(ending => ending.Id == id));
+    private string Change(string method, params Variant[] args) => _model.Call(method, args).AsString();
+
+    private void Apply(string method, params Variant[] args)
+    {
+        string result = Change(method, args);
+        Check(result == "", method + " failed: " + result);
+    }
+
+    private void Decide(int deal, string choice) => Apply("decision", SeriesId, Deal(deal)["id"], choice);
+    private void CloseUntil(int month)
+    {
+        while (_game.GameMonth < month)
+        {
+            _game.GameMonth++;
+            Invoke(_game, "SettleFranchiseMonth");
+            Check(State["last"].AsInt32() == _game.GameMonth, "Month close did not commit.");
+        }
+    }
+
+    private GameProject Project(string title, bool published, int units = 0)
+    {
+        var project = new GameProject { Name = title, IsReleased = published, PublishedReviewScore = 88,
+            OriginalReleaseMonth = published ? _game.GameMonth : 0, DevelopmentCost = 20000, Revenue = units * 16, Sales = units };
+        var dev = _game.GetNode<GameDevManager>("GameDevManager");
+        (published ? dev.CompletedProjects : dev.Projects).Add(project);
+        return project;
+    }
+
+    private void Launch(GameProject project, int units)
+    {
+        var dev = _game.GetNode<GameDevManager>("GameDevManager");
+        project.OriginalReleaseMonth = _game.GameMonth + 1;
+        project.IsReleased = true;
+        project.Sales = units;
+        project.Revenue += units * 16;
+        dev.Projects.Remove(project);
+        dev.CompletedProjects.Add(project);
+        CloseUntil(project.OriginalReleaseMonth);
+    }
+
+    private async Task CheckDesk(int lang, bool register)
+    {
+        Loc.SetLang(lang);
+        var entry = _game.GetNode<Node>("DLC_franchise_legacy");
+        Invoke(_game, "ShowProjectPanel");
+        await Frames();
+        var tabs = _game.FindChildren("ProjectWorkspaceTabs", "TabContainer", true, false).OfType<TabContainer>().Single();
+        Check(tabs.CurrentTab == 0 && tabs.GetTabTitle(0) == Loc.Tr("franchise.project_tab") &&
+            tabs.GetTabTitle(1) == Loc.Tr("franchise.title"), "Project window did not expose both localized tabs.");
+        tabs.CurrentTab = 1;
+        await Frames();
+        var desk = entry.Get("desk").AsGodotObject();
+        var root = desk.Get("root").As<VBoxContainer>();
+        Check(root.GetParent() == tabs && root.IsVisibleInTree(), "Franchise content was not mounted in the project window.");
+        int franchiseControls = root.GetChildCount();
+        Invoke(_game, "ShowMorePanel");
+        var shortcut = _game.FindChildren("*", "Button", true, false).OfType<Button>().Single(button =>
+            button.IsVisibleInTree() && button.Text == Loc.Tr("franchise.title"));
+        tabs.CurrentTab = 0;
+        shortcut.EmitSignal(Button.SignalName.Pressed);
+        await Frames();
+        Check(tabs.CurrentTab == 1 && root.GetParent() == tabs && root.GetChildCount() == franchiseControls,
+            "The More shortcut did not reuse the project window.");
+        tabs.CurrentTab = 0;
+        Check(!root.IsVisibleInTree() && tabs.GetChild<ScrollContainer>(0).IsVisibleInTree(), "The project list did not return.");
+        tabs.CurrentTab = 1;
+        Check(root.GetChildCount() == franchiseControls, "Reopening the franchise tab duplicated its controls.");
+        Check(root.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Any(node => node.Texture != null), "Studio art missing.");
+        if (register)
+        {
+            Click(root, desk.Call("t", "start.create", new Godot.Collections.Array()).AsString());
+            await Frames();
+            Check(State["series"].AsGodotArray().Count == 1, "Register button did not create the series.");
+            Check(Series["name"].AsString() == "Porcelain · Signal", "Default series name lost part of the original title");
+            var archived = Series["works"].AsGodotArray()[0].AsGodotDictionary().Duplicate();
+            archived["title"] = "Old catalogue label";
+            Check(desk.Call("_work_title", archived).AsString() == "Porcelain · Signal", "Existing series did not use the live catalogue title");
+            archived["id"] = "missing";
+            Check(desk.Call("_work_title", archived).AsString() == "Old catalogue label", "An archived title without a live project should stay visible");
+        }
+        var panel = (Node)root;
+        while (panel is not DragPanel) panel = panel.GetParent();
+        foreach (var width in new[] { 1040, 435 })
+        {
+            ((DragPanel)panel).Size = new Vector2(width, 620);
+            await Frames();
+            foreach (var page in new[] { "wall", "plan", "rights", "production", "calendar", "ledger", "guide" })
+            {
+                desk.Call("change_page", page);
+                await Frames(4);
+                var scroll = desk.Get("scroll").As<ScrollContainer>();
+                var body = desk.Get("body").As<VBoxContainer>();
+                Check(scroll.IsVisibleInTree() && scroll.Size.Y >= 100 && body.Size.X <= scroll.Size.X + 1,
+                    $"Page {lang}/{page} is clipped at {width}: scroll {scroll.Size} body {body.Size}.");
+                Check(!body.FindChildren("*", "Label", true, false).OfType<Label>().Any(label =>
+                    label.Text.StartsWith("page.") || label.Text.StartsWith("error.") || label.Text.StartsWith("guide.text")), "Raw localization key.");
+            }
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--dlc-preview"))
+        {
+            ((DragPanel)panel).Size = new Vector2(1040, 620);
+            desk.Call("change_page", "production");
+            await Frames();
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Check(GetViewport().GetTexture().GetImage().SavePng(ProjectSettings.GlobalizePath($"res://franchise-{lang}.png")) == Error.Ok, "Could not capture preview.");
+        }
+        panel.QueueFree();
+        await Frames();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("foundry-test-"), "Use the isolated runner.");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            await Frames();
+            Check(DlcManager.Loaded.Single(d => d.Id == GameManager.FranchiseSlot).LoadedScript != null, "Entry could not load.");
+            DlcManager.EnableDlc(GameManager.FranchiseSlot);
+            Click(GetTree().CurrentScene, Loc.Tr("menu.new_game"));
+            await Frames(18);
+            BindGame();
+            Click(_game, "▶ " + Loc.Tr("founder.start"));
+            await Frames();
+            var tutorial = _game.FindChildren("*", "Button", true, false).OfType<Button>()
+                .FirstOrDefault(b => b.IsVisibleInTree() && b.Text == Loc.Tr("tut.skip"));
+            tutorial?.EmitSignal(Button.SignalName.Pressed);
+            _game.ResMgr.SetCashDuringPlay(20_000_000);
+            foreach (int lang in new[] { 0, 1 })
+            {
+                string placeholder = Loc.FormatForLanguage(lang, "devpop.proj_name", Loc.TrForLanguage(lang, "genre.RPG"), "4176");
+                var legacy = Project(placeholder, true);
+                legacy.Genre = GameGenre.RPG;
+                legacy.Theme = GameTheme.Modern;
+                string Displayed() => _game.FranchiseCatalog().Single(row => row["id"].AsString() == "hq/" + legacy.PlatformCatalogId)["title"].AsString();
+                string shown = Displayed();
+                Check(shown != placeholder && shown == GameTitles.DisplayName(legacy) && shown == Displayed() && legacy.Name == placeholder, "Legacy catalogue title and project card share a stable display name");
+                legacy.BeginReleaseTracking();
+                Check(Displayed() == placeholder, "A custom title using the old format is preserved");
+                _game.GetNode<GameDevManager>("GameDevManager").CompletedProjects.Remove(legacy);
+            }
+            var original = Project("Porcelain · Signal", true, 450_000);
+            await CheckDesk(1, true);
+            Check(Series["game_net"].AsInt64() == 0, "Historical game revenue was booked as a new receipt.");
+            var early = Project("Porcelain Signal II", false);
+            string earlyId = "hq/" + early.PlatformCatalogId;
+            float beforeTest = _game.ResMgr.Money;
+            Apply("link", SeriesId, earlyId, "sequel", "newcomers", _game.GameMonth + 1, true);
+            Check(_game.ResMgr.Money == beforeTest - 4500 && _game.FranchiseMarketDemand(early, null, 0, _game.GameMonth + 1) > 1,
+                "Audience testing did not charge cash or affect launch demand.");
+            Launch(early, 100_000);
+            Check(Series["game_net"].AsInt64() == 1_600_000, "Incremental base-game receipts were not attributed once.");
+            Apply("sign", SeriesId, "books", "license", "domestic", "boutique", "story", 36, 24, true, true);
+            Check(Change("sign", SeriesId, "books", "license", "worldwide", "boutique", "story", 36, 12, true, false) == "rights", "Overlapping rights were accepted.");
+            Apply("sign", SeriesId, "animation", "joint", "worldwide", "established", "characters", 36, 24, true, true);
+            Apply("sign", SeriesId, "tabletop", "license", "worldwide", "boutique", "mechanics", 36, 5, false, true);
+            Apply("order_goods", SeriesId, "artbook", 100, 69, true, true);
+            Check(Change("sign", SeriesId, "merch", "sale", "worldwide", "boutique", "story", 36, 12, true, true) == "stock", "An active merchandise batch did not protect rights.");
+            CloseUntil(Deal(0)["due"].AsInt32() - 2);
+            var entry = _game.GetNode<Node>("DLC_franchise_legacy");
+            Check(entry.Call("pending_decision", SeriesId, Deal(0)["id"], false).AsBool(), "Sample decision did not reach the event handler.");
+            Invoke(_game, "ShowProjectPanel");
+            await Frames();
+            var tabs = _game.FindChildren("ProjectWorkspaceTabs", "TabContainer", true, false).OfType<TabContainer>().Single();
+            entry.Call("open_production", SeriesId);
+            await Frames();
+            var queueDesk = entry.Get("desk").AsGodotObject();
+            Check(tabs.CurrentTab == 1 && queueDesk.Get("root").As<VBoxContainer>().GetParent() == tabs,
+                "The production decision did not reuse the project window.");
+            Check(queueDesk.Get("selected").AsString() == SeriesId && queueDesk.Get("page").AsString() == "production", "Event opened the wrong series or tab.");
+            var queuePanel = (Node)queueDesk.Get("root").As<VBoxContainer>();
+            while (queuePanel is not DragPanel) queuePanel = queuePanel.GetParent();
+            queuePanel.QueueFree();
+            await Frames();
+            Decide(0, "rework");
+            CloseUntil(Deal(0)["due"].AsInt32() - 2);
+            Decide(0, "approve");
+            CloseUntil(Deal(1)["due"].AsInt32() - 2);
+            Decide(1, "approve");
+            CloseUntil(Deal(1)["due"].AsInt32() + 2);
+            Check(Series["media_finished"].AsGodotDictionary().Count == 3 && !EndingReady(Media), "Media ending ignored the release order.");
+            Check(Deal(2)["cash_in"].AsInt64() == Deal(2)["advance"].AsInt64(), "A recoupable guarantee paid twice.");
+            Check(Deal(3)["cash_in"].AsInt64() > 0, "Merchandise produced no sale receipts.");
+            string slot = _bridge.gameplay_slot_get(GameManager.FranchiseSlot);
+            float prior = _game.ResMgr.Money;
+            Invoke(_game, "SettleFranchiseMonth");
+            Check(_game.ResMgr.Money == prior && _bridge.gameplay_slot_get(GameManager.FranchiseSlot) == slot, "Duplicate month close booked another transaction.");
+            var later = Project("Porcelain Signal III", false);
+            Apply("link", SeriesId, "hq/" + later.PlatformCatalogId, "sequel", "newcomers", _game.GameMonth + 1, false);
+            Launch(later, 100_000);
+            Check(EndingReady(Media) && !Achievements.Unlocked.Contains(Media), "Media ending should unlock the film before the achievement.");
+            await CheckDesk(0, false);
+
+            Apply("sign", SeriesId, "merch", "sale", "domestic", "boutique", "story", 36, 12, true, true);
+            Check(Change("order_goods", SeriesId, "artbook", 100, 69, true, true) == "rights" &&
+                Change("decision", SeriesId, Deal(3)["id"], "restock") == "rights", "Sale did not block new merchandise production.");
+            Apply("sign", SeriesId, "games", "sale", "worldwide", "boutique", "story", 36, 12, true, true);
+            Check(Change("decision", SeriesId, Deal(5)["id"], "buyback") == "terms", "Core rights were repurchased before the minimum hold.");
+            int sold = _game.GameMonth;
+            CloseUntil(sold + 12);
+            Decide(5, "buyback");
+            CloseUntil(later.OriginalReleaseMonth + 35);
+            var reboot = Project("Porcelain Signal Returns", false);
+            Apply("link", SeriesId, "hq/" + reboot.PlatformCatalogId, "reboot", "mechanics", _game.GameMonth + 1, false);
+            Launch(reboot, 120_000);
+            Check(EndingReady(Return) && !EndingReady(Independent), "Buyback recovery or continuous ownership is incorrect.");
+            int eligible = sold + 12 + 120;
+            int finalMonth = (eligible + 11) / 12 * 12;
+            CloseUntil(finalMonth - 36);
+            for (int i = 0; i < 3; i++)
+            {
+                reboot.Revenue += 100_000;
+                CloseUntil(finalMonth - 25 + i * 12);
+            }
+            CloseUntil(finalMonth);
+            Check(EndingReady(Independent), "The independent ending did not recognize ten years of rights and three profitable years.");
+
+            var save = typeof(GameManager).GetMethod("SaveGame", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(string) }, null);
+            Check((bool)save.Invoke(_game, new object[] { GlobalSettings.GetAutoSavePath() }), "Could not save the franchise fixture.");
+            string finalSlot = _bridge.gameplay_slot_get(GameManager.FranchiseSlot);
+            Invoke(_game, "BackToMainMenu");
+            await Frames(12);
+            Click(GetTree().CurrentScene, Loc.Tr("menu.continue"));
+            await Frames(18);
+            BindGame();
+            Check(_bridge.gameplay_slot_get(GameManager.FranchiseSlot) == finalSlot && Series["works"].AsGodotArray().Count == 4, "Series did not survive Continue.");
+            foreach (string id in new[] { Independent, Media, Return })
+            {
+                Check(EndingReady(id) && !Achievements.Unlocked.Contains(id), "Restoring the album changed viewing requirements.");
+                Check(_game.Endings.View(VictoryManager.Endings.Single(ending => ending.Id == id)), "Could not open the ending film: " + id);
+                await Frames();
+                var screening = GetTree().GetFirstNodeInGroup(EndingScreening.Group);
+                Check(screening != null && Achievements.Unlocked.Contains(id), "Playback did not unlock the achievement: " + id);
+                screening.FindChildren("Skip", "Button", true, false).OfType<Button>().Single().EmitSignal(Button.SignalName.Pressed);
+                await Frames();
+            }
+            GD.Print("FRANCHISE LEGACY PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PrintErr(error.ToString());
+            GetTree().Quit(1);
+        }
+    }
+}

@@ -4,9 +4,21 @@ using Godot;
 
 public partial class GameManager
 {
-    private const int BusinessDaysPerMonth = 30;
+    private StudioCalendar _calendar;
+    internal int SettledBusinessDays => _settledBusinessDays;
+    internal float ConceptProductionShare(int approvedDay) => !_closingMonth || approvedDay <= 0 ? 1f :
+        Mathf.Clamp((_settledBusinessDays - approvedDay) / (float)WorkMonthDays, 0f, 1f);
+    internal int WorkMonthDays => StudioCalendar.MonthLength(_closingMonth ? Math.Max(0, GameMonth - 1) : GameMonth);
+    internal string StudioDate => FormatStudioDate(GameMonth, StudioCalendar.DayIndex(GameMonth, MonthProgress));
+    internal static string FormatStudioDate(int month, int dayIndex) => Loc.TrF("date.studio_ymd", month / 12 + 1, month % 12 + 1, dayIndex + 1);
     private int _settledBusinessDays;
     internal int BusinessDay => _settledBusinessDays + 1;
+    internal int NextTrainingReturnDay()
+    {
+        int month = _calendar.MonthOf(BusinessDay);
+        int date = BusinessDay - _calendar.Start(month);
+        return _calendar.Start(month + 1) + Math.Min(date, StudioCalendar.MonthLength(month + 1));
+    }
     private Panel _businessPanel;
     private string _businessTitle;
     private ScrollContainer _businessScroll;
@@ -25,7 +37,7 @@ public partial class GameManager
         }
         if (!HasStudioClock || Paused) return;
         MonthProgress = next;
-        AdvanceBusinessThrough(GameMonth * BusinessDaysPerMonth + (int)(MonthProgress * BusinessDaysPerMonth));
+        AdvanceBusinessThrough(_calendar.Start(GameMonth) + StudioCalendar.DayIndex(GameMonth, MonthProgress));
     }
 
     private void AdvanceBusinessThrough(int elapsedDays)
@@ -33,7 +45,10 @@ public partial class GameManager
         if (_settledBusinessDays >= elapsedDays) return;
         while (_settledBusinessDays < elapsedDays)
         {
+            _teamMgr.ScheduleAutoVacations();
             _settledBusinessDays++;
+            foreach (var team in _teamMgr.Teams)
+                if (team.Task == TeamTask.DevelopGame) team.CurrentProject?.RecordLeadDay(team, GameMonth);
             _devMgr.AdvanceStagePlanningDay();
             SoftwareAdvanceDay();
             VoiceAdvanceDay();
@@ -41,6 +56,8 @@ public partial class GameManager
             ExchangeAdvanceDay();
             IssuerAdvanceDay();
             LotteryAdvanceDay();
+            _teamMgr.FinishTeamVacationDay();
+            if (!_closingMonth || _settledBusinessDays < elapsedDays) _empMgr.ReturnTrainees(BusinessDay);
         }
         if (GodotObject.IsInstanceValid(_businessPanel) && !_businessPanel.IsQueuedForDeletion() && IsTopManagementPanel(_businessPanel))
             _businessDaily?.Invoke();
@@ -72,8 +89,11 @@ public partial class GameManager
 
     // Older game saves omit the entire business section.
     private string SaveBusiness() => "{\"version\":1,\"throughDay\":" + _settledBusinessDays +
+        ",\"calendarMonth\":" + _calendar.FirstMonth + ",\"calendarStart\":" + _calendar.ElapsedAtStart +
         ",\"packs\":" + SaveStudioPacks() + ",\"issuer\":" + IssuerSave() + ",\"teams\":" + JsonSerializer.Serialize(_side) + ",\"software\":" + SoftwareSave() + ",\"voice\":" + VoiceSave() +
         ",\"exchange\":" + ExchangeSave() + ",\"lottery\":" + LotterySave() + "}";
+
+    private static StudioCalendar ReadCalendar(JsonElement business) => new(business.GetProperty("calendarMonth").GetInt32(), business.GetProperty("calendarStart").GetInt32());
 
     private static void ValidateBusiness(JsonElement root)
     {
@@ -85,7 +105,13 @@ public partial class GameManager
         if (business.TryGetProperty("packs", out var packs)) ReadStudioPacks(packs);
         int day = business.GetProperty("throughDay").GetInt32() + 1;
         if (business.GetProperty("exchange").GetProperty("state").GetProperty("day").GetInt32() != day) throw new JsonException("Exchange date differs from business calendar");
-        ValidateSoftware(business.GetProperty("software").GetRawText());
+        StudioCalendar? calendar = null;
+        if (business.TryGetProperty("calendarMonth", out _))
+        {
+            calendar = ReadCalendar(business);
+            if (calendar.Value.FirstMonth < 0 || calendar.Value.ElapsedAtStart > day - 1) throw new JsonException("Invalid calendar anchor");
+        }
+        SoftwareState.Parse(business.GetProperty("software").GetRawText(), day, calendar);
         if (LotteryStation.ParseJson(business.GetProperty("lottery").GetRawText(), null, LotteryStartYear, null).Day != day) throw new JsonException("Lottery date differs from business calendar");
         ValidateExchange(business.GetProperty("exchange").GetRawText());
         ReadVoice(business.GetProperty("voice").GetRawText());
@@ -101,8 +127,11 @@ public partial class GameManager
     {
         bool hasSection = root.TryGetProperty("business", out var business);
         string Section(string key) => hasSection && business.TryGetProperty(key, out var item) ? item.GetRawText() : "";
-        _settledBusinessDays = hasSection ? business.GetProperty("throughDay").GetInt32() :
-            GameMonth * BusinessDaysPerMonth + (int)(MonthProgress * BusinessDaysPerMonth);
+        bool legacy = !hasSection || !business.TryGetProperty("calendarMonth", out _);
+        _settledBusinessDays = hasSection ? business.GetProperty("throughDay").GetInt32() : checked(GameMonth * 30 + (int)(MonthProgress * 30));
+        if (legacy) MonthProgress = StudioCalendar.FromLegacyProgress(GameMonth, MonthProgress);
+        int dayIndex = StudioCalendar.DayIndex(GameMonth, MonthProgress);
+        _calendar = legacy ? new(GameMonth, _settledBusinessDays - dayIndex) : ReadCalendar(business);
         _businessDaily = null;
         RestoreStudioPacks(root);
         SoftwareLoad(Section("software"));

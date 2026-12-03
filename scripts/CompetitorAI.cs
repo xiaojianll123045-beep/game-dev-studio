@@ -79,6 +79,29 @@ public partial class CompetitorAI : Node
     // 即将发布的AI游戏（档期）
     public List<(AIStudio studio, AIStudio.AIGameRelease game, int monthsUntil)> UpcomingReleases { get; private set; } = new();
 
+    private sealed record ScheduledRivalGame(string Studio, string Title, GameGenre Genre, GameTheme Theme, float Score, int Sales, int Remaining);
+    internal string SerializePipeline() => JsonSerializer.Serialize(UpcomingReleases.Select(item => new ScheduledRivalGame(
+        item.studio.Name, item.game.Name, item.game.Genre, item.game.Theme, item.game.Score, item.game.Sales, item.monthsUntil)));
+
+    internal void RestorePipeline(JsonElement root, int month)
+    {
+        UpcomingReleases.Clear();
+        if (!root.TryGetProperty("rivalPipeline", out var data) || data.ValueKind != JsonValueKind.Array) return;
+        var owners = Studios.Where(s => s.IsOperating).ToLookup(s => s.Name, StringComparer.Ordinal);
+        foreach (var item in data.EnumerateArray())
+        {
+            ScheduledRivalGame saved;
+            try { saved = item.Deserialize<ScheduledRivalGame>(); }
+            catch (JsonException) { continue; }
+            if (saved == null || string.IsNullOrWhiteSpace(saved.Title) || saved.Remaining is < 1 or > 24 ||
+                !Enum.IsDefined(saved.Genre) || !Enum.IsDefined(saved.Theme) || !float.IsFinite(saved.Score) ||
+                owners[saved.Studio].FirstOrDefault() is not {} studio) continue;
+            var game = new AIStudio.AIGameRelease { Name = saved.Title, Genre = saved.Genre, Theme = saved.Theme,
+                Score = Math.Clamp(saved.Score, 0, 100), Sales = Math.Max(0, saved.Sales), ReleaseMonth = month + saved.Remaining };
+            UpcomingReleases.Add((studio, game, saved.Remaining));
+        }
+    }
+
     // ══════ 新闻播报 ══════
     public struct NewsItem
     {
@@ -309,7 +332,7 @@ public partial class CompetitorAI : Node
             float totalInitialRevenue = 0;
             for (int w = 0; w < works; w++)
             {
-                int releaseMonth = studio.FoundedMonth + rng.RandiRange(1, Mathf.Max(2, monthsAlive - 1));
+                int releaseMonth = studio.FoundedMonth + rng.RandiRange(1, Math.Max(1, monthsAlive - 1));
                 var game = new AIStudio.AIGameRelease
                 {
                     ReleaseMonth = releaseMonth,
@@ -329,23 +352,21 @@ public partial class CompetitorAI : Node
             studio.Releases = studio.Releases.OrderBy(r => r.ReleaseMonth).ToList();
             // 粉丝 ≈ 累计销量 / 50，加一点随机
             studio.Fans = Mathf.Max(50, totalSales / 50 + rng.RandiRange(-500, 2000));
-            // 初始季利润（基于最后3部作品）
-            var last3 = studio.Releases.TakeLast(3).ToList();
-            studio.LastQuarterProfit = last3.Sum(r => r.Sales * 50f * 0.4f) - studio.EmployeeCount * 12000f;
-            studio.LastQuarterRevenue = last3.Sum(r => r.Sales * 50f * 0.4f);
+            studio.LastQuarterRevenue = studio.Releases.Where(r => r.ReleaseMonth > -3).Sum(r => r.Sales * 20f);
             studio.LastQuarterExpense = studio.EmployeeCount * 12000f;
+            studio.LastQuarterProfit = studio.LastQuarterRevenue - studio.LastQuarterExpense;
 
             // ── 资金：历史收入 - 成立至今的运营支出 ──
             float historicalExpenses = monthsAlive * (studio.EmployeeCount * 4000f);
             float baseMoney = Mathf.Max(10000f, totalInitialRevenue - historicalExpenses + rng.RandiRange(-50000, 500000));
             studio.Money = baseMoney;
 
-            // 股价和市值基于声誉和资金
+            // 初始挂牌也按实际股本与经营状况估值。
             if (studio.IsListed)
             {
-                studio.SharePrice = Mathf.Max(10, studio.Reputation * 2f + rng.RandiRange(-30, 60));
                 studio.SharesOutstanding = rng.RandiRange(3000, 25000);
-                studio.Money = Mathf.Max(studio.Money, studio.MarketCap * 0.05f);
+                studio.SharePrice = StudioFairPrice(studio, 0, MarketSentiment);
+                StudioShares.RecordClose(studio.PriceHistory, 0, studio.SharePrice);
             }
             else
             {
@@ -390,11 +411,20 @@ public partial class CompetitorAI : Node
     /// <summary>
     /// 每月推进
     /// </summary>
-    public void MonthlyUpdate()
+    private Godot.Collections.Dictionary RivalHookArgs(AIStudio studio, AIStudio.AIGameRelease game) => new()
+    {
+        ["studio"] = studio.Name ?? "", ["name"] = game.Name ?? "", ["genre"] = game.Genre.ToString(),
+        ["theme"] = game.Theme.ToString(), ["month"] = _gameMonth, ["strategy"] = studio.Strategy.ToString(),
+        ["cash"] = studio.Money, ["score"] = game.Score, ["sales"] = game.Sales
+    };
+
+    public void MonthlyUpdate() => MonthlyUpdate(_gameMonth + 1);
+
+    internal void MonthlyUpdate(int month)
     {
         ModAPI.FireHooks(ModAPI.GameHook.BeforeCompetitorUpdate, new() { ["month"] = _gameMonth });
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeCompetitorUpdate)) return;
-        _gameMonth++;
+        _gameMonth = month;
 
         var rng = new RandomNumberGenerator();
 
@@ -432,6 +462,13 @@ public partial class CompetitorAI : Node
                     info.game.Sales = (int)(info.game.Sales * (100L - CorporateActions.PriceWarCutPercent) / 100);
                     info.studio.PriceWarReleasesLeft--;
                 }
+                if (GameplayInterceptors.Listening("rival.release_demand"))
+                {
+                    int original = info.game.Sales;
+                    info.game.Sales = (int)GameplayInterceptors.Number("rival.release_demand",
+                        RivalHookArgs(info.studio, info.game), () => original, 0, int.MaxValue);
+                }
+                info.game.ReleaseMonth = _gameMonth;
                 info.studio.Releases.Add(info.game);
                 _gm.Endings?.NoteSubsidiaryLaunch(info.studio.Name, info.game.Name);
                 info.studio.Fans += info.game.Sales / 50;
@@ -525,6 +562,11 @@ public partial class CompetitorAI : Node
                 }
 
                 game.Name = GameTitles.Unique(game.Theme, usedTitles);
+                if (GameplayInterceptors.Listening("rival.game_duration"))
+                {
+                    int original = devMonths;
+                    devMonths = (int)GameplayInterceptors.Number("rival.game_duration", RivalHookArgs(studio, game), () => original, 2, 24);
+                }
                 game.ReleaseMonth = _gameMonth + devMonths;
 
                 float baseScore = studio.Reputation * 0.5f + rng.RandiRange(20, 40);
@@ -575,12 +617,13 @@ public partial class CompetitorAI : Node
                     _sentimentBase >= 1.05f ? new Color(0.9f, 0.2f, 0.1f) : new Color(0.3f, 0.4f, 0.9f));
             }
 
+            var dividendReceipts = new Dictionary<AIStudio, double>();
             foreach (var studio in Studios)
             {
                 if (!studio.IsOperating) continue;
 
                 // ── 计算本季度真实财务 ──
-                // 季度营收：最近3个月发售的游戏收入 + License收入
+                // 销售按实际发售月份入账。
                 float qRevenue = 0;
                 var recentReleases = studio.Releases
                     .Where(r => r.ReleaseMonth > _gameMonth - 3 && r.ReleaseMonth <= _gameMonth);
@@ -588,11 +631,11 @@ public partial class CompetitorAI : Node
                     qRevenue += r.Sales * 50f * 0.4f;
                 float qExpense = studio.EmployeeCount * 12000f; // 3个月工资+运维
                 float qProfit = qRevenue - qExpense;
-                // 兜底：哪怕没游戏也有微小收支波动
-                if (qRevenue < 1000) qRevenue = rng.RandiRange(500, 5000);
                 float miscellaneous = qProfit > -qExpense * 0.5f ? rng.RandiRange(-5000, 10000) : 0;
                 qProfit += miscellaneous;
 
+                qRevenue += Mathf.Max(0, miscellaneous);
+                qExpense += Mathf.Max(0, -miscellaneous);
                 studio.LastQuarterRevenue = qRevenue;
                 studio.LastQuarterExpense = qExpense;
                 studio.LastQuarterProfit = qProfit;
@@ -607,10 +650,8 @@ public partial class CompetitorAI : Node
                     && rng.RandiRange(0, 100) < 10)
                 {
                     studio.IsListed = true;
-                    // 发行价基于P/E倍数：利润越高倍数越高
-                    float peRatio = qProfit > 0 ? Mathf.Clamp(8 + qProfit / 200000f, 5, 30) : 10;
-                    studio.SharePrice = Mathf.Max(15f, (qProfit > 0 ? qProfit : 10000f) * peRatio / 10000f + rng.RandiRange(-10, 15));
                     studio.SharesOutstanding = 5000 + rng.RandiRange(5000, 15000);
+                    studio.SharePrice = StudioFairPrice(studio, _gameMonth, MarketSentiment);
                     float founderPct2 = (rng.RandiRange(10, 60)) / 100f;
                     int fShares2 = Mathf.Max(1, (int)(studio.SharesOutstanding * founderPct2));
                     int pShares = studio.SharesOutstanding - fShares2;
@@ -620,66 +661,32 @@ public partial class CompetitorAI : Node
                     studio.ExpectedProfit = qProfit;
                     studio.DividendRate = rng.RandiRange(0, 25) / 100f;
                     studio.PriceHistory.Clear();
-                    studio.PriceHistory.Add((_gameMonth, studio.SharePrice));
                     PushNews("📈", Loc.TrF("news.ipo_title", studio.Name),
-                        Loc.TrF("news.ipo_detail_fmt", studio.SharePrice, studio.MarketCap/1000000f, peRatio),
+                        Loc.TrF("comp.ipo_valuation", studio.SharePrice, studio.SharesOutstanding, studio.MarketCap),
                         new Color(0.3f, 0.85f, 0.5f));
                     continue; // 刚上市不参与波动
                 }
 
                 if (!studio.IsListed || studio.SharesOutstanding <= 0) continue;
 
-                // ── PE 定价模型 ──
-                // EPS = 每股收益 = 季度利润 / 总股本
-                float eps = studio.SharesOutstanding > 0 ? qProfit / (float)studio.SharesOutstanding : 0;
-                // 行业 PE（基于声誉和市场规模）
-                float industryPE = Mathf.Clamp(8 + studio.Reputation * 0.15f + studio.MarketCap / 5000000f, 5, 40);
-                // 增长溢价（利润增长时 PE 更高）
-                float growthPremium = studio.ExpectedProfit > 1000 && studio.ExpectedProfit < qProfit ? 1.2f : 1f;
-                // 市场情绪溢价
-                float sentimentPremium = 0.5f + MarketSentiment * 0.5f;
-                // 目标价 = EPS × PE × 增长溢价 × 情绪溢价
-                float targetPrice = eps * industryPE * growthPremium * sentimentPremium;
-                targetPrice = Mathf.Max(3f, targetPrice);
-
-                // ── 实际价格向目标价回归（每季度回归30%）──
                 float oldPrice = studio.SharePrice;
-                float priceChange = (targetPrice - oldPrice) * 0.3f;
-
-                // ── 交易量影响（大额交易改变价格）──
-                float volumeImpact = (studio.TradingVolume / (float)studio.SharesOutstanding) * 20f;
-                priceChange += volumeImpact;
-                studio.TradingVolume = 0; // 季度重置
-
-                // 噪音
-                priceChange += rng.RandiRange(-5, 5);
-                studio.SharePrice = Mathf.Max(3f, studio.SharePrice + priceChange);
-                // 更新预期
+                float fair = StudioFairPrice(studio, _gameMonth, MarketSentiment);
+                studio.SharePrice = QuarterlyQuote(oldPrice, fair);
+                studio.TradingVolume = 0;
+                bool beatEstimate = qProfit > studio.ExpectedProfit;
                 studio.ExpectedProfit = studio.ExpectedProfit * 0.6f + qProfit * 0.4f;
-
-                // ── 分红 ──
+                float dividend = 0;
                 if (qProfit > 0 && studio.DividendRate > 0 && rng.RandiRange(0, 100) < 60)
-                {
-                    float divPerShare = Mathf.Min(qProfit * studio.DividendRate, Mathf.Max(0, studio.Money)) / studio.SharesOutstanding;
-                    if (divPerShare > 0.01f)
-                    {
-                        float totalDiv = divPerShare * studio.SharesOutstanding;
-                        studio.Money -= totalDiv;
-                        studio.SharePrice += divPerShare * 3f;
-                    }
-                }
+                    dividend = PayStudioDividend(studio, dividendReceipts);
 
                 // ── 重大波动新闻 ──
-                float pctChange = (studio.SharePrice - oldPrice) / oldPrice * 100;
+                float pctChange = oldPrice > 0 ? (studio.SharePrice - oldPrice) / oldPrice * 100 : 0;
                 if (Mathf.Abs(pctChange) > 15)
                 {
                     string dir = pctChange > 0 ? Loc.Tr("news.price_surge") : Loc.Tr("news.price_plunge");
-                    float surprise = studio.ExpectedProfit > 1000 ? (qProfit - studio.ExpectedProfit) / Mathf.Abs(studio.ExpectedProfit) : 0;
-                    string reason = surprise > 0.3f ? Loc.Tr("news.earnings_beat") : surprise < -0.3f ? Loc.Tr("news.earnings_miss") :
-                                    MarketSentiment > 1.1f ? Loc.Tr("news.bull_drag") : MarketSentiment < 0.9f ? Loc.Tr("news.bear_drag") : "";
                     PushNews(pctChange > 0 ? "🚀" : "💥",
                         Loc.TrF("news.price_dir", dir) + $" {studio.Name} {pctChange:F0}%",
-                        Loc.TrF("news.price_detail", oldPrice, studio.SharePrice, qProfit, reason),
+                        Loc.TrF("comp.quarter_valuation", oldPrice, studio.SharePrice, qProfit, fair, dividend),
                         pctChange > 0 ? new Color(0.3f, 0.9f, 0.3f) : new Color(0.9f, 0.25f, 0.2f));
                 }
                 // 财报新闻（不带股价大波动的）
@@ -687,16 +694,21 @@ public partial class CompetitorAI : Node
                 {
                     string prefix = qProfit > 0 ? "📊" : "📉";
                     PushNews(prefix, $"{studio.Name} {Loc.Tr("news.quarterly")}",
-                        Loc.TrF("news.quarterly_detail", qRevenue, qProfit, qProfit > 0 ? Loc.Tr("news.beat_expect") : ""),
+                        Loc.TrF("news.quarterly_detail", qRevenue, qProfit, beatEstimate ? Loc.Tr("news.beat_expect") : ""),
                         qProfit > 0 ? new Color(0.4f, 0.7f, 0.4f) : new Color(0.5f, 0.4f, 0.3f));
                 }
             }
 
+            // Settle cross-holdings together so issuer iteration order cannot affect a peer’s valuation.
+            foreach (var (owner, amount) in dividendReceipts) owner.Money += (float)amount;
+
             // ── 公司间互相买卖股份 ──
             ReviewCompanyMarket();
             SimulateInterCompanyTrading(rng);
-            CompanyMarketChanged?.Invoke();
         }
+        foreach (var studio in OperatingStudios.Where(s => s.IsListed))
+            StudioShares.RecordClose(studio.PriceHistory, _gameMonth, studio.SharePrice);
+        CompanyMarketChanged?.Invoke();
 
         // ── 挖角系统：AI 挖玩家墙角 ──
         if (rng.RandiRange(0, 100) < 30) // 每月 30% 概率尝试挖角
@@ -730,8 +742,53 @@ public partial class CompetitorAI : Node
         }
     }
 
+    // Cash plus the earnings value of the last twelve months' releases after annual payroll and rent.
+    // The multiple reflects reputation and sentiment. The market quote is never an input to fair value.
+    internal static float StudioFairPrice(AIStudio studio, int month, float sentiment)
+    {
+        double receipts = studio.Releases.Where(r => r.ReleaseMonth > month - 12 && r.ReleaseMonth <= month)
+            .Sum(r => r.Sales * 20d);
+        double earnings = Math.Max(0, receipts - studio.EmployeeCount * 48000d);
+        double multiple = (8 + studio.Reputation * 0.15) * (0.5 + sentiment * 0.5);
+        return (float)Math.Max(3, (studio.Money + earnings * multiple) / studio.SharesOutstanding);
+    }
+
+    internal static float QuarterlyQuote(float previous, float fair)
+    {
+        if (previous <= 0) return fair;
+        // A quarter incorporates up to 30% of the relative valuation gap in either direction.
+        double relativeGap = (fair - (double)previous) / Math.Max(fair, previous);
+        return (float)(previous * (1 + 0.30 * relativeGap));
+    }
+
+    private float PayStudioDividend(AIStudio issuer, Dictionary<AIStudio, double> receipts)
+    {
+        double available = Math.Min(issuer.LastQuarterProfit * (double)issuer.DividendRate, issuer.Money);
+        // The ex-dividend quote and cash distribution must reconcile down to the quote floor.
+        double distributable = Math.Min(available / issuer.SharesOutstanding, issuer.SharePrice - 3d);
+        double perShare = Math.Floor(distributable * 100) / 100;
+        if (perShare <= 0) return 0;
+        issuer.Money -= (float)(perShare * issuer.SharesOutstanding);
+        foreach (var (holder, shares) in issuer.Shareholders)
+        {
+            float amount = (float)(shares * perShare);
+            if (holder == StudioShares.Player) _res.EarnMoney(amount, "corporate_dividend", issuer.Name, "cashbook.tx.share_dividend");
+            else if (Studios.Find(s => s.Name == holder && s.IsOperating) is { } owner)
+                receipts[owner] = receipts.GetValueOrDefault(owner) + amount;
+        }
+        issuer.SharePrice -= (float)perShare;
+        return (float)perShare;
+    }
+
+    private static void ApplyStudioTrade(AIStudio issuer, int signedShares)
+    {
+        double impact = 0.30 * signedShares / issuer.SharesOutstanding;
+        issuer.SharePrice = (float)Math.Max(Math.Min(3, issuer.SharePrice), issuer.SharePrice * (1 + impact));
+        issuer.TradingVolume += Math.Abs(signedShares);
+    }
+
     internal static Employee SelectPoachingTarget(IEnumerable<Employee> employees) => employees
-        .Where(e => e.CanLeaveVoluntarily && e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer)
+        .Where(e => e.CanLeaveVoluntarily && e.Ambition >= 50 && e.Loyalty <= 50 && !e.ConsideringOffer && e.PendingRaise == null)
         .MaxBy(e => e.Ambition - e.Loyalty);
 
     /// <summary>
@@ -779,14 +836,11 @@ public partial class CompetitorAI : Node
                 StudioShares.Transfer(targetStudio, buyer.Name, StudioShares.Public, sellQty);
                 // 大量抛售压股价
                 float totalShares = targetStudio.SharesOutstanding;
-                float impact = (float)sellQty / totalShares * 0.3f;
-                float oldPrice = targetStudio.SharePrice;
-                targetStudio.SharePrice = Mathf.Max(5f, targetStudio.SharePrice * (1f - impact));
-                targetStudio.TradingVolume += sellQty;
+                ApplyStudioTrade(targetStudio, -sellQty);
 
                 if (sellQty > totalShares * 0.03f) // 超过3%发新闻
                     PushNews("📉", $"{buyer.Name} {Loc.Tr("news.reduce_hold")} {targetStudio.Name}",
-                        Loc.TrF("news.sell_news", sellQty, sellPrice, oldPrice, targetStudio.SharePrice),
+                        Loc.TrF("news.sell_news", sellQty, sellPrice, sellPrice, targetStudio.SharePrice),
                         new Color(0.9f, 0.35f, 0.25f));
             }
             else
@@ -800,11 +854,12 @@ public partial class CompetitorAI : Node
                 // 可购股数：公众持有的，不超过自己现金
                 int publicAvail = target.Shareholders.GetValueOrDefault(StudioShares.Public, 0);
                 if (publicAvail <= 0) continue;
-                int maxBuy = Mathf.Min(publicAvail, (int)(cashReserve / target.SharePrice));
+                int maxBuy = (int)Math.Min(publicAvail, cashReserve / (double)target.SharePrice);
                 if (maxBuy < 5) continue;
                 int buyQty = rng.RandiRange(Mathf.Max(1, maxBuy / 4), maxBuy);
 
-                float cost = buyQty * target.SharePrice;
+                float fillPrice = target.SharePrice;
+                float cost = buyQty * fillPrice;
                 if (buyer.Money < cost) continue;
                 buyer.Money -= cost;
                 buyer.Portfolio.TryGetValue(target.Name, out int existing);
@@ -813,14 +868,11 @@ public partial class CompetitorAI : Node
 
                 // 大量买入推升股价
                 float totalSh = target.SharesOutstanding;
-                float impact2 = (float)buyQty / totalSh * 0.3f;
-                float oldPr = target.SharePrice;
-                target.SharePrice = Mathf.Min(5000f, target.SharePrice * (1f + impact2));
-                target.TradingVolume += buyQty;
+                ApplyStudioTrade(target, buyQty);
 
                 if (buyQty > totalSh * 0.02f) // 超过2%发新闻
                     PushNews("📈", Loc.TrF("news.buy_title", buyer.Name, target.Name),
-                        Loc.TrF("news.buy_detail", buyQty, target.SharePrice, (float)(existing + buyQty) / totalSh * 100),
+                        Loc.TrF("comp.block_buy", buyQty, fillPrice, (float)(existing + buyQty) / totalSh * 100, target.SharePrice),
                         new Color(0.3f, 0.7f, 0.3f));
             }
         }
@@ -837,9 +889,9 @@ public partial class CompetitorAI : Node
 
     private static string LvDesc(Employee e) => e.GetHighestLevel() switch
     {
-        >= 5 => Loc.Tr("grade.5"),
-        >= 4 => Loc.Tr("grade.4"),
-        >= 3 => Loc.Tr("grade.3"),
+        >= 10 => Loc.Tr("grade.5"),
+        >= 8 => Loc.Tr("grade.4"),
+        >= 6 => Loc.Tr("grade.3"),
         _ => Loc.Tr("grade.0")
     };
 
@@ -869,7 +921,7 @@ public partial class CompetitorAI : Node
                     studio.TechLevels[kv.Key] = true;
 
             _techMgr.EngineLicenseCount++;
-            Services.AchievementManager?.TrackLicense(_gm.Engines.FirstOrDefault());
+            Services.AchievementManager?.TrackLicense(_gm.Engines.FirstOrDefault(), 1);
 
             _techMgr.CollectAiLicenseFee(_res);
 

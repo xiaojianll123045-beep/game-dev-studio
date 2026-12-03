@@ -9,10 +9,16 @@ function Section($source, $start, $end) {
     if ($b -lt 0) { throw "Missing $end" }
     $source.Substring($a, $b - $a)
 }
-function Method($source, $name) {
+function DeclaredMethods($source) {
     $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText($source)
-    $nodes = @($tree.GetRoot().Members.Members | Where-Object { $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax] -and $_.Identifier.Text -ceq $name })
+    $tree.GetRoot().Members.Members | Where-Object { $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax] }
+}
+function Method($declarations, $name, [switch]$PhaseStub) {
+    $nodes = @($declarations.Where({ $_.Identifier.Text -ceq $name }))
     if ($nodes.Count -ne 1) { throw "Expected one $name, found $($nodes.Count)" }
+    if ($PhaseStub) {
+        return ('private void {0}{1} {{ }}' -f $name, $nodes[0].ParameterList)
+    }
     $nodes[0].ToString()
 }
 $gm = Source GameManager
@@ -25,20 +31,24 @@ $fixture = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot
 $declarations = foreach ($source in @((Source GameData), $dev)) {
     $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText($source)
     $tree.GetRoot().Members | Where-Object { $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.EnumDeclarationSyntax] -and
-        $_.Identifier.Text -in 'PostReleaseType','GameGenre','GameTheme','Platform','PriceModel','AIStrategy' }
+        $_.Identifier.Text -in 'PostReleaseType','GameGenre','GameTheme','Platform','PriceModel','AIStrategy','DevPhase','TeamTask' }
 }
 $fixture = $fixture.Replace('/*CATALOGUE_ENUMS*/', ($declarations -join "`n"))
 $fixture = $fixture.Replace('/*MARKETING_LIFETIME*/', (Section $dev 'public int MarketingExtensionMonths' 'public float TotalLifetimeSales'))
-# Execute the production phase order and settlement methods. Unrelated phases are empty
-# or inject fixed transactions. This includes an empty AutoSave implementation.
-$month = Method $gm CloseStudioMonth
-$phases = [regex]::Matches($month, 'DoMonthPhase\(ModAPI.MonthlyPhase\.(\w+), MonthEndPhase_\1\)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
-$real = 'EngineMaintenance','EngineMonthlyTick','ResourceMonthEnd','ServerMonthlyTick','ProfitLogging'
+# Copy phase signatures as well as their order. Some callbacks capture arguments in a lambda.
+$gmMethods = @(DeclaredMethods $gm)
+$aiMethods = @(DeclaredMethods $ai)
+$month = Method $gmMethods CloseStudioMonth
+$phases = [regex]::Matches($month, 'DoMonthPhase\(ModAPI.MonthlyPhase\.(\w+),') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+$real = 'EngineMaintenance','EngineMonthlyTick','ResourceMonthEnd','ServerMonthlyTick','ProfitLogging','CompetitorTick'
 $methods = foreach ($phase in $phases) {
-    if ($phase -in $real) { Method $gm "MonthEndPhase_$phase" }
-    else { ('private void MonthEndPhase_{0}() {{ Inject?.Invoke("{0}"); }}' -f $phase) }
+    Method $gmMethods "MonthEndPhase_$phase" -PhaseStub:($phase -notin $real)
 }
-$fixture = $fixture.Replace('/*PHASES*/', ($phases -join ',')).Replace('/*GAME*/', (($methods + $month + (Method $gm OnMonthEnd) + (Method $gm TickEnginesMonthly)) -join "`n"))
+$engineMethods = foreach ($name in 'TickEnginesMonthly','GetEngineTeam','IsEngineTeam') { Method $gmMethods $name }
+$fixture = $fixture.Replace('/*PHASES*/', ($phases -join ',')).Replace('/*GAME*/', (($methods + $month + (Method $gmMethods OnMonthEnd) + $engineMethods) -join "`n"))
+$fixture = $fixture.Replace('/*WORKING_THIS_MONTH*/', (Method (DeclaredMethods $dev) WorkingThisMonth))
+$fixture += "`n" + ((Source StudioCalendar) -replace '(?m)^using [^;]+;', '')
+$fixture = $fixture.Replace('/*LEGACY*/', ((Source StudioLegacy) -replace '(?m)^using [^;]+;', ''))
 $solvency = Source StudioSolvency
 $fixture = $fixture.Replace('/*CLOSE_ACCOUNT*/', (Section $solvency 'private const int DefaultLimit' '    private bool CloseSolvency()'))
 $fixture = $fixture.Replace('/*LOAN*/', ((Source LoanSystem) -replace '(?m)^using [^;]+;', ''))
@@ -49,7 +59,12 @@ $fixture = $fixture.Replace('/*TECH*/', (Section $tech 'private GameEngine Prima
 $fixture = $fixture.Replace('/*AI_STUDIO*/', (Section $ai 'public partial class AIStudio' 'public partial class CompetitorAI'))
 $fixture = $fixture.Replace('/*STUDIO_SHARES*/', (Section (Source StudioShares) 'internal static class StudioShares' 'public partial class CompetitorAI'))
 $fixture = $fixture.Replace('/*MARKET_RISK*/', ((Source StudioMarketRisk) -replace '(?m)^using [^;]+;', ''))
-$fixture = $fixture.Replace('/*PURCHASE*/', (Method $ai CheckEnginePurchase))
+$marketMethods = foreach ($name in 'StudioFairPrice','QuarterlyQuote','PayStudioDividend','ApplyStudioTrade','SimulateInterCompanyTrading','CheckEnginePurchase') {
+    Method $aiMethods $name
+}
+$fixture = $fixture.Replace('/*AI_METHODS*/', ($marketMethods -join "`n"))
+$fixture = $fixture.Replace('/*AI_SENTIMENT*/', (Section $ai 'public float MarketSentiment' 'public string MarketPhase'))
+$fixture = $fixture.Replace('/*AI_MARKET_CLOSE*/', (Section $ai '// ── 季度财报 + 股市模拟' '// ── 挖角系统'))
 $fixture = $fixture.Replace('/*AI_MONTH_COST*/', (Section $ai 'float salary = studio.EmployeeCount' '// 资金耗尽'))
 $fixture = $fixture.Replace('/*AI_RELEASE*/', (Section $ai 'float revenue = info.game.Sales' 'info.studio.Reputation ='))
 $fixture = $fixture.Replace('/*AI_QUARTER*/', ((Section $ai 'float qRevenue = 0' 'studio.Money += miscellaneous;') + 'studio.Money += miscellaneous;'))

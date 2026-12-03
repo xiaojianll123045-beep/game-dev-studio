@@ -12,6 +12,9 @@ public partial class MenuManager : Node
 	private ColorRect _scrim;
 	private Panel _activePanel;
 	private AudioStreamPlayer _menuMusic;
+	private AudioStream _unsharedMenuMusic;
+	private AudioStreamMP3 _roomMusicSource;
+	private double _musicSyncProbe;
 	private string _menuTrack = "";
 
 	private float _uiScale = 1.0f;
@@ -20,6 +23,11 @@ public partial class MenuManager : Node
 
 	public override void _Ready()
 	{
+		if (GlobalSettings.MultiplayerCareerSaves)
+		{
+			GlobalSettings.MultiplayerCareerSaves = false;
+			if (StudioMultiplayer.Instance?.InRoom == true) StudioMultiplayer.Instance.Leave();
+		}
 		if (WorkshopUploadWindow.TryLaunch(this)) return;
 		if (!SteamManager.RequireGameLicense(this)) return;
 		AddChild(new UiKeyboard());
@@ -51,6 +59,19 @@ public partial class MenuManager : Node
 		_uiScale = 1.0f; // UI 缩放已隐藏
 		GlobalSettings.ApplyAll(GetWindow());
 		BuildUI();
+		if (StudioMultiplayer.Instance is { } multiplayer)
+		{
+			void PromptInvite()
+			{
+				if (multiplayer.State?.Phase == StudioMatchPhase.Office && IsInsideTree())
+					Callable.From(EnterNetworkOffice).CallDeferred();
+				else if (multiplayer.PendingInvite != 0 && IsInsideTree()) CallDeferred(nameof(ShowMultiplayer));
+			}
+			multiplayer.Changed += PromptInvite;
+			multiplayer.Changed += ApplyMusicVol;
+			TreeExiting += () => { multiplayer.Changed -= PromptInvite; multiplayer.Changed -= ApplyMusicVol; };
+			PromptInvite();
+		}
 		StudioBootIntro.PlayOnce(this);
 		if (_loadFailed)
 		{
@@ -65,6 +86,24 @@ public partial class MenuManager : Node
 		_menuMusic.Finished += ApplyMusicVol;
 		string id = RecordCollection.Selected;
 		if (string.IsNullOrEmpty(id) || !SetMenuTrack(id, false)) SetMenuTrack("", false);
+	}
+
+	private AudioStream _extensionMenuOriginal;
+	internal bool SetExtensionMenuMusic(AudioStream track)
+	{
+		if (_menuMusic == null || !IsInstanceValid(_menuMusic)) return false;
+		if (track != null)
+		{
+			if (_extensionMenuOriginal == null) _extensionMenuOriginal = _menuMusic.Stream;
+			_menuMusic.Stream = track;
+		}
+		else if (_extensionMenuOriginal != null)
+		{
+			_menuMusic.Stream = _extensionMenuOriginal;
+			_extensionMenuOriginal = null;
+		}
+		ApplyMusicVol();
+		return true;
 	}
 
 	private bool SetMenuTrack(string id, bool save)
@@ -85,14 +124,43 @@ public partial class MenuManager : Node
 		if (what == NotificationUnpaused) ApplyMusicVol();
 	}
 
+	public override void _Process(double delta)
+	{
+		if (_roomMusicSource == null) return;
+		_musicSyncProbe += delta;
+		if (_musicSyncProbe < 1) return;
+		_musicSyncProbe = 0;
+		ApplyMusicVol();
+	}
+
 	private void ApplyMusicVol()
 	{
 		if (_menuMusic?.Stream == null) return;
+		var room = StudioMultiplayer.Instance;
+		var shared = room?.RoomMusic();
+		if (shared != null && _menuMusic.Stream != shared)
+		{
+			if (_menuMusic.Stream != _roomMusicSource) _unsharedMenuMusic = _menuMusic.Stream;
+			_menuMusic.Stream = shared;
+		}
+		else if (shared == null && _roomMusicSource != null)
+		{
+			if (_menuMusic.Stream == _roomMusicSource) _menuMusic.Stream = _unsharedMenuMusic;
+			_unsharedMenuMusic = null;
+		}
+		_roomMusicSource = shared;
 		if (GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled && GlobalSettings.MusicVolume > 0)
 		{
 			float mv = GlobalSettings.MusicVolume / 100f * 80f - 80f;
 			_menuMusic.VolumeDb = mv;
-			if (!_menuMusic.Playing) _menuMusic.Play();
+			float length = (float)(shared?.GetLength() ?? 0);
+			float position = length > 0 ? (float)(room.MusicPosition % length) : 0;
+			if (!_menuMusic.Playing) _menuMusic.Play(position);
+			else if (length > 0)
+			{
+				float distance = Mathf.Abs(_menuMusic.GetPlaybackPosition() - position);
+				if (Mathf.Min(distance, Mathf.Abs(length - distance)) > 1.25f) _menuMusic.Seek(position);
+			}
 		}
 		else { _menuMusic.Stop(); }
 	}
@@ -227,7 +295,11 @@ public partial class MenuManager : Node
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum, ShowEndingGallery,
-			OnAbout, () => GetTree().Quit(), () => StudioArcade.ShowPicker(_ui));
+			OnAbout, () => GetTree().Quit(), () => StudioArcade.ShowPicker(_ui), ShowMultiplayer,
+			GameManager.CanRebirthFromEnding ? () =>
+			{
+				if (!GameManager.RebirthFromEnding(GetTree())) GD.PushWarning(Loc.Tr("legacy.rebirth_error"));
+			} : null);
 		RefreshSaveActions();
 		_home.RestoreFocus();
 
@@ -253,8 +325,26 @@ public partial class MenuManager : Node
 			{
 				if (panel is RecordAlbumMenu album) album.Fit(_ui.Size);
 				if (panel is EndingGalleryMenu gallery) gallery.Fit(_ui.Size);
+				if (panel is StudioMultiplayerWindow multiplayer) multiplayer.Fit(_ui.Size);
 				panel.Position = ((_ui.Size - panel.Size) / 2).Round();
 			}
+	}
+
+	private void ShowMultiplayer()
+	{
+		if (StudioMultiplayer.Instance == null || !IsInstanceValid(_ui) || !IsInsideTree()) return;
+		if (_ui.GetNodeOrNull<StudioMultiplayerWindow>("MultiplayerRoom") is { } open && !open.IsQueuedForDeletion())
+		{
+			_ui.MoveChild(open, -1);
+			QueuePanelSync();
+			return;
+		}
+		var panel = new StudioMultiplayerWindow { Name = "MultiplayerRoom", MinimumWindowSize = new(400, 330) };
+		_ui.AddChild(panel);
+		panel.Fit(_ui.Size);
+		panel.Build();
+		CenterPanels();
+		QueuePanelSync();
 	}
 
 	private void ShowRecordAlbum()
@@ -468,6 +558,24 @@ public partial class MenuManager : Node
 		_RebuildThanksPanel(cx, cy);
 	}
 
+	private void EnterNetworkOffice()
+	{
+		var room = StudioMultiplayer.Instance;
+		if (!IsInsideTree() || GlobalSettings.MultiplayerCareerSaves || room?.State?.Phase != StudioMatchPhase.Office) return;
+		GlobalSettings.MultiplayerCareerSaves = true;
+		string save = room.ResumeOffice ? LatestCareerSave() : null;
+		if (save != null) LoadSave(save);
+		else OnNewGame();
+		if (IsInsideTree() && GetTree().CurrentScene == this)
+		{
+			GlobalSettings.MultiplayerCareerSaves = false;
+			room.Leave("connect_failed");
+		}
+	}
+
+	internal static string LatestCareerSave() => Enumerable.Range(0, 6).Select(GlobalSettings.CareerSlotPath)
+		.Where(FileAccess.FileExists).OrderByDescending(FileAccess.GetModifiedTime).FirstOrDefault(path => SaveFileIO.TryGetSummary(path, out _));
+
 	private void OnNewGame() { GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GetTree().ChangeSceneToFile("res://scenes/main.tscn"); }
 
 	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
@@ -663,265 +771,181 @@ public partial class MenuManager : Node
 	private void ShowModList()
 	{
 		ModManager.Init();
-		float pw = 520, ph = 560;
-		var dp = new DragPanel { Position = new((GetViewport().GetVisibleRect().Size.X - pw) / 2, (GetViewport().GetVisibleRect().Size.Y - ph) / 2), Size = new(pw, ph) };
-		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
-		dp.SetMeta("menu_dismissible", true);
-		_ui.AddChild(dp);
+		var viewport = GetViewport().GetVisibleRect().Size;
+		var size = new Vector2(600, 560).Min(viewport - new Vector2(24, 24));
+		var panel = new DragPanel { Name = "ModList", Position = ((viewport - size) / 2).Round(),
+			Size = size, MinimumWindowSize = new(360, 300), DragZoneHeight = 46, ClipContents = true };
+		panel.SetMeta("menu_dismissible", true);
+		_ui.AddChild(panel);
 
-		var title = LUI.Label(Loc.Tr("mod.title"), 16, new Color(0.10f, 0.14f, 0.22f));
-		title.Position = new(20, 10);
-		dp.AddChild(title);
-
-		AddLightSheetTitleButtons(dp, title.Text, dp.QueueFree);
-		title.MouseFilter = Control.MouseFilterEnum.Ignore;
-
-		// 自定义加载顺序开关
-		var orderToggle = new CheckBox { Text = Loc.Tr("mod.custom_order"), ButtonPressed = ModManager.UseCustomLoadOrder, Position = new(20, 36), Size = new(200, 20) };
-		orderToggle.AddThemeFontSizeOverride("font_size", 11);
-		Theme.StyleToggle(orderToggle);
-		dp.AddChild(orderToggle);
-
-		// 重置顺序按钮
-		var resetOrderBtn = new Button { Text = Loc.Tr("mod.reset_order"), Flat = true, Position = new(pw - 120, 34), Size = new(80, 24) };
-		resetOrderBtn.AddThemeFontSizeOverride("font_size", 10);
-		resetOrderBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.5f, 0.7f));
-		resetOrderBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.3f, 0.5f));
-		resetOrderBtn.Visible = ModManager.UseCustomLoadOrder;
-		dp.AddChild(resetOrderBtn);
-
-		// Keep actions reachable even with a long subscription list.
-		var upload = SheetButton(Loc.Tr("upload.title"), true, () => WorkshopUploadWindow.Open(dp));
-		upload.Position = new(20, ph - 50);
-		upload.Size = new(224, 32);
-		dp.AddChild(upload);
-		var botClose = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
-		botClose.Position = new(pw - 120, ph - 50);
-		botClose.Size = new(100, 32);
-		dp.AddChild(botClose);
-
-		var scroll = new ScrollContainer { Position = new(0, 62), Size = new(pw, ph - 118), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-		var content = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		dp.AddChild(scroll);
-		scroll.AddChild(content);
-
-		// 用于存储当前行控件的引用，便于刷新
-		var modRows = new System.Collections.Generic.List<Control>();
-
-		// 构建 Mod 列表的函数
-		Action rebuildModList = null;
-		rebuildModList = () =>
+		var body = WorkspaceUi.SheetBody(panel, Loc.Tr("mod.title"), panel.QueueFree, out var scroll);
+		foreach (string action in new[] { "WindowMinimize", "WindowClose" })
 		{
-			// 清除旧行
-			foreach (var row in modRows)
-				row.QueueFree();
-			modRows.Clear();
+			var button = panel.GetNode<Button>(action);
+			button.AddThemeStyleboxOverride("focus", Theme.Panel(Colors.Transparent, StudioMenuHome.Amber, 4, 1));
+		}
+		scroll.OffsetBottom = -62;
+		scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Reserve;
+		scroll.FollowFocus = true;
 
-			float y = 0;
-			var mods = ModManager.LoadedMods;
-			if (mods.Count == 0)
-			{
-				var empty = LUI.Label(Loc.Tr("mod.no_mods"), 12, new Color(0.4f, 0.45f, 0.55f));
-				empty.Position = new(20, y);
-				empty.Size = new(pw - 40, 30);
-				content.AddChild(empty);
-				modRows.Add(empty);
-			}
-			else
-			{
-				// 如果启用自定义顺序，按优先级排序显示
-				var displayMods = mods.ToList();
-				if (ModManager.UseCustomLoadOrder)
-				{
-					displayMods.Sort((a, b) =>
-					{
-						int orderA = ModManager.GetLoadOrder(a.Id);
-						int orderB = ModManager.GetLoadOrder(b.Id);
-						return orderA.CompareTo(orderB);
-					});
-				}
-
-				for (int idx = 0; idx < displayMods.Count; idx++)
-				{
-					var m = displayMods[idx];
-					float rowH = 36;
-					var typeStr = m.IsLanguage ? Loc.Tr("mod.lang") : m.HasScripts ? Loc.Tr("mod.script") : Loc.Tr("mod.data");
-					bool enabled = ModManager.IsEnabled(m);
-
-					var rowPanel = new Panel { Position = new(0, y), Size = new(pw, 50) };
-					rowPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.98f, 0.98f, 0.99f, 0.5f) });
-					content.AddChild(rowPanel);
-					modRows.Add(rowPanel);
-
-					// 自定义顺序的上下箭头
-					if (ModManager.UseCustomLoadOrder)
-					{
-						var upBtn = new Button { Text = "▲", Position = new(4, 4), Size = new(22, 20), Flat = true };
-						upBtn.AddThemeFontSizeOverride("font_size", 10);
-						upBtn.AddThemeColorOverride("font_color", idx > 0 ? new Color(0.3f, 0.5f, 0.8f) : new Color(0.7f, 0.7f, 0.7f));
-						upBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.4f, 0.7f));
-						upBtn.Disabled = idx == 0;
-						int currentIdx = idx;
-						upBtn.Pressed += () =>
-						{
-							if (currentIdx > 0)
-							{
-								// 交换顺序
-								var modA = displayMods[currentIdx];
-								var modB = displayMods[currentIdx - 1];
-								int orderA = ModManager.GetLoadOrder(modA.Id);
-								int orderB = ModManager.GetLoadOrder(modB.Id);
-								ModManager.SetLoadOrder(modA.Id, orderB);
-								ModManager.SetLoadOrder(modB.Id, orderA);
-								rebuildModList();
-							}
-						};
-						rowPanel.AddChild(upBtn);
-
-						var downBtn = new Button { Text = "▼", Position = new(4, 26), Size = new(22, 20), Flat = true };
-						downBtn.AddThemeFontSizeOverride("font_size", 10);
-						downBtn.AddThemeColorOverride("font_color", idx < displayMods.Count - 1 ? new Color(0.3f, 0.5f, 0.8f) : new Color(0.7f, 0.7f, 0.7f));
-						downBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.4f, 0.7f));
-						downBtn.Disabled = idx == displayMods.Count - 1;
-						downBtn.Pressed += () =>
-						{
-							if (currentIdx < displayMods.Count - 1)
-							{
-								// 交换顺序
-								var modA = displayMods[currentIdx];
-								var modB = displayMods[currentIdx + 1];
-								int orderA = ModManager.GetLoadOrder(modA.Id);
-								int orderB = ModManager.GetLoadOrder(modB.Id);
-								ModManager.SetLoadOrder(modA.Id, orderB);
-								ModManager.SetLoadOrder(modB.Id, orderA);
-								rebuildModList();
-							}
-						};
-						rowPanel.AddChild(downBtn);
-
-						// 显示序号
-						var orderLbl = LUI.Label($"{idx + 1}", 9, new Color(0.5f, 0.55f, 0.65f));
-						orderLbl.Position = new(28, 16);
-						orderLbl.Size = new(20, 18);
-						rowPanel.AddChild(orderLbl);
-					}
-
-					float nameX = ModManager.UseCustomLoadOrder ? 50 : 20;
-					float nameH = rowH;
-					var nameLbl = LUI.Label($"{m.Name} ({typeStr})", 12, enabled ? new Color(0.10f, 0.14f, 0.22f) : new Color(0.5f, 0.5f, 0.5f));
-					nameLbl.TooltipText = m.Id + "\n" + m.Folder;
-					nameLbl.Position = new(nameX, 2);
-					nameLbl.Size = new(300, rowH);
-					rowPanel.AddChild(nameLbl);
-
-					// 依赖/冲突摘要
-					var infoParts = new System.Collections.Generic.List<string>();
-					if (m.Dependencies.Count > 0) infoParts.Add($"↓{string.Join(",", m.Dependencies)}");
-					if (m.OptionalDependencies.Count > 0) infoParts.Add($"?{string.Join(",", m.OptionalDependencies)}");
-					if (m.Conflicts.Count > 0) infoParts.Add($"✗{string.Join(",", m.Conflicts)}");
-					if (infoParts.Count > 0)
-					{
-						var depLbl = LUI.Label(string.Join(" ", infoParts), 8, new Color(0.4f, 0.45f, 0.55f));
-						depLbl.Position = new(nameX, 16);
-						depLbl.Size = new(340, 14);
-						rowPanel.AddChild(depLbl);
-						nameH = 50;
-					}
-
-					// 加载错误提示
-					var modErrors = ModManager.LoadErrors.FindAll(e => e.Contains($"[{m.Name}]"));
-					if (modErrors.Count > 0)
-					{
-						var errLbl = LUI.Label(modErrors[0], 8, new Color(0.9f, 0.3f, 0.2f));
-						errLbl.Position = new(nameX, infoParts.Count > 0 ? 30 : 16);
-						errLbl.Size = new(340, 14);
-						rowPanel.AddChild(errLbl);
-						nameH = 64;
-					}
-
-					var toggle = new CheckBox { ButtonPressed = enabled, Position = new(pw - 60, 4) };
-					Theme.StyleToggle(toggle);
-					var mRef = m;
-					toggle.Toggled += (b) =>
-					{
-						if (b && ModManager.NeedsRiskConfirm(mRef))
-						{
-							// 风险确认
-							ShowModRiskConfirm(mRef, () =>
-							{
-								// Downloads and unsubscribes can replace this row during confirmation.
-								if (!IsInstanceValid(toggle) || !ModManager.LoadedMods.Contains(mRef)) return;
-								ModManager.ConfirmedRiskyMods.Add(mRef.Id);
-								ModManager.SetEnabled(mRef, true);
-								nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
-							}, () => { if (IsInstanceValid(toggle)) toggle.SetPressedNoSignal(false); });
-							return;
-						}
-						ModManager.SetEnabled(mRef, b);
-						if (b) nameLbl.AddThemeColorOverride("font_color", new Color(0.10f, 0.14f, 0.22f));
-						else nameLbl.AddThemeColorOverride("font_color", new Color(0.5f, 0.5f, 0.5f));
-					};
-					rowPanel.AddChild(toggle);
-
-					// 沙箱配置按钮（齿轮图标）
-					var sandBtn = new Button { Text = "🔧", Position = new(pw - 88, 4), Size = new(26, 26), Flat = true };
-					sandBtn.AddThemeFontSizeOverride("font_size", 12);
-					sandBtn.AddThemeColorOverride("font_color", new Color(0.4f, 0.45f, 0.55f));
-					sandBtn.AddThemeColorOverride("font_hover_color", new Color(0.2f, 0.25f, 0.35f));
-					string mId = m.Id;
-					string mName = m.Name;
-					sandBtn.Pressed += () => ShowModSandboxPanel(dp, mId, mName);
-					rowPanel.AddChild(sandBtn);
-
-					if (!string.IsNullOrEmpty(m.Description))
-					{
-						var desc = LUI.Label(m.Description, 9, new Color(0.4f, 0.45f, 0.55f));
-						desc.Position = new(nameX, nameH > 36 ? nameH - 14 : 18);
-						desc.Size = new(pw - 100, 14);
-						rowPanel.AddChild(desc);
-						nameH = Mathf.Max(nameH, 48);
-					}
-
-					y += nameH + 4;
-				}
-			}
-
-			content.CustomMinimumSize = new(0, y + 36);
-		};
-
-		// 自定义顺序开关事件
-		orderToggle.Toggled += (b) =>
-		{
-			ModManager.UseCustomLoadOrder = b;
-			resetOrderBtn.Visible = b;
-			// 为新启用的自定义模式初始化优先级
-			if (b)
-			{
-				for (int i = 0; i < ModManager.LoadedMods.Count; i++)
-				{
-					var mod = ModManager.LoadedMods[i];
-					if (!ModManager.LoadOrderConfig.ContainsKey(mod.Id))
-						ModManager.SetLoadOrder(mod.Id, i);
-				}
-			}
-			ModManager.SaveLoadOrderConfig();
-			rebuildModList();
-		};
-
-		// 重置顺序按钮事件
-		resetOrderBtn.Pressed += () =>
+		var toolbar = WorkspaceUi.Actions();
+		body.AddChild(toolbar);
+		var orderToggle = new CheckBox { Text = Loc.Tr("mod.custom_order"), ButtonPressed = ModManager.UseCustomLoadOrder };
+		orderToggle.AddThemeFontSizeOverride("font_size", 13);
+		Theme.StyleToggle(orderToggle, WorkspaceUi.Ink);
+		toolbar.AddChild(orderToggle);
+		var resetOrder = WorkspaceUi.ActionButton(Loc.Tr("mod.reset_order"), () =>
 		{
 			ModManager.ResetLoadOrder();
 			orderToggle.ButtonPressed = false;
-			resetOrderBtn.Visible = false;
-			rebuildModList();
+		});
+		resetOrder.Visible = orderToggle.ButtonPressed;
+		toolbar.AddChild(resetOrder);
+		var notice = CreateActivationNotice("modui.activation.mod");
+		body.AddChild(notice);
+		var rows = WorkspaceUi.Stack(6);
+		body.AddChild(rows);
+
+		var footer = new HBoxContainer();
+		panel.AddChild(footer);
+		footer.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
+		footer.OffsetLeft = 15;
+		footer.OffsetRight = -15;
+		footer.OffsetTop = -49;
+		footer.OffsetBottom = -13;
+		footer.AddChild(WorkspaceUi.ActionButton(Loc.Tr("upload.title"), () => WorkshopUploadWindow.Open(panel), primary: true));
+		footer.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+		footer.AddChild(WorkspaceUi.ActionButton(Loc.Tr("set.cancel"), panel.QueueFree));
+
+		void RebuildRows()
+		{
+			if (panel.IsQueuedForDeletion()) return;
+			int scrollPosition = scroll.ScrollVertical;
+			foreach (Node child in rows.GetChildren())
+			{
+				rows.RemoveChild(child);
+				child.QueueFree();
+			}
+
+			bool customOrder = ModManager.UseCustomLoadOrder;
+			var mods = ModManager.LoadedMods.OrderBy(mod => customOrder ? ModManager.GetLoadOrder(mod.Id) : 0).ToList();
+			if (mods.Count == 0) rows.AddChild(WorkspaceUi.Text(Loc.Tr("mod.no_mods"), 13, WorkspaceUi.Muted));
+			for (int index = 0; index < mods.Count; index++)
+			{
+				var mod = mods[index];
+				bool enabled = ModManager.IsEnabled(mod);
+				var card = WorkspaceUi.Card(rows, WorkspaceUi.Paper);
+				var row = new HBoxContainer { Name = "ModRow", MouseFilter = Control.MouseFilterEnum.Pass };
+				row.AddThemeConstantOverride("separation", 12);
+				card.AddChild(row);
+
+				if (customOrder)
+				{
+					var order = WorkspaceUi.Stack(2);
+					order.SizeFlagsHorizontal = Control.SizeFlags.Fill;
+					order.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+					row.AddChild(order);
+					int current = index;
+					void AddMove(string caption, int target)
+					{
+						var move = new Button { Text = caption, CustomMinimumSize = new(26, 21),
+							Disabled = target < 0 || target >= mods.Count };
+						move.AddThemeFontSizeOverride("font_size", 10);
+						Theme.StyleToggle(move, WorkspaceUi.Ink);
+						move.Flat = true;
+						move.Pressed += () =>
+						{
+							var other = mods[target];
+							int priority = ModManager.GetLoadOrder(mod.Id);
+							ModManager.SetLoadOrder(mod.Id, ModManager.GetLoadOrder(other.Id));
+							ModManager.SetLoadOrder(other.Id, priority);
+							RebuildRows();
+						};
+						order.AddChild(move);
+					}
+					AddMove("▲", current - 1);
+					var number = WorkspaceUi.Text($"{index + 1}", 10, WorkspaceUi.Muted);
+					number.HorizontalAlignment = HorizontalAlignment.Center;
+					order.AddChild(number);
+					AddMove("▼", current + 1);
+				}
+
+				var details = WorkspaceUi.Stack(4);
+				details.Name = "ModDetails";
+				details.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+				row.AddChild(details);
+				string type = Loc.Tr(mod.IsLanguage ? "mod.lang" : mod.HasScripts ? "mod.script" : "mod.data");
+				var name = WorkspaceUi.Text($"{mod.Name} ({type})", 14, enabled ? WorkspaceUi.Ink : WorkspaceUi.Muted);
+				name.TooltipText = mod.Id + "\n" + mod.Folder;
+				name.MouseFilter = Control.MouseFilterEnum.Pass;
+				details.AddChild(name);
+				if (!string.IsNullOrWhiteSpace(mod.Description))
+					details.AddChild(WorkspaceUi.Text(mod.Description, 12, WorkspaceUi.Muted));
+
+				var relations = new List<string>();
+				if (mod.Dependencies.Count > 0) relations.Add($"↓{string.Join(", ", mod.Dependencies)}");
+				if (mod.OptionalDependencies.Count > 0) relations.Add($"?{string.Join(", ", mod.OptionalDependencies)}");
+				if (mod.Conflicts.Count > 0) relations.Add($"✗{string.Join(", ", mod.Conflicts)}");
+				if (relations.Count > 0) details.AddChild(WorkspaceUi.Text(string.Join("  ", relations), 11, WorkspaceUi.Muted));
+				string error = ModManager.LoadErrors.Find(e => e.Contains($"[{mod.Name}]"));
+				if (error != null) details.AddChild(WorkspaceUi.Text(error, 11, WorkspaceUi.Warn));
+
+				var actions = new HBoxContainer { Name = "ModActions", SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+				actions.AddThemeConstantOverride("separation", 8);
+				row.AddChild(actions);
+				var sandbox = new Button { Text = "⚙", Flat = true, CustomMinimumSize = new(28, 28),
+					TooltipText = Loc.Tr("sandbox.per_mod_title") };
+				Theme.StyleToggle(sandbox, WorkspaceUi.Ink);
+				sandbox.Pressed += () => ShowModSandboxPanel(panel, mod.Id, mod.Name);
+				actions.AddChild(sandbox);
+				var toggle = new CheckBox { ButtonPressed = enabled, TooltipText = mod.Name };
+				Theme.StyleToggle(toggle, WorkspaceUi.Ink);
+				toggle.Toggled += value =>
+				{
+					void SetEnabled(bool active)
+					{
+						if (!IsInstanceValid(toggle) || !toggle.IsInsideTree() || !ModManager.LoadedMods.Contains(mod)) return;
+						ModManager.SetEnabled(mod, active);
+						toggle.SetPressedNoSignal(active);
+						name.AddThemeColorOverride("font_color", active ? WorkspaceUi.Ink : WorkspaceUi.Muted);
+					}
+
+					if (value && ModManager.NeedsRiskConfirm(mod))
+					{
+						toggle.SetPressedNoSignal(false);
+						ShowModRiskConfirm(mod, () =>
+						{
+							if (!IsInstanceValid(toggle) || !toggle.IsInsideTree() || !ModManager.LoadedMods.Contains(mod)) return;
+							ModManager.ConfirmedRiskyMods.Add(mod.Id);
+							SetEnabled(true);
+						}, () => { });
+						return;
+					}
+					SetEnabled(value);
+				};
+				actions.AddChild(toggle);
+			}
+			scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
+		}
+
+		orderToggle.Toggled += enabled =>
+		{
+			ModManager.UseCustomLoadOrder = enabled;
+			resetOrder.Visible = enabled;
+			if (enabled)
+			{
+				for (int i = 0; i < ModManager.LoadedMods.Count; i++)
+				{
+					string id = ModManager.LoadedMods[i].Id;
+					if (!ModManager.LoadOrderConfig.ContainsKey(id)) ModManager.SetLoadOrder(id, i);
+				}
+			}
+			ModManager.SaveLoadOrderConfig();
+			RebuildRows();
 		};
-
-		ModManager.CatalogChanged += rebuildModList;
-		dp.TreeExiting += () => ModManager.CatalogChanged -= rebuildModList;
-
-		// 初始构建列表
-		rebuildModList();
+		ModManager.CatalogChanged += RebuildRows;
+		panel.TreeExiting += () => ModManager.CatalogChanged -= RebuildRows;
+		RebuildRows();
 	}
 
 	private void ShowModSandboxPanel(Control parent, string modId, string modName)
@@ -1110,99 +1134,137 @@ public partial class MenuManager : Node
 		dp.AddChild(saveBtn);
 	}
 
+	private static PanelContainer CreateActivationNotice(string key)
+	{
+		var notice = new PanelContainer { Name = "ActivationNotice", MouseFilter = Control.MouseFilterEnum.Ignore };
+		var box = StudioMenuHome.Box(new Color("edf5f2"), new Color("cfdfd8"));
+		box.ContentMarginLeft = box.ContentMarginRight = 12;
+		box.ContentMarginTop = box.ContentMarginBottom = 8;
+		notice.AddThemeStyleboxOverride("panel", box);
+		var label = WorkspaceUi.Text(Loc.Tr(key), 12);
+		label.VerticalAlignment = VerticalAlignment.Center;
+		label.MouseFilter = Control.MouseFilterEnum.Ignore;
+		notice.AddChild(label);
+		return notice;
+	}
+
+	private static void AddActivationNotice(DragPanel panel, string key, float top)
+	{
+		var notice = CreateActivationNotice(key);
+		panel.AddChild(notice);
+		notice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+		notice.OffsetLeft = 20;
+		notice.OffsetRight = -20;
+		notice.OffsetTop = top;
+		notice.OffsetBottom = top + 54;
+	}
+
 	private void ShowDlcList()
 	{
 		if (DlcManager.Loaded.Count == 0) DlcManager.ScanAll();
 		float pw = 480, ph = 500;
 		var vp = GetViewport().GetVisibleRect().Size;
-		var dp = new DragPanel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
+		var dp = new DragPanel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph), MinimumWindowSize = new(pw, 300) };
 		dp.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
 		dp.SetMeta("menu_dismissible", true);
 		_ui.AddChild(dp);
 
-		var title = LUI.Label(Loc.Tr("menu.dlc"), 16, new Color(0.10f, 0.14f, 0.22f));
+		var title = LUI.TrLabel("menu.dlc", 16, StudioMenuHome.Ink);
 		title.Position = new(20, 12);
+		title.MouseFilter = Control.MouseFilterEnum.Ignore;
 		dp.AddChild(title);
+		AddLightSheetTitleButtons(dp, title.Text, dp.QueueFree);
+		AddActivationNotice(dp, "modui.activation.dlc", 44);
 
-		var dlcs = DlcManager.Loaded;
-		float y = 50;
+		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+		dp.AddChild(scroll);
+		scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		scroll.OffsetLeft = 20;
+		scroll.OffsetRight = -20;
+		scroll.OffsetTop = 110;
+		scroll.OffsetBottom = -62;
+		var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		list.AddThemeConstantOverride("separation", 10);
+		scroll.AddChild(list);
 
-		if (dlcs.Count == 0)
+		if (DlcManager.Loaded.Count == 0)
+			list.AddChild(LUI.TrLabel("dlc.none", 12, new Color("566372")));
+
+		foreach (var dlc in DlcManager.Loaded)
 		{
-			var empty = LUI.Label(Loc.Tr("dlc.none"), 12, new Color(0.4f, 0.45f, 0.55f));
-			empty.Position = new(20, y);
-			empty.Size = new(pw - 40, 30);
-			dp.AddChild(empty);
-		}
-		else
-		{
-			foreach (var d in dlcs)
+			var row = new HBoxContainer();
+			row.AddThemeConstantOverride("separation", 12);
+			list.AddChild(row);
+			var details = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+			row.AddChild(details);
+
+			var name = LUI.Label($"{dlc.Name} v{dlc.Version}", 13, StudioMenuHome.Ink);
+			name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+			details.AddChild(name);
+			if (!string.IsNullOrEmpty(dlc.Author))
+				details.AddChild(LUI.Label(dlc.Author, 10, new Color("566372")));
+			if (!string.IsNullOrEmpty(dlc.Description))
 			{
-				float rowH = 40;
-
-				var nameLbl = LUI.Label($"{d.Name} v{d.Version}", 13, new Color(0.10f, 0.14f, 0.22f));
-				nameLbl.Position = new(20, y + 2);
-				nameLbl.Size = new(pw - 180, rowH);
-				dp.AddChild(nameLbl);
-
-				if (!string.IsNullOrEmpty(d.Author))
-				{
-					var authLbl = LUI.Label(d.Author, 9, new Color(0.5f, 0.5f, 0.55f));
-					authLbl.Position = new(20, y + 18);
-					authLbl.Size = new(pw - 180, 14);
-					dp.AddChild(authLbl);
-				}
-
-				if ((d.Type == "minigame" || d.LoadedScript != null) && (d.LoadedScene != null || d.LoadedScript != null))
-				{
-					bool enabled = DlcManager.IsDlcEnabled(d.Id);
-					var toggleBtn = new Button { Text = enabled ? Loc.Tr("dlc.disable") : Loc.Tr("dlc.enable"), Position = new(pw - 110, y + 4), Size = new(90, 30) };
-					toggleBtn.AddThemeFontSizeOverride("font_size", 12);
-					toggleBtn.AddThemeColorOverride("font_color", Colors.White);
-					toggleBtn.AddThemeColorOverride("font_hover_color", new Color(0.8f, 0.8f, 0.8f));
-					if (enabled)
-					{
-						toggleBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.6f, 0.2f, 0.2f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-						toggleBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.5f, 0.15f, 0.15f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-					}
-					else
-					{
-						toggleBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.2f, 0.5f, 0.3f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-						toggleBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.15f, 0.4f, 0.25f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-					}
-					var captured = d;
-					Button btnRef = toggleBtn;
-					toggleBtn.Pressed += () => {
-						bool now = !DlcManager.IsDlcEnabled(captured.Id);
-						if (now) DlcManager.EnableDlc(captured.Id);
-						else DlcManager.DisableDlc(captured.Id);
-						btnRef.Text = now ? Loc.Tr("dlc.disable") : Loc.Tr("dlc.enable");
-						var style = now
-							? new StyleBoxFlat { BgColor = new Color(0.6f, 0.2f, 0.2f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 }
-							: new StyleBoxFlat { BgColor = new Color(0.2f, 0.5f, 0.3f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
-						btnRef.AddThemeStyleboxOverride("normal", style);
-						btnRef.AddThemeStyleboxOverride("hover", style);
-					};
-					dp.AddChild(toggleBtn);
-				}
-
-				if (!string.IsNullOrEmpty(d.Description))
-				{
-					var desc = LUI.Label(d.Description, 9, new Color(0.4f, 0.45f, 0.55f));
-					desc.Position = new(20, y + (string.IsNullOrEmpty(d.Author) ? 18 : 32));
-					desc.Size = new(pw - 80, 14);
-					dp.AddChild(desc);
-					rowH = Mathf.Max(rowH, 50);
-				}
-
-				y += rowH + 6;
+				var description = LUI.Label(dlc.Description, 11, new Color("566372"));
+				description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				details.AddChild(description);
 			}
+
+			if (dlc.Rejection != null)
+			{
+				var reason = LUI.Label(Loc.TrF(dlc.Rejection, dlc.MinGameVersion), 12, new Color("765026"));
+				reason.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				details.AddChild(reason);
+				continue;
+			}
+			bool canLoad = (SupporterCosmetics.IsPack(dlc.Id) && FileAccess.FileExists(DlcManager.CatalogPath(dlc))) || dlc.LoadedScript != null || (dlc.Type == "minigame" && dlc.LoadedScene != null);
+			bool isFoundry = dlc.Id == GameManager.FoundrySlot;
+			if (!canLoad && !isFoundry) continue;
+			Label activation = null;
+			if (isFoundry)
+			{
+				activation = LUI.Label("", 12, new Color(canLoad ? "245c53" : "765026"));
+				activation.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				details.AddChild(activation);
+			}
+			if (dlc.Id == "serene_music")
+			{
+				var restart = LUI.TrLabel("modui.activation.serene_disable", 11, new Color("765026"));
+				restart.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				details.AddChild(restart);
+			}
+
+			var toggle = SheetButton("", false, () =>
+			{
+				if (DlcManager.IsDlcEnabled(dlc.Id)) DlcManager.DisableDlc(dlc.Id);
+				else DlcManager.EnableDlc(dlc.Id);
+			});
+			void UpdateToggle()
+			{
+				bool enabled = DlcManager.IsDlcEnabled(dlc.Id);
+				toggle.Text = Loc.Tr(enabled ? "dlc.disable" : "dlc.enable");
+				toggle.Disabled = !canLoad && !enabled;
+				if (activation != null)
+				{
+					string key = !canLoad ? "modui.dlc.load_failed" : enabled ? "modui.foundry.enabled" : "modui.foundry.disabled";
+					activation.Text = Loc.Tr(key);
+				}
+			}
+			UpdateToggle();
+			toggle.Pressed += UpdateToggle;
+			toggle.CustomMinimumSize = new(90, 32);
+			toggle.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+			row.AddChild(toggle);
 		}
 
-		var botClose = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
-		botClose.Position = new(pw / 2 - 50, Mathf.Max(y + 20, ph - 50));
-		botClose.Size = new(100, 32);
-		dp.AddChild(botClose);
+		var close = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
+		dp.AddChild(close);
+		if (DlcManager.Loaded.Count == 0) dp.MoveChild(close, 0); // SyncPanels focuses the first eligible control.
+		close.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+		close.OffsetLeft = -50;
+		close.OffsetRight = 50;
+		close.OffsetTop = -50;
+		close.OffsetBottom = -18;
 	}
 
 	private void ShowModRiskConfirm(ModManifest mod, Action onAccept, Action onDecline)

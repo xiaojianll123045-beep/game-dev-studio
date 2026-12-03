@@ -48,7 +48,7 @@ public partial class ResourceManager : Node
     internal float MonthlyCapitalOutflow { get; set; }
     internal float OperatingCashFlow => (MonthlyIncome - MonthlyCapitalInflow) - (MonthlyExpense - MonthlyCapitalOutflow);
     internal const int CashbookLimit = 500;
-    internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail);
+    internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail, string ReasonKey = null);
     private readonly List<CashEntry> _cashbook = new();
     internal IReadOnlyList<CashEntry> Cashbook => _cashbook;
     internal int CashbookRevision { get; private set; }
@@ -87,7 +87,7 @@ public partial class ResourceManager : Node
         RecordCashChange(value, category, detail);
     }
 
-    private void RecordCashChange(float value, string category, string detail = null)
+    private void RecordCashChange(float value, string category, string detail = null, string reasonKey = null)
     {
         var achievements = _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
         if (Money < 1000) achievements?.OnMoneyChanged(Money);
@@ -95,7 +95,7 @@ public partial class ResourceManager : Node
         Money = value;
         if (delta != 0 && float.IsFinite(delta) && float.IsFinite(value))
         {
-            _cashbook.Add(new CashEntry(_gm?.BusinessDay ?? 1, delta, value, category, detail));
+            _cashbook.Add(new CashEntry(_gm?.BusinessDay ?? 1, delta, value, category, detail, reasonKey));
             if (_cashbook.Count > CashbookLimit) _cashbook.RemoveAt(0);
             CashbookRevision++;
         }
@@ -104,7 +104,9 @@ public partial class ResourceManager : Node
 
     public bool SpendMoney(float amount, string category) => SpendMoney(amount, category, null);
 
-    internal bool SpendMoney(float amount, string category, string detail)
+    internal bool SpendMoney(float amount, string category, string detail) => SpendMoney(amount, category, detail, null);
+
+    internal bool SpendMoney(float amount, string category, string detail, string reasonKey)
     {
         if (!float.IsFinite(amount) || amount < 0) return false;
         if (category == "loan_payoff" && _gm != null)
@@ -115,11 +117,12 @@ public partial class ResourceManager : Node
         if (Money >= amount)
         {
             OpenMonthlyLedger();
-            RecordCashChange(Money - amount, category, detail);
+            RecordCashChange(Money - amount, category, detail, reasonKey);
             MonthlyExpense += amount;
             switch (category)
             {
                 case "buy_stock":
+                case "corporate_investment":
                 case "dividend":
                     MonthlyCapitalOutflow += amount;
                     break;
@@ -147,12 +150,16 @@ public partial class ResourceManager : Node
     /// <summary>
     /// 获得资金
     /// </summary>
-    public void EarnMoney(float amount, string source)
+    public void EarnMoney(float amount, string source) => EarnMoney(amount, source, null);
+
+    internal void EarnMoney(float amount, string source, string detail) => EarnMoney(amount, source, detail, null);
+
+    internal void EarnMoney(float amount, string source, string detail, string reasonKey)
     {
         if (!float.IsFinite(amount) || !float.IsFinite(Money + amount)) return;
-        if (amount < 0) { SpendMoney(-amount, source); return; }
+        if (amount < 0) { SpendMoney(-amount, source, detail, reasonKey); return; }
         OpenMonthlyLedger();
-        RecordCashChange(Money + amount, source);
+        RecordCashChange(Money + amount, source, detail, reasonKey);
         MonthlyIncome += amount;
         // Only receipts for work, sales, or licensing count toward expansion packs.
         if (amount > 0 && source is ("game_sales" or "outsource" or "engine" or "engine_license" or
@@ -160,7 +167,7 @@ public partial class ResourceManager : Node
             "bundle" or "collab" or "collector" or "deluxe" or "education" or "mod_workshop" or "movie_rights" or
             "ost" or "strategy_guide" or "subscription" or "textbook" or "emergency_contract"))
             PackRevenue += amount;
-        if (source is not ("loan" or "ipo" or "acquisition" or "stock" or "office_resale")) TotalRevenue += amount;
+        if (source is not ("loan" or "ipo" or "acquisition" or "stock" or "office_resale" or "corporate_dividend" or "corporate_recovery")) TotalRevenue += amount;
 
         switch (source)
         {
@@ -169,6 +176,8 @@ public partial class ResourceManager : Node
             case "acquisition":
             case "stock":
             case "office_resale":
+            case "corporate_dividend":
+            case "corporate_recovery":
                 MonthlyCapitalInflow += amount;
                 break;
             case "engine": EngineIncome += amount; break;
@@ -178,7 +187,7 @@ public partial class ResourceManager : Node
     internal void EarnEngineRevenue(GameEngine engine, float amount)
     {
         if (amount <= 0) return;
-        EarnMoney(amount, "engine");
+        EarnMoney(amount, "engine", engine.Name);
         engine.MonthlyRevenue += amount;
         engine.TotalRevenue += amount;
     }
@@ -307,6 +316,7 @@ public partial class ResourceManager : Node
         {
             int newLicenses = 5 + Random.Shared.Next(6);
             engine.LicenseCount += newLicenses;
+            Services.AchievementManager?.TrackLicense(engine, newLicenses);
             _gm.ShowToast(Loc.Tr("interface.investment.summit"), Loc.TrF("interface.investment.summit_result", newLicenses), new Color(0.3f, 0.6f, 0.9f));
         }
         return true;
@@ -326,7 +336,7 @@ public partial class ResourceManager : Node
                 studio.FundedByPlayer = true;
                 studio.FundedMonth = _gm.GameMonth;
                 engine.LicenseCount++;
-                Services.AchievementManager?.TrackLicense(engine);
+                Services.AchievementManager?.TrackLicense(engine, 1);
                 _gm.ShowToast(Loc.Tr("interface.investment.fund"), Loc.TrF("interface.investment.grant", studio.Name, 500000), new Color(0.5f, 0.7f, 0.3f));
             }
         }
@@ -351,7 +361,9 @@ public partial class ResourceManager : Node
         }
         emp.Fatigue = Mathf.Max(0, emp.Fatigue - 10);
         emp.Satisfaction = Mathf.Min(100, emp.Satisfaction + 5);
-        emp.TrainingLeaveMonths = 1; // 当月休假培训，不参与开发
+        emp.TrainingLeaveMonths = 1;
+        emp.TrainingReturnDay = _gm.NextTrainingReturnDay();
+        emp.TrainingRoll = (int)GD.Randi();
         emp.LastTrainAbsoluteMonth = _gm.GameMonth + _gm.GameYear * 12;
         return true;
     }
@@ -375,6 +387,7 @@ public partial class ResourceManager : Node
         {
             engine.Reputation = Mathf.Min(100, engine.Reputation + 5);
             engine.LicenseCount += 3;
+            Services.AchievementManager?.TrackLicense(engine, 3);
         }
         _gm.ShowToast(Loc.Tr("interface.investment.hit"), Loc.TrF("interface.investment.hit_result", studioName, gameName, score), new Color(0.3f, 0.8f, 0.5f), 6f);
     }

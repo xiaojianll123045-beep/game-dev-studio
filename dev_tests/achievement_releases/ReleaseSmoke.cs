@@ -43,6 +43,42 @@ public partial class ReleaseSmoke : Node
                 int before = queue.Count; var month = gm.GameMonth; ach.NewUnlocks.Add("pending");
                 ach.ReconcileReleasedHistory(); Check(queue.Count == before && ach.NewUnlocks.Count == 0 && gm.GameMonth == month, "silent replay");
             }
+            const string retired = "easter_name_clash";
+            Check(!ach.AllAchievements.Any(entry => entry.Id == retired) && !ach.TryUnlock(retired, true), "retired achievement unavailable");
+            using (var legacy = System.Text.Json.JsonDocument.Parse("""{"achievements":["easter_name_clash","easter_company_name","mod.absent"]}"""))
+            {
+                ach.RestoreProgress(legacy.RootElement);
+                Check(ach.GetProgress() == (1, ach.AllAchievements.Count) && ach.Unlocked.Contains("mod.absent"), "gallery counts only the earned active achievement");
+            }
+            Reset();
+            gm.Founder.CompanyName = "　Ｇａｍｅ　 Ｓｃｉｅｎｃｅ　";
+            gm.Founder.Name = "席德·梅尔";
+            gm.Founder.HasCreated = false;
+            ach.TrackFounderNames(); Has("easter_company_name", false); Has("easter_founder_name", false);
+            gm.Founder.HasCreated = true;
+            ach.CheckNow(); Has("easter_company_name"); Has("easter_founder_name");
+            int afterNameAwards = queue.Count;
+            ach.TrackFounderNames(); Check(queue.Count == afterNameAwards, "name awards only announced once");
+            gm.Founder.CompanyName = "";
+            Reset();
+            var first = Ship(); first.Name = "Twin Title";
+            var duplicate = Ship(); duplicate.Name = "TWIN TITLE"; duplicate.ReleaseEvidence.RandomTitle = true;
+            ach.OnGameReleased(duplicate); Replay(); Has(retired, false);
+            Reset();
+            gm.Founder.Name = "退休的曼巴"; gm.Founder.HasCreated = true;
+            ach.TrackFounderNames(); Has("easter_man", false);
+            gm.Founder.Name = "小科比同学"; gm.Founder.HasCreated = false;
+            ach.TrackFounderNames(); Has("easter_man", false);
+            gm.Founder.HasCreated = true; ach.TrackFounderNames(); Has("easter_man");
+            Reset(); Replay(); Has("easter_man"); gm.Founder.HasCreated = false;
+            foreach (var name in new[] { "寻找科比", "黑曼巴归来" })
+            {
+                Reset(); var game = Ship(); game.Name = name; game.IsReleased = false;
+                Replay(); Has("easter_man", false); game.IsReleased = true;
+                ach.OnGameReleased(game); Has("easter_man"); ach.Unlocked.Clear(); Replay(); Has("easter_man");
+            }
+            Reset(); Ship(type: PostReleaseType.BugFixPatch).Name = "曼巴补丁"; Replay(); Has("easter_man", false);
+            Reset();
             foreach (var type in Enum.GetValues<PostReleaseType>().Where(t => t is not (PostReleaseType.None or PostReleaseType.Sequel)))
             { var p = Ship(95, 78, type); p.Sales = 10_000_000; p.Name = "复活牢大"; }
             Ship(95).IsReleased = false; Replay(); Check(ach.Unlocked.Count == 0, "non-titles excluded, including lost BaseProject links");
@@ -74,8 +110,7 @@ public partial class ReleaseSmoke : Node
             Reset(); Ship(39); Ship(40); Ship(39); Ship(39); Replay(); Has("easter_tanking",false); Ship(100,0,PostReleaseType.Port); Ship(39); Ship(95); Replay(); Has("easter_tanking");
             Reset(); title=Ship(); title.Name="Zelda"; Replay(); Has("easter_cease_desist",false); ach.OnGameReleased(title); Has("easter_cease_desist"); Check(title.ReleaseEvidence.LegalWarningIssued,"letter"); int popups=queue.Count; ach.OnGameReleased(title); Check(queue.Count==popups,"duplicate letter");
             ach.Unlocked.Clear(); Replay(); Has("easter_cease_desist"); Ship().Name="复活牢大"; Replay(); Has("easter_man");
-            Reset(); Ship().Name="Clash"; Ship().Name="CLASH"; Replay(); Has("easter_name_clash",false); var rolled=Ship(); rolled.Name="clash"; rolled.ReleaseEvidence.RandomTitle=true; Replay(); Has("easter_name_clash");
-            Reset(); for(int i=0;i<5;i++) dev.Projects.Add(new GameProject { PostRelease = PostReleaseType.Remaster, IsReleased = i!=4 }); ach.OnRemasterReleased(dev); Has("easter_remaster_king",false); dev.Projects[^1].IsReleased=true; ach.OnRemasterReleased(dev); Has("easter_remaster_king"); Has("first_game",false);
+            Reset(); for(int i=0;i<5;i++) dev.Projects.Add(new GameProject { BaseProject = Ship(), PostRelease = PostReleaseType.Remaster, IsReleased = i!=4 }); ach.OnRemasterReleased(dev); Has("easter_remaster_king",false); dev.Projects[^1].IsReleased=true; ach.OnRemasterReleased(dev); Has("easter_remaster_king"); Has("first_game",false);
             Reset(); title=Ship(85); title.RecordDevelopmentTeam(founder); title.RecordMarketingSpend(80000); title.Phase=DevPhase.ReadyToRelease; title.BugCount=51; title.CaptureReleaseFacts();
             var saved=RoundTrip(title); Check(saved.ReleaseReviewScore==85 && saved.ReleaseEvidence is { FounderOnly:true, PaidMarketing:true, SkippedQA:false, LaunchBugs:51 },"real save serializer");
             var twin=Ship(95); twin.Name=title.Name; var remaster=new GameProject { PostRelease=PostReleaseType.Remaster }; dev.Projects.Add(remaster);

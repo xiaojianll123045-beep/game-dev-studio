@@ -45,11 +45,20 @@ internal sealed partial class ExchangeModel
         return q;
     }
     internal static string AveragePrice(long gross, int filled) => filled == 0 ? "—" : $"¥{(decimal)gross / filled:N3}";
+    private static string OrderReference(int id, long orderId) => $"{Stocks[id].Code} #{orderId}";
     internal ExchangeText Submit(int id, bool buy, int qty, int limit)
     {
         var q = QuoteSpot(id, buy, qty, limit);
         if (q.Error != default) return q.Error;
-        if (q.Debit > 0 && !Wallet.Spend(q.Debit)) return ErrorCash;
+        if (q.Debit > 0)
+        {
+            string reasonKey = q switch {
+                { Filled: 0 } => "cashbook.exchange.buy_hold",
+                { Held: > 0 } => "cashbook.exchange.spot_buy_and_hold",
+                _ => "cashbook.exchange.spot_buy"
+            };
+            if (!Wallet.Spend(q.Debit, reasonKey, OrderReference(id, S.NextId))) return ErrorCash;
+        }
         var o = new ExchangeOrder { Id = S.NextId++, Issuer = id, Qty = qty, Remaining = qty, Buy = buy, Limit = limit, Escrow = q.Debit };
         foreach (var l in q.Fills) Settle(o, l, false);
         if (q.Resting > 0) S.Orders.Add(o);
@@ -92,7 +101,7 @@ internal sealed partial class ExchangeModel
                 long keep = Reserve(o.Remaining, o.Limit, o.FilledGross);
                 if (o.Escrow > keep)
                 {
-                    Wallet.Credit(o.Escrow - keep);
+                    Wallet.Credit(o.Escrow - keep, "cashbook.exchange.buy_excess_refund", OrderReference(o.Issuer, o.Id));
                     o.Escrow = keep;
                 }
             }
@@ -101,7 +110,7 @@ internal sealed partial class ExchangeModel
         {
             // Compute the change in cumulative net proceeds even for tiny gross values.
             long net = NetSale(o.FilledGross) - NetSale(prior);
-            if (net > 0) Wallet.Credit(net);
+            if (net > 0) Wallet.Credit(net, "cashbook.exchange.spot_sale", OrderReference(o.Issuer, o.Id));
             S.Realized += net - RemovePosition(S.Spot, o.Issuer, fill.Shares);
         }
         string clock = auction ? "08:00" : $"{_sessionHour:00}:00";
@@ -109,12 +118,13 @@ internal sealed partial class ExchangeModel
         Log($"{(o.Buy ? "买" : "卖")} {row} · 费用 ¥{fee}", $"{(o.Buy ? "Buy" : "Sell")} {row} · fee ¥{fee}");
     }
     private static long NetSale(long gross) => Math.Max(0, gross - Fee(false, gross));
-    internal ExchangeText Cancel(long id)
+    internal ExchangeText Cancel(long id, bool delisting = false)
     {
         var o = S.Orders.Find(x => x.Id == id);
         if (o == null) return new("委托已完成或已撤销。", "Order already filled or cancelled.");
         S.Orders.Remove(o);
-        if (o.Escrow > 0) Wallet.Credit(o.Escrow);
+        if (o.Escrow > 0) Wallet.Credit(o.Escrow, delisting ? "cashbook.exchange.delist_cancel_refund" : "cashbook.exchange.cancel_refund",
+            OrderReference(o.Issuer, o.Id));
         string held = o.Buy ? $"¥{o.Escrow:N0}" : $"{o.Remaining:N0}";
         var receipt = new ExchangeText($"#{id} 已撤销余单 {o.Remaining:N0} 股，解冻 {held}{(o.Buy ? "" : " 股")}。",
             $"#{id} cancelled {o.Remaining:N0} remaining shares. Released {held}{(o.Buy ? "" : " shares")}.");
@@ -184,11 +194,13 @@ internal sealed partial class ExchangeModel
         {
             if (Day == ExitDay(id))
             {
-                foreach (var o in S.Orders.Where(o => o.Issuer == id).ToArray()) Cancel(o.Id);
+                foreach (var o in S.Orders.Where(o => o.Issuer == id).ToArray()) Cancel(o.Id, delisting: true);
                 int price = Mark(id);
                 if (S.Spot.Remove(id, out var spot))
                 {
-                    long cash = Gross(spot.Shares, price); Wallet.Credit(cash); S.Realized += cash - spot.Cost;
+                    long cash = Gross(spot.Shares, price);
+                    Wallet.Credit(cash, "cashbook.exchange.spot_delisting", Stocks[id].Code);
+                    S.Realized += cash - spot.Cost;
                     Log($"{Stocks[id].Code} 退市清算 ¥{cash}", $"{Stocks[id].Code} delisting settlement ¥{cash}");
                 }
                 if (S.Long.Remove(id, out var h))
@@ -196,18 +208,20 @@ internal sealed partial class ExchangeModel
                     long cash = Gross(h.Shares, price); MarginProceeds(cash);
                     Log($"{Stocks[id].Code} 融资仓退市清算 ¥{cash}，优先偿债。", $"{Stocks[id].Code} margin delisting settlement ¥{cash}, applied to debt first.");
                 }
-                if (S.Shorts.TryGetValue(id, out var loan)) CloseShort(id, loan.Shares, Gross(loan.Shares, price), "退市", "Delisted");
+                if (S.Shorts.TryGetValue(id, out var loan)) CloseShort(id, loan.Shares, Gross(loan.Shares, price), ShortClose.Delisting);
                 continue;
             }
             int div = S.Bars[id].Dividend;
             if (div <= 0) continue;
             if (S.Spot.TryGetValue(id, out var pos))
             {
-                long cash = Gross(pos.Shares, div); Wallet.Credit(cash); S.Dividends += cash;
+                long cash = Gross(pos.Shares, div);
+                Wallet.Credit(cash, "cashbook.exchange.spot_dividend", Stocks[id].Code);
+                S.Dividends += cash;
                 Log($"{Stocks[id].Code} 分红 ¥{cash}", $"{Stocks[id].Code} dividend ¥{cash}");
             }
             if (S.Long.TryGetValue(id, out var margin)) S.MarginCash += Gross(margin.Shares, div);
-            if (S.Shorts.TryGetValue(id, out var shorted)) ChargeShort(id, Gross(shorted.Shares, div), "股息补偿", "Dividend owed");
+            if (S.Shorts.TryGetValue(id, out var shorted)) ChargeShort(id, Gross(shorted.Shares, div), "股息补偿", "Dividend owed", "cashbook.exchange.dividend_owed");
         }
     }
 }

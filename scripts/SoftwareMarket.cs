@@ -96,9 +96,15 @@ internal static class SoftwareMarket
     {
         private readonly Dictionary<(int, int, bool), double> _supply = new();
         private readonly int _day;
-        internal MarketDay(int day, IEnumerable<SoftwareRelease> library)
+        private readonly int _month;
+        internal double YearFraction { get; }
+        internal MarketDay(int day, IEnumerable<SoftwareRelease> library, StudioCalendar calendar = default)
         {
             _day = day;
+            _month = calendar.MonthOf(day);
+            int yearStart = _month / 12 * 12;
+            int firstDay = calendar.Start(yearStart);
+            YearFraction = (day - 1d - firstDay) / Math.Max(1, calendar.Start(yearStart + 12) - firstDay);
             foreach (var release in library)
             {
                 var p = release.Plan;
@@ -110,9 +116,8 @@ internal static class SoftwareMarket
         internal double Pressure(SoftwareProject p, bool listed)
         {
             double rivals = _supply.GetValueOrDefault((p.Genre, p.Platform, p.Overseas)) - (listed ? Weight(p) : 0);
-            int month = (_day - 1) / 30;
             // Competing store launches rotate by region and category every month.
-            double outside = .10 + .045 * ((month % 5 + p.Genre + 2 * p.Platform + (p.Overseas ? 2 : 0)) % 5);
+            double outside = .10 + .045 * ((_month % 5 + p.Genre + 2 * p.Platform + (p.Overseas ? 2 : 0)) % 5);
             double supply = outside + Math.Max(0, rivals);
             return supply / (1 + supply);
         }
@@ -149,7 +154,7 @@ internal static class SoftwareMarket
         if (day < p.LaunchDay || day <= r.LastTradeDay) return 0;
         int age = day - p.LaunchDay;
         r.Competition = market.Pressure(p, listed);
-        r.SeasonalDemand = 1 + .14 * Math.Cos(2 * Math.PI * (((day - 1) % 360) / 360d - p.Genre / 4d));
+        r.SeasonalDemand = 1 + .14 * Math.Cos(2 * Math.PI * (market.YearFraction - p.Genre / 4d));
         int pressure = (p.HasAds ? p.Ads*(1+p.AdStrength) : 0) + (p.HasPurchases ? p.Purchases*(1+p.PurchaseStrength) : 0);
         double positive = Math.Clamp(21 + r.Rating * .8 - r.Bugs * 2 - pressure, 5, 98) / 100;
         double approval = r.Reviews == 0 ? positive : (double)r.Positive / r.Reviews;

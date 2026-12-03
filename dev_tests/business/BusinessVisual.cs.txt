@@ -45,15 +45,27 @@ public partial class UiLifecycleSmoke : Node
         var studio = new AIStudio
         {
             Name = chinese ? "千网络" : "Thousand Network",
-            IsListed = true, SharesOutstanding = 1000, SharePrice = 25, Money = 319040, Fans = 4528,
+            IsListed = true, SharesOutstanding = 1000, Money = 150000, EmployeeCount = 3, Fans = 4528,
             Shareholders = new() { [StudioShares.Founder] = 420, [StudioShares.Institution] = 180,
-                [StudioShares.Public] = 350, [StudioShares.Player] = 50 },
-            PriceHistory = new() { (1, 43), (2, 28), (3, 20), (4, 131), (5, 194), (6, 116), (7, 66), (8, 25) }
+                [StudioShares.Public] = 110, [StudioShares.Player] = 50 }
         };
+        for (int i = 0; i < 60; i++) studio.Shareholders[chinese ? $"独立发行与投资工作室 {i:D2}" : $"Independent Publishing and Investment Studio {i:D2}"] = 4;
         string[] titles = chinese ? new[] { "夜行花园", "最后的收音机失约", "漆黑古道的钟楼与无名海岸的最后一种颜色" }
             : new[] { "Garden After Dark", "The Last Missed Radio Call", "Clocktower of the Forgotten Road and the Last Color of the Nameless Coast" };
-        for (int i = 0; i < titles.Length; i++)
-            studio.Releases.Add(new AIStudio.AIGameRelease { Name = titles[i], Score = 54 + 14 * i, Sales = 18394 + 9202 * i });
+        studio.SharePrice = CompetitorAI.StudioFairPrice(studio, 0, 1);
+        StudioShares.RecordClose(studio.PriceHistory, 0, studio.SharePrice);
+        for (int month = 1; month <= 12; month++)
+        {
+            studio.Money -= 4000 * studio.EmployeeCount;
+            if (month % 4 == 0)
+            {
+                int i = month / 4 - 1, sales = 18394 + 9202 * i;
+                studio.Releases.Add(new AIStudio.AIGameRelease { Name = titles[i], Score = 54 + 14 * i, Sales = sales, ReleaseMonth = month });
+                studio.Money += sales * 20;
+            }
+            if (month % 3 == 0) studio.SharePrice = CompetitorAI.QuarterlyQuote(studio.SharePrice, CompetitorAI.StudioFairPrice(studio, month, 1));
+            StudioShares.RecordClose(studio.PriceHistory, month, studio.SharePrice);
+        }
         Services.CompetitorAI.Studios.Add(studio);
         RunOn(game, "ShowCompanyPanel");
         var list = Top(game);
@@ -64,6 +76,7 @@ public partial class UiLifecycleSmoke : Node
         var market = (BoxContainer)detail.FindChild("CompanyDetailMarket", true, false);
         var chart = (Control)detail.FindChild("CompanyDetailChart", true, false);
         var holdings = (VBoxContainer)detail.FindChild("CompanyDetailHoldings", true, false);
+        var register = holdings.GetParent<ScrollContainer>();
         for (int pass = 0; pass < 2; pass++)
         {
             if (pass != 0) detail.Size = new(410, 470);
@@ -74,10 +87,33 @@ public partial class UiLifecycleSmoke : Node
             Check(market.GetGlobalRect().End.X <= scroll.GetGlobalRect().End.X &&
                 holdings.GetChildren().OfType<HBoxContainer>().All(row => row.GetGlobalRect().Encloses(((Control)row.GetChild(1)).GetGlobalRect())),
                 "Holdings rows or trade buttons overflow the window");
+            Check(chart.Size.Y is >= 124 and <= 210 && scroll.GetGlobalRect().Encloses(chart.GetGlobalRect()) &&
+                register.GetVScrollBar().MaxValue > register.GetVScrollBar().Page && holdings.GetChildCount() == 64,
+                "64 holders should scroll independently with the whole price chart visible");
+            GD.Print($"Company detail {language}: {detail.Size}, chart {chart.Size}, register {register.Size}, 64 rows");
             await Capture((pass == 0 ? "company-detail_" : "company-detail-compact_") + language);
         }
-        var buy = Find(holdings, Loc.Tr("comp.detail_buy"));
-        scroll.EnsureControlVisible(buy);
+        detail.Size = new(410, 270);
+        await Frames();
+        Check(scroll.GetGlobalRect().Encloses(chart.GetGlobalRect()), "Chart cropped at the minimum window height");
+        detail.Size = new(410, 470);
+        await Frames();
+        void Reveal(Button button)
+        {
+            scroll.EnsureControlVisible(register);
+            register.EnsureControlVisible(button);
+        }
+        var last = Find(holdings, Loc.Tr("comp.detail_buy"));
+        Reveal(last);
+        await Frames();
+        Check(register.GetGlobalRect().Encloses(last.GetGlobalRect()), "Last shareholder cannot be reached");
+        Click(last); await Frames();
+        Check(Top(game) != detail, "Last shareholder cannot open a trade");
+        Click(Find(Top(game), Loc.Tr("ui.cancel"))); await Frames();
+        var pool = holdings.GetChildren().OfType<HBoxContainer>().Single(row => row.FindChildren("*", "Label", true, false)
+            .OfType<Label>().Any(l => l.Text == StudioShares.Label(StudioShares.Public)));
+        var buy = Find(pool, Loc.Tr("comp.detail_buy"));
+        Reveal(buy);
         await Frames();
         Click(buy);
         await Frames();
@@ -91,7 +127,7 @@ public partial class UiLifecycleSmoke : Node
             holdings.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text == $"{.06:P0}"),
             "Stock order did not refresh its original detail in place");
         var sell = Find(holdings, Loc.Tr("comp.detail_sell"));
-        scroll.EnsureControlVisible(sell);
+        Reveal(sell);
         await Frames();
         Click(sell);
         await Frames();
@@ -101,6 +137,19 @@ public partial class UiLifecycleSmoke : Node
         Click(Find(trade, Loc.Tr("comp.sell_confirm")));
         await Frames();
         Check(Top(game) == detail && studio.Shareholders[StudioShares.Player] == 50, "Sell button did not act on our holdings");
+        game.CloseManagementPanel(detail); await Frames();
+        studio.PriceHistory.Clear();
+        studio.Shareholders.Clear();
+        studio.Shareholders[StudioShares.Public] = studio.SharesOutstanding;
+        game.ShowStudioMarketDetail(studio); await Frames();
+        detail = Top(game);
+        chart = (Control)detail.FindChild("CompanyDetailChart", true, false);
+        register = (ScrollContainer)detail.FindChild("CompanyShareholderScroll", true, false);
+        Check(!chart.IsVisibleInTree() && register.Size.Y < 80, "Empty history or a short register occupies excess space");
+        StudioShares.RecordClose(studio.PriceHistory, 13, studio.SharePrice);
+        Check(Services.CompetitorAI.TryTradeStudioShares(studio, StudioShares.Public, 1, studio.SharePrice), "New quote cannot trade");
+        await Frames();
+        Check(chart.IsVisibleInTree() && chart.GetTooltip(chart.Size / 2).Contains($"¥{studio.SharePrice:N2}"), "First close must appear on the open detail with its value");
         game.CloseManagementPanel(detail);
         game.CloseManagementPanel(list);
         Services.CompetitorAI.Studios.Remove(studio);

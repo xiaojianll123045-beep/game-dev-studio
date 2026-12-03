@@ -5,6 +5,9 @@ using System.Text.Json;
 
 public partial class AchievementManager
 {
+    // Reserved in both historical save formats. Other IDs may belong to temporarily disabled mods.
+    private const string RetiredNameClashId = "easter_name_clash";
+
     private int _rejectedTasks, _attacks, _debtZeroMonths, _idleMonths;
     private int _lastSettledMonth = -1;
     private bool _cashWasLow, _hadDebt, _hadDevelopment;
@@ -41,7 +44,7 @@ public partial class AchievementManager
         if (employeeCount > 0 && !Unlocked.Contains("easter_broken"))
         {
             var employees = _gm.GetNodeOrNull<EmployeeManager>("EmployeeManager")?.Employees;
-            Award("easter_broken", employees?.Count > 0 && employees.All(e => e.Satisfaction < 20));
+            Award("easter_broken", employees?.Any(e => !e.IsFounder) == true && employees.All(e => e.IsFounder || e.Satisfaction < 20));
         }
     }
 
@@ -65,12 +68,13 @@ public partial class AchievementManager
     internal void TrackResearch(TechManager tech) => Award("all_tech", !Unlocked.Contains("all_tech") &&
         TechTreeData.AllTech.Count > 0 && TechTreeData.AllTech.Keys.All(tech.IsResearched));
 
-    internal void TrackLicense(GameEngine engine)
+    // Opening an engine can recheck its ledger, but only an actual grant advances it.
+    internal void TrackLicense(GameEngine engine, int granted = 0)
     {
         if (!TrackingEnabled || engine?.BizModel != EngineBizModel.OpenSource || Unlocked.Contains("challenge_open_source")) return;
         int index = _gm.Engines.IndexOf(engine);
         if (index < 0) return;
-        int count = _openLicenses.GetValueOrDefault(index) + 1;
+        int count = Math.Min(100, _openLicenses.GetValueOrDefault(index) + Math.Clamp(granted, 0, 100));
         _openLicenses[index] = count;
         Award("challenge_open_source", count >= 100);
     }
@@ -86,7 +90,7 @@ public partial class AchievementManager
             if (p.IsReleased || p.Phase is DevPhase.Idle or DevPhase.Released) continue;
             TrackDevelopment();
             TrackDelay(p.DelayCount);
-            if (p.Phase is not (DevPhase.Developing or DevPhase.Marketing or DevPhase.Polishing or DevPhase.Testing)) continue;
+            if (p.Phase is not (DevPhase.ConceptPlanning or DevPhase.Developing or DevPhase.Marketing or DevPhase.Polishing or DevPhase.Testing)) continue;
             active++;
             // The project brief stores its monetary budget in MarketingBudget; module budgets are ratios.
             if (p.MarketingBudget > 500_000 && p.PostRelease is PostReleaseType.None or PostReleaseType.Sequel) aaa++;
@@ -95,12 +99,15 @@ public partial class AchievementManager
         Award("challenge_three_aaa", aaa >= 3);
     }
 
+    private bool FounderNamedKobe => _gm.Founder is { HasCreated: true, Name: { } name } && name.Contains("科比", StringComparison.Ordinal);
+
     internal void TrackFounderNames()
     {
         var founder = _gm.Founder;
         if (founder?.HasCreated != true) return;
-        Award("easter_company_name", _knownGameStudios.Contains(founder.CompanyName?.Trim()));
-        Award("easter_founder_name", _knownGameDirectors.Contains(founder.Name?.Trim()));
+        Award("easter_man", FounderNamedKobe);
+        Award("easter_company_name", AchievementNames.IsStudio(founder.CompanyName));
+        Award("easter_founder_name", AchievementNames.IsCreator(founder.Name));
     }
 
     /// <summary>Reconcile observable state, including legacy saves, without advancing the calendar.</summary>
@@ -179,7 +186,11 @@ public partial class AchievementManager
             target.Clear();
             if (ids.ValueKind != JsonValueKind.Array) return;
             foreach (var item in ids.EnumerateArray())
-                if (item.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(item.GetString())) target.Add(item.GetString());
+            {
+                if (item.ValueKind != JsonValueKind.String) continue;
+                string id = item.GetString();
+                if (!string.IsNullOrWhiteSpace(id) && id != RetiredNameClashId) target.Add(id);
+            }
         }
 
         NewUnlocks.Clear();

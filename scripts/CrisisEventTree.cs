@@ -52,7 +52,7 @@ public class CrisisNode
         "debt" => proj.TechDebt,
         // Canonicalize percentage points so a float such as 0.30f stays on the 30% boundary.
         "progress" => MathF.Round(proj.DevProgress * 100f, 4),
-        "gameplay" => proj.GameplayScore,
+        "gameplay" => proj.EffectiveGameplayScore,
         "graphics" => proj.GraphicsScore,
         "audio" => proj.AudioScore,
         "story" => proj.StoryScore,
@@ -436,7 +436,7 @@ public partial class CrisisEventTree : Node
                     break;
                 case "bug": if (proj != null) proj.BugCount = Mathf.Max(0, proj.BugCount + (int)kv.Value); break;
                 case "debt": if (proj != null) proj.TechDebt = Mathf.Clamp(proj.TechDebt + kv.Value, 0, 100); break;
-                case "gameplay": if (proj != null) proj.GameplayScore = Mathf.Clamp(proj.GameplayScore + kv.Value, 0, 100); break;
+                case "gameplay": proj?.AdjustGameplay(kv.Value); break;
                 case "graphics": if (proj != null) proj.GraphicsScore = Mathf.Clamp(proj.GraphicsScore + kv.Value, 0, 100); break;
                 case "audio": if (proj != null) proj.AudioScore = Mathf.Clamp(proj.AudioScore + kv.Value, 0, 100); break;
                 case "story": if (proj != null) proj.StoryScore = Mathf.Clamp(proj.StoryScore + kv.Value, 0, 100); break;

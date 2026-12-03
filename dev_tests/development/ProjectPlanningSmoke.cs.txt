@@ -1,0 +1,314 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class ProjectPlanningSmoke : Node
+{
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    private GameManager _gm;
+    private GameDevManager Dev => Services.GameDevManager;
+
+    private static void Check(bool value, string message)
+    {
+        if (!value) throw new InvalidOperationException(message);
+    }
+    private static Panel PanelOf(object window) => (Panel)window.GetType().GetField("_panel", Private).GetValue(window);
+    private static T Named<T>(Node parent, string name) where T : Node => (T)parent.FindChild(name, true, false);
+    private static void Press(Button button)
+    {
+        Check(button.IsVisibleInTree() && !button.Disabled, "action unavailable: " + button.Text);
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+    private GameProject Create(float price, PriceModel model = PriceModel.BuyToPlay, float graphics = .33f, float[] design = null) =>
+        Dev.CreateProject(true, "Price probe", GameGenre.SIM, GameTheme.Modern, Platform.PC, 12, MarketingStrategy.Normal,
+            100, priceModel: model, customPrice: price, budgetGraphics: graphics, designProfile: design);
+
+    private void CheckPrices()
+    {
+        float cash = _gm.ResMgr.Money;
+        int projects = Dev.Projects.Count;
+        foreach (float price in new[] { -2f, 0, .5f, 9.5f, 1_000_001, float.NaN, float.PositiveInfinity })
+            Check(Create(price) == null, "accepted invalid game price " + price);
+        Check(Create(5, graphics: .2f) == null && Create(5, design: new[] { 1f }) == null, "accepted invalid shares");
+        Check(Dev.Projects.Count == projects && _gm.ResMgr.Money == cash, "rejected project booked marketing or created a project");
+        foreach (float price in new[] { 1f, 3, 101, 1_000_000 })
+            Check(Create(price).SuggestedPrice == price, "paid game lost custom price " + price);
+        Check(Create(-1).SuggestedPrice == ProductPricing.GameRecommendation(.5f), "default game recommendation");
+        Check(Create(900, PriceModel.Free).SuggestedPrice == 0, "free game retained custom price");
+        var game = Create(45);
+        var bridge = _gm.GetNode<ModBridge>("ModBridge");
+        int row = Dev.Projects.IndexOf(game);
+        Check(!bridge.reflect_set("project", row, "SuggestedPrice", 1_000_001) &&
+            !bridge.reflect_set("project", row, "SuggestedPrice", 2.5) && game.SuggestedPrice == 45,
+            "mod price write bypassed paid price validation");
+        Check(bridge.reflect_set("project", row, "SuggestedPrice", 1_000_000) &&
+            bridge.reflect_set("project", row, "SuggestedPrice", 45), "mod rejected a valid price");
+        double conversion = GameDevManager.PriceConversion(game, 45);
+        game.SuggestedPrice = 1_000_000;
+        double extreme = GameDevManager.PriceConversion(game, 45);
+        Check(extreme >= 0 && extreme * game.SuggestedPrice < conversion * 45, "extreme price increased expected revenue");
+        GD.Print("DEVELOPMENT CASE shared price bounds, free price and atomic budget validation");
+    }
+
+    private void CheckForm(bool popup, int lang)
+    {
+        Panel panel;
+        Action close;
+        if (popup)
+        {
+            var window = new GameDevPopup(_gm);
+            window.Show(); window.RenderStep0_SelectProject();
+            panel = PanelOf(window);
+            void Click(string text) => Press(panel.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == text));
+            Click(GameInitialUnlocks.StartGenres.First().Name());
+            Click(GameInitialUnlocks.StartThemes.First().Name());
+            Click(Loc.Tr("dev.next_step"));
+            close = window.Close;
+        }
+        else
+        {
+            var menu = new DevMenu(_gm);
+            menu.Show();
+            typeof(DevMenu).GetField("_selGenre", Private).SetValue(menu, GameGenre.SIM);
+            typeof(DevMenu).GetField("_selTheme", Private).SetValue(menu, GameTheme.Modern);
+            typeof(DevMenu).GetField("_selBudget", Private).SetValue(menu, 0f);
+            typeof(DevMenu).GetMethod("RenderPlanning", Private).Invoke(menu, null);
+            panel = PanelOf(menu); close = menu.Close;
+        }
+        var create = panel.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == Loc.Tr("dev.create_assign"));
+        foreach (string name in new[] { "ResourceAllocation", "DesignAllocation" })
+        {
+            var auto = Named<CheckBox>(panel, name + "Auto");
+            var sliders = Named<GridContainer>(panel, name).GetChildren().OfType<HSlider>().ToArray();
+            Check(auto.Text.Contains(lang == 0 ? "默认" : "default") && auto.TooltipText.Contains(lang == 0 ? "关闭" : "Turn this off"),
+                name + " missing localized default or manual instructions");
+            Check(auto.ButtonPressed, name + " should start in automatic mode");
+            sliders[0].Value = 61;
+            Check(sliders[0].Value == 61 && sliders.Skip(1).Sum(s => s.Value) == 39 && !create.Disabled,
+                name + " first edit did not redistribute the remaining 39%");
+            var others = sliders.Skip(1).Select(s => s.Value).ToArray();
+            auto.ButtonPressed = false;
+            sliders[0].Value = 62;
+            Check(sliders.Skip(1).Select(s => s.Value).SequenceEqual(others) && create.Disabled,
+                name + " manual edit changed another slider or allowed submission at 101%");
+            foreach (var slider in sliders) slider.Value = 0;
+            Check(create.Disabled && sliders.All(s => s.Value == 0), "manual zero split changed another slider or allowed submission");
+            auto.ButtonPressed = true;
+            Check(sliders.Sum(s => s.Value) == 100 && sliders.Max(s => s.Value) - sliders.Min(s => s.Value) <= 1, "all-zero split not evenly balanced");
+            foreach (var slider in sliders)
+                foreach (int value in new[] { 100, 0, 37, 99, 1 })
+                {
+                    slider.Value = value;
+                    Check(slider.Value == value && sliders.Sum(s => s.Value) == 100, "auto balance lost the edited percentage");
+                }
+            auto.ButtonPressed = false;
+            foreach (var slider in sliders) slider.Value = 100;
+            Check(create.Disabled, "manual over-allocation allowed submission");
+            auto.ButtonPressed = true;
+            sliders[0].Value = 73;
+        }
+        var price = Named<SpinBox>(panel, "GamePrice");
+        Check(price.MinValue == 1 && price.MaxValue == 1_000_000 && price.Step == 1, "game price range");
+        price.Value = 675;
+        int count = Dev.Projects.Count;
+        Press(create);
+        Check(Dev.Projects.Count == count + 1, "project not created");
+        var game = Dev.Projects.Last();
+        const BindingFlags convert = BindingFlags.NonPublic | BindingFlags.Static;
+        string json = (string)typeof(GameManager).GetMethod("SerializeProj", convert).Invoke(null, new object[] { game });
+        using var doc = JsonDocument.Parse(json);
+        var loaded = (GameProject)typeof(GameManager).GetMethod("DeserializeProj", convert).Invoke(null, new object[] { doc.RootElement });
+        Check(loaded.SuggestedPrice == 675 && loaded.DesignProfile[0] == .73f && loaded.BudgetGraphics == .73f &&
+            Math.Abs(loaded.DesignProfile.Sum() - 1) < .00001f, "submitted values lost on reload");
+        close();
+    }
+
+    private void CheckPlanner(int lang)
+    {
+        var game = Create(5);
+        game.Phase = DevPhase.Developing;
+        game.StagePlan = new ProjectStagePlan { Target = PlanTarget.Marketing };
+        var window = new GameDevPopup(_gm);
+        window.ShowProjectStatus(game);
+        var panel = PanelOf(window);
+        var picker = Named<OptionButton>(panel, "StagePlanner");
+        var staff = Named<Button>(panel, "AssignStagePlan");
+        var outsource = Named<Button>(panel, "OutsourceStagePlan");
+        foreach (var state in new[] { "normal", "hover", "pressed", "disabled" })
+            Check(((StyleBoxFlat)picker.GetThemeStylebox(state)).BgColor == ((StyleBoxFlat)outsource.GetThemeStylebox(state)).BgColor,
+                "planner picker and action surface differ in " + state);
+        Check(staff.Disabled && staff.Text.Contains(lang == 0 ? "内部员工" : "staff") && outsource.Text.Contains(lang == 0 ? "外包" : "contractor"), "planner actions or localization");
+        picker.Select(1); picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        float cash = _gm.ResMgr.Money;
+        var employee = Services.EmployeeManager.Employees.Single(e => e.Id == picker.GetSelectedId());
+        Check(game.StagePlan.PlannerId == 0 && _gm.ResMgr.Money == cash, "picker committed the booking");
+        void NextDay() => typeof(GameManager).GetMethod("AdvanceBusinessThrough", Private).Invoke(_gm, new object[] { _gm.BusinessDay });
+        void RefreshRoster() => staff.GetParent().GetChildren().OfType<Timer>().Single().EmitSignal(Timer.SignalName.Timeout);
+        var team = Services.TeamManager.TeamOf(employee) ?? Services.TeamManager.CreateTeam(null, new() { employee });
+        team.AutoVacation = true;
+        foreach (var member in team.Members) member.Fatigue = 90;
+        NextDay(); RefreshRoster();
+        Check(team.OnTeamVacation && picker.GetSelectedId() == employee.Id && staff.Disabled && game.StagePlan.PlannerId == 0,
+            "daily automatic team leave reset the selected planner or booked them without confirmation");
+        NextDay(); NextDay(); RefreshRoster();
+        Check(!team.OnTeamVacation && picker.GetSelectedId() == employee.Id && !staff.Disabled,
+            "planner did not become assignable after the team returned");
+
+        _gm.GameMonth++;
+        panel.GetNode<Timer>("ProjectStatusRefresh").EmitSignal(Timer.SignalName.Timeout);
+        var rebuilt = Named<OptionButton>(panel, "StagePlanner");
+        Check(rebuilt != picker && rebuilt.GetSelectedId() == employee.Id, "status rebuild forgot the chosen planner");
+        picker = rebuilt;
+        staff = Named<Button>(panel, "AssignStagePlan");
+        var draft = JsonSerializer.SerializeToNode(game.StagePlan).AsObject();
+        Check(draft.Deserialize<ProjectStagePlan>().CandidateId == employee.Id && game.StagePlan.PlannerId == 0,
+            "saved stage plan lost the unconfirmed choice");
+        draft.Remove(nameof(ProjectStagePlan.CandidateId));
+        Check(draft.Deserialize<ProjectStagePlan>().CandidateId == 0, "legacy stage plan gained a selected planner");
+        employee.OnVacation = true;
+        Press(staff);
+        Check(game.StagePlan.PlannerId == 0 && staff.Disabled, "stale planner booked or charged");
+        employee.OnVacation = false;
+        RefreshRoster();
+        Check(picker.GetSelectedId() == employee.Id && !staff.Disabled, "short absence required selecting staff again");
+        Press(staff);
+        Check(game.StagePlan.PlannerId == picker.GetSelectedId() && _gm.ResMgr.Money == cash, "staff confirmation or cost");
+        NextDay();
+        Check(game.StagePlan.PlannerId == employee.Id && game.StagePlan.WorkDone > 0, "confirmed planner lost their assignment at day end");
+        window.Close();
+        game.StagePlan = new ProjectStagePlan { Target = PlanTarget.FinalDevelopment, WorkDone = 8 };
+        int fee = GameDevManager.PlanningFee(game);
+        _gm.ResMgr.Money = fee - 1;
+        window = new GameDevPopup(_gm); window.ShowProjectStatus(game);
+        panel = PanelOf(window);
+        picker = Named<OptionButton>(panel, "StagePlanner");
+        staff = Named<Button>(panel, "AssignStagePlan");
+        outsource = Named<Button>(panel, "OutsourceStagePlan");
+        Check(picker.GetSelectedId() == 0 && staff.Disabled, "previous stage's choice leaked into a new stage");
+        var recruit = Services.EmployeeManager.GenerateRecruit();
+        Services.EmployeeManager.Employees.Add(recruit);
+        RefreshRoster();
+        int index = picker.GetItemIndex(recruit.Id);
+        Check(index > 0, "new planner missing from roster");
+        picker.Select(index); picker.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+        Services.EmployeeManager.Employees.Remove(recruit);
+        RefreshRoster();
+        Check(picker.GetSelectedId() == 0 && game.StagePlan.CandidateId == 0 && staff.Disabled, "departed employee or replacement row was selected");
+        Check(outsource.Disabled && game.StagePlan.PlannerId == 0, "unfunded contractor enabled");
+        _gm.ResMgr.Money = fee;
+        outsource.GetParent().GetChildren().OfType<Timer>().Single().EmitSignal(Timer.SignalName.Timeout);
+        long cost = game.DevelopmentCost;
+        Press(outsource); outsource.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(game.StagePlan.PlannerId == -1 && _gm.ResMgr.Money == 0 && game.DevelopmentCost == cost + fee, "contractor quote not charged exactly once");
+        _gm.ResMgr.Money = cash;
+        window.Close();
+    }
+
+    private void CheckLeadEditor(int lang)
+    {
+        var game = Create(80); game.OnlineServices = lang == 1;
+        var e = Services.EmployeeManager.GenerateRecruit(); e.SetSkill(SkillType.Audio, 9);
+        Services.EmployeeManager.Employees.Add(e);
+        var crew = Services.TeamManager.CreateTeam("Crew " + lang, new() { e });
+        Check(Dev.StartDevelopment(game, crew), "staffing fixture did not enter production");
+        var status = new GameDevPopup(_gm); status.ShowProjectStatus(game);
+        Button Action(Node n, string key) => n.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr(key));
+        Press(Action(PanelOf(status), "career.leads"));
+        var editor = _gm.UiLayer.FindChildren("ProjectLeadWindow*", "", true, false).OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+        var audio = Named<OptionButton>(editor, "LeadAxis2");
+        Check((Named<OptionButton>(editor, "LeadAxis5") != null) == game.OnlineServices, "network axis visibility");
+        Press(Action(editor, "career.recommend")); Check(game.ModuleLeads.Owners.All(id => id == 0), "preview changed assignment");
+        int i = audio.GetItemIndex(e.Id); Check(i > 0, "on-team employee missing"); audio.Select(i); audio.EmitSignal(OptionButton.SignalName.ItemSelected, (long)i);
+        var pin = editor.FindChildren("*", "CheckButton", true, false).OfType<CheckButton>().ElementAt(2); pin.ButtonPressed = true;
+        Press(Action(editor, "career.apply")); Check(game.ModuleLeads.Owners[2] == e.Id && game.ModuleLeads.Locked == 4, "apply did not save lock and staff");
+        var flags = BindingFlags.Static | BindingFlags.NonPublic;
+        using var json = JsonDocument.Parse((string)typeof(GameManager).GetMethod("SerializeProj",flags).Invoke(null,new object[]{game}));
+        var loaded = (GameProject)typeof(GameManager).GetMethod("DeserializeProj",flags).Invoke(null,new object[]{json.RootElement});
+        Check(loaded.ModuleLeads.Owners[2] == e.Id && loaded.ModuleLeads.Locked == 4, "lose assignment on load");
+        Services.TeamManager.RemoveFromTeam(crew,e);
+        Check(game.ModuleLeads.Owners.All(id => id != e.Id) && game.ModuleLeads.Locked == 0, "departing lead left stale lock");
+        editor.QueueFree(); status.Close();
+    }
+
+    private void CheckSoftwareForm(int lang)
+    {
+        var project = new SoftwareProject { Name = "Software form", Progress = 100 };
+        _gm.ModSoftware.Current = project;
+        typeof(GameManager).GetMethod("ShowSoftwareLaunch", Private).Invoke(_gm, new object[] { project });
+        var panel = (Panel)typeof(GameManager).GetField("_businessPanel", Private).GetValue(_gm);
+        var mode = panel.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
+            .Single(b => b.ItemCount == Enum.GetValues<SoftwareMode>().Length);
+        var hint = panel.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.Text == ProductPricing.RangeHint);
+        Check(hint.Text.Contains(lang == 0 ? "整数" : "whole"), "untranslated price range");
+        foreach (var model in new[] { SoftwareMode.Buyout, SoftwareMode.Subscription, SoftwareMode.Free })
+        {
+            mode.Select((int)model);
+            mode.EmitSignal(OptionButton.SignalName.ItemSelected, (long)model);
+            var fields = panel.FindChildren("*", "SpinBox", true, false).OfType<SpinBox>().Where(s => s.IsVisibleInTree()).ToArray();
+            if (model == SoftwareMode.Free) Check(!hint.Visible && fields.Length == 0, "free software shows paid fields");
+            else
+            {
+                var field = fields.Single();
+                Check(hint.Visible && field.MinValue == 1 && field.MaxValue == 1_000_000 && field.Step == 1, "software UI price range");
+                field.Value = 1_000_000;
+                Check((model == SoftwareMode.Buyout ? project.Price : project.MonthlyPrice) == 1_000_000, "software UI ignored price");
+            }
+        }
+        _gm.CloseAll();
+    }
+
+    private void CheckSoftware()
+    {
+        var project = new SoftwareProject { Name = "Software price probe", Progress = 100 };
+        _gm.ModSoftware.Current = project;
+        bool Submit() => (bool)typeof(GameManager).GetMethod("SoftwareSubmit", Private).Invoke(_gm, new object[] { project });
+        foreach (var mode in new[] { SoftwareMode.Buyout, SoftwareMode.Subscription })
+        {
+            project.Mode = mode;
+            foreach (int price in new[] { 0, 1, 101, 1_000_000, 1_000_001 })
+            {
+                if (mode == SoftwareMode.Buyout) project.Price = price; else project.MonthlyPrice = price;
+                bool valid = price is >= 1 and <= 1_000_000;
+                bool parses = true;
+                try { GameManager.ValidateSoftware(JsonSerializer.Serialize(_gm.ModSoftware)); } catch (JsonException) { parses = false; }
+                Check(valid == parses, "software save price bounds");
+                if (!valid) Check(!Submit() && _gm.ModSoftware.Current == project, "invalid software price consumed pending release");
+            }
+            project.Price = 101; project.MonthlyPrice = 101;
+        }
+        Check(Submit() && _gm.ModSoftware.Library.Last().Plan.MonthlyPrice == 101, "valid subscription rejected");
+        GD.Print("DEVELOPMENT CASE software buyout/subscription save and publishing bounds");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = false;
+            _gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            _gm.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(_gm);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            _gm.Paused = true;
+            GlobalSettings.SoundEnabled = false;
+            _gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            _gm.CloseAll();
+            _gm.ResMgr.Money = 1_000_000;
+            CheckPrices();
+            foreach (int lang in new[] { 0, 1 })
+            {
+                Loc.SetLang(lang);
+                CheckForm(true, lang); CheckForm(false, lang); CheckPlanner(lang); CheckSoftwareForm(lang); CheckLeadEditor(lang);
+                GD.Print("DEVELOPMENT CASE both planning forms, stage actions and save roundtrip in " + (lang == 0 ? "zh" : "en"));
+            }
+            CheckSoftware();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print("DEVELOPMENT PASS project planning"); GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr("DEVELOPMENT FAIL " + e); GetTree().Quit(1); }
+    }
+}

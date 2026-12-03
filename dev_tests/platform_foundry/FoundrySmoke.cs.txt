@@ -1,0 +1,405 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+using Array = Godot.Collections.Array;
+
+public partial class FoundrySmoke : Node
+{
+    private static void Check(bool ok, string reason)
+    {
+        if (!ok) throw new InvalidOperationException(reason);
+    }
+
+    private async Task Frames(int count = 8)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static void Invoke(Node node, string method) => node.GetType()
+        .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(node, null);
+
+    private static void Click(Node node, string text, bool prefix = false)
+    {
+        var button = node.FindChildren("*", "Button", true, false).OfType<Button>()
+            .FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (prefix ? b.Text.StartsWith(text) : b.Text == text));
+        Check(button != null, "Button unavailable: " + text);
+        button.EmitSignal(Button.SignalName.Pressed);
+    }
+
+    private static void ToggleFoundry(Node menu, bool enabled)
+    {
+        Click(menu, Loc.Tr("menu.dlc"));
+        string name = DlcManager.Loaded.Single(d => d.Id == GameManager.FoundrySlot).Name;
+        var label = menu.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Single(l => l.Text.StartsWith(name + " v", StringComparison.Ordinal));
+        var row = label.GetParent().GetParent();
+        Click(row, Loc.Tr(enabled ? "dlc.enable" : "dlc.disable"));
+        Check(DlcManager.IsDlcEnabled(GameManager.FoundrySlot) == enabled && row.GetChildren().OfType<Button>()
+            .Single().Text == Loc.Tr(enabled ? "dlc.disable" : "dlc.enable"), "DLC toggle did not save or refresh.");
+        Click(menu, Loc.Tr("set.cancel"));
+    }
+
+    private async Task Preview(string name)
+    {
+        if (!OS.GetCmdlineUserArgs().Contains("--dlc-preview")) return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Check(GetViewport().GetTexture().GetImage().SavePng(ProjectSettings.GlobalizePath("res://" + name + ".png")) == Error.Ok,
+            "Could not capture workbench preview: " + name);
+    }
+
+    private static void CheckGuide(GodotObject desk, string step)
+    {
+        string actual = desk.Get("_guide_next").AsGodotDictionary()["key"].AsString();
+        Check(actual == step, $"Guide expected {step}, found {actual}.");
+    }
+
+    private static Map State(GodotObject model) => model.Get("state").AsGodotDictionary();
+    private static Map Machine(GodotObject model, int index) => State(model)["models"].AsGodotArray()[index].AsGodotDictionary();
+    private static Map Report(GodotObject model) => State(model)["reports"].AsGodotArray()[0].AsGodotDictionary();
+    private static Map Spec(string name, string kind, int price) => new() {
+        ["name"] = name, ["kind"] = kind, ["price"] = price, ["power"] = 3, ["cooling"] = 3, ["quality"] = 4,
+    };
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("foundry-test-"), "Use the isolated test runner.");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            await Frames();
+            ModManager.Init();
+            Check(!ModManager.LoadedMods.Any(m => m.Id == GameManager.FoundrySlot), "Foundry registered as a Mod.");
+            Check(DlcManager.Loaded.Single(d => d.Id == GameManager.FoundrySlot).LoadedScript != null, "DLC entry was not loaded.");
+            ToggleFoundry(GetTree().CurrentScene, true);
+            DlcManager.LoadEnabled();
+            Check(DlcManager.IsDlcEnabled(GameManager.FoundrySlot), "DLC did not survive a settings reload.");
+            Click(GetTree().CurrentScene, Loc.Tr("menu.new_game"));
+            await Frames(18);
+            var game = (GameManager)GetTree().CurrentScene;
+            Click(game, "▶ " + Loc.Tr("founder.start"));
+            await Frames();
+            var tutorial = game.FindChildren("*", "Button", true, false).OfType<Button>()
+                .FirstOrDefault(b => b.IsVisibleInTree() && b.Text == Loc.Tr("tut.skip"));
+            tutorial?.EmitSignal(Button.SignalName.Pressed);
+            Loc.SetLang(1);
+            game.Paused = true;
+            game.ResMgr.SetCashDuringPlay(20_000_000);
+            var script = game.GetNode<Node>("DLC_console_foundry");
+            var model = script.Get("model").AsGodotObject();
+            var desk = script.Get("desk").AsGodotObject();
+            var bridge = game.GetNode<ModBridge>("ModBridge");
+            Check(model != null && desk != null && bridge.foundry_dependency() == "" && !game.HasNode("DLC_company_governance"),
+                "Standalone Foundry failed without the Group DLC.");
+
+            Invoke(game, "ShowMorePanel");
+            Click(game, "Console Foundry");
+            await Frames();
+            var root = desk.Get("root").As<VBoxContainer>();
+            Check(root.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Count(i => i.Texture != null) >= 1, "External UI art not loaded.");
+            CheckGuide(desk, "store");
+            await Preview("foundry-overview");
+            Click(root, "Find the store opening button");
+            await Frames();
+            Check(desk.Get("scroll").As<ScrollContainer>().ScrollVertical > 0 ||
+                !desk.Get("scroll").As<ScrollContainer>().GetVScrollBar().Visible, "Guide did not reveal the store action.");
+            float cash = game.ResMgr.Money;
+            Click(root, "Open store · ", true);
+            await Frames();
+            Check(game.ResMgr.Money == cash - 280_000 && State(model)["store"].AsBool(), "Store cash not recorded.");
+            CheckGuide(desk, "design");
+            Click(root, "Open Hardware Lab");
+            await Frames();
+            var stage = root.FindChildren("*", "Label", true, false).OfType<Label>();
+            Check(stage.Any(l => l.Text.StartsWith("R&D ¥") && l.Text.Contains("BOM ¥")), "Design quote failed to format.");
+            var compatibility = root.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single();
+            Check(compatibility.Disabled && compatibility.GetThemeColor("font_disabled_color") == new Color("58666e") &&
+                compatibility.HasThemeIconOverride("unchecked_disabled"), "Disabled compatibility option is not using the light-panel style.");
+            await Preview("foundry-hardware");
+            var panel = (Node)root;
+            while (panel is not DragPanel) panel = panel.GetParent();
+            ((DragPanel)panel).Size = new Vector2(435, 500);
+            await Frames();
+            Check(root.FindChildren("*", "HFlowContainer", true, false).OfType<HFlowContainer>().All(flow => flow.Size.X <= 435), "A form overflows the narrow workbench.");
+            var compact = desk.Get("compact_tabs").As<OptionButton>();
+            var contentScroll = desk.Get("scroll").As<ScrollContainer>();
+            Check(compact.Visible && !desk.Get("tabs").As<Control>().Visible && contentScroll.Size.Y > 100 &&
+                contentScroll.GetVScrollBar().Visible, "Compact navigation or vertical scrolling is unavailable.");
+            compact.EmitSignal(OptionButton.SignalName.ItemSelected, 0);
+            await Frames();
+            Check(compact.Text == "Overview" && contentScroll.ScrollVertical == 0, "Compact navigation did not open the overview.");
+            Loc.SetLang(0);
+            game.Call("CloseManagementPanel", panel);
+            await Frames();
+            script.Call("_open");
+            await Frames();
+            root = desk.Get("root").As<VBoxContainer>();
+            Click(root, "硬件实验室");
+            await Frames();
+            var narrowPanel = (Node)root;
+            while (narrowPanel is not DragPanel) narrowPanel = narrowPanel.GetParent();
+            ((DragPanel)narrowPanel).Size = new Vector2(435, 530);
+            await Frames();
+            await Preview("foundry-hardware-zh-compact");
+            var narrowScroll = desk.Get("scroll").As<ScrollContainer>();
+            narrowScroll.ScrollVertical = 240;
+            await Frames();
+            await Preview("foundry-compatibility-zh");
+            ((DragPanel)narrowPanel).Size = new Vector2(1020, 620);
+            await Frames();
+            Click(root, "上手手册");
+            await Frames();
+            var topics = root.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().Single(p => p.ItemCount == 9);
+            Check(topics.GetItemText(5).Contains("把损益和现金分开看"), "Chinese guide missing.");
+            topics.Select(5);
+            topics.EmitSignal(OptionButton.SignalName.ItemSelected, 5);
+            Check(root.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("备货则在下单时占用现金")), "Reference topic did not update.");
+            await Preview("foundry-field-guide-zh");
+            var hints = root.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single();
+            hints.ButtonPressed = false;
+            await Frames();
+            game.Call("CloseManagementPanel", narrowPanel);
+            await Frames();
+            script.Call("_open");
+            await Frames();
+            root = desk.Get("root").As<VBoxContainer>();
+            Check(!root.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single().ButtonPressed,
+                "Guide preference was lost after reopening the workbench.");
+            Click(root, "平台概览");
+            await Frames();
+            Check(desk.Get("_guide_card").VariantType == Variant.Type.Nil, "Disabled guide still showed a hint on Overview.");
+            Click(root, "上手手册");
+            await Frames();
+            root.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single().ButtonPressed = true;
+
+            var title = new GameProject { Name = "Smoke Harbor", FinalScore = 92, IsReleased = false, SuggestedPrice = 36 };
+            ModAPI.GetAllProjects().Add(title);
+            var catalog = bridge.foundry_catalog();
+            var id = catalog.Single(row => row["title"].AsString() == title.Name)["id"].AsString();
+            var methods = BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+            var projectJson = (string)typeof(GameManager).GetMethod("SerializeProj", methods).Invoke(null, new object[] { title });
+            using var projectDoc = System.Text.Json.JsonDocument.Parse(projectJson);
+            var roundTrip = (GameProject)typeof(GameManager).GetMethod("DeserializeProj", methods).Invoke(game, new object[] { projectDoc.RootElement });
+            Check(roundTrip.PlatformCatalogId == title.PlatformCatalogId, "The launch title ID changed after save/load.");
+            DlcManager.EnableDlc(GameManager.CorporateDlcId);
+            DlcManager.ExecuteDlcScripts(game);
+            Check(game.GetChildren().Count(child => child.Name.ToString().StartsWith("DLC_console_foundry")) == 1, "DLC mounted more than once.");
+            var group = game.GetNode<Node>("DLC_company_governance").Get("model").AsGodotObject();
+            var studios = group.Get("state").AsGodotDictionary()["studios"].AsGodotArray();
+            studios.Add(new Map { ["id"] = "catalog_fixture", ["name"] = "Fixture Subsidiary", ["closed"] = false,
+                ["project"] = new Map { ["serial"] = 2, ["title_zh"] = "资源小样" }, ["releases"] = new Array() });
+            Check(bridge.foundry_catalog().Any(row => row["id"].AsString() == "group/catalog_fixture/2" && !row["ready"].AsBool()), "Subsidiary title missing.");
+            studios.RemoveAt(studios.Count - 1);
+            DlcManager.DisableDlc(GameManager.CorporateDlcId);
+            Check(bridge.foundry_dependency() == "" && !bridge.foundry_catalog().Any(row => row["id"].AsString().StartsWith("group/")),
+                "Disabling optional Group changed access to Foundry.");
+            Check(model.Call("build_factory", "Fixture Central Works", "central_asia", "pilot").AsBool(), "Factory construction failed.");
+            var western = new Map { ["enabled"] = true, ["channel"] = "retail", ["price"] = 110, ["promo"] = 1,
+                ["service"] = 2, ["route"] = "express", ["coverage"] = 120 };
+            Check(model.Call("set_market", "western_europe", western).AsBool(), "Could not open Western Europe.");
+            Check(model.Call("set_market", "central_asia", western).AsBool(), "Could not open Central Asia.");
+            Click(root, "工厂与生产");
+            await Frames();
+            Check(root.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("Fixture Central Works")), "Factory roster missing.");
+            Click(root, "区域市场");
+            await Frames();
+            Check(root.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("掌机需求系数")), "Regional market profile missing.");
+            Check(model.Call("start", Spec("Lighthouse", "home", 699), 0, false).AsBool(), "Could not commission first system.");
+            Check(model.Call("assign_factory", 1, 1).AsBool(), "Could not assign the factory.");
+            Check(model.Call("slate", 1, new Array { id }, true).AsBool(), "Could not assign unreleased title.");
+            Check(!model.Call("launch", 1, 1000, true).AsBool(), "Launched a prototype too early.");
+            Click(root, "硬件实验室");
+            await Frames();
+            CheckGuide(desk, "prototype");
+            var lineup = root.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().First(p =>
+                p.IsVisibleInTree() && p.ItemCount == 2 && p.GetItemText(1).Contains(title.Name));
+            lineup.Select(0);
+            game.GameMonth = Machine(model, 0)["ready"].AsInt32();
+            desk.Call("month_changed");
+            CheckGuide(desk, "launch");
+            Check(lineup.Selected == 0 && lineup.IsInsideTree(), "Guide refresh dropped an unsaved lineup edit.");
+            Check(!model.Call("launch", 1, 1000, true).AsBool() && model.Get("error").AsString() == "slate_wait", "Launch ignored the selected title.");
+            var achievements = game.GetNode<AchievementManager>("AchievementManager");
+            bool Earned(string key) => achievements.Unlocked.Contains("ACH_FOUNDRY_" + key);
+            Check(!Earned("STOREFRONT") && !Earned("FIRST_UNIT"), "A work-in-progress unlocked the storefront or retail award.");
+            title.IsReleased = true;
+            Check(model.Call("store_title", id, true).AsBool(), "Could not list released title.");
+            Check(Earned("STOREFRONT") && !Earned("OWN_FACTORY"), "Store listing or factory production milestone fired at the wrong stage.");
+            Check(model.Call("launch", 1, 1000, true).AsBool(), "Could not launch hardware.");
+            Click(root, "工厂与生产");
+            await Frames();
+            CheckGuide(desk, "production");
+            Check(root.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == "设备生产队列"),
+                "The guide sent the player to a missing production queue.");
+            Click(root, "硬件实验室");
+            await Frames();
+            var predecessor = root.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
+                .Single(picker => picker.IsVisibleInTree() && picker.ItemCount == 2 && picker.GetItemText(1) == "Lighthouse");
+            var backward = root.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single();
+            Check(backward.Disabled, "Compatibility was available before selecting an earlier model.");
+            predecessor.Select(1);
+            predecessor.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+            Check(!backward.Disabled && backward.HasThemeIconOverride("checked"), "Selecting a model did not enable compatibility.");
+            backward.ButtonPressed = true;
+            predecessor.Select(0);
+            predecessor.EmitSignal(OptionButton.SignalName.ItemSelected, 0);
+            Check(backward.Disabled && !backward.ButtonPressed, "A new product line retained backward compatibility.");
+            Check(model.Call("set_fee", 10).AsBool(), "Could not set developer-friendly commission.");
+            var rivals = bridge.foundry_partners().Take(3).ToArray();
+            Check(rivals.Length == 3 && rivals.All(rival => model.Call("sign", rival["id"], "exclusive").AsBool()), "Could not sign three third-party partners.");
+            Check(!Earned("ECOSYSTEM"), "Third-party contracts unlocked before their games went on sale.");
+            model.Call("sync");
+            var supply = State(model)["supply"].AsGodotDictionary();
+            var opening = supply["lines"].AsGodotDictionary()["1"].AsGodotDictionary();
+            Check(opening["jobs"].AsGodotArray().Single().AsGodotDictionary()["stage"].AsString() == "build" &&
+                opening["retail"].AsGodotDictionary().Count == 0, "Opening inventory was sold before manufacturing and transit.");
+            string saved = bridge.gameplay_slot_get(GameManager.FoundrySlot);
+            int first = game.GameMonth;
+            for (int month = first + 1; month <= first + 4; month++)
+            {
+                game.GameMonth = month;
+                Invoke(game, "SettleFoundryMonth");
+                if (month == first + 1)
+                    Check(Machine(model, 0)["shipped"].AsGodotDictionary().Count == 0 && Report(model)["units"].AsInt32() == 0,
+                        "Launch exclusivity or retail sales began before stock reached a market.");
+            }
+            CheckGuide(desk, "complete");
+            Check(Earned("FIRST_UNIT") && Earned("OWN_FACTORY") && Earned("ECOSYSTEM"), "Factory, retail or third-party achievement did not unlock.");
+            Check(!Earned("SECOND_GEN") && !Earned("THREE_MARKETS") && !Earned("PROFIT"), "An endgame milestone fired early.");
+            var regional = State(model)["supply"].AsGodotDictionary()["last"].AsGodotDictionary();
+            Check(regional["western_europe"].AsGodotDictionary()["revenue"].AsInt32() > 0 &&
+                regional["central_asia"].AsGodotDictionary()["revenue"].AsInt32() > 0, "No regional retail receipts were booked.");
+            Check(regional["western_europe"].AsGodotDictionary()["demand"].AsInt32() != regional["central_asia"].AsGodotDictionary()["demand"].AsInt32(),
+                "Regional policies and demand did not differ.");
+            Check(Report(model)["units"].AsInt32() > 0 && Report(model)["commissions"].AsInt32() > 0, "No sales/commission were booked.");
+            Check(Report(model)["cost_of_goods"].AsInt32() > 0, "Inventory did not recognize cost of goods sold.");
+            var shipped = Machine(model, 0)["shipped"].AsGodotDictionary();
+            Check(shipped.ContainsKey(id) && model.Call("in_exclusive_window", Machine(model, 0), id, game.GameMonth).AsBool(), "Exclusivity window not recognized.");
+            var after = bridge.gameplay_slot_get(GameManager.FoundrySlot);
+            Invoke(game, "SettleFoundryMonth");
+            Check(after != saved && bridge.gameplay_slot_get(GameManager.FoundrySlot) == after, "Monthly settlement was duplicated.");
+
+            western["enabled"] = false;
+            foreach (string region in new[] { "east_asia", "western_europe", "central_asia" })
+                Check(model.Call("set_market", region, western).AsBool(), "Could not pause " + region);
+            Check(model.Call("configure_factory", 1, false, 3, 2).AsBool(), "Could not idle factory.");
+            game.GameMonth++;
+            Invoke(game, "SettleFoundryMonth");
+            Check(Report(model)["units"].AsInt32() == 0 && Report(model)["production"].AsInt32() == 0,
+                "Paused markets sold units or an idle factory started production.");
+            var parked = State(model)["supply"].AsGodotDictionary()["lines"].AsGodotDictionary()["1"].AsGodotDictionary();
+            Check(parked["retail"].AsGodotDictionary().Count > 0 && parked["warehouse"].AsGodotDictionary()["central_asia"].AsInt32() >= 20,
+                "Closing markets discarded stock or manufacturing in progress.");
+            western["enabled"] = true;
+            western["route"] = "economy";
+            Check(model.Call("set_market", "western_europe", western).AsBool(), "Could not reopen Western Europe.");
+            var slow = model.Call("quote_shipment", 1, "central_asia", "western_europe", 20).AsGodotDictionary();
+            var local = model.Call("quote_shipment", 1, "central_asia", "central_asia", 20).AsGodotDictionary();
+            Check(slow["arrive"].AsInt32() == game.GameMonth + 3 && local["arrive"].AsInt32() == game.GameMonth + 1 &&
+                local["cost"].AsInt32() < slow["cost"].AsInt32(), "Domestic and intercontinental freight were not distinct.");
+            Check(!model.Call("ship_to_market", 1, "east_asia", "western_europe", 20).AsBool(), "Shipped from an empty warehouse.");
+            var beforeShipment = game.ResMgr.Money;
+            Check(model.Call("ship_to_market", 1, "central_asia", "western_europe", 20).AsBool() &&
+                game.ResMgr.Money == beforeShipment - slow["cost"].AsInt32(), "Manual freight was not booked at the quoted cost.");
+            var dispatched = State(model)["supply"].AsGodotDictionary()["lines"].AsGodotDictionary()["1"].AsGodotDictionary();
+            Check(dispatched["jobs"].AsGodotArray().Any(j => j.AsGodotDictionary().TryGetValue("origin", out var source) && source.AsString() == "central_asia"),
+                "Untraceable manual shipment.");
+            Check(model.Call("start", Spec("Pocket Harbor", "handheld", 899), 1, true).AsBool(), "Could not order successor.");
+            game.GameMonth = Machine(model, 1)["ready"].AsInt32();
+            Check(model.Call("launch", 2, 600, true).AsBool() && model.Call("retire", 1).AsBool(), "Could not complete generational turnover.");
+            Check(model.Call("_available_titles", Machine(model, 1), State(model), model.Call("catalog"), game.GameMonth).AsGodotArray().Contains(id), "Retired hardware library did not transfer.");
+            Check(!Earned("SECOND_GEN"), "The successor received credit at launch, before retail delivery.");
+            int turnover = game.GameMonth;
+            for (int month = turnover + 1; month <= turnover + 8 && !Earned("SECOND_GEN"); month++)
+            {
+                game.GameMonth = month;
+                Invoke(game, "SettleFoundryMonth");
+            }
+            Check(Earned("SECOND_GEN"), "The backward-compatible successor sold no retail units or failed to unlock the milestone.");
+            var good = bridge.gameplay_slot_get(GameManager.FoundrySlot);
+            var legacy = System.Text.Json.Nodes.JsonNode.Parse(good).AsObject();
+            legacy.Remove("supply");
+            Check(bridge.gameplay_slot_set(GameManager.FoundrySlot, legacy.ToJsonString()), "Could not stage a legacy Mod slot.");
+            model.Call("sync");
+            var legacyLines = State(model)["supply"].AsGodotDictionary()["lines"].AsGodotDictionary();
+            Check(legacyLines["2"].AsGodotDictionary()["warehouse"].AsGodotDictionary()["east_asia"].AsInt32() == Machine(model, 1)["stock"].AsInt32(),
+                "Legacy inventory did not migrate into the East Asia warehouse.");
+            Check(bridge.gameplay_slot_set(GameManager.FoundrySlot, "{\"schema\":2}") && !model.Call("set_fee", 15).AsBool(), "Future save was overwritten.");
+            Check(bridge.gameplay_slot_set(GameManager.FoundrySlot, good) && model.Call("set_fee", 15).AsBool(), "Valid slot did not reload.");
+            // Check exact thresholds on an isolated copy of the settled sales and trading reports.
+            var thresholds = State(model).Duplicate(true);
+            var regions = thresholds["region_units"].AsGodotDictionary();
+            regions.Clear();
+            regions["east_asia"] = 1000;
+            regions["central_asia"] = 1000;
+            regions["western_europe"] = 999;
+            var reports = thresholds["reports"].AsGodotArray();
+            Check(reports.Count >= 6, "Six month records were not retained.");
+            for (int month = 0; month < 6; month++)
+            {
+                var report = reports[month].AsGodotDictionary();
+                report["month"] = game.GameMonth - month;
+                report["profit"] = 1;
+                report["units"] = 1;
+                report["arrears"] = 0;
+            }
+            reports[2].AsGodotDictionary()["arrears"] = 1;
+            bool HasMilestone(string name) => thresholds["milestones"].AsGodotArray().Contains("ACH_FOUNDRY_" + name);
+            model.Call("_record_milestones", thresholds);
+            Check(!HasMilestone("THREE_MARKETS") && !HasMilestone("PROFIT"), "Sub-threshold regional sales or an arrears month were accepted.");
+            regions["western_europe"] = 1000;
+            reports[2].AsGodotDictionary()["arrears"] = 0;
+            model.Call("_record_milestones", thresholds);
+            Check(HasMilestone("THREE_MARKETS") && HasMilestone("PROFIT"), "Exact regional sales and consecutive profitable months were rejected.");
+            Check(bridge.gameplay_slot_set(GameManager.FoundrySlot, Json.Stringify(thresholds)), "Could not prepare the completed milestone save.");
+            var save = typeof(GameManager).GetMethod("SaveGame", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(string) }, null);
+            Check((bool)save.Invoke(game, new object[] { GlobalSettings.GetAutoSavePath() }), "Could not save the Foundry fixture.");
+            Invoke(game, "BackToMainMenu");
+            await Frames(12);
+            ToggleFoundry(GetTree().CurrentScene, false);
+            await Frames();
+            Click(GetTree().CurrentScene, Loc.Tr("menu.continue"));
+            await Frames(18);
+            game = (GameManager)GetTree().CurrentScene;
+            Check(!game.FoundryAvailable && !DlcManager.IsDlcRunning(GameManager.FoundrySlot), "Foundry stayed mounted after disabling and continuing.");
+            Invoke(game, "BackToMainMenu");
+            await Frames(12);
+            ToggleFoundry(GetTree().CurrentScene, true);
+            await Frames();
+            Click(GetTree().CurrentScene, Loc.Tr("menu.continue"));
+            await Frames(18);
+            game = (GameManager)GetTree().CurrentScene;
+            Check(game.FoundryAvailable && DlcManager.IsDlcRunning(GameManager.FoundrySlot), "Foundry did not mount after re-enabling and continuing.");
+            Check(AchievementManager.FoundryAchievementIds.All(game.GetNode<AchievementManager>("AchievementManager").Unlocked.Contains),
+                "Milestones were not restored from the save.");
+            var reopened = game.GetNode<Node>("DLC_console_foundry");
+            reopened.Call("_open");
+            await Frames();
+            CheckGuide(reopened.Get("desk").AsGodotObject(), "complete");
+            game.GetNode<Node>("DLC_console_foundry").QueueFree();
+            await Frames();
+            var dlc = DlcManager.Loaded.Single(d => d.Id == GameManager.FoundrySlot);
+            using var missingRegistration = new GDScript { SourceCode = "extends Node\nvar dlc_folder := \"\"\nfunc OnLoad(_game, _host):\n\tpass\n" };
+            Check(missingRegistration.Reload() == Error.Ok, "Could not compile the fixture for failed registration.");
+            dlc.LoadedScript = missingRegistration;
+            DlcManager.ExecuteDlcScripts(game);
+            await Frames();
+            Check(DlcManager.IsDlcEnabled(GameManager.FoundrySlot) && !DlcManager.IsDlcRunning(GameManager.FoundrySlot), "Failed activation was reported as running.");
+            Invoke(game, "ShowMorePanel");
+            Click(game, Loc.CurrentLang == 0 ? "\u9020\u673a\u65f6\u4ee3" : "Console Foundry");
+            await Frames();
+            Check(game.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("modui.foundry.mount_failed")),
+                "An enabled DLC did not explain why its workbench was unavailable.");
+            GD.Print("PLATFORM FOUNDRY PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PrintErr(error.ToString());
+            GetTree().Quit(1);
+        }
+    }
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "P01",
+    "zh": "旧校服外套",
+    "en": "School Track Jacket"
+  },
+  {
+    "id": "P02",
+    "zh": "格纹法兰绒",
+    "en": "Plaid Flannel"
+  },
+  {
+    "id": "P03",
+    "zh": "洗旧牛仔背心",
+    "en": "Denim Vest"
+  },
+  {
+    "id": "P04",
+    "zh": "凌晨两点",
+    "en": "Two AM Hoodie"
+  },
+  {
+    "id": "P05",
+    "zh": "数位绘师",
+    "en": "Digital Illustrator"
+  },
+  {
+    "id": "P06",
+    "zh": "动捕演员",
+    "en": "Mocap Performer"
+  },
+  {
+    "id": "P07",
+    "zh": "声音采集员",
+    "en": "Field Recordist"
+  },
+  {
+    "id": "P08",
+    "zh": "硬件维修师",
+    "en": "Hardware Technician"
+  },
+  {
+    "id": "P09",
+    "zh": "复古运动套装",
+    "en": "Retro Tracksuit"
+  },
+  {
+    "id": "P10",
+    "zh": "宽肩牛仔夹克",
+    "en": "Boxy Denim Jacket"
+  },
+  {
+    "id": "P11",
+    "zh": "滑板店叠穿",
+    "en": "Skate Shop Layers"
+  },
+  {
+    "id": "P12",
+    "zh": "透明遮阳帽风衣",
+    "en": "Visor & Windbreaker"
+  },
+  {
+    "id": "P13",
+    "zh": "首发日棒球夹克",
+    "en": "Launch Varsity Jacket"
+  },
+  {
+    "id": "P14",
+    "zh": "展会志愿者",
+    "en": "Expo Volunteer"
+  },
+  {
+    "id": "P15",
+    "zh": "媒体采访西装",
+    "en": "Press Interview Suit"
+  },
+  {
+    "id": "P16",
+    "zh": "签售会插画师",
+    "en": "Signing Session Artist"
+  },
+  {
+    "id": "P17",
+    "zh": "软盘吉祥物",
+    "en": "Floppy Disk Mascot"
+  },
+  {
+    "id": "P18",
+    "zh": "像素鸽布偶",
+    "en": "Pixel Pigeon"
+  },
+  {
+    "id": "P19",
+    "zh": "纸箱机器人",
+    "en": "Cardboard Robot"
+  },
+  {
+    "id": "P20",
+    "zh": "像素骑士",
+    "en": "Pixel Knight"
+  },
+  {
+    "id": "P21",
+    "zh": "星港领航员",
+    "en": "Starport Pilot"
+  },
+  {
+    "id": "P22",
+    "zh": "街机格斗裁判",
+    "en": "Arcade Referee"
+  },
+  {
+    "id": "P23",
+    "zh": "磁带程序员",
+    "en": "Cassette Coder"
+  },
+  {
+    "id": "P24",
+    "zh": "显像管工程师",
+    "en": "CRT Engineer"
+  },
+  {
+    "id": "P25",
+    "zh": "掌机改装师",
+    "en": "Handheld Modder"
+  },
+  {
+    "id": "P26",
+    "zh": "金色亮片主持人",
+    "en": "Gold Sequin Host"
+  },
+  {
+    "id": "P27",
+    "zh": "巡演键盘手",
+    "en": "Touring Keyboardist"
+  },
+  {
+    "id": "P28",
+    "zh": "庆功宴制作人",
+    "en": "Wrap Party Producer"
+  },
+  {
+    "id": "B01",
+    "zh": "卷帘门车库布景",
+    "en": "Roller Shutter Garage"
+  },
+  {
+    "id": "B02",
+    "zh": "旧电脑拼装长桌",
+    "en": "Garage Assembly Bench"
+  },
+  {
+    "id": "B03",
+    "zh": "电脑城装机柜台",
+    "en": "PC Parts Counter"
+  },
+  {
+    "id": "B04",
+    "zh": "局域网对战长桌",
+    "en": "LAN Party Table"
+  },
+  {
+    "id": "B05",
+    "zh": "玻璃录音间",
+    "en": "Recording Booth"
+  },
+  {
+    "id": "B06",
+    "zh": "黑胶试听台",
+    "en": "Vinyl Listening Bar"
+  },
+  {
+    "id": "B07",
+    "zh": "原画走廊展墙",
+    "en": "Concept Art Wall"
+  },
+  {
+    "id": "B08",
+    "zh": "定格动画摄影台",
+    "en": "Stop Motion Set"
+  },
+  {
+    "id": "B09",
+    "zh": "双人试玩亭",
+    "en": "Twin Demo Kiosks"
+  },
+  {
+    "id": "B10",
+    "zh": "展位门楼",
+    "en": "Expo Entrance"
+  },
+  {
+    "id": "B11",
+    "zh": "首发合影台",
+    "en": "Launch Photo Stage"
+  },
+  {
+    "id": "B12",
+    "zh": "发售倒计时大屏",
+    "en": "Launch Countdown"
+  },
+  {
+    "id": "B13",
+    "zh": "历代作品墙",
+    "en": "Studio Retrospective"
+  },
+  {
+    "id": "B14",
+    "zh": "开发手稿展柜",
+    "en": "Design Archive Cases"
+  },
+  {
+    "id": "B15",
+    "zh": "屋顶放映幕",
+    "en": "Rooftop Cinema"
+  },
+  {
+    "id": "B16",
+    "zh": "露天小舞台",
+    "en": "Rooftop Bandstand"
+  }
+]

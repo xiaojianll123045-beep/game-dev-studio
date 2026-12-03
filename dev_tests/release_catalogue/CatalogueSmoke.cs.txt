@@ -1,0 +1,264 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class CatalogueSmoke : Node
+{
+    private const PostReleaseType Remaster = PostReleaseType.Remaster;
+    private const string Award = "easter_remaster_king";
+    private GameManager _game;
+    private GameDevManager Dev => Services.GameDevManager;
+    private int _checks;
+
+    private void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+        _checks++;
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            _game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            _game.Founder.HasCreated = true;
+            await Frame();
+            GetTree().Root.AddChild(_game);
+            await Frame();
+            _game.Paused = true;
+            _game.GetNode<SoundManager>("SoundManager").StopBgm();
+            foreach (int language in new[] { 0, 1 })
+            {
+                Loc.SetLang(language);
+                Dev.Projects.Clear();
+                Dev.CompletedProjects.Clear();
+                _game.ResMgr.Money = 2_000_000;
+                Services.AchievementManager.Unlocked.Remove(Award);
+                var source = Released(language == 0 ? new string('星', 90) : new string('A', 90));
+                CheckRules(source);
+                await CheckLegacyCatalogue(source, language);
+                CheckAchievement();
+                CheckManyWorks();
+                await CheckCustomAndMixedLanguageTitles(language);
+            }
+            GD.Print($"CATALOGUE PASS {_checks} checks");
+            _game.QueueFree();
+            await Frame();
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PrintErr("CATALOGUE FAIL " + error); _game?.QueueFree(); GetTree().Quit(1); }
+    }
+
+    private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    private GameProject Released(string name, PostReleaseType type = PostReleaseType.None, GameProject parent = null)
+    {
+        var project = new GameProject { Name = name, PostRelease = type, BaseProject = parent, IsReleased = true,
+            Phase = DevPhase.Released, MonthsOnMarket = 1, OriginalReleaseMonth = Dev.CompletedProjects.Count, Platform = parent?.Platform ?? Platform.PC,
+            Sales = 1000, EstimatedMonths = 12, DevelopmentCost = 10_000, FinalScore = 80 };
+        Dev.Projects.Add(project);
+        Dev.CompletedProjects.Add(project);
+        return project;
+    }
+
+    private void CheckRules(GameProject source)
+    {
+        var custom = Dev.CreateProject(new string('星', 59) + "🚀Z", GameGenre.RPG, GameTheme.Fantasy, Platform.PC, 8, MarketingStrategy.LowKey, 0);
+        Check(custom.Name == new string('星', 59) + "🚀", "model length matches LineEdit for a supplementary character");
+        Check(GameTitles.LimitName(new string('A', 59) + "e\u0301") == new string('A', 59), "combining character cut in half");
+        Dev.Projects.Remove(custom);
+        source.FinalScore = 69;
+        Check(Dev.CreatePostReleaseContent(source, Remaster) == null, "low-score model call succeeded");
+        source.FinalScore = 70;
+        Check(GameDevManager.CanCreatePostRelease(Remaster, source), "eligible at 70");
+        var planned = Dev.CreatePostReleaseContent(source, Remaster);
+        Check(planned?.Name.EnumerateRunes().Count() == 60 && planned.Name.EndsWith(Loc.Tr("development.post.remaster")), "generated title lost its edition suffix");
+        float balance = _game.ResMgr.Money;
+        int projects = Dev.Projects.Count;
+        Check(!GameDevManager.CanCreatePostRelease(Remaster, source) && Dev.CreatePostReleaseContent(source, Remaster) == null, "duplicate while in planning");
+        Check(_game.ResMgr.Money == balance && Dev.Projects.Count == projects, "rejected order spent money or created a project");
+        Check(GameDevManager.GetPostReleaseUnlockReq(Remaster, source) == (Loc.CurrentLang == 0 ? "本作已有重制项目" : "Remaster already commissioned"), "localized pending reason");
+        Dev.Projects.Remove(planned);
+        Check(GameDevManager.CanCreatePostRelease(Remaster, source), "cancelled plan still blocks the original");
+        var port = Released("Port", PostReleaseType.Port, source);
+        Check(Dev.CreatePostReleaseContent(port, Remaster) == null, "port bypassed the remaster rule");
+        Dev.Projects.Remove(port); Dev.CompletedProjects.Remove(port);
+    }
+
+    private object Invoke(string name, params object[] args) => typeof(GameManager).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
+        .Single(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(_game, args);
+
+    private void Load(JsonObject save)
+    {
+        const string path = "user://catalogue-smoke.json";
+        using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write)) file.StoreString(save.ToJsonString());
+        Check((bool)Invoke("LoadGame", path), "save load failed");
+    }
+
+    private async Task CheckLegacyCatalogue(GameProject source, int language)
+    {
+        var last = source;
+        for (int i = 0; i < 18; i++)
+        {
+            string suffix = Loc.Tr("development.post.remaster");
+            var child = Released(Loc.TrF("development.post.project_name", last.Name, suffix), Remaster, last);
+            child.DevLog.Add(Loc.TrF("development.log.post_project", (int)Remaster, "", suffix, last.Name));
+            last = child;
+        }
+        string historicalName = last.Name;
+        var save = JsonNode.Parse((string)Invoke("BuildSaveJson")).AsObject();
+        Check(save.Remove("projectLinks"), "pre-link fixture needs an actual link table to remove");
+        Load(save);
+        source = Dev.CompletedProjects[0];
+        last = Dev.CompletedProjects[^1];
+        Check(last.Name == historicalName && Dev.CompletedProjects.Count == 19, "lost historical name or rows");
+        Check(new EditionLineage().Root(last) == source && last.BaseProject == Dev.CompletedProjects[^2], "pre-link chain reconstruction");
+        Check(Dev.CreatePostReleaseContent(source, Remaster) == null && Dev.CreatePostReleaseContent(last, Remaster) == null, "legacy chain allowed another remaster");
+        Check(GameDevManager.GetPostReleaseUnlockReq(Remaster, last) == (language == 0 ? "仅原作或续作可重制" : "Originals and sequels only"), "localized edition restriction");
+        _game.GameMonth = last.OriginalReleaseMonth;
+        string readable = GameTitles.EditionName(source.Name, Loc.Tr("development.post.remaster"));
+        await CheckReleaseOnDeskAndServer(historicalName, readable);
+        var twin = Released(source.Name);
+        var sequel = Released("Sequel", PostReleaseType.Sequel, last);
+        Check(GameDevManager.CanCreatePostRelease(Remaster, sequel) && GameDevManager.CanCreatePostRelease(Remaster, twin), "sequel and same-name original have their own slots");
+        Load(JsonNode.Parse((string)Invoke("BuildSaveJson")).AsObject());
+        Check(Dev.CompletedProjects[18].Name == historicalName && Dev.CompletedProjects[18].BaseProject == Dev.CompletedProjects[17] && GameDevManager.CanCreatePostRelease(Remaster, Dev.CompletedProjects[19]), "resave lost links between same-name titles");
+        Invoke("ShowProjectPanel");
+        var window = (Control)typeof(GameManager).GetField("_projectWindow", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_game);
+        Button Button(string key, int number) => window.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.TrF("development.post." + key, number));
+        Label LastTitle() => window.FindChildren("*", "Label", true, false).OfType<Label>().SingleOrDefault(l => l.TooltipText == historicalName);
+        Check(LastTitle() == null, "default catalogue displayed long-chain editions");
+        Button("show_editions", 18).EmitSignal(BaseButton.SignalName.Pressed);
+        await Frame();
+        var visible = LastTitle();
+        Check(visible != null && visible.Text == readable && visible.TextOverrunBehavior == TextServer.OverrunBehavior.TrimEllipsis && visible.MouseFilter == Control.MouseFilterEnum.Pass, "full historical tooltip / bounded title");
+        Button("more", 10).EmitSignal(BaseButton.SignalName.Pressed);
+        Button("more", 2).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(window.FindChildren("*", "Label", true, false).OfType<Label>().Count(l => l.TooltipText.Length > 60) == 20, "not every historical title was reachable");
+        Button("hide_editions", 18).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(LastTitle() == null, "collapse failed");
+        _game.CloseAll();
+        await Frame();
+        var menu = new DevMenu(_game);
+        menu.RenderPostRelease();
+        await Frame();
+        var page = (VBoxContainer)typeof(DevMenu).GetField("_content", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(menu);
+        page.GetChildren().OfType<Button>().Single(b => b.Text == Loc.TrF("development.post.show_editions", 18)).EmitSignal(BaseButton.SignalName.Pressed);
+        await Frame();
+        Check(page.FindChildren("*", "Label", true, false).OfType<Label>().Count(l => l.TooltipText.Length > 60) == 10, "post-release groups failed to open");
+        var firstEdition = page.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.TooltipText == Dev.CompletedProjects[1].Name);
+        firstEdition.GetParent().GetChildren().OfType<Button>().Single().EmitSignal(BaseButton.SignalName.Pressed);
+        await Frame();
+        Check(page.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Trim() == Loc.Tr("development.post.original_only")), "edition action card omitted its restriction");
+        menu.Close();
+        await Frame();
+    }
+
+    private async Task CheckReleaseOnDeskAndServer(string savedName, string displayedName)
+    {
+        var last = Dev.CompletedProjects[^1];
+        _game.RefreshHUD();
+        await Frame();
+        await Frame();
+        var desk = _game.UiLayer.GetNode<Control>("StudioDesk");
+        var note = (Label)typeof(GameManager).GetField("_briefNote", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_game);
+        string expectedNote = Loc.TrF("desk.last_release", displayedName, last.FinalScore, last.Sales);
+        Check(desk.IsAncestorOf(note) && note.IsVisibleInTree() && note.Text == expectedNote,
+            $"production brief expected '{expectedNote}', saw '{note.Text}'");
+        Check(note.TooltipText == expectedNote && note.MouseFilter == Control.MouseFilterEnum.Pass,
+            "the fixed-height brief did not expose the complete release note on hover");
+        Invoke("ShowServerPanel");
+        await Frame();
+        var panel = _game.UiLayer.GetNode<DragPanel>("ServerDesk");
+        var title = panel.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.TooltipText == savedName);
+        Check(title.IsVisibleInTree() && title.Text == displayedName && title.MaxLinesVisible == 1 &&
+            title.TextOverrunBehavior == TextServer.OverrunBehavior.TrimEllipsis && title.MouseFilter == Control.MouseFilterEnum.Pass,
+            $"server row expected '{displayedName}', saw '{title.Text}'");
+        Check(last.Name == savedName, "reading the release on the desk or server changed its permanent name");
+        _game.CloseAll();
+        await Frame();
+    }
+
+    private async Task CheckCustomAndMixedLanguageTitles(int language)
+    {
+        Dev.Projects.Clear();
+        Dev.CompletedProjects.Clear();
+        _game.GameMonth = 6;
+        var original = Released(language == 0 ? "星港" : "Night Ferry");
+        string Edition(string source, string suffix) => Loc.TrF("development.post.project_name", source, suffix);
+        string remaster = Loc.Tr("development.post.remaster");
+        var first = Released(Edition(original.Name, remaster), Remaster, original);
+        Loc.SetLang(1 - language);
+        string port = Loc.TrF("dev.port_suffix", Platform.Console.Name());
+        var second = Released(Edition(first.Name, port), PostReleaseType.Port, first);
+        second.Platform = Platform.Console;
+        string nested = second.Name;
+        Check(nested.Length < 60, "short nested title fixture");
+        Load(JsonNode.Parse((string)Invoke("BuildSaveJson")).AsObject());
+        await CheckReleaseOnDeskAndServer(nested, Edition(original.Name, port));
+        Loc.SetLang(language);
+        await CheckReleaseOnDeskAndServer(nested, Edition(original.Name, Loc.TrF("dev.port_suffix", Platform.Console.Name())));
+
+        // A custom subtitle shares the exact parent prefix, and even starts with the generated suffix.
+        string customName = Edition(nested, remaster + " / " + new string('X', 45));
+        var custom = Released(customName, Remaster, Dev.CompletedProjects[^1]);
+        await CheckReleaseOnDeskAndServer(customName, customName);
+        var child = Released(Edition(customName, remaster), Remaster, custom);
+        var grandchild = Released(Edition(child.Name, remaster), Remaster, child);
+        await CheckReleaseOnDeskAndServer(grandchild.Name, GameTitles.EditionName(customName, remaster));
+        var names = Dev.CompletedProjects.Select(p => p.Name).ToArray();
+        Load(JsonNode.Parse((string)Invoke("BuildSaveJson")).AsObject());
+        Check(Dev.CompletedProjects.Select(p => p.Name).SequenceEqual(names) && Dev.Projects.Select(p => p.Name).SequenceEqual(names),
+            "custom or historical project names changed after save and reload");
+    }
+
+    private void CheckManyWorks()
+    {
+        var games = Enumerable.Range(1, 19).Select(i => new GameProject { Name = i.ToString() }).ToArray();
+        var catalogue = new ReleaseCatalogue();
+        var list = new VBoxContainer();
+        void Render()
+        {
+            WorkspaceUi.Clear(list);
+            catalogue.AddTo(list, games, game => list.AddChild(ReleaseCatalogue.Title(game, 16)), Render);
+        }
+        Render();
+        Check(list.GetChildren().OfType<Label>().Count() == 8, "first page of works");
+        foreach (int remaining in new[] { 11, 3 })
+            list.GetChildren().OfType<Button>().Single(b => b.Text == Loc.TrF("development.post.more", remaining)).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(list.GetChildren().OfType<Label>().Select(l => l.Text).SequenceEqual(games.Select(g => g.Name)), "paged works missing or duplicated");
+        list.GetChildren().OfType<Button>().Single(b => b.Text == Loc.Tr("development.post.fewer")).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(list.GetChildren().OfType<Label>().Count() == 8, "works did not collapse");
+        list.Free();
+    }
+
+    private void CheckAchievement()
+    {
+        var ach = Services.AchievementManager;
+        ach.OnRemasterReleased(Dev);
+        Check(!ach.Unlocked.Contains(Award) && Dev.RemasteredOriginals(true).Count() == 1, "legacy chain counted more than once");
+        for (int i = 0; i < 4; i++)
+        {
+            var original = i < 2 ? Dev.CompletedProjects[19 + i] : Released("Another game " + i);
+            var edition = Dev.CreatePostReleaseContent(original, Remaster);
+            Check(edition != null, "could not plan a separate work's remaster");
+            ach.OnRemasterReleased(Dev);
+            Check(!ach.Unlocked.Contains(Award), "unreleased remaster counted");
+            edition.DevProgress = 1;
+            edition.Phase = DevPhase.ReadyToRelease;
+            Check(Dev.TryLaunchProject(edition) == null && edition.IsReleased && edition.Market?.Receipts.Count == 1,
+                "remaster did not settle on launch");
+        }
+        Check(ach.Unlocked.Contains(Award), "five distinct released remasters did not unlock");
+        var orphan = Released("Lost parent", Remaster);
+        var cycle = Released("Cycle", PostReleaseType.Port, orphan);
+        orphan.BaseProject = cycle;
+        Check(Dev.RemasteredOriginals(true).Count() == 5, "cyclic history counted toward achievement");
+    }
+}

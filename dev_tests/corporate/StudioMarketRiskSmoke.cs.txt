@@ -129,8 +129,10 @@ public partial class GameManager
         var privateFailure = Add("Private failure", 0, -10_000_000); privateFailure.IsListed = false; privateFailure.Shareholders.Clear(); privateFailure.BankruptcyCounter = 2;
         for (int i = 0; i < 3; i++) { GameMonth++; _competitor.MonthlyUpdate(); }
         check(privateFailure.MarketRecord.Bankrupt && insolvent.EmployeeCount == 0 && insolvent.Releases.Count == 0 && insolvent.Money == 0 && !low.IsListed && _res.Money == cash + 40, "normal monthly loop reviews cash, skips archived studios, blocks repeat IPO and repeat credits");
+        // The second debtor can also pass its two frozen shares to the same creditor register.
+        int creditorShares = Find("Illiquid").MarketRecord.Bankrupt ? 4 : 2;
         check(insolvent.MarketRecord.UnpaidDebtAtClosure == 50 && insolvent.MarketRiskDetail.Contains($"¥{50:N2}") &&
-            Find("Frozen").Shareholders[StudioShares.Creditors] == 2, "cash claim and in-kind transfer survive reload and later quarters");
+            Find("Frozen").Shareholders[StudioShares.Creditors] == creditorShares, "cash claim and in-kind transfer survive reload and later quarters");
         var legacy = JsonNode.Parse(SerializeStudio(owner)).AsObject(); legacy.Remove("marketRisk"); legacy["bkCounter"] = 5; legacy["money"] = -1;
         legacy["sh"] = new JsonObject { ["Our Holdings"] = 4, ["玩家"] = 6, ["公众"] = 90 };
         var migrated = DeserializeStudio(JsonSerializer.SerializeToElement(legacy));

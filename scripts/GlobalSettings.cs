@@ -7,12 +7,14 @@ public static class GlobalSettings
     public static float UIScale = 1.0f;
     public static bool NewGame;
     public static bool LoadGame;
+    internal static bool MultiplayerCareerSaves { get; set; }
+    internal static string CareerSlotPath(int slot) => slot == 0 ? "user://office_online_autosave.json" : $"user://office_online_slot{slot}.json";
     public static int DisplayMode = DefaultDisplayMode;
     public static int Resolution = DefaultResolution;
     private const int DefaultDisplayMode = 2;
     private const int DefaultResolution = 4;
     public static bool IsFullscreen => DisplayMode == 2;
-    public static bool UsesDesktopResolution => DisplayMode is 1 or 2;
+    public static bool UsesDesktopResolution => IsFullscreen;
     public static string DisplayHint => Loc.Tr(UsesDesktopResolution ? "set.fullscreen_resolution_hint" : "set.windowed_resolution_hint");
     public static int FpsCap = 0;
     public static bool VSync = true;
@@ -31,6 +33,7 @@ public static class GlobalSettings
 
     internal static void RememberPlayedSave(string path, bool loaded = false)
     {
+        if (MultiplayerCareerSaves) return;
         for (int slot = 0; slot <= 5; slot++)
         {
             if (path != (slot == 0 ? GetAutoSavePath() : GetSlotReadPath(slot))) continue;
@@ -59,6 +62,7 @@ public static class GlobalSettings
     public static bool TutorialCompleted { get; set; } = false;
     public static int TutorialCurrentStep { get; set; } = -1;
     internal static bool WindowGuidesEnabled { get; set; } = true;
+    internal static bool ReportPopupsEnabled { get; set; } = true;
     internal static HashSet<string> SeenWindowGuides { get; } = new();
     internal static ModSandbox.SandboxMode ModSandboxMode { get; set; } = ModSandbox.SandboxMode.Strict;
 
@@ -76,18 +80,18 @@ public static class GlobalSettings
             SaveSlotNames[slot] = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
     }
 
-    public static string GetSavePath() =>
+    public static string GetSavePath() => MultiplayerCareerSaves ? CareerSlotPath(SaveSlot) :
         string.IsNullOrEmpty(CustomSavePath)
             ? $"user://savegame_slot{SaveSlot}.json"
             : CustomSavePath;
 
-    public static string GetAutoSavePath() =>
+    public static string GetAutoSavePath() => MultiplayerCareerSaves ? CareerSlotPath(0) :
         string.IsNullOrEmpty(CustomSavePath)
             ? "user://savegame_autosave.json"
             : CustomSlotPath("_autosave");
 
     /// <summary>获取特定存档位的路径</summary>
-    public static string GetSlotPath(int slot) =>
+    public static string GetSlotPath(int slot) => MultiplayerCareerSaves ? CareerSlotPath(slot) :
         string.IsNullOrEmpty(CustomSavePath)
             ? $"user://savegame_slot{slot}.json"
             : CustomSlotPath($"_slot{slot}");
@@ -103,7 +107,7 @@ public static class GlobalSettings
     internal static string GetSlotReadPath(int slot)
     {
         string path = GetSlotPath(slot);
-        return slot == 1 && !string.IsNullOrEmpty(CustomSavePath) && !FileAccess.FileExists(path)
+        return !MultiplayerCareerSaves && slot == 1 && !string.IsNullOrEmpty(CustomSavePath) && !FileAccess.FileExists(path)
             && FileAccess.FileExists(CustomSavePath) ? CustomSavePath : path;
     }
 
@@ -132,7 +136,9 @@ public static class GlobalSettings
         "4096x2160 (DCI 4K)", "5120x1440 (32:9)", "5120x2880 (5K)",
         "7680x4320 (8K)",
     };
-    public static readonly string[] ModeNames = { "set.window", "set.borderless", "set.fullscreen" };
+    // Keep fullscreen at value 2 so settings written by earlier builds still load.
+    internal static readonly (int Value, string Label)[] DisplayModes =
+        { (0, "set.window"), (DefaultDisplayMode, "set.fullscreen") };
     public static string ModeDisplayName(string key) => Loc.Tr(key);
     public static readonly int[] FpsOptions = { 0, 30, 60, 90, 120, 144, 240 };
 
@@ -140,7 +146,7 @@ public static class GlobalSettings
 
     public static void Save()
     {
-        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, LastPlayedSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep, WindowGuidesEnabled, SeenWindowGuides, ModSandboxMode };
+        var data = new { DisplayMode, Resolution, FpsCap, VSync, UIScale, SaveSlot, LastPlayedSlot, AutoSaveEnabled, AutoSaveIntervalMonths, CustomSavePath, Language, ArabicNameAbbr, SoundEnabled, MusicEnabled, SoundVolume, MusicVolume, SaveSlotNames, TutorialCompleted, TutorialCurrentStep, WindowGuidesEnabled, ReportPopupsEnabled, SeenWindowGuides, ModSandboxMode };
         using var f = FileAccess.Open(CfgPath, FileAccess.ModeFlags.Write);
         if (f != null) f.StoreString(JsonSerializer.Serialize(data));
     }
@@ -180,6 +186,7 @@ public static class GlobalSettings
             if (r.TryGetProperty("TutorialCompleted", out var tc)) TutorialCompleted = tc.GetBoolean();
             if (r.TryGetProperty("TutorialCurrentStep", out var ts)) TutorialCurrentStep = ts.GetInt32();
             WindowGuidesEnabled = !r.TryGetProperty("WindowGuidesEnabled", out var guides) || guides.ValueKind != JsonValueKind.False;
+            ReportPopupsEnabled = !r.TryGetProperty("ReportPopupsEnabled", out var reports) || reports.ValueKind != JsonValueKind.False;
             SeenWindowGuides.Clear();
             if (r.TryGetProperty("SeenWindowGuides", out var seen) && seen.ValueKind == JsonValueKind.Array)
                 foreach (var topic in seen.EnumerateArray())
@@ -204,7 +211,7 @@ public static class GlobalSettings
 
     private static void ValidateDisplaySettings()
     {
-        if (DisplayMode < 0 || DisplayMode >= ModeNames.Length) DisplayMode = DefaultDisplayMode;
+        if (DisplayMode != 0) DisplayMode = DefaultDisplayMode;
         if (Resolution < 0 || Resolution >= Resolutions.Length) Resolution = DefaultResolution;
     }
 
@@ -229,10 +236,8 @@ public static class GlobalSettings
         screen = Mathf.Clamp(screen, 0, DisplayServer.GetScreenCount() - 1);
         if (mode != 0)
         {
-            // Let the window manager own fullscreen geometry. A manually screen-sized borderless
-            // Win32 window can be reclassified as exclusive fullscreen during WM_WINDOWPOSCHANGED.
-            var fullscreen = mode == 1 ? Window.ModeEnum.Fullscreen : Window.ModeEnum.ExclusiveFullscreen;
-            if (window.Mode != fullscreen) window.Mode = fullscreen;
+            // Keep desktop composition available for capture overlays and IME candidate windows.
+            if (window.Mode != Window.ModeEnum.Fullscreen) window.Mode = Window.ModeEnum.Fullscreen;
             return;
         }
 

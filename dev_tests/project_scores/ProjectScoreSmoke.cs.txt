@@ -1,0 +1,256 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class ProjectScoreSmoke : Node
+{
+    private GameManager game;
+    private GameDevManager Dev => Services.GameDevManager;
+    private Team crew;
+    private const BindingFlags Instance = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static void Check(bool pass, string message)
+    {
+        if (!pass) throw new InvalidOperationException(message);
+    }
+    private static float[] Quality(GameProject p) => new[] { p.GameplayScore, p.GraphicsScore, p.AudioScore, p.StoryScore, p.StabilityScore, p.NetworkScore };
+    private static float[] Modules(GameProject p) => new[] { p.ModuleProgressCore, p.ModuleProgressVisual, p.ModuleProgressAudio, p.ModuleProgressStory, p.ModuleProgressStability, p.ModuleProgressOnline };
+    private static bool Near(float[] a, float[] b) => a.Zip(b).All(pair => Math.Abs(pair.First - pair.Second) < .001f);
+
+    private GameProject Create(string name, int months) => Dev.CreateProject(name, GameGenre.FPS, GameTheme.War,
+        Platform.PC, months, MarketingStrategy.LowKey, 0);
+
+    private void CompleteConcept(GameProject p)
+    {
+        Check(p.StagePlan?.Target == PlanTarget.Concept && Dev.AssignStagePlanner(p, p.StagePlan, null), "assign concept planner");
+        while (p.StagePlan != null) Dev.AdvanceStagePlanningDay();
+        Check(p.Phase == DevPhase.Developing, "concept did not transition to production");
+    }
+
+    private void Complete(GameProject p, float speed = 1)
+    {
+        if (p.Phase == DevPhase.Planning) Check(Dev.StartDevelopment(p, crew), "assign " + p.Name);
+        for (int i = 0; p.Phase != DevPhase.Polishing && i < 300; i++)
+        {
+            if (p.StagePlan is { } plan)
+            {
+                Check(Dev.AssignStagePlanner(p, plan, null), "assign stage planner");
+                while (p.StagePlan == plan && plan.WorkDone < GameDevManager.PlanningWork(p)) Dev.AdvanceStagePlanningDay();
+            }
+            else
+            {
+                game.GameMonth++;
+                Dev.ProcessMonthlyDev(crew, speed);
+                if (GameDevManager.NeedsPlaytestReview(p)) Check(Dev.TryApplyPlaytest(p, PlaytestChoice.Keep), "playtest");
+            }
+        }
+        Check(p.DevProgress == 1 && p.Phase == DevPhase.Polishing, "project stalled: " + p.Name);
+    }
+
+    private JsonObject Save() => JsonNode.Parse((string)typeof(GameManager).GetMethod("BuildSaveJson", Instance).Invoke(game, null)).AsObject();
+    private void Load(JsonObject slot)
+    {
+        const string path = "user://score-test.json";
+        using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write)) file.StoreString(slot.ToJsonString());
+        Check((bool)typeof(GameManager).GetMethod("LoadGame", Instance, null, new[] { typeof(string) }, null)
+            .Invoke(game, new object[] { path }), "load score fixture");
+        crew = Services.TeamManager.Teams.Single(t => t.Name == "Score crew");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            game.Founder.Trait = FounderTrait.Visionary;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Paused = true;
+            game.ResMgr.Money = 10_000_000;
+            Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            var engineer = new Employee { Id = 9601, Name = "Score engineer" };
+            foreach (var skill in Employee.CareerSkills.Where(s => s != SkillType.Planning)) engineer.SetSkill(skill, 10);
+            Services.EmployeeManager.Employees.Add(engineer);
+            crew = Services.TeamManager.CreateTeam("Score crew", new() { engineer });
+            crew.ProdSlider = 1;
+
+            var shortGame = Create("Short", 1);
+            var normal = Create("Normal", 12);
+            var longGame = Create("Long", 60);
+            var fast = Create("Fast", 12);
+            Check(Dev.StartDevelopment(shortGame, crew), "assign short game");
+            CompleteConcept(shortGame);
+            Dev.ProcessMonthlyDev(crew);
+            GD.Print($"SCORES short at marketing {string.Join(", ", Quality(shortGame).Select(x => x.ToString("F1")))}; modules {string.Join(", ", Modules(shortGame).Select(x => x.ToString("F2")))}");
+            Check(shortGame.DevProgress == .9f && shortGame.StagePlan?.Target == PlanTarget.Marketing, "marketing gate");
+            Check(Quality(shortGame).All(q => q < 100) && Modules(shortGame).Any(m => m < .9f), "one tick filled all modules or qualities");
+            Check(Modules(shortGame).Max() > .5f, "independent module progress bars lost their scale");
+            var atGate = Quality(shortGame);
+            Dev.ProcessMonthlyDev(crew, 100);
+            Check(Near(atGate, Quality(shortGame)), "planning wait awarded quality");
+            Check(Dev.TryApplyPlaytest(shortGame, PlaytestChoice.Keep), "short playtest");
+            Complete(shortGame);
+            Complete(normal);
+            Complete(fast, 20);
+            Check(Near(Quality(normal), Quality(fast)) && Near(Modules(normal), Modules(fast)), "overshooting stage boundaries changed effective work");
+            Check(Dev.StartDevelopment(longGame, crew), "assign long game");
+            CompleteConcept(longGame);
+            var initial = Quality(longGame);
+            Dev.ProcessMonthlyDev(crew, 0);
+            Check(Near(initial, Quality(longGame)), "stalled month awarded quality");
+            Dev.ProcessMonthlyDev(crew);
+            var checkpoint = Save();
+            Complete(longGame);
+            var reference = Quality(longGame);
+            var progress = Modules(longGame);
+            var shortValues = Quality(shortGame);
+            var normalValues = Quality(normal);
+            Check(Near(shortValues, normalValues) && Near(normalValues, reference), "schedule length changed completed quality");
+            Check(reference.All(q => q < 100) && progress.All(p => p is >= 0 and <= 1), "long schedule bounds");
+            Check(Math.Abs(GameDevManager.PreviewReviewScore(shortGame) - GameDevManager.PreviewReviewScore(normal)) < .001f &&
+                Math.Abs(GameDevManager.PreviewReviewScore(normal) - GameDevManager.PreviewReviewScore(longGame)) < .001f,
+                "schedule length changed review preview");
+            Load(checkpoint);
+            longGame = crew.CurrentProject;
+            Check(longGame?.Name == "Long", "mid-project save lost the assignment");
+            Complete(longGame);
+            Check(Near(reference, Quality(longGame)) && Near(progress, Modules(longGame)), "resuming changed project quality");
+            // Replay the same release date and market for all estimates. Capture the actual
+            // settled base before the existing history, studio, and random press modifiers.
+            var beforeLaunch = Save();
+            GameProject candidate = null;
+            float settledBase = -1;
+            ModAPI.RegisterActionHook(ModAPI.GameHook.AfterScoreCalc, () => settledBase = candidate.FinalScore);
+            float? referenceBase = null;
+            foreach (string name in new[] { "Short", "Normal", "Long" })
+            {
+                Load(beforeLaunch);
+                candidate = Dev.Projects.Single(p => p.Name == name);
+                settledBase = -1;
+                Check(Dev.TryLaunchProject(candidate) == null && settledBase >= 0, "capture launch base");
+                referenceBase ??= settledBase;
+                Check(Math.Abs(referenceBase.Value - settledBase) < .001f, "schedule changed the launch base: " + name);
+            }
+            GD.Print($"SCORES common launch base {settledBase:F2}");
+
+            // Replay the same finished game in a studio with a previous 100-point release.
+            // Press variance affects the published review, so compare the deterministic base as well.
+            for (int quality = 0; quality <= 100; quality++)
+            {
+                int previous = 100;
+                foreach (double price in new double[] { 0, 1, 10, 25, 50, 75, 100, 200, 9999, 1_000_000 })
+                {
+                    int delta = GameDevManager.PriceReviewAdjustment(quality, price, 50);
+                    Check(Math.Abs(delta) * 100 <= 58 * quality && quality + delta <= 100 && quality + delta >= 0 && delta <= previous,
+                        $"unbounded or nonmonotonic price effect, quality {quality}, price {price}");
+                    Check(price == 50 ? delta == 0 : price < 50 ? delta >= 0 : delta <= 0, "wrong direction around fair price");
+                    if (price < 50) Check(delta * 100 <= 58 * (100 - quality), "discount erased quality headroom");
+                    previous = delta;
+                }
+            }
+            float? baseWithHistory = null;
+            (int published, double conversion, int sales) LaunchAt(float price, bool discount)
+            {
+                Load(beforeLaunch);
+                candidate = Dev.Projects.Single(p => p.Name == "Normal");
+                Dev.CompletedProjects.Add(new GameProject { Name = "Studio record", IsReleased = true, FinalScore = 100 });
+                candidate.SuggestedPrice = price;
+                settledBase = -1;
+                Check(Dev.TryLaunchProject(candidate) == null && candidate.IsReleased && settledBase >= 0, "price test did not launch");
+                baseWithHistory ??= settledBase;
+                Check(Math.Abs(settledBase - baseWithHistory.Value) < .001f, "price changed the underlying work");
+                int published = candidate.ReleaseReviewScore;
+                var conversion = candidate.Market.Factors.Single(f => f.Key == "price").Value;
+                double fair = candidate.Market.BaseReferencePrice;
+                var overlay = game.UiLayer.GetChildren().OfType<ColorRect>().Last(n => n.FindChild("MediaReviewList", true, false) != null);
+                var note = (Label)overlay.FindChild("ReviewPriceAdjustment", true, false);
+                // Match the exact visible breakdown against the price-neutral score from this launch (press rolls can differ).
+                Check(note != null && Enumerable.Range(0, 101).Any(neutral => {
+                    int delta = GameDevManager.PriceReviewAdjustment(neutral, price, fair);
+                    return (discount ? delta > 0 : delta < 0) && neutral + delta == published &&
+                        note.Text == Loc.TrF("review.price_adjustment", neutral, fair, delta);
+                }), "wrong published price breakdown");
+                GD.Print($"SCORES price {price:F0}, {note.Text}, published {published}, conversion {conversion:G3}, copies {candidate.Sales}");
+                return (published, conversion, candidate.Sales);
+            }
+            int oldLanguage = Loc.CurrentLang;
+            Loc.CurrentLang = 0;
+            var lowPrice = LaunchAt(1, discount: true);
+            var ordinaryPrice = LaunchAt(25, discount: true);
+            Loc.CurrentLang = 1;
+            var excessivePrice = LaunchAt(9999, discount: false);
+            var maximumPrice = LaunchAt(1_000_000, discount: false);
+            Loc.CurrentLang = oldLanguage;
+            Check(lowPrice.published > ordinaryPrice.published && ordinaryPrice.published > excessivePrice.published &&
+                excessivePrice.published > 20 && maximumPrice.published > 20, "price erased the review of a finished game");
+            Check(ordinaryPrice.conversion > excessivePrice.conversion && excessivePrice.conversion > maximumPrice.conversion &&
+                maximumPrice.sales == 0, "extreme prices should still lose buyers");
+            Load(beforeLaunch);
+            shortGame = Dev.Projects.Single(p => p.Name == "Short");
+            normal = Dev.Projects.Single(p => p.Name == "Normal");
+            longGame = Dev.Projects.Single(p => p.Name == "Long");
+            foreach (var p in new[] { shortGame, normal, longGame })
+            {
+                Check(Dev.TryLaunchProject(p) == null && p.IsReleased, "release failed: " + p.Name);
+                Check(p.ReleaseReviewScore == (int)MathF.Round(p.FinalScore) && p.FinalScore is >= 0 and <= 100, "release snapshot bounds");
+                GD.Print($"SCORES {p.Name} average quality {Quality(p).Average():F1}, published {p.ReleaseReviewScore}");
+            }
+
+            var capped = Create("Capped", 12);
+            capped.Phase = DevPhase.ReadyToRelease;
+            capped.GameplayScore = capped.GraphicsScore = capped.AudioScore = capped.StoryScore = capped.StabilityScore = capped.NetworkScore = 110;
+            capped.MarketingHype = 100;
+            Check(Dev.TryApplyPlaytest(capped, PlaytestChoice.Keep), "high quality playtest");
+            ModAPI.RegisterScoreModifier(project => project == capped ? 50f : 0f);
+            Check(Dev.TryLaunchProject(capped) == null && capped.PublishedReviewScore == 100 && capped.FinalScore == 100,
+                "stacked launch bonuses exceeded the scale or made 100 unreachable");
+
+            int oldReview = normal.ReleaseReviewScore;
+            normal.FinalScore = 99;
+            typeof(FounderLegacy).GetMethod("ApplyHeir", Instance).Invoke(game.GetNode<FounderLegacy>("FounderLegacy"), new object[] { HeirType.ProductVisionary });
+            Check(normal.FinalScore == 100 && normal.ReleaseReviewScore == oldReview, "succession exceeded cap or rewrote published review");
+            var slot = Save();
+            foreach (var table in new[] { "projects", "completed" })
+            {
+                var rows = slot[table].AsArray();
+                var row = rows.Single(r => (string)r["name"] == "Normal").AsObject();
+                row["final"] = 115; row["reviewScore"] = 103; row["graphics"] = 141; row["audio"] = -7;
+                row["modProgCore"] = 3; row["modProgOnline"] = -.2f;
+                var older = rows.Single(r => (string)r["name"] == "Short").AsObject();
+                older.Remove("reviewScore"); older["final"] = 72.6f;
+            }
+            var sales = normal.Sales;
+            var revenue = normal.Revenue;
+            Load(slot);
+            foreach (var catalogue in new[] { Dev.Projects, Dev.CompletedProjects })
+            {
+                var older = catalogue.Single(p => p.Name == "Short");
+                Check(older.FinalScore == 72.6f && older.ReleaseReviewScore == 73, "old snapshot fallback");
+                var loaded = catalogue.Single(p => p.Name == "Normal");
+                Check(loaded.FinalScore == 100 && loaded.ReleaseReviewScore == 100 && loaded.GraphicsScore == 100 && loaded.AudioScore == 0 &&
+                    loaded.ModuleProgressCore == 1 && loaded.ModuleProgressOnline == 0, "out-of-range legacy values");
+                Check(loaded.Sales == sales && loaded.Revenue == revenue, "load replayed launch sales");
+            }
+            Check(Dev.CompletedProjects.Max(p => p.FinalScore) == 100, "catalogue record exceeds 100");
+            foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            await System.Threading.Tasks.Task.Delay(350);
+            game.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print("SCORES PASS");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("SCORES FAIL " + ex); GetTree().Quit(1); }
+    }
+}

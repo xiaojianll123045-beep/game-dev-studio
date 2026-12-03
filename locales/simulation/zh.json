@@ -1,4 +1,5 @@
 {
+  "cashbook.software.remittance": "软件渠道结算到账",
   "sim.release.server_crash.desc": "《{0}》首日销量火爆，服务器扛不住了！",
   "sim.release.server_crash.logA": "紧急扩容服务器，花费5万，销量+5%",
   "sim.release.server_crash.logB": "发道歉信+送补偿",
@@ -214,7 +215,7 @@
   "sim.inspiration.dialogue": "分支对话",
   "sim.inspiration.random_maps": "随机地图",
   "sim.inspiration.effect": "可为游戏增加独特特性，属性+{0}",
-  "sim.inspiration.applied": "灵感碎片「{0}」: {1}，趣味性+{2:F0}",
+  "sim.inspiration.applied": "灵感碎片「{0}」: {1}，乐趣 {2:+0.#;-0.#;0}",
   "sim.gamble.rewrite_title": "🎲 激进重构",
   "sim.gamble.rewrite_desc": "团队提议：彻底重写核心玩法模块",
   "sim.gamble.decline": "拒绝（谨慎）",
@@ -525,5 +526,11 @@
   "sim.structure.Conglomerate": "企业集团",
   "sim.market.trend_effects": "需求上升：{0}\n需求下降：{1}",
   "sim.release.streamer.optA": "免费送Key",
-  "sim.release.streamer.optB": "付费推广(2万)"
+  "sim.release.streamer.optB": "付费推广(2万)",
+  "winter_cash.budget": "发行寒冬 · 低价美术委托",
+  "winter_cash.verified": "发行寒冬 · 分阶段验收委托",
+  "winter_cash.replace": "发行寒冬 · 手工素材替换",
+  "winter_cash.showcase": "发行寒冬 · 联合试玩",
+  "winter_cash.mentor": "发行寒冬 · 员工带教",
+  "winter_cash.advance": "发行寒冬 · 提前兑现商店应收"
 }

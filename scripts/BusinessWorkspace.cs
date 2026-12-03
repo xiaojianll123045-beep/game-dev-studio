@@ -102,6 +102,15 @@ public partial class GameManager
         }
     }
 
+    internal void AddTitleCashbookButton(VBoxContainer parent, string topic, string title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return;
+        var button = WorkspaceUi.ActionButton(Loc.Tr("cashbook.view_title"), () => OpenFinancePanel(topic, title));
+        button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        button.TooltipText = title;
+        parent.AddChild(button);
+    }
+
     private VBoxContainer BusinessPage(string zh, string en, BusinessSection section = BusinessSection.Software, string viewKey = null)
     {
         string key = $"{section}/{en}/{viewKey}";
@@ -189,15 +198,15 @@ public partial class GameManager
         }
         if (scrollY > 0) sc.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollY);
 
-        (int day, float money, bool paused, bool compact) last = (-1, 0, false, false);
+        (string date, float money, bool paused, bool compact) last = default;
         void UpdateHeader()
         {
             bool compact = panel.Size.X < 610;
-            var current = (BusinessDay, _res.Money, Paused, compact);
+            var current = (date: StudioDate, _res.Money, Paused, compact);
             if (current == last) return;
             last = current;
             string clock = Paused ? BusinessText("已暂停", "Paused") : BusinessText("进行中", "Running");
-            status.Text = compact ? $"D{BusinessDay}  ·  ¥{_res.Money:N0}" : BusinessText($"{clock}   ·   第 {BusinessDay} 天   /   资金 ¥{_res.Money:N0}", $"{clock}   ·   Day {BusinessDay}   /   Cash ¥{_res.Money:N0}");
+            status.Text = compact ? $"{current.date}  ·  ¥{_res.Money:N0}" : BusinessText($"{clock}   ·   {current.date}   /   资金 ¥{_res.Money:N0}", $"{clock}   ·   {current.date}   /   Cash ¥{_res.Money:N0}");
             for (int i = 0; i < tabs.Length; i++)
             {
                 var dest = destinations[i];

@@ -17,10 +17,13 @@ public partial class VictoryManager : Node
     internal const string Comeback = "ending_last_light", Research = "ending_open_source",
         Publisher = "ending_publisher", Takeover = "ending_boardroom", Hosting = "ending_servers",
         Travel = "ending_last_record", Bankruptcy = "ending_bankruptcy", EmptyOffice = "ending_empty_office";
+    internal const string FranchiseIndependent = "ending_franchise_independent", FranchiseMedia = "ending_franchise_media",
+        FranchiseReturn = "ending_franchise_return";
     internal static readonly EndingDefinition[] Endings = {
         new(Comeback), new(Research), new(Publisher), new(Takeover), new(Hosting), new(Travel, true),
         new("ending_hall_of_fame"), new("ending_industry_giant"), new("ending_tech_pioneer"),
-        new("ending_100m_copies"), new("ending_legendary_studio"), new("ending_eternal"), new(Bankruptcy, true), new(EmptyOffice, true)
+        new("ending_100m_copies"), new("ending_legendary_studio"), new("ending_eternal"), new(Bankruptcy, true), new(EmptyOffice, true),
+        new(FranchiseIndependent), new(FranchiseMedia), new(FranchiseReturn)
     };
 
     internal sealed class Progress
@@ -57,6 +60,9 @@ public partial class VictoryManager : Node
         _resources = _game.GetNode<ResourceManager>("ResourceManager");
     }
 
+    internal static bool IsFranchiseEnding(string id) => id is FranchiseIndependent or FranchiseMedia or FranchiseReturn;
+    internal static IEnumerable<EndingDefinition> DisplayedEndings => Endings.Where(ending =>
+        !IsFranchiseEnding(ending.Id) || DlcManager.IsDlcEnabled(GameManager.FranchiseSlot) || EndingAlbum.Available(ending.Id));
     internal static bool IsKnown(string id) => Endings.Any(ending => ending.Id == id);
     internal bool Ready(EndingDefinition ending) => EndingAlbum.Viewed(ending.Id) ||
         (ending.Id == Travel ? RecordCollection.Complete : _progress.Ready.ContainsKey(ending.Id));
@@ -78,6 +84,8 @@ public partial class VictoryManager : Node
         if (!_progress.Ready.TryAdd(id, detail) || !EndingAlbum.Unlock(id, detail)) return;
         _game.ShowToast(Loc.Tr("ending.ready"), Loc.Tr($"ending.{id}.title"), new Color("378a81"));
     }
+
+    internal void OfferExpansionEnding(string id, string detail) => Offer(id, detail);
 
     internal bool View(EndingDefinition ending)
     {

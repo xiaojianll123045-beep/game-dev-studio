@@ -2,7 +2,7 @@
 
 [Official gameplay mod kit](Gameplay_Mod_Kit.en.md) · [Documentation home](README.md)
 
-Script mods receive the active game manager and its bridge in `OnLoad(game, bridge)`. Use the bridge argument to register hooks or access live game data. Menu DLC scripts have a separate lifecycle.
+Script mods receive the active game manager and its bridge in `OnLoad(game, bridge)`. Use the bridge argument to register hooks or access live game data. See the [DLC authoring interfaces](DLC_API.md#english) for version checks, shared studio surfaces and market hooks.
 
 ```gdscript
 extends Node
@@ -10,6 +10,8 @@ extends Node
 func OnLoad(_game, bridge):
     bridge.log("Mod loaded")
 ```
+
+Multiplayer rooms use a dedicated `multiplayer.gd` entry and API. See [multiplayer data sync](MULTIPLAYER_SYNC.md#english).
 
 ---
 
@@ -58,7 +60,7 @@ In the tables below, `b` is the `bridge` passed to `OnLoad`.
 |----------|-------------|
 | `b.employee_count()` | Number of employees |
 | `b.zero_fatigue()` | Set all employees' Fatigue to 0 |
-| `b.max_skills()` | Set all skills to Level 5 |
+| `b.max_skills()` | Set all six staff skills to level 10 |
 
 ### 🎮 Fans & Trust
 | GDScript | Description |

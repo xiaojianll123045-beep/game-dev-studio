@@ -155,6 +155,7 @@ public partial class CompetitorAI
         // all rights intact. Cash received on a cross-holding can also avert insolvency this quarter.
         foreach (var s in operating.Where(s => s.IsListed && s.MarketRecord.LowPriceQuarters == AIStudio.ExitQuarters))
         {
+            StudioShares.RecordClose(s.PriceHistory, _gm.GameMonth, s.SharePrice);
             s.MarketRecord.Delisted = true;
             s.MarketRecord.RedemptionPrice = s.SharePrice;
             s.IsListed = false;
@@ -208,6 +209,7 @@ public partial class CompetitorAI
 
     private void CloseInsolventStudio(AIStudio s)
     {
+        if (s.IsListed) StudioShares.RecordClose(s.PriceHistory, _gm.GameMonth, s.SharePrice);
         s.MarketRecord.Bankrupt = true;
         // Illiquid holdings pass to creditors in kind. No sale or cash at a suspended quote.
         TransferIlliquidHoldings(s);
@@ -241,7 +243,7 @@ public partial class CompetitorAI
             if (holder == StudioShares.Player)
             {
                 s.MarketRecord.PlayerCashPaid = (float)amount;
-                if (amount > 0) _res.EarnMoney((float)amount, "stock");
+                if (amount > 0) _res.EarnMoney((float)amount, "stock", s.Name, "cashbook.tx.share_settlement");
             }
             else if (amount > 0 && Studios.Find(owner => owner.Name == holder && owner.IsOperating) is { } owner) owner.Money += (float)amount;
         }

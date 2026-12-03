@@ -65,21 +65,11 @@ public static class ModTestRunner
         // 测试等级范围
         foreach (var kv in emp.Skills)
         {
-            Assert(kv.Value.Level >= 1 && kv.Value.Level <= 5, $"技能 {kv.Key} 等级 {kv.Value.Level} 在 1-5 范围");
+            Assert(kv.Value.Level >= 0 && kv.Value.Level <= 10, $"技能 {kv.Key} 等级 {kv.Value.Level} 在 0-10 范围");
             Assert(kv.Value.Exp >= 0, $"技能 {kv.Key} 经验非负");
         }
 
-        // 测试升到下一级
-        var skill = emp.Skills[SkillType.Program];
-        float oldExp = skill.Exp;
-        int oldLv = skill.Level;
-        int[] thresholds = { 100, 300, 800, 2000, 5000 };
-        if (oldLv < 5)
-        {
-            skill.Exp = thresholds[oldLv]; // 刚好够升级
-            // 模拟升级检查
-            Assert(skill.Exp >= thresholds[Mathf.Min(oldLv, 4)], "经验达到升级阈值");
-        }
+        Assert(emp.GetSkillLevel(emp.Profession) == emp.GetHighestLevel(), "职位对应最高技能");
         Log($"  创始人: {emp.Name}, 技能等级: {string.Join(", ", emp.Skills.Values.Select(s => s.Level))}");
     }
 

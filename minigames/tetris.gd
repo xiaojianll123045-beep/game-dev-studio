@@ -204,6 +204,7 @@ func _spawn_piece():
 		_draw_grid()
 
 func _show_game_over():
+	_sfx("lose")
 	var pw = panel.size.x; var ph = panel.size.y
 	var lbl = Label.new()
 	lbl.text = _text("游戏结束", "Game over")
@@ -275,6 +276,7 @@ func _clear_lines():
 			for c in range(COLS):
 				grid[0].append(null)
 			cleared += 1
+	_sfx("clear" if cleared > 0 else "lock")
 	if cleared > 0:
 		var pts = [0, 100, 300, 500, 800]
 		score += pts[min(cleared, 4)]
@@ -296,11 +298,13 @@ func _rotate():
 	var rotated = _rotate_blocks(current_piece.blocks)
 	if not _collides(rotated, piece_pos):
 		current_piece.blocks = rotated
+		_sfx("turn")
 	else:
 		for kick in [Vector2(-1,0), Vector2(1,0), Vector2(0,-1), Vector2(-2,0), Vector2(2,0)]:
 			if not _collides(rotated, piece_pos + kick):
 				current_piece.blocks = rotated
 				piece_pos += kick
+				_sfx("turn")
 				break
 	_draw_grid()
 

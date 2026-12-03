@@ -2191,84 +2191,6 @@ public partial class AchievementManager : Node
         "弓",
     };
 
-    private static readonly HashSet<string> _knownGameStudios = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "米哈游","miHoYo",
-        "腾讯","Tencent",
-        "网易","NetEase",
-        "任天堂","Nintendo",
-        "索尼","Sony","PlayStation",
-        "微软","Microsoft","Xbox",
-        "育碧","Ubisoft",
-        "EA","Electronic Arts",
-        "卡普空","Capcom",
-        "万代","Bandai Namco","Bandai",
-        "世嘉","Sega",
-        "科乐美","Konami",
-        "史克威尔","Square Enix","Square",
-        "暴雪","Blizzard",
-        "Valve","V社",
-        "拳头","Riot","Riot Games",
-        "Epic","Epic Games",
-        "Rockstar","R星",
-        "CD Projekt","CDPR",
-        "小岛制作","Kojima Productions",
-        "顽皮狗","Naughty Dog",
-        "圣莫尼卡","Santa Monica Studio",
-        "B社","Bethesda",
-        "BioWare",
-        "生软",
-        "动视","Activision",
-        "光荣","KOEI","光荣特库摩",
-        "Arc System Works",
-        "法老控","Falcom",
-        "日本一","Nippon Ichi",
-        "Atlus","阿特拉斯",
-        "FromSoftware",
-        "白金工作室","PlatinumGames",
-        "Gust","gust",
-    };
-
-    private static readonly HashSet<string> _knownGameDirectors = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "宫崎英高","Hidetaka Miyazaki",
-        "小岛秀夫","Hideo Kojima",
-        "宫本茂","Shigeru Miyamoto",
-        "席德梅尔","Sid Meier",
-        "威尔莱特","Will Wright",
-        "彼得莫利纽克斯","Peter Molyneux",
-        "托德霍华德","Todd Howard",
-        "岩田聪","Satoru Iwata",
-        "樱井政博","Masahiro Sakurai",
-        "三上真司","Shinji Mikami",
-        "神谷英树","Hideki Kamiya",
-        "五十岚孝司","Koji Igarashi","IGA",
-        "铃木裕","Yu Suzuki",
-        "约翰卡马克","John Carmack",
-        "盖布纽维尔","Gabe Newell","GabeN",
-        "艾米亨尼格","Amy Hennig",
-        "肯莱文","Ken Levine",
-        "提姆谢弗","Tim Schafer",
-        "拉斐尔科兰托尼奥","Raphael Colantonio",
-        "大卫贾菲","David Jaffe",
-        "华伦斯塔普雷顿","Warren Spector",
-        "克里斯罗伯茨","Chris Roberts",
-        "理查德加里奥特","Richard Garriott",
-        "布兰达罗梅罗","Brenda Romero",
-        "约翰罗梅罗","John Romero",
-        "卡马克","John Carmack",
-        "杰森罗德里格斯","Jason Rohrer",
-        "乔纳森布洛","Jonathan Blow",
-        "埃德蒙麦克米伦","Edmund McMillen",
-        "马库斯佩尔松","Markus Persson","Notch",
-        "埃里克斯巴隆","Eric Barone","ConcernedApe",
-        "陈星汉","Jenova Chen",
-        "姚壮宪","姚仙",
-        "张毅","张毅",
-        "郭炜炜",
-        "冯骥","冯骥",
-    };
-
     public static bool IsKnownBigGame(string name) => _knownBigGames.Contains(name);
     public override void _Ready()
     {
@@ -2315,7 +2237,6 @@ public partial class AchievementManager : Node
             new() { Id = "easter_trash", Name = Loc.Tr("ach.easter_trash"), Desc = Loc.Tr("ach.easter_trash_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
             new() { Id = "easter_bankrupt", Name = Loc.Tr("ach.easter_bankrupt"), Desc = Loc.Tr("ach.easter_bankrupt_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
             new() { Id = "easter_reject_100", Name = Loc.Tr("ach.easter_reject_100"), Desc = Loc.Tr("ach.easter_reject_100_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_name_clash", Name = Loc.Tr("ach.easter_name_clash"), Desc = Loc.Tr("ach.easter_name_clash_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
             new() { Id = "easter_fired_ceo", Name = Loc.Tr("ach.easter_fired_ceo"), Desc = Loc.Tr("ach.easter_fired_ceo_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
             new() { Id = "easter_cease_desist", Name = Loc.Tr("ach.easter_cease_desist"), Desc = Loc.Tr("ach.easter_cease_desist_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
             new() { Id = "easter_man", Name = Loc.Tr("ach.easter_man"), Desc = Loc.Tr("ach.easter_man_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
@@ -2341,13 +2262,16 @@ public partial class AchievementManager : Node
         };
 
         // 加载 Mod 自定义成就
-        foreach (var ending in VictoryManager.Endings)
+        foreach (var ending in VictoryManager.DisplayedEndings)
             AllAchievements.Add(new Achievement { Id = ending.Id, Name = ending.Title, Desc = ending.Description,
                 Category = Loc.Tr("ending.category"), Rarity = ending.Hidden ? 3 : 1 });
 
+        AddCorporateAchievements();
+        AddFoundryAchievements();
+
         foreach (var dict in AchievementModDB.CustomAchievements)
         {
-            if (dict.TryGetValue("id", out var idEl) && dict.TryGetValue("name", out var nameEl))
+            if (dict.TryGetValue("id", out var idEl) && dict.TryGetValue("name", out var nameEl) && idEl.GetString() != RetiredNameClashId)
             {
                 string desc = dict.TryGetValue("desc", out var descEl) ? descEl.GetString() ?? "" : "";
                 string cat = dict.TryGetValue("category", out var catEl) ? catEl.GetString() ?? "" : "Mod";
@@ -2391,6 +2315,10 @@ public partial class AchievementManager : Node
     {
         var originals = OriginalReleases(devMgr);
         CheckTitleHistory(originals, techMgr);
+        if (!Unlocked.Contains("easter_man"))
+            TryUnlock("easter_man", devMgr.CompletedProjects.Concat(devMgr.Projects).Any(p =>
+                p is { IsReleased: true, Name: { } title } && GameDevManager.IsMarketEdition(p) &&
+                ((IsTitle(p) && title == "复活牢大") || title.Contains("科比", StringComparison.Ordinal) || title.Contains("曼巴", StringComparison.Ordinal))));
         TryUnlock("easter_remaster_king", CountRemasters(devMgr) >= 5);
         TryUnlock("challenge_no_engine", devMgr.CompletedProjects.Any(p => p.IsReleased
             && p.PostRelease is PostReleaseType.None or PostReleaseType.Sequel
@@ -2410,7 +2338,7 @@ public partial class AchievementManager : Node
     /// <summary>尝试解锁成就，返回是否本次解锁成功</summary>
     public bool TryUnlock(string id, bool condition)
     {
-        if (condition && ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem) && !Unlocked.Contains(id))
+        if (condition && id != RetiredNameClashId && ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem) && !Unlocked.Contains(id))
         {
             Unlocked.Add(id);
             NewUnlocks.Add(id);
@@ -2448,7 +2376,7 @@ public partial class AchievementManager : Node
     /// <summary>获取成就完成度</summary>
     public (int unlocked, int total) GetProgress()
     {
-        return (Unlocked.Count, AllAchievements.Count);
+        return (AllAchievements.Count(achievement => Unlocked.Contains(achievement.Id)), AllAchievements.Count);
     }
 }
 

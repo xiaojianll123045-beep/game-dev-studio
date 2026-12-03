@@ -1,0 +1,145 @@
+extends SceneTree
+
+class LegacyDemand:
+	extends RefCounted
+	var now := 8
+	var quoted: Array = []
+	func get_month() -> int: return now
+	func corporate_demand_factor(genre: int, theme: int, price: float, score: int, scale: float) -> float:
+		quoted.append([genre, theme, price, score, scale])
+		return 1.5
+
+class FakeHost:
+	extends LegacyDemand
+	var dated: Array = []
+	var cash := 900000
+	var slots := {}
+	var awards: Array = []
+	var refuse := false
+	var titles_available := true
+	func corporate_demand_at_month(genre: int, theme: int, price: float, score: int, scale: float, month: int) -> float:
+		dated.append([genre, theme, price, score, scale, month])
+		return 1.25
+	func gameplay_slot_set(id: String, value: String) -> bool:
+		if refuse: return false
+		slots[id] = value
+		return true
+	func gameplay_slot_get(id: String) -> String: return slots.get(id, "")
+	func corporate_employees() -> Array: return [{"id": 7, "name": "Director"}]
+	func corporate_cash_available() -> int: return cash
+	func corporate_transfer(amount: int, _company: String, kind: String) -> int:
+		if refuse or kind != "invest" or amount > cash: return 0
+		cash -= amount
+		return amount
+	func corporate_game_title(_seed: int) -> Dictionary:
+		return {"en": "River", "zh": "河", "theme": 2} if titles_available else {}
+	func corporate_genres() -> Array: return [{"id": 4, "name": "Puzzle"}]
+	func corporate_sales_receipt(_game: Dictionary, month: int) -> Dictionary:
+		return {"month": month, "units": 11, "net": 100, "rivals": 0, "competition": 1.0, "season": 1.0}
+	func corporate_award(id: String) -> void: awards.append(id)
+
+class UnconfirmedWriter:
+	extends RefCounted
+	func gameplay_slot_set(_slot: String, _json: String) -> void: pass
+
+var failures := 0
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2:
+		push_error("Expected absolute paths to the original and tuned loose packages")
+		quit(1)
+		return
+	check(not DirAccess.dir_exists_absolute("res://DLC") and not FileAccess.file_exists("res://GameTycoon.csproj"), "Fixture contains the game")
+	var original := args[0].replace("\\", "/")
+	var tuned := args[1].replace("\\", "/")
+	var model_script := load(original.path_join("scripts/lib/group_model.gd")) as Script
+	var tuned_script := load(tuned.path_join("scripts/lib/group_model.gd")) as Script
+	if model_script == null or tuned_script == null or not model_script.can_instantiate() or not tuned_script.can_instantiate():
+		push_error("Cannot load the deployed model")
+		quit(1)
+		return
+	check(not model_script.resource_path.begins_with("res://"), "The loose install resolved inside the project")
+	var shipped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(original.path_join("balance.json")))
+	var baseline: RefCounted = model_script.new()
+	check(baseline.INCORPORATION_FEE == shipped.incorporation_fee and baseline.PROJECTS.indie.cost == shipped.projects.indie.cost, "Shipped balance does not reach model")
+	check_missing_host(baseline, model_script)
+	check_demand(model_script)
+	check_business(tuned_script, shipped)
+	if failures == 0:
+		print("GOVERNANCE STANDALONE PASS")
+	quit(0 if failures == 0 else 1)
+
+func check_missing_host(model: RefCounted, script: Script) -> void:
+	var api: RefCounted = model.bridge
+	check(api.get_month() == -1 and model.staff().is_empty(), "Missing host supplied a clock or employees")
+	check(not api.gameplay_slot_set("slot", "{}") and api.gameplay_slot_get("slot") == "", "Missing save was acknowledged")
+	check(api.corporate_transfer(100, "A", "invest") == 0 and not api.corporate_execute("quality", 0), "Missing payment or job succeeded")
+	check(api.corporate_demand_factor(1, 2, 40, 70, 0.5, 3) == 0.0 and api.corporate_sales_receipt({}, 3).is_empty(), "Missing market supplied demand or a receipt")
+	check(not model.add_studio("Ghost", 200000) and model.state.studios.is_empty(), "Missing HQ created a studio")
+	var old_writer: RefCounted = script.new(UnconfirmedWriter.new())
+	check(not old_writer.bridge.gameplay_slot_set("s", "{}"), "A void writer claimed success")
+	var transient := Node.new()
+	var detached: RefCounted = script.new(transient)
+	transient.free()
+	check(not detached.bridge.gameplay_slot_set("s", "{}"), "Freed host claimed a write")
+
+func check_demand(script: Script) -> void:
+	var legacy := LegacyDemand.new()
+	var api: RefCounted = script.new(legacy).bridge
+	check(api.corporate_demand_factor(2, 3, 40.0, 77, 0.35, 6) == 1.0 and legacy.quoted.is_empty(), "Historical demand queried today's legacy market")
+	check(api.corporate_demand_factor(2, 3, 40.0, 77, 0.35, 8) == 1.5 and api.corporate_demand_factor(2, 3, 40.0, 77, 0.35) == 1.5, "Legacy current/default demand failed")
+	check(legacy.quoted == [[2, 3, 40.0, 77, 0.35], [2, 3, 40.0, 77, 0.35]], "Legacy arguments changed")
+	var host := FakeHost.new()
+	api = script.new(host).bridge
+	for month: int in [6, 8]:
+		check(api.corporate_demand_factor(2, 3, 40, 77, 0.35, month) == 1.25, "Dated demand was not forwarded")
+		check(host.dated.back() == [2, 3, 40.0, 77, 0.35, month], "Dated host received the wrong arguments")
+	check(api.corporate_demand_factor(2, 3, 40, 77, 0.35) == 1.25 and host.dated.back()[5] == host.now, "Five-argument call used a historical month on the dated host")
+	check(host.quoted.is_empty(), "Modern host used legacy demand")
+
+func check_business(script: Script, shipped: Dictionary) -> void:
+	var host := FakeHost.new()
+	host.now = 7
+	var model: RefCounted = script.new(host)
+	check(model.state.departments.quality.budget == 2222 and model.state.board_threshold == 345678 and model.state.payout == 21, "New company used the wrong config")
+	check(model.PROJECTS.premium.months == shipped.projects.premium.months, "Invalid duration did not use safe defaults")
+	model.select_structure("group")
+	check(model.state.authority == 78901 and model.state.reserve == 7, "Charter template ignored the loose config")
+	host.refuse = true
+	check(not model.bridge.gameplay_slot_set("rejected", "payload") and not host.slots.has("rejected"), "Rejected slot write succeeded")
+	check(not model.add_studio("Rejected", 450000) and model.state.studios.is_empty() and host.cash == 900000, "Rejected transfer changed the books")
+	host.refuse = false
+	check(model.add_studio("Paper", 450000) and host.cash == 450000, "Injected treasury failed to debit investment")
+	var studio: Dictionary = model.find_studio("1")
+	check(studio.cash == 450000 - 17111 and model.payroll(studio) == 3 * 4111 and not model.add_studio("Extra", 200000), "Fee, payroll or studio limit ignored the loose config")
+	check(model.configure_studio("1", 7, 0, 3, "indie", 1, true), "Fake employee did not reach the studio")
+	host.titles_available = false
+	check(not model.start_project(studio) and studio.project.is_empty() and studio.cash == 450000 - 17111, "Missing title spent the project budget")
+	host.titles_available = true
+	check(model.start_project(studio), "Fake title did not reach the project")
+	check(studio.cash == 450000 - 17111 - 65432 and studio.project.remaining == 2, "Project cost or duration ignored the loose config")
+	for month: int in [8, 9]:
+		host.now = month
+		model.close_month(month)
+	if not model.release(studio, 9):
+		check(false, "Fake market failed to release")
+		return
+	check(host.dated.back() == [4, 2, 49.0, studio.releases[0].score, 0.42, 9], "Release used another installation's price or scale")
+	var expected_score := 65 + (hash("1:1") & 0x7fffffff) % 21 - 9
+	var expected_demand := (2222.0 + 65432.0 / 8.0) * pow(expected_score / 80.0, 2.0) * 1.25
+	check(studio.releases[0].score == expected_score and is_equal_approx(studio.releases[0].demand, expected_demand), "Release scoring or demand ignored the loose config")
+	check(studio.releases[0].sales == 11 and studio.releases[0].revenue == 100 and host.awards.has("ACH_CORP_FIRST_RELEASE"), "Fake receipt or award failed")
+	var saved: String = model.bridge.gameplay_slot_get("company_governance")
+	var loaded: RefCounted = script.new(host)
+	loaded.restore(saved)
+	check(not saved.is_empty() and loaded.find_studio("1").cash == studio.cash and loaded.state.last_month == 9, "Fake save did not round-trip")
+	check(model.configure_studio("1", 7, 0, 3, "indie", 2, false) and model.start_project(studio), "Could not set up a dated automatic release")
+	host.now = 12
+	model.close_month(12)
+	check(studio.releases[0].month == 11 and host.dated.back()[5] == 11, "Catch-up quoted the host's live month instead of the release month")

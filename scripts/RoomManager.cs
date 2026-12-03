@@ -7,8 +7,9 @@ public partial class RoomManager : Node
     public HouseTier CurrentTier { get; set; } = HouseTier.Garage;
     public HashSet<BonusRoom> PurchasedBonusRooms { get; private set; } = new();
 
-    public float TotalMonthlyRent { get; private set; }
-    public int TotalCapacity => HouseData.Data[CurrentTier].Capacity + PurchasedBonusRooms.Sum(r => BonusRoomData.Data[r].Capacity);
+    private float _baseMonthlyRent;
+    public float TotalMonthlyRent => RentWithTalent(_baseMonthlyRent);
+    internal float RentWithTalent(float rent) => rent * (1f - (_gm?.LegacyTalents.RentDiscount ?? 0f));
 
     private Node3D _building;
     private GameManager _gm;
@@ -27,6 +28,7 @@ public partial class RoomManager : Node
 
     public void InitStartingHouse()
     {
+        SupplyDesks(2);
         BuildHouse(CurrentTier);
     }
 
@@ -46,7 +48,7 @@ public partial class RoomManager : Node
         _house = new StudioRoom();
         _building.AddChild(_house);
         _house.Position = Vector3.Zero;
-        _house.Setup(tier, _empMgr.Employees.Count);
+        _house.Setup(tier);
         RebuildFurniture();
         SpawnEmployees();
         UpdateTotalRent();
@@ -92,7 +94,7 @@ public partial class RoomManager : Node
 
     public void UpdateTotalRent()
     {
-        TotalMonthlyRent = HouseData.Data[CurrentTier].MonthlyRent
+        _baseMonthlyRent = HouseData.Data[CurrentTier].MonthlyRent
             + PurchasedBonusRooms.Sum(r => BonusRoomData.Data[r].MonthlyRent);
     }
 
@@ -146,11 +148,17 @@ public partial class RoomManager : Node
         _building = _gm.BuildingNode;
         if (_building == null) { GD.PrintErr("ReplayHouse: BuildingNode null!"); return; }
 
+        if (_legacyDesks)
+        {
+            int previousCapacity = HouseData.Data[tier].Capacity + PurchasedBonusRooms.Sum(r => BonusRoomData.Data[r].Capacity);
+            SupplyDesks(System.Math.Max(previousCapacity, _empMgr.Employees.Count));
+            _legacyDesks = false;
+        }
         // 清除旧子节点
         foreach (var c in _building.GetChildren()) c.QueueFree();
         _house = new StudioRoom();
         _building.AddChild(_house);
-        _house.Setup(tier, _empMgr.Employees.Count);
+        _house.Setup(tier);
         RebuildFurniture();
         UpdateTotalRent();
         _gm.AdjustCameraToHouse(HouseData.Data[tier].Size);
@@ -166,28 +174,29 @@ public partial class RoomManager : Node
 
         // 清除旧角色
         foreach (var ch in _characters)
-            ch.QueueFree();
+            if (IsInstanceValid(ch)) { ch.Hide(); ch.QueueFree(); }
         _characters.Clear();
 
-        _house.UpdateStaffDesks(_empMgr.Employees.Count);
-        var positions = _house.WorkstationPositions;
-        var rotations = _house.WorkstationRotationY;
+        var desks = AssignDesks();
         var employees = _empMgr.Employees;
-        int count = Mathf.Min(employees.Count, positions.Count);
-
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < employees.Count; i++)
         {
-            var pos = positions[i];
-            pos.Y = 0.38f; // 椅子座面高度
+            if (!desks.TryGetValue(employees[i].Id, out var desk)) continue;
             var ch = new EmployeeCharacter();
-            ch.Build(employees[i]);
-            ch.Position = pos;
-            ch.RotationDegrees = new Vector3(0, rotations[i], 0);
-            ch.Scale = new Vector3(1.3f, 1.3f, 1.3f);
+            ch.Build(employees[i], i, OfficeFurnitureModels.WorkstationKeyboardWidth);
+            PoseEmployee(ch, desk);
+            ch.Scale = Vector3.One * EmployeeCharacter.OfficeScale;
             _building.AddChild(ch);
             _characters.Add(ch);
         }
         RefreshNameplates();
+    }
+
+    private void PoseEmployee(EmployeeCharacter character, OfficePlacement desk)
+    {
+        float angle = desk.Facing * Mathf.Pi / 2;
+        character.Position = CellCenter(new(desk.X, desk.Y)) + OfficeFurnitureModels.SeatOffset.Rotated(Vector3.Up, angle);
+        character.Rotation = new Vector3(0, angle + Mathf.Pi, 0);
     }
 
     internal void RefreshNameplates()

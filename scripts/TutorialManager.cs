@@ -6,8 +6,13 @@ using System.Linq;
 /// <summary>Optional first-release walkthrough. The save stores the current chapter.</summary>
 public partial class TutorialManager : Node
 {
-    internal enum Chapter { Resources, Plan, Team, Develop, Release, Finance }
-    internal static readonly string[] ChapterKeys = { "resources", "plan", "team", "develop", "release", "finance" };
+    // Chapter IDs are stored in saves. Keep presentation order separate.
+    internal enum Chapter { Resources, Plan, Team, Develop, Release, Finance, Speed, Pause }
+    internal static readonly Chapter[] Walkthrough = { Chapter.Resources, Chapter.Speed, Chapter.Pause, Chapter.Plan,
+        Chapter.Team, Chapter.Develop, Chapter.Release, Chapter.Finance };
+    internal static string KeyFor(Chapter chapter) => chapter.ToString().ToLowerInvariant();
+    internal string ChapterHeading => Loc.TrF("tut.chapter", Array.IndexOf(Walkthrough, Current) + 1,
+        Walkthrough.Length, Loc.Tr($"tut.{KeyFor(Current)}.title"));
     private GameManager _game;
     public bool TutorialCompleted { get; private set; }
     public int CurrentStepIndex { get; private set; } = -1;
@@ -15,10 +20,12 @@ public partial class TutorialManager : Node
     internal Chapter Current => (Chapter)CurrentStepIndex;
     internal int DisplayStep => Active ? CurrentStepIndex : -1;
 
+    internal bool PageGuidesEnabled { get; set; } = true;
+    internal HashSet<string> SeenPages { get; } = new(StringComparer.Ordinal);
+
     public override void _Ready()
     {
         _game = GetNode<GameManager>("..");
-        TutorialCompleted = GlobalSettings.TutorialCompleted;
     }
 
     public void StartTutorial()
@@ -29,16 +36,12 @@ public partial class TutorialManager : Node
     public void ResetTutorial()
     {
         TutorialCompleted = false;
-        GlobalSettings.TutorialCompleted = false;
-        GlobalSettings.WindowGuidesEnabled = true;
-        GlobalSettings.SeenWindowGuides.Clear();
-        GlobalSettings.Save();
+        SeenPages.Clear();
         SetChapter(Chapter.Resources);
     }
 
     public void SkipAll()
     {
-        GlobalSettings.WindowGuidesEnabled = false;
         CompleteTutorial();
     }
 
@@ -46,27 +49,30 @@ public partial class TutorialManager : Node
     {
         TutorialCompleted = true;
         CurrentStepIndex = -1;
-        GlobalSettings.TutorialCompleted = true;
-        GlobalSettings.Save();
         _game.MarkHUDDirty();
     }
 
     public void LoadProgress(int stepIndex, bool completed)
     {
-        TutorialCompleted = completed || GlobalSettings.TutorialCompleted;
-        CurrentStepIndex = !TutorialCompleted && stepIndex >= 0 && stepIndex < ChapterKeys.Length ? stepIndex : -1;
+        TutorialCompleted = completed;
+        CurrentStepIndex = !TutorialCompleted && stepIndex >= 0 && stepIndex < Walkthrough.Length ? stepIndex : -1;
         _game.MarkHUDDirty();
     }
 
-    internal void FinishResources()
+    internal void FinishIntroStep(Chapter step)
     {
-        if (!Active || Current != Chapter.Resources) return;
-        SetChapter(_game.ReadTutorialBusinessChapter());
+        if (!Active || Current != step) return;
+        switch (step)
+        {
+            case Chapter.Resources: SetChapter(Chapter.Speed); break;
+            case Chapter.Speed: SetChapter(Chapter.Pause); break;
+            case Chapter.Pause: SetChapter(_game.ReadTutorialBusinessChapter()); break;
+        }
     }
 
     internal void RecheckCondition()
     {
-        if (!Active || Current == Chapter.Resources) return;
+        if (!Active || Current is Chapter.Resources or Chapter.Speed or Chapter.Pause) return;
         var next = _game.ReadTutorialBusinessChapter();
         // The playtest can send a build back into development before its release date.
         if (Current == Chapter.Release && next == Chapter.Develop) return;
@@ -75,7 +81,7 @@ public partial class TutorialManager : Node
 
     public void NotifyAction(string action)
     {
-        if (action is "project_created" or "development_started" or "project_polishing" or "game_released")
+        if (action is "project_created" or "concept_planning_started" or "development_started" or "project_polishing" or "game_released")
             RecheckCondition();
     }
 

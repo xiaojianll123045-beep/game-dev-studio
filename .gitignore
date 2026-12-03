@@ -4,6 +4,7 @@ build/
 .godot/
 .import/
 *.import
+!minigames/audio/*.wav.import
 *.tmp
 .vs/
 

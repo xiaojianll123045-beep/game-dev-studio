@@ -11,7 +11,7 @@ public class GameProject {
 }
 public record Decision(int ReleaseFromMonth);
 public class OutsourceTask { public bool Accepted; }
-public class Employee { public float Satisfaction = 60; }
+public class Employee { public bool IsFounder; public float Satisfaction = 60; }
 public class EmployeeManager { public List<Employee> Employees = new(); }
 public static class TechTreeData { public static Dictionary<string, bool> AllTech = new() { ["one"] = true, ["two"] = true }; }
 public class TechManager { public HashSet<string> Known = new(); public bool IsResearched(string id) => Known.Contains(id); }
@@ -56,12 +56,28 @@ public partial class AchievementManager {
     /*RESTORED_STEAM*/
     private GameManager _gm; public AchievementManager(GameManager gm) => _gm=gm;
     public HashSet<string> Unlocked=new(), MilestoneCards=new(), NewUnlocks=new(); public int Popups;
-    private static HashSet<string> _knownGameStudios=new(StringComparer.OrdinalIgnoreCase){"Studio"}, _knownGameDirectors=new(StringComparer.OrdinalIgnoreCase){"Director"};
     private void UnlockExternalAchievement(string id) { if(ModAPI.Enabled && Unlocked.Add(id)) { NewUnlocks.Add(id); Popups++; } }
 }
 public static class ActionChecks {
     private static int checks;
     private static void Check(bool condition,string label) { if(!condition) throw new Exception(label); checks++; }
+    private static (int Entries, int Keys) CheckNames(string table, Func<string, bool> matches, Func<string, bool> otherCategory)
+    {
+        var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var rows = table.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        foreach (string row in rows)
+        {
+            var aliases = row.Split('|');
+            foreach (string alias in aliases)
+            {
+                string key = AchievementNames.NormalizeName(alias);
+                Check(key.Length > 0 && matches(alias) && !otherCategory(alias), "name has exactly one category: " + alias);
+                Check(!keys.TryGetValue(key, out var owner) || owner == aliases[0], "alias shared by entries: " + alias);
+                keys[key] = aliases[0];
+            }
+        }
+        return (rows.Length, keys.Count);
+    }
     public static string Run() {
         var g = new GameManager(); var a = g._achMgr; var dev = g.GetNodeOrNull<GameDevManager>("GameDevManager");
         var debt = g.GetNodeOrNull<TechDebtManager>("TechDebtManager"); var em = g.GetNodeOrNull<EmployeeManager>("EmployeeManager");
@@ -75,15 +91,15 @@ public static class ActionChecks {
         for(int m=121;m<=239;m++) Tick(m); Has("easter_lay_flat",false); Tick(240); Has("easter_lay_flat"); Tick(359); Has("year_30",false); Tick(360); Has("year_30");
         Restore("{}"); a.OnMoneyChanged(1000); a.OnMoneyChanged(999); Has("easter_bankrupt",false);
         var e1=new GameEngine{BizModel=EngineBizModel.OpenSource}; var e2=new GameEngine(); g.Engines.AddRange(new[]{e1,e2});
-        for(int i=0;i<99;i++) a.TrackLicense(e1); for(int i=0;i<200;i++) a.TrackLicense(e2);
-        e2.BizModel=EngineBizModel.OpenSource; a.TrackLicense(e2); Has("challenge_open_source",false);
+        a.TrackLicense(e1, 90); a.TrackLicense(e1, 9); a.TrackLicense(e2, 200);
+        e2.BizModel=EngineBizModel.OpenSource; a.TrackLicense(e2, 1); a.TrackLicense(e1); Has("challenge_open_source",false);
         for(int i=0;i<9;i++) { var o=new OutsourceTask(); g.OutsourceTaskPool.Add(o); Check(g.RejectOutsourceOffer(o),"reject"); Check(!g.RejectOutsourceOffer(o),"repeat rejection"); }
         var accepted=new OutsourceTask{Accepted=true}; g.OutsourceTaskPool.Add(accepted); Check(!g.RejectOutsourceOffer(accepted),"accepted contract"); Has("easter_reject_100",false);
         a.MilestoneCards.Add("decade"); a.Unlocked.Add("mod.未知");
         var save=a.SerializeProgress(); Restore("{}"); Check(a.NewUnlocks.Count==0 && a.Unlocked.Count==0 && a.MilestoneCards.Count==0,"legacy resets sets");
         a.OnMoneyChanged(1000); Has("easter_bankrupt",false); Restore("{\"achievements\":"+save+"}"); Check(a.NewUnlocks.Count==0 && a.MilestoneCards.Contains("decade"),"restored without notifications"); Has("mod.未知");
         a.OnMoneyChanged(1000); Has("easter_bankrupt"); a.OnMoneyChanged(99_999_990); Has("money_100m",false); a.OnMoneyChanged(100_000_000); Has("money_100m");
-        a.TrackLicense(e1); Has("challenge_open_source"); a.TrackRejectedTask(); Has("easter_reject_100");
+        a.TrackLicense(e1, 1); Has("challenge_open_source"); a.TrackRejectedTask(); Has("easter_reject_100");
         var p1=new GameProject{Phase=DevPhase.Developing,MarketingBudget=500001}; var p2=new GameProject{Phase=DevPhase.Polishing,MarketingBudget=500001};
         var p3=new GameProject{Phase=DevPhase.Planning,MarketingBudget=500000}; dev.Projects.AddRange(new[]{p1,p2,p3});
         a.CheckProjects(dev); Has("easter_all_in",false); p3.Phase=DevPhase.Marketing; a.CheckProjects(dev); Has("easter_all_in"); Has("challenge_three_aaa",false);
@@ -92,12 +108,24 @@ public static class ActionChecks {
         Check(dev.DelayRelease(p2,1,0) && !dev.DelayRelease(p2,1,0),"only once per postponed date"); g.GameMonth++; Check(dev.DelayRelease(p2,1,0),"second delay"); Has("easter_next_time",false);
         save=a.SerializeProgress(); Restore("{}"); Check(p2.DelayCount==0,"clear project delays"); Restore("{\"achievements\":"+save+"}"); Check(p2.DelayCount==2,"restore project delays");
         g.GameMonth++; Check(dev.DelayRelease(p2,1,0),"third delay"); Has("easter_next_time"); g.GameMonth++; Check(!dev.DelayRelease(p2,1,0),"delay cap");
-        a.OnEmployeeChanged(0); Has("easter_broken",false); var emp=new Employee{Satisfaction=20}; em.Employees.Add(emp); a.OnEmployeeChanged(1); Has("easter_broken",false); emp.Satisfaction=19; a.OnEmployeeChanged(1); Has("easter_broken");
+        a.OnEmployeeChanged(0); em.Employees.Add(new Employee { IsFounder = true, Satisfaction = 100 }); a.OnEmployeeChanged(1); Has("easter_broken",false); var emp=new Employee{Satisfaction=20}; em.Employees.Add(emp); a.OnEmployeeChanged(1); Has("easter_broken",false); emp.Satisfaction=19; a.OnEmployeeChanged(1); Has("easter_broken");
         a.OnEmployeeChanged(49); Has("team_50",false); a.OnEmployeeChanged(50); Has("team_50"); a.TrackFiredCEO(); Has("easter_fired_ceo");
         var tech=g.GetNodeOrNull<TechManager>("TechManager"); tech.Known.UnionWith(new[]{"one","mod"}); a.TrackResearch(tech); Has("all_tech",false); tech.Known.Add("two"); a.TrackResearch(tech); Has("all_tech");
         a.TrackFans(999999); Has("fan_1m",false); a.TrackFans(1000000); Has("fan_1m"); a.TrackEngine(4); Has("engine_v5",false); a.TrackEngine(5); Has("engine_v5");
         for(int i=0;i<9;i++) a.TrackAttack(); Has("easter_rival_hater",false); a.TrackAttack(); Has("easter_rival_hater");
-        g.Founder.CompanyName=" Studio "; g.Founder.Name="DIRECTOR"; a.TrackFounderNames(); Has("easter_company_name",false); g.Founder.HasCreated=true; a.TrackFounderNames(); Has("easter_company_name"); Has("easter_founder_name");
+        g.Founder.CompanyName=" Ｌａｒｉａｎ　 Studios "; g.Founder.Name="席德・梅尔";
+        a.TrackFounderNames(); Has("easter_company_name",false); Has("easter_founder_name",false);
+        g.Founder.HasCreated=true; g.Founder.Name="Larian Studios";
+        a.TrackFounderNames(); Has("easter_company_name"); Has("easter_founder_name",false);
+        g.Founder.Name="席德・梅尔"; a.CheckNow(); Has("easter_founder_name");
+        foreach (var name in new[]{"米哈遊", "Game Science", "天美工作室群", "西山居", "河洛工作室", "CDPR", "R星", "Don't Nod", "DON’T NOD", "フロム・ソフトウェア", "Ｓ‑ＧＡＭＥ"})
+            Check(AchievementNames.IsStudio(name), "studio alias: " + name);
+        foreach (var name in new[]{"宫本茂", "小 島 秀 夫", "  MIYAZAKI　 HIDETAKA ", "姚仙", "Soulframe Liang", "Yoshi-P", "ConcernedApe", "G胖", "Sami Ja\u0308rvi", "沃伦·斯佩克特"})
+            Check(AchievementNames.IsCreator(name), "creator alias: " + name);
+        foreach (var name in new[]{null, "", "　", "Nintendo Fans", "My Nintendo Studio", "任天堂模拟器", "小任天堂", "EA Games Club", "E A", "D.I.C.E.", "Studio", "工作室", "Square", "Epic", "圣莫尼卡", "光荣", "Hideo Kojima", "米哈油", "GameScience!"})
+            Check(!AchievementNames.IsStudio(name), "studio near miss: " + name);
+        foreach (var name in new[]{null, "　", "导演", "Kojima", "卡马克", "小岛", "张毅", "高桥", "John", "SidMeier", "Sid_Meier", "ConcernedApe2", "不是小岛秀夫", "小岛秀夫工作室", "Game Science", "Toby Fox Jr.", "\ud800"})
+            Check(!AchievementNames.IsCreator(name), "creator near miss: " + name);
         debt.Debt=51; debt.CrunchMode=true; for(int i=1;i<=5;i++) { g.GameMonth++; debt.MonthlyTick(); debt.MonthlyTick(); } Has("easter_996",false);
         debt.CrunchMode=false; debt.CrunchMode=true; g.GameMonth++; debt.MonthlyTick(); Check(debt.ActiveCrunchMonths==1,"toggle reset");
         debt.Debt=0; g.GameMonth++; debt.MonthlyTick(); Check(debt.ActiveCrunchMonths==0,"lost leverage");
@@ -117,6 +145,18 @@ public static class ActionChecks {
         ModAPI.Enabled=false; SteamManager.Requests.Clear(); Restore("{\"achievements\":[\"year_10\"]}");
         Check(SteamManager.Requests.Count==0 && a.Unlocked.Contains("year_10"), "disabled achievements retain local history");
         ModAPI.Enabled=true;
-        return $"PASS {checks} action and persistence assertions";
+        const string retired = "easter_name_clash";
+        foreach (var data in new[] { "[\"easter_name_clash\",\"easter_founder_name\",\"mod.legacy\"]",
+            "{\"unlocked\":[\"easter_name_clash\",\"easter_founder_name\",\"mod.legacy\"],\"milestoneCards\":[\"easter_name_clash\",\"fan_1m\"]}" })
+        {
+            SteamManager.Requests.Clear();
+            Restore("{\"achievements\":" + data + "}");
+            Check(a.Unlocked.SetEquals(new[]{"easter_founder_name", "mod.legacy"}) && !a.MilestoneCards.Contains(retired), "migrate only retired ID");
+            Check(!SteamManager.Requests.Contains(retired) && !a.SerializeProgress().Contains(retired) && a.NewUnlocks.Count == 0, "retired ID stays out of Steam, saves and notifications");
+            Check(!data.StartsWith("{") || a.MilestoneCards.SetEquals(new[]{"fan_1m"}), "preserve other milestone cards");
+        }
+        var studios = CheckNames(AchievementNames.StudioRows, AchievementNames.IsStudio, AchievementNames.IsCreator);
+        var creators = CheckNames(AchievementNames.CreatorRows, AchievementNames.IsCreator, AchievementNames.IsStudio);
+        return $"PASS {checks} action, persistence and alias assertions. Studios: {studios.Entries} entries / {studios.Keys} keys. Creators: {creators.Entries} entries / {creators.Keys} keys.";
     }
 }

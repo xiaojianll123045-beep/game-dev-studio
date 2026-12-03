@@ -86,6 +86,13 @@ public partial class DragPanel : Panel
         return button;
     }
 
+    internal void SetWorkspaceTitle(string title)
+    {
+        GetNode<Label>("WindowTitle").Text = title;
+        SetMeta("desk_page_title", title);
+        if (IsMinimized) _compactCard.GetNode<Label>("WindowTitle").Text = title;
+    }
+
     private void Minimize(string title, Button close, CanvasItem backdrop)
     {
         if (!IsVisibleInTree() || IsMinimized || IsQueuedForDeletion()) return;
@@ -95,7 +102,7 @@ public partial class DragPanel : Panel
         card.AddThemeStyleboxOverride("panel", ThemePanel());
         card.Size = new Vector2(290, 40) * _scale;
 
-        var label = new Label { Text = title, MouseFilter = MouseFilterEnum.Ignore,
+        var label = new Label { Name = "WindowTitle", Text = GetMeta("desk_page_title", title).AsString(), MouseFilter = MouseFilterEnum.Ignore,
             VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         label.AddThemeColorOverride("font_color", new Color("f4f2eb"));
         label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(15 * _scale));

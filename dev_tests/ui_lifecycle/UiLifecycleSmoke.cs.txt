@@ -74,7 +74,7 @@ public partial class UiLifecycleSmoke : Node
     {
         Click(ButtonWith(menu, Loc.Tr("mod.title")));
         await Frames(3);
-        var panel = (DragPanel)ButtonWith(menu, Loc.Tr("set.cancel")).GetParent();
+        var panel = (DragPanel)menu.FindChild("ModList", true, false);
         var titleButtons = panel.GetChildren().OfType<Button>().Where(b => b.Position.Y < 32).ToArray();
         Check(titleButtons.Length == 2, "Mod manager has duplicate title controls");
         Click(panel.GetNode<Button>("WindowMinimize"));
@@ -97,6 +97,73 @@ public partial class UiLifecycleSmoke : Node
         Click(cancel);
         await Frames(3);
         Check(!IsInstanceValid(panel), "DLC Cancel did not dismiss the dialog");
+    }
+
+    private async Task CheckDisplayAndModLayout()
+    {
+        Check(DisplayServer.GetName() != "headless", "Display checks require a real window");
+        Check(GetWindow().Mode == Window.ModeEnum.Fullscreen, "Initial window is not composited fullscreen");
+        GlobalSettings.MusicEnabled = false;
+        GetTree().CurrentScene.GetNode<AudioStreamPlayer>("MenuMusic").Stop();
+        foreach (int legacyMode in new[] { 0, 1, 0, 2 })
+        {
+            GlobalSettings.DisplayMode = legacyMode;
+            GlobalSettings.ApplyDisplay(GetWindow());
+            await Frames(12);
+            var expected = legacyMode == 0 ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
+            Check(GetWindow().Mode == expected, $"Display transition for mode {legacyMode} did not complete");
+            if (legacyMode == 0)
+            {
+                Check(!GetWindow().Borderless && !GetWindow().Unresizable && !GetWindow().MinimizeDisabled && !GetWindow().MaximizeDisabled,
+                    "Window decorations did not return after fullscreen");
+            }
+            else
+            {
+                Check(GlobalSettings.IsFullscreen && GetWindow().Size == DisplayServer.ScreenGetSize(GetWindow().CurrentScreen),
+                    "Fullscreen did not use desktop geometry or migrate the old preference");
+            }
+        }
+
+        const string fixture = "res://mods/layout_fixture";
+        DirAccess.MakeDirRecursiveAbsolute(fixture);
+        using (var file = FileAccess.Open(fixture + "/mod.json", FileAccess.ModeFlags.Write))
+            file.StoreString("{\"id\":\"layout_fixture\",\"type\":\"data\"}");
+
+        foreach (int lang in new[] { 0, 1 })
+        {
+            string prose = lang == 0
+                ? "自研主机与掌机、运营数字商店、签约第三方，并让每一代机器活过它的生命周期。"
+                : "Build consoles and handhelds, run a digital store, sign third-party developers, and manage each generation.";
+            string description = string.Join(" ", Enumerable.Repeat(prose, 3));
+            using (var file = FileAccess.Open($"{fixture}/mod_{Loc.LangNames[lang]}.json", FileAccess.ModeFlags.Write))
+                file.StoreString(System.Text.Json.JsonSerializer.Serialize(new { name = prose, description }));
+            Loc.SelectPreference(lang);
+            GetTree().ReloadCurrentScene();
+            await Frames(8);
+            var menu = (MenuManager)GetTree().CurrentScene;
+            Press(ButtonWith(menu, Loc.Tr("mod.title")));
+            await Frames(4);
+            var panel = (DragPanel)menu.FindChild("ModList", true, false);
+            panel.Size = new(360, 340);
+            await Frames(6);
+            var details = (Control)panel.FindChild("ModDetails", true, false);
+            var actions = (Control)panel.FindChild("ModActions", true, false);
+            var label = details.GetChildren().OfType<Label>().Single(node => node.Text == description);
+            Check(label.GetLineCount() > 1 && label.GetVisibleLineCount() == label.GetLineCount(), "Long Mod description was clipped");
+            Check(label.GetGlobalRect().End.X <= actions.GetGlobalRect().Position.X &&
+                label.GetGlobalRect().End.Y <= ((Control)details.GetParent()).GetGlobalRect().End.Y,
+                "Mod description covers actions or leaves its row");
+            var toggle = actions.GetChildren().OfType<CheckBox>().Single();
+            toggle.ButtonPressed = true;
+            Check(ModManager.IsEnabled(ModManager.LoadedMods.Single(mod => mod.Id == "layout_fixture")), "Mod toggle did not save");
+            toggle.ButtonPressed = false;
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var snapshot = GetViewport().GetTexture().GetImage();
+            snapshot.SavePng(ProjectSettings.GlobalizePath($"res://mod-layout-{lang}.png"));
+            Escape();
+            await Frames(4);
+            Check(!IsInstanceValid(panel), "Escape did not close the Mod list");
+        }
     }
 
     private static void CheckFounderPoaching(GameManager gm)
@@ -208,6 +275,37 @@ public partial class UiLifecycleSmoke : Node
         Escape();
         await Frames(2);
         Check(!PauseVisible(), "Pause remained after closing its last child");
+        Check(gm.Paused, "Closing Esc cleared the player's manual pause");
+        gm.SetStudioClockPaused(false);
+        float beforeMenu = gm.MonthProgress;
+        Escape();
+        await Frames(6);
+        Check(PauseVisible() && gm.Paused && gm.MonthProgress == beforeMenu, "Esc did not freeze a running studio");
+        gm.SetStudioClockPaused(false);
+        Press(ButtonWith(gm, Loc.Tr("ui.settings")));
+        await Frames(4);
+        Check(gm.Paused && gm.MonthProgress == beforeMenu, "Settings or clock shortcut resumed behind Esc");
+        Escape(); Escape(); await Frames(4);
+        Check(!gm.Paused && gm.MonthProgress > beforeMenu, "Closing Esc did not restore a running studio");
+        foreach (bool manuallyPaused in new[] { false, true })
+        {
+            gm.SetStudioClockPaused(manuallyPaused);
+            gm.ShowImportantEvent("Clock hold A", "First", Colors.Gray);
+            gm.ShowImportantEvent("Clock hold B", "Second", Colors.Gray);
+            float beforeEvent = gm.MonthProgress;
+            for (int i = 0; i < 2; i++)
+            {
+                gm.Call("RefreshStudioInboxBadge");
+                await Frames(2);
+                Check(gm.Paused && gm.MonthProgress == beforeEvent, "Important event chain advanced the clock");
+                var notice = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => gm.IsTopManagementPanel(p));
+                Check(notice.GetMeta("desk_page_title").AsString() == (i == 0 ? "Clock hold A" : "Clock hold B"), "Important notices displayed out of order");
+                Press(ButtonWith(notice, Loc.Tr("ui.got_it")));
+            }
+            await Frames(4);
+            Check(gm.Paused == manuallyPaused && (manuallyPaused ? gm.MonthProgress == beforeEvent : gm.MonthProgress > beforeEvent),
+                "Dismissing the last important event lost the previous clock state");
+        }
     }
 
     private async Task CheckDeskNavigation(GameManager gm)
@@ -775,6 +873,13 @@ public partial class UiLifecycleSmoke : Node
                 "Fixture user directory is not isolated");
             await Frames(4);
             Check(GetTree().CurrentScene is MenuManager, "Did not start at the title screen");
+            if (OS.GetCmdlineUserArgs().Contains("--display-check"))
+            {
+                await CheckDisplayAndModLayout();
+                GD.Print("DISPLAY CONTROLS PASS");
+                GetTree().Quit();
+                return;
+            }
             var steam = GetNode<SteamManager>("/root/SteamRuntime");
             Check(steam.ProcessMode == ProcessModeEnum.Always, "Steam callbacks stop during pause");
             Check(Loc.ResolveLanguage(-1, "english", "zh_CN") == 1 && Loc.ResolveLanguage(-1, "schinese", "en_US") == 0,

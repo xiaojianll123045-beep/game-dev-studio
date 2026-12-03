@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ending_franchise_independent",
+    "zh": {
+      "name": "招牌还在",
+      "description": "连续持有系列的主线游戏制作权满十个游戏年，累计发售三代主线作品，并让最近三个完整游戏年各自盈利。"
+    },
+    "en": {
+      "name": "The Sign Is Still Up",
+      "description": "Hold the core game rights continuously for ten game years, release three mainline entries, and turn a profit in each of the last three completed game years."
+    }
+  },
+  {
+    "id": "ending_franchise_media",
+    "zh": {
+      "name": "片尾之后",
+      "description": "让同一系列完成银幕、出版和桌游三类改编，其中至少两类盈利，再发行一款面向新入坑受众、首发评分至少 75 分的游戏。"
+    },
+    "en": {
+      "name": "After the Credits",
+      "description": "Complete screen, print and tabletop adaptations for one series, turn a profit in at least two categories, and then release a game for newcomers with a launch score of at least 75."
+    }
+  },
+  {
+    "id": "ending_franchise_return",
+    "zh": {
+      "name": "把它带回家",
+      "description": "回购曾转让的主线游戏制作权，在至少三年的发售空窗后推出首发评分至少 76 分的新作，并将粉丝恢复到历史峰值的 82%。"
+    },
+    "en": {
+      "name": "Bring It Home",
+      "description": "Buy back the series’ core game rights, release a game rated at least 76 after a three-year release gap, and recover at least 82% of the series’ peak fandom."
+    }
+  }
+]

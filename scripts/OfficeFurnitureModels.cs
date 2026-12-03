@@ -35,6 +35,32 @@ internal sealed class OfficeFurnitureModels
         return surface.Commit();
     }
 
+    // The furniture mesh and seated character share these anchors (centimetres above the tile).
+    private const float SeatTop = 32.5f, SeatZ = 27f, KeysZ = -5f, KeysTop = 69.8f;
+    internal const float WorkstationKeyboardWidth = .46f;
+    internal static Vector3 SeatOffset => new(0, SeatTop / 100, SeatZ / 100);
+    internal static Vector3 KeyboardTopFromSeat => new(0, (KeysTop - SeatTop) / 100, (SeatZ - KeysZ) / 100);
+
+    internal void Workstation()
+    {
+        Box(0, 59, -20, 92, 7, 54, Oak);
+        foreach (int side in new[] { -1, 1 }) Box(side * 37, 0, -20, 7, 59, 43, Iron);
+        Box(0, 66, -36, 9, 16, 7, Iron);
+        Box(0, 77, -36, 72, 38, 5, Ink);
+        Box(0, 80, -33, 65, 32, 1.5f, Pine);
+        for (int i = 0; i < 3; i++) Box(-10, 101 - 7 * i, -32, i == 1 ? 16 : 31, 2, 1, i == 1 ? Gold : Mint);
+        float width = WorkstationKeyboardWidth * 100;
+        Box(0, 66, KeysZ, width, 3, 17, Iron);
+        for (int row = 0; row < 3; row++)
+            for (int col = 0; col < 9; col++)
+                Box((col - 4) * width / 10, 69, KeysZ - 5 + row * 3.2f, width * .077f, KeysTop - 69, 2.2f, Sage);
+        Box(0, 69, KeysZ + 5, width * .46f, KeysTop - 69, 2.3f, Mint);
+        Box(0, 0, SeatZ, 33, 3, 30, Iron);
+        Box(0, 3, SeatZ, 8, SeatTop - 10, 8, Iron);
+        Box(0, SeatTop - 7, SeatZ, 52, 7, 43, Pine);
+        Box(0, SeatTop, SeatZ + 19, 43, 25, 5, Pine);
+    }
+
     private void Triangle(Vector3 a, Vector3 b, Vector3 c, Color color)
     {
         var normal = (b - a).Cross(c - a);

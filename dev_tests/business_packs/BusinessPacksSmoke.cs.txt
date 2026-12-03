@@ -189,9 +189,8 @@ public partial class BusinessPacksSmoke : Node
     async Task Capital()
     {
         foreach (var p in Catalog) Reject(p.Id);
-        var loanPanel = typeof(GameManager).GetMethod("ShowAttackPanel", Private, new[] { typeof(AIStudio) });
-        loanPanel.Invoke(game, new object[]{ null }); await Frames();
-        await Click(Visible<Button>(Panel).Single(b => b.Text == $"¥20{Loc.Tr("ui.million")}"));
+        Invoke("OpenStudioCredit"); await Frames();
+        await Click(Visible<Button>(Panel).Single(b => b.Text == Loc.TrF("workui.corp.borrow", 200000)));
         Require(game.Loan.Principal == 200000 && game.Loan.HasActiveLoan, "loan was not issued");
         Balance(700000, 0); foreach (var p in Catalog) Reject(p.Id);
         var market = game.GetNode<CompetitorAI>("CompetitorAI");
@@ -200,6 +199,8 @@ public partial class BusinessPacksSmoke : Node
         Require(market.TryTradeStudioShares(issuer, StudioShares.Public, 4000, 100), "stock buy failed");
         Balance(300000, 0);
         Require(market.TryTradeStudioShares(issuer, StudioShares.Player, 4000, 100), "stock sale failed");
+        var sale = Cash.Cashbook.Last();
+        Require(sale.Category == "stock" && sale.ReasonKey == "cashbook.tx.share_sale" && sale.Detail == issuer.Name, "stock sale lost its receipt label");
         Balance(696000, 0); foreach (var p in Catalog) Reject(p.Id);
         Cash.EarnMoney(12500, "game_sales"); Cash.EarnMoney(7500, "outsource"); Cash.EarnMoney(5000, "engine");
         Balance(721000, 25000); Reject("software"); Require(Buy("lottery"), "eligible operating receipts did not unlock purchase");

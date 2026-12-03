@@ -11,6 +11,19 @@ public partial class EmployeeManager : Node
     private GameManager _gm;
     private ResourceManager _res;
     public List<Employee> Employees { get; private set; } = new();
+    internal List<EmployeeDeparture> Departures { get; private set; } = new();
+
+    internal static List<EmployeeDeparture> ReadDepartures(System.Text.Json.JsonElement root)
+    {
+        if (!root.TryGetProperty("employeeDepartures", out var rows)) return new();
+        var records = System.Text.Json.JsonSerializer.Deserialize<List<EmployeeDeparture>>(rows);
+        if (records == null || records.Any(r => r == null || r.Name == null || r.Month < 0 || !Enum.IsDefined(r.Reason)))
+            throw new System.Text.Json.JsonException("Invalid employee departure record");
+        return records;
+    }
+
+    internal void RestoreDepartures(System.Text.Json.JsonElement root) => Departures = ReadDepartures(root);
+
     private int _nextId = 2; // Id 1 is reserved for the founder, including after loading a save.
 
     // 随机名字池 — 从locale读取，支持多语言
@@ -21,11 +34,8 @@ public partial class EmployeeManager : Node
         var extra = NameDB.GetNames(key + "." + Loc.CurrentLangCode);
         return extra.Length == 0 ? builtIn : builtIn.Concat(extra).Distinct().ToArray();
     }
-    private static readonly SkillType[] SkillTypes = {
-        SkillType.Program, SkillType.Art, SkillType.Audio, SkillType.Network, SkillType.AI
-    };
-
     public const int TalentDrawPrice = 5000;
+    internal const int BulkTalentDrawCount = 1000;
     internal const int ZeroTalentDenominator = 50_000;
     internal static bool IsZeroRoll(int roll) => roll == 0; // One winning integer in [0, 50_000).
     internal const int MaxTalentLuck = 200;
@@ -62,8 +72,7 @@ public partial class EmployeeManager : Node
 
     internal DrawStatus TalentAvailability(int count)
     {
-        if (_hiring || _pendingTalent.Count != 0 || count is not (1 or 10)) return DrawStatus.Cancelled;
-        if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
+        if (_hiring || _pendingTalent.Count != 0 || count is not (1 or 10 or BulkTalentDrawCount)) return DrawStatus.Cancelled;
         return _res.Money >= TalentDrawPrice * count ? DrawStatus.Ready : DrawStatus.ShortOfFunds;
     }
 
@@ -72,7 +81,7 @@ public partial class EmployeeManager : Node
     private float GetHireCost(int level)
     {
         float[] defaults = { 5000, 20000, 80000, 300000, 800000 };
-        int idx = Mathf.Min(level, defaults.Length - 1);
+        int idx = Mathf.Min((level + 1) / 2, defaults.Length - 1);
         float baseCost = BalanceModDB.Get($"hire.cost.level{idx}", defaults[idx]);
         return !GameplayInterceptors.Listening(GameplayInterceptors.Hire) ? baseCost : (float)GameplayInterceptors.Number(
             GameplayInterceptors.Hire, new() { ["level"] = level }, () => baseCost, 0, 1000000000);
@@ -106,17 +115,9 @@ public partial class EmployeeManager : Node
         if (founder == null) return;
         // 开局技能取自创始人配置
         var gm = GetNode<GameManager>("..");
-        int ProgLv = Mathf.Clamp(gm.Founder.Programming, 1, 5);
-        int ArtLv = Mathf.Clamp(gm.Founder.Art, 1, 5);
-        int AudioLv = Mathf.Clamp(gm.Founder.Audio, 1, 5);
-        int AiLv = Mathf.Clamp(gm.Founder.AI, 1, 5);
-        int NetLv = Mathf.Clamp(gm.Founder.Network, 1, 5);
-        float Eff(int lv) => 0.5f + lv * 0.3f;
-        founder.Skills[SkillType.Program] = new SkillLevelInfo { Level = ProgLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(ProgLv) };
-        founder.Skills[SkillType.Art] = new SkillLevelInfo { Level = ArtLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(ArtLv) };
-        founder.Skills[SkillType.Audio] = new SkillLevelInfo { Level = AudioLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(AudioLv) };
-        founder.Skills[SkillType.AI] = new SkillLevelInfo { Level = AiLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(AiLv) };
-        founder.Skills[SkillType.Network] = new SkillLevelInfo { Level = NetLv, Exp = 0, ExpToNext = 0, Efficiency = Eff(NetLv) };
+        var profile = gm.Founder;
+        int[] levels = { profile.Programming, profile.Art, profile.Audio, profile.Network, profile.AI, profile.Planning };
+        foreach (var skill in Employee.CareerSkills) founder.SetSkill(skill, levels[(int)skill]);
     }
 
     /// <summary>
@@ -131,6 +132,7 @@ public partial class EmployeeManager : Node
             Name = name,
             TalentRank = talentRank,
             Id = id,
+            BirthMonth = _gm.GameMonth - 25 * 12,
             Skills = new Dictionary<SkillType, SkillLevelInfo>(),
             MonthsEmployed = 0,
             ProjectsCompleted = 0,
@@ -143,7 +145,7 @@ public partial class EmployeeManager : Node
     /// </summary>
     public Employee GenerateRecruit() => GenerateRecruit(null, null);
 
-    // Story and acquisition recruits retain their independent per-skill rolls.
+    // Story and acquisition recruits roll their own tier when no draw tier is supplied.
     private Employee GenerateRecruit(int? drawLevel, int? proposedId)
     {
         using var rng = new RandomNumberGenerator();
@@ -153,40 +155,11 @@ public partial class EmployeeManager : Node
                                   (spacedName ? " " : "") +
                                   lns[rng.RandiRange(0, lns.Length - 1)], drawLevel ?? 0, proposedId);
 
-        // 随机1~2个技能
-        int skillCount = rng.RandiRange(1, 2);
-        var chosen = new HashSet<int>();
-        for (int i = 0; i < skillCount; i++)
-        {
-            int idx;
-            do { idx = rng.RandiRange(0, 4); } while (chosen.Contains(idx));
-            chosen.Add(idx);
+        emp.BirthMonth = _gm.GameMonth - rng.RandiRange(19 * 12, 56 * 12 - 1);
 
-            // Secondary skills and non-draw hires use the original skill distribution, independent of card rarity.
-            int level = drawLevel.HasValue && i == 0 ? drawLevel.Value : rng.RandiRange(0, 99) switch
-            {
-                < 80 => 1, < 95 => 2, < 99 => 3, _ => 4
-            };
-            if (drawLevel.HasValue) level = Math.Min(level, drawLevel.Value);
-            int expThreshold = level switch
-            {
-                1 => 100, 2 => 300, 3 => 800, 4 => 2000, _ => 0
-            };
-            float eff = level switch
-            {
-                1 => 1.0f, 2 => 1.8f, 3 => 3.0f, 4 => 5.0f, 5 => 8.0f, _ => 0.5f
-            };
-
-            emp.Skills[SkillTypes[idx]] = new SkillLevelInfo
-            {
-                Level = level,
-                Exp = expThreshold,
-                ExpToNext = level < 5 ? (level == 1 ? 300 : level == 2 ? 800 : level == 3 ? 2000 : 5000) - expThreshold : 0,
-                Efficiency = eff
-            };
-        }
-
-        emp.Salary = 5000 + emp.GetHighestLevel() * 5000;
+        int rank = drawLevel ?? (rng.RandiRange(0, 99) switch { < 80 => 1, < 95 => 2, < 99 => 3, _ => 4 });
+        emp.RollSpecialty(rank, false, rng);
+        emp.Salary = 5000 + rank * 5000;
 
         // 随机特质（80%概率获得1个）
         if (rng.RandiRange(0, 99) < 80)
@@ -204,6 +177,7 @@ public partial class EmployeeManager : Node
     {
         int next = _nextId;
         foreach (var e in Employees) next = Math.Max(next, e.Id + 1);
+        foreach (var e in Departures) next = Math.Max(next, e.Id + 1);
         foreach (var e in _pendingTalent) next = Math.Max(next, e.Id + 1);
         return next;
     }
@@ -228,6 +202,8 @@ public partial class EmployeeManager : Node
                 if (IsZeroRoll(nextBelow(ZeroTalentDenominator)))
                 {
                     e.IsZeroTalent = true;
+                    using var rng = new RandomNumberGenerator();
+                    e.RollSpecialty(rank, true, rng);
                     e.Name = "零号 / Zero";
                 }
                 batch[i] = e;
@@ -248,6 +224,15 @@ public partial class EmployeeManager : Node
         return true;
     }
 
+    internal int PassAllCandidates()
+    {
+        if (_hiring) return 0;
+        int count = _pendingTalent.Count;
+        _pendingTalent.Clear();
+        TalentLuck = Math.Min(MaxTalentLuck, TalentLuck + count);
+        return count;
+    }
+
     internal void RestoreTalentDraft(int luck, IEnumerable<Employee> pending)
     {
         // Snapshot first: the caller may pass our own read-only view during a round trip.
@@ -260,7 +245,12 @@ public partial class EmployeeManager : Node
     internal DrawStatus SignCandidate(Employee e)
     {
         if (_hiring || !_pendingTalent.Contains(e)) return DrawStatus.Cancelled;
-        if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
+        if (e.IsRetirementDue(_gm.GameMonth))
+        {
+            _pendingTalent.Remove(e);
+            return DrawStatus.Cancelled;
+        }
+        if (_rooms.FreeWorkstations == 0) return DrawStatus.Full;
         _hiring = true;
         try { return CommitHire(e, 0, signing: true); }
         finally { _hiring = false; }
@@ -269,15 +259,19 @@ public partial class EmployeeManager : Node
     // Scripted hires retain their own price and do not consume pending draw decisions.
     public bool HireEmployee(Employee emp)
     {
-        if (_hiring || emp == null || Employees.Contains(emp) || _pendingTalent.Contains(emp)) return false;
+        if (emp == null) return false;
+        int level = emp.GetHighestLevel();
+        float cost = GetHireCost(level);
+        if (_gm.HasLegendaryLegacy && level >= 6) cost *= 0.5f;
+        return HireAtPrice(emp, cost) == DrawStatus.Ready;
+    }
+
+    internal DrawStatus HireAtPrice(Employee emp, float cost)
+    {
+        if (_hiring || emp == null || Employees.Contains(emp) || _pendingTalent.Contains(emp)) return DrawStatus.Cancelled;
+        if (_rooms.FreeWorkstations == 0) return DrawStatus.Full;
         _hiring = true;
-        try
-        {
-            int level = emp.GetHighestLevel();
-            float cost = GetHireCost(level);
-            if (_gm.HasLegendaryLegacy && level >= 3) cost *= 0.5f;
-            return CommitHire(emp, cost, signing: false) == DrawStatus.Ready;
-        }
+        try { return CommitHire(emp, cost, signing: false); }
         finally { _hiring = false; }
     }
 
@@ -288,17 +282,19 @@ public partial class EmployeeManager : Node
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeHire, hook)) return DrawStatus.Cancelled;
         var hired = ModEventBus.EmployeeHireArgs(emp);
         if (ModEventBus.IsVetoed(hired) || Employees.Contains(emp)) return DrawStatus.Cancelled;
+        emp.EnsureCareerAge(_gm.GameMonth);
+        if (emp.IsRetirementDue(_gm.GameMonth)) return DrawStatus.Cancelled;
+        if (_rooms.FreeWorkstations == 0) return DrawStatus.Full;
         if (signing)
         {
             // A hook may have loaded a different draft or filled the last seat.
             if (!_pendingTalent.Contains(emp)) return DrawStatus.Cancelled;
-            if (Employees.Count >= _rooms.TotalCapacity) return DrawStatus.Full;
             _pendingTalent.Remove(emp);
             TalentLuck = 0;
         }
-        else if (!_res.SpendMoney(cost, "salary")) return DrawStatus.ShortOfFunds;
+        else if (cost > 0 && !_res.SpendMoney(cost, "salary")) return DrawStatus.ShortOfFunds;
 
-        if (!signing || emp.Id < 2 || Employees.Any(e => e.Id == emp.Id) || _pendingTalent.Any(e => e.Id == emp.Id))
+        if (emp.Id < 2 || Employees.Any(e => e.Id == emp.Id) || _pendingTalent.Any(e => e.Id == emp.Id))
             emp.Id = NextAvailableId();
         _nextId = Math.Max(_nextId, emp.Id + 1);
         Employees.Add(emp);
@@ -319,23 +315,45 @@ public partial class EmployeeManager : Node
     public void FireEmployee(Employee emp) => RemoveFromCompany(emp, playerDismissal: false);
     public void DismissEmployee(Employee emp) => RemoveFromCompany(emp, playerDismissal: true);
 
-    private void RemoveFromCompany(Employee emp, bool playerDismissal)
+    internal bool CanMakeCrisisLayoffs => Employees.Any(employee => employee.CanLeaveVoluntarily);
+
+    internal bool TryMakeCrisisLayoffs()
     {
-        if (emp == null || (!playerDismissal && !emp.CanLeaveVoluntarily) || !Employees.Contains(emp)) return;
+        var candidates = Employees.Where(employee => employee.CanLeaveVoluntarily).OrderByDescending(employee => employee.Salary)
+            .ThenBy(employee => employee.Id).ToArray();
+        int quota = (candidates.Length + 4) / 5;
+        int dismissed = 0;
+        foreach (var employee in candidates)
+        {
+            if (employee.CanLeaveVoluntarily && RemoveFromCompany(employee, playerDismissal: true)) dismissed++;
+            if (dismissed == quota) break;
+        }
+        return dismissed > 0;
+    }
+
+    internal Employee[] RetireDueEmployees()
+    {
+        int month = _gm.GameMonth;
+        _pendingTalent.RemoveAll(candidate => candidate.IsRetirementDue(month));
+        return Employees.Where(employee => employee.IsRetirementDue(month)).ToArray()
+            .Where(employee => RemoveFromCompany(employee, playerDismissal: false, retirement: true)).ToArray();
+    }
+
+    private bool RemoveFromCompany(Employee emp, bool playerDismissal, bool retirement = false)
+    {
+        if (emp == null || (!retirement && !playerDismissal && !emp.CanLeaveVoluntarily) || !Employees.Contains(emp)) return false;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeEmployeeLeave);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeLeave)) return;
-        emp.TeamName = null;
-        emp.IsCaptain = false;
-        GetNode<TeamManager>("../TeamManager").RemoveFromAllTeams(emp);
+        if (!retirement && ModAPI.IsCancelled(ModAPI.GameHook.BeforeEmployeeLeave)) return false;
+        if (!Employees.Contains(emp)) return false; // A leave hook may already have removed this employee.
         if (playerDismissal && emp.Id != 1)
             GetParent<GameManager>().Endings?.NoteLayoff(Employees.Sum(employee => employee.Salary));
-        if (!Employees.Remove(emp)) return;
-        _res.TotalEmployees = Employees.Count;
+        RecordDeparture(emp, retirement ? DepartureReason.Retired : playerDismissal ? DepartureReason.Dismissed : DepartureReason.Left);
         if (playerDismissal && emp.Id == 1) Services.AchievementManager?.TrackFiredCEO();
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
         ModAPI.FireHooks(ModAPI.GameHook.AfterEmployeeLeave);
         _rooms.ScheduleRosterRefresh();
-        _gm.CheckEmptyOfficeEnding();
+        if (!retirement) _gm.CheckEmptyOfficeEnding();
+        return true;
     }
 
     /// <summary>
@@ -360,6 +378,11 @@ public partial class EmployeeManager : Node
         ModAPI.FireHooks(ModAPI.GameHook.BeforeMonthlyExpSettle);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeMonthlyExpSettle)) return;
         LastWorkMonth = _gm.GameMonth;
+        foreach (var employee in Employees)
+        {
+            employee.MonthsEmployed++;
+            if (employee.MonthsEmployed % 12 == 0) employee.GrowCareerSkill();
+        }
         // Each payroll employee has one work or recovery entry, even for overlapping team rosters.
         var unassigned = Employees.ToHashSet();
         float fatigueBase = BalanceModDB.Get("fatigue.monthly_gain", 3f);
@@ -370,24 +393,25 @@ public partial class EmployeeManager : Node
             foreach (var emp in team.Members)
             {
                 if (!unassigned.Remove(emp)) continue;
-                emp.MonthsEmployed++;
+
 
                 if (emp.TrainingLeaveMonths > 0 || emp.OnVacation) continue;
 
                 // 疲劳增长（受特质影响，Mod 可通过 BalanceModDB 覆盖基础值）
-                float gain = fatigueBase * emp.GetTraitFatigueMod() - (emp.IsCaptain ? 1.5f : 0f);
+                float gain = (fatigueBase * emp.GetTraitFatigueMod() - (emp.IsCaptain ? 1.5f : 0f)) *
+                    team.MonthlyWorkShare(_gm.WorkMonthDays);
                 emp.Fatigue = Mathf.Clamp(emp.Fatigue + gain, 0, 100);
 
                 // 队长加成
                 bool hasCaptainBonus = team.Captain != null && team.Captain != emp &&
                                        team.Captain.CanMentor;
 
-                foreach (var kv in emp.Skills)
+                foreach (var skill in Employee.CareerSkills)
                 {
-                    bool matched = IsSkillMatched(kv.Key, team.Task, team);
+                    bool matched = IsSkillMatched(skill, team.Task, team);
                     int baseExp = matched ? 15 : 3;
                     if (hasCaptainBonus) baseExp = (int)(baseExp * 1.1f);
-                    emp.AddExp(kv.Key, baseExp, matched);
+                    emp.AddExp(skill, baseExp, matched);
                 }
             }
         }
@@ -397,21 +421,68 @@ public partial class EmployeeManager : Node
         foreach (var emp in Employees)
         {
             // TrainEmployee already applied training relief when the leave started.
-            if (emp.TrainingLeaveMonths > 0) emp.TrainingLeaveMonths--;
+            if (emp.TrainingLeaveMonths > 0)
+            {
+                // Slots from before dated leave return at their original monthly settlement.
+                if (emp.TrainingReturnDay == 0 && --emp.TrainingLeaveMonths == 0) FinishTraining(emp, new System.Random(unchecked(emp.Id * 397 + emp.LastTrainAbsoluteMonth)).Next());
+            }
             else if (unassigned.Contains(emp) || emp.OnVacation)
                 emp.Fatigue = Mathf.Max(0, emp.Fatigue - idleRecovery);
         }
         ModAPI.FireHooks(ModAPI.GameHook.AfterMonthlyExpSettle);
     }
 
+    internal void ReturnTrainees(int today)
+    {
+        foreach (var employee in Employees)
+        {
+            if (employee.TrainingReturnDay <= 0 || employee.TrainingReturnDay > today) continue;
+            employee.TrainingReturnDay = 0;
+            employee.TrainingLeaveMonths = 0;
+            FinishTraining(employee, employee.TrainingRoll);
+            employee.TrainingRoll = 0;
+        }
+    }
+
+    private void FinishTraining(Employee employee, int roll)
+    {
+        var eligible = Employee.CareerSkills.Where(s => employee.GetSkillLevel(s) < 10).ToArray();
+        string name = Loc.DisplayName(employee.Name);
+        if ((roll & 1) != 0 || eligible.Length == 0)
+        {
+            _gm.ShowToast(Loc.Tr("training.return"), Loc.TrF("training.no_growth", name), WorkspaceUi.Muted);
+            return;
+        }
+        var skill = eligible[new System.Random((int)((uint)roll >> 1)).Next(eligible.Length)];
+        int level = employee.GetSkillLevel(skill) + 1;
+        employee.SetSkill(skill, level);
+        if (employee.CareerTarget == employee.Profession) employee.ChooseCareer(employee.Profession);
+        employee.LastGrowthSkill = skill;
+        string message = Loc.TrF("training.gained", name, skill.Name(), level);
+        employee.AddMemory(message);
+        if (employee.IsFounder) _gm.ShowToast(Loc.Tr("training.return"), message, WorkspaceUi.Accent);
+        else { employee.TrainingPaySkill = skill; _gm.RequestTrainingRaise(employee); }
+    }
+
     public void RemoveEmployee(Employee emp)
     {
-        if (emp == null || !Employees.Remove(emp)) return;
-        GetNode<TeamManager>("../TeamManager").RemoveFromAllTeams(emp);
-        _res.TotalEmployees = Employees.Count;
+        if (emp == null || !Employees.Contains(emp)) return;
+        RecordDeparture(emp, DepartureReason.Left);
         Services.AchievementManager?.OnEmployeeChanged(Employees.Count);
         _rooms.ScheduleRosterRefresh();
         _gm.CheckEmptyOfficeEnding();
+    }
+
+    private void RecordDeparture(Employee employee, DepartureReason reason)
+    {
+        _gm.RemoveSoftwareLead(employee);
+        var teams = GetNode<TeamManager>("../TeamManager");
+        Departures.Add(new(employee.Id, employee.Name ?? "", teams.TeamOf(employee)?.Name, _gm.GameMonth, reason));
+        teams.RemoveFromAllTeams(employee);
+        employee.TeamName = null;
+        employee.IsCaptain = false;
+        Employees.Remove(employee);
+        _res.TotalEmployees = Employees.Count;
     }
 
     private bool IsSkillMatched(SkillType skill, TeamTask task, Team team)

@@ -14,10 +14,24 @@ internal static class GameplayInterceptors
 internal sealed class Wallet(long initial = 5_000_000) : IExchangeWallet
 {
     public long Available { get; set; } = initial;
-    public int Writes;
+    public readonly System.Collections.Generic.List<(string Reason, long Amount, string Detail)> Rows = new();
+    public int Writes => Rows.Count;
     public bool RefuseSpend;
-    public bool Spend(long n) { if (RefuseSpend || n <= 0 || n > Available) return false; Available-=n; Writes++; return true; }
-    public void Credit(long n) { if (n<=0) throw new Exception("Unexpected credit"); Available+=n; Writes++; }
+    public bool Spend(long n, string reason, string detail)
+    {
+        if (RefuseSpend || n <= 0 || n > Available) return false;
+        Available -= n; Rows.Add((reason, -n, detail)); return true;
+    }
+    public void Credit(long n, string reason, string detail)
+    {
+        if (n <= 0) throw new Exception("Unexpected credit");
+        Available += n; Rows.Add((reason, n, detail));
+    }
+    public void ExpectLast(string reason, long amount, string detail = null)
+    {
+        var expected = ("cashbook.exchange." + reason, amount, detail);
+        if (Rows.Last() != expected) throw new Exception($"Expected {expected}, got {Rows.Last()}");
+    }
 }
 internal static class Cases
 {
@@ -33,17 +47,26 @@ internal static class Cases
         var levels=x.Book(id,true); Eq(5,levels.Count,"five levels"); int cap=levels.Sum(v=>v.Shares);
         int qty=cap+200; int limit=x.S.Bars[id].Upper; long start=w.Available, gross=ExchangeModel.FillGross(levels);
         x.Submit(id,true,qty,limit); var order=x.S.Orders.Single();
+        w.ExpectLast("spot_buy_and_hold", -order.Escrow-x.S.Spot[id].Cost, $"F001 #{order.Id}");
+        Eq(1,w.Writes,"single debit for fill and reserve");
         Eq(200,order.Remaining,"partial fill"); Eq(cap,x.S.Spot[id].Shares,"shares"); Eq(gross,order.FilledGross,"sweep gross");
         Eq(gross+ExchangeModel.Fee(true,gross),x.S.Spot[id].Cost,"fee once across levels");
         Eq(start,w.Available+x.S.Spot[id].Cost+order.Escrow,"trading conservation"); Eq(0,x.Sellable(id),"T+1");
         Eq(ExchangeModel.ErrorHold,x.Submit(id,false,100,0),"no day trade"); Reload(ref x,w);
         Eq(0,x.Book(id,true).Sum(v=>v.Shares),"depth persists"); long cash=w.Available;
         x.Cancel(order.Id); x.Cancel(order.Id); Eq(cash+order.Escrow,w.Available,"refund exactly once");
+        w.ExpectLast("cancel_refund", order.Escrow, $"F001 #{order.Id}");
+        Eq(2,w.Writes,"only one cash refund");
         x.Advance(2); Eq(cap,x.Sellable(id),"unlock"); var bid=x.Book(id,false)[0];
         x.Submit(id,false,100,x.S.Bars[id].Upper); Eq(cap-100,x.Sellable(id),"sell reservation");
         x.Cancel(x.S.Orders.Single().Id); Eq(cap,x.Sellable(id),"release shares");
-        long before=w.Available; x.Submit(id,false,100,0); Eq(before+bid.Price-ExchangeModel.Fee(false,bid.Price),w.Available,"sell duty");
-        var ask=x.Book(id,true); cap=ask.Sum(v=>v.Shares); x.Submit(id,true,cap+100,0);
+        Eq(2,w.Writes,"placing and cancelling a resting sell moves only shares");
+        long sellId=x.S.NextId, before=w.Available; x.Submit(id,false,100,0);
+        w.ExpectLast("spot_sale", w.Available-before, $"F001 #{sellId}"); Eq(before+bid.Price-ExchangeModel.Fee(false,bid.Price),w.Available,"sell duty");
+        var ask=x.Book(id,true); cap=ask.Sum(v=>v.Shares);
+        var marketQuote=x.QuoteSpot(id,true,cap+100,0); long buyId=x.S.NextId;
+        x.Submit(id,true,cap+100,0);
+        w.ExpectLast("spot_buy",-marketQuote.Debit,$"F001 #{buyId}");
         Eq(0,x.S.Orders.Count,"IOC remainder"); Eq(cap,x.S.Spot[id].Today,"day-specific unlock");
         var poor=new Wallet(1); var y=new ExchangeModel(poor); string initial=y.Save(); y.Submit(id,true,100,0); Eq(initial,y.Save(),"rejected order atomic");
 
@@ -80,6 +103,9 @@ internal static class Cases
             int hour=int.Parse(parts[2].Substring(0,2)), shares=int.Parse(parts[5]);
             var session=x.Chart(id,true,7)[hour-9]; Check(shares<=session.Volume/6500*100,"print fits hourly supply");
         }
+        var cashAfterSubmission = w.Rows.Skip(3).ToArray();
+        Check(cashAfterSubmission.Length > 0 && cashAfterSubmission.All(r => r.Reason == "cashbook.exchange.buy_excess_refund" && r.Amount > 0 &&
+            (r.Detail == $"F001 #{first.Id}" || r.Detail == $"F001 #{second.Id}")), "resting fills release only excess reserve");
         Eq(5_000_000L,w.Available+x.S.Spot[id].Cost+x.S.Orders.Sum(o=>o.Escrow),"cross-session accounting");
     }
     static void News() {
@@ -97,20 +123,24 @@ internal static class Cases
     }
     static void Risk() {
         var w=new Wallet(); var x=new ExchangeModel(w); int id=0; x.Fund(30_000,true);
+        w.ExpectLast("margin_deposit", -30000);
         int cap=x.Book(id,true).Sum(l=>l.Shares); long before=x.Assets; x.MarginTrade(id,true,1000);
         Check(x.S.Principal>0&&x.Debt>0,"margin bought"); Eq(cap-1000,x.Book(id,true).Sum(l=>l.Shares),"shared spot/margin depth");
         string old=x.Save(); x.MarginTrade(id,false,100); x.Fund(1,false); Eq(old,x.Save(),"T+1 and lock on withdrawals");
         long principal=x.S.Principal; x.Advance(6); Eq(principal*3*5,x.S.InterestUnits,"calendar day interest"); Reload(ref x,w);
         x.Advance(8); long cash=w.Available; x.MarginTrade(id,false,1000); Eq(0L,x.Debt,"sale repays first"); Eq(cash,w.Available,"subaccount isolated");
-        x.Fund(x.S.MarginCash,false); Eq(0L,x.S.MarginCash,"withdrawal");
+        Eq(1,w.Writes,"margin trades and debt service stay in the subaccount");
+        long withdrawal=x.S.MarginCash; x.Fund(withdrawal,false); w.ExpectLast("margin_withdrawal",withdrawal);
+        Eq(0L,x.S.MarginCash,"withdrawal");
         int bids=x.Book(id,false).Sum(v=>v.Shares); cash=w.Available; x.ShortTrade(id,false,1000,0);
+        w.ExpectLast("short_collateral",w.Available-cash,"F001");
         var loan=x.S.Shorts[id]; Check(loan.Collateral>cash-w.Available,"proceeds locked"); Eq(bids-1000,x.Book(id,false).Sum(v=>v.Shares),"shared short depth");
-        x.ShortTrade(id,true,300,0); Eq(700,loan.Shares,"partial cover"); Reload(ref x,w); cash=w.Available;
+        cash=w.Available; x.ShortTrade(id,true,300,0); w.ExpectLast("cover_surplus",w.Available-cash,"F001"); Eq(700,loan.Shares,"partial cover"); Reload(ref x,w); cash=w.Available;
         long fee=ExchangeModel.Up(ExchangeModel.Gross(700,x.Mark(id))*ExchangeModel.BorrowRate(id),3_650_000);
         Eq(2000+300,x.Chart(id,false,1)[0].Volume-x.S.Bars[id].Volume,"margin sale, borrowed sale and cover all print once");
         old=x.Save(); var reject=x.ShortTrade(id,false,100,x.S.Bars[id].Lower-1); Eq(old,x.Save(),"out-of-band short atomic");
         Check(reject.En.Contains("price band"),"short price protection");
-        x.Advance(9); Eq(cash-fee,w.Available,"borrow fee"); old=x.Save(); x.Advance(9); Eq(old,x.Save(),"same-day risk dedup");
+        x.Advance(9); w.ExpectLast("borrow_fee",-fee,"F001"); Eq(cash-fee,w.Available,"borrow fee"); old=x.Save(); x.Advance(9); Eq(old,x.Save(),"same-day risk dedup");
         x.ShortTrade(id,true,700,0); Eq(0,x.S.Shorts.Count,"cover all");
         // Shock the long account below maintenance. A call precedes liquidation by one session.
         x.S.Long[id]=new(){ Shares=100,Cost=1000 }; x.S.Principal=20000; x.S.MarginCash=0;
@@ -120,18 +150,23 @@ internal static class Cases
         x.S.Shorts[id]=new(){Shares=300,Collateral=1}; w.Available=0; old=x.Save(); x.ShortTrade(id,true,300,0); Eq(old,x.Save(),"voluntary cover cash gate");
         w.Available=10000; w.RefuseSpend=true; x.ShortTrade(id,true,300,0); Eq(old,x.Save(),"declined voluntary cover never becomes forced debt");
         w.RefuseSpend=false; w.Available=0; x.Advance(12); Eq(300,x.Chart(id,false,1)[0].Volume-x.S.Bars[id].Volume,"forced cover prints once"); Eq(0,x.S.Shorts.Count,"forced cover"); Check(x.S.ShortDebt>0,"short arrears persist");
-        Reload(ref x,w); w.Available=x.S.ShortDebt; x.Advance(13); Eq(0L,x.S.ShortDebt,"subsequent arrears payment");
+        Reload(ref x,w); long arrears=x.S.ShortDebt; w.Available=arrears; x.Advance(13); w.ExpectLast("short_arrears",-arrears); Eq(0L,x.S.ShortDebt,"subsequent arrears payment");
     }
     static void Acquisitions() {
         var w=new Wallet(); var x=new ExchangeModel(w,29,5); var target=0; long before=w.Available;
         x.OfferStake(target,51); var o=x.S.Offer; Check(o!=null&&o.Review==32,"control review"); Eq(before,w.Available,"no advance payment");
         x.ConfirmOffer(); Eq(0,x.Stake(target).Percent,"early confirm blocked"); x.Advance(32); Reload(ref x,w); Eq(o,x.S.Offer,"locked terms");
         w.Available=1; x.ConfirmOffer(); Eq(o,x.S.Offer,"can retry on failed settlement"); w.Available=before;
-        x.ConfirmOffer(); x.ConfirmOffer(); Eq(before+o.Delta,w.Available,"one-time closing"); Eq(51,x.Stake(target).Percent,"control");
+        x.ConfirmOffer(); x.ConfirmOffer(); w.ExpectLast("stake_purchase",o.Delta,"纸格工作室 / Stencil Studio · 0% → 51%");
+        Eq(1,w.Writes,"only the successful closing moves cash"); Eq(before+o.Delta,w.Available,"one-time closing"); Eq(51,x.Stake(target).Percent,"control");
         int installed=0; x.Integrate(target,()=>{installed++;return true;}); x.Integrate(target,()=>{installed++;return true;}); Eq(1,installed,"one team");
         x.SetPolicy(target,1); x.Advance(61); Eq(1,x.Stake(target).Policy,"policy next month"); Eq(0L,x.Stake(target).Paid,"no instant dividend");
         x.Advance(91); Check(x.Stake(target).Reserve>0,"retention"); x.SetPolicy(target,2); x.Advance(241); Check(x.Stake(target).Paid>0&&x.Stake(target).Growth>0,"reinvest and distribute"); Eq(6,x.Stake(target).Reports.Count,"bounded reports");
-        x.OfferStake(target,0); x.Advance(x.S.Offer.Review); x.ConfirmOffer(); Eq(0,x.Stake(target).NextPolicy,"loss of control");
+        var distributions=w.Rows.Skip(1).ToArray();
+        Check(distributions.Length>0 && distributions.All(r=>r.Reason=="cashbook.exchange.stake_dividend" && r.Amount>0 && r.Detail=="纸格工作室 / Stencil Studio") &&
+            distributions.Sum(r=>r.Amount)==x.Stake(target).Paid,"eligible stake distributions");
+        x.OfferStake(target,0); long proceeds=x.S.Offer.Delta; x.Advance(x.S.Offer.Review); x.ConfirmOffer();
+        w.ExpectLast("stake_sale",proceeds,"纸格工作室 / Stencil Studio · 51% → 0%"); Eq(0,x.Stake(target).NextPolicy,"loss of control");
         x.OfferStake(9,100); Eq(5,x.S.Offer.Review-x.Day,"board review"); x.Advance(x.S.Offer.Expires+1); Check(x.S.Offer==null,"offer expiry");
     }
     static void Lifecycle() {
@@ -145,13 +180,55 @@ internal static class Cases
         long borrowFee=ExchangeModel.Up(ExchangeModel.Gross(100,x.Mark(id))*ExchangeModel.BorrowRate(id),3650000);
         long expectedDebt=x.S.Principal+ExchangeModel.Up(x.S.InterestUnits+x.S.Principal*3,10000);
         long marginBefore=x.S.MarginCash, basis=x.S.Spot[id].Cost, realized=x.S.Realized;
+        int writes=w.Writes; long orderId=x.S.Orders.Single().Id;
         x.Advance(exit);
+        string code=ExchangeModel.Stocks[id].Code;
+        Check(w.Rows.Skip(writes).SequenceEqual(new (string,long,string)[] {
+            ("cashbook.exchange.borrow_fee",-borrowFee,code), ("cashbook.exchange.delist_cancel_refund",refund,$"{code} #{orderId}"),
+            ("cashbook.exchange.spot_delisting",px,code), ("cashbook.exchange.short_delisting_surplus",collateral-px,code)
+        }),"delisting uses separate studio movements");
         Eq(cash-borrowFee+refund+px+collateral-px,w.Available,"delist wallet incl. reserve, spot, cover and collateral");
         Eq(realized+px-basis,x.S.Realized,"delist realized result"); Eq(Math.Max(0,expectedDebt-px),x.Debt,"margin delist debt");
         Eq(marginBefore+Math.Max(0,px-expectedDebt),x.S.MarginCash,"margin delist proceeds");
         Eq(last,x.Chart(id,false,1)[0],"cash settlement outside the tape"); Eq(0,x.Book(id,true).Count,"delisted book closed");
         Check(x.S.Orders.Count+x.S.Spot.Count+x.S.Long.Count+x.S.Shorts.Count==0,"delisting clears every book"); Reload(ref x,w);
-        x=new ExchangeModel(w); x.Advance(89); x.Submit(0,true,1000,0); x.Advance(92); Eq(ExchangeModel.Gross(1000,x.S.Bars[0].Dividend),x.S.Dividends,"ex-date dividend"); Check(x.S.Dividends>0,"dividend paid");
+        x=new ExchangeModel(w); x.Advance(89); x.Submit(0,true,1000,0); x.Advance(92); Eq(ExchangeModel.Gross(1000,x.S.Bars[0].Dividend),x.S.Dividends,"ex-date dividend"); Check(x.S.Dividends>0,"dividend paid"); w.ExpectLast("spot_dividend",x.S.Dividends,"F001");
+    }
+    static void ShortSettlements() {
+        var w = new Wallet(); var x = new ExchangeModel(w);
+        const int id = 0;
+        x.S.Shorts[id] = new() { Shares = 100, Collateral = 5 };
+        long cost = ExchangeModel.FillGross(x.Preview(id,true,100));
+        x.ShortTrade(id,true,100,0);
+        w.ExpectLast("cover_shortfall",5-cost-ExchangeModel.Fee(true,cost),"F001");
+
+        // A forced cover pays only what the studio can afford; the unpaid remainder becomes arrears.
+        x.S.Shorts[id] = new() { Shares = 100, Collateral = 1 };
+        w.Available = 11; int mark = w.Writes;
+        x.Advance(2);
+        Check(w.Rows.Skip(mark).Select(r => r.Reason).SequenceEqual(new[] { "cashbook.exchange.borrow_fee", "cashbook.exchange.forced_cover_shortfall" }), "forced cover cash collection");
+        w.ExpectLast("forced_cover_shortfall",-11-w.Rows[mark].Amount,"F001");
+        Check(x.S.ShortDebt>0 && w.Available==0,"residual arrears produce no cash entry");
+
+        w = new Wallet(); x = new ExchangeModel(w);
+        x.S.Shorts[id] = new() { Shares = 100, Collateral = 10000, Liquidating = true };
+        x.Advance(2);
+        long coverGross=ExchangeModel.Gross(100,x.Chart(id,false,1)[0].Close);
+        w.ExpectLast("forced_cover_surplus",10000-coverGross-ExchangeModel.Fee(true,coverGross),"F001");
+
+        int exiting=Enumerable.Range(0,96).First(i=>x.ExitDay(i)!=int.MaxValue);
+        int exit=x.ExitDay(exiting); x=new ExchangeModel(w,exit-1);
+        x.S.Shorts[exiting]=new() { Shares=100, Collateral=1 };
+        x.Advance(exit);
+        w.ExpectLast("short_delisting_shortfall",1-x.Mark(exiting),ExchangeModel.Stocks[exiting].Code);
+
+        w = new Wallet(); x = new ExchangeModel(w,89);
+        x.ShortTrade(id,false,100,0); x.Fund(5000,true); x.MarginTrade(id,true,100,100);
+        x.Advance(92);
+        long dividend=ExchangeModel.Gross(100,x.S.Bars[id].Dividend);
+        Check(dividend>0 && w.Rows.Count(r=>r.Reason=="cashbook.exchange.dividend_owed")==1, "borrower owes one dividend");
+        w.ExpectLast("dividend_owed",-dividend,"F001");
+        Check(!w.Rows.Any(r=>r.Reason=="cashbook.exchange.spot_dividend"),"margin dividend stays in margin account");
     }
     static void Persistence() {
         var w=new Wallet(); var x=ExchangeModel.Load("",w,42); Eq(42,x.Day,"old slot starts at absolute day"); Eq(0,w.Writes,"old slot no settlement");
@@ -240,5 +317,5 @@ internal static class Cases
         Eq(x.S.Bars[0].Volume,migrated.Chart(0,false,1)[0].Volume,"keep actual archived v2 volume");
         migrated.ShortTrade(0,false,100,0); Reload(ref migrated,w); migrated.Advance(2); Check(!migrated.S.LegacyBook,"new ladder from next session");
     }
-    static void Main() { foreach(Action test in new Action[]{Spot,Auction,News,Risk,Acquisitions,Lifecycle,Persistence,Candles,QuoteAndTape,LegacyHourly}) {test(); Console.WriteLine("PASS "+test.Method.Name);} }
+    static void Main() { foreach(Action test in new Action[]{Spot,Auction,News,Risk,Acquisitions,Lifecycle,ShortSettlements,Persistence,Candles,QuoteAndTape,LegacyHourly}) {test(); Console.WriteLine("PASS "+test.Method.Name);} }
 }

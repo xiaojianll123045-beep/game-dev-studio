@@ -83,7 +83,7 @@ public static class ModAPI
     public static int GetEmployeeCount() => _emp?.Employees.Count ?? 0;
     public static List<Employee> GetAllEmployees() => _emp?.Employees ?? new();
     public static Employee GetEmployee(int id) => _emp?.Employees.Find(e => e.Id == id);
-    public static void AddEmployee(Employee e) { if (_emp != null) { _emp.Employees.Add(e); Services.AchievementManager?.OnEmployeeChanged(_emp.Employees.Count); } }
+    public static void AddEmployee(Employee e) { _emp?.HireAtPrice(e, 0); }
     public static void RemoveEmployee(Employee e) { _emp?.RemoveEmployee(e); }
     public static void FireEmployee(Employee e) { _emp?.DismissEmployee(e); }
 

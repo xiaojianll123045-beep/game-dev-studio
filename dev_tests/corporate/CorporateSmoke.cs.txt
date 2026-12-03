@@ -30,6 +30,50 @@ public partial class GameManager
     // Pin the roll, not the outcome, so the normal validation, cost and cooldown paths run.
     private sealed class CorporateRoll(double roll) : Random { public override double NextDouble() => roll; }
 
+    private void TestStockPrices(Action<bool, string> check)
+    {
+        var source = new AIStudio { Name = "Quote", IsListed = true, Money = 10000, SharesOutstanding = 100,
+            EmployeeCount = 0, Reputation = 50, SharePrice = 100 };
+        source.Shareholders[StudioShares.Public] = 60;
+        source.Shareholders[StudioShares.Player] = 40;
+        _competitor.Studios.Clear();
+        _competitor.UpcomingReleases.Clear();
+        _competitor.Studios.Add(source);
+        check(CompetitorAI.StudioFairPrice(source, 3, 1) == 100, "cash-only valuation uses actual shares");
+        source.Releases.Add(new AIStudio.AIGameRelease { Name = "Launch", Sales = 1000, ReleaseMonth = 2 });
+        float fair = CompetitorAI.StudioFairPrice(source, 3, 1);
+        check(fair == 3200 && CompetitorAI.StudioFairPrice(source, 6, 1) == fair &&
+            CompetitorAI.StudioFairPrice(source, 14, 1) == 100, "a launch contributes for its trailing year, including quiet quarters");
+        float revised = CompetitorAI.QuarterlyQuote(100, fair);
+        check(revised > 100 && revised <= 130 && CompetitorAI.QuarterlyQuote(100, 100) == 100,
+            "earnings move the quote toward value, stable fundamentals leave it alone");
+        source.SharesOutstanding *= 2;
+        check(CompetitorAI.StudioFairPrice(source, 3, 1) == fair / 2, "issuance scales value per share");
+        source.SharesOutstanding = 100;
+        _competitor.TestTradeImpact(source, -1, 3);
+        check(source.SharePrice == 3, "selling at the floor must never lift the price");
+        _competitor.TestTradeImpact(source, 1, 6000);
+        check(source.SharePrice == 6018 && source.TradingVolume == 2, "buy above 5000 still increases the quote by signed turnover");
+        source.SharePrice = 100;
+        source.LastQuarterProfit = 10000; source.DividendRate = 0.1f;
+        float player = _res.Money = 10000;
+        float capital = _res.MonthlyCapitalInflow;
+        _competitor.TestDividend(source);
+        check(source.SharePrice == 90 && source.Money == 9000 && _res.Money == player + 400 &&
+            _res.MonthlyCapitalInflow == capital + 400, "ex-dividend quote, issuer cash and shareholder capital receipts reconcile");
+        _competitor.MonthlyUpdate(3);
+        check(source.PriceHistory.SequenceEqual(new[] { (3, source.SharePrice) }), "quarter records the final settled quote exactly once");
+        _competitor.MonthlyUpdate(4);
+        check(source.PriceHistory[^1] == (4, source.SharePrice), "quiet months record their actual close");
+        var old = JsonNode.Parse(SerializeStudio(source)).AsObject();
+        old["ph"] = JsonNode.Parse("[{\"m\":6,\"p\":91},{\"m\":3,\"p\":71},{\"m\":6,\"p\":93}]");
+        var restored = DeserializeStudio(JsonSerializer.SerializeToElement(old));
+        check(restored.PriceHistory.SequenceEqual(new[] { (3, 71f), (6, 93f) }), "legacy duplicate months keep their last real price and sparse dates");
+        for (int i = 7; i <= 60; i++) StudioShares.RecordClose(restored.PriceHistory, i, 100);
+        check(restored.PriceHistory.Count == 36 && restored.PriceHistory[0].month == 25, "monthly history remains bounded");
+        GD.Print($"Stock economics: fair 100 → {fair} after launch, quarterly quote 100 → {revised}, dividend 10/share");
+    }
+
     public void TestCorporate()
     {
         int checks = 0;
@@ -60,6 +104,8 @@ public partial class GameManager
         int logs = CorpActions.ActionLogs.Count;
         Check(!CorpActions.Execute(ActionType.PriceWar, new AIStudio(), win) && !CorpActions.Execute((ActionType)999, rival, win), "removed target and unknown action");
         Check(!CorpActions.Execute(ActionType.IPDispute, rival, win) && CorpActions.ActionLogs.Count == logs && _res.Money == 2000000, "empty catalog and invalid attempts leave cash and history alone");
+        var secondLead = new Employee { Id = 701, Name = "Second lead" };
+        _empMgr.Employees.Add(secondLead);
         foreach (var action in new[] { ActionType.ExclusiveDeal, ActionType.Lawsuit })
         {
             int fee = CorpActions.GetCost(action), worst = fee + fee / 2;
@@ -75,6 +121,7 @@ public partial class GameManager
         Check(CorpActions.Execute(ActionType.PriceWar, rival, lose) && rival.PriceWarReleasesLeft == 0 && _res.Money == 1900000, "failed price war costs cash without affecting sales");
         GameMonth += 4;
         Check(CorpActions.Execute(ActionType.PriceWar, rival, win) && rival.PriceWarReleasesLeft == 3 && _res.Money == 1800000, "price war won");
+        _empMgr.Employees.Remove(secondLead);
         GameMonth += 4;
         Check(!CorpActions.Execute(ActionType.PriceWar, rival, win) && _res.Money == 1800000, "cannot refresh an unconsumed campaign");
 
@@ -179,12 +226,20 @@ public partial class GameManager
                 throw new InvalidOperationException("AI trade changed total supply or desynchronized the counterparty");
         }
         Check(sawSale, "AI sold real registered shares");
+        TestStockPrices(Check);
         TestCompanyMarketRisk(Check);
+        TestStaffingAndCrisis(Check);
         GD.Print($"Corporate checks passed: {checks}");
     }
 }
 
 public partial class CompetitorAI
 {
+    public void TestTradeImpact(AIStudio studio, int quantity, float quote)
+    {
+        studio.SharePrice = quote;
+        ApplyStudioTrade(studio, quantity);
+    }
+    public void TestDividend(AIStudio studio) => PayStudioDividend(studio, new());
     public void TestCorporateTrading(RandomNumberGenerator rng) => SimulateInterCompanyTrading(rng);
 }

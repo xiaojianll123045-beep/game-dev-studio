@@ -33,7 +33,7 @@ function Run-Godot($name, $options) {
 }
 if (!(Run-Godot 'import' '--import')) { throw "Import failed in $fixture" }
 $failed = @()
-foreach ($case in 'core','ui-zh','ui-en') {
+foreach ($case in 'core','training','ui-zh','ui-en') {
     if (!(Run-Godot $case "--fixed-fps 60 --quit-after 1200 res://TalentSmoke.tscn -- $case")) { $failed += $case }
 }
 if ($failed.Count) { throw "Talent draw failed ($($failed -join ', ')). Logs in $fixture" }

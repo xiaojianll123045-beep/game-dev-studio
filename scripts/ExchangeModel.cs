@@ -8,8 +8,8 @@ internal sealed record ExchangeStory(int Day, int Sector, int Issuer, int Bps, i
 internal interface IExchangeWallet
 {
     long Available { get; }
-    bool Spend(long yuan);
-    void Credit(long yuan);
+    bool Spend(long yuan, string reasonKey, string detail = null);
+    void Credit(long yuan, string reasonKey, string detail = null);
 }
 
 // All prices are fen. One lot is 100 shares, so its gross value is an exact number of yuan.
@@ -19,6 +19,7 @@ internal sealed partial class ExchangeModel
     internal static readonly ExchangeIssuer[] Stocks = ExchangeCatalog.Stocks;
     internal readonly IExchangeWallet Wallet;
     internal ExchangeState S { get; private set; }
+    private StudioCalendar Calendar { get; init; }
     internal int Day => S.Day;
     internal bool Open => Weekday(Day);
     internal static bool Weekday(int day) => (day - 1) % 7 < 5;

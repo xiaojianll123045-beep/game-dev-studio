@@ -130,25 +130,25 @@ public partial class SteamManager
             "loading confirmed endings again is read-only");
     }
 
-    public static string RunTests(string[] ids, string[] names)
+    public static string RunTests(string[] ids, string[] names, string[] dlcNames)
     {
-        Check(ids.Length == 49 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
-        Check(names.Length == 48 && new HashSet<string>(new List<string>(names) { "ACH_TALENT_ZERO" }).SetEquals(_achMap.Values), "published API names differ");
+        Check(ids.Length == 48 && _achMap.Count == ids.Length && new HashSet<string>(ids).SetEquals(_achMap.Keys), "built-in ID catalogue differs");
+        Check(names.Length == 47 && new HashSet<string>(new List<string>(names) { "ACH_TALENT_ZERO" }).SetEquals(_achMap.Values), "published API names differ");
         UnlockAchievement("first_game");
         TickAchievementSync(300);
         Check(_pending.Count == 1 && SteamUserStats.SchemaReads == 0, "pre-init queue");
         Fresh(names);
         ids = Array.FindAll(ids, id => id != "talent_zero");
         foreach (string id in ids) { UnlockAchievement(id); UnlockAchievement(id); }
-        UnlockAchievement(null); UnlockAchievement("mod.unknown"); UnlockAchievement("初出茅庐");
-        Check(_pending.Count == 48, "only unique built-ins");
+        UnlockAchievement("easter_name_clash"); UnlockAchievement(null); UnlockAchievement("mod.unknown"); UnlockAchievement("初出茅庐");
+        Check(_pending.Count == names.Length, "only unique built-ins");
         SteamUserStats.Cached.Add("初出茅庐");
         TickAchievementSync(0);
-        Check(SteamUserStats.Reads.Count == 48 && new HashSet<string>(SteamUserStats.Reads).SetEquals(names), "all real API names read");
-        Check(SteamUserStats.Sets.Count == 47 && !SteamUserStats.Sets.Contains("初出茅庐") && SteamUserStats.Stores == 1, "one batch of missing awards");
-        Check(_pending.Count == 47 && _dirty.Count == 47, "accepted store is not an ACK");
+        Check(SteamUserStats.Reads.Count == names.Length && new HashSet<string>(SteamUserStats.Reads).SetEquals(names), "all real API names read");
+        Check(SteamUserStats.Sets.Count == names.Length - 1 && !SteamUserStats.Sets.Contains("初出茅庐") && SteamUserStats.Stores == 1, "one batch of missing awards");
+        Check(_pending.Count == names.Length - 1 && _dirty.Count == names.Length - 1, "accepted store is not an ACK");
         Ack(game:480); TickAchievementSync(0.01);
-        Check(_pending.Count == 47 && SteamUserStats.Stores == 1, "wrong app callback ignored");
+        Check(_pending.Count == names.Length - 1 && SteamUserStats.Stores == 1, "wrong app callback ignored");
         Ack();
         foreach (string id in ids) UnlockAchievement(id);
         TickAchievementSync(0);
@@ -222,8 +222,22 @@ public partial class SteamManager
         SteamUser.User++; UnlockAchievement("first_hit"); TickAchievementSync(0); Ack();
         Check(SteamUserStats.Sets.Count == 1 && SteamUserStats.Sets[0] == "一鸣惊人" && _pending.Count == 0,
             "first new-account unlock survives the switch without the previous account's queue");
+        // Older Steam schemas can still list the retired row after the client update.
+        Fresh("巧合？", "easter_name_clash");
+        UnlockAchievement("easter_name_clash");
+        UnlockAchievement("巧合？");
+        TickAchievementSync(0);
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Count == 0 && SteamUserStats.Stores == 0,
+            "retired achievement was resubmitted against an older Steam schema");
         CheckEndingSync(names);
+        var dlcIds = AchievementManager.CorporateAchievementIds.Concat(AchievementManager.FoundryAchievementIds).ToArray();
+        Check(dlcNames.Length == dlcIds.Length && dlcIds.ToHashSet().SetEquals(dlcNames), "DLC catalogue and registration differ");
+        Fresh(dlcNames);
+        foreach (var id in dlcIds) UnlockAchievement(id);
+        TickAchievementSync(0); Ack();
+        Check(_pending.Count == 0 && SteamUserStats.Sets.Count == dlcIds.Length && SteamUserStats.Sets.ToHashSet().SetEquals(dlcNames),
+            "all DLC achievements sent under their exact registered names");
         StopAchievementSync();
-        return $"PASS {checks} Steam sync assertions (48 published API names, simulated SDK only)";
+        return $"PASS {checks} Steam sync assertions ({names.Length} active API names in offline fixture)";
     }
 }

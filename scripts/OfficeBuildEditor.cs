@@ -28,7 +28,8 @@ public partial class OfficeBuildEditor : CanvasLayer
     private GameManager _game;
     private Vector2? _floorPointer;
     private bool _orbiting;
-    internal bool CategoryMenuOpen => _category?.GetPopup().Visible == true;
+    private Vector2? _rightDown;
+    internal bool MenuOpen => _category?.GetPopup().Visible == true || _contextMenu?.Visible == true;
     private Action _close;
     private static bool En => Loc.CurrentLang == 1;
     private static string T(string zh, string en) => En ? en : zh;
@@ -45,12 +46,17 @@ public partial class OfficeBuildEditor : CanvasLayer
         _floor = new Control { Name = "OfficeBuildFloor", MouseFilter = Control.MouseFilterEnum.Stop };
         AddChild(_floor);
         _floor.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _floor.GuiInput += FloorInput;
+        _game.TouchContext.Bind(_floor, FloorInput, rightDrag: true);
         _floor.MouseExited += () => { _floorPointer = null; Hover(null); };
+        BuildContextTools();
         BuildPanels();
+        MoveChild(_contextMenu, -1);
+        _rooms.LayoutChanged += RefreshLayoutTools;
+        RefreshLayoutTools();
         SetSection(Section.All);
         SizeSidebar();
         _floor.Resized += SizeSidebar;
+        _floor.Resized += HideContextMenu;
     }
 
     private static PanelContainer Surface(Color color, int gap)
@@ -73,7 +79,9 @@ public partial class OfficeBuildEditor : CanvasLayer
         _resources = WorkspaceUi.Text("", 16, new Color("e2f3e8"));
         _resources.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         bar.AddChild(_resources);
-        var cameraHelp = WorkspaceUi.Text(T("右键拖动旋转  ·  滚轮缩放  ·  WASD 平移", "Right-drag to orbit  ·  Wheel to zoom  ·  WASD to pan"), 12, new Color("bcd4ca"));
+        var cameraHelp = WorkspaceUi.Text(DisplayServer.IsTouchscreenAvailable()
+            ? T("长按家具 · 单指拖动旋转视角", "Hold furniture for options · Drag to orbit")
+            : T("右键家具 · 拖动旋转视角 · 滚轮缩放", "Right-click furniture · Right-drag to orbit · Scroll to zoom"), 12, new Color("bcd4ca"));
         cameraHelp.AutowrapMode = TextServer.AutowrapMode.Off;
         bar.AddChild(cameraHelp);
         var done = WorkspaceUi.ActionButton(T("完成建造", "Finish building"), () => _close(), primary: true);
@@ -101,7 +109,9 @@ public partial class OfficeBuildEditor : CanvasLayer
         _items = WorkspaceUi.Stack(4);
         catalogue.AddChild(_items);
         stack.AddChild(new HSeparator());
-        _selection = WorkspaceUi.Text("", 14); stack.AddChild(_selection);
+        _selection = WorkspaceUi.Text("", 14);
+        _selection.Name = "OfficeFurnitureDetails";
+        stack.AddChild(_selection);
         var actions = new HBoxContainer(); stack.AddChild(actions);
         _manage = Tool(actions, T("整理家具", "Arrange"), Arrange);
         _turn = Tool(actions, T("旋转 R", "Rotate R"), Rotate);
@@ -119,8 +129,8 @@ public partial class OfficeBuildEditor : CanvasLayer
 
     private bool InSection(OfficeItem item) => _section switch
     {
-        Section.Furniture => item.Effect != OfficeEffect.None,
-        Section.Decor => item.Effect == OfficeEffect.None,
+        Section.Furniture => item.Id == OfficeFurniture.WorkstationId || item.Effect != OfficeEffect.None,
+        Section.Decor => item.Id != OfficeFurniture.WorkstationId && item.Effect == OfficeEffect.None,
         _ => true
     };
 
@@ -146,7 +156,8 @@ public partial class OfficeBuildEditor : CanvasLayer
         var group = OfficeFurniture.Items.Where(i => InSection(i) && (category == null || i.Category == category)).ToList();
         foreach (var item in group)
         {
-            var button = WorkspaceUi.ActionButton($"{Title(item)}\n¥{item.Price:N0}", () => Choose(item));
+            var price = SupporterCosmetics.IsDecoration(item.Id) ? T("支持包装饰", "Supporter décor") : $"¥{item.Price:N0}";
+            var button = WorkspaceUi.ActionButton($"{Title(item)}\n{price}", () => Choose(item));
             button.Alignment = HorizontalAlignment.Left; button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             button.Name = "Item_" + item.Id;
             button.Icon = OfficeFurniture.CreateThumbnail(item);
@@ -180,10 +191,12 @@ public partial class OfficeBuildEditor : CanvasLayer
 
     private static string Effect(OfficeItem item)
     {
+        if (item.Id == OfficeFurniture.WorkstationId) return T("一套桌椅和电脑，可供一名员工入座。", "Desk, computer and chair for one employee.");
+        if (GameManager.ExhibitHint(item.Id, En) is string hint) return hint;
         if (item.Effect == OfficeEffect.None) return T("纯装饰", "Decorative only");
         string rule = item.Effect switch
         {
-            OfficeEffect.Satisfaction => T($"每点每月恢复 {Employee.MonthlySatisfactionPerOfficePoint} 员工满意度（创始人除外）。", $"Each point restores {Employee.MonthlySatisfactionPerOfficePoint} staff satisfaction per month, excluding the founder."),
+            OfficeEffect.Satisfaction => T($"每点加成每月恢复{Employee.MonthlySatisfactionPerOfficePoint}点满意度。\n仅对普通员工生效。", $"Each point restores {Employee.MonthlySatisfactionPerOfficePoint} staff satisfaction per month, excluding the founder."),
             OfficeEffect.Recovery => T("每点让空闲员工的每月疲劳恢复量 +1%。", "Each point adds 1% to idle staff’s monthly fatigue recovery."),
             OfficeEffect.Programming => T("每点让稳定性、线上服务产出及员工程序分 +1%。", "Each point adds 1% to stability, online services and staff programming scores."),
             OfficeEffect.Art => T("每点让视觉模块产出及员工美术分 +1%。", "Each point adds 1% to visual work and staff art scores."),
@@ -198,15 +211,18 @@ public partial class OfficeBuildEditor : CanvasLayer
 
     private void RefreshControls(string feedback = null)
     {
-        var selected = _picked.HasValue ? OfficeFurniture.Find(_rooms.FurnitureAt(_picked.Value)?.Id) : _chosen;
-        _resources.Text = T($"资金  ¥{_funds.Money:N0}     员工  {_staff.Employees.Count}", $"Funds  ¥{_funds.Money:N0}     Staff  {_staff.Employees.Count}");
+        var selected = _picked.HasValue ? RoomManager.PlacedItem(_rooms.FurnitureAt(_picked.Value)?.Id) : _chosen;
+        _resources.Text = T($"资金  ¥{_funds.Money:N0}     员工 / 工位  {_staff.Employees.Count}/{_rooms.TotalCapacity}", $"Funds  ¥{_funds.Money:N0}     Staff / seats  {_staff.Employees.Count}/{_rooms.TotalCapacity}");
         _selection.Text = selected == null ? T("整理家具", "Arrange furniture") : Title(selected) + " · " + Effect(selected);
         if (selected != null && selected.Effect != OfficeEffect.None)
             _selection.Text += "\n" + T($"当前加成 {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} 点", $"Active bonus {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} pts");
         _turn.Disabled = selected == null;
         _sell.Visible = _picked.HasValue;
-        if (_picked.HasValue) _sell.Text = T($"回收　¥{selected.Price / 2:N0}", $"Sell　¥{selected.Price / 2:N0}");
-        _message.Text = feedback ?? (_chosen != null ? T("点击空格摆放。每次放置按标价扣款。", "Click an empty tile to buy and place.") : _picked.HasValue ? T("点击空格搬移，或旋转、回收所选家具。", "Click an empty tile to move, or rotate or sell the selection.") : T("点击地块上的家具进行整理。", "Select a furnished tile to arrange it."));
+        if (_picked.HasValue) _sell.Text = SupporterCosmetics.IsDecoration(selected.Id) ? T("收起装饰", "Remove decoration") : T($"回收　¥{selected.Price / 2:N0}", $"Sell　¥{selected.Price / 2:N0}");
+        bool occupied = _picked is { } cell && _rooms.DeskOccupied(_rooms.FurnitureAt(cell));
+        _sell.Disabled = occupied && !_rooms.CanRemoveFurniture(_rooms.FurnitureAt(_picked.Value));
+        if (_sell.Disabled) _sell.Text = T("使用中 · 可搬移", "Occupied · movable");
+        _message.Text = feedback ?? (SupporterCosmetics.IsDecoration(_chosen?.Id) ? T("点击空格即可免费摆放。", "Click an empty tile to place at no cost.") : _chosen != null ? T("点空格摆放，每件按标价扣款。", "Click an empty tile to buy and place.") : _picked.HasValue ? T("点击空格搬移，或旋转、回收所选家具。", "Click an empty tile to move, or rotate or sell the selection.") : T("点击地块上的家具进行整理。", "Select a furnished tile to arrange it."));
         foreach (var button in _items.GetChildren().OfType<Button>()) WorkspaceUi.ButtonStyle(button, _chosen != null && button.Name == "Item_" + _chosen.Id);
         WorkspaceUi.ButtonStyle(_manage, _chosen == null);
         UpdateCursor();
@@ -222,17 +238,26 @@ public partial class OfficeBuildEditor : CanvasLayer
 
     private void Sell()
     {
-        if (_picked is not { } cell || !_rooms.SellFurniture(cell)) return;
+        if (_picked is not { } cell) return;
+        bool cosmetic = SupporterCosmetics.IsDecoration(_rooms.FurnitureAt(cell)?.Id);
+        if (!_rooms.SellFurniture(cell)) { RefreshControls(T("请先摆一个空工位安置这名员工。", "Place a spare workstation for this employee first.")); return; }
         Arrange();
-        _message.Text = T("已回收，半价返还到资金。", "Sold for half the purchase price.");
+        _message.Text = cosmetic ? T("装饰已收起。", "Decoration removed.") : T("已回收，半价返还到资金。", "Sold for half the purchase price.");
     }
 
     public void HandleShortcuts(InputEvent input)
     {
+        if (_contextMenu.Visible && input is InputEventMouseButton { Pressed: true } click && !_contextMenu.GetGlobalRect().HasPoint(click.Position))
+        {
+            HideContextMenu();
+            if (click.ButtonIndex == MouseButton.Left) GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input is not InputEventKey key) return;
         if (key.Keycode is not (Key.Escape or Key.R or Key.Space)) return;
         GetViewport().SetInputAsHandled();
         if (!key.Pressed || key.Echo) return;
+        if (_contextMenu.Visible) { HideContextMenu(); return; }
         if (key.Keycode == Key.Escape) _close();
         if (key.Keycode == Key.R) Rotate();
     }
@@ -242,14 +267,25 @@ public partial class OfficeBuildEditor : CanvasLayer
         if (input is InputEventMouse mouse) _floorPointer = mouse.Position;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Right } right)
         {
-            _orbiting = right.Pressed;
+            if (right.Pressed) { _rightDown = right.Position; _orbiting = false; }
+            else
+            {
+                if (!_orbiting && _rightDown is { } start && start.DistanceTo(right.Position) < 5 &&
+                    FurnitureUnderPointer(right.Position) is { } target) ShowContextMenu(target, right.Position);
+                _rightDown = null;
+                _orbiting = false;
+            }
             UpdateHoverAfterCameraMove();
             return;
         }
-        if (_orbiting && input is InputEventMouseMotion drag)
+        if (_rightDown is { } origin && input is InputEventMouseMotion drag)
         {
-            _orbiting = drag.ButtonMask.HasFlag(MouseButtonMask.Right);
-            if (_orbiting) _game.OrbitOfficeCamera(drag.Relative);
+            if (!drag.ButtonMask.HasFlag(MouseButtonMask.Right)) { _rightDown = null; _orbiting = false; }
+            else if (_orbiting || drag.Position.DistanceTo(origin) >= 5)
+            {
+                _orbiting = true;
+                _game.OrbitOfficeCamera(drag.Relative);
+            }
         }
         if (input is InputEventMouseButton { Pressed: true } wheel)
         {
@@ -259,6 +295,8 @@ public partial class OfficeBuildEditor : CanvasLayer
         UpdateHoverAfterCameraMove();
         if (_orbiting) return;
         if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
+        if (input.Device == InputEvent.DeviceIdEmulation && _floorPointer is { } at &&
+            _crowdingBadges.Values.Any(b => b.Visible && b.GetRect().HasPoint(at))) return;
         if (_hover is not { } cell) { RefreshControls(T("请选择网格内的地面。", "Choose a tile inside the grid.")); return; }
         var placed = _rooms.FurnitureAt(cell);
         if (_chosen != null)
@@ -269,7 +307,7 @@ public partial class OfficeBuildEditor : CanvasLayer
         }
         else if (placed != null)
         {
-            _picked = cell; _facing = placed.Facing; SetGhost(OfficeFurniture.Find(placed.Id)); RefreshControls();
+            _picked = cell; _facing = placed.Facing; SetGhost(RoomManager.PlacedItem(placed.Id)); RefreshControls();
         }
         else if (_picked is { } from && _rooms.MoveFurniture(from, cell, _facing))
         {
@@ -294,6 +332,7 @@ public partial class OfficeBuildEditor : CanvasLayer
     {
         var cell = !_orbiting && _floorPointer is { } point ? PickCell(point) : null;
         if (_hover != cell) Hover(cell);
+        UpdateCrowdingOverlay();
     }
 
     private void SizeSidebar() => _sidebar.OffsetRight = Mathf.Clamp(_floor.Size.X * .23f, 250, 310);
@@ -319,16 +358,17 @@ public partial class OfficeBuildEditor : CanvasLayer
     private void UpdateCursor()
     {
         if (_cursor == null) return;
-        var target = _hover ?? _picked;
+        bool inMenu = _contextMenu?.Visible == true;
+        var target = inMenu ? _contextCell : _hover ?? _picked;
         _cursor.Visible = target.HasValue;
         if (_ghost != null) _ghost.Visible = false;
         if (target is not { } cell) return;
         var center = _rooms.CellCenter(cell);
         var empty = _rooms.FurnitureAt(cell) == null;
-        bool valid = _chosen != null ? empty && _funds.Money >= _chosen.Price : _picked.HasValue || !empty;
+        bool valid = inMenu || (_chosen != null ? empty && _funds.Money >= _chosen.Price : _picked.HasValue || !empty);
         _cursor.Position = center + Vector3.Up * .032f;
         _cursorPaint.AlbedoColor = valid ? new Color(.18f,.76f,.50f,.72f) : new Color(.88f,.32f,.20f,.74f);
-        if (_ghost != null && empty && _hover.HasValue)
+        if (!inMenu && _ghost != null && empty && _hover.HasValue)
         {
             _ghost.Position = center; _ghost.Rotation = new Vector3(0, _facing * Mathf.Pi / 2, 0); _ghost.Show();
         }

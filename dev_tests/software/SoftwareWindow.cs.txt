@@ -97,7 +97,7 @@ public partial class SoftwareWindow : Node
         await Press("证券交易所","Stock exchange"); await Click(Button("×"));
         game.CloseAll();
         await Frames();
-        var brief = game.UiLayer.GetNode<Control>("StudioDesk").FindChildren("*","Button",true,false).OfType<Button>().Single(x=>x.Text==L("规划软件","Plan software"));
+        var brief = game.UiLayer.GetNode<Control>("StudioDesk").FindChildren("*","Button",true,false).OfType<Button>().Single(x=>x.Text==Loc.Tr("proj.develop_software"));
         await Click(brief);
         Check(Preserved(), $"draft from main brief: {Controls<LineEdit>().First().Text}");
         // Exercise the actual save writer and slot-switch action, including the normal HUD rebuild.
@@ -189,7 +189,7 @@ public partial class SoftwareWindow : Node
             await Days(1);
             Check(pending>0 && r.Paid==paidBefore+pending && Services.GameDevManager.MonthlyRevenueLog.Count(e=>e.gameName=="Ledger" && e.month==game.GameMonth && e.revenue==pending)==1,
                 $"Ledger transferred={r.Paid-paidBefore}, closing receivable={pending}, next receivable={r.Pending}, company cash={game.ResMgr.Money}");
-            string paidText = L($"已到账 ¥{r.Paid:N0}", $"Paid ¥{r.Paid:N0}");
+            string paidText = L($"已到账 ¥{r.Paid:N0}", $"Received ¥{r.Paid:N0}");
             Check(Controls<Label>().Any(l => l.Text.Contains(paidText)), $"receipt displays {paidText}");
             await Shot("payout");
             await Press("返回作品库", "Back to catalog");

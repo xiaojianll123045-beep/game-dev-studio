@@ -1,0 +1,120 @@
+using System;
+using System.Linq;
+using System.Text.Json.Nodes;
+using Godot;
+
+public partial class GameManager
+{
+    private void TestStaffingAndCrisis(Action<bool, string> check)
+    {
+        while (_openPanels.TryPeek(out var window)) CloseManagementPanel(window);
+        GameMonth++;
+        _res.Money = 5_000_000;
+        _competitor.Studios.Clear();
+        var first = new AIStudio { Name = "First" };
+        var second = new AIStudio { Name = "Second" };
+        var closed = new AIStudio { Name = "Closed" };
+        closed.MarketRecord.Bankrupt = true;
+        var acquired = new AIStudio { Name = "Acquired", IsAcquired = true };
+        _competitor.Studios.AddRange(new[] { first, second, closed, acquired });
+        CorpActions = new CorporateActions();
+        CorpActions.Init(this, _competitor);
+        var founder = _empMgr.Employees.Single(e => e.IsFounder);
+        var colleague = new Employee { Id = 702, Name = "Casey" };
+        _empMgr.Employees.Add(colleague);
+        var win = new CorporateRoll(0);
+        var lose = new CorporateRoll(.999);
+        ShowAttackPanel(second);
+        var desk = _openPanels.Peek();
+        OptionButton Picker(string name) => desk.FindChild(name, true, false) as OptionButton;
+        Button ActionButton(string key) => desk.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Single(label => label.Text == Loc.Tr(key)).GetParent().GetChildren().OfType<Button>().Single();
+        void Refresh() => desk.GetNode<Timer>("CompetitionRefresh").EmitSignal(Timer.SignalName.Timeout);
+        void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+        var targetPicker = Picker("CompetitionTarget");
+        check(targetPicker.ItemCount == 2 && targetPicker.Text == second.Name, "only live rivals, preselected target preserved");
+        var staleAction = ActionButton("corp.poach");
+        second.MarketRecord.Bankrupt = true;
+        Press(staleAction);
+        check(_res.Money == 5_000_000 && CorpActions.ActionLogs.Count == 0 && Picker("CompetitionTarget").Text == first.Name,
+            "stale button rejects newly bankrupt target before debit and refreshes the open page");
+        _competitor.Studios.Remove(first);
+        Refresh();
+        check(Picker("CompetitionTarget") == null && desk.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("corp.no_target").Trim()),
+            "last rival disappearing renders the empty state");
+        _competitor.Studios.Add(first);
+        second.MarketRecord.Bankrupt = false;
+        Refresh();
+        check(Picker("CompetitionTarget").ItemCount == 2, "empty open page picks up new targets");
+        var lead = Picker("CompetitionLead");
+        int index = Enumerable.Range(0, lead.ItemCount).Single(i => lead.GetItemText(i) == colleague.Name);
+        lead.Select(index); lead.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+        var displayedRival = Picker("CompetitionTarget").Text;
+        Press(ActionButton("corp.poach"));
+        check(CorpActions.ActionLogs.Single().LeadId == colleague.Id && CorpActions.ActionLogs[0].TargetName == displayedRival &&
+            Picker("CompetitionLead").ItemCount == 1, "action uses chosen employee and immediately removes spent lead from the picker");
+        float cash = _res.Money;
+        check(!CorpActions.Execute(ActionType.NegativePress, first, colleague, win) && _res.Money == cash &&
+            !CorpActions.Cooldowns.ContainsKey(ActionType.NegativePress), "changing type and rival cannot reuse one employee");
+        founder.OnVacation = true; Refresh();
+        check(Picker("CompetitionLead").Disabled && ActionButton("corp.press").Disabled && !CorpActions.Execute(ActionType.NegativePress, first),
+            "no available lead blocks UI and automatic execution");
+        founder.OnVacation = false; founder.TrainingLeaveMonths = 1;
+        check(!CorpActions.Execute(ActionType.NegativePress, first, founder, win), "training leave blocks an explicit lead");
+        founder.TrainingLeaveMonths = 0;
+        check(CorpActions.Execute(ActionType.NegativePress, first, founder, lose) && !CorpActions.ActionLogs.Last().Success &&
+            !CorpActions.Execute(ActionType.Lawsuit, second, founder, win), "second lead can act independently and failed roll consumes the month");
+        CloseManagementPanel(desk);
+
+        const string slot = "user://corporate-staff.json";
+        check(SaveGame(slot) && LoadGame(slot), "real salary roster and staff assignments round trip");
+        first = _competitor.Studios.Single(s => s.Name == "First");
+        founder = _empMgr.Employees.Single(e => e.IsFounder);
+        check(!CorpActions.Execute(ActionType.Lawsuit, first) && CorpActions.ActionLogs.Last().LeadId == founder.Id, "reload cannot refund an action");
+        string path = ProjectSettings.GlobalizePath(slot);
+        var old = JsonNode.Parse(System.IO.File.ReadAllText(path));
+        foreach (var log in old["corpActions"]["logs"].AsArray()) log.AsObject().Remove("leadId");
+        System.IO.File.WriteAllText(path, old.ToJsonString());
+        check(LoadGame(slot) && !CorpActions.AvailableLeads().Any() && CorpActions.ActionLogs.Select(l => l.LeadId).Distinct().Count() == 2 &&
+            SaveGame(slot) && LoadGame(slot) && !CorpActions.AvailableLeads().Any(), "legacy month consumes distinct roster slots and migration survives resaving");
+        GameMonth++;
+        first = _competitor.Studios.Single(s => s.Name == "First");
+        check(CorpActions.AvailableLeads().Count() == 2 && CorpActions.Execute(ActionType.Lawsuit, first, win) &&
+            !CorpActions.Execute(ActionType.Poach, first, win), "new month refreshes leads and preserves separate action cooldowns");
+
+        founder = _empMgr.Employees.Single(e => e.IsFounder);
+        colleague = _empMgr.Employees.Single(e => e.Id == colleague.Id);
+        void Start(BlackSwanEvent crisis)
+        {
+            BlackSwanManager.StartEvent(this, crisis);
+            var decision = _studioEvents.Single(e => e.Key == "black_swan:economic_crisis");
+            OpenStudioEventDetail(decision);
+        }
+        Button Answer(string label) => _studioEventDetail.FindChildren("*", "Button", true, false).OfType<Button>()
+            .SingleOrDefault(b => b.Text.StartsWith(label, StringComparison.Ordinal));
+        var pending = BlackSwanManager.CreateEconomicCrisis();
+        Start(pending);
+        var staleCut = Answer(pending.ChoiceATitle);
+        check(staleCut != null && staleCut.Visible && !staleCut.Disabled, "ordinary employee makes layoffs available");
+        _empMgr.DismissEmployee(colleague);
+        RefreshStudioInboxBadge();
+        Press(staleCut);
+        check(!staleCut.Visible && staleCut.Disabled && !pending.PlayerResponded && _empMgr.Employees.Single() == founder,
+            "last candidate leaves while crisis is open; stale click cannot cut founder");
+        Press(Answer(pending.ChoiceBTitle));
+        check(pending.PlayerResponded && pending.PlayerChoice == 1, "keep-team response stays reachable");
+        var solo = BlackSwanManager.CreateEconomicCrisis();
+        Start(solo);
+        check(Answer(solo.ChoiceATitle) == null && !_empMgr.TryMakeCrisisLayoffs(), "founder-only roster gets no layoff option or domain fallback");
+        Press(Answer(solo.ChoiceBTitle));
+        var hires = Enumerable.Range(0, 6).Select(i => new Employee { Id = 810 + i, Name = $"Hire {i}", Salary = 1000 + i }).ToArray();
+        _empMgr.Employees.AddRange(hires);
+        founder.Salary = 100_000;
+        var populated = BlackSwanManager.CreateEconomicCrisis();
+        Start(populated);
+        Press(Answer(populated.ChoiceATitle));
+        check(populated.PlayerResponded && populated.PlayerChoice == 0 && _empMgr.Employees.Contains(founder) &&
+            _empMgr.Employees.SequenceEqual(new[] { founder }.Concat(hires.Take(4))), "confirmed cut removes exactly the two highest-paid ordinary employees");
+        BlackSwanManager.ActiveEvents.Clear();
+    }
+}

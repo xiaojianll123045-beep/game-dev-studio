@@ -9,17 +9,21 @@ public partial class GameManager
     private sealed class ExchangeWallet(GameManager host) : IExchangeWallet
     {
         public long Available => Math.Max(0, (long)Math.Floor(host._res.Money));
-        public bool Spend(long yuan) => yuan > 0 && yuan <= Available && host._res.SpendMoney(yuan, "buy_stock");
-        public void Credit(long yuan) { if (yuan > 0) host._res.EarnMoney(yuan, "stock"); }
+        public bool Spend(long yuan, string reasonKey, string detail) =>
+            yuan > 0 && yuan <= Available && host._res.SpendMoney(yuan, "buy_stock", detail, reasonKey);
+        public void Credit(long yuan, string reasonKey, string detail)
+        {
+            if (yuan > 0) host._res.EarnMoney(yuan, "stock", detail, reasonKey);
+        }
     }
     private ExchangeModel _exchange;
     private int _exchangeTab, _exchangeStock, _exchangeTarget, _exchangeLeverage = 2;
     private string _exchangeQty = "100", _exchangeLimit = "0", _exchangeAmount = "10000", _exchangePct = "51";
     private ExchangeText _exchangeNotice;
-    private ExchangeModel Exchange => _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), BusinessDay);
+    private ExchangeModel Exchange => _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), BusinessDay, _calendar);
     private void ExchangeAdvanceDay()
     {
-        _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), Math.Max(1, BusinessDay - 1));
+        _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), Math.Max(1, BusinessDay - 1), _calendar);
         _exchange.Advance(BusinessDay, ExchangeSentiment());
     }
     private int ExchangeSentiment() => Math.Clamp((int)Math.Round(((_competitor?.MarketSentiment ?? 1f) - 1f) * 500), -100, 100);
@@ -27,7 +31,7 @@ public partial class GameManager
     private static void ValidateExchange(string json) => ExchangeModel.Validate(json);
     private void ExchangeLoad(string json)
     {
-        _exchange = ExchangeModel.Load(json, new ExchangeWallet(this), BusinessDay);
+        _exchange = ExchangeModel.Load(json, new ExchangeWallet(this), BusinessDay, _calendar);
         _exchangeTab = _exchangeStock = _exchangeTarget = 0; _exchangeNotice = default;
         _exchangeQty = "100"; _exchangeLimit = "0"; _exchangeAmount = "10000"; _exchangePct = "51"; _exchangeLeverage = 2;
     }
@@ -64,7 +68,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("exchange")) return;
         var x = Exchange; var page = BusinessPage("证券交易所", "Stock exchange", BusinessSection.Exchange, _exchangeTab.ToString());
-        AddWindowGuide(page, "exchange");
+        RegisterLesson(page, $"exchange_{_exchangeTab}", _exchangeTab switch { 1 => "page.portfolio", 2 => "page.forecast", 3 => "money.margin", 4 => "money.holdings", 5 => "money.companies", _ => "money.trading" });
         XSelect(page, new[] { BusinessText("行情与交易", "Quotes & trading"), BusinessText("投资组合与委托", "Portfolio & orders"), BusinessText("行业新闻", "Industry news"), BusinessText("融资与融券", "Margin & shorts"), BusinessText("控股收购", "Private acquisitions"), BusinessText("游戏公司股市", "Studio stock market") }, _exchangeTab, index => { _exchangeTab = index; _exchangeNotice = default; ShowExchangeDesk(); });
         if (_exchangeTab != 0 && _exchangeNotice.Zh != null) BusinessLabel(page, _exchangeNotice.Zh, _exchangeNotice.En);
         if (_exchangeTab is 0 or 3) XSelect(page, Enumerable.Range(0, ExchangeModel.Stocks.Length).Select(XName), _exchangeStock, index => { _exchangeStock = index; _exchangeLimit = "0"; _exchangeNotice = default; ShowExchangeDesk(); });

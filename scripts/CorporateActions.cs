@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Godot;
 
 /// <summary>
@@ -11,6 +12,7 @@ public class CorporateActions
     internal const int PriceWarReleases = 3, PriceWarCutPercent = 20;
     private CompetitorAI _compAI;
     private GameManager _gm;
+    private EmployeeManager _staff;
 
     public List<CorporateActionLog> ActionLogs { get; set; } = new();
     public Dictionary<ActionType, int> Cooldowns { get; set; } = new();  // ActionType → last used month
@@ -19,6 +21,16 @@ public class CorporateActions
     {
         _gm = gm;
         _compAI = compAI;
+        _staff = gm.GetNode<EmployeeManager>("EmployeeManager");
+        // Normalize legacy or malformed records without freeing a roster slot.
+        var month = ActionLogs.Where(log => log.Month == gm.GameMonth).ToArray();
+        var used = new HashSet<int>();
+        foreach (var log in month)
+        {
+            if (log.LeadId is int id && id > 0 && used.Add(id)) continue;
+            var replacement = _staff.Employees.Select(employee => employee.Id).FirstOrDefault(id => used.Add(id));
+            log.LeadId = replacement == 0 ? -1 : replacement;
+        }
         // New-game/load binding runs after all issuers have been restored.
         compAI.RestoreCompanyMarket(gm.GameMonth);
     }
@@ -79,10 +91,29 @@ public class CorporateActions
 
     internal int FailureLiability(ActionType type) => type is ActionType.Lawsuit or ActionType.ExclusiveDeal ? GetCost(type) / 2 : 0;
 
-    internal string BlockReason(ActionType type, AIStudio target)
+    internal IEnumerable<AIStudio> Targets => _compAI?.OperatingStudios
+        .Where(studio => _gm.Endings?.IsRetained(studio.Name) != true) ?? Enumerable.Empty<AIStudio>();
+
+    internal IEnumerable<Employee> AvailableLeads()
     {
-        if (!Enum.IsDefined(type) || target == null || !target.IsOperating || _compAI == null || !_compAI.Studios.Contains(target) ||
-            (type == ActionType.HostileTakeover && _gm.Endings is { } endings && (endings.HasPendingTakeover || endings.IsRetained(target.Name))))
+        if (_staff == null) return Enumerable.Empty<Employee>();
+        var assigned = ActionLogs.Where(log => log.Month == _gm.GameMonth).Select(log => log.LeadId).ToHashSet();
+        if (assigned.Contains(-1)) return Enumerable.Empty<Employee>();
+        return _staff.Employees.Where(e => !e.OnVacation && e.TrainingLeaveMonths == 0 && !assigned.Contains(e.Id));
+    }
+
+    internal string LeadName(Employee lead) => lead.IsFounder && !string.IsNullOrWhiteSpace(_gm.Founder?.Name)
+        ? _gm.Founder.Name : Loc.DisplayName(lead.Name);
+
+    internal string BlockReason(ActionType type, AIStudio target) => BlockReason(type, target, AvailableLeads().FirstOrDefault());
+
+    internal string BlockReason(ActionType type, AIStudio target, Employee lead) =>
+        BlockReason(type, target, lead != null && AvailableLeads().Contains(lead));
+
+    internal string BlockReason(ActionType type, AIStudio target, bool hasLead)
+    {
+        if (!Enum.IsDefined(type) || target == null || _compAI == null || !Targets.Contains(target) ||
+            (type == ActionType.HostileTakeover && _gm.Endings?.HasPendingTakeover == true))
             return Loc.Tr("corp.unavailable");
         if (type == ActionType.HostileTakeover && target.MarketStatus == StudioMarketStatus.Suspended) return target.MarketStatusLabel;
         int cooldown = GetCooldownRemaining(type);
@@ -90,15 +121,20 @@ public class CorporateActions
         if (type == ActionType.PriceWar && target.PriceWarReleasesLeft > 0)
             return Loc.TrF("corp.pricewar_active", target.PriceWarReleasesLeft, PriceWarCutPercent);
         if (type == ActionType.IPDispute && target.Releases.Count == 0) return Loc.Tr("corp.no_release");
+        if (!hasLead) return Loc.Tr("corp.no_lead");
         int required = GetCost(type) + FailureLiability(type);
         return _gm.ResMgr.Money < required ? Loc.TrF("ui.need_money", required) : null;
     }
 
     public bool Execute(ActionType type, AIStudio target) => Execute(type, target, Random.Shared);
+    public bool Execute(ActionType type, AIStudio target, Employee lead) => Execute(type, target, lead, Random.Shared);
 
-    internal bool Execute(ActionType type, AIStudio target, Random rng)
+    internal bool Execute(ActionType type, AIStudio target, Random rng) =>
+        Execute(type, target, AvailableLeads().FirstOrDefault(), rng);
+
+    internal bool Execute(ActionType type, AIStudio target, Employee lead, Random rng)
     {
-        if (BlockReason(type, target) != null) return false;
+        if (BlockReason(type, target, lead) != null) return false;
         bool success = rng.NextDouble() < GetBaseSuccessRate(type, target);
         int payment = GetCost(type) + (success ? 0 : FailureLiability(type));
         if (!_gm.ResMgr.SpendMoney(payment, $"corp_action_{type}", target.Name)) return false;
@@ -126,6 +162,7 @@ public class CorporateActions
                 break;
 
             case ActionType.NegativePress:
+                _gm.PublishPressPost(target.Name, success);
                 if (success)
                 {
                     target.Reputation = Math.Max(0, target.Reputation - 8);
@@ -242,7 +279,8 @@ public class CorporateActions
             Type = type,
             TargetName = target.Name,
             Success = success,
-            Description = log
+            LeadId = lead.Id,
+            Description = Loc.TrF("corp.led_action", LeadName(lead), log)
         });
 
         Services.AchievementManager?.TrackAttack();
@@ -258,6 +296,7 @@ public class CorporateActions
             {
                 ["month"] = l.Month,
                 ["type"] = l.Type.ToString(),
+                ["leadId"] = l.LeadId,
                 ["target"] = l.TargetName,
                 ["success"] = l.Success,
                 ["desc"] = l.Description
@@ -266,30 +305,30 @@ public class CorporateActions
         };
     }
 
-    public static CorporateActions Deserialize(Dictionary<string, object> d)
+    public static CorporateActions Deserialize(Dictionary<string, object> data) => Deserialize(JsonSerializer.SerializeToElement(data));
+
+    internal static CorporateActions Deserialize(JsonElement data)
     {
         var actions = new CorporateActions();
-        if (d.TryGetValue("logs", out var logsObj) && logsObj is System.Text.Json.JsonElement logsArr)
+        if (data.TryGetProperty("logs", out var logs))
         {
-            foreach (var item in logsArr.EnumerateArray())
+            foreach (var item in logs.EnumerateArray())
             {
                 actions.ActionLogs.Add(new CorporateActionLog
                 {
-                    Month = item.GetProperty("month").GetInt32(),
-                    Type = Enum.TryParse<ActionType>(item.GetProperty("type").GetString(), out var t) ? t : ActionType.Poach,
-                    TargetName = item.GetProperty("target").GetString(),
-                    Success = item.GetProperty("success").GetBoolean(),
-                    Description = item.GetProperty("desc").GetString()
+                    Month = item.TryGetProperty("month", out var month) ? month.GetInt32() : 0,
+                    LeadId = item.TryGetProperty("leadId", out var lead) && lead.ValueKind == JsonValueKind.Number ? lead.GetInt32() : null,
+                    Type = item.TryGetProperty("type", out var type) && Enum.TryParse<ActionType>(type.GetString(), out var action) ? action : ActionType.Poach,
+                    TargetName = item.TryGetProperty("target", out var target) ? target.GetString() ?? "" : "",
+                    Success = item.TryGetProperty("success", out var success) && success.GetBoolean(),
+                    Description = item.TryGetProperty("desc", out var desc) ? desc.GetString() ?? "" : ""
                 });
             }
         }
-        if (d.TryGetValue("cooldowns", out var cdObj) && cdObj is System.Text.Json.JsonElement cdDict)
+        if (data.TryGetProperty("cooldowns", out var cooldowns))
         {
-            foreach (var prop in cdDict.EnumerateObject())
-            {
-                if (Enum.TryParse<ActionType>(prop.Name, out var t))
-                    actions.Cooldowns[t] = prop.Value.GetInt32();
-            }
+            foreach (var prop in cooldowns.EnumerateObject())
+                if (Enum.TryParse<ActionType>(prop.Name, out var type)) actions.Cooldowns[type] = prop.Value.GetInt32();
         }
         return actions;
     }
@@ -310,6 +349,7 @@ public class CorporateActionLog
 {
     public int Month { get; set; }
     public ActionType Type { get; set; }
+    public int? LeadId { get; set; }
     public string TargetName { get; set; } = "";
     public bool Success { get; set; }
     public string Description { get; set; } = "";

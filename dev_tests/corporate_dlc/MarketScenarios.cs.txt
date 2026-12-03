@@ -1,0 +1,116 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+
+public partial class CorporateDlcSmoke
+{
+    private async Task CheckMarketScenarios(GameManager game, Node dlc, GodotObject model)
+    {
+        const string baseline = "user://corp-before-market.json", slot = "user://corp-live-market.json";
+        Check(game.ApplySaveSlot(baseline, true), "Could not save pre-market fixture");
+        var bridge = game.GetNode<ModBridge>("ModBridge");
+        var dev = Services.GameDevManager;
+        int language = Loc.CurrentLang;
+        Map Latest(string id) => Studio(model, id)["releases"].AsGodotArray()[0].AsGodotDictionary();
+        void Close(int month) { game.GameMonth = month; dlc.Call("close_month", month); }
+        try
+        {
+            Loc.SetLang(1);
+            model.Call("reset");
+            model.Call("configure_charter", 500000, 3, 0);
+            game.ResMgr.SetCashDuringPlay(4_000_000);
+            var genre = (GameGenre)bridge.corporate_genres()[0]["id"].AsInt32();
+            int start = game.GameMonth, launch = start + 3;
+            var reference = new GameProject { Name = "HQ control", Genre = genre, Platform = Platform.PC, FinalScore = 78, OriginalReleaseMonth = launch };
+            var account = new GameSalesAccount { Demand = 50000, UnitValue = 38 };
+            int managers = Services.EmployeeManager.Employees.Max(e => e.Id) + 1;
+            for (int index = 0; index < 3; ++index)
+            {
+                int employeeId = managers + index;
+                Services.EmployeeManager.Employees.Add(new Employee { Id = employeeId, Name = $"Producer {index}" });
+                string id = (index + 1).ToString();
+                Check(model.Call("add_studio", "Label " + id, 650000).AsBool(), "Could not set up brand " + id);
+                if (index == 2)
+                {
+                    // A one-off legacy release precedes this studio's first modern project.
+                    var label = Studio(model, id);
+                    label["launches"] = 1;
+                    label["releases"].AsGodotArray().Add(new Map { ["serial"]=1, ["plan"]="indie", ["score"]=80,
+                        ["sales"]=700, ["revenue"]=12000, ["month"]=0 });
+                }
+                Check(model.Call("configure_studio", id, employeeId, 0, 3, "indie", 2, false).AsBool(), "Could not authorize the studio");
+                Check(model.Call("set_next_genre", Studio(model, id), (int)genre).AsBool(), "Could not choose the market genre");
+                Check(model.Call("start_project", Studio(model, id)).AsBool(), "Could not greenlight the market test");
+            }
+            var delayed = Studio(model, "3");
+            Check(model.Call("schedule", delayed, launch+1).AsBool(), "Could not move release window");
+            var planned = model.Call("release_calendar").AsGodotArray().Select(o => o.AsGodotDictionary()).ToArray();
+            Check(planned.Count(r => r["month"].AsInt32() == launch && r["studio_id"].AsString() is "1" or "2") == 2 &&
+                  planned.Any(r => r["studio_id"].AsString() == "3" && r["month"].AsInt32() == launch+1), "Calendar lost an overlapping or deferred title");
+            var before = dev.QuoteSalesMonth(reference, account, 0, launch);
+            float hqBefore = game.ResMgr.Money;
+            for (int m = start + 1; m <= launch; ++m) Close(m);
+            Check(delayed["releases"].AsGodotArray().Count == 1 && !Latest("3").ContainsKey("market_id") && !model.Call("release", delayed, launch).AsBool(), "Early manual/automatic release bypassed the window");
+            foreach (var id in new[] { "1", "2" })
+            {
+                var title = Latest(id);
+                var receipt = title["last_receipt"].AsGodotDictionary();
+                Check(receipt["rivals"].AsInt32() == before.Rivals + 1 && receipt["competition"].AsDouble() < before.Competition,
+                    "Simultaneous launches must both see their sibling and exclude their own release");
+                Check(title["revenue"].AsInt64() == receipt["net"].AsInt64() && title["sales"].AsInt64() > 0,
+                    "Launch sales were missing or booked twice");
+            }
+            var after = dev.QuoteSalesMonth(reference, account, 0, launch);
+            Check(after.Rivals == before.Rivals + 2 && after.Units < before.Units, "Group releases did not compete for parent-game buyers");
+            Check(game.ResMgr.Money == hqBefore, "Game sales were booked to HQ");
+            var brand1 = Studio(model,"1");
+            string originalTitle = Latest("1")["title_en"].AsString();
+            Check(bridge.corporate_sales_chart().Count(r => r["brand"].AsString() == "Label 1" && r["title"].AsString() == originalTitle) == 1,
+                "Published title missing or duplicated in the industry chart");
+            Invoke(game, "ShowCompanyPanel");
+            Click(game, "Game sales chart");
+            Click(game, "Subsidiaries only");
+            Check(FindLabel(game, originalTitle) != null && FindLabel(game,"Group release calendar") != null, "Base company desk did not show the sales chart");
+            long firstCash = brand1["cash"].AsInt64();
+            Close(launch);
+            Check(brand1["cash"].AsInt64() == firstCash, "Repeated close changed market receipts");
+            Check(game.ApplySaveSlot(slot, true) && game.ApplySaveSlot(slot, false), "Market save round-trip failed");
+            await Frames(6);
+            long firstUnits = Latest("1")["sales"].AsInt64();
+            var brand2 = Studio(model,"2");
+            Check(model.Call("request_resolution", "merge", "1", 0, "2").AsString() == "done", "Could not merge the live catalogs");
+            Check(model.Call("configure_studio", "2", managers+1, 0, 6, "indie", 0, true).AsBool(), "Could not pause new production");
+            long cashBeforeTail = brand2["cash"].AsInt64();
+            Close(launch + 1);
+            long inherited = Latest("1")["last_receipt"].AsGodotDictionary()["net"].AsInt64();
+            long own = Latest("2")["last_receipt"].AsGodotDictionary()["net"].AsInt64();
+            Check(inherited > 0 && own > 0 && brand2["cash"].AsInt64() == cashBeforeTail - 39000 + inherited + own &&
+                Studio(model,"1")["cash"].AsInt64() == 0 && Latest("1")["sales"].AsInt64() > firstUnits, "Merger lost, duplicated or misdirected tail receipts");
+            Check(bridge.corporate_sales_chart().Count(r => r["brand"].AsString() == "Label 1" && r["title"].AsString() == originalTitle) == 1,
+                "Merger changed the public release credit");
+            Check(Latest("3")["month"].AsInt32() == launch + 1, "Deferred title did not ship on schedule");
+            Loc.SetLang(0);
+            Check(bridge.corporate_sales_chart().Any(r => r["title"].AsString() == Latest("1")["title_zh"].AsString()), "Chart title localization missing");
+            Check(model.Call("liquidate", brand2).AsBool(), "Could not liquidate receiving studio");
+            long soldAtClosure = Latest("1")["sales"].AsInt64();
+            float hqAfterExit = game.ResMgr.Money;
+            Close(launch + 2);
+            Check(Latest("1")["sales"].AsInt64() == soldAtClosure && game.ResMgr.Money == hqAfterExit, "Liquidation kept selling the inherited catalog");
+            var legacy = Studio(model,"3")["releases"].AsGodotArray().Select(row => row.AsGodotDictionary()).Single(row => !row.ContainsKey("market_id"));
+            Close(launch + 3);
+            Check(!legacy.ContainsKey("last_month") && legacy["revenue"].AsInt32() == 12000, "Previously paid legacy release booked a second lifetime");
+            Check(model.Call("configure_studio", "3", managers+2, 0, 3, "indie", 0, true).AsBool(), "Could not isolate last selling title");
+            for (int m = launch + 4; m <= launch + 37; m++) Close(m);
+            Check(!Latest("3")["selling"].AsBool() && Latest("3")["last_month"].AsInt32() == launch + 36, "A market title settled past its lifetime");
+            GD.Print("CORPORATE MARKET PASS");
+        }
+        finally
+        {
+            Loc.SetLang(language);
+            Check(game.ApplySaveSlot(baseline, false), "Market fixture could not restore baseline");
+            await Frames(6);
+        }
+    }
+}

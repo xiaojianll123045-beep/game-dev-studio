@@ -1,0 +1,329 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class CorporateDlcSmoke : Node
+{
+    private async Task Frames(int count)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static void Check(bool valid, string why)
+    {
+        if (!valid) throw new InvalidOperationException(why);
+    }
+
+    private static Button FindButton(Node node, string text) => node.FindChildren("*", "Button", true, false)
+        .OfType<Button>().FirstOrDefault(button => button.Text == text && button.IsVisibleInTree());
+
+    private static void Click(Node node, string text)
+    {
+        var button = FindButton(node, text);
+        Check(button != null && !button.Disabled, "Could not click " + text);
+        button.EmitSignal(Button.SignalName.Pressed);
+    }
+
+    private static void Invoke(GameManager game, string method) => typeof(GameManager)
+        .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(game, null);
+
+    private static Godot.Collections.Dictionary Studio(GodotObject model, string id) =>
+        model.Call("find_studio", id).AsGodotDictionary();
+
+    private static Label FindLabel(Node node, string text) => node.FindChildren("*", "Label", true, false)
+        .OfType<Label>().FirstOrDefault(label => label.IsVisibleInTree() && label.Text.Contains(text));
+
+    private async Task CheckDeskArtwork(Node dlc, bool chinese)
+    {
+        var desk = dlc.Get("desk").AsGodotObject().Get("window").As<VBoxContainer>();
+        var navigation = desk.GetNode<GridContainer>("DeskNavigation");
+        var art = desk.FindChild("HeadquartersArt", true, false) as TextureRect;
+        Check(art?.Texture?.GetSize() == new Vector2(256, 88), "Missing loose headquarters artwork");
+        var icons = navigation.GetChildren().OfType<Button>().Select(item => item.Icon as AtlasTexture).ToArray();
+        Check(icons.Length == 8 && icons.All(icon => icon?.Atlas?.GetSize() == new Vector2(120, 40)) &&
+            icons.Select(icon => icon.Region).Distinct().Count() == icons.Length, "Desk navigation badges missing or duplicated");
+        Node ancestor = desk;
+        while (ancestor != null && ancestor is not DragPanel) ancestor = ancestor.GetParent();
+        var panel = ancestor as DragPanel;
+        Check(panel != null, "Missing group management panel");
+        var previous = panel.Size;
+        panel.Size = new Vector2(900, previous.Y);
+        await Frames(10);
+        Check(navigation.Columns == 4, "Wide navigation did not expand to four columns");
+        await CaptureDesk(panel, chinese ? "desk-zh" : "desk-en");
+        panel.Size = new Vector2(400, previous.Y);
+        await Frames(10);
+        Check(navigation.Columns <= 2 && navigation.Size.X < panel.Size.X, "Navigation overflowed the narrow window");
+        Check(navigation.GetChildren().OfType<Button>().All(item => item.Size.X >= item.GetMinimumSize().X), "Narrow navigation clipped a tab");
+        await CaptureDesk(panel, chinese ? "desk-narrow-zh" : "desk-narrow-en");
+        panel.Size = previous;
+    }
+
+    private async Task CaptureDesk(Control panel, string name)
+    {
+        if (!OS.HasEnvironment("CORPORATE_DLC_PREVIEW_DIR") || DisplayServer.GetName() == "headless") return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        var screen = new Rect2I(Vector2I.Zero, image.GetSize());
+        var localToScreen = GetViewport().GetFinalTransform() * panel.GetGlobalTransformWithCanvas();
+        var rect = ((Rect2I)(localToScreen * new Rect2(Vector2.Zero, panel.Size))).Intersection(screen);
+        using var crop = image.GetRegion(rect);
+        Check(crop.SavePng(System.IO.Path.Combine(OS.GetEnvironment("CORPORATE_DLC_PREVIEW_DIR"), name + ".png")) == Error.Ok, "Could not save preview");
+    }
+
+    private async Task CheckGovernance(GameManager game, Node dlc, GodotObject model)
+    {
+        var staff = Services.EmployeeManager.Employees;
+        var chief = new Employee { Id = 98, Name = "Division chief" };
+        staff.Add(chief);
+        staff.Add(new Employee { Id = 99, Name = "Division deputy" });
+        staff.Add(new Employee { Id = 100, Name = "Source manager" });
+        staff.Add(new Employee { Id = 101, Name = "Destination manager" });
+        game.ResMgr.SetCashDuringPlay(3_000_000);
+        dlc.Call("open_desk");
+        Click(game, "Board");
+        var policy = game.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
+            .Single(picker => picker.IsVisibleInTree() && picker.GetItemText(0) == "Board approval enabled");
+        Check(policy.Selected == 1, "Board unexpectedly enabled on a legacy save");
+        policy.Select(0);
+        Click(game, "Save board policy");
+        Click(game, "Subsidiaries");
+        var nameField = game.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>()
+            .Single(field => field.IsVisibleInTree() && field.PlaceholderText == "Company name");
+        nameField.Text = "Source Studio";
+        Click(game, "Incorporate");
+        Check(Studio(model, "2").Count == 0 && game.ResMgr.Money == 3_000_000, "Proposal moved money before approval");
+        Check(model.Call("request_resolution", "incorporate", "source studio", 280000).AsString() == "duplicate", "Duplicate proposal was accepted");
+        await Frames(2);
+        Check(FindButton(game, "◆  Board proposals pending") != null, "Board proposal did not enter the message list");
+        var pendingSave = "user://corporate-board.json";
+        Check(game.ApplySaveSlot(pendingSave, true) && game.ApplySaveSlot(pendingSave, false), "Board failed save/load");
+        await Frames(6);
+        staff = Services.EmployeeManager.Employees;
+        chief = staff.Single(employee => employee.Id == 98);
+        Check(model.Call("find_resolution", 1).AsGodotDictionary()["amount"].AsInt32() == 280_000, "Reload lost pending resolution");
+        Check(!model.Call("configure_board", false, 250_000).AsBool(), "Board was disabled with an unresolved proposal");
+        game.ResMgr.SetCashDuringPlay(100_000);
+        Check(model.Call("decide_resolution", 1, true).AsString() == "hq_cash" && Studio(model, "2").Count == 0,
+            "A stale proposal could execute despite the cash shortfall");
+        game.ResMgr.SetCashDuringPlay(3_000_000);
+        dlc.Call("open_desk");
+        Click(game, "Board (1)");
+        Click(game, "Approve and execute");
+        Check(game.ResMgr.Money == 2_720_000 && Studio(model, "2")["cash"].AsInt32() == 235_000, "Approval did not incorporate exactly once");
+        Check(model.Call("decide_resolution", 1, true).AsString() == "invalid", "An approved proposal could execute twice");
+        Check(model.Call("request_resolution", "incorporate", "Destination Studio", 900_000).AsString() == "pending" &&
+            model.Call("decide_resolution", 2, true).AsString() == "done", "Could not incorporate a second studio");
+        Check(model.Call("request_resolution", "capital", "2", 250_000).AsString() == "pending", "Threshold did not include an equal-value contribution");
+        float rejectionBalance = game.ResMgr.Money;
+        Check(model.Call("decide_resolution", 3, false).AsString() == "done" && game.ResMgr.Money == rejectionBalance,
+            "Rejected proposal changed HQ cash");
+
+        Click(game, "Divisions");
+        Check(FindLabel(game, "Subsidiary reporting lines") != null, "Division page did not render");
+        Check(model.Call("configure_division", "", "Games Division", 98, 99, 90_000).AsBool(), "Could not create division");
+        Check(!model.Call("configure_division", "", "Duplicate Division", 98, 0, 90_000).AsBool(), "Division manager was double-booked");
+        Check(model.Call("assign_division", "2", "1").AsBool() && model.Call("assign_division", "3", "1").AsBool(), "Could not set reporting lines");
+        Check(!model.Call("remove_division", "1").AsBool(), "A populated division could be removed");
+        Check(model.Call("configure_studio", "2", 100, 0, 3, "indie", 1, true).AsBool() &&
+              model.Call("configure_studio", "3", 101, 0, 3, "indie", 1, true).AsBool(), "Could not appoint studio managers");
+        var source = Studio(model, "2");
+        var destination = Studio(model, "3");
+        var deputy = staff.Single(employee => employee.Id == 99);
+        staff.Remove(chief);
+        staff.Remove(deputy);
+        Check(model.Call("project_problem", source).AsString() == "division_lead", "A division missing management could greenlight a project");
+        staff.Add(deputy);
+        Check(model.Call("start_project", source).AsBool(), "Division deputy could not greenlight a project");
+        Check(model.Call("project_problem", destination).AsString() == "division_budget", "Divisional project cap was not shared");
+        staff.Add(chief);
+        game.GameMonth = 5;
+        dlc.Call("close_month", 5);
+        Click(game, "Reports");
+        Check(FindLabel(game, "Games Division · Project allocation used ¥90,000 / ¥90,000") != null,
+            "Division's consumed budget was missing from its report");
+        Check(model.Call("start_project", destination).AsBool(), "Monthly close did not reset the shared project allocation");
+        Check(model.Call("request_resolution", "merge", "2", 0, "3").AsString() == "merger_projects", "Merging two active projects did not fail");
+        for (int month = 6; month <= 8; month++)
+        {
+            game.GameMonth = month;
+            dlc.Call("close_month", month);
+        }
+        Check(model.Call("release", destination, 8).AsBool(), "Receiving studio could not release before the merger");
+        source["cash"] = 0;
+        game.GameMonth = 9;
+        dlc.Call("close_month", 9);
+        int arrears = source["wages_due"].AsInt32();
+        Check(arrears == 19_500, "Fixture did not put the source studio into arrears");
+        int destinationCash = destination["cash"].AsInt32();
+        float mergerBalance = game.ResMgr.Money;
+        Click(game, "Reorganization");
+        Click(game, "Submit merger proposal");
+        Check(!source["closed"].AsBool(), "A merger proposal closed a studio before the decision");
+        Click(game, "Board (1)");
+        Click(game, "Approve and execute");
+        Check(source["closed"].AsBool() && source["merged_into"].AsString() == "3" && destination["staff"].AsInt32() == 6,
+            "Merger failed to transfer the subsidiary's employees");
+        Check(destination["cash"].AsInt32() == destinationCash - arrears && destination["wages_due"].AsInt32() == 0 &&
+            game.ResMgr.Money == mergerBalance, "Merger lost or created cash while settling inherited obligations");
+        var transferred = destination["project"].AsGodotDictionary();
+        Check(transferred["serial"].AsInt32() == 2 && transferred["market_id"].AsString() == "2/1" && model.Call("release", destination, 9).AsBool(),
+            "Transferred project lost progress, changed its catalog ID or collided with release history");
+        Check(destination["releases"].AsGodotArray()[0].AsGodotDictionary()["market_id"].AsString() == "2/1",
+            "Publishing under the new owner broke the planned title's catalog reference");
+        game.GameMonth = 10;
+        dlc.Call("close_month", 10);
+        Click(game, "Reports");
+        Check(FindLabel(game, "Source Studio merged into Destination Studio") != null, "Merger did not appear in group reports");
+        Check(model.Call("request_resolution", "liquidate", "3").AsString() == "pending" && !destination["closed"].AsBool(),
+            "Board approval did not gate liquidation");
+        Check(model.Call("decide_resolution", 5, false).AsString() == "done", "Could not reject liquidation");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("corporate-dlc-"), "Profile is not isolated");
+            GlobalSettings.EnsureLoaded();
+            // Menu audio is unrelated to this scenario and can outlive a fast headless shutdown.
+            GlobalSettings.MusicEnabled = false;
+            GlobalSettings.SoundEnabled = false;
+            await Frames(4);
+            DlcManager.EnableDlc(GameManager.CorporateDlcId);
+            var menu = GetTree().CurrentScene;
+            Click(menu, Loc.Tr("menu.new_game"));
+            await Frames(12);
+            var game = (GameManager)GetTree().CurrentScene;
+            Click(game, "▶ " + Loc.Tr("founder.start"));
+            await Frames(6);
+            if (FindButton(game, Loc.Tr("tut.skip")) is { } skipTutorial)
+                skipTutorial.EmitSignal(Button.SignalName.Pressed);
+            game.Paused = true;
+            Loc.SetLang(1);
+            var dlc = game.GetNode<Node>("DLC_company_governance");
+            Check(DlcManager.IsDlcRunning(GameManager.CorporateDlcId), "DLC did not start");
+            Check(game.IsCorporateSession, "DLC session is not active");
+            var achievements = Services.AchievementManager;
+            achievements.InitAchievements();
+            var corpIds = AchievementManager.CorporateAchievementIds;
+            Check(achievements.AllAchievements.Count(item => corpIds.Contains(item.Id)) == 8 &&
+                achievements.AllAchievements.Any(item => item.Id == "ACH_CORP_FIRST_RELEASE" && item.Name == "They Shipped It"), "English achievements not loaded");
+            var model = dlc.Get("model").AsGodotObject();
+            Check(model != null, "DLC did not load its dependent scripts");
+            var bridge = game.GetNode<ModBridge>("ModBridge");
+            CheckManagerScenarios(dlc, model);
+            var staff = Services.EmployeeManager.Employees;
+            var founder = staff.Single(employee => employee.Id == 1);
+            var deputy = new Employee { Id = 97, Name = "Deputy" };
+            staff.Add(deputy);
+            game.ResMgr.SetCashDuringPlay(3_000_000);
+
+            // Start with the ordinary More menu rather than opening the DLC directly.
+            Invoke(game, "ShowMorePanel");
+            Click(game, "Group management");
+            await CheckDeskArtwork(dlc, false);
+            Click(game, "Departments");
+            Click(game, "People operations");
+            Check(FindLabel(game, "Train one available employee") != null, "Department selection failed");
+            dlc.Call("_open_departments", "quality");
+            Check(FindLabel(game, "most bugs") != null, "Department notice opened the wrong desk");
+            Click(game, "Subsidiaries");
+            Click(game, "Reports");
+            Click(game, "Charter");
+            Check(model.Call("add_studio", "Test Subsidiary", 700000).AsBool(), "Could not incorporate");
+            Check(game.ResMgr.Money == 2_300_000, "Initial capital was not booked");
+            Check(achievements.Unlocked.Contains("ACH_CORP_INCORPORATE"), "Incorporation achievement did not unlock");
+            Check(game.ResMgr.MonthlyCapitalOutflow == 700_000, "Investment counted as operating expense");
+            var studio = model.Call("find_studio", "1").AsGodotDictionary();
+            Check(studio["cash"].AsInt32() == 655_000, "Setup fee was not deducted");
+            Check(!model.Call("dividends", studio, 1).AsBool(), "Initial investment could be paid out as earnings");
+            Check(!model.Call("configure_studio", "1", founder.Id, founder.Id, 3, "indie", 1, true).AsBool(), "Duplicate appointment accepted");
+            Check(model.Call("configure_studio", "1", founder.Id, deputy.Id, 3, "indie", 1, true).AsBool(), "Cannot assign manager and deputy");
+            Check(!model.Call("configure_department", "quality", deputy.Id, 0, 0, 2).AsBool(), "Deputy was assigned to two positions");
+            Check(model.Call("configure_department", "quality", 0, 0, 0, 1).AsBool(), "Could not configure department");
+            Check(model.Call("start_project", studio).AsBool(), "HQ cannot approve a project");
+            Check(!model.Call("start_project", studio).AsBool(), "Duplicate project greenlight");
+            Check(!model.Call("release", studio, 1).AsBool(), "Unfinished project was released");
+            Check(studio["cash"].AsInt32() == 565_000, "Development budget was not debited");
+            staff.Remove(founder);
+            for (int month = 1; month <= 3; month++)
+            {
+                game.GameMonth = month;
+                dlc.Call("close_month", month);
+            }
+            staff.Add(founder);
+            Check(studio["project"].AsGodotDictionary()["remaining"].AsInt32() == 0, "Deputy failed to keep the project moving");
+            int before = studio["cash"].AsInt32();
+            dlc.Call("close_month", 3);
+            Check(studio["cash"].AsInt32() == before, "Duplicate month charged payroll");
+            Check(model.Call("release", studio, 3).AsBool() && studio["cash"].AsInt32() > before, "Release did not credit subsidiary income");
+            Check(game.ResMgr.Money == 2_300_000, "Subsidiary sale leaked into parent cash");
+            Check(model.Call("move_cash", "1", 30_000).AsBool() && game.ResMgr.Money == 2_270_000, "HQ contribution failed");
+            Check(achievements.Unlocked.Contains("ACH_CORP_FIRST_RELEASE"), "Release achievement did not unlock");
+            var dev = Services.GameDevManager;
+            var test = new GameProject { Name = "Quality candidate", Phase = DevPhase.Testing, BugCount = 60 };
+            dev.Projects.Add(test);
+            Check(model.Call("configure_studio", "1", 0, 0, 3, "indie", 0, true).AsBool(), "Could not free appointment slots");
+            Check(model.Call("configure_department", "quality", founder.Id, deputy.Id, 0, 2).AsBool(), "Could not appoint QA team");
+            var qualified = achievements.Unlocked.Contains("ACH_CORP_DEPUTY");
+            Check(!qualified, "Deputy achievement unlocked prematurely");
+            staff.Remove(founder);
+            game.GameMonth = 4;
+            dlc.Call("close_month", 4);
+            staff.Add(founder);
+            Check(test.QAWorksheet != null && achievements.Unlocked.Contains("ACH_CORP_DELEGATE") &&
+                achievements.Unlocked.Contains("ACH_CORP_DEPUTY"), "Delegated QA or succession achievement failed");
+            var newMonth = model.Get("state").AsGodotDictionary()["reports"].AsGodotArray()[0].AsGodotDictionary();
+            Check(newMonth["studios"].AsGodotArray()[0].AsGodotDictionary()["income"].AsInt32() ==
+                studio["releases"].AsGodotArray()[0].AsGodotDictionary()["revenue"].AsInt32(), "Approved release missing from monthly report");
+            var savedPath = "user://corporate-smoke.json";
+            Check(game.ApplySaveSlot(savedPath, true), "Save failed");
+            Check(game.ApplySaveSlot(savedPath, false), "Reload failed");
+            await Frames(6);
+            var loaded = model.Call("find_studio", "1").AsGodotDictionary();
+            Check(loaded["cash"].AsInt32() == studio["cash"].AsInt32() && loaded["launches"].AsInt32() == 1,
+                "Script save slot failed to restore subsidiary and release");
+            Check(JsonDocument.Parse(bridge.gameplay_slot_get(GameManager.CorporateDlcId)).RootElement.GetProperty("last_month").GetInt32() == 4,
+                "Last settled month was not saved");
+            float beforeClose = game.ResMgr.Money;
+            Check(model.Call("liquidate", loaded).AsBool() && loaded["closed"].AsBool() && game.ResMgr.Money > beforeClose,
+                "Liquidation did not return remaining cash");
+            await CheckGovernance(game, dlc, model);
+            Loc.SetLang(0);
+            achievements.InitAchievements();
+            Check(achievements.AllAchievements.Any(item => item.Id == "ACH_CORP_FIRST_RELEASE" && item.Name == "他们做出来了"), "Chinese achievements not loaded");
+            Check(achievements.Unlocked.Contains("ACH_CORP_INCORPORATE") && achievements.Unlocked.Contains("ACH_CORP_DEPUTY"), "DLC achievement unlock did not survive reload");
+            dlc.Call("open_desk");
+            Click(game, "制度");
+            await CheckDeskArtwork(dlc, true);
+            Click(game, "事业部");
+            Check(FindLabel(game, "事业部与预算") != null, "Chinese division caption not rendered");
+            Click(game, "董事会");
+            Check(FindLabel(game, "待决议案") != null, "Chinese board caption not rendered");
+            Click(game, "集团重组");
+            Check(FindLabel(game, "合并自建子公司") != null, "Chinese merger caption not rendered");
+            Click(game, "集团月报");
+            Check(FindLabel(game, "Source Studio 并入 Destination Studio") != null, "Chinese merger report not rendered");
+            await CheckMarketScenarios(game, dlc, model);
+            await CheckBoardScenarios(game, dlc, model);
+            await CheckCalendarAndGuide(game, dlc, model);
+            await CheckSaveScenarios(game, dlc, model);
+            await CheckDeskScenarios(game, dlc, model);
+            Invoke(game, "BackToMainMenu");
+            await Frames(12);
+            Check(!GodotObject.IsInstanceValid(dlc), "DLC gameplay session did not unload");
+            model.Dispose();
+            GD.Print("CORPORATE DLC PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.ToString());
+            GetTree().Quit(1);
+        }
+    }
+}

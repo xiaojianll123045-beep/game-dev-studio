@@ -1,6 +1,21 @@
 {
-    "version": "1.0",
-    "author": "官方",
-    "type": "data"
+  "version": "1.0",
+  "author": "王大爷工作室",
+  "type": "script",
+  "min_game_version": "0.2.1",
+  "api_version": 1,
+  "required_interfaces": [
+    "audio_set_menu_bgm",
+    "audio_set_studio_bgm",
+    "dlc_api_version",
+    "get_lang",
+    "get_setting",
+    "load_mp3",
+    "node_name",
+    "register_setting",
+    "set_setting",
+    "studio_session_ready",
+    "unlock_achievement"
+  ],
+  "entry": "serene_music.gd"
 }
-

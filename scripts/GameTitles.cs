@@ -1,9 +1,83 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 internal static class GameTitles
 {
+    internal const int MaxProjectNameLength = 60;
+
+    // Godot LineEdit counts Unicode code points. Also keep combined characters intact when shortening generated titles.
+    internal static string LimitName(string name, int limit = MaxProjectNameLength)
+    {
+        if (string.IsNullOrEmpty(name) || name.Length <= limit) return name;
+        int end = 0;
+        while (end < name.Length && limit > 0)
+        {
+            var element = name.AsSpan(end, StringInfo.GetNextTextElementLength(name.AsSpan(end)));
+            foreach (var rune in element.EnumerateRunes())
+                if (--limit < 0) return name[..end];
+            end += element.Length;
+        }
+        return name[..end];
+    }
+
+    internal static string EditionName(string source, string suffix)
+    {
+        string frame = Loc.TrF("development.post.project_name", "", suffix);
+        int room = MaxProjectNameLength - frame.EnumerateRunes().Count();
+        string stem = LimitName(source, Math.Max(0, room));
+        if (stem != source && room > 0) stem = LimitName(source, room - 1) + "…";
+        return LimitName(Loc.TrF("development.post.project_name", stem, suffix));
+    }
+
+    internal static string DisplayName(GameProject project)
+    {
+        string title = project.Name ?? "";
+        var stem = project;
+        // Only unwrap complete generated names. A custom edition can itself be the stem of later editions.
+        while (stem.PostRelease is PostReleaseType.Remaster or PostReleaseType.Port &&
+            stem.BaseProject is { } parent && MatchesEditionName(stem, parent.Name))
+            stem = parent;
+
+        string baseTitle = LegacyDisplayName(stem);
+        if (stem == project) return baseTitle;
+        if (baseTitle == stem.Name && stem == project.BaseProject && LimitName(title) == title) return title;
+        return EditionName(baseTitle, EditionSuffix(project, Loc.CurrentLang));
+    }
+
+    // Older builds filled a blank name with the genre and the first four hex digits of a GUID.
+    // Keep the stored title intact because older saves use it to link releases and events.
+    private static string LegacyDisplayName(GameProject project)
+    {
+        string title = project.Name ?? "";
+        if (title.Length < 5 || project.ReleaseEvidence is { FromPlanning: true, RandomTitle: false }) return title;
+        var suffix = title.AsSpan(title.Length - 4);
+        if (suffix.IndexOfAnyExcept("0123456789abcdef".AsSpan()) >= 0) return title;
+        for (int language = 0; language < Loc.LangNames.Length; language++)
+        {
+            string genre = Loc.TrForLanguage(language, $"genre.{project.Genre}");
+            if (title != Loc.FormatForLanguage(language, "devpop.proj_name", genre, suffix.ToString())) continue;
+            int seed = Convert.ToInt32(suffix.ToString(), 16) + ((int)project.Genre << 16);
+            return LimitName(Generate(project.Theme, new Random(seed), language));
+        }
+        return title;
+    }
+
+    private static bool MatchesEditionName(GameProject edition, string parentName)
+    {
+        if (string.IsNullOrEmpty(parentName) || edition.Name == null || edition.Name.Length <= parentName.Length) return false;
+        for (int lang = 0; lang < Loc.LangNames.Length; lang++)
+            if (edition.Name == Loc.FormatForLanguage(lang, "development.post.project_name", parentName, EditionSuffix(edition, lang)))
+                return true;
+        return false;
+    }
+
+    private static string EditionSuffix(GameProject edition, int lang) => edition.PostRelease == PostReleaseType.Port
+        ? Loc.FormatForLanguage(lang, "dev.port_suffix", Loc.TrForLanguage(lang, $"plat.{edition.Platform}"))
+        : Loc.TrForLanguage(lang, "development.post.remaster");
+
     private readonly record struct Phrase(string Chinese, string English);
 
     private static Phrase[] Phrases(string chinese, string english)
@@ -65,7 +139,7 @@ internal static class GameTitles
     internal static string Unique(GameTheme theme, HashSet<string> used)
     {
         string title;
-        do { title = Generate(theme); } while (!used.Add(title));
+        do { title = LimitName(Generate(theme)); } while (!used.Add(title));
         return title;
     }
 

@@ -83,7 +83,11 @@ public partial class GameManager
             BusinessLabel(page, "下月经营政策", "Policy for next month");
             XSelect(page, Enumerable.Range(0, 3).Select(XPolicy), x.Stake(id).NextPolicy, p => XAct(() => x.SetPolicy(id, p)));
             BusinessButton(page, $"立项授权续作《{target.IpZh}》", $"Start licensed sequel: {target.IpEn}", () => ExchangeStartSequel(id));
-            if (!x.Stake(id).Integrated) BusinessButton(page, $"并入 {target.Team} 人制作组并承担月薪", $"Transfer team of {target.Team} and assume payroll", () => XAct(() => x.Integrate(id, () => ExchangeInstallTeam(id))));
+            if (!x.Stake(id).Integrated)
+            {
+                XLives(page, () => BusinessText($"并入制作组需要 {target.Team} 个空工位，当前可用 {_roomMgr.FreeWorkstations} 个。", $"The transfer requires {target.Team} empty workstations. Available: {_roomMgr.FreeWorkstations}."));
+                BusinessButton(page, $"并入 {target.Team} 人制作组并承担月薪", $"Transfer team of {target.Team} and assume payroll", () => XAct(() => x.Integrate(id, () => ExchangeInstallTeam(id))));
+            }
         }
         XLives(page, () => string.Join("\n", x.Stake(id).Reports.AsEnumerable().Reverse().Select(r => BusinessText($"D{r.Day}  利润 ¥{r.Profit}，分配 ¥{r.Distributed}，留存 ¥{r.Retained}，再投资 ¥{r.Invested}", $"D{r.Day}  Profit ¥{r.Profit}, payout ¥{r.Distributed}, retained ¥{r.Retained}, invested ¥{r.Invested}"))));
     }
@@ -119,9 +123,11 @@ public partial class GameManager
     {
         if (_teamMgr == null || _empMgr == null || _res == null) return false;
         var t = ExchangeModel.Targets[id];
+        if (_roomMgr.FreeWorkstations < t.Team) return false;
         var members = Enumerable.Range(0, t.Team).Select(_ => _empMgr.GenerateRecruit()).ToList();
         _empMgr.Employees.AddRange(members); _res.TotalEmployees = _empMgr.Employees.Count;
         _teamMgr.CreateTeam(BusinessText(t.Zh + "制作组", t.En + " team"), members);
+        _roomMgr.RefreshEmployees();
         _achMgr?.OnEmployeeChanged(_res.TotalEmployees);
         return true;
     }

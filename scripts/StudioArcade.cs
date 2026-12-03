@@ -70,6 +70,21 @@ internal static class StudioArcade
             layer.Free();
             return;
         }
+        var effects = new Dictionary<string, AudioStreamPlayer>();
+        game.Set("sound_effect", Callable.From<string>(cue =>
+        {
+            if (_minimized || !GlobalSettings.SoundEnabled || GlobalSettings.SoundVolume <= 0) return;
+            if (!effects.TryGetValue(cue, out var voice))
+            {
+                var clip = ResourceLoader.Load<AudioStream>($"res://minigames/audio/{cue}.wav");
+                if (clip == null) return;
+                voice = new AudioStreamPlayer { Name = "ArcadeSfx_" + cue, Stream = clip };
+                game.AddChild(voice);
+                effects.Add(cue, voice);
+            }
+            voice.VolumeDb = GlobalSettings.SoundVolume * .8f - 80f;
+            voice.Play();
+        }));
         game.Set("english", Loc.CurrentLang == 1);
 
         var previousFocus = parent.GetViewport().GuiGetFocusOwner();
@@ -96,6 +111,7 @@ internal static class StudioArcade
         game.Connect("frame_ready", Callable.From<DragPanel, Button>((frame, close) =>
         {
             frame.AddMinimizeButton(Loc.Tr($"arcade.{id}"), close, shade);
+            studio?.RegisterPageTutorial(frame, "arcade/" + id, Loc.Tr($"arcade.{id}"), Loc.Tr($"arcade.{id}.help"));
             bool processes = game.IsProcessing();
             bool physics = game.IsPhysicsProcessing();
             bool input = game.IsProcessingInput();

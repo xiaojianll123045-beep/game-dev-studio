@@ -2,7 +2,7 @@
 
 [官方玩法 Mod 工具](Gameplay_Mod_Kit.zh.md) · [文档首页](README.md)
 
-脚本 Mod 在 `OnLoad(game, bridge)` 中收到当前游戏管理器及其桥接对象。可直接通过 `bridge` 注册钩子、读取玩法数据。菜单 DLC 脚本有独立的生命周期。
+脚本 Mod 在 `OnLoad(game, bridge)` 中收到当前游戏管理器及其桥接对象。可直接通过 `bridge` 注册钩子、读取玩法数据。[DLC 制作接口](DLC_API.md)列出了版本校验、工作室界面插槽和市场拦截点。
 
 ```gdscript
 extends Node
@@ -10,6 +10,8 @@ extends Node
 func OnLoad(_game, bridge):
     bridge.log("Mod 已加载")
 ```
+
+联机房间使用单独的 `multiplayer.gd` 入口和专用接口，参见[联机数据同步](MULTIPLAYER_SYNC.md)。
 
 ---
 
@@ -58,7 +60,7 @@ func OnLoad(_game, bridge):
 |----------|------|
 | `b.employee_count()` | 员工总数 |
 | `b.zero_fatigue()` | 所有员工疲劳归零 |
-| `b.max_skills()` | 所有技能升到 5 级 |
+| `b.max_skills()` | 全部六项员工技能升到 10 级 |
 
 ### 🎮 粉丝与信任
 | GDScript 调用 | 说明 |

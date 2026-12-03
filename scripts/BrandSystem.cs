@@ -34,10 +34,10 @@ public partial class BrandSystem : Node
     /// <summary>游戏发售后更新品牌画像</summary>
     public void OnGameReleased(GameProject proj)
     {
-        float innovation = Mathf.Clamp((proj.GameplayScore * 0.3f + proj.StoryScore * 0.2f) - 20, 0, 100);
+        float innovation = Mathf.Clamp((proj.EffectiveGameplayScore * 0.3f + proj.StoryScore * 0.2f) - 20, 0, 100);
         float quality = Mathf.Clamp(proj.FinalScore * 0.7f + proj.StabilityScore * 0.3f - 10, 0, 100);
         float value = Mathf.Clamp(60 - proj.SuggestedPrice * 2 + proj.FinalScore * 0.3f, 0, 100);
-        float hardcore = Mathf.Clamp(proj.GameplayScore * 0.4f + proj.StabilityScore * 0.2f - 20, 0, 100);
+        float hardcore = Mathf.Clamp(proj.EffectiveGameplayScore * 0.4f + proj.StabilityScore * 0.2f - 20, 0, 100);
         float artistic = Mathf.Clamp(proj.StoryScore * 0.3f + proj.AudioScore * 0.3f + proj.GraphicsScore * 0.2f - 20, 0, 100);
 
         // 平滑更新品牌画像
@@ -82,7 +82,7 @@ public partial class BrandSystem : Node
     /// <summary>一致性惩罚（新游戏与品牌偏差过大时）</summary>
     public float GetCoherencePenalty(GameProject proj)
     {
-        float newInnovation = Mathf.Clamp((proj.GameplayScore * 0.3f + proj.StoryScore * 0.2f) - 20, 0, 100);
+        float newInnovation = Mathf.Clamp((proj.EffectiveGameplayScore * 0.3f + proj.StoryScore * 0.2f) - 20, 0, 100);
         float deviation = Mathf.Abs(Profile.Innovation - newInnovation);
         deviation += Mathf.Abs(Profile.Quality - proj.FinalScore * 0.7f);
 

@@ -20,6 +20,7 @@ internal sealed class SoftwareProject
     public int Features { get; set; }
     public int Ai { get; set; }
     public int[] Allocation { get; set; } = { 28, 28, 28, 16 };
+    public ProjectLeads ModuleLeads { get; set; } = new();
     public int[] Leads { get; set; } = { 1, 1, 1 };
     public int[] Effort { get; set; } = { 2, 2, 2 };
     public int Focus { get; set; }
@@ -30,6 +31,7 @@ internal sealed class SoftwareProject
     public int Price { get; set; } = 36;
     public int MonthlyPrice { get; set; } = 18;
     public int MaterialsPaid { get; set; }
+    internal bool HasValidPrices => ProductPricing.Valid(Price) && ProductPricing.Valid(MonthlyPrice);
     internal SoftwareProject LaunchPreview(int day)
     {
         var copy = (SoftwareProject)MemberwiseClone();
@@ -128,14 +130,14 @@ internal sealed class SoftwareState
     private static bool ValidAmounts(params long[] amounts) => amounts.All(n => n is >= 0 and <= 4_000_000_000_000_000);
     private static bool ValidPeriod(SoftwarePeriod p) => p.NewUsers >= 0 && p.Lost >= 0 && p.Renewals >= 0 && p.Service >= 0 && p.Receipts >= 0;
 
-    internal static SoftwareState Parse(string json, int? loadedDay = null)
+    internal static SoftwareState Parse(string json, int? loadedDay = null, StudioCalendar? calendar = null)
     {
         if (string.IsNullOrEmpty(json)) return new();
         var state = JsonSerializer.Deserialize<SoftwareState>(json);
         void Require(bool ok) { if (!ok) throw new JsonException("Invalid software studio save"); }
         void Project(SoftwareProject p)
         {
-            Require(p != null && !string.IsNullOrWhiteSpace(p.Name) && p.Name.Length <= 64 &&
+            Require(p != null && p.ModuleLeads != null && !string.IsNullOrWhiteSpace(p.Name) && p.Name.Length <= 64 &&
                 p.Genre is >= 0 and < 4 && p.Year >= 2025 && p.Platform >= 0 && p.Platform < (p.Year >= 2026 ? 5 : 4) &&
                 p.Scope is >= 0 and <= 2 && p.Features is >= 0 and <= 7 && p.Ai >= 0 && p.Ai <= (p.Year >= 2026 ? 100 : 0) &&
                 p.Effort is {Length:3} && p.Effort.All(i => i is >= 1 and <= 3) &&
@@ -143,8 +145,7 @@ internal sealed class SoftwareState
                 p.Allocation.All(i => i is >= 0 and <= 100) && p.Allocation.Sum() == 100 &&
                 p.Focus is >= 0 and <= 2 && p.Progress is >= 0 and <= 100 && p.Metrics is {Length:4} &&
                 p.Metrics.All(q => q is >= 0 and <= 100) && p.Defects is >= 0 and <= 100 &&
-                Enum.IsDefined(p.Mode) && p.Price is >= 1 and <= 1000000 &&
-                p.MonthlyPrice is >= 1 and <= 1000000 && p.MaterialsPaid >= 0 &&
+                Enum.IsDefined(p.Mode) && p.HasValidPrices && p.MaterialsPaid >= 0 &&
                 p.Ads is >= 0 and <= 5 && p.Purchases is >= 0 and <= 5 && p.AdStrength is >= 0 and <= 2 &&
                 p.PurchaseStrength is >= 0 and <= 2 && Enum.IsDefined(p.Deal) &&
                 p.LaunchDay >= 0 && (p.LaunchDay == 0 || p.Progress == 100));
@@ -177,7 +178,7 @@ internal sealed class SoftwareState
                     r.PublisherFees, r.RefundAmount, r.ServiceCosts, r.ServicePaid, r.LegacySales, r.LegacyAds, r.LegacyPurchases) &&
                 r.RefundAmount <= r.SalesIncome && r.PlatformFees + r.PublisherFees <= r.Gross - r.RefundAmount &&
                 r.LastTradeDay >= r.Plan.LaunchDay && (loadedDay == null || r.LastTradeDay <= loadedDay) &&
-                r.LastCloseMonth >= 0 && r.LastCloseMonth <= (r.LastTradeDay-1)/30 &&
+                r.LastCloseMonth >= 0 && r.LastCloseMonth <= (calendar?.MonthOf(r.LastTradeDay) ?? Math.Max((r.LastTradeDay - 1) / 30, default(StudioCalendar).MonthOf(r.LastTradeDay))) &&
                 r.Period != null && r.LastClose != null && ValidPeriod(r.Period) && ValidPeriod(r.LastClose) &&
                 r.Period.Receipts == r.Pending && r.ServicePaid <= r.ServiceCosts && r.Period.Service <= r.ServiceCosts - r.ServicePaid && r.Competition is >= 0 and < 1 && r.SeasonalDemand is > 0 and <= 2 &&
                 (r.Plan.Mode == SoftwareMode.Subscription ? r.RenewalBuckets is {Length:30} &&

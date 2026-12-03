@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 
 /// <summary>全局音效管理</summary>
 public partial class SoundManager : Node
@@ -9,6 +9,18 @@ public partial class SoundManager : Node
     private AudioStreamPlayer _menuPlayer;
     private AudioStream[] _bgmTracks = new AudioStream[2];
     private int _bgmIndex = 0;
+    private AudioStream[] _extensionTracks;
+    private Callable _extensionFinished;
+    private int _extensionIndex;
+
+    internal void SetExtensionPlaylist(AudioStream[] tracks, Callable finished)
+    {
+        _extensionTracks = tracks is { Length: > 0 } ? tracks : null;
+        _extensionFinished = finished;
+        _extensionIndex = 0;
+        _bgmPlayer.Stream = _extensionTracks?[0] ?? _bgmTracks[_bgmIndex];
+        PlayGameBgm();
+    }
 
     public override void _Ready()
     {
@@ -66,6 +78,14 @@ public partial class SoundManager : Node
 
     private void _SwapBgm()
     {
+        if (_extensionTracks is { Length: > 0 })
+        {
+            if (ModBridge.ExtensionCallbackAlive(_extensionFinished)) _extensionFinished.Call();
+            _extensionIndex = (_extensionIndex + 1) % _extensionTracks.Length;
+            _bgmPlayer.Stream = _extensionTracks[_extensionIndex];
+            _bgmPlayer.Play();
+            return;
+        }
         _bgmIndex = 1 - _bgmIndex;
         if (_bgmTracks[_bgmIndex] != null)
         {

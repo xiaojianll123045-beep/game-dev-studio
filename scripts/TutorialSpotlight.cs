@@ -6,6 +6,7 @@ using Chapter = TutorialManager.Chapter;
 
 public partial class GameManager
 {
+    private bool _tutorialClockHold;
     private bool _tutorialOfferPending, _tutorialOfferOpen, _tutorialReadInspiration;
     private CanvasLayer _tutorialLayer;
     private TutorialMask _tutorialMask;
@@ -13,7 +14,6 @@ public partial class GameManager
     private Label _spotlightTitle, _spotlightHint, _resourceExplanationText;
     private Button _spotlightContinue, _spotlightOpenSprint;
     private Control _spotlightTarget;
-    private bool _spotlightShowsClock;
     private string _spotlightMessage;
 
     private bool TutorialCapturesInput => IsInstanceValid(_tutorialMask) && _tutorialMask.Visible;
@@ -58,6 +58,12 @@ public partial class GameManager
         _tutorialPrompt.CustomMinimumSize = new(492, 0);
         rows.AddChild(StudioInboxText(Loc.Tr("tut.offer.title"), 24, DeskInk));
         rows.AddChild(StudioInboxText(Loc.Tr("tut.offer.body"), 16, DeskInk));
+        var pageTips = new CheckBox { Name = "OfferPageTutorials", Text = Loc.Tr("tut.window.enable"),
+            Disabled = !GlobalSettings.WindowGuidesEnabled, ButtonPressed = GlobalSettings.WindowGuidesEnabled && _tutorialMgr.PageGuidesEnabled };
+        if (pageTips.Disabled) pageTips.TooltipText = Loc.Tr("set.page_guides_disabled_hint");
+        Theme.StyleToggle(pageTips);
+        pageTips.Toggled += enabled => _tutorialMgr.PageGuidesEnabled = enabled;
+        rows.AddChild(pageTips);
         var buttons = new HFlowContainer();
         buttons.AddThemeConstantOverride("h_separation", 10);
         rows.AddChild(buttons);
@@ -81,10 +87,19 @@ public partial class GameManager
         UpdateTutorialPresentation();
     }
 
+    private void ResetTutorialOverlaysForLoad()
+    {
+        ClosePageTutorial();
+        if (_tutorialOfferOpen) IsAnyModalOpen = false;
+        _tutorialOfferPending = _tutorialOfferOpen = _tutorialClockHold = _tutorialReadInspiration = false;
+        if (IsInstanceValid(_tutorialPrompt)) { _tutorialPrompt.Hide(); _tutorialPrompt.QueueFree(); }
+        _tutorialPrompt = null;
+    }
+
     private void StartSpotlight(bool reset = false)
     {
         _tutorialReadInspiration = false;
-        Paused = true;
+        _tutorialClockHold = true;
         if (reset) _tutorialMgr.ResetTutorial();
         else _tutorialMgr.StartTutorial();
     }
@@ -102,7 +117,9 @@ public partial class GameManager
         actions.AddThemeConstantOverride("v_separation", 6);
         rows.AddChild(actions);
         AddGuideButton(actions, "ContinueSpotlight", "tut.understood", () => {
-            if (_tutorialMgr.Current == Chapter.Resources && _tutorialReadInspiration) _tutorialMgr.FinishResources();
+            var chapter = _tutorialMgr.Current;
+            if (chapter == Chapter.Resources && _tutorialReadInspiration || chapter is Chapter.Speed or Chapter.Pause)
+                _tutorialMgr.FinishIntroStep(chapter);
             else if (_tutorialMgr.Current == Chapter.Finance && IsCashbookFrontmost()) _tutorialMgr.CompleteTutorial();
         }, primary: true);
         _spotlightContinue = actions.GetChild<Button>(0);
@@ -153,8 +170,7 @@ public partial class GameManager
     {
         EnsureSpotlightCard();
         var chapter = _tutorialMgr.Current;
-        string key = TutorialManager.ChapterKeys[(int)chapter];
-        _spotlightShowsClock = chapter is Chapter.Develop or Chapter.Release;
+        string key = TutorialManager.KeyFor(chapter);
         _openPanels.TryPeek(out var panel);
         if (!IsInstanceValid(panel) || !panel.IsVisibleInTree() || panel.IsQueuedForDeletion()) panel = null;
         Control primary = panel;
@@ -217,6 +233,8 @@ public partial class GameManager
             primary = chapter switch
             {
                 Chapter.Resources => _inspirationTile,
+                Chapter.Speed => _speedOpt,
+                Chapter.Pause => _pauseBtn,
                 Chapter.Develop when Paused => _pauseBtn,
                 Chapter.Finance => _deskLedgerButton,
                 _ => _briefButton
@@ -225,6 +243,7 @@ public partial class GameManager
             {
                 Chapter.Develop when Paused => "tut.spotlight.resume",
                 Chapter.Release => "tut.spotlight.open_release",
+                Chapter.Pause when Paused => "tut.spotlight.space_resume",
                 Chapter.Resources when _tutorialReadInspiration => "tut.spotlight.read",
                 _ => hint
             };
@@ -236,6 +255,12 @@ public partial class GameManager
             primary = panel != null ? panel : _briefButton;
             hint = projectWindowOpen ? "stage_plan.choose" : "tut.spotlight.plan_stage";
         }
+        else if (chapter == Chapter.Develop && FindTutorialProject()?.StagePlan?.Target == PlanTarget.Concept &&
+            (panel == null || projectWindowOpen))
+        {
+            primary = panel ?? (Control)_briefButton;
+            hint = Paused ? "tut.spotlight.resume" : "tut.spotlight.wait_concept";
+        }
         var primaryRect = sprintRow.HasArea() ? sprintRow : ViewportBounds(primary, screen);
         if (!primaryRect.HasArea())
         {
@@ -243,18 +268,19 @@ public partial class GameManager
             _tutorialSpotlight.Hide();
             return;
         }
-        var clockRect = _spotlightShowsClock && primary != _pauseBtn ? ViewportBounds(_pauseBtn, screen) : default;
+        var clockRect = ViewportBounds(_speedOpt, screen).Merge(ViewportBounds(_pauseBtn, screen));
         var messagesRect = chapter == Chapter.Develop && sprint == null && !Paused && panel == null && _studioEvents.Count > 0
             ? ViewportBounds(_studioMessages, screen) : default;
         _tutorialMask.SetHighlights(primaryRect, clockRect, messagesRect);
         _tutorialMask.Show();
-        _spotlightTitle.Text = Loc.TrF("tut.chapter", (int)chapter + 1, TutorialManager.ChapterKeys.Length,
-            Loc.Tr($"tut.{key}.title"));
+        _spotlightTitle.Text = _tutorialMgr.ChapterHeading;
         _spotlightHint.Text = Loc.Tr(hint);
-        _spotlightContinue.Visible = (chapter == Chapter.Resources && panel == null) ||
+        _spotlightContinue.Visible = (chapter is Chapter.Resources or Chapter.Speed or Chapter.Pause && panel == null) ||
             (chapter == Chapter.Finance && IsCashbookFrontmost());
         _spotlightContinue.Disabled = chapter == Chapter.Resources && !_tutorialReadInspiration;
-        _spotlightContinue.Text = Loc.Tr(chapter == Chapter.Finance ? "tut.finish" : "tut.understood");
+        _spotlightContinue.Text = Loc.Tr(chapter switch {
+            Chapter.Speed or Chapter.Pause => "tut.skip_step", Chapter.Finance => "tut.finish", _ => "tut.understood"
+        });
         _spotlightOpenSprint.Visible = showSprintShortcut;
         _tutorialSpotlight.Show();
         PlaceSpotlightCard(screen, primaryRect, clockRect, messagesRect);
@@ -387,8 +413,11 @@ public partial class GameManager
         }
         var focus = GetViewport().GuiGetFocusOwner();
         var card = _tutorialOfferOpen ? _tutorialPrompt : _tutorialSpotlight;
-        if (!_tutorialOfferOpen && _spotlightShowsClock && input is InputEventKey { Keycode: Key.Space } &&
-            focus is not (LineEdit or TextEdit or BaseButton)) return false;
+        if (!_tutorialOfferOpen && !UiKeyboard.IsTextInput(focus))
+        {
+            if (input is InputEventKey { Keycode: Key.Space }) return false; // Use the normal clock toggle, even after clicking a button.
+            if (TryHandleStudioRateKey(input)) return true;
+        }
         bool allowed = IsInstanceValid(focus) && (card.IsAncestorOf(focus) ||
             (!_tutorialOfferOpen && _tutorialMask.Allows(ViewportBounds(focus, GetViewport().GetVisibleRect()).GetCenter())));
         if (!allowed && input is not InputEventKey { Keycode: Key.Tab }) GetViewport().SetInputAsHandled();

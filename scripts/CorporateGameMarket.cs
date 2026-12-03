@@ -1,0 +1,92 @@
+using System;
+using System.Linq;
+using Godot;
+using Map = Godot.Collections.Dictionary;
+using Rows = Godot.Collections.Array<Godot.Collections.Dictionary>;
+
+public partial class GameManager
+{
+    // A projection of the DLC save. The subsidiary's books remain the sole owner of its receipts.
+    internal Rows CorporateMarketRows(int since)
+    {
+        if (CorporateDlc?.Get("model").AsGodotObject() is not { } model || !model.HasMethod("market_catalog")) return new();
+        return model.Call("market_catalog", since).As<Rows>();
+    }
+
+    internal long CorporatePayroll => (long)Math.Ceiling(_empMgr.Employees.Sum(e => (double)e.Salary));
+
+    internal Rows CorporateChart()
+    {
+        var rows = CorporateMarketRows(-1);
+        foreach (var p in _devMgr.CompletedProjects.Where(p => p.IsReleased && GameDevManager.IsMarketEdition(p)))
+            Append(p.Name, Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), p.Sales, (int)p.FinalScore, p.OriginalReleaseMonth);
+        foreach (var studio in _competitor.Studios)
+            foreach (var game in studio.Releases)
+                Append(game.Name, studio.Name, game.Sales, (int)game.Score, game.ReleaseMonth);
+        void Append(string title, string brand, int sales, int score, int month) => rows.Add(new Map {
+            ["title"] = title ?? "", ["brand"] = brand, ["sales"] = sales, ["score"] = score, ["month"] = month, ["subsidiary"] = false
+        });
+        return new Rows(rows.OrderByDescending(row => row["sales"].AsInt64()).ThenByDescending(row => row["score"].AsInt32())
+            .ThenBy(row => row["month"].AsInt32()).ThenBy(row => row["brand"].AsString(), StringComparer.Ordinal)
+            .ThenBy(row => row["title"].AsString(), StringComparer.Ordinal));
+    }
+
+    internal Rows HeadquartersCalendar()
+    {
+        var rows = new Rows();
+        foreach (var project in _devMgr.Projects.Where(p => !p.IsReleased && GameDevManager.IsMarketEdition(p) &&
+                     (p.Phase == DevPhase.Developing || GameDevManager.IsReleaseCandidate(p))))
+        {
+            int remaining = project.Phase == DevPhase.Developing ? Math.Max(1, (int)Math.Ceiling(project.EstimatedMonths * (1 - project.DevProgress))) : 0;
+            rows.Add(new Map { ["studio_id"] = "hq", ["studio"] = Founder?.CompanyName ?? Loc.Tr("desk.studio_default"),
+                ["title"] = project.Name, ["genre"] = (int)project.Genre, ["month"] = GameMonth + remaining });
+        }
+        return rows;
+    }
+
+    internal void CorporateReleaseNews(string title, string brand, int score) => _competitor.PushNews("🎮",
+        Loc.TrF("news.release_title", brand, title), BusinessText($"媒体评分 {score} · 可在游戏销量榜查看", $"Review score {score} · See the game sales chart"), DeskTeal);
+}
+
+public partial class ModBridge
+{
+    public long corporate_hq_payroll() => _gm.CorporatePayroll;
+    public Rows corporate_hq_calendar() => _gm.HeadquartersCalendar();
+    public Rows corporate_sales_chart() => _gm.CorporateChart();
+    public void corporate_release_news(string title, string brand, int score) => _gm.CorporateReleaseNews(title, brand, score);
+    public Rows corporate_genres() => new(Enum.GetValues<GameGenre>().Where(genre => GameInitialUnlocks.IsGenreUnlocked(genre, Services.TechManager))
+        .Select(genre => new Map { ["id"] = (int)genre, ["name"] = genre.Name() }));
+
+    public Map corporate_game_title(int seed)
+    {
+        GameTheme theme = (GameTheme)new Random(seed).Next(Enum.GetValues<GameTheme>().Length);
+        return new Map { ["zh"] = GameTitles.Generate(theme, new Random(seed), 0), ["en"] = GameTitles.Generate(theme, new Random(seed), 1), ["theme"] = (int)theme };
+    }
+
+    public double corporate_demand_factor(int genre, int theme, double price, int score, double scale) =>
+        corporate_demand_at_month(genre, theme, price, score, scale, _gm.GameMonth);
+
+    public double corporate_demand_at_month(int genre, int theme, double price, int score, double scale, int month)
+    {
+        var p = new GameProject { Genre = (GameGenre)genre, Theme = (GameTheme)theme, Platform = Platform.PC, SuggestedPrice = (float)price, Scale = (float)scale };
+        double conversion = GameDevManager.PriceConversion(p, GameDevManager.FairPrice(p, score));
+        // Historical hype is not archived. Only apply live trends to releases in the current month.
+        if (month != _gm.GameMonth) return conversion;
+        var trends = Services.MarketTrendManager;
+        return conversion * trends.GetHypeForGenre(p.Genre).SalesBonus
+            * trends.GetHypeForTheme(p.Theme).SalesBonus * (1 + trends.GetTrendSalesBonus(p.Genre, p.Theme));
+    }
+
+    public Map corporate_sales_receipt(Map release, int month)
+    {
+        int launch = release["month"].AsInt32(), age = month - launch;
+        var p = new GameProject { Name = release["title_" + (Loc.CurrentLang == 0 ? "zh" : "en")].AsString(),
+            Genre = (GameGenre)release["genre"].AsInt32(), Platform = Platform.PC, FinalScore = release["score"].AsInt32(), OriginalReleaseMonth = launch };
+        if (age < 0 || age >= p.SalesLifetimeMonths) return new();
+        p.SetBookedUnits(release["sales"].AsInt32());
+        var account = new GameSalesAccount { Demand = release["demand"].AsDouble(), UnitValue = release["price"].AsDouble() };
+        var receipt = Services.GameDevManager.QuoteSalesMonth(p, account, age, month, release["market_id"].AsString());
+        return new Map { ["month"] = month, ["units"] = receipt.Units, ["net"] = (long)receipt.Net,
+            ["rivals"] = receipt.Rivals, ["competition"] = receipt.Competition, ["season"] = receipt.Season };
+    }
+}

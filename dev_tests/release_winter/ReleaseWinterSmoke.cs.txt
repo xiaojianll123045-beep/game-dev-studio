@@ -1,0 +1,275 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Godot;
+using Dict = Godot.Collections.Dictionary;
+
+public partial class ReleaseWinterSmoke : Node
+{
+    private static void Check(bool result, string reason)
+    {
+        if (!result) throw new InvalidOperationException(reason);
+        GD.Print("WINTER OK " + reason);
+    }
+    private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static object Call(GameManager gm, string method, params object[] args) => typeof(GameManager)
+        .GetMethods(BindingFlags.Instance | BindingFlags.NonPublic).Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(gm, args);
+
+    private static Dict Forecast(Node winter, Dict project, int month) => winter.Call("market", project, month).AsGodotDictionary();
+    private static Dict State(Node winter) => winter.Get("state").AsGodotDictionary();
+    private static void Phase(string phase, int month) => GameplayInterceptors.Month("month." + phase, month, () => { });
+
+    private static GameProject Candidate(string title, float scale, long cost) => new()
+    {
+        Name = title, Genre = GameGenre.PZL, Theme = GameTheme.Workplace, Phase = DevPhase.ReadyToRelease,
+        DevProgress = 1, SuggestedPrice = 50, Scale = scale, DevelopmentCost = cost,
+        GameplayScore = 90, GraphicsScore = 89, StoryScore = 88, StabilityScore = 89, AudioScore = 88,
+        Playtest = new PlaytestDecision(PlaytestChoice.Keep, PlaytestFocus.Gameplay, 0, 0)
+    };
+
+    private static void MarketAndProduction(GameManager gm, ModBridge bridge, Node winter, GameProject project)
+    {
+        var dev = Services.GameDevManager;
+        var comp = gm.GetNode<CompetitorAI>("CompetitorAI");
+        var rival = comp.OperatingStudios.First();
+        var args = ModBridge.MarketProject(project);
+        var snapshot = State(winter);
+        var matching = new AIStudio.AIGameRelease { Name = "Same-date rival", Genre = project.Genre, Theme = project.Theme,
+            ReleaseMonth = gm.GameMonth + 2, Score = 70, Sales = 30_000 };
+        var without = Forecast(winter, args, gm.GameMonth + 1);
+        comp.UpcomingReleases.Add((rival, matching, 2));
+        var with = Forecast(winter, args, gm.GameMonth + 1);
+        Check(with["reach"].AsDouble() < without["reach"].AsDouble() && snapshot["market_month"].AsInt32() == -1,
+            "scheduled same-genre release dilutes a prospective slot without advancing the live market");
+        Check(!bridge.studio_set_launch_price(project.PlatformCatalogId, 51, 140) &&
+            bridge.studio_set_launch_price(project.PlatformCatalogId, 50, 140), "launch pricing rejects a stale quote and uses the base-game setter");
+        args = ModBridge.MarketProject(project);
+        var standard = args.Duplicate(); standard["price"] = 50;
+        Check(Forecast(winter, args, 45)["reach"].AsDouble() > Forecast(winter, standard, 45)["reach"].AsDouble(), "different price tiers face different long-run supply");
+        Check(bridge.studio_set_launch_price(project.PlatformCatalogId, 140, 50), "price can be brought back before release");
+
+        const string saved = "user://winter-market.json";
+        Check((bool)Call(gm, "SaveGame", saved) && (bool)Call(gm, "LoadGame", saved), "scheduled competitor offers survive an actual save/load");
+        Check(bridge.studio_rival_calendar().Any(r => r["name"].AsString() == matching.Name && r["upcoming"].AsBool() &&
+            r["theme"].AsString() == matching.Theme.ToString() && r["month"].AsInt32() == matching.ReleaseMonth), "rival calendar restores genre, theme, and launch month");
+        project = dev.Projects.Single(p => p.Name == project.Name);
+        var data = winter.Call("tracked", project.PlatformCatalogId).AsGodotDictionary();
+        data["preview"] = "public";
+        project.Phase = DevPhase.Developing;
+        project.DevProgress = .65f;
+        gm.GameMonth = 1;
+        Phase("IndustryNews", 1);
+        Check(data["demo_published"].AsBool() && data["following"].AsInt32() > 0, "public demo recruits launch followers from a usable build");
+        data["incident"] = "cleared"; data["heat"] = 0;
+        for (int month = 2; month <= 5; month++) { gm.GameMonth = month; Phase("IndustryNews", month); }
+        int peak = data["following"].AsInt32();
+        gm.GameMonth = 6; Phase("IndustryNews", 6);
+        Check(data["imitators"].AsDouble() > 0 && data["following"].AsInt32() < peak, "delayed demo launch loses followers after copycats enter");
+        data["use"] = "core_art"; data["incident"] = "question"; data["pledge_made"] = true; data["filing"] = "unfiled";
+        var audience = State(winter)["audience"].AsGodotDictionary();
+        double priorPress = audience["press"].AsDouble();
+        Check(winter.Call("resolve", project.PlatformCatalogId, "disclose").AsBool() && audience["press"].AsDouble() < priorPress,
+            "a broken public promise changes studio-wide media standing even after disclosure");
+        Check(winter.Call("resolve", project.PlatformCatalogId, "replace").AsBool(), "replacement pays once and starts real integration");
+        project.Phase = DevPhase.ReadyToRelease;
+        Check(dev.ReleaseBlockReason(project) == "release.extension_hold", "rewritten project has to wait for asset integration");
+        gm.GameMonth = 7;
+        Check(dev.ReleaseBlockReason(project) == null, "art integration clears the release gate on the following month");
+        dev.Projects.Remove(project);
+    }
+
+    private static void CashAndMarketCases(GameManager gm, ModBridge bridge, Node winter)
+    {
+        var dev = Services.GameDevManager;
+        var comp = gm.GetNode<CompetitorAI>("CompetitorAI");
+        var rival = comp.OperatingStudios.First();
+        var supply = State(winter)["market"].AsGodotDictionary();
+        double maxExits = 0;
+        for (int month = 8; month <= 48; month++)
+        {
+            gm.GameMonth = month;
+            rival.Releases.Add(new AIStudio.AIGameRelease { Name = "Low-return release " + month, Score = 63, Sales = month < 23 ? 42_000 : 500,
+                ReleaseMonth = month, Genre = GameGenre.PZL, Theme = GameTheme.Horror });
+            Phase("CompetitorTick", month);
+            var cohort = supply["PC/standard"].AsGodotDictionary();
+            if (month >= 23) maxExits = Math.Max(maxExits, cohort["exits"].AsDouble() - cohort["entries"].AsDouble());
+        }
+        Check(maxExits > 1 && State(winter)["market_month"].AsInt32() == 48, "weak observed release returns cause net producer exits during a 41-month market run");
+        var cohortAfter = supply["PC/standard"].AsGodotDictionary()["producers"].AsDouble();
+        Phase("CompetitorTick", 48);
+        Check(supply["PC/standard"].AsGodotDictionary()["producers"].AsDouble() == cohortAfter, "market month close is idempotent");
+
+        var boutique = Candidate("Boutique handcraft", .3f, 12_000);
+        var expensive = Candidate("Expensive handcraft", .6f, 900_000);
+        var generated = Candidate("Generated visuals", .3f, 8_000);
+        foreach (var p in new[] { boutique, expensive, generated })
+        {
+            dev.Projects.Add(p);
+            var row = winter.Call("tracked", p.PlatformCatalogId).AsGodotDictionary();
+            row["incident"] = "cleared";
+            if (p == generated) { row["use"] = "core_art"; row["disclosure"] = "disclosed"; row["filing"] = "filed"; }
+            Check(dev.TryLaunchProject(p) == null, p.Name + " launched through the normal release entrance");
+        }
+        var handmadeLaunch = ModBridge.MarketProject(boutique);
+        var generatedLaunch = ModBridge.MarketProject(generated);
+        Check(GameplayInterceptors.Number("game.review", handmadeLaunch, () => 83, 0, 100) >
+            GameplayInterceptors.Number("game.review", generatedLaunch, () => 83, 0, 100),
+            "the same underlying review favors handmade work after controlling for the base game’s review randomness");
+        foreach (var input in new[] { handmadeLaunch, generatedLaunch }) { input["age"] = 0; input["month"] = gm.GameMonth; }
+        var manualDemand = GameplayInterceptors.Number("game.monthly_demand", handmadeLaunch, () => 1, 0, 10);
+        var generatedDemand = GameplayInterceptors.Number("game.monthly_demand", generatedLaunch, () => 1, 0, 10);
+        Check(manualDemand > generatedDemand && manualDemand - generatedDemand < .10,
+            "matched handmade work converts better, but crowded distribution compresses its absolute advantage");
+        gm.ResMgr.Money = 0;
+        double cashOffer = bridge.studio_quote_sales_advance(boutique.PlatformCatalogId);
+        double deferred = bridge.studio_sales_pending(boutique.PlatformCatalogId);
+        Check(deferred > 0 && gm.ResMgr.Money == 0, "launch orders leave a zero-cash studio unable to pay until a payment clears");
+        Check(cashOffer == Math.Floor(deferred * .90) && !bridge.studio_advance_sales(boutique.PlatformCatalogId, cashOffer + 1) &&
+            bridge.studio_advance_sales(boutique.PlatformCatalogId, cashOffer) && gm.ResMgr.Money == cashOffer &&
+            !bridge.studio_advance_sales(boutique.PlatformCatalogId, cashOffer), "cash-starved studio can advance once at a real discount; stale quotes cannot debit twice");
+        for (int month = 49; month <= 60; month++)
+        {
+            gm.GameMonth = month;
+            Call(gm, "PayDeferredGameSales");
+            dev.ProcessMonthlySales();
+            Phase("CompetitorTick", month);
+        }
+        foreach (var p in new[] { boutique, expensive, generated })
+            GD.Print($"WINTER route {p.Name}: {p.Sales} retained orders, review {p.ReleaseReviewScore}, ¥{p.Revenue:N0} collected, ¥{p.DevelopmentCost:N0} production");
+        Check(boutique.Revenue > boutique.DevelopmentCost && generated.Revenue > generated.DevelopmentCost && expensive.Revenue < expensive.DevelopmentCost,
+            "year of booked sales supports lean handcraft and generated production, while a handcrafted overrun misses breakeven");
+        Check(!bridge.studio_set_launch_price(boutique.PlatformCatalogId, 50, 60), "pricing cannot rewrite already booked sales");
+        var desk = new VBoxContainer(); gm.AddChild(desk);
+        foreach (int lang in new[] { 0, 1 })
+        {
+            Loc.CurrentLang = lang;
+            gm.RenderExtensionPanels("sales", desk, boutique);
+            winter.Call("open_desk");
+        }
+        Check(desk.GetChildCount() == 2, "both localized sales reports and market desk render after a year of receipts");
+        desk.QueueFree();
+        gm.ResMgr.Money += 1_000_000;
+        Call(gm, "OnMonthEnd");
+        Check(gm.GameMonth == 61 && State(winter)["market_month"].AsInt32() == 61 && State(winter)["last_month"].AsInt32() == 61,
+            "ordinary month close advances project and market stages together");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(OS.GetUserDataDir().Contains("release-winter-test-"), "isolated profile");
+            GlobalSettings.EnsureLoaded(); GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            Loc.Init();
+            DlcManager.ScanAll();
+            string[] ids = { "release_winter", "company_governance", "console_foundry", "franchise_legacy", "serene_music", "supporter_wardrobe", "supporter_launch_night" };
+            Check(ids.All(id => DlcManager.Loaded.Any(d => d.Id == id && d.Rejection == null && d.MinGameVersion == "0.2.1")), "all seven manifests and required interfaces are accepted");
+            Check(DlcManager.Compatibility("0.2.1", 1, "0.2.0") == "dlc.version_required", "older version rejected");
+            Check(DlcManager.Compatibility("0.2.1", 2, "0.2.1") == "dlc.api_unsupported", "unknown API rejected");
+            Check(DlcManager.Compatibility("0.2.1", 1, "0.2.1.0") == null, "equivalent Windows version accepted");
+            ProjectSettings.SetSetting("application/config/version", "0.2.0");
+            DlcManager.ScanAll();
+            Check(DlcManager.Loaded.Where(d => ids.Contains(d.Id)).All(d => d.LoadedScript == null && d.Rejection == "dlc.version_required"), "package scan rejects before loading any DLC script");
+            DlcManager.EnableDlc("release_winter");
+            Check(!DlcManager.IsDlcEnabled("release_winter"), "incompatible package stays unavailable");
+            ProjectSettings.SetSetting("application/config/version", "0.2.1");
+            DlcManager.ScanAll();
+            foreach (string id in ids) DlcManager.EnableDlc(id);
+            var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            gm.Founder.HasCreated = true;
+            await Frames(2); GetTree().Root.AddChild(gm); gm.Paused = true; await Frames(5);
+            var bridge = gm.GetNode<ModBridge>("ModBridge");
+            Check(DlcManager.IsDlcRunning("release_winter"), "official DLC mounted through normal startup");
+            Check(DlcManager.IsDlcRunning("serene_music") && DlcManager.IsDlcRunning("company_governance") &&
+                gm.FranchiseAvailable && gm.FoundryAvailable, "existing script DLCs still mount");
+            Check(SupporterCosmetics.OutfitAt(0)?.Id == "P01", "data-only cosmetics load through versioned catalog");
+            Check(GameplayInterceptors.Listening("game.production_speed") && GameplayInterceptors.Listening("rival.release_demand"), "production and competition hooks registered");
+            var winter = gm.GetNode<Node>("DLC_release_winter");
+            foreach (int lang in new[] { 0, 1 })
+            {
+                Loc.SetLang(lang);
+                gm.CloseAll();
+                Call(gm, "ShowMorePanel");
+                var panel = gm.UiLayer.GetChildren().OfType<DragPanel>().Last(p => !p.IsQueuedForDeletion());
+                string title = lang == 0 ? "发行寒冬" : "Release Winter";
+                var winterItem = panel.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == title);
+                var peer = winterItem.GetParent().GetChildren().OfType<Button>().First();
+                foreach (string state in new[] { "normal", "pressed", "hover" })
+                    Check(((StyleBoxFlat)winterItem.GetThemeStylebox(state)).BgColor == ((StyleBoxFlat)peer.GetThemeStylebox(state)).BgColor, "More menu surface: " + state);
+                Check(winterItem.GetMinimumSize().Y == peer.GetMinimumSize().Y && winterItem.GetThemeColor("font_color") == peer.GetThemeColor("font_color"), "More menu row size and text match");
+                winterItem.EmitSignal(Button.SignalName.Pressed);
+                Check(gm.UiLayer.GetChildren().OfType<DragPanel>().Any(p => p != panel && !p.IsQueuedForDeletion() && p.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == title)), "More entry opens the localized market desk");
+                gm.CloseAll();
+                Call(gm, "ShowSettingsPanel");
+                var settings = gm.UiLayer.GetChildren().OfType<Panel>().Last(p => !p.IsQueuedForDeletion() && p.FindChildren("*", "CheckButton", true, false).Count > 0);
+                var music = settings.FindChildren("*", "CheckButton", true, false).OfType<CheckButton>().Single(b => b.Text == (lang == 0 ? "使用安详配乐" : "Use Serene Music"));
+                bool initial = music.ButtonPressed;
+                foreach (bool enabled in new[] { !initial, initial })
+                {
+                    music.ButtonPressed = enabled;
+                    foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color" })
+                        Check(music.GetThemeColor(state) == WorkspaceUi.Ink, "Music toggle legibility: " + state);
+                    Check(bridge.get_setting("serene_music", "use_serene", "") == (enabled ? "true" : "false"), "Music preference toggles and persists");
+                }
+                Call(gm, "CloseSaveLoad");
+            }
+            gm.CloseAll();
+            var dev = Services.GameDevManager;
+            var project = new GameProject { Name = "Winter test", Phase = DevPhase.ReadyToRelease, DevProgress = 1, SuggestedPrice = 50,
+                Playtest = new PlaytestDecision(PlaytestChoice.Keep, PlaytestFocus.Gameplay, 0, 0) };
+            dev.Projects.Add(project);
+            var args = ModBridge.MarketProject(project);
+            Dict tracked = winter.Call("tracked", project.PlatformCatalogId).AsGodotDictionary();
+            double hand = GameplayInterceptors.Number("game.review", args, () => 83, 0, 100);
+            tracked["use"] = "core_art";
+            double ai = GameplayInterceptors.Number("game.review", args, () => 83, 0, 100);
+            Check(hand > ai && GameplayInterceptors.Number("game.production_speed", args, () => 1, 0, 10) > 1.4, "handcraft review premium with faster generated visuals");
+            tracked["resubmit"] = true;
+            Check(dev.ReleaseBlockReason(project) == "release.extension_hold", "confirmed unfiled art reaches regular release gate");
+            tracked["filing"] = "filed"; tracked["file_month"] = -1;
+            Check(dev.ReleaseBlockReason(project) == null, "filing clears the gate after verification");
+            tracked["use"] = "hand"; tracked["incident"] = "false";
+            Check(winter.Call("resolve", project.PlatformCatalogId, "proof").AsBool() && tracked["incident"].AsString() == "cleared", "one-click proof resolves a false accusation");
+            Check(bridge.studio_claim_profile_event("release_winter.handmade_rumor") && !bridge.studio_claim_profile_event("release_winter.handmade_rumor"), "false-accusation popup can only be claimed once");
+            var marketEarly = winter.Call("market", args, 0).AsGodotDictionary();
+            var marketLate = winter.Call("market", args, 45).AsGodotDictionary();
+            Check(marketEarly["reach"].AsDouble() > marketLate["reach"].AsDouble(), "late market crowds out more launch exposure");
+            foreach (int lang in new[] { 0, 1 })
+            {
+                Loc.CurrentLang = lang;
+                var root = new VBoxContainer(); gm.AddChild(root);
+                gm.RenderExtensionPanels("project", root, project);
+                Check(root.GetChildCount() == 1 && root.FindChildren("*", "OptionButton", true, false).Count == 4, "project controls render in locale " + lang);
+                root.QueueFree();
+            }
+            project.GameplayScore = project.GraphicsScore = project.StabilityScore = project.AudioScore = 88;
+            project.DevelopmentCost = 20000;
+            tracked["resubmit"] = false;
+            var netBefore = gm.ResMgr.Money;
+            Check(dev.TryLaunchProject(project) == null && project.IsReleased, "release follows the regular base-game entry point");
+            var expected = bridge.studio_sales_pending(project.PlatformCatalogId);
+            Check(expected > 0 && project.Market.Receipts[0].Refunds > 0 && project.Revenue == 0 && tracked["first_month"].AsInt32() == gm.GameMonth,
+                "first sale books refunds, reports exposure and creates a delayed payout");
+            netBefore = gm.ResMgr.Money;
+            gm.DeferGamePayout(project, gm.GameMonth + 1, 5000);
+            Check(gm.ResMgr.Money == netBefore && bridge.studio_sales_pending(project.PlatformCatalogId) == expected + 5000, "sales receivable cannot fund current payroll");
+            const string slot = "user://winter-test.json";
+            Check((bool)Call(gm, "SaveGame", slot) && (bool)Call(gm, "LoadGame", slot), "game and expansion save round trip");
+            Check(bridge.studio_sales_pending(project.PlatformCatalogId) == expected + 5000 && !bridge.studio_claim_profile_event("release_winter.handmade_rumor"), "payout and profile latch survive loading");
+            Check(!winter.Get("blocked").AsBool() && winter.Call("row", project.PlatformCatalogId).AsGodotDictionary()["incident"].AsString() == "cleared", "expansion state restores with Godot JSON number types");
+            gm.GameMonth++;
+            Call(gm, "PayDeferredGameSales"); Call(gm, "PayDeferredGameSales");
+            Check(Math.Abs(gm.ResMgr.Money - netBefore - expected - 5000) < .1 && bridge.studio_sales_pending("") == 0, "delayed payout is received exactly once");
+            var testProject = Candidate("Pipeline and preview", .3f, 30_000);
+            dev.Projects.Add(testProject);
+            MarketAndProduction(gm, bridge, winter, testProject);
+            CashAndMarketCases(gm, bridge, winter);
+            foreach (var audio in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) { audio.Stop(); audio.Stream = null; }
+            gm.QueueFree(); await Frames(15);
+            GD.Print("WINTER PASS"); GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("WINTER FAIL " + ex); GetTree().Quit(1); }
+    }
+}

@@ -38,14 +38,16 @@ public partial class GameDevPopup
         _statusTimer.Timeout += () =>
         {
             if (!_gm.IsTopManagementPanel(_panel) || _panel.IsQueuedForDeletion() || (_lastStatusMonth == _gm.GameMonth && _visiblePlans.SequenceEqual(VisiblePlans()))) return;
-            if (_content.FindChildren("StagePlanner", "OptionButton", true, false).OfType<OptionButton>().Any(p => p.GetPopup().Visible)) return;
+            if (_content.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().Any(p => p.GetPopup().Visible)) return;
             if (WorkspaceUi.HasPendingButtonPress(_content)) return;
             int scrollPosition = _scroll.ScrollVertical;
-            RenderStep3_Status(showGuide: false);
+            RenderStep3_Status();
             _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
         };
     }
 
+    private GameProject _explicitSequelSource;
+    private readonly ReleaseCatalogue _sequelCatalogue = new();
     private GameGenre? _selectedGenre;
     private GameTheme? _selectedTheme;
     private Platform _selectedPlatform = Platform.PC;
@@ -58,13 +60,12 @@ public partial class GameDevPopup
     private HBoxContainer _planFooter;
     private string _defaultName;
     private string _defaultNameTheme;
-    private readonly ProjectResourceAllocation _allocation = new();
+    private readonly ProjectAllocation _allocation = ProjectAllocation.Resources();
+    private readonly ProjectAllocation _design = ProjectAllocation.Design();
     private string _selectedIPName = "";             // IP系列名
     private PriceModel _selectedPrice = PriceModel.BuyToPlay;
     private float _selectedAdIntensity;              // 广告强度 0~1
     private float _selectedCustomPrice = -1f;         // 自定义售价，-1=使用推荐
-    private float[] _selectedDesign = new float[] { 20f, 20f, 20f, 20f, 20f };
-    private static readonly string[] DesignKeys = { "difficulty", "freedom", "narrative", "strategy", "social" };
     private GameProject _currentProj;                  // 外部传入：直接查看指定项目状态时设置
     private bool _readOnly;                            // 详情保留参数一览，试玩与发行操作两种入口共享
 
@@ -101,7 +102,7 @@ public partial class GameDevPopup
         _scroll.AddChild(_content);
     }
 
-    private void ClearContent(bool keepGuide = false)
+    private void ClearContent()
     {
         if (_planFooter != null)
         {
@@ -112,7 +113,6 @@ public partial class GameDevPopup
         }
         foreach (var child in _content.GetChildren())
         {
-            if (keepGuide && child.Name == "WindowGuide") continue;
             _content.RemoveChild(child);
             child.QueueFree();
         }
@@ -138,14 +138,60 @@ public partial class GameDevPopup
         return b;
     }
 
+    internal void ShowSequelPlanning(GameProject source)
+    {
+        Show();
+        if (source == null) RenderSequelSources();
+        else SelectSequelSource(source);
+    }
+
+    private void RenderSequelSources()
+    {
+        ClearContent();
+        _panel.Name = "SequelSources";
+        WorkspaceUi.Heading(_content, Loc.Tr("development.project.new_sequel"), Loc.Tr("development.project.sequel_intro"));
+        var sources = _devMgr.SequelSources().Reverse().ToArray();
+        if (sources.Length == 0) _content.AddChild(WorkspaceUi.Text(Loc.Tr("development.project.sequel_empty")));
+        _sequelCatalogue.AddTo(_content, sources, source =>
+        {
+            var card = WorkspaceUi.Card(_content);
+            card.AddChild(ReleaseCatalogue.Title(source, 17));
+            card.AddChild(WorkspaceUi.Text(ReleaseCatalogue.ReleaseInfo(source), 13, WorkspaceUi.Muted));
+            var use = WorkspaceUi.ActionButton(Loc.Tr("devmenu.pred_use"), () => SelectSequelSource(source), primary: true);
+            use.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+            card.AddChild(use);
+        }, RenderSequelSources);
+    }
+
+    private void SelectSequelSource(GameProject source)
+    {
+        if (!_devMgr.SequelSources().Contains(source)) { RenderSequelSources(); return; }
+        _explicitSequelSource = source;
+        _selectedGenre = source.Genre;
+        _selectedTheme = source.Theme;
+        _selectedPlatform = _devMgr.PlatformAvailable(source.Platform) ? source.Platform : Platform.PC;
+        _selectedScale = Mathf.Clamp(source.Scale, .1f, 1f);
+        _selectedPrice = source.PriceModel;
+        _selectedIPName = string.IsNullOrWhiteSpace(source.IPName) ? source.Name : source.IPName;
+        _defaultName = null;
+        _projectName = null;
+        _selectedMonths = GameDevManager.QuotePostReleaseMonths(PostReleaseType.Sequel, source, GameDevManager.PostReleaseStrategy.Balanced);
+        _panel.Name = "SequelPlanning";
+        RenderStep0_SelectProject();
+    }
+
     // ===== Step 0: 选择项目 =====
     public void RenderStep0_SelectProject()
     {
         _currentProj = null;
         _readOnly = false;
         ClearContent();
+        _gm.RegisterLesson(_content, "genre_theme", "manual.first_game");
         var intro = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
-        WorkspaceUi.Heading(intro, Loc.Tr("workui.project.kickoff"), Loc.Tr("workui.project.kickoff_hint"));
+        WorkspaceUi.Heading(intro, Loc.Tr(_explicitSequelSource == null ? "workui.project.kickoff" : "development.project.new_sequel"),
+            _explicitSequelSource == null ? Loc.Tr("workui.project.kickoff_hint") : Loc.TrF("development.project.source", GameTitles.DisplayName(_explicitSequelSource)));
+        if (_explicitSequelSource != null)
+            intro.AddChild(WorkspaceUi.ActionButton(Loc.Tr("development.project.change_source"), RenderSequelSources));
         var genreCard = WorkspaceUi.Card(_content);
         genreCard.AddChild(WorkspaceUi.Text(Loc.Tr("dev.select_genre"), 16));
         var genres = WorkspaceUi.Actions();
@@ -231,14 +277,15 @@ public partial class GameDevPopup
         string themeName = _selectedTheme.Value.Name();
         if (_defaultNameTheme != themeName || _defaultName == null || _devMgr.Projects.Any(p => p.Name == _defaultName))
         {
-            var usedNames = _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal);
-            _defaultName = GameTitles.Unique(_selectedTheme.Value, usedNames);
+            var usedNames = _devMgr.Projects.Concat(_devMgr.CompletedProjects).Select(project => project.Name).ToHashSet(StringComparer.Ordinal);
+            string sequelName = _explicitSequelSource == null ? null : GameTitles.EditionName(GameTitles.DisplayName(_explicitSequelSource), "2");
+            _defaultName = sequelName != null && !usedNames.Contains(sequelName) ? sequelName : GameTitles.Unique(_selectedTheme.Value, usedNames);
             _defaultNameTheme = themeName;
         }
         var nameRow = new HBoxContainer();
         nameRow.AddChild(MakeLabel(PlaytestText.Get("plan.name"), 14, Theme.TextPrimary));
         var nameInput = new LineEdit { Name = "ProjectName", Text = _projectName ?? _defaultName, PlaceholderText = _defaultName,
-            MaxLength = 60, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            MaxLength = GameTitles.MaxProjectNameLength, TooltipText = Loc.TrF("development.post.name_limit", GameTitles.MaxProjectNameLength), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         nameInput.TextChanged += value => _projectName = value;
         nameRow.AddChild(nameInput);
         void StyleInput(LineEdit input)
@@ -312,7 +359,7 @@ public partial class GameDevPopup
         // 预计月份
         var monthsRow = new HBoxContainer();
         monthsRow.AddChild(MakeLabel(Loc.Tr("dev.est_months") + ":", 14, Theme.TextPrimary));
-        var monthsSpin = new SpinBox { MinValue = 1, MaxValue = 60, Value = _selectedMonths };
+        var monthsSpin = new SpinBox { MinValue = 1, MaxValue = Mathf.Max(60, _selectedMonths), Value = _selectedMonths };
         GameManager.StyleBusinessNumber(monthsSpin);
         monthsSpin.ValueChanged += (v) => _selectedMonths = (float)v;
         monthsRow.AddChild(monthsSpin);
@@ -357,12 +404,16 @@ public partial class GameDevPopup
         // ── IP名称（留空=新IP） ──
         var ipRow = new HBoxContainer();
         ipRow.AddChild(MakeLabel(Loc.Tr("devpop.ip_series"), 14, Theme.TextPrimary));
-        var ipInput = new LineEdit { Text = _selectedIPName, PlaceholderText = Loc.Tr("dev.ip_placeholder"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        ipInput.TextChanged += (s) => _selectedIPName = s.Trim();
+        var ipInput = new LineEdit { Text = _selectedIPName, PlaceholderText = Loc.Tr("dev.ip_placeholder"),
+            Editable = _explicitSequelSource == null, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         StyleInput(ipInput);
         ipRow.AddChild(ipInput);
         production.AddChild(ipRow);
-        production.AddChild(WorkspaceUi.Text(Loc.Tr("devpop.ip_hint"), 13, WorkspaceUi.Muted));
+        production.AddChild(WorkspaceUi.Text(Loc.Tr(_explicitSequelSource == null ? "devpop.ip_hint" : "development.project.sequel_ip"), 13, WorkspaceUi.Muted));
+        var sequelTerms = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
+        production.AddChild(sequelTerms);
+        GameProject ReadSequelSource() => _explicitSequelSource ?? (string.IsNullOrEmpty(_selectedIPName) ? null :
+            _devMgr.SequelSources().Where(p => p.IPName == _selectedIPName).MaxBy(p => p.FinalScore));
 
         // ── 付费模式 ──
         var priceRow = new HBoxContainer();
@@ -377,9 +428,12 @@ public partial class GameDevPopup
 
         var custRow = new HBoxContainer();
         custRow.AddChild(MakeLabel(Loc.Tr("dev.custom_price"), 14));
-        float Recommended() => MathF.Round(Mathf.Lerp(5, 60, _selectedScale), MidpointRounding.AwayFromZero);
-        var priceSpin = new SpinBox { MinValue = 5, MaxValue = 100, Value = _selectedCustomPrice < 0 ? Recommended() : _selectedCustomPrice, Step = 1 };
+        float Recommended() => MathF.Round(ProductPricing.GameRecommendation(_selectedScale), MidpointRounding.AwayFromZero);
+        var priceSpin = new SpinBox { Name = "GamePrice", MinValue = ProductPricing.Min, MaxValue = ProductPricing.Max, Value = _selectedCustomPrice < 0 ? Recommended() : _selectedCustomPrice, Step = 1 };
         GameManager.StyleBusinessNumber(priceSpin);
+        priceSpin.CustomMinimumSize = new(S(110), priceSpin.CustomMinimumSize.Y);
+        priceSpin.TooltipText = Loc.Tr("review.pricing_hint");
+        priceSpin.GetLineEdit().TooltipText = priceSpin.TooltipText;
         priceSpin.ValueChanged += v => _selectedCustomPrice = (float)v;
         custRow.AddChild(priceSpin);
         var priceNote = MakeLabel(PlaytestText.Get("price", Recommended()), 12, Theme.TextSecondary);
@@ -404,88 +458,13 @@ public partial class GameDevPopup
             bool paid = _selectedPrice == PriceModel.BuyToPlay;
             custRow.Visible = paid;
             adRow.Visible = !paid;
-            priceHint.Text = Loc.Tr(paid ? "dev.buy_hint" : "dev.ad_hint");
+            priceHint.Text = paid ? ProductPricing.RangeHint : Loc.Tr("dev.ad_hint");
         }
         priceOpt.ItemSelected += i => { _selectedPrice = i == 0 ? PriceModel.BuyToPlay : PriceModel.Free; ShowPriceFields(); };
         ShowPriceFields();
 
         var allocationSection = WorkspaceUi.Stack(5);
         production.AddChild(allocationSection);
-
-        // ── 设计方向：5项分配，总和100% ──
-        business.AddChild(MakeLabel("", 4, Colors.Transparent));
-        business.AddChild(MakeLabel(Loc.Tr("devmenu.design_direction"), 14, Theme.TextPrimary));
-        HSlider[] designSliders = new HSlider[5];
-        Label[] designValLabels = new Label[5];
-        for (int i = 0; i < 5; i++)
-        {
-            int idx = i;
-            var row = new HBoxContainer();
-            var nameL = MakeLabel(Loc.Tr($"design.{DesignKeys[i]}.name"), 12, Theme.TextPrimary);
-            nameL.CustomMinimumSize = new(S(80), 0);
-            row.AddChild(nameL);
-            var slider = new HSlider { MinValue = 0, MaxValue = 100, Value = _selectedDesign[i], Step = 1, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(S(80), S(16)) };
-            designSliders[i] = slider;
-            var valL = MakeLabel($"{_selectedDesign[i]:F0}%", 11, new Color(0.3f, 0.5f, 0.3f));
-            valL.CustomMinimumSize = new(S(35), 0);
-            designValLabels[i] = valL;
-            slider.ValueChanged += (v) =>
-            {
-                float newVal = Mathf.Round((float)v);
-                float old = _selectedDesign[idx];
-                float delta = newVal - old;
-                if (Mathf.Abs(delta) < 0.5f) return;
-                _selectedDesign[idx] = Mathf.Clamp(newVal, 0, 100);
-                if (delta > 0)
-                {
-                    float remaining = delta;
-                    for (int iter = 0; iter < 10 && remaining > 0.5f; iter++)
-                    {
-                        float each = remaining / 4f;
-                        float reduced = 0;
-                        for (int j = 0; j < 5; j++)
-                        {
-                            if (j == idx) continue;
-                            float dec = Mathf.Min(each, _selectedDesign[j]);
-                            _selectedDesign[j] -= dec;
-                            reduced += dec;
-                        }
-                        remaining -= reduced;
-                        if (remaining < 0.5f) break;
-                    }
-                }
-                else
-                {
-                    float remaining = -delta;
-                    for (int iter = 0; iter < 10 && remaining > 0.5f; iter++)
-                    {
-                        float each = remaining / 4f;
-                        float added = 0;
-                        for (int j = 0; j < 5; j++)
-                        {
-                            if (j == idx) continue;
-                            float inc = Mathf.Min(each, 100f - _selectedDesign[j]);
-                            _selectedDesign[j] += inc;
-                            added += inc;
-                        }
-                        remaining -= added;
-                        if (remaining < 0.5f) break;
-                    }
-                }
-                float sum = 0;
-                for (int j = 0; j < 5; j++) { _selectedDesign[j] = Mathf.Round(_selectedDesign[j]); sum += _selectedDesign[j]; }
-                int corr = 100 - (int)sum;
-                if (corr != 0) { _selectedDesign[idx] = Mathf.Clamp(_selectedDesign[idx] + corr, 0, 100); }
-                for (int j = 0; j < 5; j++)
-                {
-                    designValLabels[j].Text = $"{_selectedDesign[j]:F0}%";
-                    if (j != idx) designSliders[j].SetValueNoSignal(_selectedDesign[j]);
-                }
-            };
-            row.AddChild(slider);
-            row.AddChild(valL);
-            business.AddChild(row);
-        }
 
         var btnRow = new HBoxContainer();
         _planFooter = btnRow;
@@ -504,18 +483,30 @@ public partial class GameDevPopup
         bool submitting = false;
         void UpdateCost()
         {
+            var source = ReadSequelSource();
+            long sequelFee = source == null ? 0 : GameDevManager.GetPostReleaseCost(PostReleaseType.Sequel, source);
+            float minMonths = source == null ? 1 : GameDevManager.QuotePostReleaseMonths(PostReleaseType.Sequel, source, GameDevManager.PostReleaseStrategy.Balanced);
+            monthsSpin.MaxValue = Mathf.Max(60, minMonths);
+            monthsSpin.MinValue = minMonths;
+            _selectedMonths = (float)monthsSpin.Value;
+            sequelTerms.Visible = source != null;
+            if (source != null)
+                sequelTerms.Text = Loc.TrF("development.project.sequel_terms", GameTitles.DisplayName(source), sequelFee, minMonths, GameDevManager.SequelMinimumMonths);
             bool valid = ReadBudget(out long budget);
-            bool affordable = valid && (budget == 0 || budget <= _res.Money);
+            long upfront = budget + sequelFee;
+            bool affordable = valid && _devMgr.CanFundProject(sequelFee, budget);
             if (valid) _selectedBudget = budget;
-            createBtn.Disabled = submitting || !affordable || !_allocation.IsComplete;
+            createBtn.Disabled = submitting || !affordable || !_allocation.IsComplete || !_design.IsComplete;
             budgetNote.Text = !valid ? PlaytestText.Get("plan.invalid") : !affordable
-                ? PlaytestText.Get("plan.broke", budget, budget - _res.Money)
-                : !_allocation.IsComplete ? _allocation.StatusText
-                : budget == 0 ? PlaytestText.Get("plan.free", _res.Money)
-                : PlaytestText.Get("plan.spend", budget, _res.Money - budget);
-            budgetNote.AddThemeColorOverride("font_color", affordable && _allocation.IsComplete ? Theme.TextPrimary : Theme.Danger);
+                ? PlaytestText.Get("plan.broke", upfront, upfront - _res.Money)
+                : !_allocation.IsComplete ? _allocation.StatusText : !_design.IsComplete ? _design.StatusText
+                : upfront == 0 ? PlaytestText.Get("plan.free", _res.Money)
+                : PlaytestText.Get("plan.spend", upfront, _res.Money - upfront);
+            budgetNote.AddThemeColorOverride("font_color", affordable && _allocation.IsComplete && _design.IsComplete ? Theme.TextPrimary : Theme.Danger);
         }
         _allocation.AddControls(allocationSection, UpdateCost);
+        _design.AddControls(business, UpdateCost);
+        ipInput.TextChanged += value => { _selectedIPName = value.Trim(); UpdateCost(); };
         budgetInput.TextChanged += _ => UpdateCost();
         UpdateCost();
         createBtn.Pressed += () =>
@@ -523,31 +514,22 @@ public partial class GameDevPopup
             UpdateCost();
             if (createBtn.Disabled) return;
             submitting = createBtn.Disabled = true;
-            float months = _selectedMonths;
-            // 查询同IP前作数据
-            float predScore = 0;
-            int predSales = 0;
-            string ipName = _selectedIPName;
-            if (!string.IsNullOrWhiteSpace(ipName))
-            {
-                var pred = _devMgr.CompletedProjects.Where(p => p.IPName == ipName)
-                    .OrderByDescending(p => p.FinalScore).FirstOrDefault();
-                if (pred != null) { predScore = pred.FinalScore; predSales = pred.Sales; }
-            }
             var proj = _devMgr.CreateProject(
                 true, string.IsNullOrWhiteSpace(nameInput.Text) ? _defaultName : nameInput.Text.Trim(),
                 _selectedGenre!.Value, _selectedTheme!.Value, _selectedPlatform,
-                months, _selectedMkt, _selectedBudget,
+                _selectedMonths, _selectedMkt, _selectedBudget,
                 _selectedScale, _selectedPrice, _selectedAdIntensity,
-                ipName: ipName, predScore: predScore, predSales: predSales,
-                budgetGraphics: _allocation.Graphics, budgetAudio: _allocation.Audio, budgetGameplay: _allocation.Gameplay,
-                customPrice: _selectedPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _selectedDesign.Select(v => v / 100f).ToArray(), onlineServices: _onlineServices);
+                ipName: _selectedIPName,
+                budgetGraphics: _allocation[0], budgetAudio: _allocation[1], budgetGameplay: _allocation[2],
+                customPrice: _selectedPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1,
+                designProfile: _design.Shares(), onlineServices: _onlineServices, sequelSource: ReadSequelSource());
             if (proj != null)
             {
                 if (_canReuse && _reuseCheck != null && _reuseCheck.ButtonPressed)
                 {
                     _debtMgr.ApplyCodeReuse(proj);
                 }
+                proj.ReleaseEvidence.RandomTitle = _explicitSequelSource == null && (string.IsNullOrWhiteSpace(nameInput.Text) || _projectName == null);
                 _onlineServices = false;
                 _selectedBudget = 0;
                 _currentProj = proj;
@@ -577,6 +559,7 @@ public partial class GameDevPopup
     {
         _statusTimer?.Stop();
         ClearContent();
+        _gm.RegisterLesson(_content, "project_team", "manual.teams");
         var project = _currentProj ?? _devMgr.Projects.FirstOrDefault(proj => proj.Phase == DevPhase.Planning);
         var overview = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
         WorkspaceUi.Heading(overview, Loc.Tr("dev.assign_team"), project?.Name);
@@ -592,6 +575,8 @@ public partial class GameDevPopup
                 string skills = string.Join("   ·   ", employee.Skills.Select(skill => $"{skill.Key.Name()} Lv.{skill.Value.Level}"));
                 entry.AddChild(WorkspaceUi.Text($"{employee.Name}   {skills}", 13, WorkspaceUi.Muted));
             }
+            if (team.Planner is { } planner)
+                entry.AddChild(WorkspaceUi.Text(Loc.TrF("stage_plan.team_named", Loc.DisplayName(planner.Name), planner.PlanningLevel), 13, WorkspaceUi.Accent));
             var assign = WorkspaceUi.ActionButton(Loc.Tr("dev.assign_dev"), () =>
             {
                 if (project != null && AssignCrew(project, team)) RenderStep3_Status();
@@ -600,6 +585,7 @@ public partial class GameDevPopup
             assign.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
             entry.AddChild(assign);
         }
+        if (project?.Phase == DevPhase.Planning) _gm.RenderExtensionPanels("project", _content, project);
         if (project != null && (project.Phase == DevPhase.Planning || GameDevManager.CanChangeCrew(project)))
             AddCrewControls(project);
         var back = WorkspaceUi.ActionButton(Loc.Tr("dev.back"), () => {
@@ -649,33 +635,53 @@ public partial class GameDevPopup
     }
 
     // ===== Step 3: 项目状态 =====
-    private void RenderStep3_Status(bool showGuide = true)
+    private void RenderStep3_Status()
     {
         WatchProjectStatus();
-        ClearContent(keepGuide: true);
+        ClearContent();
         WorkspaceUi.Heading(_content, Loc.Tr("workui.project.production"));
 
         var activeProjects = _currentProj != null ? new List<GameProject> { _currentProj } : _devMgr.Projects.FindAll(p => !p.IsReleased);
-        if (showGuide && activeProjects.Count > 0 && _content.GetNodeOrNull<Control>("WindowGuide") == null)
+        if (activeProjects.Count > 0)
         {
             bool preparingRelease = activeProjects.Any(p => GameDevManager.NeedsPlaytestReview(p) || GameDevManager.IsReleaseCandidate(p));
-            _gm.AddWindowGuide(_content, preparingRelease ? "release" : "production");
+            if (activeProjects.Any(p => !GameDevManager.IsLightweightFollowup(p)))
+                _gm.AddWindowGuide(_content, preparingRelease ? "release" : "production");
         }
-        if (_readOnly)
+        foreach (var project in activeProjects)
         {
-            foreach (var proj in activeProjects) RenderReadOnlySpec(proj);
-        }
-        else
-        {
-            foreach (var proj in activeProjects) RenderActiveProjectPanel(proj);
+            if (GameDevManager.IsLightweightFollowup(project)) RenderFollowupStatus(project);
+            else if (_readOnly) RenderReadOnlySpec(project);
+            else RenderActiveProjectPanel(project);
         }
 
-        if (_devMgr.Projects.FindAll(p => !p.IsReleased).Count == 0)
+        if (activeProjects.Count == 0)
             _content.AddChild(MakeLabel(Loc.Tr("dev.no_active"), 14, Theme.TextSecondary));
 
         var closeBtn = MakeBtn(Loc.Tr("dev.close"), 100, 36);
         closeBtn.Pressed += () => Close();
         _content.AddChild(closeBtn);
+    }
+
+    private void RenderFollowupStatus(GameProject project)
+    {
+        string phase = project.IsReleased ? Loc.Tr("development.project.delivered") : project.Phase == DevPhase.Developing
+            ? Loc.TrF("dev.dev_progress", project.DevProgress * 100) : project.Phase.Name();
+        AddProjectOverview(project, phase, Loc.Tr("development.project.followup_flow"));
+        var outcome = WorkspaceUi.Card(_content);
+        if (_teamMgr.Teams.Any(t => t.CurrentProject == project))
+            _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("career.leads"), () => _gm.OpenGameLeads(project)));
+        WorkspaceUi.Heading(outcome, Loc.Tr("development.project.followup_effect"), GameManager.FollowupEffect(project.PostRelease));
+        if (GameDevManager.IsReleaseCandidate(project))
+        {
+            if (_devMgr.CanReleaseNow(project))
+                outcome.AddChild(WorkspaceUi.ActionButton(Loc.Tr("development.project.deliver"), () =>
+                {
+                    _devMgr.ReleaseGameDirect(project);
+                    RenderStep3_Status();
+                }, primary: true));
+            else outcome.AddChild(WorkspaceUi.Text(PlaytestText.Get(_devMgr.ReleaseBlockReason(project)), 13, WorkspaceUi.Warn));
+        }
     }
 
     /// ── 只读参数一览（进度查看入口）──
@@ -725,12 +731,12 @@ public partial class GameDevPopup
         // ══ 3. 六大模块进度 ══
         var modules = WorkspaceUi.Card(_content);
         modules.AddChild(WorkspaceUi.Text(Loc.Tr("dev.quad_content"), 16));
-        AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore, modules);
-        AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual, modules);
-        AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio, modules);
-        AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory, modules);
-        AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability, modules);
-        AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline, modules);
+        AddModuleBar("core_gameplay", proj.ModuleProgressCore, modules);
+        AddModuleBar("visual", proj.ModuleProgressVisual, modules);
+        AddModuleBar("audio_design", proj.ModuleProgressAudio, modules);
+        AddModuleBar("story_text", proj.ModuleProgressStory, modules);
+        AddModuleBar("program_stable", proj.ModuleProgressStability, modules);
+        AddModuleBar("online_service", proj.ModuleProgressOnline, modules);
         float est = GameDevManager.PreviewReviewScore(proj);
         string estGrade = est >= 85 ? "A" : est >= 70 ? "B" : est >= 50 ? "C" : "D";
         modules.AddChild(WorkspaceUi.Text(Loc.TrF("dev.est_score", est, estGrade), fs, new Color(0.35f, 0.50f, 0.65f)));
@@ -852,10 +858,13 @@ public partial class GameDevPopup
     private void AddProjectOverview(GameProject project, string phase, string details = null)
     {
         var overview = WorkspaceUi.Card(_content, WorkspaceUi.Soft, WorkspaceUi.Accent);
-        overview.AddChild(WorkspaceUi.Text(project.Name, 21));
-        overview.AddChild(WorkspaceUi.Text($"{project.Genre.Name()} × {project.Theme.Name()}   ·   {project.Platform.Name()}", 14, WorkspaceUi.Muted));
+        overview.AddChild(ReleaseCatalogue.Title(project, 21));
+        overview.AddChild(WorkspaceUi.Text(GameManager.ProjectContext(project), 14, WorkspaceUi.Muted));
         overview.AddChild(WorkspaceUi.Text(phase, 14, WorkspaceUi.Accent));
         if (details != null) overview.AddChild(WorkspaceUi.Text(details));
+        if (project.ConceptFunBonus > 0)
+            overview.AddChild(WorkspaceUi.Text(Loc.TrF("stage_plan.fun_overview", project.EffectiveGameplayScore,
+                project.ConceptFunBonus, project.ProductionFunEarned, GameProject.ProductionFunLimit), 14, WorkspaceUi.Accent));
         if (project.Phase == DevPhase.Developing) overview.AddChild(WorkspaceUi.Progress(project.DevProgress));
         if (GameDevManager.CanChangeCrew(project))
         {
@@ -909,12 +918,12 @@ public partial class GameDevPopup
                 var qContent = DashboardCard(Theme.InfoBg, new Color(0.3f, 0.5f, 0.8f, 0.3f));
                 var vQ1 = new VBoxContainer();
                 vQ1.AddChild(MakeLabel("\U0001F9E9 " + Loc.Tr("dev.quad_content"), 14, Theme.AccentDark));
-                AddModuleBar(Loc.Tr("dev.core_gameplay"), proj.ModuleProgressCore, vQ1);
-                AddModuleBar(Loc.Tr("dev.visual"), proj.ModuleProgressVisual, vQ1);
-                AddModuleBar(Loc.Tr("dev.audio_design"), proj.ModuleProgressAudio, vQ1);
-                AddModuleBar(Loc.Tr("dev.story_text"), proj.ModuleProgressStory, vQ1);
-                AddModuleBar(Loc.Tr("dev.program_stable"), proj.ModuleProgressStability, vQ1);
-                AddModuleBar(Loc.Tr("dev.online_service"), proj.ModuleProgressOnline, vQ1);
+                AddModuleBar("core_gameplay", proj.ModuleProgressCore, vQ1);
+                AddModuleBar("visual", proj.ModuleProgressVisual, vQ1);
+                AddModuleBar("audio_design", proj.ModuleProgressAudio, vQ1);
+                AddModuleBar("story_text", proj.ModuleProgressStory, vQ1);
+                AddModuleBar("program_stable", proj.ModuleProgressStability, vQ1);
+                AddModuleBar("online_service", proj.ModuleProgressOnline, vQ1);
                 float est = GameDevManager.PreviewReviewScore(proj);
                 string estGrade = est >= 85 ? "A" : est >= 70 ? "B" : est >= 50 ? "C" : "D";
                 vQ1.AddChild(MakeLabel(Loc.TrF("dev.est_score", est, estGrade), 10, new Color(0.4f, 0.55f, 0.7f)));
@@ -1058,7 +1067,10 @@ public partial class GameDevPopup
     private void RenderPlaytestAndRelease(GameProject proj)
     {
         if (proj.IsReleased) return;
+        _gm.RenderExtensionPanels("project", _content, proj);
         if (proj.StagePlan != null) RenderStagePlan(proj);
+        if (_teamMgr.Teams.Any(t => t.CurrentProject == proj))
+            _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("career.leads"), () => _gm.OpenGameLeads(proj)));
         void Note(string text)
         {
             var label = MakeLabel(text, 13, Theme.TextPrimary);
@@ -1104,7 +1116,7 @@ public partial class GameDevPopup
             Option(PlaytestChoice.Keep, PlaytestText.Get("keep"));
         }
         else if (proj.Playtest is { } decision) Note(PlaytestText.Result(decision));
-        else if (proj.Phase == DevPhase.Developing && proj.PostRelease == PostReleaseType.None) Note(PlaytestText.Get("locked"));
+        else if (proj.Phase == DevPhase.Developing && GameDevManager.UsesFullProduction(proj)) Note(PlaytestText.Get("locked"));
 
         if (GameDevManager.IsReleaseCandidate(proj))
         {
@@ -1155,7 +1167,7 @@ public partial class GameDevPopup
         _content.AddChild(release);
     }
 
-    private void AddModuleBar(string label, float progress, VBoxContainer parent = null)
+    private void AddModuleBar(string moduleKey, float progress, VBoxContainer parent)
     {
         float pct = Mathf.Clamp(progress * 100, 0, 100);
         var barColor = pct switch
@@ -1165,10 +1177,13 @@ public partial class GameDevPopup
             < 75 => new Color("bda350"),
             _ => new Color("419375")
         };
-        var row = new HBoxContainer();
+        var row = new HBoxContainer {
+            TooltipText = Loc.Tr("tut.module." + moduleKey),
+            MouseFilter = Control.MouseFilterEnum.Pass, MouseDefaultCursorShape = Control.CursorShape.Help
+        };
         row.AddThemeConstantOverride("separation", (int)S(8));
-        (parent ?? _content).AddChild(row);
-        var caption = MakeLabel(label, 13, Theme.TextPrimary);
+        parent.AddChild(row);
+        var caption = MakeLabel(Loc.Tr("dev." + moduleKey), 13, Theme.TextPrimary);
         caption.CustomMinimumSize = new(S(116), 0);
         row.AddChild(caption);
         var bar = new ProgressBar { Value = pct, ShowPercentage = false, CustomMinimumSize = new(S(44), S(9)),
@@ -1195,7 +1210,7 @@ public partial class GameDevPopup
         float boost = 0.05f;
         switch (moduleIdx)
         {
-            case 0: proj.ModuleProgressCore += boost; proj.GameplayScore += 2; break;
+            case 0: proj.ModuleProgressCore += boost; proj.AdjustGameplay(2); break;
             case 1: proj.ModuleProgressVisual += boost; proj.GraphicsScore += 2; break;
             case 2: proj.ModuleProgressAudio += boost; proj.AudioScore += 2; break;
             case 3: proj.ModuleProgressStory += boost; proj.StoryScore += 2; break;
@@ -1208,6 +1223,7 @@ public partial class GameDevPopup
 
     private void ShowReleaseResult(GameProject proj)
     {
+        _gm.RegisterLesson(_content, "release_result", "money.game");
         _statusTimer?.QueueFree();
         _statusTimer = null;
         ClearContent();
@@ -1220,7 +1236,9 @@ public partial class GameDevPopup
             _content.AddChild(MakeLabel("", 6, new Color(0.9f, 0.7f, 0.1f)));
             _content.AddChild(MakeLabel(Loc.Tr("legend.title"), 24, new Color(1f, 0.85f, 0.1f)));
             _content.AddChild(MakeLabel("", 4, new Color(1f, 0.85f, 0.1f)));
-            _content.AddChild(MakeLabel(Loc.TrF("legend.story", proj.Name), 14, new Color(0.9f, 0.8f, 0.3f)));
+            var story = MakeLabel(Loc.TrF("legend.story", GameTitles.DisplayName(proj)), 14, new Color(0.9f, 0.8f, 0.3f));
+            story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            _content.AddChild(story);
             _content.AddChild(MakeLabel("", 6, new Color(1f, 0.85f, 0.1f)));
             _content.AddChild(MakeLabel(Loc.Tr("legend.media_frenzy"), 13, new Color(0.85f, 0.75f, 0.4f)));
             _content.AddChild(MakeLabel(Loc.Tr("legend.studio_buzz"), 13, new Color(0.8f, 0.7f, 0.5f)));
@@ -1229,8 +1247,10 @@ public partial class GameDevPopup
             _content.AddChild(MakeLabel("", 10, new Color(1f, 0.85f, 0.1f)));
         }
 
-        _content.AddChild(MakeLabel(Loc.TrF("dev.release_result", proj.Name), 20, new Color(0.3f, 0.9f, 1.0f)));
-        GameSalesReport.AddTo(_content, proj);
+        var title = MakeLabel(Loc.TrF("dev.release_result", GameTitles.DisplayName(proj)), 20, new Color(0.3f, 0.9f, 1.0f));
+        title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _content.AddChild(title);
+        GameSalesReport.AddTo(_content, proj, _gm);
 
         int fans = _fanMgr.TotalFans;
         _content.AddChild(MakeLabel(Loc.TrF("dev.fans_now", fans, _fanMgr.DiehardFans), 14, new Color(0.8f, 0.6f, 0.9f)));

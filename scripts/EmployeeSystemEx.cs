@@ -28,7 +28,7 @@ public partial class EmployeeSystemEx : Node
         {
             EmployeeDream.MakeMasterpiece => emp.ConsecutiveHits >= 1,
             EmployeeDream.BuyHome => emp.Salary > 15000 && emp.MonthsEmployed > 36,
-            EmployeeDream.LearnMastery => emp.GetHighestLevel() >= 5,
+            EmployeeDream.LearnMastery => emp.GetHighestLevel() >= 10,
             EmployeeDream.MentorNextGen => emp.MentorshipCount >= 3,
             _ => false
         };
@@ -87,7 +87,7 @@ public partial class EmployeeSystemEx : Node
         if (mentor == null) return;
 
         int mentorLevel = mentor.GetHighestLevel();
-        emp.Satisfaction += mentorLevel * 0.5f;
+        emp.Satisfaction += mentorLevel * 0.25f;
         mentor.Satisfaction += 0.3f;
     }
 
@@ -100,7 +100,7 @@ public partial class EmployeeSystemEx : Node
         var proposals = new List<CreativeProposal>();
         foreach (var emp in team.Members)
         {
-            if (emp == null || emp.GetHighestLevel() < 2) continue;
+            if (emp == null || emp.GetHighestLevel() < 4) continue;
             if (emp.SuggestedThisQuarter) continue;
 
             proposals.Add(new CreativeProposal

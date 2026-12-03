@@ -19,5 +19,14 @@ $($endingFields.Value)
 $($isKnown.Value)
 }
 "@
-Add-Type -TypeDefinition ("using System.Linq;`n" + $sync + "`n" + $endingType + "`n" + $fakes)
-[SteamManager]::RunTests($ids, $names)
+# Use the production DLC allowlists and simulate the exact schema names supplied with each DLC.
+$corporate = [regex]::Match((Get-Content -Raw -Encoding utf8 (Join-Path $scripts 'CorporateDlcAchievements.cs')), '(?s)internal static readonly HashSet<string> CorporateAchievementIds\s*=.*?;')
+$foundry = [regex]::Match((Get-Content -Raw -Encoding utf8 (Join-Path $scripts 'FoundryAchievements.cs')), '(?s)internal static readonly string\[\] FoundryAchievementIds\s*=.*?;')
+if (!$corporate.Success -or !$foundry.Success) { throw 'Could not read the DLC achievement declarations' }
+$dlcType = "internal static class AchievementManager { $($corporate.Value) $($foundry.Value) }"
+$root = Join-Path $PSScriptRoot '../..'
+$dlcNames = foreach ($path in 'DLC/company_governance/achievements.json','发行素材/造机时代DLC-Steamworks/achievements.json') {
+    (Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $root $path) | ConvertFrom-Json).id
+}
+Add-Type -TypeDefinition ("using System.Linq;`n" + $sync + "`n" + $endingType + "`n" + $dlcType + "`n" + $fakes)
+[SteamManager]::RunTests($ids, $names, [string[]]$dlcNames)

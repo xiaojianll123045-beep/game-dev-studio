@@ -1,0 +1,10 @@
+[
+  {"id":"ACH_CORP_DELEGATE","zh":{"name":"交给专业的人","description":"在集团管理中让分管部门成功执行一项工作。"},"en":{"name":"Leave It to the Specialists","description":"Have a department complete a task through Group Management."}},
+  {"id":"ACH_CORP_DEPUTY","zh":{"name":"有人接班","description":"让代理人在原负责人离职后接手，并完成一项部门工作。"},"en":{"name":"The Deputy Steps In","description":"Have a deputy complete a department task after the original manager leaves the studio."}},
+  {"id":"ACH_CORP_INCORPORATE","zh":{"name":"第二块招牌","description":"出资成立第一家独立运营的子公司。"},"en":{"name":"A Second Sign on the Door","description":"Fund and incorporate your first independently operated subsidiary."}},
+  {"id":"ACH_CORP_FIRST_RELEASE","zh":{"name":"他们做出来了","description":"让一家自建子公司发售第一款游戏。"},"en":{"name":"They Shipped It","description":"Have a subsidiary you founded release its first game."}},
+  {"id":"ACH_CORP_DIVIDEND","zh":{"name":"第一笔回款","description":"从一家自建子公司的经营利润中收到第一笔分红。"},"en":{"name":"First Dividend","description":"Receive your first dividend from the operating profits of a subsidiary you founded."}},
+  {"id":"ACH_CORP_PORTFOLIO","zh":{"name":"三块招牌","description":"同时经营三家自建子公司。"},"en":{"name":"Three Signs on the Door","description":"Have three subsidiaries you founded operating at the same time."}},
+  {"id":"ACH_CORP_TURNAROUND","zh":{"name":"重新开工","description":"替一家自建子公司结清拖欠的工资与运营费，并让它随后发售一款游戏。"},"en":{"name":"Back in Production","description":"Clear a founded subsidiary's overdue payroll and operating bills, then have it release a game."}},
+  {"id":"ACH_CORP_CONTROL","zh":{"name":"新股东的投资","description":"通过集团管理向一家已取得控制权的外部工作室注资。"},"en":{"name":"A Controlling Interest","description":"Use Group Management to fund an outside studio you control."}}
+]

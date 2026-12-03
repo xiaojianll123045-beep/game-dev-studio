@@ -24,13 +24,13 @@ internal sealed partial class ExchangeModel
         if (amount <= 0 || amount > 1_000_000_000 || (deposit && S.MarginCash > 1_000_000_000 - amount)) return new("转账金额无效。", "Invalid transfer amount.");
         if (deposit)
         {
-            if (!Wallet.Spend(amount)) return ErrorCash;
+            if (!Wallet.Spend(amount, "cashbook.exchange.margin_deposit")) return ErrorCash;
             S.MarginCash += amount;
         }
         else
         {
             if (Debt != 0 || S.MarginCash < amount) return new("转出须清偿全部负债且余额充足。", "Clear all debt and check available cash before withdrawing.");
-            S.MarginCash -= amount; Wallet.Credit(amount);
+            S.MarginCash -= amount; Wallet.Credit(amount, "cashbook.exchange.margin_withdrawal");
         }
         Reassess(); Log($"融资账户{(deposit ? "转入" : "转出")} ¥{amount}", $"Margin {(deposit ? "deposit" : "withdrawal")} ¥{amount}");
         return Done;
@@ -113,7 +113,7 @@ internal sealed partial class ExchangeModel
         if (!cover)
         {
             long margin = Up(gross, 2);
-            if (!Wallet.Spend(margin)) return ErrorCash;
+            if (!Wallet.Spend(margin, "cashbook.exchange.short_collateral", Stocks[id].Code)) return ErrorCash;
             if (loan == null) S.Shorts[id] = loan = new();
             loan.Collateral += margin + NetSale(gross); loan.Shares += n;
             Log($"融券 {Stocks[id].Code} ×{n} · 缴存 ¥{margin}", $"Short {Stocks[id].Code} ×{n} · posted ¥{margin}");
@@ -121,40 +121,48 @@ internal sealed partial class ExchangeModel
         else
         {
             long cost = gross + Fee(true, gross);
-            if (!CloseShort(id, n, cost, "买券归还", "Cover", voluntary: true)) return ErrorCash;
+            if (!CloseShort(id, n, cost, ShortClose.Voluntary)) return ErrorCash;
         }
         foreach (var fill in fills) RecordExecution(id, cover, fill);
         return RiskReceipt(id, cover ? "买券归还" : "借券卖出", cover ? "Cover" : "Short sale", n, qty, gross, Fee(cover, gross));
     }
-    private long Collect(long due)
+    private long Collect(long due, string reasonKey, string detail = null)
     {
         long paid = Math.Min(due, Wallet.Available);
-        return paid > 0 && Wallet.Spend(paid) ? paid : 0;
+        return paid > 0 && Wallet.Spend(paid, reasonKey, detail) ? paid : 0;
     }
-    private bool CloseShort(int id, int qty, long cost, string zh, string en, bool voluntary = false)
+    private enum ShortClose { Voluntary, Forced, Delisting }
+    private bool CloseShort(int id, int qty, long cost, ShortClose kind)
     {
+        var (zh, en, reason) = kind switch {
+            ShortClose.Voluntary => ("买券归还", "Cover", "cashbook.exchange.cover"),
+            ShortClose.Forced => ("融券强平", "Forced cover", "cashbook.exchange.forced_cover"),
+            ShortClose.Delisting => ("退市", "Delisted", "cashbook.exchange.short_delisting"),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        string code = Stocks[id].Code;
         var loan = S.Shorts[id]; long released = loan.Collateral * qty / loan.Shares;
         long due = Math.Max(0, cost - released);
-        if (voluntary && due > 0 && !Wallet.Spend(due)) return false;
+        if (kind == ShortClose.Voluntary && due > 0 && !Wallet.Spend(due, reason + "_shortfall", code)) return false;
         loan.Shares -= qty; loan.Collateral -= released;
         if (loan.Shares == 0) S.Shorts.Remove(id);
-        if (released > cost) Wallet.Credit(released - cost);
-        if (!voluntary && due > 0) S.ShortDebt += due - Collect(due);
+        if (released > cost) Wallet.Credit(released - cost, reason + "_surplus", code);
+        if (kind != ShortClose.Voluntary && due > 0) S.ShortDebt += due - Collect(due, reason + "_shortfall", code);
         Log($"{zh} {Stocks[id].Code} ×{qty} · 成本 ¥{cost}，解冻 ¥{released}", $"{en} {Stocks[id].Code} ×{qty} · cost ¥{cost}, released ¥{released}");
         return true;
     }
-    private void ChargeShort(int id, long fee, string zh, string en)
+    private void ChargeShort(int id, long fee, string zh, string en, string reasonKey)
     {
         if (fee <= 0) return;
-        var loan = S.Shorts[id]; long missing = fee - Collect(fee), held = Math.Min(loan.Collateral, missing);
+        var loan = S.Shorts[id]; long missing = fee - Collect(fee, reasonKey, Stocks[id].Code), held = Math.Min(loan.Collateral, missing);
         loan.Collateral -= held; S.ShortDebt += missing - held;
         Log($"{Stocks[id].Code} {zh} ¥{fee}", $"{Stocks[id].Code} {en} ¥{fee}");
     }
     private void AccrueRisk()
     {
         S.InterestUnits += S.Principal * 3;
-        foreach (var p in S.Shorts) ChargeShort(p.Key, Up(Gross(p.Value.Shares, S.Bars[p.Key].Close) * BorrowRate(p.Key), 3_650_000), "借券费", "borrow fee");
-        S.ShortDebt -= Collect(S.ShortDebt);
+        foreach (var p in S.Shorts) ChargeShort(p.Key, Up(Gross(p.Value.Shares, S.Bars[p.Key].Close) * BorrowRate(p.Key), 3_650_000), "借券费", "borrow fee", "cashbook.exchange.borrow_fee");
+        S.ShortDebt -= Collect(S.ShortDebt, "cashbook.exchange.short_arrears");
     }
     private void CheckRisk()
     {
@@ -178,7 +186,7 @@ internal sealed partial class ExchangeModel
             var fills = Preview(id, true, Math.Min(MaxOrder, loan.Shares)); int n = fills.Sum(l => l.Shares);
             if (n == 0) continue;
             foreach (var fill in fills) RecordExecution(id, true, fill);
-            long gross = FillGross(fills); CloseShort(id, n, gross + Fee(true, gross), "融券强平", "Forced cover");
+            long gross = FillGross(fills); CloseShort(id, n, gross + Fee(true, gross), ShortClose.Forced);
         }
     }
 }

@@ -138,7 +138,8 @@ public enum SkillType
     Art,        // 美术
     Audio,      // 音频
     Network,    // 网络
-    AI          // AI
+    AI,         // AI
+    Planning    // Game design
 }
 
 // ==================== 员工特质 ====================
@@ -469,7 +470,8 @@ public enum DevPhase
     Testing,         // QA测试阶段（开发完成后的质量检查）
     ReadyToRelease,  // 测试完成，等待发售
     Marketing,
-    Released
+    Released,
+    ConceptPlanning
 }
 
 // ==================== 引擎商业模式 ====================
@@ -513,6 +515,19 @@ public enum MarketingStrategy
     LowKey,
     Normal,
     Hype
+}
+
+internal static class ProductPricing
+{
+    internal const int Min = 1, Max = 1_000_000;
+    internal static bool Valid(double price) => price is >= Min and <= Max && price == Math.Truncate(price);
+    internal static string RangeHint => Loc.TrF("development.price.range", Min, Max);
+
+    internal static float GameRecommendation(float scale, IEnumerable<GameComponent> components = null)
+    {
+        int bonus = components?.Sum(c => c.SynergyTags?.Contains("premium") == true ? 3 : 2) ?? 0;
+        return Mathf.Clamp(Mathf.Lerp(5f, 60f, scale) + Math.Min(bonus, 15), 5f, 75f);
+    }
 }
 
 public enum PriceModel
@@ -590,8 +605,8 @@ public struct TechInfo
     {
         Id = id; _rawName = name; Branch = branch; Level = level;
         RequiredManMonths = manMonths;
-        PrimarySkill = priSkill; PrimarySkillLevel = priLevel;
-        SecondarySkill = secSkill; SecondarySkillLevel = secLevel;
+        PrimarySkill = priSkill; PrimarySkillLevel = 2 * priLevel;
+        SecondarySkill = secSkill; SecondarySkillLevel = 2 * secLevel;
         Prerequisite = prereq; _rawDescription = desc; _rawTag = effect;
         IsResearched = false;
     }
@@ -628,6 +643,11 @@ public struct OutsourceContract
     public OutsourceDifficulty Difficulty { get; set; }
     public int RequiredMonths { get; set; }
     public float Payment { get; set; }
+    internal float? DepositPaid { get; set; }
+    internal static float DepositFor(float price) => MathF.Floor(price * .5f);
+    // Old desk contracts paid exactly half up front, including fractional yuan.
+    internal float FinalPayment => Payment - (DepositPaid ?? Payment * .5f);
+    internal OutsourceTask DeliveryTask { get; set; }
     public float PenaltyRate { get; set; }
     public SkillType PrimarySkill { get; set; }
     public int MinSkillLevel { get; set; }

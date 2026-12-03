@@ -107,7 +107,7 @@ public partial class SaveIoSmoke : Node
             int loadHooks = 0;
             ModAPI.RegisterActionHook(ModAPI.GameHook.OnLoadGame, () => loadHooks++);
             Check(!Load(missing) && Summary(missing) == Loc.Tr("save.empty"), "Missing slot");
-            foreach (string json in new[] { "", "  ", "{", "null", "[]", "{}", "{\"meta\":false}",
+            foreach (string json in new[] { "", "  ", "{", "null", "[]", "{}", "{\"meta\":false}", "{\"Month\":-1}",
                 "{\"meta\":{\"Month\":1,\"Money\":\"bad\"}}", "{\"Month\":1,\"teams\":{}}" })
             {
                 Write(bad, json);
@@ -116,7 +116,7 @@ public partial class SaveIoSmoke : Node
             }
             File.SetLastWriteTimeUtc(Disk(slot), DateTime.UtcNow.AddDays(-1));
             Check(Latest() == slot, "Continue selected the newer damaged slot");
-            string year2 = Loc.TrF("save.entry_fmt", 2, 2, 1234.5f, 0f);
+            string year2 = Loc.TrF("save.entry_fmt", gm.StudioDate, 1234.5f, 0f);
             Check(Summary(slot) == year2 && (string)Call(gm, "GetSlotMeta", 1) == year2, "Menu/in-game year mismatch");
 
             // Each bad slot starts out readable. Replace its contents after the real load panel opens.
@@ -181,7 +181,7 @@ public partial class SaveIoSmoke : Node
             Write(GlobalSettings.CustomSavePath, "{\"Month\":12,\"Money\":91.25,\"TechDebt\":2}");
             string legacyPath = GlobalSettings.GetSlotReadPath(1);
             Check(legacyPath == GlobalSettings.CustomSavePath && Latest() == legacyPath, "Old unsuffixed custom slot disappeared");
-            Check(Summary(legacyPath) == Loc.TrF("save.entry_fmt", 2, 1, 91.25f, 2f) && Load(legacyPath)
+            Check(Summary(legacyPath) == Loc.TrF("save.entry_fmt", GameManager.FormatStudioDate(12, 0), 91.25f, 2f) && Load(legacyPath)
                 && gm.GameMonth == 12 && Services.ResourceManager.Money == 91.25f, "Flat legacy header round-trip");
             Check(File.ReadAllText(legacyPath) == "{\"Month\":12,\"Money\":91.25,\"TechDebt\":2}", "Migration rewrote old file");
             GlobalSettings.SaveSlot = 4;
@@ -233,7 +233,41 @@ public partial class SaveIoSmoke : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(GetTree().CurrentScene is GameManager resumed && resumed.GameMonth == 13 && GlobalSettings.SaveSlot == 2
                 && successHooks == 1 && MenuManager.GetLoadPathOverride() == null, "Continue failed to load the selected healthy slot");
-            GD.Print($"SAVE IO PASS ({checks} checks)"); GetTree().Quit();
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            var running = (GameManager)GetTree().CurrentScene;
+            running.Paused = true;
+            Call(running, "TogglePauseMenu");
+            var pause = Field<Panel>(running, "_pausePanel");
+            var saveAndQuit = pause.FindChildren("*", "Button", true, false).OfType<Button>()
+                .Single(button => button.Text == Loc.Tr("pause.save_quit"));
+            var saveError = pause.FindChildren("*", "Label", true, false).OfType<Label>()
+                .Single(label => label.Text == Loc.Tr("pause.save_quit_failed"));
+            Check(!saveError.Visible, "Save and Quit showed an error before saving");
+            var closingMonth = typeof(GameManager).GetField("_closingMonth", Methods);
+            closingMonth.SetValue(running, true);
+            running.ResMgr.MonthlyLedgerClosed = false;
+            Press(saveAndQuit);
+            Check(saveError.IsVisibleInTree() && saveError.Text == Loc.Tr("pause.save_quit_settling"), "Save and Quit accepted an unfinished ledger");
+            closingMonth.SetValue(running, false);
+            // An existing file cannot serve as the parent directory of a new save.
+            GlobalSettings.CustomSavePath = Path.Combine(Disk(bad), "unwritable.json");
+            Press(saveAndQuit);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(saveError.IsVisibleInTree() && saveError.Text == Loc.Tr("pause.save_quit_failed") && saveAndQuit.IsVisibleInTree(), "Failed Save and Quit closed the game or hid the error");
+            GlobalSettings.CustomSavePath = "";
+            byte[] manualBefore = File.ReadAllBytes(Disk(bad));
+            Services.ResourceManager.Money = 13579;
+            Press(saveAndQuit);
+            using var finalSave = JsonDocument.Parse(File.ReadAllBytes(Disk(auto)));
+            Check(Latest() == auto && finalSave.RootElement.GetProperty("meta").GetProperty("Money").GetSingle() == 13579
+                && manualBefore.SequenceEqual(File.ReadAllBytes(Disk(bad))), "Save and Quit lost progress or overwrote the manual slot");
+            TreeExiting += () => GD.Print($"SAVE IO PASS ({checks} checks)");
+            for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            throw new Exception("Save and Quit did not close the game");
         }
         catch (Exception ex) { GD.PrintErr("SAVE IO FAIL " + ex); GetTree().Quit(1); }
     }

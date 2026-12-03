@@ -9,13 +9,16 @@ public partial class GameManager
         if (!SoftwareCanConfigureRelease(p)) { ShowSoftwareDesk(); return; }
         bool fromShelf = _side.Shelf.Contains(p);
         var page = BusinessPage("软件发行","Publish software");
+        RegisterLesson(page, "software_release", "money.software");
         SoftwareHeading(page,p.Name,p.Name);
         var model = BusinessLabel(page,"","");
         Action refresh = () => {};
         SoftwarePick(page,"发行市场","Market",new[]{("国内","Domestic"),("海外","Overseas")},p.Overseas ? 1 : 0,i => {p.Overseas=i==1; refresh();});
         SoftwarePick(page,"盈利方式","Business model",SoftwareModes,(int)p.Mode,i => {p.Mode=(SoftwareMode)i; refresh();});
-        var price = SoftwareNumber(page,"买断定价 ¥","Buyout price ¥",1,1000000,p.Price,i => {p.Price=i; refresh();});
-        var monthlyPrice = SoftwareNumber(page,"每 30 天订阅价 ¥","Price per 30 days ¥",1,1000000,p.MonthlyPrice,i => {p.MonthlyPrice=i; refresh();});
+        var price = SoftwareNumber(page,"买断定价 ¥","Buyout price ¥",ProductPricing.Min,ProductPricing.Max,p.Price,i => {p.Price=i; refresh();});
+        var monthlyPrice = SoftwareNumber(page,"每 30 天订阅价 ¥","Price per 30 days ¥",ProductPricing.Min,ProductPricing.Max,p.MonthlyPrice,i => {p.MonthlyPrice=i; refresh();});
+        string rangeHint = ProductPricing.RangeHint;
+        var priceRange = BusinessLabel(page, rangeHint, rangeHint);
         var ads = SoftwareNumber(page,"广告位数量","Ad placements",0,5,p.Ads,i => {p.Ads=i; refresh();});
         var strengths = new[]{("轻","Low"),("中","Medium"),("强","High")};
         var adStrength = SoftwarePick(page,"广告强度","Ad intensity",strengths,p.AdStrength,i => {p.AdStrength=i; refresh();});
@@ -57,11 +60,12 @@ public partial class GameManager
         refresh = () => {
             price.GetParent<Control>().Visible=p.Mode==SoftwareMode.Buyout;
             monthlyPrice.GetParent<Control>().Visible = p.Mode == SoftwareMode.Subscription;
+            priceRange.Visible = p.Mode is SoftwareMode.Buyout or SoftwareMode.Subscription;
             ads.GetParent<Control>().Visible=adStrength.GetParent<Control>().Visible=p.HasAds;
             iap.GetParent<Control>().Visible=iapStrength.GetParent<Control>().Visible=p.HasPurchases;
             var preview=SoftwareMarket.Forecast(p.LaunchPreview(BusinessDay),SoftwareYear,_fanMgr.TotalFans);
             // Simulate day one on a detached release snapshot.
-            SoftwareMarket.Trade(preview, BusinessDay, new SoftwareMarket.MarketDay(BusinessDay, _software.Library), listed: false);
+            SoftwareMarket.Trade(preview, BusinessDay, new SoftwareMarket.MarketDay(BusinessDay, _software.Library, _calendar), listed: false);
             model.Text=SoftwareName(SoftwareGenres[p.Genre])+"  ·  "+SoftwareName(SoftwarePlatforms[p.Platform]);
             deal.Text=p.Deal switch {
                 SoftwareDeal.Guarantee => BusinessText("上线计入应收保底款 ¥6,000，发行方分走前 45 天净收入的 34%。","¥6,000 accrues on launch. The publisher takes 34% of net receipts for 45 days."),
@@ -70,15 +74,15 @@ public partial class GameManager
                 _ => BusinessText("自行发行，保留平台分成后的全部净收入。","Keep all receipts after the platform takes its sales commission.")};
             string blocker = SoftwareSubmitBlock(p);
             forecast.Text = BusinessText(
-                $"品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个\n预计评分 {preview.Rating}，首日预计新增 {preview.Users:N0} 人，渠道应收 ¥{preview.Revenue:N0}，服务成本 ¥{preview.ServiceCosts:N0}。",
-                $"Quality {p.Quality:F1} · {p.Bugs} defects\nEstimated rating {preview.Rating}, day one: {preview.Users:N0} new users, ¥{preview.Revenue:N0} receivable and ¥{preview.ServiceCosts:N0} service cost.");
+                $"品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个\n预计评分 {preview.Rating}，首日预计新增 {preview.Users:N0} 人，渠道应收 ¥{preview.Pending:N0}，服务成本 ¥{preview.ServiceCosts:N0}。",
+                $"Quality {p.Quality:F1} · {p.Bugs} defects\nEstimated rating {preview.Rating}, day one: {preview.Users:N0} new users, ¥{preview.Pending:N0} receivable and ¥{preview.ServiceCosts:N0} service cost.");
             bool ready = blocker.Length == 0;
             verdict.Text = ready ? BusinessText("可以发行", "Ready to publish") : BusinessText("暂不能发行", "Release unavailable");
             surface.BorderColor = ready ? DeskTeal : new Color("8a5317");
             surface.BgColor = ready ? new Color("e0efe6") : new Color("fff0d8");
             reason.Text = blocker;
             reason.Visible = !ready;
-            terms.Text = BusinessText("当天上线 · 免发行费", "Same-day launch · No release fee");
+            terms.Text = BusinessText("当天上线 · 免发行费 · 渠道款下月首日到账", "Same-day launch · No release fee · Store pays on the first day of the next month");
             terms.Visible = ready;
             submit.Disabled = !ready;
         };
@@ -91,6 +95,7 @@ public partial class GameManager
     private void ShowSoftwareLibrary()
     {
         var page=BusinessPage("软件作品库","Software catalog");
+        RegisterLesson(page, "software_catalog", "page.catalog");
         var totals=BusinessLabel(page,"","");
         // Only append newly published rows. Existing controls and the scroll position survive a day tick.
         var rows=new VBoxContainer(); page.AddChild(rows);
@@ -100,11 +105,13 @@ public partial class GameManager
             var works=_software.Library;
             long users=works.Sum(r=>r.Users), paid=works.Sum(r=>r.Paid), pending=works.Sum(r=>r.Pending);
             totals.Text=BusinessText($"{works.Count} 款软件 · 累计用户 {users:N0}\n已到账 ¥{paid:N0} · 本期应收 ¥{pending:N0} · 累计产品损益 ¥{works.Sum(r=>r.OperatingResult):N0}",
-                $"{works.Count} titles · {users:N0} lifetime users\nPaid ¥{paid:N0} · Receivable ¥{pending:N0} · Lifetime product profit ¥{works.Sum(r=>r.OperatingResult):N0}");
+                $"{works.Count} titles · {users:N0} lifetime users\nReceived ¥{paid:N0} · Receivable ¥{pending:N0} · Lifetime product profit ¥{works.Sum(r=>r.OperatingResult):N0}");
             while(shown<works.Count)
             {
                 var r=works[shown++];
                 var b=BusinessButton(rows,r.Plan.Name+" · 销售与维护",r.Plan.Name+" · Sales & maintenance",()=>ShowSoftwareRelease(r));
+                b.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+                b.TooltipText = b.Text;
                 rows.MoveChild(b,0);
             }
         }
@@ -115,6 +122,7 @@ public partial class GameManager
     {
         var p=r.Plan;
         var page=BusinessPage("软件销售与维护","Software sales & maintenance");
+        RegisterLesson(page, "software_maintenance", "page.catalog");
         SoftwareHeading(page,p.Name,p.Name);
         string product=string.Join("  ·  ",SoftwareName(SoftwareGenres[p.Genre]), SoftwareName(SoftwarePlatforms[p.Platform]),
             p.Overseas ? BusinessText("海外","Overseas") : BusinessText("国内","Domestic"),SoftwareName(SoftwareModes[(int)p.Mode]));
@@ -125,6 +133,7 @@ public partial class GameManager
         var money=BusinessLabel(page,"","");
         SoftwareHeading(page,"结算与成本","Settlement & costs");
         var settlement = BusinessLabel(page,"","");
+        AddTitleCashbookButton(page, "software", p.Name);
         SoftwareHeading(page,"免费维护","Free updates");
         var update=BusinessLabel(page,"","");
         var buttons=new Button[3];
@@ -179,15 +188,15 @@ public partial class GameManager
     }
     private static string SoftwareIncomeReport(SoftwareRelease r)
     {
-        string result = BusinessText($"累计流水 ¥{r.Gross:N0} · 买断 ¥{r.SalesIncome:N0} · 订阅 ¥{r.SubscriptionIncome:N0} · 广告 ¥{r.AdIncome:N0} · 内购 ¥{r.PurchaseIncome:N0}\n退款 ¥{r.RefundAmount:N0} · 渠道费 ¥{r.PlatformFees:N0} · 发行分成 ¥{r.PublisherFees:N0} · 保底/赞助 ¥{r.Guarantee:N0}",
+        string result = BusinessText($"累计毛收入 ¥{r.Gross:N0} · 买断 ¥{r.SalesIncome:N0} · 订阅 ¥{r.SubscriptionIncome:N0} · 广告 ¥{r.AdIncome:N0} · 内购 ¥{r.PurchaseIncome:N0}\n退款 ¥{r.RefundAmount:N0} · 渠道费 ¥{r.PlatformFees:N0} · 发行分成 ¥{r.PublisherFees:N0} · 保底/赞助 ¥{r.Guarantee:N0}",
             $"Lifetime billings ¥{r.Gross:N0} · Buyout ¥{r.SalesIncome:N0} · Subscription ¥{r.SubscriptionIncome:N0} · Ads ¥{r.AdIncome:N0} · Purchases ¥{r.PurchaseIncome:N0}\nRefunds ¥{r.RefundAmount:N0} · Channel fees ¥{r.PlatformFees:N0} · Publisher share ¥{r.PublisherFees:N0} · Guarantee/sponsor ¥{r.Guarantee:N0}");
         if (r.LegacyReceipts > 0) result += BusinessText($"\n旧存档净额 · 买断 ¥{r.LegacySales:N0} · 广告 ¥{r.LegacyAds:N0} · 内购 ¥{r.LegacyPurchases:N0}", $"\nPrior-save net receipts · Buyout ¥{r.LegacySales:N0} · Ads ¥{r.LegacyAds:N0} · Purchases ¥{r.LegacyPurchases:N0}");
         return result;
     }
-    private static string SoftwareSettlementReport(SoftwareRelease r, int day)
+    private string SoftwareSettlementReport(SoftwareRelease r, int day)
     {
-        long next = ((day - 1L) / BusinessDaysPerMonth + 1) * BusinessDaysPerMonth + 1;
-        return BusinessText($"已到账 ¥{r.Paid:N0} · 第 {next} 天结算应收 ¥{r.Pending:N0}\n服务成本：本月 ¥{r.Period.Service:N0} · 累计已付 ¥{r.ServicePaid:N0} · 逾期 ¥{r.Overdue:N0}\n已付物料 ¥{r.Plan.MaterialsPaid:N0} · 累计产品损益 ¥{r.OperatingResult:N0}（未分摊公司公共开支）",
-            $"Paid ¥{r.Paid:N0} · Receivable ¥{r.Pending:N0} settles on day {next}\nService costs: ¥{r.Period.Service:N0} this month · ¥{r.ServicePaid:N0} paid to date · ¥{r.Overdue:N0} overdue\nMaterials paid ¥{r.Plan.MaterialsPaid:N0} · Lifetime product profit ¥{r.OperatingResult:N0} before shared overhead");
+        long next = _calendar.Start(_calendar.MonthOf(day) + 1) + 1;
+        return BusinessText($"累计净营收 ¥{r.Revenue:N0} · 已到账 ¥{r.Paid:N0} · 待收 ¥{r.Pending:N0}（第 {next} 天结算）\n服务成本：本月 ¥{r.Period.Service:N0} · 累计已付 ¥{r.ServicePaid:N0} · 逾期 ¥{r.Overdue:N0}\n已付物料 ¥{r.Plan.MaterialsPaid:N0} · 累计产品损益 ¥{r.OperatingResult:N0}（未分摊公司公共开支）",
+            $"Lifetime net revenue ¥{r.Revenue:N0} · Received ¥{r.Paid:N0} · Receivable ¥{r.Pending:N0} (settles on day {next})\nService costs: ¥{r.Period.Service:N0} this month · ¥{r.ServicePaid:N0} paid to date · ¥{r.Overdue:N0} overdue\nMaterials paid ¥{r.Plan.MaterialsPaid:N0} · Lifetime product profit ¥{r.OperatingResult:N0} before shared overhead");
     }
 }

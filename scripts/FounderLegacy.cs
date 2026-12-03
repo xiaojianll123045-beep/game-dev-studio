@@ -81,7 +81,7 @@ public partial class FounderLegacy : Node
         switch (heir)
         {
             case HeirType.ProductVisionary:
-                _devMgr.CompletedProjects.ForEach(p => p.FinalScore = Mathf.Min(p.FinalScore + 5, 115));
+                _devMgr.CompletedProjects.ForEach(p => p.FinalScore += 5);
                 break;
             case HeirType.BusinessTycoon:
                 _devMgr.IsListed = true;

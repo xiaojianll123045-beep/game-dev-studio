@@ -20,16 +20,83 @@ public partial class TeamManager : Node
         _gm = GetNode<GameManager>("..");
         _empMgr = GetNode<EmployeeManager>("../EmployeeManager");
         RefreshContracts();
-
-        if (GlobalSettings.NewGame)
-            InitStartingTeam();
     }
 
-    private void InitStartingTeam()
+    internal void InitStartingTeam()
     {
         var all = new List<Employee>(_empMgr.Employees);
         var captain = all.FirstOrDefault(e => e.Id == 1) ?? all.FirstOrDefault(e => e.CanMentor);
         CreateTeam(Loc.Tr("team.initial"), all, captain);
+    }
+
+    internal Team TeamOf(Employee employee) => Teams.Find(team => team.Members.Contains(employee));
+
+    internal bool SetPlanner(Team team, Employee employee)
+    {
+        if (team == null || !Teams.Contains(team) || employee != null &&
+            (employee.PlanningLevel == 0 || !team.Members.Contains(employee) || !_empMgr.Employees.Contains(employee))) return false;
+        var previous = team.Planner;
+        team.Planner = employee;
+        if (previous != employee && team.CurrentProject is { StagePlan: { Target: PlanTarget.Concept } plan } project)
+        {
+            var dev = Services.GameDevManager;
+            if (previous != null && plan.PlannerId == previous.Id) dev.UnassignConceptPlanner(project, plan);
+            if (employee != null && plan.PlannerId == 0) dev.AssignStagePlanner(project, plan, employee);
+        }
+        return true;
+    }
+
+    internal bool IsOnTeamVacation(Employee employee) => TeamOf(employee)?.OnTeamVacation == true;
+
+    internal void ScheduleAutoVacations()
+    {
+        foreach (var team in Teams) team.ScheduleAutoVacation();
+    }
+
+    internal void FinishTeamVacationDay()
+    {
+        foreach (var team in Teams) team.FinishVacationDay();
+    }
+
+    internal bool NameInUse(string name, Team except = null) => Teams.Any(team => team != except &&
+        string.Equals(team.Name, name, System.StringComparison.OrdinalIgnoreCase));
+
+    internal string AvailableName(string requested = null)
+    {
+        string name = requested?.Trim();
+        if (!string.IsNullOrEmpty(name) && !NameInUse(name)) return name;
+        for (int n = string.IsNullOrEmpty(name) ? 1 : 2; ; n++)
+        {
+            string candidate = string.IsNullOrEmpty(name) ? Loc.TrF("ui.team_fmt", n) : $"{name} ({n})";
+            if (!NameInUse(candidate)) return candidate;
+        }
+    }
+
+    internal bool RenameTeam(Team team, string requested)
+    {
+        string name = requested?.Trim();
+        if (!Teams.Contains(team) || string.IsNullOrEmpty(name) || NameInUse(name, team)) return false;
+        team.Name = name;
+        return true;
+    }
+
+    internal const int AutoTeamSize = 4;
+
+    internal void AutoOrganize()
+    {
+        var empty = new Queue<Team>(Teams.Where(team => team.Task == TeamTask.None && team.Members.Count == 0));
+        foreach (var members in GetIdleEmployees().Chunk(AutoTeamSize))
+        {
+            var captain = members.FirstOrDefault(member => member.CanMentor);
+            if (empty.TryDequeue(out var team))
+            {
+                foreach (var member in members) AddToTeam(team, member);
+                team.Captain = captain;
+                if (captain != null) captain.IsCaptain = true;
+                team.UpdateChemistry();
+            }
+            else CreateTeam(null, members.ToList(), captain);
+        }
     }
 
     /// <summary>
@@ -38,15 +105,17 @@ public partial class TeamManager : Node
     public Team CreateTeam(string name, List<Employee> members, Employee captain = null)
     {
         // The caller may pass an existing team roster. Detaching members mutates that roster.
-        members = members.ToList();
+        members = members.Where(_empMgr.Employees.Contains).Distinct().ToList();
+        name = AvailableName(name);
         // 从原团队中移除成员
         foreach (var e in members)
         {
             RemoveFromAllTeams(e);
             e.TeamName = name;
         }
-        var team = new Team { Name = name, Members = members };
-        if (captain != null && captain.CanMentor)
+        var team = new Team { Name = name, Members = members,
+            Planner = members.Where(e => e.PlanningLevel > 0).MaxBy(e => e.PlanningLevel) };
+        if (captain != null && members.Contains(captain) && captain.CanMentor)
         {
             team.Captain = captain;
             captain.IsCaptain = true;
@@ -63,10 +132,15 @@ public partial class TeamManager : Node
     {
         if (team.Captain != null)
             team.Captain.IsCaptain = false;
-        foreach (var e in team.Members) e.TeamName = null;
+        foreach (var e in team.Members)
+        {
+            team.CurrentProject?.ModuleLeads.RemoveEmployee(e.Id);
+            e.TeamName = null;
+        }
         team.CurrentProject = null;
         team.Task = TeamTask.None;
         team.Captain = null;
+        team.Planner = null;
         team.Members.Clear();
         team.Chemistry.Clear(); // 拆散归零
         Teams.Remove(team);
@@ -77,10 +151,11 @@ public partial class TeamManager : Node
     /// </summary>
     public bool AddToTeam(Team team, Employee emp)
     {
-        if (team.Members.Contains(emp)) return false;
+        if (!Teams.Contains(team) || !_empMgr.Employees.Contains(emp) || team.Members.Contains(emp)) return false;
         // 从原队移除
         RemoveFromAllTeams(emp);
         team.Members.Add(emp);
+        if (team.Planner == null && emp.PlanningLevel > 0) team.Planner = emp;
         emp.TeamName = team.Name;
         team.Chemistry.Clear(); // 新成员加入，默契清零
         return true;
@@ -91,9 +166,13 @@ public partial class TeamManager : Node
     /// </summary>
     public void RemoveFromTeam(Team team, Employee emp)
     {
-        if (!team.Members.Remove(emp)) return;
+        if (team.Members.RemoveAll(member => member == emp) == 0) return;
+        team.CurrentProject?.ModuleLeads.RemoveEmployee(emp.Id);
         emp.TeamName = null;
         emp.IsCaptain = false;
+        if (team.Planner == emp) team.Planner = null;
+        if (team.CurrentProject is { StagePlan: { Target: PlanTarget.Concept } plan } project && plan.PlannerId == emp.Id)
+            Services.GameDevManager.UnassignConceptPlanner(project, plan);
         if (team.Captain == emp)
         {
             team.Captain = team.Members.FirstOrDefault(m => m.CanMentor);
@@ -152,7 +231,7 @@ public partial class TeamManager : Node
                 Difficulty = (OutsourceDifficulty)rng.RandiRange(0, 3),
                 RequiredMonths = rng.RandiRange(2, 8),
                 PrimarySkill = (SkillType)rng.RandiRange(0, 4),
-                MinSkillLevel = rng.RandiRange(1, 3),
+                MinSkillLevel = 2 * rng.RandiRange(1, 3),
             };
 
             // 难度影响回报
@@ -187,12 +266,25 @@ public partial class TeamManager : Node
     /// </summary>
     public bool AcceptContract(Team team, OutsourceContract contract)
     {
-        if (team.Task != TeamTask.None) return false;
+        if (!float.IsFinite(contract.Payment) || contract.Payment <= 0 || contract.RequiredMonths <= 0 ||
+            !CanTakeContract(team, contract.PrimarySkill, contract.MinSkillLevel) || !AvailableContracts.Remove(contract)) return false;
+        StartPrepaidContract(team, contract);
+        return true;
+    }
+
+    internal bool CanTakeContract(Team team, SkillType skill, int level) => team != null && Teams.Contains(team) &&
+        team.Task == TeamTask.None && team.CurrentContract == null && team.CurrentProject == null &&
+        team.Members.Count > 0 && team.GetTotalSkillLevel(skill) >= level;
+
+    internal float StartPrepaidContract(Team team, OutsourceContract contract)
+    {
+        float deposit = OutsourceContract.DepositFor(contract.Payment);
+        contract.DepositPaid = deposit;
         team.Task = TeamTask.Outsource;
         team.CurrentContract = contract;
         team.OutsourceMonthsRemaining = contract.RequiredMonths;
-        AvailableContracts.Remove(contract);
-        return true;
+        _gm.ResMgr.EarnMoney(deposit, "outsource", contract.Name, "cashbook.tx.contract_deposit");
+        return deposit;
     }
 
     public void RemoveFromAllTeams(Employee emp)

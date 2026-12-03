@@ -1,6 +1,10 @@
 ﻿using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+
+internal enum DepartureReason { Left, Dismissed, Retired }
+internal sealed record EmployeeDeparture(int Id, string Name, string TeamName, int Month, DepartureReason Reason);
 
 /// <summary>
 /// 单名员工
@@ -11,6 +15,23 @@ public partial class Employee
     public int Id { get; set; }
     internal bool IsFounder => Id == 1; // Reserved even after an explicit dismissal.
     internal bool CanLeaveVoluntarily => !IsFounder;
+    internal const int RetirementAge = 70;
+    internal int? BirthMonth { get; set; }
+
+    internal void EnsureCareerAge(int currentMonth)
+    {
+        if (BirthMonth is int birth && (long)currentMonth - birth >= 18 * 12 && (long)currentMonth - birth <= 100 * 12) return;
+        // Older saves had tenure but no birthdate. Give existing staff at least a year before retirement.
+        int baseline = IsFounder ? 25 * 12 : (23 + (int)(Math.Abs((long)Id) % 15)) * 12;
+        int age = Math.Min((RetirementAge - 1) * 12, baseline + Math.Clamp(MonthsEmployed, 0, RetirementAge * 12));
+        BirthMonth = currentMonth - age;
+    }
+
+    internal int AgeYears(int currentMonth) => BirthMonth is int birth ? (int)(((long)currentMonth - birth) / 12) : 25;
+    internal int MonthsBeforeRetirement(int currentMonth) => BirthMonth is int birth
+        ? (int)Math.Clamp((long)birth + RetirementAge * 12 - currentMonth, 0, int.MaxValue)
+        : (RetirementAge - 25) * 12;
+    internal bool IsRetirementDue(int currentMonth) => MonthsBeforeRetirement(currentMonth) == 0;
     // Original draw rank. Zero denotes an employee without a recorded draw rank.
     public int TalentRank { get; internal init; }
     public static string TalentRankCode(int rank) => rank switch
@@ -19,9 +40,10 @@ public partial class Employee
     };
 
     public bool IsZeroTalent { get; internal set; } // Exclusive draw identity, independent of name and skill progression.
+    public int PlanningLevel { get => GetSkillLevel(SkillType.Planning); set => SetSkill(SkillType.Planning, value); }
     public float Salary { get; set; } = 8000f;          // 月薪
 
-    // 五维技能等级 Lv0~Lv5
+    // 六项职业技能 Lv0~Lv10
     public Dictionary<SkillType, SkillLevelInfo> Skills { get; set; } = new();
 
     // 职业生涯
@@ -30,9 +52,9 @@ public partial class Employee
     public int HighScoreProjects { get; set; }           // 参与评分≥85项目数
 
     // 特殊能力
-    public bool CanMentor => GetHighestLevel() >= 3;     // Lv3可带新人
-    public bool CanWritePaper => GetHighestLevel() >= 4; // Lv4可写白皮书
-    public bool IsGrandmaster => GetHighestLevel() >= 5; // Lv5大宗师
+    public bool CanMentor => GetHighestLevel() >= 6;     // Lv6可带新人
+    public bool CanWritePaper => GetHighestLevel() >= 8; // Lv8可写白皮书
+    public bool IsGrandmaster => GetHighestLevel() >= 10; // Lv10大宗师
     public bool IsHardwareEngineer { get; set; }         // 已转职硬件工程师
     public bool IsChiefArchitect { get; set; }           // 已转职首席架构师
 
@@ -61,6 +83,7 @@ public partial class Employee
     // 队长
     public bool IsCaptain { get; set; }
     public string TeamName { get; set; }
+    internal string TeamLabel => string.IsNullOrWhiteSpace(TeamName) ? Loc.Tr("interface.team.unassigned") : TeamName;
 
     // 疲劳
     public float Fatigue { get; set; }                  // 倦怠度 0~100
@@ -69,9 +92,10 @@ public partial class Employee
     private float _satisfaction = 70f;
     public float Satisfaction
     {
-        get => _satisfaction;
+        get => IsFounder ? 100f : _satisfaction;
         set
         {
+            if (IsFounder) return;
             bool crossed = _satisfaction >= 20 && value < 20;
             _satisfaction = value;
             if (crossed && GodotObject.IsInstanceValid(Services.EmployeeManager) &&
@@ -85,6 +109,9 @@ public partial class Employee
     public List<string> Memories { get; set; } = new(); // 职业生涯重要事件
     public int SickDays { get; set; }                   // 本月病假
     public bool OnVacation { get; set; }                // 休假中
+    internal int TrainingReturnDay { get; set; }
+    internal int TrainingRoll { get; set; }
+    internal SkillType? TrainingPaySkill { get; set; }
     public int TrainingLeaveMonths { get; set; }         // 外出培训剩余月数（0=正常）
     public int CompanyYears => MonthsEmployed / 12;
 
@@ -288,50 +315,9 @@ public partial class Employee
     /// </summary>
     public void AddExp(SkillType type, int amount, bool matched)
     {
-        if (!Skills.ContainsKey(type))
-        {
-            // 如果没有该技能，不获得EXP（跨领域无用）
-            if (!matched) return;
-            Skills[type] = new SkillLevelInfo { Level = 0, Exp = 0, ExpToNext = 100, Efficiency = 0.5f };
-        }
-
-        var info = Skills[type];
-        int effectiveExp = matched ? amount : (int)(amount * 0.2f);
-        info.Exp += effectiveExp;
-        Skills[type] = info;
-
-        CheckLevelUp(type);
-    }
-
-    /// <summary>
-    /// 检查升级
-    /// </summary>
-    private void CheckLevelUp(SkillType type)
-    {
-        var info = Skills[type];
-        int[] thresholds = { 100, 300, 800, 2000, 5000 }; // Lv1~Lv5
-        float[] efficiencies = { 1.0f, 1.8f, 3.0f, 5.0f, 8.0f };
-
-        for (int i = info.Level; i < 5; i++)
-        {
-            if (info.Exp >= thresholds[i])
-            {
-                // 瓶颈检查
-                if (i == 2 && info.Level == 2) // Lv3→Lv4
-                {
-                    if (ProjectsCompleted < 3) break;
-                }
-                if (i == 3 && info.Level == 3) // Lv4→Lv5
-                {
-                    if (HighScoreProjects < 1) break;
-                }
-
-                info.Level = i + 1;
-                info.Efficiency = efficiencies[i];
-                info.ExpToNext = i < 4 ? thresholds[i + 1] - thresholds[i] : 0;
-            }
-            else break;
-        }
+        if (!Enum.IsDefined(type) || amount <= 0) return;
+        var info = Skills.GetValueOrDefault(type);
+        info.Exp = (int)Math.Min(int.MaxValue, (long)info.Exp + (matched ? amount : amount / 5));
         Skills[type] = info;
     }
 }

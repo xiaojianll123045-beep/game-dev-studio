@@ -52,10 +52,10 @@ public partial class AudienceSystem : Node
     {
         return new Dictionary<AudienceFaction, float>
         {
-            [AudienceFaction.CoreGamers] = (proj.GameplayScore * 0.3f + proj.StabilityScore * 0.2f - 30) * 0.5f,
-            [AudienceFaction.Casuals] = (proj.GameplayScore * 0.1f + proj.GraphicsScore * 0.3f - 20) * 0.5f,
+            [AudienceFaction.CoreGamers] = (proj.EffectiveGameplayScore * 0.3f + proj.StabilityScore * 0.2f - 30) * 0.5f,
+            [AudienceFaction.Casuals] = (proj.EffectiveGameplayScore * 0.1f + proj.GraphicsScore * 0.3f - 20) * 0.5f,
             [AudienceFaction.StoryLovers] = (proj.StoryScore * 0.4f + proj.AudioScore * 0.15f - 25) * 0.5f,
-            [AudienceFaction.SocialPlayers] = (proj.NetworkScore * 0.4f + proj.GameplayScore * 0.1f - 20) * 0.5f,
+            [AudienceFaction.SocialPlayers] = (proj.NetworkScore * 0.4f + proj.EffectiveGameplayScore * 0.1f - 20) * 0.5f,
         };
     }
 
@@ -65,10 +65,10 @@ public partial class AudienceSystem : Node
         float baseScore = proj.FinalScore;
         float modifier = faction switch
         {
-            AudienceFaction.CoreGamers => proj.GameplayScore * 0.4f + proj.StabilityScore * 0.2f - baseScore * 0.4f,
-            AudienceFaction.Casuals => proj.GraphicsScore * 0.3f + proj.GameplayScore * 0.15f - baseScore * 0.3f,
+            AudienceFaction.CoreGamers => proj.EffectiveGameplayScore * 0.4f + proj.StabilityScore * 0.2f - baseScore * 0.4f,
+            AudienceFaction.Casuals => proj.GraphicsScore * 0.3f + proj.EffectiveGameplayScore * 0.15f - baseScore * 0.3f,
             AudienceFaction.StoryLovers => proj.StoryScore * 0.4f + proj.AudioScore * 0.15f - baseScore * 0.35f,
-            AudienceFaction.SocialPlayers => proj.NetworkScore * 0.4f + proj.GameplayScore * 0.1f - baseScore * 0.3f,
+            AudienceFaction.SocialPlayers => proj.NetworkScore * 0.4f + proj.EffectiveGameplayScore * 0.1f - baseScore * 0.3f,
             _ => 0
         };
         return Mathf.Clamp(baseScore + modifier * 0.5f, 10, 100);

@@ -1,4 +1,4 @@
-param([string]$Godot = 'Godot_v4.7-stable_mono_win64_console.exe')
+param([string]$Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch]$AchievementMarket)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'game-sales-' + [Guid]::NewGuid().ToString('N')
@@ -20,8 +20,10 @@ if ($LASTEXITCODE) { throw "Build failed in $fixture" }
 $engine = (Get-Command $Godot -CommandType Application).Source
 & $engine --headless --path $fixture --import *> (Join-Path $fixture 'import.log')
 if ($LASTEXITCODE) { throw "Import failed in $fixture" }
+$checkArgs = if ($AchievementMarket) { @('--','--achievement-market') } else { @() }
+$pass = if ($AchievementMarket) { '^MARKET WITNESS PASS' } else { '^SALES PASS' }
 $log = Join-Path $fixture 'sales.log'
-& $engine --headless --path $fixture --fixed-fps 60 --quit-after 1200 res://dev_tests/game_sales/GameSalesSmoke.tscn *> $log
-Get-Content $log | Select-String 'SALES (CASE|PASS|FAIL)'
-if ($LASTEXITCODE -or !(Select-String -LiteralPath $log -Pattern '^SALES PASS' -Quiet) -or (Select-String -LiteralPath $log -Pattern '^ERROR:|^SCRIPT ERROR:' -Quiet)) { throw "Sales regression failed in $log" }
+& $engine --headless --path $fixture --fixed-fps 60 --quit-after 1200 res://dev_tests/game_sales/GameSalesSmoke.tscn @checkArgs *> $log
+Get-Content $log | Select-String 'SALES (CASE|PASS|FAIL)|^MARKET'
+if ($LASTEXITCODE -or !(Select-String -LiteralPath $log -Pattern $pass -Quiet) -or (Select-String -LiteralPath $log -Pattern '^ERROR:|^SCRIPT ERROR:' -Quiet)) { throw "Sales regression failed in $log" }
 Write-Output $log

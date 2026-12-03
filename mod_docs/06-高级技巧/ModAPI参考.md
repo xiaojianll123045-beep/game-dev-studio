@@ -63,6 +63,8 @@ bool  ModAPI.SpendInspiration(float v);
 
 ## 员工
 
+`AddEmployee` 免费录用员工，需要母公司有空置的员工工位，并触发正常的招聘钩子。若工位已满或钩子否决录用，员工名单保持原状。
+
 ```csharp
 int               ModAPI.GetEmployeeCount();
 List<Employee>    ModAPI.GetAllEmployees();

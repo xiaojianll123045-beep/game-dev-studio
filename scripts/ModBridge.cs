@@ -90,8 +90,7 @@ public partial class ModBridge : Node
     {
         if (_emp == null) return;
         foreach (var e in _emp.Employees)
-            foreach (var key in e.Skills.Keys.ToArray())
-                { var s = e.Skills[key]; s.Level = 5; s.Exp = 9999; e.Skills[key] = s; }
+            foreach (var key in Employee.CareerSkills) e.SetSkill(key, 10);
     }
 
     // ═══════════════ 粉丝 ═══════════════

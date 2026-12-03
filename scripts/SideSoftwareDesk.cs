@@ -72,7 +72,7 @@ public partial class GameManager
             foreach (var (id, share) in job.Allocation)
             {
                 if (!staff.TryGetValue(id, out var employee)) continue;
-                double skill = employee.IsFounder ? 10 * Founder.Programming : 20 * employee.GetSkillLevel(SkillType.Program);
+                double skill = 10 * employee.GetSkillLevel(SkillType.Program);
                 double available = employee.IsFounder && (SoftwareProjectOccupied || VoiceProjectOccupied) ? .4 : 1;
                 double work = Math.Min(job.Target - job.Done, (.65 + skill / 125) * share / 100 * available);
                 job.Done += work;
@@ -103,6 +103,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("并行软件项目", "Team software projects");
+        RegisterLesson(page, "side_projects", "page.orders");
         BusinessButton(page, "新建团队工单", "New team work order", ShowSideOrder);
         foreach (var project in _side.Shelf)
             BusinessButton(page, $"待发行 · {project.Name}", $"Release shelf · {project.Name}", () => ShowSoftwareLaunch(project));
@@ -120,6 +121,7 @@ public partial class GameManager
     private void ShowSideOrder()
     {
         var page = BusinessPage("团队工单", "Team work order");
+        RegisterLesson(page, "work_order", "page.orders");
         var name = new LineEdit { MaxLength = 26, PlaceholderText = BusinessText("软件名称", "Product name") };
         page.AddChild(name);
         var kind = VoiceOption(page, new[] { BusinessText("原创软件", "Original software"), BusinessText("续作", "Sequel"), BusinessText("免费更新", "Free update") });
@@ -166,6 +168,7 @@ public partial class GameManager
         if (!EnterStudioPack("software")) return;
         if (!_side.Jobs.Contains(job)) { ShowSideSoftwareDesk(); return; }
         var page = BusinessPage(job.Name, job.Name);
+        RegisterLesson(page, "order_progress", "page.orders");
         var status = BusinessLabel(page, "", "");
         void Status() => status.Text = BusinessText($"工作量 {job.Done:F1} / {job.Target} 人日", $"Work {job.Done:F1} / {job.Target} person-days");
         Status(); BusinessDaily(() => { if (_side.Jobs.Contains(job)) Status(); else ShowSideSoftwareDesk(); });

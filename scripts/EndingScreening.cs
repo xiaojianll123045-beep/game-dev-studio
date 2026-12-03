@@ -7,6 +7,7 @@ public partial class GameManager
     {
         Endings.CheckMilestones();
         var panel = MakePanel(Loc.Tr("ending.routes"));
+        RegisterLesson(panel, "endings", "page.endings");
         panel.Name = "EndingAlbum";
         var scroll = AddScroll(panel);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;

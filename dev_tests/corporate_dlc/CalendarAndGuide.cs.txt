@@ -1,0 +1,160 @@
+using Godot;
+using System.Linq;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+
+public partial class CorporateDlcSmoke
+{
+    private async Task CheckGuideLayout(Node dlc, GodotObject desk)
+    {
+        foreach (var language in new[] { 0, 1 })
+        {
+            Loc.SetLang(language);
+            dlc.Call("open_desk", 8);
+            var window = desk.Get("window").As<VBoxContainer>();
+            var scroll = window.GetParent<ScrollContainer>();
+            Node ancestor = window;
+            while (ancestor is not DragPanel && ancestor != null) ancestor = ancestor.GetParent();
+            var panel = (DragPanel)ancestor;
+            var grid = window.GetNode("DeskBody").FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single();
+            var cards = grid.GetChildren().OfType<PanelContainer>().ToArray();
+            Check(cards.Length == 8, "Missing guide topics");
+            var originalSize = panel.Size;
+            foreach (int width in new[] { 900, 400 })
+            {
+                panel.Size = new Vector2(width, originalSize.Y);
+                await Frames(10);
+                var columns = width == 900 ? 2 : 1;
+                Check(grid.Columns == columns, "Guide did not reflow at window width " + width);
+                var gap = grid.GetThemeConstant("h_separation");
+                float columnWidth = (grid.Size.X - (columns - 1) * gap) / columns;
+                foreach (var card in cards)
+                {
+                    var heading = card.FindChildren("*", "Button", true, false).OfType<Button>().First();
+                    Check(System.Math.Abs(card.Size.X - columnWidth) <= 2 && heading.Size.X >= columnWidth - 36 && heading.Size.Y <= 78,
+                        $"Guide topic '{heading.Text}' occupies {card.Size.X} of {columnWidth} available pixels at width {width}");
+                }
+                var first = cards[0].FindChildren("*", "Button", true, false).OfType<Button>().First();
+                first.ButtonPressed = true;
+                await Frames(5);
+                var text = cards[0].FindChildren("*", "Label", true, false).OfType<Label>().Single();
+                Check(text.IsVisibleInTree() && text.Size.X >= columnWidth - 36 && text.Size.Y < 220, "Expanded guide text is clipped or squeezed");
+                scroll.ScrollVertical += Mathf.RoundToInt(grid.GlobalPosition.Y - scroll.GlobalPosition.Y) - 40;
+                await Frames(3);
+                await CaptureDesk(panel, $"guide-{(language == 0 ? "zh" : "en")}-{width}");
+                first.ButtonPressed = false;
+                await Frames(3);
+                Check(!text.IsVisibleInTree(), "Guide topic did not collapse");
+            }
+            panel.Size = originalSize;
+        }
+    }
+
+    private async Task CheckCalendarAndGuide(GameManager game, Node dlc, GodotObject model)
+    {
+        const string backup = "user://before-calendar-test.json", ready = "user://before-calendar-gap.json";
+        Check(game.ApplySaveSlot(backup, true), "Cannot save baseline before calendar test");
+        var desk = dlc.Get("desk").AsGodotObject();
+        GodotObject Guide() => desk.Get("guide").AsGodotObject();
+        string Step() => Guide().Call("next_action", model).AsGodotDictionary()["step"].AsString();
+        Map State() => model.Get("state").AsGodotDictionary();
+        void Close(int month) { game.GameMonth = month; model.Call("close_month", month); }
+        try
+        {
+            game.GameMonth = 72;
+            model.Call("reset");
+            game.ResMgr.SetCashDuringPlay(4_000_000);
+            Loc.SetLang(1);
+            dlc.Call("open_desk", 0);
+            Click(game, "Not now");
+            const string invitation = "New to group management? Open the guide";
+            bool Seen() => State()["guide"].AsGodotDictionary()["seen"].AsBool();
+            string Slot() => game.GetNode<ModBridge>("ModBridge").gameplay_slot_get("company_governance");
+            Check(Seen() && desk.Get("page").AsInt32() == 0 && FindButton(game, invitation) == null && FindButton(game, "Not now") == null,
+                "Dismissing the invitation did not keep the charter open and hide both buttons");
+            var dismissed = Slot();
+            model.Call("restore", "{\"schema\":999}");
+            dlc.Call("open_desk", 0);
+            var skip = FindButton(game, "Not now");
+            Check(model.Get("save_blocked").AsBool() && skip != null && skip.Disabled, "Protected slot allowed dismissing the guide");
+            skip.EmitSignal(Button.SignalName.Pressed);
+            Click(game, "Management guide");
+            Check(!Seen() && Slot() == dismissed, "A guide action marked or wrote a protected slot");
+            dlc.Call("restore_slot");
+            dlc.Call("open_desk");
+            Check(Seen() && FindButton(game, invitation) == null && FindButton(game, "Not now") == null,
+                "Restoring the slot lost the guide dismissal");
+            Click(game, "Management guide");
+            Check(Step() == "fund" && FindLabel(game, "Your next step") != null, "Guide failed to start with first-time funding");
+            Click(game, "Hide page tips");
+            Click(game, "Go to this step");
+            Check(FindButton(game, "Incorporate") != null && FindButton(game, "How do I use this page?") == null, "Guide navigation or tip preference failed");
+            Click(game, "Management guide");
+            Click(game, "Show page tips");
+            string[] artworks = { "headquarters", "departments", "studios", "reports", "divisions", "board", "reorganization", "market", "guide" };
+            for (int i = 0; i < artworks.Length; i++)
+            {
+                desk.Call("_switch_page", i);
+                var displayed = desk.Get("desk_art").As<TextureRect>().Texture;
+                using var actual = displayed.GetImage();
+                using var expected = new Image();
+                var path = dlc.Get("dlc_folder").AsString().PathJoin("art/" + artworks[i] + ".png");
+                Check(expected.LoadPngFromBuffer(FileAccess.GetFileAsBytes(path)) == Error.Ok, "Cannot load artwork " + path);
+                expected.Convert(Image.Format.Rgba8);
+                actual.Convert(Image.Format.Rgba8);
+                Check(actual.GetSize() == new Vector2I(256,88) && actual.GetData().SequenceEqual(expected.GetData()), "Wrong artwork on page " + i);
+            }
+            var guide = Guide();
+            for (int i = 0; i < 8; i++)
+            {
+                string[] ReadTopic() => guide.Call("topic", desk, i).AsGodotArray().Select(item => item.AsString()).ToArray();
+                Loc.SetLang(0);
+                var chinese = ReadTopic();
+                Loc.SetLang(1);
+                var english = ReadTopic();
+                Check(chinese.Length == 2 && english.Length == 2 && chinese[1].Length > 15 && english[1].Length > 25 && chinese[1] != english[1], "Missing bilingual guide topic " + i);
+            }
+            await CheckGuideLayout(dlc, desk);
+            model.Call("configure_board", true, 250000);
+            Check(model.Call("request_resolution", "incorporate", "Jump Studio", 850000).AsString() == "pending" && Step() == "vote", "Guide missed a pending board decision");
+            Check(model.Call("decide_resolution", 1, true).AsString() == "done" && Step() == "assign", "Guide missed first appointment");
+            int lead = Services.EmployeeManager.Employees[0].Id;
+            Check(model.Call("configure_studio", "1", lead, 0, 3, "indie", 1, true).AsBool() && Step() == "start", "Guide did not recognize an appointed manager");
+            var studio = Studio(model, "1");
+            studio["fans"] = 250_000; // Ensure the quarter is profitable even in a weak market.
+            Check(model.Call("start_project", studio).AsBool() && Step() == "produce", "Guide missed active production");
+            Check(model.Call("schedule", studio, 76).AsBool(), "Cannot schedule a deferred launch");
+            Check(game.ApplySaveSlot(ready, true), "Could not save catch-up fixture");
+            Close(75);
+            Check(Step() == "window" && studio["project"].AsGodotDictionary()["remaining"].AsInt32() == 0, "Jump missed elapsed work or the scheduled window");
+            Close(76);
+            Check(Step() == "ship", "Guide did not recognize the open launch window");
+            Check(model.Call("release", studio, 76).AsBool() && Step() == "accounts", "Guide did not reach first-sale reporting");
+            Check(game.ApplySaveSlot(ready, false), "Cannot replay catch-up fixture");
+            await Frames(2);
+            studio = Studio(model, "1");
+            model.Call("configure_studio", "1", lead, 0, 3, "indie", 2, false);
+            // Authority remains zero, so the completed game can ship, but no second project can start.
+            Close(79);
+            var months = State()["reports"].AsGodotArray().Select(row => row.AsGodotDictionary()["month"].AsInt32()).ToArray();
+            Check(months.SequenceEqual(new[]{79,78,77,76,75,74,73}), "Missing or out-of-order monthly reports");
+            var title = studio["releases"].AsGodotArray().Single().AsGodotDictionary();
+            Check(title["month"].AsInt32() == 76 && title["last_month"].AsInt32() == 79, "Historical launch or sales receipt used the current month");
+            var reports = State()["reports"].AsGodotArray().Select(row => row.AsGodotDictionary()["studios"].AsGodotArray()[0].AsGodotDictionary()).ToArray();
+            Check(reports.All(row => row["expenses"].AsInt64() >= model.Call("payroll", studio).AsInt64()), "Missed operating costs in a skipped month");
+            Check(reports.Take(4).Sum(row => row["income"].AsInt64()) == title["revenue"].AsInt64(), "Historical sales and reports disagree");
+            Check(reports[1]["dividend"].AsInt64() > 0 && reports.Where((_, i) => months[i] % 3 != 0).All(row => row["dividend"].AsInt64() == 0), "Catch-up skipped or duplicated a quarterly dividend");
+            var snapshot = Json.Stringify(State());
+            float cash = game.ResMgr.Money;
+            model.Call("close_month", 79);
+            model.Call("close_month", 78);
+            Check(Json.Stringify(State()) == snapshot && cash == game.ResMgr.Money, "Duplicate/out-of-order month changed the books");
+            GD.Print("CALENDAR AND GUIDE PASS");
+        }
+        finally
+        {
+            Check(game.ApplySaveSlot(backup, false), "Cannot restore baseline after calendar test");
+            await Frames(2);
+        }
+    }
+}

@@ -8,8 +8,8 @@ public partial class GameManager
     private static readonly int[] IssuerRevenueTargets = {14000,32000,43000,48000,55000};
     private static readonly int[] IssuerProfitTargets = {2400,7500,14000,19000,23000};
     private static readonly int[] IssuerLiquidityTargets = {2000,5000,11000,20000,25000};
-    private const int IssuerEpoch = 2025;
-    private int IssuerMonth => (BusinessDay - 1) / BusinessDaysPerMonth;
+    private const int IssuerEpoch = StudioCalendar.StartYear;
+    private int IssuerMonth => _calendar.MonthOf(BusinessDay);
     private int IssuerYear => IssuerEpoch + IssuerMonth / 12;
     private long IssuerCash => (long)Math.Clamp((double)_res.Money, -1e15, 1e15);
     private long IssuerDebt => (long)Math.Clamp((double)(Loan?.Principal ?? 0),0,1e15) + (_exchange?.Debt ?? 0) + (_exchange?.S.ShortDebt ?? 0);
@@ -53,7 +53,7 @@ public partial class GameManager
             long revenue = Math.Min(1000000000,rawRevenue);
             long profit = (long)Math.Clamp(rawProfit,-1000000000,revenue);
             long scaled = (long)Math.Clamp(rawProfit > 0 && rawRevenue > cap ? rawProfit * cap / rawRevenue : rawProfit,-1000000000,Math.Min(cap/2,revenue));
-            result.Months[offset] = new((row.month-1)*BusinessDaysPerMonth+1, revenue,profit,Math.Min(cap,rawRevenue),scaled,(long)Math.Clamp(rawRevenue-rawProfit,0,1000000000));
+            result.Months[offset] = new(_calendar.Start(row.month - 1) + 1, revenue,profit,Math.Min(cap,rawRevenue),scaled,(long)Math.Clamp(rawRevenue-rawProfit,0,1000000000));
         }
         return result;
     }

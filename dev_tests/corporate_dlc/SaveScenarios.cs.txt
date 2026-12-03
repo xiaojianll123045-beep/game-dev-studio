@@ -1,0 +1,219 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+using Rows = Godot.Collections.Array<Godot.Collections.Dictionary>;
+
+// Use the real finance and slot APIs. Only the acknowledgement can fail on demand.
+internal partial class CorporateSaveProbe : RefCounted
+{
+    internal ModBridge Real;
+    internal bool Reject;
+    internal int Writes, Transfers;
+    public int get_month() => Real.get_month();
+    public long corporate_cash_available() => Real.corporate_cash_available();
+    public Rows corporate_holdings() => Real.corporate_holdings();
+    public long corporate_transfer(long amount, string company, string kind)
+    {
+        Transfers++;
+        return Real.corporate_transfer(amount, company, kind);
+    }
+    public string gameplay_slot_get(string id) => Real.gameplay_slot_get(id);
+    public bool gameplay_slot_set(string id, string raw)
+    {
+        Writes++;
+        return !Reject && Real.gameplay_slot_set(id, raw);
+    }
+}
+
+public partial class CorporateDlcSmoke
+{
+    private async Task CheckSaveScenarios(GameManager game, Node dlc, GodotObject model)
+    {
+        const string id = GameManager.CorporateDlcId;
+        const string baseline = "user://corporate-save-baseline.json";
+        const string checkpoint = "user://corporate-save-checkpoint.json";
+        var api = game.GetNode<ModBridge>("ModBridge");
+        var adapter = model.Get("bridge").AsGodotObject();
+        var probe = new CorporateSaveProbe { Real = api };
+        using var injected = adapter.GetScript().As<GDScript>().New(probe).As<RefCounted>();
+        string Raw() => api.gameplay_slot_get(id);
+        string Error() => model.Get("save_error").AsString();
+        Map State() => model.Get("state").AsGodotDictionary();
+        bool Persist() => model.Call("persist").AsBool();
+        string Disk() => File.ReadAllText(ProjectSettings.GlobalizePath(checkpoint));
+        void Load(string raw)
+        {
+            game.ScriptSlot[id] = raw;
+            model.Call("restore", raw);
+        }
+        Check(game.ApplySaveSlot(baseline, true), "Could not checkpoint the pre-test game");
+        try
+        {
+            model.Set("bridge", injected);
+            game.GameMonth = 20;
+            Load("");
+            Check(State()["last_month"].AsInt32() == 20 && probe.Writes == 0, "Fresh restore wrote the slot or charged pre-install months");
+            Load("""{"schema":1,"last_month":-1}""");
+            Check(State()["last_month"].AsInt32() == -1 && probe.Writes == 0, "Legacy unseen month was lost or migration wrote eagerly");
+            model.Call("reset");
+            game.ResMgr.SetCashDuringPlay(2000000);
+            Check(model.Call("add_studio", "Ledger A", 280000).AsBool() && model.Call("add_studio", "Ledger B", 280000).AsBool(), "Could not create actual ledger entries");
+            var seed = JsonNode.Parse(Raw()).AsObject();
+            Check((int)seed["schema"] == 2 && (bool)seed["guide"]["hints"] && !(bool)seed["guide"]["seen"], "Fresh schema or guide defaults missing");
+            seed["schema"] = 1;
+            seed.Remove("guide");
+            seed["next_studio"] = 1;
+            seed["divisions"] = JsonNode.Parse("""{"4":{"name":"Label","lead":103,"deputy":104,"budget":500000,"spent":0}}""");
+            var studio = seed["studios"][0];
+            studio["lead"] = 101;
+            studio["deputy"] = 102;
+            studio["division"] = "4";
+            studio["launches"] = 2;
+            studio["project"] = JsonNode.Parse("""{"serial":3,"plan":"indie","remaining":1,"staff_months":2,"quality":2.3,"publishing_sum":2.6,"title_zh":"新作","title_en":"New title","genre":0,"theme":0,"ship_after":22}""");
+            studio["releases"] = JsonNode.Parse("""
+                [{"serial":2,"plan":"indie","month":19,"score":81,"sales":16,"revenue":160,"market_id":"1/2","selling":true,"title_zh":"在售","title_en":"On sale","genre":0,"price":38,"demand":1200.5,
+                  "last_receipt":{"month":20,"units":6,"net":60,"rivals":1,"competition":0.85,"season":1}},
+                 {"serial":1,"plan":"indie","month":3,"score":75,"sales":20,"revenue":300}]
+                """);
+            seed["board_enabled"] = true;
+            seed["resolutions"] = JsonNode.Parse("""[{"id":7,"action":"capital","target":"1","destination":"","amount":120000,"submitted":19,"paid":60000,"paid_month":20,"review_month":21,"payee":"1"}]""");
+            seed["board_history"] = JsonNode.Parse("""[{"id":5,"action":"holding","target":"External","destination":"","amount":120000,"approved":false,"decided":18}]""");
+            seed["reports"] = JsonNode.Parse("""[{"month":20,"departments":[{"job":"personnel","cost":5000,"subject":"Person"}],"studios":[{"name":"Ledger A","income":60,"expenses":100,"dividend":0}]}]""");
+            seed["holdings"] = JsonNode.Parse("""{"External company":123000}""");
+            string legacy = seed.ToJsonString();
+            int writes = probe.Writes;
+            Load(legacy);
+            Check(Error() == "" && Raw() == legacy && probe.Writes == writes && Persist(), "Legacy migration changed the original or failed to persist");
+            var saved = JsonNode.Parse(Raw()).AsObject();
+            Check((int)saved["next_studio"] == 3 && (int)saved["next_division"] == 5 && (int)saved["next_resolution"] == 8 &&
+                  (long)saved["studios"][0]["releases"][0]["last_month"] == 20 && saved["studios"][0]["releases"][1]["selling"] == null &&
+                  (double)saved["studios"][0]["project"]["publishing_sum"] == 2.6 && (int)saved["studios"][0]["deputy"] == 102 &&
+                  (long)saved["resolutions"][0]["paid"] == 60000, "Migration lost staff, market or board state or reused an ID");
+            saved["guide"] = JsonNode.Parse("""{"seen":true,"hints":false,"extra":4}""");
+            Load(saved.ToJsonString());
+            Check(Persist() && State()["guide"].AsGodotDictionary().Count == 2 && !(bool)JsonNode.Parse(Raw())["guide"]["hints"], "Guide did not retain its two preferences");
+            string healthy = Raw();
+
+            // Simulate a balance update independently of the installed package files.
+            var oldLimits = new[] { "MAX_STUDIOS", "MAX_DIVISIONS", "MAX_RESOLUTIONS", "MAX_SUBSIDIARY_STAFF" }
+                .ToDictionary(key => key, key => model.Get(key));
+            var indie = model.Get("PROJECTS").AsGodotDictionary()["indie"].AsGodotDictionary();
+            var oldDuration = indie["months"];
+            try
+            {
+                model.Set("bridge", adapter);
+                model.Set("MAX_STUDIOS", 1);
+                model.Set("MAX_DIVISIONS", 1);
+                model.Set("MAX_RESOLUTIONS", 1);
+                model.Set("MAX_SUBSIDIARY_STAFF", 3);
+                indie["months"] = 1;
+                var existing = JsonNode.Parse(healthy).AsObject();
+                existing["studios"][0]["staff"] = 8;
+                existing["studios"][0]["project"]["remaining"] = 2;
+                existing["divisions"]["5"] = JsonNode.Parse("""{"name":"Second division","lead":0,"deputy":0,"budget":200000,"spent":0}""");
+                existing["resolutions"].AsArray().Add(JsonNode.Parse("""{"id":8,"action":"capital","target":"2","destination":"","amount":500000,"submitted":20}"""));
+                Load(existing.ToJsonString());
+                Check(!model.Get("save_blocked").AsBool() && Persist(), "Lower limits or shorter project duration locked a valid schema 2 ledger");
+                Load(Raw());
+                var oldProject = Studio(model, "1")["project"].AsGodotDictionary();
+                Check(Studio(model, "1")["staff"].AsInt32() == 8 && oldProject["remaining"].AsInt32() == 2 && oldProject["staff_months"].AsInt32() == 2 &&
+                      State()["studios"].AsGodotArray().Count == 2 && State()["divisions"].AsGodotDictionary().Count == 2 &&
+                      State()["resolutions"].AsGodotArray().Count == 2, "Re-saving under lower limits truncated existing business data");
+                Check(model.Call("request_resolution", "incorporate", "Excess", 280000).AsString() == "studio_limit" &&
+                      !model.Call("configure_division", "", "Excess", 0, 0, 1000).AsBool() &&
+                      model.Call("request_resolution", "liquidate", "2").AsString() == "queue_full", "New business bypassed the lowered organizational limits");
+                int manager = Services.EmployeeManager.Employees.First(employee => employee.Id < 100).Id;
+                Check(model.Call("configure_studio", "2", manager, 0, 8, "indie", 1, true).AsBool() && Studio(model, "2")["staff"].AsInt32() == 3 &&
+                      model.Call("start_project", Studio(model, "2")).AsBool() && Studio(model, "2")["project"].AsGodotDictionary()["remaining"].AsInt32() == 1,
+                    "New hiring or project planning did not use the current balance");
+            }
+            finally
+            {
+                foreach (var (key, value) in oldLimits) model.Set(key, value);
+                indie["months"] = oldDuration;
+                model.Set("bridge", injected);
+                Load(healthy);
+            }
+
+            void Protected(string raw, string expected)
+            {
+                float before = game.ResMgr.Money;
+                int beforeTransfers = probe.Transfers, beforeWrites = probe.Writes;
+                Load(raw);
+                Check(model.Get("save_blocked").AsBool() && Error() == expected, "Damaged slot was accepted: " + raw);
+                string empty = Json.Stringify(State());
+                model.Call("select_structure", "group");
+                model.Call("configure_charter", 10, 1, 1);
+                Check(!model.Call("configure_board", true, 100).AsBool() && !model.Call("configure_division", "", "Blocked", 0, 0, 100).AsBool() &&
+                      !model.Call("add_studio", "Blocked", 200000).AsBool() && model.Call("request_resolution", "capital", "1", 10).AsString() == expected,
+                    "A protected slot accepted a public model action");
+                model.Call("reset");
+                model.Call("close_month", game.GameMonth);
+                Check(!Persist() && !api.gameplay_slot_set(id, "") && !api.gameplay_slot_set(id, "{}") && Json.Stringify(State()) == empty &&
+                      game.ResMgr.Money == before && probe.Transfers == beforeTransfers && probe.Writes == beforeWrites && Raw() == raw,
+                    "A read-only model wrote, transferred funds, or modified its fallback state");
+            }
+            Protected("{", "invalid_save");
+            Protected("[]", "invalid_save");
+            Protected("""{"schema":91,"future_data":"原文"}""", "future_schema");
+            Check(game.ApplySaveSlot(checkpoint, true) && (string)JsonNode.Parse(Disk())["scriptMods"][id] == Raw(), "Base save changed an unknown future slot");
+            void Corrupt(Action<JsonObject> damage)
+            {
+                var bad = JsonNode.Parse(healthy).AsObject();
+                damage(bad);
+                Protected(bad.ToJsonString(), "invalid_save");
+            }
+            Corrupt(x => x["studios"][0]["cash"] = -1);
+            Corrupt(x => x["studios"][1]["id"] = "1");
+            Corrupt(x => x["studios"][1]["staff"] = (long)int.MaxValue + 1);
+            Corrupt(x => x["studios"][0]["project"]["remaining"] = 1.5);
+            Corrupt(x => x["studios"][0]["project"]["publishing_sum"] = "bad");
+            Corrupt(x => x["departments"]["quality"]["lead"] = 101);
+            Corrupt(x => x["studios"][0]["releases"][0]["last_month"] = 19);
+            Corrupt(x => x["resolutions"][0]["payee"] = "2");
+            Corrupt(x => x["board_history"][0]["id"] = 7);
+            Corrupt(x => x["reports"][0]["departments"] = JsonNode.Parse("[7]"));
+            Corrupt(x => { x["studios"][1]["closed"] = true; x["studios"][1]["merged_into"] = "99"; });
+            Corrupt(x => { foreach (var item in x["studios"].AsArray()) { item["closed"] = true; item["project"] = new JsonObject(); }
+                x["studios"][0]["merged_into"] = "2"; x["studios"][1]["merged_into"] = "1"; });
+            Load(healthy);
+            Check(!model.Get("save_blocked").AsBool() && Error() == "", "Loading a healthy slot did not unlock the model");
+            model.Set("_settling_month", game.GameMonth);
+            writes = probe.Writes;
+            Check(Persist() && probe.Writes == writes && !game.ApplySaveSlot(checkpoint, true), "A partially closed month reached a slot or disk");
+            model.Set("_settling_month", -1);
+            Check(game.ApplySaveSlot(checkpoint, true), "Could not checkpoint before failure injection");
+            string diskBefore = Disk();
+            float cashBefore = game.ResMgr.Money;
+            long capitalBefore = Studio(model, "2")["capital"].AsInt64();
+            int transfers = probe.Transfers;
+            var liveStudio = Studio(model, "2");
+            probe.Reject = true;
+            Check(model.Call("move_cash", "2", 12000).AsBool() && Error() == "write_failed" && !model.Get("save_blocked").AsBool() &&
+                  !model.Call("move_cash", "2", 12000).AsBool() && !game.ApplySaveSlot(checkpoint, true) && Disk() == diskBefore && Raw() == healthy,
+                "Failed write was replayed or committed as a partial base-game save");
+            Check(game.ResMgr.Money == cashBefore - 12000 && liveStudio["capital"].AsInt64() == capitalBefore + 12000 && probe.Transfers == transfers + 1,
+                "In-memory receipt or live studio reference was lost after a failed write");
+            probe.Reject = false;
+            Check(game.ApplySaveSlot(checkpoint, true) && Error() == "" && probe.Transfers == transfers + 1 &&
+                  (string)JsonNode.Parse(Disk())["scriptMods"][id] == Raw(), "Base-save retry did not flush the applied action exactly once");
+            Check(game.ApplySaveSlot(checkpoint, false), "Could not reload the repaired checkpoint");
+            await Frames(3);
+            Check(game.ResMgr.Money == cashBefore - 12000 && Studio(model, "2")["capital"].AsInt64() == capitalBefore + 12000,
+                "Reload split the HQ cash and subsidiary ledger");
+            GD.Print("CORPORATE SAVE PASS");
+        }
+        finally
+        {
+            model.Set("_settling_month", -1);
+            model.Set("bridge", adapter);
+            Check(game.ApplySaveSlot(baseline, false), "Could not restore the save fixture baseline");
+            await Frames(3);
+            probe.Dispose();
+        }
+    }
+}

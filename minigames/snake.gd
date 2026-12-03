@@ -163,6 +163,7 @@ func _process(delta):
 	move_timer += move_interval * (0.45 if boosting else 1.0)
 	if not turn_queue.is_empty():
 		dir = turn_queue.pop_front()
+		_sfx("turn")
 	var head: Vector2 = snake[0] + dir
 	if head.x < 0 or head.x >= COLS or head.y < 0 or head.y >= ROWS:
 		game_over = true
@@ -179,6 +180,7 @@ func _process(delta):
 	snake.push_front(head)
 	if ate:
 		score += 1
+		_sfx("pickup")
 		move_interval = max(0.065, 0.15 - score * 0.004)
 		_spawn_food()
 	else:
@@ -190,6 +192,7 @@ func _process(delta):
 		_info_msg(_text("满屏通关！", "Board filled!"))
 
 func _info_msg(msg):
+	_sfx("win" if won else "lose")
 	var lbl = Label.new()
 	lbl.text = msg
 	lbl.add_theme_font_size_override("font_size", 20)

@@ -1,4 +1,12 @@
 {
+  "modui.dlc.load_failed": "找到了 DLC，但无法读取入口脚本。请检查 DLC 文件是否完整，Steam 版可验证游戏文件后重新启动。",
+  "modui.foundry.enabled": "已设为启用。进入工作室后，从「更多 → 造机时代」打开工作台。",
+  "modui.foundry.disabled": "停用中。启用后进入工作室，工作台会显示在「更多」里。",
+  "modui.foundry.missing": "造机时代已设为启用，但此游戏安装目录缺少 DLC。安装后请重新启动游戏。",
+  "modui.foundry.mount_failed": "造机时代已启用，但本次进档未能启动工作台。请按 F9 查看 DLC 加载日志。",
+  "modui.activation.mod": "开关会立即保存。选择继续游戏、读取存档或新游戏时应用 Mod 变更。少数 Mod 需要重启游戏。",
+  "modui.activation.dlc": "开关会立即保存。选择继续游戏、读取存档或新游戏时应用 DLC 变更。",
+  "modui.activation.serene_disable": "如果本次已载入配乐包，停用后请重启游戏。",
   "upload.title": "上传到创意工坊",
   "upload.folder": "选择包含 mod.json 的本地 Mod 目录",
   "upload.browse": "浏览…",
@@ -198,5 +206,9 @@
   "modui.command.where": "查看当前场景。",
   "modui.command.find": "按名称或说明搜索命令。",
   "modui.args.find": "<关键词>",
-  "modui.console.quote": "请补上参数末尾的双引号后重试。"
+  "modui.console.quote": "请补上参数末尾的双引号后重试。",
+  "dlc.version_required": "需要本体 {0} 或更新版本。",
+  "dlc.api_unsupported": "此 DLC 使用的接口版本不受支持。",
+  "dlc.requirements_invalid": "DLC 清单缺少有效的兼容性信息。",
+  "dlc.api_missing_interfaces": "本体缺少此 DLC 所需的接口。"
 }

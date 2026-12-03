@@ -1,0 +1,412 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class MoneyMapSmoke : Node
+{
+    private const string Prefix = "tut.money_map.";
+    private GameManager game;
+    private Dictionary<string, string> copy;
+    private static readonly (string Group, string[] Items)[] Groups = {
+        ("work", ["game", "contracts", "voice", "software", "followup", "publisher", "engine", "hosting", "liveops", "events"]),
+        ("invest", ["companies", "trading", "holdings", "margin"]), ("costs", ["bills", "records", "lottery"]),
+        ("capital", ["loan", "listing"]), ("dlc", ["franchise", "foundry", "group"])
+    };
+    private static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+    private async Task Frames(int n = 3) { while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static Button Named(Node root, string name) => root.FindChildren(name, "Button", true, false).OfType<Button>().Single();
+    private static void Press(Button button)
+    {
+        Check(button.IsVisibleInTree() && !button.Disabled, $"Unavailable button {button.Name}");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+    private static bool HasLabel(Node parent, string text) => parent.FindChildren("*", "Label", true, false)
+        .OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text == text);
+    private DragPanel Top() => game.UiLayer.GetChildren().OfType<DragPanel>().Single(game.IsTopManagementPanel);
+    private string Text(string key) => copy[Prefix + key];
+    private string Bilingual(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+
+    private string Destination(string id) => id switch {
+        "game" => Loc.Tr("workui.dev.title"), "contracts" => Loc.Tr("hud.contracts"),
+        "voice" => Bilingual("歌声合成声库", "Singing voice banks"), "software" => Bilingual("软件工作台", "Software studio"),
+        "followup" or "publisher" => Loc.Tr("devmenu.dev_center"), "engine" => Loc.Tr("devmenu.engine_title"),
+        "hosting" => Loc.Tr("server.panel_title"), "events" or "liveops" or "bills" => Loc.Tr("desk.finance"),
+        "companies" => Loc.Tr("ui.company_list"), "trading" or "holdings" or "margin" => Bilingual("证券交易所", "Stock exchange"),
+        "records" => Bilingual("唱片店", "Record shop"), "lottery" => Bilingual("刮刮乐", "Scratch card"),
+        "loan" => Bilingual("贷款", "Loans"), "listing" => Bilingual("上市与股东事务", "Listing & shareholders"),
+        "franchise" => Loc.Tr("ui.project"), "foundry" => Bilingual("造机时代", "Console Foundry"),
+        "group" => Bilingual("集团管理", "Group management"), _ => throw new ArgumentException(id)
+    };
+
+    private async Task VerifyPage(DragPanel map, string id, bool locked = false)
+    {
+        Press(Named(map, "MoneyRoute_" + id));
+        await Frames();
+        foreach (string field in new[] { "title", "cash", "risk" })
+            Check(HasLabel(map, Text(id + "." + field)), $"Missing {id}.{field}");
+        var steps = Text(id + ".flow").Split(" → ");
+        Check(steps.Length == 3 && steps.Select((s, i) => HasLabel(map, $"{i + 1}. {s}")).All(x => x), "Steps for " + id);
+        var action = Named(map, "MoneyRouteOpen");
+        Check(action.Text == Text(locked ? "view_pack" : id + ".open"), "Action for " + id);
+        if (locked)
+        {
+            var (name, minimum, price) = id switch {
+                "voice" => (Bilingual("声音实验室", "Sound lab"), 150000, 35000),
+                "software" => (Bilingual("软件工作室", "Software workshop"), 50000, 15000),
+                "trading" => (Bilingual("交易席位", "Trading desk"), 350000, 75000),
+                "lottery" => (Bilingual("周末票亭", "Weekend ticket booth"), 25000, 5000),
+                _ => throw new ArgumentException(id)
+            };
+            Check(HasLabel(map, string.Format(Text("locked"), name, minimum, price)), "Wrong unlock terms for " + id);
+            Check(HasLabel(map, string.Format(Text("need_revenue"), game.ResMgr.PackRevenue, Math.Ceiling(minimum - game.ResMgr.PackRevenue), minimum)), "Wrong remaining revenue for " + id);
+        }
+        float cash = game.ResMgr.Money;
+        Press(action);
+        await Frames();
+        var panel = Top();
+        var expected = locked ? Bilingual("经营礼包", "Studio packs") : Destination(id);
+        var actual = panel.GetMeta("desk_page_title", "").AsString();
+        Check(actual == expected, $"{id}: expected {expected}, opened {actual}");
+        if (!locked && id is "trading" or "margin" or "holdings")
+            Check(panel.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().First().Selected ==
+                (id == "trading" ? 0 : id == "holdings" ? 4 : 3), "Wrong exchange tab for " + id);
+        bool ledgerAction = id is "events" or "liveops";
+        var related = Named(map, "MoneyRouteCashbook");
+        Check(related.Visible == (!locked && !ledgerAction), "Unexpected related-transactions button for " + id);
+        string topic = id switch {
+            "companies" or "trading" or "holdings" or "margin" or "listing" => "securities",
+            "followup" => "game", _ => id
+        };
+        void CheckTopic(DragPanel finance)
+        {
+            var picker = finance.FindChild("CashbookTopic", true, false) as OptionButton;
+            Check(picker != null && picker.Text == copy["cashbook.topic." + topic], "Incorrect cashbook topic for " + id);
+            var card = (Control)finance.FindChild("Cashbook", true, false);
+            Check(card.GetIndex() == 0, "Related transactions were buried in the finance window");
+        }
+        if (ledgerAction) CheckTopic(panel);
+        if (id == "followup") Check(HasLabel(panel, Loc.Tr("development.post.empty")), "Wrong follow-up page");
+        if (id == "publisher") Check(HasLabel(panel, Loc.Tr("development.publisher.unlock")), "Wrong publishing page");
+        if (id == "franchise") Check(((TabContainer)panel.FindChild("ProjectWorkspaceTabs", true, false)).CurrentTab == 1, "Wrong franchise tab");
+        Check(game.ResMgr.Money == cash && !game.Loan.HasActiveLoan, $"Browsing {id} changed cash or issued a loan");
+        game.CloseManagementPanel(panel);
+        await Frames();
+        Check(Top() == map, "Lost map when returning from " + id);
+        if (related.Visible)
+        {
+            Press(related);
+            await Frames();
+            CheckTopic(Top());
+            game.CloseManagementPanel(Top());
+            await Frames();
+            Check(Top() == map && game.ResMgr.Money == cash, "Related cashbook changed the route or cash");
+        }
+    }
+
+    private async Task VerifyCashbookEntries(DragPanel map, bool capture)
+    {
+        var res = game.ResMgr;
+        var initial = res.Cashbook.ToArray();
+        res.RestoreCashbook([]);
+        Press(Named(map, "MoneyGroup_work"));
+        Press(Named(map, "MoneyRoute_liveops"));
+        Press(Named(map, "MoneyRouteOpen"));
+        await Frames();
+        var finance = Top();
+        var rows = finance.FindChild("CashbookRows", true, false);
+        var summary = (Label)finance.FindChild("CashbookSummary", true, false);
+        var topic = (OptionButton)finance.FindChild("CashbookTopic", true, false);
+        var direction = (OptionButton)finance.FindChild("CashbookFilter", true, false);
+        Check(HasLabel(rows, Loc.Tr("cashbook.empty")) && !summary.Visible, "Empty activity history");
+
+        const string title = "Paper Boat / 纸船";
+        var live = game.GetNode<LiveOpsSystem>("LiveOpsSystem");
+        live.GameMetrics.Add(title, new LiveOpsMetrics { DAU = 100, ARPU = 100, OpCost = 0 });
+        live.MonthlyUpdate();
+        live.GameMetrics.Remove(title);
+        res.SpendMoney(200, "liveops", title);
+        res.EarnMoney(700, "game_sales"); // A legacy record without a title.
+        await Frames(45);
+        res.CloseMonthlyLedger();
+        await Frames(45);
+        Check(HasLabel(finance, Loc.TrF("fin.closed_flow", res.MonthlyIncome, res.MonthlyExpense)), "Last settlement showed zero instead of the actual income and expenses");
+        string detail = Loc.TrF("cashbook.detail", Loc.Tr("cashbook.tx.liveops"), title);
+        string summaryKey = "cashbook.filtered_totals";
+        Check(HasLabel(rows, detail) && !HasLabel(rows, Loc.Tr("cashbook.tx.game_sales")), "Scoped rows ignored or lost title");
+        Check(summary.Text == Loc.TrF(summaryKey, 2, 9700, 200, 9500), "Scoped cash flow");
+        if (capture)
+        {
+            using var image = GetViewport().GetTexture().GetImage();
+            Check(image.SavePng(ProjectSettings.GlobalizePath($"res://ledger-{Loc.CurrentLangCode}.png")) == Error.Ok, "Could not capture filtered cashbook");
+        }
+        finance.Size = new(500, 330);
+        await Frames(6);
+        var viewport = finance.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First();
+        var bounds = viewport.GetGlobalRect();
+        Check(bounds.HasPoint(topic.GetGlobalRect().GetCenter()) && bounds.HasPoint(direction.GetGlobalRect().GetCenter()), "Cashbook filters clipped at minimum width");
+        static void Select(OptionButton picker, int index)
+        {
+            picker.Select(index);
+            picker.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+        }
+        Select(direction, 1);
+        Check(summary.Text == Loc.TrF(summaryKey, 1, 0, 200, -200), "Expense filter ignored topic");
+        Select(direction, 2);
+        Check(summary.Text == Loc.TrF(summaryKey, 1, 9700, 0, 9700), "Income filter ignored topic");
+        Select(topic, 0);
+        Check(HasLabel(rows, Loc.Tr("cashbook.tx.game_sales")) && summary.Text == Loc.TrF(summaryKey, 2, 10400, 0, 10400), "All activities hid legacy receipt");
+        Select(direction, 0);
+        Check(summary.Text == Loc.TrF(summaryKey, 3, 10400, 200, 10200), "All transactions total");
+        game.CloseManagementPanel(finance);
+        res.RestoreCashbook(initial);
+        await Frames();
+    }
+
+    private async Task VerifyCashbookSearch()
+    {
+        const string title = "Paper Boat / 纸船";
+        const string other = title + " II";
+        var res = game.ResMgr;
+        var previous = res.Cashbook.ToArray();
+        var samples = Enumerable.Range(1, 9).Select(i => new ResourceManager.CashEntry(i, 100, 1000 + i * 100, "game_sales", title)).ToList();
+        samples.AddRange([
+            new(10, -25, 1875, "stage_planning", title), new(11, -10, 1865, "marketing", title),
+            new(12, -30, 1835, "marketing", null), new(13, 40, 1875, "game_sales", other),
+            new(14, 50, 1925, "game_sales", null), new(15, 60, 1985, "software", title),
+            new(16, 80, 2065, "outsource", "Harbor", "cashbook.tx.contract_final")]);
+        res.RestoreCashbook(samples);
+        game.OpenFinancePanel("game", title);
+        await Frames();
+        var window = Top();
+        var scope = (Control)window.FindChild("CashbookTitleScope", true, false);
+        var rows = (Control)window.FindChild("CashbookRows", true, false);
+        var search = (LineEdit)window.FindChild("CashbookSearch", true, false);
+        var topic = (OptionButton)window.FindChild("CashbookTopic", true, false);
+        var direction = (OptionButton)window.FindChild("CashbookFilter", true, false);
+        var older = Named(window, "CashbookOlder");
+        var newer = Named(window, "CashbookNewer");
+        void Totals(int count, int income, int expense) => Check(HasLabel(window,
+            Loc.TrF("cashbook.filtered_totals", count, income, expense, income - expense)), $"Cashbook search totals {count}/{income}/{expense}");
+        void Search(string text)
+        {
+            search.Text = text;
+            search.EmitSignal(LineEdit.SignalName.TextChanged, text);
+        }
+        void Select(OptionButton picker, int index)
+        {
+            picker.Select(index);
+            picker.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+        }
+        Check(scope.Visible && HasLabel(scope, Loc.TrF("cashbook.for_title", title)), "Missing exact title filter");
+        Totals(11, 900, 35);
+        Press(older);
+        Check(older.Disabled && !newer.Disabled, "Missing second page");
+        Search("  pApEr  ");
+        Totals(11, 900, 35);
+        Check(newer.Disabled && !older.Disabled, "Search did not return to page one");
+        Search(Loc.Tr("cashbook.tx.stage_planning"));
+        Totals(1, 0, 25);
+        Search("Missing receipt");
+        Check(HasLabel(rows, Loc.Tr("cashbook.no_search_results")) && !older.IsVisibleInTree(), "No-match search");
+        Search("");
+        Press(Named(window, "CashbookClearTitle"));
+        Check(!scope.Visible, "Title filter not removed");
+        Totals(13, 990, 35);
+        Search("纸船");
+        Totals(12, 940, 35);
+        Select(direction, 2);
+        Totals(10, 940, 0);
+        samples.Add(new(17, 20, 2085, "game_sales", other));
+        res.RestoreCashbook(samples);
+        await Frames(45);
+        Totals(11, 960, 0);
+        Select(topic, 0);
+        Search(Loc.Tr("cashbook.tx.contract_final"));
+        Totals(1, 80, 0);
+        Search("  ");
+        Totals(14, 1150, 0);
+        game.CloseManagementPanel(window);
+        await Frames();
+        game.OpenFinancePanel("game", "Missing title");
+        await Frames();
+        window = Top();
+        Check(HasLabel(window, Loc.Tr("cashbook.no_title_entries")), "No history message for an older title");
+        topic = (OptionButton)window.FindChild("CashbookTopic", true, false);
+        Select(topic, 0);
+        Totals(17, 1150, 65);
+        game.CloseManagementPanel(window);
+        res.RestoreCashbook(previous);
+        await Frames();
+    }
+
+    private async Task VerifyMapReuse(DragPanel map, DragPanel guide)
+    {
+        Press(Named(map, "MoneyGroup_invest"));
+        Press(Named(map, "MoneyRoute_margin"));
+        await Frames();
+
+        async Task ReopenFromGuide()
+        {
+            Press(Named(game.UiLayer, "StudioTasks"));
+            await Frames();
+            Check(Top() == guide, "Guide did not come to the front");
+            Press(Named(guide, "TutorialEarningsMap"));
+            await Frames();
+            Check(Top() == map && map.IsVisibleInTree() && !map.IsMinimized, "Guide did not raise the original map");
+            Check(game.UiLayer.GetChildren().OfType<DragPanel>().Count(p =>
+                p.GetMeta("desk_page_title", "").AsString() == Text("title")) == 1, "Duplicate map windows");
+            Check(HasLabel(map, Text("invest.intro")) && HasLabel(map, Text("margin.cash")), "Reopening changed the selected route");
+        }
+
+        await ReopenFromGuide();
+        Press(Named(map, "WindowMinimize"));
+        await Frames();
+        Check(map.IsMinimized && !map.IsVisibleInTree(), "Map did not minimize");
+        var card = game.UiLayer.GetChildren().OfType<DragPanel>().Single(p =>
+            p.IsCompactCard && HasLabel(p, Text("title")));
+        var switchGuide = guide.FindChild("TutorialReference", true, false) as Button ?? Named(guide, "BackToTaskGuide");
+        Press(switchGuide);
+        await Frames();
+        await ReopenFromGuide();
+        Check(!IsInstanceValid(card), "Restored map left its minimized card behind");
+    }
+
+    private async Task VerifyLanguage(int language, string scenario, bool locked)
+    {
+        game.Call("ChangeDeskLanguage", language);
+        await Frames();
+        game.Call("CloseSaveLoad");
+        game.Call("ClosePauseMenu");
+        await Frames();
+        Check(Loc.CurrentLang == language, "Settings language did not apply");
+        copy = JsonSerializer.Deserialize<Dictionary<string,string>>(Godot.FileAccess.GetFileAsString($"res://locales/tutorial/earnings_map/{Loc.CurrentLangCode}.json"));
+        Press(Named(game.UiLayer, "StudioTasks"));
+        await Frames();
+        var tasks = Top();
+        if (language == 1) { Press(Named(tasks, "TutorialReference")); await Frames(); }
+        var entry = Named(tasks, "TutorialEarningsMap");
+        Check(entry.Text == Text("open"), "Missing guide entry");
+        Press(entry);
+        await Frames();
+        var map = Top();
+        Check(HasLabel(map, Text("title")), "Wrong map title");
+        await VerifyMapReuse(map, tasks);
+
+        if (locked)
+        {
+            foreach (var (group, id) in new[] { ("work", "voice"), ("work", "software"), ("invest", "trading"), ("costs", "lottery") })
+            {
+                Press(Named(map, "MoneyGroup_" + group));
+                await VerifyPage(map, id, locked: true);
+            }
+            game.ResMgr.EarnMoney(400000, "game_sales");
+            await Frames(45);
+            Check(HasLabel(map, Text("can_buy")), "Open map did not notice the earned revenue");
+            var bank = game.ResMgr.Money;
+            game.ResMgr.SetCashDuringPlay(4999);
+            await Frames(45);
+            Check(HasLabel(map, string.Format(Text("need_cash"), 1)), "Map ignored purchase cash shortfall");
+            game.ResMgr.SetCashDuringPlay(bank);
+            var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", BindingFlags.Instance | BindingFlags.NonPublic);
+            foreach (string id in new[] { "voice", "software", "exchange", "lottery" })
+                Check((bool)buy.Invoke(game, [id]), "Fixture could not buy " + id);
+            Press(Named(game.UiLayer, "StudioTasks"));
+            Press(Named(tasks, "TutorialEarningsMap"));
+            await Frames();
+            Check(Top() == map && Named(map, "MoneyRouteOpen").Text == Text("lottery.open"), "Reused map kept the old pack requirement");
+        }
+        foreach (var (group, items) in Groups)
+        {
+            if (group == "dlc" && scenario == "base")
+            {
+                Check(map.FindChild("MoneyGroup_dlc", true, false) == null, "Uninstalled DLC was displayed");
+                continue;
+            }
+            var tab = Named(map, "MoneyGroup_" + group);
+            Check(tab.Text == Text(group + ".title"), group + " title");
+            Press(tab);
+            await Frames();
+            Check(HasLabel(map, Text(group + ".intro")), group + " introduction");
+            foreach (var id in items)
+            {
+                if (group == "dlc" && scenario == "installed")
+                {
+                    Press(Named(map, "MoneyRoute_" + id));
+                    Check(Named(map, "MoneyRouteOpen").Disabled && Named(map, "MoneyRouteOpen").Text == Text("inactive"), "Inactive DLC " + id);
+                }
+                else await VerifyPage(map, id);
+            }
+        }
+        await VerifyCashbookEntries(map, scenario == "dlc");
+        await VerifyCashbookSearch();
+        await VerifyTitleLinks();
+        if (scenario == "dlc")
+        {
+            Press(Named(map, "MoneyGroup_work"));
+            Press(Named(map, "MoneyRoute_voice"));
+            await Frames(10);
+            using var image = GetViewport().GetTexture().GetImage();
+            Check(image.SavePng(ProjectSettings.GlobalizePath($"res://map-{Loc.CurrentLangCode}.png")) == Error.Ok, "Could not capture map");
+        }
+        map.Size = new(330, 270);
+        Press(Named(map, "MoneyGroup_work"));
+        Press(Named(map, "MoneyRoute_voice"));
+        await Frames(6);
+        var scroll = map.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+        Check(scroll.GetHScrollBar().MaxValue <= scroll.Size.X + 1, "Map overflows a narrow window");
+        scroll.EnsureControlVisible(Named(map, "MoneyRouteOpen"));
+        await Frames();
+        Check(scroll.GetGlobalRect().HasPoint(Named(map, "MoneyRouteOpen").GetGlobalRect().GetCenter()), "Action unreachable at minimum width");
+        game.CloseManagementPanel(map);
+        await Frames();
+        Check(Top() == tasks, "Closing the map lost the guide");
+        game.CloseManagementPanel(tasks);
+        await Frames();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("money-map-"), "Profile isolation missing");
+            await Frames(70);
+            string scenario = OS.GetCmdlineUserArgs().Single();
+            if (scenario == "dlc") foreach (var pack in new[] { GameManager.FranchiseSlot, GameManager.FoundrySlot, GameManager.CorporateDlcId }) DlcManager.EnableDlc(pack);
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = GlobalSettings.AutoSaveEnabled = false;
+            GlobalSettings.Save();
+            Press(Named(GetTree().CurrentScene, "Play"));
+            await Frames(12);
+            game = (GameManager)GetTree().CurrentScene;
+            Press(game.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "▶ " + Loc.Tr("founder.start")));
+            game.Paused = true;
+            await Frames();
+            var tutorial = game.GetNode<TutorialManager>("TutorialManager");
+            tutorial.ResetTutorial();
+            await Frames();
+            Press(Named(game, "SpotlightReference"));
+            await Frames();
+            var guide = Top();
+            Press(Named(guide, "BackToTaskGuide"));
+            await Frames();
+            Press(Named(guide, "TutorialEarningsMap"));
+            await Frames();
+            Check(Top().Name == "TutorialEarningsMap" && tutorial.Current == TutorialManager.Chapter.Resources, "Active chapter entry");
+            game.CloseManagementPanel(Top());
+            await Frames();
+            Check(Top() == guide && tutorial.Active && tutorial.Current == TutorialManager.Chapter.Resources, "Map changed active chapter");
+            tutorial.SkipAll();
+            game.CloseAll();
+            await Frames();
+            await VerifyLanguage(0, scenario, true);
+            await VerifyLanguage(1, scenario, false);
+            GD.Print("MONEY MAP PASS " + scenario);
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PushError("MONEY MAP FAIL " + e); GetTree().Quit(1); }
+    }
+}

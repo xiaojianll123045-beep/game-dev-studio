@@ -47,9 +47,16 @@ public partial class UiLifecycleSmoke : Node
         throw new InvalidOperationException($"{tile.Name} hover failed; actual target {GetViewport().GuiGetHoveredControl()?.GetPath()}");
     }
 
-    private void Click(Control control)
+    private static void Tap(Viewport viewport, Key key, uint unicode = 0)
     {
-        var point = Center(control);
+        foreach (bool pressed in new[]{ true, false })
+            viewport.PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Unicode = unicode, Pressed = pressed }, true);
+    }
+
+    private void Click(Control control) => ClickAt(Center(control));
+
+    private void ClickAt(Vector2 point)
+    {
         MoveMouse(point);
         foreach (bool pressed in new[] { true, false })
             GetViewport().PushInput(new InputEventMouseButton {
@@ -107,13 +114,19 @@ public partial class UiLifecycleSmoke : Node
                         throw new Exception($"{key} {icon} icon is missing a visible two-pixel outline");
                 }
             }
+            var pageGuides = (OptionButton)sheet.FindChild("SettingsPageGuides", true, false);
+            Check(pageGuides != null && pageGuides.ItemCount == 2 && pageGuides.GetItemText(1) == Loc.Tr("set.never_prompt"), "Missing page tutorial setting");
+            pageGuides.Select(1);
+            pageGuides.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+            Check(!GlobalSettings.WindowGuidesEnabled && FileAccess.GetFileAsString("user://settings_dev.json").Contains("\"WindowGuidesEnabled\":false"),
+                "Never show did not persist from Settings");
             sheet.Hide();
             for (int language = 0; language <= 1; language++)
             {
                 GlobalSettings.Language = language;
                 GlobalSettings.DisplayMode = 0;
-                GlobalSettings.TutorialCompleted = false;
-                GlobalSettings.WindowGuidesEnabled = true;
+                GlobalSettings.TutorialCompleted = true; // A previous company cannot suppress the new-save offer.
+                GlobalSettings.WindowGuidesEnabled = language == 1;
                 GlobalSettings.SeenWindowGuides.Clear();
                 GlobalSettings.CustomSavePath = "";
                 GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
@@ -126,9 +139,8 @@ public partial class UiLifecycleSmoke : Node
                 Check(!tutorial.Active && game.FindChild("TutorialOffer", true, false) == null,
                     "The invitation should wait for the founder form");
                 var programming = language == 0 ? "编程" : "Programming";
-                var skillHint = Loc.Tr("founder.points_hint");
-                Check(ContainsText(game, programming) && ContainsText(game, skillHint) && skillHint.Contains(programming)
-                    && SkillType.Program.Name() == programming, "Founder and employee programming labels should agree with the hint");
+                Check(ContainsText(game, programming) && ContainsText(game, Loc.Tr("founder.use_0")) &&
+                    SkillType.Program.Name() == programming, "founder skill row explains the matching employee skill");
                 PressText(game, "▶ " + Loc.Tr("founder.start"));
                 await Frames(16);
                 var offer = game.GetNode<CanvasLayer>("TutorialLayer").GetNode<Control>("TutorialOffer");
@@ -138,10 +150,22 @@ public partial class UiLifecycleSmoke : Node
                 var brief = Button(desk, "ProductionBriefAction");
                 Click(brief); await Frames(4);
                 Check(GetViewport().GuiGetHoveredControl() == mask, "Invitation must capture outside clicks");
+                var taskEntry = (TaskGuideButton)Button(desk, "StudioTasks");
+                var longGuide = Loc.Tr("page.tasks.body") + " " + Loc.Tr("tut.staff.body");
+                var tooltip = (Label)taskEntry._MakeCustomTooltip(longGuide);
+                desk.AddChild(tooltip); tooltip.Size = new(tooltip.CustomMinimumSize.X, 0); await Frames(2);
+                Check(tooltip.Size.X <= 280 && tooltip.GetLineCount() > 1 && tooltip.GetVisibleLineCount() == tooltip.GetLineCount(), "Task tooltip lost wrapped lines");
+                desk.RemoveChild(tooltip); tooltip.QueueFree();
+                var firstVisit = (CheckBox)Button(offer, "OfferPageTutorials");
+                Check(firstVisit.ButtonPressed == (language == 1) && firstVisit.Disabled == (language == 0) &&
+                    tutorial.PageGuidesEnabled && tutorial.SeenPages.Count == 0,
+                    "The new company should have its own page state and respect the global preference");
+                tutorial.PageGuidesEnabled = false;
+                firstVisit.SetPressedNoSignal(false);
                 if (language == 0)
                 {
                     Click(Button(offer, "DeclineTutorial")); await Frames(6);
-                    Check(!tutorial.Active && !mask.Visible && !game.Paused && GlobalSettings.TutorialCompleted,
+                    Check(!tutorial.Active && !mask.Visible && !game.Paused && tutorial.TutorialCompleted,
                         "Declining the invitation should return immediately to the desk");
                     foreach (var metric in new[]{"cash", "ideas", "fans", "staff", "trust", "best"})
                     {
@@ -150,14 +174,30 @@ public partial class UiLifecycleSmoke : Node
                     }
                     Click(desk.GetNode<Button>("StudioTasks")); await Frames(7);
                     var window = game.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
-                    Click(Button(window, "TutorialReference")); await Frames(6);
+                    var refButton = Button(window, "TutorialReference");
+                    window.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First().EnsureControlVisible(refButton);
+                    await Frames(5);
+                    Click(refButton); await Frames(6);
                     var guideScroll = window.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First(sc => sc.IsAncestorOf(Button(window, "GuideTopic_staff")));
+                    window.Size = window.MinimumWindowSize;
+                    var longTopic = Button(window, "GuideTopic_staff");
+                    longTopic.Text = longGuide; await Frames(4);
+                    Check(longTopic.Size.X <= guideScroll.Size.X && longTopic.Size.Y > 45, "A long guide heading pushed the row out of the narrow window");
+                    longTopic.Text = Loc.Tr("tut.staff.title"); await Frames(3);
                     guideScroll.EnsureControlVisible(Button(window, "GuideTopic_staff")); await Frames(4);
                     Check(!ContainsText(window, Loc.Tr("tut.staff.body")), "The full guide should open as a compact topic list");
                     Click(Button(window, "GuideTopic_staff")); await Frames(3);
                     Check(ContainsText(window, Loc.Tr("tut.staff.body")), "The recruitment topic did not expand");
                     Click(Button(window, "GuideTopic_staff")); await Frames(3);
                     Check(!ContainsText(window, Loc.Tr("tut.staff.body")), "The recruitment topic did not collapse");
+                    foreach (var topic in new[] { "skills", "trust" })
+                    {
+                        var question = Button(window, "GuideTopic_" + topic);
+                        guideScroll.EnsureControlVisible(question); await Frames(4);
+                        Click(question); await Frames(3);
+                        Check(ContainsText(window, Loc.Tr($"tut.{topic}.body")), "Missing guide answer for " + topic);
+                        question.ButtonPressed = false; await Frames(3);
+                    }
                     guideScroll.EnsureControlVisible(Button(window, "RestartTutorial")); await Frames(4);
                     Click(Button(window, "RestartTutorial"));
                 }
@@ -179,8 +219,45 @@ public partial class UiLifecycleSmoke : Node
                         "Both the title and value should open the real explanation after resizing");
                 }
                 Click(Button(card, "ContinueSpotlight")); await Frames(8);
-                Check(tutorial.Current == Chapter.Plan && !explanation.Visible, "Continue should advance after hovering");
+                var speed = game.GetNode<OptionButton>("StudioOverlay/Clock/StudioClockSpeed");
+                var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
+                Check(tutorial.Current == Chapter.Speed && !explanation.Visible && mask.Allows(Center(speed)) &&
+                    ContainsText(card, Loc.Tr("tut.spotlight.speed")), "The next step should teach the speed control");
+                string practiceSlot = $"user://clock-practice-{language}.json";
+                Check(Slot(game, "SaveGame", practiceSlot), "Could not save the time practice step");
+                Click(speed); await Frames(3);
+                var rates = speed.GetPopup();
+                Check(rates.Visible, "The spotlight blocked the speed menu");
+                var slowRow = (Vector2)rates.Position + new Vector2(rates.Size.X / 2f, 2.5f * rates.Size.Y / speed.ItemCount);
+                ClickAt(slowRow); await Frames(5);
+                Check(tutorial.Current == Chapter.Pause && game.Paused && game.StudioTimeRate == .5f &&
+                    ContainsText(card, Loc.Tr("tut.spotlight.space_resume")), $"Choosing 0.5× left chapter={tutorial.Current}, paused={game.Paused}, rate={game.StudioTimeRate}");
+                float stopped = game.MonthProgress;
+                Button(card, "SkipSpotlight").GrabFocus();
+                Tap(GetViewport(), Key.Space); await Frames(4);
+                Check(!game.Paused && game.MonthProgress > stopped && tutorial.Current == Chapter.Pause && ContainsText(card, Loc.Tr("tut.spotlight.pause")),
+                    "Space should resume from a focused button without activating it");
+                float advancing = game.MonthProgress;
+                Tap(GetViewport(), Key.Space); await Frames(5);
+                Check(game.Paused && tutorial.Current == Chapter.Plan && game.MonthProgress == advancing && game.StudioTimeRate == .5f,
+                    "Pausing should stop simulation and advance to planning at the selected speed");
+                // Confirm a real first-visit modal can sit above the active spotlight.
+                if (language == 1)
+                {
+                    GlobalSettings.WindowGuidesEnabled = true;
+                    tutorial.PageGuidesEnabled = true;
+                }
                 Click(brief); await Frames(10);
+                if (language == 1)
+                {
+                    var page = (AcceptDialog)game.UiLayer.FindChild("PageTutorialPopup", true, false);
+                    Check(page.Visible && page.GetMeta("guide_topic").AsString() == "genre_theme" && tutorial.Active, "First project page failed to teach during the walkthrough");
+                    Button(page, "MutePageGuides").EmitSignal(BaseButton.SignalName.Pressed); await Frames(4);
+                    Check(!IsInstanceValid(page) && mask.Visible && !GlobalSettings.WindowGuidesEnabled && tutorial.PageGuidesEnabled,
+                        "Muting the popup must close it, preserve the walkthrough, and disable future automatic page guides globally");
+                    tutorial.PageGuidesEnabled = false;
+                }
+                else Check(game.UiLayer.FindChild("PageTutorialPopup", true, false) == null, "Global setting did not suppress first-visit guide");
                 Check(ContainsText(game.UiLayer, Loc.Tr("dev.select_genre")), "The highlighted project button did not receive the click");
                 Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartGenres.First().Name())); await Frames(6);
                 Click(FindButtonText(game.UiLayer, GameInitialUnlocks.StartThemes.First().Name())); await Frames(6);
@@ -188,6 +265,15 @@ public partial class UiLifecycleSmoke : Node
                 Check(ContainsText(card, Loc.Tr("tut.spotlight.direction_ready")), "The guide did not point to the unlocked action");
                 Click(next); await Frames(8);
                 Check(ContainsText(card, Loc.Tr("tut.spotlight.budget")), "The plan did not show the new budget instructions");
+                Tap(GetViewport(), Key.Kp3); await Frames(2);
+                Check(game.StudioTimeRate == 3 && game.Paused && mask.Allows(Center(speed)), "Speed must remain adjustable inside the project wizard");
+                var nameField = (LineEdit)game.UiLayer.FindChild("ProjectName", true, false);
+                nameField.GrabFocus(); nameField.Edit(); nameField.Text = "Studio"; nameField.CaretColumn = nameField.Text.Length;
+                Tap(GetViewport(), Key.Space, ' '); Tap(GetViewport(), Key.Key2, '2'); await Frames(2);
+                Check(nameField.Text == "Studio 2" && game.Paused && game.StudioTimeRate == 3,
+                    "Typing a project name must not trigger clock shortcuts");
+                nameField.ReleaseFocus(); Tap(GetViewport(), Key.Key1); await Frames(2);
+                Check(game.StudioTimeRate == 1, "The number row must also work during planning");
                 Click(FindButtonText(game.UiLayer, Loc.Tr("dev.create_assign"))); await Frames(8);
                 var dev = game.GetNode<GameDevManager>("GameDevManager");
                 var project = dev.Projects.Single();
@@ -195,8 +281,14 @@ public partial class UiLifecycleSmoke : Node
                 string slot = $"user://tutorial-{language}.json";
                 Check(Slot(game, "SaveGame", slot), "Could not save tutorial progress");
                 Click(FindButtonText(game.UiLayer, Loc.Tr("dev.assign_dev"))); await Frames(8);
-                Check(tutorial.Current == Chapter.Develop, "Team assignment should advance to development");
-                var clock = game.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
+                Check(tutorial.Current == Chapter.Develop && project.Phase == DevPhase.ConceptPlanning, "Team assignment should open guided concept planning");
+                var picker = game.UiLayer.FindChild("StagePlanner", true, false) as OptionButton;
+                Check(picker?.ItemCount == 2, "The first project should list the founder as an available planner");
+                picker.Select(1);
+                picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+                Click(FindButtonText(game.UiLayer, Loc.Tr("stage_plan.assign_staff")));
+                await Frames(8);
+                Check(project.StagePlan?.PlannerId > 0, "The spotlight should allow assigning the first planner");
                 string resume = language == 0 ? "切换为继续" : "Switch to Running";
                 string pause = language == 0 ? "切换为暂停" : "Switch to Paused";
                 CheckClockLabel(clock, resume);
@@ -207,6 +299,11 @@ public partial class UiLifecycleSmoke : Node
                 Check(game.Paused, "Clock should pause again through the spotlight");
                 CheckClockLabel(clock, resume);
 
+                var firstPlanner = Services.EmployeeManager.Employees.Single(e => e.IsFounder);
+                float expectedFun = GameDevManager.ConceptFunQuote(project, firstPlanner);
+                for (int day = 0; day < 15 && project.StagePlan != null; day++) dev.AdvanceStagePlanningDay();
+                Check(project.Phase == DevPhase.Developing && Math.Abs(project.ConceptFunBonus - expectedFun) < .01f && expectedFun >= 12, "Founder planning should finish and grant Fun before the sprint");
+                await Frames(12);
                 var team = game.GetNode<TeamManager>("TeamManager").Teams.Single(t => t.CurrentProject == project);
                 typeof(GameManager).GetMethod("QueueSprintPlanning", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(game, new object[] { team });
@@ -280,39 +377,49 @@ public partial class UiLifecycleSmoke : Node
                 if (language == 1)
                 {
                     Click(Button(card, "ContinueSpotlight")); await Frames(7);
-                    Check(!tutorial.Active && !mask.Visible && GlobalSettings.TutorialCompleted, "Finishing in the cashbook should clear the spotlight");
-                    Check(GlobalSettings.WindowGuidesEnabled, "Completing the first-release route should keep feature tips enabled");
-                    Check(GlobalSettings.SeenWindowGuides.Contains("ledger") && !GlobalSettings.SeenWindowGuides.Contains("contracts"),
-                        "Only visiting the ledger should have shown its tip");
-                    game.CloseAll(); await Frames(6);
-                    bool wasPaused = game.Paused;
-                    Press(Button(desk, "StudioTasks")); await Frames(6);
-                    var tasks = game.UiLayer.FindChild("StudioTaskGuide", true, false);
-                    Press(Button(tasks, "OpenFollowupGuide")); await Frames(6);
-                    var tip = (Control)game.UiLayer.FindChild("WindowGuide", true, false);
-                    Check(tip != null && tip.IsVisibleInTree() && tip.GetMeta("guide_topic").AsString() == "contracts" &&
-                        ContainsText(tip, Loc.Tr("tut.window.contracts.body")) && game.Paused == wasPaused,
-                        "Opening the suggested feature should show a localized tip without pausing the game");
-                    var featurePage = tip.GetParent<Control>();
-                    Press(Button(tip, "DismissWindowGuide")); await Frames(6);
-                    Check(!IsInstanceValid(tip) && featurePage.IsVisibleInTree(), "Dismissing the tip should keep its window open");
-                    game.CloseAll(); await Frames(6);
-                    GlobalSettings.Load();
-                    typeof(GameManager).GetMethod("ShowContractsPanel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, null);
-                    await Frames(6);
-                    Check(game.UiLayer.FindChild("WindowGuide", true, false) == null, "A dismissed feature tip reappeared after settings reload");
-                    game.CloseAll(); await Frames(6);
-                    Press(Button(desk, "StudioTasks")); await Frames(6);
-                    tasks = game.UiLayer.FindChild("StudioTaskGuide", true, false);
-                    Check(ContainsText(tasks, Loc.Tr("tut.window.research.title")), "The next task should advance to AI research");
-                    GlobalSettings.TutorialCompleted = false;
+                    Check(!tutorial.Active && !mask.Visible && tutorial.TutorialCompleted, "Completing the walkthrough should clear its spotlight");
+                    game.CloseAll(); await Frames(4);
+                    tutorial.PageGuidesEnabled = true;
+                    var help = game.GetNode<UISystemEx>("UISystemEx");
+                    help.ShowPlayerManual("training"); await Frames(4);
+                    AcceptDialog Popup() => game.UiLayer.FindChildren("*", "AcceptDialog", true, false).OfType<AcceptDialog>().FirstOrDefault(d => d.Visible);
+                    Check(Popup() == null, "Muting a tutorial must stop other first-visit popups across pages");
+                    Press(Button(game.UiLayer, "PageTutorialHelp")); await Frames(4);
+                    var manualPopup = Popup();
+                    GlobalSettings.WindowGuidesEnabled = true;
+                    Check(manualPopup?.Title == Loc.Tr("page.manual.title") && game.Paused, "Manual did not show its own tutorial");
+                    manualPopup.EmitSignal(AcceptDialog.SignalName.Confirmed); await Frames(3);
+                    var article = game.UiLayer.FindChild("EncyclopediaArticle", true, false) as RichTextLabel;
+                    Check(article.Text.Contains(Loc.Tr("manual.training.purpose")), "Deep link opened the wrong topic");
+                    var search = (LineEdit)game.UiLayer.FindChild("EncyclopediaSearch", true, false);
+                    search.EmitSignal(LineEdit.SignalName.TextChanged, "nOsUcHmAnUaLmAtCh");
+                    Check(!Button(game.UiLayer, "ManualOpenFeature").Visible, "Empty search retained a stale destination");
+                    help.ShowPlayerManual("training"); Press(Button(game.UiLayer, "ManualOpenFeature")); await Frames(4);
+                    var staffPopup = Popup();
+                    Check(staffPopup?.GetMeta("guide_topic").AsString() == "career", "Training entry did not open staff with its own lesson");
+                    staffPopup.EmitSignal(AcceptDialog.SignalName.Canceled); await Frames(3);
+                    game.CloseAll(); await Frames(3);
+                    help.ShowEncyclopedia(); await Frames(4);
+                    Check(Popup() == null, "First visit popup repeated");
+                    Press(Button(game.UiLayer, "PageTutorialHelp")); await Frames(3);
+                    Check(Popup()?.Title == Loc.Tr("page.manual.title"), "Replay did not open the current lesson");
+                    Popup().EmitSignal(AcceptDialog.SignalName.Confirmed); await Frames(3);
+                    string otherSlot = "user://completed-company.json";
+                    Check(Slot(game, "SaveGame", otherSlot) && Slot(game, "LoadGame", slot) && !tutorial.SeenPages.Contains("manual"), "Another save inherited read pages");
+                    Check(Slot(game, "LoadGame", otherSlot) && tutorial.TutorialCompleted && tutorial.PageGuidesEnabled && tutorial.SeenPages.Contains("career"), "Save did not restore page visits and preferences");
                 }
                 game.CloseAll(); await Frames(5);
                 Check(Slot(game, "LoadGame", slot) && tutorial.Current == Chapter.Team, "Reload did not restore the saved chapter");
                 await Frames(7);
                 Click(Button(card, "SkipSpotlight")); await Frames(5);
-                Check(!tutorial.Active && !card.Visible && !mask.Visible && GlobalSettings.TutorialCompleted && !GlobalSettings.WindowGuidesEnabled &&
-                    Slot(game, "LoadGame", slot) && !tutorial.Active, "Skipping should survive reloading an older tutorial save");
+                Check(!tutorial.Active && !card.Visible && !mask.Visible && tutorial.TutorialCompleted && !tutorial.PageGuidesEnabled &&
+                    Slot(game, "LoadGame", slot) && tutorial.Active, "Loading a different checkpoint must restore its own tutorial");
+                Check(Slot(game, "LoadGame", practiceSlot), "Could not reload the clock practice save"); await Frames(5);
+                Check(tutorial.Current == Chapter.Speed, "The stored speed lesson should resume on load");
+                Click(Button(card, "ContinueSpotlight")); await Frames(4);
+                Check(tutorial.Current == Chapter.Pause, "Skipping speed should still offer the Space practice");
+                Click(Button(card, "ContinueSpotlight")); await Frames(4);
+                Check(tutorial.Current == Chapter.Plan && tutorial.Active, "Skipping clock practice should keep project guidance active");
                 foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
                 GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
                 await Frames(12);

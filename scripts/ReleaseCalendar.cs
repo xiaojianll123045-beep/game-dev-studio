@@ -58,7 +58,8 @@ public partial class ReleaseCalendar : Node
         int rivals = _compAI.Studios.Where(studio => !studio.IsAcquired)
             .Sum(studio => studio.Releases.Count(release => release.ReleaseMonth == month && release.Genre == genre));
         int own = _devMgr.CompletedProjects.Count(game => game.OriginalReleaseMonth == month && game.Genre == genre);
-        return rivals + own + CompetitorSlots.Count(s => s.month == month);
+        int subsidiaries = _gm.CorporateMarketRows(month).Count(row => row["month"].AsInt32() == month && row["genre"].AsInt32() == (int)genre);
+        return rivals + own + subsidiaries + CompetitorSlots.Count(s => s.month == month);
     }
 
     /// <summary>注册AI档期</summary>

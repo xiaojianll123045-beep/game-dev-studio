@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ACH_FOUNDRY_STOREFRONT",
+    "zh": {
+      "name": "店门开了",
+      "description": "打开自家的数字商店并上架一款已发行的游戏。"
+    },
+    "en": {
+      "name": "Open for Business",
+      "description": "Open your digital store and list a released game."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_FIRST_UNIT",
+    "zh": {
+      "name": "第一台到家",
+      "description": "在任意地区实际售出第一台自研游戏机。"
+    },
+    "en": {
+      "name": "First Unit Sold",
+      "description": "Sell your first own-brand console to a customer in any region."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_OWN_FACTORY",
+    "zh": {
+      "name": "自家生产线",
+      "description": "用自建工厂完成第一批游戏机生产。"
+    },
+    "en": {
+      "name": "Our Own Production Line",
+      "description": "Complete the first batch of consoles at a factory you own."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_THREE_MARKETS",
+    "zh": {
+      "name": "跨区上架",
+      "description": "在至少三个不同地区各累计售出 1,000 台自研游戏机。"
+    },
+    "en": {
+      "name": "Three Markets",
+      "description": "Sell at least 1,000 own-brand consoles in each of three different regions."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_ECOSYSTEM",
+    "zh": {
+      "name": "生态起飞",
+      "description": "同一个月有至少三家第三方工作室在平台上销售游戏，且收到第三方抽成。"
+    },
+    "en": {
+      "name": "An Ecosystem Takes Off",
+      "description": "Have at least three third-party studios selling games on your platform in one month, and earn a commission that month."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_SECOND_GEN",
+    "zh": {
+      "name": "世代接力",
+      "description": "让一台向下兼容的后继机型售出第一台，且上一代也至少售出过一台。"
+    },
+    "en": {
+      "name": "Passing the Torch",
+      "description": "Sell a backward-compatible successor console whose predecessor also sold at least one unit."
+    }
+  },
+  {
+    "id": "ACH_FOUNDRY_PROFIT",
+    "zh": {
+      "name": "六个月黑字",
+      "description": "连续六个有硬件销量的月结实现平台盈利，且每月无欠款。"
+    },
+    "en": {
+      "name": "Six Months in the Black",
+      "description": "Record six consecutive profitable, arrears-free platform months with hardware sales in each month."
+    }
+  }
+]

@@ -21,12 +21,12 @@ internal sealed partial class ExchangeModel
     }
     internal string Save() => JsonSerializer.Serialize(new Snapshot(3, S), Json);
     private ExchangeModel(IExchangeWallet wallet, ExchangeState state) { Wallet = wallet; S = state; }
-    internal static ExchangeModel Load(string json, IExchangeWallet wallet, int day)
+    internal static ExchangeModel Load(string json, IExchangeWallet wallet, int day, StudioCalendar calendar = default)
     {
-        if (string.IsNullOrEmpty(json)) return new(wallet, day, Random.Shared.Next());
+        if (string.IsNullOrEmpty(json)) return new ExchangeModel(wallet, day, Random.Shared.Next()) { Calendar = calendar };
         var state = Parse(json);
         if (state.Day != day) throw new JsonException("Exchange day differs from business day");
-        return new(wallet, state);
+        return new ExchangeModel(wallet, state) { Calendar = calendar };
     }
     internal static void Validate(string json) { if (!string.IsNullOrEmpty(json)) Parse(json); }
     private static ExchangeState Parse(string json)

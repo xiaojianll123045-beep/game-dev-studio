@@ -1,0 +1,137 @@
+using Godot;
+using System;
+using System.Linq;
+using Map = Godot.Collections.Dictionary;
+
+public partial class CorporateDlcSmoke
+{
+    // Copy beside CorporateDlcSmoke.cs and call CheckManagerScenarios(dlc, model) after DLC startup.
+    private static void CheckManagerScenarios(Node dlc, GodotObject model)
+    {
+        var bridge = dlc.Get("bridge").As<ModBridge>();
+        var staff = Services.EmployeeManager.Employees;
+        int id = staff.Max(person => person.Id) + 1;
+        var lead = new Employee { Id = id, Name = "Same name" };
+        var deputy = new Employee { Id = id + 1, Name = lead.Name, Trait = EmployeeTrait.Chill };
+        var support = new Employee { Id = id + 2, Name = "HQ support", ProjectsCompleted = 8, HighScoreProjects = 4, MentorshipCount = 4 };
+        support.Skills[SkillType.Network] = new() { Level = 5 };
+        staff.AddRange(new[] { lead, deputy, support });
+        using var isolated = model.GetScript().As<GDScript>().New(bridge).AsGodotObject();
+        Map Profile(int employee, string role) => isolated.Call("manager_profile", employee, role).AsGodotDictionary();
+        try
+        {
+            var names = isolated.Call("staff").AsGodotDictionary();
+            Check(names[lead.Id].AsString() == lead.Name && names[deputy.Id].AsString() == deputy.Name,
+                "The staff lookup must still map each ID to its name, including duplicate names");
+            Check(bridge.corporate_employee_profile(0).Count == 0, "Unknown employee has a profile");
+            var unskilled = Profile(id, "studio");
+            lead.Skills[SkillType.AI] = new() { Level = 5 };
+            lead.Skills[SkillType.Art] = new() { Level = 3 };
+            var skilled = Profile(id, "studio");
+            Check(skilled["quality_factor"].AsDouble() > unskilled["quality_factor"].AsDouble() &&
+                skilled["publishing_factor"].AsDouble() > unskilled["publishing_factor"].AsDouble(), "Training did not improve the manager");
+            lead.Trait = EmployeeTrait.Social;
+            var social = Profile(id, "studio");
+            Check(social["publishing_factor"].AsDouble() > skilled["publishing_factor"].AsDouble(), "Sales talent had no effect at identical skill levels");
+            lead.Trait = EmployeeTrait.Perfectionist;
+            var perfectionist = Profile(id, "studio");
+            Check(perfectionist["quality_factor"].AsDouble() > social["quality_factor"].AsDouble(), "Quality talent had no effect at identical skill levels");
+            Check(Math.Abs((perfectionist["quality_talent_bonus"].AsDouble() - social["quality_talent_bonus"].AsDouble()) -
+                (perfectionist["quality_factor"].AsDouble() - social["quality_factor"].AsDouble())) < 0.00001,
+                "The preview attributed a different quality bonus to the talent than the model applied");
+            var raw = bridge.corporate_employee_profile(id);
+            Check(raw["ai"].AsInt32() == 5 && raw["art"].AsInt32() == 3 && raw["program"].AsInt32() == 0 &&
+                raw["trait_name"].AsString() == GameManager.GetEmployeeTraitName(lead) &&
+                Mathf.IsEqualApprox(raw["trait_efficiency"].AsSingle(), lead.GetTraitEfficiencyMod()), "Bridge disagrees with the employee");
+
+            var project = new Map { ["plan"] = "indie", ["remaining"] = 2, ["staff_months"] = 1, ["quality"] = 1.0 };
+            var studio = new Map { ["lead"] = id, ["deputy"] = deputy.Id, ["project"] = project, ["mode"] = 1,
+                ["staff"] = 3, ["cash"] = 500000, ["wages_due"] = 0, ["profit"] = 0, ["quarter_profit"] = 0 };
+            Map MonthProfile() => isolated.Call("studio_management_profile", studio, isolated.Call("staff")).AsGodotDictionary();
+            double SalesFactor() => isolated.Call("project_publishing_factor", project).AsDouble();
+            void Operate(int month) => isolated.Call("_operate_studio", studio, month, isolated.Call("staff"));
+            static bool Near(double left, double right) => Math.Abs(left - right) < 0.00001;
+            Check(Near(SalesFactor(), 1) && Near(isolated.Call("project_publishing_factor", new Map()).AsDouble(), 1), "Legacy or empty project was not neutral");
+            var baseMonth = MonthProfile();
+            var departments = isolated.Get("state").AsGodotDictionary()["departments"].AsGodotDictionary();
+            foreach (string job in new[] { "technical", "quality", "personnel", "publishing" })
+            {
+                var entry = departments[job].AsGodotDictionary();
+                entry["deputy"] = support.Id;
+                entry["mode"] = 1;
+                var withSupport = MonthProfile();
+                string target = job == "publishing" ? "publishing_factor" : "quality_factor";
+                string other = job == "publishing" ? "quality_factor" : "publishing_factor";
+                Check(withSupport[target].AsDouble() > baseMonth[target].AsDouble() &&
+                    Near(withSupport[other].AsDouble(), baseMonth[other].AsDouble()), $"{job} deputy did not affect the expected factor");
+                entry["mode"] = 0;
+                Check(Near(MonthProfile()[target].AsDouble(), baseMonth[target].AsDouble()), $"Inactive {job} still affected the project");
+                entry["deputy"] = 0;
+            }
+
+            Operate(1);
+            double leadQuality = perfectionist["quality_factor"].AsDouble(), leadSales = perfectionist["publishing_factor"].AsDouble();
+            Check(project["staff_months"].AsInt32() == 2 && Near(project["quality"].AsDouble(), 1 + leadQuality) &&
+                Near(SalesFactor(), (1 + leadSales) / 2), "Manager's first month did not preserve legacy work at neutral sales");
+            // Round-trip the in-progress project through the same JSON representation used by the DLC slot.
+            project = Json.ParseString(Json.Stringify(project)).AsGodotDictionary();
+            studio["project"] = project;
+            staff.Remove(lead);
+            Check(bridge.corporate_employee_profile(id).Count == 0, "Departed employee still has a profile");
+            var deputyProfile = Profile(deputy.Id, "studio");
+            staff.Remove(deputy);
+            Operate(2);
+            staff.Add(deputy);
+            studio["staff"] = 2;
+            Operate(4);
+            Check(project["staff_months"].AsInt32() == 2 && project["remaining"].AsInt32() == 1 &&
+                Near(SalesFactor(), (1 + leadSales) / 2), "A vacant or understaffed month counted toward release");
+            studio["staff"] = 3;
+            Operate(5);
+            double expected = (1 + leadSales + deputyProfile["publishing_factor"].AsDouble()) / 3;
+            Check(project["remaining"].AsInt32() == 0 && project["staff_months"].AsInt32() == 3 && Near(SalesFactor(), expected) &&
+                Near(project["quality"].AsDouble(), 1 + leadQuality + deputyProfile["quality_factor"].AsDouble()), "Deputy did not contribute exactly one month");
+            staff.Add(lead);
+            Operate(7);
+            Check(Near(MonthProfile()["quality_factor"].AsDouble(), leadQuality) && Near(SalesFactor(), expected), "Returning manager changed a completed project");
+            CheckAppointmentComparison(dlc, studio, lead, deputy);
+        }
+        finally
+        {
+            staff.Remove(lead);
+            staff.Remove(deputy);
+            staff.Remove(support);
+        }
+    }
+
+    private static void CheckAppointmentComparison(Node dlc, Map studio, Employee lead, Employee deputy)
+    {
+        var desk = dlc.Get("desk").AsGodotObject();
+        int originalLanguage = Loc.CurrentLang;
+        try
+        {
+            foreach (int language in new[] { 0, 1 })
+            {
+                Loc.SetLang(language);
+                var form = new VBoxContainer();
+                try
+                {
+                    var roles = desk.Call("appointments", form, studio, "studio").AsGodotArray();
+                    var picker = roles[0].As<OptionButton>();
+                    var other = roles[1].As<OptionButton>();
+                    string Summary(OptionButton field) => field.GetParent().GetChildren().OfType<Label>().Last().Text;
+                    string first = Summary(picker), second = Summary(other);
+                    Check(first.Contains(GameManager.GetEmployeeTraitName(lead)) && second.Contains(GameManager.GetEmployeeTraitName(deputy)) &&
+                        first.Contains(language == 0 ? "品质 ×" : "Quality ×") && first.Contains(language == 0 ? "销量 ×" : "Sales ×") &&
+                        first.Contains(language == 0 ? "含天赋 +" : "talent +") && second.Contains(language == 0 ? "含天赋 -" : "talent -"),
+                        "Localized appointment comparison missing skills, talent or factors");
+                    picker.Select(other.Selected);
+                    picker.EmitSignal(OptionButton.SignalName.ItemSelected, picker.Selected);
+                    Check(first != second && Summary(picker) == second && Summary(other) == second, "Selection did not preview the new manager before saving");
+                }
+                finally { form.Free(); }
+            }
+        }
+        finally { Loc.SetLang(originalLanguage); }
+    }
+}

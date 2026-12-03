@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "type": "script",
+  "author": "王大爷工作室",
+  "icon": "art/studio.png",
+  "entry": "franchise_legacy.gd",
+  "min_game_version": "0.2.1",
+  "api_version": 1,
+  "required_interfaces": [
+    "dlc_api_version",
+    "franchise_cash",
+    "franchise_catalog",
+    "franchise_commit",
+    "franchise_ending",
+    "franchise_month",
+    "franchise_mount",
+    "franchise_notify",
+    "franchise_open",
+    "gameplay_slot_get",
+    "get_lang"
+  ]
+}

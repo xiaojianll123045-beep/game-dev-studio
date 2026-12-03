@@ -1,18 +1,21 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static OfficeEffect;
 
 public enum OfficeEffect { None, Satisfaction, Recovery, Programming, Art, Audio, Design, Research, Inspiration }
 public record OfficeItem(string Id, string Category, string Zh, string En, int BasePrice, OfficeEffect Effect, int Points)
 {
-    public int Price => !GameplayInterceptors.Listening(GameplayInterceptors.OfficePrice) ? BasePrice : (int)GameplayInterceptors.Number(
+    public int Price => SupporterCosmetics.IsDecoration(Id) ? 0 : !GameplayInterceptors.Listening(GameplayInterceptors.OfficePrice) ? BasePrice : (int)GameplayInterceptors.Number(
         GameplayInterceptors.OfficePrice, new() { ["id"] = Id, ["category"] = Category }, () => BasePrice, 0, 1000000000);
 }
 
 public static class OfficeFurniture
 {
-    public static IReadOnlyList<OfficeItem> Items { get; }
+    public const string WorkstationId = "staff_workstation";
+    private static readonly IReadOnlyList<OfficeItem> BuiltIn;
+    public static IReadOnlyList<OfficeItem> Items => SupporterCosmetics.Furniture.Count == 0 ? BuiltIn : BuiltIn.Concat(SupporterCosmetics.Furniture).ToArray();
 
     private static readonly Dictionary<string, (OfficeItem Item, Action<OfficeFurnitureModels> Draw)> ById = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, ArrayMesh> Meshes = new(StringComparer.Ordinal);
@@ -31,6 +34,7 @@ public static class OfficeFurniture
             => Add(id, category, zh, en, price, None, 0, draw);
 
         // 基准开局资金 500,000。每格陈设的加成从 1 到 4 点，越省空间，单点成本越高。
+        Add(WorkstationId, "workstations", "员工工位", "Staff Workstation", 2500, None, 0, m => m.Workstation());
         Add("team_mailbox", "social", "同事信箱", "Team Mailbox", 2000, Satisfaction, 1, m => m.Mailbox());
         Add("snack_cart", "social", "零食推车", "Snack Cart", 5500, Satisfaction, 2, m => m.SnackCart());
         Add("jukebox", "social", "唱片点播机", "Jukebox", 12000, Satisfaction, 3, m => m.Jukebox());
@@ -106,15 +110,16 @@ public static class OfficeFurniture
         Decor("parcel_stack", "utility", "叠放的包裹", "Stacked Parcels", 300, m => m.Parcels());
         Decor("step_stool", "utility", "两级踏脚凳", "Two-Step Stool", 450, m => m.StepStool());
         Decor("folding_screen", "utility", "三折屏风", "Folding Screen", 1700, m => m.FoldingScreen());
-        Items = items.AsReadOnly();
+        BuiltIn = items.AsReadOnly();
     }
 
     /// <summary>按存档 ID 精确查找。空值及已移除的 ID 返回 null。</summary>
-    public static OfficeItem Find(string id) => id != null && ById.TryGetValue(id, out var entry) ? entry.Item : null;
+    public static OfficeItem Find(string id) => id != null && ById.TryGetValue(id, out var entry) ? entry.Item : SupporterCosmetics.FindDecoration(id);
 
     /// <summary>在 Godot 主线程调用。节点可独立放置或释放，重复陈设共享同一网格。</summary>
     public static Node3D CreateModel(OfficeItem item)
     {
+        if (SupporterCosmetics.IsDecoration(item?.Id)) return SupporterCosmetics.DecorationModel(item.Id);
         if (item?.Id == null || !ById.TryGetValue(item.Id, out var entry))
             return new Node3D();
         if (!Meshes.TryGetValue(item.Id, out var mesh))
@@ -129,6 +134,7 @@ public static class OfficeFurniture
     public static Texture2D CreateThumbnail(OfficeItem item)
     {
         if (item?.Id == null) return null;
+        if (SupporterCosmetics.IsDecoration(item.Id)) return SupporterCosmetics.Thumbnail(SupporterCosmetics.Get(item.Id[SupporterCosmetics.FurniturePrefix.Length..]));
         if (Thumbnails.TryGetValue(item.Id, out var icon)) return icon;
         if (!ById.TryGetValue(item.Id, out var entry)) return null;
 
@@ -139,6 +145,12 @@ public static class OfficeFurniture
 
     public static string CategoryName(string key, bool en) => key switch
     {
+        "launch_night_exhibit" => en ? "Launch Night · Exhibits" : "首发之夜 · 展陈建筑",
+        "launch_night_archive" => en ? "Launch Night · Archive" : "首发之夜 · 典藏",
+        "launch_night_workbench" => en ? "Launch Night · Workbench" : "首发之夜 · 工位",
+        "launch_night_premiere" => en ? "Launch Night · Premiere" : "首发之夜 · 首映",
+        "launch_night_lounge" => en ? "Launch Night · Lounge" : "首发之夜 · 休息区",
+        "workstations" => en ? "Workstations" : "工位",
         "social" => en ? "Team Corner" : "团队一角",
         "break" => en ? "Break Room" : "休息补给",
         "code" => en ? "Programming" : "编程设备",

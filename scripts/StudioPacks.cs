@@ -18,6 +18,15 @@ public partial class GameManager
     private readonly HashSet<string> _ownedStudioPacks = new(StringComparer.Ordinal);
     private bool HasStudioPack(string id) => _ownedStudioPacks.Contains(id);
 
+    private string StudioPackProgress(StudioPack pack)
+    {
+        if (_res.PackRevenue < pack.Revenue)
+            return Loc.TrF(MoneyGuide + "need_revenue", _res.PackRevenue, Math.Ceiling(pack.Revenue - _res.PackRevenue), pack.Revenue);
+        if (_res.Money < pack.Price)
+            return Loc.TrF(MoneyGuide + "need_cash", Math.Ceiling(pack.Price - (double)_res.Money));
+        return Loc.Tr(MoneyGuide + "can_buy");
+    }
+
     private bool TryBuyStudioPack(string id)
     {
         var pack = Array.Find(StudioPacks, p => p.Id == id);
@@ -82,6 +91,7 @@ public partial class GameManager
     private void ShowStudioPackShelf(string featured)
     {
         var page = BusinessPage("经营礼包", "Studio packs", BusinessSection.Packs, featured);
+        RegisterLesson(page, "studio_packs", "page.packs");
         var balance = BusinessLabel(page, "", "");
         Theme.ApplyLabel(balance, 20, DeskTeal);
         BusinessLabel(page, "游戏销售、外包和授权等经营收入计入进度。达到门槛后，用公司资金购买，当前存档永久解锁。",
@@ -130,9 +140,7 @@ public partial class GameManager
                 bool owned = HasStudioPack(pack.Id), eligible = _res.PackRevenue >= pack.Revenue;
                 progress.Value = _res.PackRevenue;
                 progress.Visible = !owned;
-                status.Text = owned ? BusinessText("已永久解锁", "Permanently unlocked") : !eligible ?
-                    BusinessText($"营收门槛 ¥{pack.Revenue:N0} · 还差 ¥{pack.Revenue - _res.PackRevenue:N0}", $"Revenue goal ¥{pack.Revenue:N0} · ¥{pack.Revenue - _res.PackRevenue:N0} to go") :
-                    _res.Money < pack.Price ? BusinessText("已达标，公司资金不足", "Milestone reached · more cash needed") : BusinessText("已达到营收门槛", "Revenue milestone reached");
+                status.Text = owned ? BusinessText("已永久解锁", "Permanently unlocked") : StudioPackProgress(pack);
                 action.Text = owned ? BusinessText("进入功能", "Open desk") : BusinessText($"购买礼包　¥{pack.Price:N0}", $"Buy pack  ¥{pack.Price:N0}");
                 action.Disabled = !owned && (!eligible || _res.Money < pack.Price);
             };

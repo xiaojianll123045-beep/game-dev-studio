@@ -13,8 +13,8 @@ public partial class TalentReel : Control
     internal static readonly Color Shell = new("172e32"), Rail = new("091e22"), Brass = new("ffd188"),
         Paper = new("f4f0e4"), Ink = new("213335"), Muted = new("a2b7ae"), Perforation = new("395148");
     private static readonly Color[] Grade = { new("a7bbb0"), new("9bc9b7"), new("80b8eb"), new("C5A1EF"), new("F4C275"), new("F6A592") };
-    private static readonly string[] ZhRoles = { "程序开发", "视觉美术", "声音设计", "网络工程", "人工智能", "综合岗位" };
-    private static readonly string[] EnRoles = { "Programming", "Visual art", "Sound design", "Networking", "AI engineering", "Generalist" };
+    private static readonly string[] ZhRoles = { "程序开发", "视觉美术", "声音设计", "网络工程", "人工智能", "游戏策划" };
+    private static readonly string[] EnRoles = { "Programming", "Visual art", "Sound design", "Networking", "AI engineering", "Game design" };
     private static readonly string[] ZhNames = { "白榆", "陈青野", "林照", "贺云帆", "许闻溪", "江晚", "叶舒", "顾星遥", "何墨", "周柏川", "沈鹿", "苏弦", "陆桥", "乔深", "夏岚", "唐雨禾", "冯微", "彭一宁", "方越", "姚未央", "罗米", "钟默", "简澄" };
     private static readonly string[] EnNames = { "Kit Mercer", "Ada Bell", "Iris Lin", "Jules Lane", "Nora Kwan", "Ren Alder", "Owen Park", "Mika Sol", "Ray Chen", "Noa Hale", "Alex Wu", "Emi Moss", "Robin Lee", "Ari Vale", "Pia Cruz", "Bea Lake", "Sam Reed", "Eva Cho", "Lou Ash", "Theo Hart", "Remy Cole", "Max Yun", "Cleo Fox" };
 
@@ -46,12 +46,7 @@ public partial class TalentReel : Control
 
     internal static Profile Snapshot(Employee winner)
     {
-        int level = -1, role = 5;
-        for (int i = 0; i < 5; i++) {
-            if (winner.Skills == null || !winner.Skills.TryGetValue((SkillType)i, out var skill) || skill.Level <= level) continue;
-            level = skill.Level;
-            role = i;
-        }
+        int role = (int)winner.Profession;
         string name = string.IsNullOrWhiteSpace(winner.Name) ? Text("候选人", "Candidate") : winner.Name;
         uint seed = (uint)winner.Id;
         foreach (char c in name) seed = unchecked(seed * 16777619u ^ c);
@@ -72,7 +67,7 @@ public partial class TalentReel : Control
         int index = Mathf.PosMod(slot * 7 + (int)(hire.Portrait % 101), names.Length);
         if (names[index] == hire.Name) index = (index + 1) % names.Length;
         int rank = EmployeeManager.TalentRankAt((int)(seed % EmployeeManager.TalentRankDenominator), 0);
-        return new(names[index], (int)((seed >> 8) % 5), rank, seed);
+        return new(names[index], (int)((seed >> 8) % 6), rank, seed);
     }
 
     public override void _Ready()

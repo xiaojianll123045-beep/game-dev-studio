@@ -30,11 +30,12 @@ public partial class GameManager
     {
         int checks=0; string err;
         void Check(bool ok,string why) { checks++; if (!ok) throw new Exception(why); }
-        void Clock(int d) { _settledBusinessDays=d-1; GameMonth=(d-1)/30; MonthProgress=((d-1)%30)/30f; }
+        int ReviewDay(int month) => _calendar.Start(month) + 2;
+        void Clock(int d) { _settledBusinessDays=d-1; GameMonth=_calendar.MonthOf(d); MonthProgress=(d-1-_calendar.Start(GameMonth))/(float)StudioCalendar.MonthLength(GameMonth); }
         void Until(int target, long rev=8000, long exp=2000) {
             while (BusinessDay<target) {
                 Clock(BusinessDay+1); IssuerAdvanceDay();
-                if ((BusinessDay-1)%30==0) _devMgr.MonthlyProfitLog.Add((IssuerMonth,rev,exp));
+                if (BusinessDay==_calendar.Start(IssuerMonth)+1) _devMgr.MonthlyProfitLog.Add((IssuerMonth,rev,exp));
             }
         }
         void Reload() { string s=IssuerSave(); float cash=_res.Money; int shares=IssuerShares; ValidateIssuer(s); IssuerLoad(s);
@@ -169,7 +170,7 @@ public partial class GameManager
         Check(_devMgr.IPOProceeds==((long)issue*offer*95/10000) && _res.Money==preIpoCash+_devMgr.IPOProceeds && _res.MonthlyCapitalInflow==_devMgr.IPOProceeds,"net IPO ledger");
         Check(IssuerAllowances(IssuerReadLedger()).Hold.Length>0,"new listing discloses the report wait");
         float ipo=_devMgr.IPOProceeds; Reload(); IssuerAdvanceDay(); Check(!IssuerApply(out err) && _res.Money==preIpoCash+ipo,"IPO idempotency");
-        int monthBoundary=(IssuerMonth/3+1)*90+1;
+        int monthBoundary=_calendar.Start((IssuerMonth/3+1)*3)+1;
         Until(monthBoundary); Check(_issuer.Reports.Count==0,"day-one close is pending");
         _devMgr.MonthlyProfitLog[^1]=(IssuerMonth,19000,6000); Until(monthBoundary+1);
         Check(_issuer.Reports[0].Revenue==35000 && _issuer.Reports[0].Profit==25000,"freshly closed quarter, raw financials");
@@ -225,29 +226,29 @@ public partial class GameManager
         Check(IssuerRequirements(IssuerReadLedger()).All(r=>r.Met),"weaker studio still meets listing gates");
         Until(_issuer.PhaseEnd); if (_issuer.Pending!=IssuerBook.Application.None) Until(BusinessDay+3);
         Check(!_devMgr.IsListed && _issuer.Retry>BusinessDay && _devMgr.IPOProceeds==0 && IssuerShares==12345,"unsupported offer refused without dilution");
-        Setup(365,true); _res.Money=10; Loan.Principal=100000; Until(BusinessDay+1);
+        Setup((ReviewDay(12)+3),true); _res.Money=10; Loan.Principal=100000; Until(BusinessDay+1);
         Check(_issuer.WarningSince>0,"old register responds to cash shock");
-        _res.Money=500000; Loan.Principal=0; Until(392); Check(_issuer.WarningSince==0 && _devMgr.IsListed,"solvency warning cleared at monthly check");
+        _res.Money=500000; Loan.Principal=0; Until(ReviewDay(13)); Check(_issuer.WarningSince==0 && _devMgr.IsListed,"solvency warning cleared at monthly check");
         _devMgr.MonthlyProfitLog.Clear();
         for(int i=1;i<=IssuerMonth;i++) _devMgr.MonthlyProfitLog.Add((i,1000,3000));
-        Until(542,1000,3000); Check(_issuer.WarningSince==542 && _issuer.LossQuarters==2,"two consecutive losing quarters trigger warning");
-        Until(722,1000,3000); Check(_issuer.Delisted==722 && !_devMgr.IsListed && _issuer.LossQuarters==4,"four losing quarters delist a cash-rich company");
-        Setup(365,true); _res.Money = -1; Until(366);
-        Check(_issuer.WarningSince == 366 && _issuer.CureSince == 0 && _devMgr.IsListed, "cash deficit opens warning before the next monthly review");
-        Until(422); int lastBar = _issuer.Bars[^1].Day, haltedPrice = IssuerPrice;
-        Check(_issuer.CureSince == 422 && _issuer.DistressedMonths == 2 && lastBar < 422, "second distressed review suspends actual trading");
-        Reload(); Until(451);
+        Until(ReviewDay(18),1000,3000); Check(_issuer.WarningSince==ReviewDay(18) && _issuer.LossQuarters==2,"two consecutive losing quarters trigger warning");
+        Until(ReviewDay(24),1000,3000); Check(_issuer.Delisted==ReviewDay(24) && !_devMgr.IsListed && _issuer.LossQuarters==4,"four losing quarters delist a cash-rich company");
+        Setup((ReviewDay(12)+3),true); _res.Money = -1; Until((ReviewDay(12)+4));
+        Check(_issuer.WarningSince == (ReviewDay(12)+4) && _issuer.CureSince == 0 && _devMgr.IsListed, "cash deficit opens warning before the next monthly review");
+        Until(ReviewDay(14)); int lastBar = _issuer.Bars[^1].Day, haltedPrice = IssuerPrice;
+        Check(_issuer.CureSince == ReviewDay(14) && _issuer.DistressedMonths == 2 && lastBar < ReviewDay(14), "second distressed review suspends actual trading");
+        Reload(); Until((ReviewDay(15)-1));
         Check(_devMgr.IsListed && _issuer.Bars[^1].Day == lastBar && IssuerPrice == haltedPrice && !IssuerExecute(IssuerAction.Refinance,1,out err), "suspended issuer retains last close, cannot issue, and has a full cure interval");
-        _res.Money = 800000; Until(452);
+        _res.Money = 800000; Until(ReviewDay(15));
         Check(_issuer.CureSince == 0 && _issuer.WarningSince == 0 && _devMgr.IsListed, "solvency cured at review instead of delisting");
-        Until(456); Check(_issuer.Bars[^1].Day >= 452, "daily quotes resume after cure");
-        GD.Print($"PASS supervision: warning day 366, suspended day 422, last quote day {lastBar}, recovered day 452");
-        Setup(448,true);
-        Until(451); _devMgr.MonthlyProfitLog.RemoveAt(_devMgr.MonthlyProfitLog.Count-1); Until(452);
+        Until((ReviewDay(15)+4)); Check(_issuer.Bars[^1].Day >= ReviewDay(15), "daily quotes resume after cure");
+        GD.Print($"PASS supervision: last quote before suspension on day {lastBar}");
+        Setup((ReviewDay(15)-4),true);
+        Until((ReviewDay(15)-1)); _devMgr.MonthlyProfitLog.RemoveAt(_devMgr.MonthlyProfitLog.Count-1); Until(ReviewDay(15));
         Check(_issuer.LossQuarters == 1 && _issuer.Reports.Count == 0, "missing month is a failed disclosure, never a fabricated report");
-        Until(541); _devMgr.MonthlyProfitLog.RemoveAt(_devMgr.MonthlyProfitLog.Count-1); Until(542);
-        Check(_issuer.WarningSince == 542 && _issuer.LossQuarters == 2, "consecutive missing reports trigger supervision");
-        Setup(365,true); before=_res.Money; Reload();
+        Until((ReviewDay(18)-1)); _devMgr.MonthlyProfitLog.RemoveAt(_devMgr.MonthlyProfitLog.Count-1); Until(ReviewDay(18));
+        Check(_issuer.WarningSince == ReviewDay(18) && _issuer.LossQuarters == 2, "consecutive missing reports trigger supervision");
+        Setup((ReviewDay(12)+3),true); before=_res.Money; Reload();
         Check(IssuerShares==12347 && _devMgr.SharePrice==54.32f && _res.Money==before && _devMgr.IPOProceeds==367891 && !IssuerApply(out err),"legacy listing adopted in place");
         foreach(int lang in new[]{0,1}) {
             Loc.CurrentLang=lang; ShowIssuerDesk();

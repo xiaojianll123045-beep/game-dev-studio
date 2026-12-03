@@ -54,17 +54,22 @@ public partial class GameManager
         box.ValueChanged += n => change((int)n);
         return box;
     }
+    private void OpenSoftwareDevelopment()
+    {
+        if (_software.Current is {} current) ShowSoftwareProduction(current);
+        else if (VoiceProjectOccupied) ShowSoftwareDesk();
+        else ShowSoftwarePlan();
+    }
+
     private void ShowSoftwareDesk()
     {
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("软件工作台","Software studio");
-        AddWindowGuide(page, "software");
+        RegisterLesson(page, "software_home", "tut.window.software");
         var p = _software.Current;
         string portfolio = BusinessText("已发行软件","Published software");
         var status = BusinessLabel(page,"","");
-        var open = BusinessButton(page,p == null ? "规划新软件" : "打开当前项目",p == null ? "Plan new software" : "Open current project",() => {
-            if (_software.Current is {} current) ShowSoftwareProduction(current); else ShowSoftwarePlan();
-        });
+        var open = BusinessButton(page,p == null ? "规划新软件" : "打开当前项目",p == null ? "Plan new software" : "Open current project",OpenSoftwareDevelopment);
         BusinessButton(page,"并行团队与待发行软件","Parallel teams & release shelf",ShowSideSoftwareDesk);
         BusinessButton(page,"声库制作","Voice bank studio",ShowVoiceDesk);
         var library = BusinessButton(page,"作品库与销售","Catalog & sales",ShowSoftwareLibrary);
@@ -82,7 +87,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("规划新软件","Plan new software");
-        AddWindowGuide(page, "software");
+        RegisterLesson(page, "software_plan", "page.software_plan");
         var p = _software.Draft ??= new SoftwareProject {Name=BusinessText($"软件 {_software.Library.Count+1}",$"Application {_software.Library.Count+1}")};
         p.Year = SoftwareYear;
         Action refresh = () => {};
@@ -106,7 +111,7 @@ public partial class GameManager
         if (p.Year >= 2026)
         {
             SoftwareNumber(page,"AI 工具占比 %","AI assistance %",0,100,p.Ai,i => {p.Ai=i; refresh();});
-            BusinessLabel(page,"AI 可缩短工期，也会降低销量。使用 AI 的项目无法登记软著，超过 50% 需返工才能发行。","AI shortens development and reduces demand. AI projects cannot register copyright. Above 50%, a manual rebuild is required to ship.");
+            BusinessLabel(page,"提高 AI 工具占比会缩短工期，也会降低评分和市场需求。","More AI assistance speeds up development and lowers the rating and market demand.");
         }
         SoftwareHeading(page,"能力投入","Skill allocation");
         var fit = BusinessLabel(page,"","");
@@ -160,7 +165,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("software")) return;
         var page=BusinessPage("软件开发","Software development");
-        AddWindowGuide(page, "software");
+        RegisterLesson(page, "software_work", "page.orders");
         var status=BusinessLabel(page,"","");
         if (p.LaunchDay>0)
         {
@@ -181,6 +186,7 @@ public partial class GameManager
             page.AddChild(progress);
             var metrics=BusinessLabel(page,"","");
             Action update=()=>{};
+            page.AddChild(WorkspaceUi.ActionButton(Loc.Tr("career.leads"), () => OpenSoftwareLeads(p)));
             SoftwarePick(page,"开发策略","Development focus",SoftwareFocus,p.Focus,i=>{p.Focus=i; update();});
             BusinessLabel(page,"赶功能最快。打磨品质和稳定性优先可在测试和完工后继续修复缺陷。","Feature development is fastest. Quality and stability work can fix defects during testing and after completion.");
             var shelf=BusinessButton(page,"移至待发行货架","Move to release shelf",()=>{if (p==_software.Current && p.Progress==100 && p.LaunchDay==0) StageBusinessSoftware(p);});

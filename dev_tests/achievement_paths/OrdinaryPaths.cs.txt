@@ -1,0 +1,299 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class OrdinaryPaths : Node
+{
+    private GameManager game;
+    private AchievementManager Awards => Services.AchievementManager;
+    private GameDevManager Dev => Services.GameDevManager;
+    private TechManager Tech => game.GetNode<TechManager>("TechManager");
+    private const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Paused = true;
+            if (OS.GetCmdlineUserArgs().Contains("--calendar")) await Calendar();
+            else
+            {
+                game.ResMgr.Money = 10_000_000; // Operating budget for paid actions.
+                Research();
+                ReleaseCatalogue();
+                await UpgradeEngine();
+                Licenses();
+                CrunchAndMorale();
+                ShipWithBugs();
+                GD.Print("PATHS PASS");
+            }
+            game.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PrintErr("PATHS FAIL " + error); GetTree().Quit(1); }
+    }
+
+    private async Task Calendar()
+    {
+        Tech.SetEngineModel(EngineBizModel.Subscription);
+        Check(game.ResMgr.HostTechSummit(game.Engines.Single()), "initial technology summit");
+        var settle = typeof(GameManager).GetMethod("OnMonthEnd", Hidden);
+        for (int month = 1; month <= 360; month++)
+        {
+            settle.Invoke(game, null);
+            Check(game.GameMonth == month, "calendar stopped at " + game.GameMonth);
+            Check(Awards.Unlocked.Contains("challenge_debt_zero") == (month >= 36), "zero debt month " + month);
+            Check(Awards.Unlocked.Contains("easter_lay_flat") == (month >= 120), "idle month " + month);
+            Check(Awards.Unlocked.Contains("year_10") == (month >= 120), "decade month " + month);
+            Check(Awards.Unlocked.Contains("year_30") == (month >= 360), "30 years month " + month);
+            if (month % 12 == 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        Check(Awards.Unlocked.Contains("money_100m") && game.ResMgr.Money >= 100_000_000, "subscription revenue threshold");
+        float closingCash = game.ResMgr.Money;
+        var rooms = game.GetNode<RoomManager>("RoomManager");
+        var staff = Services.EmployeeManager;
+        while (rooms.TotalCapacity < 50) Check(rooms.MoveToBiggerHouse(), "office expansion");
+        while (staff.Employees.Count < 50)
+        {
+            Check(!Awards.Unlocked.Contains("team_50"), "early roster award");
+            Check(staff.DrawCandidates(1, out var draft) == EmployeeManager.DrawStatus.Ready &&
+                staff.SignCandidate(draft[0]) == EmployeeManager.DrawStatus.Ready, "paid draw and sign");
+        }
+        Check(Awards.Unlocked.Contains("team_50"), "roster of 50");
+        staff.DismissEmployee(staff.Employees.Single(e => e.IsFounder));
+        Check(staff.Employees.Count == 49 && Awards.Unlocked.Contains("easter_fired_ceo"), "dismiss founder");
+        GD.Print($"PATHS CALENDAR PASS full 360 settlements balance={closingCash}; expanded office and signed to 50, dismissed founder");
+    }
+
+    private void Research()
+    {
+        Tech.AiEnabled = true; // Power switch in the AI desk.
+        int draws = 0, attempts = 0;
+        var rng = new Random(301);
+        while (TechTreeData.AllTech.Keys.Any(id => !Tech.IsResearched(id)))
+        {
+            Check(!Awards.Unlocked.Contains("all_tech"), "early all-tech award");
+            string id = TechTreeData.AllTech.Keys.FirstOrDefault(id => !Tech.IsResearched(id) && Tech.CanAiResearch(id, false));
+            if (id == null)
+            {
+                Check(++draws < 2000 && Tech.DrawAiCapsule(out _, rng), "research funding or prerequisite dead end");
+                continue;
+            }
+            attempts++;
+            Check(Tech.AttemptAiResearch(id, false, rng) != AiAttemptResult.Blocked, "eligible research rejected");
+        }
+        Check(Awards.Unlocked.Contains("all_tech"), "last discovery skipped achievement");
+        GD.Print($"PATHS all_tech {TechTreeData.AllTech.Count} techs, {draws} paid draws, {attempts} attempts");
+    }
+
+    private void ReleaseCatalogue()
+    {
+        var genres = Enum.GetValues<GameGenre>().Where(g => GameInitialUnlocks.IsGenreUnlocked(g, Tech))
+            .OrderByDescending(g => g == GameGenre.FPS).ToArray();
+        for (int i = 0; i < 50; i++)
+        {
+            var genre = genres[i % genres.Length];
+            var theme = i == 0 ? GameTheme.War : GameInitialUnlocks.StartThemes.MaxBy(t => GameDevManager.GetCompat(genre, t));
+            string title = i switch { 0 => "复活牢大", 1 => "Zelda", _ => $"Catalogue {i} {genre}" };
+            var project = Dev.CreateProject(true, title, genre, theme, Platform.PC, 6,
+                MarketingStrategy.LowKey, 0, customPrice: ProductPricing.Min);
+            Produce(project);
+            if (i < 10) Check(!Awards.Unlocked.Contains("challenge_10in10"), "early tenth release");
+            Check(Awards.Unlocked.Contains("challenge_all_genres") == (i >= genres.Length), "genre completion boundary");
+            Check(!Awards.Unlocked.Contains("fifty_games"), "early catalogue award");
+            if (i == 6)
+            {
+                for (int delay = 1; delay <= 3; delay++)
+                {
+                    Check(Dev.DelayRelease(project, 1, 0), "delay " + delay);
+                    Check(Awards.Unlocked.Contains("easter_next_time") == (delay == 3), "delay threshold");
+                    game.GameMonth++;
+                    Dev.ProcessMonthlyPolish(project, null);
+                }
+                while (game.GameMonth < 78) { game.GameMonth++; Dev.ProcessMonthlyPolish(project, null); }
+                Check(game.GameMonth == 78 && !Awards.Unlocked.Contains("easter_lucky7"), "July launch window");
+            }
+            Check(Dev.TryLaunchProject(project) == null && project.IsReleased, "catalogue launch");
+            if (i == 0)
+            {
+                GD.Print($"PATHS founder-only original score={project.ReleaseReviewScore} bugs={project.ReleaseEvidence.LaunchBugs} month={game.GameMonth}");
+                foreach (string id in new[]{"first_game", "challenge_solo", "challenge_no_engine", "easter_trust_code", "score_80", "easter_man"})
+                    Check(Awards.Unlocked.Contains(id), "founder release missing " + id);
+            }
+            if (i == 1) Check(project.ReleaseEvidence.LegalWarningIssued && Awards.Unlocked.Contains("easter_cease_desist"), "legal warning");
+            if (i == 6) Check(Awards.Unlocked.Contains("easter_lucky7"), "seventh July release");
+            if (i == 9)
+            {
+                Check(game.GameMonth < 120 && Awards.Unlocked.Contains("challenge_10in10") && Awards.Unlocked.Contains("ten_games"), "ten in ten");
+                GD.Print($"PATHS ten_games challenge_10in10 tenth founder-developed title month={game.GameMonth}");
+            }
+        }
+        Check(Awards.Unlocked.Contains("fifty_games") && Dev.CompletedProjects.Count == 50, "fifty original launches");
+        GD.Print($"PATHS fifty_games 50 founder-developed originals; easter_lucky7 at month 78, after three delays");
+        Check(Awards.Unlocked.Contains("challenge_all_genres"), "full genre catalogue");
+        GD.Print($"PATHS challenge_all_genres produced all {genres.Length} selectable genres");
+        var sources = Dev.CompletedProjects.Where(p => GameDevManager.CanCreatePostRelease(PostReleaseType.Remaster, p)).Take(5).ToArray();
+        Check(sources.Length == 5, "eligible originals");
+        foreach (var source in sources)
+        {
+            Check(!Awards.Unlocked.Contains("easter_remaster_king"), "early remaster award");
+            var edition = Dev.CreatePostReleaseContent(source, PostReleaseType.Remaster);
+            Produce(edition);
+            if (!edition.IsReleased) Check(Dev.TryLaunchProject(edition) == null, "remaster launch");
+            Check(edition.IsReleased && !GameDevManager.CanCreatePostRelease(PostReleaseType.Remaster, source), "distinct remaster source");
+        }
+        Check(Awards.Unlocked.Contains("easter_remaster_king"), "fifth distinct remaster");
+        GD.Print("PATHS easter_remaster_king five developed and released remasters of distinct eligible originals");
+    }
+
+    private void Produce(GameProject project, Action<GameProject> atPlanning = null, Action<GameProject> afterDevelopment = null)
+    {
+        var crew = Services.TeamManager.Teams.Single();
+        var founder = crew.Members.Single();
+        Check(founder.IsFounder && Dev.StartDevelopment(project, crew), "founder assignment");
+        int start = game.GameMonth;
+        while (!project.IsReleased && project.Phase != DevPhase.Polishing)
+        {
+            Check(game.GameMonth - start < 160, "project stalled: " + project.Name);
+            if (project.StagePlan?.Target == PlanTarget.Marketing) atPlanning?.Invoke(project);
+            for (int day = 0; day < StudioCalendar.MonthLength(game.GameMonth); day++)
+            {
+                if (project.StagePlan is { PlannerId: 0 } plan)
+                    Check(Dev.AssignStagePlanner(project, plan, founder), "founder stage planning");
+                Dev.AdvanceStagePlanningDay();
+            }
+            game.GameMonth++;
+            Dev.ProcessMonthlyDev(crew);
+            afterDevelopment?.Invoke(project);
+            if (GameDevManager.NeedsPlaytestReview(project)) Check(Dev.TryApplyPlaytest(project, PlaytestChoice.Keep), "playtest");
+        }
+    }
+
+    private void ShipWithBugs()
+    {
+        var debt = game.GetNode<TechDebtManager>("TechDebtManager");
+        debt.CrunchMode = false;
+        var p = Dev.CreateProject(true, "Bug harvest", GameGenre.FPS, GameTheme.SciFi, Platform.PC, 60,
+            MarketingStrategy.LowKey, 0, scale: 1, customPrice: ProductPricing.Min, philosophy: DesignPhilosophy.Innovative);
+        // A project awaiting its planner stays in development. Crunch accrues debt even while work is gated.
+        void WaitForDebt(GameProject project)
+        {
+            debt.CrunchMode = true;
+            for (int month = 0; month < 14; month++)
+            {
+                game.GameMonth++;
+                Dev.ProcessMonthlyDev(Services.TeamManager.Teams.Single());
+                debt.MonthlyTick();
+            }
+            debt.CrunchMode = false;
+            Check(project.TechDebt == 35 && project.NextMonthBugFromDebt == 55, "debt interest at the planning gate");
+        }
+        void CleanAfterInterest(GameProject project)
+        {
+            if (project.BugCount >= 51 && project.TechDebt > 0)
+                Check(debt.TryCommissionCleanup(debt.GetBreakdown().Fee), "pay to stop further debt interest");
+        }
+        Produce(p, WaitForDebt, CleanAfterInterest);
+        Check(p.BugCount > 50 && Dev.TryLaunchProject(p) == null && p.IsReleased, "launch with production bugs");
+        GD.Print($"PATHS easter_bug_feature development generated {p.ReleaseEvidence.LaunchBugs} launch bugs, score={p.ReleaseReviewScore}");
+        Check(Awards.Unlocked.Contains("easter_bug_feature"), "buggy high-scoring release");
+    }
+
+    private async Task UpgradeEngine()
+    {
+        var engine = game.Engines.Single();
+        var desk = new DevMenu(game);
+        desk.ShowEnginePage();
+        var panel = (Control)typeof(DevMenu).GetField("_panel", Hidden).GetValue(desk);
+        async Task Press(string key)
+        {
+            var button = panel.FindChildren("*", "Button", true, false).OfType<Button>()
+                .First(b => b.IsVisibleInTree() && !b.Disabled && b.Text == Loc.Tr(key));
+            button.EmitSignal(BaseButton.SignalName.Pressed);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        var tick = typeof(GameManager).GetMethod("TickEnginesMonthly", Hidden);
+        Check(engine.Generation == 1, "initial generation");
+        var debt = game.GetNode<TechDebtManager>("TechDebtManager");
+        while (engine.Generation < 5 || debt.ComputeTotalDebt() <= 50)
+        {
+            int generation = engine.Generation + 1;
+            Check(Awards.Unlocked.Contains("engine_v5") == (generation > 5), "generation award timing");
+            await Press("devmenu.upgrade_btn");
+            await Press("devmenu.add");
+            await Press("devmenu.start_upgrade");
+            Check(engine.IsDeveloping && game.GetEngineTeam(engine) != null, "upgrade staffing");
+            int duration = engine.DevMonthsRemaining;
+            for (int i = 0; i < duration; i++) { game.GameMonth++; tick.Invoke(game, null); }
+            Check(engine.Generation == generation && !engine.IsDeveloping, "generation did not finish");
+            desk.OnMonthChanged();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        desk.Close();
+        Check(Awards.Unlocked.Contains("engine_v5"), "fifth generation not awarded");
+        GD.Print($"PATHS engine_v5 four staffed upgrades via engine desk; continuing integrations produced {debt.ComputeTotalDebt():F1} debt");
+    }
+
+    private void Licenses()
+    {
+        var engine = game.Engines.Single();
+        var cash = game.ResMgr;
+        Check(cash.HostTechSummit(engine), "closed summit");
+        int closed = engine.LicenseCount;
+        Tech.SetEngineModel(EngineBizModel.OpenSource);
+        int eco = 0;
+        while (engine.LicenseCount - closed < 90)
+        {
+            Check(!Awards.Unlocked.Contains("challenge_open_source") && cash.HostTechSummit(engine), "open summit");
+            eco++;
+        }
+        while (engine.LicenseCount - closed < 99) Check(cash.FundIndieGame(engine), "single grant");
+        Check(engine.LicenseCount == closed + 99 && !Awards.Unlocked.Contains("challenge_open_source"), "closed licenses counted");
+        cash.ShowEcoSuccess("studio", "game", 90); // Result callback dispatched on a funded competitor hit.
+        Check(engine.LicenseCount == closed + 102 && Awards.Unlocked.Contains("challenge_open_source"), "batch did not cross 100");
+        GD.Print($"PATHS challenge_open_source {closed} closed, {eco} open summits, 99 + 3 open licenses");
+    }
+
+    private void CrunchAndMorale()
+    {
+        var debt = game.GetNode<TechDebtManager>("TechDebtManager");
+        Check(debt.ComputeTotalDebt() > 50, "upgrade debt required for crunch");
+        var staff = Services.EmployeeManager;
+        Check(staff.DrawCandidatesWithRandom(1, _ => 0, out var draft) == EmployeeManager.DrawStatus.Ready, "paid recruitment draw");
+        Check(draft.Single().IsZeroTalent && !Awards.Unlocked.Contains("talent_zero"), "draft-only achievement");
+        Check(staff.SignCandidate(draft[0]) == EmployeeManager.DrawStatus.Ready && Awards.Unlocked.Contains("talent_zero"), "signing Zero");
+        game.GameMonth++;
+        debt.MonthlyTick();
+        Check(debt.LeverageUnlocked, "no leverage");
+        debt.CrunchMode = true;
+        int months = 0;
+        while (draft[0].Satisfaction >= 20)
+        {
+            Check(++months < 40 && !Awards.Unlocked.Contains("easter_broken"), "early morale award");
+            game.GameMonth++;
+            debt.MonthlyTick();
+            if (months <= 6) Check(Awards.Unlocked.Contains("easter_996") == (months == 6), "crunch threshold");
+        }
+        Check(Awards.Unlocked.Contains("easter_broken"), "morale crossing");
+        GD.Print($"PATHS talent_zero forced draw/sign; easter_996 month 6; easter_broken month {months} satisfaction {draft[0].Satisfaction}");
+    }
+}

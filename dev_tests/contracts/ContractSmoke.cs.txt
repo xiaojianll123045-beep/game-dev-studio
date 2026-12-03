@@ -1,0 +1,183 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+
+public partial class ContractSmoke : Node
+{
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.SoundEnabled = false;
+            var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Paused = true;
+            game.CloseAll();
+            game.CheckContractPayments();
+            game.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print("CONTRACT PASS");
+            GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("CONTRACT FAIL " + ex); GetTree().Quit(1); }
+    }
+}
+
+public partial class GameManager
+{
+    private sealed class ContractRoll(double roll) : Random
+    {
+        public override double NextDouble() => roll;
+    }
+
+    internal void CheckContractPayments()
+    {
+        static void Check(bool pass, string message) { if (!pass) throw new InvalidOperationException(message); }
+        static void Press(Button button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+        static Button Action(Node root, string key) => root.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Single(b => b.IsVisibleInTree() && !b.Disabled && b.Text == Loc.Tr(key));
+        DragPanel Top() => UiLayer.GetChildren().OfType<DragPanel>().Last(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion());
+        const string save = "user://contract-test.json";
+        void RoundTrip() { Check(SaveGame(save) && LoadGame(save), "disk round trip"); }
+        ResourceManager.CashEntry[] Rows() => _res.Cashbook.Where(r => r.Category == "outsource" && r.Amount > 0).ToArray();
+        void DisplayReceipt(string name, string reasonKey)
+        {
+            string reason = reasonKey switch
+            {
+                "cashbook.tx.contract_deposit" => Loc.CurrentLang == 0 ? "合同订金" : "Contract deposit",
+                "cashbook.tx.contract_final" => Loc.CurrentLang == 0 ? "合同尾款" : "Final contract payment",
+                "cashbook.tx.contract_delivery" => Loc.CurrentLang == 0 ? "合同验收全款" : "Full contract payment on delivery",
+                _ => throw new ArgumentException(reasonKey)
+            };
+            Check(Loc.Tr(reasonKey) == reason, "missing standalone translation for " + reasonKey);
+            var view = new VBoxContainer();
+            AddCashbook(view, "contracts")();
+            Check(view.FindChildren("*", "Label", true, false).OfType<Label>()
+                .Any(label => label.Text == Loc.TrF("cashbook.detail", reason, name)), "receipt missing in contracts filter: " + reason);
+            view.Free();
+        }
+        void Receipt(int count, float amount, string name, string reasonKey)
+        {
+            var rows = Rows();
+            Check(rows.Length == count && rows[^1].Amount == amount && rows[^1].Detail == name && rows[^1].ReasonKey == reasonKey &&
+                rows[^1].Balance == _res.Money && rows[^1].Day == BusinessDay, "unexpected receipt for " + name);
+            DisplayReceipt(name, reasonKey);
+        }
+        Team Crew(string name) => _teamMgr.Teams.Single(team => team.Name == name);
+        OutsourceTask Offer(string name) => new() { Name = name, RequiredSkill = SkillType.Program, RequiredLevel = 3,
+            Duration = 2, Remaining = 2, Reward = 10001, Difficulty = .4f };
+        void AcceptDelivery(OutsourceTask offer)
+        {
+            OutsourceTaskPool.Clear(); OutsourceTaskPool.Add(offer);
+            var menu = new DevMenu(this);
+            menu.Show();
+            typeof(DevMenu).GetMethod("RenderOutsource", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null);
+            var accept = Action(Top(), "devmenu.accept");
+            Press(accept); Press(accept);
+            Check(offer.Accepted && offer.AssignedTeam == Crew("First") && Crew("First").Task == TeamTask.Outsource,
+                "delivery acceptance did not select a qualified team");
+            menu.Close();
+        }
+        _teamMgr.Teams.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            var member = new Employee { Id = 9700 + i, Name = "Tester " + i };
+            member.Skills[SkillType.Program] = new SkillLevelInfo { Level = i == 0 ? 1 : 4, ExpToNext = 100 };
+            _empMgr.Employees.Add(member);
+            _teamMgr.CreateTeam(new[] { "Junior", "First", "Second" }[i], [member]);
+        }
+        _res.Money = 100000;
+        foreach (int lang in new[] { 0, 1 })
+        {
+            Loc.SetLang(lang);
+            var offer = Offer("Port #7");
+            OutsourceTaskPool.Clear(); OutsourceTaskPool.Add(offer);
+            int start = Rows().Length;
+            float balance = _res.Money, income = _res.MonthlyIncome, revenue = _res.TotalRevenue;
+            double packs = _res.PackRevenue;
+            ShowContractsPanel();
+            var desk = Top();
+            Press(Action(desk, "dev.take_contract"));
+            var picker = Top();
+            var choices = picker.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().ToDictionary(c => c.TooltipText);
+            var labels = picker.FindChildren("*", "Label", true, false).OfType<Label>();
+            Check(labels.Any(l => l.Text == Loc.TrF("development.contract.split", 5000, 5001)) && choices["Junior"].Disabled,
+                "quote or skill requirement missing");
+            choices["First"].ButtonPressed = true;
+            choices["Second"].ButtonPressed = true;
+            Check(!choices["First"].ButtonPressed && choices["Second"].ButtonPressed, "multiple teams selected");
+            var submit = Action(picker, "dev.take_contract");
+            Crew("Second").Task = TeamTask.Refactor;
+            Press(submit);
+            Check(OutsourceTaskPool.Contains(offer) && Rows().Length == start, "stale selection consumed offer");
+            Crew("Second").Task = TeamTask.None;
+            Press(submit); Press(submit);
+            Check(!OutsourceTaskPool.Contains(offer) && Crew("First").Task == TeamTask.None, "multiple contracts assigned");
+            Receipt(start + 1, 5000, "Port #7", "cashbook.tx.contract_deposit");
+            CloseManagementPanel(desk);
+            MonthEndPhase_OutsourceTick();
+            Check(Crew("Second").OutsourceMonthsRemaining == 1 && Rows().Length == start + 1, "paid early");
+            RoundTrip();
+            Loc.SetLang(1 - lang);
+            Receipt(start + 1, 5000, "Port #7", "cashbook.tx.contract_deposit");
+            Loc.SetLang(lang);
+            MonthEndPhase_OutsourceTick();
+            Receipt(start + 2, 5001, "Port #7", "cashbook.tx.contract_final");
+            MonthEndPhase_OutsourceTick();
+            Check(Rows().Length == start + 2 && Crew("Second").CurrentContract == null && Crew("Second").Task == TeamTask.None &&
+                _res.Money == balance + 10001 && _res.MonthlyIncome == income + 10001 && _res.TotalRevenue == revenue + 10001 &&
+                _res.PackRevenue == packs + 10001, "contract total or repeated payment");
+
+            AcceptDelivery(Offer("Mix"));
+            MonthEndPhase_OutsourceTick();
+            RoundTrip(); RoundTrip();
+            var active = OutsourceTaskPool.Single(t => t.Accepted);
+            Check(active.Name == "Mix" && active.MonthsSpent == 1 && active.AssignedTeam == Crew("First") &&
+                Crew("First").OutsourceMonthsRemaining == 1 && Rows().Length == start + 2, "delivery lost progress or paid a deposit");
+            ProcessOutsourceMonthly(new ContractRoll(0));
+            MonthEndPhase_OutsourceTick();
+            Receipt(start + 3, 10001, "Mix", "cashbook.tx.contract_delivery");
+            AcceptDelivery(Offer("Failed job"));
+            MonthEndPhase_OutsourceTick();
+            ProcessOutsourceMonthly(new ContractRoll(.999));
+            Check(Crew("First").Task == TeamTask.None && Crew("First").CurrentContract == null && Rows().Length == start + 3,
+                "failed delivery paid or left the team occupied");
+            GD.Print("CONTRACT CASE desk, success/failure, load, ledger and totals in " + Loc.CurrentLangCode);
+        }
+        var listing = new OutsourceContract { Name = "Manager offer", Payment = 10000, RequiredMonths = 1,
+            PrimarySkill = SkillType.Program, MinSkillLevel = 3 };
+        int before = Rows().Length;
+        _teamMgr.AvailableContracts.Add(listing);
+        Check(!_teamMgr.AcceptContract(Crew("Junior"), listing) && _teamMgr.AcceptContract(Crew("First"), listing) &&
+            !_teamMgr.AcceptContract(Crew("Second"), listing), "manager stale/duplicate booking");
+        Receipt(before + 1, 5000, "Manager offer", "cashbook.tx.contract_deposit");
+        MonthEndPhase_OutsourceTick();
+        Receipt(before + 2, 5000, "Manager offer", "cashbook.tx.contract_final");
+        var old = Crew("First");
+        old.Task = TeamTask.Outsource;
+        listing.Name = "Old contract"; listing.Payment = 10001;
+        old.CurrentContract = listing; old.OutsourceMonthsRemaining = 1;
+        var orphan = Crew("Second");
+        orphan.Task = TeamTask.DevelopEngine;
+        orphan.CurrentContract = new OutsourceContract { Name = "Old unpriced job", PrimarySkill = SkillType.Program };
+        RoundTrip();
+        Check(Crew("Second").Task == TeamTask.None && Crew("Second").CurrentContract == null, "legacy delivery blocked team");
+        MonthEndPhase_OutsourceTick();
+        Receipt(before + 3, 5000.5f, "Old contract", "cashbook.tx.contract_final");
+        GameMonth += 12;
+        OfferEmergencyContract();
+        var rush = _studioEvents.Single(e => e.Key == "emergency_contract").Options[0];
+        float cash = _res.Money;
+        Check(rush.Apply() && !rush.Apply(), "rush contract applied twice");
+        var last = _res.Cashbook.Last();
+        Check(last.Category == "emergency_contract" && last.Amount == 50000 + GameMonth * 1000 && last.Balance == cash + last.Amount &&
+            Loc.TrForLanguage(0, "cashbook.tx.emergency_contract") == "应急合同" &&
+            Loc.TrForLanguage(1, "cashbook.tx.emergency_contract") == "Emergency contract", "rush contract ledger");
+        GD.Print("CONTRACT CASE manager, legacy saves, one-time emergency settlement");
+    }
+}

@@ -4,6 +4,11 @@ signal frame_ready(frame: Panel, close: Button)
 
 var english := false
 var window_factory: Callable
+var sound_effect: Callable
+
+func _sfx(cue: String):
+	if sound_effect.is_valid():
+		sound_effect.call(cue)
 
 func _new_frame() -> Panel:
 	return window_factory.call() if window_factory.is_valid() else Panel.new()

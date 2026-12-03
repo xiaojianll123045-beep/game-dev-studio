@@ -1,189 +1,75 @@
 extends Node
 
-var b = null
-var use_serene = false
-var serene_tracks = []
-var _track_idx = 0
-var _lock_timer = null
-var _original_stream = null
-var _menu_stream = null
-var _gm = null
-var _serene_rounds = 0
-var _serene_player = null
+# Each installed playlist owns its callback, including while a previous host is leaving.
+class ListeningStreak extends RefCounted:
+	var host: Object
+	var rounds := 0
 
-func _init_manager(bridge, tracks):
+	func _init(bridge: Object) -> void:
+		host = bridge
+
+	func finished() -> void:
+		if not is_instance_valid(host) or not host.studio_session_ready(): return
+		rounds += 1
+		if rounds == 5:
+			rounds = 0
+			host.unlock_achievement("easter_send_off")
+
+var b: Object
+var tracks: Array[AudioStream] = []
+var use_serene := false
+var streak: ListeningStreak
+var last_host: Object
+
+func configure(bridge: Object, playlist: Array[AudioStream]) -> void:
+	_reset_streak()
 	b = bridge
-	serene_tracks = tracks
-	_serene_rounds = 0
-	var saved = b.get_setting("serene_music", "use_serene", "false")
-	use_serene = (saved == "true")
-	if use_serene and serene_tracks.size() > 0:
-		call_deferred("_try_immediate_override")
+	tracks = playlist
+	use_serene = b.get_setting("serene_music", "use_serene", "false") == "true"
+	b.register_setting("serene_music", "安详配乐" if b.get_lang() == "zh" else "Serene Music", _render_setting)
+	_apply.call_deferred()
 
-func _try_immediate_override():
-	if _gm != null:
-		_start_serene()
+func _process(_delta: float) -> void:
+	if Engine.has_singleton("ModBridge"):
+		var host := Engine.get_singleton("ModBridge")
+		if host != last_host and host.has_method("dlc_api_version"):
+			b = host
+			_apply()
+
+func _reset_streak() -> void:
+	if streak != null:
+		streak.host = null
+		streak = null
+
+func _apply() -> void:
+	_reset_streak()
+	if not is_instance_valid(b): return
+	var success: bool
+	if b.studio_session_ready():
+		var selected: Array[AudioStream] = []
+		var finished := Callable()
+		if use_serene:
+			selected = tracks
+			streak = ListeningStreak.new(b)
+			finished = streak.finished
+		success = b.audio_set_studio_bgm(selected, finished)
 	else:
-		# At the menu - try to find MenuMusic and override it
-		_override_menu_music()
+		success = b.audio_set_menu_bgm(tracks[0] if use_serene else null)
+	if success: last_host = b
 
-func _update_state(gm, tracks):
-	if not is_instance_valid(_gm) or gm != _gm:
-		_serene_rounds = 0
-		_original_stream = null  # Reset when game context changes
-		_menu_stream = null
-	_gm = gm
-	if tracks.size() > 0 and serene_tracks.size() == 0:
-		serene_tracks = tracks
-	if _gm != null and use_serene and serene_tracks.size() > 0:
-		call_deferred("_start_serene")
-
-func _render_setting(root, rowH):
-	var hb = HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 4)
-	hb.custom_minimum_size = Vector2(0, rowH)
-	var label = Label.new()
-	label.text = "音乐风格"
-	label.add_theme_font_size_override("font_size", 10)
-	label.add_theme_color_override("font_color", Color(0.1, 0.14, 0.22))
-	hb.add_child(label)
-	var group = ButtonGroup.new()
-	var rb_orig = CheckBox.new()
-	rb_orig.text = "安静祥和"
-	rb_orig.button_group = group
-	rb_orig.add_theme_font_size_override("font_size", 10)
-	rb_orig.add_theme_color_override("font_color", Color(0, 0, 0))
-	rb_orig.add_theme_color_override("font_hover_color", Color(0.4, 0.4, 0.4))
-	rb_orig.add_theme_color_override("font_hover_pressed_color", Color(0.4, 0.4, 0.4))
-	rb_orig.add_theme_color_override("font_pressed_color", Color(0, 0, 0))
-	rb_orig.toggled.connect(_on_toggled.bind(false))
-	hb.add_child(rb_orig)
-	var rb_serene = CheckBox.new()
-	rb_serene.text = "安详"
-	rb_serene.button_group = group
-	rb_serene.add_theme_font_size_override("font_size", 10)
-	rb_serene.add_theme_color_override("font_color", Color(0, 0, 0))
-	rb_serene.add_theme_color_override("font_hover_color", Color(0.4, 0.4, 0.4))
-	rb_serene.add_theme_color_override("font_hover_pressed_color", Color(0.4, 0.4, 0.4))
-	rb_serene.add_theme_color_override("font_pressed_color", Color(0, 0, 0))
-	rb_serene.toggled.connect(_on_toggled.bind(true))
-	hb.add_child(rb_serene)
-	var spacer = Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hb.add_child(spacer)
-	root.add_child(hb)
-	rb_orig.button_pressed = not use_serene
-	rb_serene.button_pressed = use_serene
-
-func _on_toggled(on, is_serene):
-	if not on: return
-	use_serene = is_serene
-	if b != null:
-		b.set_setting("serene_music", "use_serene", "true" if is_serene else "false")
-		b.log("serene: saved use_serene=" + ("true" if is_serene else "false"))
-	if is_serene:
-		b.log("serene: starting...")
-		_start_serene()
-		if _gm == null:
-			_override_menu_music()
-		b.log("serene: started ok")
-	else:
-		_stop_serene()
-
-func _start_serene():
-	if serene_tracks.size() == 0: return
-	if _lock_timer == null:
-		_lock_timer = Timer.new()
-		_lock_timer.wait_time = 0.5
-		_lock_timer.one_shot = false
-		_lock_timer.timeout.connect(_force_serene)
-		add_child(_lock_timer)
-	if is_inside_tree():
-		_lock_timer.start()
-	else:
-		# Manager not in tree yet (e.g. early call during init), retry
-		call_deferred("_start_serene")
-	_force_serene()
-
-func _stop_serene():
-	if _lock_timer != null:
-		_lock_timer.stop()
-	_serene_rounds = 0
-	if _serene_player != null:
-		_serene_player.stop()
-		_serene_player.queue_free()
-		_serene_player = null
-	# Restore menu music if at menu
-	if _gm == null:
-		if _menu_stream != null:
-			var tree = Engine.get_main_loop()
-			if tree != null:
-				var mm = tree.root.find_child("MenuMusic", true, false)
-				if mm != null:
-					mm.stream = _menu_stream
-					if not mm.playing: mm.play()
-			_menu_stream = null
-		return
-	# In-game: restore original BGM via game's player
-	var sm = _gm.get_node("SoundManager") if _gm else null
-	if sm != null:
-		var bgm = sm.get_node("BgmPlayer") if sm else null
-		if bgm != null and _original_stream != null:
-			bgm.stream = _original_stream
-		_original_stream = null
-		sm.PlayGameBgm()
-
-func _force_serene():
-	if not use_serene or not is_instance_valid(_gm) or serene_tracks.size() == 0: return
-	var sm = _gm.get_node("SoundManager") if _gm else null
-	if sm == null: return
-	var bgm = sm.get_node("BgmPlayer") if sm else null
-	if bgm == null: return
-	# Own player bypasses C# _SwapBgm interference
-	if _serene_player == null:
-		_serene_player = AudioStreamPlayer.new()
-		_serene_player.process_mode = Node.PROCESS_MODE_ALWAYS
-		_serene_player.volume_db = 0
-		_serene_player.bus = "Master"
-		add_child(_serene_player)
-		_serene_player.finished.connect(_on_serene_track_finished)
-	bgm.stop()
-	var menu = sm.get_node("MenuPlayer") if sm else null
-	if menu != null: menu.stop()
-	if _serene_player.stream != serene_tracks[_track_idx]:
-		_serene_player.stream = serene_tracks[_track_idx]
-	if not _serene_player.playing:
-		_serene_player.play()
-	if _original_stream == null:
-		_original_stream = bgm.stream
-
-func _on_serene_track_finished():
-	if not use_serene or not is_instance_valid(_gm) or serene_tracks.is_empty(): return
-	_track_idx = (_track_idx + 1) % serene_tracks.size()
-	_serene_rounds += 1
-	if _serene_player != null:
-		_serene_player.stream = serene_tracks[_track_idx]
-		if not _serene_player.playing:
-			_serene_player.play()
-	if _serene_rounds >= 5 and is_instance_valid(b):
-		_serene_rounds = 0
-		b.unlock_achievement("easter_send_off")
-
-func _override_menu_music():
-	var tree = Engine.get_main_loop()
-	if tree == null: 
-		if b != null: b.log("serene: _override_menu_music tree=null")
-		return
-	var mm = tree.root.find_child("MenuMusic", true, false)
-	if mm == null: 
-		if b != null: b.log("serene: _override_menu_music MenuMusic not found")
-		return
-	if serene_tracks.size() == 0:
-		if b != null: b.log("serene: _override_menu_music tracks=0")
-		return
-	if b != null: b.log("serene: _override_menu_music OK, setting stream")
-	if _menu_stream == null:
-		_menu_stream = mm.stream
-	mm.process_mode = Node.PROCESS_MODE_ALWAYS
-	mm.stream = serene_tracks[0]
-	if not mm.playing: mm.play()
+func _render_setting(parent: Container, height: float) -> void:
+	var control := CheckButton.new()
+	control.text = "使用安详配乐" if b.get_lang() == "zh" else "Use Serene Music"
+	control.custom_minimum_size.y = height
+	var ink := Color("1d303b")
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		control.add_theme_color_override(state, ink)
+	control.add_theme_color_override("font_disabled_color", Color("52646a"))
+	control.add_theme_color_override("button_checked_color", Color("176b5e"))
+	control.add_theme_color_override("button_unchecked_color", Color("677975"))
+	control.button_pressed = use_serene
+	control.toggled.connect(func(enabled: bool) -> void:
+		use_serene = enabled
+		b.set_setting("serene_music", "use_serene", "true" if enabled else "false")
+		_apply())
+	parent.add_child(control)

@@ -7,8 +7,10 @@ using static TalentReel;
 public partial class TalentBatchReel : Control
 {
     private const int HeaderHeight = 48, RowHeight = 50;
-    private const double RollMs = 3250, HoldMs = 500;
+    private const double RollMs = 3250, BulkRollMs = 2150, HoldMs = 500;
     private Lane[] _rows;
+    private int _candidateCount;
+    private TalentBulkArtwork _bulkArtwork;
     private double _clockMs, _nextTickMs;
     private int _revealed;
     private Action _onRevealed;
@@ -25,9 +27,15 @@ public partial class TalentBatchReel : Control
     {
         if (!IsInstanceValid(parent) || parent.IsQueuedForDeletion()) return;
         ArgumentNullException.ThrowIfNull(winners);
-        var profiles = new Profile[winners.Count];
-        for (int i = 0; i < profiles.Length; i++)
-            profiles[i] = Snapshot(winners[i] ?? throw new ArgumentException("Missing candidate", nameof(winners)));
+        bool bulk = winners.Count == EmployeeManager.BulkTalentDrawCount;
+        var rows = new Lane[bulk ? 0 : winners.Count];
+        int startMs = 0;
+        for (int i = 0; i < rows.Length; i++) {
+            var candidate = Snapshot(winners[i] ?? throw new ArgumentException("Missing candidate", nameof(winners)));
+            if (i > 0) startMs += System.Security.Cryptography.RandomNumberGenerator.GetInt32(200, 1001);
+            rows[i] = new Lane { Name = $"Row{i + 1:00}", Number = i + 1, Candidate = candidate, StartMs = startMs,
+                MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
+        }
         foreach (var child in parent.GetChildren()) {
             if (child is TalentBatchReel previous) {
                 previous.Cancel();
@@ -35,19 +43,14 @@ public partial class TalentBatchReel : Control
                 previous.QueueFree();
             }
         }
-        if (profiles.Length == 0) { onRevealed?.Invoke(); return; }
+        if (winners.Count == 0) { onRevealed?.Invoke(); return; }
         var batch = new TalentBatchReel {
             Name = "TalentBatchReel", _onRevealed = onRevealed,
-            _rows = new Lane[profiles.Length], SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, HeaderHeight + profiles.Length * RowHeight),
+            _candidateCount = winners.Count, _rows = rows, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            _bulkArtwork = bulk ? new TalentBulkArtwork { Name = "TalentBulkArtwork" } : null,
+            CustomMinimumSize = new Vector2(0, HeaderHeight + (bulk ? 96 : rows.Length * RowHeight)),
             ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, ProcessMode = ProcessModeEnum.Always
         };
-        int startMs = 0;
-        for (int i = 0; i < profiles.Length; i++) {
-            if (i > 0) startMs += System.Security.Cryptography.RandomNumberGenerator.GetInt32(200, 1001);
-            batch._rows[i] = new Lane { Name = $"Row{i + 1:00}", Number = i + 1, Candidate = profiles[i], StartMs = startMs,
-                MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
-        }
         // Container sorting runs later. An immediate skip still needs correctly centered rows.
         batch.Size = new Vector2(parent.Size.X, batch.CustomMinimumSize.Y);
         parent.AddChild(batch);
@@ -56,11 +59,13 @@ public partial class TalentBatchReel : Control
     public override void _Ready()
     {
         foreach (var lane in _rows) AddChild(lane);
+        if (_bulkArtwork != null) AddChild(_bulkArtwork);
         _bar = new Panel { Name = "Header", MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
         _bar.AddThemeStyleboxOverride("panel", global::Theme.Panel(Shell));
         AddChild(_bar);
         _title = Caption(_bar, "Title", 18, Paper);
-        _title.Text = Text("揭晓候选人", "Candidate reveal");
+        _title.Text = _bulkArtwork == null ? Text("揭晓候选人", "Candidate reveal") : Text("批量筛选档案", "Scanning candidates");
+        _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _count = Caption(_bar, "Progress", 14, Brass);
         _count.HorizontalAlignment = HorizontalAlignment.Right;
         _skip = new Button { Name = "SkipAll", Text = Text("跳过全部", "Skip all"), MouseDefaultCursorShape = CursorShape.PointingHand };
@@ -88,8 +93,10 @@ public partial class TalentBatchReel : Control
     {
         float w = Size.X;
         Place(_bar, 0, _bar.Position.Y, w, HeaderHeight);
-        Place(_title, 12, 0, Math.Max(0, w - 166), HeaderHeight);
-        Place(_count, Math.Max(0, w - 155), 0, 52, HeaderHeight);
+        int countWidth = _bulkArtwork == null ? 52 : 88;
+        Place(_title, 12, 0, Math.Max(0, w - countWidth - 114), HeaderHeight);
+        Place(_count, Math.Max(0, w - countWidth - 103), 0, countWidth, HeaderHeight);
+        if (_bulkArtwork != null) Place(_bulkArtwork, 0, HeaderHeight, w, 96);
         if (_skip != null) Place(_skip, Math.Max(0, w - 92), 7, 82, 34);
         for (int i = 0; i < _rows.Length; i++)
             Place(_rows[i], 0, HeaderHeight + i * RowHeight, w, RowHeight);
@@ -115,6 +122,8 @@ public partial class TalentBatchReel : Control
         PinHeader();
         if (_started) _clockMs += delta * 1000.0;
         else _started = true;
+        if (!GlobalSettings.SoundEnabled || GlobalSettings.SoundVolume <= 0) { _tick.Stop(); _latch.Stop(); }
+        if (_bulkArtwork != null) { AdvanceBulk(); return; }
         bool crossed = false, landed = false;
         foreach (var row in _rows) {
             if (row.Locked || _clockMs < row.StartMs) continue;
@@ -127,7 +136,6 @@ public partial class TalentBatchReel : Control
                 crossed |= row.Advance((float)(age / RollMs));
             }
         }
-        if (!GlobalSettings.SoundEnabled || GlobalSettings.SoundVolume <= 0) { _tick.Stop(); _latch.Stop(); }
         if (landed) {
             ShowProgress();
             Cue(_latch, 13, 1f);
@@ -138,13 +146,29 @@ public partial class TalentBatchReel : Control
         if (_clockMs >= _rows[^1].StartMs + RollMs + HoldMs) Finish();
     }
 
-    private void ShowProgress() => _count.Text = $"{_revealed} / {_rows.Length}";
+    private void AdvanceBulk()
+    {
+        float progress = Mathf.Clamp((float)(_clockMs / BulkRollMs), 0, 1);
+        _bulkArtwork.SetProgress(progress);
+        int count = progress >= 1 ? _candidateCount : (int)(progress * _candidateCount);
+        if (count != _revealed)
+        {
+            if (count == _candidateCount) Cue(_latch, 13, 1f);
+            else if (count / 200 > _revealed / 200) Cue(_tick, 17, 1.08f);
+            _revealed = count;
+            ShowProgress();
+        }
+        if (_clockMs >= BulkRollMs + HoldMs) Finish();
+    }
+
+    private void ShowProgress() => _count.Text = $"{_revealed} / {_candidateCount}";
 
     private void SkipAll()
     {
         if (_finished || !IsInsideTree() || !IsVisibleInTree() || (_window != null && !_window.Visible) || IsClosing()) return;
         foreach (var row in _rows) if (!row.Locked) row.Land();
-        _revealed = _rows.Length;
+        _revealed = _candidateCount;
+        _bulkArtwork?.SetProgress(1);
         ShowProgress();
         _tick.Stop();
         Cue(_latch, 13, 1f);

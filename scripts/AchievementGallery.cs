@@ -17,6 +17,7 @@ public partial class UISystemEx
         }
         var manager = Services.AchievementManager;
         var window = _gm.MakeWorkspaceWindow(Loc.Tr("workui.ach.title"), new(880, 570), new(460, 355));
+        _gm.RegisterLesson(window, "achievements", "page.achievements");
         _achievementWindow = window;
         window.TreeExiting += () => { if (_achievementWindow == window) _achievementWindow = null; };
         var body = WorkspaceUi.Body(window);
@@ -115,7 +116,23 @@ public partial class UISystemEx
         };
         var card = WorkspaceUi.Card(grid, fill: earned ? WorkspaceUi.Paper : new Color("eeeee6"), rail: accent);
         card.AddChild(WorkspaceUi.Text($"{achievement.Category}   ·   {Loc.Tr(earned ? "workui.ach.earned" : "workui.ach.locked")}", 12, accent));
-        card.AddChild(WorkspaceUi.Text(title, 17));
-        card.AddChild(WorkspaceUi.Text(description, 13, WorkspaceUi.Muted));
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        card.AddChild(row);
+        string directory = VictoryManager.IsFranchiseEnding(achievement.Id) ? GameManager.FranchiseSlot :
+            Array.IndexOf(AchievementManager.FoundryAchievementIds, achievement.Id) >= 0 ? GameManager.FoundrySlot : null;
+        if (directory != null)
+        {
+            string resource = $"res://assets/icons/{directory}/{achievement.Id}{(earned ? "" : "_locked")}.png";
+            if (ResourceLoader.Exists(resource))
+            {
+                row.AddChild(new TextureRect { Texture = GD.Load<Texture2D>(resource), CustomMinimumSize = new(46, 46),
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered });
+            }
+        }
+        var copy = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddChild(copy);
+        copy.AddChild(WorkspaceUi.Text(title, 17));
+        copy.AddChild(WorkspaceUi.Text(description, 13, WorkspaceUi.Muted));
     }
 }

@@ -18,10 +18,10 @@ public partial class StudioMenuHome : Control
 	private float _headerRule, _footerRule;
 	private Button _lastAction;
 
-	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad, Console }
+	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad, Console, Multiplayer }
 
 	internal void Build(Action newGame, Action resume, Action load, Action settings, Action mods,
-		Action dlc, Action records, Action endings, Action about, Action quit, Action minigames)
+		Action dlc, Action records, Action endings, Action about, Action quit, Action minigames, Action multiplayer, Action rebirth)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		_art = new StudioMenuWorkbench { Name = "Workbench", MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
@@ -49,6 +49,15 @@ public partial class StudioMenuHome : Control
 		_actions.AddChild(_saveActions);
 		_newGame = ActionButton(Loc.Tr("menu.new_game"), Glyph.Play, newGame);
 		_load = ActionButton(Loc.Tr("menu.load_game"), Glyph.Folder, load);
+		if (rebirth != null)
+		{
+			var restart = ActionButton(Loc.Tr("legacy.rebirth_menu"), Glyph.Play, rebirth);
+			restart.Name = "Rebirth";
+			restart.TooltipText = Loc.Tr("legacy.rebirth_help");
+			restart.CustomMinimumSize = new(0, 42);
+			restart.Reparent(_actions, keepGlobalTransform: false);
+		}
+		_tools.Add(ActionButton(Loc.Tr("multiplayer.title"), Glyph.Multiplayer, multiplayer, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.settings"), Glyph.Settings, settings, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("mod.title"), Glyph.Mods, mods, utility: true));
 		_tools.Add(ActionButton(Loc.Tr("menu.dlc"), Glyph.Dlc, dlc, utility: true));
@@ -261,6 +270,7 @@ public partial class StudioMenuHome : Control
                     break;
 				case Glyph.About: Ring(10,10,8); Stroke(new(10,9),new(10,15)); DrawCircle(new(10,6),1,color); break;
 				case Glyph.Exit: Stroke(new(9,3),new(3,3),new(3,17),new(9,17)); Stroke(new(8,10),new(18,10),new(14,6)); Stroke(new(18,10),new(14,14)); break;
+				case Glyph.Multiplayer: Ring(5,5,2); Ring(15,5,2); Ring(10,15,2); Stroke(new(6,8),new(9,12)); Stroke(new(14,8),new(11,12)); Stroke(new(8,5),new(12,5)); break;
 				case Glyph.Console: Stroke(new(2,3),new(18,3),new(18,17),new(2,17),new(2,3)); Stroke(new(5,7),new(8,10),new(5,13)); Stroke(new(10,13),new(15,13)); break;
 				case Glyph.Gamepad: Stroke(new(3,6),new(17,6),new(19,15),new(16,16),new(13,13),new(7,13),new(4,16),new(1,15),new(3,6)); Stroke(new(4,9),new(8,9)); DrawCircle(new(14,9),1,color); break;
 			}

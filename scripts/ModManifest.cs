@@ -28,6 +28,7 @@ public class ModManifest
     };
 
     public bool HasScripts => Type == "script";
+    internal string MultiplayerEntry => HasScripts ? Folder + "/multiplayer.gd" : null;
     public bool IsLanguage => Type == "language";
     public bool IsData => Type == "data";
 

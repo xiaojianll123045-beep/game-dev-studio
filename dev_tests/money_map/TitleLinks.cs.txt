@@ -1,0 +1,114 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class MoneyMapSmoke
+{
+    private async Task VerifyTitleLinks()
+    {
+        string title = string.Concat(Enumerable.Repeat("星港 Paper Boat 🚀 / ", 6)) + "终章";
+        string archive = title + " II";
+        var res = game.ResMgr;
+        var history = res.Cashbook.ToArray();
+        var voiceSave = game.Call("VoiceSave").AsString();
+        var windows = game.UiLayer.GetChildren().OfType<DragPanel>().ToHashSet();
+        var dev = game.GetNode<GameDevManager>("GameDevManager");
+        var project = new GameProject { Name = title, IsReleased = true, Phase = DevPhase.Released, MonthsOnMarket = 1 };
+        var software = new SoftwareRelease { Plan = new SoftwareProject { Name = title, LaunchDay = 1 } };
+        float cash = res.Money;
+        const string remittance = "cashbook.software.remittance";
+        string link = Loc.Tr("cashbook.view_title");
+
+        Button ByText(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Single(b => b.IsVisibleInTree() && b.Text == text);
+
+        async Task Click(Button button)
+        {
+            Check(button.IsVisibleInTree() && !button.Disabled, "Unavailable title route: " + button.Text);
+            for (var node = button.GetParent(); node != null; node = node.GetParent())
+                if (node is ScrollContainer scroll) scroll.EnsureControlVisible(button);
+            await Frames();
+            var point = button.GetGlobalRect().GetCenter();
+            GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+            foreach (bool down in new[] { true, false })
+                GetViewport().PushInput(new InputEventMouseButton { Position = point, GlobalPosition = point,
+                    ButtonIndex = MouseButton.Left, Pressed = down }, true);
+            await Frames();
+        }
+
+        async Task CheckLink(Node work, string topic, string name, string reason, int amount)
+        {
+            var origin = Top();
+            await Click(ByText(work, link));
+            var finance = Top();
+            var picker = finance.FindChild("CashbookTopic", true, false) as OptionButton;
+            Check(picker?.Text == Loc.Tr("cashbook.topic." + topic), "Wrong topic from " + topic);
+            var scope = finance.FindChild("CashbookTitleScope", true, false);
+            Check(scope != null && HasLabel(scope, Loc.TrF("cashbook.for_title", name)), "Lost full title from " + topic);
+            var rows = finance.FindChild("CashbookRows", true, false);
+            if (reason == null)
+                Check(HasLabel(rows, Loc.Tr("cashbook.no_title_entries")), "Untitled legacy cash attributed to " + name);
+            else
+            {
+                Check(HasLabel(rows, Loc.TrF("cashbook.detail", Loc.Tr(reason), name)), "Missing receipt from " + topic);
+                Check(HasLabel(finance, Loc.TrF("cashbook.filtered_totals", 1, amount, 0, amount)), "Unrelated receipts in " + topic);
+            }
+            Check(res.Money == cash, "Browsing a work changed the balance");
+            game.CloseManagementPanel(finance);
+            await Frames();
+            Check(Top() == origin, "Closing finance lost the work page for " + topic);
+        }
+
+        try
+        {
+            dev.Projects.Add(project);
+            dev.CompletedProjects.Add(project);
+            game.ModSoftware.Library.Add(software);
+            var releases = new[] { title, archive }.Select(name => new { Name = name, PhaseDays = new[] { 1, 1, 1 },
+                BaseQuality = 50, Work = 300, Published = 1 });
+            game.Call("VoiceLoad", JsonSerializer.Serialize(new { Releases = releases }));
+            res.RestoreCashbook([
+                new(1, 11, 11, "game_sales", title), new(1, 22, 33, "software", title, remittance),
+                new(1, 33, 66, "voice_license", title), new(1, 44, 110, "game_sales", archive),
+                new(1, 55, 165, "voice_license", null)
+            ]);
+
+            game.Call("ShowProjectPanel");
+            await Frames();
+            await Click(ByText(Top(), Loc.Tr("proj.post_release")));
+            var heading = Top().FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.TooltipText == title).GetParent();
+            await Click(ByText(heading, Loc.Tr("development.post.expand")));
+            await CheckLink(Top(), "game", title, "cashbook.tx.game_sales", 11);
+
+            game.Call("ShowSoftwareDesk");
+            await Frames();
+            var catalog = Top().FindChildren("*", "Button", true, false).OfType<Button>().Single(b =>
+                b.Text.StartsWith(Bilingual("已发行软件 (", "Published software ("), StringComparison.Ordinal));
+            await Click(catalog);
+            await Click(ByText(Top(), title + Bilingual(" · 销售与维护", " · Sales & maintenance")));
+            await CheckLink(Top(), "software", title, remittance, 22);
+
+            game.Call("ShowVoiceDesk");
+            await Frames();
+            foreach (string name in new[] { title, archive })
+            {
+                var entry = Top().FindChildren("*", "Label", true, false).OfType<Label>()
+                    .Single(l => l.Text.StartsWith(name + "   ·", StringComparison.Ordinal));
+                await CheckLink(entry.GetParent(), "voice", name, name == archive ? null : "cashbook.tx.voice_license", 33);
+            }
+        }
+        finally
+        {
+            foreach (var window in game.UiLayer.GetChildren().OfType<DragPanel>().Reverse().Where(w => !windows.Contains(w)))
+                game.CloseManagementPanel(window);
+            dev.Projects.Remove(project);
+            dev.CompletedProjects.Remove(project);
+            game.ModSoftware.Library.Remove(software);
+            game.Call("VoiceLoad", voiceSave);
+            res.RestoreCashbook(history);
+        }
+        await Frames();
+    }
+}

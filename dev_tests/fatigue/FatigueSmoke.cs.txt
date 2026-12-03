@@ -38,7 +38,15 @@ public partial class FatigueSmoke : Node
         var proj = new GameProject { Name = name, Phase = DevPhase.Planning, EstimatedMonths = 1000, DirectionPrompted = true };
         Dev.Projects.Add(proj);
         Require(Dev.StartDevelopment(proj, team), "could not start " + name);
+        FinishConcept(proj);
         return team;
+    }
+    private void FinishConcept(GameProject project)
+    {
+        Require(Dev.AssignStagePlanner(project, project.StagePlan, null), "book concept planning");
+        int days = GameDevManager.PlanningDays(project, null);
+        for (int day = 0; day < days; day++) Dev.AdvanceStagePlanningDay();
+        Require(project.Phase == DevPhase.Developing, "concept did not finish");
     }
     private void Time(float delta)
     {
@@ -52,6 +60,36 @@ public partial class FatigueSmoke : Node
         Teams.Teams.Clear(); Staff.Employees.Clear(); Dev.Projects.Clear(); Dev.CompletedProjects.Clear();
         gm.ResMgr.Money = 5000000;
         gm.Engines.ForEach(e => e.TechDebt = 0);
+    }
+    private void CalendarBoundaries()
+    {
+        var calendar = default(StudioCalendar);
+        var epoch = new DateOnly(2025, 1, 1);
+        for (int month = 0; month <= 4800; month++)
+        {
+            var first = epoch.AddMonths(month);
+            int start = first.DayNumber - epoch.DayNumber;
+            int length = DateTime.DaysInMonth(first.Year, first.Month);
+            Require(calendar.Start(month) == start && StudioCalendar.MonthLength(month) == length && calendar.Start(month + 1) - start == length,
+                $"Incorrect calendar month {first}");
+            for (int day = 0; day < length; day++)
+                Require(calendar.MonthOf(start + day + 1) == month && StudioCalendar.DayIndex(month, day / (float)length) == day,
+                    $"Incorrect date at midnight {first.AddDays(day)}");
+        }
+        const string original = "user://before-calendar.json", slot = "user://legacy-february.json";
+        Require((bool)Call(gm, "SaveGame", original), "calendar baseline save");
+        Call(gm, "AdvanceBusinessThrough", 59);
+        var prior = JsonNode.Parse((string)Call(gm, "BuildSaveJson"));
+        prior["meta"]["Month"] = 1; prior["meta"]["MonthProgress"] = 29.5f / 30;
+        prior["business"].AsObject().Remove("calendarMonth"); prior["business"].AsObject().Remove("calendarStart");
+        using (var f = FileAccess.Open(slot, FileAccess.ModeFlags.Write)) f.StoreString(prior.ToJsonString());
+        Require((bool)Call(gm, "LoadGame", slot), "legacy calendar load");
+        Require(gm.BusinessDay == 60 && gm.StudioMinuteOfDay == 720 && gm.StudioDate == GameManager.FormatStudioDate(1, 27), "legacy February 30 should become February 28 at noon");
+        Time(1f - gm.MonthProgress + .00001f);
+        Require(gm.GameMonth == 2 && gm.BusinessDay == 61 && gm.StudioDate == GameManager.FormatStudioDate(2, 0), "February close replayed or skipped daily business");
+        Require((bool)Call(gm, "SaveGame", slot) && (bool)Call(gm, "LoadGame", slot) && gm.BusinessDay == 61 && gm.GameMonth == 2, "calendar anchor failed save round trip");
+        Require((bool)Call(gm, "LoadGame", original), "restore baseline after calendar check");
+        GD.Print("FATIGUE OK Gregorian cycle, midnight boundaries and old February migration");
     }
     private void MonthlyAndSlots()
     {
@@ -68,8 +106,22 @@ public partial class FatigueSmoke : Node
         var overlapProject = new GameProject { Name = "overlap", Phase = DevPhase.Planning, EstimatedMonths = 1000, DirectionPrompted = true };
         Dev.Projects.Add(overlapProject);
         Require(Dev.StartDevelopment(overlapProject, overlap), "legacy overlap setup"); // Legacy/mod team references the same payroll employee twice.
+        FinishConcept(overlapProject);
         var finishing = Work("finishing", finish).CurrentProject;
-        finishing.MarketingSprintStarted = true; finishing.DevProgress = 1;
+        // The polish plan is ready, but the team still has one final development tick to work.
+        finishing.MarketingSprintStarted = true;
+        finishing.EstimatedMonths = 1;
+        finishing.DevProgress = .99f;
+        finishing.StagePlan = new ProjectStagePlan {
+            Target = PlanTarget.Polish, PlannerId = finish.Id, WorkDone = GameDevManager.PlanningWork(finishing)
+        };
+        void RequireFinishHandoff(string checkpoint)
+        {
+            var project = Dev.Projects.Single(p => p.Name == finishing.Name);
+            var team = Teams.Teams.Single(t => t.Members.Any(e => e.Id == finish.Id));
+            Require(project.Phase == DevPhase.Polishing && team.Task == TeamTask.None && team.CurrentProject == null,
+                $"{checkpoint}: expected polishing and an idle team, got {project.Phase}, {team.Task}, {team.CurrentProject?.Name}");
+        }
         vacation.OnVacation = true;
         Require(gm.ResMgr.TrainEmployee(trainee) && gm.ResMgr.TrainEmployee(idleTrainee), "training failed");
         Equal("training.at-action", trainee.Fatigue, 30);
@@ -87,6 +139,9 @@ public partial class FatigueSmoke : Node
         Equal("training.months-left", trainee.TrainingLeaveMonths, 0); Equal("vacation", vacation.Fatigue, 35);
         Equal("captain", captain.Fatigue, 41.5f); Equal("ambitious", ambitious.Fatigue, 43.6f);
         Equal("workaholic", workaholic.Fatigue, 41.5f); Equal("chill", chill.Fatigue, 42.1f);
+        RequireFinishHandoff("first month close");
+        Time(1f);
+        Equal("after-finish-idle", finish.Fatigue, 38);
         Require((bool)Call(gm,"LoadGame", mid), "mid-month load failed");
         Employee Loaded(Employee old) => Staff.Employees.Single(e => e.Id == old.Id);
         Equal("load.mid-month-progress", gm.MonthProgress, .5f); Equal("load.mid-training", Loaded(trainee).Fatigue, 30);
@@ -94,11 +149,14 @@ public partial class FatigueSmoke : Node
         Time(.5f);
         Equal("load.finish-month", Loaded(finish).Fatigue, 43); Equal("load.duplicate", Loaded(dup).Fatigue, 43);
         Equal("load.vacation", Loaded(vacation).Fatigue, 35); Equal("load.training-month", Loaded(trainee).Fatigue, 30);
+        RequireFinishHandoff("replayed month close");
         Require((bool)Call(gm,"SaveGame", closed) && (bool)Call(gm,"LoadGame", closed), "closed slot failed");
         Equal("load.closed", Loaded(plain).Fatigue, 43);
         Payroll(); Equal("load.retry-closed-payroll", Loaded(plain).Fatigue, 43);
         Equal("load.retry-closed-trainee", Loaded(trainee).Fatigue, 30);
         Require((bool)Call(gm,"LoadGame", closed), "closed slot retry failed");
+        RequireFinishHandoff("closed slot reload");
+        Equal("load.closed-finish", Loaded(finish).Fatigue, 43);
         Time(.25f); Equal("load.next-day-no-replay", Loaded(plain).Fatigue, 43);
         Time(.75f); Equal("load.next-month", Loaded(plain).Fatigue, 46);
         Equal("load.back-from-training", Loaded(trainee).Fatigue, 33); Equal("load.after-finish-idle", Loaded(finish).Fatigue, 38);
@@ -239,12 +297,13 @@ public partial class FatigueSmoke : Node
         var junior = Add("junior");
         var mentor = Add("mentor");
         var relief = Add("relief");
-        var levelThree = new SkillLevelInfo { Level = 3, Efficiency = 2, ExpToNext = 1200 };
+        var levelThree = new SkillLevelInfo { Level = 6, Efficiency = 2, ExpToNext = 1200 };
         captain.Skills[SkillType.Program] = mentor.Skills[SkillType.Program] = levelThree;
         var team = Teams.CreateTeam("production", new() { captain, junior, mentor }, captain);
         var project = new GameProject { Name = "handoff", Phase = DevPhase.Planning, EstimatedMonths = 100, DirectionPrompted = true };
         Dev.Projects.Add(project);
         Require(Dev.StartDevelopment(project, team), "start staffed project");
+        FinishConcept(project);
         project.DevProgress = .35f;
 
         Staff.DismissEmployee(captain);
@@ -282,6 +341,83 @@ public partial class FatigueSmoke : Node
         Equal("transfer.chemistry-after-load", restored.GetChemistryBonus(), .20f);
     }
 
+    private void TeamVacationAndCampaignPreview()
+    {
+        Reset();
+        var worker = Add("vacation-worker");
+        var helper = Add("vacation-helper");
+        var team = Work("vacation-test", worker, helper);
+        worker.Fatigue = 75;
+        helper.Fatigue = 24;
+        Require(team.AutoVacation, "new team should default to auto vacation");
+        team.AutoVacation = false;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.disabled", team.VacationDaysRemaining, 0);
+        Require(team.StartVacation(2) && !team.StartVacation(1), "duplicate vacation changed the current leave");
+        int before = gm.BusinessDay;
+        Call(gm, "AdvanceBusinessThrough", before);
+        Equal("team-vacation.day-one", worker.Fatigue, 41);
+        Equal("team-vacation.helper-recovered", helper.Fatigue, 0);
+        Equal("team-vacation.remaining", team.VacationDaysRemaining, 1);
+        const string slot = "user://team-vacation.json";
+        Require((bool)Call(gm, "SaveGame", slot) && (bool)Call(gm, "LoadGame", slot), "team vacation save/load");
+        team = Teams.Teams.Single(t => t.Name == "vacation-test");
+        worker = Staff.Employees.Single(e => e.Id == worker.Id);
+        Require(!team.AutoVacation && team.OnTeamVacation && team.CurrentProject != null, "vacation settings or assignment lost");
+        Equal("team-vacation.load-days-used", team.VacationDaysThisMonth, 1);
+        Call(gm, "AdvanceBusinessThrough", gm.BusinessDay);
+        Equal("team-vacation.day-two", worker.Fatigue, 7);
+        Require(!team.OnTeamVacation && team.Task == TeamTask.DevelopGame, "vacation must end with the same assignment");
+        team.AutoVacation = true;
+        helper = Staff.Employees.Single(e => e.Id == helper.Id);
+        worker.Fatigue = helper.Fatigue = 75;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.warning-only", team.VacationDaysRemaining, 0);
+        worker.Fatigue = 100; helper.Fatigue = 70;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.one-outlier-at-high-average", team.VacationDaysRemaining, 0);
+        worker.Fatigue = helper.Fatigue = 85;
+        var rested = Add("rested"); rested.Fatigue = 0;
+        Teams.AddToTeam(team, rested);
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.high-majority-but-low-average", team.VacationDaysRemaining, 0);
+        rested.TrainingLeaveMonths = 1;
+        worker.OnVacation = true; helper.SickDays = 1;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.nobody-on-duty", team.VacationDaysRemaining, 0);
+        worker.OnVacation = false;
+        worker.Fatigue = 84.9f;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.solo-below-threshold", team.VacationDaysRemaining, 0);
+        worker.Fatigue = 85;
+        team.ScheduleAutoVacation();
+        Equal("team-vacation.auto-days", team.VacationDaysRemaining, 3);
+        team.FinishVacationDay();
+        team.ResetVacationMonth();
+        Equal("team-vacation.cross-month-remaining", team.VacationDaysRemaining, 2);
+        team.FinishVacationDay();
+        team.FinishVacationDay();
+        Equal("team-vacation.fully-rested", worker.Fatigue, 0);
+
+        var ads = MarketingAction.Choices[0];
+        var log = MarketingAction.Choices[3];
+        Equal("campaign.devlog-fixed", log.RollHype(new Random(1), out bool viral), 14);
+        Require(!viral, "the devlog should never go viral");
+        Equal("campaign.exposure-cap", GameProject.LaunchHypeBonus(62), .6f);
+        foreach (int language in new[] { 0, 1 })
+        {
+            int previous = Loc.CurrentLang;
+            try
+            {
+                Loc.CurrentLang = language;
+                Require(ads.Preview(60).Contains(Loc.Tr("development.campaign.reach_cap")), "capped preview omitted the cap");
+                Require(log.Preview(48).Contains(Loc.TrF("development.campaign.reach_fixed", .48f, .6f)), "devlog preview omitted the exact exposure change");
+                Require(Loc.Tr("interface.team.vacation_take") != "interface.team.vacation_take", "vacation translation missing");
+            }
+            finally { Loc.CurrentLang = previous; }
+        }
+    }
+
     public override async void _Ready()
     {
         try {
@@ -291,9 +427,13 @@ public partial class FatigueSmoke : Node
             gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>(); gm.Founder.HasCreated = true;
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); GetTree().Root.AddChild(gm); gm.Paused = true;
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            Call(gm, "ResetTutorialOverlaysForLoad");
+            var tutorial = gm.GetNode<TutorialManager>("TutorialManager");
+            tutorial.SkipAll();
+            tutorial.PageGuidesEnabled = false;
             ModMethodOverride.RegisterOverride("monthly_StoryEventsTick", (_,_,_)=>null); // Isolate optional random story actions.
-            MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers(); HandoverAndEventDeltas();
-            StaffDepartures(); ReassignedChemistry();
+            CalendarBoundaries(); MonthlyAndSlots(); Additions(); PolishOrder(); ChoicesAndModifiers(); HandoverAndEventDeltas();
+            StaffDepartures(); ReassignedChemistry(); TeamVacationAndCampaignPreview();
             foreach (var audio in GetTree().Root.FindChildren("*","AudioStreamPlayer",true,false).OfType<AudioStreamPlayer>())
             {
                 audio.Stop(); audio.Stream = null;

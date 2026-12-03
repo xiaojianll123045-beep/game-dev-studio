@@ -38,7 +38,10 @@ var diff_row: HBoxContainer
 var close_x_btn: Button
 var bottom_bar: HBoxContainer
 
+var touch_context = preload("res://scripts/TouchContextInput.cs").new()
+
 func start():
+	add_child(touch_context)
 	StartGame()
 	var t = Timer.new()
 	t.wait_time = 0.5; t.one_shot = false
@@ -160,10 +163,10 @@ func StartNew(nr: int, nc: int, nm: int):
 			cr.color = Color("b5ccc7")
 			cr.size = Vector2(cell_size - 2, cell_size - 2)
 			cr.position = Vector2(c * cell_size, r * cell_size)
-			var cap_r = r; var cap_c = c
 			var gui = Control.new()
 			gui.mouse_filter = Control.MOUSE_FILTER_STOP
-			gui.gui_input.connect(func(ev): _OnCellInput(ev, cap_r, cap_c))
+			gui.set_meta("cell", Vector2i(c, r))
+			touch_context.BindSurface(gui, _on_square_pointer, true)
 			gui.size = cr.size
 			cr.add_child(gui)
 			grid_container.add_child(cr)
@@ -184,7 +187,10 @@ func StartNew(nr: int, nc: int, nm: int):
 	bottom_bar.add_child(spacer)
 	panel.add_child(bottom_bar)
 	var hint = Label.new()
-	hint.text = _text("左键翻开 · 右键插旗 · 滚轮缩放", "Left: reveal · Right: flag · Wheel: zoom")
+	if DisplayServer.is_touchscreen_available():
+		hint.text = _text("轻点翻开 · 长按插旗", "Tap to reveal · Hold to flag")
+	else:
+		hint.text = _text("左键翻开 · 右键插旗 · 滚轮缩放", "Left: reveal · Right: flag · Wheel: zoom")
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.add_theme_color_override("font_color", Color("405154"))
 	bottom_bar.add_child(hint)
@@ -270,6 +276,10 @@ func _RefreshLayout():
 		bottom_bar.size = Vector2(cols * _init_cs, 32)
 
 
+func _on_square_pointer(square: Control, ev: InputEvent):
+	var cell: Vector2i = square.get_meta("cell")
+	_OnCellInput(ev, cell.y, cell.x)
+
 func _OnCellInput(ev: InputEvent, r: int, c: int):
 	if game_over or won: return
 	if ev is InputEventMouseButton:
@@ -286,12 +296,14 @@ func _OnCellInput(ev: InputEvent, r: int, c: int):
 				if flag_mode:
 					_ToggleFlag(r, c)
 				else:
-					_RevealCell(r, c)
+					if not flagged[r][c] and not revealed[r][c]:
+						_RevealCell(r, c)
+						if not game_over and not won: _sfx("reveal")
 			elif ev.button_index == MOUSE_BUTTON_RIGHT:
 				_drag_cell_r = r; _drag_cell_c = c; _dragging = false
 				_drag_start = get_viewport().get_mouse_position()
 				get_viewport().set_input_as_handled()
-	elif ev is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+	elif ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		var mp = get_viewport().get_mouse_position()
 		if not _dragging:
 			if mp.distance_to(_drag_start) < 5.0: return
@@ -303,6 +315,7 @@ func _ToggleFlag(r: int, c: int):
 	if r < 0 or r >= rows or c < 0 or c >= cols: return
 	if revealed[r][c]: return
 	flagged[r][c] = not flagged[r][c]
+	if not won: _sfx("flag")
 	_UpdateCellVisual(r, c)
 	mines_remaining += -1 if flagged[r][c] else 1
 	mine_counter.text = "💣 " + str(mines_remaining)
@@ -413,6 +426,7 @@ func _UpdateCellVisual(r: int, c: int):
 		cr.add_child(flag)
 
 func _GameOver():
+	_sfx("lose")
 	game_over = true
 	for r in range(rows):
 		for c in range(cols):
@@ -436,6 +450,7 @@ func _CheckWin():
 			if revealed[r][c]: revealed_count += 1
 	if revealed_count == rows * cols - mine_count:
 		won = true
+		_sfx("win")
 		var msg = Label.new()
 		msg.text = _text("清雷成功！用时 ", "Board cleared in ") + str(int(timer)) + _text(" 秒", "s")
 		msg.add_theme_font_size_override("font_size", 16)

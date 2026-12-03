@@ -56,6 +56,7 @@ public partial class ServerSmoke : Node
         {
             string lang = OS.GetCmdlineUserArgs().Single();
             bool zh = lang == "zh";
+            GlobalSettings.EnsureLoaded();
             GlobalSettings.Language = zh ? 0 : 1;
             GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false;
             GlobalSettings.AutoSaveEnabled = false; GlobalSettings.TutorialCompleted = true;
@@ -72,11 +73,32 @@ public partial class ServerSmoke : Node
             Check(!draft.OnlineServices && host.HasNoServer && host.TotalCapacity == 0 && host.GetLaunchSalesBonus(draft) == 0, "new studio and project defaults");
             draft.OnlineServices = true;
             Check(host.GetLaunchSalesBonus(draft) == 0, "opt-in without equipment");
+            var longGame = new GameProject { Name = string.Concat(Enumerable.Repeat(zh ? "超长游戏名称" : "LongGameName", 64)), IsReleased = true };
+            dev.CompletedProjects.Add(longGame);
             cash.Money = 19999; await OpenServers();
             Check(Text.Contains(zh ? "尚无服务器结算记录" : "No hosting receipt") && At("Tenants").Disabled, "initial state");
+            var unlock = Loc.TrF("server.unlock_hosting", ServerData.GetTierName(ServerTier.Basic), ServerData.Data[ServerTier.Basic].PurchaseCost);
+            var originalSize = Panel.Size;
+            Panel.Size = Panel.MinimumWindowSize;
+            await Frames();
+            var title = Panel.FindChildren("*", "Label", true, false).Cast<Label>().Single(l => l.Text == longGame.Name);
+            var scroll = Panel.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
+            Check(title.TooltipText == longGame.Name && title.TextOverrunBehavior == TextServer.OverrunBehavior.TrimEllipsis &&
+                title.Size.X <= scroll.Size.X && title.GetLineCount() == 1 && !scroll.GetHScrollBar().Visible, "long title overflowed in the minimum-width window");
+            foreach (var b in new[] { At("Tenants"), At("Game0") }) {
+                var hint = b.GetParent().GetChild<Label>(b.GetIndex() + 1);
+                Check(b.Disabled && hint.IsVisibleInTree() && hint.Text == unlock && unlock.Contains(ServerData.Data[ServerTier.Basic].PurchaseCost.ToString("N0")), "missing purchase requirement");
+                var ink = b.GetThemeColor("font_disabled_color");
+                var fill = ((StyleBoxFlat)b.GetThemeStylebox("disabled")).BgColor;
+                Check(ink.A == 1 && (fill.SrgbToLinear().Luminance + .05f) / (ink.SrgbToLinear().Luminance + .05f) >= 4.5f,
+                    "disabled button contrast below 4.5:1");
+            }
+            Panel.Size = originalSize; await Frames();
             await Click(At("BuyServer")); Check(host.HasNoServer && cash.Money == 19999, "unaffordable purchase");
             cash.Money = 100000; await Click(At("BuyServer"));
             Check(host.CurrentTier == ServerTier.Basic && cash.Money == 80000 && !host.TakeTenants, "buy only equipment");
+            Check(!At("Game0").Disabled && !At("Tenants").Disabled && !Text.Contains(unlock), "purchase did not unlock both actions");
+            dev.CompletedProjects.Remove(longGame);
             draft.OnlineServices = false;
             Check(host.GetLaunchSalesBonus(draft) == 0, "offline launch with hardware");
             draft.OnlineServices = true;
@@ -156,6 +178,9 @@ public partial class ServerSmoke : Node
             late.MonthsOnMarket = late.SalesLifetimeMonths; Check(ServerData.TitleDemand(late, 13) == 0, "retired game still consumes capacity");
             old.Remove("server"); using (var f = FileAccess.Open(legacy, FileAccess.ModeFlags.Write)) f.StoreString(old.ToJsonString());
             await Reload(legacy); Check(host.HasNoServer && !host.TakeTenants && host.LastReceipt == null, "legacy without server inherited equipment");
+            ModAPI.OverrideFeature(ModAPI.Features.ServerSystem, false);
+            await OpenServers();
+            Check(Text.Contains(Loc.Tr("server.disabled_by_mod")) && At("BuyServer") == null, "disabled hosting configuration lacks an explanation");
             _game.QueueFree(); await Frames(); await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             GD.Print($"SERVER PASS {lang} ({_checks} checks)"); GetTree().Quit();
         }

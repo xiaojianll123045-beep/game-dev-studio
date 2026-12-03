@@ -1,0 +1,304 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Map = Godot.Collections.Dictionary;
+
+public partial class Audit : Node
+{
+    private GameManager _game;
+    private ModBridge _bridge;
+    private AchievementManager Awards => Services.AchievementManager;
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ending-dlc-audit-"), "Unexpected profile");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = GlobalSettings.MusicEnabled = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = false;
+            Loc.Init();
+            DlcManager.ScanAll();
+            foreach (string pack in new[] { "company_governance", "console_foundry", "franchise_legacy", "serene_music" }) DlcManager.EnableDlc(pack);
+            _game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            _game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(_game);
+            _game.Paused = true;
+            for (int i = 0; i < 7; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            _bridge = _game.GetNode<ModBridge>("ModBridge");
+            _game.ResMgr.Money = 12_000_000; // Capital of an established studio. All transfers below are booked normally.
+            Catalog();
+            await Arcade();
+            await Music();
+            Technology();
+            Subsidiaries();
+            Hardware();
+            Publishing();
+            _game.AuditListing();
+            RecoveryAndHosting();
+            GD.Print("AUDIT PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PrintErr("AUDIT FAIL " + error); GetTree().Quit(1); }
+    }
+
+    private void Catalog()
+    {
+        var expected = VictoryManager.Endings.Select(e => e.Id).Append("easter_send_off").ToHashSet();
+        foreach (var pack in new[] { "company_governance", "console_foundry", "franchise_legacy" })
+        {
+            using var json = JsonDocument.Parse(FileAccess.GetFileAsString($"res://DLC/{pack}/achievements.json"));
+            foreach (var entry in json.RootElement.EnumerateArray()) expected.Add(entry.GetProperty("id").GetString());
+        }
+        Check(expected.Count == 33 && expected.All(id => Awards.AllAchievements.Count(a => a.Id == id) == 1), "Missing/duplicate achievement in installed catalogue");
+    }
+
+    private async Task Arcade()
+    {
+        var before = Awards.Unlocked.ToHashSet();
+        foreach (string id in new[] { "battlecity", "minesweeper", "snake", "tetris" })
+        {
+            StudioArcade.ShowPicker(_game.UiLayer, _game);
+            var menu = _game.UiLayer.GetNode<PopupMenu>("ArcadePicker");
+            int item = Enumerable.Range(0, menu.ItemCount).Single(i => menu.GetItemText(i) == Loc.Tr("arcade." + id));
+            menu.EmitSignal(PopupMenu.SignalName.IdPressed, menu.GetItemId(item));
+            menu.Hide();
+            var arcade = _game.UiLayer.GetNode<Control>("StudioArcade/" + id);
+            Check(arcade.GetChildren().OfType<DragPanel>().Any(), "Arcade failed to start: " + id);
+            arcade.Call("_close");
+            for (int frame = 0; frame < 3; frame++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        Check(before.SetEquals(Awards.Unlocked), "Arcade open/close awarded an ID");
+        GD.Print("AUDIT arcade four picker entries opened and closed");
+    }
+
+    private async Task Music()
+    {
+        var manager = GetTree().Root.GetNode<Node>(_bridge.node_name("serene_music", "manager"));
+        var settings = new VBoxContainer();
+        AddChild(settings);
+        manager.Call("_render_setting", settings, 32);
+        var toggle = settings.GetChild<CheckButton>(0);
+        toggle.ButtonPressed = true;
+        var player = _game.GetNode<AudioStreamPlayer>("SoundManager/BgmPlayer");
+        var tracks = manager.Get("tracks").AsGodotArray();
+        Check(tracks.Count == 4 && player.Playing, "DLC tracks did not start");
+        async Task FinishTrack(int index)
+        {
+            Check(player.Stream == tracks[index % 4].AsGodotObject() && player.Stream.GetLength() > 0 && !((AudioStreamMP3)player.Stream).Loop, "Wrong or looping audio stream");
+            player.Seek((float)Math.Max(0, player.Stream.GetLength() - 0.25));
+            await ToSignal(player, AudioStreamPlayer.SignalName.Finished);
+        }
+        for (int i = 0; i < 4; i++) await FinishTrack(i);
+        Check(!Awards.Unlocked.Contains("easter_send_off"), "Awarded before first interruption");
+        toggle.ButtonPressed = false;
+        player.EmitSignal(AudioStreamPlayer.SignalName.Finished);
+        toggle.ButtonPressed = true;
+        for (int i = 0; i < 5; i++)
+        {
+            await FinishTrack(i);
+            Check(Awards.Unlocked.Contains("easter_send_off") == (i == 4), $"Music award timing after restart, completion {i + 1}");
+        }
+        GD.Print("AUDIT music four natural finishes, off, ordinary music, on, then exactly five natural finishes to unlock");
+    }
+
+    private void Technology()
+    {
+        var tech = Services.TechManager;
+        tech.AiEnabled = true;
+        var random = new Random(916);
+        int attempts = 0, draws = 0;
+        while (TechTreeData.AllTech.Values.Any(t => !tech.IsResearched(t.Id)))
+        {
+            var next = TechTreeData.AllTech.Values.First(t => !tech.IsResearched(t.Id) && TechTreeData.PrerequisiteMet(t.Prerequisite, tech.ResearchedTech));
+            tech.AiSelected = 0;
+            while (!tech.CanAiResearch(next.Id, false))
+            {
+                Check(++draws < 1000 && tech.DrawAiCapsule(out _, random), "Token supply exhausted");
+            }
+            Check(++attempts < 1000 && tech.AttemptAiResearch(next.Id, false, random) != AiAttemptResult.Blocked, "Research unavailable");
+        }
+        _game.Endings.CheckMilestones();
+        Check(_game.Endings.Ready(VictoryManager.Endings.Single(e => e.Id == "ending_tech_pioneer")), "Full research was not recognized");
+        GD.Print($"AUDIT tech {TechTreeData.AllTech.Count} nodes, {attempts} attempts, {draws} paid draws");
+    }
+
+    private void Subsidiaries()
+    {
+        var dlc = _game.GetNode<Node>("DLC_company_governance");
+        var model = dlc.Get("model").AsGodotObject();
+        void Action(string method, params Variant[] args) => Check(model.Call(method, args).AsBool(), method);
+        void NextMonth() => dlc.Call("close_month", ++_game.GameMonth);
+        model.Call("configure_charter", 300000, 1, 0);
+        foreach (var name in new[] { "North", "South", "West" }) Action("add_studio", name, 120000);
+        Check(Awards.Unlocked.Contains("ACH_CORP_PORTFOLIO"), "Third incorporation");
+        var studio = model.Call("find_studio", "1").AsGodotDictionary();
+        for (int i = 0; i < 4; i++) NextMonth();
+        Check(studio["wages_due"].AsInt32() == 3000, "Expected actual wage arrears");
+        Action("move_cash", "1", 400000);
+        Check(!Awards.Unlocked.Contains("ACH_CORP_TURNAROUND"), "Awarded recovery before release");
+        Action("configure_studio", "1", Services.EmployeeManager.Employees.First().Id, 0, 3, "indie", 1, true);
+        Action("start_project", studio);
+        for (int i = 0; i < 3; i++) NextMonth();
+        Action("release", studio, _game.GameMonth);
+        Check(Awards.Unlocked.Contains("ACH_CORP_TURNAROUND"), "Release after recovery");
+        for (int i = 0; i < 18 && model.Call("distributable", studio).AsInt64() < 100; i++) NextMonth();
+        var available = model.Call("distributable", studio).AsInt64();
+        Action("dividends", studio, 100);
+        Check(Awards.Unlocked.Contains("ACH_CORP_DIVIDEND"), "HQ did not receive the dividend");
+        var target = Services.CompetitorAI.OperatingStudios.First(s => s.IsListed && s.CanTradeShares);
+        Check(_game.CorpActions.Execute(ActionType.HostileTakeover, target, new WinningRoll()) && _game.Endings.HasPendingTakeover, "Acquisition failed");
+        _game.Endings.ResolveTakeover(true);
+        Action("fund_holding", target.Name, 12000);
+        Check(Awards.Unlocked.Contains("ACH_CORP_CONTROL"), "Controlled company funding");
+        GD.Print($"AUDIT corporate arrears 3000, dividend capacity {available}, controlling shares {target.PlayerShares}/{target.SharesOutstanding}");
+    }
+
+    private sealed class WinningRoll : Random { public override double NextDouble() => 0; }
+
+    private void RecoveryAndHosting()
+    {
+        var cash = _game.ResMgr;
+        var dev = Services.GameDevManager;
+        var server = Services.ServerManager;
+        Check(server.UpgradeServer(), "Basic hosting");
+        _game.Call("ShowServerPanel");
+        ((Button)_game.UiLayer.FindChild("Tenants", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
+        _game.CloseAll();
+        _game.GameMonth++;
+        cash.CloseMonthlyLedger();
+        cash.OpenMonthlyLedger();
+        cash.Money = 1000; // A studio with a wage bill larger than its cash on hand.
+        _game.BillStudioWages(5000);
+        Check(_game.Endings.WagesDue == 4000, "Payroll did not open arrears");
+        var title = new GameProject { Name = "Return to Work", Phase = DevPhase.ReadyToRelease, DevProgress = 1,
+            SuggestedPrice = 30, Scale = .8f, OnlineServices = true, BugCount = 0,
+            GraphicsScore = 100, GameplayScore = 100, AudioScore = 100, StoryScore = 100, NetworkScore = 100, StabilityScore = 100,
+            Playtest = new PlaytestDecision(PlaytestChoice.Keep, PlaytestFocus.Gameplay, 0, 0) };
+        dev.Projects.Add(title);
+        Check(dev.TryLaunchProject(title) == null && title.ReleaseReviewScore >= 80, "Recovery title release");
+        _game.PaySeniorBills();
+        var hosting = VictoryManager.Endings.Single(e => e.Id == VictoryManager.Hosting);
+        var recovery = VictoryManager.Endings.Single(e => e.Id == VictoryManager.Comeback);
+        var receipts = new List<string>();
+        for (int i = 0; i < 18 && !_game.Endings.Ready(hosting); i++)
+        {
+            _game.GameMonth++;
+            cash.CloseMonthlyLedger();
+            cash.OpenMonthlyLedger();
+            dev.ProcessMonthlySales();
+            _game.BillStudioWages(5000);
+            int demand = ServerData.ComputeDemand(dev.CompletedProjects, _game.GameMonth - 1);
+            while (demand >= server.TotalCapacity && server.CurrentTier.CanUpgrade()) Check(server.UpgradeServer(), "Upgrade hosting capacity");
+            server.MonthlyTick();
+            var receipt = server.LastReceipt;
+            _game.Endings.MonthlyCheck();
+            receipts.Add($"{receipt.GameRevenue}+{receipt.TenantRevenue}-{receipt.Fee}");
+        }
+        Check(_game.Endings.WagesDue == 0 && _game.Endings.Ready(recovery) && _game.Endings.Ready(hosting), "Operating recovery or hosting: " + string.Join(", ", receipts));
+        GD.Print($"AUDIT recovery launch {title.ReleaseReviewScore}, arrears cleared; hosting receipts " + string.Join(", ", receipts));
+    }
+
+    private void Publishing()
+    {
+        var dev = Services.GameDevManager;
+        foreach (var name in new[] { "First Edition", "Second Edition" })
+        {
+            var title = new GameProject { Name = name, Phase = DevPhase.ReadyToRelease, DevProgress = 1,
+                SuggestedPrice = 30, GraphicsScore = 65, GameplayScore = 65, AudioScore = 65, StoryScore = 65,
+                Playtest = new PlaytestDecision(PlaytestChoice.Keep, PlaytestFocus.Gameplay, 0, 0) };
+            dev.Projects.Add(title);
+            Check(dev.TryLaunchProject(title) == null && title.Revenue > 0, "Paid HQ release");
+        }
+        var signed = new HashSet<GameDevManager.PublishedDeal>();
+        for (int i = 0; i < 1200 && !_game.Endings.CanYieldSpeech; i++)
+        {
+            _game.GameMonth++;
+            dev.ProcessPublishingMonthly();
+            foreach (var deal in dev.AvailableDeals.Where(d => d.ExpectedScore >= 72 && signed.Add(d)))
+                Check(dev.AcceptPublishingDeal(deal), "Marketing advance");
+            _game.Endings.MonthlyCheck();
+        }
+        Check(_game.Endings.CanYieldSpeech, "No annual publishing award from generated offers");
+        _game.Endings.YieldSpeech();
+        Check(_game.Endings.Ready(VictoryManager.Endings.Single(e => e.Id == VictoryManager.Publisher)), "Independent award speech");
+        GD.Print($"AUDIT publisher {signed.Count} generated contracts, partner {_game.Endings.WinningPartner}");
+    }
+
+    private void Hardware()
+    {
+        var model = _game.GetNode<Node>("DLC_console_foundry").Get("model").AsGodotObject();
+        Map State() => model.Get("state").AsGodotDictionary();
+        void Action(string method, params Variant[] args) => Check(model.Call(method, args).AsBool(), method + " " + model.Get("error"));
+        void NextMonth() => Action("close_month", ++_game.GameMonth);
+        Map Spec(string name) => new() { ["name"] = name, ["kind"] = "handheld", ["power"] = 1, ["cooling"] = 2, ["quality"] = 2, ["price"] = 999 };
+        Action("store_open");
+        string title = _bridge.foundry_catalog().First(r => r["ready"].AsBool())["id"].AsString();
+        Action("store_title", title, true);
+        Action("set_fee", 10);
+        foreach (var studio in _bridge.foundry_partners().Take(3)) Action("sign", studio["id"], "devkit");
+        Action("build_factory", "Harbor", "east_asia", "standard");
+        var policy = new Map { ["enabled"] = true, ["channel"] = "direct", ["price"] = 110, ["promo"] = 1, ["service"] = 1, ["route"] = "express", ["coverage"] = 120 };
+        foreach (string region in new[] { "east_asia", "western_europe", "north_america" }) Action("set_market", region, policy);
+        Action("start", Spec("One"), 0, false);
+        Action("assign_factory", 1, 1);
+        for (int i = 0; i < 3; i++) NextMonth();
+        Action("launch", 1, 1700, true, new Godot.Collections.Array { title }, false);
+        for (int i = 0; i < 48 && !(Awards.Unlocked.Contains("ACH_FOUNDRY_THREE_MARKETS") && Awards.Unlocked.Contains("ACH_FOUNDRY_PROFIT")); i++) NextMonth();
+        var totals = State()["region_units"].AsGodotDictionary();
+        var reports = State()["reports"].AsGodotArray().Select(r => r.AsGodotDictionary()).Take(6).ToArray();
+        Check(totals.Values.Count(n => n.AsInt64() >= 1000) >= 3, "Regional totals: " + Json.Stringify(totals));
+        Check(reports.Length == 6, "Missing hardware receipts");
+        for (int i = 0; i < reports.Length; i++)
+        {
+            var report = reports[i];
+            Check(report["month"].AsInt32() == _game.GameMonth - i && report["profit"].AsInt64() > 0 &&
+                report["units"].AsInt32() > 0 && report["arrears"].AsInt32() == 0, "Invalid hardware receipt: " + Json.Stringify(report));
+        }
+        GD.Print($"AUDIT foundry regions {Json.Stringify(totals)}; latest first month/net units/profit " + string.Join(", ", reports.Select(r => $"{r["month"]}/{r["units"]}/{r["profit"]}")));
+        Action("start", Spec("Two"), 1, true);
+        for (int i = 0; i < 4; i++) NextMonth();
+        Action("launch", 2, 500, true);
+        for (int i = 0; i < 10 && !Awards.Unlocked.Contains("ACH_FOUNDRY_SECOND_GEN"); i++) NextMonth();
+        Check(AchievementManager.FoundryAchievementIds.All(Awards.Unlocked.Contains), "Missing hardware award");
+    }
+}
+
+// Compiled only in the isolated test project. Use the same filing, review and pricing code as the desk.
+public partial class GameManager
+{
+    internal void AuditListing()
+    {
+        // A mature issuer with two actual revenue-generating works from Publishing(). The prior
+        // operating statements and accumulated cash are inputs to underwriting, never quotes.
+        var market = Services.CompetitorAI.Studios.Where(s => s.IsListed && !s.IsAcquired).Sum(s => (double)s.MarketCap);
+        _res.Money = (float)Math.Max(50_000_000, Math.Ceiling(market / 1_000_000) * 1_200_000);
+        _devMgr.MonthlyProfitLog.Clear();
+        for (int i = GameMonth - 11; i <= GameMonth; i++) _devMgr.MonthlyProfitLog.Add((i, 8000, 2000));
+        int start = _calendar.Start(GameMonth) + 1;
+        _settledBusinessDays = start - 1;
+        MonthProgress = 0;
+        if (!IssuerApply(out string reason)) throw new InvalidOperationException(reason);
+        for (int day = start + 1; day < start + 60 && !_devMgr.IsListed; day++)
+        {
+            _settledBusinessDays = day - 1;
+            GameMonth = _calendar.MonthOf(day);
+            MonthProgress = (day - 1 - _calendar.Start(GameMonth)) / (float)StudioCalendar.MonthLength(GameMonth);
+            if (day == _calendar.Start(GameMonth) + 1) _devMgr.MonthlyProfitLog.Add((GameMonth, 8000, 2000));
+            IssuerAdvanceDay();
+        }
+        Endings.CheckMilestones();
+        if (!_devMgr.IsListed || market <= 0 || !Endings.Ready(VictoryManager.Endings.Single(e => e.Id == "ending_industry_giant")))
+            throw new InvalidOperationException("Market comparison at actual settled IPO quote: " + market);
+        GD.Print($"AUDIT IPO {_devMgr.SharePrice} x {_devMgr.SharesOutstanding}, competing listed value {market:F0}");
+    }
+}

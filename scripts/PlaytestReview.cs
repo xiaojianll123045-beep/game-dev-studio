@@ -19,13 +19,15 @@ public partial class GameDevManager
 
     /// <summary>Read-only workbench query. Final candidates also qualify in saves predating playtests.</summary>
     public static bool NeedsPlaytestReview(GameProject p) => p != null && !p.IsReleased &&
-        p.PostRelease == PostReleaseType.None && p.Playtest == null &&
+        UsesFullProduction(p) && p.Playtest == null &&
         (p.Phase == DevPhase.Developing && p.DevProgress >= PlaytestThreshold || IsReleaseCandidate(p));
 
     public static bool IsReleaseCandidate(GameProject p) => p != null && !p.IsReleased &&
         p.Phase is DevPhase.Polishing or DevPhase.Testing or DevPhase.ReadyToRelease;
 
     public bool CanReleaseNow(GameProject p) => ReleaseBlockReason(p) == null;
+    private static bool ExtensionReleaseHold(GameProject p) => GameplayInterceptors.Listening("game.release_hold") &&
+        GameplayInterceptors.Number("game.release_hold", ModBridge.MarketProject(p), () => 0, 0, 1) >= .5;
 
     internal string ReleaseBlockReason(GameProject p)
     {
@@ -33,6 +35,7 @@ public partial class GameDevManager
         // A pre-link add-on could finish production without its source and be parked in polishing.
         if (!IsMarketEdition(p) && p.PostRelease != PostReleaseType.ConsoleHardware &&
             (!Enum.IsDefined(p.PostRelease) || p.DevProgress < 1 || p.BaseProject?.IsReleased != true)) return "release.not_edition";
+        if (IsMarketEdition(p) && ExtensionReleaseHold(p)) return "release.extension_hold";
         if (NeedsPlaytestReview(p)) return "release.review";
         if ((p.Playtest?.ReleaseFromMonth ?? 0) > _gm.GameMonth) return "hold";
         return null;
@@ -45,11 +48,13 @@ public partial class GameDevManager
     internal static PlaytestOffer PreviewPlaytest(GameProject p)
     {
         // Crashes take priority over design feedback once the build has eight outstanding bugs.
-        var focus = p.BugCount >= 8 || p.StabilityScore < Math.Min(p.GameplayScore, p.GraphicsScore)
-            ? PlaytestFocus.Stability : p.GraphicsScore < p.GameplayScore ? PlaytestFocus.Graphics : PlaytestFocus.Gameplay;
-        float score = focus switch { PlaytestFocus.Graphics => p.GraphicsScore, PlaytestFocus.Stability => p.StabilityScore, _ => p.GameplayScore };
+        float fun = p.EffectiveGameplayScore;
+        var focus = p.BugCount >= 8 || p.StabilityScore < Math.Min(fun, p.GraphicsScore)
+            ? PlaytestFocus.Stability : p.GraphicsScore < fun ? PlaytestFocus.Graphics : PlaytestFocus.Gameplay;
+        float score = focus switch { PlaytestFocus.Graphics => p.GraphicsScore, PlaytestFocus.Stability => p.StabilityScore, _ => fun };
+        float improvement = focus == PlaytestFocus.Gameplay ? p.PreviewGameplayGain(10f) : 10f;
         int fee = 6000 + (int)MathF.Round(Math.Clamp(p.Scale, 0, 1) * 18000);
-        return new(focus, score, Math.Max(score, Math.Min(100, score + 10)), fee,
+        return new(focus, score, Math.Max(score, Math.Min(100, score + improvement)), fee,
             Math.Min(4, Math.Max(0, p.BugCount)), Math.Min(6, Math.Max(0, p.BugCount)),
             Math.Max(0, p.DevProgress - 0.08f), Math.Min(1, p.DevProgress + 0.08f));
     }
@@ -71,7 +76,7 @@ public partial class GameDevManager
             p.DevelopmentCost += fee;
             switch (offer.Focus)
             {
-                case PlaytestFocus.Gameplay: p.GameplayScore = offer.After; break;
+                case PlaytestFocus.Gameplay: p.AdjustGameplay(10f); break;
                 case PlaytestFocus.Graphics: p.GraphicsScore = offer.After; break;
                 case PlaytestFocus.Stability: p.StabilityScore = offer.After; break;
             }

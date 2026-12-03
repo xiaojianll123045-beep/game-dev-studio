@@ -1,0 +1,13 @@
+{
+  "type": "cosmetics",
+  "steam_app_id": 5797520,
+  "version": "1.0.0",
+  "author": "王大爷工作室",
+  "steam_depot_id": 5797520,
+  "min_game_version": "0.2.1",
+  "api_version": 1,
+  "catalog": "catalog_v1.json",
+  "required_interfaces": [
+    "dlc_api_version"
+  ]
+}

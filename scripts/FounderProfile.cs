@@ -15,6 +15,7 @@ public class FounderProfile
     public int Audio { get; set; } = 1;
     public int Network { get; set; } = 1;
     public int AI { get; set; } = 1;
+    public int Planning { get; set; } = 0;
     public int Management { get; set; } = 2;
 
     public FounderTrait Trait { get; set; } = FounderTrait.Balanced;
@@ -62,6 +63,7 @@ public class FounderProfile
             ["audio"] = Audio,
             ["network"] = Network,
             ["ai"] = AI,
+            ["planning"] = Planning,
             ["management"] = Management,
             ["trait"] = Trait.ToString(),
             ["unused"] = UnusedPoints,
@@ -80,6 +82,7 @@ public class FounderProfile
             Audio = Convert.ToInt32(d.GetValueOrDefault("audio", 1)),
             Network = Convert.ToInt32(d.GetValueOrDefault("network", 1)),
             AI = Convert.ToInt32(d.GetValueOrDefault("ai", 1)),
+            Planning = Convert.ToInt32(d.GetValueOrDefault("planning", 0)),
             Management = Convert.ToInt32(d.GetValueOrDefault("management", 2)),
             Trait = Enum.TryParse<FounderTrait>(d.GetValueOrDefault("trait", "Balanced")?.ToString(), out var t) ? t : FounderTrait.Balanced,
             UnusedPoints = Convert.ToInt32(d.GetValueOrDefault("unused", 8)),

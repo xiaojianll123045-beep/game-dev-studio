@@ -24,13 +24,14 @@ public partial class ServerManager
             Theme.ApplyLabel(label, heading ? 17 : 14, heading ? Theme.TextTitle : Theme.TextPrimary);
             page.AddChild(label);
         }
-        void Action(string id, string caption, Action apply, bool disabled = false)
+        void Action(string id, string caption, Action apply, string unlockHint = null)
         {
-            var button = Theme.CreateButton(caption, () => { if (!panel.IsQueuedForDeletion()) apply(); });
+            var button = WorkspaceUi.ActionButton(caption, () => { if (!panel.IsQueuedForDeletion()) apply(); }, primary: true);
             button.Name = id;
-            button.Disabled = disabled;
+            button.Disabled = unlockHint != null;
             button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
             page.AddChild(button);
+            if (unlockHint != null) page.AddChild(WorkspaceUi.Text(unlockHint, 13, WorkspaceUi.Muted));
         }
         void Refresh() => ShowPanelAt(scroller.ScrollVertical);
         int month = _gm.GameMonth;
@@ -38,7 +39,7 @@ public partial class ServerManager
         string tier = ServerData.GetTierName(CurrentTier);
         bool available = ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem);
         Line(Text($"{tier}　自研需求 {demand:N0} / 容量 {TotalCapacity:N0}", $"{tier}   Studio demand {demand:N0} / capacity {TotalCapacity:N0}"), true);
-        if (!available) { Line(Text("服务器玩法已停用。", "Server hosting is disabled.")); return; }
+        if (!available) { Line(Loc.Tr("server.disabled_by_mod")); return; }
         var q = ServerData.Quote(CurrentTier, demand, TakeTenants);
         Line(Text($"预计月收支　自研 ¥{q.GameRevenue:N0} + 外租 ¥{q.TenantRevenue:N0} − 月费 ¥{q.Fee:N0} = 净额 ¥{q.Net:N0}",
             $"Monthly forecast   Studio ¥{q.GameRevenue:N0} + tenants ¥{q.TenantRevenue:N0} − fee ¥{q.Fee:N0} = net ¥{q.Net:N0}"));
@@ -65,7 +66,9 @@ public partial class ServerManager
         Line(Text("空闲容量出租", "Spare capacity"), true);
         Line(Text($"自研游戏优先，每个成功连接 ¥2/月。可用余量每月最多承接 {ServerData.TenantOrder:N0} 个外部连接，成功连接 ¥1/月。可靠性 {Reliability:P1}。",
             $"Studio games have priority and earn ¥2 per successful connection per month. Rent up to {ServerData.TenantOrder:N0} spare seats at ¥1 each. Reliability {Reliability:P1}."));
-        Action("Tenants", TakeTenants ? Text("停止接租", "Stop taking tenants") : Text("接入外部租户", "Accept tenants"), () => { TakeTenants = !TakeTenants; Refresh(); }, HasNoServer);
+        string unlockHosting = HasNoServer ? Loc.TrF("server.unlock_hosting", ServerData.GetTierName(ServerTier.Basic),
+            ServerData.Data[ServerTier.Basic].PurchaseCost) : null;
+        Action("Tenants", TakeTenants ? Text("停止接租", "Stop taking tenants") : Text("接入外部租户", "Accept tenants"), () => { TakeTenants = !TakeTenants; Refresh(); }, unlockHosting);
         Line(Text("在售游戏与需求来源", "On-sale games and demand sources"), true);
         Line(Text("按作品开启联网。首年按销量的 15% 估算并发，随后逐年减半，最低为首年的 1/8。空闲容量可为联网新作提供首发销量加成。",
             "Enable hosting per title. First-year demand is 15% of copies sold. It halves each year down to one eighth. Spare capacity boosts online launches."));
@@ -76,10 +79,14 @@ public partial class ServerManager
             var game = games[i];
             int load = ServerData.TitleDemand(game, month);
             var model = game.PriceModel == PriceModel.Free ? Text("免费", "Free") : Text("付费", "Paid");
-            Line(Text($"《{game.Name}》　{model} · 销量 {game.Sales:N0} · 需求 {load:N0}", $"{game.Name}   {model} · {game.Sales:N0} copies · demand {load:N0}"));
+            var title = new Label { Text = GameTitles.DisplayName(game), TooltipText = game.Name, MaxLinesVisible = 1,
+                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = Control.MouseFilterEnum.Pass };
+            Theme.ApplyLabel(title, 15, Theme.TextTitle);
+            page.AddChild(title);
+            Line(Text($"{model} · 销量 {game.Sales:N0} · 需求 {load:N0}", $"{model} · {game.Sales:N0} copies · demand {load:N0}"));
             bool enable = !game.OnlineServices;
             Action("Game" + i, enable ? Text("开启联网服务", "Enable online services") : Text("关闭联网服务", "Disable online services"),
-                () => { if (SetOnline(game, enable)) Refresh(); }, enable && HasNoServer);
+                () => { if (SetOnline(game, enable)) Refresh(); }, enable ? unlockHosting : null);
         }
         Line(Loc.Tr("server.all_tiers_title"), true);
         foreach (var (level, plan) in ServerData.Data)

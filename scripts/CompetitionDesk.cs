@@ -17,12 +17,19 @@ public partial class GameManager
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         var content = WorkspaceUi.Stack(12);
         scroll.AddChild(content);
-        AddWindowGuide(content, "competition");
         var tabs = WorkspaceUi.Actions();
         content.AddChild(tabs);
         var page = WorkspaceUi.Stack(12);
         content.AddChild(page);
         int currentTab = 0;
+        Employee selectedLead = null;
+        System.Action refreshActions = null;
+        void Refresh() => refreshActions?.Invoke();
+        var refresh = new Timer { Name = "CompetitionRefresh", WaitTime = .5, Autostart = true };
+        window.AddChild(refresh);
+        refresh.Timeout += Refresh;
+        _competitor.CompanyMarketChanged += Refresh;
+        window.TreeExiting += () => _competitor.CompanyMarketChanged -= Refresh;
         var names = new[] { "workui.corp.actions", "workui.corp.history", "workui.corp.credit" };
         for (int i = 0; i < names.Length; i++)
         {
@@ -30,9 +37,13 @@ public partial class GameManager
             tabs.AddChild(WorkspaceUi.ActionButton(Loc.Tr(names[index]), () => { currentTab = index; Render(); scroll.ScrollVertical = 0; }));
         }
 
+        tabs.AddChild(WorkspaceUi.ActionButton(Loc.Tr("social.title"), () => ShowStudioSocial()));
+
         void Render()
         {
-            for (int i = 0; i < tabs.GetChildCount(); i++) WorkspaceUi.ButtonStyle(tabs.GetChild<Button>(i), i == currentTab);
+            RegisterLesson(content, $"competition_{currentTab}", currentTab switch { 1 => "page.rival_history", 2 => "money.loan", _ => "tut.window.competition" });
+            for (int i = 0; i < names.Length; i++) WorkspaceUi.ButtonStyle(tabs.GetChild<Button>(i), i == currentTab);
+            refreshActions = null;
             WorkspaceUi.Clear(page);
             if (currentTab == 1)
             {
@@ -53,14 +64,21 @@ public partial class GameManager
                 return;
             }
 
-            var studios = _competitor.Studios.Where(studio => !studio.IsAcquired).ToArray();
+            var studios = CorpActions.Targets.ToArray();
+            var leads = CorpActions.AvailableLeads().ToArray();
+            System.Action updateCards = null;
+            refreshActions = () => {
+                if (!studios.SequenceEqual(CorpActions.Targets) || !leads.SequenceEqual(CorpActions.AvailableLeads())) Render();
+                else updateCards?.Invoke();
+            };
             WorkspaceUi.Heading(page, Loc.Tr("corp.select_target"), Loc.Tr("workui.corp.subtitle"));
             if (studios.Length == 0)
             {
                 WorkspaceUi.Card(page).AddChild(WorkspaceUi.Text(Loc.Tr("corp.no_target").Trim()));
                 return;
             }
-            var target = studios.Contains(selectedTarget) ? selectedTarget : studios[0];
+            var target = selectedTarget = studios.Contains(selectedTarget) ? selectedTarget : studios[0];
+            var lead = selectedLead = leads.Contains(selectedLead) ? selectedLead : leads.FirstOrDefault();
             var overview = WorkspaceUi.Card(page, WorkspaceUi.Soft);
             var picker = new OptionButton { Name = "CompetitionTarget", FitToLongestItem = false,
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
@@ -68,6 +86,13 @@ public partial class GameManager
             foreach (var studio in studios) picker.AddItem(studio.Name);
             picker.Selected = System.Array.IndexOf(studios, target);
             overview.AddChild(picker);
+            overview.AddChild(WorkspaceUi.Text(Loc.Tr("corp.staffing"), 13, WorkspaceUi.Muted));
+            var leadPicker = new OptionButton { Name = "CompetitionLead", FitToLongestItem = false };
+            StyleBusinessPicker(leadPicker);
+            foreach (var employee in leads) leadPicker.AddItem(CorpActions.LeadName(employee));
+            if (lead == null) { leadPicker.AddItem(Loc.Tr("corp.no_lead")); leadPicker.Disabled = true; }
+            else leadPicker.Selected = System.Array.IndexOf(leads, lead);
+            overview.AddChild(leadPicker);
             var brief = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
             overview.AddChild(brief);
             var grid = new GridContainer { Name = "CompetitionActions" };
@@ -91,11 +116,10 @@ public partial class GameManager
                 card.AddChild(reason);
                 var action = WorkspaceUi.ActionButton(Loc.Tr("workui.corp.execute"), () =>
                 {
-                    string blocked = CorpActions.BlockReason(item.Type, target);
+                    string blocked = CorpActions.BlockReason(item.Type, target, lead);
                     if (blocked != null) ShowToast(Loc.Tr("corp.failed"), blocked, DeskGold);
-                    else CorpActions.Execute(item.Type, target);
-                    if (target.IsAcquired) Render();
-                    else UpdateActions();
+                    else CorpActions.Execute(item.Type, target, lead);
+                    Refresh();
                 }, primary: true);
                 action.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
                 card.AddChild(action);
@@ -107,7 +131,7 @@ public partial class GameManager
                 foreach (var (type, terms, reason, details, action) in cards)
                 {
                     terms.Text = Loc.TrF("workui.corp.terms", CorpActions.GetCost(type), CorpActions.GetBaseSuccessRate(type, target) * 100);
-                    string blocked = CorpActions.BlockReason(type, target);
+                    string blocked = CorpActions.BlockReason(type, target, lead);
                     action.Disabled = blocked != null;
                     reason.Visible = blocked != null;
                     reason.Text = blocked ?? "";
@@ -121,10 +145,9 @@ public partial class GameManager
                 }
             }
             picker.ItemSelected += index => { selectedTarget = target = studios[(int)index]; UpdateActions(); };
+            leadPicker.ItemSelected += index => { selectedLead = lead = leads[(int)index]; UpdateActions(); };
+            updateCards = UpdateActions;
             UpdateActions();
-            var refresh = new Timer { WaitTime = .5, Autostart = true };
-            grid.AddChild(refresh);
-            refresh.Timeout += UpdateActions;
         }
         Render();
     }

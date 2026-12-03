@@ -35,7 +35,6 @@ public partial class SteamManager
         { "easter_trash", "你是认真的吗？" },
         { "easter_bankrupt", "破产边缘" },
         { "easter_reject_100", "孤高の工作室" },
-        { "easter_name_clash", "巧合？" },
         { "easter_fired_ceo", "背叛" },
         { "easter_cease_desist", "律师函" },
         { "easter_man", "Man!" },
@@ -75,7 +74,8 @@ public partial class SteamManager
 
     public static void UnlockAchievement(string id)
     {
-        if (id == null || (!_achMap.ContainsKey(id) && !VictoryManager.IsKnown(id))) return;
+        if (id == null || (!_achMap.ContainsKey(id) && !VictoryManager.IsKnown(id) &&
+            !AchievementManager.CorporateAchievementIds.Contains(id) && Array.IndexOf(AchievementManager.FoundryAchievementIds, id) < 0)) return;
         if (_syncStarted) BindAchievementUser(CurrentAchievementUser());
         _pending.Add(id);
     }
@@ -184,7 +184,7 @@ public partial class SteamManager
         var batch = new HashSet<string>(StringComparer.Ordinal);
         foreach (string id in new List<string>(_pending))
         {
-            string name = _achMap.GetValueOrDefault(id, id); // Registered endings use their exact catalogue ID.
+            string name = _achMap.GetValueOrDefault(id, id); // Endings and corporate achievements use their exact catalogue ID.
             if (!names.Contains(name))
             {
                 if (!names.Contains(id))

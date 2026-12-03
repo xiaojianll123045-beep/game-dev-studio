@@ -48,6 +48,7 @@ public partial class GameManager
         var window = OpenCompanySheet(Loc.DisplayName(name), new(760, 568), new(410, 270),
             new(-10 + (_openPanels.Count % 4) * 5, 12), out var body, out var scroll);
         window.Name = "CompanyDetail";
+        RegisterLesson(window, "company_detail", "money.companies");
         window.Protected = true;
 
         bool listed = isPlayer ? devMgr.IsListed : studio.IsListed;
@@ -92,25 +93,34 @@ public partial class GameManager
         var market = new BoxContainer { Name = "CompanyDetailMarket", Vertical = true };
         market.AddThemeConstantOverride("separation", 10);
         body.AddChild(market);
-        Control plot = null;
         var history = isPlayer ? devMgr.PriceHistory : studio.PriceHistory;
-        if (history?.Count >= 2)
-        {
-            var trend = WorkspaceUi.Card(market);
-            trend.GetParent<PanelContainer>().SizeFlagsStretchRatio = 1.12f;
-            trend.AddChild(WorkspaceUi.Text(Loc.Tr("comp.stock_chart"), 16));
-            plot = new Control { Name = "CompanyDetailChart", CustomMinimumSize = new(0, 168),
-                SizeFlagsVertical = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
-            trend.AddChild(plot);
-            plot.Draw += () => DrawCompanyStockChart(plot, history);
-            plot.Resized += plot.QueueRedraw;
-        }
+        var trend = WorkspaceUi.Card(market);
+        var trendCard = trend.GetParent<PanelContainer>();
+        trendCard.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        trendCard.SizeFlagsStretchRatio = 1.25f;
+        trend.AddChild(WorkspaceUi.Text(Loc.Tr("comp.stock_chart"), 16));
+        var lastClose = WorkspaceUi.Text("", 14, WorkspaceUi.Accent);
+        lastClose.MouseFilter = Control.MouseFilterEnum.Pass;
+        trend.AddChild(lastClose);
+        var plot = new CompanyPriceChart { Name = "CompanyDetailChart", History = history,
+            MouseFilter = Control.MouseFilterEnum.Pass, ClipContents = true };
+        trend.AddChild(plot);
 
         var ownership = WorkspaceUi.Card(market);
-        ownership.AddChild(WorkspaceUi.Text(Loc.Tr("comp.shares_title"), 16));
+        ownership.GetParent<PanelContainer>().SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        var registerTitle = WorkspaceUi.Text(Loc.Tr("comp.shares_title"), 16);
+        ownership.AddChild(registerTitle);
+        var registerScroll = new ScrollContainer { Name = "CompanyShareholderScroll", FollowFocus = true,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ownership.AddChild(registerScroll);
         var holders = WorkspaceUi.Stack(5);
         holders.Name = "CompanyDetailHoldings";
-        ownership.AddChild(holders);
+        registerScroll.AddChild(holders);
+        void FitRegister()
+        {
+            registerScroll.CustomMinimumSize = new(0, Math.Min(holders.GetCombinedMinimumSize().Y, plot.CustomMinimumSize.Y + 26));
+        }
+        holders.MinimumSizeChanged += FitRegister;
         void RefreshOwnership()
         {
             if (!IsInstanceValid(window) || window.IsQueuedForDeletion()) return;
@@ -133,7 +143,22 @@ public partial class GameManager
             balance.Text = balance.TooltipText = $"¥{(isPlayer ? _res.Money : studio.Money):N0}";
             quote.GetParent().GetParent<Control>().Visible = listed;
             quote.Text = quote.TooltipText = listed ? $"¥{Price():F2}" : "—";
-            plot?.QueueRedraw();
+            trendCard.Visible = history.Count > 0;
+            if (history.Count > 0)
+            {
+                var (month, close) = history[^1];
+                lastClose.Text = Loc.TrF("comp.month_close", CompanyPriceChart.Date(month), close);
+                lastClose.TooltipText = isPlayer ? "" : Loc.Tr("comp.quote_basis");
+                if (history.Count >= 2)
+                {
+                    double change = close / (double)history[^2].price - 1;
+                    lastClose.Text += $"   {change:+0.00%;-0.00%;0.00%}";
+                    lastClose.AddThemeColorOverride("font_color", change < 0 ? WorkspaceUi.Warn : WorkspaceUi.Accent);
+                }
+            }
+            plot.QueueRedraw();
+            Reflow();
+            registerTitle.Text = Loc.Tr("comp.shares_title");
             WorkspaceUi.Clear(holders);
             if (isPlayer ? !listed : studio.Shareholders.Count == 0 && !listed)
             {
@@ -158,7 +183,9 @@ public partial class GameManager
                 holders.AddChild(WorkspaceUi.Text(Loc.Tr("comp.no_shareholders"), 13, WorkspaceUi.Muted));
                 return;
             }
-            foreach (var (holder, count) in shares)
+            registerTitle.Text += $" · {shares.Count:N0}";
+            foreach (var (holder, count) in shares.OrderByDescending(pair => pair.Key == StudioShares.Player)
+                         .ThenByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal))
             {
                 bool ours = holder == StudioShares.Player;
                 var row = new HBoxContainer { Name = "CompanyShareholder" };
@@ -172,7 +199,11 @@ public partial class GameManager
                 label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
                 line.AddChild(label);
                 double portion = count / total;
-                line.AddChild(CompanyDetailCell($"{portion:P0}", 13, WorkspaceUi.Muted, 52));
+                string percentage = portion >= 0.01 || portion == 0 ? $"{portion:P0}" : $"{portion:P2}";
+                if (portion is > 0 and < 0.0001) percentage = $"<{0.0001:P2}";
+                var weight = CompanyDetailCell(percentage, 13, WorkspaceUi.Muted, 68);
+                weight.TooltipText = $"{count:N0} {Loc.Tr("ui.shares")} · {portion:P2}";
+                line.AddChild(weight);
                 if (ours) holding.AddChild(WorkspaceUi.Text($"{count:N0} {Loc.Tr("ui.shares")}", 12, DeskTeal));
                 holding.AddChild(WorkspaceUi.Progress(portion));
                 if (!isPlayer)
@@ -191,7 +222,12 @@ public partial class GameManager
             }
         }
         RefreshOwnership();
-        if (!isPlayer)
+        if (isPlayer)
+        {
+            IssuerQuoteChanged += RefreshOwnership;
+            window.TreeExiting += () => IssuerQuoteChanged -= RefreshOwnership;
+        }
+        else
         {
             _competitor.CompanyMarketChanged += RefreshOwnership;
             window.TreeExiting += () => _competitor.CompanyMarketChanged -= RefreshOwnership;
@@ -215,7 +251,8 @@ public partial class GameManager
                 var row = new HBoxContainer();
                 row.AddThemeConstantOverride("separation", 10);
                 surface.AddChild(row);
-                var label = WorkspaceUi.Text(title, 13, ink);
+                var label = CompanyDetailCell(title, 13, ink);
+                label.MouseFilter = Control.MouseFilterEnum.Pass;
                 label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
                 row.AddChild(label);
                 row.AddChild(CompanyDetailCell(score, 13, scoreInk, 58));
@@ -235,6 +272,11 @@ public partial class GameManager
             float width = scroll.Size.X;
             stats.Columns = width >= 690 ? stats.GetChildCount() : width >= 540 ? (listed ? 3 : 4) : 2;
             market.Vertical = width < 680;
+            bool chartFirst = history.Count > 0 && (market.Vertical || scroll.Size.Y < 340);
+            int marketIndex = chartFirst ? 0 : 1;
+            if (market.GetIndex() != marketIndex) body.MoveChild(market, marketIndex);
+            plot.CustomMinimumSize = new(0, Math.Clamp(scroll.Size.Y * 0.39f, 124, 210));
+            FitRegister();
         }
         scroll.Resized += Reflow;
         Reflow();
@@ -246,6 +288,7 @@ public partial class GameManager
         cell.AutowrapMode = TextServer.AutowrapMode.Off;
         cell.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         cell.TooltipText = text;
+        cell.MouseFilter = Control.MouseFilterEnum.Pass;
         if (width > 0)
         {
             cell.CustomMinimumSize = new(width, 0);
@@ -254,34 +297,58 @@ public partial class GameManager
         return cell;
     }
 
-    private static void DrawCompanyStockChart(Control plot, List<(int month, float price)> history)
+    private sealed partial class CompanyPriceChart : Control
     {
-        if (history.Count < 2) return;
-        const float top = 9, bottom = 10, right = 8;
-        const int fontSize = 11;
-        float min = history.Min(entry => entry.price), max = history.Max(entry => entry.price);
-        float margin = Mathf.Max(0.5f, (max - min) * .1f);
-        min = Mathf.Max(0, min - margin);
-        max += margin;
-        if (max <= min) return;
+        public List<(int month, float price)> History;
+        private Rect2 _plot;
+        internal static string Date(int month) => $"{IssuerEpoch + month / 12:D4}/{month % 12 + 1:D2}";
 
-        var font = plot.GetThemeDefaultFont();
-        float left = font.GetStringSize($"{max:N1}", HorizontalAlignment.Left, -1, fontSize).X + 10;
-        float width = plot.Size.X - left - right, height = plot.Size.Y - top - bottom;
-        if (width <= 0 || height <= 0) return;
-        var grid = new Color("dbe4df");
-        for (int i = 0; i <= 4; i++)
+        public override string _GetTooltip(Vector2 atPosition)
         {
-            float t = i / 4f, y = top + height * t;
-            plot.DrawLine(new(left, y), new(left + width, y), grid);
-            plot.DrawString(font, new(0, y + 4), $"{Mathf.Lerp(max, min, t):N1}", HorizontalAlignment.Right, left - 10, fontSize, WorkspaceUi.Muted);
+            if (History.Count == 0 || _plot.Size.X <= 0) return "";
+            double t = Math.Clamp((atPosition.X - _plot.Position.X) / _plot.Size.X, 0, 1);
+            double month = History[0].month + t * (History[^1].month - History[0].month);
+            var entry = History.MinBy(p => Math.Abs(p.month - month));
+            return $"{Date(entry.month)} · ¥{entry.price:N2}";
         }
-        var points = new Vector2[history.Count];
-        for (int i = 0; i < points.Length; i++)
-            points[i] = new(left + width * i / (points.Length - 1), top + height * (max - history[i].price) / (max - min));
-        plot.DrawColoredPolygon(points.Concat(new Vector2[] { new(left + width, top + height), new(left, top + height) }).ToArray(), new Color("e0eee7"));
-        plot.DrawPolyline(points, WorkspaceUi.Accent, 2, true);
-        plot.DrawCircle(points[^1], 4, WorkspaceUi.Accent);
+
+        public override void _Draw()
+        {
+            if (History.Count == 0) return;
+            const int fontSize = 12;
+            var font = GetThemeDefaultFont();
+            double min = History.Min(p => p.price), max = History.Max(p => p.price);
+            double pad = Math.Max(0.02, Math.Max((max - min) * 0.08, max * 0.002));
+            min = Math.Max(0, min - pad);
+            max += pad;
+            string format = max - min < 10 ? "N2" : max - min < 100 ? "N1" : "N0";
+            float left = font.GetStringSize(max.ToString(format), fontSize: fontSize).X + 10;
+            _plot = new Rect2(left, 9, Size.X - left - 6, Size.Y - 33);
+            if (!_plot.HasArea()) return;
+            for (int i = 0; i <= 3; i++)
+            {
+                float t = i / 3f, y = _plot.Position.Y + _plot.Size.Y * t;
+                DrawLine(new(left, y), new(_plot.End.X, y), new Color("d1dcd6"));
+                DrawString(font, new(0, y + 4), (max - (max - min) * t).ToString(format),
+                    HorizontalAlignment.Right, left - 8, fontSize, WorkspaceUi.Muted);
+            }
+            int first = History[0].month, last = History[^1].month;
+            float X(int month) => last == first ? _plot.GetCenter().X : left + _plot.Size.X * (month - first) / (last - first);
+            var points = History.Select(p => new Vector2(X(p.month), _plot.Position.Y + _plot.Size.Y * (float)((max - p.price) / (max - min)))).ToArray();
+            if (points.Length > 1) DrawPolyline(points, WorkspaceUi.Accent, 2.5f, true);
+            if (points.Length <= 12) foreach (var point in points) DrawCircle(point, 2.5f, WorkspaceUi.Accent);
+            DrawCircle(points[^1], 4, WorkspaceUi.Accent);
+
+            int intervals = Math.Min(last - first, Math.Clamp((int)(_plot.Size.X / 95), 1, 4));
+            for (int i = 0; i <= intervals; i++)
+            {
+                int month = intervals == 0 ? first : first + (int)Math.Round((last - first) * (double)i / intervals);
+                string label = Date(month);
+                float w = font.GetStringSize(label, fontSize: fontSize).X;
+                float x = Math.Clamp(X(month) - w / 2, 0, Math.Max(0, Size.X - w));
+                DrawString(font, new(x, Size.Y - 4), label, HorizontalAlignment.Left, -1, fontSize, WorkspaceUi.Muted);
+            }
+        }
     }
 
     private void ShowStudioTrade(AIStudio studio, string holder, int available, float price, Action refresh = null)
@@ -301,6 +368,7 @@ public partial class GameManager
         }
         string title = Loc.Tr(selling ? "comp.sell_title" : "ui.buy_stock_title");
         var ticket = OpenCompanySheet(title, new(430, 354), new(335, 230), new(30, 22), out var body, out _);
+        RegisterLesson(ticket, "share_order", "money.trading");
         var details = WorkspaceUi.Card(body);
         details.AddChild(WorkspaceUi.Text(Loc.DisplayName(studio.Name), 17));
         details.AddChild(WorkspaceUi.Text(selling ? Loc.TrF("comp.sell_info", available, price, available * price)

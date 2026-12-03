@@ -8,19 +8,19 @@ public partial class GameManager
     private SoftwareState _software = new();
     internal SoftwareState ModSoftware => _software;
     public bool SoftwareProjectOccupied => _software.Current != null;
-    private int SoftwareYear => 2024 + GameYear;
+    private int SoftwareYear => StudioCalendar.StartYear + GameYear - 1;
     public static void ValidateSoftware(string json) => SoftwareState.Parse(json);
     private string SoftwareSave() => JsonSerializer.Serialize(_software);
     private int _lastSoftwareDay;
     private void SoftwareLoad(string json)
     {
-        _software = SoftwareState.Parse(json, BusinessDay);
+        _software = SoftwareState.Parse(json, BusinessDay, _calendar);
         _lastSoftwareDay = BusinessDay;
     }
 
     private bool SoftwareKnows(string id) => _techMgr?.ResearchedTech.GetValueOrDefault(id) == true;
     private bool SoftwareStaffAvailable(Employee employee) => !employee.OnVacation && employee.SickDays == 0 &&
-        employee.TrainingLeaveMonths == 0 && !_teamMgr.Teams.Any(team => team.Task != TeamTask.None && team.Members.Any(m => m.Id == employee.Id));
+        employee.TrainingLeaveMonths == 0 && !_teamMgr.IsOnTeamVacation(employee) && !_teamMgr.Teams.Any(team => team.Task != TeamTask.None && team.Members.Any(m => m.Id == employee.Id));
     private double SoftwareFreeShare(int person) => (100-Math.Clamp(SideReserved(person),0,100))/100d;
     private IEnumerable<Employee> SoftwareAvailableStaff() => _empMgr.Employees.Where(e => e.Id != 1 && SoftwareStaffAvailable(e) && SoftwareFreeShare(e.Id)>0);
     // The founder is person 0 in parallel scheduling and employee 1 in the mother game.
@@ -37,9 +37,21 @@ public partial class GameManager
     private static readonly SkillType[] SoftwareSkills = { SkillType.Program, SkillType.Art, SkillType.AI, SkillType.Audio };
     private double SoftwareSkill(Employee lead, int axis)
     {
+        lead ??= _empMgr.Employees.FirstOrDefault(e => e.IsFounder);
         int level = lead?.GetSkillLevel(SoftwareSkills[axis]) ?? (axis switch {0 => Founder.Programming, 1 => Founder.Art, 2 => Founder.AI, _ => Founder.Audio});
         return 35 + Math.Clamp(level,0,10)*6;
     }
+    private IEnumerable<Employee> SoftwareLeadRoster() => _empMgr.Employees.Where(e => SoftwareStaffAvailable(e) && SoftwareFreeShare(e.IsFounder ? 0 : e.Id) > 0);
+    private int SoftwareWorkMask(SoftwareProject p)
+    {
+        int mask = ProjectLeads.SoftwareMask(p);
+        if (p.Progress < 100 || mask == 0) return mask;
+        var (lead, _, _) = SoftwareCrew(p.Leads[p.Stage], SoftwareAvailableStaff().ToList());
+        for (int i = 0; i < 4; i++)
+            if (p.Metrics[i] >= 9 + .64 * SoftwareSkill(lead, i)) mask &= ~(1 << i);
+        return mask;
+    }
+    internal void RemoveSoftwareLead(Employee employee) => _software.Current?.ModuleLeads.RemoveEmployee(employee.Id);
     private double SoftwareRate(SoftwareProject p, int stage, Employee lead, double leadShare, double helpers)
     {
         if (!GameplayInterceptors.Listening("software.production_rate")) return BaseSoftwareRate(p, stage, lead, leadShare, helpers);
@@ -53,6 +65,16 @@ public partial class GameManager
         double capacity = leadShare*(1 + Math.Max(-.12,(skill-45)*.007)) + Math.Min(2,helpers*.14);
         if (SoftwareKnows("multithread")) capacity *= 1.2;
         if (_software.Library.Any(r => r.MaintenanceDue > 0)) capacity *= helpers == 0 ? .6 : .85;
+        var axisLeads = p.ModuleLeads.Owners;
+        if (axisLeads.Any(id => id > 0))
+        {
+            var owners = SoftwareLeadRoster().ToDictionary(e => e.Id);
+            int mask = SoftwareWorkMask(p);
+            double weightedLevel = 0;
+            for (int i = 0; i < 4; i++) if ((mask & 1 << i) != 0 && owners.TryGetValue(axisLeads[i], out var owner))
+                weightedLevel += ProjectLeads.Effective(axisLeads, owner, i, mask, true) * p.Allocation[i] / 100d;
+            capacity *= 1 + .03 * weightedLevel;
+        }
         double days = p.Scope switch {0 => 82, 1 => 150, _ => 275};
         days *= 1.08 * (1+.08*SoftwareMarket.Count(p.Features)) * (1+.12*(p.Effort[stage]-2)) * (1+.04*p.Platform) * (1-.0018*p.Ai);
         return 100*capacity/days * (p.Focus switch {1 => .8, 2 => .68, _ => 1});
@@ -103,6 +125,9 @@ public partial class GameManager
             double boundary = (stage+1)*100d/3;
             double points = polishing ? 0 : Math.Min(left*rate, boundary-p.Progress);
             double time = polishing ? left : points/rate;
+            int mask = SoftwareWorkMask(p);
+            var owners = p.ModuleLeads.Owners;
+            var leads = SoftwareLeadRoster().Where(e => Array.IndexOf(owners, e.Id) >= 0).ToDictionary(e => e.Id);
             for (int i = 0; i < 4; i++)
             {
                 double skill = SoftwareSkill(lead,i);
@@ -110,8 +135,11 @@ public partial class GameManager
                 double gain = (.105 + .00325*skill + .03*(p.Effort[stage]-2) + .0002*p.Ai) * (.86 + .0055*SoftwareStageWeights[stage,i]) * allocation;
                 if (polishing) gain = p.Focus == 0 ? 0 : Math.Min(gain*rate*.10,Math.Max(0,9+.64*skill-p.Metrics[i])*.023*allocation) * time;
                 else gain *= points * (p.Focus == 1 ? 1.08 : p.Focus == 2 ? .94 : 1);
+                if ((mask & 1 << i) != 0 && leads.TryGetValue(owners[i], out var owner))
+                    gain *= 1 + .03 * ProjectLeads.Effective(owners, owner, i, mask, true);
                 p.Metrics[i] = Math.Min(100,p.Metrics[i]+gain);
             }
+            foreach (var owner in leads.Values) ProjectLeads.Charge(owner, ProjectLeads.Load(owners, owner.Id, mask), (float)time);
             if ((stage == 2 || polishing) && p.Focus != 0) p.Defects = Math.Max(0,p.Defects-time*Math.Min(1,share+.14*helpers)*(p.Focus == 2 ? .65 : .30));
             else p.Defects = Math.Min(100,p.Defects + points*(.06+.014*p.Scope+.012*SoftwareMarket.Count(p.Features)+.00035*p.Ai)*Math.Max(.45,1.25-.006*SoftwareSkill(lead,0))*(p.Focus==2 ? .45 : 1)*(SoftwareKnows("memory_v1") ? .8 : 1));
             p.Progress = Math.Min(boundary,p.Progress + points);
@@ -132,6 +160,7 @@ public partial class GameManager
     private string SoftwareSubmitBlock(SoftwareProject project)
     {
         if (!SoftwareCanConfigureRelease(project)) return BusinessText("该软件已不在待发行列表。", "This software is no longer available to release.");
+        if (!project.HasValidPrices) return ProductPricing.RangeHint;
         if (project.Progress < 100) return BusinessText("完成开发后即可发行。", "Complete development to publish.");
         return "";
     }
@@ -141,7 +170,7 @@ public partial class GameManager
         if (SoftwareSubmitBlock(project).Length > 0) return false;
         var release = SoftwarePublish(project, BusinessDay);
         if (release == null) return false;
-        SoftwareTrade(release, new SoftwareMarket.MarketDay(BusinessDay, _software.Library));
+        SoftwareTrade(release, new SoftwareMarket.MarketDay(BusinessDay, _software.Library, _calendar));
         return true;
     }
 
@@ -149,7 +178,7 @@ public partial class GameManager
     private SoftwareRelease SoftwarePublish(SoftwareProject project, int launchDay)
     {
         // Forecast invokes synchronous mod hooks. Keep the pending title reserved until its terms are final.
-        if (_publishingSoftware) return null;
+        if (_publishingSoftware || !project.HasValidPrices) return null;
         _publishingSoftware = true;
         try
         {
@@ -169,7 +198,7 @@ public partial class GameManager
     }
     private int SoftwareUpdateDays(SoftwareUpdate kind)
     {
-        bool tester = SoftwareAvailableStaff().Any(e => e.GetSkillLevel(SkillType.Program) >= 3);
+        bool tester = SoftwareAvailableStaff().Any(e => e.GetSkillLevel(SkillType.Program) >= 6);
         int days = kind switch { SoftwareUpdate.Stability => tester ? 5 : 7, SoftwareUpdate.Compatibility => tester ? 8 : 12, _ => tester ? 16 : 21 };
         return SoftwareKnows("multithread") ? days-days/4 : days;
     }
@@ -184,7 +213,7 @@ public partial class GameManager
     {
         var kind = r.Maintenance;
         int fixes = kind == SoftwareUpdate.Stability ? 6 : kind == SoftwareUpdate.Compatibility ? 2 : 0;
-        if (fixes > 0 && SoftwareAvailableStaff().Any(e => e.GetSkillLevel(SkillType.Program) >= 3)) fixes += 2;
+        if (fixes > 0 && SoftwareAvailableStaff().Any(e => e.GetSkillLevel(SkillType.Program) >= 6)) fixes += 2;
         r.Bugs = Math.Max(0,r.Bugs-fixes);
         r.Rating = Math.Min(100,r.Rating+(kind == SoftwareUpdate.Content ? 4 : kind == SoftwareUpdate.Compatibility ? 1 : 0));
         r.Updates++;
@@ -196,13 +225,13 @@ public partial class GameManager
     private void SoftwareCloseMonth(int month)
     {
         // Collect store remittances before paying any title's service bill from company cash.
-        var closing = _software.Library.Where(r => r.LastCloseMonth < month && r.Plan.LaunchDay <= month * BusinessDaysPerMonth).ToList();
+        var closing = _software.Library.Where(r => r.LastCloseMonth < month && r.Plan.LaunchDay <= _calendar.Start(month)).ToList();
         foreach (var r in closing)
         {
             long income = r.Pending;
             if (income > 0)
             {
-                _res.EarnMoney(income, "software");
+                _res.EarnMoney(income, "software", r.Plan.Name, "cashbook.software.remittance");
                 _devMgr.TotalRevenue += income;
                 _devMgr.MonthlyRevenueLog.Add((month, r.Plan.Name, income));
                 r.Paid += income;
@@ -217,13 +246,14 @@ public partial class GameManager
             if (payment > 0 && _res.SpendMoney(payment, "software_service", r.Plan.Name)) r.ServicePaid += payment;
         }
     }
-    // Day 31 closes month one before its first new sale or renewal.
+    // Settle the previous month before trading on the first day of the new month.
     private void SoftwareAdvanceDay()
     {
         int today = BusinessDay;
         if (today <= _lastSoftwareDay) return;
         _lastSoftwareDay = today;
-        if ((today - 1) % BusinessDaysPerMonth == 0) SoftwareCloseMonth((today - 1) / BusinessDaysPerMonth);
+        int month = _calendar.MonthOf(today);
+        if (today - 1 == _calendar.Start(month)) SoftwareCloseMonth(month);
         var p = _software.Current;
         if (p != null)
         {
@@ -231,7 +261,7 @@ public partial class GameManager
             // Honor automatic launch dates already scheduled in older saves.
             else if (p.LaunchDay <= today) SoftwarePublish(p, p.LaunchDay);
         }
-        var market = new SoftwareMarket.MarketDay(today, _software.Library);
+        var market = new SoftwareMarket.MarketDay(today, _software.Library, _calendar);
         foreach (var r in _software.Library)
         {
             if (r.MaintenanceDue > 0 && r.MaintenanceDue <= today) SoftwareFinishUpdate(r);

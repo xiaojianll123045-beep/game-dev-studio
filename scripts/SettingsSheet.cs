@@ -18,10 +18,9 @@ internal static class SettingsSheet
         var resolution = Option("SettingsResolution", GlobalSettings.ResNames, GlobalSettings.Resolution);
         var hint = WorkspaceUi.Text(GlobalSettings.DisplayHint, 12, WorkspaceUi.Muted);
         resolution.Disabled = GlobalSettings.UsesDesktopResolution;
-        for (int i = 0; i < GlobalSettings.ModeNames.Length; i++)
+        foreach (var (index, label) in GlobalSettings.DisplayModes)
         {
-            int index = i;
-            var choice = new Button { Name = $"Mode{index}", Text = Loc.Tr(GlobalSettings.ModeNames[index]),
+            var choice = new Button { Name = $"Mode{index}", Text = Loc.Tr(label),
                 ToggleMode = true, ButtonGroup = group, ButtonPressed = index == GlobalSettings.DisplayMode };
             choice.AddThemeFontSizeOverride("font_size", 13);
             void Style() => WorkspaceUi.ButtonStyle(choice, primary: choice.ButtonPressed);
@@ -67,6 +66,11 @@ internal static class SettingsSheet
         var language = Option("SettingsLanguage", Loc.PreferenceLabels, Loc.PreferenceIndex);
         language.ItemSelected += index => languageChanged((int)index);
         Row(general, "set.lang", language);
+        var notifications = Section(body, "set.notifications");
+        PopupPreference(notifications, "SettingsPageGuides", "set.page_guides", "set.page_guides_auto",
+            GlobalSettings.WindowGuidesEnabled, enabled => GlobalSettings.WindowGuidesEnabled = enabled);
+        PopupPreference(notifications, "SettingsReportPopups", "set.report_popups", "set.report_popups_auto",
+            GlobalSettings.ReportPopupsEnabled, enabled => GlobalSettings.ReportPopupsEnabled = enabled);
 
         var audio = Section(body, "set.audio_section");
         Toggle(audio, "set.sound", GlobalSettings.SoundEnabled, enabled => { GlobalSettings.SoundEnabled = enabled; audioChanged(); });
@@ -133,6 +137,13 @@ internal static class SettingsSheet
         option.Selected = index;
         WorkspaceUi.ButtonStyle(option);
         return option;
+    }
+
+    private static void PopupPreference(VBoxContainer card, string name, string label, string automatic, bool enabled, Action<bool> apply)
+    {
+        var option = Option(name, new[] { Loc.Tr(automatic), Loc.Tr("set.never_prompt") }, enabled ? 0 : 1);
+        option.ItemSelected += index => { apply(index == 0); GlobalSettings.Save(); };
+        Row(card, label, option);
     }
 
     private static void Row(VBoxContainer card, string key, Control value)

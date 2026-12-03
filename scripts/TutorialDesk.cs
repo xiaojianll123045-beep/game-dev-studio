@@ -10,39 +10,17 @@ public partial class GameManager
     private Button _deskTaskGuide;
     private bool _browseTutorial;
     private static readonly string[] WindowGuideTopics = { "planning", "production", "release", "ledger", "teams", "recruit",
-        "contracts", "research", "engine", "business", "software", "server", "companies", "competition", "exchange", "listing", "lottery", "office", "records" };
-    private static readonly string[] FollowupGuideTopics = { "contracts", "research", "software" };
+        "contracts", "research", "engine", "business", "software", "server", "companies", "competition", "social", "exchange", "listing", "lottery", "office", "records", "legacy", "career", "clock" };
+    private static readonly string[] FollowupGuideTopics = { "contracts", "legacy", "research", "software" };
 
     internal void AddWindowGuide(VBoxContainer host, string topic)
     {
-        if (!GlobalSettings.WindowGuidesEnabled || !GlobalSettings.SeenWindowGuides.Add(topic)) return;
-        GlobalSettings.Save();
-
-        var body = WorkspaceUi.Card(host, WorkspaceUi.Soft, rail: DeskTeal);
-        var card = (Control)body.GetParent();
-        card.Name = "WindowGuide";
-        card.SetMeta("guide_topic", topic);
-        host.MoveChild(card, 0);
-
-        var heading = new HBoxContainer();
-        body.AddChild(heading);
-        var title = WorkspaceUi.Text(Loc.Tr($"tut.window.{topic}.title"), 16, DeskTeal);
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        title.VerticalAlignment = VerticalAlignment.Center;
-        heading.AddChild(title);
-        var dismiss = WorkspaceUi.ActionButton("×", () => { card.Hide(); card.QueueFree(); });
-        dismiss.Name = "DismissWindowGuide";
-        dismiss.TooltipText = Loc.Tr("tut.window.dismiss");
-        heading.AddChild(dismiss);
-        body.AddChild(WorkspaceUi.Text(Loc.Tr($"tut.window.{topic}.body"), 14));
-
-        card.Modulate = new Color(1, 1, 1, 0);
-        card.CreateTween().TweenProperty(card, "modulate:a", 1f, .16);
+        RegisterPageTutorial(host, topic, Loc.Tr($"tut.window.{topic}.title"), Loc.Tr($"tut.window.{topic}.body"));
     }
 
-    private string NextWindowGuide() => GlobalSettings.WindowGuidesEnabled &&
+    private string NextWindowGuide() => GlobalSettings.WindowGuidesEnabled && _tutorialMgr.PageGuidesEnabled &&
         _devMgr.CompletedProjects.Any(IsTutorialGameRelease)
-        ? FollowupGuideTopics.FirstOrDefault(topic => !GlobalSettings.SeenWindowGuides.Contains(topic)) : null;
+        ? FollowupGuideTopics.FirstOrDefault(topic => !_tutorialMgr.SeenPages.Contains(topic)) : null;
 
     private void RenderFollowupGuide(VBoxContainer parent, string topic)
     {
@@ -55,6 +33,7 @@ public partial class GameManager
             CloseManagementPanel(_studioTaskWindow);
             switch (topic)
             {
+                case "legacy": ShowTalentTree(); break;
                 case "contracts": ShowContractsPanel(); break;
                 case "research": ShowAiResearchDesk(); break;
                 case "software": ShowSoftwareDesk(); break;
@@ -77,17 +56,16 @@ public partial class GameManager
     }
 
     // Expansions and software launches do not replace the first in-house game in the walkthrough.
-    private static bool IsTutorialGameRelease(GameProject project) => project.IsReleased && project.PostRelease == PostReleaseType.None;
+    private static bool IsTutorialGameRelease(GameProject project) => project.IsReleased && GameDevManager.UsesFullProduction(project);
 
-    private GameProject FindTutorialProject() => _devMgr.Projects.Where(project => !project.IsReleased && project.PostRelease == PostReleaseType.None)
+    private GameProject FindTutorialProject() => _devMgr.Projects.Where(project => !project.IsReleased && GameDevManager.UsesFullProduction(project))
         .OrderBy(PhaseOrder).FirstOrDefault();
 
     private void RenderTutorialChapter(VBoxContainer rows)
     {
         var chapter = _tutorialMgr.Current;
-        var key = TutorialManager.ChapterKeys[(int)chapter];
-        rows.AddChild(StudioInboxText(Loc.TrF("tut.chapter", (int)chapter + 1, TutorialManager.ChapterKeys.Length,
-            Loc.Tr($"tut.{key}.title")), 18, DeskTeal));
+        var key = TutorialManager.KeyFor(chapter);
+        rows.AddChild(StudioInboxText(_tutorialMgr.ChapterHeading, 18, DeskTeal));
         rows.AddChild(StudioInboxText(Loc.Tr($"tut.{key}.nudge"), 15, DeskInk));
         if (chapter is Chapter.Develop or Chapter.Release && FindTutorialProject() is { } project)
             rows.AddChild(StudioInboxText(project.Name, 13, DeskSlate));
@@ -98,7 +76,7 @@ public partial class GameManager
         rows.AddChild(actions);
         AddGuideButton(actions, "TutorialPrimary", $"tut.{key}.action", () => PerformTutorialAction(chapter), primary: true);
         if (chapter == Chapter.Resources)
-            AddGuideButton(actions, "ContinueTutorialResources", "tut.understood", _tutorialMgr.FinishResources);
+            AddGuideButton(actions, "ContinueTutorialResources", "tut.understood", () => _tutorialMgr.FinishIntroStep(chapter));
         if (chapter == Chapter.Finance)
             AddGuideButton(actions, "FinishTutorial", "tut.finish", _tutorialMgr.CompleteTutorial);
         AddGuideButton(actions, "TutorialReference", "tut.reference", () => SwitchTutorialView(true));
@@ -111,6 +89,10 @@ public partial class GameManager
         if (IsInstanceValid(_studioTaskWindow)) CloseManagementPanel(_studioTaskWindow);
         switch (chapter)
         {
+            case Chapter.Resources:
+            case Chapter.Speed:
+            case Chapter.Pause:
+                break; // Closing the guide returns to the highlighted desk control.
             case Chapter.Plan:
                 OpenDeskProjectWizard();
                 break;
@@ -139,11 +121,13 @@ public partial class GameManager
             });
         else AddGuideButton(links, "SkipTutorial", "tut.skip", _tutorialMgr.SkipAll);
         var tips = new CheckBox { Name = "EnableWindowGuides", Text = Loc.Tr("tut.window.enable"),
-            ButtonPressed = GlobalSettings.WindowGuidesEnabled, CustomMinimumSize = new(0, 34) };
+            Disabled = !GlobalSettings.WindowGuidesEnabled,
+            ButtonPressed = GlobalSettings.WindowGuidesEnabled && _tutorialMgr.PageGuidesEnabled, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 34) };
+        if (tips.Disabled) tips.TooltipText = Loc.Tr("set.page_guides_disabled_hint");
         Theme.StyleToggle(tips);
-        tips.Toggled += enabled => { GlobalSettings.WindowGuidesEnabled = enabled; GlobalSettings.Save(); };
+        tips.Toggled += enabled => { _tutorialMgr.PageGuidesEnabled = enabled; };
         rows.AddChild(tips);
-        var topics = TutorialManager.ChapterKeys.Append("staff").Append("more")
+        var topics = TutorialManager.Walkthrough.Select(TutorialManager.KeyFor).Append("staff").Append("skills").Append("trust").Append("more")
             .Concat(WindowGuideTopics.Select(topic => "window." + topic));
         foreach (string key in topics)
         {
@@ -156,7 +140,7 @@ public partial class GameManager
             var body = StudioInboxText(Loc.Tr($"tut.{key}.body"), 14, DeskInk);
             body.Hide();
             var topic = new Button { Name = $"GuideTopic_{key}", Text = "▸  " + title,
-                Alignment = HorizontalAlignment.Left, ToggleMode = true };
+                Alignment = HorizontalAlignment.Left, AutowrapMode = TextServer.AutowrapMode.WordSmart, ToggleMode = true };
             BusinessButtonColors(topic, new Color("e3eae0"), DeskInk);
             topic.Toggled += expanded => {
                 topic.Text = (expanded ? "▾  " : "▸  ") + title;
@@ -178,6 +162,7 @@ public partial class GameManager
     {
         var button = Theme.CreateButton(Loc.Tr(key), action);
         button.Name = name;
+        if (parent is VBoxContainer) button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         BusinessButtonColors(button, primary ? DeskTeal : new Color("e3eae0"), primary ? DeskPaper : DeskInk);
         parent.AddChild(button);
     }
@@ -201,5 +186,16 @@ internal partial class TutorialResourceTile : Panel
         var outline = new StyleBoxFlat { BgColor = hovered ? new Color("29464f") : Colors.Transparent };
         outline.SetCornerRadiusAll(5);
         AddThemeStyleboxOverride("panel", outline);
+    }
+}
+
+internal partial class TaskGuideButton : Button
+{
+    public override Control _MakeCustomTooltip(string text)
+    {
+        var tip = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        float width = Mathf.Min(280, GetViewportRect().Size.X - 32);
+        tip.CustomMinimumSize = new(Mathf.Clamp(Mathf.Ceil(GetThemeDefaultFont().GetStringSize(text).X), 1, width), 0);
+        return tip;
     }
 }

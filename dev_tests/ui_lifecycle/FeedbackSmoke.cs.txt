@@ -92,13 +92,35 @@ public partial class UiLifecycleSmoke : Node
             popup.Close(); await Frames(3);
             var employees=gm.GetNode<EmployeeManager>("EmployeeManager");
             employees.Employees.Clear(); gm.GetNode<ResourceManager>("ResourceManager").Money=0;
-            gm.QueueStudioEvent("Approve sound", "Listen to the recording", Colors.White, GameManager.StudioOption("Approve",()=>{}));
-            Run(gm,"ShowStudioTasks"); await Frames(15);
-            var tasks=gm.UiLayer.GetNode<DragPanel>("StudioTaskGuide");
-            Check(Labels(tasks).Any(l=>l.Text==Loc.Tr("tasks.empty_roster")) && Labels(tasks).Any(l=>l.Text==Loc.TrF("tasks.decision","Approve sound")),"Contextual staffing and decision tasks");
-            Button(tasks,Loc.Tr("tasks.ledger")); Button(tasks,Loc.Tr("tut.reference"));
-            Press(Button(tasks,Loc.Tr("tasks.respond"))); await Frames(4);
-            Check(gm.UiLayer.HasNode("StudioEventDetail"), "Task action should open the pending decision");
+            int approvals = 0;
+            foreach (int lang in new[] { 0, 1 }) {
+                Loc.CurrentLang = lang;
+                var desk = gm.UiLayer.GetNode("StudioDesk");
+                var guideButton = desk.GetNode<Button>("StudioTasks");
+                var inbox = desk.GetNode("StudioMessages");
+                gm.ShowPopup("Monthly note", "Old report", Colors.White);
+                gm.QueueStudioEvent("Archive offer", "Temporary opportunity", Colors.White,
+                    GameManager.StudioOption("Accept", () => approvals++));
+                gm.QueueStudioEvent("audio-approval", () => true, "Approve sound", "Listen to the recording", Colors.White,
+                    GameManager.StudioOption("Approve", () => approvals++));
+                gm.GameMonth += 2;
+                Run(gm, "RefreshStudioInboxBadge");
+                Press(guideButton); Press(guideButton); await Frames(5);
+                var tasks = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(gm.IsTopManagementPanel);
+                Check(tasks.Name == "StudioTaskGuide" && Labels(tasks).Any(l => l.Text == Loc.Tr("tasks.empty_roster")) &&
+                    !Labels(tasks).Any(l => l.Text.Contains("Approve sound")), "Guide should show staffing tasks only");
+                Button(tasks, Loc.Tr("tasks.ledger")); Button(tasks, Loc.Tr("tut.reference"));
+                Check(gm.UiLayer.GetChildren().OfType<DragPanel>().Count(p => p.GetMeta("desk_page_title", "").AsString() == Loc.Tr("inbox.tasks")) == 1,
+                    "Repeated guide clicks opened duplicate windows");
+                gm.CloseManagementPanel(tasks); await Frames(2);
+                Check(!inbox.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.Text.Contains("Monthly note") || b.Text.Contains("Archive offer")),
+                    "Expired report or temporary offer remained on the sidebar");
+                Press(Button(inbox, "◆  Approve sound")); Press(Button(inbox, "◆  Approve sound")); await Frames(2);
+                var detail = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => p.GetMeta("desk_page_title", "").AsString() == "Approve sound");
+                Press(Button(detail, "Approve")); await Frames(3);
+                Check(approvals == lang + 1 && !inbox.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.Text.Contains("Approve sound")),
+                    "Decision should resolve once and leave the sidebar");
+            }
             gm.QueueFree();
             await Frames(8);
             GC.Collect(); GC.WaitForPendingFinalizers();

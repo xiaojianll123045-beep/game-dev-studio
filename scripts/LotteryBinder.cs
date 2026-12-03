@@ -64,6 +64,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("lottery")) return;
         var p = LotteryPage(redemption ? "兑奖点" : "我的票", redemption ? "Claim counter" : "My tickets");
+        RegisterLesson(p, redemption ? "lottery_claim" : "lottery_binder", "money.lottery");
         bool winners = redemption || onlyWins;
         Action refresh = null;
         var totals = BusinessLabel(p, "", "");
@@ -124,7 +125,8 @@ public partial class GameManager
     }
     private void LotteryOrder(long id, Action back, bool winners = false, bool sorted = false, int initial = 0)
     {
-        var p = LotteryPage($"批次 #{id}",$"Order #{id}"); BusinessButton(p,"返回","Back",back);
+        var p = LotteryPage($"批次 #{id}",$"Order #{id}");
+        RegisterLesson(p, "lottery_order", "money.lottery"); BusinessButton(p,"返回","Back",back);
         var summary = BusinessLabel(p,"", ""); var note = BusinessLabel(p,"", ""); note.Visible = false;
         Action refresh = null;
         void Act(LotteryStation.Result r) { note.Text = LotteryFeedback(r); note.Visible = true; refresh(); }
@@ -155,7 +157,8 @@ public partial class GameManager
     private void LotteryTicket(long id, Action back)
     {
         var ticket = Lottery.GetTicket(id); if (ticket == null) { back(); return; }
-        var p = LotteryPage($"票券 #{id}",$"Ticket #{id}"); BusinessButton(p,"返回","Back",back);
+        var p = LotteryPage($"票券 #{id}",$"Ticket #{id}");
+        RegisterLesson(p, "lottery_ticket", "money.lottery"); BusinessButton(p,"返回","Back",back);
         bool sports = ticket.kind == Kind.LOTTO;
         if (sports) {
             var paper = new PanelContainer(); var style = new StyleBoxFlat { BgColor = new Color("fff6e4"), BorderColor = new Color("aa8e62"),

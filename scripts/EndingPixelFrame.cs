@@ -22,6 +22,9 @@ internal partial class PixelFrame : Control
         DrawSetTransform(((Size - new Vector2(Width, Height) * scale) / 2).Round(), 0, Vector2.One * scale);
         switch (EndingId)
         {
+            case VictoryManager.FranchiseIndependent: FranchiseWall(); break;
+            case VictoryManager.FranchiseMedia: FranchisePremiere(); break;
+            case VictoryManager.FranchiseReturn: FranchiseHomecoming(); break;
             case VictoryManager.Comeback: LastLight(); break;
             case VictoryManager.Bankruptcy: ClosedStudio(); break;
             case VictoryManager.EmptyOffice: EmptyOffice(); break;

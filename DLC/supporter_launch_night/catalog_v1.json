@@ -1,0 +1,554 @@
+[
+  {
+    "id": "P01",
+    "zh": "旧校服外套",
+    "en": "School Track Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P02",
+    "zh": "格纹法兰绒",
+    "en": "Plaid Flannel",
+    "category": "outfit"
+  },
+  {
+    "id": "P03",
+    "zh": "洗旧牛仔背心",
+    "en": "Denim Vest",
+    "category": "outfit"
+  },
+  {
+    "id": "P04",
+    "zh": "凌晨两点",
+    "en": "Two AM Hoodie",
+    "category": "outfit"
+  },
+  {
+    "id": "P05",
+    "zh": "数位绘师",
+    "en": "Digital Illustrator",
+    "category": "outfit"
+  },
+  {
+    "id": "P06",
+    "zh": "动捕演员",
+    "en": "Mocap Performer",
+    "category": "outfit"
+  },
+  {
+    "id": "P07",
+    "zh": "声音采集员",
+    "en": "Field Recordist",
+    "category": "outfit"
+  },
+  {
+    "id": "P08",
+    "zh": "硬件维修师",
+    "en": "Hardware Technician",
+    "category": "outfit"
+  },
+  {
+    "id": "P09",
+    "zh": "复古运动套装",
+    "en": "Retro Tracksuit",
+    "category": "outfit"
+  },
+  {
+    "id": "P10",
+    "zh": "宽肩牛仔夹克",
+    "en": "Boxy Denim Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P11",
+    "zh": "滑板店叠穿",
+    "en": "Skate Shop Layers",
+    "category": "outfit"
+  },
+  {
+    "id": "P12",
+    "zh": "透明遮阳帽风衣",
+    "en": "Visor & Windbreaker",
+    "category": "outfit"
+  },
+  {
+    "id": "P13",
+    "zh": "首发日棒球夹克",
+    "en": "Launch Varsity Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P14",
+    "zh": "展会志愿者",
+    "en": "Expo Volunteer",
+    "category": "outfit"
+  },
+  {
+    "id": "P15",
+    "zh": "媒体采访西装",
+    "en": "Press Interview Suit",
+    "category": "outfit"
+  },
+  {
+    "id": "P16",
+    "zh": "签售会插画师",
+    "en": "Signing Session Artist",
+    "category": "outfit"
+  },
+  {
+    "id": "P17",
+    "zh": "软盘吉祥物",
+    "en": "Floppy Disk Mascot",
+    "category": "outfit"
+  },
+  {
+    "id": "P18",
+    "zh": "像素鸽布偶",
+    "en": "Pixel Pigeon",
+    "category": "outfit"
+  },
+  {
+    "id": "P19",
+    "zh": "纸箱机器人",
+    "en": "Cardboard Robot",
+    "category": "outfit"
+  },
+  {
+    "id": "P20",
+    "zh": "像素骑士",
+    "en": "Pixel Knight",
+    "category": "outfit"
+  },
+  {
+    "id": "P21",
+    "zh": "星港领航员",
+    "en": "Starport Pilot",
+    "category": "outfit"
+  },
+  {
+    "id": "P22",
+    "zh": "街机格斗裁判",
+    "en": "Arcade Referee",
+    "category": "outfit"
+  },
+  {
+    "id": "P23",
+    "zh": "磁带程序员",
+    "en": "Cassette Coder",
+    "category": "outfit"
+  },
+  {
+    "id": "P24",
+    "zh": "显像管工程师",
+    "en": "CRT Engineer",
+    "category": "outfit"
+  },
+  {
+    "id": "P25",
+    "zh": "掌机改装师",
+    "en": "Handheld Modder",
+    "category": "outfit"
+  },
+  {
+    "id": "P26",
+    "zh": "金色亮片主持人",
+    "en": "Gold Sequin Host",
+    "category": "outfit"
+  },
+  {
+    "id": "P27",
+    "zh": "巡演键盘手",
+    "en": "Touring Keyboardist",
+    "category": "outfit"
+  },
+  {
+    "id": "P28",
+    "zh": "庆功宴制作人",
+    "en": "Wrap Party Producer",
+    "category": "outfit"
+  },
+  {
+    "id": "B01",
+    "zh": "卷帘门车库布景",
+    "en": "Roller Shutter Garage",
+    "category": "exhibit"
+  },
+  {
+    "id": "B02",
+    "zh": "旧电脑拼装长桌",
+    "en": "Garage Assembly Bench",
+    "category": "exhibit"
+  },
+  {
+    "id": "B03",
+    "zh": "电脑城装机柜台",
+    "en": "PC Parts Counter",
+    "category": "exhibit"
+  },
+  {
+    "id": "B04",
+    "zh": "局域网对战长桌",
+    "en": "LAN Party Table",
+    "category": "exhibit"
+  },
+  {
+    "id": "B05",
+    "zh": "玻璃录音间",
+    "en": "Recording Booth",
+    "category": "exhibit"
+  },
+  {
+    "id": "B06",
+    "zh": "黑胶试听台",
+    "en": "Vinyl Listening Bar",
+    "category": "exhibit"
+  },
+  {
+    "id": "B07",
+    "zh": "原画走廊展墙",
+    "en": "Concept Art Wall",
+    "category": "exhibit"
+  },
+  {
+    "id": "B08",
+    "zh": "定格动画摄影台",
+    "en": "Stop Motion Set",
+    "category": "exhibit"
+  },
+  {
+    "id": "B09",
+    "zh": "双人试玩亭",
+    "en": "Twin Demo Kiosks",
+    "category": "exhibit"
+  },
+  {
+    "id": "B10",
+    "zh": "展位门楼",
+    "en": "Expo Entrance",
+    "category": "exhibit"
+  },
+  {
+    "id": "B11",
+    "zh": "首发合影台",
+    "en": "Launch Photo Stage",
+    "category": "exhibit"
+  },
+  {
+    "id": "B12",
+    "zh": "发售倒计时大屏",
+    "en": "Launch Countdown",
+    "category": "exhibit"
+  },
+  {
+    "id": "B13",
+    "zh": "历代作品墙",
+    "en": "Studio Retrospective",
+    "category": "exhibit"
+  },
+  {
+    "id": "B14",
+    "zh": "开发手稿展柜",
+    "en": "Design Archive Cases",
+    "category": "exhibit"
+  },
+  {
+    "id": "B15",
+    "zh": "屋顶放映幕",
+    "en": "Rooftop Cinema",
+    "category": "exhibit"
+  },
+  {
+    "id": "B16",
+    "zh": "露天小舞台",
+    "en": "Rooftop Bandstand",
+    "category": "exhibit"
+  },
+  {
+    "id": "D01",
+    "zh": "首版游戏盒",
+    "en": "First Edition Box",
+    "category": "archive"
+  },
+  {
+    "id": "D02",
+    "zh": "软盘收纳架",
+    "en": "Floppy Disk Rack",
+    "category": "archive"
+  },
+  {
+    "id": "D03",
+    "zh": "卡带陈列槽",
+    "en": "Cartridge Tray",
+    "category": "archive"
+  },
+  {
+    "id": "D04",
+    "zh": "典藏铁盒",
+    "en": "Steelbook Stand",
+    "category": "archive"
+  },
+  {
+    "id": "D05",
+    "zh": "开发者手册",
+    "en": "Developer Manual",
+    "category": "archive"
+  },
+  {
+    "id": "D06",
+    "zh": "像素海报",
+    "en": "Pixel Art Poster",
+    "category": "archive"
+  },
+  {
+    "id": "D07",
+    "zh": "金唱片",
+    "en": "Gold Record",
+    "category": "archive"
+  },
+  {
+    "id": "D08",
+    "zh": "原声磁带",
+    "en": "Soundtrack Cassette",
+    "category": "archive"
+  },
+  {
+    "id": "D09",
+    "zh": "分镜画板",
+    "en": "Storyboard Easel",
+    "category": "archive"
+  },
+  {
+    "id": "D10",
+    "zh": "手稿夹",
+    "en": "Sketch Clipboard",
+    "category": "archive"
+  },
+  {
+    "id": "D11",
+    "zh": "奖杯",
+    "en": "Launch Trophy",
+    "category": "archive"
+  },
+  {
+    "id": "D12",
+    "zh": "纪念徽章框",
+    "en": "Enamel Pin Frame",
+    "category": "archive"
+  },
+  {
+    "id": "D13",
+    "zh": "袖珍显像管",
+    "en": "Mini CRT",
+    "category": "workbench"
+  },
+  {
+    "id": "D14",
+    "zh": "掌机底座",
+    "en": "Handheld Dock",
+    "category": "workbench"
+  },
+  {
+    "id": "D15",
+    "zh": "透明机箱",
+    "en": "Windowed PC",
+    "category": "workbench"
+  },
+  {
+    "id": "D16",
+    "zh": "示波器",
+    "en": "Oscilloscope",
+    "category": "workbench"
+  },
+  {
+    "id": "D17",
+    "zh": "摇杆控制台",
+    "en": "Arcade Stick",
+    "category": "workbench"
+  },
+  {
+    "id": "D18",
+    "zh": "工程键盘",
+    "en": "Workshop Keyboard",
+    "category": "workbench"
+  },
+  {
+    "id": "D19",
+    "zh": "立体声耳机",
+    "en": "Studio Headphones",
+    "category": "workbench"
+  },
+  {
+    "id": "D20",
+    "zh": "场记板",
+    "en": "Clapperboard",
+    "category": "workbench"
+  },
+  {
+    "id": "D21",
+    "zh": "盒式摄影机",
+    "en": "Box Camera",
+    "category": "workbench"
+  },
+  {
+    "id": "D22",
+    "zh": "焊台",
+    "en": "Soldering Station",
+    "category": "workbench"
+  },
+  {
+    "id": "D23",
+    "zh": "机架音箱",
+    "en": "Monitor Cabinet",
+    "category": "workbench"
+  },
+  {
+    "id": "D24",
+    "zh": "台式麦克风",
+    "en": "Desk Microphone",
+    "category": "workbench"
+  },
+  {
+    "id": "D25",
+    "zh": "检票台",
+    "en": "Ticket Desk",
+    "category": "premiere"
+  },
+  {
+    "id": "D26",
+    "zh": "片场聚光灯",
+    "en": "Studio Spotlight",
+    "category": "premiere"
+  },
+  {
+    "id": "D27",
+    "zh": "天鹅绒围栏",
+    "en": "Velvet Rope",
+    "category": "premiere"
+  },
+  {
+    "id": "D28",
+    "zh": "首映立牌",
+    "en": "Premiere Marquee",
+    "category": "premiere"
+  },
+  {
+    "id": "D29",
+    "zh": "爆米花车",
+    "en": "Popcorn Cart",
+    "category": "premiere"
+  },
+  {
+    "id": "D30",
+    "zh": "彩旗门架",
+    "en": "Pennant Arch",
+    "category": "premiere"
+  },
+  {
+    "id": "D31",
+    "zh": "纪念票卷",
+    "en": "Ticket Rolls",
+    "category": "premiere"
+  },
+  {
+    "id": "D32",
+    "zh": "三色信号灯",
+    "en": "Cue Lights",
+    "category": "premiere"
+  },
+  {
+    "id": "D33",
+    "zh": "纸花礼炮",
+    "en": "Confetti Cannon",
+    "category": "premiere"
+  },
+  {
+    "id": "D34",
+    "zh": "签名留言板",
+    "en": "Autograph Board",
+    "category": "premiere"
+  },
+  {
+    "id": "D35",
+    "zh": "摄影反光板",
+    "en": "Photo Reflector",
+    "category": "premiere"
+  },
+  {
+    "id": "D36",
+    "zh": "庆功蛋糕",
+    "en": "Wrap Party Cake",
+    "category": "premiere"
+  },
+  {
+    "id": "D37",
+    "zh": "多肉花盆",
+    "en": "Succulent Pot",
+    "category": "lounge"
+  },
+  {
+    "id": "D38",
+    "zh": "蕨类花架",
+    "en": "Fern Stand",
+    "category": "lounge"
+  },
+  {
+    "id": "D39",
+    "zh": "圆球阅读灯",
+    "en": "Globe Lamp",
+    "category": "lounge"
+  },
+  {
+    "id": "D40",
+    "zh": "折叠露营椅",
+    "en": "Camping Chair",
+    "category": "lounge"
+  },
+  {
+    "id": "D41",
+    "zh": "唱片手提箱",
+    "en": "Record Suitcase",
+    "category": "lounge"
+  },
+  {
+    "id": "D42",
+    "zh": "小咖啡磨",
+    "en": "Coffee Grinder",
+    "category": "lounge"
+  },
+  {
+    "id": "D43",
+    "zh": "手冲咖啡架",
+    "en": "Pour-over Stand",
+    "category": "lounge"
+  },
+  {
+    "id": "D44",
+    "zh": "保温杯架",
+    "en": "Flask Rack",
+    "category": "lounge"
+  },
+  {
+    "id": "D45",
+    "zh": "棋盘桌",
+    "en": "Chess Table",
+    "category": "lounge"
+  },
+  {
+    "id": "D46",
+    "zh": "乐谱架",
+    "en": "Music Stand",
+    "category": "lounge"
+  },
+  {
+    "id": "D47",
+    "zh": "鼓槌与小鼓",
+    "en": "Snare and Sticks",
+    "category": "lounge"
+  },
+  {
+    "id": "D48",
+    "zh": "屋顶风向标",
+    "en": "Rooftop Weather Vane",
+    "category": "lounge"
+  }
+]

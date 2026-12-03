@@ -1,0 +1,23 @@
+{
+  "limits": {"studios": 8, "divisions": 6, "subsidiary_staff": 25, "resolutions": 24},
+  "incorporation_fee": 45000,
+  "monthly_cost_per_employee": 6500,
+  "payout_percent": 30,
+  "board_threshold": 250000,
+  "department_budgets": {"technical": 120000, "quality": 0, "personnel": 30000, "publishing": 0},
+  "structures": {
+    "studio":     {"authority": 0,      "reserve": 3},
+    "functional": {"authority": 60000,  "reserve": 3},
+    "divisional": {"authority": 180000, "reserve": 3},
+    "group":      {"authority": 300000, "reserve": 4}
+  },
+  "release": {
+    "base_score": 50, "quality_points": 16, "base_demand": 5500,
+    "fans_weight": 0.3, "cost_divisor": 12, "reference_score": 72, "score_exponent": 2.6
+  },
+  "projects": {
+    "indie":    {"months": 3, "cost": 90000,  "staff": 3,  "price": 38,  "scale": 0.35},
+    "premium":  {"months": 5, "cost": 220000, "staff": 6,  "price": 70,  "scale": 0.65},
+    "flagship": {"months": 7, "cost": 480000, "staff": 10, "price": 128, "scale": 1.0}
+  }
+}

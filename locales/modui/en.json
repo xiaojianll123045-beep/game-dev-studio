@@ -1,4 +1,12 @@
 {
+  "modui.dlc.load_failed": "The DLC was found, but its entry script could not be loaded. Check the DLC files, or verify game files in Steam and restart.",
+  "modui.foundry.enabled": "Enabled in settings. In your studio, open More → Console Foundry.",
+  "modui.foundry.disabled": "Disabled. Enable the DLC and enter your studio to find the workbench under More.",
+  "modui.foundry.missing": "Console Foundry is enabled in settings, but this installation is missing the DLC files. Install the DLC and restart.",
+  "modui.foundry.mount_failed": "Console Foundry is enabled, but the workbench could not start for this session. Press F9 for the DLC loading log.",
+  "modui.activation.mod": "Saved immediately. Mod changes apply when you choose Continue, Load Game, or New Game. Some Mods may require a restart.",
+  "modui.activation.dlc": "Saved immediately. DLC changes apply when you choose Continue, Load Game, or New Game.",
+  "modui.activation.serene_disable": "If the music pack has already loaded, restart the game after disabling it.",
   "upload.title": "Upload to Workshop",
   "upload.folder": "Choose the local Mod folder containing mod.json",
   "upload.browse": "Browse…",
@@ -198,5 +206,9 @@
   "modui.command.where": "Show the active scene.",
   "modui.command.find": "Search command names and descriptions.",
   "modui.args.find": "<keyword>",
-  "modui.console.quote": "Close the quoted argument and try again."
+  "modui.console.quote": "Close the quoted argument and try again.",
+  "dlc.version_required": "Requires base game {0} or later.",
+  "dlc.api_unsupported": "This DLC uses an unsupported interface version.",
+  "dlc.requirements_invalid": "The DLC manifest is missing valid compatibility information.",
+  "dlc.api_missing_interfaces": "The base game is missing an interface required by this DLC."
 }

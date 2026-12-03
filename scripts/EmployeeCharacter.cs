@@ -15,14 +15,56 @@ public partial class EmployeeCharacter : Node3D
     private int? _mouthCurve;
     private float _eyeHeight;
     private float _blinkPeriod;
-    private MeshInstance3D _handL;
-    private MeshInstance3D _handR;
-    private Vector3 _handBaseL, _handBaseR;
+    internal const float OfficeScale = 1.3f;
     private float _animPhase;
+    private TypingArm _leftArm, _rightArm;
+    private static StandardMaterial3D _hiddenMouth;
 
-    public void Build(Employee emp)
+    public void Build(Employee emp) => Build(emp, -1);
+
+    internal void Build(Employee emp, int rosterIndex, float keyboardWidth = .588f)
     {
         Employee = emp;
+        var keyboard = StudioRoom.KeyboardTopFromSeat / OfficeScale;
+        float spacing = Mathf.Min(.16f, keyboardWidth * .27f / OfficeScale);
+        if (!BuildOutfit(SupporterCosmetics.OutfitAt(rosterIndex), keyboard, spacing)) BuildOriginalBody(keyboard, spacing);
+        int employeeId = emp?.Id ?? 0;
+        _animPhase = employeeId * 1.7f;
+        _blinkPeriod = 3.7f + (uint)employeeId % 7 * .31f;
+        UpdateFace(_animPhase);
+        AddClickArea();
+    }
+
+    private bool BuildOutfit(SupporterCosmetics.Asset outfit, Vector3 keyboard, float spacing)
+    {
+        if (outfit == null) return false;
+        var model = SupporterCosmetics.SeatedOutfit(outfit.Id);
+        if (model == null) return false;
+        var head = model.FindChild("Head", true, false) as MeshInstance3D;
+        var leftEye = model.FindChild("LeftEye", true, false) as Node3D;
+        var rightEye = model.FindChild("RightEye", true, false) as Node3D;
+        var leftHand = model.FindChild("HandL", true, false) as Node3D;
+        var rightHand = model.FindChild("HandR", true, false) as Node3D;
+        if (head == null || leftEye == null || rightEye == null || leftHand == null || rightHand == null) { model.Free(); return false; }
+        model.Name = outfit.Id;
+        AddChild(model);
+        // The reviewed skins have a baked neutral face. Reuse the office expression at its anchor.
+        leftEye.Hide(); rightEye.Hide();
+        _hiddenMouth ??= new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = Colors.Transparent };
+        for (int i = 0; i < head.Mesh.GetSurfaceCount(); i++)
+            if (head.Mesh.SurfaceGetMaterial(i)?.ResourceName == "703b40") head.SetSurfaceOverrideMaterial(i, _hiddenMouth);
+        var center = head.Transform;
+        for (var parent = head.GetParent<Node3D>(); parent != this; parent = parent.GetParent<Node3D>()) center = parent.Transform * center;
+        BuildFace(center.Origin);
+        // With the palms facing down, their centres sit slightly ahead of the wrists.
+        var wrist = keyboard + new Vector3(0, .029f, -.022f);
+        _leftArm = FitArm(leftHand, wrist + Vector3.Left * spacing);
+        _rightArm = FitArm(rightHand, wrist + Vector3.Right * spacing);
+        return true;
+    }
+
+    private void BuildOriginalBody(Vector3 keyboard, float spacing)
+    {
         var shirt = new Color("17191f");
         var suspenders = new Color("f1ece2");
         var skin = new Color(1f, 0.85f, 0.7f);
@@ -32,7 +74,7 @@ public partial class EmployeeCharacter : Node3D
         var fringe = new Color("3d353a");
 
         // 坐姿坐标约定：
-        // Y=0 = 椅面（世界 Y=0.38）
+        // Y=0 = 椅面顶部
         // +Z = 正面，朝桌子（角色最终会旋转 180° 使 +Z → 世界 -Z）
         // 骨骼从下往上搭，prevent clipping
         //   骨盆 → 躯干 → 肩 → 头
@@ -93,44 +135,55 @@ public partial class EmployeeCharacter : Node3D
             AddBox(V3(side * .090f, headCY + .026f, .047f), V3(.031f, .072f, .078f), hair, -side * .10f);
         }
 
-        // ═══════════ 上臂 — 肩→肘，紧贴躯干侧面 ═══════════
-        // 肩: (±0.17, 0.35, 0.05)  肘: (±0.17, 0.22, 0.05)
-        float uaCX = 0.17f;
-        float uaLen = 0.14f;          // Y方向长
-        float uaCY = 0.35f - uaLen / 2; // 上臂中心 = 0.28
-        float uaCZ = 0.05f;
-        // Y范围: 0.21~0.35   Z范围: 0.015~0.085
-        AddBox(V3(-uaCX, uaCY, uaCZ), V3(0.07f, uaLen, 0.07f), shirt);
-        AddBox(V3(uaCX, uaCY, uaCZ), V3(0.07f, uaLen, 0.07f), shirt);
+        var wrist = keyboard + Vector3.Up * .035f;
+        _leftArm = FitArm(BuildArm("L", -.16f, shirt, skin), wrist + Vector3.Left * spacing);
+        _rightArm = FitArm(BuildArm("R", .16f, shirt, skin), wrist + Vector3.Right * spacing);
+    }
 
-        // ═══════════ 肘关节小球 ═══════════
-        AddSphere(V3(-uaCX, 0.22f, 0.05f), 0.035f, shirt);
-        AddSphere(V3(uaCX, 0.22f, 0.05f), 0.035f, shirt);
+    private Node3D BuildArm(string side, float shoulderX, Color shirt, Color skin)
+    {
+        var shoulder = new Node3D { Name = "UpperArm" + side, Position = new(shoulderX, .35f, .035f) };
+        AddChild(shoulder);
+        AddBox(new(0, -.07f, 0), new(.07f, .15f, .07f), shirt, parent: shoulder);
+        var elbow = new Node3D { Name = "Forearm" + side, Position = new(0, -.14f, 0) };
+        shoulder.AddChild(elbow);
+        AddSphereRet(Vector3.Zero, .035f, shirt, elbow);
+        AddBox(new(0, -.0775f, 0), new(.064f, .165f, .066f), shirt, parent: elbow);
+        var hand = AddSphereRet(new(0, -.155f, 0), .035f, skin, elbow);
+        hand.Name = "Hand" + side;
+        return hand;
+    }
 
-        // ═══════════ 前臂 — 肘→手，斜前伸搭键盘 ═══════════
-        // 肘: (±0.17, 0.22, 0.05)  手: (±0.17, 0.35, 0.30)
-        // 前臂中心 Y=(0.22+0.35)/2=0.285  Z=(0.05+0.30)/2=0.175
-        float faCY = 0.28f;
-        float faCZ = 0.16f;
-        float faLen = 0.26f;          // Z方向长
-        // Y范围: 0.22~0.34   Z范围: 0.03~0.29
-        // 与上臂重叠: Y 0.22~0.35 ∩ 0.22~0.34 = 0.22~0.34 ✓
-        //              Z 0.015~0.085 ∩ 0.03~0.29 = 0.03~0.085 ✓
-        AddBox(V3(-uaCX, faCY, faCZ), V3(0.06f, 0.12f, faLen), shirt);
-        AddBox(V3(uaCX, faCY, faCZ), V3(0.06f, 0.12f, faLen), shirt);
+    private sealed record TypingArm(Node3D Shoulder, Quaternion Rest)
+    {
+        public void Tap(float lift) => Shoulder.Quaternion = new Quaternion(Vector3.Right, -.045f * lift) * Rest;
+    }
 
-        // ═══════════ 手 — 搭键盘 ═══════════
-        float handY = 0.35f;          // 键盘面 Y≈0.37
-        float handZ = 0.32f;          // 键盘 Z≈0.40, 手球在前缘略后
-        _handL = AddSphereRet(V3(-uaCX + 0.01f, handY, handZ), 0.035f, skin);
-        _handR = AddSphereRet(V3(uaCX - 0.01f, handY, handZ), 0.035f, skin);
-        _handBaseL = _handL.Position;
-        _handBaseR = _handR.Position;
-        int employeeId = Employee?.Id ?? 0;
-        _animPhase = employeeId * 1.7f;
-        _blinkPeriod = 3.7f + (uint)employeeId % 7 * .31f;
-        UpdateFace(_animPhase);
+    private TypingArm FitArm(Node3D hand, Vector3 wristInSeat)
+    {
+        var elbow = hand.GetParent<Node3D>();
+        var shoulder = elbow.GetParent<Node3D>();
+        // Work in the shoulder parent's frame, including the outfit's authored scale.
+        var frame = Transform3D.Identity;
+        for (var parent = shoulder.GetParent<Node3D>(); parent != this; parent = parent.GetParent<Node3D>())
+            frame = parent.Transform * frame;
+        var target = frame.AffineInverse() * wristInSeat - shoulder.Position;
+        float upper = elbow.Position.Length(), lower = hand.Position.Length();
+        float distance = Mathf.Clamp(target.Length(), Mathf.Abs(upper - lower) + .0001f, upper + lower - .0001f);
+        var direction = target.Normalized();
+        float along = (upper * upper - lower * lower + distance * distance) / (2 * distance);
+        var bend = Vector3.Down.Slide(direction).Normalized();
+        var elbowOffset = along * direction + Mathf.Sqrt(Mathf.Max(0, upper * upper - along * along)) * bend;
+        var upperRotation = new Quaternion(elbow.Position.Normalized(), elbowOffset.Normalized());
+        var lowerRotation = new Quaternion(hand.Position.Normalized(), (direction * distance - elbowOffset).Normalized());
+        shoulder.Quaternion = upperRotation;
+        elbow.Quaternion = upperRotation.Inverse() * lowerRotation;
+        hand.Quaternion = lowerRotation.Inverse() * new Quaternion(Vector3.Right, -Mathf.Pi / 2);
+        return new TypingArm(shoulder, upperRotation);
+    }
 
+    private void AddClickArea()
+    {
         // ── 可点击区域：包围盒覆盖整个小人 ──
         var area = new Area3D();
         area.Name = "_clickArea";
@@ -176,13 +229,11 @@ public partial class EmployeeCharacter : Node3D
         var args = ModMethodOverride.Args(("delta", delta));
         ModMethodOverride.CallVoid("employeechar_process", args, () =>
         {
-            if (_handL == null || _handR == null) return;
+            if (_leftArm == null) return;
             float t = (float)Time.GetTicksMsec() / 1000f + _animPhase;
-
-            float dl = Mathf.Sin(t * 6.0f) * 0.012f;
-            float dr = Mathf.Sin(t * 6.0f + Mathf.Pi) * 0.012f;
-            _handL.Position = _handBaseL + new Vector3(0, dl, 0);
-            _handR.Position = _handBaseR + new Vector3(0, dr, 0);
+            float lift = .5f + .5f * Mathf.Sin(t * 6f);
+            _leftArm.Tap(lift);
+            _rightArm.Tap(1f - lift);
             UpdateFace(t);
         });
     }
@@ -259,7 +310,7 @@ public partial class EmployeeCharacter : Node3D
         _ = AddSphereRet(pos, radius, color);
     }
 
-    private MeshInstance3D AddSphereRet(Vector3 pos, float radius, Color color)
+    private MeshInstance3D AddSphereRet(Vector3 pos, float radius, Color color, Node3D parent = null)
     {
         var mi = new MeshInstance3D();
         mi.Mesh = new SphereMesh();
@@ -269,7 +320,7 @@ public partial class EmployeeCharacter : Node3D
         ((SphereMesh)mi.Mesh).Rings = 8;
         mi.Position = pos;
         mi.MaterialOverride = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.4f };
-        AddChild(mi);
+        (parent ?? this).AddChild(mi);
         return mi;
     }
 }

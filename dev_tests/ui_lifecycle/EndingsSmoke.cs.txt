@@ -55,22 +55,24 @@ public partial class UiLifecycleSmoke : Node
             Press(ButtonWith(game, "▶ " + Loc.Tr("founder.start")));
             game.Paused = true;
             await Frames(4);
+            Press(ButtonWith(game, Loc.Tr("tut.skip")));
+            game.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled = false;
             var dev = Services.GameDevManager;
             var res = Services.ResourceManager;
             var tech = Services.TechManager;
             var server = Services.ServerManager;
             var endings = game.Endings;
             var achievements = Services.AchievementManager;
-            achievements.Unlocked.UnionWith(achievements.AllAchievements.Where(a => !VictoryManager.IsKnown(a.Id)).Select(a => a.Id));
-            EndingDefinition Definition(string id) => VictoryManager.Endings.Single(ending => ending.Id == id);
+            var baseEndings = VictoryManager.DisplayedEndings.ToArray(); // This fixture has no DLC installed.
+            EndingDefinition Definition(string id) => baseEndings.Single(ending => ending.Id == id);
             bool Ready(string id) => endings.Ready(Definition(id));
             bool Seen(string id) => achievements.Unlocked.Contains(id);
-            Check(VictoryManager.Endings.Length == 14 && VictoryManager.Endings.All(e => achievements.AllAchievements.Count(a => a.Id == e.Id) == 1),
+            Check(baseEndings.Length == 14 && baseEndings.All(e => achievements.AllAchievements.Count(a => a.Id == e.Id) == 1),
                 "Unmapped or duplicate achievement IDs");
             for (int language = 0; language <= 1; language++)
             {
                 Loc.SetLang(language);
-                Check(VictoryManager.Endings.All(e => !e.Title.StartsWith("ending.") && !e.Description.StartsWith("ending.") && !e.Scene.StartsWith("ending.")),
+                Check(baseEndings.All(e => !e.Title.StartsWith("ending.") && !e.Description.StartsWith("ending.") && !e.Scene.StartsWith("ending.")),
                     "Untranslated ending");
             }
             Check(!endings.View(Definition(VictoryManager.Comeback)) && !Seen(VictoryManager.Comeback), "Locked ending was playable");
@@ -110,8 +112,10 @@ public partial class UiLifecycleSmoke : Node
             Press(ButtonWith(game, Loc.Tr("ending.keep_brand")));
             Check(rival.Shareholders.GetValueOrDefault(StudioShares.Player) == 51 && rival.Shareholders.Values.Sum() == 100 && !Ready(VictoryManager.Takeover),
                 "Retaining a brand did not transfer control or prematurely unlocked");
-            endings.NoteSubsidiaryLaunch(rival.Name, "The Old Brand");
-            Check(Ready(VictoryManager.Takeover), "Subsidiary launch did not offer the ending");
+            Services.CompetitorAI.UpcomingReleases.Add((rival, new AIStudio.AIGameRelease { Name = "The Old Brand", Score = 85, Sales = 5000 }, 1));
+            Services.CompetitorAI.MonthlyUpdate();
+            Check(rival.Releases.Any(title => title.Name == "The Old Brand") && Ready(VictoryManager.Takeover),
+                "Subsidiary market launch did not offer the ending");
 
             Check(server.UpgradeServer(), "Could not open the optional server");
             // Enable rental through its normal settings entry point.
@@ -137,10 +141,11 @@ public partial class UiLifecycleSmoke : Node
             for (int i = 0; i < 3; i++)
             {
                 var partner = new GameDevManager.PublishedProject { StudioName = $"Indie {i}", GameName = $"Published {i}",
-                    IsReleased = true, IsPublished = true, ActualScore = 86 + i, ReleaseMonth = 9 + i };
+                    IsPublished = true, ExpectedScore = 97, ReleaseMonth = 12, RoyaltyRate = .2f };
                 dev.PublishedProjects.Add(partner);
-                endings.NotePartnerLaunch(partner);
             }
+            dev.ProcessPublishingMonthly();
+            Check(dev.PublishedProjects.All(project => project.IsReleased && project.TotalRoyaltyEarned > 0), "Publishing deals did not reach market");
             endings.MonthlyCheck();
             Check(endings.CanYieldSpeech && !Ready(VictoryManager.Publisher), "Publishing award did not offer a speech choice");
             const BindingFlags methods = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -155,8 +160,14 @@ public partial class UiLifecycleSmoke : Node
             Check(Ready(VictoryManager.Publisher), "Handing the mic over in the album did not unlock the viewing option");
             game.CloseAll();
             await Frames(3);
-            RecordCollection.Merge(RecordCollection.TrackIds, RecordCollection.TrackIds.Last());
-            Check(RecordCollection.LastCollected == RecordCollection.TrackIds.Last() && Ready(VictoryManager.Travel) && !Seen(VictoryManager.Travel), "Travel achievement unlocked before screening");
+            Check(!Ready(VictoryManager.Travel), "Empty record collection offered the travel ending");
+            typeof(GameManager).GetField("_recordSeed", methods)!.SetValue(game, Guid.Empty);
+            res.Money = 400_000_000;
+            GameManager.RecordRound round = default;
+            for (int draw = 0; draw < 32 && !RecordCollection.Complete; draw++)
+                Check(game.TryDrawRecords(out round), "The record shop refused a funded draw");
+            Check(round.EndingUnlocked && RecordCollection.LastCollected == round.Player && Ready(VictoryManager.Travel) && !Seen(VictoryManager.Travel),
+                "Record draws did not offer the trip or awarded its achievement before screening");
 
             var paid = dev.CompletedProjects[0];
             paid.SetBookedUnits(100_000_000);
@@ -169,7 +180,7 @@ public partial class UiLifecycleSmoke : Node
             if (!Services.CompetitorAI.Studios.Any(s => s.IsListed)) Services.CompetitorAI.Studios.Add(rival);
             game.GameMonth = 29 * 12;
             endings.CheckMilestones();
-            Check(VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(endings.Ready) && VictoryManager.Endings.All(e => !Seen(e.Id)), "All routes should be ready with no achievements until viewing");
+            Check(baseEndings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(endings.Ready) && baseEndings.All(e => !Seen(e.Id)), "All routes should be ready with no achievements until viewing");
 
             // Simulate an older save with a ready ending not yet present in the profile.
             string slot = GlobalSettings.GetSlotPath(1);
@@ -186,7 +197,7 @@ public partial class UiLifecycleSmoke : Node
             await Frames(4);
             var panel = menu.FindChild("EndingGallery", true, false) as Panel;
             Check(IsInstanceValid(panel), "Main menu did not open a gallery");
-            foreach (var ending in VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)))
+            foreach (var ending in baseEndings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)))
             {
                 var button = panel.FindChild(ending.Id, true, false) as Button;
                 Check(button is { Disabled: false } && button.Text == Loc.Tr("ending.watch"), $"Missing unlocked entry for {ending.Id}");
@@ -206,11 +217,19 @@ public partial class UiLifecycleSmoke : Node
             await Frames(10);
             game = (GameManager)GetTree().CurrentScene;
             var reloadedAchievements = game.GetNode<AchievementManager>("AchievementManager");
-            Check(VictoryManager.Endings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(ending => reloadedAchievements.Unlocked.Contains(ending.Id)), "Viewed endings did not restore achievements on load");
+            Check(baseEndings.Where(e => e.Id is not (VictoryManager.Bankruptcy or VictoryManager.EmptyOffice)).All(ending => reloadedAchievements.Unlocked.Contains(ending.Id)), "Viewed endings did not restore achievements on load");
             foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
             await Frames(2);
-            typeof(GameManager).GetMethod("ShowGameOver", methods)!.Invoke(game, null);
+            game.ResMgr.Money = 0;
+            for (int month = 1; month <= 3; month++)
+            {
+                game.GameMonth++;
+                typeof(GameManager).GetMethod("MonthEndPhase_PayRent", methods)!.Invoke(game, null);
+                typeof(GameManager).GetMethod("MonthEndPhase_GameOverCheck", methods)!.Invoke(game, null);
+                await Frames(1);
+                Check(game.HasNode("BankruptcyNotice") == (month == 3), $"Bankruptcy notice at default month {month}");
+            }
             await Frames(4);
             var notice = game.GetNode<CanvasLayer>("BankruptcyNotice");
             Check(GetTree().Paused && game.Paused && !EndingAlbum.Viewed(VictoryManager.Bankruptcy), "Bankruptcy did not block the studio immediately");
@@ -296,6 +315,12 @@ public partial class UiLifecycleSmoke : Node
                     colleague.OfferCountdown = 0;
                     colleague.TargetCompanyName = "Other Studio";
                     typeof(GameManager).GetMethod("MonthEndPhase_EmployeePoaching", methods)!.Invoke(game, null);
+                    await Frames(3);
+                    Check(staff.Employees.Contains(colleague) && game.Paused, "The last employee left before the salary decision");
+                    var detail = game.UiLayer.GetNode<Panel>("StudioEventDetail");
+                    var amount = (LineEdit)detail.FindChild("SalaryRaiseAmount", true, false);
+                    amount.Text = "0"; amount.EmitSignal(LineEdit.SignalName.TextChanged, "0"); await Frames(2);
+                    detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("pay_request.submit")).EmitSignal(BaseButton.SignalName.Pressed);
                 }
                 else
                 {
@@ -321,6 +346,15 @@ public partial class UiLifecycleSmoke : Node
             await CheckDepartures(1);
             await CheckDepartures(2);
             await CheckDepartures(3);
+            game = await ContinueStudio();
+            var verified = baseEndings.Where(ending => EndingAlbum.Viewed(ending.Id) &&
+                Services.AchievementManager.Unlocked.Contains(ending.Id)).Select(ending => ending.Id).ToArray();
+            Check(verified.Length == baseEndings.Length, "The full ending set did not survive a return to the studio");
+            string completedSlot = GlobalSettings.GetSlotPath(1);
+            Check((bool)typeof(GameManager).GetMethod("SaveGame", methods, null, new[] { typeof(string) }, null)!
+                .Invoke(game, new object[] { completedSlot }), "Could not save the completed ending test profile");
+            foreach (string id in verified) GD.Print($"ENDING VERIFIED {id}");
+            GD.Print($"ENDINGS PROFILE {OS.GetUserDataDir()}");
             foreach (var player in GetTree().CurrentScene.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
             OS.DelayMsec(200);
             await Frames(3);

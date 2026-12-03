@@ -16,23 +16,32 @@ namespace Godot {
     public static class Colors { public static Color SeaGreen, DarkOrange; }
     public static class GD { public static void Print(string s) { } }
     public static class Mathf {
+        public static float Abs(float value) => Math.Abs(value);
+        public static float Sin(float value) => MathF.Sin(value);
+        public static int Min(int a,int b) => Math.Min(a,b);
         public static int Max(int a,int b) => Math.Max(a,b);
         public static float Max(float a,float b) => Math.Max(a,b);
         public static float Min(float a,float b) => Math.Min(a,b);
         public static float Clamp(float n,float a,float b) => Math.Clamp(n,a,b);
     }
     public class RandomNumberGenerator {
-        public int RandiRange(int a,int b) => a == 0 && b == 100 ? 100 : Math.Clamp(700,a,b);
+        public int PercentRoll { get; set; } = 100;
+        public int RandiRange(int a,int b) => a == 0 && b == 100 ? PercentRoll : Math.Clamp(700,a,b);
     }
 }
 public static class ModAPI {
     public enum MonthlyPhase { /*PHASES*/ }
-    public enum GameHook { BeforeMonthEnd, AfterMonthEnd, BeforeServerUpgrade, AfterServerUpgrade, BeforeLoanTaken, AfterLoanRepaid }
-    public enum Features { EngineSystem, ServerSystem }
+    public enum GameHook { BeforeMonthEnd, AfterMonthEnd, BeforeServerUpgrade, AfterServerUpgrade, BeforeLoanTaken, AfterLoanRepaid, AfterCompetitorUpdate }
+    public enum Features { EngineSystem, ServerSystem, CompetitorSystem }
     public static bool EngineEnabled = true;
     public static bool IsFeatureEnabled(Features f) => f != Features.EngineSystem || EngineEnabled;
     public static bool IsCancelled(GameHook h) => false;
     public static void FireHooks(GameHook h,Dictionary<string,object> args=null) { }
+}
+// No mods are registered in the stand-alone economy audit.
+internal static class GameplayInterceptors {
+    internal static bool Listening(string point) => false;
+    internal static double Number(string point, Dictionary<string,object> args, Func<double> original, double low, double high) => original();
 }
 public static class Loc {
     public static int CurrentLang => 1;
@@ -40,7 +49,7 @@ public static class Loc {
     public static string TrF(string key,params object[] args) => key;
 }
 public static class GlobalSettings { public static bool NewGame; public static float StartingMoney, StartingInspiration, MaxInspiration; }
-public class AchievementManager { public void OnMoneyChanged(float n) { } public void TrackEngine(int gen) { } public void TrackLicense(GameEngine e) { } }
+public class AchievementManager { public void OnMoneyChanged(float n) { } public void TrackEngine(int gen) { } public void TrackLicense(GameEngine e, int granted) { } }
 public enum OfficeEffect { Inspiration }
 public class RoomManager { public int FurniturePoints(OfficeEffect _) => 0; }
 public static class Services { public static AchievementManager AchievementManager; public static RoomManager RoomManager = new(); }
@@ -48,6 +57,7 @@ public class FanManager { public int TotalFans; public void ChangeFans(int casua
 /*CATALOGUE_ENUMS*/
 public class GameProject {
     public string Name;
+    public DevPhase Phase;
     public GameGenre Genre;
     public GameTheme Theme;
     public Platform Platform;
@@ -60,14 +70,22 @@ public class GameProject {
 }
 public class LiveOpsSystem { public void RecheckHosting() {} }
 public class GameDevManager {
+    /*WORKING_THIS_MONTH*/
     public List<GameProject> Projects = new(), CompletedProjects = new();
     public List<(int month,string game,long revenue)> MonthlyRevenueLog = new();
     public List<(int month,long revenue,long expense)> MonthlyProfitLog = new();
 }
 public enum EngineBizModel { Closed, Buyout, Subscription, Royalty, OpenSource }
-public enum TeamTask { None, DevelopEngine }
-public class Team { public TeamTask Task; public object CurrentContract; }
-public class TeamManager { public List<Team> Teams = new(); }
+public class Employee { public bool OnVacation; public int TrainingLeaveMonths; }
+public class Team {
+    public void ResetVacationMonth() { }
+    public TeamTask Task; public object CurrentContract; public GameProject CurrentProject;
+    public List<Employee> Members = new();
+}
+public class TeamManager {
+    public List<Team> Teams = new();
+    public void ScheduleAutoVacations() { }
+}
 public class GameEngine {
     public List<string> AppliedTechs = new(); public float QualityScore, Reputation, SubscriptionPrice, RoyaltyRate, BuyoutPrice, MarketShare, MonthlyRevenue, TotalRevenue;
     public bool IsDeveloping; public Team DevTeam; public string Name; public int DevMonthsRemaining, Generation, LicenseCount; public EngineBizModel BizModel;
@@ -94,7 +112,14 @@ public partial class CompetitorAI {
     private GameManager _gm; private ResourceManager _res; private TechManager _techMgr;
     public CompetitorAI(GameManager gm, ResourceManager res, TechManager tech) => (_gm,_res,_techMgr) = (gm,res,tech);
     public void Sign(AIStudio studio) => CheckEnginePurchase(studio);
-    /*PURCHASE*/
+    /*AI_METHODS*/
+    /*AI_SENTIMENT*/
+    internal RandomNumberGenerator MarketRandom { get; } = new();
+    public void MonthlyUpdate(int month) {
+        _gameMonth = month;
+        var rng = MarketRandom;
+        /*AI_MARKET_CLOSE*/
+    }
     public static void PayMonthly(AIStudio studio) { /*AI_MONTH_COST*/ }
     public static void Release(AIStudio studio, AIStudio.AIGameRelease game) {
         studio.Releases.Add(game); var info = (studio,game); /*AI_RELEASE*/
@@ -102,17 +127,20 @@ public partial class CompetitorAI {
     public static void Report(AIStudio studio, int _gameMonth) { var rng = new RandomNumberGenerator(); /*AI_QUARTER*/ }
 }
 /*LOAN*/
-public class VictoryManager { public bool IsRetained(string name) => false; public float WagesDue; public void NoteUnpaidWages() {} }
+/*LEGACY*/
+public class VictoryManager { public void EnsureControl(AIStudio studio) { } public bool IsRetained(string name) => false; public float WagesDue; public void NoteUnpaidWages() {} }
 public class GameManager : Node {
-    internal int BusinessDay => GameMonth * BusinessDaysPerMonth + 1;
+    internal int BusinessDay => _calendar.Start(GameMonth) + 1;
     public LoanSystem Loan = new();
     private VictoryManager _victoryMgr = new();
+    internal StudioLegacy LegacyTalents = new();
     public VictoryManager Endings => _victoryMgr;
     private bool _gameOver = false;
     /*CLOSE_ACCOUNT*/
     public int GameMonth; public List<GameEngine> Engines = new();
     public ResourceManager _res = new(); public ServerManager _serverMgr = new(); public GameDevManager _devMgr = new(); public FanManager Fans = new();
     public TechManager _techMgr; private TeamManager _teamMgr = new(); private AchievementManager _achMgr = new(); public CompetitorAI Ai;
+    private CompetitorAI _competitor => Ai;
     public Action<string> Inject;
     public GameManager() {
         Nodes["GameDevManager"] = _devMgr; Nodes["FanManager"] = Fans;
@@ -121,10 +149,19 @@ public class GameManager : Node {
         _serverMgr.Nodes["../GameDevManager"] = _devMgr; _serverMgr._Ready();
         _techMgr = new TechManager(this); Ai = new CompetitorAI(this,_res,_techMgr);
     }
-    private const int BusinessDaysPerMonth = 30;
+    private readonly StudioCalendar _calendar = default;
     private void AdvanceBusinessThrough(int day) { } // covered by the business scene fixture
+    // No retirees or installed DLC in this fixture.
+    private void RetireDueStaff() { }
+    private void CallCorporateDlc(string method, int month) { }
+    private void PayDeferredGameSales() { } // No DLC sale deferrals in this fixture.
+    private void SettleFoundryMonth() { }
+    private void SettleFranchiseMonth() { }
     public void Month() => OnMonthEnd();
-    private void DoMonthPhase(ModAPI.MonthlyPhase phase, Action impl) => impl();
+    private void DoMonthPhase(ModAPI.MonthlyPhase phase, Action impl) {
+        Inject?.Invoke(phase.ToString());
+        impl();
+    }
     private void MarkHUDDirty() { }
     public void ShowToast(string a,string b, Color c,float duration=0) { }
     public void ShowPopup(string a,string b,Color c) { }
@@ -271,6 +308,8 @@ public static class Audit {
         for(int m=1;m<=3;m++) { CompetitorAI.PayMonthly(s); if(m==2 && release) CompetitorAI.Release(s,new(){Sales=1000,ReleaseMonth=m}); }
         float opening = s.Money; CompetitorAI.Report(s,3);
         Eq(s.Money,release ? 108700 : 88000,"quarter closing cash"); Eq(s.Money-opening,release ? 700 : 0,"quarter cash adjustment");
+        Eq(s.LastQuarterRevenue, release ? 20700 : 0, "reported sales and other receipts");
+        Eq(s.LastQuarterProfit, s.LastQuarterRevenue - s.LastQuarterExpense, "quarter income statement reconciles");
         Eq(s.LastQuarterProfit, release ? 8700 : -12000,"reported profit"); Eq(s.LastQuarterExpense,12000,"reported expense");
     }
     static void Insolvency() {
@@ -313,11 +352,113 @@ public static class Audit {
         Eq(debtor.MarketRecord.UnpaidDebtAtClosure ?? -1, 2337000, "archived creditor balance");
         Eq(game._res.Money, playerCash, "no shareholder credit during insolvency");
     }
-    public static void Run() {
-        int failed=0;
-        foreach(var (name,run) in new (string,Action)[]{("ledger and server",Ledger),("hosting capacity and tenants",HostingCapacity),("hosting payment and replay",HostingPayment),("capital and operating ledger",Capital),("recurring subscriptions",ExistingSubscriptions),("AI subscription first month",Signup),("buyout",Buyout),("engine disabled",DisabledEngine),("marketing payment",Marketing),("AI quarter, no sale",()=>Quarter(false)),("AI quarter, release",()=>Quarter(true)),("AI debt",Insolvency)}) {
-            try { run(); Console.WriteLine($"PASS {name}"); } catch(Exception e) { failed++; Console.WriteLine($"FAIL {name}: {e.Message}"); }
+    static void StockValuation() {
+        var issuer = new AIStudio { Money = 10000, SharesOutstanding = 100, EmployeeCount = 1, Reputation = 50 };
+        issuer.Releases.Add(new AIStudio.AIGameRelease { ReleaseMonth = 2, Sales = 5000 });
+        Eq(CompetitorAI.StudioFairPrice(issuer, 1, 1), 100, "future sales excluded");
+        // 100,000 receipts less 48,000 running costs, at 15.5 times earnings, plus 10,000 cash.
+        Eq(CompetitorAI.StudioFairPrice(issuer, 3, 1), 8160, "launch valuation per share");
+        Eq(CompetitorAI.StudioFairPrice(issuer, 13, 1), 8160, "earnings retained through quiet quarters");
+        Eq(CompetitorAI.StudioFairPrice(issuer, 14, 1), 100, "expired receipts leave the trailing year");
+        issuer.SharesOutstanding *= 2;
+        Eq(CompetitorAI.StudioFairPrice(issuer, 3, 1), 4080, "same equity divided across twice as many shares");
+        Eq(CompetitorAI.QuarterlyQuote(100, 100), 100, "unchanged fundamentals");
+        Eq(CompetitorAI.QuarterlyQuote(100, 200), 115, "partial upward repricing");
+        Eq(CompetitorAI.QuarterlyQuote(100, 50), 85, "partial downward repricing");
+    }
+    static void StockDividend() {
+        foreach (bool ownerFirst in new[] { false, true }) {
+            var g = new GameManager();
+            g._res.Money = 10000;
+            var issuer = new AIStudio { Name = "Issuer", IsListed = true, SharesOutstanding = 100, SharePrice = 100,
+                Money = 10000, EmployeeCount = 0, Reputation = 50, DividendRate = 0.1f };
+            var owner = new AIStudio { Name = "Owner", IsListed = true, SharesOutstanding = 100, SharePrice = 3,
+                Money = 300, EmployeeCount = 0 };
+            issuer.Shareholders[owner.Name] = 20;
+            issuer.Shareholders[StudioShares.Player] = 40;
+            issuer.Shareholders[StudioShares.Public] = 40;
+            owner.Shareholders[StudioShares.Founder] = 100;
+            g.Ai.Studios.AddRange(ownerFirst ? new[] { owner, issuer } : new[] { issuer, owner });
+            g.Ai.MarketRandom.PercentRoll = 40;
+            g.Month();
+            CompetitorAI.Release(issuer, new() { ReleaseMonth = 2, Sales = 1000 });
+            g.Month();
+            g.Month();
+            // ¥20,000 launch receipts and ¥700 other receipts, 10% distributed over 100 shares.
+            Eq(issuer.LastQuarterProfit, 20700, "profit backing dividend");
+            Eq(issuer.Money, 28630, "issuer funded the entire payout");
+            Eq(owner.Money, 714, "cross-holder received 20 dividends");
+            Eq(owner.SharePrice, 3, "incoming dividends settled after both valuations");
+            Eq(g._res.Money, 10828, "player received 40 dividends");
+            Eq(g._res.MonthlyCapitalInflow, 828, "dividend posted as capital income");
+            Eq(g._devMgr.MonthlyProfitLog.Last().revenue, 0, "dividend excluded from operating revenue");
+            float fair = (float)((30700 + 20000 * 15.5 * (0.5 + g.Ai.MarketSentiment * 0.5)) / 100);
+            Eq(issuer.SharePrice, CompetitorAI.QuarterlyQuote(100, fair) - 20.70f, "quote goes ex-dividend");
+            if (issuer.PriceHistory[^1] != (3, issuer.SharePrice)) throw new Exception("history missed ex-dividend close");
+            g.Month();
+            Eq(g._res.Money, 10828, "quiet month cannot pay again");
         }
-        if (failed>0) throw new Exception($"{failed} failed economy cases");
+    }
+    static void BlockPurchaseAndCloses() {
+        var g = new GameManager();
+        var issuer = new AIStudio { Name = "Issuer", IsListed = true, SharesOutstanding = 100, SharePrice = 6000,
+            EmployeeCount = 0, Money = 600000 };
+        var buyer = new AIStudio { Name = "Buyer", EmployeeCount = 0, Money = 150000 };
+        issuer.Shareholders[StudioShares.Public] = 100;
+        g.Ai.Studios.AddRange(new[] { issuer, buyer });
+        g.Ai.MarketRandom.PercentRoll = 40;
+        for (int i = 0; i < 3; i++) g.Month();
+        Eq(buyer.Money, 108000, "seven shares filled at the pre-trade price of 6000");
+        Eq(issuer.Shareholders[buyer.Name], 7, "registered block purchase");
+        Eq(issuer.TradingVolume, 7, "executed purchase volume");
+        Eq(issuer.SharePrice, 6126, "buy raises a price already over 5000");
+        g.Ai.MarketRandom.PercentRoll = 100;
+        for (int i = 0; i < 3; i++) g.Month();
+        Eq(issuer.TradingVolume, 0, "turnover reset at next report");
+        var expected = new[] { (1,6000f), (2,6000f), (3,6126f), (4,6126f), (5,6126f), (6,6088.2f) };
+        if (!issuer.PriceHistory.SequenceEqual(expected))
+            throw new Exception("expected quiet months and post-trade closes without a second turnover premium, got " + string.Join(", ", issuer.PriceHistory));
+    }
+    static void FloorSale() {
+        var g = new GameManager();
+        var issuer = new AIStudio { Name = "Issuer", IsListed = true, SharesOutstanding = 100, SharePrice = 3,
+            Money = 300, EmployeeCount = 0 };
+        var seller = new AIStudio { Name = "Seller", Money = 20000, EmployeeCount = 0 };
+        issuer.Shareholders[seller.Name] = 10;
+        issuer.Shareholders[StudioShares.Public] = 90;
+        g.Ai.Studios.AddRange(new[] { issuer, seller });
+        g.Ai.MarketRandom.PercentRoll = 10;
+        for (int i = 0; i < 3; i++) g.Month();
+        Eq(seller.Money, 20030, "floor sale paid once at 3 per share");
+        Eq(issuer.Shareholders[StudioShares.Public], 100, "sold shares returned to public pool");
+        Eq(issuer.TradingVolume, 10, "executed sale volume");
+        Eq(issuer.SharePrice, 3, "sale at the price floor cannot raise the quote");
+    }
+    public static void Run() {
+        var cases = new (string Name, Action Run)[] {
+            ("ledger and server", Ledger),
+            ("hosting capacity and tenants", HostingCapacity),
+            ("hosting payment and replay", HostingPayment),
+            ("capital and operating ledger", Capital),
+            ("recurring subscriptions", ExistingSubscriptions),
+            ("AI subscription first month", Signup),
+            ("buyout", Buyout),
+            ("engine disabled", DisabledEngine),
+            ("marketing payment", Marketing),
+            ("AI quarter, no sale", () => Quarter(false)),
+            ("AI quarter, release", () => Quarter(true)),
+            ("AI debt", Insolvency),
+            ("stock valuation", StockValuation),
+            ("dividend cash, quote and cross-holdings", StockDividend),
+            ("block purchase and monthly closes", BlockPurchaseAndCloses),
+            ("floor sale", FloorSale)
+        };
+        int failed = 0;
+        foreach (var (name, run) in cases) {
+            try { run(); Console.WriteLine($"PASS {name}"); }
+            catch (Exception e) { failed++; Console.WriteLine($"FAIL {name}: {e.Message}"); }
+        }
+        if (failed > 0) throw new Exception($"{failed} of {cases.Length} economy cases failed");
+        Console.WriteLine($"Economy audit passed: {cases.Length}/{cases.Length}");
     }
 }

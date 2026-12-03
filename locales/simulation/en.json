@@ -1,4 +1,5 @@
 {
+  "cashbook.software.remittance": "Software store payout",
   "sim.release.server_crash.desc": "Launch-day sales for {0} have overwhelmed the servers!",
   "sim.release.server_crash.logA": "Bought emergency server capacity for ¥50,000. Sales +5%.",
   "sim.release.server_crash.logB": "Sent an apology and offered compensation.",
@@ -214,7 +215,7 @@
   "sim.inspiration.dialogue": "Branching dialogue",
   "sim.inspiration.random_maps": "Random maps",
   "sim.inspiration.effect": "Adds a distinctive feature to the game. Stat bonus: +{0}.",
-  "sim.inspiration.applied": "Inspiration fragment “{0}”: {1} Gameplay +{2:F0}.",
+  "sim.inspiration.applied": "Inspiration fragment “{0}”: {1} Fun {2:+0.#;-0.#;0}.",
   "sim.gamble.rewrite_title": "🎲 A radical rewrite",
   "sim.gamble.rewrite_desc": "The team wants to rewrite the core gameplay module from scratch.",
   "sim.gamble.decline": "Play it safe",
@@ -525,5 +526,11 @@
   "sim.structure.Conglomerate": "Conglomerate",
   "sim.market.trend_effects": "Rising demand: {0}\nFalling demand: {1}",
   "sim.release.streamer.optA": "Send a free key",
-  "sim.release.streamer.optB": "Sponsor the stream (¥20,000)"
+  "sim.release.streamer.optB": "Sponsor the stream (¥20,000)",
+  "winter_cash.budget": "Release Winter · Budget art commission",
+  "winter_cash.verified": "Release Winter · Staged art commission",
+  "winter_cash.replace": "Release Winter · Handcrafted replacements",
+  "winter_cash.showcase": "Release Winter · Showcase fee",
+  "winter_cash.mentor": "Release Winter · Staff mentoring",
+  "winter_cash.advance": "Release Winter · Store receivables advance"
 }

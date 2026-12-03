@@ -27,7 +27,7 @@ public static class Loc
     public static bool IsRTL => false;
 
     // Explicit resource paths work in both the editor and an exported PCK.
-    private static readonly string[] LocaleSections = { "", "tutorial/", "development/", "simulation/", "interface/", "modui/" };
+    private static readonly string[] LocaleSections = { "", "tutorial/", "tutorial/earnings_map/", "tutorial/manual/", "development/", "simulation/", "interface/", "modui/" };
     private static readonly Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
     public static void Init()
     {
@@ -89,20 +89,22 @@ public static class Loc
         CurrentLang = GlobalSettings.Language;
     }
 
-    public static string Tr(string key)
+    public static string Tr(string key) => TrForLanguage(CurrentLang, key);
+
+    internal static string TrForLanguage(int language, string key)
     {
-        var dict = GetDict(CurrentLang);
+        var dict = GetDict(language);
         if (dict != null && dict.TryGetValue(key, out string val))
             return val;
         // fallback to English (index 1) for non-English languages
-        if (CurrentLang != 1)
+        if (language != 1)
         {
             var enDict = GetDict(1);
             if (enDict != null && enDict.TryGetValue(key, out string en))
                 return en;
         }
         // fallback to Chinese
-        if (CurrentLang != 0)
+        if (language != 0)
         {
             var zhDict = GetDict(0);
             if (zhDict != null && zhDict.TryGetValue(key, out string zh))
@@ -117,9 +119,11 @@ public static class Loc
         return null;
     }
 
-    public static string TrF(string key, params object[] args)
+    public static string TrF(string key, params object[] args) => FormatForLanguage(CurrentLang, key, args);
+
+    internal static string FormatForLanguage(int language, string key, params object[] args)
     {
-        string fmt = Tr(key);
+        string fmt = TrForLanguage(language, key);
         try { return string.Format(fmt, args); } catch { return fmt; }
     }
 

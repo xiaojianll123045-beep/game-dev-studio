@@ -1,0 +1,105 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class ExchangeCashbookSmoke : Node
+{
+    private GameManager game;
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    private object Call(string method, string arg) => typeof(GameManager).GetMethod(method, Private, [typeof(string)]).Invoke(game, [arg]);
+    private static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
+    private async Task Frames(int count = 3) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+
+    private async Task CheckPanel(int lang, string order, long held)
+    {
+        Loc.SetLang(lang);
+        Call("OpenFinancePanel", "securities");
+        await Frames();
+        var panel = game.UiLayer.GetChildren().OfType<DragPanel>().Single(game.IsTopManagementPanel);
+        var rows = panel.FindChild("CashbookRows", true, false);
+        var summary = (Label)panel.FindChild("CashbookSummary", true, false);
+        var direction = (OptionButton)panel.FindChild("CashbookFilter", true, false);
+        string[] Reasons() => rows.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Where(label => label.TooltipText.Length > 0).Select(label => label.Text).ToArray();
+        string WithOrder(string text) => Loc.TrF("cashbook.detail", text, order);
+        string reserve = WithOrder(lang == 0 ? "限价买单资金冻结" : "Cash held for limit buy order");
+        string refund = WithOrder(lang == 0 ? "买单撤单退回冻结款" : "Buy order cancelled, reserved cash returned");
+        string deposit = lang == 0 ? "转入融资账户" : "Transfer to margin account";
+        string withdrawal = lang == 0 ? "融资账户转回工作室" : "Transfer from margin account to studio";
+        string legacyCredit = Loc.TrF("cashbook.detail", Loc.Tr("cashbook.tx.stock"), "F099");
+        string legacyDebit = Loc.Tr("cashbook.tx.buy_stock");
+        Check(Reasons().SequenceEqual(new[] { withdrawal, deposit, refund, reserve, legacyCredit, legacyDebit }), "Securities rows in " + Loc.CurrentLangCode);
+        Check(summary.Text == Loc.TrF("cashbook.filtered_totals", 6, held + 4013, held + 4009, 4), "Securities totals");
+        direction.Select(1); direction.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        Check(Reasons().SequenceEqual(new[] { deposit, reserve, legacyDebit }), "Expense filter in " + Loc.CurrentLangCode);
+        direction.Select(2); direction.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
+        Check(Reasons().SequenceEqual(new[] { withdrawal, refund, legacyCredit }), "Income filter in " + Loc.CurrentLangCode);
+        game.CloseManagementPanel(panel);
+        await Frames();
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("exchange-ui-"), "Fixture profile");
+            await Frames(70);
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = GlobalSettings.AutoSaveEnabled = false;
+            ((Button)GetTree().CurrentScene.FindChild("Play", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(12);
+            game = (GameManager)GetTree().CurrentScene;
+            game.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "▶ " + Loc.Tr("founder.start")).EmitSignal(BaseButton.SignalName.Pressed);
+            game.Paused = true;
+            await Frames();
+            game.CloseAll();
+            var res = game.ResMgr;
+            Loc.SetLang(0);
+            res.RestoreCashbook([]);
+            res.EarnMoney(120000, "game_sales");
+            res.SpendMoney(9, "buy_stock");
+            res.EarnMoney(13, "stock", "F099");
+            float cash = res.Money, capitalIn = res.MonthlyCapitalInflow, capitalOut = res.MonthlyCapitalOutflow;
+            float revenue = res.TotalRevenue, operating = res.OperatingCashFlow;
+            double packRevenue = res.PackRevenue;
+            var market = (ExchangeModel)typeof(GameManager).GetProperty("Exchange", Private).GetValue(game);
+            int limit = market.S.Bars[0].Lower;
+            string order = $"F001 #{market.S.NextId}";
+            long held = market.QuoteSpot(0, true, 100, limit).Held;
+            Check(held > 0, "Unfilled buy fixture");
+            market.Submit(0, true, 100, limit);
+            var buy = market.S.Orders.Single();
+            market.Cancel(buy.Id);
+            market.Cancel(buy.Id);
+            market.Fund(4000, true);
+            market.Fund(4000, false);
+            var entries = res.Cashbook.ToArray();
+            var posted = entries.Skip(3).Select(e => (e.Amount, e.Category, e.Detail, e.ReasonKey)).ToArray();
+            Check(posted.SequenceEqual(new (float, string, string, string)[] {
+                (-held, "buy_stock", order, "cashbook.exchange.buy_hold"), (held, "stock", order, "cashbook.exchange.cancel_refund"),
+                (-4000, "buy_stock", null, "cashbook.exchange.margin_deposit"), (4000, "stock", null, "cashbook.exchange.margin_withdrawal")
+            }), "Real wallet postings");
+            Check(res.Money == cash && res.MonthlyCapitalInflow == capitalIn + held + 4000 && res.MonthlyCapitalOutflow == capitalOut + held + 4000,
+                "Studio and capital balances");
+            Check(res.TotalRevenue == revenue && res.PackRevenue == packRevenue && res.OperatingCashFlow == operating, "Operating and pack revenue");
+
+            const string file = "user://cashbook-smoke.json";
+            Check((bool)Call("SaveGame", file), "Save game");
+            using (var doc = SaveFileIO.Read(file))
+            {
+                var saved = JsonNode.Parse(doc.RootElement.GetRawText());
+                foreach (var row in saved["studioFinance"]["Cashbook"].AsArray().Take(3)) row.AsObject().Remove("ReasonKey");
+                SaveFileIO.WriteAtomic(file, saved.ToJsonString());
+            }
+            Check((bool)Call("LoadGame", file) && res.Cashbook.SequenceEqual(entries) && res.Money == cash, "Restore old and new entries once");
+            await CheckPanel(1, order, held);
+            await CheckPanel(0, order, held);
+            GD.Print("EXCHANGE UI PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError("EXCHANGE CASHBOOK FAIL " + error); GetTree().Quit(1); }
+    }
+}

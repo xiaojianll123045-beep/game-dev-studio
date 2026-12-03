@@ -1,0 +1,477 @@
+#if DEBUG
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using Godot;
+
+// Isolated Godot fixture. Conditions are staged, then the real action must earn the award.
+public partial class OrdinaryCases : Node
+{
+    private sealed record Result(string Id, string Status, string Path, string Detail);
+    private readonly Dictionary<string, Result> _results = new(StringComparer.Ordinal);
+    private GameManager _game;
+    private AchievementManager Ach => Services.AchievementManager;
+    private GameDevManager Dev => Services.GameDevManager;
+    private EmployeeManager Staff => Services.EmployeeManager;
+    private ResourceManager Cash => _game.ResMgr;
+    private TechManager Tech => _game.GetNode<TechManager>("TechManager");
+    private Team Crew => Services.TeamManager.Teams[0];
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            _game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            _game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(_game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            _game.Paused = true;
+            Check(!SteamManager.Initialized, "Steam must be offline");
+            foreach (var entry in Ach.AllAchievements.Where(entry => !VictoryManager.Endings.Any(ending => ending.Id == entry.Id)))
+                _results.Add(entry.Id, new(entry.Id, "untested", "", "No assertion reached"));
+
+            Check(!DlcManager.Loaded.Any(dlc => dlc.Id == "serene_music"), "base-game fixture unexpectedly loaded DLC");
+            Record(new Result("easter_send_off", "skipped_dlc", "Enable Serene Music and complete five consecutive tracks",
+                "The base-game fixture did not load the Serene Music DLC."));
+            Run(CalendarCases);
+            Run(ReleaseCases);
+            Run(SalesCases);
+            Run(ReleaseBonusCases);
+            Run(ProjectCases);
+            Run(RemasterCases);
+            Run(OutsourceCases);
+            Run(AttackCases);
+            Run(MoneyCases);
+            Run(StaffCases);
+            Run(TalentCase);
+            Run(FounderCases);
+            Run(CrunchCase);
+            Run(EngineCases);
+            Run(ResearchCase);
+            SaveResults();
+            _game.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Quit(_results.Values.All(result => result.Status is "passed" or "skipped_dlc") ? 0 : 1);
+        }
+        catch (Exception exception)
+        {
+            GD.PrintErr("ORDINARY FIXTURE ERROR " + exception);
+            if (_results.Count != 0) SaveResults();
+            GetTree().Quit(2);
+        }
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private void Run(Action test)
+    {
+        try { test(); }
+        catch (Exception exception) { GD.PrintErr($"ORDINARY CASE ERROR {test.Method.Name}: {exception}"); }
+    }
+
+    private void Mark(string id, string path, bool prerequisite = true, string detail = "")
+    {
+        Check(_results.ContainsKey(id), "unregistered ordinary achievement " + id);
+        Record(new Result(id, prerequisite && Ach.Unlocked.Contains(id) ? "passed" : "failed", path, detail));
+    }
+
+    private void Record(Result result)
+    {
+        _results[result.Id] = result;
+        GD.Print("ORDINARY_RESULT " + JsonSerializer.Serialize(result));
+    }
+
+    private void SaveResults()
+    {
+        var results = _results.Values.OrderBy(result => result.Id, StringComparer.Ordinal).ToArray();
+        string path = System.IO.Path.Combine(OS.GetUserDataDir(), "ordinary-achievements.json");
+        string idsPath = System.IO.Path.Combine(OS.GetUserDataDir(), "ordinary-verified-ids.json");
+        var verifiedIds = results.Where(result => result.Status == "passed").Select(result => result.Id).ToArray();
+        System.IO.File.WriteAllText(idsPath, JsonSerializer.Serialize(verifiedIds, new JsonSerializerOptions { WriteIndented = true }));
+        GD.Print($"ORDINARY_VERIFIED_IDS {idsPath}");
+        System.IO.File.WriteAllText(path, JsonSerializer.Serialize(new {
+            verifiedIds,
+            results
+        }, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+        GD.Print($"ORDINARY_REPORT {path} ({results.Count(result => result.Status == "passed")}/{results.Length})");
+    }
+
+    private void ResetProjects()
+    {
+        Dev.Projects.Clear();
+        Dev.CompletedProjects.Clear();
+        foreach (var team in Services.TeamManager.Teams)
+        {
+            team.CurrentProject = null;
+            team.Task = TeamTask.None;
+        }
+        Dev.PlayerTrust = 100;
+        _game.GameMonth = 0;
+    }
+
+    private GameProject Plan(string name, GameGenre genre = GameGenre.RPG, float budget = 0, PriceModel price = PriceModel.BuyToPlay)
+    {
+        var project = Dev.CreateProject(true, name, genre, GameTheme.Modern, Platform.PC, 8,
+            MarketingStrategy.LowKey, budget, scale: 1, priceModel: price, customPrice: price == PriceModel.Free ? 0 : 15);
+        Check(project != null, "plan rejected: " + name);
+        return project;
+    }
+
+    private void Ready(GameProject project, float quality, int bugs = 0, bool qa = true)
+    {
+        project.GraphicsScore = project.GameplayScore = project.AudioScore = project.StoryScore =
+            project.NetworkScore = project.StabilityScore = quality;
+        project.BugCount = bugs;
+        project.DevProgress = 1;
+        project.Phase = qa ? DevPhase.ReadyToRelease : DevPhase.Polishing;
+        if (GameDevManager.NeedsPlaytestReview(project))
+            Check(Dev.TryApplyPlaytest(project, PlaytestChoice.Keep), "playtest rejected: " + project.Name);
+    }
+
+    private void Launch(GameProject project)
+    {
+        string reason = Dev.TryLaunchProject(project);
+        Check(reason == null && project.IsReleased && project.Market?.Receipts.Count == 1,
+            $"launch failed for {project.Name}: {reason}");
+    }
+
+    private void ReleaseCases()
+    {
+        ResetProjects();
+        var starter = Plan("QA Starter");
+        Check(Dev.StartDevelopment(starter, Crew), "founder development rejected");
+        FinishConcept(starter, Crew.Members.Single(e => e.IsFounder));
+        Dev.ProcessMonthlyDev(Crew);
+        Ready(starter, 100);
+        // Set a matching brand profile so the starter can reach the score cap without review hooks.
+        var brand = _game.GetNode<BrandSystem>("BrandSystem").Profile;
+        brand.Innovation = 30;
+        brand.Quality = 69;
+        Launch(starter);
+        string launch = $"Plan → founder team develops → launch with {starter.ReleaseReviewScore} media score";
+        foreach (var id in new[] { "first_game", "score_80", "first_hit", "score_95" }) Mark(id, launch);
+        Mark("challenge_no_engine", launch + " on default starter engine", starter.UsedStarterEngine == true);
+        Mark("challenge_solo", launch, starter.ReleaseEvidence.FounderOnly == true);
+        _game.GameMonth = 78;
+        var july = Plan("QA Seventh July");
+        Check(!Ach.Unlocked.Contains("easter_lucky7"), "Lucky 7 before July launch");
+        Ready(july, 95);
+        Launch(july);
+        Mark("easter_lucky7", "Launch at GameMonth 78, year 7 July", july.ReleaseReviewScore >= 70);
+        for (int i = 2; i < 50; i++)
+        {
+            _game.GameMonth = 79 + i;
+            var next = Plan("QA Title " + i);
+            Ready(next, 75);
+            Launch(next);
+            if (i == 9)
+            {
+                Mark("ten_games", "Tenth title launch", Dev.CompletedProjects.Count == 10);
+                Mark("challenge_10in10", "Tenth title before game month 120", _game.GameMonth < 120);
+            }
+        }
+        Mark("fifty_games", "Fiftieth title launch", Dev.CompletedProjects.Count == 50);
+    }
+
+    private void SalesCases()
+    {
+        ResetProjects();
+        var small = Plan("QA High Reach Low Score", price: PriceModel.Free);
+        Ready(small, 12);
+        Launch(small);
+        Mark("easter_trash", "Launch a poor-quality title", small.ReleaseReviewScore < 30);
+        // Seed market reach, then let real monthly receipts accumulate sales and unlock awards.
+        small.Market.Demand = 100_000_000;
+        _game.GameMonth++;
+        Dev.ProcessMonthlySales();
+        int copies = small.Sales;
+        string path = $"Monthly sales settles real orders on an unpromoted free title ({copies} copies, score {small.ReleaseReviewScore})";
+        foreach (string id in new[] { "million_seller", "ten_million", "challenge_no_marketing", "easter_free_game", "easter_crocodile_tears", "easter_regardless" })
+            Mark(id, path, small.Market.Receipts.Count == 2);
+        Check(!Ach.Unlocked.Contains("easter_god_like"), "long seller unlocked before month 18");
+        for (int i = 2; i < 18; i++) { _game.GameMonth++; Dev.ProcessMonthlySales(); }
+        Mark("easter_god_like", "Real monthly sales settlement reaches month 18", small.MonthsOnMarket == 18);
+    }
+
+    private void ReleaseBonusCases()
+    {
+        ResetProjects();
+        var buggy = Plan("QA Untested");
+        Ready(buggy, 100, 51, qa: false);
+        Launch(buggy);
+        Mark("easter_bug_feature", $"Launch from polishing with 51 bugs and score {buggy.ReleaseReviewScore}", buggy.ReleaseReviewScore >= 80);
+        Mark("easter_trust_code", "Launch from polishing after Keep, without QA worksheet", buggy.ReleaseEvidence.SkippedQA == true);
+        for (int i = 0; i < 3; i++)
+        {
+            var bad = Plan("QA Low Score " + i);
+            Ready(bad, 12);
+            Launch(bad);
+            if (i == 1) Check(!Ach.Unlocked.Contains("easter_tanking"), "three-low streak awarded after two");
+        }
+        Mark("easter_tanking", "Three consecutive launches below score 40");
+        var known = Plan("Zelda");
+        Ready(known, 75);
+        Launch(known);
+        Mark("easter_cease_desist", "Launch title Zelda and receive legal warning", known.ReleaseEvidence.LegalWarningIssued);
+        var man = Plan("复活牢大");
+        Ready(man, 75);
+        Launch(man);
+        Mark("easter_man", "Launch title 复活牢大");
+
+        Tech.ResearchedTech.Clear();
+        var required = ReleaseGenres();
+        foreach (var genre in required)
+        {
+            var title = Plan("QA Genre " + genre, genre);
+            Ready(title, 76);
+            Launch(title);
+        }
+        Mark("challenge_all_genres", "Launch one title of every initially unlocked genre", required.IsSubsetOf(Dev.CompletedProjects.Select(p => p.Genre)));
+    }
+
+    private HashSet<GameGenre> ReleaseGenres() => AchievementManager.UnlockedReleaseGenres(Tech.ResearchedTech);
+
+    private void ProjectCases()
+    {
+        ResetProjects();
+        Cash.Money = 9_000_000;
+        var rooms = _game.GetNode<RoomManager>("RoomManager");
+        Check(rooms.MoveToBiggerHouse(), "office expansion");
+        var teams = new List<Team> { Crew };
+        for (int i = 0; i < 2; i++)
+        {
+            var member = Staff.GenerateRecruit();
+            Check(Staff.HireEmployee(member), "crew hire rejected");
+            teams.Add(Services.TeamManager.CreateTeam("QA Crew " + i, new() { member }));
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            var project = Plan("QA Parallel Project " + i, budget: 500_001);
+            Check(Dev.StartDevelopment(project, teams[i]), "start parallel project " + i);
+        }
+        Mark("challenge_three_aaa", "Start third concurrent self-developed project with budgets of 500001");
+        Mark("easter_all_in", "Start third concurrent development team");
+        var delayed = Dev.Projects[0];
+        Ready(delayed, 70);
+        for (int i = 1; i <= 3; i++)
+        {
+            Check(Dev.DelayRelease(delayed, 1, 0), "delay rejected " + i);
+            _game.GameMonth++;
+        }
+        Mark("easter_next_time", "Delay the same playable title three times, taking one month between decisions", delayed.DelayCount == 3);
+    }
+
+    private void RemasterCases()
+    {
+        ResetProjects();
+        Cash.Money = 30_000_000;
+        var originals = new List<GameProject>();
+        for (int i = 0; i < 5; i++)
+        {
+            var original = Plan("QA Remaster Source " + i);
+            Ready(original, 76);
+            Launch(original);
+            originals.Add(original);
+        }
+        _game.GameMonth = 120;
+        foreach (var original in originals)
+        {
+            Check(GameDevManager.CanCreatePostRelease(PostReleaseType.Remaster, original), "remaster unavailable for " + original.Name);
+            var edition = Dev.CreatePostReleaseContent(original, PostReleaseType.Remaster);
+            Check(edition != null, "remaster planning rejected");
+            Ready(edition, 85);
+            Launch(edition);
+        }
+        Mark("easter_remaster_king", "Create and launch five eligible remasters");
+    }
+
+    private void OutsourceCases()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            var offer = new OutsourceTask { Name = "QA offer " + i, Remaining = 2 };
+            _game.OutsourceTaskPool.Add(offer);
+            Check(_game.RejectOutsourceOffer(offer) && !_game.RejectOutsourceOffer(offer), "reject must consume offer once");
+            if (i == 8) Check(!Ach.Unlocked.Contains("easter_reject_100"), "award before tenth rejection");
+        }
+        Mark("easter_reject_100", "Reject ten distinct available contract offers");
+    }
+
+    private void AttackCases()
+    {
+        var rivals = _game.GetNode<CompetitorAI>("CompetitorAI");
+        _game.CorpActions.Init(_game, rivals);
+        var rival = rivals.Studios.First(studio => studio.IsOperating);
+        Cash.Money = 9_000_000;
+        for (int i = 0; i < 10; i++)
+        {
+            _game.GameMonth += 2;
+            Check(_game.CorpActions.Execute(ActionType.NegativePress, rival, new FixedRandom()), "negative press rejected " + i);
+        }
+        Mark("easter_rival_hater", "Pay for ten negative-press actions with cooldowns elapsed", _game.CorpActions.ActionLogs.Count >= 10);
+    }
+
+    private void MoneyCases()
+    {
+        Cash.Money = 9_000;
+        Check(Cash.SpendMoney(8_001, "marketing"), "could not cross low balance");
+        Cash.EarnMoney(1, "game_sales");
+        Mark("easter_bankrupt", "Cashbook payment lowers balance to 999, sale receipt raises it to 1000", Cash.Money == 1000);
+        Cash.Money = 99_999_992;
+        Cash.EarnMoney(8, "game_sales");
+        Mark("money_100m", "Booked revenue crosses 100 million", Cash.Money == 100_000_000);
+        var fans = _game.GetNode<FanManager>("FanManager");
+        fans.DiehardFans = 0;
+        fans.CasualFans = 999_999;
+        fans.ChangeFans(1);
+        Mark("fan_1m", "Fan-system change brings total followers to one million", fans.TotalFans == 1_000_000);
+    }
+
+    private void StaffCases()
+    {
+        Cash.Money = 20_000_000;
+        var rooms = _game.GetNode<RoomManager>("RoomManager");
+        while (rooms.TotalCapacity < 50) Check(rooms.MoveToBiggerHouse(), "office expansion to 50");
+        while (Staff.Employees.Count < 50) Check(Staff.HireEmployee(Staff.GenerateRecruit()), "hire at count " + Staff.Employees.Count);
+        Mark("team_50", "Expand office and legally hire employee number 50", Staff.Employees.Count == 50);
+        foreach (var employee in Staff.Employees) employee.Satisfaction = 19;
+        _game.GameMonth++;
+        CalendarSettlement();
+        Mark("easter_broken", "Monthly achievement phase with all hired staff below 20 satisfaction", Staff.Employees.All(employee => employee.IsFounder ? employee.Satisfaction == 100 : employee.Satisfaction < 20));
+        Staff.DismissEmployee(Staff.Employees.Single(employee => employee.Id == 1));
+        Mark("easter_fired_ceo", "Dismiss founder (employee 1) while other employees remain", Staff.Employees.All(employee => employee.Id != 1));
+    }
+
+    private void TalentCase()
+    {
+        Cash.Money = 5_000_000;
+        if (Staff.Employees.Count >= _game.GetNode<RoomManager>("RoomManager").TotalCapacity)
+            Staff.DismissEmployee(Staff.Employees.First(employee => employee.Id != 1));
+        var status = Staff.DrawCandidatesWithRandom(1, _ => 0, out var draft);
+        Check(draft.Count == 1 && draft[0].IsZeroTalent, "forced rare roll did not generate Zero: " + status);
+        Check(!Ach.Unlocked.Contains("talent_zero"), "drawing Zero itself awards the achievement");
+        var signed = Staff.SignCandidate(draft[0]);
+        Mark("talent_zero", "Paid recruitment draw with the 1-in-50000 roll forced, then sign Zero", Staff.Employees.Contains(draft[0]), signed.ToString());
+    }
+
+    private void FounderCases()
+    {
+        _game.Founder.CompanyName = "Nintendo";
+        _game.Founder.Name = "Hideo Kojima";
+        Ach.CheckNow();
+        Mark("easter_company_name", "Normal founder-name checks reconcile configured name Nintendo");
+        Mark("easter_founder_name", "Normal founder-name checks reconcile configured name Hideo Kojima");
+    }
+
+    private void CalendarSettlement() => InvokeGame("MonthEndPhase_AchievementCheck");
+    private void InvokeGame(string method) => (typeof(GameManager).GetMethod(method, Private) ?? throw new MissingMethodException(method)).Invoke(_game, null);
+
+    private void CalendarCases()
+    {
+        ResetProjects();
+        _game.GameMonth = 0;
+        _game.GetNode<TechDebtManager>("TechDebtManager").CrunchMode = false;
+        Tech.EngineTechDebt = 0;
+        foreach (var engine in _game.Engines) engine.TechDebt = 0;
+        bool zero = !Ach.Unlocked.Contains("challenge_debt_zero"), idle = !Ach.Unlocked.Contains("easter_lay_flat");
+        // MonthEnd's normal achievement phase, isolated from unrelated random events and operating bills.
+        for (int month = 1; month <= 360; month++)
+        {
+            _game.GameMonth = month;
+            CalendarSettlement();
+            if (month == 35) zero &= !Ach.Unlocked.Contains("challenge_debt_zero");
+            if (month == 36) Mark("challenge_debt_zero", "36 consecutive zero-debt monthly achievement phases", zero);
+            if (month == 119) idle &= !Ach.Unlocked.Contains("easter_lay_flat");
+            if (month == 120)
+            {
+                Mark("year_10", "Month-end achievement phase at 120 completed months");
+                Mark("easter_lay_flat", "120 consecutive monthly achievement phases with no development", idle);
+            }
+        }
+        Mark("year_30", "Month-end achievement phase at 360 completed months");
+    }
+
+    private void FinishConcept(GameProject project, Employee planner)
+    {
+        if (project.StagePlan is not { Target: PlanTarget.Concept } plan) return;
+        if (plan.PlannerId == 0) Check(Dev.AssignStagePlanner(project, plan, planner), "start concept planning");
+        for (int day = 0; day < 15 && project.StagePlan == plan; day++) Dev.AdvanceStagePlanningDay();
+        Check(project.Phase == DevPhase.Developing, "concept did not finish");
+    }
+
+    private void CrunchCase()
+    {
+        ResetProjects();
+        var project = Plan("QA Crunch Debt");
+        Check(Dev.StartDevelopment(project, Crew), "crunch project not started");
+        FinishConcept(project, Crew.Members[0]);
+        project.TechDebt = 60;
+        var debt = _game.GetNode<TechDebtManager>("TechDebtManager");
+        _game.GameMonth = 1;
+        debt.MonthlyTick();
+        Check(debt.LeverageUnlocked, "60 debt did not enable crunch");
+        debt.CrunchMode = true;
+        for (int month = 2; month <= 7; month++)
+        {
+            _game.GameMonth = month;
+            debt.MonthlyTick();
+            if (month == 6) Check(!Ach.Unlocked.Contains("easter_996"), "award after five crunch settlements");
+        }
+        Mark("easter_996", "Enable crunch above 50 debt and run six monthly debt ticks", debt.ActiveCrunchMonths == 6);
+        debt.CrunchMode = false;
+    }
+
+    private void EngineCases()
+    {
+        Cash.Money = 25_000_000;
+        var engine = _game.Engines[0];
+        engine.Generation = 4;
+        engine.IsDeveloping = true;
+        engine.DevMonthsRemaining = 1;
+        var staff = Services.TeamManager.Teams.First(_game.CanAssignEngineTeam);
+        Check(_game.AssignEngineTeam(engine, staff), "engine upgrade needs a working team");
+        InvokeGame("TickEnginesMonthly");
+        Mark("engine_v5", "Engine generation 4 iteration has one month left → ordinary engine tick completes generation 5", engine.Generation == 5);
+        Tech.SetEngineModel(EngineBizModel.OpenSource);
+        int beforeOpen = engine.LicenseCount;
+        while (engine.LicenseCount - beforeOpen < 100)
+        {
+            Check(!Ach.Unlocked.Contains("challenge_open_source"), "open licenses below threshold");
+            Check(Cash.HostTechSummit(engine), "summit funding rejected");
+        }
+        Mark("challenge_open_source", "Paid summits on the same open-source engine cross 100 licenses",
+            detail: $"open licenses granted {engine.LicenseCount - beforeOpen}");
+    }
+
+    private void ResearchCase()
+    {
+        Tech.RestoreAiResearch(new TechManager.ResearchSave { Enabled = true, Tokens = new[]{1_000_000, 0, 0}, Stones = 10_000 }, Services.TeamManager.Teams);
+        Tech.ResearchedTech.Clear();
+        while (true)
+        {
+            string id = TechTreeData.AllTech.Keys.FirstOrDefault(id => !Tech.IsResearched(id) && Tech.CanAiResearch(id, true));
+            if (id == null) break;
+            Check(Tech.AttemptAiResearch(id, true) == AiAttemptResult.Succeeded, "AI research transaction failed: " + id);
+        }
+        int count = TechTreeData.AllTech.Keys.Count(Tech.IsResearched);
+        Mark("all_tech", "AI research uses success stones and follows the technology prerequisites", count == TechTreeData.AllTech.Count, $"completed {count}/{TechTreeData.AllTech.Count}");
+    }
+
+    private sealed class FixedRandom : Random
+    {
+        public override double NextDouble() => 0;
+    }
+}
+#endif

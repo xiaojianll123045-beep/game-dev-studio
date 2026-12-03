@@ -90,7 +90,8 @@ public static class ModManager
             string path = System.IO.Path.GetFullPath(ProjectSettings.GlobalizePath(folder)).Replace('\\', '/');
             if (paths.Contains(path)) return;
             var manifest = ModManifest.Load(folder);
-            if (manifest == null) return;
+            // The old local Foundry package uses the same save slot as the official DLC.
+            if (manifest == null || manifest.Id == GameManager.FoundrySlot) return;
             if (workshopId != null) manifest.Id = workshopId;
             if (!ids.Add(manifest.Id)) return;
             paths.Add(path);
@@ -197,6 +198,16 @@ public static class ModManager
             BlackSwanManager.RegisterTemplate(template);
 
         GD.Print($"[Mod] 所有 Mod 加载完成，共 {enabled.Count} 个");
+    }
+
+    internal static IEnumerable<ModManifest> MultiplayerMods()
+    {
+        Init();
+        var enabled = LoadedMods.Where(IsEnabled).ToArray();
+        var ids = enabled.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal);
+        return enabled.Where(mod => mod.MultiplayerEntry != null && FileAccess.FileExists(mod.MultiplayerEntry)
+            && !NeedsRiskConfirm(mod) && CompareVersion(mod.MinGameVersion, GameVersion) <= 0
+            && mod.Dependencies.All(ids.Contains) && !mod.Conflicts.Any(ids.Contains));
     }
 
     private static int CompareVersion(string a, string b)

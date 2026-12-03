@@ -46,6 +46,8 @@ public partial class DevelopmentSmoke : Node
         var grid = Controls(panel).OfType<GridContainer>().Single(g => g.Name == "ResourceAllocation");
         var sliders = grid.GetChildren().OfType<HSlider>().ToArray();
         var create = Controls(panel).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == Loc.Tr("dev.create_assign"));
+        var automatic = Controls(panel).OfType<CheckBox>().Single(check => check.Name == "ResourceAllocationAuto");
+        Check(automatic.ButtonPressed, "resource allocation defaults to automatic balance");
         Check(sliders.Select(s => s.Value).SequenceEqual(new double[] { 33, 33, 34 }), "default resource split");
         Check(sliders.All(s => s.Editable && s.MinValue == 0 && s.MaxValue == 100 && s.Step == 1), "manual slider ranges");
         async System.Threading.Tasks.Task Layout()
@@ -54,19 +56,29 @@ public partial class DevelopmentSmoke : Node
         }
         await Layout();
         var scroll = panel.GetChildren().OfType<ScrollContainer>().Single();
-        scroll.EnsureControlVisible(sliders[2]);
-        await Layout();
-        var track = sliders[2].GetGlobalRect();
-        var start = track.GetCenter();
-        var end = new Vector2(track.Position.X + track.Size.X * .8f, start.Y);
         void Mouse(bool pressed, Vector2 at) => GetViewport().PushInput(new InputEventMouseButton {
             ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at }, true);
-        Mouse(true, start);
-        GetViewport().PushInput(new InputEventMouseMotion { Position = end, GlobalPosition = end,
-            Relative = end - start, ButtonMask = MouseButtonMask.Left }, true);
-        Mouse(false, end);
-        Check(sliders[2].Value > 60 && sliders[0].Value == 33 && sliders[1].Value == 33, "gameplay mouse drag changed the wrong resource");
-        sliders[2].Value = 34;
+        async System.Threading.Tasks.Task DragRight(HSlider slider)
+        {
+            scroll.EnsureControlVisible(slider);
+            await Layout();
+            var track = slider.GetGlobalRect();
+            var start = track.GetCenter();
+            var end = new Vector2(track.Position.X + track.Size.X * .8f, start.Y);
+            Mouse(true, start);
+            GetViewport().PushInput(new InputEventMouseMotion { Position = end, GlobalPosition = end,
+                Relative = end - start, ButtonMask = MouseButtonMask.Left }, true);
+            Mouse(false, end);
+        }
+        var designGrid = Controls(panel).OfType<GridContainer>().Single(g => g.Name == "DesignAllocation");
+        var design = designGrid.GetChildren().OfType<HSlider>().ToArray();
+        await DragRight(design[0]);
+        Check(design[0].Value > 60 && design.Sum(s => s.Value) == 100, "first design drag did not auto-balance");
+        await DragRight(sliders[2]);
+        Check(sliders[2].Value > 60 && sliders.Sum(s => s.Value) == 100 &&
+            (sliders[0].Value != 33 || sliders[1].Value != 33), "automatic resource balance did not follow the drag");
+        automatic.ButtonPressed = false;
+        sliders[0].Value = 33; sliders[1].Value = 33; sliders[2].Value = 34;
         foreach (var size in new[] { panel.Size, panel.CustomMinimumSize })
         {
             panel.Size = size;
@@ -74,7 +86,7 @@ public partial class DevelopmentSmoke : Node
             float x = sliders[0].GlobalPosition.X, width = sliders[0].Size.X;
             sliders[2].Value = 100;
             await Layout();
-            Check(sliders[0].Value == 33 && sliders[1].Value == 33 && create.Disabled, "over-allocation moved another slider or enabled creation");
+            Check(sliders[0].Value == 33 && sliders[1].Value == 33 && create.Disabled, "manual over-allocation moved another slider or enabled creation");
             foreach (var slider in sliders)
             {
                 Near(slider.GlobalPosition.X, x, "resource track left edge");
@@ -115,6 +127,10 @@ public partial class DevelopmentSmoke : Node
             GetTree().Root.AddChild(gm);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             gm.Paused = true;
+            typeof(GameManager).GetMethod("ResetTutorialOverlaysForLoad", Private).Invoke(gm, null);
+            var tutorial = gm.GetNode<TutorialManager>("TutorialManager");
+            tutorial.SkipAll();
+            tutorial.PageGuidesEnabled = false;
             GlobalSettings.SoundEnabled = false;
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
             Loc.SetLang(1);
@@ -160,10 +176,135 @@ public partial class DevelopmentSmoke : Node
             dev.ReleaseGameDirect(draft);
             Near(draft.GenreThemeCompatibility,.37f,"historical fit"); Near(GameDevManager.PreviewReviewScore(draft),81.5f,"historical score");
             Check(draft.ReleaseReviewScore==82 && draft.Sales==200000 && draft.Name=="星河 Player" && draft.IPName=="玩家IP", "legacy release changed");
-            var sequel=dev.CreatePostReleaseContent(draft,PostReleaseType.Sequel);
-            Check(sequel.Genre != draft.Genre && sequel.Name == "星河 Player — Sequel" && sequel.IPName == draft.IPName, "sequel identity");
-            Near(sequel.GenreThemeCompatibility,table[(sequel.Genre,sequel.Theme)],"sequel after genre change");
-            Check(sequel.DevLog.Any(s=>s.Contains("Started Sequel for 星河 Player")), "localized sequel log");
+            const PostReleaseType sequelType = PostReleaseType.Sequel;
+            draft.EstimatedMonths = 1;
+            draft.DevelopmentCost = 0;
+            const int fee = 60_000;
+            Near(GameDevManager.GetPostReleaseCost(sequelType, draft), fee, "zero-cost predecessor still requires kickoff funds");
+            Near(GameDevManager.QuotePostReleaseMonths(sequelType, draft, GameDevManager.PostReleaseStrategy.Aggressive), 7, "aggressive sequel quote");
+            Near(GameDevManager.QuotePostReleaseMonths(sequelType, draft, GameDevManager.PostReleaseStrategy.Conservative), 13, "conservative sequel quote");
+            var res = gm.ResMgr;
+            var startingFunds = res.Money;
+            res.Money = fee - 1;
+            int before = dev.Projects.Count;
+            Check(dev.CreatePostReleaseContent(draft, sequelType) == null && dev.Projects.Count == before && res.Money == fee - 1,
+                "failed sequel order altered funds or project catalogue");
+            res.Money = fee;
+            var researched = Services.TechManager.ResearchedTech;
+            bool? threading = researched.TryGetValue("multithread", out bool unlocked) ? unlocked : null;
+            researched["multithread"] = true;
+            var legacySequel = dev.CreatePostReleaseContent(draft, sequelType);
+            if (threading.HasValue) researched["multithread"] = threading.Value;
+            else researched.Remove("multithread");
+            Check(legacySequel is { EstimatedMonths: 10, DevelopmentCost: fee } && res.Money == 0, "actual sequel plan and fee differed from the displayed quote");
+            res.Money = startingFunds;
+            Check(legacySequel.Genre != draft.Genre && legacySequel.Name == "星河 Player — Sequel" && legacySequel.IPName == draft.IPName, "legacy follow-up API identity");
+            Near(legacySequel.GenreThemeCompatibility, table[(legacySequel.Genre, legacySequel.Theme)], "legacy sequel after genre change");
+            Check(legacySequel.DevLog.Any(text => text.Contains("Started Sequel for 星河 Player")), "localized legacy sequel log");
+            dev.Projects.Remove(legacySequel);
+
+            gm.OpenSequelWizard();
+            var wizard = (GameDevPopup)typeof(GameManager).GetField("_openDevPopup", Private).GetValue(gm);
+            var sequelPanel = PanelOf(wizard);
+            Controls(sequelPanel).OfType<Button>().Single(b => b.Text == Loc.Tr("devmenu.pred_use")).EmitSignal(Button.SignalName.Pressed);
+            Controls(sequelPanel).OfType<Button>().Single(b => b.Name == "ProjectDirectionNext").EmitSignal(Button.SignalName.Pressed);
+            Check(Texts(sequelPanel).Contains(Loc.TrF("development.project.sequel_terms", draft.Name, fee, 10, 6)), "normal planning missed the sequel quote");
+            var title = Controls(sequelPanel).OfType<LineEdit>().Single(c => c.Name == "ProjectName");
+            title.Text = "Second Orbit";
+            var budget = Controls(sequelPanel).OfType<LineEdit>().Single(c => c.Name == "MarketingBudget");
+            var create = Controls(sequelPanel).OfType<Button>().Single(b => b.Text == Loc.Tr("dev.create_assign"));
+            res.Money = fee + 999;
+            budget.Text = "1000";
+            budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
+            Check(create.Disabled && dev.Projects.Count == before, "sequel quote excluded the marketing budget");
+            res.Money = fee + 1000;
+            budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
+            Check(!create.Disabled, "funded sequel blocked");
+            create.EmitSignal(Button.SignalName.Pressed);
+            var sequel = dev.Projects.Last();
+            Check(sequel is { Name: "Second Orbit", PostRelease: PostReleaseType.Sequel, DevelopmentCost: fee, TrackedMarketingSpend: 1000 } &&
+                sequel.BaseProject == draft && sequel.IPName == draft.IPName && sequel.Genre == draft.Genre && sequel.Theme == draft.Theme &&
+                sequel.PredecessorScore == draft.FinalScore && sequel.EstimatedMonths >= 10 && res.Money == 0,
+                "normal planning did not preserve choices, parent or billing");
+            using (var saveWithSequel = JsonDocument.Parse((string)typeof(GameManager).GetMethod("BuildSaveJson", Private).Invoke(gm, null)))
+            {
+                sequel.BaseProject = null;
+                dev.RestoreReleaseLinks(saveWithSequel.RootElement.GetProperty("projectLinks"));
+                Check(sequel.BaseProject == draft, "sequel lost its predecessor when the original was only in the legacy projects list");
+            }
+            wizard.Close();
+            res.Money = Math.Max(startingFunds, 200_000);
+            var oldOrder = new GameProject { PostRelease = sequelType, EstimatedMonths = 1, DevProgress = .25f, Phase = DevPhase.Developing };
+            var restoredOrder = LoadLegacy(oldOrder, .5f);
+            Near(restoredOrder.EstimatedMonths, 6, "unfinished legacy sequel estimate");
+            Near(restoredOrder.DevProgress, .25f, "unfinished legacy sequel retains progress");
+            var sequelTeam = Services.TeamManager.Teams.First(dev.CanTakeProject);
+            Check(dev.StartDevelopment(sequel, sequelTeam), "sequel team assignment");
+            CompletePlan(sequel, PlanTarget.Concept);
+            for (int i = 1; i <= GameDevManager.SequelMinimumMonths; i++)
+            {
+                gm.GameMonth++;
+                dev.ProcessMonthlyDev(sequelTeam, speedFactor: 100);
+                if (i < GameDevManager.SequelMinimumMonths)
+                    Check(sequel.Phase == DevPhase.Developing && !sequel.IsReleased && sequel.DevProgress < 1,
+                        $"the fastest team completed development in {i} months");
+            }
+            Check(sequel.StagePlan?.Target == PlanTarget.Marketing && !sequel.IsReleased && sequel.MonthsSpent == GameDevManager.SequelMinimumMonths,
+                "sequel did not enter the ordinary marketing phase after the minimum development time");
+            Check(GameDevManager.NeedsPlaytestReview(sequel) && dev.TryApplyPlaytest(sequel, PlaytestChoice.Keep), "sequel missed the standard playtest");
+            void CompletePlan(GameProject project, PlanTarget target)
+            {
+                Check(project.StagePlan?.Target == target && dev.AssignStagePlanner(project, project.StagePlan, null), "could not book " + target);
+                for (int days = 0; days < 60 && project.StagePlan != null; days++) dev.AdvanceStagePlanningDay();
+                Check(project.StagePlan == null, "planner did not finish " + target);
+            }
+            CompletePlan(sequel, PlanTarget.Marketing);
+            Check(sequel.Phase == DevPhase.Marketing, "no marketing phase");
+            gm.GameMonth += sequel.MarketingSprintMonths;
+            dev.ProcessMonthlyDev(sequelTeam, speedFactor: 100);
+            CompletePlan(sequel, PlanTarget.FinalDevelopment);
+            gm.GameMonth++;
+            dev.ProcessMonthlyDev(sequelTeam, speedFactor: 100);
+            CompletePlan(sequel, PlanTarget.Polish);
+            Check(sequel.Phase == DevPhase.Polishing && !sequel.IsReleased && sequelTeam.CurrentProject == null, "sequel auto-launched or retained its team");
+            var sequelDetails = new GameDevPopup(gm);
+            sequelDetails.ShowProjectStatus(sequel);
+            Controls(PanelOf(sequelDetails)).OfType<Button>().Single(b => b.Text == Loc.Tr("proj.btn_release")).EmitSignal(Button.SignalName.Pressed);
+            Check(sequel.IsReleased && dev.CompletedProjects.Contains(sequel) && sequel.BaseProject == draft, "sequel missed the ordinary release path");
+            sequelDetails.Close();
+            foreach (var overlay in gm.UiLayer.GetChildren().OfType<ColorRect>().Where(n => n.Name.ToString().Contains("ReleaseReviewOverlay")))
+                overlay.QueueFree();
+            dev.CompletedProjects.Remove(sequel);
+            dev.Projects.Remove(sequel);
+
+            var followups = new DevMenu(gm);
+            followups.RenderFollowupProjects(PostReleaseType.ModKit);
+            var followupPanel = PanelOf(followups);
+            Controls(followupPanel).OfType<Button>().Single(b => b.Text == Loc.Tr("development.project.select_source")).EmitSignal(Button.SignalName.Pressed);
+            Check(Texts(followupPanel).Contains(Loc.TrF("development.project.followup_quote", 50_000, 2)), "Mod kit quote was missing");
+            Controls(followupPanel).OfType<Button>().Single(b => b.Name == "StartModKit").EmitSignal(Button.SignalName.Pressed);
+            var kit = dev.Projects.Last();
+            Check(kit.PostRelease == PostReleaseType.ModKit && kit.BaseProject == draft && draft.HasModKit == false, "Mod kit did not start as a separate project");
+            Check(dev.StartDevelopment(kit, sequelTeam), "Mod kit team assignment");
+            gm.GameMonth++;
+            dev.ProcessMonthlyDev(sequelTeam, speedFactor: 100);
+            Check(kit.IsReleased && draft.HasModKit && kit.StagePlan == null && kit.Playtest == null && !dev.CompletedProjects.Contains(kit), "Mod kit went through the full game pipeline");
+            dev.Projects.Remove(kit);
+            followups.RenderFollowupProjects(PostReleaseType.Expansion);
+            followupPanel = PanelOf(followups);
+            var startExpansion = Controls(followupPanel).OfType<Button>().Single(b => b.Name == "StartExpansion");
+            startExpansion.EmitSignal(Button.SignalName.Pressed);
+            var expansion = dev.Projects.Last();
+            float previousGameplay = draft.GameplayScore;
+            Check(expansion.PostRelease == PostReleaseType.Expansion && expansion.BaseProject == draft && dev.StartDevelopment(expansion, sequelTeam), "DLC did not start from the shared workbench");
+            gm.GameMonth++;
+            dev.ProcessMonthlyDev(sequelTeam, speedFactor: 100);
+            Check(expansion.IsReleased && expansion.StagePlan == null && expansion.Playtest == null && draft.GameplayScore > previousGameplay,
+                "DLC did not deliver to the original on completion");
+            dev.Projects.Remove(expansion);
+            ((GameDevPopup)typeof(GameManager).GetField("_openDevPopup", Private).GetValue(gm)).Close();
+            res.Money = startingFunds;
+            GD.Print("DEVELOPMENT CASE sequel wizard, upfront billing, six-month floor, planning, playtest and manual launch, plus light Mod delivery");
             GD.Print("DEVELOPMENT CASE legacy pending project, pivot, settled save, sequel and custom names");
 
             foreach (var tech in TechTreeData.AllTech.Values) { English(tech.Name); English(tech.Description); English(tech.TagDescription); }
@@ -175,7 +316,7 @@ public partial class DevelopmentSmoke : Node
             foreach (DevPhase phase in Enum.GetValues<DevPhase>()) { English(phase.Name()); Check(!phase.Name().StartsWith("phase."), "phase " + phase); }
             Loc.SetLang(0); Check(Han.IsMatch(h.Name) && Han.IsMatch(r.BonusDesc) && Han.IsMatch(save.TagDescription), "cached data did not switch language"); Loc.SetLang(1);
             menu.RenderPostRelease(); var panel=PanelOf(menu);
-            Controls(panel).OfType<Button>().Single(b=>b.Text=="▶ Expand").EmitSignal(Button.SignalName.Pressed);
+            Controls(panel).OfType<Button>().Single(b=>b.Text == Loc.Tr("development.project.select_source")).EmitSignal(Button.SignalName.Pressed);
             var postText=Texts(panel);
             foreach (var t in postText) English(t.Replace("星河 Player","Player").Replace("玩家IP","IP"));
             Check(postText.Contains("Start project") && postText.Any(t=>t.Contains("200,000")),"post-release actions or units");
@@ -281,6 +422,21 @@ public partial class DevelopmentSmoke : Node
             foreach (int language in new[] { 0, 1 })
             {
                 Loc.SetLang(language);
+                typeof(GameManager).GetMethod("ShowDevCenterPanel", Private).Invoke(gm, null);
+                var center = (Panel)typeof(GameManager).GetField("_openPanel", Private).GetValue(gm);
+                var originals = Controls(center).OfType<Label>().Single(label => label.Text == Loc.Tr("development.project.originals")).GetParent<Control>();
+                var derivatives = Controls(center).OfType<Label>().Single(label => label.Text == Loc.Tr("development.project.derivatives")).GetParent<Control>();
+                string[] Labels(Control row) => Controls(row).OfType<Button>().Select(button => button.Text).ToArray();
+                Check(Labels(originals).SequenceEqual(new[] { Loc.Tr("proj.new_project"), Loc.Tr("proj.develop_software") }), "new products row");
+                Check(Labels(derivatives).SequenceEqual(new[] { "new_sequel", "new_dlc", "new_mod", "new_followup" }.Select(key => Loc.Tr("development.project." + key))), "follow-up projects row");
+                Check(Texts(center).Contains(Loc.Tr("workui.dev.headline")), "product development title");
+                center.Size = new Vector2(440, 435);
+                for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                Check(originals.GetGlobalRect().End.Y <= derivatives.GetGlobalRect().Position.Y &&
+                    Controls(derivatives).OfType<Button>().All(button => button.GetGlobalRect().End.X <= center.GetGlobalRect().End.X),
+                    "development actions overflowed or overlapped at minimum width");
+                gm.CloseManagementPanel(center);
+
                 var plan = new GameDevPopup(gm);
                 plan.Show();
                 plan.RenderStep0_SelectProject();
@@ -293,6 +449,14 @@ public partial class DevelopmentSmoke : Node
                 var previous = new GameProject { Name = "Legacy project", Scale = 0.39700004f };
                 plan.ShowProjectStatus(previous);
                 Check(Texts(planPanel).Contains(Loc.TrF("dev.ro_scale", 40)) && previous.Scale == 0.39700004f, "legacy project scale display");
+                var moduleRows = Controls(planPanel).OfType<HBoxContainer>().Where(row =>
+                    row.GetChildren().OfType<ProgressBar>().Any()).ToArray();
+                foreach (var key in new[] { "core_gameplay", "visual", "audio_design", "story_text", "program_stable", "online_service" })
+                {
+                    var row = moduleRows.Single(candidate => candidate.GetChildren().OfType<Label>().Any(label => label.Text == Loc.Tr("dev." + key)));
+                    Check(row.TooltipText == Loc.Tr("tut.module." + key) && !row.TooltipText.StartsWith("tut.module.") &&
+                        row.MouseFilter != Control.MouseFilterEnum.Ignore, "missing localized skill tooltip for " + key);
+                }
                 plan.Close();
 
                 var previousMonth = gm.GameMonth;
@@ -334,8 +498,63 @@ public partial class DevelopmentSmoke : Node
                 Check(Action(enginePanel, Loc.Tr("devmenu.new_engine_btn")) != null, "back to engine list");
                 engineMenu.Close();
             }
-            GD.Print("DEVELOPMENT CASE independent resource sliders, fixed tracks, and saved shares in both planners and languages");
+            GD.Print("DEVELOPMENT CASE default automatic resource balance, manual override, fixed tracks, and saved shares in both planners and languages");
             GD.Print("DEVELOPMENT CASE all engine technologies selected at minimum window width in Chinese and English");
+
+            var staff = gm.GetNode<EmployeeManager>("EmployeeManager");
+            var teams = gm.GetNode<TeamManager>("TeamManager");
+            var originalStaff = new Employee { Id = 8001, Name = "Original engineer", Fatigue = 90 };
+            var replacementStaff = new Employee { Id = 8002, Name = "Relief engineer", Fatigue = 20 };
+            var extraStaff = new Employee { Id = 8003, Name = "Available hire", Fatigue = 10 };
+            staff.Employees.AddRange(new[] { originalStaff, replacementStaff, extraStaff });
+            var originalTeam = teams.CreateTeam("Original team", new() { originalStaff });
+            var replacementTeam = teams.CreateTeam("Relief team", new() { replacementStaff });
+            var underway = new GameEngine { Name = "Rotation test", IsDeveloping = true, DevMonthsRemaining = 4, Generation = 2 };
+            gm.Engines.Add(underway);
+            Check(gm.AssignEngineTeam(underway, originalTeam), "engine fixture initial assignment");
+            var engineDesk = new DevMenu(gm);
+            engineDesk.ShowEnginePage();
+            var staffPanel = PanelOf(engineDesk);
+            Action(staffPanel, Loc.Tr("engine.staff.change")).EmitSignal(Button.SignalName.Pressed);
+            Action(staffPanel, Loc.TrF("engine.staff.assign_team", replacementTeam.Name, 1)).EmitSignal(Button.SignalName.Pressed);
+            Check(underway.DevTeam == replacementTeam && originalTeam.Task == TeamTask.None && underway.DevMonthsRemaining == 4,
+                "handover changed progress or left the old team working");
+            gm.GameMonth++;
+            staff.MonthlyExpSettle(teams.GetActiveTeams(), teams);
+            engineDesk.OnMonthChanged();
+            Check(originalStaff.Fatigue < 90 && replacementStaff.Fatigue > 20, "only the new crew should gain work fatigue");
+            string Caption(string key, Employee employee) => Loc.TrF(key, Loc.TrF("engine.staff.fatigue", employee.Name, employee.Fatigue));
+            Action(staffPanel, Caption("crew.add", extraStaff)).EmitSignal(Button.SignalName.Pressed);
+            Action(staffPanel, Caption("crew.remove", replacementStaff)).EmitSignal(Button.SignalName.Pressed);
+            Check(replacementTeam.Members.SequenceEqual(new[] { extraStaff }) && replacementStaff.TeamName == null,
+                "individual replacement did not update the engine roster");
+            Action(staffPanel, Loc.Tr("engine.staff.release_team")).EmitSignal(Button.SignalName.Pressed);
+            var engineTick = typeof(GameManager).GetMethod("TickEnginesMonthly", Private);
+            engineTick.Invoke(gm, null);
+            Check(underway.DevTeam == null && underway.DevMonthsRemaining == 4, "unassigned engine progressed");
+            Check(gm.AssignEngineTeam(underway, replacementTeam), "engine did not accept a new crew");
+            var second = new GameEngine { Name = "Second engine", IsDeveloping = true, DevMonthsRemaining = 7 };
+            gm.Engines.Add(second);
+            Check(!gm.AssignEngineTeam(second, replacementTeam) && gm.AssignEngineTeam(second, originalTeam),
+                "two engines could claim the same crew");
+            engineDesk.Close();
+            var saveEngineFixture = typeof(GameManager).GetMethod("SaveGame", Private, null, new[] { typeof(string) }, null);
+            var loadEngineFixture = typeof(GameManager).GetMethod("LoadGame", Private, null, new[] { typeof(string) }, null);
+            const string path = "user://engine-staffing-test.json";
+            Check((bool)saveEngineFixture.Invoke(gm, new object[] { path }) && (bool)loadEngineFixture.Invoke(gm, new object[] { path }),
+                "could not reload engine staffing fixture");
+            underway = gm.Engines.Single(engine => engine.Name == "Rotation test");
+            second = gm.Engines.Single(engine => engine.Name == "Second engine");
+            Check(underway.DevTeam?.Name == "Relief team" && second.DevTeam?.Name == "Original team", "save reassigned engine teams by roster order");
+            engineTick.Invoke(gm, null);
+            Check(underway.DevMonthsRemaining == 3 && second.DevMonthsRemaining == 6 && underway.Generation == 2,
+                "reloaded engines did not resume their existing progress");
+            Check(gm.AssignEngineTeam(underway, null), "could not release the reloaded team");
+            Check((bool)saveEngineFixture.Invoke(gm, new object[] { path }) && (bool)loadEngineFixture.Invoke(gm, new object[] { path }),
+                "could not reload an unstaffed engine");
+            Check(gm.Engines.Single(engine => engine.Name == "Rotation test").DevTeam == null,
+                "reload attached a team to an explicitly unstaffed engine");
+            GD.Print("DEVELOPMENT CASE engine crew handover, fatigue recovery, individual transfers and saved assignments");
             GD.Print("DEVELOPMENT PASS"); GetTree().Quit();
         }
         catch(Exception ex) { GD.PrintErr("DEVELOPMENT FAIL " + ex); GetTree().Quit(1); }

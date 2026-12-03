@@ -8,11 +8,16 @@ public partial class UISystemEx : Node
     private GameManager _gm => Services.GameManager;
     private DragPanel _encyWindow;
 
-    public void ShowEncyclopedia()
+    private Action<string> _selectManualTopic;
+    public void ShowEncyclopedia() => OpenReference(null);
+    internal void ShowPlayerManual(string topic = "staff") => OpenReference(topic);
+
+    private void OpenReference(string requestedTopic)
     {
         if (IsInstanceValid(_encyWindow) && !_encyWindow.IsQueuedForDeletion())
         {
             _gm.RaiseManagementPanel(_encyWindow);
+            if (requestedTopic != null) _selectManualTopic?.Invoke(requestedTopic);
             return;
         }
         var encyclopedia = _gm.GetNodeOrNull<EncyclopediaManager>("EncyclopediaManager");
@@ -20,9 +25,10 @@ public partial class UISystemEx : Node
 
         var panel = _gm.MakeWorkspaceWindow(Loc.Tr("encyclopedia.title"), new(960, 590), new(480, 385));
         _encyWindow = panel;
-        panel.TreeExiting += () => { if (_encyWindow == panel) _encyWindow = null; };
+        panel.TreeExiting += () => { if (_encyWindow == panel) { _encyWindow = null; _selectManualTopic = null; } };
         var layout = WorkspaceUi.Body(panel);
-        var searchBox = new LineEdit { Name = "EncyclopediaSearch", PlaceholderText = Loc.Tr("workui.wiki.search"), ClearButtonEnabled = true };
+        _gm.RegisterLesson(panel, "manual", "page.manual");
+        var searchBox = new LineEdit { Name = "EncyclopediaSearch", PlaceholderText = Loc.Tr("manual.search"), ClearButtonEnabled = true };
         GameManager.StyleBusinessInput(searchBox);
         layout.AddChild(searchBox);
         var categoryBar = WorkspaceUi.Actions();
@@ -73,6 +79,13 @@ public partial class UISystemEx : Node
         rightContent.AddThemeColorOverride("default_color", WorkspaceUi.Ink);
         article.AddChild(rightContent);
 
+        var manual = _gm.PlayerManualTopics().ToDictionary(topic => topic.Id);
+        ManualTopic currentTopic = null;
+        var openFeature = WorkspaceUi.ActionButton("", () => currentTopic?.Open?.Invoke(), primary: true);
+        openFeature.Name = "ManualOpenFeature";
+        openFeature.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        article.AddChild(openFeature);
+
         void Reflow()
         {
             bool narrow = panel.Size.X < 690;
@@ -84,8 +97,8 @@ public partial class UISystemEx : Node
         panel.Resized += Reflow;
         Reflow();
 
-        var categories = new[] { "mechanics", "genre", "theme", "tech" };
-        string category = "mechanics";
+        var categories = new[] { "manual", "mechanics", "genre", "theme", "tech" };
+        string category = "manual";
         var tabs = new Dictionary<string, Button>();
         var lastRead = new Dictionary<string, string>();
         var entries = new List<(string kind, string id, string title)>();
@@ -110,8 +123,21 @@ public partial class UISystemEx : Node
             leftList.Select(index);
             lastRead[entry.kind] = entry.id;
             breadcrumb.Text = Loc.Tr("encyclopedia." + entry.kind) + (entry.kind == "mechanics" ? "" : $"   ·   {entry.id}");
+            currentTopic = entry.kind == "manual" ? manual[entry.id] : null;
+            openFeature.Visible = currentTopic != null;
             switch (entry.kind)
             {
+                case "manual":
+                    var topic = currentTopic;
+                    rightTitle.Text = topic.Title;
+                    breadcrumb.Text = Loc.Tr("encyclopedia.manual");
+                    var steps = string.Join("\n", topic.Steps.Select((step, n) => $"{n + 1}. {step}"));
+                    rightContent.Text = $"[color=#176b5e][b]{Loc.Tr("manual.purpose")}[/b][/color]\n{topic.Purpose}\n\n" +
+                        $"[color=#176b5e][b]{Loc.Tr("manual.steps")}[/b][/color]\n{steps}\n\n" +
+                        $"[color=#176b5e][b]{Loc.Tr("manual.note")}[/b][/color]\n{topic.Note}";
+                    openFeature.Text = topic.ActionLabel;
+                    openFeature.Disabled = topic.Open == null;
+                    break;
                 case "genre": ShowGenreDetail(entry.id); break;
                 case "theme": ShowThemeDetail(entry.id); break;
                 case "tech": ShowTechDetail(entry.id); break;
@@ -130,7 +156,8 @@ public partial class UISystemEx : Node
             if (searching)
             {
                 query = query.Trim();
-                var results = encyclopedia.Search(query).OrderBy(result =>
+                var results = encyclopedia.Search(query).Concat(manual.Values.Where(topic => topic.Matches(query))
+                    .Select(topic => (type: "manual", id: topic.Id, name: topic.Title))).OrderBy(result =>
                     result.id.Equals(query, StringComparison.OrdinalIgnoreCase) || result.name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :
                     result.name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 : 2);
                 foreach (var result in results)
@@ -141,6 +168,7 @@ public partial class UISystemEx : Node
             {
                 switch (category)
                 {
+                    case "manual": entries.AddRange(manual.Values.Select(topic => (category, topic.Id, topic.Title))); break;
                     case "genre": entries.AddRange(encyclopedia.GetAllGenres().Select(item => (category, item.id, item.name))); break;
                     case "theme": entries.AddRange(encyclopedia.GetAllThemes().Select(item => (category, item.id, item.name))); break;
                     case "tech":
@@ -162,6 +190,8 @@ public partial class UISystemEx : Node
             compactIndex.Disabled = entries.Count == 0;
             if (entries.Count == 0)
             {
+                currentTopic = null;
+                openFeature.Hide();
                 compactIndex.AddItem(Loc.Tr("encyclopedia.no_results"));
                 compactIndex.Select(0);
                 breadcrumb.Text = Loc.Tr("workui.wiki.directory");
@@ -183,7 +213,14 @@ public partial class UISystemEx : Node
         };
         compactIndex.ItemSelected += index => OpenEntry((int)index);
         leftList.ItemSelected += index => OpenEntry((int)index);
-        Populate("");
+        _selectManualTopic = id => {
+            category = "manual";
+            lastRead[category] = id;
+            searchBox.Text = "";
+            Populate("");
+        };
+        if (requestedTopic != null) _selectManualTopic(requestedTopic);
+        else Populate("");
 
         void ShowGenreDetail(string genreId)
         {

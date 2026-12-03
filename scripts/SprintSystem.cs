@@ -74,7 +74,7 @@ public partial class SprintSystem : Node
         if (team?.CurrentProject == null) return 0;
         float progSkill = team.GetTotalSkillLevel(SkillType.Program);
         float artSkill = team.GetTotalSkillLevel(SkillType.Art);
-        float basePts = 4 + (progSkill + artSkill) * 0.5f;
+        float basePts = 4 + (progSkill + artSkill) * 0.25f;
         // 项目规模影响
         float scaleFactor = 0.8f + team.CurrentProject.Scale * 0.4f;
         return Mathf.Max(1, (int)(basePts * scaleFactor));
@@ -131,7 +131,7 @@ public partial class SprintSystem : Node
     {
         switch (task.AffectedModule)
         {
-            case "Gameplay": proj.GameplayScore = Mathf.Min(100, proj.GameplayScore + task.QualityScore * 0.5f); break;
+            case "Gameplay": proj.AdjustGameplay(task.QualityScore * 0.5f); break;
             case "Graphics": proj.GraphicsScore = Mathf.Min(100, proj.GraphicsScore + task.QualityScore * 0.5f); break;
             case "Audio": proj.AudioScore = Mathf.Min(100, proj.AudioScore + task.QualityScore * 0.5f); break;
             case "Story": proj.StoryScore = Mathf.Min(100, proj.StoryScore + task.QualityScore * 0.5f); break;

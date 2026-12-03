@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "type": "script",
+  "author": "王大爷工作室",
+  "icon": "art/home.png",
+  "entry": "console_foundry.gd",
+  "min_game_version": "0.2.1",
+  "api_version": 1,
+  "required_interfaces": [
+    "dlc_api_version",
+    "foundry_award",
+    "foundry_cash",
+    "foundry_catalog",
+    "foundry_commit",
+    "foundry_dependency",
+    "foundry_mount",
+    "foundry_open",
+    "foundry_partners",
+    "foundry_style_toggle",
+    "gameplay_slot_get",
+    "get_lang",
+    "get_month"
+  ]
+}

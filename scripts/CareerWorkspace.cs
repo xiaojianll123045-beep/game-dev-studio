@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+public partial class GameManager
+{
+    private static readonly string[] GameAxisNames = { "core_gameplay", "visual", "audio_design", "story_text", "program_stable", "online_service" };
+    private static string LeadAxis(int axis, bool software) => software ? SoftwareName(SoftwareAxes[axis]) : Loc.Tr("career.axis." + GameAxisNames[axis]);
+
+    // All six values stay visible on narrow windows. Each tile has its own label, value and scale.
+    private static void SkillTiles(VBoxContainer parent, Employee e, bool dark = false)
+    {
+        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 8); grid.AddThemeConstantOverride("v_separation", 6);
+        parent.AddChild(grid);
+        grid.Resized += () => grid.Columns = grid.Size.X >= 455 ? 3 : grid.Size.X >= 255 ? 2 : 1;
+        foreach (var skill in Employee.CareerSkills)
+        {
+            int level = e.GetSkillLevel(skill); bool main = e.Profession == skill;
+            var tile = WorkspaceUi.Card(grid, main ? new Color("d7eee5") : dark ? new Color("edf0e9") : WorkspaceUi.Paper);
+            var header = new HBoxContainer(); tile.AddChild(header);
+            var label = WorkspaceUi.Text(skill.Name(), 13, main ? WorkspaceUi.Accent : WorkspaceUi.Ink);
+            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            var value = WorkspaceUi.Text(level.ToString(), 16, main ? WorkspaceUi.Accent : WorkspaceUi.Muted);
+            value.AutowrapMode = TextServer.AutowrapMode.Off;
+            label.VerticalAlignment = value.VerticalAlignment = VerticalAlignment.Center;
+            label.SizeFlagsVertical = value.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            header.AddChild(label); header.AddChild(value);
+            tile.AddChild(WorkspaceUi.Progress(level / 10f));
+        }
+    }
+
+    private IEnumerable<string> WorkAssignments(Employee employee)
+    {
+        foreach (var t in _teamMgr.Teams)
+            if (t.Members.Contains(employee) && t.CurrentProject is {} p && !p.IsReleased)
+                foreach (var line in AssignmentLines(p.Name, employee, p.ModuleLeads, ProjectLeads.GameMask(p), false, !t.OnTeamVacation && ProjectLeads.Present(employee) && p.Phase == DevPhase.Developing && (p.StagePlan == null || p.StagePlan.WorkDone >= GameDevManager.PlanningWork(p)))) yield return line;
+        if (_software.Current is {} s)
+            foreach (var line in AssignmentLines(s.Name, employee, s.ModuleLeads, SoftwareWorkMask(s), true, SoftwareStaffAvailable(employee) && SoftwareFreeShare(employee.IsFounder ? 0 : employee.Id) > 0)) yield return line;
+    }
+    private static IEnumerable<string> AssignmentLines(string name, Employee e, ProjectLeads leads, int mask, bool software, bool working)
+    {
+        for (int i = 0; i < leads.Owners.Length; i++) if ((mask & 1 << i) != 0 && leads.Owners[i] == e.Id)
+            yield return Loc.TrF(working ? "career.assignment" : "career.waiting", name, LeadAxis(i, software), ProjectLeads.Effective(leads.Owners, e, i, mask, software));
+    }
+
+    private void AddCareerDetails(VBoxContainer parent, Employee e)
+    {
+        var card = WorkspaceUi.Card(parent, rail: WorkspaceUi.Accent);
+        var title = WorkspaceUi.Text("", 18); card.AddChild(title);
+        var tiles = WorkspaceUi.Stack(); card.AddChild(tiles);
+        var next = WorkspaceUi.Text("", 13, WorkspaceUi.Muted); card.AddChild(next);
+        var pick = new OptionButton { Name = "CareerDirection", FitToLongestItem = false }; StyleBusinessPicker(pick);
+        foreach (var skill in Employee.CareerSkills) pick.AddItem(Loc.Tr("career.job." + skill), (int)skill);
+        pick.Select((int)(e.CareerTarget ?? e.Profession)); card.AddChild(pick);
+        var apply = new Button { Name = "ApplyCareerDirection" }; WorkspaceUi.ButtonStyle(apply, true);
+        card.AddChild(apply);
+        var duties = WorkspaceUi.Text("", 13, WorkspaceUi.Accent); card.AddChild(duties);
+        var training = new Button { Text = Loc.TrF("career.train", ResourceManager.TrainingFee) }; WorkspaceUi.ButtonStyle(training);
+        card.AddChild(training);
+        card.AddChild(WorkspaceUi.Text(Loc.Tr("training.details"), 13, WorkspaceUi.Muted));
+        var record = WorkspaceUi.Card(parent);
+        var employment = WorkspaceUi.Text("", 14); record.AddChild(employment);
+        string previous = null;
+        void Update()
+        {
+            title.Text = e.JobTitle + "  ·  " + Loc.TrF("ui.lv", e.GetHighestLevel());
+            string stamp = string.Join(',', Employee.CareerSkills.Select(e.GetSkillLevel)) + e.Profession;
+            if (stamp != previous) { previous = stamp; WorkspaceUi.Clear(tiles); SkillTiles(tiles, e); }
+            var roles = new List<string>();
+            if (e.IsChiefArchitect) roles.Add(Loc.Tr("development.employee.chief").Trim());
+            if (e.IsCaptain) roles.Add(Loc.Tr("development.employee.captain").Trim());
+            if (e.IsHardwareEngineer) roles.Add(Loc.Tr("development.employee.hardware").Trim());
+            employment.Text = Loc.TrF("career.employment", e.MonthsEmployed, e.Salary, e.Fatigue, e.Satisfaction, e.ProjectsCompleted, e.HighScoreProjects);
+            if (roles.Count > 0) employment.Text += "\n" + string.Join(" · ", roles);
+            bool employed = _empMgr.Employees.Contains(e);
+            bool tied = e.GetSkillLevel((SkillType)pick.GetSelectedId()) == e.GetHighestLevel();
+            pick.Disabled = !employed; apply.Disabled = !employed || (tied ? (SkillType)pick.GetSelectedId() == e.Profession && !e.CareerTarget.HasValue : (SkillType)pick.GetSelectedId() == e.CareerTarget);
+            apply.Text = Loc.Tr(tied ? "career.switch" : "career.focus");
+            int month = GameMonth + 12 - e.MonthsEmployed % 12;
+            next.Text = Loc.TrF("career.next", month / 12 + 1, month % 12 + 1, (e.CareerTarget ?? e.Profession).Name());
+            if (e.LastGrowthSkill is {} grown) next.Text += "\n" + Loc.TrF("career.grew", grown.Name(), e.GetSkillLevel(grown), e.JobTitle);
+            var lines = WorkAssignments(e).ToArray(); duties.Visible = lines.Length > 0; duties.Text = string.Join("\n", lines);
+            if (e.TrainingReturnDay > 0)
+            {
+                int due = _calendar.MonthOf(e.TrainingReturnDay);
+                training.Text = Loc.TrF("training.due", FormatStudioDate(due, e.TrainingReturnDay - _calendar.Start(due) - 1));
+            }
+            else training.Text = Loc.TrF("career.train", ResourceManager.TrainingFee);
+            training.Disabled = !employed || !e.CanTrain(GameMonth) || _res.Money < ResourceManager.TrainingFee;
+        }
+        apply.Pressed += () => { if (_empMgr.Employees.Contains(e)) { e.ChooseCareer((SkillType)pick.GetSelectedId()); Update(); RefreshRosterWindows(); } };
+        training.Pressed += () => { _res.TrainEmployee(e); Update(); };
+        pick.ItemSelected += _ => Update(); Update();
+        var timer = new Timer { WaitTime = .5 }; card.AddChild(timer); timer.Timeout += Update; timer.Start();
+    }
+
+    internal void OpenGameLeads(GameProject project)
+    {
+        Team Current() => _teamMgr.Teams.Find(t => t.CurrentProject == project);
+        OpenLeadEditor(project.Name, project.ModuleLeads, ProjectLeads.GameAxes(project), false,
+            () => _devMgr.Projects.Contains(project) && !project.IsReleased && Current() != null,
+            () => Current() is {} team && !team.OnTeamVacation ? team.Members.Where(ProjectLeads.Present).ToArray() : Array.Empty<Employee>(),
+            () => ProjectLeads.GameMask(project));
+    }
+
+    private void OpenSoftwareLeads(SoftwareProject project) => OpenLeadEditor(project.Name, project.ModuleLeads, 4, true,
+        () => project == _software.Current && project.LaunchDay == 0, () => SoftwareLeadRoster().ToArray(), () => SoftwareWorkMask(project));
+
+    private void OpenLeadEditor(string name, ProjectLeads leads, int axes, bool software, Func<bool> exists, Func<Employee[]> roster, Func<int> activeMask)
+    {
+        var title = Loc.Tr("career.leads");
+        var window = MakeWorkspaceWindow(title, new(620, 600), new(340, 270));
+        window.Name = "ProjectLeadWindow"; RegisterLesson(window, "project_leads", "career.lesson.leads");
+        var scroll = AddScroll(window); scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var body = WorkspaceUi.Stack(); scroll.AddChild(body);
+        var banner = WorkspaceUi.Card(body, WorkspaceUi.Ink);
+        banner.AddChild(WorkspaceUi.Text(name, 20, Colors.White)); banner.AddChild(WorkspaceUi.Text(Loc.Tr("career.preview_hint"), 13, DeskMint));
+        var actions = WorkspaceUi.Actions(); banner.AddChild(actions);
+        var original = (int[])leads.Owners.Clone(); int originalLocks = leads.Locked;
+        var draft = (int[])original.Clone(); int locks = originalLocks;
+        var note = WorkspaceUi.Text("", 13, WorkspaceUi.Accent);
+        note.Hide();
+        void Notify(string key) { note.Text = Loc.Tr(key); note.Show(); }
+        var picks = new OptionButton[axes]; var stats = new Label[axes]; var pins = new CheckButton[axes];
+        var rosterKeys = new string[axes];
+        var recommend = WorkspaceUi.ActionButton(Loc.Tr("career.recommend"), () => {
+            if (!exists()) return;
+            var trial = new ProjectLeads { Owners = draft, Locked = locks };
+            draft = trial.Recommend(roster(), activeMask(), software); Notify("career.preview"); Refresh();
+        }, true);
+        var apply = WorkspaceUi.ActionButton(Loc.Tr("career.apply"), () => {
+            if (!exists()) return;
+            if (originalLocks != leads.Locked || !original.SequenceEqual(leads.Owners))
+            {
+                original = (int[])leads.Owners.Clone(); originalLocks = leads.Locked;
+                draft = (int[])original.Clone(); locks = originalLocks;
+                for (int i = 0; i < axes; i++) pins[i].SetPressedNoSignal((locks & 1 << i) != 0);
+                Notify("career.roster_changed"); Refresh(); return;
+            }
+            var staff = roster(); int mask = activeMask();
+            for (int i = 0; i < axes; i++) if ((mask & 1 << i) != 0 && draft[i] != leads.Owners[i] && draft[i] != 0 && !staff.Any(e => e.Id == draft[i]))
+            { Notify("career.roster_changed"); Refresh(); return; }
+            leads.Owners = (int[])draft.Clone(); leads.Locked = locks; original = (int[])draft.Clone(); originalLocks = locks; Notify("career.saved"); RefreshRosterWindows();
+        });
+        actions.AddChild(recommend); actions.AddChild(apply); body.AddChild(note);
+        for (int i = 0; i < axes; i++)
+        {
+            int axis = i; var card = WorkspaceUi.Card(body);
+            var head = new HBoxContainer(); card.AddChild(head);
+            var label = WorkspaceUi.Text(LeadAxis(i, software), 16); label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; head.AddChild(label);
+            var pin = new CheckButton { Text = Loc.Tr("career.lock"), ButtonPressed = (locks & 1 << i) != 0 };
+            Theme.StyleToggle(pin, DeskInk); head.AddChild(pin); pins[i] = pin;
+            pin.Toggled += on => { locks = on ? locks | 1 << axis : locks & ~(1 << axis); Notify("career.preview"); };
+            var pick = new OptionButton { Name = "LeadAxis" + i, FitToLongestItem = false }; StyleBusinessPicker(pick); card.AddChild(pick); picks[i] = pick;
+            pick.ItemSelected += index => { draft[axis] = pick.GetItemId((int)index); Notify("career.preview"); Refresh(); };
+            stats[i] = WorkspaceUi.Text("", 13, WorkspaceUi.Muted); card.AddChild(stats[i]);
+        }
+        void Refresh()
+        {
+            if (!exists()) { window.QueueFree(); return; }
+            int mask = activeMask(); var available = roster();
+            for (int i = 0; i < axes; i++)
+            {
+                var pick = picks[i]; bool active = (mask & 1 << i) != 0;
+                var sorted = available.OrderByDescending(e => ProjectLeads.Raw(e, i, software)).ThenBy(e => e.Id).ToArray();
+                string key = string.Join('|', sorted.Select(e => $"{e.Id}/{e.Name}/{ProjectLeads.Raw(e,i,software):F1}")) + "#" + draft[i];
+                if (rosterKeys[i] != key && !pick.GetPopup().Visible)
+                {
+                    pick.Clear(); pick.AddItem(Loc.Tr("career.team_work"), 0);
+                    foreach (var e in sorted) pick.AddItem($"{Loc.DisplayName(e.Name)}   ·   {ProjectLeads.Raw(e, i, software):0.#}", e.Id);
+                    if (draft[i] != 0 && pick.GetItemIndex(draft[i]) < 0)
+                    {
+                        var former = _empMgr.Employees.Find(e => e.Id == draft[i]);
+                        pick.AddItem(Loc.TrF("career.unavailable", Loc.DisplayName(former?.Name ?? "—")), draft[i]); pick.SetItemDisabled(pick.ItemCount - 1, true);
+                    }
+                    pick.Select(pick.GetItemIndex(draft[i])); rosterKeys[i] = key;
+                }
+                pick.Disabled = pins[i].Disabled = !active;
+                var person = available.FirstOrDefault(e => e.Id == draft[i]); int count = ProjectLeads.Load(draft, draft[i], mask);
+                stats[i].Text = !active ? Loc.Tr("career.inactive") : person == null ? Loc.Tr("career.base") :
+                    Loc.TrF("career.effective", ProjectLeads.Raw(person,i,software), ProjectLeads.Share(count)*100, ProjectLeads.Energy(person)*100,
+                        ProjectLeads.Effective(draft, person,i,mask,software), ProjectLeads.ExtraFatigue(count));
+            }
+        }
+        Refresh(); var timer = new Timer { WaitTime = .5 }; window.AddChild(timer); timer.Timeout += Refresh; timer.Start();
+    }
+}

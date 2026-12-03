@@ -28,7 +28,7 @@ public partial class GameManager
         if (book.Version == 1) {
             if (book.Pending != Application.None) {
                 int filed = Math.Max(1, book.PhaseEnd - (book.Pending == Application.Review ? 35 : 49));
-                long audit = IssuerTarget(IssuerEpoch + (filed - 1) / (12 * BusinessDaysPerMonth), IssuerLiquidityTargets) / 20;
+                long audit = IssuerTarget(IssuerEpoch + _calendar.MonthOf(filed) / 12, IssuerLiquidityTargets) / 20;
                 book.Terms = new(IssuerBook.Size.Standard, Math.Max(1, IssuerShares), audit, true);
             }
             book.Version = 2;
@@ -74,7 +74,7 @@ public partial class GameManager
         long fee = IssuerFee;
         if (_issuer.FirstListed == 0 && IssuerIpoQuote(f, size).Net <= fee)
             return IssuerFail("预计到账不足以覆盖审计费。", "Estimated proceeds do not cover the audit fee.", out message);
-        if (!_res.SpendMoney(fee,"buy_stock")) return IssuerFail("现金不足以支付审计费。","Insufficient cash for the audit fee.",out message);
+        if (!_res.SpendMoney(fee, "buy_stock", null, "cashbook.tx.listing_audit")) return IssuerFail("现金不足以支付审计费。","Insufficient cash for the audit fee.",out message);
         _issuer.Terms = new(size, IssuerShares, fee, false);
         _issuer.Pending = Application.Review;
         _issuer.PhaseEnd = BusinessDay+35;
@@ -132,7 +132,7 @@ public partial class GameManager
             _issuer.FirstListed = _issuer.LastFinancing = BusinessDay;
             _devMgr.SharesOutstanding = quote.Total;
             _devMgr.IPOProceeds = quote.Net;
-            IssuerCreditCapital(quote.Net);
+            IssuerCreditCapital(quote.Net, "cashbook.tx.first_issue");
             IssuerDisclosePlacement(quote);
         } else IssuerNotice($"恢复挂牌，每股 ¥{fair/100m:N2}。原股本 {IssuerShares:N0} 股，零增发、零募资。",
             $"Relisted at ¥{fair/100m:N2}. All {IssuerShares:N0} existing shares retained. No new shares or proceeds.");
@@ -158,7 +158,7 @@ public partial class GameManager
         if (due) IssuerReview(f);
         if (!_devMgr.IsListed) return;
         // Day 1 can precede the parent month-end ProfitLogging phase. Day 2 sees its final row.
-        bool monthly = (BusinessDay-1)%BusinessDaysPerMonth == 1 && IssuerMonth > 0;
+        bool monthly = BusinessDay == _calendar.Start(IssuerMonth) + 2 && IssuerMonth > 0;
         if (monthly && IssuerMonth%3 == 0) {
             if (f.Has(0,3)) IssuerPublish(f);
             else {
@@ -206,8 +206,8 @@ public partial class GameManager
         if (_issuer.CureSince == 0) {
             if (_issuer.DistressedMonths >= 2 || _issuer.LossQuarters >= 3) {
                 _issuer.CureSince = BusinessDay;
-                IssuerNotice($"进入整改：{zh}。暂停交易，下次月度复核为第 {BusinessDay + BusinessDaysPerMonth} 天。",
-                    $"Remediation for {en}. Trading suspended. Next monthly review on day {BusinessDay + BusinessDaysPerMonth}.");
+                IssuerNotice($"进入整改：{zh}。暂停交易，下次月度复核为第 {_calendar.Start(IssuerMonth + 1) + 2} 天。",
+                    $"Remediation for {en}. Trading suspended. Next monthly review on day {_calendar.Start(IssuerMonth + 1) + 2}.");
             }
             return; // Give the issuer at least one full review interval to cure.
         }
@@ -216,20 +216,21 @@ public partial class GameManager
             _issuer.Delisted = BusinessDay; _issuer.Retry = BusinessDay + 365;
             _issuer.WarningSince = _issuer.CureSince = 0;
             _companyListNeedRebuild = true;
+            IssuerQuoteChanged?.Invoke();
             IssuerNotice($"整改后仍有{zh}，终止挂牌。保留原股本，最早第 {_issuer.Retry} 天可申请重新挂牌。",
                 $"Delisted after remediation for {en}. Shares retained. Earliest relisting application on day {_issuer.Retry}.");
         }
     }
+    private event Action IssuerQuoteChanged;
+
     private void IssuerClose(int open,int high,int low,int close)
     {
         _devMgr.SharePrice = close/100f;
         _issuer.Bars.Add(new(BusinessDay,open,high,low,close));
         if (_issuer.Bars.Count>260) _issuer.Bars.RemoveAt(0);
         // Parent charts store month indexes. Update this month's latest trading close in place.
-        var history = _devMgr.PriceHistory;
-        if (history.Count>0 && history[^1].month==IssuerMonth) history[^1]=(IssuerMonth,_devMgr.SharePrice);
-        else history.Add((IssuerMonth,_devMgr.SharePrice));
-        if (history.Count>36) history.RemoveRange(0,history.Count-36);
+        StudioShares.RecordClose(_devMgr.PriceHistory, IssuerMonth, _devMgr.SharePrice);
+        IssuerQuoteChanged?.Invoke();
     }
     private void IssuerTrade(IssuerFinancials f)
     {
@@ -250,11 +251,11 @@ public partial class GameManager
         IssuerClose(price, Math.Min(high,Math.Max(price,close)+(noise>0?range:range/2)),
             Math.Max(low,Math.Min(price,close)-(noise<0?range:range/2)),close);
     }
-    private void IssuerCreditCapital(long net)
+    private void IssuerCreditCapital(long net, string reasonKey)
     {
         // Use the host cashbook and capital-flow classification without recognizing a sale.
         float revenue = _res.TotalRevenue;
-        _res.EarnMoney(net, "ipo");
+        _res.EarnMoney(net, "ipo", null, reasonKey);
         _res.TotalRevenue = revenue;
     }
     private void IssuerDisclosePlacement(IssuerPlacement q)
@@ -274,14 +275,15 @@ public partial class GameManager
             var quote = IssuerFollowOn((int)quantity, limits.IssuePrice);
             long proceeds = quote.Net;
             if (proceeds<=0) return IssuerFail("净募资不足一元。","Net proceeds are below one yuan.",out message);
-            IssuerCreditCapital(proceeds);
+            IssuerCreditCapital(proceeds, "cashbook.tx.followon_issue");
             _devMgr.SharesOutstanding = quote.Total;
             _devMgr.SharePrice=IssuerClampPrice((oldValue+proceeds)*100/IssuerShares)/100f;
             _issuer.Refinancings++; _issuer.LastFinancing=BusinessDay;
             IssuerDisclosePlacement(quote);
         } else {
             long cost=action==IssuerAction.Buyback ? IssuerBuybackCost((int)quantity) : quantity;
-            if (!_res.SpendMoney(cost, action==IssuerAction.Buyback ? "buy_stock" : "dividend")) return IssuerFail("现金不足。","Insufficient cash.",out message);
+            if (!_res.SpendMoney(cost, action == IssuerAction.Buyback ? "buy_stock" : "dividend", null,
+                action == IssuerAction.Buyback ? "cashbook.tx.share_buyback" : "cashbook.tx.dividend")) return IssuerFail("现金不足。","Insufficient cash.",out message);
             if (action==IssuerAction.Buyback) {
                 _devMgr.SharesOutstanding-=(int)quantity; _issuer.LastBuyback=BusinessDay;
                 _devMgr.SharePrice=IssuerClampPrice((oldValue-cost)*100/IssuerShares)/100f;
@@ -293,6 +295,8 @@ public partial class GameManager
                 IssuerNotice($"现金分红 ¥{quantity:N0}，其中公众股东 ¥{publicAmount:N0}。",$"Distributed ¥{quantity:N0}, including ¥{publicAmount:N0} to public shareholders.");
             }
         }
+        StudioShares.RecordClose(_devMgr.PriceHistory, IssuerMonth, _devMgr.SharePrice);
+        IssuerQuoteChanged?.Invoke();
         _companyListNeedRebuild=true;
         message=""; return true;
     }

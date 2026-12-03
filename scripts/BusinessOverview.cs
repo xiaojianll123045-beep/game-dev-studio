@@ -72,7 +72,7 @@ public partial class GameManager
             market.info.Text += "\n" + (HasStudioPack("exchange")
                 ? BusinessText("上市治理：游戏公司股市 → 发行人治理", "Listing: Studio stock market → Issuer governance")
                 : BusinessText("上市治理：更多 → 公司 → 上市与股东事务", "Listing: More → Studios → Listing & shareholders"));
-            int settlement = BusinessDay + BusinessDaysPerMonth - (BusinessDay - 1) % BusinessDaysPerMonth;
+            int settlement = _calendar.Start(_calendar.MonthOf(BusinessDay) + 1) + 1;
             string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", $"Day {day}    {en}");
             var events = new System.Collections.Generic.List<(int day, string text)> {
                 (settlement, dayLine(settlement, "下月开始，结算软件应收款", "Next month begins and software receipts settle"))

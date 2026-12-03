@@ -24,10 +24,14 @@ public partial class UiLifecycleSmoke : Node
         {
             Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("ui-lifecycle-"), "Fixture uses player data");
             await Frames(5);
+            GlobalSettings.TutorialCompleted = true;
             Press(Find(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(8);
             var gm = (GameManager)GetTree().CurrentScene;
             Press(Find(gm, "▶ " + Loc.Tr("founder.start")));
+            await Frames(6);
+            Press(Find(gm, Loc.Tr("tut.skip")));
+            gm.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled = false;
             gm.Paused = true;
             await Frames(3);
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
@@ -57,22 +61,31 @@ public partial class UiLifecycleSmoke : Node
             name.EmitSignal(LineEdit.SignalName.TextChanged, name.Text);
             float startCash = gm.ResMgr.Money;
             Press(Find(gm.UiLayer, "Pay and start recording"));
-            Check(startCash - gm.ResMgr.Money == 1950, "Recording charged the wrong amount");
+            var production = gm.ResMgr.Cashbook.Last();
+            Check(startCash - gm.ResMgr.Money == 1950 && production.Category == "voice_production" &&
+                production.Detail == "First light" && production.Amount == -1950 && production.Balance == gm.ResMgr.Money, "Voice recording payment missing from title ledger");
             await Frames(3);
             int before = Settled(gm);
             await Frames(60);
             Check(Settled(gm) == before, "Time advanced while paused");
             gm.Paused = false;
-            Invoke(gm, "AdvanceStudioTime", 8.01f / 30f);
+            Invoke(gm, "AdvanceStudioTime", 8.01f / StudioCalendar.MonthLength(gm.GameMonth));
             gm.Paused = true;
             Check(Settled(gm) == before + 8, "Skipped or duplicated a day");
+            int beforePublish = gm.ResMgr.CashbookRevision;
+            double earned = gm.ResMgr.PackRevenue;
+            float revenue = gm.ResMgr.TotalRevenue;
             Press(Find(gm.UiLayer, "Publish voice bank"));
             int units() => State(gm)["business"]["voice"]["Releases"][0]["Licenses"].GetValue<int>();
-            Check(units() == 0, "Sales credited on release day");
+            Check(units() == 0 && beforePublish == gm.ResMgr.CashbookRevision, "Cash or sales credited on voice release day");
             gm.Paused = false;
-            Invoke(gm, "AdvanceStudioTime", 1f / 30f);
+            Invoke(gm, "AdvanceStudioTime", 1f / StudioCalendar.MonthLength(gm.GameMonth));
             gm.Paused = true;
-            Check(units() > 0 && gm.ResMgr.Money > startCash - 1950, "No next-day license income");
+            var license = gm.ResMgr.Cashbook.Single(e => e.Category == "voice_license");
+            int receipts = State(gm)["business"]["voice"]["Releases"][0]["Revenue"].GetValue<int>();
+            Check(units() > 0 && receipts > 0 && license.Detail == "First light" && license.Day == gm.BusinessDay &&
+                license.Amount == receipts && license.Balance == startCash - 1950 + receipts && license.Balance == gm.ResMgr.Money &&
+                gm.ResMgr.PackRevenue == earned + receipts && gm.ResMgr.TotalRevenue == revenue + receipts, "Next-day voice licenses must reconcile to cash and operating revenue");
             string slot = "user://business-regression.json";
             Check((bool)Invoke(gm, "SaveGame", slot), "Could not save a live business");
             var beforeLoad = State(gm)["business"].DeepClone();
@@ -83,14 +96,15 @@ public partial class UiLifecycleSmoke : Node
             gm.Paused = false;
             Invoke(gm, "AdvanceStudioTime", 1.05f);
             gm.Paused = true;
-            Check(gm.GameMonth == 1 && Settled(gm) == elapsed + 31, "Crossing month-end lost partial days");
+            Check(gm.GameMonth == 1 && Settled(gm) == default(StudioCalendar).Start(1) + StudioCalendar.DayIndex(1, gm.MonthProgress) && Settled(gm) > elapsed, "Crossing month-end lost partial days");
             var legacy = State(gm);
             legacy.Remove("business");
+            int legacyDays = gm.GameMonth * 30 + (int)(gm.MonthProgress * 30);
             System.IO.File.WriteAllText(ProjectSettings.GlobalizePath(slot), legacy.ToJsonString());
             float oldCash = gm.ResMgr.Money;
             Check((bool)Invoke(gm, "LoadGame", slot), "Old save did not load");
             Check(State(gm)["business"]["voice"]["Releases"].AsArray().Count == 0 && gm.ResMgr.Money == oldCash &&
-                Settled(gm) == gm.GameMonth * 30 + (int)(30 * gm.MonthProgress), "Old save replays history or leaks the last slot");
+                Settled(gm) == legacyDays, "Old save replays history or leaks the last slot");
             // Use a real work order and the release shelf, including the parent's funding and clock.
             gm.Paused = true;
             Invoke(gm, "ShowSideOrder");
@@ -100,11 +114,13 @@ public partial class UiLifecycleSmoke : Node
             sideName.EmitSignal(LineEdit.SignalName.TextChanged, sideName.Text);
             float beforeMaterials = gm.ResMgr.Money;
             Press(Find(gm.UiLayer, "Schedule work order"));
-            Check(beforeMaterials - gm.ResMgr.Money == 2025, "Incorrect material cost");
+            var materials = gm.ResMgr.Cashbook.Last();
+            Check(beforeMaterials - gm.ResMgr.Money == 2025 && materials.Category == "software_production" &&
+                materials.Detail == "Team planner" && materials.Amount == -2025, "Team materials missing from title ledger");
             await Frames(2);
             Press(Find(gm.UiLayer, "Pause and free allocations"));
             gm.Paused = false;
-            Invoke(gm, "AdvanceStudioTime", 2f/30f);
+            Invoke(gm, "AdvanceStudioTime", 2f/StudioCalendar.MonthLength(gm.GameMonth));
             gm.Paused = true;
             Check(State(gm)["business"]["teams"]["Jobs"][0]["Done"].GetValue<double>() == 0, "Paused team kept working");
             await Frames(2);

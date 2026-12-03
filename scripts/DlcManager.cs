@@ -12,6 +12,9 @@ public class DlcManifest
     public string Name;
     public string Version;
     public string Author;
+    public string MinGameVersion;
+    public string Rejection;
+    public string Catalog;
     public string Description;
     public string Folder;
     public string Type;      // "minigame", "data", "script", "language"
@@ -28,6 +31,23 @@ public class ModMinigame
 
 public static class DlcManager
 {
+    public const int ApiVersion = 1;
+    private static bool TryVersion(string value, out Version version)
+    {
+        version = null;
+        string[] parts = (value ?? "").Trim().TrimStart('v').Split('.');
+        if (parts.Length is < 2 or > 4 || !Version.TryParse(string.Join('.', parts), out var parsed)) return false;
+        version = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision));
+        return true;
+    }
+
+    internal static string Compatibility(string minimum, int api, string current)
+    {
+        if (!TryVersion(minimum, out var min) || !TryVersion(current, out var installed)) return "dlc.requirements_invalid";
+        if (installed < min) return "dlc.version_required";
+        return api == ApiVersion ? null : "dlc.api_unsupported";
+    }
+
     private static List<DlcManifest> _loaded = new();
     private static List<DlcManifest> _activeMinigames = new();
     private static HashSet<string> _enabledDlcIds = new();
@@ -37,10 +57,10 @@ public static class DlcManager
     public static IReadOnlyList<DlcManifest> ActiveMinigames => _activeMinigames;
     public static IReadOnlyList<ModMinigame> ModMinigames => _modMinigames;
     public static bool IsDlcRunning(string id) => _runningDlcIds.Contains(id);
-    public static bool IsDlcEnabled(string id) => _enabledDlcIds.Contains(id);
+    public static bool IsDlcEnabled(string id) => _enabledDlcIds.Contains(id) && _loaded.Any(d => d.Id == id && d.Rejection == null);
     public static bool HasScanned { get; private set; }
-    public static void EnableDlc(string id) { _enabledDlcIds.Add(id); SaveEnabled(); }
-    public static void DisableDlc(string id) { _enabledDlcIds.Remove(id); _runningDlcIds.Remove(id); SaveEnabled(); }
+    public static void EnableDlc(string id) { if (!_loaded.Any(d => d.Id == id && d.Rejection == null)) return; _enabledDlcIds.Add(id); SaveEnabled(); if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh(); }
+    public static void DisableDlc(string id) { _enabledDlcIds.Remove(id); _runningDlcIds.Remove(id); SaveEnabled(); if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh(); }
     public static void MarkRunning(string id, Node trackNode) { _runningDlcIds.Add(id); if (trackNode != null) trackNode.TreeExited += () => _runningDlcIds.Remove(id); }
     public static void RegisterModMinigame(string name, Callable launchFunc)
     {
@@ -68,16 +88,22 @@ public static class DlcManager
     {
         try
         {
-            if (!FileAccess.FileExists("user://dlc_enabled.json")) return;
+            if (!FileAccess.FileExists("user://dlc_enabled.json"))
+            {
+                _enabledDlcIds.Clear();
+                return;
+            }
             using var f = FileAccess.Open("user://dlc_enabled.json", FileAccess.ModeFlags.Read);
             if (f == null) return;
             var raw = f.GetAsText();
-            var doc = JsonDocument.Parse(raw);
+            using var doc = JsonDocument.Parse(raw);
+            var enabled = new HashSet<string>();
             foreach (var el in doc.RootElement.EnumerateArray())
             {
                 var id = el.GetString();
-                if (!string.IsNullOrEmpty(id) && !StudioArcade.IsBuiltIn(id)) _enabledDlcIds.Add(id);
+                if (!string.IsNullOrEmpty(id) && !StudioArcade.IsBuiltIn(id)) enabled.Add(id);
             }
+            _enabledDlcIds = enabled;
             Log("DlcManager", Loc.TrF("modui.log.loaded", _enabledDlcIds.Count));
         }
         catch (Exception ex) { GD.PrintErr($"[DLC] load failed: {ex.Message}"); }
@@ -95,9 +121,12 @@ public static class DlcManager
         // 扫 res://DLC（开发环境用，导出后 PCK 已排除 DLC）
         ScanDlcFrom("res://DLC/");
         LoadEnabled();
+        SupporterCosmetics.Refresh();
         HasScanned = true;
         Log("DlcManager", Loc.TrF("modui.log.scan_done", _loaded.Count, _activeMinigames.Count, _enabledDlcIds.Count));
-        // 执行已启用 DLC 脚本（注册设置项等，不依赖 GameManager）
+        // Menu registration is separate from a live session. Session entries run once after its managers are ready.
+        var menuBridge = Engine.HasSingleton("ModBridge") ? Engine.GetSingleton("ModBridge") as ModBridge : null;
+        if (menuBridge == null || menuBridge.studio_session_ready()) return;
         foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
         {
             try
@@ -106,7 +135,8 @@ public static class DlcManager
                 n.SetScript(dlc.LoadedScript);
                 n.Set("dlc_folder", dlc.Folder);
                 // 暂时不加入场景树，只调用 OnLoad 注册设置
-                n.Call("OnLoad", new Variant(), new Variant());
+                if (n.HasMethod("OnLoad"))
+                    n.Call("OnLoad", new Variant(), menuBridge);
                 n.QueueFree();
                 Log("DLC", Loc.TrF("modui.log.registered", dlc.Name));
             }
@@ -123,12 +153,22 @@ public static class DlcManager
         {
             try
             {
-                var n = new Node { Name = "DLC_" + dlc.Id };
+                string name = "DLC_" + dlc.Id;
+                if (parent.HasNode(name)) continue;
+                var n = new Node { Name = name };
                 n.SetScript(dlc.LoadedScript);
                 n.Set("dlc_folder", dlc.Folder);
                 parent.AddChild(n);
+                if (n.HasMethod("OnLoad")) n.Call("OnLoad", parent, bridge);
+                if (parent is GameManager game && (dlc.Id == GameManager.FoundrySlot && !game.FoundryAvailable ||
+                    dlc.Id == GameManager.FranchiseSlot && !game.FranchiseAvailable))
+                {
+                    Log("DLC", $"{dlc.Id}: OnLoad did not register the workbench ({dlc.Folder}).");
+                    n.Name = "FailedDLC_" + dlc.Id;
+                    n.QueueFree();
+                    continue;
+                }
                 MarkRunning(dlc.Id, n);
-                n.Call("OnLoad", parent, new Variant());
                 Log("DLC", Loc.TrF("modui.log.executed", dlc.Name));
             }
             catch (Exception ex) { GD.PrintErr($"[DLC] script exec error for {dlc.Name}: {ex.Message}"); }
@@ -156,14 +196,17 @@ public static class DlcManager
             {
                 using var f = FileAccess.Open(jsonPath, FileAccess.ModeFlags.Read);
                 if (f == null) continue;
-                var doc = JsonDocument.Parse(f.GetAsText());
+                using var doc = JsonDocument.Parse(f.GetAsText());
                 var r = doc.RootElement;
+                if (_loaded.Any(dlc => dlc.Id == name)) continue;
                 var m = new DlcManifest
                 {
                     Id = name,
                     Name = name,   // fallback: 先用文件夹名
                     Version = GetStr(r, "version", "1.0"),
                     Author = GetStr(r, "author", ""),
+                    MinGameVersion = GetStr(r, "min_game_version", ""),
+                    Catalog = GetStr(r, "catalog", ""),
                     Description = "",
                     Folder = folder,
                     Type = GetStr(r, "type", "data"),
@@ -195,15 +238,41 @@ public static class DlcManager
                     if (r.TryGetProperty("description", out var od)) m.Description = od.GetString() ?? "";
                 }
 
+                int api = r.TryGetProperty("api_version", out var apiValue) && apiValue.ValueKind == JsonValueKind.Number && apiValue.TryGetInt32(out var declared) ? declared : 0;
+                m.Rejection = Compatibility(m.MinGameVersion, api, ModManager.GameVersion);
+                if (m.Rejection == null && r.TryGetProperty("required_interfaces", out var required) &&
+                    (required.ValueKind != JsonValueKind.Array || required.EnumerateArray().Any(method =>
+                        method.ValueKind != JsonValueKind.String || !ModBridge.DlcInterfaces.Contains(method.GetString()))))
+                    m.Rejection = "dlc.api_missing_interfaces";
+                if (m.Rejection != null)
+                {
+                    _loaded.Add(m);
+                    Log("DLC", Loc.TrF(m.Rejection, m.MinGameVersion));
+                    continue;
+                }
+
                 // 预加载入口场景/脚本
                 if (!string.IsNullOrEmpty(m.Scene) && FileAccess.FileExists(m.Scene))
                 {
                     m.LoadedScene = ResourceLoader.Load<PackedScene>(m.Scene);
                     Log("DLC", Loc.TrF("modui.log.scene", m.Name, m.Scene));
                 }
-                // 尝试加载 scripts/ 下的 GDScript
+                string entry = GetStr(r, "entry", "");
+                if (!string.IsNullOrEmpty(entry))
+                {
+                    // The declared entry is relative to this DLC, including in Steam installations.
+                    if (entry != System.IO.Path.GetFileName(entry) || !entry.EndsWith(".gd", StringComparison.Ordinal)) continue;
+                    string path = folder + "/scripts/" + entry;
+                    if (FileAccess.FileExists(path)) m.LoadedScript = ResourceLoader.Load<Script>(path);
+                    if (m.LoadedScript == null || !m.LoadedScript.CanInstantiate())
+                    {
+                        m.LoadedScript = null;
+                        Log("DLC", $"{m.Id}: could not load entry script {path}.");
+                    }
+                }
+                // Packages published before an explicit entry was supported still use scripts/.
                 var scriptPath = folder + "/scripts";
-                if (DirAccess.DirExistsAbsolute(scriptPath))
+                if (string.IsNullOrEmpty(entry) && DirAccess.DirExistsAbsolute(scriptPath))
                 {
                     var sd = DirAccess.Open(scriptPath);
                     if (sd != null)
@@ -225,7 +294,7 @@ public static class DlcManager
                     }
                 }
 
-                _loaded.Add(m);
+                if (!_loaded.Any(dlc => dlc.Id == m.Id)) _loaded.Add(m);
                 if (m.Type == "minigame" && (m.LoadedScene != null || m.LoadedScript != null))
                     _activeMinigames.Add(m);
 
@@ -245,7 +314,7 @@ public static class DlcManager
     public static Node LaunchMinigame(GameManager gm, DlcManifest dlc)
     {
         if (gm == null || dlc == null) return null;
-        if (dlc.Type != "minigame") return null;
+        if (dlc.Type != "minigame" || dlc.Rejection != null || !IsDlcEnabled(dlc.Id)) return null;
 
         // 启动时从源码创建 GDScript，彻底绕过编辑器资源缓存
         Script script = null;
@@ -310,7 +379,7 @@ public static class DlcManager
             _runningDlcIds.Add(dlc.Id);
             n.TreeExited += () => { _runningDlcIds.Remove(dlc.Id); };
             var bridge = gm.GetNodeOrNull<ModBridge>("ModBridge");
-            try { n.Call("OnLoad", gm, new Variant()); } catch (Exception ex) { GD.PrintErr($"[DLC] OnLoad error: {ex.Message}"); }
+            try { if (n.HasMethod("OnLoad")) n.Call("OnLoad", gm, bridge); } catch (Exception ex) { GD.PrintErr($"[DLC] OnLoad error: {ex.Message}"); }
             return n;
         }
         if (dlc.LoadedScene != null)
@@ -356,6 +425,9 @@ public static class DlcManager
         Log("DlcManager", Loc.Tr("modui.log.cleared"));
     }
 
+    internal static string CatalogPath(DlcManifest dlc) => !string.IsNullOrWhiteSpace(dlc.Catalog) &&
+        dlc.Catalog == Path.GetFileName(dlc.Catalog) ? dlc.Folder + "/" + dlc.Catalog : "";
+
     private static string GetStr(JsonElement e, string key, string fallback) =>
-        e.TryGetProperty(key, out var v) ? v.GetString() ?? fallback : fallback;
+        e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? fallback : fallback;
 }

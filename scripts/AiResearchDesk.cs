@@ -111,7 +111,6 @@ public partial class GameManager
             scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
             scroll.FollowFocus = true;
             var sheet = Stack(scroll, 9);
-            game.AddWindowGuide(sheet, "research");
             var status = Card(sheet, new Color("e2e9df"));
             var controls = new HFlowContainer(); status.AddChild(controls);
             power = ActionButton(controls, "AiEnabled", "", () => { Tech.AiEnabled = !Tech.AiEnabled; Refresh(); }, true);
@@ -129,6 +128,8 @@ public partial class GameManager
         {
             scrollPositions[tab] = scroll.ScrollVertical;
             tab = next;
+            string topic = next == Capsules ? "ai_capsules" : next == Assistants ? "ai_assistants" : "research";
+            game.RegisterLesson(panel, topic, next == Research ? "tut.window.research" : "page." + topic);
             for (int i = 0; i < pages.Length; i++) {
                 pages[i].Visible = i == tab;
                 tabs[i].SetPressedNoSignal(i == tab);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -43,6 +44,7 @@ public partial class GameManager
     internal static string EmployeeTalentSummary(Employee employee)
     {
         var lines = new List<string> { TalentRosterName(employee), Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)) };
+        if (employee.PlanningLevel > 0) lines.Add(Loc.TrF("stage_plan.specialist", employee.PlanningLevel));
         lines.AddRange(EmployeeTalentEffects(employee));
         return string.Join("\n", lines);
     }
@@ -52,12 +54,16 @@ public partial class GameManager
         // Keep the talent on its own line so a long name can never push it out of view.
         var identity = new VBoxContainer { CustomMinimumSize = new(width, 32 * UIScale), MouseFilter = Control.MouseFilterEnum.Ignore };
         identity.AddThemeConstantOverride("separation", 1);
-        row.GetParent<PanelContainer>().TooltipText = EmployeeTalentSummary(employee);
+        row.GetParent<PanelContainer>().TooltipText = EmployeeTalentSummary(employee) + "\n" + CareerAgeLine(employee, GameMonth);
         row.AddChild(identity);
 
         string name = TalentRosterName(employee);
         if (!string.IsNullOrWhiteSpace(role)) name = $"{role} {name}";
         AddLine("EmployeeName", name, 12, DeskInk);
+        AddLine("EmployeeJob", employee.JobTitle, 12, DeskTeal);
+        AddLine("EmployeeAge", CareerAgeLine(employee, GameMonth), 11, DeskMuted);
+        if (employee.PlanningLevel > 0)
+            AddLine("EmployeePlanner", Loc.TrF(_teamMgr.TeamOf(employee)?.Planner == employee ? "stage_plan.lead_level" : "stage_plan.specialist", employee.PlanningLevel), 11, DeskTeal);
         AddLine("EmployeeTalent", GetEmployeeTraitName(employee), 11, employee.CustomTrait == null && employee.Trait == EmployeeTrait.None ? DeskMuted : DeskTeal);
 
         void AddLine(string nodeName, string text, int fontSize, Color color)
@@ -69,9 +75,55 @@ public partial class GameManager
         }
     }
 
-    private void ShowEmployeeTalent(Employee employee)
+    private static string CareerAgeLine(Employee employee, int month)
     {
-        var panel = MakeWorkspaceWindow(Loc.Tr("emp.talent_title"), new(460, 295), new(300, 190));
+        int age = employee.AgeYears(month);
+        int months = employee.MonthsBeforeRetirement(month);
+        return months is > 0 and <= 12 ? Loc.TrF("career.age_soon", age, months) : Loc.TrF("career.age", age);
+    }
+
+    internal void ShowDepartureHistory()
+    {
+        var panel = MakeWorkspaceWindow(Loc.Tr("interface.team.departures"), new(660, 430), new(345, 230));
+        RegisterLesson(panel, "departures", "manual.retirement");
+        var scroll = AddScroll(panel);
+        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        var rows = new VBoxContainer { Name = "DepartureRows", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        scroll.AddChild(rows);
+        TrackRoster(panel, () => HashCode.Combine(_empMgr.Departures, _empMgr.Departures.Count), () =>
+            ReplaceRosterRows(rows, scroll, () => {
+                if (_empMgr.Departures.Count == 0) rows.AddChild(WorkspaceUi.Text(Loc.Tr("interface.team.no_departures")));
+                for (int i = _empMgr.Departures.Count - 1; i >= 0; i--)
+                {
+                    var record = _empMgr.Departures[i];
+                    string date = Loc.TrF("date.year_month_fmt", record.Month / 12 + 1, record.Month % 12 + 1);
+                    var card = WorkspaceUi.Card(rows);
+                    card.AddChild(WorkspaceUi.Text(Loc.DisplayName(record.Name) + " · " + Loc.Tr("interface.team." + record.Reason), 16));
+                    card.AddChild(WorkspaceUi.Text(date + " · " + FormerTeamLabel(record), 13, WorkspaceUi.Muted));
+                }
+            }));
+    }
+
+    private static string FormerTeamLabel(EmployeeDeparture record) => Loc.TrF("interface.team.former",
+        record.TeamName ?? Loc.Tr("interface.team.unassigned"));
+
+    internal void TrackEmployeeAffiliation(Panel panel, Employee employee, Action<string, bool> show)
+    {
+        var history = _empMgr.Departures;
+        TrackRoster(panel, () => HashCode.Combine(employee.TeamName, employee.IsCaptain, _empMgr.Departures, history.Count), () => {
+            // This window holds an employee instance from the slot in which it was opened.
+            if (_empMgr.Departures != history) { panel.QueueFree(); return; }
+            if (_empMgr.Employees.Contains(employee)) { show(Loc.TrF("development.employee.team", employee.TeamLabel), true); return; }
+            var former = history.FindLast(record => record.Id == employee.Id);
+            if (former == null) { panel.QueueFree(); return; }
+            show(Loc.Tr("interface.team." + former.Reason) + " · " + FormerTeamLabel(former), false);
+        });
+    }
+
+    internal void ShowEmployeeTalent(Employee employee)
+    {
+        var panel = MakeWorkspaceWindow(Loc.Tr("career.detail"), new(580, 590), new(330, 220));
+        RegisterLesson(panel, "employee_talent", "career.lesson.staff");
         panel.Name = "EmployeeTalentWindow";
         var scroll = AddScroll(panel);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -80,7 +132,12 @@ public partial class GameManager
         scroll.AddChild(content);
 
         AddLine("EmployeeName", TalentRosterName(employee), 22, DeskInk);
+        AddLine("EmployeeAge", CareerAgeLine(employee, GameMonth), 14, DeskMuted);
         AddLine("EmployeeTalent", Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)), 16, DeskTeal);
+        AddCareerDetails(content, employee);
+        var affiliation = WorkspaceUi.Text("", 14, DeskSlate);
+        content.AddChild(affiliation);
+        TrackEmployeeAffiliation(panel, employee, (text, _) => affiliation.Text = text);
         foreach (string effect in EmployeeTalentEffects(employee))
             AddLine("TalentEffect", effect, 14, DeskSlate);
 

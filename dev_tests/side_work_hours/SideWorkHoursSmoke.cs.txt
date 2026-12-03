@@ -43,7 +43,10 @@ public partial class SideWorkHoursSmoke : Node
     private void ThroughDay(int day)
     {
         game.Paused = false;
-        Call("AdvanceStudioTime", (day + .125f) / 30f - (game.GameMonth + game.MonthProgress));
+        var calendar = new StudioCalendar(0, 0);
+        int targetMonth = calendar.MonthOf(day + 1);
+        float target = targetMonth + (day - calendar.Start(targetMonth) + .125f) / StudioCalendar.MonthLength(targetMonth);
+        Call("AdvanceStudioTime", target - (game.GameMonth + game.MonthProgress));
         game.Paused = true;
         Require(game.BusinessDay == day + 1, $"Expected to settle through day {day}, next is {game.BusinessDay}");
     }
@@ -65,7 +68,7 @@ public partial class SideWorkHoursSmoke : Node
         var teams = Services.TeamManager;
         var founder = staff.Employees.Single(e => e.IsFounder);
         var colleague = new Employee { Name = "Operator", Satisfaction = 100 };
-        colleague.Skills[SkillType.Program] = new SkillLevelInfo { Level = 2, ExpToNext = 800, Efficiency = 1 };
+        colleague.Skills[SkillType.Program] = new SkillLevelInfo { Level = 4, ExpToNext = 800, Efficiency = 1 };
         game.ResMgr.EarnMoney(500000, "game_sales");
         Require(staff.HireEmployee(colleague) && (bool)Call("TryBuyStudioPack", "software"), "Could not set up workshop and colleague");
         ThroughDay(24);
@@ -81,25 +84,28 @@ public partial class SideWorkHoursSmoke : Node
         teams.RemoveFromTeam(production, founder);
         Measure(original, "back-from-game", 27, .89, 30);
         Require(game.ResMgr.TrainEmployee(founder), "Could not start training");
+        founder.TrainingRoll = 1; // This case measures availability with constant skill.
         Measure(original, "training", 28, 0, 0);
-        Measure(original, "through-month-end", 30, 0, 0);
-        Require(founder.TrainingLeaveMonths == 0, "Expected training to end at month close");
-        Measure(original, "back-from-training", 31, .89, 30);
+        Measure(original, "through-month-end", 31, 0, 0);
+        Require(founder.TrainingLeaveMonths == 1, "A late-month course must continue into February");
+        Measure(original, "last-day-away", 58, 0, 0);
+        Require(founder.TrainingLeaveMonths == 0, "Expected return on Feb 28 after starting Jan 28");
+        Measure(original, "back-from-training", 59, .89, 30);
 
         staff.DismissEmployee(founder);
         Require(!staff.Employees.Contains(founder) && staff.Employees.Contains(colleague), "Expected only the founder to leave");
-        Measure(original, "dismissed", 32, 0, 0);
+        Measure(original, "dismissed", 60, 0, 0);
         const string slot = "user://side-hours.json";
         Require((bool)Call("SaveGame", slot) && (bool)Call("LoadGame", slot), "Could not reload dismissed founder scenario");
         game.Paused = true;
         Require(!staff.Employees.Any(e => e.IsFounder), "Founder returned on load");
-        Measure(original, "dismissed-after-load", 33, 0, 0);
+        Measure(original, "dismissed-after-load", 61, 0, 0);
 
         Call("ShowSideSoftwareDesk");
         var originalButton = Desk.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text.StartsWith(original));
         originalButton.EmitSignal(BaseButton.SignalName.Pressed);
         AssignHalf(colleague.Name);
-        Measure(original, "original-order-handed-over", 34, .485, 40);
+        Measure(original, "original-order-handed-over", 62, .485, 40);
         // Release the old reservation so it cannot mask an erroneous default on the next order.
         Press("Pause and free allocations");
         Schedule(replacement);
@@ -107,7 +113,7 @@ public partial class SideWorkHoursSmoke : Node
         var labels = Desk.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
         Check(!labels.Any(l => l.Text == "Founder"), "Departed founder still has an allocation selector");
         AssignHalf(colleague.Name);
-        Measure(replacement, "new-order-colleague-only", 35, .485, 40);
+        Measure(replacement, "new-order-colleague-only", 63, .485, 40);
         Require(failures == 0, $"{failures} failed checks");
     }
     public override async void _Ready()
@@ -118,6 +124,7 @@ public partial class SideWorkHoursSmoke : Node
             Require(fixture.StartsWith("side-hours-") && Path.GetFileName(OS.GetUserDataDir()) == fixture, "Expected isolated user data");
             GlobalSettings.EnsureLoaded();
             GlobalSettings.Language = 1;
+            GlobalSettings.WindowGuidesEnabled = false;
             GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
             GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
             GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
@@ -127,6 +134,9 @@ public partial class SideWorkHoursSmoke : Node
             game.Founder.Programming = 3;
             GetTree().Root.AddChild(game);
             game.Paused = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (game.FindChild("DeclineTutorial", true, false) is Button decline && decline.IsVisibleInTree()) decline.EmitSignal(BaseButton.SignalName.Pressed);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Loc.SetLang(1);
             game.CloseAll();

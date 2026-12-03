@@ -22,6 +22,25 @@ public partial class TalentSmoke : Node
     static IEnumerable<Node> Ancestors(Node n) { for (; n != null; n = n.GetParent()) yield return n; }
     static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
 
+    async Task Escape()
+    {
+        foreach (bool down in new[] { true, false })
+            game.GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = down });
+        await Frames();
+    }
+
+    async Task ReadGuide(string topic)
+    {
+        var popup = Find<AcceptDialog>("PageTutorialPopup");
+        Check(popup.Visible && popup.GetMeta("guide_topic").AsString() == topic, $"expected first-visit guide {topic}");
+        Press(popup.GetOkButton());
+        await Frames();
+        Check(!GodotObject.IsInstanceValid(popup), $"guide {topic} should close after acknowledgement");
+    }
+
+    Button Navigation(string key) => game.UiLayer.GetNode<Control>("StudioDesk/Navigation").GetChildren()
+        .OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text == Loc.Tr("desk.nav_" + key));
+
     public override async void _Ready()
     {
         try {
@@ -29,7 +48,7 @@ public partial class TalentSmoke : Node
             GlobalSettings.EnsureLoaded();
             GlobalSettings.Language = scenario == "ui-en" ? 1 : 0;
             GlobalSettings.CustomSavePath = "";
-            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
             GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
             game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
@@ -38,9 +57,11 @@ public partial class TalentSmoke : Node
             GetTree().Root.AddChild(game);
             game.Paused = true;
             await Frames();
-            game.CloseAll();
+            var decline = game.GetNode<Control>("TutorialLayer/TutorialOffer").FindChild("DeclineTutorial", true, false) as Button;
+            Check(decline.IsVisibleInTree(), "new studio tutorial invitation");
+            Press(decline);
             await Frames();
-            if (scenario == "core") await Core(); else await Ui();
+            if (scenario == "core") await Core(); else if (scenario == "training") await Training(); else await Ui();
             foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) {
                 player.Stop(); player.Stream = null;
             }
@@ -48,6 +69,42 @@ public partial class TalentSmoke : Node
             game.QueueFree(); await Frames(20);
             GD.Print($"TALENT PASS {scenario}"); GetTree().Quit();
         } catch (Exception e) { GD.Print($"TALENT FAIL {scenario} {e.GetBaseException().Message}"); GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+
+    async Task Training()
+    {
+        cash.Money = 500000;
+        var person = staff.GenerateRecruit(); staff.Employees.Add(person); int id = person.Id;
+        var team = Services.TeamManager.CreateTeam("Course", new() { person });
+        foreach (var skill in Employee.CareerSkills) person.SetSkill(skill, skill == SkillType.Audio ? 4 : 10);
+        Invoke(game, "AdvanceBusinessThrough", 30); // Jan 31 in a non-leap year.
+        Check(cash.TrainEmployee(person) && person.TrainingReturnDay == 59 && !cash.TrainEmployee(person), "one calendar month and single enrollment");
+        person.TrainingRoll = 22;
+        Check(!ProjectLeads.Present(person) && team.GetSkillEff(SkillType.Audio) == 0, "trainee excluded from project work");
+        const string slot = "user://training-smoke.json";
+        Check((bool)Invoke(game, "SaveGame", slot) && (bool)Invoke(game, "LoadGame", slot), "training save round trip");
+        person = staff.Employees.Single(e => e.Id == id);
+        staff.ReturnTrainees(58); Check(person.TrainingLeaveMonths == 1 && person.GetSkillLevel(SkillType.Audio) == 4, "no early finish");
+        staff.ReturnTrainees(59); staff.ReturnTrainees(59);
+        Check(person.TrainingLeaveMonths == 0 && person.GetSkillLevel(SkillType.Audio) == 5 && person.PendingRaise?.Reasons.HasFlag(PayReason.Training) == true, "one skill increase, one return negotiation");
+        Check((bool)Invoke(game, "SaveGame", slot) && (bool)Invoke(game, "LoadGame", slot), "save with pending training raise");
+        person = staff.Employees.Single(e => e.Id == id);
+        Invoke(game, "RefreshStudioInboxBadge"); await Frames();
+        DragPanel SalaryWindow() => game.UiLayer.GetChildren().OfType<DragPanel>().Last(w => !w.IsQueuedForDeletion() && w.Name.ToString().StartsWith("StudioEventDetail"));
+        var detail = SalaryWindow();
+        float salary = person.Salary, morale = person.Satisfaction;
+        Press(detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("training.decline")));
+        Check(staff.Employees.Contains(person) && person.Salary == salary && person.Satisfaction == Math.Max(0, morale - 10) && person.PendingRaise == null, "declining a training raise costs morale and retains employee");
+        Check((bool)Invoke(game, "LoadGame", slot), "restore training offer for acceptance");
+        person = staff.Employees.Single(e => e.Id == id); float target = person.PendingRaise.Target;
+        Invoke(game, "RefreshStudioInboxBadge"); await Frames();
+        detail = SalaryWindow();
+        Press(detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("pay_request.agree")));
+        Check(person.Salary == target && person.PendingRaise == null && person.TrainingPaySkill == null, "training raise accepted");
+        person.TrainingReturnDay = 60; person.TrainingLeaveMonths = 1; person.TrainingRoll = 23; staff.ReturnTrainees(60);
+        Check(person.GetSkillLevel(SkillType.Audio) == 5 && person.PendingRaise == null, "unsuccessful roll returns without request");
+        person.SetSkill(SkillType.Audio, 10); person.TrainingReturnDay = 61; person.TrainingLeaveMonths = 1; person.TrainingRoll = 2; staff.ReturnTrainees(61);
+        Check(person.PendingRaise == null && person.TrainingLeaveMonths == 0, "all maxed cannot request a training raise");
     }
 
     async Task Core()
@@ -107,6 +164,37 @@ public partial class TalentSmoke : Node
             && batch.Select(e => e.TalentRank).SequenceEqual(new[]{1,2,2,3,3,4,1,4,4,2}) && batch.Where(e => e.IsZeroTalent).SequenceEqual(new[]{batch[0],batch[5]}), "independent batch outcomes from the original luck");
         Check(cash.Money == 0 && cash.MonthlyExpense == expense + 10 * price && cash.SalaryExpense == salaryExpense && staff.TalentLuck == 199
             && staff.PendingTalent.SequenceEqual(batch) && batch.Select(e => e.Id).Distinct().Count() == 10, "one charge and ten pending");
+        foreach (var candidate in batch)
+        {
+            var (min, max) = candidate.IsZeroTalent ? (10, 10) : Employee.SpecialtyRange(candidate.TalentRank);
+            int top = candidate.GetHighestLevel();
+            Check(candidate.Skills.Count == 6 && candidate.GetSkillLevel(candidate.Profession) == top && top >= min && top <= max &&
+                Employee.CareerSkills.Where(s => s != candidate.Profession).All(s => candidate.GetSkillLevel(s) <= Math.Max(0, top - 2)), "initial skill spread");
+        }
+        using var seeded = new RandomNumberGenerator { Seed = 3913 };
+        for (int rank = 1; rank <= 4; rank++)
+        {
+            var seen = new HashSet<int>();
+            for (int i = 0; i < 256; i++) { var recruit = new Employee(); recruit.RollSpecialty(rank, false, seeded); seen.Add(recruit.GetHighestLevel()); }
+            var (min, max) = Employee.SpecialtyRange(rank);
+            Check(seen.SetEquals(Enumerable.Range(min,max-min+1)), "all specialty levels roll within tier " + rank);
+        }
+        var multi = new Employee { Id = 7001 }; var specialist = new Employee { Id = 7002 };
+        multi.SetSkill(SkillType.Audio, 8); multi.SetSkill(SkillType.Art, 8); multi.SetSkill(SkillType.Program, 8);
+        multi.ChooseCareer(SkillType.Art); Check(multi.Profession == SkillType.Art, "switch tied role");
+        multi.ChooseCareer(SkillType.Planning);
+        Check(multi.GrowthWeight(SkillType.Planning) == 24 && multi.GrowthWeight(SkillType.Art) == 60, "career weights");
+        specialist.SetSkill(SkillType.Audio, 7);
+        var duty = new ProjectLeads(); int mask = 6;
+        var ids = duty.Recommend(new[]{multi, specialist}, mask, false);
+        Check(ids[1] == multi.Id && ids[2] == specialist.Id, "dedicated specialist beats overloaded generalist");
+        duty.Owners[1] = duty.Owners[2] = multi.Id; duty.Locked = 4;
+        Check(duty.Recommend(new[]{multi,specialist}, mask, false)[2] == multi.Id && ProjectLeads.Effective(duty.Owners,multi,2,mask,false) == 6, "locks and split skill");
+        var sample = new GameProject { Phase = DevPhase.Developing, ModuleLeads = duty }; var crew = new Team(); crew.Members.Add(multi);
+        sample.RecordLeadDay(crew,0); duty.Owners[2] = specialist.Id; crew.Members.Add(specialist); sample.RecordLeadDay(crew,0);
+        Check(multi.Fatigue == .5f && Math.Abs(sample.LeadMultiplier(2) - 1.195f) < .0001, "daily charge and historical credit");
+        for (int y = 1; y <= 60; y++) { multi.MonthsEmployed = y*12; int beforeLevels = Employee.CareerSkills.Sum(multi.GetSkillLevel); multi.GrowCareerSkill();
+            Check(Employee.CareerSkills.Sum(multi.GetSkillLevel) == Math.Min(60, beforeLevels + 1), "one growth, no overflow"); }
         var ach = Services.AchievementManager;
         Check(staff.Employees.Count == start && before == 0 && after == 0 && notified == 0 && !ach.Unlocked.Contains("talent_zero"), "drawing must only stage candidates");
         Check(staff.TalentAvailability(1) == Status.Cancelled && staff.DrawCandidates(10, out rejected) == Status.Cancelled && rejected.Count == 0, "paid draft blocks both sizes");
@@ -132,10 +220,12 @@ public partial class TalentSmoke : Node
             "sign once without a second fee");
         Check(staff.SignCandidate(batch[1]) == Status.Full && staff.PendingTalent.Count == 7, "pending candidate stays when office fills");
         foreach (var e in staff.PendingTalent.ToArray()) Check(staff.PassCandidate(e), "pass remaining");
-        Check(staff.TalentLuck == 7 && staff.TalentAvailability(1) == Status.Full && staff.DrawCandidates(10, out _) == Status.Full && cash.Money == 0, "empty draft, full office");
+        Check(staff.TalentLuck == 7 && staff.TalentAvailability(1) == Status.ShortOfFunds && staff.DrawCandidates(10, out _) == Status.ShortOfFunds && cash.Money == 0, "empty draft, full office");
         cash.Money = 600000;
         Check(rooms.MoveToBiggerHouse(), "normal office expansion");
         Check(staff.DrawCandidates(1, out var single) == Status.Ready && single.Count == 1 && staff.TalentLuck == 7, "next single draw");
+        Check(rooms.TotalCapacity == staff.Employees.Count && staff.SignCandidate(single[0]) == Status.Full && staff.PendingTalent.Contains(single[0]), "expansion adds floor only; full office keeps drawn candidate");
+        Check(rooms.PlaceFurniture(OfficeFurniture.WorkstationId, Vector2I.Zero, 1), "placing a workstation makes room for the pending hire");
         float funds = cash.Money;
         var restored = new Employee { Id = single[0].Id, Name = single[0].Name, TalentRank = 2 };
         staff.RestoreTalentDraft(201, new[]{restored});
@@ -145,7 +235,7 @@ public partial class TalentSmoke : Node
         Check(staff.SignCandidate(restored) == Status.Ready && staff.Employees.Contains(restored) && cash.Money == funds && after == 2 && notified == 2, "restore then sign");
         var trained = batch[0];
         trained.AddExp(trained.Skills.Keys.First(),180,true);
-        Check(cash.TrainEmployee(trained, allSkills:true) && trained.GetHighestLevel() == 2 && trained.TalentRank == 1 && trained.IsZeroTalent, "training preserves signed rank and Zero");
+        Check(cash.TrainEmployee(trained, allSkills:true) && trained.GetHighestLevel() == 10 && trained.TalentRank == 1 && trained.IsZeroTalent, "training preserves signed rank and Zero");
         float payroll = staff.Employees.Sum(e => e.Salary); funds = cash.Money;
         staff.PaySalaries(); Check(funds - cash.Money == payroll, "actual signed employees enter payroll");
         staff.RestoreTalentDraft(199, Array.Empty<Employee>());
@@ -156,7 +246,46 @@ public partial class TalentSmoke : Node
         staff.RestoreTalentDraft(0, Array.Empty<Employee>());
         Check((bool)Invoke(game, "LoadGame", slot) && staff.TalentLuck == 200 && staff.PendingTalent.Select(e => e.Id).SequenceEqual(pendingIds), "restore luck 200 and nine pending candidates");
         Check(staff.PassCandidate(staff.PendingTalent[0]) && staff.TalentLuck == 200, "post-load pass stays capped");
+        staff.RestoreTalentDraft(15, Array.Empty<Employee>());
+        int bulk = EmployeeManager.BulkTalentDrawCount;
+        int fee = bulk * price;
+        cash.Money = fee - 1;
+        Check(staff.DrawCandidates(bulk, out _) == Status.ShortOfFunds && staff.PendingTalent.Count == 0 && cash.Money == fee - 1,
+            "bulk draw must be affordable before creating candidates");
+        cash.Money = fee;
+        int roll = 0;
+        Check(staff.DrawCandidatesWithRandom(bulk, bound => bound == EmployeeManager.ZeroTalentDenominator && roll++ == 999 ? 0 : bound - 1,
+            out var bulkBatch) == Status.Ready, "bulk draw succeeds at the exact balance");
+        var bulkIds = bulkBatch.Select(e => e.Id).ToArray();
+        Check(cash.Money == 0 && bulkIds.Distinct().Count() == bulk && bulkBatch.Count(e => e.IsZeroTalent) == 1 && staff.TalentLuck == 15,
+            "bulk charge, per-candidate Zero roll, unique IDs, and unchanged draw luck");
+        Check((bool)Invoke(game, "SaveGame", slot), "save a thousand pending candidates");
+        staff.RestoreTalentDraft(0, Array.Empty<Employee>());
+        Check((bool)Invoke(game, "LoadGame", slot) && staff.TalentLuck == 15 &&
+            staff.PendingTalent.Select(e => e.Id).SequenceEqual(bulkIds), "restore all thousand candidates");
+        Check(staff.PassAllCandidates() == bulk && staff.PassAllCandidates() == 0 && staff.TalentLuck == 200 && cash.Money == 0,
+            "bulk rejection clears the draft once, caps luck, and issues no refund");
+        var animation = new VBoxContainer { Size = new Vector2(300, 160) };
+        AddChild(animation);
+        int finished = 0;
+        TalentBatchReel.Play(animation, bulkBatch, () => finished++);
+        var progress = animation.GetNode<Label>("TalentBatchReel/Header/Progress");
+        await Frames(30);
+        Check(progress.Text != "0 / 1000" && progress.Text != "1000 / 1000" && finished == 0, "compact scanner advances through the batch");
+        await Frames(150);
+        Check(progress.Text == "1000 / 1000" && finished == 1, "compact scanner finishes once and displays the full count");
+        animation.QueueFree();
         await Frames();
+        int originalRoster = staff.Employees.Count;
+        Check(rooms.FreeWorkstations == 0 && !(bool)Invoke(game, "ExchangeInstallTeam", 0), "a full office must reject the whole incoming team");
+        ModAPI.AddEmployee(staff.GenerateRecruit());
+        Check(staff.Employees.Count == originalRoster, "a scripted hire cannot overfill the office");
+        cash.Money = 500000;
+        int teamSize = ExchangeModel.Targets[0].Team;
+        for (int y = 0; y < rooms.GridSize.Y && rooms.FreeWorkstations < teamSize; y++)
+            for (int x = 0; x < rooms.GridSize.X && rooms.FreeWorkstations < teamSize; x++)
+                if (rooms.FurnitureAt(new(x, y)) == null) Check(rooms.PlaceFurniture(OfficeFurniture.WorkstationId, new(x, y), 0), "could not prepare team desks");
+        Check((bool)Invoke(game, "ExchangeInstallTeam", 0) && rooms.FreeWorkstations == 0 && staff.Employees.Count == originalRoster + teamSize, "an acquired team takes exactly its desks");
     }
 
     Button[] Buttons(string name) => game.UiLayer.FindChildren(name, "Button", true, false).OfType<Button>()
@@ -165,19 +294,63 @@ public partial class TalentSmoke : Node
     async Task Ui()
     {
         async Task Open() {
-            Invoke(game, "ShowAllEmployeesPanel"); await Frames();
-            Press(Find<DragPanel>("AllEmployees").FindChild("OpenTalentDraw", true, false) as Button); await Frames();
+            var rosterPanel = Find<DragPanel>("AllEmployees");
+            Check(game.IsTopManagementPanel(rosterPanel), "roster ready for recruitment");
+            Press(rosterPanel.FindChild("OpenTalentDraw", true, false) as Button); await Frames();
         }
         int start = staff.Employees.Count;
         float money = cash.Money;
-        Invoke(game, "ShowTeamPanel"); await Frames();
+        Press(Navigation("teams")); await Frames();
+        await ReadGuide("teams");
+        var teamActions = Find<HFlowContainer>("TeamActions");
+        Press(teamActions.GetChildren().OfType<Button>().Single(b => b.Text == Loc.Tr("panel.btn_view_all")));
+        await Frames();
+        await ReadGuide("career");
         await Open();
+        await ReadGuide("recruit");
+        var bulkButton = Find<Button>("DrawBulkTalent");
+        Check(bulkButton.Disabled, "a thousand draws need the full batch fee");
+        const int bulkFunds = 6_000_000;
+        cash.Money = bulkFunds; await Frames(20);
+        Check(!bulkButton.Disabled, "bulk draw is available with funds and a seat");
+        Press(bulkButton); Press(bulkButton); await Frames(5);
+        Check(staff.PendingTalent.Count == 1000 && cash.Money == 1_000_000 && Buttons("PassCandidate").Length == 0,
+            "bulk draw charges once and plays its reveal before showing decisions");
+        var reel = Find<TalentBatchReel>("TalentBatchReel");
+        Check(reel.FindChild("TalentBulkArtwork", true, false) is Control && reel.Size.Y < 200,
+            "bulk reveal renders one compact animation");
+        if (scenario == "ui-en")
+        {
+            var window = Ancestors(reel).OfType<DragPanel>().First();
+            Press(window.GetNode<Button>("WindowMinimize")); await Frames();
+            window.RestoreWindow(); await Frames();
+        }
+        else { Press(Find<Button>("SkipAll")); await Frames(); }
+        Check(staff.PendingTalent.Any(e => e.PlanningLevel > 0) && staff.PendingTalent.Any(e => e.PlanningLevel == 0), "bulk recruitment includes planning specialists and ordinary candidates");
+        var ranking = staff.PendingTalent.Select(GameManager.CandidateScore).OrderByDescending(score => score).ToArray();
+        void CheckPage(int offset)
+        {
+            var pageRows = Find<VBoxContainer>("TalentReveal").GetChildren().OfType<PanelContainer>().ToArray();
+            var byId = staff.PendingTalent.ToDictionary(e => e.Id);
+            var scores = pageRows.Select(row => GameManager.CandidateScore(byId[int.Parse(row.Name.ToString()[10..])])).ToArray();
+            Check(scores.Length == 20 && scores.SequenceEqual(ranking.Skip(offset).Take(20)) &&
+                pageRows.All(row => row.FindChild("CandidateScore", true, false) is Label), "sorted results show 20 rated candidates per page");
+        }
+        CheckPage(0);
+        Press(Find<Button>("TalentNextPage")); await Frames();
+        CheckPage(20);
+        Press(Find<Button>("RejectAllCandidates")); await Frames();
+        Check(staff.PendingTalent.Count == 0 && staff.Employees.Count == start && staff.TalentLuck == 200 && cash.Money == 1_000_000,
+            "rejecting from the second page clears the whole batch without cost or hires");
+        cash.Money = money;
+        staff.RestoreTalentDraft(0, Array.Empty<Employee>());
+        await Frames(20);
         var ten = Find<Button>("DrawTenTalent");
         Check(!ten.Disabled && !Find<Button>("DrawTalent").Disabled, "both buttons available with one seat");
         Press(ten); Press(ten);
         Check(staff.PendingTalent.Count == 10 && cash.Money == money-50000 && staff.Employees.Count == start, "ten draw button charges once, stages ten");
         var draft = staff.PendingTalent.ToArray();
-        game.GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }); await Frames();
+        await Escape();
         Check(!GodotObject.IsInstanceValid(ten) && staff.PendingTalent.SequenceEqual(draft) && staff.Employees.Count == start, "Esc keeps entire pending draft");
         await Open();
         var passes = Buttons("PassCandidate");
@@ -191,16 +364,27 @@ public partial class TalentSmoke : Node
         var teamRows = Find<VBoxContainer>("TeamRows");
         var teams = game.GetNode<TeamManager>("TeamManager");
         var team = teams.Teams.First();
-        var candidate = staff.PendingTalent[0];
+        var firstCard = Find<VBoxContainer>("TalentReveal").GetChild<PanelContainer>(0);
+        int candidateId = int.Parse(firstCard.Name.ToString()[10..]);
+        var candidate = staff.PendingTalent.Single(e => e.Id == candidateId);
         candidate.Trait = EmployeeTrait.Workaholic;
         Press(Buttons("SignCandidate").First()); await Frames();
         Check(staff.PendingTalent.Count == 8 && staff.Employees.Count == start+1 && staff.TalentLuck == 0 && cash.Money == money-50000, "row signing joins without charge");
         Check(Find<DragPanel>("AllEmployees") == roster && EmployeeRow(rosterRows, candidate.Id) != null,
             "signing updates the live roster without replacing its window");
+        var remaining = staff.PendingTalent.Select(e => e.Id).ToArray();
+        var builderButton = Find<Button>("BuildWorkstation");
+        Check(builderButton.IsVisibleInTree() && Buttons("SignCandidate").All(b => b.Disabled), "full office offers the builder on the candidate page");
+        Press(builderButton); await Frames();
+        Check(game.OfficeBuilding && rooms.PlaceFurniture(OfficeFurniture.WorkstationId, Vector2I.Zero, 2), "open the builder from recruitment and add a desk");
+        game.GetNode("OfficeBuildLayer").FindChild("ExitOfficeBuilder", true, false).EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(30);
+        Check(!game.OfficeBuilding && remaining.SequenceEqual(staff.PendingTalent.Select(e => e.Id)) && Buttons("SignCandidate").All(b => !b.Disabled), "candidate list reopens with all pending candidates ready to sign");
         bool HasLabel(Node rows, string text) => rows.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == text);
         Check(Find<DragPanel>("TeamOverview") == overview && HasLabel(teamRows, Loc.TrF("panel.team_summary_unassigned", 1)),
             "team overview refreshed its unassigned count after hiring");
         Invoke(game, "ShowTeamEmployeeDetail", team); await Frames(4);
+        await ReadGuide("team_members");
         var details = Find<DragPanel>("TeamEmployees");
         var detailRows = Find<VBoxContainer>("TeamEmployeeRows");
         Check(teams.AddToTeam(team, candidate), "assign the hired employee");
@@ -223,7 +407,7 @@ public partial class TalentSmoke : Node
             "live refresh preserves scroll offset and selected employee");
         foreach (var filler in fillers) staff.Employees.Remove(filler);
         await Frames(25);
-        await CheckHiredTalent(candidate.Id, candidate.TalentRank);
+        await CheckHiredTalent(candidate.Id, candidate.TalentRank, firstVisit: true);
         string slot = GlobalSettings.GetSlotPath(1);
         Check((bool)Invoke(game, "SaveGame", slot), "save hired talent");
         game.CloseAll(); await Frames();
@@ -234,12 +418,12 @@ public partial class TalentSmoke : Node
     static PanelContainer EmployeeRow(Node rows, int id) => rows.GetChildren().OfType<PanelContainer>()
         .SingleOrDefault(row => row.HasMeta("_empId") && row.GetMeta("_empId").AsInt32() == id);
 
-    async Task CheckHiredTalent(int employeeId, int rank)
+    async Task CheckHiredTalent(int employeeId, int rank, bool firstVisit = false)
     {
         game.CloseAll(); await Frames();
         var employee = staff.Employees.Single(e => e.Id == employeeId);
         Check(employee.Trait == EmployeeTrait.Workaholic && employee.TalentRank == rank, "hired trait and rank match candidate");
-        Invoke(game, "ShowAllEmployeesPanel"); await Frames(4);
+        Press(Navigation("employees")); await Frames(4);
         var row = game.UiLayer.FindChildren("*", "PanelContainer", true, false).OfType<PanelContainer>()
             .Single(c => c.IsVisibleInTree() && c.HasMeta("_empId") && c.GetMeta("_empId").AsInt32() == employeeId);
         var name = (Label)row.FindChild("EmployeeName", true, false);
@@ -260,7 +444,30 @@ public partial class TalentSmoke : Node
         var texts = window.FindChildren("*", "Label", true, false).OfType<Label>().Select(label => label.Text).ToArray();
         Check(texts.Contains(Loc.TrF("emp.talent_fmt", expected)) && texts.Contains(Loc.TrF("emp.talent_efficiency", 1.1f))
             && texts.Contains(Loc.TrF("emp.talent_fatigue", 0.5f)) && texts.Contains(Loc.Tr("trait.workaholic.event")), "talent window lists the actual effects");
-        viewport.PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true }); await Frames();
-        Check(!GodotObject.IsInstanceValid(window) && GodotObject.IsInstanceValid(row), "closing talent keeps the roster open");
+        var help = (Button)window.FindChild("PageTutorialHelp", true, false);
+        var minimize = (Button)window.FindChild("WindowMinimize", true, false);
+        Check(help.Icon != null && Math.Abs(help.GetGlobalRect().GetCenter().Y - minimize.GetGlobalRect().GetCenter().Y) <= 1,
+            "title-bar help icon shares the minimize button centreline");
+        if (firstVisit)
+        {
+            await ReadGuide("employee_talent");
+            var direction = (OptionButton)window.FindChild("CareerDirection", true, false);
+            var confirm = (Button)window.FindChild("ApplyCareerDirection", true, false);
+            var target = Employee.CareerSkills.First(skill => employee.GetSkillLevel(skill) < employee.GetHighestLevel());
+            int index = direction.GetItemIndex((int)target);
+            direction.Select(index); direction.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+            Check(!confirm.Disabled && confirm.Text == Loc.Tr("career.focus"), "secondary skill offers growth focus");
+            Press(confirm);
+            Check(employee.CareerTarget == target, "employee profile records selected career focus");
+            employee.SetSkill(target, employee.GetHighestLevel());
+            direction.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+            Check(!confirm.Disabled && confirm.Text == Loc.Tr("career.switch"), "tied levels allow career change");
+            Press(confirm);
+            Check(employee.Profession == target && employee.CareerTarget == null, "profile confirms new profession");
+        }
+        await Escape();
+        var currentRow = game.UiLayer.FindChildren("*", "PanelContainer", true, false).OfType<PanelContainer>()
+            .SingleOrDefault(c => c.IsVisibleInTree() && c.HasMeta("_empId") && c.GetMeta("_empId").AsInt32() == employeeId);
+        Check(!GodotObject.IsInstanceValid(window) && currentRow != null, "closing talent returns to the hired employee in the roster");
     }
 }

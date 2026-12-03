@@ -14,7 +14,8 @@ public sealed class GameplayInterceptors
     private static readonly string[] Rules = { Review, Compatibility, Sales, SoftwareAudience, SoftwareRating, Fee,
         AiPrice, AiCost, AiChance, OfficePrice, Hire,
         "game.store_share", "game.fair_price", "game.audience_fit", "game.lifecycle_share",
-        "dev.speed", "dev.initial_gameplay", "dev.followup_cost", "dev.followup_months",
+        "game.production_speed", "game.monthly_demand", "game.sales_payout_delay", "game.refund_rate",
+        "game.marketing_applied", "game.sales_booked", "game.release_hold", "rival.game_duration", "rival.release_demand", "dev.speed", "dev.initial_gameplay", "dev.followup_cost", "dev.followup_months",
         "game.saturation", "game.novelty", "employee.trait_efficiency", "employee.trait_fatigue",
         "employee.trait_morale", "employee.morale_efficiency", "employee.efficiency", "employee.training_cooldown",
         "exchange.borrow_rate", "exchange.borrow_pool", "loan.limit", "loan.interest",
@@ -79,6 +80,14 @@ public sealed class GameplayInterceptors
         number = value.VariantType is Variant.Type.Int or Variant.Type.Float ? value.AsDouble() : double.NaN;
         return double.IsFinite(number);
     }
+    internal static void Notify(string point, Dict args)
+    {
+        var session = Active;
+        if (session == null || !session._hooks.TryGetValue(point, out var hooks) || !session._running.Add(point)) return;
+        try { foreach (var hook in hooks.Where(h => !h.Before)) Invoke(hook, point, args, default); }
+        finally { session._running.Remove(point); }
+    }
+
     internal static void Month(string point, int month, Action original)
     {
         var session = Active;

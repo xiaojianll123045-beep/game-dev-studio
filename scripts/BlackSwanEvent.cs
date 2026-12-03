@@ -28,6 +28,7 @@ public class BlackSwanEvent
 
     /// <summary>选择的效果（延迟一帧执行）</summary>
     public Action<int> OnChoose { get; set; }
+    internal bool OffersLayoffs { get; init; }
 
     /// <summary>每月勾选效果</summary>
     public Action<GameManager> MonthlyEffect { get; set; }
@@ -84,19 +85,41 @@ public static class BlackSwanManager
         {
             ModAPI.FireHooks(ModAPI.GameHook.BeforeBlackSwan);
             var evt = _templates[_rng.Next(_templates.Count)]();
-            evt.RemainingMonths = evt.DurationMonths;
-            ActiveEvents.Add(evt);
-
-            GameManager.StudioEventOption Respond(int choice, string label) => GameManager.StudioOption(label, () => {
-                evt.PlayerResponded = true;
-                evt.PlayerChoice = choice;
-                evt.OnChoose?.Invoke(choice);
-                gm.ShowToast(evt.Title, Loc.TrF("interface.swan.chosen", label), choice == 0 ? Theme.Success : Theme.Warning);
-                ModAPI.FireHooks(ModAPI.GameHook.AfterBlackSwanResponse);
-            });
-            gm.AddStudioEvent($"black_swan:{evt.Id}", () => ActiveEvents.Contains(evt) && !evt.PlayerResponded,
-                evt.Title, evt.Description, Theme.Danger, new[] { Respond(0, evt.ChoiceATitle), Respond(1, evt.ChoiceBTitle) }, true);
+            StartEvent(gm, evt);
         }
+    }
+
+    internal static void StartEvent(GameManager gm, BlackSwanEvent evt)
+    {
+        evt.RemainingMonths = evt.DurationMonths;
+        ActiveEvents.Add(evt);
+        var staff = gm.GetNode<EmployeeManager>("EmployeeManager");
+        bool Pending() => ActiveEvents.Contains(evt) && !evt.PlayerResponded;
+        bool Respond(int choice, string label)
+        {
+            if (!Pending()) return false;
+            if (evt.OffersLayoffs && choice == 0)
+            {
+                if (!staff.TryMakeCrisisLayoffs()) return false;
+                var devMgr = gm.GetNodeOrNull<GameDevManager>("GameDevManager");
+                if (devMgr != null) devMgr.PublisherReputation = Mathf.Max(0, devMgr.PublisherReputation - 0.15f);
+            }
+            evt.PlayerResponded = true;
+            evt.PlayerChoice = choice;
+            evt.OnChoose?.Invoke(choice);
+            gm.ShowToast(evt.Title, Loc.TrF("interface.swan.chosen", label), choice == 0 ? Theme.Success : Theme.Warning);
+            ModAPI.FireHooks(ModAPI.GameHook.AfterBlackSwanResponse);
+            return true;
+        }
+        var options = new List<GameManager.StudioEventOption>();
+        if (evt.OffersLayoffs)
+        {
+            if (staff.CanMakeCrisisLayoffs)
+                options.Add(new(evt.ChoiceATitle + " · " + evt.ChoiceADesc, () => Respond(0, evt.ChoiceATitle), () => staff.CanMakeCrisisLayoffs));
+        }
+        else options.Add(new(evt.ChoiceATitle, () => Respond(0, evt.ChoiceATitle)));
+        options.Add(new(evt.ChoiceBTitle, () => Respond(1, evt.ChoiceBTitle)));
+        gm.AddStudioEvent($"black_swan:{evt.Id}", Pending, evt.Title, evt.Description, Theme.Danger, options.ToArray(), true);
     }
 
     /// <summary>获取当前对所有游戏的销量 modifier</summary>
@@ -145,7 +168,7 @@ public static class BlackSwanManager
         },
     };
 
-    private static BlackSwanEvent CreateEconomicCrisis() => new()
+    internal static BlackSwanEvent CreateEconomicCrisis() => new()
     {
         Id = "economic_crisis",
         Title = Loc.Tr("interface.swan.economic_crisis.title"),
@@ -156,7 +179,7 @@ public static class BlackSwanManager
         ChoiceADesc = Loc.Tr("interface.swan.economic_crisis.detail_a"),
         ChoiceBTitle = Loc.Tr("interface.swan.economic_crisis.option_b"),
         ChoiceBDesc = Loc.Tr("interface.swan.economic_crisis.detail_b"),
-        OnChoose = (c) => GD.Print("[黑天鹅] 选择", c == 0 ? "裁员" : "坚持"),
+        OffersLayoffs = true,
     };
 
     private static BlackSwanEvent CreateGenreRevival() => new()

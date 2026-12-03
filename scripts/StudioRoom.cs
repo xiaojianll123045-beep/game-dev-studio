@@ -6,9 +6,6 @@ public partial class StudioRoom : Node3D
 {
     public HouseTier Tier { get; private set; }
     public HouseInfo Info { get; private set; }
-    public List<Vector3> WorkstationPositions { get; private set; } = new();
-    public List<float> WorkstationRotationY { get; private set; } = new();
-
     public bool BuildingMode
     {
         get => _buildingMode;
@@ -22,9 +19,7 @@ public partial class StudioRoom : Node3D
 
     private const float FloorTop = 0.09f;
     private const float EdgeClearance = 0.5f;
-    private const float DeskDepth = 0.60f;
-    private const float ChairOffset = DeskDepth / 2 + 0.20f;
-    private const float RowPitch = 1.50f; // 包含桌子、椅背及椅后间距
+    internal static Vector3 KeyboardTopFromSeat => OfficeFurnitureModels.KeyboardTopFromSeat;
     private const float WallThickness = 0.15f;
     private const float CutawayOpacity = 0.24f;
     private const float SillTop = 0.28f;
@@ -34,23 +29,23 @@ public partial class StudioRoom : Node3D
     private static readonly Color Cedar = new("aa7752"), Oak = new("d8a573");
     private static readonly Color[] FloorBoards = { new("b49373"), new("bd9d7a"), new("b99876") };
 
-    // 一种不透明材质，一个单位立方体。建筑、员工桌椅和各面高墙分别提交。
+    // 一种不透明材质，一个单位立方体。地板和各面墙分别提交。
     private readonly List<(Transform3D Pose, Color Tint)> _boxes = new();
     private readonly List<(MultiMeshInstance3D Mesh, Vector3 Outward, float Limit)> _walls = new();
     private bool _buildingMode;
-    private Node3D _shell, _staffDesks;
+    private Node3D _shell;
     private BoxMesh _cube;
     private StandardMaterial3D _cutawayMaterial;
     private SurfaceTool _contacts;
     private Transform3D _frame = Transform3D.Identity;
     private enum Wall { Back, Left, Right, Front }
 
-    /// <summary>前方可建造区的宽、深（每格一米），只由房屋等级决定。</summary>
+    /// <summary>可建造区的宽、深（每格一米），只由房屋等级决定。</summary>
     public static Vector2I BuildGridSize(HouseTier tier)
     {
         var size = HouseData.Data[tier].Size;
         return new(Mathf.FloorToInt(size.X - 2 * EdgeClearance),
-            Mathf.FloorToInt((size.Z - 2 * EdgeClearance) / 2));
+            Mathf.FloorToInt(size.Z - 2 * EdgeClearance));
     }
 
     /// <summary>房屋局部坐标。原点格在左前角，X 向右，Y 向后（负 Z）。</summary>
@@ -60,13 +55,9 @@ public partial class StudioRoom : Node3D
         return new(cell.X + 0.5f - BuildGridSize(tier).X / 2f, FloorTop, front - cell.Y - 0.5f);
     }
 
-    public void Setup(HouseTier tier, int employeeCount = 0)
+    public void Setup(HouseTier tier)
     {
-        if (_shell != null && Tier == tier)
-        {
-            UpdateStaffDesks(employeeCount);
-            return;
-        }
+        if (_shell != null && Tier == tier) return;
         if (_shell != null)
         {
             RemoveChild(_shell);
@@ -75,10 +66,6 @@ public partial class StudioRoom : Node3D
         }
         _shell = new Node3D { Name = "Shell" };
         AddChild(_shell);
-        _staffDesks = new Node3D { Name = "StaffDesks" };
-        _shell.AddChild(_staffDesks);
-        WorkstationPositions.Clear();
-        WorkstationRotationY.Clear();
         Tier = tier;
         Info = HouseData.Data[tier];
         float w = Info.Size.X, d = Info.Size.Z;
@@ -109,7 +96,6 @@ public partial class StudioRoom : Node3D
         BuildWall(Wall.Left, d, new(-w / 2, 0, 0), Mathf.Pi / 2);
         BuildWall(Wall.Right, d, new(w / 2, 0, 0), -Mathf.Pi / 2);
         BuildWall(Wall.Front, w, new(0, 0, d / 2), Mathf.Pi);
-        UpdateStaffDesks(employeeCount);
         UpdateCutaway();
     }
 
@@ -234,87 +220,12 @@ public partial class StudioRoom : Node3D
         Box(x, 0.56f, 0.21f, 0.35f, 0.07f, 0.05f, Iron);
     }
 
-    public void UpdateStaffDesks(int employeeCount)
-    {
-        int count = Mathf.Max(0, employeeCount);
-        if (_staffDesks == null || count == WorkstationPositions.Count) return;
-        // 立即摘下旧批次，同一帧连续招聘/解雇也不会叠留桌椅和阴影。
-        foreach (var child in _staffDesks.GetChildren())
-        {
-            _staffDesks.RemoveChild(child);
-            child.QueueFree();
-        }
-        WorkstationPositions.Clear();
-        WorkstationRotationY.Clear();
-        if (count == 0) return;
-
-        var grid = BuildGridSize(Tier);
-        float back = -Info.Size.Z / 2 + EdgeClearance;
-        float buildBack = BuildCellCenter(Tier, new Vector2I(0, grid.Y - 1)).Z - 0.5f;
-        int maxRows = Mathf.Max(1, Mathf.FloorToInt((buildBack - back) / RowPitch));
-        float usableWidth = Info.Size.X - 2 * EdgeClearance;
-        // 优先用常规桌宽。旧存档额外工位需要更密时，只在后区横向加列。
-        int columns = Mathf.Max(Mathf.FloorToInt(usableWidth / 1.40f), Mathf.CeilToInt((float)count / maxRows));
-        float pitch = Mathf.Min(1.50f, usableWidth / columns);
-        float deskWidth = Mathf.Min(1.20f, pitch - 0.10f);
-
-        BeginContacts();
-        for (int i = 0; i < count; i++)
-        {
-            int row = i / columns;
-            int inRow = Mathf.Min(columns, count - row * columns);
-            float x = (i % columns - (inRow - 1) / 2f) * pitch;
-            float z = back + row * RowPitch + DeskDepth / 2;
-            PlaceSingleDesk(x, z, deskWidth, i);
-            WorkstationPositions.Add(new Vector3(x, 0.38f, z + ChairOffset));
-            WorkstationRotationY.Add(180f);
-        }
-        FlushBoxes("Desks", _staffDesks);
-        FinishContactShadows(_staffDesks);
-    }
-
-    private void PlaceSingleDesk(float dx, float dz, float width, int idx)
-    {
-        const float dH = 0.72f, depth = DeskDepth;
-        _frame = new Transform3D(Basis.Identity, new Vector3(dx, 0, dz));
-        Contact(0.04f, FloorTop + 0.004f, 0, width - 0.10f, depth - 0.15f, 0.11f);
-        Contact(0.04f, FloorTop + 0.004f, ChairOffset, 0.39f, 0.34f, 0.11f);
-        Box(0, dH, 0, width, 0.075f, depth, idx % 3 == 1 ? new Color("cd986c") : Oak);
-        foreach (int sign in new[] { -1, 1 })
-            Box(sign * (width / 2 - 0.09f), 0.39f, 0, 0.075f, 0.59f, depth - 0.16f, Iron);
-        float monitor = -depth / 2 + 0.11f;
-        float screen = Mathf.Min(width * 0.78f, 0.78f);
-        Box(0, dH + 0.13f, monitor, 0.085f, 0.21f, 0.065f, Iron);
-        float screenY = dH + 0.28f;
-        Box(0, screenY, monitor, screen, 0.42f, 0.068f, Ink);
-        Box(0, screenY, monitor + 0.042f, screen - 0.07f, 0.34f, 0.022f, idx % 2 == 0 ? Pine : Iron);
-        float glass = monitor + 0.061f;
-        if (idx % 2 == 0)
-        {
-            for (int i = 0; i < 3; i++)
-                Box(-screen * 0.11f, screenY + 0.09f - i * 0.08f, glass, screen * (i == 1 ? 0.25f : 0.47f), 0.032f, 0.012f, i == 1 ? Ochre : Mint);
-        }
-        else
-        {
-            Box(-screen * 0.17f, screenY - 0.07f, glass, screen * 0.37f, 0.045f, 0.012f, Sage);
-            Box(screen * 0.17f, screenY, glass, screen * 0.28f, 0.045f, 0.012f, Mint);
-            Box(-screen * 0.21f, screenY, glass, 0.055f, 0.075f, 0.012f, Ochre);
-        }
-        float keyboard = depth / 2 - 0.18f;
-        Box(0, dH + 0.051f, keyboard, width * 0.49f, 0.026f, 0.17f, Iron);
-        Box(0, 0.22f, ChairOffset, 0.09f, 0.32f, 0.09f, Iron);
-        Box(0, 0.38f, ChairOffset, 0.52f, 0.07f, 0.45f, Pine);
-        Box(0, 0.52f, ChairOffset + 0.2f, 0.43f, 0.27f, 0.06f, Pine);
-        _frame = Transform3D.Identity;
-    }
-
     private void BeginContacts()
     {
         _contacts = new SurfaceTool();
         _contacts.Begin(Mesh.PrimitiveType.Triangles);
     }
 
-    // 底座和可替换的工位批次各自持有接触阴影。
     private void Contact(float x, float y, float z, float width, float depth, float feather)
     {
         var tint = new Color("182b32");

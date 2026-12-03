@@ -7,8 +7,8 @@ using Status = LotteryStation.Status;
 
 public partial class GameManager
 {
-    // StudioDesk displays year one as 2025. Lottery draws use the shared absolute day.
-    private const int LotteryStartYear = 2025;
+    // Lottery draws use the shared business day ID.
+    private const int LotteryStartYear = StudioCalendar.StartYear;
     private LotteryStation _lottery;
     private LotteryStation Lottery => _lottery ??= LotteryStation.ParseJson("", LotteryTransfer, LotteryStartYear, BusinessDay);
     private bool LotteryTransfer(long delta, string label)
@@ -114,7 +114,6 @@ public partial class GameManager
     private VBoxContainer LotteryPage(string zh, string en)
     {
         var p = BusinessPage(zh, en, BusinessSection.Lottery);
-        AddWindowGuide(p, "lottery");
         var row = LotteryRow(p);
         foreach (var k in Enum.GetValues<Kind>()) LotteryChoice(row, LotteryStation.NameZh(k), LotteryStation.NameEn(k), () => LotteryShop(k));
         LotteryChoice(row, "我的票", "My tickets", () => LotteryBinder());
@@ -132,6 +131,7 @@ public partial class GameManager
             Kind.DIGIT => ("选择 000–999，允许重复。由末位起连续相同的位数决定奖金。", "Choose 000–999. Match consecutive digits from the right to win."),
             _ => ("前区 1–35 选 5 个，后区 1–12 选 2 个。区内不重复，两区分别对奖。", "Choose 5 from 1–35 and 2 from 1–12. Match each zone separately; no repeats within a zone.") };
         BusinessLabel(p, rules.Item1, rules.Item2);
+        RegisterPageTutorial(p, "lottery_" + kind, BusinessText(LotteryStation.NameZh(kind), LotteryStation.NameEn(kind)), BusinessText(rules.Item1, rules.Item2));
         var schedule = BusinessLabel(p, "", "");
         var note = BusinessLabel(p, "", ""); note.Visible = false;
         void Feedback(Button source, LotteryStation.Result result) {

@@ -1,0 +1,123 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class SupporterSmoke : Node
+{
+    private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Check(bool ok, string why) { if (!ok) throw new Exception(why); }
+    private static Button Find(Node root, string text) => root.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == text && b.IsVisibleInTree());
+    private static void CheckTyping(GameManager gm, bool atRest)
+    {
+        var room = gm.BuildingNode.GetChildren().OfType<StudioRoom>().Last(r => !r.IsQueuedForDeletion());
+        var layout = gm.GetNode<RoomManager>("RoomManager");
+        var staff = gm.BuildingNode.GetChildren().OfType<EmployeeCharacter>().Where(n => !n.IsQueuedForDeletion()).ToArray();
+        for (int i = 0; i < staff.Length; i++)
+        {
+            var seat = Enumerable.Range(0, layout.GridSize.X * layout.GridSize.Y)
+                .Select(n => new Vector2I(n % layout.GridSize.X, n / layout.GridSize.X))
+                .Single(c => layout.FurnitureAt(c)?.EmployeeId == staff[i].Employee.Id);
+            var desk = room.GetChildren().OfType<MeshInstance3D>().Single(m => m.Position.IsEqualApprox(layout.CellCenter(seat)));
+            var keys = desk.Mesh.GetFaces().Where(v => Mathf.Abs(v.X) < .24f && v.Z > -.14f && v.Z < .04f && v.Y > .66f && v.Y < .72f).ToArray();
+            float keySurface = keys.Max(v => desk.ToGlobal(v).Y);
+            foreach (var side in new[] { "L", "R" })
+            {
+                var hand = (MeshInstance3D)staff[i].FindChild("Hand" + side, true, false);
+                // The lowest visible vertex should touch the key surface at the bottom of a stroke.
+                var touch = hand.Mesh.GetFaces().Select(v => hand.GlobalTransform * v).MinBy(v => v.Y);
+                var relative = desk.ToLocal(touch);
+                float gap = touch.Y - keySurface;
+                Check(Mathf.Abs(relative.X) <= .23f && Mathf.Abs(relative.Z + .05f) <= .085f && gap >= -.003f && gap <= (atRest ? .004f : .020f),
+                    $"Keyboard contact: employee {i}, hand {side}, gap {gap:F4}, key-local {relative}");
+            }
+        }
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("supporter-test-"), "Requires isolated user profile");
+            GlobalSettings.EnsureLoaded(); GlobalSettings.MusicEnabled = false; GlobalSettings.SoundEnabled = false;
+            await Frames(5);
+            string low = SupporterCosmetics.Wardrobe, high = SupporterCosmetics.LaunchNight;
+            DlcManager.DisableDlc(low); DlcManager.DisableDlc(high);
+            Check(SupporterCosmetics.OutfitAt(0) == null, "Default skin without a pack");
+            DlcManager.EnableDlc(low);
+            Check(SupporterCosmetics.OutfitAt(15).Id == "P16" && SupporterCosmetics.OutfitAt(16).Id == "P01" && SupporterCosmetics.Furniture.Count == 0, "Base tier wrap and isolation");
+            DlcManager.EnableDlc(high);
+            Check(SupporterCosmetics.OutfitAt(28).Id == "P01" && SupporterCosmetics.Furniture.Count == 64, "No duplicate entries when both enabled");
+            DlcManager.DisableDlc(low);
+            Find(GetTree().CurrentScene, Loc.Tr("menu.new_game")).EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(12);
+            var gm = (GameManager)GetTree().CurrentScene;
+            Find(gm, "▶ " + Loc.Tr("founder.start")).EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(6);
+            Find(gm, Loc.Tr("tut.skip"))?.EmitSignal(BaseButton.SignalName.Pressed);
+            gm.Paused = true;
+            var rooms = gm.GetNode<RoomManager>("RoomManager"); var em = gm.GetNode<EmployeeManager>("EmployeeManager");
+            rooms.CurrentTier = HouseTier.HighRise;
+            for (int i=0; rooms.TotalCapacity < 30; i++)
+                rooms.PlaceFurniture(OfficeFurniture.WorkstationId, new Vector2I(i % rooms.GridSize.X, 5 + i / rooms.GridSize.X), i % 4);
+            for (int i=em.Employees.Count; i<30; i++) em.Employees.Add(new Employee { Id=100+i, Name=$"Staff {i}" });
+            rooms.ReplayHouse(rooms.CurrentTier); await Frames(2);
+            DlcManager.DisableDlc(high);
+            rooms.SpawnEmployees(); CheckTyping(gm, true); await Frames(2); CheckTyping(gm, false);
+            DlcManager.EnableDlc(low);
+            rooms.SpawnEmployees(); CheckTyping(gm, true); await Frames(2); CheckTyping(gm, false);
+            DlcManager.DisableDlc(low); DlcManager.EnableDlc(high);
+            rooms.SpawnEmployees(); CheckTyping(gm, true); await Frames(2); CheckTyping(gm, false);
+            void CheckRoster()
+            {
+                var seated = gm.BuildingNode.GetChildren().OfType<EmployeeCharacter>().Where(n => !n.IsQueuedForDeletion()).ToArray();
+                Check(seated.Length==em.Employees.Count, "Missing characters");
+                for (int i=0; i<seated.Length; i++)
+                {
+                    var ch = seated[i]; string id=$"P{i%28+1:D2}";
+                    Check(ch.Employee==em.Employees[i] && ch.HasNode(id), $"Roster index {i} / {id}");
+                    var marker = (Node3D)ch.GetNode(id).FindChild("SeatContact",true,false);
+                    Check(ch.ToLocal(marker.GlobalPosition).Length() < .0001f && ch.HasNode("_clickArea") && ch.HasNode("Face"), "Seat, interaction or expression");
+                    var head = (MeshInstance3D)ch.GetNode(id).FindChild("Head",true,false);
+                    Check(Enumerable.Range(0,head.Mesh.GetSurfaceCount()).Any(s=>head.GetSurfaceOverrideMaterial(s)!=null), "Baked mouth not replaced");
+                }
+            }
+            CheckRoster(); em.Employees.RemoveAt(4); rooms.SpawnEmployees(); await Frames(2); CheckRoster();
+            var funded=gm.ResMgr.Money;
+            foreach (var item in SupporterCosmetics.Furniture)
+            {
+                Check(item.Price==0 && item.Points==0 && item.Effect==OfficeEffect.None && item.En.Length>0 && item.Zh.Length>0 && OfficeFurniture.CreateThumbnail(item)!=null, "Invalid cosmetic "+item.Id);
+                Check(rooms.PlaceFurniture(item.Id,Vector2I.Zero,1) && rooms.MoveFurniture(Vector2I.Zero,Vector2I.Right,3) && rooms.SellFurniture(Vector2I.Right), "Place/move/remove "+item.Id);
+            }
+            const string wall="launch_night_B13"; rooms.PlaceFurniture(wall,Vector2I.Zero,2);
+            using var save=JsonDocument.Parse("{\"Furniture\":"+rooms.SerializeFurniture()+"}");
+            DlcManager.DisableDlc(high); rooms.RestoreFurniture(save.RootElement);
+            Check(rooms.FurnitureAt(Vector2I.Zero)?.Id==wall && OfficeFurniture.Find(wall)==null && !rooms.PlaceFurniture(wall,Vector2I.Right,0),"Disabled pack save preservation");
+            DlcManager.EnableDlc(high); rooms.RestoreFurniture(save.RootElement);
+            Check(rooms.FurnitureAt(Vector2I.Zero)?.Facing==2 && gm.ResMgr.Money==funded,"Lost orientation or affected economy");
+            if (DisplayServer.GetName() != "headless")
+            {
+                await Frames(3); // Let the previously removed exhibit nodes release their Godot names.
+                Loc.SetLang(1);
+                var cell = Vector2I.Right;
+                Check(rooms.PlaceFurniture("launch_night_B11", cell, 0), "Photo stage");
+                var stage = gm.BuildingNode.FindChildren("launch_night_B11*", "Node3D", true, false).OfType<Node3D>()
+                    .Last(n => n.IsVisibleInTree() && !n.IsQueuedForDeletion());
+                var area = stage.FindChildren("*", "Area3D", true, false).OfType<Area3D>().Single();
+                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true };
+                area.EmitSignal(CollisionObject3D.SignalName.InputEvent, gm.GetViewport().GetCamera3D(), click, Vector3.Zero, Vector3.Up, 0L);
+                await Frames(3);
+                Find(gm, "Next group").EmitSignal(BaseButton.SignalName.Pressed);
+                await Frames(3);
+                Find(gm, "Save photo").EmitSignal(BaseButton.SignalName.Pressed);
+                await Frames(6);
+                string path = System.IO.Directory.GetFiles(ProjectSettings.GlobalizePath("user://supporter_photos"), "*-g2.png").Single();
+                using var png = Image.LoadFromFile(path);
+                Check(png.GetWidth() == 960 && png.GetHeight() == 540, "Saved portrait dimensions");
+                GD.Print("PORTRAIT ", path);
+            }
+            GD.Print("SUPPORTER PACK PASS"); GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}

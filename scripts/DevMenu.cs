@@ -17,7 +17,9 @@ public class OutsourceTask
     public int RequiredLevel;
     public float Difficulty;      // 成功率影响
     public bool Accepted;
+    [System.Text.Json.Serialization.JsonIgnore]
     public Team AssignedTeam;
+    internal static readonly System.Text.Json.JsonSerializerOptions SaveOptions = new() { IncludeFields = true };
 
     internal static string RestoreTitle(string name, SkillType skill)
     {
@@ -68,19 +70,14 @@ public class DevMenu
     private bool _selOnlineServices;
     private float _selBudget = 50000f;
     private float _selScale = 0.5f;
-    private readonly ProjectResourceAllocation _allocation = new();
+    private readonly ProjectAllocation _allocation = ProjectAllocation.Resources();
+    private readonly ProjectAllocation _design = ProjectAllocation.Design();
     private PriceModel _selPrice = PriceModel.BuyToPlay;
     private float _selAdIntensity;
     private float _selCustomPrice = -1f;
     private List<string> _selComponents = new();
-    private float[] _selDesign = new float[] { 20f, 20f, 20f, 20f, 20f };
-    private static readonly string[] DesignKeys = { "difficulty", "freedom", "narrative", "strategy", "social" };
+
     private DesignPhilosophy _selPhilosophy = DesignPhilosophy.Balanced;
-    private SequelStrategy _selSequelStrat = SequelStrategy.Cautious;
-    private CheckBox _reuseCheck;
-    private bool _canReuse;
-    private bool _isSequel;
-    private GameProject _sequelBase;
 
     public DevMenu(GameManager gm)
     {
@@ -111,6 +108,9 @@ public class DevMenu
         _pageHost.HorizontalScrollMode = ScrollContainer.ScrollMode.Auto;
         _pageInner = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _pageHost.AddChild(_pageInner);
+        _gm.TrackRoster(_panel, () => _activePageKey switch {
+            "team" => _gm.TeamOverviewSignature(), "employee" => _gm.EmployeeRosterSignature(), _ => 0
+        }, RefreshRosterPage);
     }
 
     public void ShowEnginePage()
@@ -147,9 +147,6 @@ public class DevMenu
         return b;
     }
 
-    private Label MkLPos(string t, float x, float y, float w, float h, float fs, Color? c = null)
-    { var l = new Label { Text = t, Position = new(x, y), Size = new(w, h) }; l.AddThemeFontSizeOverride("font_size", (int)fs); l.AddThemeColorOverride("font_color", c ?? Theme.TextPrimary); return l; }
-
     private Button MkBPos(string t, float x, float y, float w, float h, float fs)
     {
         var b = new Button { Text = t, Position = new(x, y), Size = new(w, h), Flat = true };
@@ -183,22 +180,37 @@ public class DevMenu
         p.Visible = true;
         foreach (var child in p.GetChildren())
         {
-            if (key == "engine" && _enginePage == EnginePage.Overview && child.Name == "WindowGuide") continue;
             child.QueueFree();
         }
-        _pageHost.HorizontalScrollMode = key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine
+        _pageHost.HorizontalScrollMode = key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine or EnginePage.Staffing
             ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto;
         _activePageKey = key;
         _content = p;
+        string lesson = key switch {
+            "main" or "genre" or "planning" => "manual.first_game", "team" => "manual.teams", "employee" => "manual.staff",
+            "engine" => _enginePage == EnginePage.Staffing ? "page.engine_staff" : _enginePage == EnginePage.BizSettings ? "money.engine" : "tut.window.engine",
+            "outsource" => "money.contracts", "publishing" => "money.publisher", "post_release" or "dlc" => "money.followup",
+            "finance" => "tut.window.ledger", "prediction" => "page.forecast", _ => "manual.production"
+        };
+        _gm.RegisterLesson(_content, key == "engine" ? "engine_" + _enginePage : "dev_" + key, lesson);
     }
 
     /// <summary>月度推进时重新渲染当前页面（仅引擎/开发进度等会随时间变化的数据）</summary>
     public void OnMonthChanged()
     {
         // 只重绘有进度/状态变化的页面
-        if (_activePageKey == "engine" && _enginePage == EnginePage.Overview) RenderEngineBiz();
-        else if (_activePageKey == "team") RenderTeamAssign();
+        if (_activePageKey == "engine" && _enginePage is EnginePage.Overview or EnginePage.Staffing)
+        {
+            if (!WorkspaceUi.HasPendingButtonPress(_content)) RenderEngineBiz();
+        }
+        else if (_activePageKey is "team" or "employee") RefreshRosterPage();
         else if (_activePageKey == "outsource") RenderOutsource();
+    }
+
+    private void RefreshRosterPage()
+    {
+        if (_activePageKey == "team") RenderTeamAssign();
+        else if (_activePageKey == "employee") RenderEmployeePage();
     }
 
     // ══════════════════ 主菜单 ══════════════════
@@ -212,19 +224,14 @@ public class DevMenu
 
         AddMenuBtn(grid, "🎮", Loc.Tr("devmenu.new_project_btn"), Loc.Tr("devmenu.new_project_desc"), () =>
         {
-            _isSequel = false; _sequelBase = null;
             _selGenre = null; _selTheme = null; _customProjName = ""; _selEngine = null;
             RenderGenreSelect();
         });
 
         AddMenuBtn(grid, "✦", GameManager.AiResearchLabel, Loc.Tr("hud.tech"), _gm.OpenDevMenuResearch);
 
-        AddMenuBtn(grid, "📦", Loc.Tr("devmenu.dlc_btn"), Loc.Tr("devmenu.dlc_desc"), () =>
-        {
-            if (_devMgr.CompletedProjects.Count == 0)
-            { _gm.ShowPopup(Loc.Tr("devmenu.no_game"), Loc.Tr("devmenu.no_dlc_msg"), new Color(0.9f, 0.5f, 0.2f)); return; }
-            RenderDLCSelect();
-        });
+        AddMenuBtn(grid, "📦", Loc.Tr("development.project.new_dlc"), Loc.Tr("development.project.followup_flow"),
+            () => RenderFollowupProjects(PostReleaseType.Expansion));
 
         AddMenuBtn(grid, "🕹️", Loc.Tr("devmenu.console_btn"), Loc.Tr("devmenu.console_desc"), () =>
         {
@@ -367,47 +374,6 @@ public class DevMenu
         _content.AddChild(back);
     }
 
-    // ══════════════════ DLC选择 ══════════════════
-    private void RenderDLCSelect()
-    {
-        ShowPage("dlc");
-        _content.AddChild(MkL(Loc.Tr("devmenu.dlc_select"), 16, Theme.TextPrimary));
-
-        foreach (var p in _devMgr.CompletedProjects)
-        {
-            var row = new HBoxContainer();
-            row.AddChild(MkL($"{p.Name} ({p.Genre.Name()} × {p.Theme.Name()})", 13, Theme.TextPrimary));
-            var dlcBtn = MkB(Loc.Tr("devmenu.make_dlc"), 80, 28, 12);
-            var proj = p;
-            dlcBtn.Pressed += () =>
-            {
-                if (_empMgr.Employees.Count == 0)
-                { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
-                _isSequel = false; _sequelBase = proj;
-                _selGenre = proj.Genre; _selTheme = proj.Theme;
-                _selMonths = proj.EstimatedMonths * 0.4f;
-                _selBudget = proj.MarketingBudget * 0.5f;
-                _canReuse = true;
-                var dlc = _devMgr.CreateProject(
-                    $"{proj.Name} DLC", proj.Genre, proj.Theme, proj.Platform,
-                    _selMonths, _selMkt, _selBudget);
-                if (dlc != null)
-                {
-                    dlc.PostRelease = PostReleaseType.Expansion;
-                    dlc.BaseProject = proj;
-                    if (_canReuse) _debtMgr.ApplyCodeReuse(dlc);
-                }
-                RenderTeamAssign();
-            };
-            row.AddChild(dlcBtn);
-            _content.AddChild(row);
-        }
-
-        var back = MkB(Loc.Tr("devmenu.back_main"), 140, 30, 12);
-        back.Pressed += () => RenderMainMenu();
-        _content.AddChild(back);
-    }
-
     // ══════════════════ 主机开发 ══════════════════
     private void RenderConsoleDev()
     {
@@ -433,7 +399,7 @@ public class DevMenu
     }
 
     // ══════════════════ 引擎管理 ══════════════════
-    private enum EnginePage { Overview, NewEngine, UpgradeEngine, BizSettings }
+    private enum EnginePage { Overview, NewEngine, UpgradeEngine, BizSettings, Staffing }
     private EnginePage _enginePage = EnginePage.Overview;
     private GameEngine _selectedEngine;
     private string _newEngineName = "";
@@ -454,19 +420,21 @@ public class DevMenu
             case EnginePage.NewEngine: RenderNewEngine(); break;
             case EnginePage.UpgradeEngine: RenderUpgradeEngine(); break;
             case EnginePage.BizSettings: RenderEngineBizSettings(); break;
+            case EnginePage.Staffing: RenderEngineStaffing(); break;
         }
     }
 
     private void RenderEngineOverview()
     {
-        _gm.AddWindowGuide(_content, "engine");
         _content.AddChild(MkL(Loc.Tr("devmenu.engine_title"), 20, Theme.TextPrimary));
         _content.AddChild(MkL("", 6, Colors.White));
 
         var engines = _gm.Engines;
         foreach (var eng in engines)
         {
-            string status = eng.IsDeveloping ? Loc.TrF("devmenu.status_dev", eng.DevMonthsRemaining) : Loc.Tr("devmenu.status_ready");
+            var devTeam = eng.IsDeveloping ? _gm.GetEngineTeam(eng) : null;
+            string status = !eng.IsDeveloping ? Loc.Tr("devmenu.status_ready") : devTeam == null
+                ? Loc.TrF("engine.staff.waiting", eng.DevMonthsRemaining) : Loc.TrF("devmenu.status_dev", eng.DevMonthsRemaining);
             string biz = eng.BizModel switch
             {
                 EngineBizModel.Closed => Loc.Tr("devmenu.biz_closed"),
@@ -489,7 +457,17 @@ public class DevMenu
             v.AddChild(MkL(Loc.TrF("devmenu.engine_rev", eng.Reputation, eng.MonthlyRevenue, eng.TotalRevenue), 11, new Color(0.4f, 0.5f, 0.6f)));
             card.AddChild(v);
 
-            if (!eng.IsDeveloping)
+            if (eng.IsDeveloping)
+            {
+                if (devTeam != null) v.AddChild(WorkspaceUi.Text(Loc.TrF("crew.current", devTeam.Name), 12, WorkspaceUi.Muted));
+                v.AddChild(WorkspaceUi.ActionButton(Loc.Tr("engine.staff.change"), () =>
+                {
+                    _selectedEngine = eng;
+                    _enginePage = EnginePage.Staffing;
+                    RenderEngineBiz();
+                }));
+            }
+            else
             {
                 var upgBtn = MkB(Loc.Tr("devmenu.upgrade_btn"), 60, 28, 11);
                 var ee = eng; upgBtn.Pressed += () => { _selectedEngine = ee; _enginePage = EnginePage.UpgradeEngine; RenderEngineBiz(); };
@@ -510,6 +488,57 @@ public class DevMenu
         var back = MkB(Loc.Tr("devmenu.back_main"), 140, 30, 12);
         back.Pressed += () => { _enginePage = EnginePage.Overview; RenderMainMenu(); };
         _content.AddChild(back);
+    }
+
+    private void RenderEngineStaffing()
+    {
+        var engine = _selectedEngine;
+        void Back() { _enginePage = EnginePage.Overview; RenderEngineBiz(); }
+        if (engine is not { IsDeveloping: true } || !_gm.Engines.Contains(engine)) { Back(); return; }
+
+        var team = _gm.GetEngineTeam(engine);
+        var current = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
+        WorkspaceUi.Heading(current, engine.Name, Loc.Tr("engine.staff.hint"));
+        current.AddChild(WorkspaceUi.Text(team == null ? Loc.TrF("engine.staff.waiting", engine.DevMonthsRemaining)
+            : Loc.TrF("crew.current", team.Name) + " · " + Loc.TrF("devmenu.status_dev", engine.DevMonthsRemaining), 14));
+        string StaffLabel(Employee employee) => Loc.TrF("engine.staff.fatigue", employee.Name, employee.Fatigue);
+        if (team != null)
+        {
+            foreach (var member in team.Members)
+                current.AddChild(WorkspaceUi.ActionButton(Loc.TrF("crew.remove", StaffLabel(member)), () =>
+                {
+                    _gm.ReleaseEngineEmployee(engine, member);
+                    RenderEngineBiz();
+                }));
+            current.AddChild(WorkspaceUi.ActionButton(Loc.Tr("engine.staff.release_team"), () =>
+            {
+                _gm.AssignEngineTeam(engine, null);
+                RenderEngineBiz();
+            }));
+        }
+
+        var replacements = WorkspaceUi.Card(_content);
+        WorkspaceUi.Heading(replacements, Loc.Tr("engine.staff.replacements"));
+        foreach (var candidate in _teamMgr.Teams.Where(_gm.CanAssignEngineTeam))
+            replacements.AddChild(WorkspaceUi.ActionButton(Loc.TrF("engine.staff.assign_team", candidate.Name, candidate.Members.Count), () =>
+            {
+                _gm.AssignEngineTeam(engine, candidate);
+                RenderEngineBiz();
+            }));
+        foreach (var member in _empMgr.Employees)
+        {
+            var source = _teamMgr.Teams.Find(candidate => candidate.Members.Contains(member));
+            if (!_gm.CanAssignEngineEmployee(member, source)) continue;
+            var text = source == null ? Loc.TrF("crew.add", StaffLabel(member)) : Loc.TrF("crew.transfer", StaffLabel(member), source.Name);
+            replacements.AddChild(WorkspaceUi.ActionButton(text, () =>
+            {
+                _gm.AssignEngineEmployee(engine, member);
+                RenderEngineBiz();
+            }));
+        }
+        if (replacements.GetChildCount() == 1)
+            replacements.AddChild(WorkspaceUi.Text(Loc.Tr("engine.staff.none"), 13, WorkspaceUi.Muted));
+        _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("devmenu.back_list"), Back));
     }
 
     private void RenderNewEngine()
@@ -582,7 +611,7 @@ public class DevMenu
         startBtn.Pressed += () =>
         {
             if (_res.Money < cost) { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", cost), new Color(0.9f, 0.3f, 0.3f)); return; }
-            var team = _teamMgr.Teams.Find(t => t.Task == TeamTask.None && t.GetTotalSkillLevel(SkillType.Program) >= 3);
+            var team = _teamMgr.Teams.Find(t => _gm.CanAssignEngineTeam(t) && t.GetTotalSkillLevel(SkillType.Program) >= 6);
             if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.need_team"), new Color(0.9f, 0.5f, 0.2f)); return; }
             _res.SpendMoney(cost, "devmenu");
             float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
@@ -653,8 +682,8 @@ public class DevMenu
             {
                 float tMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.6f);
                 float tDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.3f);
-                var team = _teamMgr.Teams.Find(t => t.Task == TeamTask.None);
-                if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.need_team"), new Color(0.9f, 0.3f, 0.3f)); return; }
+                var team = _teamMgr.Teams.Find(_gm.CanAssignEngineTeam);
+                if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("dev.no_idle_team"), new Color(0.9f, 0.3f, 0.3f)); return; }
                 eng.AppliedTechs.AddRange(_selectedTechs);
                 // Generation advances once, when monthly development actually finishes.
                 eng.TechDebt += tDebt;
@@ -753,6 +782,7 @@ public class DevMenu
 
         // ── 接包（承接外部合同赚钱）──
         _content.AddChild(MkL(Loc.Tr("devmenu.avail_contracts"), 14, new Color(0.25f, 0.28f, 0.32f)));
+        _content.AddChild(MkL(Loc.Tr("development.contract.on_delivery"), 12, Theme.TextPrimary));
         if (OutsourceTasks.Count == 0)
         {
             _content.AddChild(MkL(Loc.Tr("devmenu.no_contracts"), 12, new Color(0.35f, 0.38f, 0.42f)));
@@ -772,15 +802,18 @@ public class DevMenu
                     acceptBtn.Pressed += () =>
                     {
                         if (t.Accepted || !OutsourceTasks.Contains(t)) return;
-                        var team = _teamMgr.Teams.Find(x => x.Task == TeamTask.None);
-                        if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.no_idle_free"), new Color(0.9f, 0.3f, 0.3f)); return; }
-                        if (team.GetTotalSkillLevel(t.RequiredSkill) < t.RequiredLevel)
-                        { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.TrF("devmenu.skill_low", task.RequiredSkill.Name(), task.RequiredLevel), new Color(0.9f, 0.5f, 0.2f)); return; }
+                        var team = _teamMgr.Teams.Find(x => _teamMgr.CanTakeContract(x, t.RequiredSkill, t.RequiredLevel));
+                        if (team == null)
+                        {
+                            _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.TrF("development.contract.need_team", t.RequiredSkill.Name(), t.RequiredLevel), new Color(0.9f, 0.5f, 0.2f));
+                            return;
+                        }
                         t.Accepted = true;
                         t.AssignedTeam = team;
-                team.Task = TeamTask.DevelopEngine;
-                        team.CurrentProject = null;
-                        team.CurrentContract = new OutsourceContract { PrimarySkill = t.RequiredSkill, Name = t.Name };
+                        team.Task = TeamTask.Outsource;
+                        team.OutsourceMonthsRemaining = t.Duration;
+                        team.CurrentContract = new OutsourceContract { PrimarySkill = t.RequiredSkill, Name = t.Name,
+                            Payment = t.Reward, RequiredMonths = t.Duration, DeliveryTask = t };
                         RenderOutsource();
                     };
                     row.AddChild(acceptBtn);
@@ -827,7 +860,7 @@ public class DevMenu
                         float add = (float)durations[idx] / p.EstimatedMonths * 0.5f;
                         switch (idx)
                         {
-                            case 0: p.ModuleProgressCore += add; p.GameplayScore += Random.Shared.Next(5, 16); break;
+                            case 0: p.ModuleProgressCore += add; p.AdjustGameplay(Random.Shared.Next(5, 16)); break;
                             case 1: p.ModuleProgressVisual += add; p.GraphicsScore += Random.Shared.Next(5, 16); break;
                             case 2: p.ModuleProgressAudio += add; p.AudioScore += Random.Shared.Next(5, 16); break;
                             case 3: p.ModuleProgressStory += add; p.StoryScore += Random.Shared.Next(5, 16); break;
@@ -898,10 +931,9 @@ public class DevMenu
     private void RenderPlanning()
     {
         ShowPage("planning");
-        _gm.AddWindowGuide(_content, "planning");
         // 教程通知
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("planning_opened");
-        string prefix = _isSequel ? Loc.Tr("devmenu.sequel") : Loc.Tr("devmenu.new_project");
+        string prefix = Loc.Tr("devmenu.new_project");
         _content.AddChild(MkL($"{prefix}: {_selGenre.Value.Name()} × {_selTheme.Value.Name()}", 18, Theme.TextPrimary));
 
         // ── 蓝海/红海提示 ──
@@ -914,68 +946,13 @@ public class DevMenu
         // ── 项目名称 ──
         var nameRow = new HBoxContainer();
         nameRow.AddChild(MkL(Loc.Tr("devmenu.project_name"), 14, Theme.TextPrimary));
-        var projNameEdit = new LineEdit { CustomMinimumSize = new(Sf(260), 0), Text = _customProjName, PlaceholderText = Loc.Tr("devmenu.name_hint") };
+        var projNameEdit = new LineEdit { MaxLength = GameTitles.MaxProjectNameLength, TooltipText = Loc.TrF("development.post.name_limit", GameTitles.MaxProjectNameLength), CustomMinimumSize = new(Sf(260), 0), Text = _customProjName, PlaceholderText = Loc.Tr("devmenu.name_hint") };
         projNameEdit.TextChanged += (s) => _customProjName = s;
         nameRow.AddChild(projNameEdit);
         _content.AddChild(nameRow);
 
-        // ── 设置前作/IP（可选）──
-        _content.AddChild(MkL("", 4, Colors.Transparent));
-        _content.AddChild(MkL(Loc.Tr("devmenu.predecessor"), 14, Theme.TextPrimary));
-        if (_sequelBase != null)
-        {
-            var predRow = new HBoxContainer();
-            predRow.AddChild(MkL(Loc.TrF("devmenu.pred_current", _sequelBase.Name, _sequelBase.FinalScore), 13, new Color(0.9f, 0.45f, 0.15f)));
-            var clearBtn = MkB(Loc.Tr("devmenu.pred_clear"), 60, 26, 11);
-            clearBtn.Pressed += () =>
-            {
-                _sequelBase = null; _isSequel = false; _canReuse = false;
-                RenderPlanning();
-            };
-            predRow.AddChild(clearBtn);
-            _content.AddChild(predRow);
-
-            // 续作策略
-            _content.AddChild(MkL(Loc.TrF("devmenu.sequel_info", _sequelBase.Name, _sequelBase.FinalScore, Mathf.Clamp(_sequelBase.FinalScore * 1.2f, 40, 100)), 13, new Color(0.9f, 0.5f, 0.2f)));
-            var seqRow = new HBoxContainer();
-            seqRow.AddChild(MkL(Loc.Tr("devmenu.sequel_strategy"), 14, Theme.TextPrimary));
-            var seqOpt = new OptionButton();
-            seqOpt.AddItem(Loc.Tr("devmenu.seq_stable"));
-            seqOpt.AddItem(Loc.Tr("devmenu.seq_innovate"));
-            seqOpt.AddItem(Loc.Tr("devmenu.seq_spinoff"));
-            seqOpt.Selected = (int)_selSequelStrat;
-            seqOpt.ItemSelected += (long i) => { _selSequelStrat = (SequelStrategy)i; };
-            seqRow.AddChild(seqOpt);
-            _content.AddChild(seqRow);
-        }
-        else
-        {
-            var completed = _devMgr.CompletedProjects.ToList();
-            if (completed.Count > 0)
-            {
-                _content.AddChild(MkL("  " + Loc.Tr("devmenu.pred_none"), 12, new Color(0.4f, 0.45f, 0.5f)));
-                foreach (var cp in completed)
-                {
-                    var predRow2 = new HBoxContainer();
-                    predRow2.AddChild(MkL(Loc.TrF("development.plan.predecessor", cp.Name, cp.Genre.Name(), cp.Theme.Name(), cp.FinalScore), 12, new Color(0.30f, 0.33f, 0.38f)));
-                    var pickBtn = MkB(Loc.Tr("devmenu.pred_use"), 60, 24, 10);
-                    var pp = cp;
-                    pickBtn.Pressed += () =>
-                    {
-                        _sequelBase = pp; _isSequel = true;
-                        _selGenre = pp.Genre; _selTheme = pp.Theme;
-                        _canReuse = true; _selPlatform = pp.Platform;
-                        if (string.IsNullOrWhiteSpace(_customProjName))
-                            _customProjName = $"{pp.Name} 2";
-                        RenderPlanning();
-                    };
-                    predRow2.AddChild(pickBtn);
-                    _content.AddChild(predRow2);
-                }
-            }
-            else
-                _content.AddChild(MkL("  " + Loc.Tr("devmenu.pred_no_completed"), 12, new Color(0.5f, 0.5f, 0.5f)));
-        }
+        if (_devMgr.SequelSources().Any())
+            _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("development.project.new_sequel"), () => _gm.OpenSequelWizard()));
 
         // ── 选择引擎 ──
         _content.AddChild(MkL("", 4, Colors.Transparent));
@@ -998,25 +975,8 @@ public class DevMenu
             }
         }
 
-        if (_canReuse || _isSequel)
-        {
-            var reuseRow = new HBoxContainer();
-            _reuseCheck = new CheckBox();
-            Theme.StyleToggle(_reuseCheck);
-            _reuseCheck.AddThemeFontSizeOverride("font_size", 12);
-            if (_isSequel) _reuseCheck.ButtonPressed = true;
-            reuseRow.AddChild(_reuseCheck);
-            var reuseLabel = new Label { Text = Loc.Tr("devmenu.reuse_code") };
-            reuseLabel.AddThemeFontSizeOverride("font_size", 12);
-            reuseLabel.AddThemeColorOverride("font_color", new Color(0.10f, 0.12f, 0.18f));
-            reuseLabel.MouseFilter = Control.MouseFilterEnum.Stop;
-            reuseLabel.GuiInput += (ie) => { if (ie is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) _reuseCheck.ButtonPressed = !_reuseCheck.ButtonPressed; };
-            reuseRow.AddChild(reuseLabel);
-            _content.AddChild(reuseRow);
-        }
-
         var platRow = new HBoxContainer();
-        platRow.AddChild(MkL(Loc.Tr("devmenu.platform"), 14, Theme.TextPrimary));
+        platRow.AddChild(MkL(Loc.Tr("dev.platform"), 14, Theme.TextPrimary));
         var platOpt = new OptionButton();
         foreach (Platform p in Enum.GetValues<Platform>())
         {
@@ -1059,6 +1019,9 @@ public class DevMenu
         var scaleSlider = new HSlider { MinValue = 10, MaxValue = maxPercent, Step = 1, Value = Mathf.RoundToInt(_selScale * 100), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
         _selScale = (float)scaleSlider.Value / 100f;
         Label recPriceLabel = null;
+        SpinBox priceSpin = null;
+        float Recommended() => MathF.Round(ProductPricing.GameRecommendation(_selScale,
+            GameComponentDB.GetAllWithMods().Where(c => _selComponents.Contains(c.Id))), MidpointRounding.AwayFromZero);
         var scaleLabel = MkL(Loc.TrF("devpop.scale_only", scaleSlider.Value), 14, Theme.TextPrimary);
         scaleRow.AddChild(scaleLabel);
         scaleSlider.ValueChanged += percent =>
@@ -1067,13 +1030,9 @@ public class DevMenu
             scaleLabel.Text = Loc.TrF("devpop.scale_only", percent);
             if (recPriceLabel != null)
             {
-                float baseP = Mathf.Lerp(5, 60, _selScale);
-                float compB = _selComponents.Sum(id =>
-                {
-                    var c = GameComponentDB.GetAllWithMods().FirstOrDefault(x => x.Id == id);
-                    return c.SynergyTags != null && Array.IndexOf(c.SynergyTags, "premium") >= 0 ? 3f : 2f;
-                });
-                recPriceLabel.Text = Loc.TrF("development.plan.price_hint", Mathf.Clamp(baseP + Mathf.Min(compB, 15f), 5, 75));
+                float recommendation = Recommended();
+                recPriceLabel.Text = Loc.TrF("development.plan.price_hint", recommendation);
+                if (_selCustomPrice < 0) priceSpin.SetValueNoSignal(recommendation);
             }
         };
         scaleRow.AddChild(scaleSlider); _content.AddChild(scaleRow);
@@ -1095,23 +1054,18 @@ public class DevMenu
         // ── 自定义售价（仅买断制） ──
         if (_selPrice == PriceModel.BuyToPlay)
         {
-            float basePrice = Mathf.Lerp(5, 60, _selScale);
-            float compBonus = _selComponents.Sum(id =>
-            {
-                var c = GameComponentDB.GetAllWithMods().FirstOrDefault(x => x.Id == id);
-                return c.SynergyTags != null && Array.IndexOf(c.SynergyTags, "premium") >= 0 ? 3f : 2f;
-            });
-            float recPrice = Mathf.Clamp(basePrice + Mathf.Min(compBonus, 15f), 5, 75);
-            if (_selCustomPrice < 0) _selCustomPrice = recPrice;
+            float recPrice = Recommended();
             var custPriceRow = new HBoxContainer();
             custPriceRow.AddChild(MkL($"{Loc.Tr("dev.custom_price")}:", 14, Theme.TextPrimary));
-            var priceSpin = new SpinBox { MinValue = 0, MaxValue = 100, Value = _selCustomPrice, Step = 1, CustomMinimumSize = new(Sf(70), 0) };
+            priceSpin = new SpinBox { Name = "GamePrice", MinValue = ProductPricing.Min, MaxValue = ProductPricing.Max, Step = 1, Value = _selCustomPrice < 0 ? recPrice : _selCustomPrice, CustomMinimumSize = new(Sf(110), 0) };
+            priceSpin.TooltipText = Loc.Tr("review.pricing_hint");
+            priceSpin.GetLineEdit().TooltipText = priceSpin.TooltipText;
             priceSpin.ValueChanged += (v) => { _selCustomPrice = (float)v; };
             custPriceRow.AddChild(priceSpin);
             recPriceLabel = MkL(Loc.TrF("development.plan.price_hint", recPrice), 11, new Color(0.5f, 0.6f, 0.7f));
             custPriceRow.AddChild(recPriceLabel);
             _content.AddChild(custPriceRow);
-            _content.AddChild(MkL($"{Loc.Tr("dev.price_hint")}", 11, new Color(0.4f, 0.5f, 0.6f)));
+            _content.AddChild(MkL(ProductPricing.RangeHint, 11, new Color(0.4f, 0.5f, 0.6f)));
         }
 
         // ── 广告/内购强度（仅免费游戏显示）──
@@ -1195,84 +1149,11 @@ public class DevMenu
         _content.AddChild(philoGroup);
 
         var createBtn = MkB(Loc.Tr("dev.create_assign"), 180, 36, 13);
-        createBtn.Disabled = !_allocation.IsComplete;
-        _allocation.AddControls(_content, () => createBtn.Disabled = !_allocation.IsComplete);
-
-        // ── 设计方向：5项分配，总和100% ──
-        _content.AddChild(MkL("", 4, Colors.Transparent));
-        _content.AddChild(MkL(Loc.Tr("devmenu.design_direction"), 14, Theme.TextPrimary));
+        void UpdateAllocation() => createBtn.Disabled = !_allocation.IsComplete || !_design.IsComplete;
+        _allocation.AddControls(_content, UpdateAllocation);
+        _design.AddControls(_content, UpdateAllocation);
         _content.AddChild(MkL(Loc.Tr("devmenu.design_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
-        HSlider[] designSliders = new HSlider[5];
-        Label[] designValLabels = new Label[5];
-        for (int i = 0; i < 5; i++)
-        {
-            int idx = i;
-            var row = new HBoxContainer();
-            var nameL = MkL(Loc.Tr($"design.{DesignKeys[i]}.name"), 12, Theme.TextPrimary);
-            nameL.CustomMinimumSize = new(Sf(80), 0);
-            row.AddChild(nameL);
-            var slider = new HSlider { MinValue = 0, MaxValue = 100, Value = _selDesign[i], Step = 1, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(80), Sf(16)) };
-            designSliders[i] = slider;
-            var valL = MkL($"{_selDesign[i]:F0}%", 11, new Color(0.3f, 0.5f, 0.3f));
-            valL.CustomMinimumSize = new(Sf(35), 0);
-            designValLabels[i] = valL;
-            slider.ValueChanged += (v) =>
-            {
-                float newVal = Mathf.Round((float)v);
-                float old = _selDesign[idx];
-                float delta = newVal - old;
-                if (Mathf.Abs(delta) < 0.5f) return;
-                _selDesign[idx] = Mathf.Clamp(newVal, 0, 100);
-                if (delta > 0)
-                {
-                    float remaining = delta;
-                    for (int iter = 0; iter < 10 && remaining > 0.5f; iter++)
-                    {
-                        float each = remaining / 4f;
-                        float reduced = 0;
-                        for (int j = 0; j < 5; j++)
-                        {
-                            if (j == idx) continue;
-                            float dec = Mathf.Min(each, _selDesign[j]);
-                            _selDesign[j] -= dec;
-                            reduced += dec;
-                        }
-                        remaining -= reduced;
-                        if (remaining < 0.5f) break;
-                    }
-                }
-                else
-                {
-                    float remaining = -delta;
-                    for (int iter = 0; iter < 10 && remaining > 0.5f; iter++)
-                    {
-                        float each = remaining / 4f;
-                        float added = 0;
-                        for (int j = 0; j < 5; j++)
-                        {
-                            if (j == idx) continue;
-                            float inc = Mathf.Min(each, 100f - _selDesign[j]);
-                            _selDesign[j] += inc;
-                            added += inc;
-                        }
-                        remaining -= added;
-                        if (remaining < 0.5f) break;
-                    }
-                }
-                float sum = 0;
-                for (int j = 0; j < 5; j++) { _selDesign[j] = Mathf.Round(_selDesign[j]); sum += _selDesign[j]; }
-                int corr = 100 - (int)sum;
-                if (corr != 0) { _selDesign[idx] = Mathf.Clamp(_selDesign[idx] + corr, 0, 100); }
-                for (int j = 0; j < 5; j++)
-                {
-                    designValLabels[j].Text = $"{_selDesign[j]:F0}%";
-                    if (j != idx) designSliders[j].Value = _selDesign[j];
-                }
-            };
-            row.AddChild(slider);
-            row.AddChild(valL);
-            _content.AddChild(row);
-        }
+        UpdateAllocation();
 
         // ── 游戏组件装配 ──
         _content.AddChild(MkL("", 6, Colors.White));
@@ -1358,7 +1239,7 @@ public class DevMenu
 
         createBtn.Pressed += () =>
         {
-            if (!_allocation.IsComplete) return;
+            if (!_allocation.IsComplete || !_design.IsComplete) return;
             if (_empMgr.Employees.Count == 0)
             { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
             float months = baseMonths; // 基础工期，CreateProject会自行应用各种乘数
@@ -1366,25 +1247,14 @@ public class DevMenu
                 ? GameTitles.Unique(_selTheme!.Value, _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal))
                 : _customProjName;
             var proj = _devMgr.CreateProject(true, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
-                budgetGraphics: _allocation.Graphics, budgetAudio: _allocation.Audio, budgetGameplay: _allocation.Gameplay,
-                philosophy: _selPhilosophy, customPrice: _selCustomPrice, designProfile: _selDesign.Select(v => v / 100f).ToArray(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);
+                budgetGraphics: _allocation[0], budgetAudio: _allocation[1], budgetGameplay: _allocation[2],
+                philosophy: _selPhilosophy, customPrice: _selPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _design.Shares(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);
             if (proj == null && _selBudget > _res.Money)
                 _gm.ShowToast(Loc.Tr("dev.mkt_budget"), PlaytestText.Get("plan.broke", _selBudget, _selBudget - _res.Money), Theme.Danger);
             if (proj != null)
             {
                 _selOnlineServices = false;
                 proj.ReleaseEvidence.RandomTitle = string.IsNullOrWhiteSpace(_customProjName);
-                // 续作信息
-                if (_isSequel && _sequelBase != null)
-                {
-                    proj.PredecessorScore = _sequelBase.FinalScore;
-                    proj.PredecessorSales = _sequelBase.Sales;
-                    proj.SequelStrat = _selSequelStrat;
-                    // 应用续作策略
-                    ApplySequelStrategy(proj);
-                }
-                if (_canReuse && _reuseCheck != null && _reuseCheck.ButtonPressed)
-                    _debtMgr.ApplyCodeReuse(proj);
                 RenderTeamAssign();
             }
         };
@@ -1393,24 +1263,6 @@ public class DevMenu
     }
 
     // ══════════════════ 分配团队 ══════════════════
-    private void ApplySequelStrategy(GameProject proj)
-    {
-        switch (proj.SequelStrat)
-        {
-            case SequelStrategy.Cautious:
-                proj.EstimatedMonths *= 0.7f;
-                proj.DevLog.Add(Loc.Tr("devmenu.seq_stable_log"));
-                break;
-            case SequelStrategy.Revolutionary:
-                proj.EstimatedMonths *= 1.5f;
-                proj.DevLog.Add(Loc.Tr("devmenu.seq_innovate_log"));
-                break;
-            case SequelStrategy.Derivative:
-                proj.DevLog.Add(Loc.Tr("devmenu.seq_spinoff_log"));
-                break;
-        }
-    }
-
     private void RenderTeamAssign()
     {
         ShowPage("team");
@@ -1462,7 +1314,7 @@ public class DevMenu
             nameBtn.AddThemeColorOverride("font_color", new Color(0.08f, 0.14f, 0.25f));
             nameBtn.Alignment = HorizontalAlignment.Left;
             var tRef = team;
-            nameBtn.Pressed += () => ShowTeamDetail(tRef);
+            nameBtn.Pressed += () => _gm.ShowTeamEmployeeDetail(tRef);
             row.AddChild(nameBtn);
 
             // 人数
@@ -1499,15 +1351,17 @@ public class DevMenu
         _content.AddChild(MkL("", 8, Colors.White));
 
         // ── 底部操作栏 ──
-        var botRow = new HBoxContainer();
+        var botRow = new HFlowContainer();
         var createTeamBtn = MkB(Loc.Tr("panel.btn_create_team"), 140, 32, 12);
-        createTeamBtn.Pressed += () =>
-        {
-            var newTeam = _teamMgr.CreateTeam(Loc.TrF("ui.team_fmt", _teamMgr.Teams.Count + 1), new List<Employee>());
-            _gm.ShowToast(Loc.Tr("development.team.created"), Loc.TrF("development.team.empty_roster", newTeam.Name), new Color(0.3f, 0.7f, 0.5f));
-            RenderTeamAssign();
-        };
+        createTeamBtn.Pressed += () => _gm.ShowTeamNameDialog();
         botRow.AddChild(createTeamBtn);
+        var auto = WorkspaceUi.ActionButton(Loc.Tr("interface.team.auto"), () => {
+            _teamMgr.AutoOrganize();
+            RenderTeamAssign();
+        });
+        auto.TooltipText = Loc.TrF("interface.team.auto_hint", TeamManager.AutoTeamSize);
+        auto.Disabled = _teamMgr.GetIdleEmployees().Count == 0;
+        botRow.AddChild(auto);
 
         var sep = new Control { CustomMinimumSize = new(20, 1) };
         botRow.AddChild(sep);
@@ -1520,108 +1374,12 @@ public class DevMenu
         // ── 底部汇总 ──
         int totalEmp = _empMgr.Employees.Count;
         float totalSalary = _empMgr.Employees.Sum(e => e.Salary);
-        float idleCount = _empMgr.Employees.Count(e => e.TeamName == null);
+        int idleCount = _teamMgr.GetIdleEmployees().Count;
         _content.AddChild(MkL(Loc.TrF("development.team.summary", _teamMgr.Teams.Count, totalEmp, idleCount, totalSalary), 10, new Color(0.30f, 0.32f, 0.35f)));
 
         var backBtn = MkB(Loc.Tr("devmenu.back_main"), 140, 36, 13);
         backBtn.Pressed += () => RenderMainMenu();
         _content.AddChild(backBtn);
-    }
-
-    // ══════════════════ 团队详情弹窗 ══════════════════
-    private void ShowTeamDetail(Team team)
-    {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float S(float v) => v * _gm.UIScale;
-        float pw = S(460), ph = S(400);
-
-        var dlg = new DragPanel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-        dlg.SetScale(_gm.UIScale);
-        dlg.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.10f, 0.12f, 0.16f, 0.97f),
-            CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12, CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12,
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.5f)
-        });
-
-        float ly = S(14);
-
-        // 标题
-        var title = new Label { Text = $"👥 {team.Name}", Position = new(S(14), ly), Size = new(pw - S(28), S(24)) };
-        title.AddThemeFontSizeOverride("font_size", 18);
-        title.AddThemeColorOverride("font_color", new Color(0.85f, 0.82f, 0.65f));
-        dlg.AddChild(title);
-
-        var closeBtn = new Button { Text = "✕", Position = new(pw - S(42), S(14)), Size = new(S(28), S(28)), Flat = true };
-        closeBtn.Pressed += () => dlg.QueueFree();
-        UiEscape.Bind(dlg, closeBtn);
-        dlg.AddChild(closeBtn);
-        title.Size = new(pw - S(94), S(24));
-        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        title.MouseFilter = Control.MouseFilterEnum.Ignore;
-        dlg.AddMinimizeButton(title.Text, closeBtn);
-
-        ly += S(34);
-
-        // 团队任务信息
-        string taskInfo = team.Task == TeamTask.None ? Loc.Tr("dev.team_idle")
-            : team.Task == TeamTask.DevelopGame ? Loc.TrF("dev.team_dev_game", team.CurrentProject?.Name ?? "???")
-            : team.Task == TeamTask.ResearchTech ? Loc.Tr("dev.team_research")
-            : team.Task == TeamTask.Refactor ? Loc.Tr("dev.team_refactor")
-            : team.Task == TeamTask.DevelopEngine ? Loc.Tr("dev.team_dev_engine")
-            : team.Task == TeamTask.Outsource ? Loc.Tr("dev.team_outsource")
-            : Loc.Tr("dev.team_busy");
-        var taskLabel = new Label { Text = Loc.TrF("dev.team_status_label", taskInfo, team.GetChemistryBonus()*100f), Position = new(S(14), ly), Size = new(pw - S(28), S(18)) };
-        taskLabel.AddThemeFontSizeOverride("font_size", 12);
-        taskLabel.AddThemeColorOverride("font_color", new Color(0.6f, 0.65f, 0.70f));
-        dlg.AddChild(taskLabel);
-
-        ly += S(24);
-
-        // 成员详情列表（表头）
-        var mHeader = new HBoxContainer { Position = new(S(14), ly), Size = new(pw - S(28), S(18)) };
-        mHeader.AddChild(MkL(Loc.Tr("panel.col_members"), 11, new Color(0.4f, 0.45f, 0.5f)));
-        dlg.AddChild(mHeader);
-        ly += S(20);
-
-        // 每个成员
-        foreach (var emp in team.Members)
-        {
-            var mRow = new HBoxContainer { Position = new(S(14), ly), Size = new(pw - S(28), S(22)) };
-            string icon = (emp.CustomTrait?.Icon ?? GetTraitIcon(emp.Trait));
-            int avgLv = emp.Skills.Count > 0 ? (int)emp.Skills.Values.Average(s => s.Level) : 0;
-            Color fatigueColor = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
-            Color satColor = emp.Satisfaction > 70 ? new Color(0.2f, 0.7f, 0.3f) : emp.Satisfaction > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.9f, 0.2f, 0.2f);
-
-            mRow.AddChild(MkL(Loc.TrF("development.team.member_stats", icon, GameManager.TalentRosterName(emp), avgLv, emp.Fatigue, emp.Satisfaction, emp.Salary), 11, new Color(0.7f, 0.72f, 0.75f)));
-            dlg.AddChild(mRow);
-            ly += S(22);
-        }
-
-        ly += S(8);
-
-        // 团队操作
-        var actRow = new HBoxContainer { Position = new(S(14), ly), Size = new(pw - S(28), S(28)) };
-        var bbqBtn = new Button { Text = Loc.Tr("dev.team_bbq"), Flat = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        bbqBtn.AddThemeFontSizeOverride("font_size", 12);
-        bbqBtn.AddThemeColorOverride("font_color", new Color(0.5f, 0.7f, 0.3f));
-        bbqBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.20f, 0.25f, 0.30f, 0.6f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        var tRef = team;
-        bbqBtn.Pressed += () =>
-        {
-            if (_res.TeamBuilding(tRef))
-            {
-                _gm.ShowToast(Loc.Tr("toast.team_building_title"), Loc.TrF("toast.team_building_msg", tRef.Name), new Color(0.5f, 0.7f, 0.3f));
-                dlg.QueueFree();
-                RenderTeamAssign();
-            }
-            else _gm.ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 20000), new Color(0.9f, 0.3f, 0.2f));
-        };
-        actRow.AddChild(bbqBtn);
-        dlg.AddChild(actRow);
-
-        _gm.UiLayer.AddChild(dlg);
     }
 
     // ══════════════════ 分数显示 ══════════════════
@@ -1669,22 +1427,28 @@ public class DevMenu
         {
             var team = _teamMgr.Teams.Find(t => t.CurrentProject == proj);
             var scores = CalcLiveScores(proj, team);
-            proj.GameplayScore = scores.Gameplay;
-            proj.GraphicsScore = scores.Graphics;
-            proj.AudioScore = scores.Audio;
-            proj.StabilityScore = scores.Stability;
-            proj.BugCount = scores.Bug;
+            if (proj.Phase != DevPhase.ConceptPlanning)
+            {
+                if (proj.ConceptFunBonus <= 0) proj.GameplayScore = scores.Gameplay;
+                proj.GraphicsScore = scores.Graphics;
+                proj.AudioScore = scores.Audio;
+                proj.StabilityScore = scores.Stability;
+                proj.BugCount = scores.Bug;
+            }
 
             // 只改文本不动样式
             ((Label)children[idx]).Text = Loc.TrF("devmenu.proj_label", proj.Name);
             idx++;
 
-            ((Label)children[idx]).Text = Loc.TrF("devmenu.score_detail", scores.Gameplay, scores.Graphics, scores.Audio, scores.Originality, scores.Stability, scores.Bug);
+            ((Label)children[idx]).Text = Loc.TrF("devmenu.score_detail", proj.EffectiveGameplayScore, scores.Graphics, scores.Audio, scores.Originality, scores.Stability, scores.Bug);
             idx++;
 
-            ((Label)children[idx]).Text = proj.Phase == DevPhase.Developing
-                ? Loc.TrF("devmenu.progress_fmt", proj.DevProgress * 100f, proj.ScoreTierIcon, proj.ScoreTier, proj.BaseProgramScore, proj.BaseArtScore)
-                : Loc.TrF("devmenu.polish_fmt", proj.PolishMonths, proj.ScoreTierIcon, proj.ScoreTier, proj.BaseQualityScore);
+            ((Label)children[idx]).Text = proj.Phase switch
+            {
+                DevPhase.ConceptPlanning => Loc.Tr("stage_plan.concept"),
+                DevPhase.Developing => Loc.TrF("devmenu.progress_fmt", proj.DevProgress * 100f, proj.ScoreTierIcon, proj.ScoreTier, proj.BaseProgramScore, proj.BaseArtScore),
+                _ => Loc.TrF("devmenu.polish_fmt", proj.PolishMonths, proj.ScoreTierIcon, proj.ScoreTier, proj.BaseQualityScore)
+            };
             idx++;
         }
     }
@@ -1693,9 +1457,9 @@ public class DevMenu
     private (float Gameplay, float Graphics, float Audio, float Originality, float Stability) EstimateScores(GameGenre genre, GameTheme theme, Platform plat)
     {
         float empCount = _empMgr.Employees.Count;
-        float progLv = _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Program));
-        float artLv = _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Art));
-        float audioLv = _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Audio));
+        float progLv = .5f * _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Program));
+        float artLv = .5f * _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Art));
+        float audioLv = .5f * _empMgr.Employees.Sum(e => e.GetSkillLevel(SkillType.Audio));
         float totalDebt = _debtMgr.ComputeTotalDebt();
 
         float graphics = Mathf.Clamp(20 + artLv * 3 + empCount * 2, 10, 95);
@@ -1734,9 +1498,9 @@ public class DevMenu
     {
         if (team == null) return (proj.GameplayScore, proj.GraphicsScore, proj.AudioScore, proj.GameplayScore, 50, 0);
 
-        float progLv = team.Members.Sum(e => e.GetSkillLevel(SkillType.Program));
-        float artLv = team.Members.Sum(e => e.GetSkillLevel(SkillType.Art));
-        float audioLv = team.Members.Sum(e => e.GetSkillLevel(SkillType.Audio));
+        float progLv = .5f * team.Members.Sum(e => e.GetSkillLevel(SkillType.Program));
+        float artLv = .5f * team.Members.Sum(e => e.GetSkillLevel(SkillType.Art));
+        float audioLv = .5f * team.Members.Sum(e => e.GetSkillLevel(SkillType.Audio));
         float n = team.Members.Count;
 
         // 基础分 + 每月累加
@@ -1839,256 +1603,109 @@ public class DevMenu
 
     // ══════════════════ 后续内容选择（两步：选游戏→选类型）══════════════════
     private GameProject _selectedPostReleaseProject;
+    private readonly ReleaseCatalogue _postCatalogue = new();
 
-    public void RenderPostRelease()
+    public void RenderPostRelease() => RenderFollowupProjects();
+
+    internal void RenderFollowupProjects(PostReleaseType? entry = null)
     {
-        if (_panel == null || !GodotObject.IsInstanceValid(_panel)) Show();
+        if (_panel == null || !GodotObject.IsInstanceValid(_panel) || _panel.IsQueuedForDeletion())
+            InitPanel(entry switch
+            {
+                PostReleaseType.Expansion => "development.project.new_dlc",
+                PostReleaseType.ModKit => "development.project.new_mod",
+                _ => "proj.post_release"
+            });
         ShowPage("post_release");
-        _content.AddChild(MkL(Loc.Tr("development.post.title"), 16, Theme.TextPrimary));
-
-        var released = _devMgr.Projects.Where(p => p.IsReleased && GameDevManager.IsMarketEdition(p) && p.MonthsOnMarket > 0).OrderByDescending(p => p.Sales).ToList();
-        if (released.Count == 0)
+        var intro = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
+        WorkspaceUi.Heading(intro, Loc.Tr(entry switch
         {
-            _content.AddChild(MkL(Loc.Tr("development.post.empty"), 13, new Color(0.6f, 0.3f, 0.1f)));
-            var b = MkB(Loc.Tr("ui.back"), 100, 30, 12); b.Pressed += () => RenderMainMenu(); _content.AddChild(b);
+            PostReleaseType.Expansion => "development.project.new_dlc",
+            PostReleaseType.ModKit => "development.project.new_mod",
+            _ => "development.project.new_followup"
+        }), Loc.Tr("development.project.followup_intro"));
+        var released = _devMgr.ReleasedGameSources().OrderByDescending(p => p.OriginalReleaseMonth).ToArray();
+        if (released.Length == 0)
+        {
+            _content.AddChild(WorkspaceUi.Text(Loc.Tr("development.post.empty"), 14, WorkspaceUi.Muted));
             return;
         }
-
-        // ── 第1步：选择目标游戏 ──
-        _content.AddChild(MkL("", 4, Colors.White));
-        _content.AddChild(MkL(Loc.Tr("development.post.select"), 12, new Color(0.25f, 0.30f, 0.40f)));
-
-        var rng = new Random();
-        foreach (var proj in released)
+        void Refresh() => RenderFollowupProjects(entry);
+        _postCatalogue.AddTo(_content, released, source =>
         {
-            // 游戏选择卡片
-            var selCard = new Panel { CustomMinimumSize = new(0, Sf(48)), Size = new(Sf(520), Sf(48)) };
-            var selStyle = new StyleBoxFlat
+            bool selected = source == _selectedPostReleaseProject;
+            var card = WorkspaceUi.Card(_content, selected ? WorkspaceUi.Soft : WorkspaceUi.Paper);
+            card.AddChild(ReleaseCatalogue.Title(source, 17));
+            string metrics = Loc.TrF("development.post.metrics", source.FinalScore, source.Sales, source.BrandPower);
+            card.AddChild(WorkspaceUi.Text($"{ReleaseCatalogue.ReleaseInfo(source)} · {metrics}", 13, WorkspaceUi.Muted));
+            var select = WorkspaceUi.ActionButton(Loc.Tr(selected ? "development.post.collapse" : "development.project.select_source"), () =>
             {
-                BgColor = _selectedPostReleaseProject == proj ? new Color(0.85f, 0.95f, 1f) : new Color(0.93f, 0.95f, 0.93f),
-                CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6,
+                _selectedPostReleaseProject = selected ? null : source;
+                Refresh();
+            });
+            select.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+            card.AddChild(select);
+            if (!selected) return;
+
+            PostReleaseType[] options = entry switch
+            {
+                PostReleaseType.ModKit => [PostReleaseType.ModKit],
+                PostReleaseType.Expansion => [PostReleaseType.Expansion, PostReleaseType.SkinDLC],
+                _ => [PostReleaseType.BugFixPatch, PostReleaseType.ContentUpdate, PostReleaseType.SkinDLC,
+                    PostReleaseType.Expansion, PostReleaseType.ModKit, PostReleaseType.Port, PostReleaseType.Remaster]
             };
-            selCard.AddThemeStyleboxOverride("panel", selStyle);
-
-            float sx = Sf(10), sy = Sf(4);
-            string selInfo = Loc.TrF("development.post.game", proj.Name, proj.FinalScore, proj.Sales, proj.BrandPower);
-            if (proj.HasModKit) selInfo += " 🔧Mod";
-            selInfo += Loc.TrF("development.post.actions", proj.PostReleaseCount);
-            selCard.AddChild(MkLPos(selInfo, sx, sy, Sf(380), Sf(18), 12, new Color(0.12f, 0.16f, 0.24f)));
-
-            // 销量生命进度条
-            float maxLife = proj.SalesLifetimeMonths;
-            float lifeLeft = Mathf.Clamp(1f - proj.MonthsOnMarket / maxLife, 0, 1);
-            var lifeBar = new ColorRect { Position = new(sx, sy + Sf(24)), Size = new(Sf(240), Sf(10)), Color = new Color(0.88f, 0.88f, 0.88f) };
-            selCard.AddChild(lifeBar);
-            var lifeFill = new ColorRect { Position = new(sx, sy + Sf(24)), Size = new(Sf(240) * lifeLeft, Sf(10)), Color = lifeLeft > 0.5f ? new Color(0.3f, 0.8f, 0.4f) : lifeLeft > 0.2f ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.8f, 0.3f, 0.3f) };
-            selCard.AddChild(lifeFill);
-            selCard.AddChild(MkLPos(Loc.TrF("development.post.lifetime", lifeLeft*100, proj.MonthsOnMarket, maxLife), sx + Sf(248), sy + Sf(20), Sf(160), Sf(14), 9, new Color(0.45f, 0.50f, 0.55f)));
-
-            // 选择按钮
-            var selBtn = MkBPos(_selectedPostReleaseProject == proj ? Loc.Tr("development.post.collapse") : Loc.Tr("development.post.expand"), Sf(410), sy + Sf(6), Sf(100), Sf(30), 12);
-            var pp = proj;
-            selBtn.Pressed += () =>
+            if (entry == null)
             {
-                _selectedPostReleaseProject = _selectedPostReleaseProject == pp ? null : pp;
-                RenderPostRelease();
-            };
-            selCard.AddChild(selBtn);
-
-            _content.AddChild(selCard);
-
-            // ── 第2步：展开选中的游戏 → 显示8种后发内容卡片 ──
-            if (_selectedPostReleaseProject == proj)
-            {
-                _content.AddChild(MkL("", 4, Colors.White));
-
-                if (GameDevManager.IsMarketEdition(proj)) GameSalesReport.AddTo(_content, proj);
-
-                // 属性进度条：稳定性、Bug、粉丝满意度
-                var barCanvas = new Control { CustomMinimumSize = new(Sf(520), Sf(36)), Size = new(Sf(520), Sf(36)) };
-                float bx = Sf(10), by = Sf(2), bw = Sf(140), bh = Sf(10);
-                // 稳定性
-                barCanvas.AddChild(MkLPos(Loc.Tr("compcat.Stability"), bx, by - Sf(1), Sf(50), Sf(10), 8, new Color(0.4f, 0.4f, 0.4f)));
-                barCanvas.AddChild(new ColorRect { Position = new(bx + Sf(44), by), Size = new(bw, bh), Color = new Color(0.88f, 0.88f, 0.88f) });
-                barCanvas.AddChild(new ColorRect { Position = new(bx + Sf(44), by), Size = new(bw * proj.StabilityScore / 100f, bh), Color = new Color(0.3f, 0.6f, 0.9f) });
-                // Bug
-                float bx2 = bx + Sf(195);
-                barCanvas.AddChild(MkLPos($"Bug", bx2, by - Sf(1), Sf(40), Sf(10), 8, new Color(0.4f, 0.4f, 0.4f)));
-                barCanvas.AddChild(new ColorRect { Position = new(bx2 + Sf(30), by), Size = new(bw, bh), Color = new Color(0.88f, 0.88f, 0.88f) });
-                float bugRatio = Mathf.Clamp(proj.BugCount / 50f, 0, 1);
-                barCanvas.AddChild(new ColorRect { Position = new(bx2 + Sf(30), by), Size = new(bw * bugRatio, bh), Color = bugRatio > 0.5f ? new Color(0.9f, 0.3f, 0.3f) : new Color(0.3f, 0.8f, 0.4f) });
-                barCanvas.AddChild(MkLPos($"{proj.BugCount}", bx2 + Sf(173), by - Sf(2), Sf(30), Sf(12), 9, new Color(0.5f, 0.3f, 0.2f)));
-                // 粉丝满意度
-                float bx3 = bx2 + Sf(180);
-                barCanvas.AddChild(MkLPos(Loc.Tr("panel.col_satisfaction"), bx3, by - Sf(1), Sf(45), Sf(10), 8, new Color(0.4f, 0.4f, 0.4f)));
-                barCanvas.AddChild(new ColorRect { Position = new(bx3 + Sf(40), by), Size = new(bw, bh), Color = new Color(0.88f, 0.88f, 0.88f) });
-                barCanvas.AddChild(new ColorRect { Position = new(bx3 + Sf(40), by), Size = new(bw * proj.FanSatisfaction / 2f, bh), Color = new Color(0.9f, 0.5f, 0.6f) });
-                barCanvas.AddChild(MkLPos($"{proj.FanSatisfaction:F1}", bx3 + Sf(183), by - Sf(2), Sf(30), Sf(12), 9, new Color(0.5f, 0.3f, 0.4f)));
-
-                _content.AddChild(barCanvas);
-                _content.AddChild(MkL("", 4, Colors.White));
-
-                // 8种后发内容卡片（2列网格）
-                var preTypes = new[]
-                {
-                    (type: PostReleaseType.BugFixPatch, icon: "🔧", label: Loc.Tr("development.post.patch"), desc: Loc.Tr("development.post.patch_hint")),
-                    (type: PostReleaseType.ContentUpdate, icon: "🎁", label: Loc.Tr("development.post.update"), desc: Loc.Tr("development.post.update_hint")),
-                    (type: PostReleaseType.SkinDLC, icon: "👗", label: Loc.Tr("development.post.skin_dlc"), desc: Loc.Tr("development.post.skin_hint")),
-                    (type: PostReleaseType.Expansion, icon: "📚", label: Loc.Tr("development.post.expansion"), desc: Loc.Tr("development.post.expansion_hint")),
-                    (type: PostReleaseType.Remaster, icon: "✨", label: Loc.Tr("development.post.remaster"), desc: Loc.Tr("development.post.remaster_hint")),
-                    (type: PostReleaseType.Port, icon: "🎮", label: Loc.Tr("dev.port_label"), desc: Loc.Tr("dev.port_desc")),
-                    (type: PostReleaseType.Sequel, icon: "🔗", label: Loc.Tr("devmenu.sequel"), desc: Loc.Tr("development.post.sequel_hint")),
-                    (type: PostReleaseType.ModKit, icon: "🔓", label: Loc.Tr("development.post.modkit"), desc: Loc.Tr("development.post.modkit_hint")),
-                };
-
-                float cardW = Sf(250), cardH = Sf(100), colGap = Sf(8);
-                float gridW = cardW * 2 + colGap;
-                float gridH = (cardH + Sf(6)) * 4;
-                var gridCanvas = new Control { CustomMinimumSize = new(gridW, gridH), Size = new(gridW, gridH) };
-
-                float rowY = 0; int cardsPlaced = 0;
-                foreach (var (type, icon, label, desc) in preTypes)
-                {
-                    bool canCreate = GameDevManager.CanCreatePostRelease(type, proj);
-                    string unlockNote = GameDevManager.GetPostReleaseUnlockReq(type, proj);
-                    long cost = GameDevManager.GetPostReleaseCost(type, proj);
-                    float months = GameDevManager.GetPostReleaseMonths(type, proj);
-                    string costStr = type == PostReleaseType.ModKit ? "¥50,000" : Loc.TrF("development.post.cost", cost);
-                    string effectPreview = type switch
-                    {
-                        PostReleaseType.BugFixPatch => Loc.Tr("development.post.patch_stats"),
-                        PostReleaseType.ContentUpdate => Loc.Tr("development.post.update_stats"),
-                        PostReleaseType.SkinDLC => Loc.Tr("development.post.skin_stats"),
-                        PostReleaseType.Expansion => Loc.Tr("development.post.expansion_stats"),
-                        PostReleaseType.Remaster => Loc.Tr("development.post.remaster_stats"),
-                        PostReleaseType.Port => Loc.Tr("dev.port_effect"),
-                        PostReleaseType.Sequel => Loc.TrF("development.post.sequel_stats", proj.BrandPower*15),
-                        PostReleaseType.ModKit => Loc.Tr("development.post.modkit_stats"),
-                        _ => ""
-                    };
-
-                    float colX = (cardsPlaced % 2) * (cardW + colGap);
-                    if (cardsPlaced % 2 == 0 && cardsPlaced > 0) rowY += cardH + Sf(6);
-
-                    var card = new Panel { Position = new(colX, rowY), Size = new(cardW, cardH) };
-                    var cStyle = new StyleBoxFlat
-                    {
-                        BgColor = canCreate ? new Color(0.95f, 1f, 0.95f) : new Color(0.92f, 0.92f, 0.92f),
-                        CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6,
-                    };
-                    card.AddThemeStyleboxOverride("panel", cStyle);
-
-                    float ly = Sf(4), lx = Sf(6);
-                    card.AddChild(MkLPos($"{icon} {label}", lx, ly, cardW - Sf(12), Sf(16), 11,
-                        canCreate ? new Color(0.10f, 0.16f, 0.10f) : new Color(0.50f, 0.50f, 0.50f)));
-                    ly += Sf(17);
-                    card.AddChild(MkLPos($"  {desc}", lx, ly, cardW - Sf(12), Sf(14), 9, new Color(0.35f, 0.38f, 0.42f)));
-                    ly += Sf(14);
-                    card.AddChild(MkLPos(Loc.TrF("development.post.time_cost", costStr, months), lx, ly, cardW - Sf(12), Sf(14), 9, new Color(0.45f, 0.3f, 0.15f)));
-                    ly += Sf(14);
-                    card.AddChild(MkLPos($"  → {effectPreview}", lx, ly, cardW - Sf(12), Sf(14), 9, new Color(0.15f, 0.45f, 0.15f)));
-                    ly += Sf(14);
-                    card.AddChild(MkLPos($"  {unlockNote}", lx, ly, cardW - Sf(12), Sf(12), 8,
-                        canCreate ? new Color(0.3f, 0.5f, 0.3f) : new Color(0.8f, 0.3f, 0.2f)));
-
-                    if (canCreate)
-                    {
-                        var btn = MkBPos(type == PostReleaseType.Port ? Loc.Tr("dev.port_start") : Loc.Tr("development.post.start"), lx + cardW - Sf(100), cardH - Sf(24), Sf(92), Sf(20), 10);
-                        var cp = proj; var ct = type;
-                        btn.Pressed += () =>
-                        {
-                            ShowPostReleaseStrategyPopup(cp, ct);
-                        };
-                        card.AddChild(btn);
-                    }
-
-                    gridCanvas.AddChild(card);
-                    cardsPlaced++;
-                }
-                _content.AddChild(gridCanvas);
-                _content.AddChild(MkL("", 4, Colors.White));
+                var sequel = WorkspaceUi.ActionButton(Loc.Tr("development.project.new_sequel"), () => _gm.OpenSequelWizard(source));
+                sequel.Disabled = !GameDevManager.CanCreatePostRelease(PostReleaseType.Sequel, source);
+                sequel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+                card.AddChild(sequel);
             }
-        }
-
-        var back = MkB(Loc.Tr("ui.back"), 100, 30, 12);
-        back.Pressed += () => { _selectedPostReleaseProject = null; RenderMainMenu(); };
-        _content.AddChild(back);
+            foreach (var type in options) AddFollowupOffer(card, source, type, Refresh);
+            if (entry == null) GameSalesReport.AddTo(card, source, _gm);
+        }, Refresh);
     }
 
-    private void AssignTeamOrBack(GameProject proj)
+    private void AddFollowupOffer(Container parent, GameProject source, PostReleaseType type, Action refresh)
     {
-        if (_empMgr.Employees.Count == 0)
-        { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
-        var idle = _teamMgr.Teams.FindAll(t => t.Task == TeamTask.None);
-        if (idle.Count > 0)
+        var card = WorkspaceUi.Card(parent);
+        WorkspaceUi.Heading(card, GameManager.ProjectKind(type), GameManager.FollowupEffect(type));
+        bool available = GameDevManager.CanCreatePostRelease(type, source);
+        if (!available || type == PostReleaseType.Port)
+            card.AddChild(WorkspaceUi.Text(GameDevManager.GetPostReleaseUnlockReq(type, source), 13, available ? WorkspaceUi.Muted : WorkspaceUi.Warn));
+        long fee = GameDevManager.GetPostReleaseCost(type, source);
+        var quote = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
+        var strategy = GameDevManager.PostReleaseStrategy.Balanced;
+        if (type is PostReleaseType.Remaster or PostReleaseType.Port)
         {
-            _gm.CloseAll();
-            var popup = new GameDevPopup(_gm);
-            popup.ShowAssignTeam(proj);
-            _gm.SetDevPopup(popup);
+            var picker = new OptionButton { Name = "EditionStrategy" };
+            GameManager.StyleBusinessPicker(picker);
+            var strategies = new[] { (GameDevManager.PostReleaseStrategy.Aggressive, "aggressive"),
+                (GameDevManager.PostReleaseStrategy.Balanced, "balanced"), (GameDevManager.PostReleaseStrategy.Conservative, "conservative") };
+            foreach (var (_, key) in strategies) picker.AddItem(Loc.Tr("ui." + key + "_title"));
+            picker.Selected = 1;
+            picker.ItemSelected += index => { strategy = strategies[index].Item1; UpdateQuote(); };
+            card.AddChild(picker);
         }
-        else
+        void UpdateQuote() => quote.Text = Loc.TrF("development.project.followup_quote", fee, GameDevManager.QuotePostReleaseMonths(type, source, strategy));
+        UpdateQuote();
+        card.AddChild(quote);
+        var start = WorkspaceUi.ActionButton(Loc.Tr("development.post.start"), () =>
         {
-            _gm.ShowToast(Loc.Tr("dev.no_idle_team"), Loc.Tr("development.post.wait_team"), new Color(0.9f, 0.5f, 0.2f));
-            RenderPostRelease();
-        }
-    }
-
-    private void ShowPostReleaseStrategyPopup(GameProject baseProj, PostReleaseType type)
-    {
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float pw = vp.X * 0.3f, ph = vp.Y * 0.2f;
-        var dlg = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
-        dlg.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.97f, 0.97f, 0.98f), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
-
-        float S(float v) => v * _gm.UIScale;
-        var strategyTitle = new Label { Text = Loc.Tr("ui.choose_strategy"), Position = new(S(14), S(8)), Size = new(pw - S(28), S(22)) };
-        strategyTitle.AddThemeColorOverride("font_color", new Color(0, 0, 0));
-        dlg.AddChild(strategyTitle);
-
-        var row = new HBoxContainer();
-        // 激进
-        var aggCard = new Panel { CustomMinimumSize = new(S(110), S(70)), Size = new(S(110), S(70)) };
-        aggCard.AddThemeStyleboxOverride("panel", Theme.Panel(Theme.DangerBg, null, 4));
-        var aggV = new VBoxContainer(); aggCard.AddChild(aggV);
-        aggV.AddChild(MkL(Loc.Tr("ui.aggressive_title"), 11, new Color(0.8f, 0.2f, 0.2f)));
-        aggV.AddChild(MkL(Loc.Tr("ui.aggressive_desc1"), 9, new Color(0.5f, 0.3f, 0.3f)));
-        aggV.AddChild(MkL(Loc.Tr("ui.aggressive_desc2"), 8, new Color(0.6f, 0.4f, 0.4f)));
-        var aggBtn = new Button { Text = Loc.Tr("ui.select"), Size = new(S(100), S(20)) };
-        aggBtn.Pressed += () => { var proj = _devMgr.CreatePostReleaseContent(baseProj, type, GameDevManager.PostReleaseStrategy.Aggressive); dlg.QueueFree(); if (proj != null) AssignTeamOrBack(proj); else RenderPostRelease(); };
-        aggV.AddChild(aggBtn);
-
-        // 平衡
-        var balCard = new Panel { CustomMinimumSize = new(S(110), S(70)), Size = new(S(110), S(70)) };
-        balCard.AddThemeStyleboxOverride("panel", Theme.Panel(Theme.SuccessBg, null, 4));
-        var balV = new VBoxContainer(); balCard.AddChild(balV);
-        balV.AddChild(MkL(Loc.Tr("ui.balanced_title"), 11, new Color(0.2f, 0.6f, 0.2f)));
-        balV.AddChild(MkL(Loc.Tr("ui.balanced_desc1"), 9, new Color(0.3f, 0.5f, 0.3f)));
-        balV.AddChild(MkL(Loc.Tr("ui.balanced_desc2"), 8, new Color(0.4f, 0.6f, 0.4f)));
-        var balBtn = new Button { Text = Loc.Tr("ui.select"), Size = new(S(100), S(20)) };
-        balBtn.Pressed += () => { var proj = _devMgr.CreatePostReleaseContent(baseProj, type, GameDevManager.PostReleaseStrategy.Balanced); dlg.QueueFree(); if (proj != null) AssignTeamOrBack(proj); else RenderPostRelease(); };
-        balV.AddChild(balBtn);
-
-        // 保守
-        var conCard = new Panel { CustomMinimumSize = new(S(110), S(70)), Size = new(S(110), S(70)) };
-        conCard.AddThemeStyleboxOverride("panel", Theme.Panel(Theme.InfoBg, null, 4));
-        var conV = new VBoxContainer(); conCard.AddChild(conV);
-        conV.AddChild(MkL(Loc.Tr("ui.conservative_title"), 11, new Color(0.2f, 0.3f, 0.8f)));
-        conV.AddChild(MkL(Loc.Tr("ui.conservative_desc1"), 9, new Color(0.3f, 0.3f, 0.6f)));
-        conV.AddChild(MkL(Loc.Tr("ui.conservative_desc2"), 8, new Color(0.3f, 0.4f, 0.6f)));
-        var conBtn = new Button { Text = Loc.Tr("ui.select"), Size = new(S(100), S(20)) };
-        conBtn.Pressed += () => { var proj = _devMgr.CreatePostReleaseContent(baseProj, type, GameDevManager.PostReleaseStrategy.Conservative); dlg.QueueFree(); if (proj != null) AssignTeamOrBack(proj); else RenderPostRelease(); };
-        conV.AddChild(conBtn);
-
-        row.AddChild(aggCard); row.AddChild(balCard); row.AddChild(conCard);
-        dlg.AddChild(row);
-        row.Position = new(S(14), S(34));
-
-        var cancelBtn = new Button { Text = Loc.Tr("dlg.cancel"), Position = new(pw - S(58), ph - S(30)), Size = new(S(50), S(24)), Flat = true };
-        cancelBtn.Pressed += () => dlg.QueueFree();
-        UiEscape.Bind(dlg, cancelBtn);
-        dlg.AddChild(cancelBtn);
-        _gm.UiLayer.AddChild(dlg);
+            if (!GameDevManager.CanCreatePostRelease(type, source)) { refresh(); return; }
+            var project = _devMgr.CreatePostReleaseContent(source, type, strategy);
+            if (project == null)
+            {
+                _gm.ShowToast(GameManager.ProjectKind(type), Loc.TrF("development.project.followup_failed", fee), WorkspaceUi.Warn);
+                return;
+            }
+            Close();
+            _gm.OpenProjectWorkspace(project);
+        }, primary: true);
+        start.Name = $"Start{type}";
+        start.Disabled = !available;
+        start.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        card.AddChild(start);
     }
 
     // ══════════════════ 发行中心（主动经营+谈判）══════════════════
@@ -2223,6 +1840,7 @@ public class DevMenu
     {
         var dlg = _gm.MakeWorkspaceWindow(Loc.Tr("deal.title"), new(510, 360), new(330, 260));
         dlg.Name = "PublishingNegotiation";
+        _gm.RegisterLesson(dlg, "negotiation", "money.publisher");
         var scroll = _gm.AddScroll(dlg);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         var body = WorkspaceUi.Stack();
@@ -2452,6 +2070,7 @@ public class DevMenu
         ShowPage("employee");
         _content.AddChild(MkL(GameManager.TalentT("员工管理", "Employee management"), 18, Theme.TextPrimary));
         _content.AddChild(_gm.MakeTalentEntryButton());
+        _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("interface.team.departures"), _gm.ShowDepartureHistory));
 
         if (_empMgr.Employees.Count == 0)
         {
@@ -2485,7 +2104,7 @@ public class DevMenu
             if (emp.IsChiefArchitect) tags += "★";
             if (emp.TrainingLeaveMonths > 0) tags += " 🏫";
             if (emp.IsCaptain) tags += " 👤";
-            if (emp.TeamName != null) tags += $" [{emp.TeamName}]";
+            tags += $" [{emp.TeamLabel}]";
 
             Color nameColor = emp.Satisfaction < 20 ? new Color(0.9f, 0.2f, 0.2f)
                 : emp.Satisfaction < 40 ? new Color(0.9f, 0.6f, 0.2f)
@@ -2501,8 +2120,8 @@ public class DevMenu
             row.AddChild(nameBtn);
 
             // 等级
-            int avgLevel = emp.Skills.Count > 0 ? (int)emp.Skills.Values.Average(s => s.Level) : 0;
-            row.AddChild(MkL(Loc.TrF("ui.lv", avgLevel), 11, new Color(0.3f, 0.5f, 0.3f)));
+            int jobLevel = emp.GetHighestLevel();
+            row.AddChild(MkL(Loc.TrF("ui.lv", jobLevel), 11, new Color(0.3f, 0.5f, 0.3f)));
 
             // 疲劳
             Color fatigueColor = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
@@ -2546,110 +2165,7 @@ public class DevMenu
     }
 
     // ══════════════════ 员工详情弹窗 ══════════════════
-    private void ShowEmployeeDetail(Employee emp)
-    {
-        // 参考公司页面风格：半透明深色面板 + 卡片式信息
-        var vp = _gm.GetViewport().GetVisibleRect().Size;
-        float S(float v) => v * _gm.UIScale;
-        float pw = S(420), ph = S(350);
-
-        var dlg = new Panel { Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph), MouseFilter = Control.MouseFilterEnum.Stop };
-        dlg.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.10f, 0.12f, 0.16f, 0.97f),
-            CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12, CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12,
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            BorderColor = new Color(0.3f, 0.5f, 0.8f, 0.5f)
-        });
-
-        float ly = S(14);
-
-        // 标题行
-        string traitIcon = (emp.CustomTrait?.Icon ?? GetTraitIcon(emp.Trait));
-        var title = new Label { Text = $"{traitIcon} {GameManager.TalentRosterName(emp)}", Position = new(S(14), ly),
-            Size = new(pw - S(105), S(24)), TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        title.AddThemeFontSizeOverride("font_size", 18);
-        title.AddThemeColorOverride("font_color", new Color(0.85f, 0.82f, 0.65f));
-        dlg.AddChild(title);
-
-        ly += S(33);
-
-        // 基本信息卡片
-        string teamInfo = emp.TeamName != null ? Loc.TrF("development.employee.team", emp.TeamName) : Loc.Tr("development.employee.no_team");
-        string leaveInfo = emp.TrainingLeaveMonths > 0 ? Loc.TrF("development.employee.leave", emp.TrainingLeaveMonths) : "";
-        string roles = "";
-        if (emp.IsChiefArchitect) roles += Loc.Tr("development.employee.chief");
-        if (emp.IsCaptain) roles += Loc.Tr("development.employee.captain");
-        if (emp.IsHardwareEngineer) roles += Loc.Tr("development.employee.hardware");
-        var infoLabel = new Label
-        {
-            Text = Loc.TrF("development.employee.profile", emp.MonthsEmployed, emp.CompanyYears, emp.Salary, leaveInfo, teamInfo, (string.IsNullOrEmpty(roles) ? Loc.Tr("development.employee.developer") : roles), Loc.TrF("emp.talent_fmt", GameManager.GetEmployeeTraitName(emp)), emp.ProjectsCompleted, emp.HighScoreProjects),
-            Position = new(S(14), ly), Size = new(pw - S(28), S(85))
-        };
-        infoLabel.AddThemeFontSizeOverride("font_size", 11);
-        infoLabel.AddThemeColorOverride("font_color", new Color(0.72f, 0.75f, 0.80f));
-        dlg.AddChild(infoLabel);
-
-        ly += S(90);
-
-        // 状态条：疲劳+满意度
-        Color fatigueColor = emp.Fatigue > 70 ? new Color(0.9f, 0.3f, 0.2f) : emp.Fatigue > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.3f, 0.7f, 0.3f);
-        Color satColor = emp.Satisfaction > 70 ? new Color(0.2f, 0.7f, 0.3f) : emp.Satisfaction > 40 ? new Color(0.9f, 0.6f, 0.2f) : new Color(0.9f, 0.2f, 0.2f);
-
-        var statRow = new HBoxContainer { Position = new(S(14), ly), Size = new(pw - S(28), S(22)) };
-        statRow.AddChild(MkL(Loc.TrF("development.employee.fatigue", emp.Fatigue), 12, fatigueColor));
-        statRow.AddChild(MkL(Loc.TrF("development.employee.satisfaction", emp.Satisfaction), 12, satColor));
-        dlg.AddChild(statRow);
-
-        ly += S(28);
-
-        // 技能详情
-        if (emp.Skills.Count > 0)
-        {
-            foreach (var sk in emp.Skills.OrderByDescending(sk => sk.Value.Level))
-            {
-                var skRow = new HBoxContainer { Position = new(S(14), ly), Size = new(pw - S(28), S(18)) };
-                skRow.AddChild(MkL($"{sk.Key.Name()}: ", 11, new Color(0.55f, 0.60f, 0.70f)));
-                skRow.AddChild(MkL($"{Loc.TrF("ui.lv", sk.Value.Level)} ({Loc.TrF("ui.exp", sk.Value.Exp)})", 11, new Color(0.3f, 0.6f, 0.8f)));
-                dlg.AddChild(skRow);
-                ly += S(18);
-            }
-        }
-
-        ly += S(8);
-
-        // 培训按钮
-        float btnY = ly;
-        var trainBtn = new Button { Text = Loc.Tr("dev.team_train"), Position = new(S(14), btnY), Size = new(S(300), S(28)) };
-        trainBtn.Disabled = !emp.CanTrain(_gm.GameMonth);
-        trainBtn.Flat = true;
-        trainBtn.AddThemeFontSizeOverride("font_size", 12);
-        trainBtn.AddThemeColorOverride("font_color", new Color(0.3f, 0.7f, 0.5f));
-        trainBtn.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.20f, 0.25f, 0.30f, 0.6f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        trainBtn.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = new Color(0.25f, 0.30f, 0.35f, 0.8f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-        var te = emp;
-        trainBtn.Pressed += () =>
-        {
-            if (_res.TrainEmployee(te))
-            {
-                _gm.ShowToast(Loc.Tr("development.employee.training"), Loc.TrF("development.employee.training_leave", te.Name), new Color(0.3f, 0.7f, 0.5f));
-                dlg.QueueFree();
-                RenderEmployeePage();
-            }
-            else
-            {
-                _gm.ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 30000), new Color(0.9f, 0.3f, 0.2f));
-            }
-        };
-        dlg.AddChild(trainBtn);
-
-        var closeBtn = new Button { Text = Loc.Tr("ui.close"), Position = new(pw - S(80), S(16)), Size = new(S(64), S(26)), Flat = true };
-        closeBtn.Pressed += () => dlg.QueueFree();
-        UiEscape.Bind(dlg, closeBtn);
-        dlg.AddChild(closeBtn);
-
-        _gm.UiLayer.AddChild(dlg);
-    }
+    private void ShowEmployeeDetail(Employee emp) => _gm.ShowEmployeeTalent(emp);
 
     private static string GetTraitIcon(EmployeeTrait trait) => trait switch
     {

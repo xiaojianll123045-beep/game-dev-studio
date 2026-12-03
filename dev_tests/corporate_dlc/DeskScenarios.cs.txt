@@ -1,0 +1,145 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+public partial class CorporateDlcSmoke
+{
+    private async Task CheckDeskScenarios(GameManager game, Node dlc, GodotObject model)
+    {
+        const string baseline = "user://before-desk-scenarios.json";
+        Check(game.ApplySaveSlot(baseline, true), "Could not save desk baseline");
+        int language = Loc.CurrentLang;
+        var desk = dlc.Get("desk").AsGodotObject();
+        VBoxContainer Window() => desk.Get("window").As<VBoxContainer>();
+        OptionButton Selector(string name) => (OptionButton)Window().FindChild(name, true, false);
+        string Selected(OptionButton field) => field.GetItemMetadata(field.Selected).AsString();
+        void Choose(OptionButton field, string id)
+        {
+            int index = Enumerable.Range(0, field.ItemCount).Single(i => field.GetItemMetadata(i).AsString() == id);
+            field.Select(index);
+            field.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+        }
+        void Press(string caption) => Click(Window(), caption);
+        void Refresh() => desk.Call("refresh_month");
+        try
+        {
+            Loc.SetLang(1);
+            model.Call("restore", "");
+            game.ResMgr.SetCashDuringPlay(4_000_000);
+            foreach (var name in new[] { "Desk A", "Desk B", "Desk C" })
+                Check(model.Call("add_studio", name, 300_000).AsBool(), "Could not fund " + name);
+            var state = model.Get("state").AsGodotDictionary();
+            var studios = state["studios"].AsGodotArray();
+            var people = Services.EmployeeManager.Employees;
+            int manager = people.Max(p => p.Id) + 1;
+            var employee = new Employee { Id = manager, Name = "Desk manager" };
+            people.Add(employee);
+            Check(model.Call("configure_studio", "2", manager, 0, 3, "indie", 1, true).AsBool(), "Could not appoint test manager");
+            dlc.Call("open_desk", 2);
+            var select = Selector("SubsidiarySelector");
+            var firstStudio = studios[0];
+            studios.RemoveAt(0);
+            studios.Add(firstStudio); // The selected studio moved after this menu was built.
+            Choose(select, "2");
+            Check(desk.Get("selected_studio").AsString() == "2" && FindLabel(Window(), "Desk B") != null, "Studio selection followed an array position");
+            var nameField = Window().FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(f => f.PlaceholderText == "Company name");
+            nameField.Text = "Unsubmitted subsidiary";
+            nameField.GrabFocus();
+            nameField.CaretColumn = 6;
+            people.Remove(employee);
+            game.GameMonth++;
+            dlc.Call("close_month", game.GameMonth);
+            Check(nameField.IsInsideTree() && nameField.HasFocus() && nameField.Text == "Unsubmitted subsidiary" && nameField.CaretColumn == 6,
+                "Month close replaced the draft or its focused text editor");
+            var absent = Window().FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().Single(f => f.Selected >= 0 &&
+                f.GetItemMetadata(f.Selected).VariantType == Variant.Type.Int && f.GetItemMetadata(f.Selected).AsInt32() == manager);
+            Check(absent.IsItemDisabled(absent.Selected), "Missing employee silently became an available appointment");
+            Press("Save studio policy");
+            Check(Studio(model, "2")["lead"].AsInt32() == manager && !desk.Get("feedback_ok").AsBool(), "Saving a different field erased the missing manager");
+            absent.Select(0);
+            absent.EmitSignal(OptionButton.SignalName.ItemSelected, 0);
+            Press("Save studio policy");
+            Check(Studio(model, "2")["lead"].AsInt32() == 0, "Explicitly clearing the appointment failed");
+            Press("Liquidate…");
+            var confirmation = FindButton(Window(), "Confirm liquidation");
+            Studio(model, "2")["cash"] = Studio(model, "2")["cash"].AsInt64() + 1;
+            confirmation.EmitSignal(Button.SignalName.Pressed);
+            Check(!Studio(model, "2")["closed"].AsBool() && !confirmation.Visible, "Stale liquidation confirmation executed");
+
+            await Frames(6);
+            var scroll = (ScrollContainer)Window().GetParent();
+            scroll.ScrollVertical = 240;
+            int remembered = scroll.ScrollVertical;
+            Check(remembered > 0, "Subsidiary fixture did not scroll");
+            Press("Reorganization");
+            Press("Charter");
+            Press("Reorganization");
+            await Frames(4);
+            Check(scroll.ScrollVertical == 0, "Fresh page inherited another page's scroll");
+            var source = Selector("MergerSource");
+            var target = Selector("MergerDestination");
+            Choose(source, "3");
+            Choose(target, "1");
+            studios.Reverse();
+            Refresh();
+            Check(Selected(source) == "3" && Selected(target) == "1", "Refreshing swapped the merger's reviewed IDs");
+            Studio(model, "3")["wages_due"] = 1;
+            Press("Confirm merger");
+            Check(!Studio(model, "3")["closed"].AsBool() && !desk.Get("feedback_ok").AsBool(), "Changed merger terms executed without another review");
+            Press("Confirm merger");
+            Check(Studio(model, "3")["merged_into"].AsString() == "1" && Selected(source) == "3" && source.IsItemDisabled(source.Selected),
+                "Merger affected the wrong studio or silently selected a replacement");
+            Press("Subsidiaries");
+            await Frames(6);
+            Check(scroll.ScrollVertical == remembered, "Returning to a page lost its scroll position");
+
+            // Fail validation after an actual bridge debit. Retry must write that same live ledger.
+            float hq = game.ResMgr.Money;
+            long capital = Studio(model, "1")["capital"].AsInt64();
+            int payout = state["payout"].AsInt32();
+            state["payout"] = 101;
+            Press("Contribute capital");
+            Check(model.Get("save_error").AsString() == "write_failed" && FindButton(Window(), "Retry save") != null && game.ResMgr.Money == hq - 50000,
+                "Failed persistence hid a completed debit or its retry");
+            FindButton(Window(), "Contribute capital").EmitSignal(Button.SignalName.Pressed);
+            Press("Retry save");
+            Check(game.ResMgr.Money == hq - 50000 && Studio(model, "1")["capital"].AsInt64() == capital + 50000, "Write retry replayed the transfer");
+            state["payout"] = payout;
+            Press("Retry save");
+            Check(model.Get("save_error").AsString() == "" && game.ResMgr.Money == hq - 50000 && FindButton(Window(), "Retry save") == null,
+                "Recovery did not clear the write error");
+
+            Check(model.Call("configure_board", true, 1).AsBool(), "Could not enable board");
+            Press("Contribute capital");
+            var oldButton = FindButton(Window(), "Contribute capital");
+            Panel panel = null;
+            for (Node n = Window(); n != null; n = n.GetParent())
+                if (n is Panel p && p.HasMeta("desk_page_title")) { panel = p; break; }
+            Check(panel != null, "Missing desk host panel");
+            game.CloseManagementPanel(panel);
+            oldButton.EmitSignal(Button.SignalName.Pressed);
+            await Frames(4);
+            Check(desk.Get("window").AsGodotObject() == null && FindButton(game, "◆  Board proposals pending") != null,
+                "Closing before deferred notice delivery lost the board message or reopened the desk");
+            var notice = dlc.Get("notices").AsGodotDictionary()["board-agenda"].AsGodotObject();
+            notice.Call("open");
+            Check(desk.Get("page").AsInt32() == 5 && Window() != null, "Current inbox callback did not open the board");
+            notice.CallDeferred("open");
+            dlc.Call("defer_notices");
+            dlc.Call("restore_slot"); // The new slot has the same proposal ID and is still actionable.
+            await Frames(4);
+            Check(!notice.Call("pending").AsBool() && dlc.Call("_board_notice_active").AsBool() && desk.Get("window").AsGodotObject() == null,
+                "Old notice crossed into a newly restored slot with matching IDs");
+            dlc.Call("open_market");
+            Check(desk.Get("page").AsInt32() == 7 && FindButton(Window(), "Subsidiaries only") != null, "The host market shortcut opened the wrong desk");
+            GD.Print("DESK SCENARIOS PASS");
+        }
+        finally
+        {
+            Loc.SetLang(language);
+            Check(game.ApplySaveSlot(baseline, false), "Could not restore desk baseline");
+            await Frames(6);
+        }
+    }
+}

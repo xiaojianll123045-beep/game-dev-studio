@@ -25,7 +25,8 @@ public partial class ExchangeUiSmoke : Node
     {
         try {
             Check(System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("exchange-ui-"),"user directory");
-            await Frames(5); Press(Find(GetTree().CurrentScene,Loc.Tr("menu.new_game"))); await Frames(8);
+            await Frames(5); GlobalSettings.TutorialCompleted = true;
+            Press(Find(GetTree().CurrentScene,Loc.Tr("menu.new_game"))); await Frames(8);
             gm=(GameManager)GetTree().CurrentScene; Press(Find(gm,"▶ "+Loc.Tr("founder.start"))); gm.Paused=true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a=>a.Id)); gm.CloseAll(); await Frames();
             gm.ResMgr.EarnMoney(350_000, "game_sales");

@@ -38,7 +38,9 @@ public partial class GameProject
 
     internal void RecordMarketingSpend(float amount)
     {
-        if (amount > 0) (ReleaseEvidence ??= new()).PaidMarketing = true;
+        if (amount <= 0) return;
+        (ReleaseEvidence ??= new()).PaidMarketing = true;
+        if (TrackedMarketingSpend.HasValue) TrackedMarketingSpend += amount;
     }
 
     internal void CaptureReleaseFacts()
@@ -85,7 +87,6 @@ public partial class AchievementManager
             TryUnlock("challenge_all_genres", UnlockedReleaseGenres(tech.ResearchedTech).IsSubsetOf(titles.Select(p => p.Genre)));
 
         int lowRun = 0;
-        var priorNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in titles)
         {
             int score = p.ReleaseReviewScore;
@@ -99,9 +100,6 @@ public partial class AchievementManager
             TryUnlock("easter_lucky7", score >= 70 && p.OriginalReleaseMonth == 6 * 12 + 6);
             lowRun = score < 40 ? lowRun + 1 : 0;
             TryUnlock("easter_tanking", lowRun >= 3);
-            TryUnlock("easter_man", p.Name == "复活牢大");
-            if (!string.IsNullOrWhiteSpace(p.Name))
-                TryUnlock("easter_name_clash", !priorNames.Add(p.Name) && p.ReleaseEvidence?.RandomTitle == true);
             TryUnlock("easter_cease_desist", p.ReleaseEvidence?.LegalWarningIssued == true);
             CheckTitleSales(p, TryUnlock);
         }
@@ -133,7 +131,7 @@ public partial class AchievementManager
     }
 
     internal void OnRemasterReleased(GameDevManager dev) => UnlockReleaseEvent("easter_remaster_king", CountRemasters(dev) >= 5);
-    private static int CountRemasters(GameDevManager dev) => dev.Projects.Count(p => p.IsReleased && p.PostRelease == PostReleaseType.Remaster);
+    private static int CountRemasters(GameDevManager dev) => dev.RemasteredOriginals(releasedOnly: true).Count();
 
     internal void ReconcileReleasedHistory()
     {
@@ -141,6 +139,7 @@ public partial class AchievementManager
         {
             var dev = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
             if (dev == null) return;
+            TryUnlock("easter_man", FounderNamedKobe);
             CheckReleaseLedger(dev, _gm.GetNodeOrNull<TechManager>("TechManager"));
             // Older saves deserialize the live catalogue and the release ledger separately.
             foreach (var p in dev.Projects.Where(p => IsReleasedTitle(p) && p.MonthsOnMarket > 0))
@@ -183,6 +182,16 @@ public partial class GameDevManager
             for (int i = 0; i < Projects.Count; i++)
                 if (parents[i].TryGetInt32(out int index) && (uint)index < CompletedProjects.Count && Projects[i].PostRelease != PostReleaseType.None)
                     Projects[i].BaseProject = CompletedProjects[index];
+        // Older slots can contain a released source in Projects without a completed catalogue entry.
+        if (links.TryGetProperty("parentProjects", out var parentProjects) && parentProjects.GetArrayLength() == Projects.Count)
+            for (int i = 0; i < Projects.Count; i++)
+            {
+                var child = Projects[i];
+                if (child.BaseProject != null || child.PostRelease is PostReleaseType.None or PostReleaseType.ConsoleHardware ||
+                    !parentProjects[i].TryGetInt32(out int index) || (uint)index >= Projects.Count || index == i) continue;
+                var source = Projects[index];
+                if (source.IsReleased && IsMarketEdition(source)) child.BaseProject = source;
+            }
     }
 
     internal void RecoverInterruptedReleases()

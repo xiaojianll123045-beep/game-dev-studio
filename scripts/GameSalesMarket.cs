@@ -23,13 +23,16 @@ public partial class GameProject
 
 internal sealed record GameSalesFactor(string Key, double Value);
 internal sealed record GameSalesReceipt(int Month, int Age, double Share, double Reputation, double Season,
-    int Rivals, double Competition, double Editions, double Promotion, double Generation, int Units, double Gross, float Net, string CompetingEdition, double PlatformOverlap);
+    int Rivals, double Competition, double Editions, double Promotion, double Generation, int Units, double Gross, float Net, string CompetingEdition, double PlatformOverlap, int Refunds = 0,
+    double MarketIntent = 1, double StudioIntent = 1, double SocialReach = 1, double PurchasePrice = 0);
 internal sealed record GameSalesEdition(string Source, Platform SourcePlatform, double Unserved, double Ceiling);
 internal sealed class GameSalesAccount
 {
     public double Demand { get; set; } // Reference units over a neutral release window, before month-specific factors.
     public double UnitValue { get; set; }
     public double ReferencePrice { get; set; }
+    public double BaseReferencePrice { get; set; }
+    public double LaunchMarketFactor { get; set; } = 1;
     public double EventDemand { get; set; } = 1;
     public double Gross { get; set; }
     public int LastMonth { get; set; } = -1;
@@ -75,10 +78,26 @@ public partial class GameDevManager
     private static double BaseFairPrice(GameProject p, double score) =>
         (15 + 25 * Math.Clamp((score - 20) / 60, 0, 1) + 20 * p.Scale) * (p.Platform == Platform.Mobile ? .65 : 1);
 
+    internal static int PriceReviewAdjustment(int score, double price, double referencePrice)
+    {
+        const int maxPercent = 58;
+        double difference = (referencePrice - price) / (referencePrice + price);
+        // A bargain can recover only part of the headroom to 100. A poor game still needs quality.
+        int room = difference > 0 ? Math.Min(score, GameProject.MaxScore - score) : score;
+        int maxPoints = room * maxPercent / 100;
+        int points = (int)Math.Round(difference * room * maxPercent / 100, MidpointRounding.AwayFromZero);
+        return Math.Clamp(points, -maxPoints, maxPoints);
+    }
+
     internal static double PriceConversion(GameProject p, double fairPrice)
     {
         if (p.PriceModel == PriceModel.Free) return 2.5 * (1 - .4 * Math.Clamp(p.AdIntensity, 0, 1));
-        double ratio = Math.Max(0, p.SuggestedPrice) / fairPrice;
+        return PaidPriceConversion(p.SuggestedPrice, fairPrice);
+    }
+
+    private static double PaidPriceConversion(double price, double fairPrice)
+    {
+        double ratio = Math.Max(0, price) / Math.Max(.01, fairPrice);
         return ratio <= 1 ? 1 + .6 * (1 - ratio) : 1 / (1 + 1.4 * Math.Pow(ratio - 1, 1.25));
     }
 
@@ -97,17 +116,21 @@ public partial class GameDevManager
         double story = p.Genre is GameGenre.RPG or GameGenre.AVG or GameGenre.VIS ? .30 : .12;
         double social = p.OnlineServices ? .16 : 0;
         double core = 1 - casual - story;
-        double appeal = (1-social) * (core * (.7*p.GameplayScore + .3*p.StabilityScore) +
-            casual * (.6*p.GraphicsScore + .4*p.GameplayScore) + story * (.7*p.StoryScore + .3*p.AudioScore)) + social*p.NetworkScore;
+        double appeal = (1-social) * (core * (.7*p.EffectiveGameplayScore + .3*p.StabilityScore) +
+            casual * (.6*p.GraphicsScore + .4*p.EffectiveGameplayScore) + story * (.7*p.StoryScore + .3*p.AudioScore)) + social*p.NetworkScore;
         double focus = p.DesignProfile?.Select(v => Math.Max(0, v - .45)).Sum() ?? 0;
         return Math.Clamp(.78 + appeal / 180 - .35 * focus, .6, 1.4);
     }
 
-    private GameSalesAccount LaunchAudience(GameProject p, int noveltyFans, FanManager fans, MarketTrendManager trends)
+    private GameSalesAccount LaunchAudience(GameProject p, int noveltyFans, FanManager fans, MarketTrendManager trends, double referencePrice)
     {
         double score = p.ReleaseReviewScore;
-        var a = new GameSalesAccount { ReferencePrice = FairPrice(p, score), UnitValue = p.PriceModel == PriceModel.Free
-            ? .30 + 2.70 * Math.Clamp(p.AdIntensity, 0, 1) : Math.Max(0, p.SuggestedPrice) };
+        var studio = AudienceProfile();
+        int month = _gm.GameMonth;
+        double marketIntent = StudioAudience.MarketIntent(month);
+        double willingness = referencePrice * StudioAudience.MarketPrice(month) * studio.PricePremium;
+        var a = new GameSalesAccount { ReferencePrice = willingness, BaseReferencePrice = referencePrice,
+            UnitValue = p.PriceModel == PriceModel.Free ? .30 + 2.70 * Math.Clamp(p.AdIntensity, 0, 1) : Math.Max(0, p.SuggestedPrice) };
         double units = Math.Max(0, BalanceModDB.Get("sales.base_constant", 3000) + score * BalanceModDB.Get("sales.base_per_score", 350));
         a.Factors.Add(new("base", units));
         void Multiply(string key, double factor)
@@ -129,7 +152,7 @@ public partial class GameDevManager
         Multiply("review", quality);
         Multiply("audience", AudienceFit(p));
         double budget = Math.Max(0, p.MarketingBudget) / 100000;
-        double awareness = (1 + Math.Min(1.5, .45*Math.Log(1+budget))) * (1 + Math.Clamp(p.MarketingHype / 100, 0, .6f));
+        double awareness = (1 + Math.Min(1.5, .45*Math.Log(1+budget))) * (1 + GameProject.LaunchHypeBonus(p.MarketingHype));
         if (score < p.Marketing.RiskThreshold()) awareness *= 1 - p.Marketing.RiskPenalty();
         Multiply("marketing", awareness);
         Multiply("saturation", GetRedOceanPenalty(p.Genre, p.Theme));
@@ -144,7 +167,11 @@ public partial class GameDevManager
         units += fanUnits;
         a.Factors.Add(new("fans", fanUnits));
         if (fans?.TotalFans > 0) Multiply("loyalty", 1 + .5*fans.GetFaithBonus() + .3*fans.DiehardFans/fans.TotalFans);
-        Multiply("price", PriceConversion(p, a.ReferencePrice));
+        Multiply("market_maturity", marketIntent);
+        Multiply("studio_reputation", studio.PurchaseIntent);
+        double priceConversion = PriceConversion(p, willingness);
+        Multiply("price", priceConversion);
+        a.LaunchMarketFactor = marketIntent * studio.PurchaseIntent * (p.PriceModel == PriceModel.Free ? 1 : priceConversion);
         double trend = trends == null ? 1 : trends.GetHypeForGenre(p.Genre).SalesBonus * trends.GetHypeForTheme(p.Theme).SalesBonus *
             (1 + trends.GetTrendSalesBonus(p.Genre, p.Theme));
         foreach (var policy in _gm.WindInsurances.Where(w => w.MonthsLeft > 0 && (w.GenreOrTheme == p.Genre.ToString() || w.GenreOrTheme == p.Theme.ToString())))
@@ -177,7 +204,7 @@ public partial class GameDevManager
     private bool SameSeries(GameProject a, GameProject b) => a.BaseProject == b || b.BaseProject == a ||
         (a.BaseProject != null && a.BaseProject == b.BaseProject) || (!string.IsNullOrWhiteSpace(a.IPName) && a.IPName == b.IPName);
 
-    private (int rivals, double competition, double editions, string competingEdition, double overlap) Competition(GameProject p, int month)
+    private (int rivals, double competition, double editions, string competingEdition, double overlap) Competition(GameProject p, int month, string corporateId)
     {
         int rivals = 0;
         double pressure = 0, editions = 1, strongestLoss = 0, strongestOverlap = 0;
@@ -190,6 +217,25 @@ public partial class GameDevManager
                 rivals++;
                 pressure += (.06 + .0007 * rival.Score) / (age + 1);
             }
+        if (StudioMultiplayer.Instance is { State.Phase: StudioMatchPhase.Office } room)
+            foreach (var player in room.State.Players)
+            {
+                if (!player.Connected || player.Id == room.LocalId || player.Office == null) continue;
+                foreach (var release in player.Office.Games)
+                {
+                    int age = month - release.Month;
+                    if (age is < 0 or > 2 || release.Genre != p.Genre) continue;
+                    rivals++;
+                    pressure += (.06 + .0007 * release.Score) * AudienceOverlap(p.Platform, release.Platform) / (age + 1);
+                }
+            }
+        foreach (var game in _gm.CorporateMarketRows(month - 2))
+        {
+            int age = month - game["month"].AsInt32();
+            if (age < 0 || game["genre"].AsInt32() != (int)p.Genre || game["key"].AsString() == corporateId) continue;
+            rivals++;
+            pressure += .10 * AudienceOverlap(p.Platform, Platform.PC) / (age + 1);
+        }
         foreach (var other in CompletedProjects)
         {
             if (p == other || !IsMarketEdition(other) || (other.MonthsOnMarket >= other.SalesLifetimeMonths && other.Market?.LastMonth != month)) continue;
@@ -231,10 +277,10 @@ public partial class GameDevManager
         return .82 * Math.Pow(age+3, -exponent) / sum;
     }
 
-    private void OpenGameMarket(GameProject p, int novelty, FanManager fans, MarketTrendManager trends)
+    private void OpenGameMarket(GameProject p, int novelty, FanManager fans, MarketTrendManager trends, double referencePrice)
     {
         p.OriginalReleaseMonth = _gm.GameMonth;
-        var market = LaunchAudience(p, novelty, fans, trends);
+        var market = LaunchAudience(p, novelty, fans, trends, referencePrice);
         // The existing petition consumes a genre+theme match and awards fans. Apply it after
         // the port ceiling so the promised uplift survives, then price the rewarded units once.
         int before = (int)Math.Min(market.Demand, 1_500_000_000);
@@ -248,32 +294,92 @@ public partial class GameDevManager
         BookSalesMonth(p);
     }
 
-    private void BookSalesMonth(GameProject p)
+    internal GameSalesReceipt QuoteSalesMonth(GameProject p, GameSalesAccount a, int age, int month, string corporateId = null)
     {
-        var a = p.Market;
-        int age = p.MonthsOnMarket, month = _gm.GameMonth;
         double share = LifecycleShare(p, age);
         double reputation = age == 0 ? 1 : Math.Clamp(.62 + .006*p.FinalScore + .16*(p.FanSatisfaction-1), .5, 1.4);
         double season = _gm.GetNodeOrNull<ReleaseCalendar>("ReleaseCalendar")?.GetSlot(month).SalesMultiplier ?? 1;
-        var (rivals, competition, editions, competingEdition, overlap) = Competition(p, month);
+        var (rivals, competition, editions, competingEdition, overlap) = Competition(p, month, corporateId);
         double generation = 1;
         if (p.Platform is Platform.All or Platform.Console && _gm.ConsoleSwitchMonth > 0)
             generation = p.OriginalReleaseMonth < _gm.ConsoleSwitchMonth ? .95 : month - _gm.ConsoleSwitchMonth <= 24 ? 1.1 : 1;
-        double promotion = a.EventDemand * Math.Max(0, p.MonthlySalesBonus);
-        double orders = a.Demand * share * reputation * season * competition * editions * generation * promotion;
+        double promotion = a.EventDemand * Math.Max(0, p.MonthlySalesBonus) * _gm.FranchiseMarketDemand(p, corporateId, age, month);
+        double marketIntent = 1, studioIntent = 1, socialReach = 1, marketChange = 1, purchasePrice = 0;
+        if (corporateId == null)
+        {
+            var studio = AudienceProfile();
+            marketIntent = StudioAudience.MarketIntent(month);
+            studioIntent = studio.PurchaseIntent;
+            socialReach = _gm.SocialReachAt(month);
+            double basePrice = a.BaseReferencePrice > 0 ? a.BaseReferencePrice : a.ReferencePrice;
+            purchasePrice = basePrice * StudioAudience.MarketPrice(month) * studio.PricePremium;
+            if (a.BaseReferencePrice > 0 && age > 0 && a.LaunchMarketFactor > 0)
+            {
+                double conversion = p.PriceModel == PriceModel.Free ? 1 : PaidPriceConversion(a.UnitValue, purchasePrice);
+                marketChange = marketIntent * studioIntent * conversion / a.LaunchMarketFactor;
+            }
+            else if (a.BaseReferencePrice <= 0 && age > 0)
+            {
+                // Older accounts already embedded the launch price conversion, but no studio or market factor.
+                double priceChange = p.PriceModel == PriceModel.Free || a.ReferencePrice <= 0 ? 1 :
+                    PaidPriceConversion(a.UnitValue, purchasePrice) / PaidPriceConversion(a.UnitValue, a.ReferencePrice);
+                marketChange = marketIntent * studioIntent * priceChange;
+            }
+        }
+        double orders = a.Demand * share * reputation * season * competition * editions * generation * promotion * marketChange * socialReach;
+        if (corporateId == null && GameplayInterceptors.Listening("game.monthly_demand"))
+        {
+            var args = ModBridge.MarketProject(p);
+            args["age"] = age;
+            args["month"] = month;
+            orders *= GameplayInterceptors.Number("game.monthly_demand", args, () => 1, 0, 10);
+        }
         int units = (int)Math.Clamp(Math.Round(orders), 0, int.MaxValue-p.Sales);
+        int refunds = 0;
+        if (corporateId == null && p.PriceModel != PriceModel.Free && units > 0 && GameplayInterceptors.Listening("game.refund_rate"))
+        {
+            var args = ModBridge.MarketProject(p);
+            args["age"] = age;
+            args["month"] = month;
+            refunds = (int)Math.Round(units * GameplayInterceptors.Number("game.refund_rate", args, () => 0, 0, .95));
+        }
         double gross = units * a.UnitValue;
-        float net = (float)Math.Round(gross * StoreShare(p.Platform), MidpointRounding.AwayFromZero);
-        var receipt = new GameSalesReceipt(month, age, share, reputation, season, rivals, competition, editions, promotion, generation, units, gross, net, competingEdition, overlap);
+        float net = (float)Math.Round((units - refunds) * a.UnitValue * StoreShare(p.Platform), MidpointRounding.AwayFromZero);
+        return new GameSalesReceipt(month, age, share, reputation, season, rivals, competition, editions, promotion, generation, units - refunds, gross, net, competingEdition, overlap, refunds,
+            marketIntent, studioIntent, socialReach, purchasePrice);
+    }
+
+    private void BookSalesMonth(GameProject p)
+    {
+        var a = p.Market;
+        int month = _gm.GameMonth;
+        var receipt = QuoteSalesMonth(p, a, p.MonthsOnMarket, month);
+        var (units, gross, net) = (receipt.Units, receipt.Gross, receipt.Net);
         a.LastMonth = month;
         a.Receipts.Add(receipt);
         a.Gross += gross;
         p.SetBookedUnits(p.Sales + units);
-        p.Revenue += net;
         p.MonthlySalesHistory.Add(net);
         p.MonthsOnMarket++;
-        if (net > 0) _res.EarnMoney(net, "game_sales");
+        if (net > 0)
+        {
+            int delay = GameplayInterceptors.Listening("game.sales_payout_delay")
+                ? (int)GameplayInterceptors.Number("game.sales_payout_delay", ModBridge.MarketProject(p), () => 0, 0, 12) : 0;
+            if (delay > 0) _gm.DeferGamePayout(p, month + delay, net);
+            else { p.Revenue += net; _res.EarnMoney(net, "game_sales", p.Name); }
+        }
         MonthlyRevenueLog.Add((month, p.Name, (long)net));
         TotalRevenue += (long)net;
+        if (GameplayInterceptors.Listening("game.sales_booked"))
+        {
+            var args = ModBridge.MarketProject(p);
+            args["age"] = receipt.Age;
+            args["month"] = receipt.Month;
+            args["net"] = receipt.Net;
+            args["orders"] = receipt.Units + receipt.Refunds;
+            args["refunds"] = receipt.Refunds;
+            args["net_per_paid_copy"] = a.UnitValue * StoreShare(p.Platform);
+            GameplayInterceptors.Notify("game.sales_booked", args);
+        }
     }
 }

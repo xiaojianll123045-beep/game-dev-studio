@@ -72,7 +72,7 @@ public partial class GameManager
             int orders = v.SaleOrders(BusinessDay);
             if (orders == 0) continue;
             int income = v.Price * orders;
-            _res.EarnMoney(income, "voice_license");
+            _res.EarnMoney(income, "voice_license", v.Name);
             v.Revenue += income;
             v.Licenses += orders;
             if (orders >= 4) _fanMgr.ChangeFans(orders / 4);
@@ -101,6 +101,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("voice")) return;
         var page = BusinessPage("歌声合成声库", "Singing voice banks");
+        RegisterLesson(page, "voice", "money.voice");
         var current = _voice.Releases.LastOrDefault(v => v.Published == 0);
         if (current == null) ShowVoicePlanning(page);
         else
@@ -113,6 +114,7 @@ public partial class GameManager
             {
                 var stage = VoiceStages[current.Stage];
                 status.Text = $"{current.Name}   ·   {BusinessText(stage.Zh, stage.En)}   ·   {current.Work * 100 / current.Required}%   ·   " + BusinessText($"品质 {current.Quality}", $"Quality {current.Quality}");
+                if (current.Stage == 3) status.Text += BusinessText("\n发行次日起，有授权订单的当天到账。", "\nStarting the day after release, license orders pay on the day of sale.");
                 mode.Disabled = current.Stage == 3;
                 publish.Disabled = current.Stage != 3;
             }
@@ -121,13 +123,15 @@ public partial class GameManager
         }
         foreach (var release in _voice.Releases.Where(r => r.Published > 0).Reverse())
         {
-            var entry = BusinessLabel(page, "", "");
+            var card = WorkspaceUi.Card(page);
+            var entry = BusinessLabel(card, "", "");
+            AddTitleCashbookButton(card, "voice", release.Name);
             void UpdateRelease()
             {
                 int reviews = (release.Licenses + 4) / 5;
                 string ratings = reviews == 0 ? "" : $"   ·   ★{(10 + (release.Quality * 40 + 50) / 100) / 10f:F1} ({reviews})";
-                entry.Text = $"{release.Name}   ·   " + BusinessText($"授权 {release.Licenses} 份，每份 ¥{release.Price:N0}，累计 ¥{release.Revenue:N0}",
-                    $"{release.Licenses} licenses at ¥{release.Price:N0}, lifetime ¥{release.Revenue:N0}") + ratings;
+                entry.Text = $"{release.Name}   ·   " + BusinessText($"授权 {release.Licenses} 份，每份 ¥{release.Price:N0}，累计到账 ¥{release.Revenue:N0}",
+                    $"{release.Licenses} licenses at ¥{release.Price:N0}, received to date ¥{release.Revenue:N0}") + ratings;
                 if (reviews > 0)
                     entry.Text += "\n“" + (release.Quality >= 80 ? BusinessText("咬字清楚，长音和换气都很自然。", "Clear diction and natural sustained notes.") : release.Quality >= 60 ? BusinessText("适合做歌曲小样，调校起来不费劲。", "Easy to tune for a song demo.") : BusinessText("音色有辨识度，但部分字音需要手动修正。", "A distinctive voice, though some syllables need adjusting.")) + "”";
             }
@@ -149,7 +153,8 @@ public partial class GameManager
     private void VoicePlanningStages(VBoxContainer page, LineEdit title, OptionButton artist, OptionButton tier)
     {
         var skillTypes = new[] { SkillType.Audio, SkillType.Art, SkillType.AI };
-        int[] founderSkills = { Founder.Audio * 10, Founder.Art * 10, Founder.AI * 10 };
+        var founder = _empMgr.Employees.FirstOrDefault(e => e.IsFounder);
+        int[] founderSkills = skillTypes.Select(skill => 10 * (founder?.GetSkillLevel(skill) ?? 0)).ToArray();
         string[] effortNames = { BusinessText("精简", "Lean"), BusinessText("标准", "Standard"), BusinessText("深入", "Thorough") };
         var effort = new OptionButton[3];
         var lead = new OptionButton[3];
@@ -181,8 +186,8 @@ public partial class GameManager
                 int adjustment = effort[i].Selected - 1;
                 product.PhaseDays[i] = baseline + adjustment * Math.Max(1, (baseline + 2) / 4);
                 var candidates = roster.Where(e => _empMgr.Employees.Contains(e) && Available(e));
-                int skill = lead[i].Selected switch { 0 => Math.Max(founderSkills[i], candidates.Select(e => 20 * e.GetSkillLevel(skillTypes[i])).DefaultIfEmpty(0).Max()),
-                    1 => founderSkills[i], _ => 20 * roster[lead[i].Selected - 2].GetSkillLevel(skillTypes[i]) };
+                int skill = lead[i].Selected switch { 0 => Math.Max(founderSkills[i], candidates.Select(e => 10 * e.GetSkillLevel(skillTypes[i])).DefaultIfEmpty(0).Max()),
+                    1 => founderSkills[i], _ => 10 * roster[lead[i].Selected - 2].GetSkillLevel(skillTypes[i]) };
                 product.BaseQuality += adjustment + (Math.Clamp(skill, 0, 100) * (int)weight[i].Value * 20 + 5000) / 10000;
             }
             return product;
@@ -190,7 +195,7 @@ public partial class GameManager
         var start = BusinessButton(page, "支付并开始录制", "Pay and start recording", () =>
         {
             var plan = Plan();
-            if (Block(plan) != "" || !_res.SpendMoney(VoiceArtists[plan.Artist].Fee + VoiceTiers[plan.Tier].Cost, "voice_production")) return;
+            if (Block(plan) != "" || !_res.SpendMoney(VoiceArtists[plan.Artist].Fee + VoiceTiers[plan.Tier].Cost, "voice_production", plan.Name)) return;
             _voice.Releases.Add(plan);
             ShowVoiceDesk();
         });

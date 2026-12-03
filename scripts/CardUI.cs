@@ -32,6 +32,7 @@ public static class CardUI
         if (_activeStorePanel != null && GodotObject.IsInstanceValid(_activeStorePanel))
             _activeStorePanel.QueueFree();
         var p = _gm.MakePanel(Loc.Tr("card.store_title"));
+        _gm.RegisterLesson(p, "card_store", "page.cards");
         var sc = _gm.AddScroll(p);
         var vb = new VBoxContainer();
         sc.AddChild(vb);
@@ -187,6 +188,7 @@ public static class CardUI
         float openX = vp.X - hw - cw;
         _drawer.Position = new(closedX, y0);
         _gm.UiLayer.AddChild(_drawer);
+        _gm.RegisterLesson(content, "card_drawer", "page.cards");
 
         var tween = _drawer.CreateTween();
         tween.SetEase(Tween.EaseType.Out);
@@ -230,7 +232,8 @@ public static class CardUI
         if (GodotObject.IsInstanceValid(_targetPopup)) return;
         bool research = card.EffectType == CardEffectType.Research;
         var targets = research ? System.Array.Empty<GameProject>() : _gm.GetNode<GameDevManager>("GameDevManager").Projects
-            .Where(p => !p.IsReleased && p.Phase != DevPhase.Idle).ToArray();
+            .Where(p => !p.IsReleased && p.Phase is not (DevPhase.Idle or DevPhase.ConceptPlanning) &&
+                (card.EffectType != CardEffectType.Fun || p.PreviewGameplayGain(card.EffectValue) != 0)).ToArray();
         if (!research && targets.Length == 0)
         {
             _gm.ShowToast(Loc.Tr("card.no_target"), "", new Color(0.9f, 0.6f, 0.2f));
@@ -315,13 +318,13 @@ public static class CardUI
             case CardEffectType.Research: return; // Research cards can only arm a token discount.
             case CardEffectType.ProjectProgress:
                 target.DevProgress = Mathf.Min(1f, target.DevProgress + v / 100f); break;
-            case CardEffectType.Fun: target.GameplayScore += v; break;
+            case CardEffectType.Fun: target.AdjustGameplay(v); break;
             case CardEffectType.Graphics: target.GraphicsScore += v; break;
             case CardEffectType.Audio: target.AudioScore += v; break;
             case CardEffectType.Story: target.StoryScore += v; break;
             case CardEffectType.Stability: target.StabilityScore += v; break;
             case CardEffectType.AllAttributes:
-                target.GameplayScore += v; target.GraphicsScore += v; target.AudioScore += v;
+                target.AdjustGameplay(v); target.GraphicsScore += v; target.AudioScore += v;
                 target.StoryScore += v; target.StabilityScore += v; target.NetworkScore += v; target.AIScore += v; break;
             case CardEffectType.TechDebt:
                 float d = Mathf.Abs(v);
@@ -341,7 +344,7 @@ public static class CardUI
             case CardEffectType.Memory:
                 target.MemoryUsage = Mathf.Max(0, target.MemoryUsage + v); break;
             case CardEffectType.Legendary:
-                target.GameplayScore += v; target.GraphicsScore += v; target.AudioScore += v;
+                target.AdjustGameplay(v); target.GraphicsScore += v; target.AudioScore += v;
                 target.StoryScore += v; target.StabilityScore += v; target.NetworkScore += v; target.AIScore += v;
                 target.DevProgress = Mathf.Min(1f, target.DevProgress + 0.3f); break;
         }

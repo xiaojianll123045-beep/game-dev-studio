@@ -54,9 +54,9 @@ public partial class ModBridge
     private static bool Scalar(Type t) => t.IsEnum || t == typeof(string) || t == typeof(bool) || t == typeof(int) || t == typeof(long) || t == typeof(float) || t == typeof(double);
     private static readonly Dictionary<(Type, string), (double Min, double Max)> Writable = new()
     {
-        [(typeof(Team), "ProdSlider")] = (0,1), [(typeof(SoftwareProject), "Price")] = (1,1000000), [(typeof(SoftwareProject), "MonthlyPrice")] = (1,1000000),
+        [(typeof(Team), "ProdSlider")] = (0,1), [(typeof(SoftwareProject), "Price")] = (ProductPricing.Min, ProductPricing.Max), [(typeof(SoftwareProject), "MonthlyPrice")] = (ProductPricing.Min, ProductPricing.Max),
         [(typeof(SoftwareProject), "Defects")] = (0,100), [(typeof(Employee), "Salary")] = (0, 1e9), [(typeof(Employee), "Satisfaction")] = (0,100), [(typeof(Employee), "Fatigue")] = (0,100),
-        [(typeof(GameProject), "SuggestedPrice")] = (0,1e7), [(typeof(GameProject), "AdIntensity")] = (0,1), [(typeof(GameProject), "BugCount")] = (0,1000000),
+        [(typeof(GameProject), "SuggestedPrice")] = (ProductPricing.Min, ProductPricing.Max), [(typeof(GameProject), "AdIntensity")] = (0,1), [(typeof(GameProject), "BugCount")] = (0,1000000),
         [(typeof(GameProject), "GraphicsScore")] = (0,100), [(typeof(GameProject), "GameplayScore")] = (0,100), [(typeof(GameProject), "AudioScore")] = (0,100),
         [(typeof(GameProject), "StoryScore")] = (0,100), [(typeof(GameProject), "NetworkScore")] = (0,100), [(typeof(GameProject), "StabilityScore")] = (0,100)
     };
@@ -93,6 +93,8 @@ public partial class ModBridge
         if (row == null || model == "released" || row is GameProject { IsReleased: true } || !Writable.TryGetValue((Models[model],member), out var limits) ||
             !GameplayInterceptors.Numeric(value, out var n) || n < limits.Min || n > limits.Max) return false;
         var property = Members[Models[model]][member];
+        if (row is GameProject game && member == nameof(game.SuggestedPrice) &&
+            (game.PriceModel == PriceModel.Free || !ProductPricing.Valid(n))) return false;
         if (property.PropertyType == typeof(int) && Math.Truncate(n) != n) return false;
         property.SetValue(row, Convert.ChangeType(n, property.PropertyType, System.Globalization.CultureInfo.InvariantCulture));
         return true;

@@ -138,7 +138,7 @@ public static class DesignCanvasData
             {
                 switch (kv.Key)
                 {
-                    case "gameplay": proj.GameplayScore += kv.Value; break;
+                    case "gameplay": proj.AdjustGameplay(kv.Value); break;
                     case "graphics": proj.GraphicsScore += kv.Value; break;
                     case "audio": proj.AudioScore += kv.Value; break;
                     case "story": proj.StoryScore += kv.Value; break;

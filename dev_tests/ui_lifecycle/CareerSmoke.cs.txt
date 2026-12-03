@@ -1,0 +1,189 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class UiLifecycleSmoke : Node
+{
+    private async Task Frames(int count)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private static void Press(Button button)
+    {
+        Check(button != null && button.IsVisibleInTree() && !button.Disabled, "Button should be available");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private static Button Named(Node node, string name) => (Button)node.FindChild(name, true, false);
+    private static Button TextButton(Node node, string text) => node.FindChildren("*", "Button", true, false)
+        .OfType<Button>().First(button => button.Text == text && button.IsVisibleInTree());
+    private static void Invoke(GameManager game, string method) => typeof(GameManager)
+        .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, null);
+
+    public override async void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        try
+        {
+            await Frames(10);
+            GlobalSettings.Language = 0;
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.WindowGuidesEnabled = true;
+            GlobalSettings.SeenWindowGuides.Clear();
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            GlobalSettings.Save();
+            Press(Named(GetTree().CurrentScene, "Play"));
+            await Frames(12);
+            var game = (GameManager)GetTree().CurrentScene;
+            Press(TextButton(game, "▶ " + Loc.Tr("founder.start")));
+            await Frames(8);
+            Press(TextButton(game, Loc.Tr("tut.skip")));
+            game.Paused = true;
+            Check(Loc.CurrentLang == 0, "Chinese studio localization");
+
+            game.SetStudioRate(0);
+            foreach (int hour in new[] { 8, 9, 17, 18, 23 })
+            {
+                game.MonthProgress = (hour * 60 + 10) / (StudioCalendar.MonthLength(game.GameMonth) * 1440f);
+                game.SetStudioClockPaused(false);
+                await Frames(3);
+                game.SetStudioClockPaused(true);
+                var clock = game.GetNode<Label>("StudioOverlay/Clock/StudioClockTime");
+                Check(clock.Text == "1年1月1天" && clock.TooltipText.StartsWith($"{hour:00}:") && game.StudioMinuteOfDay / 60 == hour, "Clock keeps tracking the time of day");
+                var founderModel = game.BuildingNode.GetChildren().OfType<EmployeeCharacter>().First();
+                Check(founderModel.Visible, "Office staff stay visible at every time of day");
+            }
+            float savedProgress = game.MonthProgress;
+            var dateLabel = game.GetNode<Label>("StudioOverlay/Clock/StudioClockTime");
+            game.GameMonth = 37;
+            game.MonthProgress = 28.5f / 29;
+            foreach (var (language, expectedDate) in new[] { (0, "4年2月29天"), (1, "Y4 M2 D29") })
+            {
+                Loc.CurrentLang = language;
+                Invoke(game, "UpdateStudioClockBar");
+                Check(dateLabel.Text == expectedDate, "Localized leap day in the clock");
+            }
+            Loc.CurrentLang = 0;
+            game.GameMonth = 0;
+            game.MonthProgress = savedProgress;
+            Invoke(game, "UpdateStudioClockBar");
+            var speed = game.GetNode<OptionButton>("StudioOverlay/Clock/StudioClockSpeed");
+            foreach (var (index, expected) in new[] { (0, .1f), (1, .25f), (2, .5f), (3, 1f), (10, 8f) })
+            {
+                speed.EmitSignal(OptionButton.SignalName.ItemSelected, index);
+                Check(game.StudioTimeRate == expected, "Clock option must select the actual speed");
+            }
+            game.SetGameSpeed(1);
+            game.SetStudioRate(0);
+            float before = game.MonthProgress;
+            await Frames(6);
+            Check(game.LegacyTalents.Earned == 0 && game.MonthProgress == before, "Clock and talents must respect pause");
+            game.SetStudioClockPaused(false);
+            double seconds = game.LegacyTalents.PlaySeconds;
+            await Frames(6);
+            game.SetStudioClockPaused(true);
+            Check(Math.Abs(game.LegacyTalents.PlaySeconds - seconds - .1) < .02, "Talent time must be unscaled");
+            Check(Math.Abs((game.MonthProgress - before) - .0005) < .0001, "Low speed must slow actual time");
+
+            game.LegacyTalents.Advance(2415);
+            var desk = game.UiLayer.GetNode<Control>("StudioDesk");
+            Press(TextButton(desk.GetNode("Navigation"), "更多"));
+            await Frames(3);
+            Press(TextButton(game.UiLayer, Loc.Tr("legacy.title")));
+            await Frames(5);
+            var talentWindow = game.UiLayer.GetNode<Control>("StudioTalentTree");
+            var guide = talentWindow.FindChild("PageTutorialHelp", true, false);
+            Check(Loc.Tr("tut.window.legacy.body").Contains("10 分钟") && guide?.GetMeta("topic").AsString() == "legacy", "First visit talent guide");
+            var rankTwo = Named(talentWindow, "Talent_Production_2");
+            Check(rankTwo.Disabled && rankTwo.Text.Contains("+10%"), "Locked ranks still show their eventual bonus");
+            Press(Named(talentWindow, "Talent_Production_1"));
+            Press(Named(talentWindow, "Talent_Production_2"));
+            Press(Named(talentWindow, "Talent_Premises_1"));
+            Check(game.LegacyTalents.Available == 0 && game.LegacyTalents.ProductionMultiplier == 1.1f &&
+                game.LegacyTalents.RentDiscount == .04f, "Spending applies bonuses");
+            var productionBonus = (Label)talentWindow.FindChild("Bonus_Production", true, false);
+            Check(productionBonus.Text.Contains("+10%") && rankTwo.Disabled, "Applied bonus updates immediately");
+            var rooms = game.GetNode<RoomManager>("RoomManager");
+            Check(Math.Abs(rooms.TotalMonthlyRent - HouseData.Data[rooms.CurrentTier].MonthlyRent * .96f) < .01f, "Rent bonus reaches office billing");
+
+            Press(Named(talentWindow, "OpenRebirthConfirmation")); await Frames(5);
+            var confirmation = game.UiLayer.GetNode<Control>("RebirthConfirmation");
+            Check(confirmation.FindChild("InheritedProgress", true, false) != null && confirmation.FindChild("ResetProgress", true, false) != null,
+                "Rebirth shows inherited and reset progress before confirmation");
+            Press(TextButton(confirmation, Loc.Tr("legacy.cancel"))); await Frames(5);
+            Check(GetTree().CurrentScene == game && game.LegacyTalents.Generation == 1, "Cancel must leave the current studio playable");
+
+            var savePath = GlobalSettings.GetSlotPath(1);
+            Check(game.ApplySaveSlot(savePath, true), "Save career state");
+            using var saved = SaveFileIO.Read(savePath);
+            var earlier = JsonNode.Parse(saved.RootElement.GetRawText()).AsObject();
+            earlier.Remove("studioLegacy");
+            earlier["employees"][0].AsObject().Remove("birthMonth");
+            var oldPath = GlobalSettings.GetSlotPath(2);
+            SaveFileIO.WriteAtomic(oldPath, earlier.ToJsonString());
+            Check(game.ApplySaveSlot(oldPath, false) && game.LegacyTalents.PlaySeconds == 0, "Old saves get a fresh talent tree");
+            var employeeManager = game.GetNode<EmployeeManager>("EmployeeManager");
+            Check(employeeManager.Employees[0].AgeYears(game.GameMonth) == 25, "Old founder gets a valid age");
+            await Frames(8);
+            Check(game.ApplySaveSlot(savePath, false), "Reload updated save");
+            await Frames(8);
+            Check(game.LegacyTalents.Production == 2 && game.LegacyTalents.PlaySeconds >= 2415, "Age and talent data round-trip");
+            game.Paused = true;
+
+            var employee = employeeManager.GenerateRecruit();
+            // Retirement is independent of the signing price of the randomly drawn recruit.
+            game.GetNode<ResourceManager>("ResourceManager").Money = 1_000_000;
+            Check(employeeManager.HireEmployee(employee), "Hire worker for retirement test");
+            var team = game.GetNode<TeamManager>("TeamManager").Teams.First();
+            team.Members.Add(employee);
+            employee.TeamName = team.Name;
+            employee.BirthMonth = game.GameMonth - Employee.RetirementAge * 12 + 1;
+            Check(employee.AgeYears(game.GameMonth) == 69 && employee.MonthsBeforeRetirement(game.GameMonth) == 1,
+                "Employee should still have one month before retirement");
+            Invoke(game, "OnMonthEnd");
+            await Frames(8);
+            Check(!employeeManager.Employees.Contains(employee) && !team.Members.Contains(employee) && employee.TeamName == null,
+                "At 70, retire from staff and team");
+            Check(game.Paused, "Retirement pauses the clock for acknowledgement");
+
+            // Terminal retirement must preserve the current generation through the CG and menu.
+            employeeManager.Employees[0].BirthMonth = game.GameMonth - Employee.RetirementAge * 12 + 1;
+            Invoke(game, "OnMonthEnd");
+            await Frames(6);
+            var retirementNotice = game.GetNode<CanvasLayer>("EmptyOfficeNotice");
+            Check(GetTree().Paused && retirementNotice.FindChildren("*", "Label", true, false).OfType<Label>()
+                .Any(label => label.Text.Contains("满 70 岁退休")), "The terminal notice should explain the last retirement");
+            await Frames(190);
+            Check(GetTree().Paused && EndingScreening.IsShowing(GetTree()), "Founder retirement with an empty roster triggers the ending");
+            Press(Named(GetTree().GetFirstNodeInGroup(EndingScreening.Group), "Skip"));
+            for (int frame = 0; frame < 120 && GetTree().CurrentScene is not MenuManager; frame++) await Frames(1);
+            await Frames(4);
+            Press(Named(GetTree().CurrentScene, "Rebirth"));
+            await Frames(12);
+            var reborn = (GameManager)GetTree().CurrentScene;
+            Check(reborn.GameMonth == 0 && !reborn.Founder.HasCreated && reborn.LegacyTalents.Generation == 2 &&
+                reborn.LegacyTalents.Production == 2 && reborn.LegacyTalents.Premises == 1 && reborn.LegacyTalents.PlaySeconds >= 2415,
+                "Rebirth must start a clean career and retain the talent point balance and progress");
+            Check(reborn.GetNode<EmployeeManager>("EmployeeManager").Employees.Single().AgeYears(0) == 25, "Rebirth starts with a fresh founder");
+            Press(TextButton(reborn, "▶ " + Loc.Tr("founder.start"))); await Frames(7);
+            Check(reborn.ApplySaveSlot(oldPath, true), "Save the new generation");
+            using var rebirthSave = SaveFileIO.Read(oldPath);
+            Check(StudioLegacy.Read(rebirthSave.RootElement).Generation == 2, "The new generation persists in a normal slot");
+            foreach (var player in reborn.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();
+            OS.DelayMsec(200);
+            await Frames(4);
+            GD.Print("CAREER PASS");
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError("CAREER FAIL " + error); GetTree().Quit(1); }
+    }
+}

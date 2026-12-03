@@ -1,0 +1,98 @@
+[
+  {
+    "id": "P01",
+    "zh": "旧校服外套",
+    "en": "School Track Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P02",
+    "zh": "格纹法兰绒",
+    "en": "Plaid Flannel",
+    "category": "outfit"
+  },
+  {
+    "id": "P03",
+    "zh": "洗旧牛仔背心",
+    "en": "Denim Vest",
+    "category": "outfit"
+  },
+  {
+    "id": "P04",
+    "zh": "凌晨两点",
+    "en": "Two AM Hoodie",
+    "category": "outfit"
+  },
+  {
+    "id": "P05",
+    "zh": "数位绘师",
+    "en": "Digital Illustrator",
+    "category": "outfit"
+  },
+  {
+    "id": "P06",
+    "zh": "动捕演员",
+    "en": "Mocap Performer",
+    "category": "outfit"
+  },
+  {
+    "id": "P07",
+    "zh": "声音采集员",
+    "en": "Field Recordist",
+    "category": "outfit"
+  },
+  {
+    "id": "P08",
+    "zh": "硬件维修师",
+    "en": "Hardware Technician",
+    "category": "outfit"
+  },
+  {
+    "id": "P09",
+    "zh": "复古运动套装",
+    "en": "Retro Tracksuit",
+    "category": "outfit"
+  },
+  {
+    "id": "P10",
+    "zh": "宽肩牛仔夹克",
+    "en": "Boxy Denim Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P11",
+    "zh": "滑板店叠穿",
+    "en": "Skate Shop Layers",
+    "category": "outfit"
+  },
+  {
+    "id": "P12",
+    "zh": "透明遮阳帽风衣",
+    "en": "Visor & Windbreaker",
+    "category": "outfit"
+  },
+  {
+    "id": "P13",
+    "zh": "首发日棒球夹克",
+    "en": "Launch Varsity Jacket",
+    "category": "outfit"
+  },
+  {
+    "id": "P14",
+    "zh": "展会志愿者",
+    "en": "Expo Volunteer",
+    "category": "outfit"
+  },
+  {
+    "id": "P15",
+    "zh": "媒体采访西装",
+    "en": "Press Interview Suit",
+    "category": "outfit"
+  },
+  {
+    "id": "P16",
+    "zh": "签售会插画师",
+    "en": "Signing Session Artist",
+    "category": "outfit"
+  }
+]

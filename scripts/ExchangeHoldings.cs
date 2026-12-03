@@ -25,7 +25,7 @@ internal sealed partial class ExchangeModel
     internal long Valuation(int id)
     {
         var h = Stake(id); var t = Targets[id];
-        int market = 95 + Mix((Day - 1) / 30, id + 804) % 13;
+        int market = 95 + Mix(Calendar.MonthOf(Day), id + 804) % 13;
         return t.Value * (long)market * (10000 + h.Growth) / 1_000_000 * (h.Integrated ? 75 : 100) / 100 + h.Reserve;
     }
     internal ExchangeOffer Plan(int id, int to)
@@ -59,13 +59,15 @@ internal sealed partial class ExchangeModel
     private ExchangeText SettleStake(ExchangeOffer o)
     {
         if (o.From != Stake(o.Target).Percent) return new("持股已变动。", "Ownership changed.");
-        if (o.Delta < 0 && !Wallet.Spend(-o.Delta)) return ErrorCash;
-        if (o.Delta > 0) Wallet.Credit(o.Delta);
+        var target = Targets[o.Target];
+        string detail = $"{target.Zh} / {target.En} · {o.From}% → {o.To}%";
+        if (o.Delta < 0 && !Wallet.Spend(-o.Delta, "cashbook.exchange.stake_purchase", detail)) return ErrorCash;
+        if (o.Delta > 0) Wallet.Credit(o.Delta, "cashbook.exchange.stake_sale", detail);
         if (!S.Stakes.TryGetValue(o.Target, out var h)) S.Stakes[o.Target] = h = new();
         h.Percent = o.To; h.Eligible = Math.Min(h.Eligible, o.To);
         if (o.To < 51) h.Policy = h.NextPolicy = 0;
         if (S.Offer == o) S.Offer = null;
-        Log($"{Targets[o.Target].Zh} 持股 {o.To}% · 现金 {o.Delta:+#;-#;0}", $"{Targets[o.Target].En} stake {o.To}% · cash {o.Delta:+#;-#;0}");
+        Log($"{target.Zh} 持股 {o.To}% · 现金 {o.Delta:+#;-#;0}", $"{target.En} stake {o.To}% · cash {o.Delta:+#;-#;0}");
         return Done;
     }
     internal ExchangeText SetPolicy(int id, int policy)
@@ -83,10 +85,11 @@ internal sealed partial class ExchangeModel
     private void AdvanceHoldings()
     {
         if (S.Offer is { } pending && Day > pending.Expires) S.Offer = null;
-        if ((Day - 1) % 30 != 0) return;
+        int month = Calendar.MonthOf(Day);
+        if (Day != Calendar.Start(month) + 1) return;
         foreach (var (id, h) in S.Stakes)
         {
-            var t = Targets[id]; int cycle = 100 + (Mix(Day / 30, id + 90) % 9 - 4) * t.Swing;
+            var t = Targets[id]; int cycle = 100 + (Mix(month, id + 90) % 9 - 4) * t.Swing;
             long profit = (long)t.Value * t.Yield * cycle * (10000 + h.Growth) / 1_200_000_000;
             if (h.Integrated) profit = profit * 75 / 100;
             long positive = Math.Max(0, profit), invested = h.Policy == 2 ? positive * 75 / 100 : 0;
@@ -95,7 +98,11 @@ internal sealed partial class ExchangeModel
             long earned = payout * h.Eligible / 100;
             h.Reserve += retained; h.Growth = Math.Min(3500, h.Growth * 92 / 100 + (int)(invested * 60000 / t.Value));
             h.Paid += earned;
-            if (earned > 0) { Wallet.Credit(earned); Log($"{t.Zh} 股权分红 ¥{earned}", $"{t.En} stake distribution ¥{earned}"); }
+            if (earned > 0)
+            {
+                Wallet.Credit(earned, "cashbook.exchange.stake_dividend", $"{t.Zh} / {t.En}");
+                Log($"{t.Zh} 股权分红 ¥{earned}", $"{t.En} stake distribution ¥{earned}");
+            }
             if (h.Reports.Count == 6) h.Reports.RemoveAt(0);
             h.Reports.Add(new(Day - 1, profit, payout, retained, invested));
             h.Eligible = h.Percent; h.Policy = h.NextPolicy;

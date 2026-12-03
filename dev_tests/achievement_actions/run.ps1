@@ -16,5 +16,11 @@ $fixture = $fixture.Replace('/*REJECT*/', (Read-Section 'GameManager.cs' 'intern
 $fixture = $fixture.Replace('/*CRUNCH*/', (Read-Section 'TechDebtManager.cs' 'public void MonthlyTick()' 'public void CheckThresholds()'))
 $fixture = $fixture.Replace('/*CRUNCH_SWITCH*/', (Read-Section 'TechDebtManager.cs' 'private bool _crunchMode;' 'public bool LeverageUnlocked'))
 $fixture = $fixture.Replace('/*RESTORED_STEAM*/', (Read-Section 'AchievementManager.cs' 'private void QueueRestoredSteamAchievements(' 'internal void UnlockExternalAchievement('))
-Add-Type -TypeDefinition ($actions + "`n" + $fixture)
+$fixturePath = Join-Path ([IO.Path]::GetTempPath()) ("achievement-actions-$([guid]::NewGuid()).cs")
+try {
+    [IO.File]::WriteAllText($fixturePath, ($actions + "`n" + $fixture))
+    Add-Type -Path $fixturePath,(Join-Path $scripts 'AchievementNames.cs')
+} finally {
+    Remove-Item -LiteralPath $fixturePath -ErrorAction SilentlyContinue
+}
 [ActionChecks]::Run()

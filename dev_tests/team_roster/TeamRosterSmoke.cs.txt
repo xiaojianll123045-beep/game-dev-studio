@@ -1,0 +1,173 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class TeamRosterSmoke : Node
+{
+    private GameManager game;
+    private EmployeeManager Staff => Services.EmployeeManager;
+    private TeamManager Teams => Services.TeamManager;
+    private const string Slot = "user://team-history.json";
+
+    private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    private static void Check(bool value, string message)
+    {
+        if (!value) throw new InvalidOperationException(message);
+    }
+
+    private object Call(string name, params object[] args) => typeof(GameManager)
+        .GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance, args.Select(a => a.GetType()).ToArray())
+        .Invoke(game, args);
+
+    private static Button Action(Node panel, string key) => panel.FindChildren("*", "Button", true, false)
+        .OfType<Button>().Single(b => b.Text == Loc.Tr(key));
+    private static string[] Labels(Node panel) => panel.FindChildren("*", "Label", true, false)
+        .OfType<Label>().Select(l => l.Text).ToArray();
+    private static void Press(Button button) => button.EmitSignal(Button.SignalName.Pressed);
+
+    private async Task ExerciseRoster(string lang)
+    {
+        Call("ShowTeamPanel");
+        var overview = game.UiLayer.FindChild("TeamOverview", true, false);
+        var auto = Action(overview, "interface.team.auto");
+        Check(auto.Text == (lang == "zh" ? "自动组队" : "Auto-organize teams") && auto.Disabled, "initial auto action");
+        var first = Teams.Teams.Single();
+        var founder = first.Members.Single();
+        Check(first.Name == (lang == "zh" ? "初始团队" : "Initial Team") && founder.TeamName == first.Name, "localized founding team");
+        first.Task = TeamTask.Refactor;
+        var create = Action(overview, "panel.btn_create_team");
+        LineEdit NameInput() => game.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(l => l.IsVisibleInTree());
+        Press(create);
+        Press(Action(NameInput().GetParent(), "dlg.cancel"));
+        await Frame();
+        Check(Teams.Teams.Count == 1, "cancel creation");
+        Press(create);
+        var initial = NameInput();
+        initial.Text = "Empty";
+        initial.EmitSignal(LineEdit.SignalName.TextSubmitted, initial.Text);
+        await Frame();
+        var empty = Teams.Teams.Single(t => t.Name == "Empty");
+        Services.ResourceManager.Money = 10000000;
+        var hires = Enumerable.Range(0, 6).Select(i => {
+            var hire = new Employee { Name = "Staff " + i };
+            hire.Skills[SkillType.Program] = new SkillLevelInfo { Level = i < 2 ? 3 : 1, Efficiency = 2 };
+            Check(Staff.HireEmployee(hire), "hire");
+            return hire;
+        }).ToArray();
+        Call("RefreshRosterWindows");
+        Check(!auto.Disabled, "new hires enable organization");
+        Press(auto);
+        var second = Teams.Teams.Last();
+        Check(Teams.Teams.Count == 3 && empty.Members.SequenceEqual(hires.Take(4)) && second.Members.SequenceEqual(hires.Skip(4)), "4 + 2, reuse empty team");
+        Check(first.Members.SequenceEqual(new[] { founder }) && first.Task == TeamTask.Refactor && Teams.GetIdleEmployees().Count == 0, "preserve existing assignments");
+        Check(empty.Captain == hires[0] && hires[0].IsCaptain && second.Captain == null && auto.Disabled, "captain and no-op");
+        Teams.AutoOrganize();
+        Check(Teams.Teams.Count == 3, "repeated organization");
+
+        Press(Action(overview, "panel.btn_view_all"));
+        var active = game.UiLayer.FindChild("AllEmployees", true, false);
+        game.ShowTeamEmployeeDetail(empty);
+        var detail = game.UiLayer.FindChild("TeamEmployees", true, false);
+        Press(Action(detail, "menu.rename"));
+        var input = game.UiLayer.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().Single(l => l.IsVisibleInTree());
+        foreach (var invalid in new[] { "  ", first.Name.ToUpperInvariant() })
+        {
+            input.Text = invalid;
+            input.EmitSignal(LineEdit.SignalName.TextSubmitted, invalid);
+            Check(empty.Name == "Empty" && Labels(input.GetParent()).Contains(Loc.Tr("interface.team.invalid_name")), "rename validation");
+        }
+        const string name = "星火 / Ember";
+        input.Text = "  " + name + "  ";
+        Press(Action(input.GetParent(), "dlg.confirm"));
+        await Frame();
+        Check(empty.Name == name && empty.Members.All(e => e.TeamName == name) && Labels(active).Count(t => t == name) == 4 && Labels(detail).Contains(name), "rename in open windows");
+        Check(Teams.AddToTeam(empty, hires[4]) && hires[4].TeamName == name && !second.Members.Contains(hires[4]), "transfer affiliation");
+        Teams.RemoveFromTeam(empty, hires[4]);
+        Check(hires[4].TeamName == null, "manual unassignment");
+        Press(Action(active, "interface.team.departures"));
+        var history = game.UiLayer.FindChild("DepartureRows", true, false);
+        Check(Labels(history).Contains(Loc.Tr("interface.team.no_departures")), "empty history");
+        bool veto = true;
+        ModAPI.RegisterCancelHook(ModAPI.GameHook.BeforeEmployeeLeave, () => veto);
+        Staff.FireEmployee(hires[0]);
+        Check(empty.Captain == hires[0] && Staff.Departures.Count == 0, "veto preserves affiliation");
+        veto = false;
+        Call("ShowEmployeeTalent", hires[0]);
+        var profile = game.UiLayer.FindChild("EmployeeTalentWindow", true, false);
+        Staff.DismissEmployee(hires[0]);
+        Staff.RemoveEmployee(hires[0]);
+        Check(empty.Captain == hires[1] && hires[1].IsCaptain && !hires[0].IsCaptain && hires[0].TeamName == null, "captain departure and succession");
+        Teams.RenameTeam(empty, "After departure");
+        Staff.FireEmployee(hires[5]);
+        Check(!Teams.Teams.Contains(second), "last member disbands team");
+        hires[4].BirthMonth = game.GameMonth - 70 * 12;
+        Staff.RetireDueEmployees();
+        Staff.RemoveEmployee(hires[3]);
+        Check(!Teams.AddToTeam(empty, hires[0]), "departed staff cannot rejoin from stale menu");
+        var records = Staff.Departures.ToArray();
+        Check(records.Length == 4 && records[0].Reason == DepartureReason.Dismissed && records[0].TeamName == name &&
+            records[1].Reason == DepartureReason.Left && records[1].TeamName == second.Name &&
+            records[2].Reason == DepartureReason.Retired && records[2].TeamName == null &&
+            records[3].TeamName == "After departure", "historical affiliation and reasons");
+        Call("RefreshRosterWindows");
+        Check(Labels(profile).Any(text => text.Contains(name) && text.Contains(Loc.Tr("interface.team.Dismissed"))), "open profile shows departure");
+        Check(!Labels(active).Contains(hires[0].Name) && Labels(history).Any(text => text.Contains(name)) &&
+            Labels(history).Any(text => text.Contains(lang == "en" ? "Unassigned" : "未分组")) &&
+            Labels(history).Any(text => text.Contains(lang == "en" ? "Dismissed" : "已解雇")), "localized active and historical rows");
+        Check((bool)Call("SaveGame", Slot) && (bool)Call("LoadGame", Slot), "save/load");
+        Check(Staff.Departures.SequenceEqual(records) && Staff.GenerateRecruit().Id > records.Max(r => r.Id), "persist history and employee identities");
+
+        var path = ProjectSettings.GlobalizePath(Slot);
+        var saved = JsonNode.Parse(File.ReadAllText(path)).AsObject();
+        saved.Remove("employeeDepartures");
+        foreach (var row in saved["employees"].AsArray()) { row["teamName"] = "Obsolete"; row["captain"] = true; }
+        var crews = saved["teams"].AsArray();
+        crews[0]["captainId"] = -1;
+        var members = crews[1]["memberIds"].AsArray();
+        members.RemoveAt(members.Count - 1); // Active payroll, no membership.
+        members.Add(members[0].GetValue<int>());
+        members.Add(founder.Id); // Overlapping legacy rosters.
+        members.Add(hires[0].Id); // Former employee ID.
+        File.WriteAllText(path, saved.ToJsonString());
+        Check((bool)Call("LoadGame", Slot), "legacy load");
+        var restored = Teams.Teams[1];
+        var idle = Teams.GetIdleEmployees().Single();
+        Check(Staff.Departures.Count == 0 && idle.TeamName == null && !idle.IsCaptain && restored.Members.Count == 1 &&
+            restored.Captain == restored.Members.Single() && restored.Captain.IsCaptain && restored.Captain.TeamName == restored.Name &&
+            !Teams.Teams[0].Members.Single().IsCaptain, "repair old roster without inventing history");
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            var lang = OS.GetCmdlineUserArgs().Single();
+            Check(Path.GetFileName(OS.GetUserDataDir()).StartsWith("team-roster-"), "isolated profile");
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.Language = lang == "zh" ? 0 : 1;
+            GlobalSettings.CustomSavePath = "";
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await Frame();
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            await Frame();
+            game.CloseAll();
+            await ExerciseRoster(lang);
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            { player.Stop(); player.Stream = null; }
+            await Task.Delay(350);
+            game.QueueFree();
+            for (int i = 0; i < 20; i++) await Frame();
+            GD.Print("ROSTER PASS " + lang);
+            GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+}

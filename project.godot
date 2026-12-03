@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Game Developer Tycoon"
-config/version="0.1.7"
+config/version="0.2.2"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "C#")
 boot_splash/bg_color=Color(0.08235, 0.16863, 0.20784, 1)
@@ -24,12 +24,13 @@ config/windows_native_icon="res://assets/icons/studio.ico"
 
 SteamRuntime="*res://scripts/SteamManager.cs"
 ConsoleRuntime="*res://scripts/ModConsole.cs"
+MultiplayerRuntime="*res://scripts/StudioMultiplayer.cs"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/size/mode=4
+window/size/mode=3
 window/size/resizable=true
 window/size/window_width_override=1280
 window/size/window_height_override=720

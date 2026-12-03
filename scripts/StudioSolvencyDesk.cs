@@ -50,6 +50,7 @@ public partial class GameManager
     {
         if (_gameOver || !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem)) return;
         var panel = MakeWorkspaceWindow(BusinessText("贷款", "Loans"), new(580, 380), new(420, 290));
+        RegisterLesson(panel, "loans", "money.loan");
         var page = WorkspaceUi.Stack();
         AddScroll(panel).AddChild(page);
         void Render() { WorkspaceUi.Clear(page); RenderCompetitionCredit(page, Render); }

@@ -29,6 +29,16 @@ internal static class StudioShares
         return !string.IsNullOrEmpty(company) ? company : !string.IsNullOrEmpty(person) ? person : Label(Player);
     }
 
+    // The last observation for a month is its close, including an IPO followed by trading.
+    internal static void RecordClose(List<(int month, float price)> history, int month, float price)
+    {
+        if (month < 0 || !float.IsFinite(price) || price <= 0) return;
+        int i = history.FindLastIndex(entry => entry.month <= month);
+        if (i >= 0 && history[i].month == month) history[i] = (month, price);
+        else history.Insert(i + 1, (month, price));
+        if (history.Count > 36) history.RemoveRange(0, history.Count - 36);
+    }
+
     internal static float SaleProceeds(int quantity, float price) => (float)(Math.Floor(quantity * (double)price * 0.99 * 100) / 100);
 
     internal static void Transfer(AIStudio issuer, string seller, string buyer, int quantity)
@@ -61,9 +71,9 @@ public partial class CompetitorAI
         double cashMoved = Math.Abs((double)cashAfter - _res.Money);
         if (!float.IsFinite(cashAfter) || Math.Abs(cashMoved - amount) > amount * 0.001) return false;
 
-        if (!selling && !_res.SpendMoney(amount, "buy_stock")) return false;
+        if (!selling && !_res.SpendMoney(amount, "buy_stock", issuer.Name, "cashbook.tx.share_purchase")) return false;
         StudioShares.Transfer(issuer, seller, buyer, quantity);
-        if (selling) _res.EarnMoney(amount, "stock");
+        if (selling) _res.EarnMoney(amount, "stock", issuer.Name, "cashbook.tx.share_sale");
         else if (Studios.FirstOrDefault(s => s.Name == seller) is { } counterparty)
         {
             counterparty.Money += amount;

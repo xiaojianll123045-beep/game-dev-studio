@@ -60,10 +60,14 @@ public partial class GameManager
         return surface;
     }
 
-    private static Button DeskButton(Control host, string text, Action action, float x, float y, float w, float h, Color bg, Color ink, int fs = 13)
+    private static Button DeskButton(Control host, string text, Action action, float x, float y, float w, float h, Color bg, Color ink, int fs = 13, Button button = null)
     {
-        var button = new Button { Text = text, Position = new(x, y), Size = new(w, h), ClipText = true,
-            MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        button ??= new Button();
+        button.Text = text;
+        button.Position = new(x, y);
+        button.Size = new(w, h);
+        button.ClipText = true;
+        button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         button.AddThemeFontSizeOverride("font_size", fs);
         button.AddThemeStyleboxOverride("normal", DeskButtonSurface(bg));
         button.AddThemeStyleboxOverride("hover", DeskButtonSurface(bg.Lerp(ink, 0.11f)));
@@ -78,6 +82,8 @@ public partial class GameManager
     }
 
     // Keep the hit targets above management windows, including the encyclopedia and F9 log.
+    private const float StudioClockWidth = 301f;
+    private const float StudioClockMeterWidth = StudioClockWidth - 12f;
     private CanvasLayer _studioOverlay;
     private Panel _clockBar;
     private Label _clockDate;
@@ -91,31 +97,57 @@ public partial class GameManager
         _clockBar = new Panel { Name = "Clock", MouseFilter = Control.MouseFilterEnum.Ignore };
         _studioOverlay.AddChild(_clockBar);
         _clockBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-        _clockBar.OffsetLeft = -254;
+        _clockBar.OffsetLeft = -StudioClockWidth - 8;
         _clockBar.OffsetRight = -8;
         _clockBar.OffsetTop = 3;
         _clockBar.OffsetBottom = 39;
         _clockBar.AddThemeStyleboxOverride("panel", Theme.Panel(DeskInk, null, 5));
-        _clockDate = DeskLabel(_clockBar, "", 12, DeskMint, 7, 0, 64, 30);
-        _speedOpt = new OptionButton { Position = new(75, 2), Size = new(44, 27) };
+        _clockDate = DeskLabel(_clockBar, "", 11, DeskMint, 7, 0, 91, 30);
+        _clockDate.Name = "StudioClockTime";
+        _clockDate.MouseFilter = Control.MouseFilterEnum.Pass;
+
+        _speedOpt = new OptionButton { Name = "StudioClockSpeed", AllowReselect = true, Position = new(100, 2), Size = new(62, 27),
+            TooltipText = Loc.Tr("career.speed_hint") };
         Theme.StyleOptionButton(_speedOpt);
-        for (int n = 1; n <= 8; n++) _speedOpt.AddItem($"{n}×");
-        _speedOpt.ItemSelected += n => SetGameSpeed((int)n + 1);
+        foreach (float rate in StudioClockRates) _speedOpt.AddItem($"{rate:0.##}×");
+        _speedOpt.ItemSelected += n => ChooseStudioRate((int)n);
         _clockBar.AddChild(_speedOpt);
-        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 122, 2, 120, 27, DeskSlate, DeskPaper, 12);
+        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 166, 2, 130, 27, DeskSlate, DeskPaper, 12);
         _pauseBtn.Name = "ToggleTime";
-        var track = new ColorRect { Position = new(7, 31), Size = new(234, 3), Color = DeskSlate,
+        _pauseBtn.AddThemeColorOverride("font_disabled_color", DeskPaper);
+        _pauseBtn.AddThemeStyleboxOverride("disabled", DeskButtonSurface(DeskSlate));
+        var track = new ColorRect { Position = new(7, 31), Size = new(StudioClockMeterWidth, 3), Color = DeskSlate,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _clockBar.AddChild(track);
         _monthMeter = new ColorRect { Size = new(0, 3), Color = DeskMint, MouseFilter = Control.MouseFilterEnum.Ignore };
         track.AddChild(_monthMeter);
     }
 
+    private void ChooseStudioRate(int index)
+    {
+        SetStudioRate(index);
+        _tutorialMgr?.FinishIntroStep(Chapter.Speed);
+    }
+
+    private bool TryHandleStudioRateKey(InputEvent input)
+    {
+        if (input is not InputEventKey key || key.IsCommandOrControlPressed() || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
+        int speed = key.Keycode switch {
+            >= Key.Key1 and <= Key.Key8 => (int)(key.Keycode - Key.Key1) + 1,
+            >= Key.Kp1 and <= Key.Kp8 => (int)(key.Keycode - Key.Kp1) + 1,
+            _ => 0
+        };
+        if (speed == 0) return false;
+        if (key.Pressed && !key.Echo) ChooseStudioRate(Array.IndexOf(StudioClockRates, (float)speed));
+        GetViewport().SetInputAsHandled();
+        return true;
+    }
+
     private void ToggleStudioClock() => SetStudioClockPaused(!Paused);
 
     internal void SetStudioClockPaused(bool paused)
     {
-        if (!HasStudioClock || (!paused && ImportantEventWaiting)) return;
+        if (!HasStudioClock || PauseMenuHoldsClock || ImportantEventWaiting || _tutorialOfferOpen || _tutorialOfferPending) return;
         Paused = paused;
         UpdateStudioClockBar();
     }
@@ -125,11 +157,16 @@ public partial class GameManager
         if (_clockBar == null) return;
         _clockBar.Visible = HasStudioClock;
         if (!HasStudioClock) return;
-        _clockDate.Text = BusinessText($"第 {BusinessDay} 天", $"Day {BusinessDay}");
-        _pauseBtn.Text = DeskText(Paused ? "clock_run" : "clock_stop");
-        _pauseBtn.TooltipText = DeskText(Paused ? "resume" : "pause");
-        _monthMeter.Size = new(234 * MonthProgress, 3);
-        if (_speedOpt.Selected != _gameSpeed - 1) _speedOpt.Selected = _gameSpeed - 1;
+        int minutes = StudioMinuteOfDay;
+        _clockDate.Text = StudioDate;
+        _clockDate.TooltipText = $"{minutes / 60:00}:{minutes % 60:00}\n{Loc.Tr("tut.window.clock.body")}";
+        string hold = PauseMenuHoldsClock ? "menu" : ImportantEventWaiting ? "event" :
+            _tutorialOfferOpen || _tutorialOfferPending ? "guide" : null;
+        _pauseBtn.Disabled = hold != null;
+        _pauseBtn.Text = DeskText(hold != null ? "hold_" + hold : Paused ? "clock_run" : "clock_stop");
+        _pauseBtn.TooltipText = DeskText(hold != null ? "hold_" + hold + "_hint" : Paused ? "resume" : "pause");
+        _monthMeter.Size = new(StudioClockMeterWidth * MonthProgress, 3);
+        if (_speedOpt.Selected != _studioRateIndex) _speedOpt.Selected = _studioRateIndex;
     }
 
     private void BuildHUD()
@@ -142,6 +179,7 @@ public partial class GameManager
         var viewport = GetViewport().GetVisibleRect().Size;
         BuildDeskHeader(viewport.X);
         BuildProductionBrief();
+        if (GlobalSettings.MultiplayerCareerSaves) BuildOfficeRosterButton();
         BuildLedger(viewport.X);
         BuildDeskDock(viewport);
         BuildStudioMessages();
@@ -180,7 +218,7 @@ public partial class GameManager
         float brandW = width >= 1080 ? 180 : 122;
         _studioTitle = DeskLabel(header, "", 16, DeskPaper, 61, 8, brandW - 10, 25);
         _dateLabel = DeskLabel(header, "", 12, DeskMint, 61, 33, brandW, 21);
-        float left = 61 + brandW, right = width - 258;
+        float left = 61 + brandW, right = width - StudioClockWidth - 12;
         float[] weights = { 1.45f, 1.05f, 1.12f, .82f, .82f, .8f };
         string[] keys = { "cash", "ideas", "fans", "staff", "trust", "best" };
         var values = new Label[keys.Length];
@@ -232,8 +270,8 @@ public partial class GameManager
         card.AddChild(_briefProgress);
         _briefButton = DeskButton(card, "", OpenBriefAction, 14, 178, 264, 32, DeskTeal, Colors.White);
         _briefButton.Name = "ProductionBriefAction";
-        _briefSoftware = DeskButton(card, BusinessText("规划软件", "Plan software"), () => { if (!IsUIPanelOpen) ShowSoftwarePlan(); },
-            150, 178, 128, 32, new Color("dce9df"), DeskTeal);
+        _briefSoftware = DeskButton(card, Loc.Tr("proj.develop_software"), () => { if (CanUseDeskWindows) OpenSoftwareDevelopment(); },
+            150, 178, 128, 32, DeskTeal, Colors.White);
     }
 
     private void BuildLedger(float width)
@@ -336,7 +374,7 @@ public partial class GameManager
         PinDesk(build, 0, 1, 0, 1);
         build.Name = "OpenOfficeBuilder";
         _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
-            vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12);
+            vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12, new TaskGuideButton());
         PinDesk(_deskTaskGuide, 1, 1, 1, 1);
         _deskTaskGuide.Name = "StudioTasks";
         var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
@@ -355,6 +393,7 @@ public partial class GameManager
     private void ShowMorePanel()
     {
         var panel = MakePanel(MoreLabel);
+        RegisterLesson(panel, "more", "tut.more");
         panel.Size = panel.Size.Min(new Vector2(420, 320));
         panel.Position = ((GetViewport().GetVisibleRect().Size - panel.Size) / 2).Round();
         var sc = AddScroll(panel);
@@ -363,19 +402,41 @@ public partial class GameManager
         var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
         sc.AddChild(list);
-        void Item(string text, Action open)
+        void Item(string text, Action open, bool reuseWindow = false)
         {
-            var button = Theme.CreateButton(text, () => OpenDeskChild(open, () => OnTabClick(MoreTab)));
-            BusinessButtonColors(button, new Color("dee8e0"), DeskInk);
+            var button = Theme.CreateButton(text, () =>
+            {
+                if (reuseWindow)
+                {
+                    CloseManagementPanel(panel);
+                    open();
+                }
+                else OpenDeskChild(open, () => OnTabClick(MoreTab));
+            });
             list.AddChild(button);
         }
+        if (GlobalSettings.MultiplayerCareerSaves) Item(Loc.Tr("multiplayer.office_players"), ShowOfficePlayers);
+        Item(Loc.Tr("legacy.title"), ShowTalentTree);
         Item(DeskText("nav_contracts"), ShowContractsPanel);
         Item(AiResearchLabel, ShowAiResearchDesk);
         Item(DeskText("nav_server"), ShowServerPanel);
         Item(DeskText("nav_company"), ShowCompanyPanel);
+        if (IsCorporateSession)
+            Item(BusinessText("集团管理", "Group management"), () => CallCorporateDlc("open_desk"));
+        if (FoundryAvailable || DlcManager.IsDlcEnabled(FoundrySlot))
+            Item(BusinessText("造机时代", "Console Foundry"), OpenFoundryFromMore);
+        if (FranchiseAvailable) Item(Loc.Tr("franchise.title"), () => OpenFranchiseDesk(), reuseWindow: true);
+        RenderExtensionPanels("more", list);
+        Item(Loc.Tr("social.title"), () => ShowStudioSocial());
         Item(DeskText("nav_attack"), () => ShowAttackPanel());
         Item(BusinessText("唱片店", "Record shop"), ShowRecordShop);
         Item(Loc.Tr("ending.routes"), ShowEndingAlbum);
+        foreach (var button in list.GetChildren().OfType<Button>())
+        {
+            button.AddThemeFontSizeOverride("font_size", 13);
+            button.CustomMinimumSize = new(button.CustomMinimumSize.X, 0);
+            BusinessButtonColors(button, new Color("dee8e0"), DeskInk);
+        }
     }
 
     internal void OpenDevMenuResearch()
@@ -410,7 +471,7 @@ public partial class GameManager
     {
         if (_desk == null) return;
         _studioTitle.Text = Founder.CompanyName;
-        _dateLabel.Text = Loc.TrF("date.year_month_fmt", 2024 + GameYear, MonthInYear);
+        _dateLabel.Text = StudioDate;
         _inspirationLabel.Text = $"{_res.Inspiration:F0} / {_res.MaxInspiration:F0}";
         _fanLabel.Text = $"{_fanMgr.TotalFans:N0}";
         _empLabel.Text = $"{_empMgr.Employees.Count} / {_roomMgr.TotalCapacity}";
@@ -452,19 +513,30 @@ public partial class GameManager
             _devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Released).MinBy(PhaseOrder);
         _briefBusinessAction = null;
         var p = _focusProject;
-        bool offerSoftware = p == null && _software.Current == null && !VoiceProjectOccupied && _side.Shelf.Count == 0 && _side.Jobs.Count == 0;
-        _briefSoftware.Visible = offerSoftware;
-        _briefButton.Size = new(offerSoftware ? 128 : 264, 32);
-        if (p == null && !followingGame && UpdateBusinessBrief()) return;
-        for (int i = 0; i < _stageCaptions.Length; i++) _stageCaptions[i].Text = DeskText("stage" + i);
+        bool showingBusiness = p == null && !followingGame && UpdateBusinessBrief();
+        // Keep the full row for project-specific actions, which can be long in English.
+        bool stackActions = p != null;
+        _briefSoftware.Visible = !showingBusiness;
+        _briefSoftware.Position = stackActions ? new(14, 216) : new(150, 178);
+        _briefSoftware.Size = new(stackActions ? 264 : 128, 32);
+        _briefButton.Size = new(stackActions || showingBusiness ? 264 : 128, 32);
+        var card = _briefButton.GetParent<Panel>();
+        card.Size = new(292, stackActions ? 262 : 224);
         var last = _devMgr.CompletedProjects.LastOrDefault();
+        string releaseNote = !showingBusiness && p == null && last != null
+            ? Loc.TrF("desk.last_release", GameTitles.DisplayName(last), last.FinalScore, last.Sales) : null;
+        _briefNote.TooltipText = releaseNote ?? "";
+        _briefNote.MouseFilter = releaseNote == null ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Pass;
+        if (showingBusiness) return;
+        for (int i = 0; i < _stageCaptions.Length; i++) _stageCaptions[i].Text = DeskText("stage" + i);
         int stage = p == null ? 0 : p.Phase switch { DevPhase.Planning => 1, DevPhase.Developing => 2, _ => 3 };
-        _briefTitle.Text = p?.Name ?? DeskText(last == null ? "first_title" : "next_title");
+        _briefTitle.Text = p == null ? DeskText(last == null ? "first_title" : "next_title") : GameTitles.DisplayName(p);
         _briefStatus.Text = p?.Phase.Name() ?? DeskText("available");
         _briefTitle.TooltipText = _briefTitle.Text;
         _briefTitle.MouseFilter = Control.MouseFilterEnum.Pass;
         for (int i = 0; i < _stageMarkers.Length; i++) _stageMarkers[i].Color = i == stage ? DeskTeal : i < stage ? new Color("9dc8ab") : new Color("dedfd3");
-        _briefNote.Text = p == null ? (last == null ? DeskText("first_note") : Loc.TrF("desk.last_release", last.Name, last.FinalScore, last.Sales)) : p.Phase switch {
+        _briefNote.Text = p?.Phase switch {
+            null => releaseNote ?? DeskText("first_note"),
             DevPhase.Planning => DeskText("assign_note"),
             DevPhase.Developing => Loc.TrF("desk.progress", p.DevProgress * 100, p.BugCount, p.BaseQualityScore),
             DevPhase.Marketing => Loc.TrF("desk.marketing", p.MarketingSprintSpent, p.MarketingSprintMonths, p.MarketingHype),

@@ -151,7 +151,7 @@ public partial class LiveOpsSystem : Node
             // 收入
             float revenue = m.DAU * m.ARPU;
             float profit = revenue - m.OpCost;
-            if (profit > 0) _res?.EarnMoney((long)profit, "liveops");
+            if (profit > 0) _res?.EarnMoney((long)profit, "liveops", kv.Key);
 
             // 检查运营事件
             CheckCrises(kv.Key);
@@ -229,7 +229,7 @@ public partial class LiveOpsSystem : Node
             (isDdos ? _pendingDdosGame == gameName && IsHosted(gameName) : _pendingCrises.GetValueOrDefault(gameName) == evt.TitleKey);
         var choices = evt.Options.Select(option => new GameManager.StudioEventOption(Loc.Tr(option.LabelKey), () => {
             if (!Valid()) return false;
-            if (option.MoneyCost > 0 && !_res.SpendMoney(option.MoneyCost, "liveops"))
+            if (option.MoneyCost > 0 && !_res.SpendMoney(option.MoneyCost, "liveops", gameName))
             {
                 _gm.ShowToast("📊", Loc.Tr("ui.insufficient_funds"), Colors.OrangeRed);
                 return false;

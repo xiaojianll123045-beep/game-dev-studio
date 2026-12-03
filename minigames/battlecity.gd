@@ -255,6 +255,7 @@ func _player_position() -> Vector2:
 
 func next_wave():
 	wave += 1
+	if wave > 1: _sfx("clear")
 	enemies_per_wave = 2 + wave * 2
 	enemies_spawned = 0; enemies_killed = 0
 	spawn_interval = max(0.8, 2.0 - wave * 0.08)
@@ -383,6 +384,7 @@ func _spawn_enemy():
 
 func _player_shoot():
 	if player == null or shoot_timer > 0: return
+	_sfx("shot")
 	shoot_timer = shoot_cooldown; _fire_bullet(player, true)
 
 func _fire_bullet(src, is_player):
@@ -397,6 +399,7 @@ func _fire_bullet(src, is_player):
 		panel.add_child(lbl); bullet_labels[b.id] = lbl
 
 func _add_explosion(x, y):
+	_sfx("impact")
 	var lbl = Label.new()
 	lbl.text = "💥"; lbl.position = Vector2(20 + x * CELL, 10 + y * CELL)
 	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 18)
@@ -423,6 +426,7 @@ func _draw_enemy(e):
 		lbl.text = dir_chars[e.dir]
 
 func _game_over_msg(msg):
+	_sfx("lose")
 	_info_msg(msg)
 	if score > high_score: high_score = score
 	var go = Label.new()
