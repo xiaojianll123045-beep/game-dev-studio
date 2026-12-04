@@ -107,7 +107,7 @@ public partial class EmployeeSystemEx : Node
             {
                 ProposerId = emp.Id,
                 Title = $"{GetRandomProposalName()}",
-                Description = Loc.TrF("sim.proposal.by", emp.Name),
+                Description = Loc.TrF("sim.proposal.by", emp.DisplayName),
                 EstimatedMonths = 1 + new Random().Next(3),
                 ScoreImpact = 5 + new Random().Next(20),
                 RiskLevel = (float)new Random().NextDouble() * 0.5f,

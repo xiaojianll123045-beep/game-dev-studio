@@ -61,7 +61,8 @@ public partial class TalentSmoke : Node
             Check(decline.IsVisibleInTree(), "new studio tutorial invitation");
             Press(decline);
             await Frames();
-            if (scenario == "core") await Core(); else if (scenario == "training") await Training(); else await Ui();
+            if (scenario == "core") await Core(); else if (scenario == "training") await Training();
+            else if (scenario == "nameplates") await Nameplates(); else await Ui();
             foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) {
                 player.Stop(); player.Stream = null;
             }
@@ -69,6 +70,82 @@ public partial class TalentSmoke : Node
             game.QueueFree(); await Frames(20);
             GD.Print($"TALENT PASS {scenario}"); GetTree().Quit();
         } catch (Exception e) { GD.Print($"TALENT FAIL {scenario} {e.GetBaseException().Message}"); GD.PushError(e.ToString()); GetTree().Quit(1); }
+    }
+
+    async Task Nameplates()
+    {
+        game.Call("OpenFile", "app:office");
+        game.Founder.Name = "创始人";
+        cash.Money = 1_000_000;
+        var recruit = staff.GenerateRecruit(); recruit.Name = "杨涛";
+        Check(staff.HireEmployee(recruit) && rooms.PlaceFurniture(OfficeFurniture.WorkstationId, Vector2I.Zero, 0), "prepare adjacent workstations");
+        var third = staff.GenerateRecruit(); third.Name = "Alexandra Montgomery-Wellington";
+        Check(staff.HireEmployee(third), "hire long-name employee");
+        await Frames(5);
+        var characters = game.BuildingNode.GetChildren().OfType<EmployeeCharacter>().Where(c => !c.IsQueuedForDeletion()).ToArray();
+        Check(characters.Length == 3, "three occupied desks");
+        var plates = characters.Select(c => c.Nameplate).ToArray();
+        var camera = game.GetViewport().GetCamera3D();
+
+        // Reconstruct screen bounds from the actual shaped mesh and final world transform, independently of the solver.
+        Rect2[] CheckRects(Camera3D cam)
+        {
+            var bounds = new List<Rect2>();
+            foreach (var plate in plates)
+            {
+                Check(plate.IsVisibleInTree() && !plate.FixedSize, "name remains visible and can scale with the camera");
+                var faces = plate.GenerateTriangleMesh()?.GetFaces();
+                Check(faces?.Length > 0, "name has a shaped text mesh");
+                float scale = plate.GlobalBasis.X.Length();
+                float pad = plate.OutlineSize * plate.PixelSize;
+                Vector2 Project(float x, float y) => cam.UnprojectPosition(plate.GlobalPosition +
+                    scale * (cam.GlobalBasis.X * x + cam.GlobalBasis.Y * y));
+                var first = Project(faces.Min(v => v.X) - pad, faces.Max(v => v.Y) + pad);
+                var last = Project(faces.Max(v => v.X) + pad, faces.Min(v => v.Y) - pad);
+                var rect = new Rect2(first, last - first);
+                Check(!bounds.Any(other => other.Intersects(rect)), "projected outlined names overlap: " + plate.Text);
+                bounds.Add(rect);
+            }
+            return bounds.ToArray();
+        }
+        for (int i = 0; i < 20; i++) game.ZoomOfficeCamera(1);
+        await Frames(3); CheckRects(camera);
+        for (int i = 0; i < 10; i++) { game.OrbitOfficeCamera(new Vector2(162, 0)); await Frames(2); CheckRects(camera); }
+
+        var window = game.FindChild("OfficeCaption", true, false);
+        Press(window.GetChildren().OfType<Button>().Single(b => b.Text == "❐")); await Frames(4);
+        var compact = game.FindChild("OfficeWindow", true, false);
+        var view = compact.FindChildren("*", "SubViewport", true, false).OfType<SubViewport>().Single();
+        Check(compact is Control frame && frame.IsVisibleInTree(), "compact office is active");
+        CheckRects(view.GetCamera3D());
+        // Controlled alignment through three seats: no positive font size can separate coincident anchors by itself.
+        var cam = view.GetCamera3D();
+        var target = characters[0].ToGlobal(EmployeeCharacter.NameplateAnchor);
+        void SeatAt(int i, Vector3 anchor) => characters[i].GlobalPosition += anchor - characters[i].ToGlobal(EmployeeCharacter.NameplateAnchor);
+        SeatAt(1, target + Vector3.Right * 1.3f);
+        SeatAt(2, target + Vector3.Up * 2);
+        cam.LookAtFromPosition(target + Vector3.Back * 10, target);
+        rooms.LayoutNameplates(cam);
+        CheckRects(cam);
+        float shortScale = plates[1].Scale.X;
+        recruit.Name = "杨涛·Alexander Montgomery-Wellington";
+        rooms.RefreshNameplates(); await Frames(3);
+        cam.LookAtFromPosition(target + Vector3.Back * 10, target);
+        rooms.LayoutNameplates(cam);
+        CheckRects(cam);
+        Check(plates[1].Scale.X < shortScale, "at the same close zoom a longer name gets a smaller fit");
+        for (int i = 1; i < characters.Length; i++) SeatAt(i, target + Vector3.Back * i);
+
+        cam.LookAtFromPosition(target + Vector3.Back * 25, target);
+        rooms.LayoutNameplates(cam); var stacked = CheckRects(cam);
+        Check(stacked.Select(r => Mathf.RoundToInt(r.GetCenter().Y)).Distinct().Count() == plates.Length, "coincident anchors use distinct rows");
+        foreach (var person in characters.Skip(1)) person.GlobalPosition += Vector3.Right * 5 * Array.IndexOf(characters, person);
+        var focus = target + Vector3.Right * 5;
+        cam.LookAtFromPosition(focus + Vector3.Back * 9 + Vector3.Up * 5, focus);
+        rooms.LayoutNameplates(cam); var near = CheckRects(cam);
+        cam.LookAtFromPosition(focus + Vector3.Back * 36 + Vector3.Up * 20, focus);
+        rooms.LayoutNameplates(cam); var far = CheckRects(cam);
+        Check(near[0].Size.Y > far[0].Size.Y, "zooming out reduces the unblocked name size");
     }
 
     async Task Training()
@@ -154,13 +231,20 @@ public partial class TalentSmoke : Node
         float expense = cash.MonthlyExpense, salaryExpense = cash.SalaryExpense;
         Check(rooms.TotalCapacity - start == 1 && staff.TalentAvailability(10) == Status.Ready, "one free seat allows ten draws");
         int[] rankRolls = { 1_540_000, 1_540_001, 1_840_000, 1_840_001, 1_999_600, 1_999_601, 0, 1_999_999, 1_999_601, 1_540_001 };
-        int ranks = 0, zeros = 0;
+        int ranks = 0, zeros = 0, payRolls = 0;
+        for (int rank = 1; rank <= 4; rank++) {
+            var bands = Enumerable.Range(0, 24).Select(roll => EmployeeManager.RollMatchedPay(rank, roll)).ToArray();
+            if (rank == 1) { Check(bands.All(b => b == 0), "R is excluded on every roll"); continue; }
+            int choices = rank - 1;
+            Check(bands.Count(b => b == 0) == 18 && Enumerable.Range(1, choices).All(b => bands.Count(n => n == b) == 6 / choices), "independent 25% rate and uniform legal pay bands");
+        }
         int Next(int bound) {
             if (bound == EmployeeManager.TalentRankDenominator) return rankRolls[ranks++];
+            if (bound == 24) return payRolls++;
             Check(bound == 50000, "exclusive bound");
             return zeros++ is 0 or 5 ? 0 : 49999;
         }
-        Check(staff.DrawCandidatesWithRandom(10, Next, out var batch) == Status.Ready && ranks == 10 && zeros == 10
+        Check(staff.DrawCandidatesWithRandom(10, Next, out var batch) == Status.Ready && ranks == 10 && zeros == 10 && payRolls == 10
             && batch.Select(e => e.TalentRank).SequenceEqual(new[]{1,2,2,3,3,4,1,4,4,2}) && batch.Where(e => e.IsZeroTalent).SequenceEqual(new[]{batch[0],batch[5]}), "independent batch outcomes from the original luck");
         Check(cash.Money == 0 && cash.MonthlyExpense == expense + 10 * price && cash.SalaryExpense == salaryExpense && staff.TalentLuck == 199
             && staff.PendingTalent.SequenceEqual(batch) && batch.Select(e => e.Id).Distinct().Count() == 10, "one charge and ten pending");
@@ -171,6 +255,16 @@ public partial class TalentSmoke : Node
             Check(candidate.Skills.Count == 6 && candidate.GetSkillLevel(candidate.Profession) == top && top >= min && top <= max &&
                 Employee.CareerSkills.Where(s => s != candidate.Profession).All(s => candidate.GetSkillLevel(s) <= Math.Max(0, top - 2)), "initial skill spread");
         }
+        Check(batch[0].MatchedPayRank == 0 && batch[6].MatchedPayRank == 0 && batch[5].IsZeroTalent && batch[5].MatchedPayRank == 3, "R, Zero and unmarked draws");
+        Check(batch.All(e => e.Salary == Employee.StartingPay(e.MatchedPayRank == 0 ? e.TalentRank : e.MatchedPayRank)), "salary offered uses rolled band");
+        var promoted = batch[4]; // SSR, pay roll 4 selects R.
+        promoted.SetSkill(promoted.Profession, 6);
+        promoted.Salary += 800;
+        promoted.GainCareerLevel(promoted.Profession);
+        Check(promoted.CurrentTalentRank == 4 && promoted.MatchedPayRank == 2 && promoted.Salary == 15800 &&
+            !SalaryRequest.MonthlyReasons(promoted).HasFlag(PayReason.Skill), "SSR to UR advances R pay to SR, preserving a prior raise");
+        promoted.GainCareerLevel(promoted.Profession);
+        Check(promoted.MatchedPayRank == 2 && promoted.Salary == 15800, "skill growth within the same grade cannot raise the band again");
         using var seeded = new RandomNumberGenerator { Seed = 3913 };
         for (int rank = 1; rank <= 4; rank++)
         {
@@ -227,7 +321,7 @@ public partial class TalentSmoke : Node
         Check(rooms.TotalCapacity == staff.Employees.Count && staff.SignCandidate(single[0]) == Status.Full && staff.PendingTalent.Contains(single[0]), "expansion adds floor only; full office keeps drawn candidate");
         Check(rooms.PlaceFurniture(OfficeFurniture.WorkstationId, Vector2I.Zero, 1), "placing a workstation makes room for the pending hire");
         float funds = cash.Money;
-        var restored = new Employee { Id = single[0].Id, Name = single[0].Name, TalentRank = 2 };
+        var restored = new Employee { Id = single[0].Id, Name = single[0].Name, TalentRank = 2, MatchedPayRank = 1, Salary = Employee.StartingPay(1) };
         staff.RestoreTalentDraft(201, new[]{restored});
         Check(staff.TalentLuck == 200 && staff.PendingTalent.Single() == restored && !staff.PassCandidate(single[0]) && staff.SignCandidate(single[0]) == Status.Cancelled, "restore replaces previous references");
         staff.RestoreTalentDraft(-2, staff.PendingTalent);
@@ -239,12 +333,25 @@ public partial class TalentSmoke : Node
         float payroll = staff.Employees.Sum(e => e.Salary); funds = cash.Money;
         staff.PaySalaries(); Check(funds - cash.Money == payroll, "actual signed employees enter payroll");
         staff.RestoreTalentDraft(199, Array.Empty<Employee>());
-        Check(staff.DrawCandidates(10, out var lastBatch) == Status.Ready && staff.PassCandidate(lastBatch[0]) && staff.TalentLuck == 200, "cap reached before save");
+        int pendingRoll = 0;
+        int PendingRandom(int bound) => bound == EmployeeManager.TalentRankDenominator
+            ? (pendingRoll++ % 2 == 0 ? 0 : bound - 1) : 0;
+        Check(staff.DrawCandidatesWithRandom(10, PendingRandom, out var lastBatch) == Status.Ready && staff.PassCandidate(lastBatch[0]) && staff.TalentLuck == 200, "cap reached before save");
         var pendingIds = staff.PendingTalent.Select(e => e.Id).ToArray();
+        var pendingPay = staff.PendingTalent.Select(e => (e.MatchedPayRank, e.Salary)).ToArray();
+        var signed = staff.Employees.Single(e => e.Id == agreedId);
+        Check(signed.MatchedPayRank == 0 && restored.MatchedPayRank == 1, "R has no pay trait and the SR contract survived signing");
+        // Recreate legacy contracts for a promoted R hire and an R still on the recruitment screen.
+        signed.PromotedTalentRank = signed.MatchedPayRank = 2;
+        signed.Salary = 15800;
+        staff.PendingTalent.First(e => e.TalentRank == 1).MatchedPayRank = 1;
         string slot = GlobalSettings.GetSlotPath(1);
         Check((bool)Invoke(game, "SaveGame", slot), "save capped luck and pending draft");
         staff.RestoreTalentDraft(0, Array.Empty<Employee>());
         Check((bool)Invoke(game, "LoadGame", slot) && staff.TalentLuck == 200 && staff.PendingTalent.Select(e => e.Id).SequenceEqual(pendingIds), "restore luck 200 and nine pending candidates");
+        var migrated = staff.Employees.Single(e => e.Id == agreedId);
+        Check(migrated.MatchedPayRank == 0 && migrated.CurrentTalentRank == 2 && migrated.Salary == 15800, "legacy R hire keeps promotion and negotiated salary");
+        Check(staff.Employees.Single(e => e.Id == restored.Id).MatchedPayRank == 1 && staff.PendingTalent.Select(e => (e.MatchedPayRank, e.Salary)).SequenceEqual(pendingPay), "reload clears only ineligible pending bands and preserves valid contracts");
         Check(staff.PassCandidate(staff.PendingTalent[0]) && staff.TalentLuck == 200, "post-load pass stays capped");
         staff.RestoreTalentDraft(15, Array.Empty<Employee>());
         int bulk = EmployeeManager.BulkTalentDrawCount;
@@ -300,6 +407,7 @@ public partial class TalentSmoke : Node
         }
         int start = staff.Employees.Count;
         float money = cash.Money;
+        game.Call("OpenFile", "app:office"); await Frames();
         Press(Navigation("teams")); await Frames();
         await ReadGuide("teams");
         var teamActions = Find<HFlowContainer>("TeamActions");
@@ -333,6 +441,11 @@ public partial class TalentSmoke : Node
             var pageRows = Find<VBoxContainer>("TalentReveal").GetChildren().OfType<PanelContainer>().ToArray();
             var byId = staff.PendingTalent.ToDictionary(e => e.Id);
             var scores = pageRows.Select(row => GameManager.CandidateScore(byId[int.Parse(row.Name.ToString()[10..])])).ToArray();
+            foreach (var row in pageRows) {
+                int band = byId[int.Parse(row.Name.ToString()[10..])].MatchedPayRank;
+                var badge = row.FindChild("MatchedPayBadge", true, false);
+                Check((badge != null) == (band > 0) && (badge == null || (badge.GetChild<TextureRect>(0).Texture != null && badge.GetChild<Label>(1).Text == Employee.MatchedPayLabel(band))), "localized pay badge and artwork follow the actual draw");
+            }
             Check(scores.Length == 20 && scores.SequenceEqual(ranking.Skip(offset).Take(20)) &&
                 pageRows.All(row => row.FindChild("CandidateScore", true, false) is Label), "sorted results show 20 rated candidates per page");
         }
@@ -352,10 +465,16 @@ public partial class TalentSmoke : Node
         var draft = staff.PendingTalent.ToArray();
         await Escape();
         Check(!GodotObject.IsInstanceValid(ten) && staff.PendingTalent.SequenceEqual(draft) && staff.Employees.Count == start, "Esc keeps entire pending draft");
+        var candidate = new Employee { Id = draft[0].Id, Name = draft[0].Name, TalentRank = 3, MatchedPayRank = 1,
+            Salary = Employee.StartingPay(1), Trait = EmployeeTrait.Workaholic };
+        using var uiRng = new RandomNumberGenerator { Seed = 279 };
+        candidate.RollSpecialty(3, false, uiRng);
+        draft[0] = candidate;
+        staff.RestoreTalentDraft(staff.TalentLuck, draft);
         await Open();
         var passes = Buttons("PassCandidate");
         Check(passes.Length == 10 && Buttons("SignCandidate").Length == 10, "restored candidate rows");
-        Press(passes[0]); await Frames();
+        Press(Find<PanelContainer>("Candidate_" + draft[1].Id).FindChild("PassCandidate", true, false) as Button); await Frames();
         Check(staff.PendingTalent.Count == 9 && staff.TalentLuck == 1 && cash.Money == money-50000 && staff.Employees.Count == start, "row pass without refund");
         Check(game.UiLayer.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains("UR  0.01005%")), "display first pass at full precision");
         var roster = Find<DragPanel>("AllEmployees");
@@ -364,11 +483,7 @@ public partial class TalentSmoke : Node
         var teamRows = Find<VBoxContainer>("TeamRows");
         var teams = game.GetNode<TeamManager>("TeamManager");
         var team = teams.Teams.First();
-        var firstCard = Find<VBoxContainer>("TalentReveal").GetChild<PanelContainer>(0);
-        int candidateId = int.Parse(firstCard.Name.ToString()[10..]);
-        var candidate = staff.PendingTalent.Single(e => e.Id == candidateId);
-        candidate.Trait = EmployeeTrait.Workaholic;
-        Press(Buttons("SignCandidate").First()); await Frames();
+        Press(Find<PanelContainer>("Candidate_" + candidate.Id).FindChild("SignCandidate", true, false) as Button); await Frames();
         Check(staff.PendingTalent.Count == 8 && staff.Employees.Count == start+1 && staff.TalentLuck == 0 && cash.Money == money-50000, "row signing joins without charge");
         Check(Find<DragPanel>("AllEmployees") == roster && EmployeeRow(rosterRows, candidate.Id) != null,
             "signing updates the live roster without replacing its window");
@@ -413,6 +528,25 @@ public partial class TalentSmoke : Node
         game.CloseAll(); await Frames();
         Check((bool)Invoke(game, "LoadGame", slot), "reload hired talent");
         await CheckHiredTalent(candidate.Id, candidate.TalentRank);
+        game.CloseAll(); await Frames();
+        var hired = staff.Employees.Single(e => e.Id == candidate.Id);
+        var assigned = teams.Teams.First();
+        Check(teams.AddToTeam(assigned, hired), "set up an active project lead");
+        var project = new GameProject { Name = "Band test" };
+        game.GetNode<GameDevManager>("GameDevManager").Projects.Add(project);
+        assigned.CurrentProject = project;
+        game.OpenGameLeads(project); await Frames(4);
+        var picker = Find<OptionButton>("LeadAxis0");
+        Check(picker.GetItemText(picker.GetItemIndex(hired.Id)).Contains(hired.DisplayName), "project lead picker includes the pay band");
+        game.CloseAll(); await Frames();
+        var profile = game.CorporateEmployeeProfile(hired.Id);
+        Check(profile["name"].AsString() == hired.Name && profile["display_name"].AsString() == hired.DisplayName, "DLC receives separate raw and display names");
+        staff.RemoveEmployee(hired);
+        Check((bool)Invoke(game, "SaveGame", slot) && (bool)Invoke(game, "LoadGame", slot), "save and reload departure snapshot");
+        var left = staff.Departures.Single(e => e.Id == hired.Id);
+        Check(left.MatchedPayRank == 1 && left.Name == hired.Name && left.DisplayName == hired.DisplayName, "departure retains the employee's pay band");
+        game.ShowDepartureHistory(); await Frames(4);
+        Check(Find<VBoxContainer>("DepartureRows").FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains(left.DisplayName)), "departure history shows localized pay band");
     }
 
     static PanelContainer EmployeeRow(Node rows, int id) => rows.GetChildren().OfType<PanelContainer>()
@@ -429,6 +563,12 @@ public partial class TalentSmoke : Node
         var name = (Label)row.FindChild("EmployeeName", true, false);
         var talent = (Label)row.FindChild("EmployeeTalent", true, false);
         string expected = Loc.Tr("trait.workaholic");
+        var band = Employee.MatchedPayLabel(employee.MatchedPayRank);
+        var bandRow = row.FindChild("EmployeePayBand", true, false) as Label;
+        Check(bandRow?.Text == band && bandRow.IsVisibleInTree() && !name.Text.Contains(band), "roster presents the band exactly once");
+        var character = game.BuildingNode.GetChildren().OfType<EmployeeCharacter>().Single(c => !c.IsQueuedForDeletion() && c.Employee == employee);
+        Check(character.GetNode<Label3D>("EmployeeNameplate").Text == Loc.DisplayName(employee.Name), "office nameplate shows only the employee name, including for tagged hires");
+        Check(new Employee { Name = employee.Name }.DisplayName == Loc.DisplayName(employee.Name), "a matching name alone never grants the badge");
         Check(name.Text.Contains($"[{Employee.TalentRankCode(rank)}]") && talent.Text == expected, "roster shows rarity and localized talent on separate lines");
         Check(talent.Position.Y >= name.Position.Y + name.Size.Y && talent.Size.X > 0, "talent is laid out below the name");
         var pressPosition = row.GetGlobalRect().GetCenter();
@@ -442,6 +582,7 @@ public partial class TalentSmoke : Node
         await Frames(4);
         var window = Find<DragPanel>("EmployeeTalentWindow");
         var texts = window.FindChildren("*", "Label", true, false).OfType<Label>().Select(label => label.Text).ToArray();
+        Check(texts.Count(text => text.Contains(band)) == 1, "detail presents one pay badge");
         Check(texts.Contains(Loc.TrF("emp.talent_fmt", expected)) && texts.Contains(Loc.TrF("emp.talent_efficiency", 1.1f))
             && texts.Contains(Loc.TrF("emp.talent_fatigue", 0.5f)) && texts.Contains(Loc.Tr("trait.workaholic.event")), "talent window lists the actual effects");
         var help = (Button)window.FindChild("PageTutorialHelp", true, false);

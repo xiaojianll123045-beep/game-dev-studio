@@ -126,8 +126,8 @@ public partial class GameManager
         var leadIds = workers.Select(e => e.Id).Prepend(1).Concat(p.Leads).Distinct().ToArray();
         var leads = leadIds.Select((id, index) => {
             if (id == 1) return ("创始人", "Founder");
-            if (index <= workers.Count) return (workers[index-1].Name, workers[index-1].Name);
-            string name = _empMgr.Employees.FirstOrDefault(e => e.Id == id)?.Name ?? $"#{id}";
+            if (index <= workers.Count) return (workers[index-1].DisplayName, workers[index-1].DisplayName);
+            string name = _empMgr.Employees.FirstOrDefault(e => e.Id == id)?.DisplayName ?? $"#{id}";
             return ($"{name}（不可用）", $"{name} (unavailable)");
         }).ToArray();
         for (int i=0;i<3;i++)

@@ -11,6 +11,7 @@ public partial class GameManager
         var custom = employee.CustomTrait;
         return new()
         {
+            ["display_name"] = employee.DisplayName, ["matched_pay_rank"] = employee.MatchedPayRank,
             ["id"] = employee.Id, ["name"] = employee.Name ?? "",
             ["program"] = (employee.GetSkillLevel(SkillType.Program) + 1) / 2, ["art"] = (employee.GetSkillLevel(SkillType.Art) + 1) / 2,
             ["audio"] = (employee.GetSkillLevel(SkillType.Audio) + 1) / 2, ["network"] = (employee.GetSkillLevel(SkillType.Network) + 1) / 2,

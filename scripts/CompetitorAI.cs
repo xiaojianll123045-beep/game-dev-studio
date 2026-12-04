@@ -734,7 +734,7 @@ public partial class CompetitorAI : Node
                             target.OfferCountdown = rng.RandiRange(1, 4);
                             target.TargetCompanyName = raider.Name;
                             raider.Money -= offer * 0.1f; // 挖角定金
-                            _gm.ShowToast("🔍", Loc.TrF("interface.employee.poach", Loc.DisplayName(target.Name), raider.Name), new Color(0.9f, 0.5f, 0.1f));
+                            _gm.ShowToast("🔍", Loc.TrF("interface.employee.poach", target.DisplayName, raider.Name), new Color(0.9f, 0.5f, 0.1f));
                         }
                     }
                 }
@@ -1014,8 +1014,8 @@ public partial class CompetitorAI : Node
         // 王牌带来的技术增益：该工作室后续游戏获得风格加成
         _defectedLegends[companyName] = _defectedLegends.GetValueOrDefault(companyName, 0) + 1;
 
-        PushNews("💀", Loc.TrF("news.defection_title", emp.Name, companyName),
-            Loc.TrF("news.defection_detail", emp.Name, companyName, emp.GetHighestLevel()),
+        PushNews("💀", Loc.TrF("news.defection_title", emp.DisplayName, companyName),
+            Loc.TrF("news.defection_detail", emp.DisplayName, companyName, emp.GetHighestLevel()),
             new Color(0.8f, 0.2f, 0.2f));
     }
 

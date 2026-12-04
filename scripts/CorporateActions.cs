@@ -103,7 +103,7 @@ public class CorporateActions
     }
 
     internal string LeadName(Employee lead) => lead.IsFounder && !string.IsNullOrWhiteSpace(_gm.Founder?.Name)
-        ? _gm.Founder.Name : Loc.DisplayName(lead.Name);
+        ? _gm.Founder.Name : lead.DisplayName;
 
     internal string BlockReason(ActionType type, AIStudio target) => BlockReason(type, target, AvailableLeads().FirstOrDefault());
 

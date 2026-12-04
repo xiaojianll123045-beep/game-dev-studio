@@ -26,6 +26,13 @@ public partial class ModBridge
         (Engine.GetMainLoop() as SceneTree)?.CurrentScene is MenuManager menu && menu.SetExtensionMenuMusic(track);
     public double studio_last_operating_cost() => studio_session_ready() ? _gm.ExtensionOperatingCost() : 0;
     public bool studio_session_ready() => _gm != null && GodotObject.IsInstanceValid(_gm) && !_gm.IsQueuedForDeletion();
+    public bool studio_register_desktop_app(string id, string name_zh, string name_en, Callable open)
+    {
+        if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || id.Length > 96 ||
+            !StudioFiles.ValidName(name_zh) || !StudioFiles.ValidName(name_en) || !ExtensionCallbackAlive(open)) return false;
+        _gm.RegisterExtensionApp(id, name_zh, name_en, open);
+        return true;
+    }
     public bool studio_register_panel(string id, string surface, Callable render)
     {
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || !ExtensionCallbackAlive(render) ||

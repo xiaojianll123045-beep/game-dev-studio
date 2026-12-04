@@ -14,12 +14,14 @@ internal sealed record SalaryRequest(float Current, float Target, float Minimum,
 
     private static float SkillSalary(int level) => 5000 + level * 5000 + Math.Max(0, level - 3) * 5000;
 
+    private static int PayLevel(Employee staff) => staff.MatchedPayRank > 0 ? staff.MatchedPayRank : (staff.GetHighestLevel() + 1) / 2;
+
     internal static PayReason MonthlyReasons(Employee staff)
     {
         var reasons = PayReason.None;
         if (staff.Fatigue >= 80) reasons |= PayReason.Fatigue;
         if (staff.Satisfaction < 30) reasons |= PayReason.Morale;
-        int skill = (staff.GetHighestLevel() + 1) / 2;
+        int skill = PayLevel(staff);
         if (skill >= 4 && staff.Salary < SkillSalary(skill)) reasons |= PayReason.Skill;
         return reasons;
     }
@@ -27,7 +29,7 @@ internal sealed record SalaryRequest(float Current, float Target, float Minimum,
     internal static SalaryRequest Quote(Employee staff, PayReason reasons, string rival, float outsidePay)
     {
         reasons |= MonthlyReasons(staff);
-        int level = (staff.GetHighestLevel() + 1) / 2;
+        int level = PayLevel(staff);
         float fatigue = Math.Clamp((staff.Fatigue - 70) / 30, 0, 1);
         float morale = Math.Clamp((40 - staff.Satisfaction) / 40, 0, 1);
         float premium = .08f + .12f * fatigue + .15f * morale + .035f * Math.Max(0, level - 3);
@@ -86,7 +88,7 @@ public partial class GameManager
             if (quote.Reasons.HasFlag(flag)) reasons.Add(Loc.Tr("pay_request." + key));
         if (quote.Reasons.HasFlag(PayReason.Rival)) reasons.Add(Loc.TrF("pay_request.rival", quote.Rival));
         bool training = quote.Reasons.HasFlag(PayReason.Training);
-        string name = Loc.DisplayName(staff.Name);
+        string name = staff.DisplayName;
         if (training && staff.TrainingPaySkill is {} skill) reasons.Insert(0, Loc.TrF("training.gained", name, skill.Name(), staff.GetSkillLevel(skill)));
         string message = string.Join("\n", reasons);
         int? custom = null;

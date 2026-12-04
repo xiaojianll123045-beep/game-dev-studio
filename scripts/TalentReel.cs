@@ -18,7 +18,7 @@ public partial class TalentReel : Control
     private static readonly string[] ZhNames = { "白榆", "陈青野", "林照", "贺云帆", "许闻溪", "江晚", "叶舒", "顾星遥", "何墨", "周柏川", "沈鹿", "苏弦", "陆桥", "乔深", "夏岚", "唐雨禾", "冯微", "彭一宁", "方越", "姚未央", "罗米", "钟默", "简澄" };
     private static readonly string[] EnNames = { "Kit Mercer", "Ada Bell", "Iris Lin", "Jules Lane", "Nora Kwan", "Ren Alder", "Owen Park", "Mika Sol", "Ray Chen", "Noa Hale", "Alex Wu", "Emi Moss", "Robin Lee", "Ari Vale", "Pia Cruz", "Bea Lake", "Sam Reed", "Eva Cho", "Lou Ash", "Theo Hart", "Remy Cole", "Max Yun", "Cleo Fox" };
 
-    internal readonly record struct Profile(string Name, int Role, int Rank, uint Portrait, bool IsZero = false);
+    internal readonly record struct Profile(string Name, int Role, int Rank, uint Portrait, bool IsZero = false, int PayBand = 0);
     private Profile _hire;
     private Action _onRevealed;
     private float _elapsed, _position = FirstSlot, _tickCooldown, _pitch;
@@ -50,7 +50,7 @@ public partial class TalentReel : Control
         string name = string.IsNullOrWhiteSpace(winner.Name) ? Text("候选人", "Candidate") : winner.Name;
         uint seed = (uint)winner.Id;
         foreach (char c in name) seed = unchecked(seed * 16777619u ^ c);
-        return new(name, role, Math.Clamp(winner.TalentRank, 0, 4), Mix(seed), winner.IsZeroTalent);
+        return new(name, role, Math.Clamp(winner.TalentRank, 0, 4), Mix(seed), winner.IsZeroTalent, winner.MatchedPayRank);
     }
 
     private static uint Mix(uint n)
@@ -314,6 +314,8 @@ public partial class TalentReel : Control
         private Profile _data;
         internal bool Compact { get; init; }
         private Label _name, _role, _seal, _rank;
+        private Texture2D _paySeal;
+        private Label _payLabel;
         private const int ArtHeight = 95;
         private static readonly Color[] Skin = { new("efbd95"), new("d79970"), new("b87857"), new("f2c6ab"), new("a6664d") };
         private static readonly Color[] Hair = { new("493735"), new("303940"), new("9c5436"), new("73665b"), new("4f3846"), new("be9057") };
@@ -332,6 +334,10 @@ public partial class TalentReel : Control
                 Place(_seal, 1, 0, 35, 16);
                 _seal.HorizontalAlignment = HorizontalAlignment.Center;
             }
+            if (!Compact) {
+                _payLabel = Caption(this, "PayBand", 12, Paper);
+                _payLabel.Hide();
+            }
             _seal.Hide();
         }
 
@@ -341,7 +347,15 @@ public partial class TalentReel : Control
             _data = data;
             _name.Text = data.Name;
             if (Compact) _rank.Text = Employee.TalentRankCode(data.Rank);
+            if (!Compact && data.PayBand > 0) _paySeal ??= GD.Load<Texture2D>(GameManager.PayBadgeArt);
             _role.Text = (Loc.CurrentLang == 0 ? ZhRoles : EnRoles)[data.Role];
+            if (Compact) {
+                if (data.PayBand > 0) _role.Text = Employee.MatchedPayLabel(data.PayBand);
+                LayoutCompactLabels(Size.X);
+            } else {
+                _payLabel.Visible = data.PayBand > 0;
+                if (_payLabel.Visible) _payLabel.Text = Employee.MatchedPayLabel(data.PayBand);
+            }
             QueueRedraw();
         }
 
@@ -352,18 +366,26 @@ public partial class TalentReel : Control
             QueueRedraw();
         }
 
+        private void LayoutCompactLabels(float w)
+        {
+            bool tagged = _data.PayBand > 0;
+            Place(_rank, tagged ? 4 : 42, 20, 29, 17);
+            float x = tagged ? 43 : 74;
+            Place(_role, x, 19, Math.Max(0, w - x - 3), 19);
+        }
+
         internal void SetWidth(float w)
         {
             if (Size.X == w) return;
             if (Compact) {
                 Size = new Vector2(w, 40);
                 Place(_name, 43, 0, w - 47, 20);
-                Place(_rank, 42, 20, 29, 17);
-                Place(_role, 74, 19, w - 77, 19);
+                LayoutCompactLabels(w);
                 QueueRedraw();
                 return;
             }
             Size = new Vector2(w, CardHeight);
+            Place(_payLabel, 27, ArtHeight - 20, w - 30, 20);
             Place(_name, 11, 97, w - 20, 25);
             Place(_role, 11, 122, w - 19, 21);
             QueueRedraw();
@@ -379,7 +401,7 @@ public partial class TalentReel : Control
                 DrawRect(new Rect2(0, 0, 37, 40), dye);
                 Portrait(new Vector2(0, 5), _data.Portrait, 1.25f);
                 if (_seal.Visible) DrawRect(new Rect2(0, 0, 37, 16), Rail);
-                if (_rank.Text.Length > 0) DrawRect(new Rect2(42, 22, 29, 14), Grade[_data.Rank]);
+                if (_rank.Text.Length > 0) DrawRect(new Rect2(_rank.Position.X, 22, 29, 14), Grade[_data.Rank]);
                 DrawRect(new Rect2(0, 38, w, 2), dye);
                 return;
             }
@@ -390,6 +412,10 @@ public partial class TalentReel : Control
             for (int j = 0; j < 4; j++)
                 for (int i = 0; i < 5 - j; i++) DrawRect(new Rect2(7 + i * 5, ArtHeight - 8 - j * 5, 2, 2), print);
             Portrait(new Vector2(Mathf.Floor(w / 2) - 37, ArtHeight - 84), _data.Portrait);
+            if (_data.PayBand > 0) {
+                DrawRect(new Rect2(0, ArtHeight - 21, w, 21), Rail);
+                DrawTextureRect(_paySeal, new Rect2(4, ArtHeight - 21, 21, 21), false);
+            }
             if (_seal.Visible) {
                 DrawColoredPolygon(new[] { Vector2.Zero, new Vector2(59, 0), new Vector2(50, 22), new Vector2(0, 22) }, Rail);
                 DrawArc(new Vector2(10, 11), 4, 0, Mathf.Tau, 16, Foil, 1.5f, true);

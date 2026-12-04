@@ -20,6 +20,7 @@ public partial class GameManager
     internal bool IsCorporateSession => HasStudioClock && HasCorporateDlc;
     internal long CorporateCashAvailable => (long)Math.Clamp(Math.Floor((double)_res.Money - StudioDue), 0, 100_000_000);
     internal Rows CorporateEmployees() => new(_empMgr.Employees.Select(employee => new Map {
+        ["display_name"] = employee.DisplayName, ["matched_pay_rank"] = employee.MatchedPayRank,
         ["id"] = employee.Id, ["name"] = employee.Name
     }));
 
@@ -86,7 +87,7 @@ public partial class GameManager
                 break;
             case "personnel":
                 var employee = CorporateTrainingEmployee();
-                if (employee != null) return new() { ["cost"] = (long)ResourceManager.TrainingFee, ["subject"] = employee.Name };
+                if (employee != null) return new() { ["cost"] = (long)ResourceManager.TrainingFee, ["subject"] = employee.Name, ["display_subject"] = employee.DisplayName };
                 break;
         }
         return new();

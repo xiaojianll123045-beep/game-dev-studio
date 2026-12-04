@@ -63,6 +63,9 @@ public partial class EmployeeManager : Node
         return 4;
     }
 
+    // Six of 24 outcomes award the trait. Six divides evenly across 1, 2 or 3 lower grades.
+    internal static int RollMatchedPay(int rank, int roll) => rank is >= 2 and <= 4 && roll < 6 ? 1 + roll % (rank - 1) : 0;
+
     internal enum DrawStatus { Ready, Full, ShortOfFunds, Cancelled }
     private bool _hiring;
     private readonly List<Employee> _pendingTalent = new();
@@ -159,7 +162,7 @@ public partial class EmployeeManager : Node
 
         int rank = drawLevel ?? (rng.RandiRange(0, 99) switch { < 80 => 1, < 95 => 2, < 99 => 3, _ => 4 });
         emp.RollSpecialty(rank, false, rng);
-        emp.Salary = 5000 + rank * 5000;
+        emp.Salary = Employee.StartingPay(rank);
 
         // 随机特质（80%概率获得1个）
         if (rng.RandiRange(0, 99) < 80)
@@ -206,6 +209,8 @@ public partial class EmployeeManager : Node
                     e.RollSpecialty(rank, true, rng);
                     e.Name = "零号 / Zero";
                 }
+                e.MatchedPayRank = RollMatchedPay(rank, nextBelow(24));
+                if (e.MatchedPayRank > 0) e.Salary = Employee.StartingPay(e.MatchedPayRank);
                 batch[i] = e;
             }
             if (!_res.SpendMoney(count * TalentDrawPrice, "recruitment")) return DrawStatus.ShortOfFunds;
@@ -447,18 +452,17 @@ public partial class EmployeeManager : Node
     private void FinishTraining(Employee employee, int roll)
     {
         var eligible = Employee.CareerSkills.Where(s => employee.GetSkillLevel(s) < 10).ToArray();
-        string name = Loc.DisplayName(employee.Name);
         if ((roll & 1) != 0 || eligible.Length == 0)
         {
-            _gm.ShowToast(Loc.Tr("training.return"), Loc.TrF("training.no_growth", name), WorkspaceUi.Muted);
+            _gm.ShowToast(Loc.Tr("training.return"), Loc.TrF("training.no_growth", employee.DisplayName), WorkspaceUi.Muted);
             return;
         }
         var skill = eligible[new System.Random((int)((uint)roll >> 1)).Next(eligible.Length)];
         int level = employee.GetSkillLevel(skill) + 1;
-        employee.SetSkill(skill, level);
+        employee.GainCareerLevel(skill);
         if (employee.CareerTarget == employee.Profession) employee.ChooseCareer(employee.Profession);
         employee.LastGrowthSkill = skill;
-        string message = Loc.TrF("training.gained", name, skill.Name(), level);
+        string message = Loc.TrF("training.gained", employee.DisplayName, skill.Name(), level);
         employee.AddMemory(message);
         if (employee.IsFounder) _gm.ShowToast(Loc.Tr("training.return"), message, WorkspaceUi.Accent);
         else { employee.TrainingPaySkill = skill; _gm.RequestTrainingRaise(employee); }
@@ -477,7 +481,7 @@ public partial class EmployeeManager : Node
     {
         _gm.RemoveSoftwareLead(employee);
         var teams = GetNode<TeamManager>("../TeamManager");
-        Departures.Add(new(employee.Id, employee.Name ?? "", teams.TeamOf(employee)?.Name, _gm.GameMonth, reason));
+        Departures.Add(new(employee.Id, employee.Name ?? "", teams.TeamOf(employee)?.Name, _gm.GameMonth, reason, employee.MatchedPayRank));
         teams.RemoveFromAllTeams(employee);
         employee.TeamName = null;
         employee.IsCaptain = false;

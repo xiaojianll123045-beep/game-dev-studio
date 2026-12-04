@@ -82,7 +82,12 @@ public partial class GameManager
         _tutorialPrompt.Hide();
         _tutorialPrompt.QueueFree();
         _tutorialPrompt = null;
-        if (start) StartSpotlight();
+        if (start && _files is { OfficeVisible: false })
+        {
+            _files.OfficeTutorialPending = true;
+            _officeHint.Show();
+        }
+        else if (start) StartSpotlight();
         else _tutorialMgr.SkipAll();
         UpdateTutorialPresentation();
     }
@@ -98,6 +103,7 @@ public partial class GameManager
 
     private void StartSpotlight(bool reset = false)
     {
+        if (_files != null && !_files.OfficeVisible) PresentOffice(true);
         _tutorialReadInspiration = false;
         _tutorialClockHold = true;
         if (reset) _tutorialMgr.ResetTutorial();

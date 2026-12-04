@@ -25,6 +25,8 @@ public enum PostReleaseType
 /// </summary>
 public partial class GameProject
 {
+    internal int DesktopLaunchDay { get; set; }
+    internal string DesktopId { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; }
     public GameGenre Genre { get; set; }
     public GameTheme Theme { get; set; }
@@ -1818,6 +1820,7 @@ public partial class GameDevManager : Node
             if (proj.PostRelease == PostReleaseType.ConsoleHardware)
             {
                 proj.Phase = DevPhase.Released;
+                proj.DesktopLaunchDay = _gm.BusinessDay;
                 proj.MarkReleased();
                 proj.DevLog.Add(PlaytestText.Get("release.hardware_done"));
                 if (team?.CurrentProject == proj) { team.CurrentProject = null; team.Task = TeamTask.None; }
@@ -2108,6 +2111,7 @@ public partial class GameDevManager : Node
 
         proj.CaptureReleaseFacts();
         proj.Phase = DevPhase.Released;
+        proj.DesktopLaunchDay = _gm.BusinessDay;
         proj.MarkReleased();
         proj.BrandPower = (proj.Sales / 100000f + proj.FinalScore / 100f) / 2f; // 销量+评分归一化
         proj.FanSatisfaction = 1f;
@@ -2688,6 +2692,7 @@ public partial class GameDevManager : Node
     private void DeliverAddon(GameProject project, Team team)
     {
         project.Phase = DevPhase.Released;
+        project.DesktopLaunchDay = _gm.BusinessDay;
         project.MarkReleased();
         if (team?.CurrentProject == project) { team.CurrentProject = null; team.Task = TeamTask.None; }
         ApplyPostReleaseEffect(project);

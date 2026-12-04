@@ -202,6 +202,8 @@ public partial class CorporateDlcSmoke : Node
             await Frames(6);
             if (FindButton(game, Loc.Tr("tut.skip")) is { } skipTutorial)
                 skipTutorial.EmitSignal(Button.SignalName.Pressed);
+            game.Call("OpenFile", "app:office");
+            await Frames(3);
             game.Paused = true;
             Loc.SetLang(1);
             var dlc = game.GetNode<Node>("DLC_company_governance");

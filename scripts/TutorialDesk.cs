@@ -70,6 +70,7 @@ public partial class GameManager
         if (chapter is Chapter.Develop or Chapter.Release && FindTutorialProject() is { } project)
             rows.AddChild(StudioInboxText(project.Name, 13, DeskSlate));
 
+        if (chapter == Chapter.Team) AddPayBadge(rows, Loc.Tr("recruit.pay_example"), false);
         var actions = new HFlowContainer();
         actions.AddThemeConstantOverride("h_separation", 8);
         actions.AddThemeConstantOverride("v_separation", 6);

@@ -162,7 +162,7 @@ public partial class ModConsole
             foreach (var s in slots) Print($"{s.slot}. {s.name}  {Loc.Tr(s.exists ? "modui.yes" : "modui.no")}");
         });
         RegisterBuiltin("staff", _ => {
-            var staff = ModAPI.GetAllEmployees().Select(e => new { id = e.Id, name = e.Name, founder = e.IsFounder,
+            var staff = ModAPI.GetAllEmployees().Select(e => new { id = e.Id, name = e.Name, displayName = e.DisplayName, matchedPayRank = e.MatchedPayRank, founder = e.IsFounder,
                 rank = Employee.TalentRankCode(e.TalentRank), fatigue = e.Fatigue, satisfaction = e.Satisfaction }).ToArray();
             SetData(staff);
             foreach (var e in staff) Print($"#{e.id} {e.name}  {e.rank}");

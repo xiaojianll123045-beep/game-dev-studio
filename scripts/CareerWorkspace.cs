@@ -165,17 +165,19 @@ public partial class GameManager
             {
                 var pick = picks[i]; bool active = (mask & 1 << i) != 0;
                 var sorted = available.OrderByDescending(e => ProjectLeads.Raw(e, i, software)).ThenBy(e => e.Id).ToArray();
-                string key = string.Join('|', sorted.Select(e => $"{e.Id}/{e.Name}/{ProjectLeads.Raw(e,i,software):F1}")) + "#" + draft[i];
+                string key = string.Join('|', sorted.Select(e => $"{e.Id}/{e.DisplayName}/{ProjectLeads.Raw(e,i,software):F1}")) + "#" + draft[i];
                 if (rosterKeys[i] != key && !pick.GetPopup().Visible)
                 {
                     pick.Clear(); pick.AddItem(Loc.Tr("career.team_work"), 0);
-                    foreach (var e in sorted) pick.AddItem($"{Loc.DisplayName(e.Name)}   ·   {ProjectLeads.Raw(e, i, software):0.#}", e.Id);
+                    foreach (var e in sorted) pick.AddItem($"{e.DisplayName}   ·   {ProjectLeads.Raw(e, i, software):0.#}", e.Id);
                     if (draft[i] != 0 && pick.GetItemIndex(draft[i]) < 0)
                     {
                         var former = _empMgr.Employees.Find(e => e.Id == draft[i]);
-                        pick.AddItem(Loc.TrF("career.unavailable", Loc.DisplayName(former?.Name ?? "—")), draft[i]); pick.SetItemDisabled(pick.ItemCount - 1, true);
+                        pick.AddItem(Loc.TrF("career.unavailable", former?.DisplayName ?? _empMgr.Departures.FindLast(e => e.Id == draft[i])?.DisplayName ?? "—"), draft[i]); pick.SetItemDisabled(pick.ItemCount - 1, true);
                     }
-                    pick.Select(pick.GetItemIndex(draft[i])); rosterKeys[i] = key;
+                    pick.Select(pick.GetItemIndex(draft[i]));
+                    pick.TooltipText = pick.Text;
+                    rosterKeys[i] = key;
                 }
                 pick.Disabled = pins[i].Disabled = !active;
                 var person = available.FirstOrDefault(e => e.Id == draft[i]); int count = ProjectLeads.Load(draft, draft[i], mask);

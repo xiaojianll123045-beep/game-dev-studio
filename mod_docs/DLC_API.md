@@ -17,9 +17,13 @@ DLC 使用 `DLC/<包 ID>/dlc.json`。本体在读取入口脚本、场景或装�
 
 入口位于 `scripts/example.gd`。对应的 `dlc_zh.json` 和 `dlc_en.json` 提供 `name` 和 `description`。装饰包在清单的 `catalog` 字段指定相对于包目录的文件名。脚本用 `OnLoad(game, bridge)` 接收接口对象。主菜单的注册阶段 `game` 为 `null`。实际对局的注册阶段本体管理器已初始化，存档可能仍在读取。玩法扩展在 `bridge` 上调用公开接口，通过 `dlc_host_version()`、`dlc_api_version()` 和 `dlc_interfaces()` 查询宿主能力。
 
+`corporate_employees()` 与 `corporate_employee_profile(id)` 返回的 `display_name` 可直接显示姓名和同工同酬词条。`matched_pay_rank` 的 0 表示无词条，1 至 4 对应 R、SR、SSR、UR。用 `id` 标识员工，`name` 为原名。
+
 ## English
 
 The host reads `DLC/<package ID>/dlc.json` before loading any scripts, scenes, or cosmetic catalog. It validates `min_game_version`, `api_version`, and `required_interfaces`. A rejected package appears in the DLC list with the reason and remains inactive. All official packages require base game `0.2.1` and interface version `1`. Arcade games that shipped in the base game use the base-game lifecycle.
+
+`corporate_employees()` and `corporate_employee_profile(id)` return `display_name` for localized staff labels. `matched_pay_rank` is 0 for an unmarked employee or 1–4 for R, SR, SSR and UR. Use `id` for identity. `name` contains the original name.
 
 The sample declares an entry at `scripts/example.gd`. The matching `dlc_en.json` and `dlc_zh.json` files contain `name` and `description`. A cosmetic package names its package-relative catalog via `catalog`. Scripts receive `OnLoad(game, bridge)`. `game` is null during menu registration. In a live session, the host managers are initialized and the slot may still be loading. Use the public `bridge` methods, including `dlc_host_version()`, `dlc_api_version()` and `dlc_interfaces()` for capability discovery.
 
@@ -28,6 +32,7 @@ The sample declares an entry at `scripts/example.gd`. The matching `dlc_en.json`
 | Bridge method | 中文 | English |
 | --- | --- | --- |
 | `studio_session_ready()` | 判断接口是否绑定到对局。 | Returns whether the bridge belongs to a live session. |
+| `studio_register_desktop_app(id, name_zh, name_en, open)` | 注册工作室桌面应用。`id` 用模组命名空间，`open` 是无参数回调。首次注册时在「工作室工具」放入快捷方式，玩家可移动或删除。兼容旧本体时先用 `has_method` 检查。 | Register a desktop app using a stable, namespaced ID, Chinese and English names, and a no-argument callback. Its initial shortcut appears in Studio tools. Players can move or delete it and find the app again in Start. Check `has_method` on older hosts. |
 | `studio_register_panel(id, surface, render)` | 注册 `more`、`project`、`sales` 或 `calendar` 插槽。渲染回调接收 `(parent, project)`。 | Adds content to More, project details, sales statements or the development overview. The renderer receives `(parent, project)`. |
 | `studio_open_panel(title)` | 创建带滚动的游戏窗口，返回内容容器。 | Creates a scrollable game window and returns its content container. |
 | `studio_page_tutorial(page, id, title, instructions)` | 在当前页面注册可重看的教程弹窗。ID 使用稳定的 `扩展名/页面名`，标题和说明传当前语言。首次阅读和开关随存档保存。 | Registers a replayable page tutorial. Use a stable `extension/page` ID and localized text. First visits and preferences belong to the current save. |

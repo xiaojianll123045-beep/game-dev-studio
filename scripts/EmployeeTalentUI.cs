@@ -43,8 +43,9 @@ public partial class GameManager
 
     internal static string EmployeeTalentSummary(Employee employee)
     {
-        var lines = new List<string> { TalentRosterName(employee), Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)) };
+        var lines = new List<string> { TalentRosterName(employee, false), Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)) };
         if (employee.PlanningLevel > 0) lines.Add(Loc.TrF("stage_plan.specialist", employee.PlanningLevel));
+        if (employee.MatchedPayRank > 0) lines.Add(Employee.MatchedPayLabel(employee.MatchedPayRank));
         lines.AddRange(EmployeeTalentEffects(employee));
         return string.Join("\n", lines);
     }
@@ -57,10 +58,11 @@ public partial class GameManager
         row.GetParent<PanelContainer>().TooltipText = EmployeeTalentSummary(employee) + "\n" + CareerAgeLine(employee, GameMonth);
         row.AddChild(identity);
 
-        string name = TalentRosterName(employee);
+        string name = TalentRosterName(employee, false);
         if (!string.IsNullOrWhiteSpace(role)) name = $"{role} {name}";
         AddLine("EmployeeName", name, 12, DeskInk);
         AddLine("EmployeeJob", employee.JobTitle, 12, DeskTeal);
+        if (employee.MatchedPayRank > 0) AddLine("EmployeePayBand", Employee.MatchedPayLabel(employee.MatchedPayRank), 11, DeskTeal);
         AddLine("EmployeeAge", CareerAgeLine(employee, GameMonth), 11, DeskMuted);
         if (employee.PlanningLevel > 0)
             AddLine("EmployeePlanner", Loc.TrF(_teamMgr.TeamOf(employee)?.Planner == employee ? "stage_plan.lead_level" : "stage_plan.specialist", employee.PlanningLevel), 11, DeskTeal);
@@ -70,6 +72,7 @@ public partial class GameManager
         {
             var label = new Label { Name = nodeName, Text = text, MouseFilter = Control.MouseFilterEnum.Ignore,
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+            if (nodeName == "EmployeePayBand") label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             Theme.ApplyLabel(label, fontSize, color);
             identity.AddChild(label);
         }
@@ -98,7 +101,7 @@ public partial class GameManager
                     var record = _empMgr.Departures[i];
                     string date = Loc.TrF("date.year_month_fmt", record.Month / 12 + 1, record.Month % 12 + 1);
                     var card = WorkspaceUi.Card(rows);
-                    card.AddChild(WorkspaceUi.Text(Loc.DisplayName(record.Name) + " · " + Loc.Tr("interface.team." + record.Reason), 16));
+                    card.AddChild(WorkspaceUi.Text(record.DisplayName + " · " + Loc.Tr("interface.team." + record.Reason), 16));
                     card.AddChild(WorkspaceUi.Text(date + " · " + FormerTeamLabel(record), 13, WorkspaceUi.Muted));
                 }
             }));
@@ -110,7 +113,7 @@ public partial class GameManager
     internal void TrackEmployeeAffiliation(Panel panel, Employee employee, Action<string, bool> show)
     {
         var history = _empMgr.Departures;
-        TrackRoster(panel, () => HashCode.Combine(employee.TeamName, employee.IsCaptain, _empMgr.Departures, history.Count), () => {
+        TrackRoster(panel, () => HashCode.Combine(employee.TeamName, employee.IsCaptain, employee.CurrentTalentRank, employee.MatchedPayRank, _empMgr.Departures, history.Count), () => {
             // This window holds an employee instance from the slot in which it was opened.
             if (_empMgr.Departures != history) { panel.QueueFree(); return; }
             if (_empMgr.Employees.Contains(employee)) { show(Loc.TrF("development.employee.team", employee.TeamLabel), true); return; }
@@ -131,21 +134,27 @@ public partial class GameManager
         content.AddThemeConstantOverride("separation", 10);
         scroll.AddChild(content);
 
-        AddLine("EmployeeName", TalentRosterName(employee), 22, DeskInk);
+        var nameLabel = AddLine("EmployeeName", TalentRosterName(employee, false), 22, DeskInk);
         AddLine("EmployeeAge", CareerAgeLine(employee, GameMonth), 14, DeskMuted);
         AddLine("EmployeeTalent", Loc.TrF("emp.talent_fmt", GetEmployeeTraitName(employee)), 16, DeskTeal);
+        var badge = employee.MatchedPayRank > 0 ? AddPayBadge(content, Employee.MatchedPayLabel(employee.MatchedPayRank), false) : null;
         AddCareerDetails(content, employee);
         var affiliation = WorkspaceUi.Text("", 14, DeskSlate);
         content.AddChild(affiliation);
-        TrackEmployeeAffiliation(panel, employee, (text, _) => affiliation.Text = text);
+        TrackEmployeeAffiliation(panel, employee, (text, _) => {
+            affiliation.Text = text;
+            nameLabel.Text = TalentRosterName(employee, false);
+            if (badge != null) badge.Text = Employee.MatchedPayLabel(employee.MatchedPayRank);
+        });
         foreach (string effect in EmployeeTalentEffects(employee))
             AddLine("TalentEffect", effect, 14, DeskSlate);
 
-        void AddLine(string name, string text, int fontSize, Color color)
+        Label AddLine(string name, string text, int fontSize, Color color)
         {
             var label = new Label { Name = name, Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
             Theme.ApplyLabel(label, fontSize, color);
             content.AddChild(label);
+            return label;
         }
     }
 }

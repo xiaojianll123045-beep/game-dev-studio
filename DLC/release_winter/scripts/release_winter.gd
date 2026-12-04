@@ -46,6 +46,8 @@ func OnLoad(_game: Node, host: Object) -> void:
 		["rival.game_duration", _rival_duration], ["rival.release_demand", _rival_sales],
 		["month.IndustryNews", _on_month], ["month.CompetitorTick", _on_competition]]:
 		bridge.gameplay_hook(spec[0], "after", spec[1], 40)
+	if bridge.has_method("studio_register_desktop_app"):
+		bridge.studio_register_desktop_app(ID, words.zh.title, words.en.title, open_desk)
 	bridge.studio_register_panel(ID, "more", _add_menu)
 	bridge.studio_register_panel(ID, "project", _add_project)
 	bridge.studio_register_panel(ID, "sales", _add_sales)

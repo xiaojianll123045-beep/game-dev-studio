@@ -11,6 +11,7 @@ internal enum SoftwareUpdate { None, Stability, Compatibility, Content }
 
 internal sealed class SoftwareProject
 {
+    public string DesktopId { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
     public int Genre { get; set; }
     public int Platform { get; set; }

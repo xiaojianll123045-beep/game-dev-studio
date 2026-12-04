@@ -501,7 +501,7 @@ public class DevMenu
         WorkspaceUi.Heading(current, engine.Name, Loc.Tr("engine.staff.hint"));
         current.AddChild(WorkspaceUi.Text(team == null ? Loc.TrF("engine.staff.waiting", engine.DevMonthsRemaining)
             : Loc.TrF("crew.current", team.Name) + " · " + Loc.TrF("devmenu.status_dev", engine.DevMonthsRemaining), 14));
-        string StaffLabel(Employee employee) => Loc.TrF("engine.staff.fatigue", employee.Name, employee.Fatigue);
+        string StaffLabel(Employee employee) => Loc.TrF("engine.staff.fatigue", employee.DisplayName, employee.Fatigue);
         if (team != null)
         {
             foreach (var member in team.Members)
@@ -1666,6 +1666,14 @@ public class DevMenu
         }, Refresh);
     }
 
+    internal void OpenDesktopFollowup(GameProject source, PostReleaseType type)
+    {
+        if (_panel == null || !GodotObject.IsInstanceValid(_panel) || _panel.IsQueuedForDeletion()) InitPanel("development.project.new_followup");
+        ShowPage("post_release");
+        _content.AddChild(ReleaseCatalogue.Title(source, 20));
+        AddFollowupOffer(_content, source, type, () => OpenDesktopFollowup(source, type));
+    }
+
     private void AddFollowupOffer(Container parent, GameProject source, PostReleaseType type, Action refresh)
     {
         var card = WorkspaceUi.Card(parent);
@@ -2138,7 +2146,7 @@ public class DevMenu
             trainBtn.Pressed += () =>
             {
                 if (_res.TrainEmployee(e2))
-                    _gm.ShowToast(Loc.Tr("development.employee.training"), Loc.TrF("development.employee.trained", e2.Name), new Color(0.3f, 0.7f, 0.5f));
+                    _gm.ShowToast(Loc.Tr("development.employee.training"), Loc.TrF("development.employee.trained", e2.DisplayName), new Color(0.3f, 0.7f, 0.5f));
                 RenderEmployeePage();
             };
             row.AddChild(trainBtn);

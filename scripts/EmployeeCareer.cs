@@ -26,6 +26,24 @@ public partial class Employee
         Skills[skill] = info;
     }
 
+    internal void GainCareerLevel(SkillType skill)
+    {
+        int previousPeak = GetHighestLevel();
+        int level = Math.Min(10, GetSkillLevel(skill) + 1);
+        SetSkill(skill, level);
+        if (TalentRank == 0 || level <= previousPeak) return;
+        int rank = level >= SpecialtyRange(4).Min ? 4 : level >= SpecialtyRange(3).Min ? 3 : level >= SpecialtyRange(2).Min ? 2 : 1;
+        int advance = rank - CurrentTalentRank;
+        if (advance <= 0) return;
+        PromotedTalentRank = rank;
+        if (MatchedPayRank > 0)
+        {
+            int oldBand = MatchedPayRank;
+            MatchedPayRank = Math.Min(4, oldBand + advance);
+            Salary += StartingPay(MatchedPayRank) - StartingPay(oldBand);
+        }
+    }
+
     internal void RollSpecialty(int rank, bool zero, RandomNumberGenerator rng)
     {
         var range = SpecialtyRange(rank);
@@ -85,7 +103,7 @@ public partial class Employee
             roll -= GrowthWeight(skill);
             if (roll >= 0) continue;
             _preferredRole = previous;
-            SetSkill(skill, GetSkillLevel(skill) + 1);
+            GainCareerLevel(skill);
             if (CareerTarget == Profession) CareerTarget = null;
             _preferredRole = Profession;
             LastGrowthSkill = skill;

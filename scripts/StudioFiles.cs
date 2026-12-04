@@ -1,0 +1,269 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+
+// All addresses and file contents belong to the current career. IDs survive moves and renames.
+internal sealed class StudioFiles
+{
+    internal const string Desktop = "desktop", Documents = "documents", Computer = "pc", Projects = "projects", Trash = "trash";
+    internal sealed class Entry
+    {
+        public string Id { get; set; }
+        public string Parent { get; set; }
+        public string Name { get; set; }
+        public string EnglishName { get; set; }
+        public string Kind { get; set; }
+        public string Target { get; set; }
+        public string Text { get; set; }
+        public string RestoreTo { get; set; }
+        public int Column { get; set; } = -1;
+        public int Row { get; set; } = -1;
+    }
+
+    public List<Entry> Items { get; set; } = new();
+    public Dictionary<string, float[]> WindowBounds { get; set; } = new();
+    public HashSet<string> KnownExtensions { get; set; } = new();
+    public string Sort { get; set; } = "date";
+    public bool Descending { get; set; } = true;
+    public bool Tiles { get; set; }
+    public List<string> Archived { get; set; } = new();
+    public bool OfficeTutorialPending { get; set; }
+    public bool OfficeOpen { get; set; }
+    public bool OfficeVisible { get; set; }
+    public bool CompactOffice { get; set; }
+    public float[] OfficeBounds { get; set; }
+
+    private sealed record Location(string Id, string Parent, string Zh, string En, string Kind, string FileName, string ZhText = null, string EnText = null);
+    private static readonly Location[] Map =
+    {
+        new(Computer, null, "此电脑", "This PC", "pc", ""),
+        new("disk", Computer, "本地磁盘 (C:)", "Local Disk (C:)", "disk", "C:"),
+        new("users", "disk", "用户", "Users", "folder", "Users"),
+        new("studio", "users", "工作室", "Studio", "folder", "Studio"),
+        new(Desktop, "studio", "桌面", "Desktop", "folder", "Desktop"),
+        new(Documents, "studio", "我的文档", "Documents", "folder", "Documents"),
+        new(Projects, "studio", "已有项目", "Released projects", "library", "Projects"),
+        new(Trash, "disk", "回收站", "Recycle Bin", "trash", "Recycle Bin"),
+        new("os", "disk", "StudioOS", "StudioOS", "folder", "StudioOS"),
+        new("logs", "os", "日志", "Logs", "folder", "Logs"),
+        new("boot", "logs", "boot.log", "boot.log", "read", "boot.log", "08:00  工位控制器就绪。\n08:01  工作室网络已连接。\n08:02  桌面已启动。", "08:00  Workstation controller ready.\n08:01  Studio network connected.\n08:02  Desktop started."),
+        new("readme", "os", "Readme.txt", "Readme.txt", "read", "Readme.txt", "StudioOS 工作站手册\n\n个人文件存放在工作室用户目录。项目交付后，档案会自动出现在「已有项目」。", "StudioOS workstation handbook\n\nKeep personal files in the Studio user folder. Shipped products appear automatically under Released projects."),
+        new("theme", "os", "desktop.theme", "desktop.theme", "read", "desktop.theme", "[桌面]\n主题 = 海松绿\n强调色 = 蜂蜜金", "[Desktop]\nTheme = Sea pine\nAccent = Honey gold"),
+        new("core", "os", "System32", "System32", "locked", "System32"),
+        new("admin", "users", "Administrator", "Administrator", "locked", "Administrator"),
+        new("volume", "disk", "System Volume Information", "System Volume Information", "locked", "System Volume Information")
+    };
+    private static Location Fixed(string id) => Array.Find(Map, x => x.Id == id);
+    internal Entry Get(string id) => Items.Find(x => x.Id == id);
+    internal string Kind(string id) => Fixed(id)?.Kind ?? Get(id)?.Kind;
+    internal string Parent(string id) => Fixed(id)?.Parent ?? Get(id)?.Parent;
+    internal string Name(string id, bool zh) => Fixed(id) is { } place ? (zh ? place.Zh : place.En) : (zh ? Get(id)?.Name : Get(id)?.EnglishName ?? Get(id)?.Name);
+    internal string Read(string id, bool zh) => Fixed(id) is { } place ? (zh ? place.ZhText : place.EnText) : Get(id)?.Text;
+    internal IEnumerable<string> Children(string id) => Map.Where(x => x.Parent == id).Select(x => x.Id).Concat(Items.Where(x => x.Parent == id).Select(x => x.Id));
+    internal bool Inside(string id, string ancestor)
+    {
+        var seen = new HashSet<string>();
+        while (id != null && seen.Add(id))
+        {
+            if (id == ancestor)
+                return true;
+            id = Parent(id);
+        }
+
+        return false;
+    }
+
+    internal bool Writable(string id) => (id == Desktop || id == Documents || Get(id)?.Kind == "folder") && !Inside(id, Trash);
+    internal string Path(string id)
+    {
+        if (id == Computer)
+            return "PC";
+        var parts = new Stack<string>();
+        var seen = new HashSet<string>();
+        while (id != null && id != Computer && seen.Add(id))
+        {
+            parts.Push(Fixed(id)?.FileName ?? Get(id)?.Name ?? "?");
+            id = Parent(id);
+        }
+
+        return string.Join("\\", parts) + (parts.Count == 1 ? "\\" : "");
+    }
+
+    // Resolve one component at a time. Even a path continuing below a protected folder stops at that folder.
+    internal string Resolve(string path, string from)
+    {
+        var parts = (path ?? "").Trim().Replace('/', '\\').Split('\\', StringSplitOptions.RemoveEmptyEntries);
+        string at = from;
+        foreach (var part in parts)
+        {
+            if (Kind(at) == "locked")
+                return at;
+            if (part.Equals("C:", StringComparison.OrdinalIgnoreCase))
+            {
+                at = "disk";
+                continue;
+            }
+
+            if (part.Equals("PC", StringComparison.OrdinalIgnoreCase))
+            {
+                at = Computer;
+                continue;
+            }
+
+            if (part == ".")
+                continue;
+            if (part == "..")
+            {
+                at = Parent(at) ?? Computer;
+                continue;
+            }
+
+            at = Children(at).FirstOrDefault(id => new[] { Fixed(id)?.FileName, Name(id, true), Name(id, false) }.Any(n => string.Equals(n, part, StringComparison.OrdinalIgnoreCase)));
+            if (at == null)
+                return null;
+        }
+
+        return at;
+    }
+
+    internal static bool ValidName(string value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 100 && value is not ("." or "..") && !value.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c));
+    private bool Taken(string parent, string name, string except = null) => Children(parent).Any(id => id != except && (string.Equals(Name(id, true), name, StringComparison.OrdinalIgnoreCase) || string.Equals(Name(id, false), name, StringComparison.OrdinalIgnoreCase)));
+    internal string AvailableName(string parent, string name)
+    {
+        if (!Taken(parent, name))
+            return name;
+        for (int n = 2;; n++)
+        {
+            int dot = name.LastIndexOf('.');
+            string extension = dot > 0 && name.Length - dot <= 16 ? name[dot..] : "";
+            string stem = name[..(name.Length - extension.Length)];
+            string suffix = $" ({n})";
+            var candidate = stem[..Math.Min(stem.Length, 100 - suffix.Length - extension.Length)] + suffix + extension;
+            if (!Taken(parent, candidate))
+                return candidate;
+        }
+    }
+
+    internal Entry Create(string parent, string kind, string name, string target = null)
+    {
+        if (!Writable(parent) || !ValidName(name) || Taken(parent, name) || kind is not ("folder" or "text" or "link"))
+            return null;
+        var item = new Entry
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Parent = parent,
+            Kind = kind,
+            Name = name,
+            Target = target
+        };
+        Items.Add(item);
+        return item;
+    }
+
+    internal bool Rename(string id, string name)
+    {
+        if (Get(id) is not { } e || Inside(id, Trash) || !ValidName(name) || Taken(e.Parent, name, id))
+            return false;
+        e.Name = name;
+        e.EnglishName = null;
+        return true;
+    }
+
+    internal bool CanTransfer(string id, string dest, bool copy) => Get(id) != null && Writable(dest) && !Inside(dest, id) && !Inside(id, Trash)
+        || copy && Kind(id) == "read" && Writable(dest);
+
+    internal bool Transfer(string id, string dest, bool copy) => TransferItem(id, dest, copy, true) != null;
+
+    internal Entry TransferItem(string id, string dest, bool copy, bool zh)
+    {
+        if (!CanTransfer(id, dest, copy)) return null;
+        if (Kind(id) == "read")
+        {
+            var document = Create(dest, "text", AvailableName(dest, Name(id, zh)));
+            document.Text = Read(id, zh);
+            return document;
+        }
+        var source = Get(id);
+        if (!copy)
+        {
+            if (source.Parent == dest) return source;
+            if (Taken(dest, source.Name) || source.EnglishName != null && Taken(dest, source.EnglishName)) return null;
+            source.Parent = dest;
+            source.Column = source.Row = -1;
+            return source;
+        }
+        var clone = Create(dest, source.Kind, AvailableName(dest, source.Name), source.Target);
+        if (source.EnglishName != null && !source.EnglishName.Equals(source.Name, StringComparison.OrdinalIgnoreCase))
+            clone.EnglishName = AvailableName(dest, source.EnglishName);
+        clone.Text = source.Text;
+        foreach (var child in Children(id).ToArray())
+            TransferItem(child, clone.Id, true, zh);
+        return clone;
+    }
+
+    internal bool CanMoveTogether(string[] ids, string dest)
+    {
+        var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string id in ids)
+        {
+            var item = Get(id);
+            if (item == null || !CanTransfer(id, dest, false)) return false;
+            if (item.Parent == dest) continue;
+            foreach (string name in new[] { item.Name, item.EnglishName }.Where(n => n != null).Distinct(StringComparer.OrdinalIgnoreCase))
+                if (Taken(dest, name) || !reserved.Add(name)) return false;
+        }
+        return true;
+    }
+
+    internal bool Recycle(string id)
+    {
+        if (Get(id) is not { } item || Inside(id, Trash))
+            return false;
+        item.RestoreTo = item.Parent;
+        item.Parent = Trash;
+        return true;
+    }
+
+    internal void Restore(string id)
+    {
+        if (Get(id) is not { } item || item.Parent != Trash)
+            return;
+        string dest = Writable(item.RestoreTo) ? item.RestoreTo : Desktop;
+        item.Name = AvailableName(dest, item.Name);
+        item.Parent = dest;
+        item.RestoreTo = null;
+    }
+
+    internal void Purge(string id)
+    {
+        if (Get(id)?.Parent != Trash)
+            return;
+        var removed = Items.Where(e => Inside(e.Id, id)).ToHashSet();
+        Items.RemoveAll(removed.Contains);
+    }
+
+    internal static StudioFiles Load(JsonElement root)
+    {
+        if (!root.TryGetProperty("studioDesktop", out var json))
+            return null;
+        try
+        {
+            var files = json.Deserialize<StudioFiles>();
+            if (files?.Items == null || files.Items.Any(e => e?.Id == null || Fixed(e.Id) != null || !ValidName(e.Name) || e.Kind is not ("text" or "folder" or "link")) || files.Items.Select(e => e.Id).Distinct().Count() != files.Items.Count)
+                return null;
+            var unreachable = files.Items.Where(e => !files.Inside(e.Id, Desktop) && !files.Inside(e.Id, Documents) && !files.Inside(e.Id, Trash)).ToHashSet();
+            files.Items.RemoveAll(unreachable.Contains);
+            if (files.OfficeBounds is not { Length: 4 } bounds || !bounds.All(float.IsFinite))
+                files.OfficeBounds = null;
+            files.KnownExtensions ??= new();
+            files.WindowBounds ??= new();
+            files.Archived ??= new();
+            return files;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}

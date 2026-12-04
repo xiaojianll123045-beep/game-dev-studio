@@ -1,4 +1,4 @@
-param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency, [switch] $Display, [switch] $Console, [switch] $Career)
+﻿param([string] $Godot = 'Godot_v4.7-stable_mono_win64_console.exe', [switch] $Feedback, [switch] $Business, [switch] $Endings, [switch] $Tutorial, [string] $VisualOutput, [switch] $Office, [switch] $Solvency, [switch] $Display, [switch] $Console, [switch] $Career, [switch] $Desktop)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $id = 'ui-lifecycle-' + [Guid]::NewGuid().ToString('N')
@@ -11,7 +11,7 @@ foreach ($name in 'scripts','scenes','assets','minigames','achievement_icons','e
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $scratch -Recurse
 }
 # This autoload drives the real main scene and survives its menu -> game transition.
-$driver = if ($Console) { '../console/ConsoleSmoke.cs.txt' } elseif ($Feedback) { 'FeedbackSmoke.cs.txt' } elseif ($Solvency) { 'StudioSolvencySmoke.cs.txt' } elseif ($Office) { '../office/OfficeSmoke.cs.txt' } elseif ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } elseif ($Career) { 'CareerSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
+$driver = if ($Desktop) { '../desktop/DesktopSmoke.cs.txt' } elseif ($Console) { '../console/ConsoleSmoke.cs.txt' } elseif ($Feedback) { 'FeedbackSmoke.cs.txt' } elseif ($Solvency) { 'StudioSolvencySmoke.cs.txt' } elseif ($Office) { '../office/OfficeSmoke.cs.txt' } elseif ($VisualOutput) { '../business/BusinessVisual.cs.txt' } elseif ($Business) { '../business/BusinessSmoke.cs.txt' } elseif ($Endings) { 'EndingsSmoke.cs.txt' } elseif ($Tutorial) { 'TutorialSmoke.cs.txt' } elseif ($Career) { 'CareerSmoke.cs.txt' } else { 'UiLifecycleSmoke.cs.txt' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot $driver) -Destination (Join-Path $scratch 'UiLifecycleSmoke.cs')
 $config = [IO.File]::ReadAllText((Join-Path $root 'project.godot')) -replace '(?m)^config/name="[^"]+"', "config/name=`"$id`""
 if (!$config.Contains("config/name=`"$id`"") -or $config -match '(?m)^config/use_custom_user_dir=true') {
@@ -30,7 +30,7 @@ $engine = (Get-Command $Godot -CommandType Application).Source
 function Run-Godot([string] $name, [string] $options) {
     $log = Join-Path $scratch "$name.log"
     $stderr = Join-Path $scratch "$name-stderr.log"
-    $display = if (($Feedback -or $VisualOutput -or $Tutorial -or $Office -or $Display) -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
+    $display = if (($Desktop -or $Feedback -or $VisualOutput -or $Tutorial -or $Office -or $Display) -and $name -eq 'ui') { '--rendering-method gl_compatibility --audio-driver Dummy' } else { '--headless' }
     $process = Start-Process -FilePath $engine -WindowStyle Hidden -Wait -PassThru `
         -ArgumentList "$display --path `"$scratch`" --log-file `"$log`" $options" `
         -RedirectStandardOutput (Join-Path $scratch "$name-stdout.log") -RedirectStandardError $stderr
@@ -50,6 +50,6 @@ if ($VisualOutput) {
 if ($Display) { Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400 -- --display-check' }
 else { Run-Godot 'ui' '--fixed-fps 60 --quit-after 2400' }
 $log = Join-Path $scratch 'ui.log'
-$expected = if ($Display) { 'DISPLAY CONTROLS PASS' } elseif ($Feedback) { 'FEEDBACK PASS' } elseif ($Solvency) { 'SOLVENCY PASS' } elseif ($Office) { 'OFFICE PASS' } elseif ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } elseif ($Career) { 'CAREER PASS' } else { 'UI LIFECYCLE PASS' }
+$expected = if ($Desktop) { 'DESKTOP PASS' } elseif ($Display) { 'DISPLAY CONTROLS PASS' } elseif ($Feedback) { 'FEEDBACK PASS' } elseif ($Solvency) { 'SOLVENCY PASS' } elseif ($Office) { 'OFFICE PASS' } elseif ($VisualOutput) { 'BUSINESS VISUAL PASS' } elseif ($Business) { 'BUSINESS PASS' } elseif ($Endings) { 'ENDINGS PASS' } elseif ($Tutorial) { 'TUTORIAL PASS' } elseif ($Career) { 'CAREER PASS' } else { 'UI LIFECYCLE PASS' }
 if (!(Select-String -LiteralPath $log -Quiet -Pattern ('^' + $expected + '$'))) { throw "UI fixture did not finish. See $log" }
 Write-Host "$expected ($log)"

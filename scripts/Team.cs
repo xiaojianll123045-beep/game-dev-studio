@@ -6,6 +6,7 @@ using System.Collections.Generic;
 /// </summary>
 public partial class Team
 {
+    internal string DesktopId { get; set; } = System.Guid.NewGuid().ToString("N");
     private string _name;
     public string Name
     {

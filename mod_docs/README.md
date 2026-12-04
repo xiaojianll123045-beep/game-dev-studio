@@ -5,6 +5,7 @@
 | 中文 | English |
 | --- | --- |
 | [玩法 Mod 入门与工具参考](Gameplay_Mod_Kit.zh.md) | [Gameplay mod quick start and reference](Gameplay_Mod_Kit.en.md) |
+| [Mod 类型与数据文件](02-Mod类型/类型概述.md) | [Mod types and supported data files (Chinese)](02-Mod类型/类型概述.md) |
 | [ModBridge 常用 API](ModBridge_API_参考.md) | [ModBridge API reference](ModBridge_API_Reference.md) |
 | [F10 控制台、错误日志和外部工具](GAME_CONSOLE.md) | [F10 console, diagnostics and shell/AI access](GAME_CONSOLE.md) |
 | [联机数据同步接口](MULTIPLAYER_SYNC.md) | [Multiplayer data sync API](MULTIPLAYER_SYNC.md#english) |

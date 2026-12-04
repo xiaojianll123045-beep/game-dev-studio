@@ -537,12 +537,12 @@ public partial class StoryEvents : Node
             {
                 _triggeredEvents.Add($"romance_{_gm.GameMonth}");
                 _gm.ShowChoicePopup(Loc.Tr("sim.internal.romance_title"),
-                    Loc.TrF("sim.internal.romance_desc", a.Name, b.Name),
+                    Loc.TrF("sim.internal.romance_desc", a.DisplayName, b.DisplayName),
                     Loc.Tr("sim.internal.romance_bless"), Loc.Tr("sim.internal.romance_ban"),
                     () => { a.Satisfaction += 10; b.Satisfaction += 10; },
                     () => { a.Satisfaction -= 15; b.Satisfaction -= 15; },
                     new Color(0.9f, 0.5f, 0.7f));
-                return Loc.TrF("sim.internal.romance_record", a.Name, b.Name);
+                return Loc.TrF("sim.internal.romance_record", a.DisplayName, b.DisplayName);
             }
         }
 
@@ -552,19 +552,19 @@ public partial class StoryEvents : Node
         if (techClean != null && chill != null && !_triggeredEvents.Contains($"code_war_{_gm.GameMonth}"))
         {
             _triggeredEvents.Add($"code_war_{_gm.GameMonth}");
-            _gm.ShowTriChoicePopup(Loc.Tr("story.code_war_title"), Loc.TrF("story.code_war_desc", techClean.Name, chill.Name),
-                Loc.TrF("story.side_back", techClean.Name), Loc.TrF("story.side_back", chill.Name), Loc.Tr("story.side_neutral"),
+            _gm.ShowTriChoicePopup(Loc.Tr("story.code_war_title"), Loc.TrF("story.code_war_desc", techClean.DisplayName, chill.DisplayName),
+                Loc.TrF("story.side_back", techClean.DisplayName), Loc.TrF("story.side_back", chill.DisplayName), Loc.Tr("story.side_neutral"),
                 () => {
                     techClean.Satisfaction += 10; chill.Satisfaction -= 15;
                     chill.HoldingGrudge = true; chill.GrudgeTargetId = techClean.Id;
                     techClean.IsGrudgeTarget = true;
-                    chill.RecordMemory(Loc.TrF("story.mem_grudge", techClean.Name));
+                    chill.RecordMemory(Loc.TrF("story.mem_grudge", techClean.DisplayName));
                 },
                 () => {
                     chill.Satisfaction += 10; techClean.Satisfaction -= 15;
                     techClean.HoldingGrudge = true; techClean.GrudgeTargetId = chill.Id;
                     chill.IsGrudgeTarget = true;
-                    techClean.RecordMemory(Loc.TrF("story.mem_grudge", chill.Name));
+                    techClean.RecordMemory(Loc.TrF("story.mem_grudge", chill.DisplayName));
                 },
                 () => {
                     techClean.Satisfaction += 3; chill.Satisfaction += 3;
@@ -585,7 +585,7 @@ public partial class StoryEvents : Node
             e.HoldingGrudge = false; // 怨恨已释放
             target.IsGrudgeTarget = false;
             string title = Loc.Tr("story.grudge_slack_title");
-            string desc = Loc.TrF("story.grudge_slack_desc", e.Name, target.Name);
+            string desc = Loc.TrF("story.grudge_slack_desc", e.DisplayName, target.DisplayName);
             _gm.ShowChoicePopup(title, desc,
                 Loc.Tr("story.grudge_keep"), Loc.Tr("story.grudge_fire"),
                 () => {
@@ -597,10 +597,10 @@ public partial class StoryEvents : Node
                     _empMgr.FireEmployee(target);
                     e.Satisfaction += 15;
                     e.RecordMemory(Loc.Tr("story.mem_fire_grudge"));
-                    if (!_empMgr.Employees.Contains(target)) _gm.ShowImportantEvent(Loc.Tr("story.fire_done"), Loc.TrF("story.fire_done_msg", target.Name), new Color(0.9f, 0.3f, 0.3f));
+                    if (!_empMgr.Employees.Contains(target)) _gm.ShowImportantEvent(Loc.Tr("story.fire_done"), Loc.TrF("story.fire_done_msg", target.DisplayName), new Color(0.9f, 0.3f, 0.3f));
                 },
                 new Color(0.85f, 0.2f, 0.2f));
-            return Loc.TrF("sim.internal.grudge", e.Name, target.Name);
+            return Loc.TrF("sim.internal.grudge", e.DisplayName, target.DisplayName);
         }
 
         // ── 事件链 C：竞品公司挖走了你的痛处 ──
@@ -615,7 +615,7 @@ public partial class StoryEvents : Node
             if (_gm.OfferStaffRetention(e, PayReason.Rival, poacher, e.Salary * 1.25f))
             {
                 _triggeredEvents.Add($"grudge_poach_{e.Id}");
-                return Loc.TrF("sim.internal.pay_request", e.Name);
+                return Loc.TrF("sim.internal.pay_request", e.DisplayName);
             }
         }
 
@@ -637,13 +637,13 @@ public partial class StoryEvents : Node
             e.HoldingGrudge = false; target.IsGrudgeTarget = false;
             _gm.ShowPopup(
                 Loc.Tr("story.reconcile_title"),
-                Loc.TrF("story.reconcile_desc", e.Name, target.Name, highProj.Name),
+                Loc.TrF("story.reconcile_desc", e.DisplayName, target.DisplayName, highProj.Name),
                 new Color(0.9f, 0.7f, 0.2f));
             e.Satisfaction += 15; target.Satisfaction += 15;
-            e.RecordMemory(Loc.TrF("story.mem_reconcile", target.Name));
-            target.RecordMemory(Loc.TrF("story.mem_reconcile", e.Name));
+            e.RecordMemory(Loc.TrF("story.mem_reconcile", target.DisplayName));
+            target.RecordMemory(Loc.TrF("story.mem_reconcile", e.DisplayName));
             e.Friends.Add(target.Id);
-            return Loc.TrF("sim.internal.reconciliation", e.Name, target.Name);
+            return Loc.TrF("sim.internal.reconciliation", e.DisplayName, target.DisplayName);
         }
 
         // ── Mod 自定义事件 ──
@@ -671,12 +671,12 @@ public partial class StoryEvents : Node
             if (cand != null)
             {
                 _triggeredEvents.Add($"promotion_{_gm.GameMonth}");
-                _gm.ShowChoicePopup(Loc.Tr("evt.promotion_title"), Loc.TrF("evt.promotion_desc", cand.Name),
+                _gm.ShowChoicePopup(Loc.Tr("evt.promotion_title"), Loc.TrF("evt.promotion_desc", cand.DisplayName),
                     Loc.Tr("evt.promotion_yes"), Loc.Tr("evt.promotion_no"),
                     () => { cand.IsCaptain = true; cand.Satisfaction += 20; },
                     () => { cand.Satisfaction -= 10; },
                     new Color(0.3f, 0.7f, 0.5f));
-                return Loc.TrF("sim.internal.promotion", cand.Name);
+                return Loc.TrF("sim.internal.promotion", cand.DisplayName);
             }
         }
         if (!_triggeredEvents.Contains($"whistleblower_{_gm.GameMonth}"))
@@ -685,7 +685,7 @@ public partial class StoryEvents : Node
             if (lowSat.Count >= 2)
             {
                 _triggeredEvents.Add($"whistleblower_{_gm.GameMonth}");
-                _gm.ShowChoicePopup(Loc.Tr("evt.whistleblower_title"), Loc.TrF("evt.whistleblower_desc", lowSat[0].Name, lowSat[1].Name),
+                _gm.ShowChoicePopup(Loc.Tr("evt.whistleblower_title"), Loc.TrF("evt.whistleblower_desc", lowSat[0].DisplayName, lowSat[1].DisplayName),
                     Loc.Tr("evt.whistleblower_improve"), Loc.Tr("evt.whistleblower_ignore"),
                     () => { foreach (var e in lowSat) e.Satisfaction += 20; if (_res != null) _res.SpendMoney(20000, "welfare"); },
                     () => { foreach (var e in lowSat) e.Satisfaction -= 10; },
@@ -709,12 +709,12 @@ public partial class StoryEvents : Node
             if (junior != null)
             {
                 _triggeredEvents.Add($"training_opp_{_gm.GameMonth}");
-                _gm.ShowChoicePopup(Loc.Tr("evt.training_title"), Loc.TrF("evt.training_desc", junior.Name),
+                _gm.ShowChoicePopup(Loc.Tr("evt.training_title"), Loc.TrF("evt.training_desc", junior.DisplayName),
                     Loc.Tr("evt.training_yes"), Loc.Tr("evt.training_no"),
                     () => { if (_res != null) _res.SpendMoney(20000, "training"); foreach (var sk in junior.Skills.Keys.ToList()) junior.AddExp(sk, 20, true); junior.Satisfaction += 10; },
                     () => { junior.Satisfaction -= 5; },
                     new Color(0.3f, 0.5f, 0.9f));
-                return Loc.TrF("sim.internal.training", junior.Name);
+                return Loc.TrF("sim.internal.training", junior.DisplayName);
             }
         }
         if (!_triggeredEvents.Contains($"hackathon_{_gm.GameMonth}"))
@@ -733,25 +733,25 @@ public partial class StoryEvents : Node
             if (unhappy != null && emps.Count >= 3)
             {
                 _triggeredEvents.Add($"resign_scare_{_gm.GameMonth}");
-                if (_gm.OfferStaffRetention(unhappy)) return Loc.TrF("sim.internal.pay_request", unhappy.Name);
+                if (_gm.OfferStaffRetention(unhappy)) return Loc.TrF("sim.internal.pay_request", unhappy.DisplayName);
             }
         }
         if (!_triggeredEvents.Contains($"new_recruit_{_gm.GameMonth}") && _res != null && _res.Money > 30000)
         {
             _triggeredEvents.Add($"new_recruit_{_gm.GameMonth}");
             var recruit = _empMgr.GenerateRecruit();
-            _gm.ShowChoicePopup(Loc.Tr("evt.recruit_title"), Loc.TrF("evt.recruit_desc", recruit.Name, recruit.GetHighestLevel(), recruit.GetHighestLevel() * 2500),
+            _gm.ShowChoicePopup(Loc.Tr("evt.recruit_title"), Loc.TrF("evt.recruit_desc", recruit.DisplayName, recruit.GetHighestLevel(), recruit.GetHighestLevel() * 2500),
                 Loc.Tr("evt.recruit_hire"), Loc.Tr("evt.recruit_pass"),
                 () => {
                     var result = _empMgr.HireAtPrice(recruit, recruit.GetHighestLevel() * 2500);
                     if (result == EmployeeManager.DrawStatus.Ready)
-                        _gm.ShowPopup(Loc.Tr("evt.recruit_hired"), Loc.TrF("evt.recruit_hired_msg", recruit.Name), new Color(0.3f, 0.7f, 0.4f));
+                        _gm.ShowPopup(Loc.Tr("evt.recruit_hired"), Loc.TrF("evt.recruit_hired_msg", recruit.DisplayName), new Color(0.3f, 0.7f, 0.4f));
                     else
                         _gm.ShowPopup(Loc.Tr("evt.recruit_title"), result == EmployeeManager.DrawStatus.Full ? Loc.Tr("office.seats_full") : Loc.Tr("evt.recruit_unavailable"), new Color(0.8f, 0.65f, 0.3f));
                 },
                 () => {},
                 new Color(0.4f, 0.7f, 0.4f));
-            return Loc.TrF("sim.internal.referral", recruit.Name);
+            return Loc.TrF("sim.internal.referral", recruit.DisplayName);
         }
 
         // ── 新内部事件 ──
@@ -761,12 +761,12 @@ public partial class StoryEvents : Node
             if (burnoutEmp != null && burnoutEmp.Fatigue > 70)
             {
                 _triggeredEvents.Add($"burnout_{_gm.GameMonth}");
-                _gm.ShowChoicePopup(Loc.Tr("evt.burnout.title"), Loc.TrF("evt.burnout.desc", burnoutEmp.Name),
+                _gm.ShowChoicePopup(Loc.Tr("evt.burnout.title"), Loc.TrF("evt.burnout.desc", burnoutEmp.DisplayName),
                     Loc.Tr("evt.burnout.optA"), Loc.Tr("evt.burnout.optB"),
                     () => { burnoutEmp.Fatigue = Mathf.Max(0, burnoutEmp.Fatigue - 40); burnoutEmp.Satisfaction += 15; },
                     () => { if (_res != null) _res.SpendMoney(20000, "salary"); burnoutEmp.Satisfaction += 10; burnoutEmp.Fatigue = Mathf.Max(0, burnoutEmp.Fatigue - 10); },
                     new Color(0.9f, 0.5f, 0.2f));
-                return Loc.TrF("sim.internal.burnout", burnoutEmp.Name);
+                return Loc.TrF("sim.internal.burnout", burnoutEmp.DisplayName);
             }
         }
         if (!_triggeredEvents.Contains($"team_conflict_{_gm.GameMonth}") && _teamMgr.Teams.Count > 0)
@@ -779,12 +779,12 @@ public partial class StoryEvents : Node
                 if (m1.Id != m2.Id)
                 {
                     _triggeredEvents.Add($"team_conflict_{_gm.GameMonth}");
-                    _gm.ShowChoicePopup(Loc.Tr("evt.team_conflict.title"), Loc.TrF("evt.team_conflict.desc", m1.Name, m2.Name),
+                    _gm.ShowChoicePopup(Loc.Tr("evt.team_conflict.title"), Loc.TrF("evt.team_conflict.desc", m1.DisplayName, m2.DisplayName),
                         Loc.Tr("evt.team_conflict.optA"), Loc.Tr("evt.team_conflict.optB"),
                         () => { m1.Satisfaction += 10; m2.Satisfaction += 10; var p = conflictTeam.CurrentProject; if (p != null) p.TechDebt = Mathf.Max(0, p.TechDebt - 3); },
                         () => { m1.Satisfaction -= 10; m2.Satisfaction -= 10; if (conflictTeam.CurrentProject != null) conflictTeam.CurrentProject.TechDebt += 5; },
                         new Color(0.8f, 0.3f, 0.3f));
-                    return Loc.TrF("sim.internal.conflict", m1.Name, m2.Name);
+                    return Loc.TrF("sim.internal.conflict", m1.DisplayName, m2.DisplayName);
                 }
             }
         }
@@ -797,12 +797,12 @@ public partial class StoryEvents : Node
             {
                 _triggeredEvents.Add($"pay_raise_petition_{_gm.GameMonth}");
                 var rep = lowSat[0];
-                _gm.ShowChoicePopup(Loc.Tr("evt.pay_raise.title"), Loc.TrF("evt.pay_raise.desc", rep.Name, lowSat.Count),
+                _gm.ShowChoicePopup(Loc.Tr("evt.pay_raise.title"), Loc.TrF("evt.pay_raise.desc", rep.DisplayName, lowSat.Count),
                     Loc.Tr("evt.pay_raise.optA"), Loc.Tr("evt.pay_raise.optB"),
                     () => { if (_res != null) _res.SpendMoney(100000, "salary"); foreach (var e in lowSat) e.Satisfaction += 15; },
                     () => { foreach (var e in lowSat) e.Satisfaction += 3; },
                     new Color(0.9f, 0.6f, 0.1f));
-                return Loc.TrF("sim.internal.petition", rep.Name, lowSat.Count);
+                return Loc.TrF("sim.internal.petition", rep.DisplayName, lowSat.Count);
             }
         }
         if (!_triggeredEvents.Contains($"founder_speech_{_gm.GameMonth}"))
@@ -999,7 +999,7 @@ public partial class StoryEvents : Node
                 {
                     emp.Fatigue = Mathf.Min(100, emp.Fatigue - 8);
                     emp.Satisfaction += 5;
-                    _gm.ShowPopup(Loc.Tr("story.workaholic"), Loc.TrF("story.workaholic_msg", emp.Name), new Color(1f, 0.6f, 0.2f));
+                    _gm.ShowPopup(Loc.Tr("story.workaholic"), Loc.TrF("story.workaholic_msg", emp.DisplayName), new Color(1f, 0.6f, 0.2f));
                 }
                 break;
 
@@ -1008,12 +1008,12 @@ public partial class StoryEvents : Node
                 {
                     _res.GainInspiration(5);
                     emp.Satisfaction += 3;
-                    _gm.ShowPopup(Loc.Tr("story.genius_idea"), Loc.TrF("story.genius_idea_msg", emp.Name), new Color(0.2f, 0.7f, 0.9f));
+                    _gm.ShowPopup(Loc.Tr("story.genius_idea"), Loc.TrF("story.genius_idea_msg", emp.DisplayName), new Color(0.2f, 0.7f, 0.9f));
                 }
                 if (emp.CanLeaveVoluntarily && rng.Next(100) < 8 && emp.MonthsEmployed > 12)
                 {
                     // 天才跳槽
-                    _gm.ShowPopup(Loc.Tr("story.genius_leave"), Loc.TrF("story.genius_leave_msg", emp.Name, emp.Salary * 0.5f), new Color(0.9f, 0.3f, 0.3f));
+                    _gm.ShowPopup(Loc.Tr("story.genius_leave"), Loc.TrF("story.genius_leave_msg", emp.DisplayName, emp.Salary * 0.5f), new Color(0.9f, 0.3f, 0.3f));
                 }
                 break;
 
@@ -1025,7 +1025,7 @@ public partial class StoryEvents : Node
                     var topSkill = emp.Skills.OrderByDescending(kv => kv.Value.Level).First();
                     mentee.AddExp(topSkill.Key, 30, true);
                     emp.Satisfaction += 2;
-                    _gm.ShowPopup(Loc.Tr("story.mentor"), Loc.TrF("story.mentor_msg", emp.Name, mentee.Name, SkillName(topSkill.Key)), new Color(0.3f, 0.7f, 0.4f));
+                    _gm.ShowPopup(Loc.Tr("story.mentor"), Loc.TrF("story.mentor_msg", emp.DisplayName, mentee.DisplayName, SkillName(topSkill.Key)), new Color(0.3f, 0.7f, 0.4f));
                 }
                 break;
 
@@ -1033,7 +1033,7 @@ public partial class StoryEvents : Node
                 if (emp.Satisfaction < 50 && rng.Next(100) < 35)
                 {
                     emp.Satisfaction -= 15;
-                    _gm.ShowPopup(Loc.Tr("story.crash"), Loc.TrF("story.crash_msg", emp.Name), new Color(0.8f, 0.3f, 0.5f));
+                    _gm.ShowPopup(Loc.Tr("story.crash"), Loc.TrF("story.crash_msg", emp.DisplayName), new Color(0.8f, 0.3f, 0.5f));
                 }
                 break;
 
@@ -1041,7 +1041,7 @@ public partial class StoryEvents : Node
                 if (rng.Next(100) < 35 && _empMgr.Employees.Count >= 2)
                 {
                     emp.Satisfaction += 8;
-                    _gm.ShowPopup(Loc.Tr("story.social"), Loc.TrF("story.social_msg", emp.Name), new Color(0.5f, 0.5f, 0.9f));
+                    _gm.ShowPopup(Loc.Tr("story.social"), Loc.TrF("story.social_msg", emp.DisplayName), new Color(0.5f, 0.5f, 0.9f));
                     foreach (var e in _empMgr.Employees)
                         e.Satisfaction = Mathf.Min(100, e.Satisfaction + 3);
                 }
@@ -1052,7 +1052,7 @@ public partial class StoryEvents : Node
                 {
                     emp.Fatigue += 10;
                     emp.Satisfaction -= 3;
-                    _gm.ShowPopup(Loc.Tr("story.perfectionist"), Loc.TrF("story.perfectionist_msg", emp.Name), new Color(0.7f, 0.4f, 0.7f));
+                    _gm.ShowPopup(Loc.Tr("story.perfectionist"), Loc.TrF("story.perfectionist_msg", emp.DisplayName), new Color(0.7f, 0.4f, 0.7f));
                 }
                 break;
 
@@ -1062,14 +1062,14 @@ public partial class StoryEvents : Node
                     _res.GainInspiration(8);
                     _res.EarnMoney(20000, "story");
                     // 附加：增加随机小钱/灵感
-                    _gm.ShowPopup(Loc.Tr("story.lucky"), Loc.TrF("story.lucky_msg", emp.Name), new Color(0.2f, 0.9f, 0.2f));
+                    _gm.ShowPopup(Loc.Tr("story.lucky"), Loc.TrF("story.lucky_msg", emp.DisplayName), new Color(0.2f, 0.9f, 0.2f));
                 }
                 break;
 
             case EmployeeTrait.Ambitious:
                 if (emp.Satisfaction > 60 && emp.CompanyYears >= 2 && rng.Next(100) < 12)
                 {
-                    _gm.ShowPopup(Loc.Tr("story.ambitious"), Loc.TrF("story.ambitious_msg", emp.Name), new Color(0.8f, 0.6f, 0.1f));
+                    _gm.ShowPopup(Loc.Tr("story.ambitious"), Loc.TrF("story.ambitious_msg", emp.DisplayName), new Color(0.8f, 0.6f, 0.1f));
                 }
                 break;
 
@@ -1078,7 +1078,7 @@ public partial class StoryEvents : Node
                 {
                     emp.Fatigue -= 5;
                     emp.Satisfaction += 5;
-                    _gm.ShowPopup(Loc.Tr("story.lonewolf"), Loc.TrF("story.lonewolf_msg", emp.Name), new Color(0.4f, 0.5f, 0.6f));
+                    _gm.ShowPopup(Loc.Tr("story.lonewolf"), Loc.TrF("story.lonewolf_msg", emp.DisplayName), new Color(0.4f, 0.5f, 0.6f));
                 }
                 break;
 
@@ -1086,7 +1086,7 @@ public partial class StoryEvents : Node
                 var debtMgr = Services.TechDebtManager;
                 if (debtMgr != null && debtMgr.ComputeTotalDebt() > 40 && rng.Next(100) < 30)
                 {
-                    _gm.ShowPopup(Loc.Tr("story.techclean"), Loc.TrF("story.techclean_msg", emp.Name), new Color(0.3f, 0.8f, 0.3f));
+                    _gm.ShowPopup(Loc.Tr("story.techclean"), Loc.TrF("story.techclean_msg", emp.DisplayName), new Color(0.3f, 0.8f, 0.3f));
                     foreach (var eng in _gm.Engines)
                         eng.TechDebt = Mathf.Max(0, eng.TechDebt - 3);
                 }
@@ -1096,7 +1096,7 @@ public partial class StoryEvents : Node
                 if (emp.CompanyYears >= 3 && rng.Next(100) < 20)
                 {
                     emp.Satisfaction += 10;
-                    _gm.ShowPopup(Loc.Tr("story.nostalgic"), Loc.TrF("story.nostalgic_msg", emp.Name), new Color(0.7f, 0.6f, 0.4f));
+                    _gm.ShowPopup(Loc.Tr("story.nostalgic"), Loc.TrF("story.nostalgic_msg", emp.DisplayName), new Color(0.7f, 0.6f, 0.4f));
                 }
                 break;
 
@@ -1104,7 +1104,7 @@ public partial class StoryEvents : Node
                 if (rng.Next(100) < 25)
                 {
                     emp.Fatigue = Mathf.Max(0, emp.Fatigue - 10);
-                    _gm.ShowPopup(Loc.Tr("story.zen"), Loc.TrF("story.zen_msg", emp.Name), new Color(0.5f, 0.7f, 0.5f));
+                    _gm.ShowPopup(Loc.Tr("story.zen"), Loc.TrF("story.zen_msg", emp.DisplayName), new Color(0.5f, 0.7f, 0.5f));
                 }
                 break;
         }
@@ -1138,15 +1138,15 @@ public partial class StoryEvents : Node
             {
                 var proposals = new (string title, string desc, string optA, string optB, Action onA, Action onB)[]
                 {
-                    (Loc.Tr("sim.personal.rhythm_title"), Loc.TrF("sim.personal.rhythm_desc", creativeEmp.Name),
+                    (Loc.Tr("sim.personal.rhythm_title"), Loc.TrF("sim.personal.rhythm_desc", creativeEmp.DisplayName),
                         Loc.Tr("sim.personal.rhythm_yes"), Loc.Tr("sim.personal.rhythm_no"),
                         () => { proj.EstimatedMonths += 2; proj.AdjustGameplay(15); },
                         () => creativeEmp.Satisfaction -= 20),
-                    (Loc.Tr("sim.personal.cats_title"), Loc.TrF("sim.personal.cats_desc", creativeEmp.Name),
+                    (Loc.Tr("sim.personal.cats_title"), Loc.TrF("sim.personal.cats_desc", creativeEmp.DisplayName),
                         Loc.Tr("sim.personal.cats_yes"), Loc.Tr("sim.personal.cats_no"),
                         () => { proj.EstimatedMonths += 1; },
                         () => {}),
-                    (Loc.Tr("sim.personal.cheese_title"), Loc.TrF("sim.personal.cheese_desc", creativeEmp.Name),
+                    (Loc.Tr("sim.personal.cheese_title"), Loc.TrF("sim.personal.cheese_desc", creativeEmp.DisplayName),
                         Loc.Tr("sim.personal.cheese_yes"), Loc.Tr("sim.personal.cheese_no"),
                         () => { proj.EstimatedMonths += 1; proj.AdjustGameplay(new Random().Next(-5, 13)); },
                         () => creativeEmp.Satisfaction -= 10),
@@ -1164,7 +1164,7 @@ public partial class StoryEvents : Node
             {
                 _triggeredEvents.Add($"easter_{_gm.GameMonth}");
                 _gm.ShowChoicePopup(Loc.Tr("sim.personal.egg_title"),
-                    Loc.TrF("sim.personal.egg_desc", nostalgicEmp.Name),
+                    Loc.TrF("sim.personal.egg_desc", nostalgicEmp.DisplayName),
                     Loc.Tr("sim.personal.egg_keep"), Loc.Tr("sim.personal.egg_remove"),
                     () => proj.DevLog.Add(Loc.Tr("sim.personal.egg_log")),
                     () => nostalgicEmp.Satisfaction -= 10,
@@ -1254,7 +1254,7 @@ public partial class StoryEvents : Node
         {
             _triggeredEvents.Add($"prank_{_gm.GameMonth}");
             var emp = _empMgr.Employees[_rng.Next(_empMgr.Employees.Count)];
-            _gm.ShowChoicePopup(Loc.Tr("sim.story.prank_title"), Loc.TrF("sim.story.prank_desc", emp.Name),
+            _gm.ShowChoicePopup(Loc.Tr("sim.story.prank_title"), Loc.TrF("sim.story.prank_desc", emp.DisplayName),
                 Loc.Tr("sim.story.prank_yes"), Loc.Tr("sim.story.prank_no"),
                 () => { if (fanMgr != null) fanMgr.ChangeFans(casual: 300); var p = _teamMgr.Teams.FirstOrDefault(t => t.CurrentProject != null)?.CurrentProject; if (p != null) p.DevLog.Add(Loc.Tr("sim.story.prank_log")); },
                 () => {},
@@ -1486,7 +1486,7 @@ public partial class StoryEvents : Node
             var messages = new[]
             {
                 Loc.TrF("sim.milestone.half_frame", proj.Name),
-                Loc.TrF("sim.milestone.half_hall", team.Members.FirstOrDefault()?.Name ?? Loc.Tr("panel.col_team")),
+                Loc.TrF("sim.milestone.half_hall", team.Members.FirstOrDefault()?.DisplayName ?? Loc.Tr("panel.col_team")),
                 Loc.Tr("sim.milestone.half_build"),
             };
             _gm.ShowToast(Loc.Tr("sim.milestone.half_title"), messages[rng.Next(messages.Length)], new Color(0.3f, 0.7f, 0.5f), 5f);

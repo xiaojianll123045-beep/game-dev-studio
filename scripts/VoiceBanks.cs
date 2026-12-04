@@ -170,8 +170,13 @@ public partial class GameManager
             grid.AddChild(column);
             BusinessLabel(column, VoiceStages[i].Zh, VoiceStages[i].En);
             effort[i] = VoiceOption(column, effortNames, 1);
-            var names = new[] { BusinessText("自动选人", "Best available"), BusinessText("创始人", "Founder") }.Concat(roster.Select(e => e.Name));
-            lead[i] = VoiceOption(column, names);
+            var names = new[] { BusinessText("自动选人", "Best available"), BusinessText("创始人", "Founder") }.Concat(roster.Select(e => e.DisplayName));
+            var leadPicker = VoiceOption(column, names);
+            leadPicker.FitToLongestItem = false;
+            leadPicker.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            leadPicker.TooltipText = leadPicker.Text;
+            leadPicker.ItemSelected += _ => leadPicker.TooltipText = leadPicker.Text;
+            lead[i] = leadPicker;
             weight[i] = new SpinBox { MinValue = 0, MaxValue = 100, Step = 1, Value = new[] { 60, 25, 15 }[i], Suffix = "%" };
             column.AddChild(weight[i]);
         }

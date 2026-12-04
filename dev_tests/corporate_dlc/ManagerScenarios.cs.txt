@@ -11,7 +11,7 @@ public partial class CorporateDlcSmoke
         var bridge = dlc.Get("bridge").As<ModBridge>();
         var staff = Services.EmployeeManager.Employees;
         int id = staff.Max(person => person.Id) + 1;
-        var lead = new Employee { Id = id, Name = "Same name" };
+        var lead = new Employee { Id = id, Name = "Same name", TalentRank = 3, MatchedPayRank = 1 };
         var deputy = new Employee { Id = id + 1, Name = lead.Name, Trait = EmployeeTrait.Chill };
         var support = new Employee { Id = id + 2, Name = "HQ support", ProjectsCompleted = 8, HighScoreProjects = 4, MentorshipCount = 4 };
         support.Skills[SkillType.Network] = new() { Level = 5 };
@@ -21,12 +21,12 @@ public partial class CorporateDlcSmoke
         try
         {
             var names = isolated.Call("staff").AsGodotDictionary();
-            Check(names[lead.Id].AsString() == lead.Name && names[deputy.Id].AsString() == deputy.Name,
-                "The staff lookup must still map each ID to its name, including duplicate names");
+            Check(names[lead.Id].AsString() == lead.Name + " · " + Employee.MatchedPayLabel(1) && names[deputy.Id].AsString() == deputy.Name,
+                "Duplicate names must keep their individual pay labels on the DLC roster");
             Check(bridge.corporate_employee_profile(0).Count == 0, "Unknown employee has a profile");
             var unskilled = Profile(id, "studio");
-            lead.Skills[SkillType.AI] = new() { Level = 5 };
-            lead.Skills[SkillType.Art] = new() { Level = 3 };
+            lead.Skills[SkillType.AI] = new() { Level = 9 };
+            lead.Skills[SkillType.Art] = new() { Level = 5 };
             var skilled = Profile(id, "studio");
             Check(skilled["quality_factor"].AsDouble() > unskilled["quality_factor"].AsDouble() &&
                 skilled["publishing_factor"].AsDouble() > unskilled["publishing_factor"].AsDouble(), "Training did not improve the manager");

@@ -24,10 +24,12 @@ public partial class DragPanel : Panel
     public Vector2 MinimumWindowSize { get; set; } = new(300, 200);
     public event System.Action Activated;
 
+    internal bool UseTaskbar { get; set; }
+    private bool _taskbarMinimized;
     private DragPanel _compactCard;
     private bool _compact;
     internal bool IsCompactCard => _compact;
-    public bool IsMinimized => IsInstanceValid(_compactCard) && !_compactCard.IsQueuedForDeletion();
+    public bool IsMinimized => _taskbarMinimized || IsInstanceValid(_compactCard) && !_compactCard.IsQueuedForDeletion();
     public event System.Action PresentationChanged;
 
     private float _scale = 1f;
@@ -90,12 +92,22 @@ public partial class DragPanel : Panel
     {
         GetNode<Label>("WindowTitle").Text = title;
         SetMeta("desk_page_title", title);
-        if (IsMinimized) _compactCard.GetNode<Label>("WindowTitle").Text = title;
+        if (IsInstanceValid(_compactCard)) _compactCard.GetNode<Label>("WindowTitle").Text = title;
+        PresentationChanged?.Invoke();
     }
 
     private void Minimize(string title, Button close, CanvasItem backdrop)
     {
         if (!IsVisibleInTree() || IsMinimized || IsQueuedForDeletion()) return;
+        if (UseTaskbar)
+        {
+            _taskbarMinimized = true;
+            _restoreBackdrop = IsInstanceValid(backdrop) && backdrop.Visible ? backdrop : null;
+            _restoreBackdrop?.Hide();
+            Hide();
+            PresentationChanged?.Invoke();
+            return;
+        }
         var card = new DragPanel { Name = "MinimizedWindow", _compact = true, DragZoneHeight = 40 };
         _compactCard = card;
         card.SetScale(_scale);
@@ -148,7 +160,8 @@ public partial class DragPanel : Panel
     public void RestoreWindow()
     {
         if (!IsMinimized) return;
-        var position = _compactCard.Position;
+        var position = _taskbarMinimized ? Position : _compactCard.Position;
+        _taskbarMinimized = false;
         if (IsInstanceValid(_restoreBackdrop)) _restoreBackdrop.Show();
         RemoveCompactCard();
         PlaceWithinViewport(position);

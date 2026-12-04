@@ -112,7 +112,7 @@ func configure_charter(cap: int, reserve_months: int, payout_percent: int) -> vo
 func staff() -> Dictionary:
 	var people: Dictionary = {}
 	for employee: Dictionary in bridge.corporate_employees():
-		people[int(employee.id)] = str(employee.name)
+		people[int(employee.id)] = str(employee.get("display_name", employee.name))
 	return people
 
 
@@ -193,7 +193,7 @@ func execute_department(job: String, expected_cost: int, expected_subject: Strin
 	if int(entry.lead) > 0 and int(entry.deputy) > 0 and active_lead(entry, staff()) == int(entry.deputy):
 		bridge.corporate_award("ACH_CORP_DEPUTY")
 	entry.spent = int(entry.spent) + expected_cost
-	state.department_work.append({"job": job, "subject": expected_subject, "cost": expected_cost})
+	state.department_work.append({"job": job, "subject": expected_subject, "display_subject": quote.get("display_subject", expected_subject), "cost": expected_cost})
 	persist()
 	return true
 

@@ -17,7 +17,7 @@ public partial class GameManager : Node3D
     public bool Paused
     {
         get => _playerPaused || ReadingPageTutorial || PauseMenuHoldsClock || ImportantEventWaiting || OfficeBuilding ||
-            (_tutorialClockHold && _tutorialMgr?.Active == true) || _tutorialOfferPending || _tutorialOfferOpen;
+            (_files?.OfficeTutorialPending == true) || (_tutorialClockHold && _tutorialMgr?.Active == true) || _tutorialOfferPending || _tutorialOfferOpen;
         set { _playerPaused = value; _tutorialClockHold = false; }
     }
     private bool _gameOver;
@@ -167,6 +167,7 @@ public partial class GameManager : Node3D
         p.TreeExiting += () => ForgetManagementPanel(p);
         if (p is DragPanel window)
         {
+            window.UseTaskbar = HasStudioClock && !window.Protected;
             window.Activated += () => RaiseManagementPanel(p);
             window.PresentationChanged += RefreshActivePanelCallback;
         }
@@ -246,6 +247,7 @@ public partial class GameManager : Node3D
     /// <summary>根据当前顶层面板重新注册 Ctrl+A 回调</summary>
     private void RefreshActivePanelCallback()
     {
+        _tasksDirty = true;
         var top = _openPanels.FirstOrDefault(panel => panel.Visible);
         _activePanelSelectAllAction = null;
         _activePanelEnterAction = null;
@@ -557,12 +559,16 @@ public partial class GameManager : Node3D
         {
             if (!_officeEditor.MenuOpen) HandleCameraKeys((float)delta);
             UpdateCameraPos();
+            _roomMgr.LayoutNameplates(_camera);
             _officeEditor.UpdateHoverAfterCameraMove();
             return;
         }
         UpdateTutorialPresentation();
         UpdateCameraPos();
-        if (!IsUIPanelOpen && !TutorialCapturesInput) HandleCameraKeys((float)delta);
+        UpdateDesktopPresentation();
+        var officeCamera = _officeFrame?.IsVisibleInTree() == true ? _officeMirror : _camera;
+        _roomMgr.LayoutNameplates(officeCamera);
+        if (OfficeTakesInput && !IsUIPanelOpen && !TutorialCapturesInput) HandleCameraKeys((float)delta);
 
         if (HasStudioClock && !Paused)
         {
@@ -627,9 +633,14 @@ public partial class GameManager : Node3D
         if (OfficeBuilding) { _officeEditor.HandleShortcuts(@event); return; }
         if (_gameOver || StudioArcade.RouteInput(@event, GetViewport())) return;
         if (HandleTutorialInput(@event)) return;
+        if (HandleDesktopKey(@event)) return;
         if (@event is InputEventKey { Keycode: Key.Escape } escape)
         {
-            if (escape.Pressed && !escape.Echo && !TryCloseTopPage()) TogglePauseMenu();
+            if (escape.Pressed && !escape.Echo && !TryCloseTopPage())
+            {
+                if (_files?.OfficeVisible == true && !_tutorialMgr.Active) PresentOffice(false);
+                else TogglePauseMenu();
+            }
             viewport.SetInputAsHandled();
             return;
         }
@@ -719,6 +730,8 @@ public partial class GameManager : Node3D
                 return;
         }
 
+        if (!OfficeTakesInput && @event is InputEventMouse) { _isRotating = false; return; }
+
         // ── 右键拖拽旋转（无面板时）──
         if (@event is InputEventMouseButton mb)
         {
@@ -788,7 +801,7 @@ public partial class GameManager : Node3D
         foreach (var child in _uiLayer.GetChildren())
         {
             if (child == _founderOverlay || child == _pausePanel || child == _saveLoadPanel ||
-                child is Panel panel && child != _tooltipPanel && (panel.MouseFilter != Control.MouseFilterEnum.Ignore || _openPanels.Contains(panel)))
+                child is Panel panel && child != _tooltipPanel && child != _desktopBar && (panel.MouseFilter != Control.MouseFilterEnum.Ignore || _openPanels.Contains(panel)))
                 top = UiEscape.Frontmost(top, child);
         }
         if (top == null) return false;
@@ -1610,7 +1623,7 @@ public partial class GameManager : Node3D
             if (emp.Fatigue > 85 && rng.Next(100) < 20)
             {
                 _res.Inspiration = Mathf.Max(0, _res.Inspiration - 3);
-                ShowPopup(Loc.Tr("popup.burnout"), Loc.TrF("popup.burnout_msg", emp.Name, emp.GetTraitsDesc()), new Color(0.6f, 0.3f, 0.6f));
+                ShowPopup(Loc.Tr("popup.burnout"), Loc.TrF("popup.burnout_msg", emp.DisplayName, emp.GetTraitsDesc()), new Color(0.6f, 0.3f, 0.6f));
             }
 
             // 5. 随机人格事件（降低频率）
@@ -1621,7 +1634,7 @@ public partial class GameManager : Node3D
             if (rng.Next(100) < 6 && emp.Fatigue > 40)
             {
                 emp.SickDays = 1 + rng.Next(3);
-                ShowPopup(Loc.Tr("popup.sick"), Loc.TrF("popup.sick_msg", Loc.DisplayName(emp.Name), emp.GetTraitsDesc(), emp.SickDays, emp.Fatigue), new Color(0.5f, 0.6f, 0.7f));
+                ShowPopup(Loc.Tr("popup.sick"), Loc.TrF("popup.sick_msg", emp.DisplayName, emp.GetTraitsDesc(), emp.SickDays, emp.Fatigue), new Color(0.5f, 0.6f, 0.7f));
             }
         }
 
@@ -1660,13 +1673,13 @@ public partial class GameManager : Node3D
                 {
                     a.Friends.Add(b.Id);
                     b.Friends.Add(a.Id);
-                    ShowPopup(Loc.Tr("popup.friend"), Loc.TrF("popup.friend_msg", a.Name, b.Name), new Color(0.3f, 0.8f, 0.4f));
+                    ShowPopup(Loc.Tr("popup.friend"), Loc.TrF("popup.friend_msg", a.DisplayName, b.DisplayName), new Color(0.3f, 0.8f, 0.4f));
                 }
                 else
                 {
                     a.Rivals.Add(b.Id);
                     b.Rivals.Add(a.Id);
-                    ShowPopup(Loc.Tr("popup.conflict_title"), Loc.TrF("popup.conflict_msg", a.Name, b.Name), new Color(0.9f, 0.5f, 0.2f));
+                    ShowPopup(Loc.Tr("popup.conflict_title"), Loc.TrF("popup.conflict_msg", a.DisplayName, b.DisplayName), new Color(0.9f, 0.5f, 0.2f));
                 }
             }
         }
@@ -1933,7 +1946,7 @@ public partial class GameManager : Node3D
         if (preferredSize.HasValue) p.Position += new Vector2(15, 10) * (_openPanels.Count % 4);
         p.SetScale(UIScale);
         p.SetMeta("desk_page_title", title);
-        var matching = _openPanels.FirstOrDefault(window => !window.IsQueuedForDeletion() && window.GetMeta("desk_page_title", "").AsString() == title);
+        var matching = _openPanels.FirstOrDefault(window => !window.IsQueuedForDeletion() && !window.HasMeta("file_id") && window.GetMeta("desk_page_title", "").AsString() == title);
         if (matching != null)
         {
             if (matching.HasMeta(DeskReturnAction)) p.SetMeta(DeskReturnAction, matching.GetMeta(DeskReturnAction));
@@ -2185,15 +2198,24 @@ public partial class GameManager : Node3D
         {
             if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } || _noticePanel != notice) return;
             notice.AcceptEvent();
-            _noticePanel = null;
-            notice.Hide();
-            notice.GetParent().RemoveChild(notice);
-            notice.QueueFree();
-            _noticeQueue.Dequeue();
-            ReserveStudioNoticeSpace(0);
-            ShowNextStudioNotice();
+            AcknowledgeStudioNotice();
         };
         AnimateStudioMessage(notice, .20f, .35f);
+    }
+
+    private void AcknowledgeStudioNotice()
+    {
+        if (!_noticeQueue.TryDequeue(out _)) return;
+        var notice = _noticePanel;
+        _noticePanel = null;
+        if (IsInstanceValid(notice))
+        {
+            notice.Hide();
+            notice.GetParent()?.RemoveChild(notice);
+            notice.QueueFree();
+        }
+        ReserveStudioNoticeSpace(0);
+        ShowNextStudioNotice();
     }
 
     public void ShowPopup(string title, string message, Color titleColor) =>
@@ -2340,6 +2362,8 @@ public partial class GameManager : Node3D
     {
         hash.Add(employee);
         hash.Add(employee.Name);
+        hash.Add(employee.CurrentTalentRank);
+        hash.Add(employee.MatchedPayRank);
         hash.Add(employee.AgeYears(GameMonth));
         int monthsBeforeRetirement = employee.MonthsBeforeRetirement(GameMonth);
         if (monthsBeforeRetirement <= 12) hash.Add(monthsBeforeRetirement);
@@ -2987,16 +3011,17 @@ public partial class GameManager : Node3D
                 if (team.OnTeamVacation) info.Text += " · " + Loc.TrF("interface.team.vacation_remaining", team.VacationDaysRemaining);
             }
             var specialists = members.Where(member => member.PlanningLevel > 0).OrderByDescending(member => member.PlanningLevel).ThenBy(member => member.Id).ToArray();
-            string choices = string.Join("\n", specialists.Select(member => $"{member.Id}:{member.PlanningLevel}:{member.Name}"));
+            string choices = string.Join("\n", specialists.Select(member => $"{member.Id}:{member.PlanningLevel}:{member.DisplayName}"));
             if (plannerChoices != choices)
             {
                 plannerChoices = choices;
                 planner.Clear();
                 planner.AddItem(Loc.Tr("stage_plan.team_vacant"), 0);
                 foreach (var specialist in specialists)
-                    planner.AddItem(Loc.TrF("stage_plan.team_named", Loc.DisplayName(specialist.Name), specialist.PlanningLevel), specialist.Id);
+                    planner.AddItem(Loc.TrF("stage_plan.team_named", specialist.DisplayName, specialist.PlanningLevel), specialist.Id);
             }
             planner.Select(planner.GetItemIndex(team.Planner?.Id ?? 0));
+            planner.TooltipText = planner.Text;
             planner.Disabled = !active || specialists.Length == 0;
             autoVacation.SetPressedNoSignal(team.AutoVacation);
             rename.Disabled = bbq.Disabled = autoVacation.Disabled = !active;
@@ -3136,7 +3161,7 @@ public partial class GameManager : Node3D
                     {
                         _teamMgr.RemoveFromTeam(fromTeam, emp);
                         RefreshRosterWindows();
-                        ShowToast(Loc.Tr("toast.removed"), Loc.TrF("toast.removed_msg", Loc.DisplayName(emp.Name), fromTeam.Name), new Color(0.7f, 0.5f, 0.2f));
+                        ShowToast(Loc.Tr("toast.removed"), Loc.TrF("toast.removed_msg", emp.DisplayName, fromTeam.Name), new Color(0.7f, 0.5f, 0.2f));
                     }
                     break;
                 case 2: // 分配团队
@@ -3149,7 +3174,7 @@ public partial class GameManager : Node3D
                         emp.IsCaptain = true;
                         fromTeam.Captain = emp;
                         RefreshRosterWindows();
-                        ShowToast(Loc.Tr("toast.captain_set"), Loc.TrF("toast.captain_msg", Loc.DisplayName(emp.Name), fromTeam.Name), new Color(0.3f, 0.7f, 0.4f));
+                        ShowToast(Loc.Tr("toast.captain_set"), Loc.TrF("toast.captain_msg", emp.DisplayName, fromTeam.Name), new Color(0.3f, 0.7f, 0.4f));
                     }
                     break;
                 case talentId:
@@ -3159,7 +3184,7 @@ public partial class GameManager : Node3D
                     if (_res.TrainEmployee(emp, allSkills: true))
                     {
                         RefreshRosterWindows();
-                        ShowToast(Loc.Tr("toast.training_start"), Loc.TrF("toast.training_msg", Loc.DisplayName(emp.Name)), Theme.Success);
+                        ShowToast(Loc.Tr("toast.training_start"), Loc.TrF("toast.training_msg", emp.DisplayName), Theme.Success);
                     }
                     else if (_res.Money < ResourceManager.TrainingFee)
                         ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", ResourceManager.TrainingFee), Theme.Danger);
@@ -3167,7 +3192,7 @@ public partial class GameManager : Node3D
                 case 5: // 解雇
                     _empMgr.DismissEmployee(emp);
                     RefreshRosterWindows();
-                    if (!_empMgr.Employees.Contains(emp)) ShowToast(Loc.Tr("toast.fired"), Loc.TrF("toast.fired_msg", Loc.DisplayName(emp.Name)), new Color(0.8f, 0.2f, 0.2f));
+                    if (!_empMgr.Employees.Contains(emp)) ShowToast(Loc.Tr("toast.fired"), Loc.TrF("toast.fired_msg", emp.DisplayName), new Color(0.8f, 0.2f, 0.2f));
                     break;
             }
             _ctxMenuOpen = false; menu.QueueFree();
@@ -3186,7 +3211,7 @@ public partial class GameManager : Node3D
         var menu = new PopupMenu();
         menu.Name = "_assignMenu";
 
-        menu.AddItem(Loc.TrF("menu.assign_emp_to", Loc.DisplayName(emp.Name)));
+        menu.AddItem(Loc.TrF("menu.assign_emp_to", emp.DisplayName));
         menu.SetItemDisabled(0, true);
         menu.AddSeparator();
 
@@ -3211,7 +3236,7 @@ public partial class GameManager : Node3D
                 var targetTeam = teams[idx];
                 if (!_teamMgr.AddToTeam(targetTeam, emp)) { menu.QueueFree(); return; }
                 RefreshRosterWindows();
-                ShowToast(Loc.Tr("toast.assign_ok"), Loc.TrF("toast.assign_msg", Loc.DisplayName(emp.Name), targetTeam.Name), new Color(0.3f, 0.7f, 0.4f));
+                ShowToast(Loc.Tr("toast.assign_ok"), Loc.TrF("toast.assign_msg", emp.DisplayName, targetTeam.Name), new Color(0.3f, 0.7f, 0.4f));
             }
             else if (idx == teams.Count)
             {
@@ -3242,6 +3267,7 @@ public partial class GameManager : Node3D
         menu.AddSeparator();
 
         menu.AddItem(Loc.Tr("menu.view_employees"), 1);
+        menu.AddItem(BusinessText("发送到桌面", "Send to desktop"), 6);
         menu.AddItem(Loc.Tr("menu.rename"), 2);
         menu.AddSeparator();
 
@@ -3262,6 +3288,7 @@ public partial class GameManager : Node3D
             switch (id)
             {
                 case 1: ShowTeamEmployeeDetail(tRef); break;
+                case 6: PinFile("team:" + tRef.DesktopId); break;
                 case 2: ShowTeamNameDialog(tRef); break;
                 case 3:
                     int trained = 0;
@@ -5321,6 +5348,7 @@ public partial class GameManager : Node3D
         sb.Append("\"corpActions\":").Append(JsonSerializer.Serialize(CorpActions.Serialize()));
 
         // Mod 存档数据
+        if (_files != null) sb.Append(",\"studioDesktop\":").Append(JsonSerializer.Serialize(_files));
         sb.Append(",\"studioLegacy\":").Append(JsonSerializer.Serialize(LegacyTalents));
         WriteModSlot(sb);
         string modData = ModAPI.BuildSaveData();
@@ -5515,6 +5543,8 @@ public partial class GameManager : Node3D
                 if (released.PublishedReviewScore == null && StudioAudience.Counts(released))
                     released.PublishedReviewScore = released.ReleaseReviewScore;
             RestoreStudioFinance(d);
+            _files = StudioFiles.Load(d);
+            _desktopLoaded = true;
 
             // teams (after employees)
             OutsourceTaskPool.RemoveAll(task => task.Accepted);
@@ -5711,7 +5741,7 @@ public partial class GameManager : Node3D
             s.Append(",\"outsideOffer\":").Append(JsonSerializer.Serialize(new { amount = e.OfferAmount, months = e.OfferCountdown, rival = e.TargetCompanyName }));
         if (e.BirthMonth is int birth) s.Append($",\"birthMonth\":{birth}");
         s.Append($",\"months\":{e.MonthsEmployed},\"projDone\":{e.ProjectsCompleted},\"highScore\":{e.HighScoreProjects}");
-        s.Append($",\"isZeroTalent\":{JsonBool(e.IsZeroTalent)},\"talentRank\":{e.TalentRank}");
+        s.Append($",\"isZeroTalent\":{JsonBool(e.IsZeroTalent)},\"talentRank\":{e.TalentRank},\"promotedTalentRank\":{e.PromotedTalentRank},\"matchedPayRank\":{e.MatchedPayRank}");
         s.Append($",\"hw\":{JsonBool(e.IsHardwareEngineer)},\"architect\":{JsonBool(e.IsChiefArchitect)},\"captain\":{JsonBool(e.IsCaptain)}");
         s.Append($",\"teamName\":{JsonStr(e.TeamName ?? "")},\"fatigue\":{e.Fatigue},\"satisfaction\":{e.Satisfaction}");
         s.Append($",\"trained\":{JsonBool(e.TrainingThisYear)},\"mentored\":{JsonBool(e.HadMentorEvent)},\"lttm\":{e.LastTrainAbsoluteMonth}");
@@ -5779,6 +5809,13 @@ public partial class GameManager : Node3D
             };
         int growth = TryGetPropInt(e, "lastGrowthSkill", -1);
         if (Enum.IsDefined((SkillType)growth)) emp.LastGrowthSkill = (SkillType)growth;
+        if (emp.TalentRank > 0)
+        {
+            emp.PromotedTalentRank = Math.Clamp(TryGetPropInt(e, "promotedTalentRank"), 0, 4);
+            int payRank = TryGetPropInt(e, "matchedPayRank");
+            // Older draws could match R to itself and carry that band through promotions. Keep the saved salary.
+            if (emp.TalentRank >= 2 && payRank >= 1 && payRank < emp.CurrentTalentRank) emp.MatchedPayRank = payRank;
+        }
         emp.RestoreCareer(TryGetPropInt(e, "careerScale") == 10, TryGetPropInt(e, "careerRole", -1), TryGetPropInt(e, "careerTarget", -1));
         if (e.TryGetProperty("friends", out var fr)) foreach (var f in fr.EnumerateArray()) emp.Friends.Add(f.GetInt32());
         if (e.TryGetProperty("rivals", out var rv)) foreach (var r in rv.EnumerateArray()) emp.Rivals.Add(r.GetInt32());
@@ -5790,7 +5827,7 @@ public partial class GameManager : Node3D
     {
         var s = new System.Text.StringBuilder();
         s.Append("{");
-        s.Append($"\"name\":{JsonStr(t.Name)},\"task\":{(int)t.Task},\"prodSlider\":{t.ProdSlider}");
+        s.Append($"\"desktopId\":{JsonStr(t.DesktopId)},\"name\":{JsonStr(t.Name)},\"task\":{(int)t.Task},\"prodSlider\":{t.ProdSlider}");
         s.Append($",\"captainId\":{(t.Captain != null ? t.Captain.Id : -1)}");
         if (t.Planner != null) s.Append($",\"plannerId\":{t.Planner.Id}");
         s.Append(",\"memberIds\":[");
@@ -5823,6 +5860,7 @@ public partial class GameManager : Node3D
     {
         var t = new Team
         {
+            DesktopId = e.TryGetProperty("desktopId", out var teamId) ? teamId.GetString() : Guid.NewGuid().ToString("N"),
             Name = _teamMgr.AvailableName(e.GetProperty("name").GetString()), Task = (TeamTask)e.GetProperty("task").GetInt32(),
             ProdSlider = e.GetProperty("prodSlider").GetSingle(), OutsourceMonthsRemaining = e.GetProperty("outsourceRemaining").GetInt32()
         };
@@ -5891,7 +5929,7 @@ public partial class GameManager : Node3D
     private static string SerializeProj(GameProject p) =>
         JsonSerializer.Serialize(new
         {
-            name = p.Name, platformCatalogId = p.PlatformCatalogId, genre = (int)p.Genre, theme = (int)p.Theme, platform = (int)p.Platform, phase = (int)p.Phase,
+            desktopId = p.DesktopId, desktopLaunchDay = p.DesktopLaunchDay, name = p.Name, platformCatalogId = p.PlatformCatalogId, genre = (int)p.Genre, theme = (int)p.Theme, platform = (int)p.Platform, phase = (int)p.Phase,
             graphics = p.GraphicsScore, gameplay = p.GameplayScore, audio = p.AudioScore,
             network = p.NetworkScore, ai = p.AIScore, stability = p.StabilityScore,
             progress = p.DevProgress, estimated = p.EstimatedMonths, spent = p.MonthsSpent, bugs = p.BugCount, lastSprint = p.LastSprintMonth,
@@ -5927,7 +5965,7 @@ public partial class GameManager : Node3D
         var project = new GameProject()
         {
             PlatformCatalogId = Guid.TryParseExact((string)jn["platformCatalogId"], "N", out var catalogId) ? catalogId.ToString("N") : Guid.NewGuid().ToString("N"),
-            Name = (string)jn["name"]!, Genre = (GameGenre)(int)jn["genre"]!, Theme = (GameTheme)(int)jn["theme"]!,
+            DesktopLaunchDay = (int?)jn["desktopLaunchDay"] ?? 0, DesktopId = (string)jn["desktopId"] ?? Guid.NewGuid().ToString("N"), Name = (string)jn["name"]!, Genre = (GameGenre)(int)jn["genre"]!, Theme = (GameTheme)(int)jn["theme"]!,
             Platform = (Platform)(int)jn["platform"]!, Phase = phase,
             GraphicsScore = (float)jn["graphics"]!, GameplayScore = (float)jn["gameplay"]!,
             AudioScore = (float)jn["audio"]!, StoryScore = (float)jn["story"]!,

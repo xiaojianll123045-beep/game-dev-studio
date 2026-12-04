@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 
 internal enum DepartureReason { Left, Dismissed, Retired }
-internal sealed record EmployeeDeparture(int Id, string Name, string TeamName, int Month, DepartureReason Reason);
+internal sealed record EmployeeDeparture(int Id, string Name, string TeamName, int Month, DepartureReason Reason, int MatchedPayRank = 0)
+{
+    internal string DisplayName => Employee.FormatDisplayName(Name, MatchedPayRank);
+}
 
 /// <summary>
 /// 单名员工
@@ -38,6 +41,17 @@ public partial class Employee
     {
         1 => "R", 2 => "SR", 3 => "SSR", 4 => "UR", _ => string.Empty
     };
+
+    // Keep the original draw grade for save compatibility and recruitment history.
+    internal int PromotedTalentRank { get; set; }
+    internal int CurrentTalentRank => Math.Max(TalentRank, PromotedTalentRank);
+    internal int MatchedPayRank { get; set; }
+    internal string DisplayName => FormatDisplayName(Name, MatchedPayRank);
+    internal static string FormatDisplayName(string name, int band) =>
+        band is >= 1 and <= 4 ? Loc.DisplayName(name) + " · " + MatchedPayLabel(band) : Loc.DisplayName(name);
+
+    internal static int StartingPay(int rank) => 5000 + rank * 5000;
+    internal static string MatchedPayLabel(int rank) => Loc.TrF("recruit.pay_band", TalentRankCode(rank));
 
     public bool IsZeroTalent { get; internal set; } // Exclusive draw identity, independent of name and skill progression.
     public int PlanningLevel { get => GetSkillLevel(SkillType.Planning); set => SetSkill(SkillType.Planning, value); }

@@ -49,12 +49,14 @@ public partial class TalentReelSmoke : Control
     public override async void _Ready()
     {
         try {
+            Loc.Init();
             Loc.CurrentLang = 0;
             GlobalSettings.SoundEnabled = true;
             GlobalSettings.SoundVolume = 75;
             await Frames(2);
             int calls = 0;
             var zero = Hire("零号 / Zero", true);
+            zero.MatchedPayRank = 1;
             Start(zero, 800, () => calls++);
             var early = new HashSet<string>();
             var late = new HashSet<string>();
@@ -77,6 +79,7 @@ public partial class TalentReelSmoke : Control
             await Frames(20);
             var target = UnderGate();
             Check(NameLabel(target).Text == zero.Name && target.GetNode<Label>("Specialty").Text == "声音设计", "actual winner and specialty");
+            Check(target.GetNode<Label>("PayBand").Text == "与R同工同酬" && target.GetNode<Label>("PayBand").IsVisibleInTree(), "pay stamp on revealed card");
             Check(Sealed(target) && Faces.Count(Sealed) == 1 && target.GetNode<Label>("ZeroSeal").Text == "零号", "exclusive seal only on winner");
             Check(Math.Abs(target.GetGlobalRect().GetCenter().X - _reel.GetGlobalRect().GetCenter().X) <= .51, "centered after resize");
             Check(calls == 0 && _reel.GetNode<Label>("Status").Text.Contains("专属"), "visible natural reveal before callback");

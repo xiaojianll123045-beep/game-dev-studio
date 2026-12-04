@@ -113,7 +113,10 @@ public partial class GameManager
                 else if (_side.Shelf.Contains(project)) ShowSoftwareLaunch(project);
             }, primary: true);
             open.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-            card.AddChild(open);
+            var actions = WorkspaceUi.Actions();
+            card.AddChild(actions);
+            actions.AddChild(open);
+            actions.AddChild(WorkspaceUi.ActionButton(BusinessText("发送到桌面", "Send to desktop"), () => PinFile("soft:" + project.DesktopId)));
         }
     }
 
@@ -203,7 +206,10 @@ public partial class GameManager
                     GameDevManager.NeedsPlaytestReview(project) ? "review" : GameDevManager.IsReleaseCandidate(project) ? "release" : "inspect";
                 var open = WorkspaceUi.ActionButton(project.StagePlan != null ? Loc.Tr("stage_plan.open") : DeskText(actionLabel), () => OpenProjectWorkspace(project), primary: true);
                 open.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-                card.AddChild(open);
+                var actions = WorkspaceUi.Actions();
+                card.AddChild(actions);
+                actions.AddChild(open);
+                actions.AddChild(WorkspaceUi.ActionButton(BusinessText("发送到桌面", "Send to desktop"), () => PinFile("game:" + project.DesktopId)));
             }
             AddSoftwareProjectCards(pipeline, software);
             if (recent.Length > 0) WorkspaceUi.Heading(pipeline, Loc.Tr("workui.dev.recent"));

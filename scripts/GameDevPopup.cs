@@ -573,10 +573,10 @@ public partial class GameDevPopup
             foreach (var employee in team.Members)
             {
                 string skills = string.Join("   ·   ", employee.Skills.Select(skill => $"{skill.Key.Name()} Lv.{skill.Value.Level}"));
-                entry.AddChild(WorkspaceUi.Text($"{employee.Name}   {skills}", 13, WorkspaceUi.Muted));
+                entry.AddChild(WorkspaceUi.Text($"{employee.DisplayName}   {skills}", 13, WorkspaceUi.Muted));
             }
             if (team.Planner is { } planner)
-                entry.AddChild(WorkspaceUi.Text(Loc.TrF("stage_plan.team_named", Loc.DisplayName(planner.Name), planner.PlanningLevel), 13, WorkspaceUi.Accent));
+                entry.AddChild(WorkspaceUi.Text(Loc.TrF("stage_plan.team_named", planner.DisplayName, planner.PlanningLevel), 13, WorkspaceUi.Accent));
             var assign = WorkspaceUi.ActionButton(Loc.Tr("dev.assign_dev"), () =>
             {
                 if (project != null && AssignCrew(project, team)) RenderStep3_Status();
@@ -605,7 +605,7 @@ public partial class GameDevPopup
         var card = WorkspaceUi.Card(_content);
         WorkspaceUi.Heading(card, Loc.Tr("crew.members"), Loc.Tr("crew.hint"));
         foreach (var member in owner?.Members.ToArray() ?? Array.Empty<Employee>())
-            card.AddChild(WorkspaceUi.ActionButton(Loc.TrF("crew.remove", member.Name), () => {
+            card.AddChild(WorkspaceUi.ActionButton(Loc.TrF("crew.remove", member.DisplayName), () => {
                 if (GameDevManager.CanChangeCrew(project) && owner.CurrentProject == project)
                     _teamMgr.RemoveFromTeam(owner, member);
                 RenderStep2_AssignTeam();
@@ -613,7 +613,7 @@ public partial class GameDevPopup
         foreach (var member in Staff.Employees.Where(e => owner?.Members.Contains(e) != true))
         {
             var source = _teamMgr.Teams.Find(t => t.Members.Contains(member));
-            string caption = source == null ? Loc.TrF("crew.add", member.Name) : Loc.TrF("crew.transfer", member.Name, source.Name);
+            string caption = source == null ? Loc.TrF("crew.add", member.DisplayName) : Loc.TrF("crew.transfer", member.DisplayName, source.Name);
             card.AddChild(WorkspaceUi.ActionButton(caption, () => {
                 if (!_devMgr.Projects.Contains(project) || !Staff.Employees.Contains(member) ||
                     source != _teamMgr.Teams.Find(t => t.Members.Contains(member)) ||

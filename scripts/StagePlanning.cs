@@ -92,7 +92,7 @@ public partial class GameDevManager
         }
         p.StagePlan = new() { Target = target };
         string message = preferred != null && AssignStagePlanner(p, p.StagePlan, preferred)
-            ? Loc.TrF("stage_plan.started", p.StagePlan.Title, Loc.DisplayName(preferred.Name))
+            ? Loc.TrF("stage_plan.started", p.StagePlan.Title, preferred.DisplayName)
             : Loc.TrF("stage_plan.needed", p.StagePlan.Title);
         p.DevLog.Add(message);
         _gm.ShowToast(p.Name, message, Theme.AccentDark);
@@ -252,7 +252,7 @@ public partial class GameDevPopup
                 staff.Hide(); assign.Hide(); outsource.Hide();
                 if (project.StagePlan != plan) return;
                 var owner = Staff.Employees.Find(e => e.Id == plan.PlannerId);
-                string name = plan.PlannerId < 0 ? Loc.Tr("stage_plan.contractor") : Loc.DisplayName(owner?.Name ?? "");
+                string name = plan.PlannerId < 0 ? Loc.Tr("stage_plan.contractor") : (owner?.DisplayName ?? "");
                 status.Text = plan.WorkDone >= GameDevManager.PlanningWork(project) ? Loc.Tr("stage_plan.wait_build") :
                     Loc.TrF("stage_plan.eta", name, GameDevManager.PlanningDays(project, owner));
                 if (owner != null && _teamMgr.IsOnTeamVacation(owner)) status.Text = Loc.TrF("stage_plan.on_leave", name);
@@ -263,7 +263,7 @@ public partial class GameDevPopup
                 staff.Show(); assign.Show(); outsource.Show();
                 var roster = Staff.Employees.Select(e => (employee: e, available: _devMgr.AvailableForPlanning(project, e)))
                     .Where(row => row.available || row.employee.Id == plan.CandidateId)
-                    .Select(row => (id: row.employee.Id, name: Loc.DisplayName(row.employee.Name), skill: GameDevManager.PlannerSkill(project, row.employee), row.available))
+                    .Select(row => (id: row.employee.Id, name: row.employee.DisplayName, skill: GameDevManager.PlannerSkill(project, row.employee), row.available))
                     .OrderByDescending(row => row.skill).ThenBy(row => row.id).ToArray();
                 var candidate = roster.FirstOrDefault(row => row.id == plan.CandidateId);
                 plan.CandidateId = candidate.id;
@@ -285,6 +285,7 @@ public partial class GameDevPopup
                     quotedWork = plan.WorkDone;
                 }
                 if (!staff.GetPopup().Visible && staff.GetSelectedId() != candidate.id) staff.Select(staff.GetItemIndex(candidate.id));
+                staff.TooltipText = staff.Text;
                 staff.Disabled = roster.Length == 0;
                 assign.Disabled = !candidate.available || staff.GetSelectedId() != candidate.id;
                 int fee = GameDevManager.PlanningFee(project);

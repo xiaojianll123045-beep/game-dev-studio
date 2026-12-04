@@ -10,11 +10,28 @@ public partial class GameManager
 
     internal static string TalentT(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
 
-    internal static string TalentRosterName(Employee employee)
+    internal static string TalentRosterName(Employee employee) => TalentRosterName(employee, true);
+
+    private static string TalentRosterName(Employee employee, bool includePayBand)
     {
-        string rank = Employee.TalentRankCode(employee.TalentRank);
-        string name = Loc.DisplayName(employee.Name);
+        string rank = Employee.TalentRankCode(employee.CurrentTalentRank);
+        string name = includePayBand ? employee.DisplayName : Loc.DisplayName(employee.Name);
         return (employee.IsZeroTalent ? "✦ " : "") + (rank.Length > 0 ? $"[{rank}] {name}" : name);
+    }
+
+    internal const string PayBadgeArt = "res://assets/icons/matched-pay.svg";
+    private static Label AddPayBadge(VBoxContainer parent, string text, bool dark)
+    {
+        var row = new HBoxContainer { Name = "MatchedPayBadge" };
+        row.AddThemeConstantOverride("separation", 7);
+        parent.AddChild(row);
+        row.AddChild(new TextureRect { Texture = GD.Load<Texture2D>(PayBadgeArt),
+            CustomMinimumSize = new(30, 30), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore });
+        var label = WorkspaceUi.Text(text, 14, dark ? DeskGold : DeskInk);
+        label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddChild(label);
+        return label;
     }
 
     private string SaveTalentDraft() => "{\"luck\":" + _empMgr.TalentLuck + ",\"candidates\":[" +
@@ -77,6 +94,7 @@ public partial class GameManager
              $"Each pass adds {ssrStep:0.#####} percentage points to SSR and {urStep:0.#####} to UR, up to {EmployeeManager.MaxTalentLuck} passes. Signing a candidate resets luck."), 14, DeskMuted);
         Line(page, TalentT("零号每抽独立出现", "Zero has an independent chance on every draw") + $"  {100m / EmployeeManager.ZeroTalentDenominator:0.###}%  (1/{EmployeeManager.ZeroTalentDenominator:N0})", 14, DeskTeal);
         Line(page, TalentT("月薪", "Monthly salary") + "   ¥10,000 – ¥25,000", 14, DeskMuted);
+        AddPayBadge(page, Loc.Tr("recruit.pay_odds"), false);
         var balance = Line(page, "", 15, DeskInk);
         var actionRow = new HFlowContainer();
         page.AddChild(actionRow);
@@ -167,13 +185,14 @@ public partial class GameManager
                 card.AddThemeStyleboxOverride("panel", BusinessSurface(DeskInk, 12, 9));
                 parent.AddChild(card);
                 var body = new VBoxContainer(); card.AddChild(body);
-                Line(body, TalentRosterName(employee), 18, employee.IsZeroTalent ? DeskGold : DeskPaper);
+                Line(body, TalentRosterName(employee, false), 18, employee.IsZeroTalent ? DeskGold : DeskPaper);
                 var rating = Line(body, TalentT($"评分 {score}", $"Score {score}"), 14, DeskMint);
                 rating.Name = "CandidateScore";
                 rating.TooltipText = TalentT("评分等于该候选人的技能等级总和。", "Score is the sum of this candidate's skill levels.");
                 Line(body, CareerAgeLine(employee, GameMonth), 14, DeskMint);
                 Line(body, $"{employee.JobTitle}   ·   {GetEmployeeTraitName(employee)}", 15, DeskPaper);
                 Line(body, TalentT($"月薪 ¥{employee.Salary:N0}", $"Monthly salary ¥{employee.Salary:N0}"), 14, DeskMint);
+                if (employee.MatchedPayRank > 0) AddPayBadge(body, Employee.MatchedPayLabel(employee.MatchedPayRank), true);
                 SkillTiles(body, employee, dark: true);
                 var buttons = new HFlowContainer(); body.AddChild(buttons);
                 var sign = ActionButton(buttons, "SignCandidate", TalentT("签约入职", "Sign candidate"), DeskTeal, 126);
@@ -185,13 +204,13 @@ public partial class GameManager
                     if (status == EmployeeManager.DrawStatus.Ready)
                     {
                         RefreshRosterWindows();
-                        ShowDecisions(TalentT($"已签约 {Loc.DisplayName(employee.Name)} · 运气归零", $"Signed {Loc.DisplayName(employee.Name)} · luck reset"));
+                        ShowDecisions(TalentT($"已签约 {employee.DisplayName} · 运气归零", $"Signed {employee.DisplayName} · luck reset"));
                     }
                     else ShowDecisions(status == EmployeeManager.DrawStatus.Full ? Loc.Tr("office.seats_full") : TalentT("签约未完成。", "Signing did not complete."));
                 };
                 var pass = ActionButton(buttons, "PassCandidate", TalentT("放弃候选人", "Pass candidate"), DeskSlate, 122);
                 pass.Pressed += () => {
-                    if (Active() && !playing && _empMgr.PassCandidate(employee)) ShowDecisions(TalentT($"已放弃 {Loc.DisplayName(employee.Name)} · 运气 {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}", $"Passed on {Loc.DisplayName(employee.Name)} · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}"));
+                    if (Active() && !playing && _empMgr.PassCandidate(employee)) ShowDecisions(TalentT($"已放弃 {employee.DisplayName} · 运气 {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}", $"Passed on {employee.DisplayName} · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}"));
                 };
             }
             Refresh();

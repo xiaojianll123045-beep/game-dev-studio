@@ -7,4 +7,5 @@ build/
 !minigames/audio/*.wav.import
 *.tmp
 .vs/
-
+__pycache__/
+.ruff_cache/

@@ -732,7 +732,7 @@ func _render_department(job: String) -> void:
 func _render_quote(section: Container, job: String, entry: Dictionary) -> void:
 	var quote: Dictionary = model.budget_quote(job)
 	if not quote.is_empty() and int(entry.mode) != 0:
-		var subject := " · " + str(quote.subject) if not str(quote.subject).is_empty() else ""
+		var subject := " · " + str(quote.get("display_subject", quote.subject)) if not str(quote.subject).is_empty() else ""
 		button(section, t("department.approve") % [cash(int(quote.cost)), subject], func() -> void:
 			var ok: bool = model.execute_department(job, int(quote.cost), str(quote.subject))
 			finish(ok, t("department.completed"), t("department.quote_changed")))
@@ -1075,7 +1075,7 @@ func render_reports(section: Container) -> void:
 		if report.departments.is_empty() and report.studios.is_empty() and report.get("divisions", []).is_empty() and report.get("mergers", []).is_empty():
 			label(content, t("reports.month_empty"), 14, MUTED)
 		for action: Dictionary in report.departments:
-			var subject := " · " + str(action.subject) if not str(action.subject).is_empty() else ""
+			var subject := " · " + str(action.get("display_subject", action.subject)) if not str(action.subject).is_empty() else ""
 			label(content, t("reports.department") % [department_title(action.job), cash(int(action.cost)), subject])
 		for row: Dictionary in report.studios:
 			var net := int(row.income) - int(row.expenses)

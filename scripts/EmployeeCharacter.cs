@@ -204,22 +204,29 @@ public partial class EmployeeCharacter : Node3D
         AddChild(area);
     }
 
+    internal static readonly Vector3 NameplateAnchor = new(0, .78f, 0);
+    internal Label3D Nameplate { get; private set; }
+    internal Vector2 NameplateHalfPixels { get; private set; }
+
     internal void ShowNameplate(string name, Font font)
     {
-        var plate = GetNodeOrNull<Label3D>("EmployeeNameplate");
+        var plate = Nameplate;
         if (plate == null)
         {
             plate = new Label3D
             {
-                Name = "EmployeeNameplate", Position = new Vector3(0, .78f, 0),
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true,
+                Name = "EmployeeNameplate", Position = NameplateAnchor,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true, RenderPriority = 3, OutlineRenderPriority = 2,
-                Font = font, FontSize = 30, PixelSize = .0008f, OutlineSize = 6,
+                Font = font, FontSize = 30, PixelSize = .007f, OutlineSize = 6,
                 Modulate = Employee.IsFounder ? new Color("ffe6a1") : Colors.White, OutlineModulate = new Color("25353d")
             };
+            Nameplate = plate;
             AddChild(plate);
         }
         plate.Text = name;
+        var metrics = (plate.Font ?? ThemeDB.FallbackFont).GetMultilineStringSize(name, fontSize: plate.FontSize);
+        NameplateHalfPixels = metrics * .5f + Vector2.One * (plate.OutlineSize + 2);
     }
 
     private Vector3 V3(float x, float y, float z) => new(x, y, z);

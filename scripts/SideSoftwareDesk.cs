@@ -118,7 +118,8 @@ public partial class GameManager
         int active = _side.Jobs.Count;
         BusinessDaily(() => { if (count != _side.Shelf.Count + _side.Jobs.Count || active != _side.Jobs.Count) ShowSideSoftwareDesk(); });
     }
-    private void ShowSideOrder()
+    private void ShowSideOrder() => ShowSideOrder(null);
+    private void ShowSideOrder(SoftwareRelease predecessor)
     {
         var page = BusinessPage("团队工单", "Team work order");
         RegisterLesson(page, "work_order", "page.orders");
@@ -126,6 +127,11 @@ public partial class GameManager
         page.AddChild(name);
         var kind = VoiceOption(page, new[] { BusinessText("原创软件", "Original software"), BusinessText("续作", "Sequel"), BusinessText("免费更新", "Free update") });
         var source = VoiceOption(page, _software.Library.Select(r => r.Plan.Name));
+        if (predecessor != null && _software.Library.Contains(predecessor))
+        {
+            kind.Select((int)SideKind.Sequel); source.Select(_software.Library.IndexOf(predecessor));
+            name.Text = predecessor.Plan.Name + " 2";
+        }
         var genre = VoiceOption(page, SoftwareGenres.Select(SoftwareName));
         var size = VoiceOption(page, new[] { BusinessText("精简", "Lean"), BusinessText("标准", "Standard"), BusinessText("精品", "Premium") });
         var model = VoiceOption(page, SoftwareModes.Select(SoftwareName));
@@ -179,7 +185,7 @@ public partial class GameManager
         foreach (var employee in _empMgr.Employees.OrderByDescending(e => e.IsFounder))
         {
             int id = SidePersonId(employee);
-            string label = employee.IsFounder ? BusinessText("创始人", "Founder") : employee.Name;
+            string label = employee.IsFounder ? BusinessText("创始人", "Founder") : employee.DisplayName;
             BusinessLabel(page, label, label);
             var choice = VoiceOption(page, new[] { "0%", "25%", "50%", "75%", "100%" }, job.Allocation.GetValueOrDefault(id) / 25);
             for (int i = 1; i <= 4; i++) choice.SetItemDisabled(i, !job.Paused && SideReserved(id, job) + i * 25 > 100);

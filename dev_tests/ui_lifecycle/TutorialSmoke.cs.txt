@@ -167,6 +167,7 @@ public partial class UiLifecycleSmoke : Node
                     Click(Button(offer, "DeclineTutorial")); await Frames(6);
                     Check(!tutorial.Active && !mask.Visible && !game.Paused && tutorial.TutorialCompleted,
                         "Declining the invitation should return immediately to the desk");
+                    game.Call("PresentOffice", true); await Frames(4);
                     foreach (var metric in new[]{"cash", "ideas", "fans", "staff", "trust", "best"})
                     {
                         var resource = (TutorialResourceTile)desk.FindChild("Resource_" + metric, true, false);
@@ -201,7 +202,7 @@ public partial class UiLifecycleSmoke : Node
                     guideScroll.EnsureControlVisible(Button(window, "RestartTutorial")); await Frames(4);
                     Click(Button(window, "RestartTutorial"));
                 }
-                else Click(Button(offer, "StartTutorial"));
+                else { Click(Button(offer, "StartTutorial")); await Frames(4); game.Call("PresentOffice", true); }
                 await Frames(10);
                 var card = game.GetNode<Control>("TutorialLayer/TutorialSpotlight");
                 var tile = (TutorialResourceTile)desk.FindChild("Resource_ideas", true, false);

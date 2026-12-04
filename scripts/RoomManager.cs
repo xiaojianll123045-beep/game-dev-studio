@@ -194,6 +194,7 @@ public partial class RoomManager : Node
 
     private void PoseEmployee(EmployeeCharacter character, OfficePlacement desk)
     {
+        _nameplatesDirty = true;
         float angle = desk.Facing * Mathf.Pi / 2;
         character.Position = CellCenter(new(desk.X, desk.Y)) + OfficeFurnitureModels.SeatOffset.Rotated(Vector3.Up, angle);
         character.Rotation = new Vector3(0, angle + Mathf.Pi, 0);
@@ -201,12 +202,14 @@ public partial class RoomManager : Node
 
     internal void RefreshNameplates()
     {
+        _nameplatesDirty = true;
         var font = _gm.UiLayer?.GetThemeDefaultFont();
         foreach (var character in _characters)
         {
             var employee = character.Employee;
             if (employee.IsFounder && _gm.Founder?.HasCreated != true) continue;
-            character.ShowNameplate(employee.IsFounder ? _gm.Founder.Name : Loc.DisplayName(employee.Name), font);
+            string name = employee.IsFounder ? _gm.Founder.Name : employee.Name;
+            character.ShowNameplate(Loc.DisplayName(name), font);
         }
     }
 

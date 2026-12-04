@@ -11,6 +11,12 @@ Copy-Item -LiteralPath (Join-Path $root 'scripts'),(Join-Path $root 'SteamLibs')
 Copy-Item -LiteralPath (Join-Path $root 'GameTycoon.csproj') -Destination $scratch
 $audio = New-Item -ItemType Directory -Force -Path (Join-Path $scratch 'assets/sounds')
 Copy-Item -LiteralPath (Join-Path $root 'assets/sounds/rollover1.wav'),(Join-Path $root 'assets/sounds/switch6.wav') -Destination $audio.FullName
+if (!$Batch) {
+    $icons = New-Item -Type Directory -Path (Join-Path $scratch 'assets/icons')
+    Copy-Item -LiteralPath (Join-Path $root 'assets/icons/matched-pay.svg') -Destination $icons.FullName
+    $null = New-Item -Type Directory -Path (Join-Path $scratch 'locales/tutorial')
+    Copy-Item -LiteralPath (Join-Path $root 'locales/tutorial/zh.json'),(Join-Path $root 'locales/tutorial/en.json') -Destination (Join-Path $scratch 'locales/tutorial')
+}
 $driver = if ($Batch) { 'TalentBatchSmoke' } else { 'TalentReelSmoke' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$driver.cs.txt") -Destination (Join-Path $scratch "$driver.cs")
 @"

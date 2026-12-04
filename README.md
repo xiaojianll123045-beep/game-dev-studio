@@ -1,97 +1,73 @@
-# 游戏开发商 / Game Developer Studio
+# 游戏开发商 / Game Developer Tycoon
 
-一个以独立游戏开发为主题的经营模拟/沙盒策略游戏。
-An indie game dev business sim / sandbox strategy game.
+在这款经营模拟游戏里，你从一间车库开始经营自己的游戏公司。双击桌面上的「产品开发」，给你的第一款游戏立项。你来选题材、定平台、找策划，也得算清发售前还要发几个月工资。等第一批评价来了，是给老玩家补上他们想要的内容，还是让原班人马做续作？每一款发售过的作品，都能在「已有项目」里重新打开。
 
-Built with Godot 4.7 (Mono / C# .NET 9).
+Run a game studio out of a garage in this management sim. Double-click **Product development** on your studio desktop to start your first game. Pick a theme and a platform, find a planner, and work out how many paydays you can afford before launch. When the reviews come in, will you give players the update they want or put the team to work on a sequel? Open **Released projects** to revisit any title in your catalogue.
 
----
+## 在工作室里做什么 / Inside the studio
 
-## 开源说明 / Open Source
+| 玩法 | 你可以做什么 |
+| --- | --- |
+| 游戏开发 | 给创始人分配技能点、选择特质。从类型和题材开始立项，让员工做策划或花钱外包。分配开发资源，试玩、打磨、定价，再决定哪天发售。 |
+| 团队与办公室 | 招聘策划、程序、美术和音频人才，按技能指派项目负责人。有人要求加薪，也有人忙到需要放假。添置工位时留点空间，桌子挤得太近会影响满意度。 |
+| 发售与市场 | 比较宣发方式，听听玩家在社交平台上说什么。打开已发售游戏就能看评分和销量，也能从原作发起补丁、扩展包、移植、重制版或续作。 |
+| 技术与生意 | 让游戏内的 AI 助手挑战技术研究，把自研引擎授权给其他工作室。游戏还没回本时，可以接外包、卖软件或替同行发行作品。教程里的「赚钱方式图」会告诉你各项业务何时回款。 |
+| 公司与系列 | 扩建办公室，查看工资、租金和现金流，满足条件后申请上市。如果想把一款作品经营成长期品牌，《长青系列》DLC 还能让你谈改编授权、做跨媒体作品和实体周边。 |
+| 唱片与结局 | 本体有 **14 个结局**，可以在「结局图鉴」回看结局动画。唱片店抽到的新曲可以用作主菜单配乐。集齐店内曲目，就能拿到一张通往隐藏旅行结局的车票。《长青系列》另有 3 个结局。 |
 
-本游戏已开源。你可以自由地：
-This game is open source. You are free to:
+**Development and people.** Give your founder a specialty, hire staff, and decide who plans each stage. A designer can shape how much fun the game is before production gets underway. Training takes people away from their desks, raises add to payroll, and even the spacing between desks affects morale.
 
-- ✅ **学习 / Learn** — 读代码、学 Godot C#
-- ✅ **修改 / Modify** — Fork、改代码、做你自己的版本
-- ✅ **分发 / Distribute** — 重新发布，只要遵守 GPL v3
-- ✅ **做 Mod / Make Mods** — Mod 不需要开源（详见下方）
+**Launch and the long haul.** Set a price, choose a marketing campaign, and follow player feedback. Reopen a release to check its sales, patch it, port it, or start a sequel. Between launches you can take contracts, sell software, publish for other studios, or license your engine. Your in-game AI assistants can take on research, and the tutorial’s earnings guide explains when each business pays out.
 
-### 许可证 / License
+**What success looks like.** You can take your company public or keep chasing a game your players will remember. The base game has **14 endings**, including a hidden trip unlocked by completing the record shop collection. *Franchise Legacy* adds screen and print adaptations, merchandise, and three endings of its own.
 
-游戏核心代码以 **GNU General Public License v3 (GPL v3)** 发布。
+## Mod 与联机 / Mods and multiplayer
 
-**Mod 例外：** 为本游戏制作的 Mod（脚本、数据包、资源包、插件等）**不需要开源**，可以用任何许可证发布。
+支持数据、语言和脚本 Mod。你可以改平衡、添加事件、编写玩法，或在 Steam 创意工坊分享作品。在主菜单的 Mod 管理器启用已安装的 Mod，查看扫描提示。和朋友游玩时，可以通过局域网或 Steam 房间联机。
 
-**沙箱例外：** 沙箱系统（`ModSandbox.cs` 及 `extensions/mod_sandbox_native/`）可被任何人单独拿走使用，**无需开源你的项目**。唯一要求是在用户可见的位置（关于页/致谢）署名并附上本仓库地址。详见 `LICENSE`。
+Create data, language, or script mods and share them on Steam Workshop. Enable installed mods and review scan results in the main menu. Multiplayer supports LAN and Steam lobbies.
 
-**附加要求：** 分发本游戏或其衍生作品时，必须在用户可见位置显示 "Neuro-sama"。Mod 不受此限。
+| 中文 | English |
+| --- | --- |
+| [官方 Mod 开发文档](mod_docs/README.md) | [Official Mod Kit](mod_docs/README.md) |
+| [玩法 Mod 入门](mod_docs/Gameplay_Mod_Kit.zh.md) | [Gameplay mod quick start](mod_docs/Gameplay_Mod_Kit.en.md) |
+| [示例 Mod](mod_examples/) | [Example mods](mod_examples/) |
 
-The game's core source code is licensed under **GPL v3**.
+## 从源码运行 / Run from source
 
-**Mod Exception:** Mods you create do not need to be open source. Use any license.
+安装 **Godot 4.7 .NET** 和 **.NET 9 SDK**。在项目根目录编译 C#，然后用 Godot .NET 编辑器打开 `project.godot`，按 **F5** 启动游戏。
 
-**Sandbox Exception:** The sandbox system (`ModSandbox.cs` + `extensions/mod_sandbox_native/`) can be taken and used in any project without open-sourcing. Only attribution + repo link required. See `LICENSE`.
-
-**Additional requirement:** If you distribute this game or derivative works, you must display "Neuro-sama" in a visible location (e.g., About page, Credits). Mods are exempt.
-
----
-
-## Mod 开发 / Mod Development
-
-Mod 系统已就绪，支持：
-- **数据 Mod** — 调整平衡数值，添加开发组件、特质和事件
-- **语言 Mod** — 添加/修改翻译
-- **脚本 Mod** — 用 Godot GDScript 写逻辑扩展
-- **Mod API** — `ModAPI` / `ModBridge` 提供丰富的交互接口
-
-详细文档见 `mod_docs/` 目录。
-Mod examples 见 `mod_examples/` 目录。
-
----
-
-## 构建 / Build
-
-```bash
-# 确保安装了 .NET 9 SDK 和 Godot 4.7 Mono
-# 然后用 Godot 打开 project.godot 即可
-```
-
----
-
-## 发布 Windows 版 / Release for Windows
-
-在 `master` 上提交游戏改动，或先用 `git add` 暂存要提交的文件。双击 `release.bat`。有暂存文件时，脚本会显示清单并询问提交说明。随后从该提交导出 Windows 版、上传到 SteamPipe，再推送同一个提交到 GitHub。拿到 BuildID 后，在 Steamworks 后台选择要上线的构建。
-
-首次运行请输入 Steam 登录账号。脚本会使用 SteamCMD 的登录缓存。如果需要完成登录或 Steam Guard，请先打开同一个 `steamcmd.exe` 登录一次。可用 `-SteamCmdPath` 或 `GDS_STEAMCMD_PATH` 指定 SteamCMD，使用 `-GodotPath` 或 `GDS_GODOT_PATH` 指定 Godot 4.7 Mono 的 `*_console.exe`。构建包、日志和记录 BuildID 与 Git 提交的 `release.txt` 位于 `%LOCALAPPDATA%\GameDeveloperStudio\Release`。
-
-Commit the game changes on `master`, or stage the intended files with `git add`, then run `release.bat`. The script exports the committed source, uploads the Windows build to SteamPipe and pushes the same commit to GitHub. Select the resulting BuildID in Steamworks when ready. Use the SteamCMD installation where your Steam account is already signed in.
+Install **Godot 4.7 .NET** and the **.NET 9 SDK**. Build the C# project from the repository root, open `project.godot` in the .NET editor, then press **F5** to start the game.
 
 ```powershell
-# 仅构建到本地暂存目录 / Build and stage locally
-powershell -ExecutionPolicy Bypass -File .\release.ps1 -BuildOnly
-
-# Steam 已上传时仅推送源码 / Push the source after Steam upload
-powershell -ExecutionPolicy Bypass -File .\release.ps1 -GitHubOnly
+dotnet build .\GameTycoon.csproj
 ```
 
----
+### Windows 构建与发布 / Windows builds and releases
 
-## 联系方式 / Contact
+`release.bat -BuildOnly` 从当前 Git 提交导出 Windows 构建。导出需要对应版本的 Godot 导出模板，可通过 `GDS_GODOT_PATH` 指定 Godot .NET 控制台程序。构建暂存目录为 `%LOCALAPPDATA%\GameDeveloperStudio\Release`。
 
-- 开发者 / Developer: 小坚来了
-- QQ: 1099155831
-- 邮箱 / Email: xjllqw@163.com
-- QQ群 / Group: 495063635
+`release.bat -BuildOnly` exports the current Git commit using the matching Godot export templates. Set `GDS_GODOT_PATH` to the Godot .NET console executable if needed. Builds are staged under `%LOCALAPPDATA%\GameDeveloperStudio\Release`.
 
----
+维护者获准同时发布两个平台时，在 `master` 上运行 `release.bat`。脚本可提交已暂存的更改，先上传 SteamPipe，取得 BuildID 后再推送 GitHub。使用已登录的 SteamCMD，需要时通过 `GDS_STEAMCMD_PATH` 指定路径。只推送 GitHub 时运行 `release.bat -GitHubOnly`。
 
-## 致谢 / Credits
+For an authorized release to both platforms, run `release.bat` on `master` with a signed-in SteamCMD. The script can commit staged changes and pushes to GitHub after SteamPipe returns a BuildID. Select the build in Steamworks when ready to put it live. Use `release.bat -GitHubOnly` for a source-only push.
 
-- Godot Engine — 开源游戏引擎
-- **DeepSeek** — AI 辅助开发 / AI-assisted development
-- **Neuro-sama** — ❤️
-- 所有 Mod 作者和贡献者
-- 每一位玩家 ❤️
+## 许可证 / License
 
-*玩得开心！Have fun!*
+游戏核心代码以 GNU GPL v3 发布。符合许可证定义的 Mod 可以自选许可证。单独复用沙箱系统时，须按条款在软件内署名并附仓库地址。分发游戏本体或其衍生版本时，须在软件内可见位置保留 **Neuro-sama** 署名。完整条款见 [LICENSE](LICENSE)。
+
+The core code is licensed under GNU GPL v3. Qualifying mods may use a license of their author’s choice. Reuse of the sandbox system requires the specified in-app credit and repository link. Distributed copies of the game and derivative works must visibly credit **Neuro-sama** in the software. See [LICENSE](LICENSE) for the full terms and exceptions.
+
+## 联系与致谢 / Contact and credits
+
+| | |
+| --- | --- |
+| 开发 / Developer | 王大爷工作室 / Uncle Wang Studio |
+| 联系人 / Contact | 小坚来了 · QQ 1099155831 |
+| 邮箱 / Email | [qw123045@qq.com](mailto:qw123045@qq.com) |
+| 玩家 QQ 群 / QQ group | 1126305461 |
+
+感谢 Godot Engine、提供 AI 开发辅助的 DeepSeek、Neuro-sama，以及每位玩家、Mod 作者和贡献者。音乐署名见 [MUSIC-NOTICES.txt](MUSIC-NOTICES.txt)。
+
+Thanks to Godot Engine, DeepSeek for AI-assisted development, Neuro-sama, and everyone who plays, makes mods, or contributes. See [MUSIC-NOTICES.txt](MUSIC-NOTICES.txt) for music credits.

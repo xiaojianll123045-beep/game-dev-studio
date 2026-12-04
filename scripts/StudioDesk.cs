@@ -82,11 +82,11 @@ public partial class GameManager
     }
 
     // Keep the hit targets above management windows, including the encyclopedia and F9 log.
-    private const float StudioClockWidth = 301f;
+    private const float StudioClockWidth = 100f;
     private const float StudioClockMeterWidth = StudioClockWidth - 12f;
     private CanvasLayer _studioOverlay;
     private Panel _clockBar;
-    private Label _clockDate;
+    private Label _clockDate, _clockTime;
     private ColorRect _monthMeter;
 
     private void EnsureStudioClockBar()
@@ -96,29 +96,51 @@ public partial class GameManager
         AddChild(_studioOverlay);
         _clockBar = new Panel { Name = "Clock", MouseFilter = Control.MouseFilterEnum.Ignore };
         _studioOverlay.AddChild(_clockBar);
-        _clockBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-        _clockBar.OffsetLeft = -StudioClockWidth - 8;
-        _clockBar.OffsetRight = -8;
-        _clockBar.OffsetTop = 3;
-        _clockBar.OffsetBottom = 39;
-        _clockBar.AddThemeStyleboxOverride("panel", Theme.Panel(DeskInk, null, 5));
-        _clockDate = DeskLabel(_clockBar, "", 11, DeskMint, 7, 0, 91, 30);
-        _clockDate.Name = "StudioClockTime";
-        _clockDate.MouseFilter = Control.MouseFilterEnum.Pass;
+        _clockBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
+        _clockBar.OffsetLeft = 0;
+        _clockBar.OffsetRight = 0;
+        _clockBar.OffsetTop = -40;
+        _clockBar.OffsetBottom = 0;
+        _clockBar.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        Label ClockLine(string name, int top, int size)
+        {
+            var label = DeskLabel(_clockBar, "", size, DeskPaper, 0, top, StudioClockWidth, 18);
+            label.Name = name;
+            label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+            label.OffsetLeft = -StudioClockWidth - 5;
+            label.OffsetRight = -5;
+            label.OffsetTop = top;
+            label.OffsetBottom = top + 18;
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            label.MouseFilter = Control.MouseFilterEnum.Pass;
+            return label;
+        }
+        _clockTime = ClockLine("StudioClockTime", 1, 14);
+        _clockDate = ClockLine("StudioClockDate", 19, 12);
 
-        _speedOpt = new OptionButton { Name = "StudioClockSpeed", AllowReselect = true, Position = new(100, 2), Size = new(62, 27),
+        _speedOpt = new OptionButton { Name = "StudioClockSpeed", AllowReselect = true, ActionMode = BaseButton.ActionModeEnum.Release, Position = new(100, 2), Size = new(62, 27),
             TooltipText = Loc.Tr("career.speed_hint") };
         Theme.StyleOptionButton(_speedOpt);
         foreach (float rate in StudioClockRates) _speedOpt.AddItem($"{rate:0.##}×");
         _speedOpt.ItemSelected += n => ChooseStudioRate((int)n);
         _clockBar.AddChild(_speedOpt);
+        var speeds = _speedOpt.GetPopup();
+        speeds.VisibilityChanged += () =>
+        {
+            if (!speeds.Visible) return;
+            float top = speeds.IsEmbedded() ? _speedOpt.GetGlobalRect().Position.Y : _speedOpt.GetScreenPosition().Y;
+            speeds.Position = new Vector2I(speeds.Position.X, Mathf.RoundToInt(top) - speeds.Size.Y - 3);
+        };
         _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 166, 2, 130, 27, DeskSlate, DeskPaper, 12);
         _pauseBtn.Name = "ToggleTime";
         _pauseBtn.AddThemeColorOverride("font_disabled_color", DeskPaper);
         _pauseBtn.AddThemeStyleboxOverride("disabled", DeskButtonSurface(DeskSlate));
-        var track = new ColorRect { Position = new(7, 31), Size = new(StudioClockMeterWidth, 3), Color = DeskSlate,
+        var track = new ColorRect { Position = new(0, 38), Size = new(StudioClockMeterWidth, 2), Color = DeskSlate,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _clockBar.AddChild(track);
+        PinDesk(track, 1, 0, 1, 0);
+        track.OffsetLeft = -StudioClockMeterWidth - 10;
+        track.OffsetRight = -10;
         _monthMeter = new ColorRect { Size = new(0, 3), Color = DeskMint, MouseFilter = Control.MouseFilterEnum.Ignore };
         track.AddChild(_monthMeter);
     }
@@ -158,14 +180,16 @@ public partial class GameManager
         _clockBar.Visible = HasStudioClock;
         if (!HasStudioClock) return;
         int minutes = StudioMinuteOfDay;
-        _clockDate.Text = StudioDate;
-        _clockDate.TooltipText = $"{minutes / 60:00}:{minutes % 60:00}\n{Loc.Tr("tut.window.clock.body")}";
+        _clockTime.Text = $"{minutes / 60:00}:{minutes % 60:00}";
+        int day = StudioCalendar.DayIndex(GameMonth, MonthProgress) + 1;
+        _clockDate.Text = Loc.CurrentLang == 0 ? $"{GameYear:0000}/{MonthInYear:00}/{day:00}" : $"{MonthInYear:00}/{day:00}/{GameYear:0000}";
+        _clockTime.TooltipText = _clockDate.TooltipText = $"{StudioDate}  {_clockTime.Text}\n{Loc.Tr("tut.window.clock.body")}";
         string hold = PauseMenuHoldsClock ? "menu" : ImportantEventWaiting ? "event" :
-            _tutorialOfferOpen || _tutorialOfferPending ? "guide" : null;
+            _tutorialOfferOpen || _tutorialOfferPending || _files?.OfficeTutorialPending == true ? "guide" : null;
         _pauseBtn.Disabled = hold != null;
         _pauseBtn.Text = DeskText(hold != null ? "hold_" + hold : Paused ? "clock_run" : "clock_stop");
         _pauseBtn.TooltipText = DeskText(hold != null ? "hold_" + hold + "_hint" : Paused ? "resume" : "pause");
-        _monthMeter.Size = new(StudioClockMeterWidth * MonthProgress, 3);
+        _monthMeter.Size = new(StudioClockMeterWidth * MonthProgress, 2);
         if (_speedOpt.Selected != _studioRateIndex) _speedOpt.Selected = _studioRateIndex;
     }
 
@@ -183,6 +207,7 @@ public partial class GameManager
         BuildLedger(viewport.X);
         BuildDeskDock(viewport);
         BuildStudioMessages();
+        BuildStudioDesktop();
         ShowNextStudioNotice();
         _soundMgr?.PlayGameBgm();
         _lastCash = null;
@@ -218,7 +243,7 @@ public partial class GameManager
         float brandW = width >= 1080 ? 180 : 122;
         _studioTitle = DeskLabel(header, "", 16, DeskPaper, 61, 8, brandW - 10, 25);
         _dateLabel = DeskLabel(header, "", 12, DeskMint, 61, 33, brandW, 21);
-        float left = 61 + brandW, right = width - StudioClockWidth - 12;
+        float left = 61 + brandW, right = width - 12;
         float[] weights = { 1.45f, 1.05f, 1.12f, .82f, .82f, .8f };
         string[] keys = { "cash", "ideas", "fans", "staff", "trust", "best" };
         var values = new Label[keys.Length];

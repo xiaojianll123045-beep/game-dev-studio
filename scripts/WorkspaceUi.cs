@@ -151,7 +151,7 @@ internal static class WorkspaceUi
         content.GetViewport().GuiGetFocusOwner() is BaseButton { ToggleMode: false } button &&
         content.IsAncestorOf(button) && button.GetDrawMode() == BaseButton.DrawMode.Pressed;
 
-    internal static void Clear(Container content)
+    internal static void Clear(Control content)
     {
         foreach (var child in content.GetChildren())
         {

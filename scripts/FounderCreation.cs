@@ -151,6 +151,7 @@ public partial class GameManager
             for (int i = 0; i < _uiLayer.GetChildCount(); i++)
                 if (_uiLayer.GetChild(i) is Control c)
                     c.Visible = true;
+            ApplyDesktopView();
             CorpActions.Init(this, _competitor);
         };
         int GetSkillRef(int idx) => idx switch

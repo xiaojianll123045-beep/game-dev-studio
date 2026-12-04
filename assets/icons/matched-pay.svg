@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Matched pay grade</title>
+  <path fill="#172e32" stroke="#ffd188" stroke-width="2.5" d="M10 9h31l11 11v31a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/>
+  <path fill="#416661" d="M40 11v10h10z"/>
+  <path fill="#a8dbca" d="M13 17h19v3H13z"/>
+  <circle cx="21" cy="30" r="5.5" fill="#f4f0e4"/>
+  <path fill="#a8dbca" d="M11 44c.4-5.4 4.2-8.5 10-8.5s9.5 3.1 10 8.5Z"/>
+  <path fill="#71928a" d="M13 48h15v2H13z"/>
+  <path fill="#ffd188" stroke="#172e32" stroke-width="2.5" d="m46 27 6 3 6 1 1 6 3 6-3 6-1 6-6 1-6 3-6-3-6-1-1-6-3-6 3-6 1-6 6-1z"/>
+  <circle cx="46" cy="43" r="10.3" fill="none" stroke="#aa763a" stroke-width="1.5"/>
+  <path fill="#213335" d="M39.5 38.8h13v3h-13zm0 5.5h13v3h-13z"/>
+</svg>
