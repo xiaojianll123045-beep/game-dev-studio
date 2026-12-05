@@ -7,6 +7,7 @@ using static OfficeEffect;
 public enum OfficeEffect { None, Satisfaction, Recovery, Programming, Art, Audio, Design, Research, Inspiration }
 public record OfficeItem(string Id, string Category, string Zh, string En, int BasePrice, OfficeEffect Effect, int Points)
 {
+    internal SupporterCosmetics.Asset CatalogAsset { get; init; }
     public int Price => SupporterCosmetics.IsDecoration(Id) ? 0 : !GameplayInterceptors.Listening(GameplayInterceptors.OfficePrice) ? BasePrice : (int)GameplayInterceptors.Number(
         GameplayInterceptors.OfficePrice, new() { ["id"] = Id, ["category"] = Category }, () => BasePrice, 0, 1000000000);
 }
@@ -145,38 +146,38 @@ public static class OfficeFurniture
 
     public static string CategoryName(string key, bool en) => key switch
     {
-        "launch_night_exhibit" => en ? "Launch Night · Exhibits" : "首发之夜 · 展陈建筑",
-        "launch_night_archive" => en ? "Launch Night · Archive" : "首发之夜 · 典藏",
-        "launch_night_workbench" => en ? "Launch Night · Workbench" : "首发之夜 · 工位",
-        "launch_night_premiere" => en ? "Launch Night · Premiere" : "首发之夜 · 首映",
-        "launch_night_lounge" => en ? "Launch Night · Lounge" : "首发之夜 · 休息区",
-        "workstations" => en ? "Workstations" : "工位",
-        "social" => en ? "Team Corner" : "团队一角",
-        "break" => en ? "Break Room" : "休息补给",
-        "code" => en ? "Programming" : "编程设备",
-        "atelier" => en ? "Art Studio" : "美术工坊",
-        "sound" => en ? "Sound Studio" : "录音设备",
-        "planning" => en ? "Design Studio" : "策划工具",
-        "lab" => en ? "Research Lab" : "研究设备",
-        "ideas" => en ? "Inspiration" : "灵感收藏",
-        "garden" => en ? "Indoor Garden" : "室内园艺",
-        "interior" => en ? "Lamps & Rugs" : "灯具地毯",
-        "curios" => en ? "Display Pieces" : "陈列摆件",
-        "utility" => en ? "Hall & Storage" : "门厅收纳",
+        "launch_night_exhibit" => en ? Loc.Inline("Launch Night · Exhibits") : "首发之夜 · 展陈建筑",
+        "launch_night_archive" => en ? Loc.Inline("Launch Night · Archive") : "首发之夜 · 典藏",
+        "launch_night_workbench" => en ? Loc.Inline("Launch Night · Workbench") : "首发之夜 · 工位",
+        "launch_night_premiere" => en ? Loc.Inline("Launch Night · Premiere") : "首发之夜 · 首映",
+        "launch_night_lounge" => en ? Loc.Inline("Launch Night · Lounge") : "首发之夜 · 休息区",
+        "workstations" => en ? Loc.Inline("Workstations") : "工位",
+        "social" => en ? Loc.Inline("Team Corner") : "团队一角",
+        "break" => en ? Loc.Inline("Break Room") : "休息补给",
+        "code" => en ? Loc.Inline("Programming") : "编程设备",
+        "atelier" => en ? Loc.Inline("Art Studio") : "美术工坊",
+        "sound" => en ? Loc.Inline("Sound Studio") : "录音设备",
+        "planning" => en ? Loc.Inline("Design Studio") : "策划工具",
+        "lab" => en ? Loc.Inline("Research Lab") : "研究设备",
+        "ideas" => en ? Loc.Inline("Inspiration") : "灵感收藏",
+        "garden" => en ? Loc.Inline("Indoor Garden") : "室内园艺",
+        "interior" => en ? Loc.Inline("Lamps & Rugs") : "灯具地毯",
+        "curios" => en ? Loc.Inline("Display Pieces") : "陈列摆件",
+        "utility" => en ? Loc.Inline("Hall & Storage") : "门厅收纳",
         _ => key ?? string.Empty
     };
 
     public static string EffectName(OfficeEffect effect, bool en) => effect switch
     {
-        None => en ? "Decoration only" : "纯装饰",
-        Satisfaction => en ? "Satisfaction" : "满意度",
-        Recovery => en ? "Fatigue recovery" : "疲劳恢复",
-        Programming => en ? "Programming" : "编程",
-        Art => en ? "Art" : "美术",
-        Audio => en ? "Audio" : "音频",
-        Design => en ? "Design" : "策划",
-        Research => en ? "Research" : "研究",
-        Inspiration => en ? "Inspiration" : "灵感",
+        None => en ? Loc.Inline("Decoration only") : "纯装饰",
+        Satisfaction => en ? Loc.Inline("Satisfaction") : "满意度",
+        Recovery => en ? Loc.Inline("Fatigue recovery") : "疲劳恢复",
+        Programming => en ? Loc.Inline("Programming") : "编程",
+        Art => en ? Loc.Inline("Art") : "美术",
+        Audio => en ? Loc.Inline("Audio") : "音频",
+        Design => en ? Loc.Inline("Design") : "策划",
+        Research => en ? Loc.Inline("Research") : "研究",
+        Inspiration => en ? Loc.Inline("Inspiration") : "灵感",
         _ => effect.ToString()
     };
 }

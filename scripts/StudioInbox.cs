@@ -263,7 +263,8 @@ public partial class GameManager
         }
 
         CloseStudioEventDetail();
-        var window = MakeWorkspaceWindow(item.Title, item.BuildForm == null ? new(550, 356) : new(550, 460), new(320, 220));
+        bool plainReport = item.Options.Length == 0 && item.BuildForm == null;
+        var window = MakeWorkspaceWindow(item.Title, item.BuildForm == null ? new(550, 356) : new(550, 460), new(320, plainReport ? 172 : 220));
         window.Name = "StudioEventDetail";
         if (item.BuildForm == null) RegisterLesson(window, "inbox", "page.inbox");
         _studioEventDetail = window;
@@ -292,34 +293,60 @@ public partial class GameManager
         if (item.Key == FanPetitionEventKey) BuildFanPetitionRequirements(content, ActiveFanPetition);
         if (item.Options.Length == 0)
         {
-            // Keep acknowledgement reachable even when a long report fills the scroll area.
-            var acknowledge = CreateStudioAnswer(item, StudioOption(Loc.Tr("ui.got_it"), null));
-            acknowledge.Alignment = HorizontalAlignment.Center;
-            var footer = new HBoxContainer();
+            var layout = new VBoxContainer();
+            window.AddChild(layout);
+            layout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            layout.OffsetLeft = scroll.OffsetLeft;
+            layout.OffsetRight = scroll.OffsetRight;
+            layout.OffsetTop = scroll.OffsetTop;
+            layout.OffsetBottom = scroll.OffsetBottom;
+            layout.AddThemeConstantOverride("separation", 8);
+            scroll.Reparent(layout, false);
+            scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+
+            var footer = new BoxContainer { Name = "ReportActions" };
             footer.AddThemeConstantOverride("separation", 8);
-            window.AddChild(footer);
-            footer.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
-            footer.OffsetLeft = 15;
-            footer.OffsetRight = -15;
-            footer.OffsetTop = -49;
-            footer.OffsetBottom = -13;
-            acknowledge.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            footer.AddChild(acknowledge);
+            layout.AddChild(footer);
+            Button ActionButton(string key, string name, Action apply)
+            {
+                var option = StudioOption(Loc.Tr(key), apply);
+                var button = Theme.CreateButton(option.Label, () => ApplyStudioEventOption(item, option));
+                button.Name = name;
+                button.Alignment = HorizontalAlignment.Center;
+                button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                button.CustomMinimumSize = new(0, 36);
+                BusinessButtonColors(button, apply == null ? DeskTeal : BusinessFieldFill, apply == null ? Colors.White : DeskInk);
+                footer.AddChild(button);
+                return button;
+            }
+            var acknowledge = ActionButton("ui.got_it", "AcknowledgeReport", null);
             if (item.BuildForm == null && GlobalSettings.ReportPopupsEnabled)
             {
-                var muteOption = StudioOption(Loc.Tr("ui.dont_notify_again"), () => {
+                var mute = ActionButton("ui.dont_notify_again", "MuteReportPopups", () => {
                     GlobalSettings.ReportPopupsEnabled = false;
                     GlobalSettings.Save();
                     TrimStudioReports();
                 });
-                var mute = CreateStudioAnswer(item, muteOption);
-                mute.Name = "MuteReportPopups";
-                mute.Alignment = HorizontalAlignment.Center;
                 mute.TooltipText = Loc.Tr("set.report_popups_hint");
-                BusinessButtonColors(mute, BusinessFieldFill, DeskInk);
-                footer.AddChild(mute);
+                float LabelWidth(Button button) => button.GetThemeFont("font").GetStringSize(button.Text,
+                    fontSize: button.GetThemeFontSize("font_size")).X + button.GetThemeStylebox("normal").GetMinimumSize().X;
+                void FitActions() => footer.Vertical = layout.Size.X < 2 * Mathf.Max(LabelWidth(acknowledge), LabelWidth(mute)) + 8;
+                layout.Resized += FitActions;
+                FitActions();
             }
-            scroll.OffsetBottom = -58;
+            if (plainReport)
+            {
+                // Measure the wrapped body after the first container layout. Subsequent resizing belongs to the player.
+                Callable.From(() => {
+                    if (!IsInstanceValid(window) || window.IsQueuedForDeletion()) return;
+                    float insets = layout.OffsetTop - layout.OffsetBottom + layout.GetThemeConstant("separation");
+                    float height = Mathf.Min(window.Size.Y, Mathf.Max(window.MinimumWindowSize.Y,
+                        insets + footer.GetCombinedMinimumSize().Y + content.GetCombinedMinimumSize().Y + 4));
+                    window.Position += Vector2.Down * ((window.Size.Y - height) * .5f);
+                    window.Size = new(window.Size.X, height);
+                }).CallDeferred();
+            }
         }
         else
         {
@@ -339,10 +366,13 @@ public partial class GameManager
                 }
             }
         }
-        float top = scroll.OffsetTop;
-        scroll.OffsetTop = top + 8;
-        var motion = scroll.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
-        motion.TweenProperty(scroll, "offset_top", top, .20f);
+        if (item.Options.Length > 0)
+        {
+            float top = scroll.OffsetTop;
+            scroll.OffsetTop = top + 8;
+            var motion = scroll.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            motion.TweenProperty(scroll, "offset_top", top, .20f);
+        }
         AnimateStudioMessage(window, .18f, .52f);
     }
 

@@ -1,0 +1,169 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class BalanceSmoke : Node
+{
+    private GameManager gm;
+    private LiveOpsSystem ops;
+    private ResourceManager cash;
+    private int checks;
+
+    private void Check(bool value, string message)
+    {
+        if (!value) throw new Exception(message);
+        checks++;
+    }
+    private object Call(string name, params object[] args) => typeof(GameManager)
+        .GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
+        .Single(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(gm, args);
+    private async Task Frames(int n = 2)
+    {
+        while (n-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+    private void Tick() { gm.GameMonth++; Call("MonthEndPhase_LiveOpsTick"); }
+    private ResourceManager.CashEntry[] OpsRows() => cash.Cashbook.Where(e => e.Category == "liveops").ToArray();
+    private async Task Load(JsonObject save)
+    {
+        const string path = "user://balance-slot.json";
+        using (var f = FileAccess.Open(path, FileAccess.ModeFlags.Write)) f.StoreString(save.ToJsonString());
+        Check(gm.ApplySaveSlot(path, false), "load failed");
+        await Frames();
+    }
+    private JsonObject Save() => JsonNode.Parse((string)Call("BuildSaveJson")).AsObject();
+    private GameProject Release(string name, PriceModel model, bool online = false)
+    {
+        var dev = Services.GameDevManager;
+        var game = new GameProject { Name = name, Genre = GameGenre.SIM, Theme = GameTheme.Modern,
+            Platform = Platform.PC, Scale = .5f, DevelopmentCost = 100000, PriceModel = model,
+            OnlineServices = online, SuggestedPrice = model == PriceModel.Free ? 0 : 40, AdIntensity = .5f,
+            GraphicsScore = 80, GameplayScore = 80, AudioScore = 80, StoryScore = 80, StabilityScore = 80,
+            Phase = DevPhase.ReadyToRelease };
+        dev.Projects.Add(game);
+        dev.TryApplyPlaytest(game, PlaytestChoice.Keep);
+        var popup = new GameDevPopup(gm);
+        popup.ShowProjectStatus(game);
+        var launch = gm.UiLayer.FindChildren("*", "Button", true, false).Cast<Button>()
+            .Last(b => b.Text == Loc.Tr("proj.btn_release") && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+        Check(!launch.Disabled, "workbench launch disabled for " + name);
+        launch.EmitSignal(BaseButton.SignalName.Pressed);
+        popup.Close();
+        Check(game.IsReleased && dev.CompletedProjects.Contains(game) && ops.GameMetrics.ContainsKey(name), "formal launch " + name);
+        return game;
+    }
+    private async Task OpenDesk()
+    {
+        gm.CloseAll(); gm.OpenFinancePanel("liveops"); await Frames();
+        var finance = gm.UiLayer.GetChildren().OfType<DragPanel>().Single(gm.IsTopManagementPanel);
+        var open = (Button)finance.FindChild("ManageLiveOps", true, false);
+        Check(open.IsVisibleInTree(), "operations cashbook entry hidden");
+        open.EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+    }
+    private DragPanel Desk => gm.UiLayer.GetChildren().OfType<DragPanel>().Single(p => p.Name.ToString().StartsWith("LiveOpsDesk") && gm.IsTopManagementPanel(p));
+    private Button Toggle(int index) => (Button)Desk.FindChild("ToggleLiveOps" + index, true, false);
+    private string DeskText() => string.Join("\n", Desk.FindChildren("*", "Label", true, false).Cast<Label>().Select(l => l.Text));
+
+    public override async void _Ready()
+    {
+        try
+        {
+            bool zh = OS.GetCmdlineUserArgs().Single() == "zh";
+            GlobalSettings.EnsureLoaded(); GlobalSettings.Language = zh ? 0 : 1;
+            GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
+            gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            gm.Founder.HasCreated = true;
+            await Frames(1); GetTree().Root.AddChild(gm); await Frames(); gm.Paused = true;
+            gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            Call("ResetTutorialOverlaysForLoad"); gm.GetNode<TutorialManager>("TutorialManager").SkipAll();
+            ops = gm.GetNode<LiveOpsSystem>("LiveOpsSystem"); cash = Services.ResourceManager;
+            var host = Services.ServerManager;
+            var free = Release("Garden", PriceModel.Free);
+            var paid = Release("Local", PriceModel.BuyToPlay);
+            var online = Release("Relay", PriceModel.BuyToPlay, true);
+            var m = ops.GameMetrics[free.Name];
+            Call("MonthEndPhase_LiveOpsTick");
+            Check(OpsRows().Length == 0, "release month billed early");
+            float launchDau = m.DAU; int launchSales = free.Sales;
+            Call("OnMonthEnd");
+            var first = m.LastReceipt;
+            Check(first != null && first.Income == (long)((launchDau * .97f + (free.Sales - launchSales) * .3f) * 2) && first.Cost == 10100, "calendar did not close after sales");
+            Check(OpsRows().Count(e => e.Detail == free.Name && e.Amount == -first.Cost) == 1 &&
+                OpsRows().Count(e => e.Detail == free.Name && e.Amount == first.Income) == 1, "gross receipts not reconciled");
+            Check(!OpsRows().Any(e => e.Detail == paid.Name || e.Detail == online.Name), "offline or unhosted paid title charged");
+            int n = OpsRows().Length; Call("MonthEndPhase_LiveOpsTick"); Check(OpsRows().Length == n, "repeated monthly phase");
+            host.CurrentTier = ServerTier.Basic;
+            m.DAU = 100; m.ARPU = 2; m.OpCost = 1000;
+            cash.Money = 100000;
+            cash.OpenMonthlyLedger();
+            float before = cash.Money, income = cash.MonthlyIncome, expense = cash.MonthlyExpense;
+            Tick();
+            var hosted = ops.GameMetrics[online.Name].LastReceipt;
+            Check(m.LastReceipt == new LiveOpsReceipt(gm.GameMonth, 194, 1010, true) && hosted is { Income: 0, Cost: 10100 }, "loss was waived or paid game earned ARPU");
+            Check(cash.Money == before + 194 - 1010 - hosted.Cost && cash.MonthlyIncome - income == 194 && cash.MonthlyExpense - expense == 1010 + hosted.Cost, "gross ledger and balance disagree");
+            Call("MonthEndPhase_ServerMonthlyTick"); Call("MonthEndPhase_ServerMonthlyTick");
+            Check(cash.Cashbook.Count(e => e.Category == "server" && e.Amount == -3000) == 1, "duplicate or missing server plan fee");
+            await OpenDesk(); Toggle(1).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            Check(!online.OnlineServices && host.CurrentDemand == 0 && ops.GameMetrics[online.Name].Paused, "stopped game kept hosting revenue");
+            Toggle(1).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            Check(online.OnlineServices && !ops.GameMetrics[online.Name].Paused, "resume did not restore hosting");
+            Toggle(1).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            Check(host.SetOnline(online, true) && !ops.GameMetrics[online.Name].Paused, "existing hosting control did not restart operations");
+            Check(host.SetOnline(online, false), "existing hosting control failed");
+            await OpenDesk();
+            Check(Toggle(0).Text == (zh ? "暂停运营" : "Pause operations") && DeskText().Contains("1,010"), "missing forecast, last cost or translated action");
+            Toggle(0).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            n = OpsRows().Length; Tick(); Check(OpsRows().Length == n && m.Paused, "manual stop still settled");
+            var saved = Save(); await Load(saved); m = ops.GameMetrics[free.Name];
+            Check(m.Paused && m.LastReceipt.Cost == 1010, "paused state or receipt lost");
+            n = OpsRows().Length; Call("MonthEndPhase_LiveOpsTick"); Check(OpsRows().Length == n, "load replay");
+            await OpenDesk(); Check(Toggle(0).Text == (zh ? "恢复运营" : "Resume operations"), "translated resume");
+            Toggle(0).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            cash.Money = 1; Tick();
+            Check(cash.Money == 1 && m.Paused && m.LastReceipt == new LiveOpsReceipt(gm.GameMonth, 0, 0, false) && OpsRows().Length == n, "cash shortage minted money or partially charged");
+            cash.Money = 10000; Tick(); Check(OpsRows().Length == n, "unrequested automatic restart");
+            await OpenDesk(); Check(DeskText().Contains(zh ? "资金不足" : "insufficient funds"), "missing shortage reason");
+            Toggle(0).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            // Revenue can fund the period when opening cash is zero, including exact break-even.
+            cash.Money = 0; m.DAU = 100; m.ARPU = 10; m.OpCost = 961;
+            Tick(); Check(!m.Paused && cash.Money == 0 && m.LastReceipt.Income == 970 && m.LastReceipt.Cost == 970 && OpsRows().Length == n + 2, "break-even close");
+            m.OpCost = 100; Tick(); Check(cash.Money > 0 && m.LastReceipt.Income > m.LastReceipt.Cost, "profitable close");
+            var live = Services.GameDevManager.CompletedProjects.Single(p => p.Name == free.Name);
+            live.MonthsOnMarket = live.SalesLifetimeMonths;
+            live.Market.LastMonth = gm.GameMonth + 1;
+            Tick(); Check(m.LastReceipt.Month == gm.GameMonth, "final sales period lost");
+            n = OpsRows().Length; Tick(); Check(OpsRows().Length == n, "retired game still charged");
+            var legacy = Save(); legacy.Remove("liveOps"); await Load(legacy);
+            n = OpsRows().Length; Call("MonthEndPhase_LiveOpsTick"); Check(OpsRows().Length == n, "missing block triggered a catch-up bill");
+            Tick(); Check(OpsRows().Length == n, "expired or single-player title revived on migration");
+            var missing = saved.DeepClone().AsObject(); missing.Remove("liveOps"); await Load(missing);
+            m = ops.GameMetrics[free.Name];
+            Check(m.LastSettledMonth == gm.GameMonth && m.LastReceipt == null && !m.Paused, "missing liveOps block reused cash history");
+            Tick(); Check(m.LastReceipt?.Month == gm.GameMonth, "active legacy release never entered operations");
+            await Load(saved); Release("Garden", PriceModel.Free);
+            var withTwin = Save();
+            var block = withTwin["liveOps"].AsObject(); block.Remove("Version");
+            var metrics = block["Metrics"].AsObject(); metrics.Remove("#1:Garden");
+            metrics["Garden"]["DAU"] = 4000; metrics["Garden"]["Paused"] = false;
+            metrics["Local"]["ARPU"] = 999; metrics["phantom"] = metrics["Garden"].DeepClone();
+            await Load(withTwin); n = OpsRows().Length; Call("MonthEndPhase_LiveOpsTick");
+            Check(!ops.GameMetrics.ContainsKey("phantom") && ops.GameMetrics["Local"].ARPU == 0 && ops.GameMetrics["#1:Garden"].DAU == 4000 && ops.GameMetrics["Garden"].DAU != 4000 && OpsRows().Length == n, "name-key migration, deleted title or paid ARPU");
+            await OpenDesk(); Toggle(0).EmitSignal(BaseButton.SignalName.Pressed); await Frames();
+            Check(ops.GameMetrics["Garden"].Paused && !ops.GameMetrics["#1:Garden"].Paused, "same-name controls crossed releases");
+            await Load(Save()); Check(ops.GameMetrics["Garden"].Paused && !ops.GameMetrics["#1:Garden"].Paused, "same-name persistence");
+            foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            gm.QueueFree();
+            await ToSignal(GetTree().CreateTimer(.3), SceneTreeTimer.SignalName.Timeout);
+            GD.Print($"BALANCE PASS {(zh ? "zh" : "en")} {checks} checks"); GetTree().Quit();
+        }
+        catch (Exception ex) { GD.PrintErr("BALANCE FAIL " + ex); GetTree().Quit(1); }
+    }
+}

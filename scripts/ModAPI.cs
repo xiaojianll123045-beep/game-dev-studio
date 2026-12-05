@@ -47,7 +47,7 @@ public static class ModAPI
     public static ServerManager Server => _server;
     public static StoryEvents Story => _story;
 
-    public static void Log(string msg) => GD.Print($"[Mod] {msg}");
+    public static void Log(string msg) => DlcManager.Log("Mod", msg);
 
     // ═══════════════ 钩子上下文 ═══════════════
     public class HookContext
@@ -111,6 +111,7 @@ public static class ModAPI
     public static int GetTotalMonths() => _gm?.GameMonth ?? 0;
     public static bool IsPaused() => _gm?.Paused ?? false;
     public static void SetPaused(bool v) { if (_gm != null) _gm.Paused = v; }
+    public static void SetSpeed(float multiplier) => _gm?.SetStudioMultiplier(multiplier);
     public static void SetSpeed(int s) { _gm?.SetGameSpeed(Mathf.Clamp(s, 1, 8)); }
 
     // ═══════════════ 项目 ═══════════════

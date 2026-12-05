@@ -434,7 +434,7 @@ public class DevMenu
         {
             var devTeam = eng.IsDeveloping ? _gm.GetEngineTeam(eng) : null;
             string status = !eng.IsDeveloping ? Loc.Tr("devmenu.status_ready") : devTeam == null
-                ? Loc.TrF("engine.staff.waiting", eng.DevMonthsRemaining) : Loc.TrF("devmenu.status_dev", eng.DevMonthsRemaining);
+                ? Loc.TrF("engine.staff.waiting", eng.DevMonthsRemaining) : Loc.TrF("devmenu.status_dev", eng.EstimatedMonths(devTeam, _gm.WorkMonthDays));
             string biz = eng.BizModel switch
             {
                 EngineBizModel.Closed => Loc.Tr("devmenu.biz_closed"),
@@ -470,7 +470,7 @@ public class DevMenu
             else
             {
                 var upgBtn = MkB(Loc.Tr("devmenu.upgrade_btn"), 60, 28, 11);
-                var ee = eng; upgBtn.Pressed += () => { _selectedEngine = ee; _enginePage = EnginePage.UpgradeEngine; RenderEngineBiz(); };
+                var ee = eng; upgBtn.Pressed += () => { _selectedTechs.Clear(); _selectedEngine = ee; _enginePage = EnginePage.UpgradeEngine; RenderEngineBiz(); };
                 card.AddChild(upgBtn);
                 var bizBtn = MkB(Loc.Tr("devmenu.bizmode_btn"), 60, 28, 11);
                 bizBtn.Pressed += () => { _selectedEngine = ee; _enginePage = EnginePage.BizSettings; RenderEngineBiz(); };
@@ -500,7 +500,7 @@ public class DevMenu
         var current = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
         WorkspaceUi.Heading(current, engine.Name, Loc.Tr("engine.staff.hint"));
         current.AddChild(WorkspaceUi.Text(team == null ? Loc.TrF("engine.staff.waiting", engine.DevMonthsRemaining)
-            : Loc.TrF("crew.current", team.Name) + " · " + Loc.TrF("devmenu.status_dev", engine.DevMonthsRemaining), 14));
+            : Loc.TrF("crew.current", team.Name) + " · " + Loc.TrF("devmenu.status_dev", engine.EstimatedMonths(team, _gm.WorkMonthDays)), 14));
         string StaffLabel(Employee employee) => Loc.TrF("engine.staff.fatigue", employee.DisplayName, employee.Fatigue);
         if (team != null)
         {
@@ -543,10 +543,14 @@ public class DevMenu
 
     private void RenderNewEngine()
     {
-        float cost = 800000;  // 引擎研发成本×4，匹配收入×5
-        int months = 6;
+        float cost = 800000;
+        const int minimumTeamProgramming = 6;
+        Team Crew() => _teamMgr.Teams.Find(t => _gm.CanAssignEngineTeam(t) && t.GetTotalSkillLevel(SkillType.Program) >= minimumTeamProgramming);
+        double rate = GameEngine.WorkPerMonth(Crew(), _gm.WorkMonthDays);
+        double work = _selectedTechs.Sum(id => (double)Math.Max(0, TechTreeData.AllTech[id].RequiredManMonths));
+        int months = GameEngine.DevelopmentMonths(work, upgrade: false);
         _content.AddChild(MkL(Loc.Tr("devmenu.new_engine_btn"), 18, Theme.TextPrimary));
-        _content.AddChild(MkL(Loc.TrF("devmenu.base_cost", cost, months), 13, Theme.TextPrimary));
+        _content.AddChild(MkL(Loc.TrF("devmenu.base_cost", cost, GameEngine.EstimateDuration(GameEngine.NewEngineBaseMonths, rate), minimumTeamProgramming), 13, Theme.TextPrimary));
 
         var nameRow = new HBoxContainer();
         nameRow.AddChild(MkL(Loc.Tr("devmenu.engine_name"), 14, Theme.TextPrimary));
@@ -582,9 +586,9 @@ public class DevMenu
         {
             foreach (var tech in availTechs.Take(12))
             {
-                float addTime = tech.RequiredManMonths * 0.5f;
+                int addTime = GameEngine.EstimateDuration(GameEngine.DevelopmentMonths(work + Math.Max(0, tech.RequiredManMonths), upgrade: false), rate) - GameEngine.EstimateDuration(months, rate);
                 var row = WorkspaceUi.Actions();
-                row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, addTime), 12));
+                row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, tech.RequiredManMonths * .5f), 12));
                 var addBtn = MkB(Loc.Tr("devmenu.add"), 60, 24, 10);
                 var tt = tech; addBtn.Pressed += () => { _selectedTechs.Add(tt.Id); RenderEngineBiz(); };
                 row.AddChild(addBtn); _content.AddChild(row);
@@ -594,9 +598,7 @@ public class DevMenu
         if (_selectedTechs.Count > 0)
         {
             _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.selected", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
-            float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-            float extraDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-            _content.AddChild(MkL(Loc.TrF("devmenu.total_months", (int)(months + extraMonths), extraDebt), 13, Theme.TextPrimary));
+            _content.AddChild(MkL(Loc.TrF("devmenu.total_months", GameEngine.EstimateDuration(months, rate), work * .5), 13, Theme.TextPrimary));
         }
 
         var actions = WorkspaceUi.Actions();
@@ -611,17 +613,15 @@ public class DevMenu
         startBtn.Pressed += () =>
         {
             if (_res.Money < cost) { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", cost), new Color(0.9f, 0.3f, 0.3f)); return; }
-            var team = _teamMgr.Teams.Find(t => _gm.CanAssignEngineTeam(t) && t.GetTotalSkillLevel(SkillType.Program) >= 6);
-            if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("devmenu.need_team"), new Color(0.9f, 0.5f, 0.2f)); return; }
+            var team = Crew();
+            if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.TrF("devmenu.need_team", minimumTeamProgramming), new Color(0.9f, 0.5f, 0.2f)); return; }
             _res.SpendMoney(cost, "devmenu");
-            float extraMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
-            float extraDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.5f);
             var eng = new GameEngine
             {
-                Name = _newEngineName, Generation = 0, TechDebt = extraDebt,
+                Name = _newEngineName, Generation = 0, TechDebt = (float)(work * .5),
                 AppliedTechs = new List<string>(_selectedTechs),
                 Position = _newEnginePos,
-                IsDeveloping = true, DevMonthsRemaining = (int)(months + extraMonths), DevTeam = team,
+                IsDeveloping = true, DevMonthsRemaining = months, DevTeam = team,
                 DevPhaseName = Loc.Tr("devmenu.dev_phase")
             };
             eng.UpdateCapabilities();
@@ -651,6 +651,9 @@ public class DevMenu
         _content.AddChild(MkL("", 6, Colors.White));
         _content.AddChild(MkL(Loc.Tr("devmenu.avail_tech"), 14, new Color(0.7f, 0.9f, 0.3f)));
 
+        double work = _selectedTechs.Sum(id => (double)Math.Max(0, TechTreeData.AllTech[id].RequiredManMonths));
+        double rate = GameEngine.WorkPerMonth(_teamMgr.Teams.Find(_gm.CanAssignEngineTeam), _gm.WorkMonthDays);
+        int months = _selectedTechs.Count == 0 ? 0 : GameEngine.DevelopmentMonths(work, upgrade: true);
         var avail = TechTreeData.AllTech.Values
             .Where(t => _techMgr.IsResearched(t.Id) && !eng.AppliedTechs.Contains(t.Id) && !_selectedTechs.Contains(t.Id))
             .ToList();
@@ -662,7 +665,7 @@ public class DevMenu
         {
             foreach (var tech in avail.Take(10))
             {
-                float addTime = tech.RequiredManMonths * 0.6f;
+                int addTime = GameEngine.EstimateDuration(GameEngine.DevelopmentMonths(work + Math.Max(0, tech.RequiredManMonths), upgrade: true), rate) - GameEngine.EstimateDuration(months, rate);
                 var row = WorkspaceUi.Actions();
                 row.AddChild(MkL(Loc.TrF("devmenu.tech_integrate", tech.Name, addTime, tech.RequiredManMonths * 0.3f), 12));
                 var addBtn = MkB(Loc.Tr("devmenu.add"), 50, 24, 10);
@@ -673,22 +676,20 @@ public class DevMenu
 
         if (_selectedTechs.Count > 0)
         {
-            float totalMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.6f);
-            float totalDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.3f);
+            float totalDebt = (float)(work * .3);
             _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.sel_integrate", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
-            _content.AddChild(MkL(Loc.TrF("devmenu.est_integrate", totalMonths, totalDebt), 13, new Color(1f, 0.7f, 0.3f)));
+            _content.AddChild(MkL(Loc.TrF("devmenu.est_integrate", GameEngine.EstimateDuration(months, rate), totalDebt), 13, new Color(1f, 0.7f, 0.3f)));
             var goBtn = MkB(Loc.Tr("devmenu.start_upgrade"), 140, 36, 13);
             goBtn.Pressed += () =>
             {
-                float tMonths = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.6f);
-                float tDebt = _selectedTechs.Sum(id => TechTreeData.AllTech[id].RequiredManMonths * 0.3f);
                 var team = _teamMgr.Teams.Find(_gm.CanAssignEngineTeam);
                 if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("dev.no_idle_team"), new Color(0.9f, 0.3f, 0.3f)); return; }
                 eng.AppliedTechs.AddRange(_selectedTechs);
                 // Generation advances once, when monthly development actually finishes.
-                eng.TechDebt += tDebt;
+                eng.TechDebt += totalDebt;
                 eng.IsDeveloping = true;
-                eng.DevMonthsRemaining = (int)Mathf.Ceil(tMonths);
+                eng.DevMonthsRemaining = months;
+                eng.WorkCredit = 0;
                 eng.DevTeam = team;
                 eng.DevPhaseName = Loc.TrF("devmenu.upgrade_phase", eng.Generation + 1);
                 eng.UpdateCapabilities();
@@ -726,7 +727,7 @@ public class DevMenu
         modelOpt.ItemSelected += (long i) =>
         {
             eng.BizModel = (EngineBizModel)i;
-            if (i == (int)EngineBizModel.OpenSource) eng.Reputation += 20;
+
             RenderEngineBiz();
         };
         modelRow.AddChild(modelOpt); _content.AddChild(modelRow);
@@ -1098,12 +1099,13 @@ public class DevMenu
             _ => Loc.Tr("design.philosophy.balanced.desc"),
         };
         var philoName = MkL(curName, 12, new Color(0.2f, 0.5f, 0.2f));
-        var philoDesc = MkL(curDesc, 10, new Color(0.4f, 0.5f, 0.4f));
+        var philoDesc = WorkspaceUi.Text(curDesc, 10, new Color(0.4f, 0.5f, 0.4f));
+        philoDesc.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         philoRow.AddChild(philoName); philoRow.AddChild(philoDesc);
         _content.AddChild(philoRow);
 
         // ── 动态预估分数区间 ──
-        var philoPredict = MkL("", 11, new Color(0.25f, 0.35f, 0.5f));
+        var philoPredict = WorkspaceUi.Text("", 11, new Color(0.25f, 0.35f, 0.5f));
         _content.AddChild(philoPredict);
         void RefreshPhiloPredict()
         {
@@ -1157,9 +1159,9 @@ public class DevMenu
 
         // ── 游戏组件装配 ──
         _content.AddChild(MkL("", 6, Colors.White));
-        int compPct = _selComponents.Count > 3 ? (_selComponents.Count - 3) * 10 : 0;
+        int compPct = Mathf.RoundToInt(GameDevManager.ComponentTimePenalty(_selComponents.Count) * 100f);
         _content.AddChild(MkL(Loc.TrF("devmenu.components_title", _selComponents.Count, compPct), 15, Theme.TextPrimary));
-        _content.AddChild(MkL(Loc.Tr("devmenu.components_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
+        _content.AddChild(WorkspaceUi.Text(Loc.Tr("devmenu.components_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
 
         var unlockedComps = GameComponentDB.GetUnlocked(_techMgr);
         if (unlockedComps.Length == 0)
@@ -1935,7 +1937,7 @@ public class DevMenu
                 {
                     string id = cycle.Genre?.ToString() ?? cycle.Theme?.ToString();
                     if (id != null && buffedSet.Add(id))
-                        _gm.WindInsurances.Add(new GameManager.WindInsurance { GenreOrTheme = id, MonthsLeft = 12, SalesBonus = 0.05f });
+                        _gm.RenewForecast(id);
                 }
                 if (buffedSet.Count > 0)
                 {

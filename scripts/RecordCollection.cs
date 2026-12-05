@@ -24,7 +24,7 @@ internal static class RecordCollection
     internal static string Title(string id) {
         int index = Array.IndexOf(TrackIds, id);
         if (index >= 0) return Titles[index];
-        return Loc.CurrentLang == 0 ? "主菜单原曲" : "Original menu theme";
+        return Loc.CurrentLang == 0 ? "主菜单原曲" : Loc.Inline("Original menu theme");
     }
     internal static string PathFor(string id) {
         int index = Array.IndexOf(TrackIds, id);

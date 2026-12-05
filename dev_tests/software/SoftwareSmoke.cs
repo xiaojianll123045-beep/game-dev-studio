@@ -32,6 +32,10 @@ public partial class SoftwareSmoke : Node
             var cash=gm.ResMgr; var dev=Services.GameDevManager;
             const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
             object Call(string name,params object[] args) => typeof(GameManager).GetMethods(flags).Single(m=>m.Name==name && m.GetParameters().Length==args.Length).Invoke(gm,args);
+            GlobalSettings.WindowGuidesEnabled=false;
+            gm.GetNode<TutorialManager>("TutorialManager").SkipAll();
+            gm.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled=false;
+            Call("ResetTutorialOverlaysForLoad");
             Call("ShowDevCenterPanel");
             Check(Button(Loc.Tr("proj.new_project")).GetParent() == Button(Loc.Tr("proj.develop_software")).GetParent(), "Game and software share the development toolbar");
             Press(Loc.Tr("proj.develop_software"));
@@ -67,6 +71,23 @@ public partial class SoftwareSmoke : Node
             Check(Eta()>lead,"Part-time lead is slower than a full-time lead");
             Reserve(100,100); Call("SoftwareDevelop",allocationTrial);
             Check(Eta()==-1 && allocationTrial.Progress==0 && allocationTrial.Metrics.Sum()==0,"All available hours are assigned elsewhere");
+            double FounderOrderDay(int share, bool mainActive)
+            {
+                Reserve(share, 0);
+                Studio().Current = mainActive ? allocationTrial : null;
+                Call("SideAdvanceDay");
+                var workOrders = typeof(GameManager).GetField("_side",flags).GetValue(gm);
+                return JsonSerializer.SerializeToNode(workOrders)["Jobs"][0]["Done"].GetValue<double>();
+            }
+            double fullDay = FounderOrderDay(100, false);
+            foreach (int share in new[] {25, 50, 75, 100})
+            {
+                double idle = FounderOrderDay(share, false), busy = FounderOrderDay(share, true);
+                GD.Print($"FOUNDER HOURS {share}% isolated={idle:F4} with_main={busy:F4}");
+                Check(fullDay > 0 && Math.Abs(idle - fullDay * share / 100) < 1e-8 && Math.Abs(idle - busy) < 1e-8,
+                    "The main software project and work orders use complementary founder allocations");
+            }
+            Studio().Current = null;
             Side(""); Services.EmployeeManager.Employees.Remove(employee);
             allocationTrial.Allocation=new[]{60,40,0,0}; Call("SoftwareDevelop",allocationTrial);
             Check(allocationTrial.Metrics[0]>0 && allocationTrial.Metrics[1]>0 && allocationTrial.Metrics[2]==0 && allocationTrial.Metrics[3]==0,"Zero-allocation skills receive no work");
@@ -82,7 +103,9 @@ public partial class SoftwareSmoke : Node
             gm.CloseAll();
             var activeGame = new GameProject { Name = "Game in development", Phase = DevPhase.Developing };
             dev.Projects.Add(activeGame);
+            Call("PresentOffice",true);
             Call("UpdateProductionBrief");
+            for (int frame=0;frame<3;frame++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var brief = (Button)typeof(GameManager).GetField("_briefSoftware", flags).GetValue(gm);
             var gameAction = brief.GetParent().GetNode<Button>("ProductionBriefAction");
             Check(brief.Visible && !brief.GetRect().Intersects(gameAction.GetRect()), "Current game leaves a separate software action in the brief");

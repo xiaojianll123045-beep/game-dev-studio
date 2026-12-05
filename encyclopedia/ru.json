@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Ролевые игры",
+      "description": "Игроки берут на себя роли персонажей в вымышленном мире, продвигаясь через бой, диалог и исследование. Сосредоточены на росте персонажа, глубоком рассказывании историй и погружении в мир.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Фантазия и мифология - это сильные матчи. Навыки Деревьев и Ветвление повествования укрепляют геймплей или историю."
+    },
+    {
+      "id": "ACT",
+      "name": "Меры",
+      "description": "Акцентируется внимание на рефлексах игрока, координации рук и глаз и навыках.Существует боевой режим в реальном времени, платформирование и быстро развивающийся интерактивный игровой процесс.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Пост-апокалиптическое и киберпанк-пара хорошо.Физический геймплей - это вариант для улучшения игрового процесса."
+    },
+    {
+      "id": "AVG",
+      "name": "Приключение",
+      "description": "Фокусируется на исследовании, решении головоломок и повествовании. Игроки взаимодействуют с персонажами и окружением для продвижения истории.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Романтика и тайна - это сильные совпадения. Подумайте о том, чтобы улучшить сюжет."
+    },
+    {
+      "id": "SLG",
+      "name": "Стратегия",
+      "description": "Игроки используют тактическое планирование, управление ресурсами и стратегическое принятие решений для достижения целей.Подчеркивает предвидение над быстрыми рефлексами.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Война и история - это сильные совпадения. Сравните Sci-Fi и проверьте текущие тенденции рынка при планировании."
+    },
+    {
+      "id": "FPS",
+      "name": "Шутер от первого лица",
+      "description": "Бои от первого лица сосредоточены на точном прицеливании, быстрых рефлексах и тактической командной работе. Балансирует погружение с адреналином.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Война, Модерн и Киберпанк хорошо сочетаются. Пространственное аудио увеличивает стартовый звук."
+    },
+    {
+      "id": "RAC",
+      "name": "Гонка",
+      "description": "Игроки гоняют автомобили на трассах или открытых дорогах, преследуя скорость и точность. Включает настройку, дрейф и механику повышения.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Сначала исследуйте жанр Racing. Сравните Modern и Cyberpunk, а затем выберите компоненты в соответствии с бюджетом."
+    },
+    {
+      "id": "SIM",
+      "name": "моделирование",
+      "description": "Моделирует реальные или вымышленные системы, позволяя игрокам управлять, строить или испытывать конкретные роли.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Модерн - это сильный матч. Сохраняйте масштаб проекта в пределах того, что команда может закончить по графику."
+    },
+    {
+      "id": "SPO",
+      "name": "Спорт",
+      "description": "Игроки управляют спортсменами или командами, сочетая механическое мастерство с тактической стратегией.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Современные и школьные хорошо сочетаются со спортивными. Проверяйте текущие тенденции рынка, прежде чем выбирать компоненты."
+    },
+    {
+      "id": "MUS",
+      "name": "Музыка",
+      "description": "Игроки выполняют действия в ритме с музыкой, подчеркивая время и музыкальную оценку. Включает в себя ноты и создание треков.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Исследуйте жанр музыки, чтобы выбрать его. Аудиотехнологии улучшают запуск аудио на новых проектах."
+    },
+    {
+      "id": "FTG",
+      "name": "бороться",
+      "description": "Игроки участвуют в ближнем бою, используя комбо, блоки и счетчики. Требует точных входов и знаний о матче.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Сравните совместимость тем, таких как Ninja.Выберите онлайн-компоненты и хостинг отдельно в соответствии с проектом."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Две команды соревнуются на симметричной карте, управляя героями с уникальными способностями уничтожать базу противника посредством командной работы и стратегии.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Исследование MOBA требует Online V1. Выберите онлайн-компоненты и хостинг компании отдельно."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Тысячи игроков сосуществуют в постоянном виртуальном мире, исследуя, сражаясь и общаясь.Масштаб и настойчивость определяют этот жанр.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Исследование MMO требует Online V2. При размещении заголовка, просмотра сервера и затрат."
+    },
+    {
+      "id": "RTS",
+      "name": "Стратегия в реальном времени",
+      "description": "Игроки собирают ресурсы, строят базы, тренируют армии и командуют сражениями в режиме реального времени.Управление макросами и микроконтроль необходимы.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Война и научно-фантастические игры. Исследование RTS требует AI Behavior Trees V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Ужас",
+      "description": "Создает напряжение, страх и страх с помощью психологических и внутренних средств. Шрамы от прыжков и угнетающая атмосфера являются обычными инструментами.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ужас - отличное совпадение для жанра ужасов. Тема и жанр имеют свою собственную исследовательскую разблокировку."
+    },
+    {
+      "id": "SAN",
+      "name": "Песочница",
+      "description": "Предоставляет игрокам бесплатный виртуальный мир для изучения, создания и модификации.—Игроки сами определяют свои цели.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Исследования Sandbox требуют управления памятью V2. Сложность часов при выборе компонентов."
+    },
+    {
+      "id": "ROG",
+      "name": "непристойный",
+      "description": "Характеризуется пермадат, процедурной генерацией и пошаговым/реальным боем. Каждый прогон уникален, что подчеркивает возможность повторного воспроизведения.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Для исследования Roguelike требуется Pathfinding. Компонент Procedural Generation улучшает игровой процесс за счет стабильности."
+    },
+    {
+      "id": "VNA",
+      "name": "Визуальный роман",
+      "description": "Текстовое повествование с портретами персонажей, фоном CG и музыкой. Выбор игрока влияет на сюжетные ветви и концовки.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Романтика и школа - это сильные совпадения. Компоненты истории могут улучшить качество начальной истории."
+    },
+    {
+      "id": "PZL",
+      "name": "головоломка",
+      "description": "Игроки решают задачи с помощью логики, распознавания образов и пространственного мышления. От простых мозговых тизеров до сложных механических головоломок.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Комедия и современная пара хорошо. Проверьте тенденции рынка, затем используйте компоненты для улучшения нужных вам атрибутов."
+    },
+    {
+      "id": "PTY",
+      "name": "Партия",
+      "description": "Многопользовательское веселье с коллекцией мини-игр, идеально подходящее для встреч. Легко учиться, с веселой и социальной атмосферой.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Комедия и школа - это сильные матчи. Небольшой проект может помочь вам проверить спрос, сохраняя график и затраты управляемыми."
+    },
+    {
+      "id": "TOW",
+      "name": "Башня обороны",
+      "description": "Игроки строят оборонительные башни по фиксированному пути, чтобы помешать врагам достичь своей цели. Стратегическое размещение и выбор обновления имеют значение.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Война и Фантазия - это сильные матчи. Взвешивайте сложность компонентов против того, что может сделать ваша команда."
+    },
+    {
+      "id": "SUR",
+      "name": "выживание",
+      "description": "Игроки собирают ресурсы, строят убежища и борются с опасностями, чтобы выжить в суровых условиях. Управление ресурсами и реагирование на кризисы являются основными.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Пост-Апокалиптическое - это сильное совпадение. Сравните альтернативы, такие как Deep Sea, с текущими тенденциями рынка."
+    },
+    {
+      "id": "CIN",
+      "name": "Интерактивное кино",
+      "description": "Кинематографические повествовательные переживания, где выбор игрока формирует историю. Качественная презентация, кинематография и музыка являются основной привлекательностью.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Сравните Мистерию и Современность. Визуальные и сюжетные компоненты улучшают свои соответствующие стартовые атрибуты."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Фантастическая",
+      "description": "Мир магии, мечей, драконов, эльфов и гномов, безграничного воображения и самой привлекательной темы.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Научная фантастика",
+      "description": "Будущие технологии, инопланетные цивилизации, AI и космические исследования. Исследуют глубокое влияние технологий на общество.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "современный",
+      "description": "Находится в современном реальном мире, очень хорошо подходит для симуляций и спортивных игр.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Исторический",
+      "description": "Устанавливаются в реальные исторические периоды, от древних цивилизаций до современных войн. Исторически точные миры предлагают уникальное образовательное погружение.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Пост-апокалиптическое",
+      "description": "Пустошь после краха цивилизации. Выжившие борются в руинах—мрачный, жестокий, но обнадеживающий.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Киберпанк",
+      "description": "Высокотехнологичное, низкое будущее, неоновые города, кибернетические усовершенствования, хакерская культура и мегакорпорация.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Стимпанк",
+      "description": "Мир викторианской эпохи, основанный на паре. Гирс, латунь, очки и дирижабли —a романтическое слияние ретро и научной фантастики. В настоящее время ни одно спаривание не достигает совместимости 80%. Сравните точные значения при планировании проекта.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Ужас",
+      "description": "Тема, движимая страхом, показывающая сверхъестественные явления, монстров и психологический террор.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Комедийная комедия",
+      "description": "Юмористический и беззаботный, со смешными сценариями, преувеличенными персонажами и абсурдным диалогом. Веселый игровой опыт.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "романтика",
+      "description": "В центре внимания романтические отношения, связь игроков с персонажами через взаимодействие, милые и душевные переживания.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Война",
+      "description": "Военный конфликт от древних сражений до современной войны.Тактика, стратегия и патриотизм переплетаются.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Тайна",
+      "description": "В центре внимания - головоломки, детективные расследования и психологические игры, игроки собирают подсказки и выводят правду.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Школа",
+      "description": "Настроенная на школьную жизнь—молодость, дружба, клубная деятельность и академические проблемы. Теплая и расслабляющая повседневная атмосфера.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Мифология",
+      "description": "В основе темы — мифы и легенды разных народов: боги, герои, чудовища и эпические сказания. Культурное наследие сочетается с масштабными фантастическими мирами.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "западный",
+      "description": "Расположение на американском Диком Западе—Ковбои, револьверы, охотники за головами и пустынные города. Прочный романтизм на границе. В настоящее время не существует пар. 80Сравните точные значения при планировании проекта.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Космос",
+      "description": "Действие происходит в космическом пространстве —, в космосе, в космосе, на космических станциях и в галактической войне. Романтика исследования бесконечного неизвестного.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Ниндзя",
+      "description": "Японская культура ниндзя—Тайна, убийство, шурикен и катаны, таинственные и элегантные восточные боевые искусства.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "пират",
+      "description": "Действие происходит в Золотой Век пиратства—плавание, грабеж, сокровища и ром. Непрерывное приключение в открытом море.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "викторианский",
+      "description": "Набор в 19 веке Викторианская эпоха—Промышленная революция, строгий социальный этикет и готическая эстетика. Элегантность встречает темноту. Ни одно спаривание в настоящее время не достигает совместимости 80%. Сравните точные значения при планировании проекта.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Глубокое море",
+      "description": "Расположен в глубоком океане—таинственные морские существа, кораблекрушения и опасности давления.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Подземелье",
+      "description": "Лабиринтные подземные комплексы, наполненные монстрами, ловушками, сокровищами и неизвестными опасностями. Классическое подземное приключение.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Рабочее место",
+      "description": "Действие происходит в современном офисе: служебные интриги, управление проектами и карьерный рост. Тема подходит для реалистичной симуляции рабочей среды.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Система сохранения",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Базовое сохранение и загрузка игры",
+      "effect": "Открывает компоненты «Ветвящийся сюжет» и «Автосохранение». Требуется также для сетевой игры V1 и генерации сюжета."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Управление памятью V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Базовый менеджмент памяти",
+      "effect": "Даёт новому игровому проекту +10 к начальной стабильности."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Управление памятью V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Расширенное планирование памяти",
+      "effect": "Даёт +15 к начальной стабильности. Требуется для жанра «песочница» и многопоточности."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Физический движок V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Жесткое столкновение тела",
+      "effect": "Требуется для физического движка V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Физический движок V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Симулирование ткани/жидкости",
+      "effect": "Можно разблокировать и обновить для технического мастерства."
+    },
+    {
+      "id": "multithread",
+      "name": "многопоточность",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Многоядерное использование CPU",
+      "effect": "Умножает предполагаемое время разработки нового игрового проекта на 0.8. Также требуется для машинного обучения AI."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D-рендеринг V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Пиксельная графика (доступна с начала игры)",
+      "effect": "Доступен в начале и необходим для 2D-рендеринга V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D-рендеринг V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Отрисовка иллюстраций персонажей в высоком разрешении",
+      "effect": "Добавляет 15 баллов к стартовым визуальным эффектам. Также требуется для 2D-рендеринга V3 и 3D-рендеринга V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D-рендеринг V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Скелетная анимация",
+      "effect": "Добавляет 10 баллов к начальным визуальным эффектам и умножает предполагаемое время разработки на 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D-рендеринг V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/эффект частиц",
+      "effect": "Добавляет 15 баллов к начальным визуальным эффектам и умножает предполагаемое время разработки на 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D-рендеринг V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Имитация высокодетализированной ручной отрисовки",
+      "effect": "Добавляет 20 баллов к начальным визуальным эффектам и умножает предполагаемое время разработки на 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D-рендеринг V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Низкополи/неосвещенные 3D",
+      "effect": "Даёт +10 к начальной графике проекта и открывает компоненты, в том числе динамическое освещение и физические игровые механики."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D-рендеринг V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Стандартный/растеризованный",
+      "effect": "Даёт +15 к начальной графике проекта и открывает компонент разрушаемого окружения."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D-рендеринг V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/глобальное освещение",
+      "effect": "Даёт +20 к начальной графике проекта и открывает компонент трассировки лучей."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D-рендеринг V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Трассировка путей в реальном времени",
+      "effect": "Добавляет 25 баллов для начала визуальных эффектов."
+    },
+    {
+      "id": "daynight",
+      "name": "День / Ночный цикл",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "День/ночь цикл",
+      "effect": "Можно разблокировать и обновить для технического мастерства."
+    },
+    {
+      "id": "volumetric",
+      "name": "Объемные облака",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Объемный туман",
+      "effect": "Можно разблокировать и обновить для технического мастерства."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Звуковая библиотека V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Основные звуковые эффекты",
+      "effect": "Требуется для звуковой библиотеки V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Звуковая библиотека V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Реалистичные звуковые эффекты",
+      "effect": "Даёт +20 к начальному звуку проекта и открывает исследование динамической музыки."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Динамическая музыка",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Бесшовная боевая/исследовательская музыка",
+      "effect": "Добавляет 15 баллов для запуска аудио."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D пространственный аудио",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D позиционный аудио",
+      "effect": "Даёт +10 к начальному звуку проекта в любом жанре."
+    },
+    {
+      "id": "net_v1",
+      "name": "Сеть V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P двухпользовательский",
+      "effect": "Добавляет 15 точки к начальному качеству сети и разблокирует такие компоненты, как многопользовательский режим, таблицы лидеров, кооператив и облачные сохранения."
+    },
+    {
+      "id": "net_v2",
+      "name": "Сеть V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "C/S 32-плеер",
+      "effect": "Даёт +20 к начальному качеству сети, открывает компонент поддержки онлайн-игры и требуется для жанра MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Сеть V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000-плеер",
+      "effect": "Добавляет 25 баллов к стартовому качеству сети.Хостинг зависит от настроек онлайн-сервисов проекта и сервера студии."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Переподключение и синхронизация кадров",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Синхронизация кадров",
+      "effect": "Можно разблокировать и обновить для технического мастерства."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Облачные сохранения",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Облачное сохранение и загрузка игры",
+      "effect": "Можно разблокировать и модернизировать для технологического мастерства. Компонент проекта с таким же названием разблокируется через Online V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Поведенческое дерево AI V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Основной патруль/нападение",
+      "effect": "Открывает компонент процедурного звука. Требуется для дерева поведения ИИ V2 и жанра RTS."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Поведенческое дерево AI V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Комплексное решение AI",
+      "effect": "Даёт +20 к начальному показателю ИИ проекта и открывает компоненты, в том числе процедурную генерацию и диалоги с ИИ."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Поиск путей",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Автоматический поиск пути",
+      "effect": "Предпосылки для исследования жанра Roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "Машинное обучение AI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC учится привычкам игроков",
+      "effect": "Даёт +30 к начальному показателю ИИ проекта. Требуются обе технологии: дерево поведения ИИ V2 и многопоточность."
+    },
+    {
+      "id": "gen_story",
+      "name": "Процедурная история",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Автогенерирует побочные квесты",
+      "effect": "Добавляет 15 баллов в стартовый геймплей."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Кроссплатформенный V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC для консолей",
+      "effect": "Разблокировка консоли при запуске игрового проекта."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Кроссплатформенный V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Полная синхронизация платформы",
+      "effect": "Разблокирует мобильные и все платформы для новых игровых проектов, а также отвечает требованиям к портированию консоли."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Проектирование собственной консоли",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Аппаратный дизайн",
+      "effect": "Исследование предпосылок для собственного консольного проекта студии в разработке."
+    },
+    {
+      "id": "console_os",
+      "name": "Консоль OS",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Консольная операционная система",
+      "effect": "Необходимые условия для разработки SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Сторонний SDK",
+      "effect": "Можно разблокировать и обновить для технического мастерства."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Гоночный жанр",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать гоночные игры",
+      "effect": "Открывает жанр гонок"
+    },
+    {
+      "id": "genre_sim",
+      "name": "Жанр симуляторов",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать симуляторы игр",
+      "effect": "Разблокировка типа моделирования"
+    },
+    {
+      "id": "genre_spo",
+      "name": "Спортивный жанр",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать спортивные игры",
+      "effect": "Разблокировать спортивный тип"
+    },
+    {
+      "id": "genre_mus",
+      "name": "Музыкальный жанр",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать музыкальные игры",
+      "effect": "Открывает жанр музыкальных игр"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Сражаясь с жанром",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Разблокировать файтинги",
+      "effect": "Открывает жанр файтингов"
+    },
+    {
+      "id": "genre_moba",
+      "name": "Жанр MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Разблокировать MOBA",
+      "effect": "Разблокировка MOBA типа"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Жанр MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Разблокировать MMO",
+      "effect": "Разблокировка MMO типа"
+    },
+    {
+      "id": "genre_rts",
+      "name": "Жанр RTS",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать RTS",
+      "effect": "Разблокировка RTS типа"
+    },
+    {
+      "id": "genre_hor",
+      "name": "Ужасный жанр",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Открывает жанр хоррор-игр",
+      "effect": "Разблокировать тип ужасов"
+    },
+    {
+      "id": "genre_san",
+      "name": "Жанр «песочница»",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Разблокировать песочницы игры",
+      "effect": "Открывает жанр «песочница»"
+    },
+    {
+      "id": "genre_rog",
+      "name": "Необычный жанр",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Открывает жанр рогалик",
+      "effect": "Открывает жанр roguelike"
+    },
+    {
+      "id": "genre_vis",
+      "name": "Жанр визуальных новелл",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Разблокировать визуальные романы",
+      "effect": "Открывает жанр визуальных новелл"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Жанр головоломок",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать головоломки игры",
+      "effect": "Открывает жанр головоломок"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Тема киберпанка",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Открывает тему киберпанка",
+      "effect": "Открывает тему киберпанка"
+    },
+    {
+      "id": "theme_steam",
+      "name": "Тема стимпанка",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать стимпанк",
+      "effect": "Открывает тему стимпанка"
+    },
+    {
+      "id": "theme_horror",
+      "name": "Тема ужасов",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Открывает тему ужасов",
+      "effect": "Разблокировать тему ужасов"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Комедия тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Открывает тему комедии",
+      "effect": "Открывает тему комедии"
+    },
+    {
+      "id": "theme_romance",
+      "name": "Романтическая тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Разблокировать роман",
+      "effect": "Разблокировать романтическую тему"
+    },
+    {
+      "id": "theme_war",
+      "name": "Тема войны",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Разблокировать войну",
+      "effect": "Открывает тему войны"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Загадочная тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать тайну",
+      "effect": "Открывает тему тайн"
+    },
+    {
+      "id": "theme_school",
+      "name": "Школьная тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Школа разблокировки",
+      "effect": "Открывает школьную тему"
+    },
+    {
+      "id": "theme_myth",
+      "name": "Мифология тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Разблокировать мифологию",
+      "effect": "Разблокировать тему мифологии"
+    },
+    {
+      "id": "theme_western",
+      "name": "Западная тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Разблокировать западный",
+      "effect": "Разблокировать западную тему"
+    },
+    {
+      "id": "theme_space",
+      "name": "Космическая тема",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Разблокировать пространство",
+      "effect": "Разблокировка космической темы"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Поток развития",
+      "sections": [
+        {
+          "heading": "Инициирование проекта",
+          "content": "Начните проект в Разработке и выберите его жанр, тему, платформу и масштаб. Совместимость ниже 40% удлиняет оценку. Паринги на 90% или выше получают бонус за релиз."
+        },
+        {
+          "heading": "Планирование фазы",
+          "content": "Установите цены и компоненты, затем назначьте простаивающую команду. Компоненты имеют свои собственные эффекты и требования к исследованиям. Шкала также влияет на время и стоимость."
+        },
+        {
+          "heading": "Фаза развития",
+          "content": "Команды продвигают шесть модулей по мере прохождения игрового времени. Во время планирования проекта установите визуальные эффекты, аудио и геймплейные слайдеры на комбинированные 100%. Студийные элементы управления временем остаются доступными, в то время как окна управления открыты."
+        },
+        {
+          "heading": "Польский этап",
+          "content": "Разработка переходит в польский, когда прогресс завершен. Дополнительный польский добавляет время проекта. Используйте статус проекта, чтобы решить, улучшать ли качество дальше или двигаться к выпуску."
+        },
+        {
+          "heading": "Фаза тестирования",
+          "content": "Запустите QA с точки зрения подготовки к выпуску, чтобы увидеть найденные и исправленные ошибки и нарушение качества. Вы можете снова открыть отчет. QA может работать с неразрешенными ошибками."
+        },
+        {
+          "heading": "Маркетинговый спринт",
+          "content": "Если вы начинаете предрелизную кампанию, выбирайте ежемесячную деятельность из Studio Messages. Реклама и конвенции стоят денег. Демо или девлог бесплатны. Месяцы без выбора пропускаются по мере продвижения времени."
+        },
+        {
+          "heading": "Выпуск и операции",
+          "content": "Запуск улаживает продажи первого месяца, за которыми следуют ежемесячные продажи с длинным хвостом. События выпуска и операций, требующие внимания, появляются в сообщениях студии справа. Выберите строку, чтобы открыть ее детали или варианты. Происшествия ошибок Streamer и серьезные кризисы ошибок разделяют один триггер на проект, поэтому название может получить максимум один из них."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Система сотрудников",
+      "sections": [
+        {
+          "heading": "Система навыков",
+          "content": "Сотрудники имеют шесть навыков, оцененных от 0 до 10: программирование, искусство, аудио, сетевые связи, AI и планирование. Их высочайший навык определяет их работу. Когда навыки связаны, выберите роль в профиле сотрудника."
+        },
+        {
+          "heading": "Черты сотрудников",
+          "content": "Профили кандидатов показывают черты сотрудников. Сравните их с навыками, эффективностью и ежемесячной зарплатой."
+        },
+        {
+          "heading": "Удовлетворенность и усталость",
+          "content": "Сотрудники накапливают усталость каждый месяц; сверхурочные ускоряют накопление усталости. Высокая усталость снижает эффективность и удовлетворенность. Удовлетворенность учредителя остается на уровне 100%. В конце месяца наемный персонал может попросить повышения, если усталость достигает 80, удовлетворенность падает ниже 30 или высокая квалификация перерастает их зарплату. Согласитесь с запрашиваемой зарплатой или предложите ежемесячную прибавку. Работник отвечает, когда вы подаете свое предложение."
+        },
+        {
+          "heading": "Психическое здоровье и выгорание",
+          "content": "Устойчивое давление вредит психическому здоровью. Выгорание классифицируется на мягкие, умеренные, тяжелые и кризисные стадии по психическому здоровью. Позволяйте себе время отдохнуть и наблюдать за кризисными решениями."
+        },
+        {
+          "heading": "Дружба и соперничество",
+          "content": "Люди строят отношения, работая вместе. Рассмотрим химию команды, навыки и текущее задание при организации команды."
+        },
+        {
+          "heading": "Talent Draw & Hiring (альбом)",
+          "content": "Открытый розыгрыш талантов в команде или сотрудниках. Один розыгрыш стоит ¥5,000 и десять - ¥50,000. Пропустите раскрываемость, если хотите, затем подпишите или передайте каждому кандидату. Шансы R/SR/SSR/UR - 80.99%/15%/4%/0.01%. Прохождение повышает шансы SSR и UR на будущих розыгрышах, при этом удача ограничивается пропусками 200 и сбрасывается успешным прокатом. Каждая партия использует удачу в начале розыгрыша. Каждый слот также имеет независимый шанс 0.002%. Знак Zero для достижения. Найм требует бесплатной рабочей станции."
+        },
+        {
+          "heading": "Обучение и рост",
+          "content": "Каждый юбилей работы поднимает один навык ниже 10, с лучшими шансами для специализации и обучения фокус. Обучение персонала стоит ¥30,000 и выводит сотрудника из производства на месяц. Это снимает усталость 10 и добавляет удовлетворенность 5. Возвращающийся персонал имеет шанс 50% получить один уровень в случайном навыке ниже 10. Сотрудники, которые улучшают, просят о повышении. Снижение затрат на удовлетворение 10."
+        },
+        {
+          "heading": "Team Building и химия",
+          "content": "Управляйте членами и капитанами в командном управлении, затем назначайте праздные команды для проектов. Навыки, химия и доступность персонала влияют на производительность."
+        },
+        {
+          "heading": "Сотрудник мечтает и лояльность",
+          "content": "Профили сотрудников отслеживают сны и лояльность. При удержании персонала следите за удовлетворением, усталостью, оплатой и сообщениями о браконьерстве."
+        },
+        {
+          "heading": "Браконьерство и истощение",
+          "content": "Сотрудники могут получать предложения о браконьерстве от конкурентов. Когда предложение приходит в силу, сотрудник доводит его до пересмотра оплаты труда. Соблюдая их минимальную ежемесячную зарплату, они остаются. Браконьерские работники могут оказаться в студиях конкурентов, работающих против вас."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Система экономики",
+      "sections": [
+        {
+          "heading": "Источники доходов",
+          "content": "Доход включает продажи игр и программного обеспечения, контракты, публикации акций, а также лицензирование движка и голосового банка. Сервер также позволяет вам получать доход от хостинга. Как только доход от бизнеса достигает рубежа, купите пакет Studio с фондами компании для разблокировки программного обеспечения, голосовых банков, ценных бумаг или лотереи в текущем сбережении."
+        },
+        {
+          "heading": "Расходы",
+          "content": "Основные расходы: зарплата сотрудников (самая большая ежемесячная стоимость), офисная аренда, маркетинг, технические исследования, аутсорсинг, лицензионные сборы за платформу, проценты по кредитам."
+        },
+        {
+          "heading": "Денежный поток и бухгалтерская книга",
+          "content": "Выберите Открытый реестр ниже резюме денежного потока на столе бизнеса. Наличные включают заимствования, основные выплаты и сделки с акциями. Векселя показывают наличные деньги, доступные после счетов и операционный денежный поток при последнем закрытии. В кассовом журнале перечислены отдельные транзакции."
+        },
+        {
+          "heading": "Причитающиеся счета и период дефолта",
+          "content": "При каждом закрытии наличные сначала выплачивают заработную плату, затем аренду, обслуживание двигателя и выставленные счета по кредитам. Частичный платеж оставляет причитающийся баланс. Каждое закрытие с неоплаченными счетами считается дефолтом. Три последовательных дефолта заканчивают игру. Используйте счета оплаты за очистку баланса и наблюдение за окончанием до третьего закрытия."
+        },
+        {
+          "heading": "Кредиты и основной долг",
+          "content": "Открытые счета по кредиту → в бухгалтерской книге, чтобы увидеть ваш кредитный лимит. Это зависит от наличных денег, недавнего дохода, репутации и статуса листинга. Платежи идут в самый старый взнос сначала и покрывают его проценты до принципала. Выдающийся принцип включает в себя принцип уже причитающийся. Ранняя выплата добавляет неоплаченные выставленные проценты к оставшейся принципалу."
+        },
+        {
+          "heading": "Экономические циклы",
+          "content": "Жанровые и тематические тренды меняют среду выпуска с течением времени. Фондовая биржа имеет свои котировки. Проверяйте отчеты рынка и торговые экраны на предмет их соответствующих тенденций."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Рыночная система",
+      "sections": [
+        {
+          "heading": "Игровой счет",
+          "content": "Оценка релиза начинается с визуальных эффектов, геймплея, аудио, истории, качества и стабильности сети, затем применяются такие факторы, как ошибки, совместимость, реклама и ценообразование. Цена ниже эталонной цены улучшает отзывы, с меньшим количеством места для бонуса около 100. Цены выше нее могут вычесть до 58% обзора перед ценообразованием. Тематические статьи перечисляют пары на 80% совместимости или выше. Положительная корректировка оценки выпуска начинается на 90%."
+        },
+        {
+          "heading": "Продажа игр и квитанции",
+          "content": "Откройте заявление о продажах названия, чтобы сравнить его предполагаемую аудиторию выпуска с фактическими ежемесячными проданными или загрузками копий. Платформа, обзоры, соответствие аудитории, маркетинг и цены влияют на спрос. Платные названия зарабатывают валовые продажи за копию. Бесплатные названия зарабатывают рекламу или доходы от покупки за загрузку на основе интенсивности рекламы. Студия получает свою долю платформы."
+        },
+        {
+          "heading": "Запуск конкурса и конкурирующих изданий",
+          "content": "Последние релизы в том же жанре конкурируют за ежемесячные заказы. Выпуски той же серии, все еще находящиеся в продаже, также конкурируют по совпадению аудитории платформы. Порты и ремастеры используют охват оригинального названия. Порт зависит от того, сколько клиентов еще не достигло предыдущих изданий. В заявлении указывается, что издание отвлечет большинство покупателей."
+        },
+        {
+          "heading": "Тенденции рынка",
+          "content": "Предпочтения игроков меняются со временем. Некоторые жанры/темы входят в трендовые периоды с бонусами от продаж."
+        },
+        {
+          "heading": "Фанеры и бренды",
+          "content": "Релизы влияют на размер вашей фанатской базы, что может способствовать продажам будущих игр.Сила бренда IP каждого названия основана на его собственных продажах и рейтинге."
+        },
+        {
+          "heading": "Клиенты программного обеспечения и обновления",
+          "content": "Открытые продажи и техническое обслуживание для названия каталога в студии Software. Титулы получают клиентов ежедневно. Другое программное обеспечение в той же категории, платформе и регионе конкурирует за трафик, а сезонность и обзоры влияют на спрос. Выкупы записывают заказы и возвраты. Подписка на регистрацию и каждое успешное обновление 30. Объявления зависят от активных пользователей, а покупки в приложении зависят от конверсий."
+        },
+        {
+          "heading": "Дебиторская задолженность по программному обеспечению и прибыль от продукции",
+          "content": "В конце месяца студия собирает дебиторскую задолженность каждого названия, затем оплачивает расходы на обслуживание из доступных денежных средств. Неоплаченные расходы на обслуживание остаются просроченными. Для согласования счетов с квитанциями, учета возвратов, платы за каналы, акций издателей и любой гарантии или спонсорства. Прибыль от продукта вычитает затраты на обслуживание и материалы. Накладные расходы студии учитываются отдельно."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Технологическая система",
+      "sections": [
+        {
+          "heading": "Технологические отделения",
+          "content": "В технологическом дереве есть основные ветви 6: ProgramBase, Render2D, Render3D, Audio, Network, AI. Плюс специальные ветви 3: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "Первая разблокировка",
+          "content": "Откройте «Исследования ИИ» через раздел «Разработать» или «Ещё». Включите исследования, выберите помощника и технологию. Для первого открытия нужны все предшествующие технологии. Результат попытки известен сразу. Жетоны помощника расходуются даже при неудаче. Команды в это время могут работать над другими проектами."
+        },
+        {
+          "heading": "Капсулы и помощники",
+          "content": "Каждая капсула стоит ¥3,000. У каждой из них есть шанс 32% получить 12 собственных токенов. У камней усовершенствования и пакетов обновления есть шанс 2%. Камень гарантирует одну попытку и все еще требует токенов. Пакет обновления поднимает одного выбранного помощника на уровень, до уровня 5. Уровень и специальность влияют на шансы на успех."
+        },
+        {
+          "heading": "Эффекты и бонусы",
+          "content": "Некоторые технологии улучшают стартовые атрибуты или сокращают оценки для новых игр. Другие разблокируют компоненты, жанры, темы или платформы. Уровень технологий энциклопедии описывает сложность. Исследовательская группа отображает мастерство отдельно."
+        },
+        {
+          "heading": "Мастерство в технике",
+          "content": "Разблокировка технологии дает уровень мастерства 1. Исследуйте его снова, чтобы повысить мастерство до уровня 5. Каждый уровень от 2 вперед добавляет 0.5% к скорости разработки игры. Уровень 5 технология вносит 2%, а комбинированный бонус мастерства ограничен 20%."
+        },
+        {
+          "heading": "Загрузить старую экономию",
+          "content": "Команды, исследующие старые сбережения, становятся доступными. Прогресс в наследии снижает стоимость первого токена для этой технологии и потребляется, когда попытка решается."
+        },
+        {
+          "heading": "Исследовательская стратегия",
+          "content": "Начните с предпосылок для проекта, который вы планируете. Токены поступают из капсул и хранятся отдельно на одного помощника. Сравните стоимость и шансы для помощника с нужной специальностью или достаточно токенов."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Основатель системы",
+      "sections": [
+        {
+          "heading": "Создать основателя",
+          "content": "В начале игры вы создаете своего Основателя, распределяя очки по навыкам 6 (программа, искусство, аудио, сеть, AI, бизнес), каждый из которых варьируется от 1 ~ 10 до 8 точек для распределения за пределами баз."
+        },
+        {
+          "heading": "Основатель Traits",
+          "content": "Visionary повышает предел баллов. Технический улучшает эффективность исследований и может снизить затраты на токены. Бизнес увеличивает стартовые деньги, Indie увеличивает рост поклонников, Risk Taker улучшает шансы высокого риска и Balanced повышает навыки начинающего сотрудника-учредителя."
+        },
+        {
+          "heading": "Основатель Growth",
+          "content": "Основатель также занимает рабочее место в списке студий. Начальные профессиональные навыки определяют первоначальные возможности этого участника."
+        },
+        {
+          "heading": "Основатель Legacy",
+          "content": "На вехах преемственности выберите архетип преемника для студии. На экране выбора объясняется, что делает каждый вариант."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Проектный дизайн",
+      "sections": [
+        {
+          "heading": "Проектный дизайн",
+          "content": "Установите жанр, тему, платформу, масштаб и цену при запуске проекта. Используйте компоненты для формирования его геймплея, визуальных эффектов и аудио."
+        },
+        {
+          "heading": "Совместимость и рынок",
+          "content": "Совместимость, тенденции рынка и новизна пар могут повлиять на производительность.Сравните темы и жанры при принятии решения о том, следует ли следовать спросу или попробовать новое парирование."
+        },
+        {
+          "heading": "Дизайн-комбинации",
+          "content": "Эффекты компонентов проявляются в процессе планирования. Сосредоточьте время разработки на атрибутах, наиболее важных для проекта."
+        },
+        {
+          "heading": "Дизайн разблокировки",
+          "content": "Откройте жанры, темы и технологии для нужных компонентов в разделе «Исследования ИИ», затем вернитесь в «Разработать» и настройте новый проект."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Система игровых компонентов",
+      "sections": [
+        {
+          "heading": "Компонентная ассамблея",
+          "content": "Оснастите геймплей, визуальные, аудио, сюжетные, онлайн- или стабильные компоненты при планировании проекта. Доступный список зависит от завершенных исследований."
+        },
+        {
+          "heading": "Атрибутные эффекты",
+          "content": "Компоненты могут повышать одни атрибуты и понижать другие. Мультиплеер, например, улучшает качество сети и геймплея при цене стабильности. Сравните отображаемые компромиссы."
+        },
+        {
+          "heading": "Синергические эффекты",
+          "content": "Общие теги компонентов создают синергию, которая добавляется к началу геймплея. Проверьте предварительный просмотр при планировании."
+        },
+        {
+          "heading": "Управление сложностью",
+          "content": "Больше компонентов обычно добавляют сложности. Следите за оценкой, производительностью и ошибками и берите на себя то, что команда может справиться."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Технологическая долговая система",
+      "sections": [
+        {
+          "heading": "Что такое технический долг",
+          "content": "Технический долг представляет собой бремя обслуживания проектов и двигателей. Общий долг является здоровым через 30 и переходит в более высокие уровни риска выше 30, 60 и 80. На отдельные проекты также влияет их собственный долг."
+        },
+        {
+          "heading": "Режим 996 Crunch",
+          "content": "Вид состояния проекта предлагает 996 Кранч обеспечивает кратковременный толчок ценой долговых и усталостных рисков."
+        },
+        {
+          "heading": "Сокращение задолженности по одному проекту",
+          "content": "Откройте проект в разработке и посмотрите под контролем риска. При 20 долг или более, рефакторинг вдвое уменьшает его долг и продлевает график. Также можно поиграть в Code Cleanup (−5) или Deep Refactor (−20) на активном проекте."
+        },
+        {
+          "heading": "Рефактор для всей студии",
+          "content": "Выберите Техническую задолженность в правом верхнем углу стола или откройте Техническое управление задолженностью в области развития. Риск достигает максимума в 100. Плата составляет ¥1,000 за фактическую точку по активным проектам, выпущенным названиям и двигателям. Комиссия немедленно очищает все долговые и аварийные эффекты и появляется в кассовой книге."
+        },
+        {
+          "heading": "Долговой кризис",
+          "content": "Накопленный долг может замедлить развитие, добавить ошибок и спровоцировать долговые кризисы. Проверьте предупреждения в представлении о состоянии проекта."
+        },
+        {
+          "heading": "Упорядочение наследования долга",
+          "content": "При планировании продолжения сравните влияние каждой стратегии на график, качество и техническую нагрузку. Повторное использование прошлых работ может сэкономить время подготовки при проведении дальнейших работ по техническому обслуживанию."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Операции после освобождения",
+      "sections": [
+        {
+          "heading": "Типы контента после выпуска",
+          "content": "Выберите выпущенную игру в разработке, чтобы спланировать подходящие патчи, обновления контента, кожа DLC, расширения, ремастеры, порты, сиквелы или инструменты модов."
+        },
+        {
+          "heading": "Стратегия контент-планирования",
+          "content": "Каждое дополнение имеет свои требования. Патчи полезны для исправления ошибок, в то время как расширения требуют минимального рейтинга. Сравните расчетное время, стоимость и влияние на экран наблюдения."
+        },
+        {
+          "heading": "Секвенировать механику",
+          "content": "Секвеи требуют оригинала, чтобы соответствовать рейтингу и порогам продаж, и могут извлечь выгоду из его мощности бренда IP.Сравните унаследованное качество, время и стоимость при выборе стратегии."
+        },
+        {
+          "heading": "Длинные продажи",
+          "content": "Запуск и последующие месяцы урегулируются отдельно. Кривая жизненного цикла распределяет спрос через окно продаж. Из уст в уста, сезон, акции, жанровые конкуренты и конкурирующие издания затем влияют на заказы каждого месяца, поэтому продажи могут отскочить. События, которые меняют спрос после урегулирования, влияют на будущие заказы. Более ранние поступления сохраняют свои забронированные суммы."
+        },
+        {
+          "heading": "Серверы и онлайн-сервисы",
+          "content": "Новые студии начинаются без сервера. Выберите Онлайн-сервисы при планировании игры. Купить или обновить хостинг под More → Servers. Также можно изменить хостинг для игр, все еще находящихся в продаже с этого экрана. Запуск продаж зависит от надежности и резервной емкости. Хостинг ежемесячно оплачивает сборы и доход, с дополнительными арендаторами, использующими запасную емкость. DDoS может произойти только для размещенного тайтла, все еще находящегося в продаже. Решение этого события использует его возникновение для сохранения."
+        },
+        {
+          "heading": "Коллекция записей и праздничный фильм",
+          "content": "Взлет в магазине More → Record Shop стоит ¥10,000,000. Каждый игрок и соперник AI розыгрываются независимо и возможны дубликаты. Результат соперника не меняет вашу коллекцию. Оба трека можно выбрать в качестве музыки меню в Record Collection. Завершите набор для воспроизведения праздничного фильма."
+        },
+        {
+          "heading": "Конец альбома",
+          "content": "Встретьте условия концовки, а затем воспроизведите ее фильм из альбома More → Ending Album. Соответствующее достижение записывается при начале воспроизведения. Просмотренные окончания можно воспроизвести и студия может продолжать работать."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Коммерческое использование игровых движков",
+      "sections": [
+        {
+          "heading": "Разработка двигателей",
+          "content": "Технологии открываются на AI Research Desk. Назначьте простаивающую команду в разработке для создания или модернизации двигателя, а затем выберите готовый движок при планировании игры."
+        },
+        {
+          "heading": "Выбор бизнес-модели",
+          "content": "Держите двигатель в доме или выберите с открытым исходным кодом, выкуп, подписку или роялти. Взгляд бизнеса показывает количество лицензий и доход. Открытый исходный код может повысить репутацию двигателя."
+        },
+        {
+          "heading": "Доля рынка",
+          "content": "Вид двигателя показывает долю, репутацию, лицензии и доходы. Используйте их для отслеживания бизнеса двигателя."
+        },
+        {
+          "heading": "Система машинокомплекта",
+          "content": "Интегрированные технологии определяют возможности двигателя. Возможности и позиционирование определяют его преимущества. Проверьте преимущества двигателя перед выбором его для проекта."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Система конкурентов",
+      "sections": [
+        {
+          "heading": "AI Studios",
+          "content": "Соперничающие студии начинают, разрабатывают и выпускают свои собственные игры. Используйте список компаний и новости для отслеживания своих проектов и деловой активности."
+        },
+        {
+          "heading": "Студио-холдинги и реестры акций",
+          "content": "В разделе More → Studios выберите Мои холдинги и откройте детали студии, чтобы проверить ее реестр и статус риска. Торги передают зарегистрированные акции по текущей котировки. Акции основателей зарезервированы. Акции, которые вы продаете, возвращаются на публичный рынок и платят 99% котируемой стоимости, округленной до центов."
+        },
+        {
+          "heading": "AI Studio приостановка, делистинг и банкротство",
+          "content": "В этой симуляции приостанавливается студия AI, акции которой закрываются на уровне ¥5 или ниже в течение двух кварталов подряд. Треть таких близких делистов она. Студия может продолжать работать. Ее акции становятся частными и выплачиваются по последней котировки после того, как к концу квартала наличные покрывают весь реестр. После трех отрицательных кассовых закрытий студия продает торгуемые холдинги. Если обеспеченные наличными замороженные холдинги не могут покрыть оставшийся дефицит, она закрывается и акционеры получают ноль."
+        },
+        {
+          "heading": "Конкурентные стратегии",
+          "content": "Соперничающие жанры, сроки выпуска и бизнес-решения варьируются.Проверяйте конкурентов под More → Studios и доступные конкурентные действия под More → Rivalry."
+        },
+        {
+          "heading": "Браконьерство сотрудников",
+          "content": "Конкуренты могут переманить ваших сотрудников. Сотрудник с предложением извне может принести вам его в обзор оплаты. Вы также можете активно переманить сотрудников конкурентов за плату, при этом на уровень успеха влияет удовлетворенность цели и ваша репутация. Браконьерство наносит ущерб студийным отношениям."
+        },
+        {
+          "heading": "Влияние рыночной конкуренции",
+          "content": "Конкуренция вокруг запуска может повлиять на производительность рынка. Посмотрите на конкурирующие выпуски, тенденции рынка и сроки при планировании или выпуске игры."
+        },
+        {
+          "heading": "Объявлена рыночная новость",
+          "content": "Выберите панель новостей студии, чтобы увидеть более ранние заголовки. Сообщения студии справа содержат события, которые требуют решения или подтверждения. Выберите запись, чтобы открыть его. Выбор времени может истечь по мере продвижения времени."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Фан и сообщество системы",
+      "sections": [
+        {
+          "heading": "Двухуровневая система вентиляторов",
+          "content": "Фанаты делятся на случайные и непоколебимые группы. Производительность релиза влияет на рост поклонников, и поклонники могут внести свой вклад в продажи запуска нового названия."
+        },
+        {
+          "heading": "Фан-рост и истощение",
+          "content": "Прибыль фанатов при выпуске зависит от качества и эффективности рынка. Общие показатели фанатов также меняются в последующие месяцы."
+        },
+        {
+          "heading": "Бонус Brand Power & Faith",
+          "content": "Выполнение требований фанатов может вызвать бонус продаж Faith при запуске. IP отслеживается отдельно и исходит из собственного рейтинга и продаж названия."
+        },
+        {
+          "heading": "Взаимодействие с сообществом",
+          "content": "Система сообщества генерирует сообщения и обновления для СМИ. Смотрите сообщения студии для оперативных вопросов и мероприятий, которые требуют внимания."
+        },
+        {
+          "heading": "Петиции фанатов",
+          "content": "Поклонники иногда запрашивают названия.Выпустить проект, который соответствует условиям петиции, чтобы заработать его вознаграждение."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Офисные участки и здания",
+      "sections": [
+        {
+          "heading": "Купить участок",
+          "content": "Используйте офисные участки на столе, чтобы расширить площадь. Мебель перемещается со студией. Каждая рабочая станция персонала вмещает одного сотрудника. Разместите столы в режиме «Строительство» перед подписанием новых контрактов. Пять ежемесячных арендных плат - ¥1,500, ¥5,000, ¥15,000, ¥40,000 и ¥120,000."
+        },
+        {
+          "heading": "Обустраивать офис",
+          "content": "Откройте режим сборки в нижнем левом углу. Просмотрите всю или отфильтровать мебель и декор по категориям, затем нажмите пустую плитку, чтобы купить и разместить ее. Правое перемещение на орбиту, прокрутка до увеличения и использование WASD для панорамирования. Поместите рабочую станцию на любую пустую плитку. Занятые столы можно перемещать и вращать. Деловые часы останавливаются во время строительства. Закончите строительство или нажмите Esc, чтобы восстановить предыдущую настройку часов."
+        },
+        {
+          "heading": "Мебель и декор",
+          "content": "Функциональная мебель улучшает удовлетворенность, восстановление усталости, программирование, искусство, аудио, дизайн, эффективность исследований AI или вдохновение. Каждый эффект имеет крышку с 20-точкой. Декор включает в себя растения, лампы и ковры, экспонаты и хранилище."
+        },
+        {
+          "heading": "Переезд и продажа",
+          "content": "Выберите «Оформить» и выберите меблированную плитку. Нажмите пустую плитку, чтобы переместить предмет бесплатно, нажмите R, чтобы повернуть его, или щелкните правой кнопкой мыши для копирования, ротации и удаления. Копии стоят денег при размещении. Удаление возврата половины цены и занятого стола требует запасной. Желтые восклицательные знаки флагов столы с не менее чем тремя соседями в окружающих восьми плитках. Их обитатели теряют дополнительное удовлетворение 3 в месяц, за исключением основателя."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Система разработки Sprint",
+      "sections": [
+        {
+          "heading": "Выбор одного направления",
+          "content": "Проект получает максимум один запрос на направление во время разработки. Планирование спринта — одно возможное событие, и другое событие направления может воспользоваться этой возможностью."
+        },
+        {
+          "heading": "Планирование Sprint",
+          "content": "Откройте запись спринта в Studio Messages, выберите Plan sprint, затем выберите задачи и подтвердите. Бюджет зависит от навыков программирования и искусства и масштаба проекта. Объединенная стоимость выбранных задач должна соответствовать бюджету."
+        },
+        {
+          "heading": "Результаты Sprint",
+          "content": "Подтверждение решает выбранные задачи немедленно. Это влияет на прогресс, качество модулей и количество ошибок и добавляет три месяца к записанному времени проекта. Каждая задача считается один раз."
+        },
+        {
+          "heading": "Задачи и распределение ресурсов",
+          "content": "Переключение задач изменяет точечную стоимость текущего плана. Разделение ресурсов, которое вы устанавливаете во время планирования, влияет на прогресс модуля с течением времени. Вы можете просмотреть его в деталях проекта."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Карточная система",
+      "sections": [
+        {
+          "heading": "Что такое карты",
+          "content": "Карты - это одноразовые предметы из бесплатных слотов или Карточного магазина. Карты проекта влияют на игры в разработке. Исследовательские карты готовят скидку на токен для следующей попытки исследования AI."
+        },
+        {
+          "heading": "Карточная редкость",
+          "content": "Карты бывают в 4 редкости: общие (серая граница), редкие (синяя граница), эпические (фиолетовая граница) и легендарные (золотая граница). Более высокие карты редкости имеют более сильные эффекты, но их труднее получить. Легендарные карты ограничены покупкой 1 за квартал."
+        },
+        {
+          "heading": "Типы эффектов карт",
+          "content": "Карты проекта могут способствовать развитию, повышать атрибуты, уменьшать технологический долг или восстанавливать энергию команды. Read Documentation снижает затраты на исследовательские токены на 5%, Tech Breakthrough на 40% и Tech Down на 100%. Каждый уровень стоит по крайней мере одного токена, принадлежащего выбранному помощнику."
+        },
+        {
+          "heading": "Получение бесплатных карт",
+          "content": "Бесплатные карты 3 предоставляются в начале игры. Бесплатные слоты для карт освежаются в начале каждого года —old карты очищаются и 3 новые рисуются. Бесплатные карты имеют основные эффекты, но ничего не стоят, что делает их идеальными для ранних проектов. Бесплатная емкость слота - это карты 3."
+        },
+        {
+          "heading": "Покупка карточек",
+          "content": "Карточный магазин позволяет тратить деньги или вдохновение на покупку карт. Инвентаризация обновляется каждые 3 месяцев, случайным образом генерируя карты Common (4 ~ 6), Rare (2 ~ 4), Epic (1 ~ 2) и Legendary (30% шанс для 1). Покупки по картам идут в платные слоты (max 5). Легендарные покупки карт ограничены 1 за квартал."
+        },
+        {
+          "heading": "Использование карт",
+          "content": "Выберите проектную карту в ящике и выберите игру в разработке. Подтвердите исследовательскую карту, чтобы подготовить единую скидку. Следующая платная попытка токена потребляет ее на любом исходе."
+        },
+        {
+          "heading": "Карточная стратегия",
+          "content": "Расставьте приоритеты карт, которые устраняют текущее узкое место. Используйте бесплатные карты перед ежегодным обновлением и проверьте хранение и цены перед покупкой."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Фондовый рынок и система IPO",
+      "sections": [
+        {
+          "heading": "Где управлять своим списком",
+          "content": "С помощью пакета торговых столов, открытой биржи Business →, выберите фондовый рынок Studio из выпадающего списка и выберите управление эмитентом. Больше → Studios → Listing & shareholders открывает ту же страницу. Проверьте право на участие и надзор за историей работы, прибыльными месяцами, наличными и задолженностью."
+        },
+        {
+          "heading": "Ценообразование, затраты и разбавление IPO",
+          "content": "Сравните три размера выпуска до подачи. Каждый предварительный просмотр показывает цену за акцию, валовую выручку, затраты, чистую наличность и полученную долю основателя. Оценка использует нормализованные продажи, прибыль и наличные деньги за вычетом задолженности. Более крупная проблема, меньшее количество квалифицируемых прибыльных месяцев или более высокий долг расширяет дисконт. Авансовый сбор за аудит сохраняется при снятии или невыполнении. Новые заявки фиксируют цену и количество при утверждении. Предложение терпит неудачу, если справедливая стоимость падает ниже цены предложения при расчете."
+        },
+        {
+          "heading": "Глубина рынка и средняя цена заполнения",
+          "content": "Биржа заполняет ордера на акции, доступные на каждом ценовом уровне. Низкая торговая активность или широкий внутридневный диапазон могут расширить спред. Большой ордер может достигать нескольких цен. Проверяйте глубину перед его размещением, затем сравнивайте среднюю цену заполнения, комиссионные и резервные средства на квитанции."
+        },
+        {
+          "heading": "Спотовые сделки и незаполненные заказы",
+          "content": "Ордер на спотовом рынке принимает доступную глубину и отменяет остаток. Ордер на лимите заполняет его на своем пределе или лучше и оставляет остаток открытым, резервируя наличные или продаваемые акции. Отмените его в соответствии с Портфолио и приказами о выпуске баланса. Спотовые акции, купленные сегодня, становятся продаваемыми на следующий торговый день."
+        },
+        {
+          "heading": "Дивиденды, выкупы и последующие вопросы",
+          "content": "Решения Open Capital о том, чтобы увидеть текущие надбавки и квартальные отчеты для проверки прибыли. Каждый приемлемый прибыльный отчет поддерживает один дивиденд. Выкупы удаляют публичные акции и должны оставить не менее 20% государственной собственности. До двух последующих выпусков допускается, по крайней мере, с 60% владения учредителя. Введите количество, чтобы предварительно просмотреть денежные затраты или чистую выручку и влияние на собственность."
+        },
+        {
+          "heading": "Маржа, короткие продажи и частные приобретения",
+          "content": "Маржинальные сделки требуют достаточной глубины для полного заказа. Маржинальные поступления от продажи сначала погашают долг. Короткопродажные поступления остаются заблокированными и суточные сборы по займам начисляются. Недостаточное покрытие может спровоцировать ликвидацию. В частных приобретениях котировка целевой доли. Для рассматриваемого предложения подтвердите в рамках его закрывающего окна перевод денежных средств."
+        },
+        {
+          "heading": "Продолжение включения в перечень и исправление положения",
+          "content": "Дистресс по долгам или два последовательных слабых или отсутствующих квартала вызывают предупреждение и замораживают дивиденды, выкупы и новые выпуски. Два неуспешных ежемесячных обзора или три неудачных квартала приостанавливают торговлю. Право на участие и надзор показывает следующий день обзора. Ежемесячный обзор снимает ограничения после того, как долговой кризис устраняется и менее двух последовательных кварталов потерпели неудачу."
+        },
+        {
+          "heading": "Игрок делистинг и реликвия",
+          "content": "После исправления, дальнейший ежемесячный обзор может исключить студию после того, как предупреждение длилось 45 дней и либо три последовательных ежемесячных обзора задолженности или четыре последовательных квартала потерпели неудачу. Реестр акций выживает. После 365 дней, право на участие требует по крайней мере шести квалификационных месяцев после отсрочки в следующем году, а также другие условия входа. Торговля возобновляется при повторной оценке с существующим количеством акций и владением, поднимая ноль наличных денег."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Локализация и многоязыковые",
+      "sections": [
+        {
+          "heading": "Языковая поддержка",
+          "content": "Интерфейс поддерживает упрощенный китайский и английский. Выберите язык в настройках. Автоматический режим сначала проверяет язык игры Steam, затем системную локализацию."
+        },
+        {
+          "heading": "Языковые пакеты Mod",
+          "content": "Моды могут предоставлять переводы zh.json и en.json ключевого значения в каталоге их локальности. Записи сливаются в соответствующий словарь языка."
+        },
+        {
+          "heading": "DLC Мультиязык",
+          "content": "DLC может предоставлять dlc_zh.json и dlc_en.json наряду с dlc.json. Локализованные имена и описания следуют текущему языку игры, с обратным эффектом к явным по умолчанию."
+        },
+        {
+          "heading": "Мод-дисплей Имя мультиязыка",
+          "content": "Имена дисплеев модов также поддерживают мультиязык. Place mod_zh.json и mod_en.json вместе с mod.json. Игра читает mod_{lang}.json сначала, возвращаясь к имени / описанию в mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA Тестирование и обеспечение качества",
+      "sections": [
+        {
+          "heading": "Процесс тестирования",
+          "content": "Запуск QA во время подготовки к выпуску отчета. Первый запуск отбирает текущие ошибки и исправляет половину найденных, округленных вниз. Вы можете открыть сохраненный отчет позже."
+        },
+        {
+          "heading": "Управление жуками",
+          "content": "Баги накапливаются при разработке. Используйте стабильную работу, полируйте, рефакторинг и QA для подготовки к выпуску. Оставшиеся баги влияют на рейтинг выпуска."
+        },
+        {
+          "heading": "Качественный разрыв",
+          "content": "В отчете QA перечислены звёзды и проценты для визуальных эффектов, геймплея, аудио, истории, стабильности и AI/дизайна. Рейтинг релиза рассчитывается отдельно при запуске."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Система поддержки мод",
+      "sections": [
+        {
+          "heading": "Типы модов",
+          "content": "Мод может содержать данные, скрипты и локализацию и объявляет свою информацию о загрузке в манифесте."
+        },
+        {
+          "heading": "Установка модов",
+          "content": "Поместите каждый локальный мод в отдельную подпапку каталога mods вместе с его файлом mod.json. При запущенном Steam игра также обнаружит установленные моды из подписок Мастерской. Посмотреть их можно в меню управления модами."
+        },
+        {
+          "heading": "API ModBridge",
+          "content": "Скрипт мода получает объект ModBridge в OnLoad(gm, bridge) и обращается к API игры через методы bridge.*. Доступны управление средствами, вдохновением, технологиями и сотрудниками, уведомления интерфейса, регистрация клавиш и мини-игр, а также связь между модами. Имена методов записываются в формате snake_case."
+        },
+        {
+          "heading": "Мод безопасности сканировать",
+          "content": "Содержимое мода сканируется перед загрузкой. Проверьте экран управления модом на наличие уведомлений о рисках перед включением скриптов или сборок."
+        },
+        {
+          "heading": "Межмодная коммуникация",
+          "content": "Моды могут обмениваться данными через ModCommAPI. Используйте register_endpoint для регистрации конечных точек связи, send_message для сообщения определенного мода и broadcast_message для трансляции на все моды. Имена конечных точек нечувствительны к регистру. Поддерживает как делегатов C#, так и GDScript Callables."
+        }
+      ]
+    }
+  }
+}

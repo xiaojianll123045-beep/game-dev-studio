@@ -86,7 +86,11 @@ func _build_ui():
 	if panel != null:
 		panel.hide()
 		panel.queue_free()
-	var pw = GRID_W + 202; var ph = GRID_H + 60
+	var title := Label.new()
+	title.text = _text("坦克防线", "Tank Defense")
+	title.add_theme_font_size_override("font_size", 16)
+	var hud_width := maxf(160, title.get_minimum_size().x)
+	var pw := GRID_W + 30 + hud_width + 12; var ph = GRID_H + 60
 	panel = _new_frame()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -pw/2; panel.offset_top = -ph/2
@@ -95,12 +99,7 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	terrain = Control.new()
-	terrain.clip_contents = true
-	terrain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	terrain.position = Vector2(20, 10)
-	terrain.size = Vector2(GRID_W, GRID_H)
-	panel.add_child(terrain)
+	terrain = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H))
 	tiles.clear()
 	for row in range(ROWS):
 		for col in range(COLS):
@@ -111,47 +110,35 @@ func _build_ui():
 			terrain.add_child(tile)
 			tiles.append(tile)
 
-	var ox = GRID_W + 30
-	var title = Label.new()
-	title.text = _text("坦克防线", "Tank Defense")
-	title.add_theme_font_size_override("font_size", 16)
-	title.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	title.position = Vector2(ox, 10); title.size = Vector2(120, 24)
-	panel.add_child(title)
-
-	score_label = Label.new()
-	score_label.position = Vector2(ox, 40); score_label.size = Vector2(120, 20)
-	score_label.add_theme_font_size_override("font_size", 13)
-	score_label.add_theme_color_override("font_color", Color(1,1,1))
-	panel.add_child(score_label)
-
-	high_label = Label.new()
-	high_label.position = Vector2(ox, 60); high_label.size = Vector2(120, 20)
-	high_label.add_theme_font_size_override("font_size", 11)
-	high_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.5))
-	panel.add_child(high_label)
-
-	wave_label = Label.new()
-	wave_label.position = Vector2(ox, 80); wave_label.size = Vector2(120, 20)
-	wave_label.add_theme_font_size_override("font_size", 13)
-	wave_label.add_theme_color_override("font_color", Color(1,1,1))
-	panel.add_child(wave_label)
-
-	info_label = Label.new()
+	# Leave the title-bar row to the help, minimize and close buttons.
+	var hud := VBoxContainer.new()
+	hud.name = "TankHud"
+	hud.add_theme_constant_override("separation", 7)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(hud)
+	hud.offset_left = GRID_W + 30
+	hud.offset_top = 42
+	hud.offset_right = pw - 12
+	hud.offset_bottom = ph - 10
+	title.add_theme_color_override("font_color", Color("e6e9f2"))
+	hud.add_child(title)
+	score_label = _hud_label(hud, 13, Color.WHITE)
+	high_label = _hud_label(hud, 11, Color("b3b380"))
+	wave_label = _hud_label(hud, 13, Color.WHITE)
+	info_label = _hud_label(hud, 12, Color("a6bdc4"))
 	info_label.text = _text("方向键 / WASD 移动\n按住空格 连射\n守住下方基地", "Arrows / WASD: move\nHold Space: auto-fire\nProtect the base")
-	info_label.add_theme_font_size_override("font_size", 12)
-	info_label.add_theme_color_override("font_color", Color("a6bdc4"))
-	info_label.position = Vector2(ox, 110); info_label.size = Vector2(158, 90)
-	panel.add_child(info_label)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"; close_btn.flat = true
 	close_btn.tooltip_text = _text("关闭（Esc）", "Close (Esc)")
 	close_btn.add_theme_font_size_override("font_size", 14)
 	close_btn.add_theme_color_override("font_color", Color(0.8, 0.3, 0.3))
-	close_btn.position = Vector2(pw - 30, 6); close_btn.size = Vector2(24, 24)
 	close_btn.pressed.connect(self._close)
 	panel.add_child(close_btn)
+	close_btn.offset_left = pw - 30
+	close_btn.offset_right = pw - 6
+	close_btn.offset_top = 6
+	close_btn.offset_bottom = 30
 	frame_ready.emit(panel, close_btn)
 
 	player_label = Label.new()
@@ -160,7 +147,7 @@ func _build_ui():
 	player_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	player_label.size = Vector2(CELL, CELL)
 	player_label.add_theme_color_override("font_color", Color(0.9, 0.8, 0.2))
-	panel.add_child(player_label)
+	terrain.add_child(player_label)
 
 func _build_map():
 	grid = []
@@ -251,7 +238,7 @@ func _move_player():
 	player_motion.tween_property(player_label, "position", _player_position(), MOVE_INTERVAL * 0.86)
 
 func _player_position() -> Vector2:
-	return Vector2(20 + player.x * CELL, 10 + player.y * CELL)
+	return Vector2(player.x, player.y) * CELL
 
 func next_wave():
 	wave += 1
@@ -315,7 +302,7 @@ func _physics_process(delta):
 	for b in bullets:
 		if bullet_ready:
 			var d = dirs[b.dir]; b.x += d.x; b.y += d.y
-			if bullet_labels.has(b.id): bullet_labels[b.id].position = Vector2(20 + b.x * CELL, 10 + b.y * CELL - 4)
+			if bullet_labels.has(b.id): bullet_labels[b.id].position = Vector2(b.x * CELL, b.y * CELL - 4)
 			if b.x < 0 or b.x >= COLS or b.y < 0 or b.y >= ROWS:
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 				continue
@@ -377,10 +364,10 @@ func _spawn_enemy():
 	var e = {x = s.x, y = s.y, dir = 2, hp = 1, move_timer = 0.2, shoot_timer = 1.0, id = id}
 	enemies.append(e); enemies_spawned += 1
 	var lbl = Label.new()
-	lbl.text = dir_chars[e.dir]; lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
+	lbl.text = dir_chars[e.dir]; lbl.position = Vector2(e.x * CELL, e.y * CELL - 4)
 	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 20)
 	lbl.add_theme_color_override("font_color", Color("f27f76"))
-	panel.add_child(lbl); enemy_labels[id] = lbl
+	terrain.add_child(lbl); enemy_labels[id] = lbl
 
 func _player_shoot():
 	if player == null or shoot_timer > 0: return
@@ -393,17 +380,17 @@ func _fire_bullet(src, is_player):
 	if b.x >= 0 and b.x < COLS and b.y >= 0 and b.y < ROWS:
 		bullets.append(b)
 		var lbl = Label.new()
-		lbl.text = "●"; lbl.position = Vector2(20 + b.x * CELL, 10 + b.y * CELL - 4)
+		lbl.text = "●"; lbl.position = Vector2(b.x * CELL, b.y * CELL - 4)
 		lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 14)
 		lbl.add_theme_color_override("font_color", Color(1,1,0) if is_player else Color(1,0,0))
-		panel.add_child(lbl); bullet_labels[b.id] = lbl
+		terrain.add_child(lbl); bullet_labels[b.id] = lbl
 
 func _add_explosion(x, y):
 	_sfx("impact")
 	var lbl = Label.new()
-	lbl.text = "💥"; lbl.position = Vector2(20 + x * CELL, 10 + y * CELL)
+	lbl.text = "💥"; lbl.position = Vector2(x, y) * CELL
 	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 18)
-	panel.add_child(lbl)
+	terrain.add_child(lbl)
 	var t = Timer.new(); t.wait_time = 0.3; t.one_shot = true
 	t.timeout.connect(func():
 		if is_instance_valid(lbl): lbl.queue_free()
@@ -422,28 +409,36 @@ func _draw_player():
 func _draw_enemy(e):
 	var lbl = enemy_labels.get(e.id)
 	if lbl != null:
-		lbl.position = Vector2(20 + e.x * CELL, 10 + e.y * CELL - 4)
+		lbl.position = Vector2(e.x * CELL, e.y * CELL - 4)
 		lbl.text = dir_chars[e.dir]
+
+func _hud_label(box: VBoxContainer, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	box.add_child(label)
+	return label
 
 func _game_over_msg(msg):
 	_sfx("lose")
-	_info_msg(msg)
 	if score > high_score: high_score = score
-	var go = Label.new()
-	go.text = _text("Enter / R 重开", "Enter / R to restart")
-	go.add_theme_font_size_override("font_size", 14)
-	go.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
-	go.position = Vector2(panel.size.x/2 - 100, panel.size.y/2 + 20)
-	go.size = Vector2(200, 24); go.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(go)
-
-func _info_msg(msg):
-	var lbl = Label.new()
-	lbl.text = msg; lbl.add_theme_font_size_override("font_size", 20)
-	lbl.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
-	lbl.position = Vector2(panel.size.x/2 - 100, panel.size.y/2 - 20)
-	lbl.size = Vector2(200, 40); lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(lbl)
+	var center := CenterContainer.new()
+	center.name = "GameOverMessage"
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	terrain.get_parent().add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lines := VBoxContainer.new()
+	lines.custom_minimum_size.x = GRID_W - 64
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(lines)
+	var result := _hud_label(lines, 20, Color("ff5353"))
+	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result.text = msg
+	var restart := _hud_label(lines, 14, Color("e0e3e3"))
+	restart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	restart.text = _text("Enter / R 重开", "Enter / R to restart")
 
 func _update_ui():
 	score_label.text = _text("得分  ", "Score  ") + str(score)

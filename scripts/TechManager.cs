@@ -16,32 +16,9 @@ public partial class TechManager : Node
 
     // 引擎商业化 — 委托给主引擎（_gm.Engines[0]），统一数据源
     private GameEngine PrimaryEngine => _gm?.Engines?.Count > 0 ? _gm.Engines[0] : null;
-    // AI 签约只使用主引擎。首月授权费已在签约时收取，续费时排除这批授权。
-    private int _subscriptionsPaidAtSignup;
-
     internal void BeginEngineRevenueMonth()
     {
-        _subscriptionsPaidAtSignup = 0;
         foreach (var engine in _gm.Engines) engine.MonthlyRevenue = 0;
-    }
-
-    internal void CollectAiLicenseFee(ResourceManager res)
-    {
-        var engine = PrimaryEngine;
-        if (engine == null) return;
-        if (engine.BizModel == EngineBizModel.Subscription)
-        {
-            _subscriptionsPaidAtSignup++;
-            res.EarnEngineRevenue(engine, engine.SubscriptionPrice * 5);
-        }
-        else if (engine.BizModel == EngineBizModel.Buyout)
-            res.EarnEngineRevenue(engine, engine.BuyoutPrice * 5);
-    }
-
-    internal float SubscriptionRevenueDue(GameEngine engine)
-    {
-        int prepaid = engine == PrimaryEngine ? _subscriptionsPaidAtSignup : 0;
-        return Math.Max(0, engine.LicenseCount - prepaid) * engine.SubscriptionPrice;
     }
 
     public bool EngineOpenForLicense { get; set; } = true;
@@ -191,19 +168,6 @@ public partial class TechManager : Node
         EngineModel = model; // 通过属性 setter → PrimaryEngine.BizModel
         _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("engine_biz_set");
 
-        switch (model)
-        {
-            case EngineBizModel.OpenSource:
-                EngineReputation += 20;
-                break;
-            case EngineBizModel.Buyout:
-                // 后续厂商购买时触发
-                break;
-            case EngineBizModel.Subscription:
-                break;
-            case EngineBizModel.Royalty:
-                break;
-        }
         ModAPI.FireHooks(ModAPI.GameHook.AfterEngineLicense);
     }
 

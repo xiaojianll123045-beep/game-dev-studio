@@ -25,7 +25,7 @@ public partial class SoftwareWindow : Node
         GD.Print($"{(ok ? "PASS" : "FAIL")} day={Day} {message}");
         if (!ok) failures.Add(message);
     }
-    private async Task Click(Control c)
+    private async Task Click(Control c, bool doubleClick = false)
     {
         for (Node parent = c.GetParent(); parent != null; parent = parent.GetParent())
             if (parent is ScrollContainer sc) { sc.EnsureControlVisible(c); break; }
@@ -41,7 +41,7 @@ public partial class SoftwareWindow : Node
         }
         if (vp.GuiGetHoveredControl() != c) throw new Exception($"Cannot click {c.GetPath()} at {at}, hit {vp.GuiGetHoveredControl()?.GetPath()}");
         foreach (bool down in new[] { true, false }) vp.PushInput(new InputEventMouseButton {
-            Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+            Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down, DoubleClick = down && doubleClick, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
         await Frames();
     }
     private Task Press(string zh, string en) => Click(Button(L(zh,en)));
@@ -49,8 +49,12 @@ public partial class SoftwareWindow : Node
     {
         if (count <= 0) return;
         int from = Day;
+        var calendar = default(StudioCalendar);
+        int target = from + count;
+        int month = calendar.MonthOf(target);
+        float fraction = (target - 1 - calendar.Start(month) + .001f) / StudioCalendar.MonthLength(month);
         game.Paused = false;
-        typeof(GameManager).GetMethod("AdvanceStudioTime", Private).Invoke(game, new object[]{(count + .0001f)/30f});
+        typeof(GameManager).GetMethod("AdvanceStudioTime", Private).Invoke(game, new object[]{month - game.GameMonth + fraction - game.MonthProgress});
         game.Paused = true;
         await Frames();
         if (Day != from + count) throw new Exception($"Calendar {from} + {count} reached {Day}");
@@ -75,12 +79,19 @@ public partial class SoftwareWindow : Node
         box.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
     }
     private bool SaveSlot(string method,string file) => (bool)typeof(GameManager).GetMethod(method, Private, null, new[]{typeof(string)}, null).Invoke(game,new object[]{file});
+    private async Task OpenSoftwareFromDesktop()
+    {
+        var icon = game.UiLayer.FindChildren("DeskIcon_*", "Button", true, false).OfType<Button>()
+            .Single(b => b.IsVisibleInTree() && b.Text == Loc.UiText("产品开发", "Product development"));
+        await Click(icon, doubleClick: true);
+        await Click(Button(Loc.Tr("proj.develop_software")));
+    }
     private async Task DraftRoundTrip()
     {
         // Begin in slot A; switch to an independently saved slot B after editing.
         const string a = "user://software-slot-a.json", b = "user://software-slot-b.json";
         if (!SaveSlot("SaveGame", a) || !SaveSlot("SaveGame", b) || !SaveSlot("LoadGame", a)) throw new Exception("Set up two game slots");
-        await Press("规划新软件","Plan new software");
+        await OpenSoftwareFromDesktop();
         var title = Controls<LineEdit>().First(); await Click(title); TypeName(title,"Draft Atlas");
         var picks = Controls<OptionButton>().ToArray();
         Select(picks[0],2); Select(picks[1],2); Select(picks[2],1); Select(picks[3],1); Select(picks[5],2);
@@ -94,19 +105,16 @@ public partial class SoftwareWindow : Node
         }
         await Press("返回工作台","Back to studio"); await Press("规划新软件","Plan new software");
         Check(Preserved(), $"draft after studio round trip: {Controls<LineEdit>().First().Text}");
-        await Press("证券交易所","Stock exchange"); await Click(Button("×"));
-        game.CloseAll();
-        await Frames();
-        var brief = game.UiLayer.GetNode<Control>("StudioDesk").FindChildren("*","Button",true,false).OfType<Button>().Single(x=>x.Text==Loc.Tr("proj.develop_software"));
-        await Click(brief);
+        await Click(Button("×"));
+        game.CloseAll(); await Frames();
+        await OpenSoftwareFromDesktop();
         Check(Preserved(), $"draft from main brief: {Controls<LineEdit>().First().Text}");
         // Exercise the actual save writer and slot-switch action, including the normal HUD rebuild.
         if (!SaveSlot("SaveGame", a) || System.IO.File.ReadAllText(ProjectSettings.GlobalizePath(a)).Contains("Draft Atlas")) throw new Exception("Disk save contains unstarted draft or write failed");
         await Click(Button("×"));
         typeof(GameManager).GetMethod("UseSaveSlot",Private).Invoke(game,new object[]{b,false,null});
         await Frames(8);
-        await Click((Button)game.UiLayer.FindChild("BusinessHub",true,false));
-        await Press("软件工作台","Software studio"); await Press("规划新软件","Plan new software");
+        await OpenSoftwareFromDesktop();
         Check(Controls<LineEdit>().First().Text == L("软件 1","Application 1") && Controls<OptionButton>().Select(o=>o.Selected).SequenceEqual(new[]{0,0,0,0,0,1,0,1,0,1}) &&
             !Controls<CheckBox>().Any(c=>c.ButtonPressed) && Controls<SpinBox>().First().Value==28 && Studio.Current==null, "slot B opens fresh form");
     }
@@ -117,19 +125,18 @@ public partial class SoftwareWindow : Node
             if (!fixture.StartsWith("software-regression-") || Path.GetFileName(OS.GetUserDataDir()) != fixture) throw new Exception("User directory not isolated");
             english = OS.GetCmdlineUserArgs().Single() == "en";
             GlobalSettings.EnsureLoaded(); GlobalSettings.Language = english ? 1 : 0;
-            GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GlobalSettings.AutoSaveEnabled = false; GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GlobalSettings.AutoSaveEnabled = false; GlobalSettings.TutorialCompleted = true; GlobalSettings.WindowGuidesEnabled = false;
             game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
             game.Founder.HasCreated = true; await Frames(1); GetTree().Root.AddChild(game); game.Paused = true; await Frames();
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
+            game.GetNode<TutorialManager>("TutorialManager").SkipAll();
+            game.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled = false;
+            typeof(GameManager).GetMethod("ResetTutorialOverlaysForLoad", Private).Invoke(game, null);
             game.CloseAll(); await Frames();
-            // DraftRoundTrip leaves the software form through the exchange tab.
             game.ResMgr.EarnMoney(350_000, "game_sales");
             var buy = typeof(GameManager).GetMethod("TryBuyStudioPack", Private);
-            foreach (string id in new[] { "software", "exchange" })
-                if (!(bool)buy.Invoke(game, new object[] { id })) throw new InvalidOperationException("Could not buy studio pack: " + id);
+            if (!(bool)buy.Invoke(game, new object[] { "software" })) throw new InvalidOperationException("Could not buy software pack");
             GD.Print($"WINDOW {DisplayServer.GetName()} {GetWindow().Size} user={OS.GetUserDataDir()}");
-            await Click((Button)game.UiLayer.FindChild("BusinessHub",true,false));
-            await Press("软件工作台","Software studio");
             await DraftRoundTrip();
             var input = Controls<LineEdit>().First(); await Click(input);
             TypeName(input,"Ledger"); await Frames();
@@ -171,9 +178,13 @@ public partial class SoftwareWindow : Node
             Check(sub.Plan.Mode==SoftwareMode.Subscription && sub.Users>0 && sub.SubscriptionIncome==12*sub.Users && sub.Plan.MaterialsPaid==2025 &&
                 forecast.Contains(L($"渠道应收 ¥{sub.Pending:N0}", $"¥{sub.Pending:N0} receivable")), "subscription price, materials and forecast match actual release");
             await Press("软件工作台", "Software studio");
+            await Press("规划新软件", "Plan new software");
+            var nextTitle = Controls<LineEdit>().First(); await Click(nextTitle); TypeName(nextTitle, "Upcoming");
+            await Press("确认立项", "Start development");
+            var active = Studio.Current;
+            Check(active?.Name == "Upcoming", "second project starts from the workbench");
+            await Press("返回工作台", "Back to studio");
             await Press("并行团队与待发行软件", "Parallel teams & release shelf");
-            var active = new SoftwareProject { Name = "Upcoming", Progress = 5 };
-            Studio.Current = active;
             await Press("待发行 · Ledger", "Release shelf · Ledger");
             var submit = Button(L("立即发行", "Publish now"));
             Check(!submit.Disabled && Controls<Label>().Any(l => l.Text == L("可以发行", "Ready to publish")), "shelf release works while the main slot is busy");
@@ -183,7 +194,7 @@ public partial class SoftwareWindow : Node
             var r = Studio.Library.Single(w => w.Plan.Name == "Ledger");
             Check(r.Plan.LaunchDay == Day && r.Paid == 0 && r.Pending > 0 && before == game.ResMgr.Money && Studio.Current == active,
                 $"first day orders={r.Orders}, refunds={r.Refunds}, receivable={r.Pending}, no fee and main project retained");
-            int settlement = ((Day-1)/30+1)*30+1;
+            int settlement = default(StudioCalendar).Start(game.GameMonth + 1) + 1;
             await Days(settlement-Day-1);
             long pending = r.Pending, paidBefore = r.Paid;
             await Days(1);

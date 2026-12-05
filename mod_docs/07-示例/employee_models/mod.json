@@ -1,0 +1,8 @@
+{
+  "type": "data",
+  "min_game_version": "0.3.1",
+  "name": "左手机械手套",
+  "employee_models": {
+    "HandL": "models/glove.fbx"
+  }
+}

@@ -124,6 +124,8 @@ public partial class FatigueSmoke : Node
         }
         vacation.OnVacation = true;
         Require(gm.ResMgr.TrainEmployee(trainee) && gm.ResMgr.TrainEmployee(idleTrainee), "training failed");
+        // This route follows payroll through two closes without a modal salary negotiation.
+        trainee.TrainingRoll = idleTrainee.TrainingRoll = 1;
         Equal("training.at-action", trainee.Fatigue, 30);
         gm.MonthProgress = 0; Time(.5f);
         Equal("day15.working", plain.Fatigue, 40);

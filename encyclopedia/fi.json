@@ -1,0 +1,591 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Roolipeli",
+      "description": "Pelaaja eläytyy kuvitteellisen maailman hahmoihin ja vie tarinaa eteenpäin taistellen, keskustellen ja tutkien. Hahmonkehitys, tarinan syvyys ja maailmaan uppoutuminen ovat keskeisiä.",
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Fantasia ja mytologia sopivat erityisen hyvin. Taitopuut parantavat pelattavuutta ja haarautuva kerronta vahvistaa tarinaa."
+    },
+    {
+      "id": "ACT",
+      "name": "Toiminta",
+      "description": "Nopeatempoiset taistelut, hypyt ja väistöt mittaavat pelaajan reaktionopeutta, silmän ja käden yhteistyötä sekä ohjaustaitoja reaaliajassa.",
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Maailmanlopun jälkeinen aika ja kyberpunk sopivat hyvin. Fysiikkaan perustuva pelimekaniikka voi parantaa pelattavuutta."
+    },
+    {
+      "id": "AVG",
+      "name": "Seikkailu",
+      "description": "Pelaaja tutkii ympäristöä, keskustelee hahmojen kanssa, kerää esineitä ja ratkoo pulmia edistääkseen tarinaa.",
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Romantiikka ja mysteeri sopivat erityisen hyvin. Haarautuva kerronta voi parantaa tarinaa."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategia",
+      "description": "Pelaaja saavuttaa tavoitteensa suunnittelemalla, hallitsemalla resursseja ja tekemällä taktisia päätöksiä. Ennakoiminen ja kokonaiskuva korostuvat.",
+      "compatible_themes": ["WAR", "HIS", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Sota ja historia sopivat erityisen hyvin. Vertaa myös tieteisfiktion sopivuutta ja tarkista markkinatrendit suunnitteluvaiheessa."
+    },
+    {
+      "id": "FPS",
+      "name": "Ensimmäisen persoonan ammuntapeli",
+      "description": "Pelaaja näkee taistelun hahmonsa silmin. Tarkka tähtäys, nopeat reaktiot ja taktinen yhteistyö luovat sekä vauhtia että läsnäolon tuntua.",
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Sota, nykyaika ja kyberpunk sopivat hyvin. Tilaääni parantaa äänen lähtöarvoa."
+    },
+    {
+      "id": "RAC",
+      "name": "Ajopeli",
+      "description": "Pelaaja kilpailee ajoneuvoilla radoilla tai maanteillä nopeutta ja ajotarkkuutta tavoitellen. Virittäminen, hallitut sivuluisut ja tehostettu kiihdytys kuuluvat lajityyppiin.",
+      "compatible_themes": ["MOD", "CYP"],
+      "base_score_bonus": 0,
+      "tips": "Tutki ensin ajopelien lajityyppi. Vertaa nykyaikaa ja kyberpunkia ja valitse sitten osat budjetin mukaan."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulaatio",
+      "description": "Pelaaja hallinnoi tai rakentaa todellisia tai kuvitteellisia järjestelmiä tai asettuu tiettyyn rooliin. Uskottavuus ja yksityiskohdat ovat tärkeitä.",
+      "compatible_themes": ["MOD", "WOR"],
+      "base_score_bonus": 0,
+      "tips": "Nykyaika sopii erityisen hyvin. Mitoita projekti niin, että tiimi ehtii saada sen valmiiksi."
+    },
+    {
+      "id": "SPO",
+      "name": "Urheilu",
+      "description": "Pelaaja ohjaa urheilijaa tai joukkuetta kilpailuissa, joissa suoritustaito ja taktiikka täydentävät toisiaan.",
+      "compatible_themes": ["MOD", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Nykyaika ja koulu sopivat urheilupeleihin. Tarkista markkinatrendit ennen osien valitsemista."
+    },
+    {
+      "id": "MUS",
+      "name": "Musiikki",
+      "description": "Pelaaja toimii musiikin tahtiin ja harjoittaa rytmitajuaan. Pelattavana voi olla valmiita nuottikuvioita tai omien raitojen tekemistä.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Lajityypin voi valita tutkittuaan musiikkipelit. Ääniteknologiat parantavat uusien projektien äänen lähtöarvoa."
+    },
+    {
+      "id": "FTG",
+      "name": "Taistelupeli",
+      "description": "Pelaaja ottelee lähietäisyydellä, ketjuttaa iskuja, torjuu ja vastaiskee. Menestys vaatii täsmällistä ohjausta ja vastustajan liikkeiden tuntemusta.",
+      "compatible_themes": ["NIN", "FAN", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Vertaa esimerkiksi ninjateeman sopivuutta. Valitse verkkopelin osat ja palvelinylläpito erikseen projektin tarpeiden mukaan."
+    },
+    {
+      "id": "MOBA",
+      "name": "Verkkotaisteluareena (MOBA)",
+      "description": "Kaksi joukkuetta kilpailee symmetrisellä kartalla. Pelaajat ohjaavat erikoiskyvyillä varustettuja sankareita ja pyrkivät yhteistyöllä tuhoamaan vastustajan tukikohdan.",
+      "compatible_themes": ["FAN", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "MOBA edellyttää Verkkopeli V1 -teknologiaa. Verkkopelin osat ja studion palvelinylläpito määritetään erikseen."
+    },
+    {
+      "id": "MMO",
+      "name": "Massiivinen monen pelaajan verkkopeli (MMO)",
+      "description": "Tuhannet pelaajat tutkivat maailmaa, taistelevat ja tapaavat toisiaan samassa virtuaaliympäristössä. Maailma on laaja ja pysyy olemassa pelikertojen välillä.",
+      "compatible_themes": ["FAN", "SCI", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "MMO edellyttää Verkkopeli V2 -teknologiaa. Seuraa palvelinkapasiteettia ja kuluja, jos studio ylläpitää peliä."
+    },
+    {
+      "id": "RTS",
+      "name": "Reaaliaikastrategia",
+      "description": "Pelaaja kerää resursseja, rakentaa tukikohtia, kouluttaa joukkoja ja johtaa taistelua reaaliajassa. Sekä kokonaisuuden hallinta että yksittäisten yksiköiden ohjaus ovat tarpeen.",
+      "compatible_themes": ["WAR", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Sota ja tieteisfiktio sopivat hyvin. Lajityypin tutkiminen vaatii Tekoälyn käytöspuu V1 -teknologian."
+    },
+    {
+      "id": "HOR",
+      "name": "Kauhu",
+      "description": "Peli rakentaa pelkoa ja jännitystä sekä psykologisin että fyysisesti säpsäyttävin keinoin. Painostava tunnelma ja äkkisäikytykset ovat tavallisia.",
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Kauhuteema sopii erinomaisesti kauhupeliin. Teema ja lajityyppi avataan erillisillä tutkimuksilla."
+    },
+    {
+      "id": "SAN",
+      "name": "Hiekkalaatikko",
+      "description": "Pelaaja saa tutkia, rakentaa ja muokata virtuaalimaailmaa vapaasti sekä asettaa omat tavoitteensa.",
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
+      "base_score_bonus": 0,
+      "tips": "Lajityyppi vaatii Muistinhallinta V2 -teknologian. Seuraa osien valinnassa projektin monimutkaisuutta."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Lopullinen kuolema, proseduraalisesti luotu maailma sekä vuoropohjaiset tai reaaliaikaiset taistelut tekevät jokaisesta pelikerrasta erilaisen ja houkuttelevat yrittämään uudelleen.",
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Lajityypin tutkiminen edellyttää reitinhakua. Proseduraalinen luonti parantaa pelattavuutta vakauden kustannuksella."
+    },
+    {
+      "id": "VNA",
+      "name": "Visuaalinen romaani",
+      "description": "Teksti, hahmokuvat, piirretyt taustat ja musiikki kertovat tarinan. Pelaajan valinnat määräävät tarinan haarat ja lopun.",
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Romantiikka ja koulu sopivat erityisen hyvin. Tarinaosat voivat parantaa tarinan lähtötasoa."
+    },
+    {
+      "id": "PZL",
+      "name": "Pulmapeli",
+      "description": "Pelaaja ratkaisee pieniä aivopähkinöitä tai laajoja mekaanisia pulmia logiikan, hahmontunnistuksen ja avaruudellisen hahmotuksen avulla.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedia ja nykyaika sopivat hyvin. Tarkista markkinatrendit ja valitse osat tarvitsemiesi ominaisuuksien mukaan."
+    },
+    {
+      "id": "PTY",
+      "name": "Seurapeli",
+      "description": "Joukko helposti opittavia minipelejä tuo ystävät tai perheen yhteen. Keskeistä on hauska tunnelma ja yhdessä pelaaminen.",
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedia ja koulu sopivat hyvin. Pienellä projektilla voit kokeilla kysyntää ja pitää aikataulun ja kulut hallinnassa."
+    },
+    {
+      "id": "TOW",
+      "name": "Tornipuolustus",
+      "description": "Pelaaja rakentaa määrätyn reitin varrelle torneja, jotta viholliset eivät pääsisi perille. Tornien tyyppi, sijoittelu ja parannukset ratkaisevat.",
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
+      "base_score_bonus": 0,
+      "tips": "Sota ja fantasia sopivat erityisen hyvin. Suhteuta osien monimutkaisuus tiimin kykyihin."
+    },
+    {
+      "id": "SUR",
+      "name": "Selviytyminen",
+      "description": "Pelaaja kerää tarvikkeita, rakentaa suojia ja kohtaa vaaroja selvitäkseen ankarassa ympäristössä. Resurssien hallinta ja kriiseihin reagoiminen ovat olennaisia.",
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Maailmanlopun jälkeinen teema sopii erityisen hyvin. Vertaa myös esimerkiksi syvämeren suosiota nykyisillä markkinoilla."
+    },
+    {
+      "id": "CIN",
+      "name": "Interaktiivinen elokuva",
+      "description": "Pelaajan ratkaisut ohjaavat elokuvallista tarinaa. Näyttelijäntyö, kuvaus ja musiikki ovat elämyksen tärkeimmät vetonaulat.",
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Vertaa mysteeriä ja nykyaikaa. Grafiikka- ja tarinaosat parantavat vastaavia lähtöarvoja."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasia",
+      "description": "Taikuus, miekat, lohikäärmeet, haltiat ja kääpiöt kuuluvat maailmaan, jossa mielikuvituksella on tilaa. Teema puhuttelee laajaa yleisöä.",
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
+    },
+    {
+      "id": "SCI",
+      "name": "Tieteisfiktio",
+      "description": "Tulevaisuuden tekniikka, vieraat sivilisaatiot, tekoäly ja avaruustutkimus tarjoavat näkökulmia siihen, miten teknologia muuttaa yhteiskuntaa.",
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
+    },
+    {
+      "id": "MOD",
+      "name": "Nykyaika",
+      "description": "Nykymaailman tuttu arki auttaa eläytymään etenkin simulaatioihin ja urheilupeleihin.",
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "HIS",
+      "name": "Historia",
+      "description": "Todelliset aikakaudet muinaisista sivilisaatioista nykyaikaisiin sotiin tarjoavat tapahtumapaikkoja, joiden tarkka kuvaus sekä opettaa että auttaa eläytymään.",
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
+    },
+    {
+      "id": "APO",
+      "name": "Maailmanlopun jälkeen",
+      "description": "Sivilisaation romahdettua eloonjääneet kamppailevat raunioissa. Autiomaassa on karuutta ja julmuutta mutta myös toivoa.",
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
+    },
+    {
+      "id": "CYP",
+      "name": "Kyberpunk",
+      "description": "Huipputeknologia ja kurjat elinolot kohtaavat synkässä tulevaisuudessa. Neonvalot, kyberneettiset kehonmuokkaukset ja hakkerikulttuuri kuuluvat suuryritysten hallitsemiin kaupunkeihin.",
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Höyryvoiman hallitsema vaihtoehtoinen viktoriaaninen maailma yhdistää messingin, rattaat, suojalasit ja ilmalaivat romanttiseen tieteisfantasiaan. Mikään yhdistelmä ei tällä hetkellä saavuta 80 %:n yhteensopivuutta. Vertaa arvoja projektia suunnitellessasi.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Kauhu",
+      "description": "Yliluonnolliset ilmiöt, hirviöt ja psykologinen kauhu synnyttävät pelkoa ja pitävät pelaajan jännityksessä.",
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
+    },
+    {
+      "id": "COM",
+      "name": "Komedia",
+      "description": "Hassut tilanteet, liioitellut hahmot ja absurdi vuoropuhelu luovat kepeän ja hyväntuulisen pelikokemuksen.",
+      "compatible_genres": ["PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantiikka",
+      "description": "Pelaaja tutustuu hahmoihin vuorovaikutuksen kautta ja rakentaa läheisiä suhteita. Tarinat keskittyvät rakkauteen ja lämpimiin tunteisiin.",
+      "compatible_genres": ["VNA", "CIN", "AVG"]
+    },
+    {
+      "id": "WAR",
+      "name": "Sota",
+      "description": "Sotilaalliset yhteenotot muinaisista taisteluista nykyajan sotaan kietovat yhteen taktiikan, strategian ja isänmaallisuuden.",
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
+    },
+    {
+      "id": "MYS",
+      "name": "Mysteeri",
+      "description": "Arvoitukset, salapoliisityö ja psykologiset valtapelit kuljettavat tarinaa. Totuus selviää vihjeitä keräämällä ja päättelemällä.",
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
+    },
+    {
+      "id": "SCH",
+      "name": "Koulu",
+      "description": "Nuoruus, ystävyys, kerhot ja opiskelun haasteet luovat koulun arkeen lämpimän ja rennon tunnelman.",
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
+    },
+    {
+      "id": "MYT",
+      "name": "Mytologia",
+      "description": "Maailman myyttien ja tarujen jumalat, sankarit, hirviöt ja eepokset yhdistävät rikkaan kulttuuriperinnön suuriin fantasiamaailmoihin.",
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
+    },
+    {
+      "id": "WES",
+      "name": "Villi länsi",
+      "description": "Karjapaimenet, revolverit, palkkionmetsästäjät ja aavikkokaupungit kuvaavat Amerikan rajaseudun karua vapautta. Mikään yhdistelmä ei tällä hetkellä saavuta 80 %:n yhteensopivuutta. Vertaa arvoja projektia suunnitellessasi.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Avaruus",
+      "description": "Tähtienväliset matkat, vieraat sivilisaatiot, avaruusasemat ja galaktiset sodat välittävät rajattoman tuntemattoman tutkimisen viehätyksen.",
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninjat",
+      "description": "Japanilaisten ninjojen salaperäisiin taistelutaitoihin kuuluvat hiiviskely, salamurhat, heittotähdet ja katanat.",
+      "compatible_genres": ["ACT", "FTG"]
+    },
+    {
+      "id": "PIR",
+      "name": "Merirosvot",
+      "description": "Karibian merirosvojen kulta-ajalla meri tarjoaa purjehdusta, ryöstöretkiä, aarteita ja rommia. Vapaus vie seikkailijaa ulapalle.",
+      "compatible_genres": ["ACT", "SUR"]
+    },
+    {
+      "id": "VIC",
+      "name": "Viktoriaaninen aika",
+      "description": "Viktoriaanisessa maailmassa 19. vuosisadalla teollinen vallankumous, tarkka etiketti ja goottilainen estetiikka yhdistävät hienostuneisuuden synkkyyteen. Mikään yhdistelmä ei tällä hetkellä saavuta 80 %:n yhteensopivuutta. Vertaa arvoja projektia suunnitellessasi.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Syvämeri",
+      "description": "Salaperäiset syvänmeren eläimet, laivanhylyt ja musertava vedenpaine odottavat ahdistavalla tutkimusmatkalla merenpohjaan.",
+      "compatible_genres": ["SUR"]
+    },
+    {
+      "id": "DUN",
+      "name": "Luolastot",
+      "description": "Maanalaisten käytävien sokkelot kätkevät hirviöitä, ansoja, aarteita ja tuntemattomia vaaroja. Klassinen ympäristö seikkailulle.",
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
+    },
+    {
+      "id": "WOR",
+      "name": "Työelämä",
+      "description": "Toimistopolitiikka, projektien johtaminen ja urakehitys kuvaavat uskottavasti nykyaikaisen työpaikan arkea.",
+      "compatible_genres": ["SIM"]
+    }
+  ],
+  "tech_tree": [
+    {"id":"save_system","name":"Tallennusjärjestelmä","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Pelin tallentaminen ja lataaminen","effect":"Avaa haarautuvan kerronnan ja automaattitallennuksen. Vaaditaan myös Verkkopeli V1:n ja tarinageneraattorin tutkimiseen."},
+    {"id":"memory_v1","name":"Muistinhallinta V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Muistinhallinnan perusteet","effect":"Uuden peliprojektin vakaus on alussa 10 pistettä korkeampi."},
+    {"id":"memory_v2","name":"Muistinhallinta V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Edistynyt muistin käytön ajoitus","effect":"Nostaa vakauden lähtöarvoa 15 pistettä. Vaaditaan myös hiekkalaatikkopelien ja monisäikeistyksen tutkimiseen."},
+    {"id":"physics_v1","name":"Fysiikkamoottori V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Jäykkien kappaleiden törmäysten tunnistus","effect":"Vaaditaan Fysiikkamoottori V2:n tutkimiseen."},
+    {"id":"physics_v2","name":"Fysiikkamoottori V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Kankaan ja nesteiden simulointi","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella."},
+    {"id":"multithread","name":"Monisäikeistys","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Usean suoritinytimen hyödyntäminen","effect":"Kertoo uuden pelin arvioidun kehitysajan luvulla 0,8. Vaaditaan myös koneoppivan tekoälyn tutkimiseen."},
+    {"id":"2d_v1","name":"2D-renderöinti V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Pikseligrafiikka, käytössä alusta asti","effect":"Käytettävissä pelin alussa. Vaaditaan 2D-renderöinti V2:n tutkimiseen."},
+    {"id":"2d_v2","name":"2D-renderöinti V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Teräväpiirtoiset hahmokuvat","effect":"Nostaa grafiikan lähtöarvoa 15 pistettä. Vaaditaan 2D-renderöinti V3:n ja 3D-renderöinti V1:n tutkimiseen."},
+    {"id":"2d_v3","name":"2D-renderöinti V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Luurankoanimaatio","effect":"Nostaa grafiikan lähtöarvoa 10 pistettä ja kertoo arvioidun kehitysajan luvulla 0,75."},
+    {"id":"2d_v4","name":"2D-renderöinti V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K-grafiikka ja partikkeliefektit","effect":"Nostaa grafiikan lähtöarvoa 15 pistettä ja kertoo arvioidun kehitysajan luvulla 0,7."},
+    {"id":"2d_v5","name":"2D-renderöinti V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Viimeistelty käsinmaalattu ilme","effect":"Nostaa grafiikan lähtöarvoa 20 pistettä ja kertoo arvioidun kehitysajan luvulla 0,5."},
+    {"id":"3d_v1","name":"3D-renderöinti V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Vähäpolygoninen 3D-grafiikka ilman valaistusta","effect":"Nostaa grafiikan lähtöarvoa 10 pistettä ja avaa muun muassa dynaamisen valaistuksen ja fysiikkaan perustuvan pelimekaniikan."},
+    {"id":"3d_v2","name":"3D-renderöinti V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Tavanomainen rasterointi","effect":"Nostaa grafiikan lähtöarvoa 15 pistettä ja avaa tuhoutuvat ympäristöt."},
+    {"id":"3d_v3","name":"3D-renderöinti V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"Fysikaalinen renderöinti ja kokonaisvalaistus","effect":"Nostaa grafiikan lähtöarvoa 20 pistettä ja avaa säteenseurannan."},
+    {"id":"3d_v4","name":"3D-renderöinti V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Reaaliaikainen polunseuranta","effect":"Nostaa grafiikan lähtöarvoa 25 pistettä."},
+    {"id":"daynight","name":"Vuorokausirytmi","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Päivän ja yön vaihtelu","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella."},
+    {"id":"volumetric","name":"Tilavuuspilvet ja -sumu","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Tilavuussumun renderöinti","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella."},
+    {"id":"audio_v1","name":"Äänikirjasto V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Perusäänitehosteet","effect":"Vaaditaan Äänikirjasto V2:n tutkimiseen."},
+    {"id":"audio_v2","name":"Äänikirjasto V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Todentuntuiset äänitehosteet","effect":"Nostaa äänen lähtöarvoa 20 pistettä ja avaa dynaamisen musiikin tutkimuksen."},
+    {"id":"dynamic_music","name":"Dynaaminen musiikki","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Saumattomat musiikkisiirtymät taistelun ja tutkimisen välillä","effect":"Nostaa äänen lähtöarvoa 15 pistettä."},
+    {"id":"spatial_audio","name":"3D-tilaääni","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Äänilähteiden sijoittelu 3D-tilassa","effect":"Nostaa äänen lähtöarvoa 10 pistettä kaikissa lajityypeissä."},
+    {"id":"net_v1","name":"Verkkopeli V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Kahden pelaajan vertaisverkko (P2P)","effect":"Nostaa verkkoyhteyden laadun lähtöarvoa 15 pistettä ja avaa esimerkiksi moninpelin, tulostaulut, yhteistyötilan ja pilvitallennuksen."},
+    {"id":"net_v2","name":"Verkkopeli V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Asiakas-palvelinmalli 32 pelaajalle","effect":"Nostaa verkkoyhteyden laadun lähtöarvoa 20 pistettä ja avaa jatkuvat verkkopalvelut. Vaaditaan MMO-lajityyppiin."},
+    {"id":"net_v3","name":"Verkkopeli V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO, jossa samalla palvelimella on 1 000 pelaajaa","effect":"Nostaa verkkoyhteyden laadun lähtöarvoa 25 pistettä. Ylläpito riippuu projektin verkkopalveluasetuksesta ja studion palvelimesta."},
+    {"id":"frame_sync","name":"Ruutujen tahdistus","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Peliruutujen synkronointi","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella."},
+    {"id":"cloud_save","name":"Pilvitallennus","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Pelin tallentaminen pilveen ja lataaminen pilvestä","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella. Samannimisen projektiosan avaa Verkkopeli V1."},
+    {"id":"ai_v1","name":"Tekoälyn käytöspuu V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Yksinkertainen partiointi ja hyökkäys","effect":"Avaa proseduraalisen äänen. Vaaditaan Tekoälyn käytöspuu V2:n ja reaaliaikastrategian tutkimiseen."},
+    {"id":"ai_v2","name":"Tekoälyn käytöspuu V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"Monimutkaisia päätöksiä tekevä tekoäly","effect":"Nostaa tekoälyn lähtöarvoa 20 pistettä ja avaa muun muassa proseduraalisen luonnin ja tekoälyvuoropuhelun."},
+    {"id":"pathfinding","name":"Reitinhaku","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Automaattinen reitin etsintä","effect":"Vaaditaan roguelike-lajityypin tutkimiseen."},
+    {"id":"ml_ai","name":"Koneoppiva tekoäly","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"Tietokonehahmot oppivat pelaajan tottumuksia","effect":"Nostaa tekoälyn lähtöarvoa 30 pistettä. Vaatii sekä Tekoälyn käytöspuu V2:n että monisäikeistyksen."},
+    {"id":"gen_story","name":"Tarinageneraattori","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Sivutehtävien automaattinen luonti","effect":"Nostaa pelattavuuden lähtöarvoa 15 pistettä."},
+    {"id":"cross_v1","name":"Alustakäännökset V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"Pelin siirtäminen PC:ltä konsolille","effect":"Avaa konsolin uuden peliprojektin kohdealustaksi."},
+    {"id":"cross_v2","name":"Alustakäännökset V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Kaikkien alustojen yhteensovitus","effect":"Avaa mobiililaitteet ja Kaikki alustat -vaihtoehdon uusille peleille. Täyttää myös konsolikäännösten teknologiavaatimuksen."},
+    {"id":"hardware_design","name":"Konsolilaitteiston suunnittelu","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Konsolin laitteistosuunnittelu","effect":"Vaaditaan studion oman konsoliprojektin aloittamiseen Kehitys-valikossa."},
+    {"id":"console_os","name":"Konsolin käyttöjärjestelmä","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Konsolin järjestelmäohjelmisto","effect":"Vaaditaan SDK-kehityspaketin tutkimiseen."},
+    {"id":"sdk","name":"Kehityspaketti (SDK)","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Kehitystyökalut ulkopuolisille tekijöille","effect":"Voit avata teknologian ja parantaa sen hallintaa jatkotutkimuksella."},
+    {"id":"genre_rac","name":"Lajityyppitutkimus: Ajopeli","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Uusi pelilaji: Ajopeli","effect":"Avaa lajityypin ”Ajopeli” peliprojekteihin."},
+    {"id":"genre_sim","name":"Lajityyppitutkimus: Simulaatio","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Uusi pelilaji: Simulaatio","effect":"Avaa lajityypin ”Simulaatio” peliprojekteihin."},
+    {"id":"genre_spo","name":"Lajityyppitutkimus: Urheilu","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Uusi pelilaji: Urheilu","effect":"Avaa lajityypin ”Urheilu” peliprojekteihin."},
+    {"id":"genre_mus","name":"Lajityyppitutkimus: Musiikki","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Uusi pelilaji: Musiikki","effect":"Avaa lajityypin ”Musiikki” peliprojekteihin."},
+    {"id":"genre_ftg","name":"Lajityyppitutkimus: Taistelupeli","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Uusi pelilaji: Taistelupeli","effect":"Avaa lajityypin ”Taistelupeli” peliprojekteihin."},
+    {"id":"genre_moba","name":"Lajityyppitutkimus: MOBA","branch":"GenreUnlock","level":1,"required_months":25,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Uusi pelilaji: MOBA","effect":"Avaa lajityypin ”MOBA” peliprojekteihin."},
+    {"id":"genre_mmo","name":"Lajityyppitutkimus: MMO","branch":"GenreUnlock","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Uusi pelilaji: MMO","effect":"Avaa lajityypin ”MMO” peliprojekteihin."},
+    {"id":"genre_rts","name":"Lajityyppitutkimus: Reaaliaikastrategia","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Uusi pelilaji: Reaaliaikastrategia","effect":"Avaa lajityypin ”Reaaliaikastrategia” peliprojekteihin."},
+    {"id":"genre_hor","name":"Lajityyppitutkimus: Kauhu","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Uusi pelilaji: Kauhu","effect":"Avaa lajityypin ”Kauhu” peliprojekteihin."},
+    {"id":"genre_san","name":"Lajityyppitutkimus: Hiekkalaatikko","branch":"GenreUnlock","level":1,"required_months":20,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"AI","secondary_skill_level":2,"description":"Uusi pelilaji: Hiekkalaatikko","effect":"Avaa lajityypin ”Hiekkalaatikko” peliprojekteihin."},
+    {"id":"genre_rog","name":"Lajityyppitutkimus: Roguelike","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"pathfinding","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Uusi pelilaji: Roguelike","effect":"Avaa lajityypin ”Roguelike” peliprojekteihin."},
+    {"id":"genre_vis","name":"Lajityyppitutkimus: Visuaalinen romaani","branch":"GenreUnlock","level":1,"required_months":5,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Uusi pelilaji: Visuaalinen romaani","effect":"Avaa lajityypin ”Visuaalinen romaani” peliprojekteihin."},
+    {"id":"genre_pzl","name":"Lajityyppitutkimus: Pulmapeli","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Uusi pelilaji: Pulmapeli","effect":"Avaa lajityypin ”Pulmapeli” peliprojekteihin."},
+    {"id":"theme_cyber","name":"Teematutkimus: Kyberpunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Uusi peliteema: Kyberpunk","effect":"Avaa teeman ”Kyberpunk” peliprojekteihin."},
+    {"id":"theme_steam","name":"Teematutkimus: Steampunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Uusi peliteema: Steampunk","effect":"Avaa teeman ”Steampunk” peliprojekteihin."},
+    {"id":"theme_horror","name":"Teematutkimus: Kauhu","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Uusi peliteema: Kauhu","effect":"Avaa teeman ”Kauhu” peliprojekteihin."},
+    {"id":"theme_comedy","name":"Teematutkimus: Komedia","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Uusi peliteema: Komedia","effect":"Avaa teeman ”Komedia” peliprojekteihin."},
+    {"id":"theme_romance","name":"Teematutkimus: Romantiikka","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Uusi peliteema: Romantiikka","effect":"Avaa teeman ”Romantiikka” peliprojekteihin."},
+    {"id":"theme_war","name":"Teematutkimus: Sota","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":2,"description":"Uusi peliteema: Sota","effect":"Avaa teeman ”Sota” peliprojekteihin."},
+    {"id":"theme_mystery","name":"Teematutkimus: Mysteeri","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Uusi peliteema: Mysteeri","effect":"Avaa teeman ”Mysteeri” peliprojekteihin."},
+    {"id":"theme_school","name":"Teematutkimus: Koulu","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Uusi peliteema: Koulu","effect":"Avaa teeman ”Koulu” peliprojekteihin."},
+    {"id":"theme_myth","name":"Teematutkimus: Mytologia","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"description":"Uusi peliteema: Mytologia","effect":"Avaa teeman ”Mytologia” peliprojekteihin."},
+    {"id":"theme_western","name":"Teematutkimus: Villi länsi","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Uusi peliteema: Villi länsi","effect":"Avaa teeman ”Villi länsi” peliprojekteihin."},
+    {"id":"theme_space","name":"Teematutkimus: Avaruus","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Uusi peliteema: Avaruus","effect":"Avaa teeman ”Avaruus” peliprojekteihin."}
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Pelin kehitysvaiheet",
+      "sections": [
+        {"heading": "Projektin aloitus", "content": "Aloita projekti Kehitys-valikossa ja valitse lajityyppi, teema, alusta ja laajuus. Alle 40 %:n yhteensopivuus pidentää aika-arviota. Vähintään 90 %:n yhdistelmä saa lisäpisteitä julkaisuarvosanaan."},
+        {"heading": "Suunnittelu", "content": "Määritä hinta ja osat ja osoita projektiin vapaa tiimi. Jokaisella osalla on omat vaikutuksensa ja tutkimusvaatimuksensa. Projektin laajuus vaikuttaa kestoon ja kustannuksiin."},
+        {"heading": "Kehitys", "content": "Tiimi edistää kuutta osa-aluetta peliajan kuluessa. Säädä suunnitteluvaiheessa grafiikan, äänen ja pelattavuuden liukusäätimet niin, että summa on 100 %. Studion ajanohjaus toimii myös hallintaikkunoiden ollessa auki."},
+        {"heading": "Viimeistely", "content": "Kehitystyön valmistuttua siirrytään viimeistelyyn. Lisäviimeistely pidentää projektia. Tarkista projektin tila ja päätä, parannatko vielä laatua vai siirrytkö julkaisun valmisteluun."},
+        {"heading": "Testaus", "content": "Suorita laadunvarmistus julkaisun valmistelussa. Raportista näet löydetyt ja korjatut virheet sekä laadun osa-alueittain. Voit avata raportin uudelleen. Testin voi tehdä, vaikka virheitä olisi vielä avoinna."},
+        {"heading": "Julkaisukampanja", "content": "Jos aloitat markkinointikampanjan ennen julkaisua, valitse kuukausittainen toimi studion viesteistä. Mainokset ja messut maksavat, demo ja kehityspäiväkirja ovat ilmaisia. Valitsematta jäänyt kuukausi ohitetaan ajan edetessä."},
+        {"heading": "Julkaisu ja ylläpito", "content": "Ensin tilitetään julkaisukuukauden myynti, sitten myöhempien kuukausien myynti erikseen. Toimenpiteitä vaativat julkaisu- ja ylläpitotapahtumat näkyvät oikealla studion viesteissä. Avaa tiedot tai vaihtoehdot valitsemalla viesti. Striimaajan kohtaama pelivirhe ja vakava virhekriisi käyttävät saman tapahtumatilaisuuden, joten projektille voi sattua niistä vain toinen."}
+      ]
+    },
+    "employee_system": {
+      "title": "Henkilöstö",
+      "sections": [
+        {"heading": "Taidot", "content": "Työntekijöillä on kuusi taitoa asteikolla 0–10: ohjelmointi, grafiikka, ääni, verkot, tekoäly ja suunnittelu. Vahvin taito määrää työnkuvan. Tasatilanteessa voit valita roolin työntekijän profiilissa."},
+        {"heading": "Ominaisuudet", "content": "Hakijan profiilissa näkyvät henkilökohtaiset ominaisuudet. Vertaa niitä yhdessä taitojen, tehokkuuden ja kuukausipalkan kanssa."},
+        {"heading": "Tyytyväisyys ja väsymys", "content": "Väsymystä kertyy kuukausittain, ylitöissä tavallista nopeammin. Kova väsymys laskee tehokkuutta ja tyytyväisyyttä. Perustajan tyytyväisyys pysyy 100 %:ssa. Palkattu työntekijä voi kuukauden lopussa pyytää korotusta, jos väsymys saavuttaa 80, tyytyväisyys alittaa 30 tai palkka ei vastaa osaamista. Hyväksy palkkatoive tai ehdota omaa kuukausikorotusta. Työntekijä vastaa, kun lähetät tarjouksen."},
+        {"heading": "Mielenterveys ja uupumus", "content": "Pitkäaikainen paine heikentää mielenterveyttä. Uupumuksella on voinnin mukaan lievä, keskivaikea ja vaikea vaihe sekä kriisivaihe. Varaa aikaa lepoon ja seuraa päätöksiä vaativia kriisiviestejä."},
+        {"heading": "Ystävyys ja kilpailu", "content": "Ihmissuhteet kehittyvät yhteisessä työssä. Huomioi tiimin yhteispeli, taidot ja nykyinen tehtävä kokoonpanoa valitessasi."},
+        {"heading": "Hakijoiden arvonta ja palkkaus", "content": "Avaa hakija-arvonta tiimi- tai henkilöstövalikosta. Yksi nosto maksaa 5 000 ¥ ja kymmenen 50 000 ¥. Voit ohittaa esittelyn ja päättää sitten erikseen kunkin hakijan palkkauksesta. Luokkien R/SR/SSR/UR lähtötodennäköisyydet ovat 80,99 %/15 %/4 %/0,01 %. Hakijan hylkääminen kasvattaa tulevien nostojen SSR- ja UR-mahdollisuutta. Onni karttuu enintään 200 hylkäyksestä ja nollautuu palkkauksessa. Sarjan kaikissa nostoissa käytetään alun onniarvoa. Jokaisella paikalla on lisäksi itsenäinen 0,002 %:n mahdollisuus antaa Zero. Saavutuksen saa palkkaamalla Zeron. Palkkaus vaatii vapaan työpisteen."},
+        {"heading": "Koulutus ja kehitys", "content": "Jokaisena työsuhteen vuosipäivänä yksi alle 10:n taito nousee. Erikoisalalla ja valitulla koulutuspainotuksella on parempi mahdollisuus. Koulutus maksaa 30 000 ¥ ja vie työntekijän kuukaudeksi pois tuotannosta. Väsymys laskee 10 ja tyytyväisyys nousee 5 pistettä. Palatessa on 50 %:n mahdollisuus nostaa yhtä satunnaista alle 10:n taitoa yhden tason verran. Kehittynyt työntekijä pyytää palkankorotusta. Kieltäytyminen laskee tyytyväisyyttä 10 pistettä."},
+        {"heading": "Tiimin kokoaminen ja yhteispeli", "content": "Valitse jäsenet ja tiiminvetäjät tiimien hallinnassa ja osoita vapaat tiimit projekteihin. Tulokseen vaikuttavat taidot, yhteispeli ja käytettävissä olevat työntekijät."},
+        {"heading": "Haaveet ja uskollisuus", "content": "Työntekijän profiili kertoo haaveista ja uskollisuudesta. Jos haluat pitää henkilöstösi, seuraa tyytyväisyyttä, väsymystä, palkkaa ja kilpailevia työtarjouksia."},
+        {"heading": "Kilpailevat tarjoukset ja lähtövaihtuvuus", "content": "Kilpailija voi tehdä työntekijällesi tarjouksen. Päätöksen lähestyessä työntekijä ottaa sen esiin palkkaneuvottelussa. Vähimmäispalkan tarjoamalla saat hänet jäämään. Lähtijä saattaa siirtyä kilpailijastudioon työskentelemään sinua vastaan."}
+      ]
+    },
+    "economy_system": {
+      "title": "Talous",
+      "sections": [
+        {"heading": "Tulonlähteet", "content": "Tuloja kertyy pelien ja ohjelmistojen myynnistä, tilaustöistä, julkaisuosuuksista sekä pelimoottorien ja äänipankkien lisensseistä. Palvelimella voi myös myydä ylläpitoa. Kun liiketoiminnan tuotot saavuttavat vaaditun rajan, osta studion varoilla paketti, joka avaa nykyisessä tallennuksessa ohjelmistot, äänipankit, arvopaperit tai arpajaiset."},
+        {"heading": "Menot", "content": "Henkilöstön palkat ovat suurin kuukausittainen menoerä. Kuluja syntyy myös vuokrasta, markkinoinnista, tutkimuksesta, alihankinnasta, alustalisensseistä ja lainakoroista."},
+        {"heading": "Kassavirta ja kirjanpito", "content": "Valitse talousnäkymän kassavirtayhteenvedon alta Avaa pääkirja. Kassavirtoihin lasketaan myös lainanotto, lyhennykset ja osakekaupat. Erääntyneiden maksujen näkymä näyttää laskujen jälkeen käytettävissä olevan kassan ja edellisen kuukausisulun liiketoiminnan kassavirran. Kassakirja erittelee tapahtumat."},
+        {"heading": "Erääntyneet maksut ja tarkkailu", "content": "Kuukausisulussa maksetaan ensin palkat, sitten vuokra, moottorien ylläpito ja erääntyneet lainaerät. Osasuorituksen jälkeen loppu jää velaksi. Jokainen kuukausisulku maksamattomine laskuineen on laiminlyönti. Kolme peräkkäistä laiminlyöntiä päättää pelin. Maksa erääntyneet laskut ennen kolmatta sulkua, niin tarkkailu päättyy."},
+        {"heading": "Lainat ja erääntynyt pääoma", "content": "Avaa kirjanpidosta Erääntyvät laskut → Lainat nähdäksesi luottorajan. Siihen vaikuttavat kassa, viimeaikaiset tulot, maine ja pörssilistaus. Maksu kohdistuu vanhimpaan erään, ensin korkoon ja sitten pääomaan. Avoin pääoma sisältää jo erääntyneen pääoman. Ennenaikaiseen takaisinmaksuun lisätään laskutettu maksamaton korko."},
+        {"heading": "Suhdanteet", "content": "Lajityyppien ja teemojen suosion vaihtelut muuttavat julkaisuympäristöä. Pörssillä on omat kurssinsa. Seuraa pelimarkkinoita markkinaraporteista ja arvopapereita kaupankäyntinäkymistä."}
+      ]
+    },
+    "market_system": {
+      "title": "Markkinat",
+      "sections": [
+        {"heading": "Pelin arvosana", "content": "Julkaisuarvosanan perustana ovat grafiikka, pelattavuus, ääni, tarina, verkon laatu ja vakaus. Tulosta muokkaavat muun muassa virheet, yhteensopivuus, julkisuus ja hinta. Viitehinnan alitus parantaa arvioita, mutta lähellä 100:aa nousuvaraa on vähemmän. Ylitys voi viedä jopa 58 % hintaa edeltävästä arvosanasta. Teemasivuilla luetellaan vähintään 80 %:n yhdistelmät. Julkaisuarvosanan bonus alkaa 90 %:sta."},
+        {"heading": "Pelin myynti ja tilitykset", "content": "Vertaa pelin myyntierittelystä julkaisun yleisöarviota todellisiin kuukausimyynti- tai latausmääriin. Alusta, arviot, pelaajien mieltymykset, markkinointi ja hinta vaikuttavat kysyntään. Maksullinen peli tuottaa bruttomyyntiä kappaleittain. Ilmaispeli tuottaa mainos- tai ostotuloja latausta kohden mainosten määrän mukaan. Studio saa alustasopimuksensa mukaisen osuuden."},
+        {"heading": "Julkaisukilpailu ja rinnakkaisversiot", "content": "Saman lajityypin tuoreet julkaisut kilpailevat kuukauden tilauksista. Myös myynnissä olevat saman sarjan versiot kilpailevat alustojen yleisöjen päällekkäisyyden mukaan. Alustakäännösten ja uudistettujen laitosten tavoittavuus perustuu alkuperäispeliin. Käännöksissä vaikuttaa myös se, kuinka monta ostajaa aiemmat versiot eivät vielä ole tavoittaneet. Erittelystä näet, mikä versio vie eniten ostajia."},
+        {"heading": "Markkinatrendit", "content": "Pelaajien mieltymykset muuttuvat. Suosioon nouseva lajityyppi tai teema voi saada myyntibonuksen. Seuraa trendejä markkinaraporteista."},
+        {"heading": "Fanit ja brändi", "content": "Julkaisu vaikuttaa fanikunnan kokoon. Fanit voivat lisätä myöhempien pelien myyntiä. Yksittäisen pelin brändivoima perustuu sen omaan myyntiin ja arvosanaan."},
+        {"heading": "Ohjelmistoasiakkaat ja tilausten uusiminen", "content": "Avaa ohjelmistostudion tuoteluettelosta Myynti ja ylläpito. Asiakkaita tulee päivittäin. Saman luokan, alustan ja alueen ohjelmistot kilpailevat liikenteestä, ja kausi sekä arviot vaikuttavat kysyntään. Kertaostoista kirjataan tilaukset ja palautukset. Tilaus veloitetaan alussa ja aina onnistuneessa uusinnassa 30 päivän välein. Mainostulot riippuvat aktiivisista käyttäjistä, sovelluksen sisäiset ostot ostajiksi päätyvien osuudesta."},
+        {"heading": "Ohjelmistosaatavat ja tuotteen tulos", "content": "Kuukausisulussa studio kerää kunkin tuotteen saatavat ja maksaa palvelukustannukset kassasta. Maksamatta jääneet kulut merkitään erääntyneiksi. Huomioi laskutusta ja tilityksiä täsmäyttäessäsi palautukset, kanavamaksut, julkaisijan osuus sekä takuut tai sponsorointi. Tuotteen tuloksesta vähennetään palvelukulut ja maksetut materiaalit. Studion yleiskulut kirjataan erikseen."}
+      ]
+    },
+    "tech_system": {
+      "title": "Teknologia ja tutkimus",
+      "sections": [
+        {"heading": "Teknologiahaarat", "content": "Teknologiapuussa on 6 päähaaraa: ohjelmoinnin perusteet (ProgramBase), 2D-renderöinti (Render2D), 3D-renderöinti (Render3D), ääni (Audio), verkot (Network) ja tekoäly (AI). Lisäksi siinä on 3 erikoishaaraa alustoille (Platform), lajityypeille (GenreUnlock) ja teemoille (ThemeUnlock)."},
+        {"heading": "Ensimmäinen avaus", "content": "Avaa tekoälytutkimuksen työpiste Kehitys- tai Lisää-valikosta. Ota tutkimus käyttöön ja valitse avustaja ja teknologia. Ensimmäinen avaus vaatii kaikki esitiedot. Yritys ratkaistaan heti ja se kuluttaa avustajan poletteja myös epäonnistuessaan. Tiimit voivat sillä välin tehdä muita projekteja."},
+        {"heading": "Kapselit ja avustajat", "content": "Yksi kapseli maksaa 3 000 ¥. Kipinän, Prisman ja Kaiun omia poletteja saa kutakin 32 %:n todennäköisyydellä, 12 kerralla. Vahvistuskiven ja päivityspaketin mahdollisuus on kummallakin 2 %. Kivi takaa yhden yrityksen onnistumisen, mutta poletit tarvitaan silti. Paketti nostaa valitun avustajan tasoa yhdellä, enintään tasolle 5. Taso ja erikoisala vaikuttavat onnistumiseen."},
+        {"heading": "Vaikutukset ja bonukset", "content": "Osa teknologioista parantaa uuden pelin lähtöarvoja tai lyhentää aika-arviota. Toiset avaavat osia, lajityyppejä, teemoja tai alustoja. Tietosanakirjan teknologiataso kertoo vaikeudesta. Osaamistaso näkyy erikseen tutkimustyöpisteessä."},
+        {"heading": "Teknologian hallinta", "content": "Avatun teknologian osaamistaso on 1. Lisätutkimuksella taso voi nousta enintään tasolle 5. Tasosta 2 alkaen jokainen lisätaso nopeuttaa pelinkehitystä 0,5 %. Tason 5 teknologia antaa 2 %:n bonuksen. Yhteisbonus on enintään 20 %."},
+        {"heading": "Vanhan tallennuksen lataaminen", "content": "Vanhoissa tallennuksissa tutkimukseen sidotut tiimit vapautuvat. Aiempi tutkimustyö alentaa saman teknologian ensimmäisen yrityksen polettihintaa. Alennus kuluu, kun yritys ratkaistaan."},
+        {"heading": "Tutkimusjärjestys", "content": "Aloita suunnittelemasi projektin edellyttämistä teknologioista. Poletteja saa kapseleista, ja jokaisella avustajalla on oma varastonsa. Vertaa hintaa ja onnistumisen mahdollisuutta sopivan erikoisalan tai riittävän polettimäärän perusteella."}
+      ]
+    },
+    "founder_system": {
+      "title": "Perustaja",
+      "sections": [
+        {"heading": "Perustajan luominen", "content": "Pelin alussa jaat 8 pistettä perusarvojen lisäksi 6 taitoon: ohjelmointi, grafiikka, ääni, verkot, tekoäly ja liiketoiminta. Jokainen taito on välillä 1–10. Jako määrittää studion alkutaidot ja ohjaa tutkimuksen suuntaa."},
+        {"heading": "Perustajan ominaisuudet", "content": "Visionääri nostaa arvosanan ylärajaa. Tekniikan taitaja tehostaa tutkimusta ja voi pienentää polettihintaa. Liikevaisto lisää alkukassaa, Indiekehittäjä nopeuttaa fanikunnan kasvua ja Riskinottaja parantaa onnistumisen mahdollisuutta riskitilanteissa. Monipuolinen nostaa perustajan alkutaitoja työntekijänä."},
+        {"heading": "Perustajan kehitys", "content": "Perustaja kuuluu studion henkilöstöön ja tarvitsee työpisteen. Alussa valitut ammattitaidot määräävät, mitä hän osaa tehdä heti."},
+        {"heading": "Perustajan perintö", "content": "Sukupolvenvaihdoksen tullessa ajankohtaiseksi valitset studiolle seuraajatyypin. Valintanäkymässä kuvataan kunkin vaihtoehdon vaikutukset."}
+      ]
+    },
+    "design_canvas": {
+      "title": "Projektin suunnittelu",
+      "sections": [
+        {"heading": "Pelin lähtökohdat", "content": "Valitse alussa lajityyppi, teema, alusta, laajuus ja hinta. Muotoile pelimekaniikka, grafiikka ja äänimaailma projektin osilla."},
+        {"heading": "Yhteensopivuus ja markkinat", "content": "Lajityypin ja teeman yhteensopivuus, trendit ja yhdistelmän uutuus vaikuttavat menestykseen. Vertaa vaihtoehtoja ja päätä, vastaatko kysyntään vai kokeiletko uutta yhdistelmää."},
+        {"heading": "Suunnitteluratkaisut", "content": "Osien vaikutukset näkyvät suunnittelussa. Kohdista kehitysaika projektin tärkeimpiin ominaisuuksiin."},
+        {"heading": "Uudet suunnitteluvaihtoehdot", "content": "Avaa uusia lajityyppejä, teemoja ja osien vaatimia teknologioita tekoälytutkimuksen työpisteessä. Palaa sitten Kehitys-valikkoon määrittämään projekti."}
+      ]
+    },
+    "components_system": {
+      "title": "Pelin osat",
+      "sections": [
+        {"heading": "Osien valitseminen", "content": "Suunnittelussa voi valita osia pelimekaniikkaan, grafiikkaan, ääneen, tarinaan, verkkopeliin ja vakauteen. Valikoima riippuu valmistuneista tutkimuksista."},
+        {"heading": "Vaikutukset ominaisuuksiin", "content": "Osa voi vahvistaa yhtä ominaisuutta ja heikentää toista. Moninpeli parantaa esimerkiksi verkon laatua ja pelattavuutta vakauden kustannuksella. Vertaa näkymän näyttämiä vaikutuksia."},
+        {"heading": "Yhteisvaikutukset", "content": "Osien yhteiset tunnisteet tuovat yhteistyöbonuksen pelattavuuden lähtöarvoon. Näet bonuksen suunnittelun esikatselussa."},
+        {"heading": "Monimutkaisuuden hallinta", "content": "Mitä enemmän osia valitset, sitä mutkikkaampi projektista yleensä tulee. Tarkkaile aika-arviota, suorituskykyä ja virheitä ja mitoita valinnat tiimin kykyihin."}
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Tekninen velka",
+      "sections": [
+        {"heading": "Mitä on tekninen velka?", "content": "Tekninen velka kuvaa projekteihin ja moottoreihin kertyvää ylläpitotaakkaa. Kokonaisvelka on terveellä tasolla arvoon 30 asti. Riskitaso nousee arvojen 30, 60 ja 80 ylittyessä. Jokaiseen projektiin vaikuttaa myös sen oma velka."},
+        {"heading": "996-ylityötila", "content": "Projektin tilanäkymästä voi ehtojen täyttyessä valita 996-ylityöt. Työ nopeutuu hetkellisesti velan ja väsymyksen kasvun riskillä."},
+        {"heading": "Yhden projektin velan vähentäminen", "content": "Avaa kehitteillä oleva projekti ja sen riskienhallinta. Kun velkaa on vähintään 20 pistettä, refaktorointi puolittaa velan ja pidentää aikataulua. Voit myös käyttää aktiiviseen projektiin joko Koodin siivous -kortin (−5) tai Perusteellinen refaktorointi -kortin (−20)."},
+        {"heading": "Koko studion refaktorointi", "content": "Valitse työpöydän oikeasta yläkulmasta Tekninen velka tai avaa velanhallinta Kehitys-valikosta. Riskinäytön yläraja on 100. Hinta on 1 000 ¥ todellista velkapistettä kohti kaikista aktiivisista projekteista, julkaistuista peleistä ja moottoreista. Toimeksianto poistaa heti kaiken velan ja kaatumisten jälkivaikutukset. Maksu kirjautuu kassakirjaan."},
+        {"heading": "Velkakriisi", "content": "Kertyvä velka voi hidastaa kehitystä, lisätä virheitä ja aiheuttaa velkakriisejä. Seuraa projektin tilanäkymän varoituksia."},
+        {"heading": "Jatko-osan perimä velka", "content": "Vertaile jatko-osastrategioiden vaikutuksia aikatauluun, laatuun ja tekniseen taakkaan. Vanhan työn hyödyntäminen voi säästää valmisteluaikaa mutta siirtää ylläpitotyötä uuteen projektiin."}
+      ]
+    },
+    "post_release_system": {
+      "title": "Julkaisun jälkeinen toiminta",
+      "sections": [
+        {"heading": "Julkaisun jälkeinen sisältö", "content": "Valitse julkaistu peli Kehitys-valikosta. Ehtojen täyttyessä voit tehdä korjauspäivityksiä, sisältöpäivityksiä, ulkoasulisäosia, laajennuksia, uudistettuja laitoksia, alustakäännöksiä, jatko-osia tai modaustyökaluja."},
+        {"heading": "Sisällön suunnittelu", "content": "Jokaisella lisäyksellä on omat vaatimuksensa. Korjauspäivitykset sopivat virheisiin, ja laajennus vaatii vähimmäisarvosanan. Vertaa aikaa, kustannuksia ja vaikutuksia jatkosisällön näkymässä."},
+        {"heading": "Jatko-osat", "content": "Alkuperäispelin arvosanan ja myynnin pitää ylittää vaaditut rajat. Jatko-osa voi hyötyä alkuperäispelin brändivoimasta. Vertaa periytyvää laatua, kestoa ja kustannuksia strategiaa valitessasi."},
+        {"heading": "Myynti pitkällä aikavälillä", "content": "Julkaisukuukausi ja myöhemmät kuukaudet tilitetään erikseen. Elinkaarikäyrä jakaa kysynnän myyntijaksolle. Maine pelaajien keskuudessa, sesonki, kampanjat, lajityypin kilpailijat ja rinnakkaisversiot vaikuttavat kuukausitilauksiin, joten myynti voi elpyä. Tilityksen jälkeen kysyntää muuttavat tapahtumat vaikuttavat tuleviin tilauksiin. Jo kirjattujen tilitysten summat säilyvät."},
+        {"heading": "Palvelimet ja verkkopalvelut", "content": "Uudella studiolla ei ole palvelinta. Valitse verkkopalvelut pelin suunnittelussa ja osta tai laajenna kapasiteettia kohdasta Lisää → Palvelimet. Samassa näkymässä voit muuttaa myynnissä olevan pelin ylläpitoa. Julkaisun myyntibonus riippuu luotettavuudesta ja vapaasta kapasiteetista. Ylläpitomaksut ja tulot tilitetään kuukausittain. Vapaata tilaa voi vuokrata ulkopuolisille. DDoS voi kohdistua vain ylläpidettyyn peliin, joka on yhä myynnissä. Käsittelyn jälkeen tapahtuma ei toistu samassa tallennuksessa."},
+        {"heading": "Levykokoelma ja lomaelokuva", "content": "Arvontakierros kohdassa Lisää → Levykauppa maksaa 10 000 000 ¥. Sekä sinä että tekoälyvastustaja nostatte levyn toisistanne riippumatta. Sama levy voi tulla useasti, eikä vastustajan tulos muuta kokoelmaasi. Molemmat kappaleet voi valita valikkomusiikiksi levykokoelmassa. Koko sarjan kerääminen avaa lomaelokuvan."},
+        {"heading": "Loppualbumi", "content": "Täytä loppuratkaisun ehdot ja käynnistä sen elokuva kohdasta Lisää → Loppualbumi. Saavutus kirjataan toiston alkaessa. Voit katsoa aiemmat loput uudelleen ja jatkaa studion toimintaa."}
+      ]
+    },
+    "engine_business_system": {
+      "title": "Pelimoottoriliiketoiminta",
+      "sections": [
+        {"heading": "Moottorin kehitys", "content": "Teknologiat avataan tekoälytutkimuksen työpisteessä. Osoita Kehitys-valikossa vapaa tiimi rakentamaan tai päivittämään moottoria ja valitse valmis moottori uutta peliä suunnitellessasi."},
+        {"heading": "Liiketoimintamallin valinta", "content": "Pidä pelimoottori studion omassa käytössä tai valitse avoin lähdekoodi, kertaosto, tilaus tai rojalti. Liiketoimintanäkymästä näet lisenssien määrän ja niistä saadut tulot. Avoin lähdekoodi voi parantaa moottorin mainetta."},
+        {"heading": "Markkinaosuus", "content": "Moottorin näkymä näyttää markkinaosuuden, maineen, lisenssit ja tuotot. Niiden avulla voit seurata liiketoiminnan kehitystä."},
+        {"heading": "Moottorin erityisominaisuudet", "content": "Moottoriin sisällytetyt teknologiat määräävät sen kyvyt. Kyvyt ja käyttötarkoitus ratkaisevat erityisominaisuudet. Tarkista ne ennen moottorin valitsemista projektiin."}
+      ]
+    },
+    "competitor_system": {
+      "title": "Kilpailijat",
+      "sections": [
+        {"heading": "Tekoälystudiot", "content": "Kilpailevat studiot aloittavat, kehittävät ja julkaisevat omia pelejään. Voit seurata niiden projekteja ja liiketoimintaa yritysluettelosta ja uutisista."},
+        {"heading": "Omistukset ja osakasluettelot", "content": "Valitse Lisää → Studiot → Omat omistukset ja avaa studion tiedot nähdäksesi osakasluettelon ja riskitilanteen. Kauppa siirtää rekisteröidyt osakkeet nykykurssilla. Perustajan osakkeet on varattu. Myymäsi osakkeet palaavat yleisölle, ja saat 99 % kurssiarvosta alaspäin lähimpään sadasosaan pyöristettynä."},
+        {"heading": "Tekoälystudion kaupankäyntikielto, listalta poisto ja maksukyvyttömyys", "content": "Jos osakkeen päätöskurssi on enintään 5 ¥ kahtena peräkkäisenä neljänneksenä, kaupankäynti keskeytyy. Kolmas tällainen neljännes poistaa studion listalta. Studio voi jatkaa toimintaansa. Osakkeet muuttuvat listaamattomiksi, ja ne lunastetaan viimeisellä kurssilla vasta kun neljänneksen lopun kassa riittää koko osakasluetteloon. Kolmen peräkkäisen miinusmerkkisen kvartaalikassan jälkeen studio myy kaupattavat omistuksensa. Jos jäädytettyjen omistusten käteiskate ei kata loppuvajetta, studio suljetaan ja osakkaat jäävät ilman korvausta."},
+        {"heading": "Kilpailijoiden strategiat", "content": "Kilpailijoiden lajityypit, julkaisuaikataulut ja liiketoimintapäätökset vaihtelevat. Näet kilpailijat kohdassa Lisää → Studiot ja käytettävissä olevat kilpailutoimet kohdassa Lisää → Kilpailu."},
+        {"heading": "Työntekijöiden houkuttelu", "content": "Kilpailijat voivat tavoitella työntekijöitäsi. Ulkopuolisen tarjouksen saanut työntekijä voi ottaa asian esiin palkkaneuvottelussa. Voit itsekin maksaa kilpailijan työntekijän houkuttelemisesta. Onnistumiseen vaikuttavat kohteen tyytyväisyys ja studion maine. Houkuttelu heikentää studioiden välejä."},
+        {"heading": "Kilpailun vaikutus markkinoihin", "content": "Samanaikaiset julkaisut voivat vaikuttaa markkinamenestykseen. Huomioi kilpailijoiden julkaisut, markkinatrendit ja ajoitus sekä suunnittelussa että julkaisussa."},
+        {"heading": "Markkinauutiset", "content": "Avaa studion uutispalkki lukeaksesi aiempia otsikoita. Oikealla studion viesteissä näkyvät päätöstä tai kuittausta odottavat tapahtumat. Avaa viesti valitsemalla se. Määräaikaiset valinnat voivat vanhentua ajan edetessä."}
+      ]
+    },
+    "fan_community_system": {
+      "title": "Fanit ja yhteisö",
+      "sections": [
+        {"heading": "Kahdenlaisia faneja", "content": "Fanit jakautuvat satunnaisiin seuraajiin ja vannoutuneisiin faneihin. Julkaisun menestys vaikuttaa fanikunnan kasvuun, ja fanit voivat kasvattaa uuden pelin julkaisumyyntiä."},
+        {"heading": "Fanikunnan kasvu ja hiipuminen", "content": "Uusien fanien määrä julkaisussa riippuu laadusta ja markkinamenestyksestä. Fanien määrä muuttuu myös myöhempinä kuukausina."},
+        {"heading": "Brändivoima ja uskollisuusbonus", "content": "Vannoutuneita faneja koskevien ehtojen täyttyessä fanien usko studioon voi tuoda lisämyyntiä julkaisussa. Pelin brändivoima lasketaan erikseen sen omasta arvosanasta ja myynnistä."},
+        {"heading": "Yhteisön kuulumiset", "content": "Yhteisöjärjestelmä tuottaa julkaisuja ja mediauutisia. Seuraa studion viesteistä huomiota vaativia ylläpitoasioita ja tapahtumia."},
+        {"heading": "Fanien vetoomukset", "content": "Fanit esittävät toisinaan pelitoiveita. Julkaise ehdot täyttävä projekti saadaksesi vetoomuksen palkkion."}
+      ]
+    },
+    "office_room_system": {
+      "title": "Toimitilat ja rakentaminen",
+      "sections": [
+        {"heading": "Tontin hankinta", "content": "Laajenna käytettävää pinta-alaa työpöydän toimitilavalinnalla. Kalusteet muuttavat studion mukana. Yhteen työpisteeseen mahtuu yksi työntekijä. Sijoita pöydät rakennustilassa ennen uusien työsopimusten tekemistä. Viiden tontin kuukausivuokrat ovat 1 500 ¥, 5 000 ¥, 15 000 ¥, 40 000 ¥ ja 120 000 ¥."},
+        {"heading": "Toimiston sisustaminen", "content": "Avaa rakennustila vasemmasta alakulmasta. Selaa koko valikoimaa tai suodata kalusteita ja koristeita luokittain. Osta ja sijoita esine napsauttamalla tyhjää ruutua. Kierrä kameraa vetämällä hiiren oikealla painikkeella, zoomaa rullalla ja siirrä näkymää WASD-näppäimillä. Työpisteen voi sijoittaa mihin tahansa tyhjään ruutuun. Käytössä olevaa pöytääkin voi siirtää ja kääntää. Studion aika pysähtyy rakentamisen ajaksi. Päätä rakentaminen tai paina Esc palauttaaksesi aiemman ajan kulun."},
+        {"heading": "Kalusteet ja koristeet", "content": "Toiminnalliset kalusteet voivat parantaa tyytyväisyyttä, väsymyksestä palautumista, ohjelmointia, grafiikkaa, ääntä, suunnittelua, tekoälytutkimuksen tehokkuutta tai inspiraatiota. Kunkin vaikutuksen yläraja on 20 pistettä. Koristeisiin kuuluu kasveja, valaisimia, mattoja, koriste-esineitä ja säilytyskalusteita."},
+        {"heading": "Siirtäminen ja myyminen", "content": "Valitse Järjestä ja napsauta kalustettua ruutua. Siirrä esine maksutta napsauttamalla tyhjää ruutua, kierrä R-näppäimellä tai avaa kopiointi, kierto ja poisto hiiren oikealla painikkeella. Kopiosta veloitetaan sijoitettaessa. Poistosta saa puolet hinnasta, ja käytössä olevan pöydän poistoon tarvitaan vapaa työpiste. Keltainen huutomerkki osoittaa pöydät, joiden kahdeksassa naapuriruudussa on ainakin kolme muuta työpöytää. Niiden käyttäjät menettävät kuukausittain 3 ylimääräistä tyytyväisyyspistettä perustajaa lukuun ottamatta."}
+      ]
+    },
+    "sprint_system": {
+      "title": "Kehityssprintit",
+      "sections": [
+        {"heading": "Yksi linjavalinta", "content": "Kehityksen aikana projektissa voi tulla enintään yksi linjausta koskeva valinta. Sprintin suunnittelu on yksi mahdollisuus. Toinen linjaustapahtuma voi käyttää saman tilaisuuden."},
+        {"heading": "Sprintin suunnittelu", "content": "Avaa sprintti studion viesteistä, valitse Suunnittele sprintti, merkitse tehtävät ja vahvista. Pistebudjetti määräytyy tiimin ohjelmointi- ja grafiikkataidoista sekä projektin laajuudesta. Valittujen tehtävien on mahduttava yhteensä budjettiin."},
+        {"heading": "Sprintin tulos", "content": "Vahvistus ratkaisee valitut tehtävät heti. Ne vaikuttavat etenemiseen, osa-alueiden laatuun ja virhemäärään. Projektin kirjattuun kestoon lisätään kolme kuukautta. Jokainen tehtävä lasketaan kerran."},
+        {"heading": "Tehtävät ja resurssien jako", "content": "Tehtävien valitseminen tai poistaminen muuttaa tämän suunnitelman pistehintaa. Projektin alussa asetettu resurssijako vaikuttaa eri osa-alueiden etenemiseen ajan mittaan. Jako näkyy projektin tiedoissa."}
+      ]
+    },
+    "card_system": {
+      "title": "Kortit",
+      "sections": [
+        {"heading": "Korttien perusteet", "content": "Kortit ovat kertakäyttöisiä esineitä, joita saa ilmaispaikoista tai korttikaupasta. Projektikortit vaikuttavat kehitteillä oleviin peleihin. Tutkimuskortti valmistelee polettialennuksen seuraavaan tekoälytutkimusyritykseen."},
+        {"heading": "Harvinaisuus", "content": "Korteilla on 4 harvinaisuusluokkaa: tavallinen (harmaa reunus), harvinainen (sininen), eeppinen (violetti) ja legendaarinen (kultainen). Harvinaisemmilla korteilla on vahvempi vaikutus, ja niitä on vaikeampi saada. Legendaarisia saa ostaa vain 1 kortin neljänneksessä."},
+        {"heading": "Korttien vaikutukset", "content": "Projektikortit voivat edistää kehitystä, parantaa ominaisuuksia, vähentää teknistä velkaa tai palauttaa tiimin energiaa. ”Lue dokumentaatio” alentaa tutkimuksen polettihintaa 5 %, eeppinen ”Tekninen läpimurto” 40 % ja legendaarinen ”Tutkimuksen oikotie” 100 %. Alennuksesta riippumatta maksat vähintään yhden valitun avustajan oman poletin."},
+        {"heading": "Ilmaiskortit", "content": "Pelin alussa saat 3 ilmaiskorttia. Vuoden alussa vanhat ilmaiskortit poistetaan ja tilalle arvotaan 3 uutta. Niiden vaikutukset ovat yksinkertaisia ja ne sopivat hyvin ensimmäisiin projekteihin. Tilaa on 3 ilmaiskortille."},
+        {"heading": "Korttien ostaminen", "content": "Korttikaupassa voi maksaa rahalla tai inspiraatiolla. Valikoima arvotaan 3 kuukauden välein: 4–6 tavallista, 2–4 harvinaista, 1–2 eeppistä ja 30 %:n mahdollisuudella 1 legendaarinen. Ostokorteille on enintään 5 paikkaa. Legendaaristen ostoraja on 1 neljänneksessä."},
+        {"heading": "Korttien käyttäminen", "content": "Valitse projektikortti korttilaatikosta ja kohdista se kehitteillä olevaan peliin. Vahvista tutkimuskortti valmistellaksesi yhden alennuksen. Seuraava poletteja maksava yritys kuluttaa sen tuloksesta riippumatta."},
+        {"heading": "Korttistrategia", "content": "Käytä ensisijaisesti kortteja, jotka auttavat juuri nyt työtä hidastavaan ongelmaan. Käytä ilmaiskortit ennen vuodenvaihdetta ja tarkista vapaat paikat ja hinnat ennen ostamista."}
+      ]
+    },
+    "stock_system": {
+      "title": "Pörssi ja listautuminen",
+      "sections": [
+        {"heading": "Listauksen hallinta", "content": "Kaupankäyntipiste-paketilla pääset kohtaan Talous → Pörssi. Valitse pudotusvalikosta Studiopörssi ja avaa Liikkeeseenlaskijan hallinto. Sama sivu avautuu kohdasta Lisää → Studiot → Listautuminen ja osakkaat. Tarkista kelpoisuus- ja valvontanäkymästä vaadittu toimintahistoria, voitolliset kuukaudet, kassa ja velka."},
+        {"heading": "Listautumishinta, kulut ja omistuksen laimeneminen", "content": "Vertaa kolmea antikokoa ennen hakemusta. Esikatselussa näkyvät osakehinta, bruttotuotto, kulut, nettotuotto ja perustajan osuus annin jälkeen. Arvostuksessa huomioidaan oikaistu myynti, tulos ja kassa vähennettynä veloilla. Suurempi anti, harvemmat ehdot täyttävät voittokuukaudet tai suurempi velka kasvattavat alennusta. Etukäteen maksettua tarkastusmaksua ei palauteta hakemuksen peruutuessa tai epäonnistuessa. Uuden hakemuksen hinta ja määrä lukitaan hyväksynnän yhteydessä. Anti epäonnistuu, jos käypä arvo alittaa merkintähinnan selvityksessä."},
+        {"heading": "Markkinasyvyys ja keskimääräinen toteutushinta", "content": "Pörssi täyttää toimeksiantoja kunkin hintatason saatavilla olevista osakkeista. Vähäinen kaupankäynti tai laaja päivänsisäinen kurssivaihtelu voi kasvattaa osto- ja myyntihinnan eroa. Suuri kauppa voi toteutua usealla hinnalla. Tarkista syvyys ennen toimeksiantoa ja vertaa keskihintaa, kuluja ja varattuja varoja tositteesta."},
+        {"heading": "Käteiskauppa ja avoimet toimeksiannot", "content": "Käteismarkkinoiden markkinatoimeksianto käyttää tarjolla olevan määrän ja peruu lopun. Rajahintainen toimeksianto toteutuu vain rajahintaan tai sitä parempaan hintaan. Loppu jää avoimeksi ja varaa käteistä tai myytäviä osakkeita. Peru se Salkku ja toimeksiannot -näkymässä vapauttaaksesi loppuosan. Tänään ostetut käteismarkkinoiden osakkeet voi myydä seuraavana kaupankäyntipäivänä."},
+        {"heading": "Osingot, takaisinostot ja jatkoannit", "content": "Tarkista käytettävissä olevat rajat pääomapäätöksistä ja tulos neljännesraporteista. Jokainen ehdot täyttävä voitollinen raportti sallii yhden osingonjaon. Takaisinostetut yleisöosakkeet mitätöidään, ja yleisöomistuksen on pysyttävä vähintään 20 %:ssa. Jatkoanteja sallitaan enintään kaksi, ja perustajan omistuksen on jäätävä vähintään 60 %:iin. Syötä määrä nähdäksesi kustannuksen tai nettotuoton ja vaikutuksen omistukseen."},
+        {"heading": "Luottokauppa, lyhyeksimyynti ja yksityiset yritysostot", "content": "Luottokauppa vaatii riittävän syvyyden koko toimeksiannolle. Luotolla ostettujen osakkeiden myyntitulolla lyhennetään ensin velkaa. Lyhyeksimyynnin tulot lukitaan ja lainausmaksua kertyy päivittäin. Riittämätön vakuus voi johtaa pakkomyyntiin. Tee yksityisissä yritysostoissa tarjous tavoittelemastasi omistusosuudesta. Tarkastettava tarjous on vahvistettava kaupan määräaikana, jolloin rahat siirtyvät."},
+        {"heading": "Listauksen jatkaminen ja korjaustoimet", "content": "Velanhoito-ongelmat tai kaksi peräkkäistä heikkoa tai raportoimatonta neljännestä tuovat varoituksen ja jäädyttävät osingot, takaisinostot ja annit. Kaksi peräkkäistä hylättyä velan kuukausitarkastusta tai kolme hylättyä neljännestä peräkkäin keskeyttää kaupankäynnin. Seuraava tarkastuspäivä näkyy kelpoisuus- ja valvontanäkymässä. Kuukausitarkastus purkaa rajoitukset, kun velkaongelma on poistunut ja hylättyjä neljänneksiä on peräkkäin alle kaksi."},
+        {"heading": "Listalta poistaminen ja paluu pörssiin", "content": "Korjausjakson jälkeen uusi kuukausitarkastus voi poistaa studion listalta, jos varoitus on kestänyt 45 päivää ja joko kolme velan kuukausitarkastusta tai neljä neljännestä peräkkäin on hylätty. Osakasluettelo säilyy. Kun poistosta on 365 päivää, viimeiseen vuoteen on sisällyttävä vähintään kuusi poiston jälkeistä ehdot täyttävää voittokuukautta. Myös muut pääsyehdot vaaditaan. Kauppa jatkuu uuden arvostuksen perusteella entisillä osakemäärillä ja omistusosuuksilla ilman uutta rahoitusta."}
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalisointi ja kielet",
+      "sections": [
+        {"heading": "Kielituki", "content": "Käyttöliittymä tukee yksinkertaistettua kiinaa ja englantia. Valitse kieli asetuksista. Automaattitila tarkistaa ensin Steamin pelikohtaisen kielen ja sitten järjestelmän kieliasetuksen."},
+        {"heading": "Modien kielipaketit", "content": "Modi voi toimittaa avain-arvopareina tallennettuja käännöksiä locale-hakemistonsa tiedostoissa zh.json ja en.json. Merkinnät yhdistetään vastaavan kielen sanastoon."},
+        {"heading": "Lisäsisällön kielet", "content": "Lisäsisältö voi sisältää dlc_zh.json- ja dlc_en.json-tiedostot tiedoston dlc.json rinnalla. Nimi ja kuvaus haetaan nykyisellä pelikielellä. Puuttuvan käännöksen tilalla käytetään manifestin oletusarvoa."},
+        {"heading": "Modin näyttönimi eri kielillä", "content": "Sijoita mod_zh.json ja mod_en.json samaan hakemistoon kuin mod.json. Peli lukee ensin tiedoston mod_{lang}.json ja käyttää tarvittaessa tiedoston mod.json kenttiä name ja description."}
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Testaus ja laadunvarmistus",
+      "sections": [
+        {"heading": "Testauksen kulku", "content": "Suorita laadunvarmistus julkaisun valmistelussa saadaksesi raportin. Ensimmäinen testi tutkii otoksen nykyisistä virheistä ja korjaa puolet löydetyistä virheistä alaspäin pyöristäen. Voit avata tallennetun raportin myöhemmin uudelleen."},
+        {"heading": "Virheiden hallinta", "content": "Kehityksessä kertyy virheitä. Valmistele julkaisu parantamalla vakautta, viimeistelemällä, refaktoroimalla ja testaamalla. Jäljelle jäävät virheet vaikuttavat julkaisuarvosanaan."},
+        {"heading": "Laadun erittely", "content": "Testiraportti näyttää tähdet ja prosentit grafiikalle, pelattavuudelle, äänelle, tarinalle, vakaudelle sekä tekoälylle ja suunnittelulle. Julkaisuarvosana lasketaan erikseen julkaisuhetkellä."}
+      ]
+    },
+    "mod_support_system": {
+      "title": "Modituki",
+      "sections": [
+        {"heading": "Modityypit", "content": "Modi voi sisältää dataa, skriptejä ja käännöksiä. Sen lataustiedot ilmoitetaan manifestissa."},
+        {"heading": "Modien asennus", "content": "Sijoita kukin paikallinen modi omaan alikansioonsa hakemistossa mods ja liitä mukaan mod.json. Steamin ollessa käytössä myös asennetut Workshop-tilaukset tunnistetaan. Tarkista ne modien hallinnasta."},
+        {"heading": "ModBridge-rajapinta", "content": "Skriptimodi saa ModBridge-olion kutsussa OnLoad(gm, bridge) ja käyttää pelin rajapintaa bridge.*-metodeilla. Saatavilla ovat muun muassa rahan, inspiraation, teknologioiden ja henkilöstön hallinta, käyttöliittymäilmoitukset, näppäinten ja omien minipelien rekisteröinti sekä modien välinen viestintä. Metodien nimet noudattavat snake_case-käytäntöä."},
+        {"heading": "Modien turvallisuustarkistus", "content": "Modin sisältö tarkistetaan ennen lataamista. Lue modien hallinnan riski-ilmoitukset ja tarkista lähde ennen skriptien tai ohjelmakirjastojen käyttöönottoa."},
+        {"heading": "Modien välinen viestintä", "content": "Modit voivat viestiä ModCommAPI-rajapinnan kautta. Rekisteröi päätepiste kutsulla register_endpoint, lähetä viesti yhdelle modille kutsulla send_message tai kaikille kutsulla broadcast_message. Päätepisteiden kirjainkoolla ei ole merkitystä. Tuettuja ovat sekä C#-delegaatit että GDScriptin Callable-oliot."}
+      ]
+    }
+  }
+}

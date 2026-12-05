@@ -438,6 +438,7 @@ public partial class GameManager : Node3D
         if (loadFailed)
         {
             GlobalSettings.LoadGame = GlobalSettings.NewGame = false;
+            StudioCareerBoot.Finish(GetTree(), failed: true);
             MenuManager.ReportLoadFailure();
             GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
             return;
@@ -502,6 +503,7 @@ public partial class GameManager : Node3D
             _loadingOverlay = null;
         }
 
+        StudioCareerBoot.Finish(GetTree());
         _victoryMgr.ReconcileAchievements();
         _achMgr.CheckNow();
         ModMethodOverride.CallVoid("game_init_complete", ModMethodOverride.Args(), () => { });
@@ -834,7 +836,7 @@ public partial class GameManager : Node3D
     /// <summary>工具栏调用的速度设置</summary>
     public void SetGameSpeed(int speed)
     {
-        SetStudioRate(Mathf.Clamp(speed, 1, 8) + 2);
+        SetStudioMultiplier(Mathf.Clamp(speed, 1, 8));
     }
 
     /// <summary>工具栏调用的新建项目</summary>
@@ -985,6 +987,11 @@ public partial class GameManager : Node3D
         if (_gameOver) { _res.CloseMonthlyLedger(); return; }
         DoMonthPhase(ModAPI.MonthlyPhase.PublishingMonthly, MonthEndPhase_PublishingMonthly);
         DoMonthPhase(ModAPI.MonthlyPhase.EngineMonthlyTick, MonthEndPhase_EngineMonthlyTick);
+        foreach (var employee in _empMgr.Employees)
+        {
+            employee.CrowdedWorkdaysThisMonth = 0;
+            employee.SickWorkdaysThisMonth = 0;
+        }
         foreach (var team in _teamMgr.Teams) team.ResetVacationMonth();
         _teamMgr.ScheduleAutoVacations();
         DoMonthPhase(ModAPI.MonthlyPhase.ContractRefresh, MonthEndPhase_ContractRefresh);
@@ -1569,8 +1576,7 @@ public partial class GameManager : Node3D
         float totalDebt = _debtMgr.ComputeTotalDebt();
         var storyEvt = GetNode<StoryEvents>("StoryEvents");
 
-        var crowdedStaff = _roomMgr.CrowdedDesks().Where(d => d.Value.EmployeeId.HasValue)
-            .Select(d => d.Value.EmployeeId.Value).ToHashSet();
+        float dailyCrowdingLoss = RoomManager.CrowdedDeskMonthlyLoss / (float)WorkMonthDays;
         // Other month-end events can change the roster.
         foreach (var emp in _empMgr.Employees.ToArray())
         {
@@ -1580,7 +1586,7 @@ public partial class GameManager : Node3D
             // 1. 满意度变化
             float satDelta = -emp.GetSatisfactionDecay(); // 自然衰减
 
-            if (!emp.IsFounder && crowdedStaff.Contains(emp.Id)) satDelta -= RoomManager.CrowdedDeskMonthlyLoss;
+            satDelta -= dailyCrowdingLoss * emp.CrowdedWorkdaysThisMonth;
 
             // 好友在身边+满意度
             foreach (var friendId in emp.Friends)
@@ -1733,18 +1739,17 @@ public partial class GameManager : Node3D
 
     private void TickEnginesMonthly()
     {
-        foreach (var engine in Engines)
+        var operating = _competitor.Studios.Where(s => s.IsOperating).ToList();
+        var users = operating.Where(s => s.License != null).ToLookup(s => s.License.EngineSlot);
+        for (int slot = 0; slot < Engines.Count; slot++)
         {
+            var engine = Engines[slot];
+            engine.MarketShare = users[slot].Count() / (float)Math.Max(1, operating.Count);
             // 引擎开发进度
             if (engine.IsDeveloping)
             {
-                // 主引擎迭代期间既有订阅仍然续费。
-                if (engine == Engines[0] && engine.BizModel == EngineBizModel.Subscription)
-                    _res.EarnEngineRevenue(engine, _techMgr.SubscriptionRevenueDue(engine));
                 engine.DevTeam = GetEngineTeam(engine);
-                if (engine.DevMonthsRemaining > 0 && (engine.DevTeam == null ||
-                    !engine.DevTeam.Members.Any(GameDevManager.WorkingThisMonth))) continue;
-                engine.DevMonthsRemaining--;
+                engine.AdvanceDevelopment(GameEngine.WorkPerMonth(engine.DevTeam, WorkMonthDays, settled: true));
                 if (engine.DevMonthsRemaining <= 0)
                 {
                     engine.IsDeveloping = false;
@@ -1758,31 +1763,8 @@ public partial class GameManager : Node3D
                 continue;
             }
 
-            switch (engine.BizModel)
-            {
-                case EngineBizModel.Subscription when engine.LicenseCount > 0 && engine.SubscriptionPrice > 0:
-                    _res.EarnEngineRevenue(engine, _techMgr.SubscriptionRevenueDue(engine));
-                    break;
-                case EngineBizModel.Royalty when engine.LicenseCount > 0:
-                    _res.EarnEngineRevenue(engine, engine.LicenseCount * 8000f); // 模拟平均分成
-                    break;
-                case EngineBizModel.Buyout:
-                    float attract = engine.QualityScore * 0.01f + engine.Reputation * 0.005f;
-                    if (new Random().NextDouble() < attract)
-                    {
-                        engine.LicenseCount++;
-                        _res.EarnEngineRevenue(engine, engine.BuyoutPrice);
-                        engine.MarketShare = Mathf.Min(1, engine.MarketShare + 0.01f);
-                    }
-                    continue;
-                case EngineBizModel.OpenSource:
-                    engine.Reputation += 1;
-                    continue;
-                default:
-                    continue;
-            }
-            // 有付费订阅或分成的引擎照常更新市占率，包括全部订阅已在签约时付清的月份。
-            engine.MarketShare = Mathf.Clamp(engine.QualityScore / 100f + engine.Reputation * 0.001f, 0, 0.8f);
+            if (engine.BizModel == EngineBizModel.OpenSource)
+                engine.Reputation += Math.Max(0, 100 - engine.Reputation) * .01f;
         }
     }
 
@@ -1947,10 +1929,10 @@ public partial class GameManager : Node3D
         p.SetScale(UIScale);
         p.SetMeta("desk_page_title", title);
         var matching = _openPanels.FirstOrDefault(window => !window.IsQueuedForDeletion() && !window.HasMeta("file_id") && window.GetMeta("desk_page_title", "").AsString() == title);
+        Vector2? previousPosition = matching?.Position;
         if (matching != null)
         {
             if (matching.HasMeta(DeskReturnAction)) p.SetMeta(DeskReturnAction, matching.GetMeta(DeskReturnAction));
-            p.Position = matching.Position;
             p.Size = matching.Size;
             CloseManagementPanel(matching);
         }
@@ -1960,6 +1942,7 @@ public partial class GameManager : Node3D
         if (!standardHeader)
         {
             PushPanel(p);
+            if (previousPosition.HasValue) p.Position = previousPosition.Value;
             return p;
         }
 
@@ -1984,6 +1967,7 @@ public partial class GameManager : Node3D
         p.AddMinimizeButton(title, cb);
 
         PushPanel(p);
+        if (previousPosition.HasValue) p.Position = previousPosition.Value;
         if (animate)
         {
             p.Modulate = new Color(1, 1, 1, .68f);
@@ -2137,7 +2121,7 @@ public partial class GameManager : Node3D
         {
             Name = "Notice", MouseFilter = Control.MouseFilterEnum.Stop,
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-            TooltipText = Loc.CurrentLang == 0 ? "单击关闭" : "Click to dismiss"
+            TooltipText = Loc.CurrentLang == 0 ? "单击关闭" : Loc.Inline("Click to dismiss")
         };
         _noticePanel = notice;
         _desk.AddChild(notice);
@@ -3640,8 +3624,8 @@ public partial class GameManager : Node3D
         var tier = _roomMgr.CurrentTier;
         var size = _roomMgr.GridSize;
         var here = WorkspaceUi.Card(body);
-        WorkspaceUi.Heading(here, tier.Name(), BusinessText($"可布置 {size.X} × {size.Y} 格　·　员工 {_empMgr.Employees.Count}/{_roomMgr.TotalCapacity} 人", $"{size.X} × {size.Y} buildable tiles  ·  Staff {_empMgr.Employees.Count}/{_roomMgr.TotalCapacity}"));
-        here.AddChild(WorkspaceUi.Text(BusinessText($"每月场地费用 ¥{_roomMgr.TotalMonthlyRent:N0}", $"Monthly premises cost ¥{_roomMgr.TotalMonthlyRent:N0}")));
+        WorkspaceUi.Heading(here, tier.Name(), BusinessText($"可布置 {size.X} × {size.Y} 格　·　员工 {_empMgr.Employees.Count}/{_roomMgr.TotalCapacity} 人", Loc.InlineFormat($"{size.X} × {size.Y} buildable tiles  ·  Staff {_empMgr.Employees.Count}/{_roomMgr.TotalCapacity}")));
+        here.AddChild(WorkspaceUi.Text(BusinessText($"每月场地费用 ¥{_roomMgr.TotalMonthlyRent:N0}", Loc.InlineFormat($"Monthly premises cost ¥{_roomMgr.TotalMonthlyRent:N0}"))));
         here.AddChild(WorkspaceUi.Text(BusinessText("在左下角进入建造模式。每摆一套员工工位，就能多签约一人。地块决定可用面积。", "Open Build mode in the lower left. Each Staff Workstation seats one employee. A larger plot gives you more floor space.")));
         var next = WorkspaceUi.Card(body);
         if (!HouseData.CanUpgrade(tier))
@@ -3654,8 +3638,8 @@ public partial class GameManager : Node3D
         var grid = StudioRoom.BuildGridSize(nextTier);
         var rent = _roomMgr.TotalMonthlyRent + _roomMgr.RentWithTalent(info.MonthlyRent - HouseData.Data[tier].MonthlyRent);
         WorkspaceUi.Heading(next, BusinessText("下一块地 · ", "Next plot · ") + nextTier.Name(),
-            BusinessText($"{grid.X} × {grid.Y} 格　·　每月 ¥{rent:N0}", $"{grid.X} × {grid.Y} tiles  ·  ¥{rent:N0}/month"));
-        var buy = WorkspaceUi.ActionButton(BusinessText($"购买地块　¥{info.MoveCost:N0}", $"Buy plot　¥{info.MoveCost:N0}"), () => {
+            BusinessText($"{grid.X} × {grid.Y} 格　·　每月 ¥{rent:N0}", Loc.InlineFormat($"{grid.X} × {grid.Y} tiles  ·  ¥{rent:N0}/month")));
+        var buy = WorkspaceUi.ActionButton(BusinessText($"购买地块　¥{info.MoveCost:N0}", Loc.InlineFormat($"Buy plot　¥{info.MoveCost:N0}")), () => {
             if (_roomMgr.MoveToBiggerHouse()) ShowRoomPanel();
             else ShowToast(Loc.Tr("desk.nav_room"), BusinessText("未能购买地块，请检查可用资金。", "Could not buy this plot. Check available funds."), DeskGold);
         }, primary: true);
@@ -3962,10 +3946,10 @@ public partial class GameManager : Node3D
             fans.Text = Loc.TrF("fin.fan_fmt", _fanMgr.CasualFans, _fanMgr.DiehardFans, _fanMgr.GetGuaranteedSales());
             evtBtn.Disabled = !_fanMgr.CanHoldFanEvent(50000);
             eventHint.Text = _fanMgr.FanEventCooldown > 0
-                ? BusinessText($"距离下一次见面会还有 {_fanMgr.FanEventCooldown:F0} 个月。", $"Next fan event in {_fanMgr.FanEventCooldown:F0} months.")
+                ? BusinessText($"距离下一次见面会还有 {_fanMgr.FanEventCooldown:F0} 个月。", Loc.InlineFormat($"Next fan event in {_fanMgr.FanEventCooldown:F0} months."))
                 : _fanMgr.CasualFans < 10 ? BusinessText("有 10 名路人粉后可举办。", "You need at least 10 casual fans to hold an event.")
                 : _res.Money < 50000 ? BusinessText("举办活动需要 ¥50,000。", "A fan event costs ¥50,000.")
-                : BusinessText($"预计将 {_fanMgr.CasualFans / 10:N0} 名路人粉转为死忠粉。", $"This event will convert {_fanMgr.CasualFans / 10:N0} casual fans into diehard fans.");
+                : BusinessText($"预计将 {_fanMgr.CasualFans / 10:N0} 名路人粉转为死忠粉。", Loc.InlineFormat($"This event will convert {_fanMgr.CasualFans / 10:N0} casual fans into diehard fans."));
         }
         Refresh();
         var timer = new Timer { WaitTime = .5, Autostart = true };
@@ -4930,7 +4914,7 @@ public partial class GameManager : Node3D
     {
         hostPanel.MouseFilter = Control.MouseFilterEnum.Ignore;
         var settings = SettingsSheet.Build(GetViewport().GetVisibleRect().Size, CloseSaveLoad,
-            () => _soundMgr?.RefreshVolume(), index => Callable.From(() => ChangeDeskLanguage(index)).CallDeferred(),
+            () => _soundMgr?.RefreshVolume(), ChangeDeskLanguage,
             DeskText("controls_list").Split('|'));
         hostPanel.AddChild(settings);
         RegisterLesson(settings, "settings", "page.settings");
@@ -5219,6 +5203,8 @@ public partial class GameManager : Node3D
         sb.Append($",\"lastWorkMonth\":{_empMgr.LastWorkMonth}");
         sb.Append("},");
 
+        sb.Append("\"outsourceOffers\":").Append(JsonSerializer.Serialize(
+            OutsourceTaskPool.Where(t => !t.Accepted), OutsourceTask.SaveOptions)).Append(',');
         sb.Append("\"studioSolvency\":").Append(SaveSolvency()).Append(',');
         sb.Append("\"studioFinance\":").Append(SaveStudioFinance()).Append(',');
         sb.Append("\"studioInbox\":").Append(SaveStudioInbox()).Append(',');
@@ -5340,7 +5326,7 @@ public partial class GameManager : Node3D
         // loan
         sb.Append("\"loan\":{");
         sb.Append($"\"outstandingPrincipal\":true,\"principal\":{Loan.Principal},\"rate\":{Loan.InterestRate},\"months\":{Loan.RemainingMonths},");
-        sb.Append($"\"payment\":{Loan.MonthlyPayment},\"overdue\":{Loan.OverdueMonths},\"installments\":");
+        sb.Append($"\"reducingBalance\":{JsonBool(Loan.ReducingBalance)},\"payment\":{Loan.MonthlyPayment},\"overdue\":{Loan.OverdueMonths},\"installments\":");
         sb.Append(JsonSerializer.Serialize(Loan.Installments));
         sb.Append("},");
 
@@ -5396,6 +5382,7 @@ public partial class GameManager : Node3D
             if (root.TryGetProperty(key, out var rows))
                 foreach (var row in rows.EnumerateArray()) CheckProject(row);
         }
+        ReadOpenContractOffers(root);
         CheckList("projects");
         CheckList("completed");
         if (root.TryGetProperty("teams", out var teams))
@@ -5418,6 +5405,18 @@ public partial class GameManager : Node3D
             fans.GetProperty("Diehard").GetInt32();
             fans.GetProperty("Cooldown").GetSingle();
         }
+    }
+
+    private static OutsourceTask[] ReadOpenContractOffers(JsonElement root)
+    {
+        // Earlier slots recorded accepted jobs on their teams, but had no public offer board.
+        if (!root.TryGetProperty("outsourceOffers", out var offers)) return [];
+        var tasks = offers.Deserialize<OutsourceTask[]>(OutsourceTask.SaveOptions);
+        if (tasks == null || tasks.Length > OpenOfferLimit || tasks.Any(task => task == null || task.Accepted ||
+            string.IsNullOrWhiteSpace(task.Name) || task.Duration <= 0 || task.Remaining <= 0 ||
+            !float.IsFinite(task.Reward) || task.Reward <= 0 || !Enum.IsDefined(task.RequiredSkill)))
+            throw new JsonException("Invalid open contract offer board");
+        return tasks;
     }
 
     private bool LoadGame() => LoadGame(SavePath);
@@ -5547,7 +5546,8 @@ public partial class GameManager : Node3D
             _desktopLoaded = true;
 
             // teams (after employees)
-            OutsourceTaskPool.RemoveAll(task => task.Accepted);
+            OutsourceTaskPool.Clear();
+            OutsourceTaskPool.AddRange(ReadOpenContractOffers(d));
             _teamMgr.Teams.Clear();
             if (d.TryGetProperty("teams", out var teams))
             {
@@ -5623,6 +5623,15 @@ public partial class GameManager : Node3D
             if (d.TryGetProperty("competitors", out var comp))
                 foreach (var s in comp.EnumerateArray())
                     _competitor.Studios.Add(DeserializeStudio(s));
+            foreach (var studio in _competitor.Studios)
+            {
+                // Old saves identify owners but lack a price or term. Preserve their right to use the engine.
+                if (studio.HasPlayerEngine && studio.License == null && Engines.Count > 0)
+                    studio.License = new(0, EngineBizModel.Buyout, 0, 0, GameMonth);
+                if (studio.License is { } contract && (contract.EngineSlot < 0 || contract.EngineSlot >= Engines.Count))
+                    studio.License = null;
+                studio.HasPlayerEngine = studio.License != null;
+            }
             _competitor.RestorePipeline(d, GameMonth);
 
             var draft = ReadTalentDraft(d);
@@ -5697,6 +5706,7 @@ public partial class GameManager : Node3D
             CallCorporateDlc("restore_slot");
             RestoreExpansionProgress();
             _modBridge?.RestoreExtensionSlots();
+            _teamMgr.RestorePlanningRosters();
             GlobalSettings.RememberPlayedSave(path, loaded: true);
             GD.Print($"[LOAD] Complete - Month={GameMonth} Money={_res.Money} Debt={_res.TechDebt}");
             return true;
@@ -5733,6 +5743,9 @@ public partial class GameManager : Node3D
         s.Append($",\"careerScale\":10,\"careerRole\":{(int)e.Profession},\"careerTarget\":{(int?)e.CareerTarget ?? -1}");
         if (e.LastGrowthSkill is {} growth) s.Append($",\"lastGrowthSkill\":{(int)growth}");
         if (e.PlanningLevel > 0) s.Append($",\"planningLevel\":{e.PlanningLevel}");
+        if (e.SickDays > 0) s.Append($",\"sickDays\":{e.SickDays}");
+        if (e.SickWorkdaysThisMonth > 0) s.Append($",\"sickWorkdays\":{e.SickWorkdaysThisMonth}");
+        if (e.CrowdedWorkdaysThisMonth > 0) s.Append($",\"crowdedWorkdays\":{e.CrowdedWorkdaysThisMonth}");
         if (e.PendingRaise != null) s.Append(",\"salaryRequest\":").Append(JsonSerializer.Serialize(e.PendingRaise));
         if (e.TrainingReturnDay > 0) s.Append($",\"trainingReturnDay\":{e.TrainingReturnDay},\"trainingRoll\":{e.TrainingRoll}");
         if (e.TrainingPaySkill is {} course) s.Append($",\"trainingPaySkill\":{(int)course}");
@@ -5783,6 +5796,9 @@ public partial class GameManager : Node3D
             MentalHealth = TryGetPropFloat(e, "mentalHealth", 100),
             HasCounselling = e.TryGetProperty("hasCounselling", out var counselling) && counselling.ValueKind == JsonValueKind.True
         };
+        emp.SickDays = Math.Max(0, TryGetPropInt(e, "sickDays"));
+        emp.SickWorkdaysThisMonth = Math.Clamp(TryGetPropInt(e, "sickWorkdays"), 0, 31);
+        emp.CrowdedWorkdaysThisMonth = Math.Clamp(TryGetPropInt(e, "crowdedWorkdays"), 0, 31);
         emp.TrainingReturnDay = TryGetPropInt(e, "trainingReturnDay");
         emp.TrainingRoll = TryGetPropInt(e, "trainingRoll");
         int course = TryGetPropInt(e, "trainingPaySkill", -1);
@@ -6050,6 +6066,7 @@ public partial class GameManager : Node3D
         sb.Append($",\"licCount\":{e.LicenseCount},\"share\":{e.MarketShare},\"rep\":{e.Reputation}");
         sb.Append($",\"monRev\":{e.MonthlyRevenue},\"totalRev\":{e.TotalRevenue}");
         sb.Append($",\"deprecated\":{JsonBool(e.IsDeprecated)},\"isDev\":{JsonBool(e.IsDeveloping)},\"devRemaining\":{e.DevMonthsRemaining}");
+        if (e.IsDeveloping) sb.Append(",\"scheduleVersion\":1,\"workCredit\":").Append(JsonSerializer.Serialize(e.WorkCredit));
         sb.Append($",\"devTeamIndex\":{_teamMgr.Teams.IndexOf(GetEngineTeam(e))}");
         sb.Append(",\"techs\":[");
         for (int i = 0; i < e.AppliedTechs.Count; i++)
@@ -6083,10 +6100,12 @@ public partial class GameManager : Node3D
             TotalRevenue = e.GetProperty("totalRev").GetSingle(),
             IsDeprecated = e.GetProperty("deprecated").GetBoolean(),
             IsDeveloping = e.GetProperty("isDev").GetBoolean(),
+            WorkCredit = e.TryGetProperty("workCredit", out var credit) ? credit.GetDouble() : 0,
             DevMonthsRemaining = e.GetProperty("devRemaining").GetInt32()
         };
         foreach (var t in e.GetProperty("techs").EnumerateArray())
             eng.AppliedTechs.Add(t.GetString());
+        if (!e.TryGetProperty("scheduleVersion", out _)) eng.MigrateLegacySchedule();
         eng.UpdateCapabilities();
         eng.DerivePerks();
         return eng;
@@ -6103,6 +6122,8 @@ public partial class GameManager : Node3D
         sb.Append($",\"expProfit\":{s.ExpectedProfit},\"divRate\":{s.DividendRate},\"bkCounter\":{s.BankruptcyCounter}");
         sb.Append($",\"trVol\":{s.TradingVolume},\"lastQRev\":{s.LastQuarterRevenue},\"lastQExp\":{s.LastQuarterExpense},\"lastQProfit\":{s.LastQuarterProfit}");
         sb.Append($",\"priceWarLeft\":{s.PriceWarReleasesLeft}");
+        sb.Append(",\"engineContract\":").Append(JsonSerializer.Serialize(s.License));
+        sb.Append(",\"engineExpense\":").Append(JsonSerializer.Serialize(s.QuarterLicenseExpense));
         sb.Append(",\"marketRisk\":").Append(JsonSerializer.Serialize(s.MarketRecord));
         // Shareholders
         sb.Append(",\"sh\":{");
@@ -6163,6 +6184,8 @@ public partial class GameManager : Node3D
                 s.Shareholders[holder] = checked(s.Shareholders.GetValueOrDefault(holder) + kv.Value.GetInt32());
             }
         }
+        if (e.TryGetProperty("engineContract", out var contract)) s.License = contract.Deserialize<EngineLicense>();
+        s.QuarterLicenseExpense = TryGetPropFloat(e, "engineExpense", 0);
         s.RestoreMarketRecord(e);
         // PriceHistory
         if (e.TryGetProperty("ph", out var ph))

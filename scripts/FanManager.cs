@@ -55,10 +55,9 @@ public partial class FanManager : Node
 
         // ── 风口保险：额外路人粉加成 ──
         var gm = GetNode<GameManager>("/root/Main");
-        int windBuffCount = gm?.WindInsurances?.Count(w => w.MonthsLeft > 0
-            && (w.GenreOrTheme == proj.Genre.ToString() || w.GenreOrTheme == proj.Theme.ToString())) ?? 0;
+        int windBuffCount = gm.ForecastBonuses(proj).Count();
         if (windBuffCount > 0)
-            CasualFans += windBuffCount * 500;
+            CasualFans += proj.PriceModel == PriceModel.BuyToPlay ? Mathf.Min(proj.Sales / 10, windBuffCount * 500) : windBuffCount * 500;
         DiehardFans = Mathf.Max(0, DiehardFans);
 
         // 引擎开源吸引开发者粉丝

@@ -65,6 +65,8 @@ public partial class AIStudio
         public int ReleaseMonth;
         public GameGenre Genre;
         public GameTheme Theme;
+        public int EngineSlot;
+        public float RoyaltyRate;
     }
 }
 
@@ -79,9 +81,9 @@ public partial class CompetitorAI : Node
     // 即将发布的AI游戏（档期）
     public List<(AIStudio studio, AIStudio.AIGameRelease game, int monthsUntil)> UpcomingReleases { get; private set; } = new();
 
-    private sealed record ScheduledRivalGame(string Studio, string Title, GameGenre Genre, GameTheme Theme, float Score, int Sales, int Remaining);
+    private sealed record ScheduledRivalGame(string Studio, string Title, GameGenre Genre, GameTheme Theme, float Score, int Sales, int Remaining, int EngineSlot = -1, float RoyaltyRate = 0);
     internal string SerializePipeline() => JsonSerializer.Serialize(UpcomingReleases.Select(item => new ScheduledRivalGame(
-        item.studio.Name, item.game.Name, item.game.Genre, item.game.Theme, item.game.Score, item.game.Sales, item.monthsUntil)));
+        item.studio.Name, item.game.Name, item.game.Genre, item.game.Theme, item.game.Score, item.game.Sales, item.monthsUntil, item.game.EngineSlot, item.game.RoyaltyRate)));
 
     internal void RestorePipeline(JsonElement root, int month)
     {
@@ -97,7 +99,7 @@ public partial class CompetitorAI : Node
                 !Enum.IsDefined(saved.Genre) || !Enum.IsDefined(saved.Theme) || !float.IsFinite(saved.Score) ||
                 owners[saved.Studio].FirstOrDefault() is not {} studio) continue;
             var game = new AIStudio.AIGameRelease { Name = saved.Title, Genre = saved.Genre, Theme = saved.Theme,
-                Score = Math.Clamp(saved.Score, 0, 100), Sales = Math.Max(0, saved.Sales), ReleaseMonth = month + saved.Remaining };
+                Score = Math.Clamp(saved.Score, 0, 100), Sales = Math.Max(0, saved.Sales), EngineSlot = saved.EngineSlot, RoyaltyRate = Math.Clamp(saved.RoyaltyRate, 0, 1), ReleaseMonth = month + saved.Remaining };
             UpcomingReleases.Add((studio, game, saved.Remaining));
         }
     }
@@ -155,7 +157,7 @@ public partial class CompetitorAI : Node
         string text = item.Detail ?? string.Empty;
         string headline = StripNewsIcon(item.Headline, item.Emoji);
         bool chinese = headline.EndsWith(" 公布新游戏计划", StringComparison.Ordinal);
-        string suffix = chinese ? " 公布新游戏计划" : " Announces New Game";
+        string suffix = chinese ? " 公布新游戏计划" : Loc.Inline(" Announces New Game");
         if (!headline.EndsWith(suffix, StringComparison.Ordinal)) return text;
         string studio = headline[..^suffix.Length];
         text = RepairLegacySniperName(text, studio);
@@ -171,7 +173,7 @@ public partial class CompetitorAI : Node
         if (!match.Success || !int.TryParse(match.Groups["month"].Value, out int releaseMonth) || releaseMonth > 120000)
             return text;
         string date = NewsDate(releaseMonth);
-        return text[..match.Index] + (chinese ? $"预计 {date} 发售" : $"Est. release {date}");
+        return text[..match.Index] + (chinese ? $"预计 {date} 发售" : Loc.InlineFormat($"Est. release {date}"));
     }
 
     public List<NewsItem> NewsFeed { get; private set; } = new();
@@ -184,7 +186,6 @@ public partial class CompetitorAI : Node
     public string MarketPhase => _sentimentBase > 1.2f ? $"{Loc.Tr("ui.market_phase_bull")}" : _sentimentBase > 1.05f ? $"{Loc.Tr("ui.market_phase_rise")}" : _sentimentBase > 0.95f ? $"{Loc.Tr("ui.market_phase_stable")}" : _sentimentBase > 0.8f ? $"{Loc.Tr("ui.market_phase_fall")}" : $"{Loc.Tr("ui.market_phase_bear")}";
 
     private static List<string> _namePrefixes;
-    private static List<string> _surnames;
     private static int _loadedLang = -1;
 
     private static string[] GetNameSuffixes()
@@ -201,14 +202,15 @@ public partial class CompetitorAI : Node
         _techMgr = GetNode<TechManager>("../TechManager");
         _res = GetNode<ResourceManager>("../ResourceManager");
         _gm = GetNode<GameManager>("..");
-        string ls = Loc.CurrentLangCode;
-        if (_loadedLang != Loc.CurrentLang)
-        {
-            _namePrefixes = LoadJsonArray($"res://assets/公司名随机前缀_{ls}.json");
-            _surnames = LoadJsonArray($"res://assets/姓氏_{ls}.json");
-            _loadedLang = Loc.CurrentLang;
-        }
         if (GlobalSettings.NewGame) InitStudios();
+    }
+
+    private static void LoadNamePools()
+    {
+        if (_loadedLang == Loc.CurrentLang) return;
+        _loadedLang = Loc.CurrentLang;
+        _namePrefixes = Loc.CurrentLang == 0 ? LoadJsonArray("res://assets/公司名随机前缀_zh.json")
+            : Loc.SplitLocaleList(Loc.Tr("compname.prefixes")).ToList();
     }
 
     private static List<string> LoadJsonArray(string path)
@@ -223,28 +225,10 @@ public partial class CompetitorAI : Node
         catch { return new List<string>(); }
     }
 
-    private string[] GetLocalePrefixes() => Loc.SplitLocaleList(Loc.Tr("compname.prefixes"));
-    private string[] GetLocalePersonNames() => Loc.SplitLocaleList(Loc.Tr("person.firstnames"));
-    private string[] GetLocalePersonLasts() => Loc.SplitLocaleList(Loc.Tr("person.lastnames"));
-    // 人名用字/词：支持逗号分隔（英文/日文/韩文）或连续汉字（中文逐字拆开）
-    private static string[] SplitPersonNames(string raw)
-    {
-        if (string.IsNullOrEmpty(raw)) return new[] { "?" };
-        // 阿拉伯语逗号和 ASCII 逗号都支持
-        if (raw.Contains(',') || raw.Contains('،'))
-            return Loc.SplitLocaleList(raw);
-        return raw.ToCharArray().Select(c => c.ToString()).ToArray();
-    }
-    private string[] GetPersonGivenNames()
-    {
-        var raw = Loc.Tr("person.lastnames");
-        return SplitPersonNames(raw);
-    }
-
     private string RandomChineseName(RandomNumberGenerator rng)
     {
-        // 中文用原有JSON文件，其他语言用locale
-        if (Loc.CurrentLang == 0)
+        LoadNamePools();
+        if (Loc.ChineseNamePools)
         {
             var pfx = _namePrefixes;
             var sfx = GetNameSuffixes();
@@ -258,41 +242,19 @@ public partial class CompetitorAI : Node
         }
         else
         {
-            var pfx = GetLocalePrefixes();
+            var pfx = _namePrefixes;
             var sfx = GetNameSuffixes();
-            if (pfx.Length == 0) return Loc.TrF("compname.fallback", rng.RandiRange(100, 999));
-            string name = pfx[rng.RandiRange(0, pfx.Length - 1)].Trim();
-            // 阿拉伯语只取1个前缀（名字已够长）
-            bool isAr = Loc.CurrentLang == 10;
-            if (!isAr && rng.RandiRange(0, 1) == 0 && pfx.Length > 1)
-                name += " " + pfx[rng.RandiRange(0, pfx.Length - 1)].Trim();
+            if (pfx.Count == 0) return Loc.TrF("compname.fallback", rng.RandiRange(100, 999));
+            string name = pfx[rng.RandiRange(0, pfx.Count - 1)].Trim();
+            if (rng.RandiRange(0, 1) == 0 && pfx.Count > 1)
+                name += " " + pfx[rng.RandiRange(0, pfx.Count - 1)].Trim();
             name += " " + sfx[rng.RandiRange(0, sfx.Length - 1)];
             return name;
         }
     }
 
-    private string RandomPersonName(RandomNumberGenerator rng)
-    {
-        var sn = _surnames;
-        var givenPool = GetPersonGivenNames();
-        if (sn == null || sn.Count == 0) return Loc.Tr("compname.employee");
-        string surname = sn[rng.RandiRange(0, sn.Count - 1)];
-        // 阿拉伯语只取1个given name
-        bool isAr = Loc.CurrentLang == 10;
-        int parts = isAr ? 1 : rng.RandiRange(1, 2);
-        string given = "";
-        for (int k = 0; k < parts; k++)
-            given += givenPool[rng.RandiRange(0, givenPool.Length - 1)];
-        return Loc.CurrentLang switch
-        {
-            1 => given + " " + surname, // 英文: John Smith
-            10 => surname + " " + given, // 阿拉伯语: محمد علي
-            _ => surname + given,         // 中日韩: 张伟 / 佐藤太郎 / 김민수
-        };
-    }
-
-    public string GetRandomName() { var rng = new RandomNumberGenerator(); return RandomChineseName(rng); }
-    public string GetRandomPersonName() { var rng = new RandomNumberGenerator(); return RandomPersonName(rng); }
+    public string GetRandomName() { using var rng = new RandomNumberGenerator(); return RandomChineseName(rng); }
+    public string GetRandomPersonName() { using var rng = new RandomNumberGenerator(); return EmployeeManager.GeneratePersonName(rng); }
 
     private void InitStudios()
     {
@@ -436,6 +398,7 @@ public partial class CompetitorAI : Node
             float rent = studio.EmployeeCount * 1000f;   // 房租运维
             float totalExp = salary + rent;
             studio.Money -= totalExp;
+            if (ModAPI.IsFeatureEnabled(ModAPI.Features.EngineSystem)) RenewEngineLicense(studio, month);
             // 资金耗尽影响声誉
             if (studio.Money < 10000 && rng.RandiRange(0, 100) < 15)
                 studio.Reputation = Mathf.Max(5, studio.Reputation - rng.RandiRange(1, 5));
@@ -475,6 +438,7 @@ public partial class CompetitorAI : Node
                 // 发售收入（均价≈¥50/份，扣除平台分成后40%实收）
                 float revenue = info.game.Sales * 50f * 0.4f;
                 info.studio.Money += revenue;
+                if (ModAPI.IsFeatureEnabled(ModAPI.Features.EngineSystem)) SettleGameRoyalty(info.studio, info.game, revenue);
                 info.studio.Reputation = (int)Mathf.Clamp(info.studio.Reputation + (info.game.Score - 50) * 0.3f, 10, 100);
                 int scoreI = (int)info.game.Score;
                 string grade = scoreI >= 90 ? "🔥" : scoreI >= 75 ? "👍" : "👎";
@@ -572,7 +536,13 @@ public partial class CompetitorAI : Node
                 float baseScore = studio.Reputation * 0.5f + rng.RandiRange(20, 40);
                 // 开发周期影响质量：低于 6 个月有惩罚
                 if (devMonths < 6) baseScore -= (6 - devMonths) * 4f;
-                if (studio.HasPlayerEngine) baseScore += 15;
+                game.EngineSlot = studio.License?.EngineSlot ?? -1;
+                game.RoyaltyRate = studio.License?.Royalty ?? 0;
+                if (game.EngineSlot >= 0)
+                {
+                    double quality = _gm.Engines[game.EngineSlot].QualityScore;
+                    baseScore += (float)(15 * quality / (20 + quality));
+                }
                 if (studio.Strategy == AIStrategy.Aggressive) baseScore += 5; // 狙击加成
                 if (studio.Strategy == AIStrategy.NicheHunter) baseScore += 8; // 蓝海红利
                 // 狙击者如果声誉太低也做不出像样的狙击作
@@ -629,7 +599,8 @@ public partial class CompetitorAI : Node
                     .Where(r => r.ReleaseMonth > _gameMonth - 3 && r.ReleaseMonth <= _gameMonth);
                 foreach (var r in recentReleases)
                     qRevenue += r.Sales * 50f * 0.4f;
-                float qExpense = studio.EmployeeCount * 12000f; // 3个月工资+运维
+                float qExpense = studio.EmployeeCount * 12000f + studio.QuarterLicenseExpense;
+                studio.QuarterLicenseExpense = 0;
                 float qProfit = qRevenue - qExpense;
                 float miscellaneous = qProfit > -qExpense * 0.5f ? rng.RandiRange(-5000, 10000) : 0;
                 qProfit += miscellaneous;
@@ -894,41 +865,6 @@ public partial class CompetitorAI : Node
         >= 6 => Loc.Tr("grade.3"),
         _ => Loc.Tr("grade.0")
     };
-
-    /// <summary>
-    /// AI是否购买玩家引擎
-    /// </summary>
-    private void CheckEnginePurchase(AIStudio studio)
-    {
-        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.EngineSystem) || !_techMgr.EngineOpenForLicense || studio.HasPlayerEngine) return;
-
-        var rng = new RandomNumberGenerator();
-        bool willBuy = _techMgr.EngineModel switch
-        {
-            EngineBizModel.OpenSource => rng.RandiRange(0, 100) > 30,  // 70%会免费拿
-            EngineBizModel.Buyout => rng.RandiRange(0, 100) > 60,       // 40%会买
-            EngineBizModel.Subscription => rng.RandiRange(0, 100) > 70, // 30%会订阅
-            EngineBizModel.Royalty => rng.RandiRange(0, 100) > 50,      // 50%会签分成
-            _ => false
-        };
-
-        if (willBuy)
-        {
-            studio.HasPlayerEngine = true;
-            // 同步玩家所有科技
-            foreach (var kv in _techMgr.ResearchedTech)
-                if (kv.Value)
-                    studio.TechLevels[kv.Key] = true;
-
-            _techMgr.EngineLicenseCount++;
-            Services.AchievementManager?.TrackLicense(_gm.Engines.FirstOrDefault(), 1);
-
-            _techMgr.CollectAiLicenseFee(_res);
-
-            _techMgr.EngineMarketShare += 0.02f;
-            GD.Print($"[引擎] {studio.Name} 购买了你的引擎授权！");
-        }
-    }
 
     /// <summary>
     /// 检查档期冲突

@@ -10,5 +10,249 @@
     "about.email": "Email: qw123045@qq.com",
     "about.group": "QQ group: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
     "about.copy_tip": "Select text and press Ctrl+C to copy."
+  },
+  "ru": {
+    "menu.mod_log_title": "Мод Лог",
+    "menu.mod_log_empty": "Пока никаких записей.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Электронная почта: qw123045@qq.com",
+    "about.group": "Группа QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Выберите текст и нажмите Ctrl+C для копирования."
+  },
+  "es_ES": {
+    "menu.mod_log_title": "Registro de mods",
+    "menu.mod_log_empty": "Aún no hay registros.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "QQ grupo: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Seleccione texto y presione Ctrl+C para copiar."
+  },
+  "es_419": {
+    "menu.mod_log_title": "Registro de mods",
+    "menu.mod_log_empty": "Aún no hay registros.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "QQ grupo: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Seleccione texto y presione Ctrl+C para copiar."
+  },
+  "pt_PT": {
+    "menu.mod_log_title": "Registo de mods",
+    "menu.mod_log_empty": "Ainda não há registos.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "QQ grupo: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Selecione o texto e pressione Ctrl+C para copiar."
+  },
+  "pt_BR": {
+    "menu.mod_log_title": "Registro de mods",
+    "menu.mod_log_empty": "Sem registros ainda.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "QQ Grupo: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Selecione o texto e pressione Ctrl+C para copiar."
+  },
+  "ko": {
+    "menu.mod_log_title": "모드 로그",
+    "menu.mod_log_empty": "아직 기록된 로그가 없습니다.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "이메일: qw123045@qq.com",
+    "about.group": "QQ 그룹: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "텍스트를 선택하고 Ctrl+C를 눌러 복사합니다."
+  },
+  "tr": {
+    "menu.mod_log_title": "Mod günlüğü",
+    "menu.mod_log_empty": "Henüz günlük kaydı yok.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-posta: qw123045@qq.com",
+    "about.group": "QQ Grup: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Metin ve basın Ctrl+C'i kopyalamak için seçin."
+  },
+  "ja": {
+    "menu.mod_log_title": "Modログ",
+    "menu.mod_log_empty": "ログエントリはまだありません。",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "電子メール: qw123045@qq.com",
+    "about.group": "QQグループ:[url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "テキストを選択し、Ctrl+Cを押してコピーします。"
+  },
+  "de": {
+    "menu.mod_log_title": "Mod-Protokoll",
+    "menu.mod_log_empty": "Noch keine Protokolleinträge.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-Mail: qw123045@qq.com",
+    "about.group": "QQ Gruppe: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Wählen Sie Text und drücken Sie Ctrl+C zum Kopieren."
+  },
+  "zh_TW": {
+    "menu.mod_log_title": "Mod 日誌",
+    "menu.mod_log_empty": "暫無日誌"
+  },
+  "fr": {
+    "menu.mod_log_title": "Journal des mods",
+    "menu.mod_log_empty": "Le journal est vide.",
+    "about.qq": "QQ : 1099155831",
+    "about.email": "E-mail : qw123045@qq.com",
+    "about.group": "Groupe QQ : [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Sélectionnez le texte et appuyez sur Ctrl+C pour le copier."
+  },
+  "pl": {
+    "menu.mod_log_title": "Dziennik modów",
+    "menu.mod_log_empty": "Brak wpisów w dzienniku.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "Grupa QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Zaznacz tekst i naciśnij Ctrl+C, aby go skopiować."
+  },
+  "it": {
+    "menu.mod_log_title": "Registro delle mod",
+    "menu.mod_log_empty": "Il registro è ancora vuoto.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "Gruppo QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Seleziona il testo e premi Ctrl+C per copiarlo."
+  },
+  "uk": {
+    "menu.mod_log_title": "Журнал модів",
+    "menu.mod_log_empty": "У журналі ще немає записів.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Електронна пошта: qw123045@qq.com",
+    "about.group": "Група QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Виділіть текст і натисніть Ctrl+C, щоб скопіювати його."
+  },
+  "hu": {
+    "menu.mod_log_title": "Modnapló",
+    "menu.mod_log_empty": "Még nincs naplóbejegyzés.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "QQ-csoport: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Jelöld ki a szöveget, majd nyomd meg a Ctrl+C billentyűkombinációt a másoláshoz."
+  },
+  "ro": {
+    "menu.mod_log_title": "Jurnalul modurilor",
+    "menu.mod_log_empty": "Jurnalul este încă gol.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "Grup QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Selectează textul și apasă Ctrl+C pentru a-l copia."
+  },
+  "ar": {
+    "menu.mod_log_title": "سجل التعديلات",
+    "menu.mod_log_empty": "لا توجد إدخالات في السجل بعد.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "البريد الإلكتروني: qw123045@qq.com",
+    "about.group": "مجموعة QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "حدّد النص واضغط على Ctrl+C لنسخه."
+  },
+  "nl": {
+    "menu.mod_log_title": "Modlogboek",
+    "menu.mod_log_empty": "Het logboek is nog leeg.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "QQ-groep: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Selecteer de tekst en druk op Ctrl+C om deze te kopiëren."
+  },
+  "cs": {
+    "menu.mod_log_title": "Protokol modů",
+    "menu.mod_log_empty": "Protokol zatím neobsahuje žádné záznamy.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "Skupina QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Označte text a stisknutím Ctrl+C ho zkopírujte."
+  },
+  "el": {
+    "menu.mod_log_title": "Αρχείο καταγραφής mod",
+    "menu.mod_log_empty": "Δεν υπάρχουν ακόμη καταχωρίσεις.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "Ομάδα QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Επίλεξε το κείμενο και πάτησε Ctrl+C για αντιγραφή."
+  },
+  "lzh": {
+    "menu.mod_log_title": "模組記事",
+    "menu.mod_log_empty": "尚無所錄",
+    "about.qq": "QQ：1099155831",
+    "about.email": "電郵：qw123045@qq.com",
+    "about.group": "QQ 群：[url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "先選其文，再按 Ctrl+C 以複製。"
+  },
+  "meow": {
+    "menu.mod_log_title": "meow meow",
+    "menu.mod_log_empty": "meow meow meow meow.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "meow: qw123045@qq.com",
+    "about.group": "QQ meow: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "meow meow meow meow Ctrl+C meow meow."
+  },
+  "da": {
+    "menu.mod_log_title": "Modlog",
+    "menu.mod_log_empty": "Ingen poster i loggen endnu.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mail: qw123045@qq.com",
+    "about.group": "QQ-gruppe: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Markér teksten, og tryk på Ctrl+C for at kopiere den."
+  },
+  "nb": {
+    "menu.mod_log_title": "Modlogg",
+    "menu.mod_log_empty": "Ingen oppføringer i loggen ennå.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-post: qw123045@qq.com",
+    "about.group": "QQ-gruppe: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Merk teksten og trykk Ctrl+C for å kopiere den."
+  },
+  "sv": {
+    "menu.mod_log_title": "Moddlogg",
+    "menu.mod_log_empty": "Inga loggposter ännu.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-post: qw123045@qq.com",
+    "about.group": "QQ-grupp: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Markera texten och tryck på Ctrl+C för att kopiera den."
+  },
+  "fi": {
+    "menu.mod_log_title": "Modiloki",
+    "menu.mod_log_empty": "Lokissa ei ole vielä merkintöjä.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Sähköposti: qw123045@qq.com",
+    "about.group": "QQ-ryhmä: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Valitse teksti ja kopioi se painamalla Ctrl+C."
+  },
+  "bg": {
+    "menu.mod_log_title": "Дневник на модификациите",
+    "menu.mod_log_empty": "Все още няма записи.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Имейл: qw123045@qq.com",
+    "about.group": "Група в QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Маркирайте текста и натиснете Ctrl+C, за да го копирате."
+  },
+  "id": {
+    "menu.mod_log_title": "Log mod",
+    "menu.mod_log_empty": "Belum ada entri log.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "Grup QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Pilih teks lalu tekan Ctrl+C untuk menyalinnya."
+  },
+  "ms": {
+    "menu.mod_log_title": "Log mod",
+    "menu.mod_log_empty": "Belum ada catatan log.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "E-mel: qw123045@qq.com",
+    "about.group": "Kumpulan QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Pilih teks dan tekan Ctrl+C untuk menyalinnya."
+  },
+  "th": {
+    "menu.mod_log_title": "บันทึกม็อด",
+    "menu.mod_log_empty": "ยังไม่มีรายการในบันทึก",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "อีเมล: qw123045@qq.com",
+    "about.group": "กลุ่ม QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "เลือกข้อความแล้วกด Ctrl+C เพื่อคัดลอก"
+  },
+  "vi": {
+    "menu.mod_log_title": "Nhật ký bản mod",
+    "menu.mod_log_empty": "Chưa có mục nào trong nhật ký.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "Email: qw123045@qq.com",
+    "about.group": "Nhóm QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "Chọn văn bản rồi nhấn Ctrl+C để sao chép."
   }
 }

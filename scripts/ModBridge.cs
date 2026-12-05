@@ -44,7 +44,7 @@ public partial class ModBridge : Node
     }
 
     // ═══════════════ 语言 ═══════════════
-    public string get_lang() => Loc.LangNames[Loc.CurrentLang];
+    public string get_lang() => Loc.CurrentLangCode;
     public string mod_text(string key) => Loc.Tr(key);
 
     // ═══════════════ 资金 ═══════════════
@@ -104,6 +104,7 @@ public partial class ModBridge : Node
     // ═══════════════ 时间 ═══════════════
     public int get_month() => _gm?.GameMonth ?? 0;
     public int get_year() => _gm?.GameYear ?? 0;
+    public void set_speed(float multiplier) => _gm?.SetStudioMultiplier(multiplier);
     public void set_speed(int s) { if (_gm != null) _gm.SetGameSpeed(Mathf.Clamp(s, 1, 8)); }
     public bool is_paused() => _gm?.Paused ?? false;
     public void set_paused(bool v) { if (_gm != null) _gm.Paused = v; }
@@ -173,13 +174,11 @@ public partial class ModBridge : Node
         => ModCommAPI.UnregisterMod(mod_id);
 
     // ═══════════════ 自定义设置 ═══════════════
-    private static List<(string id, string label, Callable render)> _customSettings = new();
+    private readonly List<(string id, string label, Callable render)> _customSettings = new();
+    private static ModBridge CurrentSettingsHost => Engine.HasSingleton("ModBridge") ? Engine.GetSingleton("ModBridge") as ModBridge : null;
     /// <summary>静态注册（GDScript 可直接调用，无需实例）</summary>
-    public static void StaticRegisterSetting(string id, string label, Callable render_fn)
-    {
-        _customSettings.RemoveAll(s => s.id == id);
-        _customSettings.Add((id, label, render_fn));
-    }
+    public static void StaticRegisterSetting(string id, string label, Callable render_fn) =>
+        CurrentSettingsHost?.register_setting(id, label, render_fn);
     /// <summary>注册自定义设置项（显示在音乐设置下方）</summary>
     public void register_setting(string id, string label, Callable render_fn)
     {
@@ -188,7 +187,17 @@ public partial class ModBridge : Node
     }
     public void unregister_setting(string id) => _customSettings.RemoveAll(s => s.id == id);
     /// <summary>供设置面板读取</summary>
-    public static System.Collections.Generic.IReadOnlyList<(string id, string label, Callable render)> GetCustomSettings() => _customSettings.AsReadOnly();
+    public static IReadOnlyList<(string id, string label, Callable render)> GetCustomSettings()
+    {
+        var host = CurrentSettingsHost;
+        if (host == null) return Array.Empty<(string, string, Callable)>();
+        host._customSettings.RemoveAll(s => !SettingRendererAlive(s.render));
+        return host._customSettings.ToArray();
+    }
+
+    internal static bool SettingRendererAlive(Callable render) => render.Target is { } target
+        ? IsInstanceValid(target) && !target.IsQueuedForDeletion()
+        : render.Delegate != null;
 
     // ═══════════════ 音源加载 ═══════════════
     /// <summary>从文件加载 MP3 流（绕过 Godot 导入系统）</summary>
@@ -216,8 +225,8 @@ public partial class ModBridge : Node
     public void unlock_achievement(string id) => ModAPI.UnlockAchievement(id);
 
     // ═══════════════ 日志 ═══════════════
-    public void log(string msg) => GD.Print($"[Mod] {msg}");
-    public void log_err(string msg) => GD.PrintErr($"[Mod] {msg}");
+    public void log(string msg) => DlcManager.Log("Mod", msg);
+    public void log_err(string msg) => DlcManager.LogModError(msg);
 
     // ═══════════════ 小游戏 ═══════════════
     /// <summary>注册自定义小游戏（出现在小游戏菜单中）</summary>

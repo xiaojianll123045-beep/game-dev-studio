@@ -43,7 +43,7 @@ public partial class FounderLegacy : Node
         content.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(content);
 
-        content.AddChild(MakeTitle(Loc.Tr("legacy.title"), 22, new Color(0.4f, 0.2f, 0.7f)));
+        content.AddChild(MakeTitle(Loc.Tr("legacy.succession_title"), 22, new Color(0.4f, 0.2f, 0.7f)));
         content.AddChild(MakeText(Loc.TrF("legacy.desc", SuccessionCount), 14, Theme.TextPrimary, true));
 
         foreach (HeirType heir in Enum.GetValues(typeof(HeirType)))

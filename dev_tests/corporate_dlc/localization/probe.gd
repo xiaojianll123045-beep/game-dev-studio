@@ -68,11 +68,18 @@ func _ready() -> void:
 		if model.market_catalog(-1)[0].title != template % 17 or model.title_of(named) != named["title_" + lang]:
 			fail("Wrong legacy or stored title in " + lang)
 			return
-		if model.title_of(partial) != (partial.title_zh if lang == "zh" else template % 19):
+		if model.title_of(partial) != partial.title_zh:
 			fail("Wrong title for a partially named legacy release in " + lang)
 			return
 		if not formatted.contains("1.25") or not formatted.contains("+3.0%") or not runway.contains("900") or not runway.contains("4"):
 			fail("Cannot format DLC text for " + lang)
+			return
+	var custom := {"serial": 20, "title_zh": "我的 {1}%", "title_en": "My {0}%", "title_es_419": "Mi obra {1}%"}
+	for lang: String in ["zh_TW", "es_ES", "es_419", "pt_PT", "pt_BR", "ko", "tr", "ja", "de"]:
+		language = lang
+		var expected: String = custom.title_zh if lang == "zh_TW" else custom.get("title_" + lang, custom.title_en)
+		if model.title_of(custom) != expected or model.title_of(partial) != partial.title_zh:
+			fail("Stored title changed for " + lang)
 			return
 	if legacy != release or partial.has("title_en"):
 		fail("Displaying a fallback modified a legacy record")

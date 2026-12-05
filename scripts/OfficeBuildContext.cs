@@ -27,7 +27,7 @@ public partial class OfficeBuildEditor
             if (OfficeFurniture.Find(source?.Id) is not { } item) return;
             Choose(item);
             _facing = source.Facing;
-            RefreshControls(T($"点空格放置副本，每件 ¥{item.Price:N0}。", $"Click an empty tile to place a copy for ¥{item.Price:N0}."));
+            RefreshControls(T($"点空格放置副本，每件 ¥{item.Price:N0}。", Loc.InlineFormat($"Click an empty tile to place a copy for ¥{item.Price:N0}.")));
         });
         actions.AddChild(_copyAction);
         actions.AddChild(WorkspaceUi.ActionButton(T("旋转", "Rotate"), () => {
@@ -45,7 +45,7 @@ public partial class OfficeBuildEditor
         _floor.AddChild(_crowdingTip);
         var tip = WorkspaceUi.Text(T(
             $"工位太密集\n周围八格内至少有{RoomManager.CrowdedDeskNeighbors}张其他工位。\n普通员工每月额外损失{RoomManager.CrowdedDeskMonthlyLoss}点满意度。\n挪开几张桌子，留出过道。",
-            $"Crowded workstation\nAt least {RoomManager.CrowdedDeskNeighbors} other desks occupy adjacent tiles.\nStaff here lose {RoomManager.CrowdedDeskMonthlyLoss} extra satisfaction per month.\nThe founder is exempt. Leave an aisle between desks."), 13, new Color("4d3718"));
+            Loc.InlineFormat($"Crowded workstation\nAt least {RoomManager.CrowdedDeskNeighbors} other desks occupy adjacent tiles.\nStaff here lose {RoomManager.CrowdedDeskMonthlyLoss} extra satisfaction per month.\nThe founder is exempt. Leave an aisle between desks.")), 13, new Color("4d3718"));
         tip.MouseFilter = Control.MouseFilterEnum.Ignore;
         _crowdingTip.AddChild(tip);
         void SizeTip()
@@ -72,7 +72,7 @@ public partial class OfficeBuildEditor
         _copyAction.Disabled = OfficeFurniture.Find(placed.Id) == null;
         _deleteAction.Disabled = !_rooms.CanRemoveFurniture(placed);
         _deleteAction.TooltipText = _deleteAction.Disabled ? T("先摆一个空工位安置这名员工。", "Place a spare workstation for this employee first.") :
-            T($"删除并回收 ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}。", $"Remove for ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}.");
+            T($"删除并回收 ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}。", Loc.InlineFormat($"Remove for ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}."));
         _contextMenu.Show();
         _contextMenu.ResetSize();
         _contextMenu.Position = FitOverlay(pointer + new Vector2(-3, 3) - _contextMenu.Size, _contextMenu.Size);

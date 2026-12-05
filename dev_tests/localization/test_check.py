@@ -31,6 +31,54 @@ class CatalogRegression(unittest.TestCase):
         audit.run()
         return '\n'.join(audit.errors)
 
+    def test_dlc_regional_percent_position_and_indonesian_record_id(self):
+        folder = 'DLC/test/'
+        self.write(folder + 'dlc.json', {})
+        self.write(folder + 'ui_en.json', {'reach': '%d releases · %.0f%% reach'})
+        self.write(folder + 'ui_tr.json', {'reach': '%d oyun · %%%.0f erişim'})
+        self.write(folder + 'catalog_v1.json', [{'id': 'P01', 'en': 'Lamp', 'tr': 'Lamba', 'id_ID': 'Lampu'}])
+        audit = Audit(self.root)
+        audit.dlc_catalogs(['tr', 'id'], available_only=True)
+        self.assertFalse(audit.errors, audit.errors)
+        self.write(folder + 'ui_tr.json', {'reach': '%.0f%% erişim · %d oyun'})
+        self.write(folder + 'catalog_v1.json', [{'id': 'P01', 'en': 'Lamp', 'tr': 'Lamba'}])
+        audit = Audit(self.root)
+        audit.dlc_catalogs(['tr', 'id'], available_only=False)
+        self.assertTrue(any('format mismatch' in error for error in audit.errors))
+        self.assertTrue(any('P01/id' in error for error in audit.errors))
+
+    def test_broken_braces_report_each_affected_translation(self):
+        audit = Audit(self.root)
+        audit.translation({'minimum': 'Min {0}', 'maximum': 'Max {0}'},
+                          {'minimum': 'Min }', 'maximum': 'Max {'}, 'locales/fr.json')
+        self.assertEqual(len(audit.errors), 2)
+        for key in ('minimum', 'maximum'):
+            self.assertTrue(any(f'locales/fr.json {key}:' in error for error in audit.errors))
+
+    def test_earnings_map_rejects_joined_or_empty_steps(self):
+        file = 'locales/tutorial/earnings_map/ko.json'
+        key = 'tut.money_map.game.flow'
+        for text, valid in [('A → B → C', True), ('A→B → C', False),
+                            ('A →  → C', False), ('A→ → B → C', False)]:
+            with self.subTest(text=text):
+                self.write(file, {key: text})
+                audit = Audit(self.root)
+                audit.read(self.root / file)
+                self.assertEqual(not audit.errors, valid)
+
+    def test_regional_resources_inline_and_overlay(self):
+        source = self.root / 'scripts/Loc.cs'
+        source.write_text(source.read_text() + 'Language[] Languages = { new("zh"), new("en"), new("pt_BR") };')
+        for section in ('', 'tutorial/', 'z/', 'a/'):
+            self.write('locales/' + section + 'pt_BR.json', {})
+        self.write('locales/inline_pt_BR.json', {'Cost {0}': 'Preço {1}'})
+        self.write('encyclopedia/pt_BR.json', {})
+        self.write('locales/thanks.json', {'zh': [], 'en': [], 'pt_BR': []})
+        errors = self.audit()
+        self.assertIn('inline_pt_BR.json Cost {0}: format mismatch', errors)
+        self.assertIn('studio_menu.json: missing pt_BR section', errors)
+        self.assertEqual(len(errors.splitlines()), 2, errors)
+
     def test_last_wins_in_file_and_runtime_section_order(self):
         self.write('locales/zh.json', {'row': '{1} / {0:F1} {1}', 'evt.demo.optC': ''})
         self.write('locales/z/en.json', {'row': '被后续领域覆盖'})

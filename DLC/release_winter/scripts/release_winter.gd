@@ -33,21 +33,16 @@ class Notice extends RefCounted:
 func OnLoad(_game: Node, host: Object) -> void:
 	if _game == null or host == null or not host.has_method("dlc_api_version") or not host.studio_session_ready(): return
 	bridge = host
-	for language in ["en", "zh"]:
-		var lang_file := dlc_folder.path_join("ui_%s.json" % language)
-		var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(lang_file))
-		if not entries is Dictionary:
-			bridge.log_err("Release Winter: invalid locale " + lang_file)
-			return
-		words[language] = entries
 	for spec in [["game.review", _review], ["game.production_speed", _speed],
 		["game.monthly_demand", _demand], ["game.sales_payout_delay", _payout],
 		["game.marketing_applied", _marketing], ["game.sales_booked", _sales_booked], ["game.release_hold", _release_hold], ["game.refund_rate", _refunds],
 		["rival.game_duration", _rival_duration], ["rival.release_demand", _rival_sales],
 		["month.IndustryNews", _on_month], ["month.CompetitorTick", _on_competition]]:
 		bridge.gameplay_hook(spec[0], "after", spec[1], 40)
-	if bridge.has_method("studio_register_desktop_app"):
-		bridge.studio_register_desktop_app(ID, words.zh.title, words.en.title, open_desk)
+	if bridge.has_method("studio_register_localized_app"):
+		bridge.studio_register_localized_app(ID, text_for("zh", "title"), text_for("en", "title"), open_desk, desktop_title)
+	elif bridge.has_method("studio_register_desktop_app"):
+		bridge.studio_register_desktop_app(ID, text_for("zh", "title"), text_for("en", "title"), open_desk)
 	bridge.studio_register_panel(ID, "more", _add_menu)
 	bridge.studio_register_panel(ID, "project", _add_project)
 	bridge.studio_register_panel(ID, "sales", _add_sales)
@@ -55,8 +50,29 @@ func OnLoad(_game: Node, host: Object) -> void:
 	bridge.studio_on_restore(ID, restore_slot)
 	restore_slot()
 
+func desktop_title() -> String:
+	return t("title")
+
 func t(key: String) -> String:
-	return str(words.get(bridge.get_lang(), words.en).get(key, words.en.get(key, key)))
+	return text_for(str(bridge.get_lang()), key)
+
+func text_for(language: String, key: String) -> String:
+	if not words.has(language): words[language] = _load_text(language)
+	return words[language].get(key, key)
+
+func _load_text(language: String) -> Dictionary:
+	var table := {}
+	var priority := ["zh", "en"] if language not in ["zh", "zh_TW", "lzh"] else ["en", "zh"]
+	if language not in priority: priority.append(language)
+	for code: String in priority:
+		var file := dlc_folder.path_join("ui_%s.json" % code)
+		if not FileAccess.file_exists(file): continue
+		var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not entries is Dictionary: continue
+		for key in entries:
+			if entries[key] is String and not entries[key].strip_edges().is_empty():
+				table[key] = entries[key]
+	return table
 
 func defaults() -> Dictionary:
 	return {"use": "hand", "disclosure": "quiet", "filing": "unfiled", "file_month": -2, "resubmit": false, "preview": "closed", "vendor": "none", "delivery": -1, "revision_until": -1, "preview_month": -1, "showcase_month": -1, "feedback": 0,

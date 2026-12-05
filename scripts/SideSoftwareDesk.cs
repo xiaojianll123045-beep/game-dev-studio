@@ -73,7 +73,8 @@ public partial class GameManager
             {
                 if (!staff.TryGetValue(id, out var employee)) continue;
                 double skill = 10 * employee.GetSkillLevel(SkillType.Program);
-                double available = employee.IsFounder && (SoftwareProjectOccupied || VoiceProjectOccupied) ? .4 : 1;
+                // Main software already uses only the hours left after these assignments.
+                double available = employee.IsFounder && VoiceProjectOccupied ? .4 : 1;
                 double work = Math.Min(job.Target - job.Done, (.65 + skill / 125) * share / 100 * available);
                 job.Done += work;
                 job.SkillWork += work * skill;
@@ -106,10 +107,10 @@ public partial class GameManager
         RegisterLesson(page, "side_projects", "page.orders");
         BusinessButton(page, "新建团队工单", "New team work order", ShowSideOrder);
         foreach (var project in _side.Shelf)
-            BusinessButton(page, $"待发行 · {project.Name}", $"Release shelf · {project.Name}", () => ShowSoftwareLaunch(project));
+            BusinessButton(page, $"待发行 · {project.Name}", Loc.InlineFormat($"Release shelf · {project.Name}"), () => ShowSoftwareLaunch(project));
         foreach (var j in _side.Jobs)
         {
-            var button = BusinessButton(page, j.Name, j.Name, () => ShowSideJob(j));
+            var button = BusinessButton(page, j.Name, () => ShowSideJob(j));
             void Status() => button.Text = $"{j.Name}   ·   {(int)(100 * j.Done / j.Target)}%   ·   " + (j.Paused ? BusinessText("暂停中", "Paused") : BusinessText("分配工时", "Assign hours"));
             Status(); BusinessDaily(Status);
         }
@@ -162,7 +163,7 @@ public partial class GameManager
             var k = (SideKind)kind.Selected;
             source.Visible = k != SideKind.Original; genre.Visible = k == SideKind.Original;
             name.Visible = model.Visible = k != SideKind.Update;
-            status.Text = BusinessText($"预付物料 ¥{Cost():N0}   ·   工作量 {Targets[(int)k, size.Selected]} 人日", $"Materials ¥{Cost():N0}   ·   {Targets[(int)k, size.Selected]} person-days");
+            status.Text = BusinessText($"预付物料 ¥{Cost():N0}   ·   工作量 {Targets[(int)k, size.Selected]} 人日", Loc.InlineFormat($"Materials ¥{Cost():N0}   ·   {Targets[(int)k, size.Selected]} person-days"));
             if (k != SideKind.Original && source.Selected < 0) status.Text += "\n" + BusinessText("先发行一款软件才能为它安排续作或更新。", "Release a title before scheduling its sequel or update.");
             submit.Disabled = !CanSubmit();
         }
@@ -176,7 +177,7 @@ public partial class GameManager
         var page = BusinessPage(job.Name, job.Name);
         RegisterLesson(page, "order_progress", "page.orders");
         var status = BusinessLabel(page, "", "");
-        void Status() => status.Text = BusinessText($"工作量 {job.Done:F1} / {job.Target} 人日", $"Work {job.Done:F1} / {job.Target} person-days");
+        void Status() => status.Text = BusinessText($"工作量 {job.Done:F1} / {job.Target} 人日", Loc.InlineFormat($"Work {job.Done:F1} / {job.Target} person-days"));
         Status(); BusinessDaily(() => { if (_side.Jobs.Contains(job)) Status(); else ShowSideSoftwareDesk(); });
         BusinessButton(page, job.Paused ? "恢复开发" : "暂停并释放工时", job.Paused ? "Resume development" : "Pause and free allocations", () => {
             if (job.Paused && job.Allocation.Any(a => SideReserved(a.Key, job) + a.Value > 100)) { status.Text = BusinessText("工时已改派，请先降低占用。", "Hours have been reassigned. Reduce the allocations first."); return; }
@@ -186,7 +187,7 @@ public partial class GameManager
         {
             int id = SidePersonId(employee);
             string label = employee.IsFounder ? BusinessText("创始人", "Founder") : employee.DisplayName;
-            BusinessLabel(page, label, label);
+            BusinessLabel(page, label);
             var choice = VoiceOption(page, new[] { "0%", "25%", "50%", "75%", "100%" }, job.Allocation.GetValueOrDefault(id) / 25);
             for (int i = 1; i <= 4; i++) choice.SetItemDisabled(i, !job.Paused && SideReserved(id, job) + i * 25 > 100);
             choice.ItemSelected += n => { int amount = (int)n * 25; if (job.Paused || SideReserved(id, job) + amount <= 100) job.Allocation[id] = amount; };

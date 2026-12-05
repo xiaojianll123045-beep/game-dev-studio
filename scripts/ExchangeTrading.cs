@@ -65,12 +65,10 @@ internal sealed partial class ExchangeModel
         string zh = q.Filled == qty ? "全部成交" : limit == 0 ? "余量已撤销" : "余量挂单";
         string en = q.Filled == qty ? "filled" : limit == 0 ? "remainder cancelled" : "remainder resting";
         string heldZh = buy ? $"冻结 ¥{q.Held:N0}" : $"冻结 {q.Resting:N0} 股";
-        string heldEn = buy ? $"¥{q.Held:N0} held" : $"{q.Resting:N0} shares held";
         string avg = AveragePrice(q.Gross, q.Filled);
-        var receipt = new ExchangeText($"#{o.Id} {Stocks[id].Code} {(buy ? "买入" : "卖出")} · 成交 {q.Filled}/{qty} 股，{zh}。\n均价 {avg} · 费用 ¥{q.Fee:N0} · 现金{(buy ? "支出" : "入账")} ¥{(buy ? q.Debit : NetSale(q.Gross)):N0} · {heldZh}",
-            $"#{o.Id} {Stocks[id].Code} {(buy ? "Buy" : "Sell")} · {q.Filled}/{qty} shares executed, {en}.\nAvg {avg} · fee ¥{q.Fee:N0} · cash {(buy ? "out" : "in")} ¥{(buy ? q.Debit : NetSale(q.Gross)):N0} · {heldEn}");
-        Log(receipt.Zh, receipt.En);
-        return receipt;
+        long cash = buy ? q.Debit : NetSale(q.Gross);
+        return LogReceipt($"#{o.Id} {Stocks[id].Code} {(buy ? "买入" : "卖出")} · 成交 {q.Filled}/{qty} 股，{zh}。\n均价 {avg} · 费用 ¥{q.Fee:N0} · 现金{(buy ? "支出" : "入账")} ¥{cash:N0} · {heldZh}",
+            new ExchangeReceipt.Spot(o.Id, Stocks[id].Code, buy, q.Filled, qty, en, avg, q.Fee, cash, buy ? q.Held : q.Resting));
     }
     private static ExchangePosition AddPosition(Dictionary<int, ExchangePosition> holdings, int id, int shares, long cost)
     {

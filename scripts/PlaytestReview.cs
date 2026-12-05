@@ -20,7 +20,7 @@ public partial class GameDevManager
     /// <summary>Read-only workbench query. Final candidates also qualify in saves predating playtests.</summary>
     public static bool NeedsPlaytestReview(GameProject p) => p != null && !p.IsReleased &&
         UsesFullProduction(p) && p.Playtest == null &&
-        (p.Phase == DevPhase.Developing && p.DevProgress >= PlaytestThreshold || IsReleaseCandidate(p));
+        ((p.Phase is DevPhase.Developing or DevPhase.Marketing) && p.DevProgress >= PlaytestThreshold || IsReleaseCandidate(p));
 
     public static bool IsReleaseCandidate(GameProject p) => p != null && !p.IsReleased &&
         p.Phase is DevPhase.Polishing or DevPhase.Testing or DevPhase.ReadyToRelease;

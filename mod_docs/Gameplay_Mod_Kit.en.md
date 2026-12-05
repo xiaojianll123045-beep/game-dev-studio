@@ -52,3 +52,28 @@ In the console, `modkit` lists models, `modkit schema team` shows the bounds for
 - **Total conversion.** Call `gameplay_scene(factory)` in `OnLoad`. The first valid registration owns the slot for this scene. Further registrations return `false`. After normal new-game initialization, the game calls the factory with no arguments. Return a fresh, unparented `Node`. When the base scene exits, the new root owns its controls and state. Sample 05's `Studio` owns the buttons and keeps the beat count for the current take.
 
 [ModBridge API reference](ModBridge_API_Reference.md)
+
+
+## External employee models
+
+Copy the [mechanical glove example](07-示例/employee_models) into `mods/` beside the executable, enable it in the main menu, and enter a save. Its default manifest replaces the left hand of every seated employee, including the founder.
+
+```json
+{
+  "type": "data",
+  "min_game_version": "0.3.1",
+  "employee_models": { "HandL": "models/glove.fbx" }
+}
+```
+
+To try the seated robot included in the same folder, set `employee_models` to `{ "Full": "models/desk_robot.glb" }`. Add `"HandL": "models/glove.fbx"` to this object to put the glove on the robot. Both data and script mods can load loose FBX, GLB and glTF files. Use paths relative to the manifest and include any external textures or `.bin` files at their authored relative paths. Re-enter the save from the main menu after editing.
+
+| Slot | Authoring convention |
+| --- | --- |
+| `Full` | Model a seated pose in metres with the origin at the centre of the seat, +Y up, +Z facing the keyboard. An imported animation named `Typing` plays on a loop. Static models retain their authored pose. The game supplies the nameplate, click target and simulation data. |
+| `HandL`, `HandR` | Place the pivot at the wrist. L and R sit on the negative and positive X sides respectively. At rest on the standard typing rig, local −Y points towards the fingertips and +Z towards the back of the hand. Both original and supporter outfits use the same part dimensions. |
+| `Head`, `FootL`, `FootR` | Centre the part on the head or corresponding foot socket. A new head supplies its own hair and face. |
+
+To accept parts on a custom full model, expose a separate 3D node with the exact slot name and put the replaceable geometry on or under it. Bone attachments can carry separate skinned pieces. A bone name alone cannot identify a removable portion of a single skinned mesh. See `desk_robot.glb` for an example hierarchy.
+
+Mods apply in game load order. Each successfully loaded `Full` starts a new base and clears earlier part overrides. Parts from the same manifest are then applied, followed by parts from later mods. A failed file preserves the previous valid appearance and is logged. A missing socket on the chosen body skips that part.

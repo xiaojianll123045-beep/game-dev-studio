@@ -30,6 +30,20 @@ public partial class GameSalesSmoke : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             gm.Paused = true;
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
+            if (OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--premium=")) is string premium)
+            {
+                PremiumCampaign.Run(gm, premium[10..]);
+                foreach (var player in gm.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+                {
+                    player.Stop();
+                    player.Stream = null;
+                }
+                gm.QueueFree();
+                await ToSignal(GetTree().CreateTimer(.25), SceneTreeTimer.SignalName.Timeout);
+                GD.Print("PREMIUM PASS");
+                GetTree().Quit();
+                return;
+            }
             if (OS.GetCmdlineUserArgs().Contains("--achievement-market"))
             {
                 await MarketWitness.Run(gm);
@@ -78,7 +92,7 @@ public partial class GameSalesSmoke : Node
             // Fixed reviews isolate investment/price/platform effects from the stochastic press score.
             var quoteMethod = typeof(GameDevManager).GetMethod("LaunchAudience", flags);
             GameSalesAccount Quote(GameProject p) => (GameSalesAccount)quoteMethod.Invoke(dev, new object[] { p, 0, null, null, GameDevManager.FairPrice(p, p.ReleaseReviewScore) });
-            int scenarios = 0;
+            int scenarios = 0, profitable = 0, lossMaking = 0;
             foreach (int quality in new[] { 55, 75, 95 })
             foreach (int price in new[] { 25, 45, 65 })
             foreach (var platform in new[] { Platform.PC, Platform.Console, Platform.Mobile })
@@ -91,13 +105,16 @@ public partial class GameSalesSmoke : Node
                     GraphicsScore = quality, GameplayScore = quality, StoryScore = quality, AudioScore = quality, StabilityScore = quality };
                 var q = Quote(edition);
                 double FullContribution(GameProject p, GameSalesAccount account) => account.Demand * account.UnitValue * GameDevManager.StoreShare(p.Platform) - p.DevelopmentCost;
-                Check(full.Market.Demand > q.Demand && FullContribution(full, full.Market) > FullContribution(edition, q), "controlled large vs port");
+                Check(full.Market.Demand > q.Demand && full.Market.Demand * full.Market.UnitValue > q.Demand * q.UnitValue, "original reaches more buyers than its port");
+                if (FullContribution(full, full.Market) > 0) profitable++;
+                else lossMaking++;
                 full.DevelopmentCost = 0;
                 Check(Quote(full).Demand < full.Market.Demand, "paid team expands reach at equal review and scope");
                 edition.Platform = platform;
                 Near(Quote(edition).Demand, 0, "already served storefront");
                 scenarios++;
             }
+            Check(profitable > 0 && lossMaking > 0, "investment alone cannot guarantee break-even");
             GD.Print($"SALES CASE {scenarios} controlled price/review/platform scenarios");
             var priceProbe = new GameProject { Name = "Controlled audience", Platform = Platform.PC, PriceModel = PriceModel.BuyToPlay,
                 SuggestedPrice = 55, IsReleased = true, PublishedReviewScore = 85, Scale = 1 };
@@ -237,7 +254,7 @@ public partial class GameSalesSmoke : Node
             for (int i = 0; i < 40; i++) { gm.GameMonth++; SalesPhase(); }
             VerifyReceipt(original); VerifyReceipt(port); VerifyReceipt(mobile);
             Check(original.MonthsOnMarket == 36 && mobile.MonthsOnMarket == 18 && original.Market.Receipts[^1].Share < originalFirst.Share, "paid/free lifecycle completion");
-            Check(original.Revenue-original.DevelopmentCost > port.Revenue-port.DevelopmentCost, "large production lifetime contribution exceeds port");
+            Check(original.Revenue > port.Revenue && original.DevelopmentCost > port.DevelopmentCost, "original generated more receipts and carried more production cost than port");
             GD.Print($"SALES CASE original {original.Sales} copies, gross {original.Market.Gross:F0}, received {original.Revenue:F0}, cost {original.DevelopmentCost}; port {port.Sales} copies, gross {port.Market.Gross:F0}, received {port.Revenue:F0}, cost {port.DevelopmentCost}");
             Near(dev.TotalRevenue, dev.MonthlyRevenueLog.Sum(x => x.revenue), "actual title log matches game sales total");
             Near(dev.TotalRevenue, dev.CompletedProjects.Sum(p => (double)p.Revenue), "all title receipts match aggregate", 3);
@@ -723,6 +740,7 @@ public partial class GameSalesSmoke : Node
             Load(preFeedSave);
             Check(!Save()["studioSocial"].AsArray().Any() && dev.AudienceProfile() == audienceBefore, "old slot did not reconstruct reputation independently of feed history");
             GD.Print("SALES CASE rival notification, real reply, one-time engagement, backed petition, and old/new slot migration");
+            CheckSalesAttention(gm, SalesPhase, Save, Load);
             GD.Print($"SALES PASS {_checks} checks"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr("SALES FAIL " + e); GetTree().Quit(1); }

@@ -121,6 +121,7 @@ def main():
             "This developer supporter pack helps fund ongoing development. Our thank-you gift includes 28 outfits, 16 exhibit pieces, and 48 decorative props, including every gift from the lower-tier pack.",
         ),
     ]
+    russian_names = json.loads((ROOT / "locales/inline_ru.json").read_text("utf-8"))
     for pack, app_id, title, en, desc, desc_en in packs:
         for directory in ["models", "icons"]:
             (pack / directory).mkdir(parents=True, exist_ok=True)
@@ -178,7 +179,18 @@ def main():
                     entries.append(dict(id=id, zh=zh, en=en_name, category=group))
                     prop(number).save(id)
                     thumbnail(mesh.OUT / (id + ".glb"), pack / "icons" / (id + ".png"))
-        write_json(pack / "catalog_v1.json", entries)
+        for entry in entries:
+            entry["ru"] = russian_names[entry["en"]]
+        # Translated item names are edited in the shipped catalogs and keyed by stable item ID.
+        catalog = pack / "catalog_v1.json"
+        if catalog.exists():
+            previous = {item["id"]: item for item in json.loads(catalog.read_text("utf-8-sig"))}
+            languages = {path.stem for path in (ROOT / "locales/development").glob("*.json")}
+            for entry in entries:
+                for code, text in previous.get(entry["id"], {}).items():
+                    if code in languages and code not in entry:
+                        entry[code] = text
+        write_json(catalog, entries)
 
 
 if __name__ == "__main__":

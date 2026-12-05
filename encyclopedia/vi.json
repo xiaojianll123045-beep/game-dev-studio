@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Nhập vai (RPG)",
+      "description": "Người chơi hóa thân thành một hoặc nhiều nhân vật trong thế giới hư cấu, chiến đấu, trò chuyện và khám phá để tiếp nối câu chuyện. Thể loại này chú trọng sự trưởng thành của nhân vật, chiều sâu cốt truyện và cảm giác sống trong thế giới game.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Kỳ ảo và thần thoại là hai chủ đề rất hợp. Cây kỹ năng làm lối chơi hấp dẫn hơn, còn cốt truyện phân nhánh giúp câu chuyện có chiều sâu."
+    },
+    {
+      "id": "ACT",
+      "name": "Hành động",
+      "description": "Những pha giao chiến, nhảy qua chướng ngại và né đòn theo thời gian thực đòi hỏi phản xạ nhanh, thao tác khéo và khả năng phối hợp tay mắt. Nhịp chơi dồn dập tạo cảm giác sảng khoái.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hậu tận thế và cyberpunk đều có độ tương thích cao. Có thể thêm cơ chế chơi dựa trên vật lý để tăng độ hấp dẫn của lối chơi."
+    },
+    {
+      "id": "AVG",
+      "name": "Phiêu lưu",
+      "description": "Người chơi khám phá nhiều bối cảnh, trò chuyện với nhân vật, thu thập vật phẩm và giải đố để câu chuyện tiến triển.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Lãng mạn và bí ẩn đều rất hợp. Hãy cân nhắc thành phần cốt truyện phân nhánh để kể chuyện hấp dẫn hơn."
+    },
+    {
+      "id": "SLG",
+      "name": "Chiến thuật",
+      "description": "Người chơi lập kế hoạch, quản lý tài nguyên và đưa ra quyết định chiến thuật để đạt mục tiêu. Khả năng nhìn toàn cục và tính đường dài quan trọng hơn phản xạ nhanh.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chiến tranh và lịch sử đều rất hợp. Khi lập dự án, có thể so thêm độ tương thích của chủ đề khoa học viễn tưởng và xem thị trường đang chuộng gì."
+    },
+    {
+      "id": "FPS",
+      "name": "Bắn súng góc nhìn thứ nhất",
+      "description": "Người chơi nhìn qua đôi mắt của nhân vật để ngắm bắn, phản ứng nhanh và phối hợp chiến thuật với đồng đội. Góc nhìn này mang lại cảm giác nhập vai và nhịp chiến đấu kịch tính.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chiến tranh, hiện đại và cyberpunk đều có độ tương thích cao. Âm thanh không gian giúp tăng chỉ số âm thanh ban đầu."
+    },
+    {
+      "id": "RAC",
+      "name": "Đua xe",
+      "description": "Người chơi tranh tốc độ trên đường đua hoặc đường phố, thử thách khả năng điều khiển chính xác. Các cơ chế thường gặp gồm độ xe, rê đuôi xe qua khúc cua và tăng tốc bằng nitro.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Trước hết hãy nghiên cứu thể loại đua xe. So sánh chủ đề hiện đại với cyberpunk, rồi chọn thành phần phù hợp với ngân sách."
+    },
+    {
+      "id": "SIM",
+      "name": "Mô phỏng",
+      "description": "Mô phỏng cách vận hành của một hệ thống có thật hoặc hư cấu, cho phép người chơi quản lý, xây dựng hay trải nghiệm một vai trò hoặc tình huống cụ thể. Độ chân thực và sự chăm chút chi tiết tạo nên sức hút.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chủ đề hiện đại rất hợp. Chọn quy mô dự án mà đội có thể hoàn thành đúng hạn."
+    },
+    {
+      "id": "SPO",
+      "name": "Thể thao",
+      "description": "Tái hiện các môn thể thao thi đấu. Người chơi điều khiển vận động viên hoặc cả đội, kết hợp kỹ năng thao tác với chiến thuật thi đấu.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chủ đề hiện đại và học đường đều hợp với thể thao. Có thể so sánh mức độ thịnh hành trên thị trường trước khi chọn thành phần."
+    },
+    {
+      "id": "MUS",
+      "name": "Âm nhạc",
+      "description": "Người chơi thao tác theo nhịp, vừa rèn cảm giác tiết tấu vừa thưởng thức âm nhạc. Lối chơi có thể là đánh theo bản nốt hoặc sáng tác các bè nhạc.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Nghiên cứu thể loại âm nhạc để mở lựa chọn này. Công nghệ âm thanh giúp tăng chỉ số âm thanh ban đầu cho dự án mới."
+    },
+    {
+      "id": "FTG",
+      "name": "Đối kháng",
+      "description": "Người chơi điều khiển nhân vật đánh cận chiến tay đôi hoặc theo nhóm, nối chuỗi đòn, đỡ đòn và phản công. Cần thao tác chính xác và hiểu cách đối phó với từng đối thủ.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "So sánh độ tương thích của các chủ đề như ninja. Có thể chọn riêng thành phần chơi mạng và dịch vụ máy chủ tùy nhu cầu dự án."
+    },
+    {
+      "id": "MOBA",
+      "name": "Đấu trường trực tuyến nhiều người chơi (MOBA)",
+      "description": "Hai đội giao đấu theo thời gian thực trên bản đồ đối xứng. Mỗi người điều khiển một tướng có bộ kỹ năng riêng, phối hợp cùng đồng đội và tính chiến thuật để phá căn cứ đối phương.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Phải có công nghệ chơi mạng V1 mới nghiên cứu được thể loại MOBA. Thành phần chơi mạng và việc lưu trữ game trên máy chủ công ty được thiết lập riêng."
+    },
+    {
+      "id": "MMO",
+      "name": "Trực tuyến nhiều người chơi quy mô lớn (MMO)",
+      "description": "Hàng nghìn người cùng khám phá, chiến đấu và giao lưu trong một thế giới ảo. Quy mô rộng lớn và thế giới tiếp tục vận hành khi người chơi rời mạng là nét đặc trưng của thể loại này.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Phải có công nghệ chơi mạng V2 mới nghiên cứu được thể loại MMO. Nếu vận hành máy chủ cho game, hãy chú ý sức chứa và chi phí."
+    },
+    {
+      "id": "RTS",
+      "name": "Chiến thuật thời gian thực",
+      "description": "Người chơi thu thập tài nguyên, xây căn cứ, huấn luyện quân và chỉ huy trận đánh theo thời gian thực. Cần vừa điều hành tổng thể, vừa điều khiển tốt từng đơn vị.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chiến tranh và khoa học viễn tưởng là các chủ đề thường dùng. Cần nghiên cứu cây hành vi AI V1 trước khi nghiên cứu thể loại chiến thuật thời gian thực."
+    },
+    {
+      "id": "HOR",
+      "name": "Kinh dị",
+      "description": "Tạo cảm giác căng thẳng, bất an và sợ hãi bằng cả ám ảnh tâm lý lẫn những cú sốc trực diện. Các thủ pháp quen thuộc là hù bất ngờ và duy trì bầu không khí ngột ngạt.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Thể loại kinh dị rất hợp với chủ đề kinh dị. Hai lựa chọn này có nghiên cứu mở khóa riêng."
+    },
+    {
+      "id": "SAN",
+      "name": "Thế giới tự do",
+      "description": "Người chơi tự khám phá, sáng tạo và thay đổi môi trường trong một thế giới ảo rộng mở. Mỗi người tự đặt mục tiêu và chọn con đường của mình.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cần có quản lý bộ nhớ V2 trước khi nghiên cứu thể loại thế giới tự do. Chú ý độ phức tạp khi chọn thành phần."
+    },
+    {
+      "id": "ROG",
+      "name": "Vượt ải kiểu roguelike",
+      "description": "Nhân vật chết là phải bắt đầu lượt mới, màn chơi được tạo bằng thuật toán, còn chiến đấu có thể theo lượt hoặc theo thời gian thực. Mỗi lượt mang đến trải nghiệm khác nhau, khuyến khích chơi lại.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cần nghiên cứu thuật toán tìm đường trước khi mở thể loại roguelike. Thành phần tạo nội dung bằng thuật toán làm lối chơi hấp dẫn hơn nhưng giảm độ ổn định."
+    },
+    {
+      "id": "VNA",
+      "name": "Tiểu thuyết trực quan",
+      "description": "Kể chuyện chủ yếu bằng văn bản, kết hợp hình nhân vật, tranh phông nền và âm nhạc. Lựa chọn của người chơi ảnh hưởng đến các nhánh truyện và kết thúc.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Lãng mạn và học đường đều rất hợp. Các thành phần kể chuyện giúp tăng chỉ số cốt truyện ban đầu."
+    },
+    {
+      "id": "PZL",
+      "name": "Giải đố",
+      "description": "Người chơi vận dụng suy luận, nhận biết quy luật và tư duy không gian để giải các thử thách, từ câu đố mẹo ngắn đến những cỗ máy phức tạp.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hài hước và hiện đại kết hợp tốt với thể loại này. Có thể chọn theo xu hướng thị trường rồi dùng thành phần để bù vào chỉ số còn thiếu."
+    },
+    {
+      "id": "PTY",
+      "name": "Trò chơi nhóm",
+      "description": "Tập hợp nhiều trò chơi nhỏ dễ làm quen, thích hợp để bạn bè hoặc gia đình cùng chơi trong các buổi tụ họp. Trọng tâm là không khí vui vẻ và sự tương tác giữa mọi người.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hài hước và học đường đều rất hợp. Có thể thăm dò nhu cầu bằng dự án nhỏ để dễ kiểm soát tiến độ và chi phí."
+    },
+    {
+      "id": "TOW",
+      "name": "Thủ thành",
+      "description": "Người chơi xây tháp phòng thủ dọc tuyến đường để ngăn kẻ địch đến đích. Cần chọn loại tháp, vị trí và cách nâng cấp phù hợp với từng loại địch.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Chiến tranh và kỳ ảo đều rất hợp. Khi lập kế hoạch, hãy cân nhắc độ phức tạp của thành phần so với năng lực hiện tại của đội."
+    },
+    {
+      "id": "SUR",
+      "name": "Sinh tồn",
+      "description": "Người chơi thu thập tài nguyên, dựng nơi trú ẩn và chống chọi hiểm nguy để sống sót trong môi trường khắc nghiệt. Quản lý tài nguyên và ứng phó khủng hoảng là cốt lõi của lối chơi.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hậu tận thế có độ tương thích cao. Có thể so thêm các chủ đề như biển sâu rồi quyết định theo tình hình thị trường."
+    },
+    {
+      "id": "CIN",
+      "name": "Phim tương tác",
+      "description": "Kể chuyện bằng ngôn ngữ điện ảnh, cho người chơi định hướng diễn biến qua những lựa chọn then chốt. Sức hấp dẫn nằm ở cách dàn dựng, góc máy và âm nhạc.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hãy so độ tương thích của chủ đề bí ẩn và hiện đại. Thành phần hình ảnh và cốt truyện cải thiện chỉ số ban đầu tương ứng."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Kỳ ảo",
+      "description": "Thế giới của gươm và phép thuật, nơi có rồng, tộc tiên và người lùn. Không gian tưởng tượng gần như vô tận khiến đây trở thành một trong những chủ đề có sức hút rộng rãi nhất.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Khoa học viễn tưởng",
+      "description": "Công nghệ tương lai, nền văn minh ngoài hành tinh, trí tuệ nhân tạo và thám hiểm vũ trụ mở ra những câu chuyện về ảnh hưởng sâu sắc của tiến bộ kỹ thuật đối với xã hội loài người.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Hiện đại",
+      "description": "Lấy bối cảnh thế giới đương đại với những tình huống gần gũi trong đời sống. Người chơi dễ tìm thấy sự đồng cảm, nhất là trong game mô phỏng và thể thao.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Lịch sử",
+      "description": "Tái hiện những thời kỳ có thật, từ các nền văn minh cổ đại đến chiến tranh cận đại. Bối cảnh được khảo cứu kỹ giúp người chơi vừa học hỏi vừa đắm mình vào thời đại ấy.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Hậu tận thế",
+      "description": "Sau khi nền văn minh sụp đổ, những người còn sống phải vật lộn giữa phế tích. Thế giới hoang tàn và khắc nghiệt nhưng vẫn le lói hy vọng.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Viễn tưởng công nghệ đen tối (cyberpunk)",
+      "description": "Một tương lai phản địa đàng nơi công nghệ tiên tiến song hành với đời sống cơ cực. Dưới ánh đèn neon là những đô thị u tối, cơ thể gắn máy móc, văn hóa tin tặc và sự thống trị của các siêu tập đoàn.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Viễn tưởng hơi nước (steampunk)",
+      "description": "Một thời Victoria giả tưởng vận hành bằng hơi nước. Bánh răng, ống đồng, kính bảo hộ và khí cầu hòa nét hoài cổ với khoa học viễn tưởng. Hiện chưa có cặp nào đạt độ tương thích 80%. Có thể so các giá trị cụ thể khi lập dự án.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Kinh dị",
+      "description": "Lấy nỗi sợ làm trung tâm, từ hiện tượng siêu nhiên, quái vật đến ám ảnh tâm lý. Chủ đề này hướng đến cảm giác hồi hộp và căng thẳng.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Hài hước",
+      "description": "Tình huống gây cười, nhân vật cường điệu và những màn đối thoại phi lý mang đến trải nghiệm nhẹ nhàng, vui vẻ.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Lãng mạn",
+      "description": "Tập trung vào tình yêu. Người chơi vun đắp tình cảm với nhân vật qua những lần tương tác, trải nghiệm những khoảnh khắc ngọt ngào và ấm áp.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Chiến tranh",
+      "description": "Xoay quanh xung đột quân sự, từ những trận đánh thời cổ đại đến các chiến dịch hiện đại. Chiến thuật, chiến lược và lòng yêu nước đan xen trong câu chuyện.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Bí ẩn",
+      "description": "Những bí ẩn, cuộc điều tra và màn đấu trí giữ vai trò trung tâm. Người chơi thu thập manh mối rồi xâu chuỗi chúng để tìm ra sự thật.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Học đường",
+      "description": "Đời sống học trò với tình bạn tuổi trẻ, sinh hoạt câu lạc bộ và thử thách học tập, trong bầu không khí đời thường nhẹ nhàng, ấm áp.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Thần thoại",
+      "description": "Dựa trên thần thoại và truyền thuyết khắp thế giới, với các vị thần, anh hùng, quái vật và những thiên sử thi. Di sản văn hóa phong phú làm nền cho một thế giới kỳ ảo kỳ vĩ.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Miền Tây",
+      "description": "Bối cảnh miền Tây nước Mỹ thời khai phá, với cao bồi, súng lục ổ quay, thợ săn tiền thưởng và thị trấn sa mạc. Chủ đề gợi nét phong trần và tự do của miền biên viễn. Hiện chưa có cặp nào đạt độ tương thích 80%. Có thể so các giá trị cụ thể khi lập dự án.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Không gian",
+      "description": "Du hành giữa các vì sao, gặp nền văn minh ngoài hành tinh, ghé trạm không gian hoặc tham gia chiến tranh giữa các thiên hà. Sức hút nằm ở hành trình khám phá những điều chưa biết trong vũ trụ bao la.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Nhẫn giả (ninja)",
+      "description": "Xoay quanh văn hóa nhẫn giả Nhật Bản, với những màn ẩn mình, ám sát, phi tiêu và kiếm katana. Các thế võ phương Đông vừa bí ẩn vừa uyển chuyển.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Hải tặc",
+      "description": "Lấy bối cảnh thời hoàng kim của hải tặc vùng Caribe. Những chuyến vượt biển, cướp bóc, kho báu và rượu rum tạo nên cuộc phiêu lưu phóng khoáng trên đại dương.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Thời Victoria",
+      "description": "Bối cảnh thế kỷ 19 dưới thời Victoria, với cách mạng công nghiệp, nghi thức xã hội khắt khe và nét thẩm mỹ Gothic. Sự thanh lịch đi cùng những góc tối. Hiện chưa có cặp nào đạt độ tương thích 80%. Có thể so các giá trị cụ thể khi lập dự án.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Biển sâu",
+      "description": "Khám phá vực sâu bí hiểm và ngột ngạt, nơi có những sinh vật kỳ lạ, xác tàu đắm và hiểm họa từ áp suất nước.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Hầm ngục",
+      "description": "Mạng lưới hầm ngầm như mê cung, đầy quái vật, cạm bẫy, kho báu và hiểm họa chưa biết. Đây là bối cảnh kinh điển cho những cuộc phiêu lưu dưới lòng đất.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Công sở",
+      "description": "Tái hiện môi trường làm việc hiện đại với những cuộc đấu đá văn phòng, công việc quản lý dự án và con đường phát triển sự nghiệp.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Hệ thống lưu game",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Lưu và tải lại tiến trình cơ bản",
+      "effect": "Mở khóa thành phần cốt truyện phân nhánh và tự động lưu. Đây cũng là điều kiện để nghiên cứu chơi mạng V1 và tạo cốt truyện tự động."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Quản lý bộ nhớ V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Quản lý bộ nhớ cơ bản",
+      "effect": "Tăng 10 điểm ổn định ban đầu cho dự án game mới."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Quản lý bộ nhớ V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Điều phối bộ nhớ nâng cao",
+      "effect": "Tăng 15 điểm ổn định ban đầu cho dự án game mới. Cần có công nghệ này để nghiên cứu thể loại thế giới tự do và tối ưu đa luồng."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Bộ mô phỏng vật lý V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Phát hiện va chạm giữa các vật rắn",
+      "effect": "Điều kiện để nghiên cứu bộ mô phỏng vật lý V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Bộ mô phỏng vật lý V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Mô phỏng vải và chất lưu",
+      "effect": "Có thể nghiên cứu để mở khóa, sau đó nâng cấp để tăng độ thành thạo công nghệ."
+    },
+    {
+      "id": "multithread",
+      "name": "Tối ưu đa luồng",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Khai thác bộ xử lý đa nhân",
+      "effect": "Nhân thời gian phát triển dự kiến của dự án game mới với 0.8. Đây cũng là một trong các điều kiện để nghiên cứu AI dùng học máy."
+    },
+    {
+      "id": "2d_v1",
+      "name": "Kết xuất 2D V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Đồ họa điểm ảnh, có sẵn từ đầu",
+      "effect": "Có sẵn khi bắt đầu chơi và là điều kiện để nghiên cứu kết xuất 2D V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "Kết xuất 2D V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Kết xuất hình nhân vật độ nét cao",
+      "effect": "Tăng 15 điểm hình ảnh ban đầu cho dự án game mới. Cần có công nghệ này để nghiên cứu kết xuất 2D V3 và kết xuất 3D V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "Kết xuất 2D V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Hoạt họa bằng khung xương",
+      "effect": "Tăng 10 điểm hình ảnh ban đầu cho dự án game mới và nhân thời gian phát triển dự kiến với 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "Kết xuất 2D V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Hình ảnh 4K và hiệu ứng hạt",
+      "effect": "Tăng 15 điểm hình ảnh ban đầu cho dự án game mới và nhân thời gian phát triển dự kiến với 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "Kết xuất 2D V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Mô phỏng nét vẽ tay chi tiết cao",
+      "effect": "Tăng 20 điểm hình ảnh ban đầu cho dự án game mới và nhân thời gian phát triển dự kiến với 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "Kết xuất 3D V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Mô hình 3D ít đa giác, không tính chiếu sáng",
+      "effect": "Tăng 10 điểm hình ảnh ban đầu cho dự án game mới và mở khóa các thành phần như chiếu sáng động và lối chơi dựa trên vật lý."
+    },
+    {
+      "id": "3d_v2",
+      "name": "Kết xuất 3D V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Kết xuất tiêu chuẩn bằng phương pháp mành hóa",
+      "effect": "Tăng 15 điểm hình ảnh ban đầu cho dự án game mới và mở khóa thành phần môi trường có thể phá hủy."
+    },
+    {
+      "id": "3d_v3",
+      "name": "Kết xuất 3D V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "Kết xuất dựa trên vật lý (PBR) và chiếu sáng toàn cục",
+      "effect": "Tăng 20 điểm hình ảnh ban đầu cho dự án game mới và mở khóa thành phần dò tia."
+    },
+    {
+      "id": "3d_v4",
+      "name": "Kết xuất 3D V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Truy vết đường đi của ánh sáng theo thời gian thực",
+      "effect": "Tăng 25 điểm hình ảnh ban đầu cho dự án game mới."
+    },
+    {
+      "id": "daynight",
+      "name": "Chu kỳ ngày đêm",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Hệ thống luân phiên ngày và đêm",
+      "effect": "Có thể nghiên cứu để mở khóa, sau đó nâng cấp để tăng độ thành thạo công nghệ."
+    },
+    {
+      "id": "volumetric",
+      "name": "Mây và sương mù thể tích",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Kết xuất sương mù theo thể tích",
+      "effect": "Có thể nghiên cứu để mở khóa, sau đó nâng cấp để tăng độ thành thạo công nghệ."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Thư viện hiệu ứng âm thanh V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Hiệu ứng âm thanh cơ bản",
+      "effect": "Điều kiện để nghiên cứu thư viện hiệu ứng âm thanh V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Thư viện hiệu ứng âm thanh V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Hiệu ứng âm thanh chân thực",
+      "effect": "Tăng 20 điểm âm thanh ban đầu cho dự án game mới và mở nghiên cứu nhạc nền thích ứng."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Nhạc nền thích ứng",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Chuyển nhạc liền mạch giữa chiến đấu và khám phá",
+      "effect": "Tăng 15 điểm âm thanh ban đầu cho dự án game mới."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "Âm thanh không gian 3D",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Định vị nguồn âm trong không gian 3D",
+      "effect": "Tăng 10 điểm âm thanh ban đầu cho dự án game mới thuộc mọi thể loại."
+    },
+    {
+      "id": "net_v1",
+      "name": "Chơi mạng V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Kết nối ngang hàng (P2P) giữa hai người chơi",
+      "effect": "Tăng 15 điểm mạng ban đầu cho dự án game mới và mở khóa các thành phần như chơi nhiều người, bảng xếp hạng, chế độ phối hợp và lưu trên đám mây."
+    },
+    {
+      "id": "net_v2",
+      "name": "Chơi mạng V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Đối kháng 32 người theo mô hình máy khách và máy chủ",
+      "effect": "Tăng 20 điểm mạng ban đầu cho dự án game mới, mở khóa thành phần vận hành trực tuyến và là điều kiện để nghiên cứu thể loại MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Chơi mạng V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "Hỗ trợ 1000 người chơi MMO trên cùng máy chủ",
+      "effect": "Tăng 25 điểm mạng ban đầu cho dự án game mới. Khả năng lưu trữ game thực tế phụ thuộc vào việc dự án có bật dịch vụ trực tuyến hay không và máy chủ của công ty."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Kết nối lại và đồng bộ khung hình",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Hệ thống đồng bộ khung hình",
+      "effect": "Có thể nghiên cứu để mở khóa, sau đó nâng cấp để tăng độ thành thạo công nghệ."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Lưu trên đám mây",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Lưu và tải tiến trình qua đám mây",
+      "effect": "Có thể nghiên cứu để mở khóa rồi nâng độ thành thạo. Thành phần cùng tên dùng trong dự án được mở khóa bằng công nghệ chơi mạng V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Cây hành vi AI V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Hành vi tuần tra và tấn công cơ bản",
+      "effect": "Mở khóa thành phần tạo hiệu ứng âm thanh bằng thuật toán. Đây cũng là điều kiện để nghiên cứu cây hành vi AI V2 và thể loại chiến thuật thời gian thực."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Cây hành vi AI V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "AI ra quyết định phức tạp",
+      "effect": "Tăng 20 điểm AI ban đầu cho dự án game mới và mở khóa các thành phần như tạo nội dung bằng thuật toán và hội thoại AI."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Thuật toán tìm đường",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Tự động tìm đường đi",
+      "effect": "Điều kiện để nghiên cứu thể loại vượt ải kiểu roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "AI dùng học máy",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Nhân vật do máy điều khiển học thói quen của người chơi",
+      "effect": "Tăng 30 điểm AI ban đầu cho dự án game mới. Phải mở khóa cả cây hành vi AI V2 và tối ưu đa luồng trước khi nghiên cứu."
+    },
+    {
+      "id": "gen_story",
+      "name": "Tạo cốt truyện tự động",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Tự sinh nhiệm vụ phụ",
+      "effect": "Tăng 15 điểm hấp dẫn của lối chơi ban đầu cho dự án game mới."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Chuyển hệ V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Chuyển game từ máy tính sang máy chơi game chuyên dụng",
+      "effect": "Mở lựa chọn máy chơi game chuyên dụng khi lập dự án game."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Chuyển hệ V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Phát hành đồng bộ trên mọi nền tảng",
+      "effect": "Mở lựa chọn thiết bị di động và tất cả nền tảng cho dự án game mới, đồng thời đáp ứng yêu cầu công nghệ chuyển hệ cho máy chơi game chuyên dụng."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Thiết kế phần cứng máy chơi game riêng",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Thiết kế phần cứng máy chơi game",
+      "effect": "Điều kiện để triển khai dự án máy chơi game của riêng studio trong mục Phát triển."
+    },
+    {
+      "id": "console_os",
+      "name": "Hệ điều hành máy chơi game",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Hệ điều hành cho máy chơi game chuyên dụng",
+      "effect": "Điều kiện để nghiên cứu bộ công cụ phát triển SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "Bộ công cụ phát triển SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Bộ công cụ dành cho nhà phát triển bên thứ ba",
+      "effect": "Có thể nghiên cứu để mở khóa, sau đó nâng cấp để tăng độ thành thạo công nghệ."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Thể loại đua xe",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại đua xe.",
+      "effect": "Mở khóa thể loại đua xe."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Thể loại mô phỏng",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại mô phỏng.",
+      "effect": "Mở khóa thể loại mô phỏng."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Thể loại thể thao",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại thể thao.",
+      "effect": "Mở khóa thể loại thể thao."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Thể loại âm nhạc",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại âm nhạc.",
+      "effect": "Mở khóa thể loại âm nhạc."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Thể loại đối kháng",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Mở quyền phát triển game thuộc thể loại đối kháng.",
+      "effect": "Mở khóa thể loại đối kháng."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Thể loại đấu trường trực tuyến nhiều người chơi (MOBA)",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Mở quyền phát triển game thuộc thể loại đấu trường trực tuyến nhiều người chơi (MOBA).",
+      "effect": "Mở khóa thể loại đấu trường trực tuyến nhiều người chơi (MOBA)."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Thể loại trực tuyến nhiều người chơi quy mô lớn (MMO)",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Mở quyền phát triển game thuộc thể loại trực tuyến nhiều người chơi quy mô lớn (MMO).",
+      "effect": "Mở khóa thể loại trực tuyến nhiều người chơi quy mô lớn (MMO)."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Thể loại chiến thuật thời gian thực",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại chiến thuật thời gian thực.",
+      "effect": "Mở khóa thể loại chiến thuật thời gian thực."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Thể loại kinh dị",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại kinh dị.",
+      "effect": "Mở khóa thể loại kinh dị."
+    },
+    {
+      "id": "genre_san",
+      "name": "Thể loại thế giới tự do",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Mở quyền phát triển game thuộc thể loại thế giới tự do.",
+      "effect": "Mở khóa thể loại thế giới tự do."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Thể loại vượt ải kiểu roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại vượt ải kiểu roguelike.",
+      "effect": "Mở khóa thể loại vượt ải kiểu roguelike."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Thể loại tiểu thuyết trực quan",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại tiểu thuyết trực quan.",
+      "effect": "Mở khóa thể loại tiểu thuyết trực quan."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Thể loại giải đố",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Mở quyền phát triển game thuộc thể loại giải đố.",
+      "effect": "Mở khóa thể loại giải đố."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Chủ đề viễn tưởng công nghệ đen tối (cyberpunk)",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề viễn tưởng công nghệ đen tối (cyberpunk).",
+      "effect": "Mở khóa chủ đề viễn tưởng công nghệ đen tối (cyberpunk)."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Chủ đề viễn tưởng hơi nước (steampunk)",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề viễn tưởng hơi nước (steampunk).",
+      "effect": "Mở khóa chủ đề viễn tưởng hơi nước (steampunk)."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Chủ đề kinh dị",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề kinh dị.",
+      "effect": "Mở khóa chủ đề kinh dị."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Chủ đề hài hước",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề hài hước.",
+      "effect": "Mở khóa chủ đề hài hước."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Chủ đề lãng mạn",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề lãng mạn.",
+      "effect": "Mở khóa chủ đề lãng mạn."
+    },
+    {
+      "id": "theme_war",
+      "name": "Chủ đề chiến tranh",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Cho phép chọn chủ đề chiến tranh.",
+      "effect": "Mở khóa chủ đề chiến tranh."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Chủ đề bí ẩn",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề bí ẩn.",
+      "effect": "Mở khóa chủ đề bí ẩn."
+    },
+    {
+      "id": "theme_school",
+      "name": "Chủ đề học đường",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề học đường.",
+      "effect": "Mở khóa chủ đề học đường."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Chủ đề thần thoại",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Cho phép chọn chủ đề thần thoại.",
+      "effect": "Mở khóa chủ đề thần thoại."
+    },
+    {
+      "id": "theme_western",
+      "name": "Chủ đề miền Tây",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Cho phép chọn chủ đề miền Tây.",
+      "effect": "Mở khóa chủ đề miền Tây."
+    },
+    {
+      "id": "theme_space",
+      "name": "Chủ đề không gian",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Cho phép chọn chủ đề không gian.",
+      "effect": "Mở khóa chủ đề không gian."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Quy trình phát triển game",
+      "sections": [
+        {
+          "heading": "Khởi tạo dự án",
+          "content": "Vào mục Phát triển, chọn thể loại, chủ đề, nền tảng và quy mô dự án. Nếu độ tương thích dưới 40%, thời gian phát triển dự kiến sẽ dài hơn. Cặp nào đạt từ 90% trở lên sẽ được cộng điểm khi phát hành."
+        },
+        {
+          "heading": "Lập kế hoạch",
+          "content": "Đặt giá bán, chọn các thành phần của game rồi giao việc cho một đội đang rảnh. Mỗi thành phần có tác động riêng lên các chỉ số và yêu cầu công nghệ tương ứng. Quy mô dự án cũng ảnh hưởng đến thời gian và chi phí."
+        },
+        {
+          "heading": "Phát triển",
+          "content": "Theo thời gian trong game, đội phát triển sẽ hoàn thiện sáu mô-đun. Khi lập dự án, chỉnh ba thanh hình ảnh, âm thanh và lối chơi sao cho tổng bằng 100% để có thể bắt đầu. Bạn vẫn dùng được thanh điều khiển thời gian của studio khi đang mở cửa sổ quản lý."
+        },
+        {
+          "heading": "Trau chuốt",
+          "content": "Khi phát triển xong, dự án chuyển sang giai đoạn trau chuốt. Mỗi đợt trau chuốt thêm đều kéo dài thời gian thực hiện. Xem tình trạng dự án để quyết định cải thiện chất lượng tiếp hay chuyển sang chuẩn bị phát hành."
+        },
+        {
+          "heading": "Kiểm thử",
+          "content": "Chạy kiểm thử chất lượng (QA) ở trang chuẩn bị phát hành để xem các lỗi đã phát hiện, đã sửa và chất lượng từng hạng mục. Có thể mở lại báo cáo bất cứ lúc nào và vẫn chạy được QA khi còn lỗi chưa xử lý."
+        },
+        {
+          "heading": "Nước rút quảng bá",
+          "content": "Nếu mở chiến dịch trước ngày phát hành, mỗi tháng hãy chọn một hoạt động trong Tin nhắn studio. Chạy quảng cáo và tham dự hội chợ có phí, còn bản chơi thử và nhật ký phát triển thì miễn phí. Nếu không chọn, tháng đó sẽ trôi qua mà không có hoạt động."
+        },
+        {
+          "heading": "Phát hành và vận hành",
+          "content": "Khi game ra mắt, doanh số tháng đầu được quyết toán trước, sau đó là doanh số từng tháng trong suốt thời gian còn bán. Các sự kiện phát hành hoặc vận hành cần xử lý sẽ vào Tin nhắn studio bên phải. Chọn một dòng để xem chi tiết hoặc phương án. Sự cố người phát trực tiếp gặp lỗi và khủng hoảng lỗi nghiêm trọng dùng chung một cơ hội kích hoạt, nên mỗi dự án gặp nhiều nhất một trong hai."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Hệ thống nhân viên",
+      "sections": [
+        {
+          "heading": "Hệ thống kỹ năng",
+          "content": "Nhân viên có sáu kỹ năng từ cấp 0 đến 10 gồm lập trình, mỹ thuật, âm thanh, mạng, AI và thiết kế game. Kỹ năng cao nhất quyết định vị trí công việc. Nếu nhiều kỹ năng cùng đạt mức cao nhất, bạn có thể chọn đổi vị trí trong hồ sơ nhân viên."
+        },
+        {
+          "heading": "Đặc điểm nhân viên",
+          "content": "Hồ sơ ứng viên cho biết đặc điểm riêng của từng người. Khi so sánh, hãy xem cả kỹ năng, hiệu suất và lương tháng."
+        },
+        {
+          "heading": "Mức hài lòng và mệt mỏi",
+          "content": "Mệt mỏi tích lũy hằng tháng và tăng nhanh hơn khi làm thêm giờ. Mệt mỏi quá cao làm giảm hiệu suất và mức hài lòng. Nhà sáng lập luôn có mức hài lòng 100%. Cuối tháng, nhân viên được thuê có thể xin tăng lương nếu mệt mỏi đạt 80, mức hài lòng dưới 30 hoặc tay nghề đã vượt mức đãi ngộ. Bạn có thể đồng ý với mức lương họ muốn hoặc tự đề xuất số tiền tăng thêm mỗi tháng. Sau khi nhận đề nghị, họ sẽ trả lời đi hay ở."
+        },
+        {
+          "heading": "Sức khỏe tinh thần và kiệt sức",
+          "content": "Áp lực kéo dài gây tổn hại sức khỏe tinh thần. Tùy tình trạng tinh thần, kiệt sức được chia thành các mức nhẹ, vừa, nặng và khủng hoảng. Dành thời gian nghỉ ngơi và theo dõi những tin nhắn cần quyết định khi có khủng hoảng."
+        },
+        {
+          "heading": "Tình bạn và cạnh tranh",
+          "content": "Nhân viên dần hình thành quan hệ khi làm việc cùng nhau. Khi sắp đội, hãy xét mức độ ăn ý, kỹ năng và nhiệm vụ hiện tại."
+        },
+        {
+          "heading": "Rút ứng viên và tuyển dụng",
+          "content": "Mở mục rút ứng viên trong Đội hoặc Nhân viên. Rút một lượt tốn ¥5,000, rút mười lượt tốn ¥50,000. Có thể bỏ qua hoạt cảnh giới thiệu, rồi chọn tuyển hoặc bỏ qua từng người. Tỷ lệ cơ bản của R/SR/SSR/UR lần lượt là 80.99%/15%/4%/0.01%. Bỏ qua chỉ tăng xác suất rút được SSR và UR trong những lần sau. May mắn tích lũy tối đa 200 lần bỏ qua và trở về không khi tuyển thành công. Cả lượt rút mười dùng mức may mắn lúc bắt đầu rút. Mỗi ô còn có xác suất độc lập 0.002% xuất hiện nhân vật Zero. Phải tuyển nhân vật này mới mở thành tựu tương ứng. Muốn tuyển người cần có chỗ làm việc trống."
+        },
+        {
+          "heading": "Đào tạo và phát triển",
+          "content": "Mỗi khi làm việc tròn một năm, nhân viên tăng một cấp ở một kỹ năng ngẫu nhiên chưa đạt cấp 10. Kỹ năng chuyên môn và hướng đào tạo đã chọn có xác suất cao hơn. Cử đi đào tạo từ mục Nhân viên tốn ¥30,000 mỗi người. Họ tạm rời đội phát triển một tháng, giảm 10 điểm mệt mỏi và tăng 5 điểm hài lòng. Khi trở lại, họ có 50% cơ hội tăng một cấp ở một kỹ năng ngẫu nhiên dưới cấp 10. Người tiến bộ sẽ xin tăng lương. Từ chối làm giảm 10 điểm hài lòng."
+        },
+        {
+          "heading": "Lập đội và độ ăn ý",
+          "content": "Trong Quản lý đội, sắp xếp thành viên và đội trưởng rồi giao dự án cho đội đang rảnh. Sản lượng phụ thuộc vào kỹ năng, độ ăn ý và số người thực sự có thể làm việc."
+        },
+        {
+          "heading": "Ước mơ và lòng trung thành",
+          "content": "Hồ sơ nhân viên ghi nhận ước mơ và lòng trung thành. Để giữ người, hãy theo dõi mức hài lòng, mệt mỏi, tiền lương và các tin nhắn về việc đối thủ mời chào."
+        },
+        {
+          "heading": "Bị đối thủ mời chào và mất người",
+          "content": "Đối thủ có thể mời nhân viên của bạn sang làm. Khi phải quyết định, nhân viên sẽ trực tiếp thương lượng lương với bạn. Trả đủ mức lương tháng tối thiểu họ chấp nhận sẽ giữ được người. Người ra đi có thể gia nhập studio đối thủ và cạnh tranh với bạn."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Hệ thống kinh tế",
+      "sections": [
+        {
+          "heading": "Nguồn thu",
+          "content": "Nguồn thu chính gồm bán game và phần mềm, thực hiện hợp đồng gia công, nhận phần chia phát hành và cấp phép sử dụng engine game hoặc ngân hàng giọng nói. Có máy chủ, bạn còn có thể thu tiền từ dịch vụ lưu trữ. Khi doanh thu kinh doanh đạt mốc, dùng tiền công ty mua gói kinh doanh để mở studio phần mềm, phòng thí nghiệm âm thanh, chứng khoán hoặc xổ số trong bản lưu hiện tại."
+        },
+        {
+          "heading": "Các khoản chi",
+          "content": "Lương nhân viên là khoản chi hằng tháng lớn nhất. Các khoản chính khác gồm tiền thuê văn phòng, quảng bá, nghiên cứu công nghệ, thuê ngoài, phí cấp phép nền tảng và lãi vay."
+        },
+        {
+          "heading": "Dòng tiền và sổ thu chi",
+          "content": "Chọn Mở sổ thu chi dưới phần tóm tắt dòng tiền ở Trung tâm kinh doanh. Dòng tiền vào và ra bao gồm cả vay tiền, trả gốc và giao dịch cổ phần. Mục Các khoản đến hạn cho biết tiền mặt khả dụng sau khi trừ các khoản đến hạn và dòng tiền kinh doanh ròng lúc chốt tháng trước. Tra từng khoản thu chi trong nhật ký giao dịch."
+        },
+        {
+          "heading": "Khoản đến hạn và thời gian theo dõi",
+          "content": "Khi chốt tháng, công ty lần lượt trả lương, tiền thuê, phí bảo trì engine game rồi đến các kỳ vay đã đến hạn. Nếu chỉ trả được một phần, số còn thiếu được chuyển sang kỳ sau. Mỗi lần chốt tháng mà vẫn còn nợ quá hạn tính là một lần vi phạm. Ba lần liên tiếp sẽ khiến công ty thất bại. Trước lần chốt tháng thứ ba, chọn Thanh toán khoản đến hạn để trả hết số dư và kết thúc thời gian theo dõi."
+        },
+        {
+          "heading": "Khoản vay và gốc đến hạn",
+          "content": "Trong sổ thu chi, mở Các khoản đến hạn → Khoản vay để xem hạn mức tín dụng. Hạn mức phụ thuộc vào tiền mặt, doanh thu gần đây, danh tiếng và tình trạng niêm yết. Tiền trả nợ được trừ vào kỳ cũ nhất trước, trả lãi của kỳ đó rồi mới trả gốc. Dư nợ gốc đã gồm phần gốc đến hạn. Số tiền tất toán sớm bằng gốc còn lại cộng lãi đến hạn chưa trả."
+        },
+        {
+          "heading": "Chu kỳ kinh tế",
+          "content": "Thể loại và chủ đề thịnh hành thay đổi theo tháng, ảnh hưởng môi trường phát hành game. Sàn chứng khoán có diễn biến giá riêng. Xem báo cáo thị trường để theo dõi thị hiếu và trang giao dịch để theo dõi giá chứng khoán."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Hệ thống thị trường",
+      "sections": [
+        {
+          "heading": "Chấm điểm game",
+          "content": "Điểm phát hành được tính từ hình ảnh, độ hấp dẫn của lối chơi, âm thanh, cốt truyện, chất lượng mạng và độ ổn định, rồi điều chỉnh theo lỗi, độ tương thích, quảng bá và giá bán. Đặt giá thấp hơn giá tham chiếu giúp tăng điểm đánh giá của báo chí, nhưng chất lượng càng gần 100 thì dư địa cộng điểm càng ít. Đặt giá cao hơn giá tham chiếu có thể làm mất tới 58% số điểm trước khi xét giá. Trang chủ đề trong bách khoa liệt kê các cặp tương thích từ 80%. Game nhận điểm thưởng khi phát hành nếu độ tương thích đạt từ 90%."
+        },
+        {
+          "heading": "Doanh số game và tiền thực nhận",
+          "content": "Mở Bảng quyết toán doanh số của một game để so quy mô khách hàng ước tính lúc ra mắt với số bản bán được hoặc lượt tải thực tế từng tháng. Nền tảng, điểm đánh giá, thị hiếu, quảng bá và giá bán đều ảnh hưởng đến nhu cầu. Với game trả phí, doanh thu gộp bằng số bản thực bán nhân giá bán. Với game miễn phí, doanh thu gộp từ quảng cáo hoặc mua trong game được tính theo lượt tải và mức độ hiển thị quảng cáo. Studio nhận tiền theo tỷ lệ chia với nền tảng."
+        },
+        {
+          "heading": "Cạnh tranh cùng đợt ra mắt và giữa các phiên bản",
+          "content": "Game cùng thể loại mới ra gần đây sẽ lấy bớt đơn hàng trong tháng. Các phiên bản cùng loạt còn bán cũng chia nhau người mua tùy mức trùng lặp khách hàng giữa các nền tảng. Giới hạn khách hàng của bản chuyển hệ và bản làm mới dựa trên tầm tiếp cận của bản gốc. Với bản chuyển hệ, còn phải xét số khách mà các phiên bản trước chưa tiếp cận. Bảng quyết toán cho biết phiên bản lấy đi nhiều người mua nhất."
+        },
+        {
+          "heading": "Xu hướng thị trường",
+          "content": "Thị trường game và sở thích người chơi thay đổi theo thời gian. Một số thể loại hoặc chủ đề bước vào thời kỳ thịnh hành và được cộng doanh số. Theo dõi xu hướng trong báo cáo thị trường."
+        },
+        {
+          "heading": "Người hâm mộ và thương hiệu",
+          "content": "Game mới ra mắt ảnh hưởng đến quy mô cộng đồng người hâm mộ. Lượng người hâm mộ sẵn có góp phần tạo doanh số cho các game sau. Sức mạnh thương hiệu IP của từng game được tính từ doanh số và điểm đánh giá của chính game đó."
+        },
+        {
+          "heading": "Khách hàng phần mềm và gia hạn",
+          "content": "Trong kho sản phẩm của studio phần mềm, chọn một sản phẩm rồi mở Bán hàng và bảo trì. Sản phẩm thu hút khách mới hằng ngày. Phần mềm cùng loại, cùng nền tảng và cùng khu vực sẽ chia sẻ lượng truy cập. Yếu tố mùa vụ và đánh giá cũng ảnh hưởng đến đơn hàng. Với bản mua đứt, theo dõi đơn hàng và khoản hoàn tiền. Thuê bao bị tính phí khi đăng ký và mỗi lần gia hạn thành công sau 30 ngày. Doanh thu quảng cáo phụ thuộc vào người dùng hoạt động, còn doanh thu mua trong ứng dụng phụ thuộc vào tỷ lệ chuyển đổi thành người mua."
+        },
+        {
+          "heading": "Khoản phải thu và lãi lỗ từng sản phẩm",
+          "content": "Cuối tháng, studio thu các khoản phải thu của từng sản phẩm rồi dùng tiền mặt để trả chi phí dịch vụ. Phần chưa trả được ghi quá hạn. Khi đối chiếu số đã lập hóa đơn với số thực nhận, cần tính khoản hoàn tiền, phí kênh phân phối, phần chia cho nhà phát hành và mọi khoản bảo đảm doanh thu hoặc tài trợ. Lãi lỗ sản phẩm còn trừ chi phí dịch vụ và vật tư đã thanh toán. Chi phí chung của studio được hạch toán riêng."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Hệ thống công nghệ",
+      "sections": [
+        {
+          "heading": "Các nhánh công nghệ",
+          "content": "Cây công nghệ có 6 nhánh chính gồm nền tảng lập trình (ProgramBase), kết xuất 2D (Render2D), kết xuất 3D (Render3D), âm thanh (Audio), mạng (Network) và trí tuệ nhân tạo (AI). Có thêm 3 nhánh đặc biệt gồm nền tảng phát hành (Platform), mở khóa thể loại (GenreUnlock) và mở khóa chủ đề (ThemeUnlock)."
+        },
+        {
+          "heading": "Nghiên cứu mở khóa lần đầu",
+          "content": "Từ mục Phát triển hoặc Thêm, mở bàn nghiên cứu AI, bật nghiên cứu, chọn trợ lý và công nghệ. Lần mở khóa đầu tiên đòi hỏi đủ mọi công nghệ tiền đề. Mỗi lần thử cho kết quả ngay. Thành công sẽ mở khóa hoặc nâng cấp, còn thất bại vẫn tiêu tốn token của trợ lý. Các đội vẫn có thể làm dự án khác cùng lúc."
+        },
+        {
+          "heading": "Viên nang và trợ lý",
+          "content": "Mỗi lần quay viên nang tốn ¥3,000. Ba trợ lý Tia Lửa, Lăng Kính và Tiếng Vọng mỗi người ứng với 32% cơ hội rút được 12 token của người đó. Đá cường hóa và gói nâng cấp có xác suất xuất hiện mỗi loại 2%. Đá bảo đảm một lần nghiên cứu thành công nhưng vẫn phải trả token. Gói nâng cấp tăng một cấp cho trợ lý được chọn, tối đa cấp 5. Cấp độ và chuyên môn đều ảnh hưởng đến xác suất thành công."
+        },
+        {
+          "heading": "Hiệu quả và phần cộng thêm",
+          "content": "Một số công nghệ tăng chỉ số ban đầu hoặc rút ngắn thời gian dự kiến cho game mới. Số khác mở khóa thành phần, thể loại, chủ đề hoặc nền tảng phát hành. Cấp công nghệ trong bách khoa thể hiện độ khó. Độ thành thạo được hiển thị riêng tại bàn nghiên cứu."
+        },
+        {
+          "heading": "Độ thành thạo công nghệ",
+          "content": "Khi mở khóa, công nghệ có độ thành thạo cấp 1. Nghiên cứu tiếp để tăng tối đa đến cấp 5. Từ cấp 2, mỗi cấp tăng thêm 0.5% tốc độ phát triển game. Một công nghệ cấp 5 đóng góp 2%, tổng mức cộng từ độ thành thạo của mọi công nghệ tối đa là 20%."
+        },
+        {
+          "heading": "Tải bản lưu cũ",
+          "content": "Đội đang nghiên cứu trong bản lưu cũ sẽ trở về trạng thái rảnh. Tiến độ cũ giúp giảm lượng token phải trả cho lần thử đầu tiên của công nghệ đó và được dùng hết khi lần thử có kết quả."
+        },
+        {
+          "heading": "Chiến lược nghiên cứu",
+          "content": "Ưu tiên các công nghệ tiền đề cho dự án đang lên kế hoạch. Token lấy từ viên nang và được tích riêng cho từng trợ lý. Tại bàn nghiên cứu, so chi phí và xác suất thành công để chọn trợ lý đúng chuyên môn hoặc còn đủ token."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Hệ thống nhà sáng lập",
+      "sections": [
+        {
+          "heading": "Tạo nhà sáng lập",
+          "content": "Khi bắt đầu chơi, tạo nhà sáng lập bằng cách phân điểm vào 6 kỹ năng gồm lập trình, mỹ thuật, âm thanh, mạng, AI và kinh doanh. Mỗi kỹ năng có cấp từ 1 đến 10. Ngoài điểm cơ bản, bạn có 8 điểm để tự phân bổ. Cách chia điểm quyết định năng lực phát triển ban đầu và hướng nghiên cứu của bạn."
+        },
+        {
+          "heading": "Tính cách nhà sáng lập",
+          "content": "Có tầm nhìn nâng trần điểm đánh giá. Thiên về kỹ thuật tăng hiệu suất nghiên cứu và có thể giảm phí token. Nhà kinh doanh tăng vốn ban đầu. Dân indie giúp lượng người hâm mộ tăng nhanh hơn. Ưa mạo hiểm tăng cơ hội thành công trong các sự kiện rủi ro cao. Cân bằng tăng kỹ năng ban đầu của nhà sáng lập khi làm nhân viên."
+        },
+        {
+          "heading": "Sự phát triển của nhà sáng lập",
+          "content": "Nhà sáng lập cũng có tên trong danh sách nhân sự và chiếm một chỗ làm việc ở studio. Các kỹ năng chuyên môn chọn lúc bắt đầu quyết định năng lực ban đầu của thành viên này."
+        },
+        {
+          "heading": "Kế nghiệp nhà sáng lập",
+          "content": "Khi công ty hoạt động đủ số năm để chuyển giao, bạn có thể chọn kiểu người kế nhiệm cho studio. Màn hình lựa chọn giải thích ảnh hưởng của từng hướng kế nghiệp đến việc kinh doanh."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Thiết kế dự án",
+      "sections": [
+        {
+          "heading": "Thiết kế khi lập dự án",
+          "content": "Khi bắt đầu dự án, hãy xác định thể loại, chủ đề, nền tảng, quy mô và giá bán. Chọn các thành phần cụ thể để định hình lối chơi, hình ảnh và âm thanh của game."
+        },
+        {
+          "heading": "Độ tương thích và thị trường",
+          "content": "Độ tương thích, xu hướng thị trường và sự mới lạ của cách kết hợp đều có thể ảnh hưởng đến kết quả. Khi lập dự án, so sánh các cặp chủ đề và thể loại để quyết định theo thị hiếu hay thử một cách kết hợp mới."
+        },
+        {
+          "heading": "Phối hợp các lựa chọn thiết kế",
+          "content": "Có thể xem tác dụng của từng thành phần ngay khi lập dự án. Hãy dành thời gian phát triển có hạn cho các chỉ số quan trọng nhất đối với game bạn muốn làm."
+        },
+        {
+          "heading": "Mở khóa lựa chọn thiết kế",
+          "content": "Mở khóa thể loại, chủ đề và công nghệ tiền đề của thành phần tại bàn nghiên cứu AI, rồi quay lại mục Phát triển để thiết lập dự án mới."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Hệ thống thành phần game",
+      "sections": [
+        {
+          "heading": "Lắp thành phần",
+          "content": "Khi lập dự án, bạn có thể trang bị các thành phần về lối chơi, hình ảnh, âm thanh, cốt truyện, chơi mạng và độ ổn định. Danh sách khả dụng phụ thuộc vào công nghệ đã nghiên cứu."
+        },
+        {
+          "heading": "Tác động lên chỉ số",
+          "content": "Một thành phần có thể tăng chỉ số này nhưng giảm chỉ số khác. Chẳng hạn, chế độ nhiều người chơi cải thiện chất lượng mạng và độ hấp dẫn của lối chơi nhưng làm giảm độ ổn định. Cân nhắc lợi hại theo tác dụng ghi trên màn hình."
+        },
+        {
+          "heading": "Hiệu ứng kết hợp",
+          "content": "Khi các thành phần đã chọn có chung nhãn, chúng tạo hiệu ứng kết hợp và cộng điểm cho độ hấp dẫn ban đầu của lối chơi. Xem trước các kết hợp ngay lúc lập dự án."
+        },
+        {
+          "heading": "Quản lý độ phức tạp",
+          "content": "Càng nhiều thành phần, dự án thường càng phức tạp. Theo dõi thời gian dự kiến, hiệu năng và số lỗi để chọn khối lượng công việc vừa sức đội."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Hệ thống nợ kỹ thuật",
+      "sections": [
+        {
+          "heading": "Nợ kỹ thuật là gì?",
+          "content": "Nợ kỹ thuật phản ánh gánh nặng bảo trì tích tụ trong các dự án và engine. Tổng nợ từ 30 điểm trở xuống được coi là lành mạnh. Mức rủi ro tăng dần khi vượt các mốc 30, 60 và 80. Mỗi dự án còn chịu tác động từ khoản nợ của riêng nó."
+        },
+        {
+          "heading": "Chế độ tăng ca 996",
+          "content": "Khi đủ điều kiện, trang trạng thái dự án sẽ có tùy chọn tăng ca 996. Tăng ca giúp đẩy nhanh tiến độ trong ngắn hạn, đồng thời làm tăng rủi ro từ nợ kỹ thuật và mệt mỏi."
+        },
+        {
+          "heading": "Giảm nợ cho một dự án",
+          "content": "Mở một dự án đang phát triển và xem nợ kỹ thuật trong mục Kiểm soát rủi ro. Từ 20 điểm nợ, có thể dùng Tái cấu trúc cục bộ để giảm một nửa số nợ, đổi lại thời gian thực hiện dài hơn. Nếu có thẻ Dọn mã hoặc Tái cấu trúc sâu, bạn cũng có thể dùng lên dự án đang phát triển để giảm lần lượt 5 hoặc 20 điểm nợ."
+        },
+        {
+          "heading": "Thuê tái cấu trúc toàn studio",
+          "content": "Chọn Nợ kỹ thuật ở góc trên bên phải bàn làm việc, hoặc mở Quản lý nợ kỹ thuật trong mục Phát triển. Rủi ro hiển thị tối đa 100, nhưng báo giá dựa trên số điểm nợ thực tế của tất cả dự án đang làm, game đã phát hành và engine, với giá ¥1,000 mỗi điểm. Khi chấp nhận thuê, toàn bộ nợ và hậu quả còn lại của sự cố sập hệ thống được xóa ngay. Chi phí được ghi vào sổ."
+        },
+        {
+          "heading": "Khủng hoảng nợ kỹ thuật",
+          "content": "Nợ tích lũy có thể làm chậm phát triển, phát sinh thêm lỗi và gây khủng hoảng nợ. Xem cảnh báo rủi ro ở trang trạng thái dự án."
+        },
+        {
+          "heading": "Nợ truyền sang phần tiếp theo",
+          "content": "Khi làm phần tiếp theo, so sánh ảnh hưởng của từng hướng đi đến tiến độ, chất lượng và gánh nặng kỹ thuật. Dùng lại thành quả cũ giúp rút ngắn khâu chuẩn bị nhưng cũng mang theo các vấn đề cần bảo trì."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Vận hành sau phát hành",
+      "sections": [
+        {
+          "heading": "Các loại nội dung sau phát hành",
+          "content": "Chọn một game đã phát hành trong mục Phát triển. Tùy điều kiện, bạn có thể làm bản vá lỗi, cập nhật nội dung, DLC trang phục, bản mở rộng, bản làm mới, bản chuyển hệ, phần tiếp theo hoặc công cụ tạo mod."
+        },
+        {
+          "heading": "Lập kế hoạch nội dung",
+          "content": "Mỗi loại nội dung bổ sung có điều kiện riêng. Bản vá thích hợp để sửa lỗi, còn bản mở rộng cần game đạt mức đánh giá tối thiểu. Trang nội dung tiếp nối cho phép so thời gian dự kiến, chi phí và tác dụng."
+        },
+        {
+          "heading": "Cơ chế phần tiếp theo",
+          "content": "Game gốc phải đạt ngưỡng điểm đánh giá và doanh số mới có thể làm phần tiếp theo. Phần mới có thể hưởng lợi từ sức mạnh thương hiệu IP của bản gốc. Khi chọn hướng phát triển, hãy so chất lượng được kế thừa, thời gian và chi phí."
+        },
+        {
+          "heading": "Doanh số dài hạn",
+          "content": "Tháng ra mắt và các tháng sau được quyết toán riêng. Đường cong vòng đời phân bổ lượng khách trong suốt thời gian bán. Sau đó, tiếng lành truyền miệng, thời điểm bán, quảng bá, game cùng thể loại và cạnh tranh giữa các phiên bản điều chỉnh đơn hàng từng tháng. Doanh số vì thế có thể phục hồi. Sự kiện làm thay đổi nhu cầu sau khi chốt sổ chỉ ảnh hưởng đơn hàng về sau. Các khoản đã thu giữ nguyên giá trị đã ghi sổ."
+        },
+        {
+          "heading": "Máy chủ và dịch vụ trực tuyến",
+          "content": "Studio mới chưa có máy chủ. Khi lập dự án, có thể bật Dịch vụ trực tuyến, rồi vào Thêm → Máy chủ để mua hoặc nâng cấp thiết bị và bắt đầu lưu trữ game. Tại đây, bạn cũng có thể đổi trạng thái lưu trữ của game còn bán. Mức cộng doanh số lúc ra mắt phụ thuộc vào độ tin cậy và sức chứa còn trống của máy chủ. Doanh thu và chi phí lưu trữ được quyết toán hằng tháng. Có thể cho khách ngoài thuê phần dung lượng dư. Sự kiện DDoS chỉ xảy ra với game đang được lưu trữ trên máy chủ và vẫn còn bán. Khi đã xử lý xong, sự kiện sẽ không lặp lại trong bản lưu đó."
+        },
+        {
+          "heading": "Bộ sưu tập đĩa nhạc và phim du lịch",
+          "content": "Mỗi lượt rút ở Thêm → Cửa hàng đĩa nhạc tốn ¥10,000,000. Bạn và đối thủ AI mỗi bên rút một đĩa độc lập, có thể trùng đĩa cũ. Kết quả của đối thủ không ảnh hưởng đến bộ sưu tập của bạn. Cả hai bản nhạc đều có thể được chọn làm nhạc menu chính trong Bộ sưu tập đĩa nhạc. Sưu tập đủ bộ sẽ xem được phim du lịch."
+        },
+        {
+          "heading": "Bộ sưu tập kết thúc",
+          "content": "Khi đáp ứng điều kiện của một kết thúc, hãy vào Thêm → Bộ sưu tập kết thúc và chủ động mở phim tương ứng. Thành tựu được ghi nhận khi phim bắt đầu phát. Bạn có thể xem lại các kết thúc đã mở và tiếp tục điều hành studio sau khi đạt kết thúc."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Thương mại hóa engine game",
+      "sections": [
+        {
+          "heading": "Phát triển engine",
+          "content": "Mở khóa công nghệ tại bàn nghiên cứu AI. Trong mục Phát triển, giao riêng cho một đội đang rảnh việc tạo hoặc nâng cấp engine. Có thể chọn engine đã hoàn thành khi lập dự án game."
+        },
+        {
+          "heading": "Chọn mô hình kinh doanh",
+          "content": "Giữ engine để dùng nội bộ hoặc chọn mở mã nguồn, bán đứt, thu phí thuê bao hay chia doanh thu. Trang kinh doanh hiển thị số giấy phép và doanh thu. Mở mã nguồn có thể nâng danh tiếng của engine."
+        },
+        {
+          "heading": "Thị phần",
+          "content": "Trang engine liệt kê thị phần, danh tiếng, số giấy phép và thu nhập. Dùng các chỉ số này để theo dõi kết quả kinh doanh engine."
+        },
+        {
+          "heading": "Đặc tính của engine",
+          "content": "Các công nghệ tích hợp quyết định năng lực của engine. Năng lực cùng với định hướng sử dụng quyết định các đặc tính riêng. Kiểm tra danh sách đặc tính của từng engine trước khi chọn cho dự án."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Hệ thống đối thủ cạnh tranh",
+      "sections": [
+        {
+          "heading": "Studio do AI điều hành",
+          "content": "Các studio đối thủ tự lập dự án, phát triển và phát hành game. Theo dõi dự án và hoạt động kinh doanh của họ qua danh sách công ty và bản tin."
+        },
+        {
+          "heading": "Cổ phần đang nắm giữ và sổ cổ đông",
+          "content": "Vào Thêm → Công ty, chọn Cổ phần của tôi rồi mở chi tiết công ty để xem sổ cổ đông và tình trạng rủi ro. Giao dịch chuyển quyền sở hữu cổ phần trong sổ theo giá hiện tại của công ty. Không thể mua phần cổ phần dành riêng cho nhà sáng lập. Khi bạn bán, cổ phần trở lại phần lưu hành công khai. Bạn thực nhận 99% giá trị niêm yết, làm tròn xuống đến hai chữ số thập phân."
+        },
+        {
+          "heading": "Đình chỉ giao dịch, hủy niêm yết và phá sản của studio AI",
+          "content": "Trong game, nếu cổ phiếu của công ty AI niêm yết chốt ở mức ¥5 trở xuống trong hai quý liên tiếp, giao dịch sẽ bị đình chỉ. Nếu quý thứ ba vẫn ở mức đó, cổ phiếu bị hủy niêm yết. Studio vẫn có thể kinh doanh. Cổ phần chuyển thành cổ phần chưa niêm yết và chỉ được thanh toán theo giá cuối cùng khi tiền mặt cuối quý đủ chi trả cho toàn bộ sổ cổ đông. Nếu tiền mặt âm ba quý liên tiếp, studio bán các khoản đầu tư còn giao dịch được trước. Nếu phần tiền bảo đảm cho tài sản đang bị phong tỏa vẫn không đủ bù thiếu hụt, công ty đóng cửa và cổ đông không nhận được tiền thanh lý."
+        },
+        {
+          "heading": "Chiến lược của đối thủ",
+          "content": "Thể loại, chủ đề, thời điểm ra mắt và quyết định kinh doanh của đối thủ có thể thay đổi. Xem đối thủ trong Thêm → Công ty và các hành động cạnh tranh khả dụng trong Thêm → Thương chiến."
+        },
+        {
+          "heading": "Chiêu mộ nhân viên đối thủ",
+          "content": "Công ty khác có thể mời nhân viên của bạn sang làm. Khi nhận đề nghị bên ngoài, nhân viên sẽ thương lượng lương với bạn trước khi quyết định đi hay ở. Bạn cũng có thể bỏ tiền chiêu mộ người của đối thủ. Xác suất thành công phụ thuộc vào mức hài lòng của người đó và danh tiếng công ty bạn. Việc chiêu mộ làm xấu quan hệ giữa hai công ty."
+        },
+        {
+          "heading": "Tác động của cạnh tranh",
+          "content": "Các game ra cùng đợt có thể ảnh hưởng đến kết quả trên thị trường. Khi lập dự án và chuẩn bị phát hành, hãy so sánh sản phẩm của đối thủ, xu hướng thị trường và các thời điểm ra mắt có thể chọn."
+        },
+        {
+          "heading": "Bản tin thị trường",
+          "content": "Chọn thanh tin tức của studio để xem lại các tin trước. Sự kiện kinh doanh cần quyết định hoặc xác nhận nằm trong Tin nhắn studio bên phải. Chọn một mục để mở. Lựa chọn có thời hạn có thể hết hiệu lực nếu bạn để thời gian tiếp tục trôi."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Người hâm mộ và cộng đồng",
+      "sections": [
+        {
+          "heading": "Hai nhóm người hâm mộ",
+          "content": "Người hâm mộ được chia thành nhóm phổ thông và nhóm trung thành. Kết quả phát hành ảnh hưởng đến tốc độ tăng lượng người hâm mộ, và lực lượng người hâm mộ sẵn có góp phần tăng doanh số ra mắt của game mới."
+        },
+        {
+          "heading": "Thu hút và mất người hâm mộ",
+          "content": "Mức thay đổi lượng người hâm mộ khi ra mắt phụ thuộc vào chất lượng game và kết quả trên thị trường. Tổng số người hâm mộ còn thay đổi trong những tháng sau."
+        },
+        {
+          "heading": "Sức mạnh thương hiệu và thưởng niềm tin",
+          "content": "Khi nhóm người hâm mộ trung thành đạt điều kiện, hiệu ứng niềm tin có thể kích hoạt và tăng doanh số lúc phát hành. Sức mạnh thương hiệu IP được tính riêng dựa trên điểm đánh giá và doanh số của chính game đó."
+        },
+        {
+          "heading": "Tương tác cộng đồng",
+          "content": "Hệ thống cộng đồng tạo bài đăng và tin từ giới truyền thông. Theo dõi thêm Tin nhắn studio để biết những vấn đề và hoạt động vận hành cần xử lý."
+        },
+        {
+          "heading": "Kiến nghị của người hâm mộ",
+          "content": "Đôi khi người hâm mộ đề nghị studio làm một game theo mong muốn của họ. Phát hành dự án đáp ứng điều kiện của kiến nghị để nhận phần thưởng tương ứng."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Mặt bằng và xây dựng văn phòng",
+      "sections": [
+        {
+          "heading": "Mua mặt bằng",
+          "content": "Chọn Lô đất văn phòng trên bàn làm việc để mở rộng diện tích có thể bố trí. Sau khi thanh toán, nội thất hiện có sẽ chuyển cùng studio. Mỗi bàn làm việc nhân viên có một chỗ ngồi. Có thể đặt thêm bàn trong chế độ xây dựng trước khi ký hợp đồng tuyển người. Tiền thuê cơ bản hằng tháng của năm loại mặt bằng lần lượt là ¥1,500, ¥5,000, ¥15,000, ¥40,000 và ¥120,000."
+        },
+        {
+          "heading": "Bố trí văn phòng",
+          "content": "Mở Chế độ xây dựng ở góc dưới bên trái. Chọn nội thất hoặc đồ trang trí trong mục Tất cả, hoặc lọc theo công dụng, rồi nhấp vào ô trống trên sàn để mua và đặt. Giữ và kéo chuột phải để xoay góc nhìn, lăn con lăn để thu phóng, dùng WASD để di chuyển góc nhìn. Có thể đặt bàn làm việc ở ô trống bất kỳ, kể cả di chuyển và xoay bàn đang có người ngồi. Thời gian kinh doanh tạm dừng trong lúc bố trí. Chọn Hoàn tất xây dựng hoặc nhấn Esc để trở về chế độ thời gian trước đó."
+        },
+        {
+          "heading": "Nội thất chức năng và đồ trang trí",
+          "content": "Nội thất chức năng có thể cải thiện mức hài lòng, khả năng hồi phục mệt mỏi, lập trình, mỹ thuật, âm thanh, thiết kế, hiệu suất nghiên cứu AI hoặc cảm hứng. Mỗi tác dụng có giới hạn 20 điểm. Đồ thuần trang trí gồm cây cảnh, đèn và thảm, đồ trưng bày và tủ kệ ở sảnh."
+        },
+        {
+          "heading": "Di chuyển và bán lại",
+          "content": "Chọn Sắp xếp nội thất rồi chọn món đã đặt. Nhấp ô trống để di chuyển miễn phí, nhấn R để xoay hoặc nhấp chuột phải vào món đồ để sao chép, xoay hay xóa. Bản sao chỉ tính tiền khi đặt xuống. Xóa đồ được hoàn nửa giá. Khi xóa bàn đang có người ngồi, nhân viên sẽ chuyển sang một bàn trống. Bàn nào có ít nhất ba bàn khác trong tám ô xung quanh sẽ hiện dấu chấm than vàng trong chế độ xây dựng. Người ngồi bàn chật mất thêm 3 điểm hài lòng mỗi tháng, trừ nhà sáng lập."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Phát triển theo đợt nước rút",
+      "sections": [
+        {
+          "heading": "Một lần chọn hướng đi",
+          "content": "Mỗi dự án đang phát triển có nhiều nhất một lần được yêu cầu chọn hướng đi. Lập kế hoạch nước rút là một trong các sự kiện có thể xảy ra. Nếu một sự kiện định hướng khác xuất hiện trước, nó sẽ dùng mất cơ hội này."
+        },
+        {
+          "heading": "Lập kế hoạch nước rút",
+          "content": "Mở mục nước rút trong Tin nhắn studio bên phải, chọn Lên lịch nước rút, chọn nhiệm vụ rồi xác nhận. Ngân sách điểm phụ thuộc vào kỹ năng lập trình và mỹ thuật của đội cùng quy mô dự án. Tổng số điểm của các nhiệm vụ đã chọn phải nằm trong ngân sách."
+        },
+        {
+          "heading": "Kết quả nước rút",
+          "content": "Sau khi xác nhận, các nhiệm vụ đã chọn cho kết quả ngay, ảnh hưởng đến tiến độ, chất lượng mô-đun và số lỗi. Thời gian ghi nhận của dự án tăng thêm ba tháng. Mỗi nhiệm vụ chỉ được tính một lần."
+        },
+        {
+          "heading": "Nhiệm vụ và phân bổ nguồn lực",
+          "content": "Chọn hoặc bỏ chọn nhiệm vụ chỉ thay đổi số điểm phải chi cho kế hoạch nước rút này. Tỷ lệ phân bổ nguồn lực đã đặt khi lập dự án ảnh hưởng đến tiến độ của từng mô-đun theo thời gian. Xem lại tỷ lệ này trong phần chi tiết dự án."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Hệ thống thẻ",
+      "sections": [
+        {
+          "heading": "Thẻ là gì?",
+          "content": "Thẻ là vật phẩm dùng một lần, nhận từ ô miễn phí hoặc mua ở cửa hàng thẻ. Thẻ dự án tác động lên game đang phát triển. Thẻ nghiên cứu chuẩn bị một lần giảm phí token cho lần nghiên cứu AI tiếp theo."
+        },
+        {
+          "heading": "Độ hiếm của thẻ",
+          "content": "Thẻ có 4 mức gồm thường (viền xám), hiếm (viền xanh dương), sử thi (viền tím) và huyền thoại (viền vàng). Thẻ càng hiếm càng mạnh nhưng càng khó kiếm. Mỗi quý chỉ được mua 1 thẻ huyền thoại."
+        },
+        {
+          "heading": "Các loại hiệu ứng",
+          "content": "Thẻ dự án có thể đẩy nhanh tiến độ, tăng chỉ số, giảm nợ kỹ thuật hoặc phục hồi năng lượng cho đội. Trong ba thẻ nghiên cứu, Đọc tài liệu giảm 5% phí token, Đột phá công nghệ cấp sử thi giảm 40%, còn cấp huyền thoại giảm 100%. Dù dùng mức nào, bạn vẫn phải trả ít nhất 1 token riêng của trợ lý đang chọn."
+        },
+        {
+          "heading": "Nhận thẻ miễn phí",
+          "content": "Khi bắt đầu chơi, bạn tự động nhận 3 thẻ miễn phí. Đầu mỗi năm, các ô miễn phí được làm mới, thẻ cũ bị xóa và 3 thẻ mới được rút. Thẻ miễn phí có tác dụng cơ bản và phù hợp với dự án đầu game vì không tốn tiền. Các ô miễn phí chứa tối đa 3 thẻ."
+        },
+        {
+          "heading": "Mua thẻ",
+          "content": "Tại cửa hàng thẻ, dùng tiền hoặc cảm hứng để mua thẻ. Hàng được làm mới mỗi 3 tháng, ngẫu nhiên có 4–6 thẻ thường, 2–4 thẻ hiếm, 1–2 thẻ sử thi và 30% cơ hội có 1 thẻ huyền thoại. Thẻ đã mua vào ô trả phí, tối đa 5 thẻ. Mỗi quý chỉ mua được 1 thẻ huyền thoại."
+        },
+        {
+          "heading": "Dùng thẻ",
+          "content": "Chọn thẻ dự án trong ngăn thẻ rồi chỉ định một game đang phát triển. Với thẻ nghiên cứu, cần xác nhận để chuẩn bị mức giảm phí. Chỉ giữ được một mức giảm đang chờ. Lần nghiên cứu tiếp theo thực sự tiêu token sẽ dùng hết mức giảm đó, dù thành công hay thất bại."
+        },
+        {
+          "heading": "Cách chọn thẻ",
+          "content": "Ưu tiên thẻ giúp gỡ vướng mắc hiện tại của dự án. Có thể dùng hết thẻ miễn phí trước đợt làm mới hằng năm. Khi mua, xem giá và số ô lưu trữ còn trống."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Thị trường cổ phiếu và chào bán lần đầu (IPO)",
+      "sections": [
+        {
+          "heading": "Quản lý việc niêm yết của công ty",
+          "content": "Khi đã mở gói bàn giao dịch, vào Kinh doanh → Sàn chứng khoán, chọn Thị trường cổ phiếu công ty game từ danh sách thả xuống rồi chọn Quản trị tổ chức phát hành. Cũng có thể mở cùng trang từ Thêm → Công ty → Niêm yết và cổ đông. Xem Điều kiện gia nhập và duy trì niêm yết để đối chiếu thời gian hoạt động, số tháng có lãi, tiền mặt và ngưỡng nợ."
+        },
+        {
+          "heading": "Định giá IPO, chi phí và pha loãng cổ phần",
+          "content": "Trước khi nộp hồ sơ, so ba quy mô phát hành theo giá mỗi cổ phiếu, tổng vốn huy động, phí phát hành, tiền thực nhận và tỷ lệ sở hữu còn lại của nhà sáng lập. Định giá dựa trên doanh thu thường xuyên, lợi nhuận và tiền mặt, sau khi trừ nợ. Quy mô phát hành càng lớn, số tháng có lãi đạt chuẩn càng ít hoặc nợ càng cao thì mức chiết khấu càng lớn. Phí kiểm toán trả trước và không được hoàn lại khi rút hồ sơ hoặc phát hành thất bại. Hồ sơ mới được chốt giá và số cổ phiếu khi duyệt. Đợt phát hành thất bại nếu giá trị hợp lý lúc thanh toán thấp hơn giá chào bán."
+        },
+        {
+          "heading": "Độ sâu thị trường và giá khớp bình quân",
+          "content": "Sàn khớp lệnh lần lượt theo số cổ phiếu có ở từng mức giá. Thanh khoản thấp hoặc giá biến động mạnh trong ngày có thể làm chênh lệch giá mua và bán tăng lên. Một lệnh lớn có thể khớp ở nhiều mức giá. Xem độ sâu sổ lệnh trước khi đặt, rồi kiểm tra giá khớp bình quân thực tế, phí và số tiền bị phong tỏa trên phiếu giao dịch."
+        },
+        {
+          "heading": "Giao dịch giao ngay và phần lệnh chưa khớp",
+          "content": "Lệnh thị trường giao ngay khớp hết lượng có sẵn trong sổ lệnh rồi hủy phần dư. Lệnh giới hạn chỉ khớp ở giá đã đặt hoặc tốt hơn. Phần dư tiếp tục chờ, đồng thời phong tỏa số tiền hoặc số cổ phiếu có thể bán tương ứng. Hủy lệnh trong Danh mục đầu tư và lệnh giao dịch để giải tỏa phần còn lại. Cổ phiếu giao ngay mua hôm nay chỉ bán được từ ngày giao dịch kế tiếp."
+        },
+        {
+          "heading": "Cổ tức, mua lại và phát hành thêm",
+          "content": "Xem hạn mức trong ngày ở Quyết định vốn và cổ đông, đối chiếu lợi nhuận trong Báo cáo quý. Mỗi báo cáo quý có lãi đủ điều kiện chỉ cho chia cổ tức một lần. Khi mua lại, công ty mua và hủy cổ phiếu của công chúng nhưng phải giữ tỷ lệ sở hữu của công chúng ít nhất 20%. Được phát hành thêm tối đa hai lần và phải giữ tỷ lệ sở hữu của nhà sáng lập ít nhất 60%. Nhập số lượng để xem trước tiền phải chi hoặc vốn huy động ròng cùng thay đổi về tỷ lệ sở hữu."
+        },
+        {
+          "heading": "Giao dịch ký quỹ, bán khống và mua quyền kiểm soát",
+          "content": "Lệnh giao dịch ký quỹ cần đủ độ sâu thị trường để khớp toàn bộ. Tiền bán cổ phiếu trong vị thế ký quỹ được dùng trả nợ trước. Tiền thu từ bán khống bị phong tỏa, còn phí vay cổ phiếu tích lũy hằng ngày. Thiếu tài sản bảo đảm có thể khiến vị thế bị thanh lý bắt buộc. Trong Mua quyền kiểm soát, gửi đề nghị mua cổ phần tư nhân theo tỷ lệ sở hữu mục tiêu. Nếu đề nghị cần thẩm định, phải xác nhận hoàn tất giao dịch sau khi thẩm định xong và trước khi đề nghị hết hạn. Khi đó tiền mới được chuyển."
+        },
+        {
+          "heading": "Duy trì niêm yết và khắc phục khi bị đình chỉ",
+          "content": "Rủi ro trả nợ hoặc hai quý liên tiếp không đạt yêu cầu kinh doanh hay công bố thông tin sẽ kích hoạt cảnh báo, đồng thời đình chỉ chia cổ tức, mua lại và phát hành thêm. Hai lần liên tiếp không qua rà soát nợ hằng tháng hoặc ba quý liên tiếp không đạt sẽ dẫn đến đình chỉ giao dịch để khắc phục. Xem ngày rà soát kế tiếp trong Điều kiện gia nhập và duy trì niêm yết. Đợt rà soát tháng có thể gỡ hạn chế khi hết rủi ro trả nợ và số quý liên tiếp không đạt thấp hơn hai."
+        },
+        {
+          "heading": "Hủy niêm yết và niêm yết lại",
+          "content": "Trong đợt rà soát tháng tiếp theo sau khắc phục, nếu cảnh báo đã kéo dài 45 ngày và công ty không qua ba kỳ rà soát nợ hằng tháng liên tiếp hoặc không đạt bốn quý liên tiếp, cổ phiếu sẽ bị hủy niêm yết. Sổ cổ đông cũ được giữ nguyên. Sau 365 ngày, công ty mới có thể xin niêm yết lại nếu đáp ứng các điều kiện gia nhập khác và có ít nhất sáu tháng có lãi đạt chuẩn sau khi hủy niêm yết trong mười hai tháng gần nhất. Giao dịch mở lại theo mức định giá khi đó, giữ nguyên số cổ phiếu và tỷ lệ sở hữu theo sổ cũ, không huy động thêm vốn."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Bản địa hóa và hỗ trợ đa ngôn ngữ",
+      "sections": [
+        {
+          "heading": "Ngôn ngữ được hỗ trợ",
+          "content": "Bạn có thể chọn tiếng Việt và các ngôn ngữ giao diện khác trong Cài đặt. Chế độ tự động ưu tiên ngôn ngữ đã chọn cho game trên Steam rồi mới xét ngôn ngữ hệ thống."
+        },
+        {
+          "heading": "Gói ngôn ngữ cho mod",
+          "content": "Mod có thể đặt một tệp dịch cho mỗi ngôn ngữ trong thư mục locale, chẳng hạn vi.json cho tiếng Việt. Game gộp các cặp khóa và giá trị trong tệp vào từ điển của ngôn ngữ tương ứng."
+        },
+        {
+          "heading": "DLC đa ngôn ngữ",
+          "content": "Để hiển thị tên và mô tả DLC bằng tiếng Việt, đặt dlc_vi.json cạnh dlc.json. Với mục còn thiếu, game lần lượt tìm trong tệp tiếng Anh, tệp tiếng Trung rồi đến dlc.json."
+        },
+        {
+          "heading": "Tên hiển thị đa ngôn ngữ cho mod",
+          "content": "Tên hiển thị của mod cũng hỗ trợ nhiều ngôn ngữ. Đặt mod_zh.json và mod_en.json cùng thư mục với mod.json. Khi tải mod, game tìm mod_{lang}.json trước. Nếu không thấy, game dùng các trường name và description trong mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Kiểm thử và bảo đảm chất lượng (QA)",
+      "sections": [
+        {
+          "heading": "Quy trình kiểm thử",
+          "content": "Chạy QA trong giai đoạn chuẩn bị phát hành để lập báo cáo. Lần đầu, hệ thống kiểm tra một mẫu trong số lỗi hiện có và sửa một nửa số lỗi tìm thấy, làm tròn xuống. Sau đó có thể mở lại báo cáo đã lưu."
+        },
+        {
+          "heading": "Quản lý lỗi",
+          "content": "Lỗi tích tụ trong quá trình phát triển. Để chuẩn bị phát hành, có thể phối hợp cải thiện độ ổn định, trau chuốt, tái cấu trúc mã và chạy QA. Lỗi còn sót ảnh hưởng đến điểm đánh giá khi ra mắt."
+        },
+        {
+          "heading": "Chất lượng theo hạng mục",
+          "content": "Báo cáo QA cho biết số sao và tỷ lệ phần trăm riêng cho hình ảnh, độ hấp dẫn của lối chơi, âm thanh, cốt truyện, độ ổn định và AI/thiết kế. Điểm phát hành được tính riêng khi game ra mắt."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Hệ thống hỗ trợ mod",
+      "sections": [
+        {
+          "heading": "Các loại mod",
+          "content": "Một mod có thể chứa dữ liệu, mã kịch bản và nội dung bản địa hóa. Thông tin cần để tải mod được ghi trong tệp khai báo."
+        },
+        {
+          "heading": "Cài đặt mod",
+          "content": "Đặt mỗi mod cục bộ trong một thư mục con riêng dưới mods, kèm tệp khai báo mod.json. Khi khởi chạy qua Steam, game cũng nhận diện các mục Workshop đã đăng ký và cài đặt. Xem danh sách trong Quản lý mod."
+        },
+        {
+          "heading": "Giao diện lập trình ModBridge",
+          "content": "Mod dùng mã kịch bản nhận đối tượng ModBridge trong OnLoad(gm, bridge) và truy cập API của game qua các phương thức bridge.*. Các chức năng gồm quản lý tiền và cảm hứng, thao tác với công nghệ và nhân viên, thông báo giao diện, đăng ký phím, đăng ký trò chơi nhỏ tự tạo và liên lạc giữa các mod. Mọi phương thức đều đặt tên theo kiểu snake_case."
+        },
+        {
+          "heading": "Quét an toàn cho mod",
+          "content": "Game quét nội dung mod trước khi tải. Có thể xem thông báo rủi ro trong Quản lý mod. Hãy kiểm tra nguồn gốc trước khi bật mã kịch bản hoặc mô-đun đã biên dịch."
+        },
+        {
+          "heading": "Liên lạc giữa các mod",
+          "content": "Các mod có thể liên lạc qua ModCommAPI. Dùng register_endpoint để đăng ký điểm nhận, send_message để gửi đến một mod cụ thể và broadcast_message để phát đến mọi mod. Tên điểm nhận không phân biệt chữ hoa và chữ thường. API hỗ trợ cả ủy nhiệm của C# lẫn đối tượng Callable của GDScript."
+        }
+      ]
+    }
+  }
+}

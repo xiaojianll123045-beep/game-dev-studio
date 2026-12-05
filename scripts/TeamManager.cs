@@ -22,6 +22,40 @@ public partial class TeamManager : Node
         RefreshContracts();
     }
 
+    internal void RestorePlanningRosters()
+    {
+        // Some older slots keep a separate copy of the active project on the team until legacy links rebind.
+        foreach (var team in Teams)
+            if (team.CurrentProject is { IsReleased: false, StagePlan.Target: PlanTarget.Concept } project)
+                ReconcilePlanningRoster(project, team.Members);
+
+        foreach (var project in Services.GameDevManager.Projects)
+        {
+            if (project.IsReleased || project.StagePlan == null) continue;
+            var roster = _empMgr.Employees;
+            if (project.StagePlan.Target == PlanTarget.Concept)
+            {
+                var team = Teams.Find(t => t.CurrentProject == project);
+                if (team != null) roster = team.Members;
+                // Without a proven team link, we can still rule out people no longer on payroll.
+            }
+            ReconcilePlanningRoster(project, roster);
+        }
+    }
+
+    internal void ReconcilePlanningRoster(GameProject project, List<Employee> roster)
+    {
+        if (project?.StagePlan is not { } plan) return;
+        // Temporary absences do not revoke the player's choice. Only membership matters here.
+        bool Missing(int id) => id > 0 && roster?.Exists(employee => employee.Id == id) != true;
+        if (Missing(plan.CandidateId)) plan.CandidateId = 0;
+        if (Missing(plan.PlannerId) && plan.WorkDone < GameDevManager.PlanningWork(project))
+        {
+            plan.PlannerId = 0;
+            _gm.MarkHUDDirty();
+        }
+    }
+
     internal void InitStartingTeam()
     {
         var all = new List<Employee>(_empMgr.Employees);
@@ -137,6 +171,8 @@ public partial class TeamManager : Node
             team.CurrentProject?.ModuleLeads.RemoveEmployee(e.Id);
             e.TeamName = null;
         }
+        if (team.CurrentProject?.StagePlan?.Target == PlanTarget.Concept)
+            ReconcilePlanningRoster(team.CurrentProject, null);
         team.CurrentProject = null;
         team.Task = TeamTask.None;
         team.Captain = null;
@@ -171,8 +207,8 @@ public partial class TeamManager : Node
         emp.TeamName = null;
         emp.IsCaptain = false;
         if (team.Planner == emp) team.Planner = null;
-        if (team.CurrentProject is { StagePlan: { Target: PlanTarget.Concept } plan } project && plan.PlannerId == emp.Id)
-            Services.GameDevManager.UnassignConceptPlanner(project, plan);
+        if (team.CurrentProject?.StagePlan?.Target == PlanTarget.Concept)
+            ReconcilePlanningRoster(team.CurrentProject, team.Members);
         if (team.Captain == emp)
         {
             team.Captain = team.Members.FirstOrDefault(m => m.CanMentor);

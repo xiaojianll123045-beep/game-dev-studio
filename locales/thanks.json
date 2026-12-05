@@ -1,8 +1,365 @@
 {
-    "zh": [
-        {"name": "砍补亲品木", "role": "协助开发者完成游戏测试", "contact": "QQ：319594781"}
-    ],
-    "en": [
-        {"name": "砍补亲品木", "role": "Game testing support", "contact": "QQ: 319594781"}
-    ]
+  "zh": [
+    {
+      "name": "砍补亲品木",
+      "role": "协助开发者完成游戏测试",
+      "contact": "QQ：319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "提供部分想法与宣传"
+    }
+  ],
+  "ru": [
+    {
+      "name": "砍补亲品木",
+      "role": "Помощь в тестировании игры",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Идеи и помощь в продвижении игры"
+    }
+  ],
+  "en": [
+    {
+      "name": "砍补亲品木",
+      "role": "Game testing support",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Contributed ideas and helped promote the game"
+    }
+  ],
+  "es_ES": [
+    {
+      "name": "砍补亲品木",
+      "role": "Apoyo en las pruebas de juego",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Aportación de ideas y apoyo en la promoción del juego"
+    }
+  ],
+  "es_419": [
+    {
+      "name": "砍补亲品木",
+      "role": "Apoyo en las pruebas del juego",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Aporte de ideas y apoyo en la difusión del juego"
+    }
+  ],
+  "pt_PT": [
+    {
+      "name": "砍补亲品木",
+      "role": "Apoio nos testes do jogo",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Contributo com ideias e apoio na divulgação do jogo"
+    }
+  ],
+  "pt_BR": [
+    {
+      "name": "砍补亲品木",
+      "role": "Apoio nos testes do jogo",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Contribuição com ideias e apoio na divulgação do jogo"
+    }
+  ],
+  "ko": [
+    {
+      "name": "砍补亲品木",
+      "role": "게임 테스트 지원",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "아이디어 제안 및 게임 홍보 지원"
+    }
+  ],
+  "tr": [
+    {
+      "name": "砍补亲品木",
+      "role": "Oyun testi desteği",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Fikirleri ve oyunun tanıtımına verdiği destek için"
+    }
+  ],
+  "ja": [
+    {
+      "name": "砍补亲品木",
+      "role": "ゲームテスト協力",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "アイデアの提供とゲームの宣伝協力"
+    }
+  ],
+  "de": [
+    {
+      "name": "砍补亲品木",
+      "role": "Unterstützung bei Spieletests",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ideen und Unterstützung bei der Bewerbung des Spiels"
+    }
+  ],
+  "zh_TW": [
+    {
+      "name": "砍补亲品木",
+      "role": "協助開發者完成遊戲測試",
+      "contact": "QQ：319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "提供部分構想並協助宣傳"
+    }
+  ],
+  "fr": [
+    {
+      "name": "砍补亲品木",
+      "role": "Contribution aux tests du jeu",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Idées et soutien à la promotion du jeu"
+    }
+  ],
+  "pl": [
+    {
+      "name": "砍补亲品木",
+      "role": "Pomoc w testowaniu gry",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Pomysły i pomoc w promocji gry"
+    }
+  ],
+  "it": [
+    {
+      "name": "砍补亲品木",
+      "role": "Supporto ai test di gioco",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Idee e aiuto nella promozione del gioco"
+    }
+  ],
+  "uk": [
+    {
+      "name": "砍补亲品木",
+      "role": "Допомога з тестуванням гри",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ідеї та допомога в просуванні гри"
+    }
+  ],
+  "hu": [
+    {
+      "name": "砍补亲品木",
+      "role": "Közreműködés a játék tesztelésében",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ötletek és segítség a játék népszerűsítésében"
+    }
+  ],
+  "ro": [
+    {
+      "name": "砍补亲品木",
+      "role": "Ajutor la testarea jocului",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Idei și sprijin în promovarea jocului"
+    }
+  ],
+  "ar": [
+    {
+      "name": "砍补亲品木",
+      "role": "المساهمة في اختبار اللعبة",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "المساهمة بأفكار والمساعدة في الترويج للعبة"
+    }
+  ],
+  "nl": [
+    {
+      "name": "砍补亲品木",
+      "role": "Hulp bij het testen van de game",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ideeën en hulp bij de promotie van het spel"
+    }
+  ],
+  "cs": [
+    {
+      "name": "砍补亲品木",
+      "role": "Pomoc při testování hry",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Nápady a pomoc s propagací hry"
+    }
+  ],
+  "el": [
+    {
+      "name": "砍补亲品木",
+      "role": "Συμβολή στις δοκιμές του παιχνιδιού",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ιδέες και βοήθεια στην προώθηση του παιχνιδιού"
+    }
+  ],
+  "lzh": [
+    {
+      "name": "砍补亲品木",
+      "role": "助製作者試戲，畢其驗校之事。",
+      "contact": "QQ：319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "獻數策，助揚其名。"
+    }
+  ],
+  "meow": [
+    {
+      "name": "砍补亲品木",
+      "role": "meow meow meow",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "meow meow, meow meow"
+    }
+  ],
+  "da": [
+    {
+      "name": "砍补亲品木",
+      "role": "Hjælp med at teste spillet",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Idéer og hjælp til at gøre spillet kendt"
+    }
+  ],
+  "nb": [
+    {
+      "name": "砍补亲品木",
+      "role": "Bidro med testing av spillet",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ideer og hjelp til å gjøre spillet kjent"
+    }
+  ],
+  "sv": [
+    {
+      "name": "砍补亲品木",
+      "role": "Hjälpte till att testa spelet",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Idéer och hjälp med att sprida ordet om spelet"
+    }
+  ],
+  "fi": [
+    {
+      "name": "砍补亲品木",
+      "role": "Auttoi pelin testaamisessa",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Ideoita ja apua pelin markkinoinnissa"
+    }
+  ],
+  "bg": [
+    {
+      "name": "砍补亲品木",
+      "role": "Помощ при тестването на играта",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Идеи и помощ за популяризирането на играта"
+    }
+  ],
+  "id": [
+    {
+      "name": "砍补亲品木",
+      "role": "Membantu menguji gim",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Sumbangan ide dan bantuan promosi gim"
+    }
+  ],
+  "ms": [
+    {
+      "name": "砍补亲品木",
+      "role": "Membantu menguji permainan",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Sumbangan idea dan bantuan mempromosikan permainan"
+    }
+  ],
+  "th": [
+    {
+      "name": "砍补亲品木",
+      "role": "ช่วยทดสอบเกม",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "เสนอไอเดียและช่วยประชาสัมพันธ์เกม"
+    }
+  ],
+  "vi": [
+    {
+      "name": "砍补亲品木",
+      "role": "Hỗ trợ thử nghiệm trò chơi",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "Đóng góp ý tưởng và hỗ trợ quảng bá trò chơi"
+    }
+  ]
 }

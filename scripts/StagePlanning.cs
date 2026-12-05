@@ -81,7 +81,7 @@ public partial class GameDevManager
         !Projects.Any(other => other != p && other.StagePlan?.PlannerId == e.Id && other.StagePlan.WorkDone < PlanningWork(other)) &&
         !Services.TeamManager.Teams.Any(t => t.Members.Contains(e) && t.Task != TeamTask.None && t.CurrentProject != p);
 
-    internal bool AvailableForPlanning(GameProject p, Employee employee) => CanPlan(p, employee) && !Services.TeamManager.IsOnTeamVacation(employee);
+    internal bool AvailableForPlanning(GameProject p, Employee employee) => CanPlan(p, employee) && employee.SickDays == 0 && !Services.TeamManager.IsOnTeamVacation(employee);
 
     private void RequestStagePlan(GameProject p, PlanTarget target, Employee preferred = null)
     {
@@ -135,7 +135,7 @@ public partial class GameDevManager
             {
                 employee = Services.EmployeeManager.Employees.Find(e => e.Id == plan.PlannerId);
                 if (!CanPlan(proj, employee)) { plan.PlannerId = 0; _gm.MarkHUDDirty(); continue; }
-                if (Services.TeamManager.IsOnTeamVacation(employee)) continue;
+                if (employee.SickDays > 0 || Services.TeamManager.IsOnTeamVacation(employee)) continue;
                 if (!employee.IsFounder) proj.RecordExternalDevelopment();
             }
             int work = Math.Min(PlanningWork(proj) - plan.WorkDone, PlanningRate(proj, employee));
@@ -255,7 +255,7 @@ public partial class GameDevPopup
                 string name = plan.PlannerId < 0 ? Loc.Tr("stage_plan.contractor") : (owner?.DisplayName ?? "");
                 status.Text = plan.WorkDone >= GameDevManager.PlanningWork(project) ? Loc.Tr("stage_plan.wait_build") :
                     Loc.TrF("stage_plan.eta", name, GameDevManager.PlanningDays(project, owner));
-                if (owner != null && _teamMgr.IsOnTeamVacation(owner)) status.Text = Loc.TrF("stage_plan.on_leave", name);
+                if (owner != null && (owner.SickDays > 0 || _teamMgr.IsOnTeamVacation(owner))) status.Text = Loc.TrF("stage_plan.on_leave", name);
                 if (concept) status.Text += "\n" + Loc.TrF("stage_plan.fun_quote", GameDevManager.ConceptFunQuote(project, owner));
             }
             else

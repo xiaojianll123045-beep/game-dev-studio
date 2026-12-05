@@ -37,7 +37,7 @@ public partial class GameManager
             var b = bars[selected];
             string stamp = $"D{b.Day}" + (b.Hour >= 0 ? $" {b.Hour:00}:00" : "");
             detail.Text = stamp + BusinessText($"   开 {XPrice(b.Open)}    高 {XPrice(b.High)}    低 {XPrice(b.Low)}    收 {XPrice(b.Close)}    量 {b.Volume:N0}",
-                $"   O {XPrice(b.Open)}    H {XPrice(b.High)}    L {XPrice(b.Low)}    C {XPrice(b.Close)}    Vol {b.Volume:N0}");
+                Loc.InlineFormat($"   O {XPrice(b.Open)}    H {XPrice(b.High)}    L {XPrice(b.Low)}    C {XPrice(b.Close)}    Vol {b.Volume:N0}"));
         }
         void Refresh()
         {
@@ -51,7 +51,7 @@ public partial class GameManager
         {
             range.Clear();
             foreach (int n in _exchangeHourly ? ExchangeModel.HourRanges : ExchangeModel.DayRanges)
-                range.AddItem(_exchangeHourly ? BusinessText($"{n} 根", $"{n} bars") : BusinessText($"{n} 日", $"{n} days"));
+                range.AddItem(_exchangeHourly ? BusinessText($"{n} 根", Loc.InlineFormat($"{n} bars")) : BusinessText($"{n} 日", Loc.InlineFormat($"{n} days")));
             range.Select(_exchangeRanges[_exchangeHourly ? 1 : 0]);
         }
         mode.ItemSelected += index => { _exchangeHourly = index == 1; selectedDay = 0; SetRanges(); Refresh(); };

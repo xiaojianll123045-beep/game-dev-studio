@@ -129,6 +129,7 @@ public static class ModManager
     {
         LoadErrors.Clear();
         ModStatus.Clear();
+        EmployeeModelMods.Clear();
 
         var enabled = LoadedMods.Where(m => IsEnabled(m)).ToList();
 
@@ -189,6 +190,7 @@ public static class ModManager
 
             ApplyMod(mod, gm);
             if (ModStatus.TryGetValue(mod.Id, out string status) && status.StartsWith("FAIL:", StringComparison.Ordinal)) continue;
+            if (mod.IsData || mod.HasScripts) EmployeeModelMods.Apply(mod);
             ModStatus[mod.Id] = "OK";
             DlcManager.Log("Mod", Loc.TrF("modui.load.loaded_log", mod.Name, mod.TypeLabel));
             foreach (var err in LoadErrors.FindAll(e => e.Contains($"[{mod.Name}]")))
@@ -258,6 +260,7 @@ public static class ModManager
         ModAPI.EndSession();
         ModMethodOverride.Clear();
         ModAssetOverride.Clear();
+        EmployeeModelMods.Clear();
         TraitModDB.Clear();
         GameComponentDB.ClearModComponents();
         TechTreeData.RestoreAfterMods();

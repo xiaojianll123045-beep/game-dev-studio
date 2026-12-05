@@ -106,6 +106,11 @@ internal static class GameTitles
         "月冠|魔像|龙碑|秘林|星核|跃迁门|仿生人|零号舱|旧磁带|便签|通勤车|收音机|古道|王印|商队|铜简|避难所|净水站|尘暴|空罐头|霓虹|黑芯片|义体|数据巷|黄铜|阀轮|蒸汽钟|飞空艇|鬼灯|空屋|脚步声|黑窗|笑场|误会|替身|罐头笑声|红线|手写信|旧照片|两封信|前线|岗哨|军号|和约|密钥|暗室|线索|不在场证明|黑板|校铃|走廊|放学路|群星图|神谕|石守卫|天火|边城|马鞍|列车|决斗场|脉冲星|轨道|月背|救生舱|手里剑|纸门|影步|忍书|藏宝图|海怪|断桅|无旗舰|怀表|长手套|煤烟|花窗|潮沟|潜水钟|磷光|海床|地穴|翻板|宝匣|守门人|茶水间|工牌|会议室|打卡机",
         "Moon Crown|Golem|Dragonstone|Enchanted Wood|Star Core|Jump Gate|Synthetic|Chamber Zero|Cassette|Note|Commuter Train|Radio|Ancient Road|Royal Seal|Caravan|Bronze Tablet|Shelter|Water Station|Dust Storm|Empty Tin|Neon|Black Chip|Prosthetic|Data Alley|Brass|Valve Wheel|Steam Clock|Airship|Ghost Lamp|Empty House|Footsteps|Dark Window|Bloopers|Misunderstanding|Stand-In|Laugh Track|Red Thread|Handwritten Letter|Old Photograph|Two Letters|Frontline|Sentry Post|Bugle|Truce|Cipher|Darkroom|Clue|Alibi|Blackboard|School Bell|Corridor|Road Home|Star Chart|Oracle|Stone Guardian|Heavenfire|Frontier Town|Saddle|Train|Dueling Ground|Pulsar|Orbit|Far Side|Lifeboat|Shuriken|Paper Door|Shadow Step|Secret Scroll|Treasure Map|Sea Monster|Broken Mast|Flagless Ship|Pocket Watch|Long Gloves|Coal Smoke|Stained Glass|Tidal Trench|Diving Bell|Phosphorescence|Seabed|Catacomb|Trapdoor|Treasure Chest|Gatekeeper|Break Room|Name Badge|Meeting Room|Time Clock");
 
+    // Four anchors per theme, in the same order as the bilingual vocabulary above.
+    private static readonly string[] RussianAnchors = ("Лунная корона|Голем|Камень дракона|Зачарованный лес|Звёздное ядро|Врата перехода|Андроид|Нулевой отсек|Кассета|Записка|Электричка|Радио|Древняя дорога|Королевская печать|Караван|Бронзовая табличка|Убежище|Водокачка|Пыльная буря|Пустая банка|Неон|Чёрный чип|Протез|Переулок данных|Латунь|Вентиль|Паровые часы|Дирижабль|Призрачный фонарь|Пустой дом|Шаги|Тёмное окно|Неудачный дубль|Недоразумение|Дублёр|Закадровый смех|Красная нить|Письмо от руки|Старый снимок|Два письма|Передовая|Часовой|Горн|Перемирие|Шифр|Тёмная комната|Улика|Алиби|Школьная доска|Звонок|Коридор|Дорога домой|Звёздная карта|Оракул|Каменный страж|Небесный огонь|Пограничный город|Седло|Поезд|Место дуэли|Пульсар|Орбита|Обратная сторона Луны|Спасательная шлюпка|Сюрикен|Бумажная дверь|Шаг тени|Тайный свиток|Карта сокровищ|Морское чудовище|Сломанная мачта|Корабль без флага|Карманные часы|Длинные перчатки|Угольный дым|Витраж|Подводный жёлоб|Водолазный колокол|Холодное свечение|Морское дно|Катакомбы|Потайной люк|Сундук с сокровищами|Привратник|Комната отдыха|Пропуск|Переговорная|Табельные часы").Split('|');
+    private static readonly string[] RussianEvents = "Рассвет|Возвращение|Последнее письмо|Сигнал|Тихий разговор|Первая встреча|Обратный отсчёт|Первый снег|Потерянный след|Пересменка|Клятва|Пробуждение|Ночной рейс|Отключение связи|Прощание|Тревога".Split('|');
+    private static readonly string[] RussianPlaces = "у маяка|за горизонтом|на краю света|в старом порту|у каменных ворот|на севере|среди руин|в тумане|на переправе|в саду|под мостом|за стеной|на станции|за перевалом|на рассвете|в долине".Split('|');
+
     private static readonly Regex LegacyTail = new(
         @"^(?:大作|代表作|跟风作|蓝海作|狙击作| Blockbuster | Copycat | Niche | Sniper | #)[A-Za-z ]*[0-9a-f]{3,4}$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -113,12 +118,23 @@ internal static class GameTitles
     internal static string Generate(GameTheme theme, Random random = null, int? language = null)
     {
         random ??= Random.Shared;
-        bool chinese = (language ?? Loc.CurrentLang) == 0;
+        int lang = language ?? Loc.CurrentLang;
+        bool chinese = lang == 0;
         int themeIndex = Math.Clamp((int)theme, 0, Anchors.Length / 4 - 1);
-        var anchor = Anchors[themeIndex * 4 + random.Next(4)];
+        int anchorIndex = themeIndex * 4 + random.Next(4);
+        if (lang == 2)
+        {
+            string subject = RussianAnchors[anchorIndex];
+            string action = RussianEvents[random.Next(RussianEvents.Length)];
+            string place = RussianPlaces[random.Next(RussianPlaces.Length)];
+            return $"{subject}: {action} {place}";
+        }
+        var anchor = Anchors[anchorIndex];
         var setting = Settings[random.Next(Settings.Length)];
         var adjective = Adjectives[random.Next(Adjectives.Length)];
         var moment = Events[random.Next(Events.Length)];
+        string Title(FormattableString template) => string.Format(Loc.Inline(lang, template.Format),
+            template.GetArguments().Select(part => Loc.Inline(lang, (string)part)).ToArray());
         return (chinese, random.Next(6)) switch
         {
             (true, 0) => $"{adjective.Chinese}{anchor.Chinese}：{setting.Chinese}{moment.Chinese}",
@@ -127,12 +143,12 @@ internal static class GameTitles
             (true, 3) => $"{setting.Chinese}{moment.Chinese}：{adjective.Chinese}{anchor.Chinese}",
             (true, 4) => $"{adjective.Chinese}{anchor.Chinese}{moment.Chinese}",
             (true, _) => $"{anchor.Chinese}与{setting.Chinese}{moment.Chinese}",
-            (false, 0) => $"{adjective.English} {anchor.English}: {moment.English} at the {setting.English}",
-            (false, 1) => $"The {adjective.English} {anchor.English} of the {setting.English}: {moment.English}",
-            (false, 2) => $"{anchor.English}: {moment.English} beyond the {adjective.English} {setting.English}",
-            (false, 3) => $"{moment.English} at the {setting.English}: {adjective.English} {anchor.English}",
-            (false, 4) => $"{moment.English} of the {adjective.English} {anchor.English}",
-            _ => $"{moment.English} at the {setting.English} — {anchor.English}"
+            (false, 0) => Title($"{adjective.English} {anchor.English}: {moment.English} at the {setting.English}"),
+            (false, 1) => Title($"The {adjective.English} {anchor.English} of the {setting.English}: {moment.English}"),
+            (false, 2) => Title($"{anchor.English}: {moment.English} beyond the {adjective.English} {setting.English}"),
+            (false, 3) => Title($"{moment.English} at the {setting.English}: {adjective.English} {anchor.English}"),
+            (false, 4) => Title($"{moment.English} of the {adjective.English} {anchor.English}"),
+            _ => Title($"{moment.English} at the {setting.English} — {anchor.English}")
         };
     }
 

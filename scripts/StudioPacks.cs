@@ -103,7 +103,7 @@ public partial class GameManager
         void Fit() => grid.Columns = page.Size.X >= 595 ? 2 : 1;
         page.Resized += Fit;
         Fit();
-        Action refresh = () => balance.Text = BusinessText($"累计经营收入  ¥{_res.PackRevenue:N0}", $"Lifetime operating revenue  ¥{_res.PackRevenue:N0}");
+        Action refresh = () => balance.Text = BusinessText($"累计经营收入  ¥{_res.PackRevenue:N0}", Loc.InlineFormat($"Lifetime operating revenue  ¥{_res.PackRevenue:N0}"));
         foreach (var pack in StudioPacks.OrderByDescending(p => p.Id == featured))
         {
             var card = new PanelContainer { Name = "Pack_" + pack.Id, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -141,7 +141,7 @@ public partial class GameManager
                 progress.Value = _res.PackRevenue;
                 progress.Visible = !owned;
                 status.Text = owned ? BusinessText("已永久解锁", "Permanently unlocked") : StudioPackProgress(pack);
-                action.Text = owned ? BusinessText("进入功能", "Open desk") : BusinessText($"购买礼包　¥{pack.Price:N0}", $"Buy pack  ¥{pack.Price:N0}");
+                action.Text = owned ? BusinessText("进入功能", "Open desk") : BusinessText($"购买礼包　¥{pack.Price:N0}", Loc.InlineFormat($"Buy pack  ¥{pack.Price:N0}"));
                 action.Disabled = !owned && (!eligible || _res.Money < pack.Price);
             };
         }

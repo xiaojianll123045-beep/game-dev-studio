@@ -76,6 +76,10 @@ public partial class GameManager
         StyleBusinessPicker(filter);
         toolbar.AddChild(filter);
 
+        var operations = WorkspaceUi.ActionButton(LiveOpsSystem.DeskTitle, _liveOpsSys.ShowDesk);
+        operations.Name = "ManageLiveOps";
+        content.AddChild(operations);
+
         var scope = WorkspaceUi.Stack(4);
         scope.Name = "CashbookTitleScope";
         scope.Visible = !string.IsNullOrWhiteSpace(exactDetail);
@@ -167,6 +171,7 @@ public partial class GameManager
         {
             renderedRevision = _res.CashbookRevision;
             var topic = topicPicker.Selected > 0 ? topics[topicPicker.Selected - 1] : null;
+            operations.Visible = topic?.Id == "liveops";
             string query = search.Text.Trim();
             var entries = _res.Cashbook.Reverse().Where(entry => topic == null || topic.Includes(entry))
                 .Where(entry => !scope.Visible || string.Equals(entry.Detail, exactDetail, StringComparison.Ordinal))

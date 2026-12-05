@@ -11,10 +11,10 @@ public partial class GameManager
     // All six values stay visible on narrow windows. Each tile has its own label, value and scale.
     private static void SkillTiles(VBoxContainer parent, Employee e, bool dark = false)
     {
-        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var grid = new GridContainer { Columns = 1, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 8); grid.AddThemeConstantOverride("v_separation", 6);
         parent.AddChild(grid);
-        grid.Resized += () => grid.Columns = grid.Size.X >= 455 ? 3 : grid.Size.X >= 255 ? 2 : 1;
+        float tileWidth = 1;
         foreach (var skill in Employee.CareerSkills)
         {
             int level = e.GetSkillLevel(skill); bool main = e.Profession == skill;
@@ -28,7 +28,17 @@ public partial class GameManager
             label.SizeFlagsVertical = value.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             header.AddChild(label); header.AddChild(value);
             tile.AddChild(WorkspaceUi.Progress(level / 10f));
+            float padding = tile.GetParent<PanelContainer>().GetThemeStylebox("panel").GetMinimumSize().X;
+            float nameWidth = label.GetThemeFont("font").GetStringSize(label.Text, fontSize: label.GetThemeFontSize("font_size")).X;
+            tileWidth = Mathf.Max(tileWidth, padding + Mathf.Ceil(nameWidth) + header.GetThemeConstant("separation") + value.GetMinimumSize().X);
         }
+        void FitColumns()
+        {
+            int gap = grid.GetThemeConstant("h_separation");
+            grid.Columns = Mathf.Clamp(Mathf.FloorToInt((grid.Size.X + gap) / (tileWidth + gap)), 1, 3);
+        }
+        grid.Resized += FitColumns;
+        FitColumns();
     }
 
     private IEnumerable<string> WorkAssignments(Employee employee)

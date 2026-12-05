@@ -61,6 +61,7 @@ internal sealed class ProjectAllocation
         var automatic = new CheckBox { Name = _name + "Auto", Text = Loc.Tr("development.allocation.auto"),
             TooltipText = Loc.Tr("development.allocation.auto_hint"), ButtonPressed = _automatic };
         Theme.StyleToggle(automatic);
+        automatic.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         parent.AddChild(automatic);
         var grid = new GridContainer { Name = _name, Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 8);

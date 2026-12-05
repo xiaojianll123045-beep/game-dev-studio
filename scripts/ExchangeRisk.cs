@@ -69,10 +69,8 @@ internal sealed partial class ExchangeModel
     private ExchangeText RiskReceipt(int id, string zh, string en, int filled, int qty, long gross, long fee)
     {
         string avg = AveragePrice(gross, filled);
-        var receipt = new ExchangeText($"{Stocks[id].Code} {zh} · {filled}/{qty} 股 · 均价 {avg} · 费用 ¥{fee:N0}" + (filled < qty ? " · 余量已撤销" : ""),
-            $"{Stocks[id].Code} {en} · {filled}/{qty} shares · avg {avg} · fee ¥{fee:N0}" + (filled < qty ? " · remainder cancelled" : ""));
-        Log(receipt.Zh, receipt.En);
-        return receipt;
+        return LogReceipt($"{Stocks[id].Code} {zh} · {filled}/{qty} 股 · 均价 {avg} · 费用 ¥{fee:N0}" + (filled < qty ? " · 余量已撤销" : ""),
+            new ExchangeReceipt.Risk(Stocks[id].Code, en, filled, qty, avg, fee, filled < qty));
     }
     private void Reassess()
     {

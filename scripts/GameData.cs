@@ -78,8 +78,65 @@ public partial class GameEngine
     public bool IsDeprecated { get; set; }
     public bool IsDeveloping { get; set; }
     public int DevMonthsRemaining { get; set; }
+    internal double WorkCredit { get; set; }
+
+    // Integration can run in parallel. Reviews and regression checks still need serial work.
+    internal static double WorkPerMonth(Team team, int days, bool settled = false)
+    {
+        if (team == null) return 0;
+        double capacity = team.Members.Where(GameDevManager.WorkingThisMonth).Sum(employee =>
+            (1 + .085 * employee.GetSkillLevel(SkillType.Program) + .025 * employee.GetSkillLevel(SkillType.Network)
+             + .02 * employee.GetSkillLevel(SkillType.AI)) * ProjectLeads.Energy(employee) *
+            (1 - Math.Clamp((employee.SickWorkdaysThisMonth + (settled ? 0 : employee.SickDays)) / (double)days, 0, 1)));
+        return team.MonthlyWorkShare(days) * capacity / (.72 + .28 * capacity);
+    }
+
+    internal static int EstimateDuration(double work, double rate) => (int)Math.Ceiling(work / (rate > 0 ? rate : 1));
+    internal int EstimatedMonths(Team team, int days) => EstimateDuration(DevMonthsRemaining - WorkCredit, WorkPerMonth(team, days));
+
+    internal void AdvanceDevelopment(double work)
+    {
+        double remaining = Math.Max(0, DevMonthsRemaining - WorkCredit - work);
+        DevMonthsRemaining = (int)Math.Ceiling(remaining);
+        WorkCredit = DevMonthsRemaining - remaining;
+    }
+
     public Team DevTeam { get; set; }
     public string DevPhaseName { get; set; }
+
+    internal const int NewEngineBaseMonths = 6;
+
+    // The technologies have already been researched. Their integration and testing overlap.
+    private static int IntegrationMonths(double serialMonths)
+    {
+        double initial = Math.Clamp(serialMonths, 0, 3);
+        double extra = Math.Max(0, serialMonths - initial);
+        return (int)Math.Ceiling(initial + 15 * extra / (15 + extra));
+    }
+
+    internal static int DevelopmentMonths(double researchWork, bool upgrade) => upgrade
+        ? Math.Max(1, IntegrationMonths(researchWork * .6))
+        : NewEngineBaseMonths + IntegrationMonths(researchWork * .5);
+
+    internal void MigrateLegacySchedule()
+    {
+        if (!IsDeveloping || DevMonthsRemaining <= 1) return;
+        if (Generation == 0 && AppliedTechs.All(TechTreeData.AllTech.ContainsKey))
+        {
+            // New builds recorded every selected technology, so preserve the completed fraction.
+            double work = AppliedTechs.Sum(id => (double)Math.Max(0, TechTreeData.AllTech[id].RequiredManMonths));
+            double oldTotal = Math.Floor(NewEngineBaseMonths + work * .5);
+            if (DevMonthsRemaining <= oldTotal)
+            {
+                DevMonthsRemaining = Math.Min(DevMonthsRemaining,
+                    (int)Math.Ceiling(DevelopmentMonths(work, false) * (DevMonthsRemaining / oldTotal)));
+                return;
+            }
+        }
+        // Legacy upgrades stored all installed technologies together, without identifying the current batch.
+        int baseMonths = Generation == 0 ? Math.Min(NewEngineBaseMonths, DevMonthsRemaining) : 0;
+        DevMonthsRemaining = baseMonths + IntegrationMonths(DevMonthsRemaining - baseMonths);
+    }
 
     public float QualityScore
     {

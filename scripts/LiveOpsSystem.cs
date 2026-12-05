@@ -7,6 +7,11 @@ using System.Text.Json;
 /// <summary>运营指标</summary>
 public class LiveOpsMetrics
 {
+    public int LastSettledMonth = -1;
+    public int ObservedSales;
+    public bool Paused;
+    public bool RestoreHosting;
+    public LiveOpsReceipt LastReceipt;
     public float DAU;          // 日活
     public float MAU;          // 月活
     public float ARPU;         // 每用户收入
@@ -14,6 +19,8 @@ public class LiveOpsMetrics
     public float OpCost;       // 运营成本
     public int ActivePlayers;  // 活跃玩家
 }
+
+public sealed record LiveOpsReceipt(int Month, long Income, long Cost, bool Funded);
 
 /// <summary>运营事件</summary>
 public struct LiveOpsEvent
@@ -56,6 +63,7 @@ public partial class LiveOpsSystem : Node
 
     private sealed class SaveState
     {
+        public int Version { get; set; }
         public Dictionary<string, LiveOpsMetrics> Metrics { get; set; }
         public bool DdosResolved { get; set; }
         public string PendingDdosGame { get; set; }
@@ -70,31 +78,74 @@ public partial class LiveOpsSystem : Node
 
     internal string SerializeState() => JsonSerializer.Serialize(new SaveState
     {
-        Metrics = GameMetrics, DdosResolved = _ddosResolved, PendingDdosGame = _pendingDdosGame, PendingCrises = _pendingCrises
+        Version = 1, Metrics = GameMetrics, DdosResolved = _ddosResolved, PendingDdosGame = _pendingDdosGame, PendingCrises = _pendingCrises
     }, SaveOptions);
 
     internal void RestoreState(JsonElement save, bool legacyDdosSeen)
     {
-        var state = save.TryGetProperty("liveOps", out var data) ? data.Deserialize<SaveState>(SaveOptions) : null;
-        GameMetrics = state?.Metrics ?? new();
-        _pendingCrises = state?.PendingCrises ?? new();
-        // Old builds never recorded monthly attacks. Grandfather existing release catalogues.
+        var state = save.TryGetProperty("liveOps", out var data) && data.ValueKind == JsonValueKind.Object
+            ? data.Deserialize<SaveState>(SaveOptions) : null;
+        GameMetrics = new();
+        _pendingCrises = new();
+        _pendingDdosGame = null;
         _ddosResolved = state?.DdosResolved ?? (legacyDdosSeen || _devMgr.CompletedProjects.Count > 0);
-        _pendingDdosGame = state?.PendingDdosGame;
-        if (_ddosResolved || _pendingDdosGame == null || !GameMetrics.ContainsKey(_pendingDdosGame))
-            _pendingDdosGame = null;
+        var titles = Catalogue();
+        // Old saves keyed metrics by display name. The most recent release overwrote earlier editions.
+        bool legacy = state?.Version is null or 0;
+        var legacyOwners = legacy ? titles.Values.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Last()) : null;
+        foreach (var (key, game) in titles)
+        {
+            string savedKey = legacy ? game.Name : key;
+            var metrics = state?.Metrics?.GetValueOrDefault(savedKey);
+            if (metrics == null || (legacy && legacyOwners[game.Name] != game))
+            {
+                MetricsFor(key, game).LastSettledMonth = _gm.GameMonth;
+                continue;
+            }
+            if (game.PriceModel != PriceModel.Free) metrics.ARPU = 0;
+            if (legacy) metrics.ObservedSales = game.Sales;
+            metrics.LastSettledMonth = Math.Max(_gm.GameMonth, metrics.LastSettledMonth);
+            GameMetrics[key] = metrics;
+            if (metrics.Paused) continue;
+            if (state.PendingCrises?.GetValueOrDefault(savedKey) is string crisis) _pendingCrises[key] = crisis;
+            if (!_ddosResolved && state.PendingDdosGame == savedKey) _pendingDdosGame = key;
+        }
     }
 
-    // Metrics in existing slots are indexed by name. When a name is ambiguous, skip the attack.
-    private bool IsHosted(string name)
+    // CompletedProjects is persisted in release order. Escape the prefix so a player-entered name
+    // cannot collide with another edition's key. The first copy retains its plain name where possible.
+    private Dictionary<string, GameProject> Catalogue()
     {
-        var titles = _devMgr.CompletedProjects.Where(p => p.Name == name && p.IsReleased).Take(2).ToList();
-        return titles.Count == 1 && ServerData.OnSale(titles[0], _gm.GameMonth) && Services.ServerManager?.CanHost(titles[0]) == true;
+        var result = new Dictionary<string, GameProject>();
+        var counts = new Dictionary<string, int>();
+        foreach (var game in _devMgr.CompletedProjects)
+        {
+            if (!ServerData.IsGame(game) || !game.IsReleased || string.IsNullOrEmpty(game.Name)) continue;
+            int index = counts.GetValueOrDefault(game.Name);
+            counts[game.Name] = index + 1;
+            string key = index > 0 ? $"#{index}:{game.Name}" : game.Name.StartsWith('#') ? "#" + game.Name : game.Name;
+            result.Add(key, game);
+        }
+        return result;
     }
+
+    private bool Hosted(GameProject game) => Services.ServerManager?.CanHost(game) == true;
+    private bool RequiresOps(GameProject game) => game.PriceModel == PriceModel.Free || Hosted(game);
+    private bool OnSale(GameProject game) => ServerData.OnSale(game, _gm.GameMonth);
 
     internal void RecheckHosting()
     {
-        if (_pendingDdosGame == null || IsHosted(_pendingDdosGame)) return;
+        var titles = Catalogue();
+        // Turning hosting back on in the Servers panel also restarts this title's operations.
+        foreach (var (key, title) in titles)
+            if (GameMetrics.GetValueOrDefault(key) is { Paused: true, RestoreHosting: true } m && OnSale(title) && Hosted(title))
+            {
+                m.Paused = false;
+                m.RestoreHosting = false;
+            }
+        if (_pendingDdosGame == null) return;
+        var game = titles.GetValueOrDefault(_pendingDdosGame);
+        if (OnSale(game) && Hosted(game) && GameMetrics.GetValueOrDefault(_pendingDdosGame) is { Paused: false }) return;
         _gm.RemoveStudioEvent(EventKey(_pendingDdosGame));
         _pendingDdosGame = null;
     }
@@ -121,41 +172,94 @@ public partial class LiveOpsSystem : Node
         _devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
     }
 
-    /// <summary>新游戏发售后初始化运营指标</summary>
-    public void InitGameMetrics(GameProject proj)
+    private LiveOpsMetrics MetricsFor(string key, GameProject game)
     {
-        var m = new LiveOpsMetrics
+        if (GameMetrics.TryGetValue(key, out var m)) return m;
+        // A slot without liveOps starts from its current installed base, with no catch-up bill.
+        int age = Math.Max(0, game.MonthsOnMarket - 1);
+        GameMetrics[key] = m = new LiveOpsMetrics
         {
-            DAU = proj.Sales * 0.3f,
-            MAU = proj.Sales * 0.6f,
-            ARPU = proj.SuggestedPrice * 0.1f + 2,
-            NegativeRate = Mathf.Clamp((100 - proj.FinalScore) / 200f, 0, 0.5f),
-            OpCost = 5000 + proj.Scale * 10000,
-            ActivePlayers = proj.Sales
+            LastSettledMonth = game.OriginalReleaseMonth,
+            ObservedSales = game.Sales,
+            DAU = game.Sales * .3f * MathF.Pow(.97f, age),
+            MAU = game.Sales * .6f * MathF.Pow(.98f, age),
+            ARPU = game.PriceModel == PriceModel.Free ? 2 : 0,
+            NegativeRate = Mathf.Clamp((100 - game.FinalScore) / 200f, 0, .5f),
+            OpCost = 5000 + game.Scale * 10000,
+            ActivePlayers = game.Sales
         };
-        GameMetrics[proj.Name] = m;
+        return m;
     }
 
-    /// <summary>每月运营更新</summary>
+    public void InitGameMetrics(GameProject proj)
+    {
+        foreach (var (key, game) in Catalogue())
+            if (game == proj) { MetricsFor(key, game); return; }
+    }
+
+    private static (float Dau, float Mau, float Cost, long Income) Forecast(GameProject game, LiveOpsMetrics m)
+    {
+        int newPlayers = Math.Max(0, game.Sales - m.ObservedSales);
+        float dau = m.DAU * .97f + newPlayers * .3f;
+        float mau = m.MAU * .98f + newPlayers * .6f;
+        return (dau, mau, m.OpCost * 1.01f, game.PriceModel == PriceModel.Free ? (long)(dau * m.ARPU) : 0);
+    }
+
     public void MonthlyUpdate()
     {
         RecheckHosting();
-        foreach (var kv in GameMetrics.ToList())
+        int month = _gm.GameMonth;
+        foreach (var (key, game) in Catalogue())
         {
-            var m = kv.Value;
-            // 自然衰减
-            m.DAU *= 0.97f;
-            m.MAU *= 0.98f;
-            m.OpCost *= 1.01f;
-
-            // 收入
-            float revenue = m.DAU * m.ARPU;
-            float profit = revenue - m.OpCost;
-            if (profit > 0) _res?.EarnMoney((long)profit, "liveops", kv.Key);
-
-            // 检查运营事件
-            CheckCrises(kv.Key);
+            var m = MetricsFor(key, game);
+            if (m.LastSettledMonth >= month) continue;
+            m.LastSettledMonth = month;
+            // Store sales run first. Include the service period that ended with the final sale.
+            bool finalPeriod = game.MonthsOnMarket == game.SalesLifetimeMonths && game.Market?.LastMonth == month;
+            if (!OnSale(game))
+            {
+                if (_pendingCrises.ContainsKey(key)) ClearPending(key);
+                if (!finalPeriod) continue;
+            }
+            var quote = Forecast(game, m);
+            m.ObservedSales = game.Sales;
+            m.DAU = quote.Dau;
+            m.MAU = quote.Mau;
+            m.ActivePlayers = (int)m.MAU;
+            if (m.Paused) continue;
+            if (RequiresOps(game))
+            {
+                long cost = (long)quote.Cost;
+                // Income from this period can fund it. An unfunded period delivers no service or cash.
+                if (_res.Money + quote.Income < cost)
+                {
+                    m.LastReceipt = new(month, 0, 0, false);
+                    Pause(key, game, m);
+                    _gm.ShowToast(GameTitles.DisplayName(game), Loc.UiText("运营资金不足，游戏已停运。", "Insufficient operating funds. Operations paused."), Theme.Warning);
+                    continue;
+                }
+                if (quote.Income > 0) _res.EarnMoney(quote.Income, "liveops", game.Name);
+                if (cost > 0) _res.SpendMoney(cost, "liveops", game.Name);
+                m.OpCost = quote.Cost;
+                m.LastReceipt = new(month, quote.Income, cost, true);
+            }
+            if (OnSale(game)) RollCrises(key, game, m);
         }
+    }
+
+    private void Pause(string key, GameProject game, LiveOpsMetrics m)
+    {
+        m.Paused = true;
+        if (game.OnlineServices && OnSale(game))
+            m.RestoreHosting = Services.ServerManager.SetOnline(game, false);
+        ClearPending(key);
+    }
+
+    private void ClearPending(string key)
+    {
+        _pendingCrises.Remove(key);
+        if (_pendingDdosGame == key) _pendingDdosGame = null;
+        _gm.RemoveStudioEvent(EventKey(key));
     }
 
     private static readonly List<LiveOpsEvent> CrisisPool = new()
@@ -200,14 +304,19 @@ public partial class LiveOpsSystem : Node
 
     private void CheckCrises(string gameName)
     {
-        if (!GameMetrics.TryGetValue(gameName, out var m) || _pendingCrises.ContainsKey(gameName) || gameName == _pendingDdosGame) return;
-        var project = _devMgr.CompletedProjects.LastOrDefault(p => p.IsReleased && p.Name == gameName);
+        var game = Catalogue().GetValueOrDefault(gameName);
+        if (OnSale(game) && GameMetrics.TryGetValue(gameName, out var m)) RollCrises(gameName, game, m);
+    }
+
+    private void RollCrises(string gameName, GameProject project, LiveOpsMetrics m)
+    {
+        if (m.Paused || _pendingCrises.ContainsKey(gameName) || gameName == _pendingDdosGame) return;
         foreach (var evt in CrisisPool)
         {
             bool isDdos = evt.TitleKey == DdosEvent.TitleKey;
             bool isBug = evt.TitleKey is "liveops.bug_exploit" or "liveops.streamer_crash";
             if (isBug && (project == null || project.LaunchBugEventTriggered)) continue;
-            if (isDdos && (_ddosResolved || _pendingDdosGame != null || !IsHosted(gameName))) continue;
+            if (isDdos && (_ddosResolved || _pendingDdosGame != null || !Hosted(project))) continue;
             if (_rng.NextDouble() > evt.Probability) continue;
             if (evt.Condition == "dau>10000" && m.DAU < 10000) continue;
             if (evt.Condition == "dau>5000" && m.DAU < 5000) continue;
@@ -225,11 +334,13 @@ public partial class LiveOpsSystem : Node
     {
         bool isDdos = evt.TitleKey == DdosEvent.TitleKey;
         var catalogue = GameMetrics;
-        bool Valid() => catalogue == GameMetrics && catalogue.ContainsKey(gameName) &&
-            (isDdos ? _pendingDdosGame == gameName && IsHosted(gameName) : _pendingCrises.GetValueOrDefault(gameName) == evt.TitleKey);
+        var game = Catalogue().GetValueOrDefault(gameName);
+        if (!OnSale(game)) { _pendingCrises.Remove(gameName); return; }
+        bool Valid() => catalogue == GameMetrics && catalogue.GetValueOrDefault(gameName) is { Paused: false } && OnSale(game) &&
+            (isDdos ? _pendingDdosGame == gameName && Hosted(game) : _pendingCrises.GetValueOrDefault(gameName) == evt.TitleKey);
         var choices = evt.Options.Select(option => new GameManager.StudioEventOption(Loc.Tr(option.LabelKey), () => {
             if (!Valid()) return false;
-            if (option.MoneyCost > 0 && !_res.SpendMoney(option.MoneyCost, "liveops", gameName))
+            if (option.MoneyCost > 0 && !_res.SpendMoney(option.MoneyCost, "liveops", game.Name))
             {
                 _gm.ShowToast("📊", Loc.Tr("ui.insufficient_funds"), Colors.OrangeRed);
                 return false;
@@ -241,7 +352,7 @@ public partial class LiveOpsSystem : Node
             _gm.ShowToast("📊", Loc.Tr(option.ResultKey), new Color(0.4f, 0.7f, 0.4f));
             return true;
         })).ToArray();
-        string details = isDdos ? Loc.TrF(evt.DescKey, gameName) : $"{gameName}\n\n{Loc.Tr(evt.DescKey)}";
+        string details = isDdos ? Loc.TrF(evt.DescKey, game.Name) : $"{game.Name}\n\n{Loc.Tr(evt.DescKey)}";
         _gm.QueueStudioEvent(EventKey(gameName), Valid, Loc.Tr(evt.TitleKey), details, Theme.Warning, choices);
     }
 }

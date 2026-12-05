@@ -12,6 +12,13 @@ internal static class SettingsSheet
         Action done = () => { GlobalSettings.Save(); close(); };
         var body = WorkspaceUi.SheetBody(panel, Loc.Tr("set.title"), done, out var scroll);
 
+        var languageCard = Section(body, "set.general_section");
+        var language = new Button { Name = "SettingsLanguage", AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
+            Alignment = HorizontalAlignment.Left, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+        WorkspaceUi.ButtonStyle(language);
+        language.CustomMinimumSize = new(0, 44);
+        languageCard.AddChild(language);
+
         var display = Section(body, "set.video_section");
         var modes = new HFlowContainer { Name = "SettingsDisplayMode" };
         var group = new ButtonGroup();
@@ -62,10 +69,6 @@ internal static class SettingsSheet
             DisplayServer.WindowSetVsyncMode(enabled ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
         });
 
-        var general = Section(body, "set.general_section");
-        var language = Option("SettingsLanguage", Loc.PreferenceLabels, Loc.PreferenceIndex);
-        language.ItemSelected += index => languageChanged((int)index);
-        Row(general, "set.lang", language);
         var notifications = Section(body, "set.notifications");
         PopupPreference(notifications, "SettingsPageGuides", "set.page_guides", "set.page_guides_auto",
             GlobalSettings.WindowGuidesEnabled, enabled => GlobalSettings.WindowGuidesEnabled = enabled);
@@ -100,7 +103,8 @@ internal static class SettingsSheet
             }
             foreach (var setting in custom)
             {
-                mods.AddChild(WorkspaceUi.Text(setting.label, 14));
+                if (!ModBridge.SettingRendererAlive(setting.render)) continue;
+                mods.AddChild(WorkspaceUi.Text(Loc.Tr(setting.label), 14));
                 try { setting.render.Call(mods, 34f); }
                 catch (Exception ex) { GD.PrintErr($"[ModSetting] {setting.id} render error: {ex.Message}"); }
             }
@@ -119,6 +123,7 @@ internal static class SettingsSheet
         closeButton.OffsetTop = -47;
         closeButton.OffsetBottom = -12;
         scroll.OffsetBottom = -58;
+        LanguageBrowser.Attach(panel, scroll, closeButton, language, languageChanged);
         return panel;
     }
 
@@ -143,20 +148,38 @@ internal static class SettingsSheet
     {
         var option = Option(name, new[] { Loc.Tr(automatic), Loc.Tr("set.never_prompt") }, enabled ? 0 : 1);
         option.ItemSelected += index => { apply(index == 0); GlobalSettings.Save(); };
-        Row(card, label, option);
+        option.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        var font = option.GetThemeFont("font");
+        int fontSize = option.GetThemeFontSize("font_size");
+        float textWidth = Mathf.Max(font.GetStringSize(option.GetItemText(0), fontSize: fontSize).X,
+            font.GetStringSize(option.GetItemText(1), fontSize: fontSize).X);
+        float preferredWidth = Mathf.Ceil(textWidth) + option.GetThemeStylebox("normal").GetMinimumSize().X
+            + option.GetThemeIcon("arrow").GetWidth() + option.GetThemeConstant("h_separation");
+        option.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        Row(card, label, option, preferredWidth);
     }
 
-    private static void Row(VBoxContainer card, string key, Control value)
+    private static void Row(VBoxContainer card, string key, Control value, float preferredWidth = 160)
     {
-        var row = new HBoxContainer { CustomMinimumSize = new(0, 34) };
-        row.AddThemeConstantOverride("separation", 12);
+        var row = new BoxContainer { CustomMinimumSize = new(0, 34) };
         var label = WorkspaceUi.Text(Loc.Tr(key), 14);
-        label.CustomMinimumSize = new(132, 0);
         label.VerticalAlignment = VerticalAlignment.Center;
         row.AddChild(label);
         value.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         row.AddChild(value);
         card.AddChild(row);
+
+        var font = label.GetThemeFont("font");
+        float labelWidth = Mathf.Max(132, Mathf.Ceil(font.GetStringSize(label.Text, fontSize: label.GetThemeFontSize("font_size")).X));
+        void FitRow()
+        {
+            bool stacked = card.Size.X < labelWidth + 12 + preferredWidth;
+            row.Vertical = stacked;
+            row.AddThemeConstantOverride("separation", stacked ? 4 : 12);
+            label.CustomMinimumSize = new(stacked ? 0 : labelWidth, 0);
+        }
+        card.Resized += FitRow;
+        FitRow();
     }
 
     private static void Toggle(VBoxContainer card, string key, bool initial, Action<bool> apply)

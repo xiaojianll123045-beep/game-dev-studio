@@ -85,7 +85,8 @@ internal static class StudioArcade
             voice.VolumeDb = GlobalSettings.SoundVolume * .8f - 80f;
             voice.Play();
         }));
-        game.Set("english", Loc.CurrentLang == 1);
+        game.Set("english", Loc.CurrentLang != 0);
+        game.Set("localize", Callable.From<string, string, string>(Loc.UiText));
 
         var previousFocus = parent.GetViewport().GuiGetFocusOwner();
         previousFocus?.ReleaseFocus();

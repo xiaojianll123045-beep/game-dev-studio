@@ -7,7 +7,6 @@ using System.Text.Json;
 public partial class EncyclopediaManager : Node
 {
     private Dictionary<string, EncyclopediaData> _cache = new();
-    private string _currentLang = "zh";
 
     private static readonly string[] Branches = {
         "ProgramBase", "Render2D", "Render3D", "Audio", "Network", "AI",
@@ -21,26 +20,13 @@ public partial class EncyclopediaManager : Node
 
     public override void _Ready()
     {
-        LoadData(GetLangCode());
-    }
-
-    private string GetLangCode()
-    {
-        int idx = Loc.CurrentLang;
-        if (idx >= 0 && idx < Loc.LangNames.Length)
-            return Loc.LangNames[idx];
-        return "zh";
+        LoadData(Loc.CurrentLangCode);
     }
 
     public void Reload()
     {
-        string code = GetLangCode();
-        if (_currentLang != code)
-        {
-            _cache.Remove(code);
-            _currentLang = code;
-        }
-        LoadData(code);
+        _cache.Remove(Loc.CurrentLangCode);
+        LoadData(Loc.CurrentLangCode);
     }
 
     private void LoadData(string lang)
@@ -49,7 +35,7 @@ public partial class EncyclopediaManager : Node
         string path = $"res://encyclopedia/{lang}.json";
         if (!Godot.FileAccess.FileExists(path))
         {
-            path = "res://encyclopedia/zh.json";
+            path = "res://encyclopedia/en.json";
             if (!Godot.FileAccess.FileExists(path)) return;
         }
         using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
@@ -63,7 +49,7 @@ public partial class EncyclopediaManager : Node
 
     private EncyclopediaData GetData()
     {
-        string code = GetLangCode();
+        string code = Loc.CurrentLangCode;
         if (!_cache.ContainsKey(code))
             LoadData(code);
         return _cache.GetValueOrDefault(code);

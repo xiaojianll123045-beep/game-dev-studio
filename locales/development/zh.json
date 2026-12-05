@@ -388,5 +388,8 @@
     "development.campaign.result": "{0} · 期待度 +{1:0.#}",
     "development.campaign.report_spend": "宣发总支出 ¥{0:N0}",
     "development.campaign.report_reach": "首发宣发倍率 ×{0:F2}（含预算、期待度与宣发风险）",
-    "development.campaign.devlog": "发布开发日志"
+    "development.campaign.devlog": "发布开发日志",
+  "workui.contract.Planning.0": "关卡设计方案",
+  "workui.contract.Planning.1": "玩法原型策划",
+  "workui.contract.Planning.2": "平衡性评审"
 }

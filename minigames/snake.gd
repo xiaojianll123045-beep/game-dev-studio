@@ -50,12 +50,7 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	board_view = Control.new()
-	board_view.clip_contents = true
-	board_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board_view.position = Vector2(20, 10)
-	board_view.size = Vector2(GRID_W, GRID_H)
-	panel.add_child(board_view)
+	board_view = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H))
 	segments.clear()
 	for row in range(ROWS):
 		for col in range(COLS):
@@ -71,20 +66,21 @@ func _build_ui():
 	title.text = _text("贪吃蛇", "Snake")
 	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	title.position = Vector2(ox, 10); title.size = Vector2(120, 24)
+	title.position = Vector2(ox, 42); title.size = Vector2(120, 24)
 	panel.add_child(title)
 
 	score_label = Label.new()
-	score_label.position = Vector2(ox, 45); score_label.size = Vector2(120, 40)
+	score_label.position = Vector2(ox, 77); score_label.size = Vector2(120, 40)
 	score_label.add_theme_font_size_override("font_size", 13)
 	score_label.add_theme_color_override("font_color", Color(1,1,1))
 	panel.add_child(score_label)
 
 	var info = Label.new()
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.text = _text("方向键 / WASD 转向\n按住空格加速\n方向键开始", "Arrows / WASD: steer\nHold Space to boost\nPress a direction to start")
 	info.add_theme_font_size_override("font_size", 12)
 	info.add_theme_color_override("font_color", Color("a6bdc4"))
-	info.position = Vector2(ox, 98); info.size = Vector2(175, 80)
+	info.position = Vector2(ox, 130); info.size = Vector2(175, 80)
 	panel.add_child(info)
 
 	var close_btn = Button.new()
@@ -193,23 +189,7 @@ func _process(delta):
 
 func _info_msg(msg):
 	_sfx("win" if won else "lose")
-	var lbl = Label.new()
-	lbl.text = msg
-	lbl.add_theme_font_size_override("font_size", 20)
-	lbl.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
-	lbl.position = Vector2(panel.size.x/2 - 100, panel.size.y/2 - 20)
-	lbl.size = Vector2(200, 40); lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(lbl)
-	# 重置按钮
-	var rst = Button.new()
-	rst.text = _text("↻ 重新开始", "↻ Restart")
-	rst.flat = true
-	rst.add_theme_font_size_override("font_size", 14)
-	rst.add_theme_color_override("font_color", Color(0.8, 0.8, 0.9))
-	rst.position = Vector2(panel.size.x/2 - 50, panel.size.y/2 + 20)
-	rst.size = Vector2(100, 28)
-	rst.pressed.connect(self.start_game)
-	panel.add_child(rst)
+	_restart_prompt(panel, msg, 20, start_game)
 
 func _update_ui():
 	score_label.text = _text("长度  ", "Length  ") + str(snake.size()) + _text("\n得分  ", "\nScore  ") + str(score)

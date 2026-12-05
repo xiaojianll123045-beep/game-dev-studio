@@ -19,7 +19,7 @@ public partial class DdosSmoke : Node
     {
         try
         {
-            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
             var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
             gm.Founder.HasCreated = true;
@@ -27,6 +27,15 @@ public partial class DdosSmoke : Node
             GetTree().Root.AddChild(gm);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             gm.Paused = true;
+            // A new save asks about the tutorial before the inbox can open any events.
+            Button decline = null;
+            for (int frame = 0; frame < 60 && decline == null; frame++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                decline = gm.GetNodeOrNull<Control>("TutorialLayer/TutorialOffer")?.FindChild("DeclineTutorial", true, false) as Button;
+            }
+            Check(decline?.IsVisibleInTree() == true, "new-save tutorial invitation did not appear");
+            Press(decline);
             var ops = gm.GetNode<LiveOpsSystem>("LiveOpsSystem");
             var cash = Services.ResourceManager;
             typeof(LiveOpsSystem).GetField("_rng", Private).SetValue(ops, new AlwaysHit());
@@ -34,12 +43,10 @@ public partial class DdosSmoke : Node
                 .GetMethod(method, Private, args.Select(arg => arg.GetType()).ToArray()).Invoke(gm, args);
             async Task Reload(string path, Action beforeFree = null)
             {
-                Check((bool)Call("LoadGame", path), "could not reload DDoS fixture");
-                Call("ClearHUD");
+                Check(gm.ApplySaveSlot(path, false), "could not reload DDoS fixture");
                 beforeFree?.Invoke();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                Call("BuildHUD");
             }
             static void Press(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
             Button[] Attacks()
@@ -133,7 +140,8 @@ public partial class DdosSmoke : Node
             {
                 using (var f = FileAccess.Open(legacy, FileAccess.ModeFlags.Write)) f.StoreString(old.ToJsonString());
                 await Reload(legacy);
-                Check(ops.GameMetrics.Count == 0, "cross-slot catalogue leak");
+                Check(ops.GameMetrics.Count == Services.GameDevManager.CompletedProjects.Count &&
+                    ops.GameMetrics.Values.All(m => m.LastReceipt == null && !m.Paused), "legacy catalogue inherited a settlement from another slot");
                 Release("Next release", 120000); Advance(1);
             }
             await LoadLegacy();

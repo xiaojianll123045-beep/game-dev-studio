@@ -45,7 +45,7 @@ public partial class GameManager
     }
 
     internal void CorporateReleaseNews(string title, string brand, int score) => _competitor.PushNews("🎮",
-        Loc.TrF("news.release_title", brand, title), BusinessText($"媒体评分 {score} · 可在游戏销量榜查看", $"Review score {score} · See the game sales chart"), DeskTeal);
+        Loc.TrF("news.release_title", brand, title), BusinessText($"媒体评分 {score} · 可在游戏销量榜查看", Loc.InlineFormat($"Review score {score} · See the game sales chart")), DeskTeal);
 }
 
 public partial class ModBridge
@@ -60,7 +60,15 @@ public partial class ModBridge
     public Map corporate_game_title(int seed)
     {
         GameTheme theme = (GameTheme)new Random(seed).Next(Enum.GetValues<GameTheme>().Length);
-        return new Map { ["zh"] = GameTitles.Generate(theme, new Random(seed), 0), ["en"] = GameTitles.Generate(theme, new Random(seed), 1), ["theme"] = (int)theme };
+        var titles = new Map { ["theme"] = (int)theme };
+        string english = GameTitles.Generate(theme, new Random(seed), Array.IndexOf(Loc.LangNames, "en"));
+        for (int i = 0; i < Loc.LangNames.Length; i++)
+        {
+            string code = Loc.LangNames[i];
+            string title = GameTitles.Generate(theme, new Random(seed), i);
+            if (code is "en" or "zh" || title != english) titles[code] = title;
+        }
+        return titles;
     }
 
     public double corporate_demand_factor(int genre, int theme, double price, int score, double scale) =>
@@ -80,7 +88,7 @@ public partial class ModBridge
     public Map corporate_sales_receipt(Map release, int month)
     {
         int launch = release["month"].AsInt32(), age = month - launch;
-        var p = new GameProject { Name = release["title_" + (Loc.CurrentLang == 0 ? "zh" : "en")].AsString(),
+        var p = new GameProject { Name = DlcText.SavedTitle(release) ?? "",
             Genre = (GameGenre)release["genre"].AsInt32(), Platform = Platform.PC, FinalScore = release["score"].AsInt32(), OriginalReleaseMonth = launch };
         if (age < 0 || age >= p.SalesLifetimeMonths) return new();
         p.SetBookedUnits(release["sales"].AsInt32());

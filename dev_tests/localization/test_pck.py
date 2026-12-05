@@ -1,4 +1,5 @@
 """Integration regression: the checkout must not hide a remap-only PCK entry."""
+import json
 import shutil
 import subprocess
 import sys
@@ -6,8 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check import Audit, LANGS
-from check_pck import HERE
+from check import Audit
+from check_pck import HERE, SAMPLES, resource_paths
 
 ENGINE = shutil.which('Godot_v4.7-stable_mono_win64_console.exe') or shutil.which('godot')
 ROOT = HERE.parents[1]
@@ -33,9 +34,19 @@ func _initialize() -> void:
 @unittest.skipUnless(ENGINE, 'requires Godot 4 console executable')
 class PackRegression(unittest.TestCase):
     def test_mount_read_compare_and_remap_only_failure(self):
-        paths = [f'locales/{section}{lang}.json' for section in Audit(ROOT).section_order() for lang in LANGS]
+        audit = Audit(ROOT)
+        layers, paths = resource_paths(audit.section_order(), audit.language_codes())
         with tempfile.TemporaryDirectory(prefix='pack-regression-') as tmp:
             base = Path(tmp)
+            source = base / 'source'
+            (source / 'scripts').mkdir(parents=True)
+            shutil.copyfile(ROOT / 'scripts/Loc.cs', source / 'scripts/Loc.cs')
+            for rel in paths:
+                dest = source / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                text = '测试' if layers.get(rel) == 'zh' else rel
+                data = dict.fromkeys(SAMPLES, text) if rel in layers else {'probe': text}
+                dest.write_text(json.dumps(data), 'utf-8')
             (base / 'project.godot').write_text('config_version=5\n', 'utf-8')
             (base / 'make.gd').write_text(PACKER, 'utf-8')
             (base / 'missing.remap').write_text('[remap]\npath="res://absent.res"\n', 'utf-8')
@@ -43,8 +54,8 @@ class PackRegression(unittest.TestCase):
                 with self.subTest(mode=mode):
                     pack = base / f'{mode}.pck'
                     self.command([ENGINE, '--headless', '--path', tmp, '--script', 'res://make.gd', '--',
-                                  str(ROOT), str(pack), mode, *paths], 0)
-                    out = self.command([sys.executable, '-B', str(HERE / 'check_pck.py'), str(pack), '--godot', ENGINE],
+                                  str(source), str(pack), mode, *paths], 0)
+                    out = self.command([sys.executable, '-B', str(HERE / 'check_pck.py'), str(pack), '--godot', ENGINE, '--root', str(source)],
                                        0 if mode == 'complete' else 1)
                     if mode == 'complete':
                         self.assertIn(f'PCK PASS ({len(paths)} files)', out)

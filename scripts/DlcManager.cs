@@ -19,6 +19,7 @@ public class DlcManifest
     public string Folder;
     public string Type;      // "minigame", "data", "script", "language"
     public string Scene;     // 入口场景路径（用于 minigame 类型）
+    internal Dictionary<string, JsonElement> Achievements;
     public PackedScene LoadedScene;
     public Script LoadedScript;
 }
@@ -124,9 +125,10 @@ public static class DlcManager
         SupporterCosmetics.Refresh();
         HasScanned = true;
         Log("DlcManager", Loc.TrF("modui.log.scan_done", _loaded.Count, _activeMinigames.Count, _enabledDlcIds.Count));
-        // Menu registration is separate from a live session. Session entries run once after its managers are ready.
-        var menuBridge = Engine.HasSingleton("ModBridge") ? Engine.GetSingleton("ModBridge") as ModBridge : null;
-        if (menuBridge == null || menuBridge.studio_session_ready()) return;
+    }
+
+    internal static void RegisterMenuScripts(ModBridge menuBridge)
+    {
         foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
         {
             try
@@ -134,10 +136,9 @@ public static class DlcManager
                 var n = new Node { Name = "DLC_" + dlc.Id };
                 n.SetScript(dlc.LoadedScript);
                 n.Set("dlc_folder", dlc.Folder);
-                // 暂时不加入场景树，只调用 OnLoad 注册设置
-                if (n.HasMethod("OnLoad"))
-                    n.Call("OnLoad", new Variant(), menuBridge);
-                n.QueueFree();
+                // A setting may use a method on this entry node as its renderer.
+                menuBridge.AddChild(n);
+                if (n.HasMethod("OnLoad")) n.Call("OnLoad", new Variant(), menuBridge);
                 Log("DLC", Loc.TrF("modui.log.registered", dlc.Name));
             }
             catch (Exception ex) { GD.PrintErr($"[DLC] script reg error for {dlc.Name}: {ex.Message}"); }
@@ -213,30 +214,7 @@ public static class DlcManager
                     Scene = GetStr(r, "scene", ""),
                 };
 
-                // 从 dlc_{lang}.json 读取显示名称/描述
-                string langCode = Loc.LangNames[Loc.CurrentLang];
-                string locPath = folder + "/dlc_" + langCode + ".json";
-                if (FileAccess.FileExists(locPath))
-                {
-                    try
-                    {
-                        using var fl = FileAccess.Open(locPath, FileAccess.ModeFlags.Read);
-                        if (fl != null)
-                        {
-                            var locDoc = JsonDocument.Parse(fl.GetAsText());
-                            var lr = locDoc.RootElement;
-                            if (lr.TryGetProperty("name", out var ln)) m.Name = ln.GetString() ?? m.Name;
-                            if (lr.TryGetProperty("description", out var ld)) m.Description = ld.GetString() ?? "";
-                        }
-                    }
-                    catch { }
-                }
-                // 兼容旧版：未找到语言文件时从 dlc.json 读取
-                else
-                {
-                    if (r.TryGetProperty("name", out var on)) m.Name = on.GetString() ?? m.Name;
-                    if (r.TryGetProperty("description", out var od)) m.Description = od.GetString() ?? "";
-                }
+                (m.Name, m.Description) = DlcText.Manifest(folder, name);
 
                 int api = r.TryGetProperty("api_version", out var apiValue) && apiValue.ValueKind == JsonValueKind.Number && apiValue.TryGetInt32(out var declared) ? declared : 0;
                 m.Rejection = Compatibility(m.MinGameVersion, api, ModManager.GameVersion);
@@ -394,34 +372,46 @@ public static class DlcManager
 
     private static string _logText = "=== Mod Log ===\n";
     private static string _logPath = "user://mod_log.txt";
-    public static void Log(string source, string message)
+    public static void Log(string source, string message) => WriteLog(source, message, false);
+    internal static void LogModError(string message) => WriteLog("Mod", message, true);
+
+    private static readonly object LogLock = new();
+    private static void WriteLog(string source, string message, bool error)
     {
         string line = $"[{DateTime.Now:HH:mm:ss}] [{source}] {message}";
-        GD.Print(line);
-        _logText += line + "\n";
-        // 持久化到文件，打包后 Mod 作者可通过用户分享此文件调试
-        try
+        if (error) GD.PrintErr(line); else GD.Print(line);
+        lock (LogLock)
         {
-            using var f = FileAccess.Open(_logPath, FileAccess.ModeFlags.ReadWrite);
-            if (f != null)
+            _logText += line + "\n";
+            if (_logText.Length > 131072) _logText = _logText[^65536..];
+            // 持久化到文件，打包后 Mod 作者可通过用户分享此文件调试
+            try
             {
-                f.Seek(f.GetLength());
-                f.StoreString(line + "\n");
+                using var f = FileAccess.Open(_logPath, FileAccess.ModeFlags.ReadWrite);
+                if (f != null)
+                {
+                    f.Seek(f.GetLength());
+                    f.StoreString(line + "\n");
+                }
+                else
+                {
+                    using var f2 = FileAccess.Open(_logPath, FileAccess.ModeFlags.Write);
+                    f2?.StoreString(line + "\n");
+                }
             }
-            else
-            {
-                using var f2 = FileAccess.Open(_logPath, FileAccess.ModeFlags.Write);
-                f2?.StoreString(line + "\n");
-            }
+            catch { /* 不阻塞游戏 */ }
         }
-        catch { /* 不阻塞游戏 */ }
     }
 
-    public static string ReadLog() => _logText;
+    public static string ReadLog() { lock (LogLock) return _logText; }
     public static void ClearLog()
     {
-        _logText = "=== Mod Log ===\n";
-        FileAccess.Open(_logPath, FileAccess.ModeFlags.Write)?.StoreString(_logText);
+        lock (LogLock)
+        {
+            _logText = "=== Mod Log ===\n";
+            using var file = FileAccess.Open(_logPath, FileAccess.ModeFlags.Write);
+            file?.StoreString(_logText);
+        }
         Log("DlcManager", Loc.Tr("modui.log.cleared"));
     }
 

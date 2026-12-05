@@ -94,6 +94,29 @@ public partial class SideWorkHoursSmoke : Node
 
         staff.DismissEmployee(founder);
         Require(!staff.Employees.Contains(founder) && staff.Employees.Contains(colleague), "Expected only the founder to leave");
+        var soloProject = new SoftwareProject { Name = "Roster capacity" };
+        void CheckAbsentFounder()
+        {
+            var onlyEmployee = staff.Employees.Single();
+            bool wasOnLeave = onlyEmployee.OnVacation;
+            onlyEmployee.OnVacation = true;
+            try
+            {
+                double before = soloProject.Progress;
+                int eta = (int)Call("SoftwareDaysLeft", soloProject);
+                Call("SoftwareDevelop", soloProject);
+                GD.Print($"HOURS main-after-departure ETA={eta} progress delta={soloProject.Progress - before:F3}");
+                Check(eta == -1 && soloProject.Progress == before,
+                    "Main software advanced while its only remaining employee was on leave");
+            }
+            finally { onlyEmployee.OnVacation = wasOnLeave; }
+        }
+        // Free the old founder allocation so it cannot mask a phantom founder in the main project.
+        Call("ShowSideSoftwareDesk");
+        Desk.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text.StartsWith(original)).EmitSignal(BaseButton.SignalName.Pressed);
+        Press("Pause and free allocations");
+        CheckAbsentFounder();
+        Press("Resume development");
         Measure(original, "dismissed", 60, 0, 0);
         const string slot = "user://side-hours.json";
         Require((bool)Call("SaveGame", slot) && (bool)Call("LoadGame", slot), "Could not reload dismissed founder scenario");
@@ -108,6 +131,14 @@ public partial class SideWorkHoursSmoke : Node
         Measure(original, "original-order-handed-over", 62, .485, 40);
         // Release the old reservation so it cannot mask an erroneous default on the next order.
         Press("Pause and free allocations");
+        CheckAbsentFounder();
+        Call("ShowSoftwarePlan");
+        var leadPick = Desk.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>().ElementAt(4);
+        Check(leadPick.ItemCount == 1 && leadPick.Text == staff.Employees.Single().DisplayName && !leadPick.IsItemDisabled(0),
+            "A new software plan should default to the available colleague after founder departure");
+        double progress = soloProject.Progress;
+        Call("SoftwareDevelop", soloProject);
+        Check(soloProject.Progress > progress, "The remaining employee could not take over main software development");
         Schedule(replacement);
         Check(Order(replacement)["Allocation"]["0"] == null, "New order reserved hours for a departed founder");
         var labels = Desk.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();

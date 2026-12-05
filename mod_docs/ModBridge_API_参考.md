@@ -22,7 +22,7 @@ func OnLoad(_game, bridge):
 ### 🌐 语言
 | GDScript 调用 | 说明 |
 |----------|------|
-| `b.get_lang()` | 返回当前语言代码 (如 `"zh"`、`"en"`) |
+| `b.get_lang()` | 返回当前语言代码 (如 `"zh"`、`"en"`、`"ru"`) |
 | `b.mod_text(key)` | 返回当前语言的文本，查找与回退规则同 `Loc.Tr`。 |
 
 ### 💰 资金
@@ -75,7 +75,7 @@ func OnLoad(_game, bridge):
 |----------|------|
 | `b.get_month()` | 当前游戏月份 |
 | `b.get_year()` | 当前游戏年份 |
-| `b.set_speed(speed)` | 设置游戏速度（1–8） |
+| `b.set_speed(speed)` | 设置游戏速度（0.1、0.25、0.5、1–8） |
 | `b.is_paused()` | 是否暂停 |
 | `b.set_paused(v)` | 暂停/继续 |
 
@@ -134,7 +134,7 @@ func _my_minigame():
 ### ⚙ 自定义设置项
 | GDScript 调用 | 说明 |
 |----------|------|
-| `b.register_setting("id", "显示名称", Callable)` | 在游戏设置的音效/音乐区域下方添加自定义选项 |
+| `b.register_setting("id", "显示名称", Callable)` | 在音效设置下方添加选项。名称可用文本或语言词条；渲染回调归当前菜单或游戏会话所有，请在每次 `OnLoad` 时注册 |
 | `b.unregister_setting("id")` | 移除自定义设置项 |
 `Callable` 接收两个参数：`(VBoxContainer root, float rowH)`，你可以在 `root` 中添加 UI 控件（CheckBox、OptionButton 等）。示例：
 ```gdscript
@@ -239,7 +239,7 @@ var _f1 = false
 - Godot 4 中没有 `Input.is_key_just_pressed()`。请用 `_process` + `is_key_pressed` + 防抖标志。
 - C# 静态类（`ModAPI`、`TechTreeData`）**无法从 GDScript 访问**。通过 `OnLoad` 收到的 bridge 和游戏管理器访问相应接口。
 - 将含有 `mod.json` 的 Mod 文件夹放入游戏程序旁的 `mods/`。
-- **调试日志**：游戏中按 F9 查看加载器日志。`DlcManager.Log` 也写入 `user://mod_log.txt`。脚本的 `b.log` / `b.log_err` 分别写入 Godot 标准输出和错误输出。
+- **调试日志**：游戏中按 F9 查看加载器日志。`DlcManager.Log` 也写入 `user://mod_log.txt`。脚本的 `b.log` 和 `b.log_err` 也会出现在游戏内 `C:\StudioOS\Logs\mod.log`。错误同时进入 `diagnostics.log`。
 - **控制台**：全局按 **F10** 打开控制台。旧入口 **F12** 仍可使用，非文本输入时也可按反引号。主菜单只允许全局命令，包括 `version`、`where`、`find <text>`。输入 `help` 查看命令，玩法命令请进入本体后使用。
 
   | 命令 | 说明 |
@@ -258,7 +258,7 @@ var _f1 = false
   | `unlock_tech <ID>` / `unlock_tech all` | 解锁科技 |
   | `add_fans <数量>` | 增加粉丝 |
   | `god` | 一次性设置资金、灵感、信任并清零疲劳 |
-  | `set_speed <1-8>` | 设置游戏速度（1–8） |
+  | `set_speed [0.1 / 0.25 / 0.5 / 1–8]` | 设置游戏速度（0.1、0.25、0.5、1–8） |
   | `save [槽位]` | 手动保存 |
   | `load <槽位>` | 读取存档 |
   | `reset_mods` | 清除状态、错误和日志 |

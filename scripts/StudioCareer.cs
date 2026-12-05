@@ -18,6 +18,14 @@ public partial class GameManager
     public float StudioTimeRate => StudioClockRates[_studioRateIndex];
     internal int StudioMinuteOfDay => StudioCalendar.MinuteOfMonth(GameMonth, MonthProgress) % MinutesPerDay;
 
+    internal static bool SupportsStudioRate(float rate) => Array.IndexOf(StudioClockRates, rate) >= 0;
+
+    internal void SetStudioMultiplier(float rate)
+    {
+        int index = Array.IndexOf(StudioClockRates, rate);
+        if (index >= 0) SetStudioRate(index);
+    }
+
     internal void SetStudioRate(int index)
     {
         _studioRateIndex = Mathf.Clamp(index, 0, StudioClockRates.Length - 1);

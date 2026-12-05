@@ -22,12 +22,12 @@ public partial class GameManager
     private bool SoftwareStaffAvailable(Employee employee) => !employee.OnVacation && employee.SickDays == 0 &&
         employee.TrainingLeaveMonths == 0 && !_teamMgr.IsOnTeamVacation(employee) && !_teamMgr.Teams.Any(team => team.Task != TeamTask.None && team.Members.Any(m => m.Id == employee.Id));
     private double SoftwareFreeShare(int person) => (100-Math.Clamp(SideReserved(person),0,100))/100d;
-    private IEnumerable<Employee> SoftwareAvailableStaff() => _empMgr.Employees.Where(e => e.Id != 1 && SoftwareStaffAvailable(e) && SoftwareFreeShare(e.Id)>0);
+    private IEnumerable<Employee> SoftwareAvailableStaff() => _empMgr.Employees.Where(e => !e.IsFounder && SoftwareStaffAvailable(e) && SoftwareFreeShare(e.Id)>0);
     // The founder is person 0 in parallel scheduling and employee 1 in the mother game.
     private (Employee lead, double leadShare, double helpers) SoftwareCrew(int leadId, List<Employee> staff)
     {
-        var founder = _empMgr.Employees.FirstOrDefault(e=>e.Id==1);
-        double founderShare = founder==null || SoftwareStaffAvailable(founder) ? SoftwareFreeShare(0) : 0;
+        var founder = _empMgr.Employees.FirstOrDefault(e => e.IsFounder);
+        double founderShare = founder != null && SoftwareStaffAvailable(founder) ? SoftwareFreeShare(0) : 0;
         Employee lead = staff.Find(e=>e.Id==leadId);
         if (lead==null && founderShare==0) lead=staff.OrderByDescending(e=>SoftwareFreeShare(e.Id)).FirstOrDefault();
         double leadShare = lead==null ? founderShare : SoftwareFreeShare(lead.Id);

@@ -187,7 +187,9 @@ public partial class GameManager
         var buttons = WorkspaceUi.Actions();
         foreach (int amount in new[] { 50000, 100000, 200000, 500000, 1000000 }.Where(amount => amount <= maxLoan))
         {
-            buttons.AddChild(WorkspaceUi.ActionButton(Loc.TrF("workui.corp.borrow", amount), () =>
+            float rate = Loan.CalcInterestRate(amount, maxLoan);
+            string terms = $"{Loc.TrF("workui.corp.borrow", amount)} · {rate * 100:F2}%";
+            var offer = WorkspaceUi.ActionButton(terms, () =>
             {
                 if (Loan.TakeLoan(amount, CreditLimit()))
                 {
@@ -195,7 +197,9 @@ public partial class GameManager
                     ShowToast(Loc.Tr("loan.taken"), Loc.TrF("loan.taken_msg", amount, Loan.InterestRate * 100), DeskMint);
                 }
                 refresh();
-            }));
+            });
+            offer.TooltipText = $"{Loc.Tr("loan.rate")}  {rate * 100:F2}%\n{Loc.Tr("loan.monthly_pay")}  ¥{amount / 12f + amount * rate:N0} → ¥{amount / 12f * (1 + rate):N0}";
+            buttons.AddChild(offer);
         }
         if (buttons.GetChildCount() > 0) card.AddChild(buttons);
         else

@@ -22,7 +22,7 @@ In the tables below, `b` is the `bridge` passed to `OnLoad`.
 ### 🌐 Language
 | GDScript | Description |
 |----------|-------------|
-| `b.get_lang()` | Returns current language code (e.g. `"en"`, `"zh"`) |
+| `b.get_lang()` | Returns current language code (e.g. `"en"`, `"zh"`, `"ru"`) |
 | `b.mod_text(key)` | Look up a localized key using the game’s language fallback. |
 
 ### 💰 Money
@@ -75,7 +75,7 @@ In the tables below, `b` is the `bridge` passed to `OnLoad`.
 |----------|-------------|
 | `b.get_month()` | Current game month |
 | `b.get_year()` | Current game year |
-| `b.set_speed(speed)` | Set game speed (1–8) |
+| `b.set_speed(speed)` | Set game speed (0.1, 0.25, 0.5, 1–8) |
 | `b.is_paused()` | Is game paused |
 | `b.set_paused(v)` | Pause/unpause |
 
@@ -116,7 +116,7 @@ func _my_minigame():
 ### ⚙ Custom Settings
 | GDScript | Description |
 |----------|-------------|
-| `b.register_setting("id", "label", Callable)` | Add a custom option in the Settings panel (below audio settings) |
+| `b.register_setting("id", "label", Callable)` | Add an option below audio settings. The label accepts text or a translation key. Register in each `OnLoad` so the renderer belongs to the current menu or game session. |
 | `b.unregister_setting("id")` | Remove custom setting |
 `Callable` receives two params: `(VBoxContainer root, float rowH)`. Example:
 ```gdscript
@@ -237,7 +237,7 @@ Balance tweaks go in `data/balance.json`. In a source checkout, see `mod_example
 - `Input.is_key_just_pressed()` does NOT exist in Godot 4. Use `_process` + `is_key_pressed` + debounce flag.
 - C# static classes (`ModAPI`, `TechTreeData`) are NOT accessible from GDScript. Use the bridge and game manager passed to `OnLoad`.
 - Install the folder containing `mod.json` under `mods/` beside the executable.
-- **Debug logging**: Press F9 in-game for loader messages. `DlcManager.Log` also writes them to `user://mod_log.txt`. Script calls to `b.log` and `b.log_err` go to Godot standard output and error.
+- **Debug logging**: Press F9 in-game for loader messages. `DlcManager.Log` also writes them to `user://mod_log.txt`. Script calls to `b.log` and `b.log_err` also appear in `C:\StudioOS\Logs\mod.log` inside the game. Errors also appear in `diagnostics.log`.
 - **Console**: Press **F10** to open the console globally. **F12** remains available, as does the backtick outside text input. The main menu accepts only global commands, including `version`, `where` and `find <text>`. Enter `help` for commands. Use gameplay commands in the base game.
 
   | Command | Description |
@@ -256,7 +256,7 @@ Balance tweaks go in `data/balance.json`. In a source checkout, see `mod_example
   | `unlock_tech <ID>` / `unlock_tech all` | Unlock tech |
   | `add_fans <count>` | Add fans |
   | `god` | Set money, inspiration and trust, and clear fatigue once |
-  | `set_speed <1-8>` | Set game speed (1–8) |
+  | `set_speed [0.1 / 0.25 / 0.5 / 1–8]` | Set game speed (0.1, 0.25, 0.5, 1–8) |
   | `save [slot]` | Save game |
   | `load <slot>` | Load save |
   | `reset_mods` | Clear mod status, errors and the log |

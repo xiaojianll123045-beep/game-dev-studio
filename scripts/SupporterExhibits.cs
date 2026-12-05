@@ -6,10 +6,10 @@ public partial class GameManager
 {
     internal static string ExhibitHint(string id, bool en) => id switch
     {
-        "launch_night_B09" => en ? "Click the placed kiosk to play an arcade game." : "摆好后，点击试玩亭可以玩街机。",
-        "launch_night_B11" => en ? "Click the placed stage to take a studio portrait." : "摆好后，点击合影台可以拍工作室合影。",
-        "launch_night_B12" => en ? "Shows your next project’s estimated time remaining." : "展示在研作品的预计剩余工期。",
-        "launch_night_B13" => en ? "Shows your latest release. Click to browse your catalogue." : "展示最新发售作品，点击可浏览作品目录。",
+        "launch_night_B09" => en ? Loc.Inline("Click the placed kiosk to play an arcade game.") : "摆好后，点击试玩亭可以玩街机。",
+        "launch_night_B11" => en ? Loc.Inline("Click the placed stage to take a studio portrait.") : "摆好后，点击合影台可以拍工作室合影。",
+        "launch_night_B12" => en ? Loc.Inline("Shows your next project’s estimated time remaining.") : "展示在研作品的预计剩余工期。",
+        "launch_night_B13" => en ? Loc.Inline("Shows your latest release. Click to browse your catalogue.") : "展示最新发售作品，点击可浏览作品目录。",
         _ => null
     };
 
@@ -36,18 +36,18 @@ public partial class GameManager
         model.AddChild(caption);
         void Refresh()
         {
-            bool en = Loc.CurrentLang == 1;
+            bool en = Loc.CurrentLang != 0;
             if (!countdown)
             {
                 var latest = _devMgr.CompletedProjects.LastOrDefault(p => p.IsReleased && GameDevManager.IsMarketEdition(p));
-                caption.Text = latest == null ? (en ? "Your first release goes here" : "等待首部作品") : ShortName(latest.Name);
+                caption.Text = latest == null ? (en ? Loc.Inline("Your first release goes here") : "等待首部作品") : ShortName(latest.Name);
                 return;
             }
             var next = _devMgr.Projects.Where(p => !p.IsReleased && GameDevManager.IsMarketEdition(p))
                 .OrderBy(Remaining).FirstOrDefault();
-            if (next == null) { caption.Text = en ? "No project in production" : "暂无在研作品"; return; }
-            string time = next.Phase == DevPhase.ReadyToRelease ? (en ? "Ready to launch" : "可以发售") :
-                (en ? $"Est. {Remaining(next)} mo." : $"预计还需 {Remaining(next)} 个月");
+            if (next == null) { caption.Text = en ? Loc.Inline("No project in production") : "暂无在研作品"; return; }
+            string time = next.Phase == DevPhase.ReadyToRelease ? (en ? Loc.Inline("Ready to launch") : "可以发售") :
+                (en ? Loc.InlineFormat($"Est. {Remaining(next)} mo.") : $"预计还需 {Remaining(next)} 个月");
             caption.Text = ShortName(next.Name) + "\n" + time;
         }
         var timer = new Timer { WaitTime = 1.5, Autostart = true };
@@ -71,8 +71,8 @@ public partial class GameManager
 
     private void OpenSupporterPortrait()
     {
-        bool en = Loc.CurrentLang == 1;
-        var window = MakeWorkspaceWindow(en ? "Launch Night portrait" : "首发之夜合影", new(630, 480), new(340, 300));
+        bool en = Loc.CurrentLang != 0;
+        var window = MakeWorkspaceWindow(en ? Loc.Inline("Launch Night portrait") : "首发之夜合影", new(630, 480), new(340, 300));
         var body = WorkspaceUi.Body(window);
         var view = new SubViewport { Size = new(960, 540), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
             Msaa3D = Viewport.Msaa.Msaa2X };
@@ -119,9 +119,9 @@ public partial class GameManager
             names.Text = $"{page+1}/{pages}   " + string.Join(" · ", staff.Select(r => TalentRosterName(r.emp)));
             view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
         }
-        if (pages>1) buttons.AddChild(WorkspaceUi.ActionButton(en ? "Next group" : "下一组合影", () => { page=(page+1)%pages; Draw(); }));
+        if (pages>1) buttons.AddChild(WorkspaceUi.ActionButton(en ? Loc.Inline("Next group") : "下一组合影", () => { page=(page+1)%pages; Draw(); }));
         var result = WorkspaceUi.Text("", 13, WorkspaceUi.Muted); body.AddChild(result);
-        var save = WorkspaceUi.ActionButton(en ? "Save photo" : "保存合影", async () => {
+        var save = WorkspaceUi.ActionButton(en ? Loc.Inline("Save photo") : "保存合影", async () => {
             view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (!IsInstanceValid(view) || !IsInstanceValid(result)) return;
@@ -129,7 +129,7 @@ public partial class GameManager
             string file = $"{dir}/LaunchNight-{DateTime.Now:yyyyMMdd-HHmmss-fff}-g{page+1}.png";
             using var image = view.GetTexture().GetImage();
             bool saved = DirAccess.MakeDirRecursiveAbsolute(dir) == Error.Ok && image?.SavePng(file) == Error.Ok;
-            result.Text = saved ? file : en ? "Could not save the photo." : "合影保存失败。";
+            result.Text = saved ? file : en ? Loc.Inline("Could not save the photo.") : "合影保存失败。";
         });
         buttons.AddChild(save);
         Draw();

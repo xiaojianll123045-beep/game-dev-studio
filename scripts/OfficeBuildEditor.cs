@@ -31,9 +31,9 @@ public partial class OfficeBuildEditor : CanvasLayer
     private Vector2? _rightDown;
     internal bool MenuOpen => _category?.GetPopup().Visible == true || _contextMenu?.Visible == true;
     private Action _close;
-    private static bool En => Loc.CurrentLang == 1;
-    private static string T(string zh, string en) => En ? en : zh;
-    private static string Title(OfficeItem item) => En ? item.En : item.Zh;
+    private static bool En => Loc.CurrentLang != 0;
+    private static string T(string zh, string en) => Loc.UiText(zh, en);
+    private static string Title(OfficeItem item) => item.CatalogAsset?.DisplayName ?? Loc.UiText(item.Zh, item.En);
 
     public void Open(RoomManager rooms, ResourceManager funds, EmployeeManager staff, Action close)
     {
@@ -196,14 +196,14 @@ public partial class OfficeBuildEditor : CanvasLayer
         if (item.Effect == OfficeEffect.None) return T("纯装饰", "Decorative only");
         string rule = item.Effect switch
         {
-            OfficeEffect.Satisfaction => T($"每点加成每月恢复{Employee.MonthlySatisfactionPerOfficePoint}点满意度。\n仅对普通员工生效。", $"Each point restores {Employee.MonthlySatisfactionPerOfficePoint} staff satisfaction per month, excluding the founder."),
+            OfficeEffect.Satisfaction => T($"每点加成每月恢复{Employee.MonthlySatisfactionPerOfficePoint}点满意度。\n仅对普通员工生效。", Loc.InlineFormat($"Each point restores {Employee.MonthlySatisfactionPerOfficePoint} staff satisfaction per month, excluding the founder.")),
             OfficeEffect.Recovery => T("每点让空闲员工的每月疲劳恢复量 +1%。", "Each point adds 1% to idle staff’s monthly fatigue recovery."),
             OfficeEffect.Programming => T("每点让稳定性、线上服务产出及员工程序分 +1%。", "Each point adds 1% to stability, online services and staff programming scores."),
             OfficeEffect.Art => T("每点让视觉模块产出及员工美术分 +1%。", "Each point adds 1% to visual work and staff art scores."),
             OfficeEffect.Audio => T("每点让音频模块产出 +1%。", "Each point adds 1% to audio work."),
             OfficeEffect.Design => T("每点让核心玩法和剧情模块产出 +1%。", "Each point adds 1% to gameplay and story work."),
             OfficeEffect.Research => T("每点让 AI 研发效率 +1%，降低词元费用，费用向上取整。", "Each point adds 1% to AI research efficiency. Token cost rounds up."),
-            OfficeEffect.Inspiration => T($"每点每月为全公司增加 {ResourceManager.MonthlyInspirationPerOfficePoint} 灵感。", $"Each point gives the studio {ResourceManager.MonthlyInspirationPerOfficePoint} inspiration per month."),
+            OfficeEffect.Inspiration => T($"每点每月为全公司增加 {ResourceManager.MonthlyInspirationPerOfficePoint} 灵感。", Loc.InlineFormat($"Each point gives the studio {ResourceManager.MonthlyInspirationPerOfficePoint} inspiration per month.")),
             _ => string.Empty
         };
         return OfficeFurniture.EffectName(item.Effect, En) + $" +{item.Points}" + T(" 点", " pts") + "\n" + rule;
@@ -212,13 +212,13 @@ public partial class OfficeBuildEditor : CanvasLayer
     private void RefreshControls(string feedback = null)
     {
         var selected = _picked.HasValue ? RoomManager.PlacedItem(_rooms.FurnitureAt(_picked.Value)?.Id) : _chosen;
-        _resources.Text = T($"资金  ¥{_funds.Money:N0}     员工 / 工位  {_staff.Employees.Count}/{_rooms.TotalCapacity}", $"Funds  ¥{_funds.Money:N0}     Staff / seats  {_staff.Employees.Count}/{_rooms.TotalCapacity}");
+        _resources.Text = T($"资金  ¥{_funds.Money:N0}     员工 / 工位  {_staff.Employees.Count}/{_rooms.TotalCapacity}", Loc.InlineFormat($"Funds  ¥{_funds.Money:N0}     Staff / seats  {_staff.Employees.Count}/{_rooms.TotalCapacity}"));
         _selection.Text = selected == null ? T("整理家具", "Arrange furniture") : Title(selected) + " · " + Effect(selected);
         if (selected != null && selected.Effect != OfficeEffect.None)
-            _selection.Text += "\n" + T($"当前加成 {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} 点", $"Active bonus {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} pts");
+            _selection.Text += "\n" + T($"当前加成 {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} 点", Loc.InlineFormat($"Active bonus {_rooms.FurniturePoints(selected.Effect)}/{RoomManager.FurnitureEffectCap} pts"));
         _turn.Disabled = selected == null;
         _sell.Visible = _picked.HasValue;
-        if (_picked.HasValue) _sell.Text = SupporterCosmetics.IsDecoration(selected.Id) ? T("收起装饰", "Remove decoration") : T($"回收　¥{selected.Price / 2:N0}", $"Sell　¥{selected.Price / 2:N0}");
+        if (_picked.HasValue) _sell.Text = SupporterCosmetics.IsDecoration(selected.Id) ? T("收起装饰", "Remove decoration") : T($"回收　¥{selected.Price / 2:N0}", Loc.InlineFormat($"Sell　¥{selected.Price / 2:N0}"));
         bool occupied = _picked is { } cell && _rooms.DeskOccupied(_rooms.FurnitureAt(cell));
         _sell.Disabled = occupied && !_rooms.CanRemoveFurniture(_rooms.FurnitureAt(_picked.Value));
         if (_sell.Disabled) _sell.Text = T("使用中 · 可搬移", "Occupied · movable");
@@ -303,7 +303,7 @@ public partial class OfficeBuildEditor : CanvasLayer
         {
             if (placed != null) { RefreshControls(T("此格已有家具。点「整理家具」可以搬移。", "Tile occupied. Use Arrange to move its furniture.")); return; }
             var built = _rooms.PlaceFurniture(_chosen.Id, cell, _facing);
-            RefreshControls(built ? T($"已放置{Title(_chosen)}。", $"Placed {Title(_chosen)}.") : T("资金不足。", "Insufficient funds."));
+            RefreshControls(built ? T($"已放置{Title(_chosen)}。", Loc.InlineFormat($"Placed {Title(_chosen)}.")) : T("资金不足。", "Insufficient funds."));
         }
         else if (placed != null)
         {

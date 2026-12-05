@@ -19,6 +19,18 @@ class FakeBridge extends Node:
 		return true
 	func unlock_achievement(id): awards.append(id)
 
+class JapaneseBridge extends FakeBridge:
+	var title_key := ""
+	var switch_translation := ""
+	func get_lang(): return "ja"
+	func mod_text(key):
+		if key == "set.serene_music": return "安らぎの調べ"
+		if key == "set.use_serene_music" and switch_translation != "": return switch_translation
+		return key
+	func register_setting(_pack, label, render):
+		title_key = label
+		render_setting = render
+
 func _initialize():
 	run.call_deferred()
 
@@ -36,6 +48,18 @@ func run():
 	root.add_child(settings)
 	first.render_setting.call(settings, 32)
 	var toggle: CheckButton = settings.get_child(0)
+	if toggle.text != "使用安详配乐": return fail("legacy Chinese switch lost its label")
+	var japanese := JapaneseBridge.new()
+	root.add_child(japanese)
+	music.configure(japanese, tracks)
+	japanese.render_setting.call(settings, 32)
+	if japanese.title_key != "set.serene_music" or settings.get_child(1).text != "安らぎの調べ":
+		return fail("missing Japanese switch should use the localized playlist title")
+	japanese.switch_translation = "安らぎの調べを使う"
+	japanese.render_setting.call(settings, 32)
+	if settings.get_child(2).text != japanese.switch_translation: return fail("official switch key was ignored")
+	music.configure(first, tracks)
+	await process_frame
 	var previous := first.finished
 	# Keep detached receivers alive to deliver late events from the previous player.
 	var retired_receivers: Array[Object] = [previous.get_object()]

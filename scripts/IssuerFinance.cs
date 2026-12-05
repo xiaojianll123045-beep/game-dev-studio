@@ -153,7 +153,7 @@ public partial class GameManager
         long surplus = Math.Max(0, IssuerCash - reserve - IssuerDebt);
         bool newReport = report.Day > Math.Max(_issuer.FirstListed, _issuer.DividendReport);
         long dividend = newReport ? Math.Min(Math.Min(surplus, profit * 2 / 5), (IssuerPrice - 1L) * IssuerShares / 100) : 0;
-        string cashRoom = BusinessText($"经营储备 ¥{reserve:N0}，另预留债务后可用 ¥{surplus:N0}。", $"Operating reserve ¥{reserve:N0}. Cash available after debt provision ¥{surplus:N0}.");
+        string cashRoom = BusinessText($"经营储备 ¥{reserve:N0}，另预留债务后可用 ¥{surplus:N0}。", Loc.InlineFormat($"Operating reserve ¥{reserve:N0}. Cash available after debt provision ¥{surplus:N0}."));
         string dividendReason = dividend > 0 ? "" : !newReport ? BusinessText("等待下一份盈利季报。", "Await the next profitable report.") :
             surplus == 0 ? cashRoom : BusinessText("可分配利润或除息后股价余量不足。", "Insufficient distributable earnings or ex-dividend price headroom.");
 
@@ -161,7 +161,7 @@ public partial class GameManager
         long floatRoom = Math.Min(IssuerPublicShares - (IssuerFounderShares + 3L) / 4, IssuerShares / 20);
         long buy = Math.Min(floatRoom, Math.Min(surplus, profit / 2) * 10000 / (IssuerPrice * 103L));
         string buyReason = "";
-        if (BusinessDay < buyDay) { buy = 0; buyReason = BusinessText($"最早回购日 {buyDay}。", $"Earliest buyback on day {buyDay}."); }
+        if (BusinessDay < buyDay) { buy = 0; buyReason = BusinessText($"最早回购日 {buyDay}。", Loc.InlineFormat($"Earliest buyback on day {buyDay}.")); }
         else if (buy <= 0) buyReason = floatRoom <= 0 ? BusinessText("须保留 20% 公众股。", "Must retain 20% public float.") : cashRoom;
 
         long target = IssuerTarget(IssuerYear, IssuerProfitTargets);
@@ -169,9 +169,9 @@ public partial class GameManager
         long issue = 0;
         string issueReason = "";
         if (_issuer.Refinancings >= 2) issueReason = BusinessText("两次增发额度已用完。", "Both follow-on issues have been used.");
-        else if (BusinessDay < issueDay) issueReason = BusinessText($"最早增发日 {issueDay}。", $"Earliest issue on day {issueDay}.");
+        else if (BusinessDay < issueDay) issueReason = BusinessText($"最早增发日 {issueDay}。", Loc.InlineFormat($"Earliest issue on day {issueDay}."));
         else if (f.Profitable(Math.Max(1, target / 36), 3) < 2 || f.Profit < target)
-            issueReason = BusinessText($"近三月需两月盈利达标，近十二月经常性利润须达 ¥{target:N0}。", $"Requires two qualifying months in the last three and trailing normalized profit of ¥{target:N0}.");
+            issueReason = BusinessText($"近三月需两月盈利达标，近十二月经常性利润须达 ¥{target:N0}。", Loc.InlineFormat($"Requires two qualifying months in the last three and trailing normalized profit of ¥{target:N0}."));
         else {
             long limit = Math.Min(2L * IssuerFounderShares / 3 - IssuerPublicShares, IssuerShares / 10);
             long funds = Math.Min(f.Profit, Math.Max(0, f.Sum(m => m.NormalProfit, 0, 6)) * 2);

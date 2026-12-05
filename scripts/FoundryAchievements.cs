@@ -14,8 +14,10 @@ public partial class AchievementManager
     private void AddFoundryAchievements()
     {
         if (!DlcManager.IsDlcEnabled(GameManager.FoundrySlot) && !FoundryAchievementIds.Any(Unlocked.Contains)) return;
+        var dlc = DlcManager.Loaded.FirstOrDefault(pack => pack.Id == GameManager.FoundrySlot);
         foreach (string id in FoundryAchievementIds)
-            AllAchievements.Add(new Achievement { Id = id, Name = Loc.Tr($"ach.{id}"), Desc = Loc.Tr($"ach.{id}_desc"),
+            AllAchievements.Add(new Achievement { Id = id, Name = DlcText.AchievementField(dlc, id, "name") ?? Loc.Tr($"ach.{id}"),
+                Desc = DlcText.AchievementField(dlc, id, "description") ?? Loc.Tr($"ach.{id}_desc"),
                 Category = Loc.Tr("ach.cat_foundry") });
     }
 

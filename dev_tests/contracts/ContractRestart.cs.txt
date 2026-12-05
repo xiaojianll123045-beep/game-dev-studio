@@ -1,0 +1,236 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class ContractRestart : Node
+{
+    async Task Frames(int count)
+    {
+        while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    public override async void _Ready()
+    {
+        string stage = OS.GetCmdlineUserArgs().Single();
+        try
+        {
+            var relative = Path.GetRelativePath(OS.GetEnvironment("CONTRACT_PROFILE"), OS.GetUserDataDir());
+            if (Path.IsPathRooted(relative) || relative.StartsWith("..")) throw new Exception("Unexpected user directory " + OS.GetUserDataDir());
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.CustomSavePath = "";
+            GlobalSettings.SaveSlot = 1;
+            GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.NewGame = stage is "offers-save" or "offers-warm" or "jobs-save";
+            GlobalSettings.LoadGame = !GlobalSettings.NewGame;
+            GlobalSettings.AutoSaveEnabled = stage == "jobs-save";
+            GlobalSettings.AutoSaveIntervalMonths = 1;
+            GlobalSettings.SoundEnabled = GlobalSettings.MusicEnabled = false;
+            if (stage == "jobs-resume") GlobalSettings.CustomSavePath = GlobalSettings.GetAutoSavePath();
+            var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await Frames(1);
+            GetTree().Root.AddChild(game);
+            game.Paused = true;
+            game.SetProcess(false);
+            await Frames(4);
+            game.CloseAll();
+            await Frames(2);
+            GlobalSettings.CustomSavePath = "";
+            GD.Print($"CONTRACT BOOT {stage} pid={System.Environment.ProcessId} profile={OS.GetUserDataDir()}");
+            game.CheckContractRestart(stage);
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            await Frames(2);
+            OS.DelayMsec(250);
+            game.QueueFree();
+            await Frames(20);
+            GD.Print("CONTRACT PASS " + stage);
+            GetTree().Quit();
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"CONTRACT FAIL {stage} {e}");
+            GetTree().Quit(1);
+        }
+    }
+}
+
+public partial class GameManager
+{
+    const string PortJob = "Restart Port", AudioJob = "Restart Audio";
+    const int PortPrice = 10001, AudioPrice = 23007;
+    static void ContractCheck(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+    static string ContractEvidence(string name) => Path.Combine(OS.GetUserDataDir(), name + ".json");
+    ResourceManager.CashEntry[] ContractRows() => _res.Cashbook.Where(row => row.Category == "outsource").ToArray();
+    string ContractFinance() => JsonSerializer.Serialize(new { GameMonth, BusinessDay, _res.Money, _res.MonthlyIncome,
+        _res.TotalRevenue, _res.PackRevenue, rows = ContractRows() });
+    DragPanel ContractWindow() => UiLayer.GetChildren().OfType<DragPanel>().Last(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion());
+    static Button ContractAction(Node panel, string key) => panel.FindChildren("*", "Button", true, false).OfType<Button>()
+        .Single(b => b.IsVisibleInTree() && !b.Disabled && b.Text == Loc.Tr(key));
+    static void ContractPress(Button b) => b.EmitSignal(BaseButton.SignalName.Pressed);
+
+    void NextContractMonth()
+    {
+        int beforeMonth = GameMonth, beforeRows = _res.Cashbook.Count;
+        float beforeMoney = _res.Money;
+        // The clock clears fractional time just before invoking the game's complete month-end entry point.
+        MonthProgress = 0;
+        OnMonthEnd();
+        ContractCheck(GameMonth == beforeMonth + 1, "month close did not advance");
+        float balance = beforeMoney;
+        foreach (var row in _res.Cashbook.Skip(beforeRows))
+        {
+            balance += row.Amount;
+            ContractCheck(Math.Abs(balance - row.Balance) < .02f, "balance differs at " + row);
+        }
+        ContractCheck(Math.Abs(balance - _res.Money) < .02f, "closing cash differs from cashbook");
+    }
+
+    string CheckOfferBoard()
+    {
+        var offers = OutsourceTaskPool.Where(t => !t.Accepted).ToArray();
+        ShowContractsPanel();
+        var board = ContractWindow();
+        var buttons = board.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Where(b => b.IsVisibleInTree() && !b.Disabled && b.Text == Loc.Tr("dev.take_contract")).ToArray();
+        ContractCheck(buttons.Length == offers.Length, "visible contract count differs from board");
+        CloseManagementPanel(board);
+        return JsonSerializer.Serialize(offers, OutsourceTask.SaveOptions);
+    }
+
+    void CheckOpenContracts(string stage)
+    {
+        string slot = GlobalSettings.GetSlotPath(stage == "offers-warm" ? 2 : 1);
+        string expectedFile = ContractEvidence(stage == "offers-warm" ? "warm-offers" : "offers");
+        if (stage != "offers-cold")
+        {
+            NextContractMonth();
+            string before = CheckOfferBoard();
+            ContractCheck(OutsourceTaskPool.Count > 0, "month close did not generate offers");
+            GD.Print($"CONTRACT OFFERS saved day={BusinessDay} terms={before}");
+            File.WriteAllText(expectedFile, before);
+            ContractCheck(ApplySaveSlot(slot, true), "save offer slot");
+            if (stage == "offers-save") return;
+            foreach (var offer in OutsourceTaskPool.ToArray()) ContractCheck(RejectOutsourceOffer(offer), "decline live offer");
+            ContractCheck(ApplySaveSlot(slot, false), "reload offer slot");
+        }
+        string actual = CheckOfferBoard();
+        GD.Print($"CONTRACT OFFERS restored day={BusinessDay} terms={actual}");
+        ContractCheck(GameMonth == 1 && BusinessDay == 32 && actual == File.ReadAllText(expectedFile),
+            "offered contract terms/order changed after load at the same business date");
+    }
+
+    void AcceptRestartJobs()
+    {
+        var staff = new[] { ("Port crew", 9701), ("Audio crew", 9702) };
+        _teamMgr.Teams.Clear();
+        foreach (var (name, id) in staff)
+        {
+            var member = new Employee { Id = id, Name = name };
+            member.Skills[SkillType.Program] = new SkillLevelInfo { Level = 10, ExpToNext = 100 };
+            _empMgr.Employees.Add(member);
+            _teamMgr.CreateTeam(name, [member]);
+        }
+        OutsourceTask Quote(string name, int reward) => new() { Name = name, RequiredSkill = SkillType.Program,
+            RequiredLevel = 2, Duration = 2, Remaining = 2, Reward = reward, Difficulty = .3f };
+        OutsourceTaskPool.Clear();
+        OutsourceTaskPool.Add(Quote(PortJob, PortPrice));
+        ShowContractsPanel();
+        var board = ContractWindow();
+        ContractPress(ContractAction(board, "dev.take_contract"));
+        var picker = ContractWindow();
+        picker.FindChildren("*", "CheckBox", true, false).OfType<CheckBox>().Single(c => c.TooltipText == "Port crew").ButtonPressed = true;
+        var submit = ContractAction(picker, "dev.take_contract");
+        ContractPress(submit); ContractPress(submit);
+        CloseManagementPanel(board);
+        OutsourceTaskPool.Add(Quote(AudioJob, AudioPrice));
+        var dev = new DevMenu(this);
+        dev.Show();
+        var tile = ContractWindow().FindChildren("*", "Button", true, false).OfType<Button>().Single(b =>
+            b.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("devmenu.outsource_btn")));
+        ContractPress(tile);
+        var accept = ContractAction(ContractWindow(), "devmenu.accept");
+        ContractPress(accept); ContractPress(accept);
+        dev.Close();
+    }
+
+    void CheckLiveJobs(int remaining)
+    {
+        var port = _teamMgr.Teams.Single(t => t.Name == "Port crew");
+        var audio = _teamMgr.Teams.Single(t => t.Name == "Audio crew");
+        ContractCheck(port.Task == TeamTask.Outsource && port.OutsourceMonthsRemaining == remaining &&
+            port.CurrentContract is { Name: PortJob, Payment: PortPrice, RequiredMonths: 2, DepositPaid: 5000, DeliveryTask: null }, "prepaid terms/progress");
+        var active = OutsourceTaskPool.Single(t => t.Accepted);
+        ContractCheck(audio.Task == TeamTask.Outsource && audio.OutsourceMonthsRemaining == remaining &&
+            active == audio.CurrentContract?.DeliveryTask && active.AssignedTeam == audio && active.Name == AudioJob && active.Reward == AudioPrice &&
+            active.MonthsSpent == 2 - remaining && active.Duration == 2 && active.Remaining == 2, "delivery terms, progress or team link");
+        var deposit = ContractRows().Single();
+        ContractCheck(deposit.Day == 1 && deposit.Amount == 5000 && deposit.ReasonKey == "cashbook.tx.contract_deposit" && deposit.Detail == PortJob,
+            "deposit or early settlement");
+        GD.Print($"CONTRACT ACTIVE remaining={remaining} deliveryWorked={active.MonthsSpent} finance={ContractFinance()}");
+    }
+
+    void CheckClosedJobs(bool delivered)
+    {
+        var crews = _teamMgr.Teams.Where(t => t.Name is "Port crew" or "Audio crew").ToArray();
+        ContractCheck(crews.Length == 2 && crews.All(t => t.Task == TeamTask.None && t.CurrentContract == null && t.OutsourceMonthsRemaining == 0)
+            && OutsourceTaskPool.All(t => !t.Accepted), "due contracts still assigned");
+        var rows = ContractRows();
+        ContractCheck(rows.Length == (delivered ? 3 : 2) && rows.Count(r => r.Detail == PortJob && r.Day == 1 && r.Amount == 5000 &&
+            r.ReasonKey == "cashbook.tx.contract_deposit") == 1 && rows.Count(r => r.Detail == PortJob && r.Day == 60 && r.Amount == 5001 &&
+            r.ReasonKey == "cashbook.tx.contract_final") == 1 && rows.Count(r => r.Detail == AudioJob && r.Day == 60 && r.Amount == AudioPrice &&
+            r.ReasonKey == "cashbook.tx.contract_delivery") == (delivered ? 1 : 0), "incorrect contract settlement rows");
+        GD.Print($"CONTRACT CLOSED deliveryWon={delivered} finance={ContractFinance()}");
+    }
+
+    internal void CheckContractRestart(string stage)
+    {
+        if (stage.StartsWith("offers-")) { CheckOpenContracts(stage); return; }
+        var mid = ContractEvidence("mid-finance");
+        var closed = ContractEvidence("closed-finance");
+        var outcome = ContractEvidence("delivery-outcome");
+        switch (stage)
+        {
+            case "jobs-save":
+                float initialCash = _res.Money;
+                AcceptRestartJobs();
+                CheckLiveJobs(2);
+                ContractCheck(_res.Money == initialCash + 5000, "booking cash delta");
+                NextContractMonth();
+                CheckLiveJobs(1);
+                ContractCheck(BusinessDay == 32 && FileAccess.FileExists(GlobalSettings.GetAutoSavePath()), "missing February 1 autosave");
+                File.WriteAllText(mid, ContractFinance());
+                break;
+            case "jobs-resume":
+                CheckLiveJobs(1);
+                ContractCheck(ContractFinance() == File.ReadAllText(mid), "autosave finance disagrees at restart");
+                NextContractMonth();
+                bool won = _noticeQueue.Any(n => n.message == Loc.TrF("development.contract.delivered", AudioJob, (float)AudioPrice));
+                bool lost = _noticeQueue.Any(n => n.title == AudioJob && n.message == Loc.Tr("development.contract.failed"));
+                ContractCheck(won != lost, "expected one delivery outcome in notices");
+                CheckClosedJobs(won);
+                File.WriteAllText(outcome, JsonSerializer.Serialize(won));
+                File.WriteAllText(closed, ContractFinance());
+                ContractCheck(ApplySaveSlot(GlobalSettings.GetSlotPath(1), true), "save settled contracts");
+                break;
+            case "jobs-closed":
+                bool delivered = JsonSerializer.Deserialize<bool>(File.ReadAllText(outcome));
+                CheckClosedJobs(delivered);
+                ContractCheck(ContractFinance() == File.ReadAllText(closed), "manual slot finance disagrees at restart");
+                NextContractMonth();
+                ContractCheck(BusinessDay == 91, "expected April 1");
+                CheckClosedJobs(delivered);
+                break;
+            default: throw new ArgumentException(stage);
+        }
+    }
+}

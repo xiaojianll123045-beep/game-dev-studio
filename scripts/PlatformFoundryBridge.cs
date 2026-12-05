@@ -105,14 +105,13 @@ public partial class GameManager
             if (item.VariantType != Variant.Type.Dictionary) return;
             var game = item.AsGodotDictionary();
             if (!game.TryGetValue("serial", out var serial)) return;
-            string key = Loc.CurrentLang == 0 ? "title_zh" : "title_en";
             string suffix = game.TryGetValue("market_id", out var marketId) ? marketId.AsString() : $"{studio["id"].AsString()}/{serial.AsInt32()}";
             int month = game.TryGetValue("month", out var released) ? released.AsInt32() : 0;
             long cost = game.GetValueOrDefault("cost", 0).AsInt64();
             if (cost == 0 && plans != null && plans.TryGetValue(game.GetValueOrDefault("plan", ""), out var plan))
                 cost = plan.AsGodotDictionary().GetValueOrDefault("cost", 0).AsInt64();
             result.Add(new Map { ["id"] = "group/" + suffix,
-                ["title"] = game.TryGetValue(key, out var name) ? name.AsString() : BusinessText($"集团项目 {suffix}", $"Group project {suffix}"),
+                ["title"] = DlcText.SavedTitle(game) ?? BusinessText($"集团项目 {suffix}", Loc.InlineFormat($"Group project {suffix}")),
                 ["source"] = studio["name"].AsString(), ["ready"] = ready,
                 ["score"] = game.TryGetValue("score", out var score) ? score.AsInt32() : 0,
                 ["price"] = game.TryGetValue("price", out var price) ? Math.Max(1, price.AsInt32()) : 36,

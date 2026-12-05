@@ -27,7 +27,20 @@ public partial class EmployeeCharacter : Node3D
         Employee = emp;
         var keyboard = StudioRoom.KeyboardTopFromSeat / OfficeScale;
         float spacing = Mathf.Min(.16f, keyboardWidth * .27f / OfficeScale);
-        if (!BuildOutfit(SupporterCosmetics.OutfitAt(rosterIndex), keyboard, spacing)) BuildOriginalBody(keyboard, spacing);
+        var full = EmployeeModelMods.InstantiateBody();
+        if (full != null)
+        {
+            AddChild(full);
+            foreach (var node in full.FindChildren("*", "AnimationPlayer", true, false))
+            {
+                var player = (AnimationPlayer)node;
+                if (!player.HasAnimation("Typing")) continue;
+                player.GetAnimation("Typing").LoopMode = Animation.LoopModeEnum.Linear;
+                player.Play("Typing");
+            }
+        }
+        else if (!BuildOutfit(SupporterCosmetics.OutfitAt(rosterIndex), keyboard, spacing)) BuildOriginalBody(keyboard, spacing);
+        if (EmployeeModelMods.ApplyParts(this) && full == null) GetNode<Node3D>("Face").Hide();
         int employeeId = emp?.Id ?? 0;
         _animPhase = employeeId * 1.7f;
         _blinkPeriod = 3.7f + (uint)employeeId % 7 * .31f;
@@ -102,8 +115,8 @@ public partial class EmployeeCharacter : Node3D
         // ═══════════ 鞋 ═══════════
         float shoeCY = calfCY - calfSY / 2 - 0.02f;  // -0.13 - 0.08 - 0.02 = -0.23
         float shoeCZ = calfCZ + 0.04f;
-        AddBox(V3(0.06f, shoeCY, shoeCZ), V3(0.08f, 0.04f, 0.11f), shoes);
-        AddBox(V3(-0.06f, shoeCY, shoeCZ), V3(0.08f, 0.04f, 0.11f), shoes);
+        AddBox(V3(0.06f, shoeCY, shoeCZ), V3(0.08f, 0.04f, 0.11f), shoes).Name = "FootR";
+        AddBox(V3(-0.06f, shoeCY, shoeCZ), V3(0.08f, 0.04f, 0.11f), shoes).Name = "FootL";
 
         // ═══════════ 躯干 — 骨盆之上 ═══════════
         float torsoCY = 0.21f;           // 躯干中心 Y
@@ -123,16 +136,17 @@ public partial class EmployeeCharacter : Node3D
         // ═══════════ 头 ═══════════
         float headCY = torsoCY + torsoSY / 2 + HeadRadius - .01f;
         var headCenter = V3(0, headCY, .01f);
-        AddSphere(headCenter, HeadRadius, skin);
+        var head = AddSphereRet(headCenter, HeadRadius, skin);
+        head.Name = "Head";
         BuildFace(headCenter);
 
         // 中分的两束刘海向外落下，正中留出发缝。
-        AddBox(V3(0, headCY + .042f, -.050f), V3(.184f, .135f, .116f), hair);
+        AddBox(V3(0, .042f, -.060f), V3(.184f, .135f, .116f), hair, parent: head);
         foreach (float side in new[] { -1f, 1f })
         {
-            AddBox(V3(side * .055f, headCY + .097f, .022f), V3(.095f, .049f, .153f), hair, -side * .20f);
-            AddBox(V3(side * .053f, headCY + .075f, .094f), V3(.094f, .042f, .045f), fringe, -side * .55f);
-            AddBox(V3(side * .090f, headCY + .026f, .047f), V3(.031f, .072f, .078f), hair, -side * .10f);
+            AddBox(V3(side * .055f, .097f, .012f), V3(.095f, .049f, .153f), hair, -side * .20f, head);
+            AddBox(V3(side * .053f, .075f, .084f), V3(.094f, .042f, .045f), fringe, -side * .55f, head);
+            AddBox(V3(side * .090f, .026f, .037f), V3(.031f, .072f, .078f), hair, -side * .10f, head);
         }
 
         var wrist = keyboard + Vector3.Up * .035f;
@@ -278,6 +292,7 @@ public partial class EmployeeCharacter : Node3D
 
     private void UpdateFace(float time)
     {
+        if (_eyes[0] == null) return;
         bool tired = Employee?.Fatigue >= 75;
         bool unhappy = Employee?.Satisfaction < 30;
         bool happy = Employee?.Satisfaction >= 80;
@@ -310,11 +325,6 @@ public partial class EmployeeCharacter : Node3D
         mi.MaterialOverride = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.6f };
         (parent ?? this).AddChild(mi);
         return mi;
-    }
-
-    private void AddSphere(Vector3 pos, float radius, Color color)
-    {
-        _ = AddSphereRet(pos, radius, color);
     }
 
     private MeshInstance3D AddSphereRet(Vector3 pos, float radius, Color color, Node3D parent = null)

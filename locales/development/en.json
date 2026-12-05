@@ -388,5 +388,8 @@
     "development.campaign.result": "{0} · Hype +{1:0.#}",
     "development.campaign.report_spend": "Total marketing spend ¥{0:N0}",
     "development.campaign.report_reach": "Launch marketing multiplier ×{0:F2} (budget, hype and strategy risk)",
-    "development.campaign.devlog": "Publish a devlog"
+    "development.campaign.devlog": "Publish a devlog",
+  "workui.contract.Planning.0": "Level design brief",
+  "workui.contract.Planning.1": "Gameplay prototype plan",
+  "workui.contract.Planning.2": "Balance review"
 }

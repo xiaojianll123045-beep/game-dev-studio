@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json;
+using System.Linq;
 using Godot;
 
 public partial class GameManager
@@ -56,6 +57,7 @@ public partial class GameManager
             ExchangeAdvanceDay();
             IssuerAdvanceDay();
             LotteryAdvanceDay();
+            RecordOfficeWorkday();
             _teamMgr.FinishTeamVacationDay();
             if (!_closingMonth || _settledBusinessDays < elapsedDays) _empMgr.ReturnTrainees(BusinessDay);
         }
@@ -64,10 +66,32 @@ public partial class GameManager
         _hudNeedsFullRefresh = true;
     }
 
-    private static string BusinessText(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
-    private static Button BusinessButton(VBoxContainer parent, string zh, string en, Action action)
+    internal void RecordOfficeWorkday()
     {
-        var button = Theme.CreateButton(BusinessText(zh, en), action);
+        var crowded = _roomMgr.CrowdedDesks().Where(desk => desk.Value.EmployeeId.HasValue)
+            .Select(desk => desk.Value.EmployeeId.Value).ToHashSet();
+        var onTeamLeave = _teamMgr.Teams.Where(team => team.OnTeamVacation)
+            .SelectMany(team => team.Members).ToHashSet();
+        foreach (var employee in _empMgr.Employees)
+        {
+            bool scheduled = GameDevManager.WorkingThisMonth(employee) && !onTeamLeave.Contains(employee);
+            if (employee.SickDays > 0)
+            {
+                employee.SickDays--;
+                if (scheduled) employee.SickWorkdaysThisMonth++;
+            }
+            else if (scheduled && !employee.IsFounder && crowded.Contains(employee.Id))
+                employee.CrowdedWorkdaysThisMonth++;
+        }
+    }
+
+    private static string BusinessText(string zh, string en) => Loc.UiText(zh, en);
+    private static Button BusinessButton(VBoxContainer parent, string zh, string en, Action action) =>
+        BusinessButton(parent, BusinessText(zh, en), action);
+
+    private static Button BusinessButton(VBoxContainer parent, string text, Action action)
+    {
+        var button = Theme.CreateButton(text, action);
         BusinessButtonColors(button, new Color("e0ebe4"), DeskInk);
         button.AddThemeStyleboxOverride("disabled", BusinessSurface(new Color("e8e8e1"), 9, 5));
         button.AddThemeColorOverride("font_disabled_color", DeskMuted);
@@ -76,9 +100,12 @@ public partial class GameManager
         return button;
     }
 
-    private static Label BusinessLabel(VBoxContainer parent, string zh, string en)
+    private static Label BusinessLabel(VBoxContainer parent, string zh, string en) =>
+        BusinessLabel(parent, BusinessText(zh, en));
+
+    private static Label BusinessLabel(VBoxContainer parent, string text)
     {
-        var label = new Label { Text = BusinessText(zh, en), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         label.AddThemeFontSizeOverride("font_size", 15);
         label.AddThemeColorOverride("font_color", DeskInk);
         parent.AddChild(label);

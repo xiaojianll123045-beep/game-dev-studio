@@ -59,14 +59,17 @@ $fixture = $fixture.Replace('/*TECH*/', (Section $tech 'private GameEngine Prima
 $fixture = $fixture.Replace('/*AI_STUDIO*/', (Section $ai 'public partial class AIStudio' 'public partial class CompetitorAI'))
 $fixture = $fixture.Replace('/*STUDIO_SHARES*/', (Section (Source StudioShares) 'internal static class StudioShares' 'public partial class CompetitorAI'))
 $fixture = $fixture.Replace('/*MARKET_RISK*/', ((Source StudioMarketRisk) -replace '(?m)^using [^;]+;', ''))
-$marketMethods = foreach ($name in 'StudioFairPrice','QuarterlyQuote','PayStudioDividend','ApplyStudioTrade','SimulateInterCompanyTrading','CheckEnginePurchase') {
+$marketMethods = foreach ($name in 'StudioFairPrice','QuarterlyQuote','PayStudioDividend','ApplyStudioTrade','SimulateInterCompanyTrading') {
     Method $aiMethods $name
 }
 $fixture = $fixture.Replace('/*AI_METHODS*/', ($marketMethods -join "`n"))
 $fixture = $fixture.Replace('/*AI_SENTIMENT*/', (Section $ai 'public float MarketSentiment' 'public string MarketPhase'))
 $fixture = $fixture.Replace('/*AI_MARKET_CLOSE*/', (Section $ai '// ── 季度财报 + 股市模拟' '// ── 挖角系统'))
-$fixture = $fixture.Replace('/*AI_MONTH_COST*/', (Section $ai 'float salary = studio.EmployeeCount' '// 资金耗尽'))
+$fixture = $fixture.Replace('/*AI_MONTH_COST*/', (Section $ai 'float salary = studio.EmployeeCount' 'if (ModAPI.IsFeatureEnabled(ModAPI.Features.EngineSystem)) RenewEngineLicense'))
 $fixture = $fixture.Replace('/*AI_RELEASE*/', (Section $ai 'float revenue = info.game.Sales' 'info.studio.Reputation ='))
 $fixture = $fixture.Replace('/*AI_QUARTER*/', ((Section $ai 'float qRevenue = 0' 'studio.Money += miscellaneous;') + 'studio.Money += miscellaneous;'))
+$fixture += "`n" + ((Source EngineLicense) -replace '(?m)^using [^;]+;', '')
+$workMethods = foreach ($name in 'WorkPerMonth','AdvanceDevelopment') { Method (DeclaredMethods (Source GameData)) $name }
+$fixture = $fixture.Replace('/*ENGINE_WORK*/', ($workMethods -join "`n")).Replace('/*ENERGY*/', (Method (DeclaredMethods (Source ProjectLeads)) Energy))
 Add-Type -TypeDefinition $fixture
 [Audit]::Run()

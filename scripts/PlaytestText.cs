@@ -119,8 +119,8 @@ internal static class PlaytestText
     {
         if (!Loc.HasKey("playtest.title"))
         {
-            Loc.MergeDictionary("zh", Entries.ToDictionary(x => "playtest." + x.Key, x => x.Zh));
-            Loc.MergeDictionary("en", Entries.ToDictionary(x => "playtest." + x.Key, x => x.En));
+            Loc.MergeBuiltInDictionary("zh", Entries.ToDictionary(x => "playtest." + x.Key, x => x.Zh));
+            Loc.MergeBuiltInDictionary("en", Entries.ToDictionary(x => "playtest." + x.Key, x => x.En));
         }
         return Loc.TrF("playtest." + key, args);
     }

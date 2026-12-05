@@ -104,14 +104,32 @@ public partial class ContinuationSmoke : Node
             legacy["loan"].AsObject().Remove("outstandingPrincipal"); Load(legacy);
             Check(gm.Loan.RemainingMonths == 5 && Math.Abs(gm.Loan.GetEarlyPayoff()-50000)<1, "legacy loan principal migration");
             float startingCash = res.Money = 200000;
-            gm.Loan = new(); gm.Loan.TakeLoan(120000,200000); float monthly = gm.Loan.MonthlyPayment;
+            gm.Loan = new(); gm.Loan.TakeLoan(120000,200000); float totalScheduled = 120000 + 780000 * gm.Loan.InterestRate;
             var closeLoan = typeof(GameManager).GetMethod("CloseSolvency", flags)!;
             void CloseInstallment() { gm.GameMonth++; loanPhase.Invoke(gm,null); closeLoan.Invoke(gm,null); }
             res.Money = 0; CloseInstallment(); Check(gm.Loan.RemainingMonths == 12 && gm.Loan.OverdueMonths == 1,"unpaid installment kept outstanding");
             res.Money = startingCash; typeof(GameManager).GetMethod("SettleDue", flags)!.Invoke(gm,null);
             Check(Math.Abs(gm.Loan.GetEarlyPayoff()-110000)<1 && gm.Loan.OverdueMonths == 0,"early payoff subtracts principal paid");
             for(int i=1;i<12;i++) CloseInstallment();
-            Check(!gm.Loan.HasActiveLoan && Math.Abs(startingCash-res.Money-monthly*12)<1,"all twelve installments charged");
+            Check(!gm.Loan.HasActiveLoan && Math.Abs(startingCash-res.Money-totalScheduled)<1,"all twelve installments charged");
+            var rivalMarket = gm.GetNode<CompetitorAI>("CompetitorAI");
+            var buyer = new AIStudio { Name = "License QA studio", Money = 250000 };
+            rivalMarket.Studios.Add(buyer);
+            var licensed = new GameEngine { Name = "License QA engine", BizModel = EngineBizModel.Subscription, SubscriptionPrice = 1200 };
+            gm.Engines.Add(licensed);
+            int licenseSlot = gm.Engines.IndexOf(licensed);
+            Check(rivalMarket.SignEngineLicense(buyer, licenseSlot, gm.GameMonth), "subscription signing");
+            licensed.SubscriptionPrice = 49000;
+            rivalMarket.UpcomingReleases.Add((buyer, new AIStudio.AIGameRelease { Name = "Pipeline QA", Genre = GameGenre.RPG,
+                Theme = GameTheme.Fantasy, EngineSlot = licenseSlot, RoyaltyRate = .12f }, 3));
+            Load(JsonNode.Parse((string)build.Invoke(gm,null)).AsObject());
+            var loadedBuyer = rivalMarket.Studios.Single(s => s.Name == "License QA studio");
+            Check(loadedBuyer.License is { Fee: 1200 } contract && contract.EngineSlot == licenseSlot && contract.PaidThrough == gm.GameMonth,
+                "save retained customer terms and last paid month");
+            Check(loadedBuyer.Money == 248800 && loadedBuyer.QuarterLicenseExpense == 1200 && gm.Engines[licenseSlot].TotalRevenue == 1200,
+                "save retained both sides of a license payment without rebilling");
+            var savedRelease = rivalMarket.UpcomingReleases.Single(r => r.game.Name == "Pipeline QA");
+            Check(savedRelease.game.RoyaltyRate == .12f && savedRelease.game.EngineSlot == licenseSlot, "pipeline retains rate agreed at project start");
             var menu = GD.Load<PackedScene>("res://scenes/menu.tscn").Instantiate<MenuManager>();
             GlobalSettings.SoundEnabled = false; GlobalSettings.MusicEnabled = true;
             GetTree().Root.AddChild(menu);

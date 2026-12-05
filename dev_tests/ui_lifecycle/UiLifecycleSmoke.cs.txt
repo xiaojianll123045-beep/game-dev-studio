@@ -27,6 +27,15 @@ public partial class UiLifecycleSmoke : Node
         if (!ok) throw new InvalidOperationException(message);
     }
 
+    private static void SelectLanguage(Node host, int index)
+    {
+        var opener = host.FindChildren("SettingsLanguage", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree());
+        opener.EmitSignal(BaseButton.SignalName.Pressed);
+        var code = index == Loc.LangNames.Length ? "auto" : Loc.LangNames[index];
+        var choice = host.FindChildren("Language_" + code, "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree());
+        choice.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
     private void KeyEvent(Key key, bool pressed = true, bool echo = false) =>
         GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo });
     private void Escape() { KeyEvent(Key.Escape); KeyEvent(Key.Escape, false); }
@@ -211,6 +220,10 @@ public partial class UiLifecycleSmoke : Node
         Check(gallery.IsQueuedForDeletion() && search.IsVisibleInTree(), "Esc skipped the frontmost achievement window");
         await Frames(2);
         Check(!gm.IsAnyModalOpen && choices == 0, "An event opened a modal or ran without player input");
+        if (gm.UiLayer.FindChild("PageTutorialPopup", true, false) is AcceptDialog { Visible: true } guide)
+        {
+            Press(guide.GetOkButton()); await Frames(2);
+        }
         Escape();
         Check(!search.IsVisibleInTree() && !PauseVisible(), "Focused encyclopedia search swallowed Esc");
         ui.ShowEncyclopedia();
@@ -886,28 +899,31 @@ public partial class UiLifecycleSmoke : Node
                 "Steam preference did not override OS");
             Check(Loc.ResolveLanguage(0, "english", "en_US") == 0 && Loc.ResolveLanguage(1, "schinese", "zh_CN") == 1,
                 "Explicit preference did not override Steam");
-            Check(Loc.ResolveLanguage(-1, null, "zh_CN") == 0 && Loc.ResolveLanguage(-1, null, "de_DE") == 1 &&
+            Check(Loc.ResolveLanguage(-1, null, "zh_CN") == 0 && Loc.ResolveLanguage(-1, null, "et_EE") == 1 &&
                 Loc.ResolveLanguage(-1, "unknown", "zh_CN") == 0, "Offline or unsupported-language fallback failed");
-            foreach (int choice in new[] { 0, 1, 2 })
+            Check(Loc.ResolveLanguage(-1, "russian", "en_US") == 2 && Loc.ResolveLanguage(-1, null, "ru-RU") == 2 &&
+                Loc.ResolveLanguage(2, "schinese", "zh_CN") == 2, "Russian language resolution failed");
+            foreach (int choice in new[] { 0, 1, 2, Loc.LangNames.Length })
             {
                 Press(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.settings")));
                 Check(GetTree().CurrentScene.FindChild("SettingsAutoSave", true, false) != null &&
                     GetTree().CurrentScene.FindChild("SettingsSavePath", true, false) == null &&
                     GetTree().CurrentScene.FindChild("SettingsSaveSlot", true, false) == null, "Save settings should offer only autosave");
-                var language = GetTree().CurrentScene.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
-                    .Single(o => o.ItemCount == 3 && o.GetItemText(0) == "简体中文" && o.GetItemText(1) == "English");
-                language.Select(choice);
-                language.EmitSignal(OptionButton.SignalName.ItemSelected, (long)choice);
+                SelectLanguage(GetTree().CurrentScene, choice);
                 await Frames(5);
                 Check(Loc.PreferenceIndex == choice, "Language selection lost on reload");
                 int expected = Loc.ResolveLanguage(choice, SteamManager.GameLanguage, OS.GetLocale());
-                Check(Loc.CurrentLang == expected && TranslationServer.GetLocale().StartsWith(expected == 0 ? "zh" : "en"),
+                Check(Loc.CurrentLang == expected && TranslationServer.GetLocale().StartsWith(Loc.LangNames[expected]),
                     "UI/engine locale mismatch");
+                Escape(); await Frames(2);
+                Check(!GetTree().CurrentScene.FindChildren("SettingsSheet", "Panel", true, false).OfType<Panel>().Any(p => p.IsVisibleInTree()),
+                    "Settings did not close after returning from language selection");
             }
             await CheckManagementMenuButtons((MenuManager)GetTree().CurrentScene);
             await CheckMenuEscape((MenuManager)GetTree().CurrentScene);
             Click(ButtonWith(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(6);
+            for (int frame = 0; frame < 180 && StudioCareerBoot.Active(GetTree()); frame++) await Frames(1);
             var gm = (GameManager)GetTree().CurrentScene;
             Check(steam == GetNode<SteamManager>("/root/SteamRuntime"), "Scene transition replaced Steam runtime");
             Escape(); await Frames(6);
@@ -988,14 +1004,11 @@ public partial class UiLifecycleSmoke : Node
             Escape();
             Press(ButtonWith(gm.UiLayer, Loc.Tr("ui.settings")));
             int automatic = Loc.ResolveLanguage(-1, SteamManager.GameLanguage, OS.GetLocale());
-            foreach (int choice in new[] { automatic, 2, 1 - automatic, 2 })
+            foreach (int choice in new[] { automatic, Loc.LangNames.Length, 2, 1, Loc.LangNames.Length })
             {
-                var language = gm.UiLayer.FindChildren("*", "OptionButton", true, false).OfType<OptionButton>()
-                    .Single(o => o.IsVisibleInTree() && o.ItemCount == 3 && o.GetItemText(0) == "简体中文");
-                language.Select(choice);
-                language.EmitSignal(OptionButton.SignalName.ItemSelected, (long)choice);
+                SelectLanguage(gm.UiLayer, choice);
                 await Frames(3);
-                Check(Loc.PreferenceIndex == choice && Loc.CurrentLang == (choice == 2 ? automatic : choice),
+                Check(Loc.PreferenceIndex == choice && Loc.CurrentLang == (choice == Loc.LangNames.Length ? automatic : choice),
                     "In-game language selection was lost");
             }
             await CheckReleaseAfterReentry(gm);

@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Παιχνίδι ρόλων",
+      "description": "Οι παίκτες αναλαμβάνουν τους ρόλους των χαρακτήρων σε έναν φανταστικό κόσμο, προχωρώντας μέσω της μάχης, του διαλόγου και της εξερεύνησης. Εστιάζει στην ανάπτυξη του χαρακτήρα, βαθιά αφήγηση, και παγκόσμια εμβάπτιση.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Φαντασία και Μυθολογία είναι ισχυρά ταίριασμα. Τα Δέντρα Δεξιοτήτων και η Διδασκαλία Διδασκαλίας ενισχύουν το gameplay ή την ιστορία."
+    },
+    {
+      "id": "ACT",
+      "name": "Δράση",
+      "description": "Τονίζει τα αντανακλαστικά των παικτών, το συντονισμό των ματιών και την ικανότητα. Χαρακτηριστικά σε πραγματικό χρόνο μάχη, πλατφόρμα, και γρήγορο διαδραστικό gameplay.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Μετα-αποκαλυπτικό και Cyberpunk ζευγάρι καλά. Το παιχνίδι φυσικής είναι μια επιλογή για τη βελτίωση του παιχνιδιού."
+    },
+    {
+      "id": "AVG",
+      "name": "Περιπέτεια",
+      "description": "Επικεντρώνεται στην εξερεύνηση, την επίλυση παζλ και την αφήγηση. Οι παίκτες αλληλεπιδρούν με χαρακτήρες και περιβάλλοντα για να προωθήσουν την ιστορία.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Το ειδύλλιο και το μυστήριο είναι ισχυρά ταίριασμα. Εξετάστε τη Διδασκαλία Αφήγησης για να βελτιώσετε την ιστορία."
+    },
+    {
+      "id": "SLG",
+      "name": "Στρατηγική",
+      "description": "Οι παίκτες χρησιμοποιούν τακτικό σχεδιασμό, διαχείριση πόρων και στρατηγική λήψη αποφάσεων για την επίτευξη των στόχων. Τονίζει την προνοητικότητα σε γρήγορα αντανακλαστικά.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ο πόλεμος και το ιστορικό είναι ισχυρά ταίριασμα. Συγκρίνετε το Sci-Fi και ελέγξτε τις τρέχουσες τάσεις της αγοράς κατά τον σχεδιασμό."
+    },
+    {
+      "id": "FPS",
+      "name": "Σκοποβολή πρώτου προσώπου",
+      "description": "Η μάχη πρώτου προσώπου επικεντρώθηκε στην ακρίβεια στοχεύοντας, στα γρήγορα αντανακλαστικά και στην τακτική ομαδική εργασία. Ισορροπεί την εμβάπτιση με αδρεναλίνη.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ο πόλεμος, το μοντέρνο και το Cyberpunk ζευγάρι καλά. Το Spatial Audio αυξάνει την έναρξη του ήχου."
+    },
+    {
+      "id": "RAC",
+      "name": "Αγώνες ταχύτητας",
+      "description": "Οι παίκτες αγωνιστικά οχήματα σε γραμμές ή ανοιχτούς δρόμους, επιδιώκοντας την ταχύτητα και την ακρίβεια. Περιλαμβάνει προσαρμογή, παρασυρόμενα, και ώθηση μηχανική.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Έρευνα το είδος Racing πρώτα. Συγκρίνετε το Modern και το Cyberpunk, στη συνέχεια, επιλέξτε συστατικά που ταιριάζουν στον προϋπολογισμό."
+    },
+    {
+      "id": "SIM",
+      "name": "Προσομοίωση",
+      "description": "Προσομοιώνει πραγματικά ή φανταστικά συστήματα, αφήνοντας τους παίκτες να διαχειριστούν, να χτίσουν, ή να βιώσουν συγκεκριμένους ρόλους. Η αυθεντικότητα και η λεπτομέρεια είναι το κλειδί.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Το μοντέρνο είναι ισχυρό ταίριασμα. Κρατήστε την κλίμακα του έργου μέσα σε ό, τι η ομάδα μπορεί να τελειώσει σύμφωνα με το πρόγραμμα."
+    },
+    {
+      "id": "SPO",
+      "name": "Αθλητισμός",
+      "description": "Προσομοιάζει αθλητικούς αγώνες. Οι παίκτες ελέγχουν αθλητές ή ομάδες, συνδυάζοντας μηχανικές δεξιότητες με τακτική στρατηγική.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Η σύγχρονη και η σχολική ζευγαρώνουν καλά με τα Σπορ. Ελέγξτε τις τρέχουσες τάσεις της αγοράς πριν επιλέξετε συστατικά στοιχεία."
+    },
+    {
+      "id": "MUS",
+      "name": "Μουσική",
+      "description": "Οι παίκτες εκτελούν δράσεις σε ρυθμό με μουσική, τονίζοντας το συγχρονισμό και τη μουσική εκτίμηση. Περιλαμβάνει διαγράμματα σημειώσεων και δημιουργία κομματιών.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ερευνήστε το είδος της μουσικής για να το επιλέξετε. Οι τεχνολογίες ήχου βελτιώνουν την έναρξη ήχου σε νέα έργα."
+    },
+    {
+      "id": "FTG",
+      "name": "Μάχες",
+      "description": "Οι παίκτες συμμετέχουν σε κοντινά τέταρτα μάχης χρησιμοποιώντας combos, μπλοκ, και μετρητές. Απαιτεί τις εισροές ακριβείας και τις γνώσεις αντιστοιχίας.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Συγκρίνετε τη συμβατότητα θεμάτων όπως το Ninja. Επιλέξτε σε απευθείας σύνδεση συστατικά και φιλοξενία ξεχωριστά για να ταιριάζει με το έργο."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Δύο ομάδες ανταγωνίζονται σε συμμετρικό χάρτη, ελέγχοντας ήρωες με μοναδικές ικανότητες να καταστρέψουν την εχθρική βάση μέσω ομαδικής εργασίας και στρατηγικής.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA έρευνα απαιτεί Online V1. Επιλέξτε σε απευθείας σύνδεση εξαρτήματα και hosting εταιρεία ξεχωριστά."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Χιλιάδες παίκτες συνυπάρχουν σε έναν επίμονο εικονικό κόσμο, εξερευνώντας, πολεμώντας και κοινωνικοποιώντας. Μαζική κλίμακα και επιμονή καθορίζουν αυτό το είδος.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO έρευνα απαιτεί Online V2. Κατά τη φιλοξενία ενός τίτλου, δείτε ικανότητα διακομιστή και το κόστος."
+    },
+    {
+      "id": "RTS",
+      "name": "Στρατηγική πραγματικού χρόνου",
+      "description": "Οι παίκτες συγκεντρώνουν πόρους, κατασκευάζουν βάσεις, εκπαιδεύουν στρατούς και διοικούν μάχες σε πραγματικό χρόνο. Η μακροδιαχείριση και ο μικροέλεγχος είναι τόσο ουσιώδης.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ο πόλεμος και το Sci-Fi είναι χρήσιμα σπίρτα. RTS έρευνα απαιτεί ΤΝ Συμπεριφορά Δέντρα V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Τρόμος",
+      "description": "Δημιουργεί ένταση, τρόμο και φόβο μέσω ψυχολογικών και σπλαχνικών μέσων. Οι φόβοι άλματος και οι καταπιεστικές ατμόσφαιρες είναι κοινά εργαλεία.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ο τρόμος είναι ένας εξαιρετικός αγώνας για το είδος του Τρόμου. Το θέμα και το είδος το καθένα έχουν τη δική τους έρευνα ξεκλειδώσει."
+    },
+    {
+      "id": "SAN",
+      "name": "Ελεύθερο παιχνίδι",
+      "description": "Παρέχει στους παίκτες έναν εξαιρετικά ελεύθερο εικονικό κόσμο για να εξερευνήσουν, να δημιουργήσουν και να τροποποιήσουν. Χωρίς σταθερή διαδρομή—Οι παίκτες καθορίζουν τους δικούς τους στόχους.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Η έρευνα Sandbox απαιτεί διαχείριση μνήμης V2. Παρακολουθήστε πολυπλοκότητα κατά την επιλογή συστατικών."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Χαρακτηρίζεται από permadeath, διαδικαστική γενιά, και turn-based / σε πραγματικό χρόνο μάχη. Κάθε τρέξιμο είναι μοναδική, τονίζοντας την δυνατότητα επανάληψης.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Η έρευνα που μοιάζει με Rogue απαιτεί αναζήτηση διαδρομής. Το συστατικό της Διαδικαστικής Παραγωγής βελτιώνει το gameplay με κόστος σταθερότητας."
+    },
+    {
+      "id": "VNA",
+      "name": "Οπτικό μυθιστόρημα",
+      "description": "Κείμενο με γνώμονα την αφήγηση με πορτρέτα χαρακτήρων, CG φόντο και μουσική. Οι επιλογές των παικτών επηρεάζουν τα παρακλάδια της ιστορίας και τις καταλήξεις.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Το ειδύλλιο και το σχολείο είναι ισχυρά σπίρτα. Τα συστατικά ιστορία μπορεί να βελτιώσει την ποιότητα της ιστορίας εκκίνησης."
+    },
+    {
+      "id": "PZL",
+      "name": "Γρίφοι",
+      "description": "Οι παίκτες λύνουν προκλήσεις χρησιμοποιώντας τη λογική, την αναγνώριση προτύπων και τη χωρική συλλογιστική. Από απλά εγκεφαλικά πειράγματα μέχρι πολύπλοκα μηχανικά παζλ.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Κωμωδία και μοντέρνο ζευγάρι καλά. Ελέγξτε τις τάσεις της αγοράς, στη συνέχεια, χρησιμοποιήστε συστατικά για να βελτιώσει τα χαρακτηριστικά που χρειάζεστε."
+    },
+    {
+      "id": "PTY",
+      "name": "Παιχνίδι παρέας",
+      "description": "Πολυπαίχτης διασκέδαση με μια συλλογή από μίνι-παιχνίδια, ιδανικό για συγκεντρώσεις. Εύκολα μαθαίνεις, με μια χαρούμενη και κοινωνική ατμόσφαιρα.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Η κωμωδία και το σχολείο είναι ισχυρά ταίριασμα. Ένα μικρό έργο μπορεί να σας βοηθήσει να δοκιμάσετε τη ζήτηση, διατηρώντας παράλληλα το χρονοδιάγραμμα και το κόστος διαχειρίσιμο."
+    },
+    {
+      "id": "TOW",
+      "name": "Άμυνα με πύργους",
+      "description": "Οι παίκτες κατασκευάζουν αμυντικούς πύργους κατά μήκος ενός σταθερού μονοπατιού για να σταματήσουν τους εχθρούς από την επίτευξη του στόχου τους. Η στρατηγική τοποθέτηση και η αναβάθμιση των επιλογών έχουν σημασία.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ο πόλεμος και η φαντασία είναι ισχυρά σπίρτα. Ζυγίστε την πολυπλοκότητα των συστατικών σε σχέση με το τι μπορεί να χειριστεί η ομάδα σας."
+    },
+    {
+      "id": "SUR",
+      "name": "Επιβίωση",
+      "description": "Οι παίκτες συγκεντρώνουν πόρους, χτίζουν καταφύγια και καταπολεμούν τους κινδύνους για να επιβιώσουν σε σκληρά περιβάλλοντα. Η διαχείριση των πόρων και η αντιμετώπιση κρίσεων αποτελούν βασικό στοιχείο.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Η μετα-αποκαλυπτική είναι ισχυρός αγώνας. Συγκρίνετε εναλλακτικές λύσεις όπως η Deep Sea κατά των τρεχουσών τάσεων της αγοράς."
+    },
+    {
+      "id": "CIN",
+      "name": "Διαδραστική ταινία",
+      "description": "Κινηματογραφικές αφηγηματικές εμπειρίες όπου οι επιλογές των παικτών διαμορφώνουν την ιστορία. Η υψηλής ποιότητας παρουσίαση, η κινηματογραφία και η μουσική είναι η βασική έκκληση.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Συγκρίνετε Μυστήριο και Σύγχρονο. Οπτικά και παραμυθένια συστατικά βελτιώνουν τις αντίστοιχες αρχικές τους ιδιότητες."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Ηρωική φαντασία",
+      "description": "Ένας κόσμος μαγείας, σπαθιών, δράκων, ξωτικών και νάνων. Απεριόριστη φαντασία και το πιο γενικά ελκυστικό θέμα.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Επιστημονική φαντασία",
+      "description": "Μελλοντική τεχνολογία, εξωγήινοι πολιτισμοί, τεχνητή νοημοσύνη και εξερεύνηση του διαστήματος. Εξερευνά τις βαθιές επιπτώσεις της τεχνολογίας στην κοινωνία.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Σύγχρονη εποχή",
+      "description": "Να μπει στον σύγχρονο πραγματικό κόσμο. Εξαιρετικά σχετικό για προσομοίωση και αθλητικά παιχνίδια.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Ιστορία",
+      "description": "Σε πραγματικές ιστορικές περιόδους, από αρχαίους πολιτισμούς μέχρι σύγχρονους πολέμους. Ιστορικά ακριβείς κόσμοι προσφέρουν μοναδική εκπαιδευτική εμβάπτιση.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Μετά την καταστροφή",
+      "description": "Μια ερημιά μετά την κατάρρευση του πολιτισμού. Οι επιζώντες παλεύουν σε ερείπια.—Ζοφερή, σκληρή, αλλά αισιόδοξη.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Κυβερνοπάνκ",
+      "description": "Υψηλής τεχνολογίας, χαμηλού επιπέδου δυστοπικό μέλλον. Νέες πόλεις, κυβερνητικές βελτιώσεις, κουλτούρα χάκερ και κανόνας της μεγαεταιρίας.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Ατμοπάνκ",
+      "description": "Ένας Βικτωριανός κόσμος που τροφοδοτείται από ατμό. Εργαλεία, ορείχαλκος, γυαλιά και αερόπλοια—Μια ρομαντική σύντηξη ρετρό και επιστημονικής φαντασίας. Επί του παρόντος, καμία ζεύξη δεν φθάνει το 80% της συμβατότητας. Συγκρίνετε ακριβείς τιμές κατά τον σχεδιασμό ενός έργου.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Τρόμος",
+      "description": "Το θέμα με τα υπερφυσικά φαινόμενα, τα τέρατα και τον ψυχολογικό τρόμο. Αναζητά συγκινήσεις και ένταση.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Κωμωδία",
+      "description": "Χιούμοριτς και ελαφρόκαρδοι, με αστεία σενάρια, υπερβολικούς χαρακτήρες και παράλογο διάλογο. Μια χαρούμενη εμπειρία παιχνιδιού.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Ρομάντζο",
+      "description": "Με επίκεντρο τις ρομαντικές σχέσεις. Οι παίκτες δένονται με χαρακτήρες μέσω αλληλεπίδρασης. Γλυκές και συγκινητικές συναισθηματικές εμπειρίες.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Πόλεμος",
+      "description": "Στρατιωτική σύγκρουση από τις αρχαίες μάχες μέχρι τον σύγχρονο πόλεμο. Η τακτική, η στρατηγική και ο πατριωτισμός συνυπάρχουν.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Μυστήριο",
+      "description": "Με επίκεντρο τα παζλ, τις έρευνες ντετέκτιβ, και τα ψυχολογικά παιχνίδια. Οι παίκτες συγκεντρώνουν στοιχεία και συνάγουν την αλήθεια.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Σχολική ζωή",
+      "description": "Θέτονται στη σχολική ζωή—νεολαία, φιλία, δραστηριότητες του συλλόγου, και ακαδημαϊκές προκλήσεις. Μια ζεστή και χαλαρωτική καθημερινή ατμόσφαιρα.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Μυθολογία",
+      "description": "Βασισμένο σε παγκόσμιους μύθους και θρύλους—Θεοί, ήρωες, τέρατα και επικές ιστορίες. Η βαθιά πολιτιστική κληρονομιά συναντά μεγάλους φανταστικούς κόσμους.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Γουέστερν",
+      "description": "Τοποθετείται στην Αμερικανική Άγρια Δύση—Καουμπόηδες, περίστροφα, κυνηγοί επικηρυγμένων και πόλεις της ερήμου. Διακεκριμένος παραμεθόριος ρομαντικός. Επί του παρόντος, καμία ζεύξη δεν φθάνει το 80% της συμβατότητας. Συγκρίνετε ακριβείς τιμές κατά τον σχεδιασμό ενός έργου.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Διάστημα",
+      "description": "Ορισμός στο εξωτερικό διάστημα—διαστημικά ταξίδια, εξωγήινοι πολιτισμοί, διαστημικοί σταθμοί και γαλαξιακός πόλεμος. Το ειδύλλιο της εξερεύνησης του άπειρου άγνωστου.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Νίντζα",
+      "description": "Επικεντρωμένη στην ιαπωνική κουλτούρα των νίντζα—Στέιλθ, δολοφονία, σουρίκεν και κατάνας. Μυστηριώδεις και κομψές ανατολικές πολεμικές τέχνες.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Πειρατές",
+      "description": "Θέτονται στη Χρυσή Εποχή της πειρατείας—ιστιοπλοΐα, λεηλασία, θησαυρός και ρούμι. Αδιευκρίνιστη περιπέτεια σε υψηλές θάλασσες.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Βικτωριανή εποχή",
+      "description": "Ορισμός 19Βικτωριανή εποχή του αιώνα—Βιομηχανική Επανάσταση, αυστηρή κοινωνική εθιμοτυπία και γοτθική αισθητική. Η κομψότητα συναντά το σκοτάδι. Επί του παρόντος, καμία ζεύξη δεν φθάνει το 80% της συμβατότητας. Συγκρίνετε ακριβείς τιμές κατά τον σχεδιασμό ενός έργου.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Βαθιά θάλασσα",
+      "description": "Βαθιά στον ωκεανό—μυστηριώδη θαλάσσια πλάσματα, ναυάγια και κινδύνους πίεσης. Κλειστοφοβική εξερεύνηση αβύσσου.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Μπουντρούμια",
+      "description": "Λαβύρινθινα υπόγεια συγκροτήματα γεμάτα με τέρατα, παγίδες, θησαυρούς και άγνωστους κινδύνους. Κλασική υπόγεια περιπέτεια.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Χώρος εργασίας",
+      "description": "Θέτονται στη σύγχρονη ζωή γραφείου—πολιτική γραφείου, διαχείριση έργων και ανάπτυξη σταδιοδρομίας. Πραγματική προσομοίωση οικοσυστήματος στον χώρο εργασίας.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Σύστημα αποθήκευσης",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Βασική αποθήκευση/φόρτωση",
+      "effect": "Ξεκλειδώνει τα στοιχεία Διδασκαλία αφηγήσεων και Autosave. Επίσης απαιτείται για το Online V1 και το Generative Story."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Μνήμη Mgmt V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Διαχείριση βασικής μνήμης",
+      "effect": "Προσθέτει 10 πόντους σε ένα νέο έργο εκκίνησης σταθερότητα."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Μνήμη Mgmt V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Προχωρημένος προγραμματισμός μνήμης",
+      "effect": "Προσθέτει 15 πόντους στην αρχική σταθερότητα. Επίσης απαιτείται για το είδος Sandbox και Multithreading."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Μηχανή Φυσικής V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Άκαμπτη σύγκρουση σώματος",
+      "effect": "Προαπαιτούμενο για τη Φυσική Μηχανή V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Μηχανή Φυσικής V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Προσομοίωση θωράκισης/υγρού",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery."
+    },
+    {
+      "id": "multithread",
+      "name": "Πολυνηματική επεξεργασία",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Αξιοποίηση επεξεργαστή με πολλούς πυρήνες",
+      "effect": "Πολλαπλασιάζει τον εκτιμώμενο χρόνο ανάπτυξης ενός νέου παιχνιδιού επί 0,8. Απαιτείται επίσης για την τεχνητή νοημοσύνη με μηχανική μάθηση."
+    },
+    {
+      "id": "2d_v1",
+      "name": "Απόδοση γραφικών 2D V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Γραφικά pixel art (διαθέσιμα εξαρχής)",
+      "effect": "Διατίθεται από την αρχή και απαιτείται για την απόδοση γραφικών 2D V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "Απόδοση γραφικών 2D V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Απόδοση χαρακτήρων υψηλής ευκρίνειας",
+      "effect": "Προσθέτει 15 βαθμούς στην αρχική ποιότητα των γραφικών. Απαιτείται επίσης για την απόδοση γραφικών 2D V3 και 3D V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "Απόδοση γραφικών 2D V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Κίνηση χαρακτήρων με σκελετό",
+      "effect": "Προσθέτει 10 βαθμούς στην αρχική ποιότητα των γραφικών και πολλαπλασιάζει τον εκτιμώμενο χρόνο ανάπτυξης επί 0,75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "Απόδοση γραφικών 2D V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Ανάλυση 4K και εφέ σωματιδίων",
+      "effect": "Προσθέτει 15 βαθμούς στην αρχική ποιότητα των γραφικών και πολλαπλασιάζει τον εκτιμώμενο χρόνο ανάπτυξης επί 0,7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "Απόδοση γραφικών 2D V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Κορυφαία γραφικά ζωγραφισμένα στο χέρι",
+      "effect": "Προσθέτει 20 βαθμούς στην αρχική ποιότητα των γραφικών και πολλαπλασιάζει τον εκτιμώμενο χρόνο ανάπτυξης επί 0,5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "Απόδοση γραφικών 3D V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Μοντέλα 3D με λίγα πολύγωνα, χωρίς φωτισμό",
+      "effect": "Προσθέτει 10 βαθμούς στην αρχική ποιότητα των γραφικών και ξεκλειδώνει στοιχεία όπως ο δυναμικός φωτισμός και οι μηχανισμοί παιχνιδιού που βασίζονται στη φυσική."
+    },
+    {
+      "id": "3d_v2",
+      "name": "Απόδοση γραφικών 3D V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Κλασική απόδοση με ραστεροποίηση",
+      "effect": "Προσθέτει 15 βαθμούς στην αρχική ποιότητα των γραφικών και ξεκλειδώνει τα καταστρέψιμα περιβάλλοντα."
+    },
+    {
+      "id": "3d_v3",
+      "name": "Απόδοση γραφικών 3D V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR και καθολικός φωτισμός",
+      "effect": "Προσθέτει 20 βαθμούς στην αρχική ποιότητα των γραφικών και ξεκλειδώνει την ανίχνευση ακτίνων."
+    },
+    {
+      "id": "3d_v4",
+      "name": "Απόδοση γραφικών 3D V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Ιχνηλάτηση διαδρομών φωτός σε πραγματικό χρόνο",
+      "effect": "Προσθέτει 25 βαθμούς στην αρχική ποιότητα των γραφικών."
+    },
+    {
+      "id": "daynight",
+      "name": "Ημέρα/Νυχτερινός κύκλος",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Κύκλος ημέρας/νύχτας",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery."
+    },
+    {
+      "id": "volumetric",
+      "name": "Ογκομετρικά Νέφη",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Ογκομετρική ομίχλη",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Η ηχητική βιβλιοθήκη V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Βασικά ηχητικά εφέ",
+      "effect": "Προαπαιτούμενο για Sound Library V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Η ηχητική βιβλιοθήκη V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Ρεαλιστικά ηχητικά εφέ",
+      "effect": "Προσθέτει 20 πόντους στην έναρξη ήχου και ξεκλειδώνει την έρευνα για τη Δυναμική Μουσική."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Δυναμική μουσική",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Μουσική μάχης/εξερεύνησης χωρίς ραφή",
+      "effect": "Προσθέτει 15 σημεία στην εκκίνηση ήχου."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D Χωρικός ήχος",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D ήχος θέσης",
+      "effect": "Προσθέτει 10 σημεία στην έναρξη ήχου σε όλα τα είδη."
+    },
+    {
+      "id": "net_v1",
+      "name": "Δικτύωση V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P 2 P διπλός παίκτης",
+      "effect": "Προσθέτει 15 πόντους στην εκκίνηση της ποιότητας του δικτύου και ξεκλειδώνει εξαρτήματα όπως Multiplayer, Leaderboards, Co-op και Cloud Saves."
+    },
+    {
+      "id": "net_v2",
+      "name": "Δικτύωση V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "C/S 32 - Παίκτης",
+      "effect": "Προσθέτει 20 πόντους στην εκκίνηση της ποιότητας του δικτύου, ξεκλειδώνει το εξάρτημα Live Ops και απαιτείται για το είδος MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Δικτύωση V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000 - Παίκτης",
+      "effect": "Προσθέτει 25 πόντους στην αρχή της ποιότητας του δικτύου. Η φιλοξενία εξαρτάται από τη ρύθμιση των διαδικτυακών υπηρεσιών του έργου και τον διακομιστή του στούντιο."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Συγχρονισμός καρέ",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Συγχρονισμός καρέ",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Αποθήκευση στο νέφος",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Αποθήκευση και φόρτωση από το νέφος",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery. Η συνιστώσα του έργου με το ίδιο όνομα ξεκλειδώνει μέσω του Online V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Δέντρο Συμπεριφοράς ΤΝ V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Βασική περιπολία/επίθεση",
+      "effect": "Ξεκλειδώνει το διαδικαστικό ακουστικό συστατικό και απαιτείται για ΤΝ Behavior Trees V2 και το RTS είδος."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Δέντρο Συμπεριφοράς ΤΝ V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Σύνθετη αpiόφαση",
+      "effect": "Προσθέτει 20 πόντους στην έναρξη ΤΝ και ξεκλειδώνει συστατικά όπως η Διαδικαστική Παραγωγή και ο Διάλογος ΤΝ."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Αναζήτηση διαδρομής",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Αυτόματη αναζήτηση διαδρομής",
+      "effect": "Προϋπόθεση έρευνας για το είδος Roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "ΤΝ Μηχανική Μάθηση",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC μαθαίνει τις συνήθειες των παικτών",
+      "effect": "Προσθέτει 30 πόντους στην έναρξη ΤΝ. Απαιτεί τόσο τα Δέντρα Συμπεριφοράς ΤΝ V2 όσο και την Πολυδιάβαση."
+    },
+    {
+      "id": "gen_story",
+      "name": "Διαδικαστική ιστορία",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Αυτόματη δημιουργία side quests",
+      "effect": "Προσθέτει 15 πόντους στην έναρξη παιχνιδιού."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Υποστήριξη πολλών πλατφορμών V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Μεταφορά παιχνιδιού από υπολογιστή σε κονσόλα",
+      "effect": "Ξεκλειδώνει την πλατφόρμα Κονσόλα κατά την έναρξη ενός έργου παιχνιδιού."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Υποστήριξη πολλών πλατφορμών V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Πλήρης συγχρονισμός μεταξύ πλατφορμών",
+      "effect": "Ξεκλειδώνει Κινητές και Όλες οι Πλατφόρμες για νέα έργα παιχνιδιών και πληροί επίσης την απαίτηση μεταφοράς για Κονσόλα."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Σχεδιασμός υλικού κονσόλας",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Σχεδιασμός υλικού",
+      "effect": "Προϋπόθεση έρευνας για το έργο κονσόλας του ίδιου του στούντιο στην Ανάπτυξη."
+    },
+    {
+      "id": "console_os",
+      "name": "Λειτουργικό σύστημα κονσόλας",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Λειτουργικό σύστημα κονσόλας",
+      "effect": "Απαιτείται για την έρευνα του SDK για προγραμματιστές."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Τριτογενής SDK",
+      "effect": "Μπορεί να ξεκλειδωθεί και να αναβαθμιστεί για την τεχνολογία mastery."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Είδος: Αγώνες ταχύτητας",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Αγώνες ταχύτητας».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Αγώνες ταχύτητας» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Είδος: Προσομοίωση",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Προσομοίωση».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Προσομοίωση» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Είδος: Αθλητισμός",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Αθλητισμός».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Αθλητισμός» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Είδος: Μουσική",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Μουσική».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Μουσική» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Είδος: Μάχες",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Ξεκλείδωσε το είδος «Μάχες».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Μάχες» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Είδος: MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Ξεκλείδωσε το είδος «MOBA».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «MOBA» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Είδος: MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Ξεκλείδωσε το είδος «MMO».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «MMO» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Είδος: RTS",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «RTS».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «RTS» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Είδος: Τρόμος",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Τρόμος».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Τρόμος» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_san",
+      "name": "Είδος: Ελεύθερο παιχνίδι",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Ξεκλείδωσε το είδος «Ελεύθερο παιχνίδι».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Ελεύθερο παιχνίδι» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Είδος: Roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Roguelike».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Roguelike» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Είδος: Οπτικό μυθιστόρημα",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Οπτικό μυθιστόρημα».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Οπτικό μυθιστόρημα» για νέο παιχνίδι."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Είδος: Γρίφοι",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το είδος «Γρίφοι».",
+      "effect": "Μπορείς πλέον να επιλέξεις το είδος «Γρίφοι» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Θέμα: Κυβερνοπάνκ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Κυβερνοπάνκ».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Κυβερνοπάνκ» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Θέμα: Ατμοπάνκ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Ατμοπάνκ».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Ατμοπάνκ» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Θέμα: Τρόμος",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Τρόμος».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Τρόμος» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Θέμα: Κωμωδία",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Κωμωδία».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Κωμωδία» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Θέμα: Ρομάντζο",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Ρομάντζο».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Ρομάντζο» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_war",
+      "name": "Θέμα: Πόλεμος",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Ξεκλείδωσε το θέμα «Πόλεμος».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Πόλεμος» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Θέμα: Μυστήριο",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Μυστήριο».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Μυστήριο» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_school",
+      "name": "Θέμα: Σχολική ζωή",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Σχολική ζωή».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Σχολική ζωή» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Θέμα: Μυθολογία",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Ξεκλείδωσε το θέμα «Μυθολογία».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Μυθολογία» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_western",
+      "name": "Θέμα: Γουέστερν",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Ξεκλείδωσε το θέμα «Γουέστερν».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Γουέστερν» για νέο παιχνίδι."
+    },
+    {
+      "id": "theme_space",
+      "name": "Θέμα: Διάστημα",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Ξεκλείδωσε το θέμα «Διάστημα».",
+      "effect": "Μπορείς πλέον να επιλέξεις το θέμα «Διάστημα» για νέο παιχνίδι."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Ροή ανάπτυξης",
+      "sections": [
+        {
+          "heading": "Έναρξη έργου",
+          "content": "Ξεκινήστε ένα έργο στην Ανάπτυξη και επιλέξτε το είδος, το θέμα, την πλατφόρμα και την κλίμακα του. Η συμβατότητα κάτω από το 40% επιμηκύνει την εκτίμηση. Τα ζεύξη στο 90% ή παραπάνω λαμβάνουν ένα μπόνους αποδόσεων."
+        },
+        {
+          "heading": "Φάση σχεδιασμού",
+          "content": "Ρυθμίστε την τιμολόγηση και τα εξαρτήματα, στη συνέχεια, εκχωρήστε μια ομάδα αδράνειας. Τα συστατικά έχουν τα δικά τους αποτελέσματα και τις απαιτήσεις της έρευνας. Η κλίμακα επηρεάζει επίσης το χρόνο και το κόστος."
+        },
+        {
+          "heading": "Φάση ανάπτυξης",
+          "content": "Οι ομάδες προχωρούν έξι ενότητες καθώς περνάει ο χρόνος του παιχνιδιού. Κατά τη διάρκεια του σχεδιασμού του έργου, ρυθμίστε τα οπτικά, ηχητικά και gameplay sliders σε ένα συνδυασμένο 100%. Οι χρονικοί έλεγχοι του στούντιο παραμένουν διαθέσιμοι ενώ τα παράθυρα διαχείρισης είναι ανοιχτά."
+        },
+        {
+          "heading": "Φάση τελικών βελτιώσεων",
+          "content": "Όταν ολοκληρωθεί η ανάπτυξη, αρχίζουν οι τελικές βελτιώσεις. Κάθε πρόσθετη βελτίωση παρατείνει το έργο. Δες την κατάστασή του για να αποφασίσεις αν χρειάζεται άλλη δουλειά ή αν είναι ώρα για κυκλοφορία."
+        },
+        {
+          "heading": "Φάση δοκιμής",
+          "content": "Εκτέλεση QA από την άποψη προετοιμασίας κυκλοφορίας για να δείτε σφάλματα που βρέθηκαν και σταθερό και τη διάσπαση της ποιότητας. Μπορείς να ξανανοίξεις την αναφορά. Η QA μπορεί να τρέξει με ανεπίλυτα σφάλματα."
+        },
+        {
+          "heading": "Μάρκετινγκ Sprint",
+          "content": "Εάν ξεκινήσετε μια εκστρατεία προ-κυκλοφορίας, επιλέξτε μια μηνιαία δραστηριότητα από το Studio Messages. Οι διαφημίσεις και οι συνελεύσεις κοστίζουν χρήματα. Ένα demo ή devlog είναι δωρεάν. Μήνες χωρίς επιλογή παραλείπονται καθώς ο χρόνος προχωρεί."
+        },
+        {
+          "heading": "Αποδέσμευση & λειτουργιών",
+          "content": "Το λανσάρισμα διευθετεί τις πωλήσεις του πρώτου μήνα, ακολουθούμενες από μηνιαίες πωλήσεις μακράς ουράς. Εκδηλώσεις κυκλοφορίας και λειτουργίας που χρειάζονται προσοχή εμφανίζονται στο Studio Messages στα δεξιά. Επιλέξτε μια γραμμή για να ανοίξετε τα στοιχεία ή τις επιλογές της. Τα περιστατικά σφαλμάτων Streamer και οι σοβαρές κρίσεις σφαλμάτων μοιράζονται μία σκανδάλη ανά έργο, ώστε ένας τίτλος να μπορεί να πάρει το πολύ ένα από αυτά."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Σύστημα εργαζομένων",
+      "sections": [
+        {
+          "heading": "Σύστημα δεξιοτήτων",
+          "content": "Οι εργαζόμενοι έχουν έξι δεξιότητες βαθμολογημένες από 0 έως 10: προγραμματισμός, τέχνη, ήχος, δικτύωση, τεχνητή νοημοσύνη και σχεδιασμός. Οι υψηλότερες ικανότητές τους καθορίζουν τη δουλειά τους. Όταν οι δεξιότητες δένουν, επιλέξτε ένα ρόλο στο προφίλ των εργαζομένων."
+        },
+        {
+          "heading": "Ιδιότητες εργαζομένων",
+          "content": "Τα υποψήφια προφίλ δείχνουν χαρακτηριστικά των εργαζομένων. Συγκρίνετε τους παράλληλα με τις δεξιότητες, την αποδοτικότητα και το μηνιαίο μισθό."
+        },
+        {
+          "heading": "Ικανοποίηση & Κόπωση",
+          "content": "Οι εργαζόμενοι συσσωρεύουν κόπωση κάθε μήνα · οι υπερωρίες επιταχύνουν την αύξηση της κούρασης. Η υψηλή κόπωση μειώνει την αποτελεσματικότητα και την ικανοποίηση. Η ικανοποίηση των ιδρυτών παραμένει στο 100%. Στο τέλος του μήνα, το μισθωμένο προσωπικό μπορεί να ζητήσει αύξηση αν η κόπωση φτάσει τα 80, η ικανοποίηση πέφτει κάτω από 30, ή οι υψηλές δεξιότητες ξεπερνούν τις αμοιβές τους. Συμφωνήστε με το ζητούμενο μισθό ή προσφέρετε μια μηνιαία αύξηση της δικής σας. Ο υπάλληλος απαντά όταν υποβάλλεις την προσφορά σου."
+        },
+        {
+          "heading": "Ψυχική Υγεία & Καύση",
+          "content": "Η διαρκής πίεση βλάπτει την ψυχική υγεία. Η εξάντληση ταξινομείται σε ήπια, μέτρια, σοβαρή και σε στάδια κρίσης ανάλογα με την ψυχική υγεία. Αφήστε το χρόνο να ξεκουραστεί και προσέξτε για αποφάσεις κρίσης."
+        },
+        {
+          "heading": "Φιλία & Αντίπαλος",
+          "content": "Οι άνθρωποι χτίζουν σχέσεις δουλεύοντας μαζί. Εξετάστε τη χημεία της ομάδας, τις δεξιότητες και την τρέχουσα ανάθεση κατά την οργάνωση μιας ομάδας."
+        },
+        {
+          "heading": "Σχεδίαση & προσλήψεων ταλέντων",
+          "content": "Ανοιχτό ταλέντο στην ομάδα ή τους εργαζόμενους. Μία κλήρωση κοστίζει ¥5,000 και δέκα κόστος ¥50,000. Παράλειψε την αποκάλυψη αν θέλεις, μετά υπέγραψε ή πάσαρε σε κάθε υποψήφιο. Οι αποδόσεις βάσης R/SR/SSR/UR είναι 80.99%/ 15%/ 4%/ 0.01%. Το πέρασμα αυξάνει τις αποδόσεις SSR και UR στις μελλοντικές κληρώσεις, με την τύχη να περιορίζεται σε 200 πάσες και να επαναρυθμίζεται με μια επιτυχημένη πρόσληψη. Μια παρτίδα χρησιμοποιεί τύχη στην αρχή της κλήρωσης. Κάθε υποδοχή έχει επίσης μια ανεξάρτητη 0.002% πιθανότητα Zero. Υπογράψτε το μηδέν για το επίτευγμα. Η πρόσληψη απαιτεί δωρεάν θέση εργασίας."
+        },
+        {
+          "heading": "Κατάρτιση & Ανάπτυξη",
+          "content": "Κάθε επέτειος εργασίας αυξάνει μια δεξιότητα κάτω από 10, με καλύτερες αποδόσεις για την ειδικότητα και την κατάρτιση εστίαση. Η κατάρτιση του προσωπικού κοστίζει ¥30,000 και αφαιρεί τον εργαζόμενο από την παραγωγή για ένα μήνα. Ανακουφίζει από 10 κόπωση και προσθέτει 5 ικανοποίηση. Το προσωπικό που επιστρέφει έχει 50% πιθανότητα να αποκτήσει ένα επίπεδο σε μια τυχαία ικανότητα κάτω από 10. Οι εργαζόμενοι που βελτιώνονται ζητούν αύξηση. Η μείωση κοστίζει 10 ικανοποίηση."
+        },
+        {
+          "heading": "Team Building & Χημεία",
+          "content": "Διαχειριστείτε τα μέλη και τους αρχηγούς της Διοίκησης Ομάδων, και στη συνέχεια αναθέστε τις ομάδες αδράνειας σε έργα. Δεξιότητες, χημεία και διαθεσιμότητα προσωπικού όλα επηρεάζουν την έξοδο."
+        },
+        {
+          "heading": "Όνειρα & αφοσίωσης εργαζομένων",
+          "content": "Τα προφίλ των εργαζομένων παρακολουθούν όνειρα και αφοσίωση. Όταν διατηρείτε προσωπικό, παρακολουθείτε την ικανοποίηση, την κούραση, την πληρωμή και τη λαθροθηρία μηνυμάτων."
+        },
+        {
+          "heading": "Λαθροθηρία & φθορά",
+          "content": "Οι εργαζόμενοι μπορούν να λαμβάνουν προσφορές λαθροθηρίας από ανταγωνιστές. Όταν μια προσφορά οφείλεται, ο εργαζόμενος την φέρνει σε μια αναθεώρηση μισθού. Η τήρηση του ελάχιστου μηνιαίου μισθού τους τα διατηρεί. Οι λαθρομετανάστες μπορεί να καταλήξουν σε στούντιο ανταγωνιστών, δουλεύοντας εναντίον σας."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Οικονομικό σύστημα",
+      "sections": [
+        {
+          "heading": "Πηγές εσόδων",
+          "content": "Το εισόδημα περιλαμβάνει πωλήσεις παιχνιδιών και λογισμικού, συμβάσεις, εκδοτικές μετοχές, και τη χορήγηση άδειας από τις τράπεζες κινητής τηλεφωνίας και φωνής. Ένας διακομιστής σας επιτρέπει επίσης να κερδίσετε έσοδα φιλοξενίας. Μόλις το εισόδημα των επιχειρήσεων φτάσει σε ένα ορόσημο, αγοράστε ένα Studio Pack με τα κεφάλαια της εταιρείας για να ξεκλειδώσετε το λογισμικό, τις τράπεζες φωνής, τα χρεόγραφα ή λοταρία στην τρέχουσα αποθήκευση."
+        },
+        {
+          "heading": "Έξοδα",
+          "content": "Βασικό κόστος: μισθοί εργαζομένων (μεγαλύτερο μηνιαίο κόστος), ενοικίαση γραφείων, μάρκετινγκ, έρευνα τεχνολογίας, εξωτερική ανάθεση, τέλη αδειοδότησης πλατφόρμας, τόκοι δανείων."
+        },
+        {
+          "heading": "Ταμειακή ροή και το λογιστικό βιβλίο",
+          "content": "Επιλέξτε Open Ledger κάτω από την περίληψη ταμειακών ροών στο γραφείο της επιχείρησης. Τα μετρητά εντός και εκτός περιλαμβάνουν δανεισμό, κύριες αποπληρωμές και συναλλαγές μετοχών. Οι λογαριασμοί που οφείλονται δείχνουν μετρητά διαθέσιμα μετά τους λογαριασμούς και τις λειτουργικές ταμειακές ροές στο τελευταίο κλείσιμο. Το ταμείο καταγράφει μεμονωμένες συναλλαγές."
+        },
+        {
+          "heading": "Χρεωστικοί λογαριασμοί και περίοδος αθέτησης",
+          "content": "Σε κάθε κλείσιμο, μετρητά πληρώνει μισθούς πρώτα, στη συνέχεια ενοίκιο, συντήρηση μηχανών και χρεωμένες δόσεις δανείων. Μια μερική πληρωμή αφήνει το οφειλόμενο υπόλοιπο. Κάθε κλείσιμο με απλήρωτους λογαριασμούς μετράει ως προεπιλογή. Τρεις διαδοχικές προεπιλεγμένες λήγουν το παιχνίδι. Χρησιμοποιήστε τους λογαριασμούς Pay λόγω της εκκαθάρισης του υπολοίπου και την παρατήρηση τέλος πριν από το τρίτο κλείσιμο."
+        },
+        {
+          "heading": "Δάνεια και οφειλόμενα κεφάλαια",
+          "content": "Οφειλόμενες ανοιγμένες χρεώσεις → Δάνεια στο βιβλίο για να δείτε το πιστωτικό σας όριο. Εξαρτάται από τα μετρητά, τα πρόσφατα έσοδα, τη φήμη και την κατάσταση της λίστας. Οι πληρωμές πηγαίνουν στην παλαιότερη δόση πρώτα και καλύπτουν τους τόκους πριν από το κεφάλαιο. Το αρχικό κεφάλαιο περιλαμβάνει το κεφάλαιο που έχει ήδη εξοφληθεί. Η πρόωρη εξόφληση προσθέτει μη καταβληθέντες τόκους στο υπόλοιπο κεφάλαιο."
+        },
+        {
+          "heading": "Οικονομικοί κύκλοι",
+          "content": "Είδος και θεματικές τάσεις αλλάζουν το περιβάλλον κυκλοφορίας με την πάροδο του χρόνου. Το χρηματιστήριο έχει τα δικά του εισαγωγικά. Ελέγξτε τις αναφορές της αγοράς και τις οθόνες συναλλαγών για τις αντίστοιχες τάσεις τους."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Σύστημα αγοράς",
+      "sections": [
+        {
+          "heading": "Βαθμολογία παιχνιδιού",
+          "content": "Η βαθμολόγηση κυκλοφορίας ξεκινά με οπτικά, gameplay, ήχο, ιστορία, ποιότητα δικτύου και σταθερότητα, στη συνέχεια εφαρμόζει παράγοντες όπως σφάλματα, συμβατότητα, δημοσιότητα και την τιμολόγηση. Η τιμή κάτω από την τιμή αναφοράς βελτιώνει τις κριτικές, με λιγότερο χώρο για ένα μπόνους κοντά 100. Η τιμή αυτή μπορεί να αφαιρεθεί έως και το 58% της επανεξέτασης πριν από την τιμολόγηση. Τα άρθρα θεματικών θεμάτων απαριθμούν ζευγάρωμα σε 80% συμβατότητα ή υψηλότερη. Η προσαρμογή της βαθμολογίας θετικής αποδέσμευσης αρχίζει στο 90%."
+        },
+        {
+          "heading": "Πωλήσεις και εισπράξεις παιχνιδιών",
+          "content": "Ανοίξτε μια δήλωση πωλήσεων του τίτλου για να συγκρίνετε το εκτιμώμενο κοινό της κυκλοφορίας με τα πραγματικά μηνιαία αντίγραφα που πωλούνται ή λήψεις. Πλατφόρμα, κριτικές, εφαρμογή κοινού, μάρκετινγκ και τιμολόγηση επηρεάζουν τη ζήτηση. Οι πληρωμένοι τίτλοι κερδίζουν ακαθάριστες πωλήσεις ανά αντίτυπο. Οι δωρεάν τίτλοι κερδίζουν διαφημίσεις ή αγοράζουν έσοδα ανά λήψη με βάση την ένταση των διαφημίσεων. Το στούντιο λαμβάνει το μερίδιό του στην πλατφόρμα."
+        },
+        {
+          "heading": "Έναρξη διαγωνισμού και ανταγωνιστικές εκδόσεις",
+          "content": "Πρόσφατες κυκλοφορίες στο ίδιο είδος ανταγωνίζονται για μηνιαίες παραγγελίες. Οι εκδόσεις της ίδιας σειράς εξακολουθούν να πωλούνται ανταγωνίζονται επίσης σύμφωνα με την αλληλεπικάλυψη κοινού πλατφόρμα. Λιμάνια και remasters κλήρωση στο αρχικό τίτλο του εφικτού. Ένα λιμάνι εξαρτάται από το πόσους πελάτες νωρίτερα εκδόσεις έχουν ακόμη να φτάσουν. Η δήλωση προσδιορίζει την έκδοση τραβώντας μακριά τους περισσότερους αγοραστές."
+        },
+        {
+          "heading": "Τάσεις της Αγοράς",
+          "content": "Οι προτιμήσεις των παικτών αλλάζουν με την πάροδο του χρόνου. Ορισμένα είδη/θέματα εισέρχονται σε περιόδους τάσης με μπόνους πωλήσεων. Δείτε τις εκθέσεις της αγοράς για τις τάσεις."
+        },
+        {
+          "heading": "Θαυμαστές & Μάρκα",
+          "content": "Οι κυκλοφορίες επηρεάζουν το μέγεθος της βάσης των θαυμαστών σας, η οποία μπορεί να συμβάλει στις πωλήσεις σε μελλοντικούς τίτλους. Η ισχύς κάθε σήματος IP του τίτλου βασίζεται στις πωλήσεις και την αξιολόγησή του."
+        },
+        {
+          "heading": "Πελάτες λογισμικού και ανανεώσεις",
+          "content": "Open Πωλήσεις & συντήρηση για έναν τίτλο καταλόγου στο στούντιο λογισμικού. Οι τίτλοι κερδίζουν πελάτες καθημερινά. Άλλα λογισμικά στην ίδια κατηγορία, πλατφόρμα και περιοχή ανταγωνίζονται για την κυκλοφορία, και η εποχικότητα και οι αναθεωρήσεις επηρεάζουν τη ζήτηση. Παραγγελίες και επιστροφές χρημάτων. Λογαριασμός συνδρομών κατά την εγγραφή και κάθε επιτυχημένη 30 -ημέρα ανανέωση. Οι διαφημίσεις εξαρτώνται από τους ενεργούς χρήστες, και οι αγορές σε εφαρμογή εξαρτώνται από τις μετατροπές."
+        },
+        {
+          "heading": "Απαιτήσεις λογισμικού και κέρδος προϊόντος",
+          "content": "Τον μήνα που κλείνει το στούντιο συλλέγει τις απαιτήσεις κάθε τίτλου, στη συνέχεια πληρώνει τα έξοδα υπηρεσιών από διαθέσιμα μετρητά. Το κόστος της μη αμειβόμενης υπηρεσίας παραμένει καθυστερημένο. Για να συμφιλιωθούν οι χρεώσεις με τις εισπράξεις, να λογοδοτήσουν για επιστροφές, τέλη καναλιού, μετοχές εκδότη και οποιαδήποτε εγγύηση ή χορηγία. Το κέρδος του προϊόντος αφαιρεί τα έξοδα υπηρεσίας και τα υλικά που καταβάλλονται. Το στούντιο είναι χωριστά."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Τεχνικό σύστημα",
+      "sections": [
+        {
+          "heading": "Κλάδοι Τεχνολογίας",
+          "content": "Το δέντρο τεχνολογίας έχει 6 κύρια υποκαταστήματα: ProgramBase, Render2Δ, Αποτύπωση3Δ, ήχος, δίκτυο, τεχνητή νοημοσύνη. Συν 3 ειδικοί κλάδοι: Πλατφόρμα, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "Πρώτο ξεκλείδωμα",
+          "content": "Ανοίξτε το ΤΝ Research Desk από την Ανάπτυξη ή Περισσότερα. Ενεργοποίηση έρευνας, επιλογή βοηθού και επιλογή τεχνολογίας. Το πρώτο ξεκλείδωμα απαιτεί όλες τις προϋποθέσεις. Οι προσπάθειες επιλύονται αμέσως και ξοδεύουν τα κουπόνια του βοηθού ακόμη και σε αποτυχία. Οι ομάδες μπορούν να εργαστούν και σε άλλα προγράμματα ταυτόχρονα."
+        },
+        {
+          "heading": "Καψάκια και βοηθοί",
+          "content": "Κάθε κάψουλα κοστίζει ¥3,000. Η Spark, η Prism και η Echo έχουν κάθε ένα 32% πιθανότητα να αποδώσουν 12 δικά τους σύμβολα. Οι Λίθοι Ενίσχυσης και οι Πακέτες Αναβάθμισης έχουν κάθε ένα 2% πιθανότητα. Μια πέτρα εγγυάται μια προσπάθεια και εξακολουθεί να απαιτεί μάρκες. Ένα πακέτο αναβάθμισης ανεβάζει έναν επιλεγμένο βοηθό κατά ένα επίπεδο, μέχρι το επίπεδο 5. Επίπεδο και ειδικότητα επηρεάζουν πιθανότητες επιτυχίας."
+        },
+        {
+          "heading": "Εφέ & Μπόνους",
+          "content": "Ορισμένες τεχνολογίες βελτιώνουν τις ιδιότητες έναρξης ή συντομεύουν τις εκτιμήσεις για νέα παιχνίδια. Άλλοι ξεκλειδώνουν συστατικά, είδη, θέματα ή πλατφόρμες. Το τεχνολογικό επίπεδο της εγκυκλοπαίδειας περιγράφει τη δυσκολία. Το γραφείο έρευνας εμφανίζει την δεξιοτεχνία ξεχωριστά."
+        },
+        {
+          "heading": "Τεχνικές γνώσεις",
+          "content": "Ξεκλειδώνοντας μια τεχνολογία επιχορηγεί το επίπεδο 1. Έρευνα και πάλι για να αυξήσει την κυριαρχία, μέχρι το επίπεδο 5. Κάθε επίπεδο από 2 και μετά προσθέτει 0.5% στην ταχύτητα ανάπτυξης του παιχνιδιού. Ένα επίπεδο 5 τεχνολογίας συνεισφέρει 2%, και το συνδυασμένο μπόνους mastery περιορίζεται σε 20%."
+        },
+        {
+          "heading": "Φόρτωση μιας παλαιότερης αποθήκευσης",
+          "content": "Οι ομάδες που ερευνούν σε παλαιότερες οικονομίες γίνονται διαθέσιμες. Η πρόοδος της κληρονομιάς εκπτώνει το πρώτο ενδεικτικό κόστος για αυτή την τεχνολογία και καταναλώνεται όταν η προσπάθεια επιλύεται."
+        },
+        {
+          "heading": "Στρατηγική για την έρευνα",
+          "content": "Ξεκινήστε με προϋποθέσεις για το έργο που σχεδιάζετε. Τα ενδεικτικά προέρχονται από κάψουλες και αποθηκεύονται ξεχωριστά ανά βοηθό. Συγκρίνετε το κόστος και τις πιθανότητες για έναν βοηθό με τη σωστή ειδικότητα ή αρκετά σημεία."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Ιδρυτικό σύστημα",
+      "sections": [
+        {
+          "heading": "Δημιουργία Ιδρυτή",
+          "content": "Κατά την έναρξη του παιχνιδιού, δημιουργείτε τον Ιδρυτή σας κατανέμοντας πόντους σε 6 δεξιότητες (Program, Art, Audio, Network, ΤΝ, Business), καθένα από τα οποία κυμαίνεται 1 ~ 10 με 8 πόντους για να διανείμει πέρα από τις βάσεις. Η κατανομή δεξιοτήτων καθορίζει τις αρχικές δυνατότητες ανάπτυξης και την κατεύθυνση της έρευνας."
+        },
+        {
+          "heading": "Αναγνωριστικό γνώρισμα",
+          "content": "Ο οραματιστής ανεβάζει το καπάκι. Τεχνικά βελτιώνει την αποτελεσματικότητα της έρευνας και μπορεί να μειώσει το κόστος των σημείων. Οι επιχειρηματικές αυξήσεις που ξεκινούν μετρητά, Indie αυξάνει την ανάπτυξη των οπαδών, Risk Takeer βελτιώνει τις αποδόσεις υψηλού κινδύνου και Ισορροπημένη ενισχύει τις δεξιότητες του αρχικού ιδρυτή εργαζομένων."
+        },
+        {
+          "heading": "Ιδρυτική ανάπτυξη",
+          "content": "Ο ιδρυτής καταλαμβάνει επίσης ένα σταθμό εργασίας στο ρόστερ του στούντιο. Οι αρχικές επαγγελματικές δεξιότητες καθορίζουν τις αρχικές δυνατότητες αυτού του μέλους."
+        },
+        {
+          "heading": "Κληρονομιά Ιδρυτών",
+          "content": "Στα ορόσημα διαδοχής, επιλέξτε ένα διάδοχο αρχέτυπο για το στούντιο. Η οθόνη επιλογής εξηγεί τι κάνει κάθε επιλογή."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Σχεδιασμός Έργου",
+      "sections": [
+        {
+          "heading": "Σχεδιασμός Έργου",
+          "content": "Ορισμός του είδους, του θέματος, της πλατφόρμας, της κλίμακας και της τιμολόγησης κατά την έναρξη ενός έργου. Χρησιμοποιήστε τα συστατικά για να διαμορφώσετε το gameplay, τα οπτικά και τον ήχο του."
+        },
+        {
+          "heading": "Συμβατότητα & Αγορά",
+          "content": "Η συμβατότητα, οι τάσεις της αγοράς και η καινοτομία του ζευγαρώματος μπορούν να επηρεάσουν την απόδοση. Συγκρίνετε θέματα και είδη όταν αποφασίζετε αν θα ακολουθήσετε τη ζήτηση ή θα δοκιμάσετε ένα νέο ζευγάρωμα."
+        },
+        {
+          "heading": "Συνδυασμοί σχεδιασμού",
+          "content": "Οι επιδράσεις των συστατικών εμφανίζονται κατά τη διάρκεια του σχεδιασμού. Επικεντρώστε το χρόνο ανάπτυξης στα χαρακτηριστικά που είναι πιο σημαντικά για το έργο."
+        },
+        {
+          "heading": "Ξεκλειδώστε το σχεδιασμό",
+          "content": "Ξεκλειδώστε είδη, θέματα και προϋποθέσεις συστατικών στο ΤΝ Research Desk, στη συνέχεια, επιστροφή στην Ανάπτυξη για να ρυθμίσετε το νέο έργο."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Σύστημα συστατικών του παιχνιδιού",
+      "sections": [
+        {
+          "heading": "Συστατικό συγκρότημα",
+          "content": "Equip gameplay, οπτικό, ήχο, ιστορία, σε απευθείας σύνδεση ή συστατικά σταθερότητας κατά το σχεδιασμό ενός έργου. Ο διαθέσιμος κατάλογος εξαρτάται από την ολοκληρωμένη έρευνα."
+        },
+        {
+          "heading": "Επιδράσεις χαρακτηριστικών",
+          "content": "Τα συστατικά μπορούν να αυξήσουν κάποια χαρακτηριστικά και να μειώσουν άλλα. Ο πολυπαίκτης, για παράδειγμα, βελτιώνει την ποιότητα του δικτύου και το gameplay με κόστος σταθερότητας. Συγκρίνετε τις εμφανιζόμενες συναλλαγές."
+        },
+        {
+          "heading": "Εφέ Συνέργειας",
+          "content": "Οι κοινόχρηστες ετικέτες συστατικών δημιουργούν συνέργεια που προσθέτει στην έναρξη παιχνιδιού. Ελέγξτε την προεπισκόπηση κατά τον σχεδιασμό."
+        },
+        {
+          "heading": "Διαχείριση πολυπλοκότητας",
+          "content": "Τα περισσότερα συστατικά γενικά προσθέτουν πολυπλοκότητα. Παρακολουθήστε την εκτίμηση, την απόδοση και τα σφάλματα, και να αναλάβει τι η ομάδα μπορεί να χειριστεί."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Τεχνικό Σύστημα Χρέους",
+      "sections": [
+        {
+          "heading": "Τι είναι το τεχνολογικό χρέος",
+          "content": "Το τεχνικό χρέος αντιπροσωπεύει το βάρος συντήρησης των έργων και των κινητήρων. Το συνολικό χρέος είναι Υγιές μέσω 30 και κινείται σε υψηλότερες βαθμίδες κινδύνου άνω των 30, 60 και 80. Τα επιμέρους σχέδια επηρεάζονται επίσης από το δικό τους χρέος."
+        },
+        {
+          "heading": "996 Λειτουργία κρούσης",
+          "content": "Η προβολή κατάστασης του έργου προσφέρει 996 crunch όταν είναι επιλέξιμη. Το Crunch παρέχει μια βραχυπρόθεσμη ώθηση στο κόστος του χρέους και των κινδύνων κόπωσης."
+        },
+        {
+          "heading": "Μείωση του χρέους σε ένα έργο",
+          "content": "Ανοίξτε ένα έργο στην ανάπτυξη και δείτε κάτω από τον έλεγχο κινδύνου. Με 20 ή περισσότερο χρέος, η αναπαράγωγη μειώνει κατά το ήμισυ το χρέος της και επεκτείνει το χρονοδιάγραμμα. Μπορείτε επίσης να παίξετε Κωδικός Καθαρισμός (−5) ή Βαθύς Αντιδραστήρας (−20) σχετικά με ένα ενεργό έργο."
+        },
+        {
+          "heading": "Επιτροπή ενός πολυτελούς συντελεστή",
+          "content": "Επιλέξτε Tech χρέος στα πάνω δεξιά του γραφείου, ή ανοικτή Tech διαχείριση χρέους στην Ανάπτυξη. Ο κίνδυνος ξεπερνάει στα 100. Η αμοιβή είναι ¥1,000 ανά πραγματικό σημείο σε ενεργά έργα, κυκλοφόρησε τίτλους και κινητήρες. Η προμήθεια καθαρίζει όλα τα χρέη και τα αποτελέσματα κατάρρευσης αμέσως και εμφανίζεται στο βιβλίο μετρητών."
+        },
+        {
+          "heading": "Κρίση χρέους",
+          "content": "Το συσσωρευμένο χρέος μπορεί να επιβραδύνει την ανάπτυξη, να προσθέσει σφάλματα και να πυροδοτήσει κρίσεις χρέους. Ελέγξτε τις προειδοποιήσεις στην προβολή κατάστασης του έργου."
+        },
+        {
+          "heading": "Κληρονομικότητα Κεφαλαιαγοράς",
+          "content": "Κατά τον σχεδιασμό μιας συνέχειας, συγκρίνετε τις επιπτώσεις κάθε στρατηγικής στο χρονοδιάγραμμα, την ποιότητα και την τεχνική επιβάρυνση. Η επαναχρησιμοποίηση της προηγούμενης εργασίας μπορεί να εξοικονομήσει χρόνο προετοιμασίας ενώ μεταφέρει τις εργασίες συντήρησης."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Λειτουργίες μετά την αποδέσμευση",
+      "sections": [
+        {
+          "heading": "Τύποι Περιεχομένου μετά την αποδέσμευση",
+          "content": "Επιλέξτε ένα απελευθερωμένο παιχνίδι στην Ανάπτυξη για να προγραμματίσετε επιλέξιμα μπαλώματα, ενημερώσεις περιεχομένου, δέρμα DLC, επεκτάσεις, remasters, θύρες, συνέχειες ή εργαλεία mod."
+        },
+        {
+          "heading": "Στρατηγική σχεδιασμού περιεχομένου",
+          "content": "Κάθε add-on έχει τις δικές του απαιτήσεις. Τα επιθέματα είναι χρήσιμα για τον καθορισμό σφαλμάτων, ενώ οι επεκτάσεις απαιτούν ελάχιστη βαθμολογία. Συγκρίνετε τον εκτιμώμενο χρόνο, το κόστος και την επίδραση στην οθόνη παρακολούθησης."
+        },
+        {
+          "heading": "Σεκέλ Μηχανική",
+          "content": "Οι εισροές απαιτούν από το αρχικό να πληροί τα όρια αξιολόγησης και πωλήσεων, και μπορούν να επωφεληθούν από την ισχύ του σήματος IP. Συγκρίνετε κληρονομημένη ποιότητα, χρόνο και κόστος κατά την επιλογή μιας στρατηγικής."
+        },
+        {
+          "heading": "Πωλήσεις μακράς διάρκειας",
+          "content": "Εκτόξευση και μεταγενέστεροι μήνες διακανονισμός ξεχωριστά. Η καμπύλη κύκλου ζωής κατανέμει τη ζήτηση σε όλο το παράθυρο πωλήσεων. Λόγος του στόματος, σεζόν, προαγωγές, είδος αντιπάλους και ανταγωνιστικές εκδόσεις στη συνέχεια επηρεάζουν τις παραγγελίες κάθε μήνα, έτσι οι πωλήσεις μπορούν να ανακάμψουν. Τα γεγονότα που αλλάζουν τη ζήτηση μετά τον διακανονισμό επηρεάζουν τις μελλοντικές παραγγελίες. Οι προηγούμενες αποδείξεις κρατούν τα κρατημένα τους ποσά."
+        },
+        {
+          "heading": "Εξυπηρετητές & Online Υπηρεσίες",
+          "content": "Νέα στούντιο ξεκινούν χωρίς σέρβερ. Επιλέξτε Online Υπηρεσίες κατά το σχεδιασμό ενός παιχνιδιού. Αγορά ή αναβάθμιση χωρητικότητας φιλοξενίας κάτω από More → Εξυπηρετητές. Μπορείτε επίσης να αλλάξετε το hosting για τίτλους που πωλούνται ακόμα από αυτή την οθόνη. Τα οφέλη από την έναρξη των πωλήσεων εξαρτώνται από την αξιοπιστία και την πλεονάζουσα ικανότητα. Η φιλοξενία διακανονίζει τα τέλη και τα έσοδα μηνιαίως, με προαιρετικούς ενοικιαστές να χρησιμοποιούν εφεδρική δυναμικότητα. DDoS μπορεί να συμβεί μόνο για έναν τίτλο που φιλοξενείται ακόμα προς πώληση. Η επίλυση αυτού του γεγονότος χρησιμοποιεί την εμφάνισή του για την αποθήκευση."
+        },
+        {
+          "heading": "Συλλογή αρχείων & Holiday Film",
+          "content": "Ένας γύρος στο More → Κόστος Καταστήματος ¥10,000,000. Ο παίκτης και η ΤΝ ανταγωνίζονται κάθε κλήρωση ανεξάρτητα και είναι δυνατά αντίγραφα. Το αποτέλεσμα του αντιπάλου δεν αλλάζει τη συλλογή σας. Και τα δύο κομμάτια μπορούν να επιλεγούν ως μουσική μενού στη Συλλογή Record. Ολοκληρώστε το σετ για να παίξετε την ταινία διακοπών."
+        },
+        {
+          "heading": "Τέλος άλμπουμ",
+          "content": "Γνώρισε τις συνθήκες ενός τέλους και μετά παίξε την ταινία του από το More → Τελειώνει το άλμπουμ. Το σχετικό επίτευγμα καταγράφεται όταν ξεκινά η αναπαραγωγή. Οι εμφανίσεις μπορούν να επαναλαμβάνονται και το στούντιο μπορεί να συνεχίσει να λειτουργεί."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Μηχανή Business System",
+      "sections": [
+        {
+          "heading": "Ανάπτυξη μηχανής",
+          "content": "Τεχνολογίες ξεκλειδώνουν στο γραφείο ερευνών της ΤΝ. Αναθέστε μια αδρανής ομάδα στην Ανάπτυξη για να κατασκευάσετε ή να αναβαθμίσετε έναν κινητήρα, στη συνέχεια, επιλέξτε ένα τελικό κινητήρα κατά τον σχεδιασμό ενός παιχνιδιού."
+        },
+        {
+          "heading": "Επιλογή μοντέλου επιχείρησης",
+          "content": "Διατηρήστε μια μηχανή στο σπίτι ή να επιλέξετε ανοιχτό κώδικα, εξαγορά, συνδρομή ή δικαιώματα. Η άποψη της επιχείρησης δείχνει τους αριθμούς των αδειών και τα έσοδα. Ανοιχτή πηγή μπορεί να αυξήσει τη φήμη της μηχανής."
+        },
+        {
+          "heading": "Μερίδιο αγοράς",
+          "content": "Η προβολή της μηχανής δείχνει μετοχή, φήμη, άδειες και κέρδη. Χρησιμοποίησέ τα για να παρακολουθείς την επιχείρηση με τις μηχανές."
+        },
+        {
+          "heading": "Σύστημα Περκ κινητήρα",
+          "content": "Οι ολοκληρωμένες τεχνολογίες καθορίζουν τις δυνατότητες της μηχανής. Οι δυνατότητες και η τοποθέτηση καθορίζουν τα τυχερά του. Ελέγξτε τα προνόμια ενός κινητήρα πριν επιλέξετε για ένα έργο."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Σύστημα ανταγωνιστή",
+      "sections": [
+        {
+          "heading": "Στούντιο ΤΝ",
+          "content": "Τα Rival studios ξεκινούν, αναπτύσσουν και κυκλοφορούν τα δικά τους παιχνίδια. Χρησιμοποιήστε τη λίστα και τα νέα της εταιρείας για να παρακολουθήσετε τα έργα και την επιχειρηματική τους δραστηριότητα."
+        },
+        {
+          "heading": "Εκμεταλλεύσεις στούντιο και μητρώα μετοχών",
+          "content": "Κάτω από Περισσότερα → Στούντιο, επιλέξτε My structures και ανοίξτε τα στοιχεία ενός στούντιο για να επιθεωρήσετε το μητρώο και την κατάσταση του κινδύνου. Οι εμπορικές συναλλαγές μεταβιβάζουν ονομαστικές μετοχές στο τρέχον απόσπασμα. Οι μετοχές των ιδρυτών είναι δεσμευμένες. Μετοχές που πουλάτε επιστροφή στο δημόσιο άρμα και πληρώνετε 99% της εισηγμένης αξίας, στρογγυλοποιημένη σε σεντς."
+        },
+        {
+          "heading": "ΤΝ στούντιο αναστολής, διαγραφής και αφερεγγυότητας",
+          "content": "Σε αυτή την προσομοίωση, αναστέλλεται ένα στούντιο ΤΝ του οποίου οι μετοχές κλείνουν στις ¥5 ή κάτω για δύο συνεχόμενα τρίμηνα. Το ένα τρίτο το παρακάνει. Το στούντιο μπορεί να συνεχίσει να λειτουργεί. Οι μετοχές του γίνονται ιδιωτικές και πληρώνουν στο τελευταίο απόσπασμα μία φορά το τρίμηνο σε μετρητά καλύπτει ολόκληρο το ταμείο. Μετά το κλείσιμο τριών αρνητικών μετρητών, το στούντιο πουλάει εμπορεύσιμες μετοχές. Εάν οι δεσμευμένες συμμετοχές που καλύπτονται από μετρητά δεν μπορούν να καλύψουν το υπόλοιπο έλλειμμα, κλείνουν και οι μέτοχοι λαμβάνουν μηδέν."
+        },
+        {
+          "heading": "Στρατηγικές ανταγωνισμού",
+          "content": "Αντίπαλα είδη, το χρονοδιάγραμμα κυκλοφορίας και οι επιχειρηματικές αποφάσεις ποικίλουν. Ελέγξτε τους αντιπάλους κάτω από More → Στούντιο και διαθέσιμες ανταγωνιστικές δράσεις στο πλαίσιο Περισσότερα → Αντίπαλος."
+        },
+        {
+          "heading": "Λαθροθηρία εργαζομένων",
+          "content": "Οι ανταγωνιστές μπορούν να κυνηγήσουν τους υπαλλήλους σου. Ένας εργαζόμενος με εξωτερική προσφορά μπορεί να σας το φέρει σε μια αναθεώρηση μισθού. Μπορείτε επίσης να λαθροθηρία ενεργά ανταγωνιστές υπαλλήλους για ένα κόστος, με ποσοστό επιτυχίας που επηρεάζεται από την ικανοποίηση στόχο και τη φήμη σας. Η λαθροθηρία καταστρέφει τις σχέσεις των στούντιο."
+        },
+        {
+          "heading": "Επιδράσεις του ανταγωνισμού στην αγορά",
+          "content": "Ο ανταγωνισμός γύρω από το λανσάρισμα μπορεί να επηρεάσει την απόδοση της αγοράς. Δείτε αντίπαλες κυκλοφορίες, τάσεις της αγοράς και χρονοδιάγραμμα κατά τον σχεδιασμό ή την κυκλοφορία ενός παιχνιδιού."
+        },
+        {
+          "heading": "Τα Νέα της Αγοράς",
+          "content": "Επιλέξτε τη γραμμή ειδήσεων του στούντιο για να δείτε τα προηγούμενα πρωτοσέλιδα. Studio Μηνύματα στα δεξιά περιέχει εκδηλώσεις που χρειάζονται μια απόφαση ή αναγνώριση. Επιλέξτε μια καταχώρηση για να την ανοίξετε. Οι επιλογές που είναι ευαίσθητες στο χρόνο μπορούν να λήξουν με την πάροδο του χρόνου."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Σύστημα θαυμαστών & κοινότητας",
+      "sections": [
+        {
+          "heading": "Σύστημα ανεμιστήρα δύο ταχυτήτων",
+          "content": "Οι θαυμαστές χωρίζονται σε πρόχειρες και σκληρές ομάδες. Η απόδοση κυκλοφορίας επηρεάζει την ανάπτυξη των οπαδών, και οι οπαδοί μπορούν να συμβάλουν στις πωλήσεις ενός νέου τίτλου."
+        },
+        {
+          "heading": "Ανάπτυξη & φθορά θαυμαστών",
+          "content": "Τα κέρδη των θαυμαστών κατά την απελευθέρωση εξαρτώνται από την ποιότητα και την απόδοση της αγοράς. Τα σύνολα θαυμαστών αλλάζουν επίσης σε μεταγενέστερους μήνες."
+        },
+        {
+          "heading": "Μπόνους Brand Power & Faith",
+          "content": "Η ικανοποίηση των απαιτήσεων των φαν μπορεί να πυροδοτήσει ένα μπόνους πωλήσεων Faith κατά την έναρξη. Η ισχύς του σήματος IP παρακολουθείται ξεχωριστά και προέρχεται από την αξιολόγηση και τις πωλήσεις ενός τίτλου."
+        },
+        {
+          "heading": "Κοινοτική αλληλεπίδραση",
+          "content": "Το κοινοτικό σύστημα δημιουργεί δημοσιεύσεις και ενημερώσεις για τα μέσα ενημέρωσης. Παρακολουθήστε Studio Μηνύματα για επιχειρησιακά θέματα και δραστηριότητες που χρειάζονται προσοχή."
+        },
+        {
+          "heading": "Αναφορές θαυμαστών",
+          "content": "Οι θαυμαστές μερικές φορές ζητούν τίτλους. Απελευθερώστε ένα έργο που πληροί τους όρους μιας αίτησης για να κερδίσετε την ανταμοιβή της."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Οικόπεδα γραφείου & Κτίριο",
+      "sections": [
+        {
+          "heading": "Αγορά ενός αγροτεμαχίου",
+          "content": "Χρησιμοποιήστε γραφεία οικόπεδο στο γραφείο για να επεκτείνετε την επιφάνεια του δαπέδου. Τα έπιπλα κινούνται με το στούντιο. Κάθε θέση του γραφείου εργασίας ενός υπαλλήλου. Τοποθετήστε τα γραφεία σε λειτουργία κατασκευής πριν από την υπογραφή νέων προσλήψεων. Τα πέντε μηνιαία ενοίκια είναι ¥1,500, ¥5,000, ¥15,000, ¥40,000 και ¥120,000."
+        },
+        {
+          "heading": "Επιπλώνοντας το γραφείο",
+          "content": "Ανοικτή λειτουργία κατασκευής στα κάτω αριστερά. Περιηγηθείτε σε όλα ή φιλτράρετε έπιπλα και διακόσμηση ανά κατηγορία, στη συνέχεια, κάντε κλικ σε ένα άδειο πλακάκι για να το αγοράσετε και να το τοποθετήσετε. Δεξιά-ντραγκ σε τροχιά, κύλιση σε μεγέθυνση, και χρήση WASD για τηγάνι. Τοποθετήστε ένα σταθμό εργασίας σε οποιοδήποτε άδειο πλακίδιο. Τα κατεχόμενα γραφεία μπορούν να μετακινηθούν και να περιστραφούν. Το ρολόι της επιχείρησης σταματά ενώ χτίζει. Τελειώστε το κτίριο ή πατήστε Esc για να αποκαταστήσετε την προηγούμενη ρύθμιση ρολόι."
+        },
+        {
+          "heading": "Έπιπλα και διακόσμηση",
+          "content": "Τα λειτουργικά έπιπλα βελτιώνουν την ικανοποίηση, την αποκατάσταση της κόπωσης, τον προγραμματισμό, την τέχνη, τον ήχο, το σχεδιασμό, την αποδοτικότητα της έρευνας ΤΝ ή την έμπνευση. Κάθε αποτέλεσμα έχει ένα 20 - point cap. Το Décor περιλαμβάνει φυτά, λάμπες και χαλιά, επιθέματα και αποθήκευση."
+        },
+        {
+          "heading": "Μετακίνηση και πώληση",
+          "content": "Επιλέξτε Κανονίστε και επιλέξτε ένα επιπλωμένο πλακίδιο. Κάντε κλικ σε ένα άδειο πλακίδιο για να μετακινήσετε το αντικείμενο δωρεάν, πατήστε R για να το περιστρέψετε ή κάντε δεξί κλικ για Αντιγραφή, Περιστροφή και Διαγραφή. Τα αντίγραφα κοστίζουν χρήματα όταν τοποθετούνται. Η διαγραφή της επιστροφής της μισής τιμής και του κατειλημμένου γραφείου χρειάζεται ένα ανταλλακτικό. Ένα κίτρινο θαυμαστικό σημαίες γραφεία με τουλάχιστον τρεις γείτονες στα γύρω οκτώ κεραμίδια. Οι ένοικοι τους χάνουν 3 επιπλέον ικανοποίηση το μήνα, εκτός από τον ιδρυτή."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Σύστημα ανάπτυξης Sprint",
+      "sections": [
+        {
+          "heading": "Επιλογή μιας κατεύθυνσης",
+          "content": "Ένα έργο λαμβάνει το πολύ μία αίτηση για κατεύθυνση κατά τη διάρκεια της ανάπτυξης. Ο σχεδιασμός Sprint είναι ένα πιθανό γεγονός, και μια διαφορετική κατεύθυνση εκδήλωση μπορεί να εκμεταλλευτεί αυτή την ευκαιρία."
+        },
+        {
+          "heading": "Προγραμματισμός Sprint",
+          "content": "Ανοίξτε την καταχώρηση σπριντ στα μηνύματα Studio, επιλέξτε Plan sprint, στη συνέχεια επιλέξτε εργασίες και επιβεβαιώστε. Ο προϋπολογισμός εξαρτάται από τις δεξιότητες προγραμματισμού και τέχνης και την κλίμακα του έργου. Το συνδυασμένο κόστος των επιλεγμένων εργασιών πρέπει να αντιστοιχεί στον προϋπολογισμό."
+        },
+        {
+          "heading": "Αποτελέσματα Sprint",
+          "content": "Επιβεβαίωση επιλύει τις επιλεγμένες εργασίες αμέσως. Επηρεάζει την πρόοδο, την ποιότητα της ενότητας και τον κοριό μετράει και προσθέτει τρεις μήνες στο καταγεγραμμένο χρόνο του έργου. Κάθε εργασία μετράει μια φορά."
+        },
+        {
+          "heading": "Εργασίες & Κατανομή πόρων",
+          "content": "Η διείσδυση εργασιών αλλάζει το κόστος σημείου του τρέχοντος σχεδίου. Ο διαχωρισμός πόρων που ορίσατε κατά τη διάρκεια του σχεδιασμού επηρεάζει την πρόοδο της ενότητας με την πάροδο του χρόνου. Μπορείτε να το επανεξετάσετε στις λεπτομέρειες του έργου."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Σύστημα καρτών",
+      "sections": [
+        {
+          "heading": "Τι Είναι οι Κάρτες",
+          "content": "Οι κάρτες είναι αντικείμενα μιας χρήσης από δωρεάν υποδοχές ή το Card Shop. Οι κάρτες του έργου επηρεάζουν τα παιχνίδια στην ανάπτυξη. Οι ερευνητικές κάρτες προετοιμάζουν μια ενδεικτική έκπτωση για την επόμενη ερευνητική προσπάθεια της ΤΝ."
+        },
+        {
+          "heading": "Συνήθης κάρτα",
+          "content": "Κάρτες έρχονται σε 4 rariities: Κοινή (γκρίζα σύνορα), Σπάνιες (μπλε σύνορα), Επικό (μωβ σύνορα), και Θρυλικό (χρυσό σύνορο). Υψηλότερες κάρτες σπανιότητας έχουν ισχυρότερες επιπτώσεις, αλλά είναι πιο δύσκολο να αποκτηθεί. Οι θρυλικές κάρτες περιορίζονται σε 1 αγορά ανά τρίμηνο."
+        },
+        {
+          "heading": "Τύποι εφέ κάρτας",
+          "content": "Οι κάρτες έργου μπορούν να προωθήσουν την ανάπτυξη, να ενισχύσουν τα χαρακτηριστικά τους, να μειώσουν το χρέος τεχνολογίας ή να αποκαταστήσουν την ενέργεια της ομάδας. Η Read Documentation μειώνει το κόστος της έρευνας κατά 5%, η Tech Breakthrough κατά 40% και η Tech Down κατά 100%. Κάθε βαθμίδα κοστίζει τουλάχιστον ένα δείγμα που ανήκει στον επιλεγμένο βοηθό."
+        },
+        {
+          "heading": "Λήψη δωρεάν καρτών",
+          "content": "3 δωρεάν κάρτες χορηγούνται κατά την έναρξη του παιχνιδιού. Οι δωρεάν υποδοχές φύλλων ανανεώνονται στην αρχή κάθε έτους—οι παλιές κάρτες έχουν καθαριστεί και 3 Τα νέα είναι ζωγραφισμένα. Οι δωρεάν κάρτες έχουν βασικά αποτελέσματα αλλά δεν κοστίζουν τίποτα, καθιστώντας τα ιδανικά για πρώιμα έργα. Η δωρεάν χωρητικότητα υποδοχή είναι 3 κάρτες."
+        },
+        {
+          "heading": "Αγορά καρτών",
+          "content": "Το Card Shop σας επιτρέπει να ξοδεύετε χρήματα ή έμπνευση για να αγοράσετε κάρτες. Απογραφή ανανεώνει κάθε 3 μήνες, δημιουργώντας τυχαία κοινή (4 ~ 6), Σπάνιες (2 ~ 4), Επικό (1 ~ 2), και Θρυλική (30% πιθανότητα για 1), κάρτες. Οι αγορασμένες κάρτες μπαίνουν σε αμειβόμενες υποδοχές (μέγιστο 5). Οι αγορές θρυλικών καρτών περιορίζονται σε 1 ανά τρίμηνο."
+        },
+        {
+          "heading": "Χρήση καρτών",
+          "content": "Επιλέξτε μια κάρτα έργου στο συρτάρι και επιλέξτε ένα παιχνίδι σε εξέλιξη. Επιβεβαιώστε μια ερευνητική κάρτα για να ετοιμάσετε μία μόνο έκπτωση. Η επόμενη αμειβόμενη προσπάθεια το καταναλώνει σε κάθε αποτέλεσμα."
+        },
+        {
+          "heading": "Στρατηγική καρτών",
+          "content": "Προτεραιότητα των καρτών που αντιμετωπίζουν το τρέχον αδιέξοδο. Χρησιμοποιήστε δωρεάν κάρτες πριν από την ετήσια ανανέωση, και ελέγξτε την αποθήκευση και τις τιμές πριν από την αγορά."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Χρηματιστήριο & IPO σύστημα",
+      "sections": [
+        {
+          "heading": "Πού να διαχειριστείτε τη λίστα σας",
+          "content": "Με το πακέτο Trading γραφείο, ανοικτή επιχείρηση → Χρηματιστήριο, επιλέξτε Studio Χρηματιστήριο από την πτώση και επιλέξτε Διακυβέρνηση Εκδοτών. Περισσότερα → Στούντιο → Η καταχώρηση & μετόχων ανοίγει την ίδια σελίδα. Ελέγξτε Επιλεξιμότητα & εποπτεία για το ιστορικό λειτουργίας, επικερδή μήνες, μετρητά και το χρέος που απαιτούνται."
+        },
+        {
+          "heading": "IPO τιμολόγηση, κόστος και αραίωση",
+          "content": "Συγκρίνετε τρία μεγέθη έκδοσης πριν αρχειοθετήσετε. Κάθε προεπισκόπηση δείχνει τιμή ανά μετοχή, ακαθάριστα έσοδα, έξοδα, καθαρά μετρητά και το μερίδιο που προκύπτει από τον ιδρυτή. Η αποτίμηση χρησιμοποιεί κανονικοποιημένες πωλήσεις, κέρδη και μετρητά λιγότερο χρέος. Ένα μεγαλύτερο ζήτημα, λιγότεροι επιλέξιμοι κερδοφόροι μήνες ή υψηλότερο χρέος διευρύνει την έκπτωση. Το προεξοφλητικό τέλος ελέγχου διατηρείται σε περίπτωση απόσυρσης ή αποτυχίας. Οι νέες καταχωρήσεις κλειδώνουν την τιμή και την ποσότητα κατά την έγκριση. Η προσφορά αποτυγχάνει αν η εύλογη αξία πέσει κάτω από την τιμή της προσφοράς κατά τον διακανονισμό."
+        },
+        {
+          "heading": "Βάθος αγοράς και μέση τιμή πλήρωσης",
+          "content": "Η ανταλλαγή συμπληρώνει τις παραγγελίες έναντι των μετοχών που διατίθενται σε κάθε επίπεδο τιμών. Χαμηλή δραστηριότητα συναλλαγών ή ένα ευρύ φάσμα ενδοημερήσιων μπορεί να διευρύνει την εξάπλωση. Μια μεγάλη παραγγελία μπορεί να φτάσει σε αρκετές τιμές. Ελέγξτε το βάθος πριν το τοποθετήσετε, στη συνέχεια, συγκρίνετε τη μέση τιμή πλήρωσης, τα τέλη και τα δεσμευμένα κεφάλαια κατά την παραλαβή."
+        },
+        {
+          "heading": "Εμπορεύματα spot και μη πλήρεις παραγγελίες",
+          "content": "Μια παραγγελία spot market παίρνει το διαθέσιμο βάθος και ακυρώνει το υπόλοιπο. Μια οριακή εντολή γεμίζει στο όριό της ή καλύτερα και αφήνει το υπόλοιπο ανοιχτό, επιφυλάσσοντας μετρητά ή πωλήσιμες μετοχές. Ακύρωσέ το στο πλαίσιο Portfolio & παραγγελίες για την αποδέσμευση του υπολοίπου. Οι μετοχές spot που αγοράζονται σήμερα γίνονται πωλητές την επόμενη ημέρα διαπραγμάτευσης."
+        },
+        {
+          "heading": "Μερίσματα, επαναγορές και επακόλουθα ζητήματα",
+          "content": "Αποφάσεις Ανοικτού Κεφαλαίου για να δείτε τα τρέχοντα δικαιώματα εκπομπής και τριμηνιαίες εκθέσεις για τον έλεγχο των κερδών. Κάθε επιλέξιμη κερδοφόρα έκθεση υποστηρίζει ένα μέρισμα. Οι επαναγορές αποσυρθούν από τις δημόσιες μετοχές και πρέπει να εγκαταλείψουν τουλάχιστον το 20% της δημόσιας ιδιοκτησίας. Επιτρέπονται έως και δύο επακόλουθα ζητήματα, με ιδρυτή την κυριότητα τουλάχιστον 60%. Εισάγετε μια ποσότητα για την προεπισκόπηση του κόστους μετρητών ή των καθαρών εσόδων και της επίδρασης στην ιδιοκτησία."
+        },
+        {
+          "heading": "Περιθώριο, σύντομες πωλήσεις και ιδιωτικές εξαγορές",
+          "content": "Οι συναλλαγές περιθωρίου απαιτούν αρκετό βάθος για την πλήρη τάξη. Τα έσοδα από την πώληση περιθωρίου πληρώνουν το χρέος πρώτα. Τα έσοδα από τις βραχυπρόθεσμες πωλήσεις παραμένουν κλειδωμένα και τα έξοδα δανεισμού προκύπτουν καθημερινά. Η ανεπαρκής κάλυψη μπορεί να προκαλέσει εκκαθάριση. Στις ιδιωτικές εξαγορές, παραθέτουμε ένα στοίχημα-στόχο. Για μια υπό εξέταση προσφορά, επιβεβαιώστε μέσα στο παράθυρο κλεισίματος της για τη μεταφορά μετρητών."
+        },
+        {
+          "heading": "Συνεχής καταχώριση και αποκατάσταση",
+          "content": "Η δυσχέρεια χρέους ή δύο διαδοχικά αδύναμα ή χαμένα τρίμηνα ενεργοποιεί προειδοποίηση και παγώνει μερίσματα, επαναγορές και νέα ζητήματα. Δύο θλιβερές μηνιαίες κριτικές ή τρία αποτυχημένα τρίμηνα αναστέλλουν τις συναλλαγές. Επιλεξιμότητα και εποπτεία δείχνει την επόμενη ημέρα αναθεώρησης. Η μηνιαία αναθεώρηση αίρει τους περιορισμούς όταν το χρέος καθίσταται σαφές και λιγότερο από δύο συνεχόμενα τρίμηνα έχουν αποτύχει."
+        },
+        {
+          "heading": "Απαριθμώντας και επανακατατάσσοντας παίκτη",
+          "content": "Μετά την αποκατάσταση, μια περαιτέρω μηνιαία επανεξέταση μπορεί να απαριθμήσει το στούντιο μόλις μια προειδοποίηση έχει διαρκέσει 45 ημέρες και είτε τρεις διαδοχικές μηνιαίες αξιολογήσεις χρέους ή τέσσερα συνεχόμενα τρίμηνα έχουν αποτύχει. Η μετοχή επιβιώνει. Μετά από 365 ημέρες, η επιλεξιμότητα απαιτεί τουλάχιστον έξι μήνες μετά την παρέλευση του έτους, καθώς και τους άλλους όρους εισόδου. Η διαπραγμάτευση συνεχίζεται κατά την επαναλειτουργία της αποτίμησης με τις υπάρχουσες μετοχές και την ιδιοκτησία, συγκεντρώνοντας μηδέν μετρητά."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Εντοπισμός & Πολυγλωσσική",
+      "sections": [
+        {
+          "heading": "Υποστήριξη γλώσσας",
+          "content": "Η διεπαφή υποστηρίζει απλοποιημένη κινεζική και αγγλική. Επιλέξτε μια γλώσσα στις ρυθμίσεις. Αυτόματη λειτουργία ελέγχει τη γλώσσα του παιχνιδιού Steam πρώτα, μετά το σύστημα locale."
+        },
+        {
+          "heading": "Πακέτα γλώσσας Mod",
+          "content": "Οι mods μπορούν να παρέχουν zh.json και en.json μεταφράσεις βασικής αξίας στον τοπικό τους κατάλογο. Οι καταχωρήσεις συγχωνεύονται στο αντίστοιχο γλωσσικό λεξικό."
+        },
+        {
+          "heading": "DLC Πολυγλωσσία",
+          "content": "DLC μπορούν να παρέχουν dlc_zh.json και dlc_en.json μαζί με dlc.json. Τα εντοπισμένα ονόματα και περιγραφές ακολουθούν την τρέχουσα γλώσσα παιχνιδιού, με το fallback στις προεπιλεγμένες δηλώσεις."
+        },
+        {
+          "heading": "Πολυγλωσσικό όνομα εμφάνισης Mod",
+          "content": "Τα ονόματα εμφάνισης mod υποστηρίζουν επίσης την πολυγλωσσία. Τοποθετήστε mod_zh.json και mod_en.json παράλληλα με mod.json. Το παιχνίδι διαβάζει mod_ {lang}.json πρώτα, πέφτοντας πίσω στο όνομα / περιγραφή σε mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Δοκιμές QA & Διασφάλιση Ποιότητας",
+      "sections": [
+        {
+          "heading": "Διαδικασία δοκιμής",
+          "content": "Εκτέλεση QA κατά τη διάρκεια της προετοιμασίας κυκλοφορίας για την παραγωγή μιας αναφοράς. Τα πρώτα τρέχοντα δείγματα που υπάρχουν και διορθώνουν τα μισά από αυτά που βρέθηκαν, στρογγυλεμένα προς τα κάτω. Μπορείς να ξανανοίξεις την αποθηκευμένη αναφορά αργότερα."
+        },
+        {
+          "heading": "Διαχείριση σφαλμάτων",
+          "content": "Τα σφάλματα συσσωρεύονται κατά την ανάπτυξη. Χρησιμοποιήστε εργασίες σταθερότητας, γυάλισμα, αναπαράσταση και QA για να προετοιμαστούν για την απελευθέρωση. Τα εναπομείναντα σφάλματα επηρεάζουν την αξιολόγηση κυκλοφορίας."
+        },
+        {
+          "heading": "Ανάλυση ποιότητας",
+          "content": "Η έκθεση QA απαριθμεί αστέρια και ποσοστά για τα οπτικά, gameplay, ήχο, ιστορία, σταθερότητα και ΤΝ/design. Η βαθμολογία κυκλοφορίας υπολογίζεται χωριστά κατά την έναρξη."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Σύστημα υποστήριξης Mod",
+      "sections": [
+        {
+          "heading": "Τύποι διαγραμμάτων",
+          "content": "Ένα mod μπορεί να περιέχει δεδομένα, σενάρια και εντοπισμό και δηλώνει τις πληροφορίες φόρτωσης του σε ένα δηλωτικό."
+        },
+        {
+          "heading": "Εγκατάσταση Mod",
+          "content": "Τοποθετήστε κάθε τοπικό mod στο δικό του υποφάκελο κάτω από mods με ένα mod.json δηλωτικό. Όταν το Steam είναι ενεργό, ανακαλύπτονται επίσης εγκατεστημένες συνδρομές Workshop. Ελέγξτε τους στο Mod Management."
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "Σενάριο mods λαμβάνουν ένα αντικείμενο ModBridge στο OnLoad (gm, γέφυρα) και πρόσβαση στο παιχνίδι API μέσω των μεθόδων γέφυρας.*. Τα διαθέσιμα APIs περιλαμβάνουν: διαχείριση χρημάτων, έμπνευση, επιχειρήσεις τεχνολογίας, επιχειρήσεις εργαζομένων, UI ειδοποιήσεις, εγγραφή κλειδιών, προσαρμοσμένα minigames, και διατροπική επικοινωνία. Όλες οι μέθοδοι χρησιμοποιούν την ονομασία φιδιών-καφάσιων."
+        },
+        {
+          "heading": "Scan ασφαλείας Mod",
+          "content": "Το περιεχόμενο του Mod σαρώνεται πριν από τη φόρτωση. Ελέγξτε την οθόνη Διαχείρισης Mod για ειδοποιήσεις κινδύνου πριν ενεργοποιήσετε σενάρια ή συνελεύσεις."
+        },
+        {
+          "heading": "Διαμοντική επικοινωνία",
+          "content": "Οι mods μπορούν να επικοινωνούν μέσω ModCommapi. Χρησιμοποιήστε το register_endpoint για να καταχωρήσετε τα τελικά σημεία επικοινωνίας, send_message για να στείλετε μήνυμα σε ένα συγκεκριμένο mod, και broadcast_message για να μεταδοθεί σε όλα τα mods. Τα ονόματα των τελικών σημείων είναι αναίσθητα. Υποστηρίζει τόσο C# αντιπροσώπους και GDScript Callables."
+        }
+      ]
+    }
+  }
+}

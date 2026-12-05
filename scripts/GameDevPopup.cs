@@ -301,14 +301,9 @@ public partial class GameDevPopup
         StyleInput(nameInput);
         overview.AddChild(nameRow);
 
-        var columns = new BoxContainer { Name = "PlanningColumns", Vertical = _scroll.Size.X < S(760) };
+        var columns = new BoxContainer { Name = "PlanningColumns", Vertical = true };
         columns.AddThemeConstantOverride("separation", (int)S(14));
         _content.AddChild(columns);
-        // Keep the form controls and typed values in place when switching between one and two columns.
-        var scroll = _scroll;
-        void Reflow() { if (!columns.IsQueuedForDeletion()) columns.Vertical = scroll.Size.X < S(760); }
-        scroll.Resized += Reflow;
-        columns.TreeExiting += () => { if (GodotObject.IsInstanceValid(scroll)) scroll.Resized -= Reflow; };
         VBoxContainer Card(string title)
         {
             var box = WorkspaceUi.Card(columns);
@@ -332,11 +327,12 @@ public partial class GameDevPopup
             _reuseCheck = new CheckBox { Text = Loc.Tr("dev.reuse_code") };
             _reuseCheck.AddThemeFontSizeOverride("font_size", 12);
             Theme.StyleToggle(_reuseCheck);
+            _reuseCheck.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             production.AddChild(_reuseCheck);
         }
 
         // 平台选择
-        var platRow = new HBoxContainer();
+        var platRow = WorkspaceUi.Actions();
         platRow.AddChild(MakeLabel(Loc.Tr("dev.platform") + ":", 14, Theme.TextPrimary));
         var platOpt = new OptionButton();
         GameManager.StyleBusinessPicker(platOpt);
@@ -353,6 +349,7 @@ public partial class GameDevPopup
         var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
             TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _onlineServices };
         Theme.StyleToggle(online);
+        online.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         online.Toggled += enabled => _onlineServices = enabled;
         production.AddChild(online);
 
@@ -366,7 +363,7 @@ public partial class GameDevPopup
         production.AddChild(monthsRow);
 
         // 宣发策略
-        var mktRow = new HBoxContainer();
+        var mktRow = WorkspaceUi.Actions();
         mktRow.AddChild(MakeLabel(Loc.Tr("devpop.marketing"), 14, Theme.TextPrimary));
         var mktOpt = new OptionButton();
         GameManager.StyleBusinessPicker(mktOpt);
@@ -416,7 +413,7 @@ public partial class GameDevPopup
             _devMgr.SequelSources().Where(p => p.IPName == _selectedIPName).MaxBy(p => p.FinalScore));
 
         // ── 付费模式 ──
-        var priceRow = new HBoxContainer();
+        var priceRow = WorkspaceUi.Actions();
         priceRow.AddChild(MakeLabel(Loc.Tr("dev.price_model") + ":", 14, Theme.TextPrimary));
         var priceOpt = new OptionButton();
         GameManager.StyleBusinessPicker(priceOpt);
@@ -426,7 +423,7 @@ public partial class GameDevPopup
         priceRow.AddChild(priceOpt);
         business.AddChild(priceRow);
 
-        var custRow = new HBoxContainer();
+        var custRow = WorkspaceUi.Actions();
         custRow.AddChild(MakeLabel(Loc.Tr("dev.custom_price"), 14));
         float Recommended() => MathF.Round(ProductPricing.GameRecommendation(_selectedScale), MidpointRounding.AwayFromZero);
         var priceSpin = new SpinBox { Name = "GamePrice", MinValue = ProductPricing.Min, MaxValue = ProductPricing.Max, Value = _selectedCustomPrice < 0 ? Recommended() : _selectedCustomPrice, Step = 1 };
@@ -506,6 +503,24 @@ public partial class GameDevPopup
         }
         _allocation.AddControls(allocationSection, UpdateCost);
         _design.AddControls(business, UpdateCost);
+
+        var scroll = _scroll;
+        var productionCard = production.GetParent<Control>();
+        var businessCard = business.GetParent<Control>();
+        void ReflowColumns()
+        {
+            // Reserve the vertical scrollbar in either layout so changing rows cannot flip the breakpoint back.
+            float available = scroll.Size.X - scroll.GetVScrollBar().GetCombinedMinimumSize().X
+                - scroll.GetThemeStylebox("panel").GetMinimumSize().X;
+            float minWidth = Mathf.Max(S(350), productionCard.GetCombinedMinimumSize().X)
+                + Mathf.Max(S(350), businessCard.GetCombinedMinimumSize().X) + columns.GetThemeConstant("separation");
+            columns.Vertical = available < minWidth;
+        }
+        scroll.Resized += ReflowColumns;
+        productionCard.MinimumSizeChanged += ReflowColumns;
+        businessCard.MinimumSizeChanged += ReflowColumns;
+        columns.TreeExiting += () => scroll.Resized -= ReflowColumns;
+        ReflowColumns();
         ipInput.TextChanged += value => { _selectedIPName = value.Trim(); UpdateCost(); };
         budgetInput.TextChanged += _ => UpdateCost();
         UpdateCost();
@@ -542,7 +557,17 @@ public partial class GameDevPopup
         _panel.AddChild(btnRow);
         btnRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
         btnRow.OffsetLeft = S(20); btnRow.OffsetRight = -S(20);
+        btnRow.GrowVertical = Control.GrowDirection.Begin;
         btnRow.OffsetTop = -S(71); btnRow.OffsetBottom = -S(15);
+        float createWidth = createBtn.GetCombinedMinimumSize().X;
+        createBtn.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        void ReserveFooter()
+        {
+            createBtn.CustomMinimumSize = new(Mathf.Min(createWidth, btnRow.Size.X * .62f), S(36));
+            scroll.OffsetBottom = btnRow.OffsetBottom - btnRow.Size.Y - S(9);
+        }
+        btnRow.Resized += ReserveFooter;
+        ReserveFooter();
     }
 
     // ===== Step 2: 分配团队 =====
@@ -1149,7 +1174,12 @@ public partial class GameDevPopup
         _content.AddChild(feedback);
         release.Pressed += () =>
         {
-            string reason = _devMgr.TryLaunchProject(proj);
+            void OpenResult()
+            {
+                if (GodotObject.IsInstanceValid(_panel) && _panel.IsInsideTree() && !_panel.IsQueuedForDeletion())
+                    ShowReleaseResult(proj);
+            }
+            string reason = _devMgr.TryLaunchProject(proj, onReviewClosed: OpenResult);
             if (reason != null)
             {
                 feedback.Text = PlaytestText.Get(reason);
@@ -1161,8 +1191,7 @@ public partial class GameDevPopup
                 _gm.ShowToast(proj.Name, PlaytestText.Get("release.hardware_done"), WorkspaceUi.Accent);
                 Close();
             }
-            else if (GameDevManager.IsMarketEdition(proj)) ShowReleaseResult(proj);
-            else Close();
+            else if (!GameDevManager.IsMarketEdition(proj)) Close();
         };
         _content.AddChild(release);
     }

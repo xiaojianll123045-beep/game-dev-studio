@@ -28,7 +28,7 @@ public partial class GameManager
         private static string Prize(int i) => i switch {
             3 => T("强化石 ×1", "Enhancement stone ×1"),
             4 => T("升级包 ×1", "Upgrade pack ×1"),
-            _ => AssistantName(i) + T($"词元 +{TechManager.AiTokenReward}", $" tokens +{TechManager.AiTokenReward}")
+            _ => AssistantName(i) + T($"词元 +{TechManager.AiTokenReward}", Loc.InlineFormat($" tokens +{TechManager.AiTokenReward}"))
         };
 
         private readonly VBoxContainer[] pages = new VBoxContainer[3];
@@ -145,7 +145,7 @@ public partial class GameManager
             Line(hero, T("研发扭蛋", "Research capsule"), 21, DeskPaper);
             prize = Line(hero, T("等待首次抽取", "Ready for your first draw"), 18, DeskMint);
             prize.Name = "CapsuleResult";
-            draw = ActionButton(hero, "DrawAiCapsule", T($"抽一次  ·  ¥{TechManager.AiDrawPrice:N0}", $"Draw one  ·  ¥{TechManager.AiDrawPrice:N0}"), Draw);
+            draw = ActionButton(hero, "DrawAiCapsule", T($"抽一次  ·  ¥{TechManager.AiDrawPrice:N0}", Loc.InlineFormat($"Draw one  ·  ¥{TechManager.AiDrawPrice:N0}")), Draw);
             wallet = Line(hero, "", 14, DeskPaper);
             var pool = Card(pages[Capsules], DeskPaper);
             Line(pool, T("奖池概率", "Prize odds"), 18);
@@ -195,7 +195,7 @@ public partial class GameManager
                 select[i] = ActionButton(actions, "SelectAi" + i, "", () => { Tech.AiSelected = index; Refresh(); }, true);
                 upgrade[i] = ActionButton(actions, "UpgradeAi" + i, T("升级 · 1 个包", "Upgrade · 1 pack"), () => {
                     bool ok = Tech.UpgradeAi(index);
-                    assistantMessage.Text = ok ? AssistantName(index) + T($"已升至 {Tech.AiLevel(index)} 级。", $" reached level {Tech.AiLevel(index)}.") : T("未能升级。", "Upgrade unavailable.");
+                    assistantMessage.Text = ok ? AssistantName(index) + T($"已升至 {Tech.AiLevel(index)} 级。", Loc.InlineFormat($" reached level {Tech.AiLevel(index)}.")) : T("未能升级。", "Upgrade unavailable.");
                     Refresh();
                 });
             }
@@ -229,7 +229,7 @@ public partial class GameManager
             if (!Active) return;
             lastTechId = tech.Id;
             researchMessage = outcome switch {
-                AiAttemptResult.Succeeded => T($"研发成功，已达 {Tech.Mastery(tech.Id)} 级。", $"Research succeeded. Now level {Tech.Mastery(tech.Id)}."),
+                AiAttemptResult.Succeeded => T($"研发成功，已达 {Tech.Mastery(tech.Id)} 级。", Loc.InlineFormat($"Research succeeded. Now level {Tech.Mastery(tech.Id)}.")),
                 AiAttemptResult.Failed => T("研发失败，等级未变。", "Research failed. Level unchanged."),
                 _ => T("未能开始研发，请检查开关和库存。", "Attempt unavailable. Check research settings and inventory.")
             };
@@ -245,14 +245,14 @@ public partial class GameManager
             int who = Tech.AiSelected;
             power.SetPressedNoSignal(enabled);
             power.Text = enabled ? T("AI 研发已开启", "AI research on") : T("AI 研发已关闭", "AI research off");
-            account.Text = $"{AssistantName(who)}  ·  " + T($"{Tech.AiLevel(who)} 级  ·  {Tech.AiTokens(who):N0} 词元", $"Level {Tech.AiLevel(who)}  ·  {Tech.AiTokens(who):N0} tokens");
+            account.Text = $"{AssistantName(who)}  ·  " + T($"{Tech.AiLevel(who)} 级  ·  {Tech.AiTokens(who):N0} 词元", Loc.InlineFormat($"Level {Tech.AiLevel(who)}  ·  {Tech.AiTokens(who):N0} tokens"));
             if (tab == Capsules) {
                 draw.Disabled = game._res.Money < TechManager.AiDrawPrice;
-                wallet.Text = T($"公司资金 ¥{game._res.Money:N0}", $"Company cash ¥{game._res.Money:N0}") + (draw.Disabled ? T("  ·  资金不足", "  ·  Insufficient funds") : "");
+                wallet.Text = T($"公司资金 ¥{game._res.Money:N0}", Loc.InlineFormat($"Company cash ¥{game._res.Money:N0}")) + (draw.Disabled ? T("  ·  资金不足", "  ·  Insufficient funds") : "");
             } else if (tab == Assistants) {
-                inventory.Text = T($"升级包 ×{Tech.AiPacks:N0}   ·   强化石 ×{Tech.AiStones:N0}", $"Upgrade packs ×{Tech.AiPacks:N0}   ·   Enhancement stones ×{Tech.AiStones:N0}");
+                inventory.Text = T($"升级包 ×{Tech.AiPacks:N0}   ·   强化石 ×{Tech.AiStones:N0}", Loc.InlineFormat($"Upgrade packs ×{Tech.AiPacks:N0}   ·   Enhancement stones ×{Tech.AiStones:N0}"));
                 for (int i = 0; i < select.Length; i++) {
-                    balances[i].Text = T($"等级 {Tech.AiLevel(i)}/{TechManager.MaxAiLevel}   ·   {Tech.AiTokens(i):N0} 词元", $"Level {Tech.AiLevel(i)}/{TechManager.MaxAiLevel}   ·   {Tech.AiTokens(i):N0} tokens");
+                    balances[i].Text = T($"等级 {Tech.AiLevel(i)}/{TechManager.MaxAiLevel}   ·   {Tech.AiTokens(i):N0} 词元", Loc.InlineFormat($"Level {Tech.AiLevel(i)}/{TechManager.MaxAiLevel}   ·   {Tech.AiTokens(i):N0} tokens"));
                     select[i].SetPressedNoSignal(who == i);
                     select[i].Text = who == i ? T("使用中", "Selected") : T("选择", "Select");
                     upgrade[i].Disabled = Tech.AiPacks < 1 || Tech.AiLevel(i) >= TechManager.MaxAiLevel;
@@ -265,10 +265,10 @@ public partial class GameManager
             // Keep the chosen odds when the last stone is spent. Switching to an ordinary roll is explicit.
             stone.SetPressedNoSignal(useStone);
             stone.Disabled = Tech.AiStones == 0 && !useStone;
-            stone.Text = (useStone ? T("强化石已开启", "Use a stone: on") : T("强化石已关闭", "Use a stone: off")) + T($"  ·  持有 {Tech.AiStones:N0}", $"  ·  {Tech.AiStones:N0} owned");
+            stone.Text = (useStone ? T("强化石已开启", "Use a stone: on") : T("强化石已关闭", "Use a stone: off")) + T($"  ·  持有 {Tech.AiStones:N0}", Loc.InlineFormat($"  ·  {Tech.AiStones:N0} owned"));
             discounts.Visible = Tech.AiDiscount > 0;
-            if (discounts.Visible) discounts.Text = T($"研发卡已就绪：下次费用已减 {Tech.AiDiscount}%。", $"Research card ready. Next cost includes a {Tech.AiDiscount}% discount.");
-            researchStatus.Text = T($"研发加成  ·  游戏开发速度 +{Tech.MasterySpeedBonus * 100:0.#}%", $"Research bonus  ·  Game development speed +{Tech.MasterySpeedBonus * 100:0.#}%");
+            if (discounts.Visible) discounts.Text = T($"研发卡已就绪：下次费用已减 {Tech.AiDiscount}%。", Loc.InlineFormat($"Research card ready. Next cost includes a {Tech.AiDiscount}% discount."));
+            researchStatus.Text = T($"研发加成  ·  游戏开发速度 +{Tech.MasterySpeedBonus * 100:0.#}%", Loc.InlineFormat($"Research bonus  ·  Game development speed +{Tech.MasterySpeedBonus * 100:0.#}%"));
             owned.SetPressedNoSignal(!firstUnlocks); available.SetPressedNoSignal(firstUnlocks);
             int shown = 0;
             foreach (var tech in TechTreeData.AllTech.Values) {
@@ -288,8 +288,8 @@ public partial class GameManager
                 shown++;
                 bool max = level >= TechManager.MaxMastery;
                 int cost = Tech.ResearchCost(tech.Id);
-                row.detail.Text = max ? T($"{level} 级 · 已满级", $"Level {level} · Mastered") :
-                    T($"{level} → {level + 1} 级   ·   {cost} 词元   ·   成功率 {Tech.ResearchChance(tech.Id, useStone)}%", $"Level {level} → {level + 1}   ·   {cost} tokens   ·   {Tech.ResearchChance(tech.Id, useStone)}% success");
+                row.detail.Text = max ? T($"{level} 级 · 已满级", Loc.InlineFormat($"Level {level} · Mastered")) :
+                    T($"{level} → {level + 1} 级   ·   {cost} 词元   ·   成功率 {Tech.ResearchChance(tech.Id, useStone)}%", Loc.InlineFormat($"Level {level} → {level + 1}   ·   {cost} tokens   ·   {Tech.ResearchChance(tech.Id, useStone)}% success"));
                 row.action.Visible = !max;
                 row.action.Disabled = !Tech.CanAiResearch(tech.Id, useStone);
                 if (!Tech.AiEnabled) row.action.Text = T("AI 研发已关闭", "AI research is off");

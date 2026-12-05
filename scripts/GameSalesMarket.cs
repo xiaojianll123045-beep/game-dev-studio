@@ -24,7 +24,7 @@ public partial class GameProject
 internal sealed record GameSalesFactor(string Key, double Value);
 internal sealed record GameSalesReceipt(int Month, int Age, double Share, double Reputation, double Season,
     int Rivals, double Competition, double Editions, double Promotion, double Generation, int Units, double Gross, float Net, string CompetingEdition, double PlatformOverlap, int Refunds = 0,
-    double MarketIntent = 1, double StudioIntent = 1, double SocialReach = 1, double PurchasePrice = 0);
+    double MarketIntent = 1, double StudioIntent = 1, double SocialReach = 1, double PurchasePrice = 0, double DeferredShare = 0);
 internal sealed record GameSalesEdition(string Source, Platform SourcePlatform, double Unserved, double Ceiling);
 internal sealed class GameSalesAccount
 {
@@ -95,7 +95,7 @@ public partial class GameDevManager
         return PaidPriceConversion(p.SuggestedPrice, fairPrice);
     }
 
-    private static double PaidPriceConversion(double price, double fairPrice)
+    internal static double PaidPriceConversion(double price, double fairPrice)
     {
         double ratio = Math.Max(0, price) / Math.Max(.01, fairPrice);
         return ratio <= 1 ? 1 + .6 * (1 - ratio) : 1 / (1 + 1.4 * Math.Pow(ratio - 1, 1.25));
@@ -131,7 +131,18 @@ public partial class GameDevManager
         double willingness = referencePrice * StudioAudience.MarketPrice(month) * studio.PricePremium;
         var a = new GameSalesAccount { ReferencePrice = willingness, BaseReferencePrice = referencePrice,
             UnitValue = p.PriceModel == PriceModel.Free ? .30 + 2.70 * Math.Clamp(p.AdIntensity, 0, 1) : Math.Max(0, p.SuggestedPrice) };
-        double units = Math.Max(0, BalanceModDB.Get("sales.base_constant", 3000) + score * BalanceModDB.Get("sales.base_per_score", 350));
+        bool paid = p.PriceModel == PriceModel.BuyToPlay;
+        // Storefront discovery uses the work players can see. The published, price-adjusted
+        // review still drives the review factor, and willingness to pay drives checkout.
+        double discovery = paid ? Math.Clamp(WeightedReviewScore(p), 0, GameProject.MaxScore) : score;
+        double units = Math.Max(0, BalanceModDB.Get("sales.base_constant", 3000) + discovery * BalanceModDB.Get("sales.base_per_score", 350));
+        if (paid)
+        {
+            // Discovery before conversion: word of mouth and an existing following open the storefront audience.
+            double following = Math.Max(0, fans?.TotalFans ?? 0);
+            double wordOfMouth = Math.Clamp((discovery - 65) / 35, 0, 1);
+            units *= .04 + .26 * wordOfMouth * wordOfMouth + .70 * following / (following + 20_000);
+        }
         a.Factors.Add(new("base", units));
         void Multiply(string key, double factor)
         {
@@ -151,9 +162,11 @@ public partial class GameDevManager
         }
         Multiply("review", quality);
         Multiply("audience", AudienceFit(p));
-        double budget = Math.Max(0, p.MarketingBudget) / 100000;
+        // Some scripted projects declare a budget without funding it. Old slots have no spend ledger.
+        double fundedBudget = Math.Min(p.MarketingBudget, p.TrackedMarketingSpend ?? p.MarketingBudget);
+        double budget = Math.Max(0, fundedBudget) / 100000;
         double awareness = (1 + Math.Min(1.5, .45*Math.Log(1+budget))) * (1 + GameProject.LaunchHypeBonus(p.MarketingHype));
-        if (score < p.Marketing.RiskThreshold()) awareness *= 1 - p.Marketing.RiskPenalty();
+        if (discovery < p.Marketing.RiskThreshold()) awareness *= 1 - p.Marketing.RiskPenalty();
         Multiply("marketing", awareness);
         Multiply("saturation", GetRedOceanPenalty(p.Genre, p.Theme));
         var label = Labels.FirstOrDefault(l => l.Name == p.LabelName && !string.IsNullOrEmpty(p.LabelName));
@@ -163,7 +176,8 @@ public partial class GameDevManager
         Multiply("trust", (debt > 40 ? .65 : debt > 25 ? .8 : debt > 10 ? .92 : 1) *
             (p.DelayCount > 0 || p.ExpectedScore > 0 ? .3 + .007*PlayerTrust : 1));
         int extra = noveltyFans/2;
-        double fanUnits = extra + (fans?.DiehardFans ?? 0)*5d;
+        double fanUnits = paid ? Math.Min(extra, units * .05) + (fans?.GetGuaranteedSales() ?? 0)
+            : extra + (fans?.DiehardFans ?? 0)*5d;
         units += fanUnits;
         a.Factors.Add(new("fans", fanUnits));
         if (fans?.TotalFans > 0) Multiply("loyalty", 1 + .5*fans.GetFaithBonus() + .3*fans.DiehardFans/fans.TotalFans);
@@ -174,8 +188,7 @@ public partial class GameDevManager
         a.LaunchMarketFactor = marketIntent * studio.PurchaseIntent * (p.PriceModel == PriceModel.Free ? 1 : priceConversion);
         double trend = trends == null ? 1 : trends.GetHypeForGenre(p.Genre).SalesBonus * trends.GetHypeForTheme(p.Theme).SalesBonus *
             (1 + trends.GetTrendSalesBonus(p.Genre, p.Theme));
-        foreach (var policy in _gm.WindInsurances.Where(w => w.MonthsLeft > 0 && (w.GenreOrTheme == p.Genre.ToString() || w.GenreOrTheme == p.Theme.ToString())))
-            trend *= 1 + policy.SalesBonus;
+        foreach (var bonus in _gm.ForecastBonuses(p)) trend *= 1 + bonus;
         Multiply("trend", trend);
         Multiply("playtest", p.Playtest is {} review ? PlaytestDemand(review.Choice) : 1);
         Multiply("hosting", 1 + (Services.ServerManager?.GetLaunchSalesBonus(p) ?? 0));
@@ -207,42 +220,58 @@ public partial class GameDevManager
     private (int rivals, double competition, double editions, string competingEdition, double overlap) Competition(GameProject p, int month, string corporateId)
     {
         int rivals = 0;
-        double pressure = 0, editions = 1, strongestLoss = 0, strongestOverlap = 0;
+        // Subsidiaries supply their own accounts through this quote API. Keep their existing market rules.
+        bool homeMarket = corporateId == null;
+        const double launchWeight = .25;
+        double bookedLaunchPressure = 0, pressure = 0, editions = 1, strongestLoss = 0, strongestOverlap = 0;
         string competingEdition = null;
+        // AI and peer snapshots have no delisting date. Fade their launch visibility over
+        // a year. AI snapshots also omit the platform, so use their existing broad exposure.
+        void CountExternal(GameGenre genre, int releaseMonth, double score, double overlap)
+        {
+            int age = month - releaseMonth;
+            if (genre != p.Genre || age < 0 || age >= (homeMarket ? 12 : 3)) return;
+            double visibility = homeMarket ? 1 - age / 12d : 1;
+            rivals++;
+            pressure += (.06 + .0007 * score) * overlap * visibility / (age + 1);
+        }
         foreach (var studio in _gm.GetNode<CompetitorAI>("CompetitorAI").Studios.Where(s => s.IsOperating))
             foreach (var rival in studio.Releases)
-            {
-                int age = month - rival.ReleaseMonth;
-                if (age < 0 || age > 2 || rival.Genre != p.Genre) continue;
-                rivals++;
-                pressure += (.06 + .0007 * rival.Score) / (age + 1);
-            }
+                CountExternal(rival.Genre, rival.ReleaseMonth, rival.Score, 1);
         if (StudioMultiplayer.Instance is { State.Phase: StudioMatchPhase.Office } room)
             foreach (var player in room.State.Players)
             {
                 if (!player.Connected || player.Id == room.LocalId || player.Office == null) continue;
                 foreach (var release in player.Office.Games)
-                {
-                    int age = month - release.Month;
-                    if (age is < 0 or > 2 || release.Genre != p.Genre) continue;
-                    rivals++;
-                    pressure += (.06 + .0007 * release.Score) * AudienceOverlap(p.Platform, release.Platform) / (age + 1);
-                }
+                    CountExternal(release.Genre, release.Month, release.Score, AudienceOverlap(p.Platform, release.Platform));
             }
-        foreach (var game in _gm.CorporateMarketRows(month - 2))
+        foreach (var game in _gm.CorporateMarketRows(homeMarket ? 0 : month - 2))
         {
             int age = month - game["month"].AsInt32();
             if (age < 0 || game["genre"].AsInt32() != (int)p.Genre || game["key"].AsString() == corporateId) continue;
             rivals++;
             pressure += .10 * AudienceOverlap(p.Platform, Platform.PC) / (age + 1);
         }
+        var lineage = new EditionLineage();
+        var work = lineage.Root(p);
         foreach (var other in CompletedProjects)
         {
-            if (p == other || !IsMarketEdition(other) || (other.MonthsOnMarket >= other.SalesLifetimeMonths && other.Market?.LastMonth != month)) continue;
+            if (p == other || !IsMarketEdition(other) || (homeMarket && !other.IsReleased)) continue;
+            // Keep its last month visible to all peers regardless of monthly settlement order.
+            if (other.MonthsOnMarket >= other.SalesLifetimeMonths && other.Market?.LastMonth != month) continue;
             int age = month - other.OriginalReleaseMonth;
             if (age < 0) continue;
             double overlap = AudienceOverlap(p.Platform, other.Platform);
-            if (SameSeries(p, other))
+            // The active catalogue is known when settling later months. At a live launch only
+            // earlier launches have booked, and their cash and orders are already final.
+            if (homeMarket && p.Genre == other.Genre)
+            {
+                rivals++;
+                double weight = launchWeight * overlap / (1d + age);
+                pressure += weight;
+                if (age == 0 && p.OriginalReleaseMonth == month) bookedLaunchPressure += weight;
+            }
+            if (SameSeries(p, other) || lineage.Root(other) == work)
             {
                 // An older edition competes for launch buyers. Its successor draws more of the old edition's remaining customers.
                 bool successor = other.BaseProject == p || (p.BaseProject != other && other.OriginalReleaseMonth > p.OriginalReleaseMonth);
@@ -255,9 +284,13 @@ public partial class GameDevManager
                     competingEdition = other.Name;
                 }
             }
-            else if (age <= 2 && p.Genre == other.Genre) { rivals++; pressure += .10 * overlap / (age + 1); }
+            else if (!homeMarket && age <= 2 && p.Genre == other.Genre) { rivals++; pressure += .10 * overlap / (age + 1); }
         }
-        return (rivals, 1 / (1 + Math.Min(1, pressure)), Math.Max(.35, editions), competingEdition, strongestOverlap);
+        double competition = homeMarket ? 1 / (1 + pressure) : 1 / (1 + Math.Min(1, pressure));
+        // Marginal share of n * (1 + w) / (1 + w * n). For identical sequential launches
+        // the shares telescope to a finite total, even if the next release was unannounced.
+        competition *= (1 + launchWeight) / (1 + launchWeight + bookedLaunchPressure);
+        return (rivals, competition, Math.Max(.35, editions), competingEdition, strongestOverlap);
     }
 
     internal static double LifecycleShare(GameProject p, int age)
@@ -277,7 +310,7 @@ public partial class GameDevManager
         return .82 * Math.Pow(age+3, -exponent) / sum;
     }
 
-    private void OpenGameMarket(GameProject p, int novelty, FanManager fans, MarketTrendManager trends, double referencePrice)
+    internal int OpenGameMarket(GameProject p, int novelty, FanManager fans, MarketTrendManager trends, double referencePrice)
     {
         p.OriginalReleaseMonth = _gm.GameMonth;
         var market = LaunchAudience(p, novelty, fans, trends, referencePrice);
@@ -292,6 +325,8 @@ public partial class GameDevManager
         p.TotalLifetimeSales = (float)(market.Demand * market.UnitValue);
         p.Market = market;
         BookSalesMonth(p);
+        // Curiosity becomes a following only after players actually find a paid title.
+        return p.PriceModel == PriceModel.BuyToPlay ? Math.Min(novelty, p.Sales / 10) : novelty;
     }
 
     internal GameSalesReceipt QuoteSalesMonth(GameProject p, GameSalesAccount a, int age, int month, string corporateId = null)
@@ -300,6 +335,15 @@ public partial class GameDevManager
         double reputation = age == 0 ? 1 : Math.Clamp(.62 + .006*p.FinalScore + .16*(p.FanSatisfaction-1), .5, 1.4);
         double season = _gm.GetNodeOrNull<ReleaseCalendar>("ReleaseCalendar")?.GetSlot(month).SalesMultiplier ?? 1;
         var (rivals, competition, editions, competingEdition, overlap) = Competition(p, month, corporateId);
+        // A third of regular browsing displaced by genre competition returns next month.
+        // A returning shopper has one more chance at that month's price and competition.
+        double deferredShare = 0;
+        if (corporateId == null)
+        {
+            if (age + 1 < p.SalesLifetimeMonths) deferredShare = share * (1 - competition) / 3;
+            if (share > 0 && age > 0 && a.Receipts.LastOrDefault() is {} last && last.Month == month - 1)
+                share += last.DeferredShare;
+        }
         double generation = 1;
         if (p.Platform is Platform.All or Platform.Console && _gm.ConsoleSwitchMonth > 0)
             generation = p.OriginalReleaseMonth < _gm.ConsoleSwitchMonth ? .95 : month - _gm.ConsoleSwitchMonth <= 24 ? 1.1 : 1;
@@ -346,7 +390,7 @@ public partial class GameDevManager
         double gross = units * a.UnitValue;
         float net = (float)Math.Round((units - refunds) * a.UnitValue * StoreShare(p.Platform), MidpointRounding.AwayFromZero);
         return new GameSalesReceipt(month, age, share, reputation, season, rivals, competition, editions, promotion, generation, units - refunds, gross, net, competingEdition, overlap, refunds,
-            marketIntent, studioIntent, socialReach, purchasePrice);
+            marketIntent, studioIntent, socialReach, purchasePrice, deferredShare);
     }
 
     private void BookSalesMonth(GameProject p)

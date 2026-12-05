@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Rol yapma",
+      "description": "Oyuncular kurgusal bir dünyada karakterlerin rollerini varsayıyor, savaş yoluyla ilerliyor, diyalog ve keşif. Karakter büyümesine odaklanın, derin hikaye anlatımına ve dünya immersion.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Fantasy ve Mitology güçlü maçlar. Skill Trees ve Branching Anlatıcı oyun veya hikaye güçlendiriyor."
+    },
+    {
+      "id": "ACT",
+      "name": "Aksiyon",
+      "description": "Emphasizes oyuncu refleksleri, el-göz koordinasyonu ve beceri. Gerçek zamanlı savaş, platformlaşma ve hızlı tempolu etkileşimli oyun.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptic ve Cyberpunk çifti iyi. Fizik Oyun oynamayı geliştirmek için bir seçenektir."
+    },
+    {
+      "id": "AVG",
+      "name": "Macera",
+      "description": "Araştırmaya, bulmaca çözmeye ve anlatıya odaklanın. Oyuncular hikayeyi ilerletmek için karakterler ve ortamlarla etkileşime girerler.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantizm ve Gizem güçlü maçlardır. Hikayeyi geliştirmek için Anlatıcı düşünün."
+    },
+    {
+      "id": "SLG",
+      "name": "Strateji",
+      "description": "Oyuncular, hedeflerine ulaşmak için taktik planlama, kaynak yönetimi ve stratejik karar verme kullanırlar. Hızlı refleksler üzerinde öngörüler.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Savaş ve Tarihsel güçlü maçlar. Sci-Fi ile karşılaştırın ve planlama sırasında mevcut piyasa trendlerini kontrol edin."
+    },
+    {
+      "id": "FPS",
+      "name": "Birinci şahıs nişancı",
+      "description": "İlk kişilik perspektif savaş, hızlı refleksler ve taktik takım çalışmasına odaklandı. adrenalin ile daldırma.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Savaş, Modern ve Cyberpunk çift iyi. Spatial Audio başlangıç sesini artırır."
+    },
+    {
+      "id": "RAC",
+      "name": "Yarış",
+      "description": "Oyuncular raylarda yarış araçları, hız ve hassas takip ederler. özelleştirmeyi, sürüklemeyi ve mekanikleri artırırlar.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "İlk önce Racing türü araştırma. Modern ve Cyberpunk ile karşılaştırın, sonra bütçeye uygun bileşenleri seçin."
+    },
+    {
+      "id": "SIM",
+      "name": "Simülasyon",
+      "description": "Gerçek veya kurgusal sistemler, oyuncuların yönetmesine izin vermek, inşa etmelerine veya belirli roller deneyimlemelerine izin vermek. Kimlik ve detay önemlidir.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Modern güçlü bir maç. Takımın programda bitirebileceği şey içinde proje ölçeğini tutun."
+    },
+    {
+      "id": "SPO",
+      "name": "Spor",
+      "description": "Simulates atlet yarışmaları. Oyuncular sporcular veya takımları kontrol eder, mekanik beceriyi taktik strateji ile birleştirir.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Modern ve Okul, bileşenleri seçmeden önce mevcut piyasa trendlerini kontrol edin."
+    },
+    {
+      "id": "MUS",
+      "name": "Müzik",
+      "description": "Oyuncular müzikle ritminde eylemleri gerçekleştirir, zamanlama ve müzikal takdiri taklit eder. not çizelgeleri içerir ve yaratımı takip eder.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Müzik türüni seçmek için araştırma. Audio teknolojileri yeni projeler üzerinde başlangıç seslerini geliştirir."
+    },
+    {
+      "id": "FTG",
+      "name": "Dövüş",
+      "description": "Oyuncular, combos, bloklar ve karşıtları kullanarak yakın merkezlerde savaşıyorlar. hassas girişler ve maç bilgisi talep ediyorlar.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ninja gibi temaların uyumlulukla karşılaştırın. Online bileşenleri seçin ve projeye uyacak şekilde ayrı bir şekilde ev sahipliği yapın."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "İki takım simetrik bir haritada yarışıyor, düşman üssünü takım çalışması ve strateji yoluyla yok etmek için eşsiz yeteneklere sahip kahramanları kontrol ediyor.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA araştırma Online V1. Online bileşenleri ve şirket ayrı barındırmasını gerektirir."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Binlerce oyuncu kalıcı bir sanal dünyada birlikte, keşfeder, mücadele eder ve sosyalleşme. Kitlesel ölçek ve süreklilik bu türü tanımlar.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO araştırma Online V2. Bir unvanı barındırmak, sunucu kapasitesi ve maliyetler gerektirir."
+    },
+    {
+      "id": "RTS",
+      "name": "Gerçek Zaman Stratejisi",
+      "description": "Oyuncular kaynakları toplar, üsler inşa eder, tren orduları ve gerçek zamanlı olarak komuta savaşları. Makro yönetim ve mikro kontrol hem de önemlidir.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Savaş ve Sci-Fi faydalı maçlardır. RTS araştırması AI Davranış Ağaçları V1'i gerektirir."
+    },
+    {
+      "id": "HOR",
+      "name": "Korku",
+      "description": "Gerginlik, korku ve psikolojik ve visceral aracılığıyla korku yaratın. Korkutucu atmosferler yaygın araçlardır.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Korku, Korku türü için mükemmel bir maçdır. Her birinin kendi araştırma kilidini vardır."
+    },
+    {
+      "id": "SAN",
+      "name": "Serbest oyun",
+      "description": "Oyuncuları keşfetmek, yaratmak ve değiştirmek için son derece ücretsiz bir sanal dünya sağlar. Sabit bir yol - oyuncular kendi hedeflerini tanımlarlar.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Sandbox araştırması hafıza seçerken bellek Yönetimi V2. Planlama karmaşıklığı gerektirir."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Kalıcı, procedural nesil ve dönüş bazlı / gerçek zamanlı savaş tarafından karakterize edilen her bir koşu eşsizdir, yeniden oynanabilirliği taklit eder.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Roguelike araştırma Pathfinding gerektirir. Procedural Nesil bileşeni bir stabilite maliyetinde oyun geliştirir."
+    },
+    {
+      "id": "VNA",
+      "name": "Görsel roman",
+      "description": "Karakter portreleri ile metin odaklı hikaye, CG arka planları ve müzik. Oyuncu seçimleri hikaye şubelerini etkiler ve sonlar.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantizm ve Okul güçlü maçlar. Hikaye bileşenleri başlangıç hikaye kalitesini artırabilir."
+    },
+    {
+      "id": "PZL",
+      "name": "Bulmaca",
+      "description": "Oyuncular mantık, desen tanıma ve uzaysal akıl yürütme kullanarak zorlukları çözerler. basit beyin çaylarından karmaşık mekanik bulmacalara.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komedi ve Modern çift iyi. Check market trendleri, sonra ihtiyacınız olan özellikleri geliştirmek için bileşenleri kullanın."
+    },
+    {
+      "id": "PTY",
+      "name": "Parti oyunu",
+      "description": "Mini oyun koleksiyonu ile çok eğlenceli, toplantılar için mükemmel. Öğrenmek kolay, neşeli ve sosyal bir atmosferle.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komedi ve Okul güçlü maçlardır. Küçük bir proje, programı tutmak ve maliyetleri yönetilebilirken talep test etmenize yardımcı olabilir."
+    },
+    {
+      "id": "TOW",
+      "name": "Kule savunması",
+      "description": "Oyuncular, düşmanları hedeflerine ulaşmak için sabit bir yol boyunca savunma kuleleri inşa ederler. Stratejik yerleştirme ve yükseltme seçenekleri önemli.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Savaş ve Fantasy güçlü maçlar. Ekibinizin hangi idare edebileceğine karşı sıkı bileşen karmaşıklığıdır."
+    },
+    {
+      "id": "SUR",
+      "name": "Hayatta kalma",
+      "description": "Oyuncular kaynakları toplar, barınaklar inşa eder ve sert ortamlarda hayatta kalmak için tehlikelerle savaşırlar. Kaynak yönetimi ve kriz cevabı temeldir.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptic, mevcut piyasa trendlerine karşı Deep Sea gibi güçlü bir maç."
+    },
+    {
+      "id": "CIN",
+      "name": "Etkileşimli Film",
+      "description": "Oyuncu seçimlerinin hikayenin şekillendirdiği sinemasal anlatı deneyimleri. Yüksek kaliteli sunum, sinematography ve müzik temel çağrıdır.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Gizem ve Modern ile karşılaştırın. Görsel ve hikaye bileşenleri ilgili başlangıç özelliklerini geliştirir."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantastik",
+      "description": "Bir büyü dünyası, kılıçlar, ejderhalar, elveler ve zindanlar. Sınırsız hayal gücü ve en evrensel çekici tema.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Bilimkurgu",
+      "description": "Gelecek teknoloji, yabancı uygarlıklar, AI ve uzay araştırmaları. Teknolojinin toplum üzerindeki derin etkisini keşfedin.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Günümüz",
+      "description": "Çağdaş gerçek dünyada ayarlayın. Simülasyon ve spor oyunları için yüksek bir şekilde yeniden kullanılabilir.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Tarihî",
+      "description": "Eski uygarlıklardan modern savaşa gerçek tarihsel olarak doğru dünyalar eşsiz bir eğitim immersion sunuyor.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Kıyamet sonrası",
+      "description": "Medeniyetin çöküşünden sonra bir atık ülkesi. Hayattakiler harabede mücadele eder – yine de umutludur.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Siberpunk",
+      "description": "Yüksek teknoloji, düşük yaşam dizleri gelecek.- Neon-lit şehirler, sibernetik geliştirmeler, hacker kültürü ve megarepasyon kuralı.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Bir Victoria-era dünyası buhar tarafından güçlendi. Gears, pirinç, goggles ve hava gemileri – retro ve sci-fi. Şu anda 80% uyumluluğuna erişmiyor.Bir proje planlarken tam değerlerle karşılaştırın.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Korku",
+      "description": "Korku odaklı tema doğaüstü fenomenler, canavarlar ve psikolojik terör.Ses heyecanları ve gerginliği gösterir.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Komedi",
+      "description": "Humorous ve hafif, komik senaryolarla, abartılı karakterlerle ve saçma bir diyalog. neşeli bir oyun deneyimi.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Aşk",
+      "description": "Romantik ilişkiler üzerine yoğunlaştı. Oyuncular etkileşim yoluyla karakterlerle bağ kurdular. Sweet ve kalp savaşım duygusal deneyimler.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Savaş",
+      "description": "Eski savaşlardan modern savaşa askeri çatışma. Taktik, strateji ve vatanseverlik Intertwine.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Gizem",
+      "description": "puzzles, dedektif soruşturmalar ve psikolojik oyunlar üzerine karar verdi. Oyuncular gerçekleri ipuçları toplar ve çürütürler.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Okul",
+      "description": "Okul yaşamında yer almak - sen, arkadaşlık, kulüp faaliyetleri ve akademik zorluklar. Sıcak ve rahatlatıcı bir günlük atmosfer.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mitoloji",
+      "description": "Küresel efsanelere ve efsanelere dayanarak – kahramanlar, canavarlar ve epik masallar. Derin kültürel miras büyük fantezi dünyalarla tanışır.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Vahşi Batı",
+      "description": "Amerikan Vahşi Batı'da Set -boylar, dönerler, bounty avcıları ve çöl kasabaları, şu anda 80% uyumluluka erişmiyor.Bir proje planlarken tam değerlerle karşılaştırın.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Uzay",
+      "description": "Dış alanda – uzay yolculuğu, yabancı uygarlıklar, uzay istasyonları ve galaktik savaş. sonsuz bilinmeyenleri keşfetmenin romantizmi.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja",
+      "description": "Japon ninja kültürüne karar verildi - cinayet, shuriken ve katanas. Gizemli ve zarif Doğu dövüş sanatları.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Korsan",
+      "description": "Piracy Altın Çağında Set - Kayık, hazine ve rum. Uninhibited high-seas macera.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Viktorya dönemi",
+      "description": "19th Yüzyıl Victorian döneminde Set -Stand Revolution, katı sosyal görgü ve Gotik estetik. Elegance şu anda bir proje planlarken 80% uyumluluka erişmiyor.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Derin Deniz",
+      "description": "Derin okyanusta Set -gizli deniz yaratıkları, gemileri ve baskı tehlikeleri. Claustrophobic abys keşifleri.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Zindan",
+      "description": "Labyrinthine yeraltı kompleksleri canavarlar, tuzaklar, hazine ve bilinmeyen tehlikelerle dolu. Classic subterranean macera.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "İş yeri",
+      "description": "Modern ofis yaşamında yer alan – ofis politikası, proje yönetimi ve kariyer gelişimi. Gerçekçi iş ekosistem simülasyonu.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Kayıt sistemi",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Temel kurtarma / yük",
+      "effect": "Mankasyonel ve Autosave bileşenleri için de gerekli olan. Online V1 ve Generative Story."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Bellek yönetimi V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Temel hafıza yönetimi",
+      "effect": "10 yeni bir oyun projesinin başlangıç istikrarına işaret ediyor."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Bellek yönetimi V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Gelişmiş hafıza zamanlamasını planlama",
+      "effect": "15 istikrara başlama noktaları da ekler. Sandbox türü ve Multithreading için de gereklidir."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Fizik Motor V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Rijit vücut çarpışması",
+      "effect": "Fizik Motor V2 için ön."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Fizik Motor V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Kumaş/fluid Simülasyon",
+      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+    },
+    {
+      "id": "multithread",
+      "name": "Çok iş parçacıklı çalışma",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Multi-core CPU kullanımı",
+      "effect": "0.8 tarafından tahmin edilen bir yeni oyun projesini çokça takip ediyor. Ayrıca Makine Öğrenmesi için gerekli AI."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D Rendering V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixel sanat (başlangıçla)",
+      "effect": "Başlangıçta kullanılabilir ve 2D Rendering V2 için gereklidir."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D Rendering V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "HD karakter oluşturma",
+      "effect": "15 noktaları görsellere başlamak için ekler. Ayrıca 2D Rendering V3 ve 3D Printing V1 için de gereklidir."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D Rendering V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Skeletal animasyon",
+      "effect": "10 görsellere başlama ve multiplies, 0.75 tarafından tahmin edilen gelişim süresini ekliyor."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D Rendering V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/partikül etkiler",
+      "effect": "15 görsellere başlama ve multiplies, 0.7 tarafından tahmin edilen gelişim süresini ekliyor."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D Rendering V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Ultimate hand- Painted",
+      "effect": "20 görsellere başlama ve multiplies, 0.5 tarafından tahmin edilen gelişim süresini ekliyor."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D Rendering V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Low-poli/unlite 3D",
+      "effect": "10 görselleri başlatmak ve Dinamik Aydınlatma ve Fizik Oyunplay gibi bileşenleri kilidini açmak için işaret eder."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D Rendering V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Standart /rasterized",
+      "effect": "15 görselleri başlatmak ve Destructible Environments bileşenini kilidini açmak için işaret eder."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D Rendering V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/global Aydınlatma",
+      "effect": "20 görselleri başlatmak ve Ray Tracing bileşenini kilidini açmak için işaret eder."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D Rendering V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Gerçek zamanlı yol tracing",
+      "effect": "25 görselleri başlatmak için işaret eder."
+    },
+    {
+      "id": "daynight",
+      "name": "Gün/Gece",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Gün/ gece döngüsü",
+      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+    },
+    {
+      "id": "volumetric",
+      "name": "Volumetrik Clouds",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Cilt fog",
+      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Ses Kütüphanesi V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Temel ses efektleri",
+      "effect": "Sound Library V2 için ön."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Ses Kütüphanesi V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Gerçekçi ses efektleri",
+      "effect": "20 ses çıkarmaya ve Dinamik Müzik için araştırmayı açmaya işaret ediyor."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Dinamik Müzik",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Zorlu Savaş / patlama müzik",
+      "effect": "15 ses başlatmak için işaret eder."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "Üç boyutlu uzamsal ses",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D pozisyonu",
+      "effect": "10 tüm türlerin seslerini başlatmak için işaret eder."
+    },
+    {
+      "id": "net_v1",
+      "name": "Ağ teknolojisi V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P iki oyuncu",
+      "effect": "15 ağ kalitesine başlama ve çok, Liderboards, Co-op ve Cloud Saves gibi bileşenleri kilidini açma noktalarına ekleniyor."
+    },
+    {
+      "id": "net_v2",
+      "name": "Ağ teknolojisi V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "İstemci/sunucu: 32 oyuncu",
+      "effect": "20 ağ kalitesine başlama noktaları ekleyin, Canlı Ops bileşeni açın ve MMO türü için gereklidir."
+    },
+    {
+      "id": "net_v3",
+      "name": "Ağ teknolojisi V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "1.000 oyunculu MMO",
+      "effect": "25 ağ kalitesine başlama noktaları ekleyin. Hosting, projenin Online Hizmetleri ayarı ve stüdyonun sunucusuna bağlıdır."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Kare eşitleme",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Frame senkronizasyon",
+      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Buluta kayıt",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Bulut kurtarma / yük",
+      "effect": "Teknoloji mastery için kilidini açabilir ve yükseltilebilir. Aynı isim ile proje bileşeni Online V1 aracılığıyla açılır."
+    },
+    {
+      "id": "ai_v1",
+      "name": "AI Davranış Ağacı V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Temel devriye / saldırı",
+      "effect": "Procedural Audio bileşeninin kapatılması ve AI Davranış Ağaçları V2 ve RTS türü için gereklidir."
+    },
+    {
+      "id": "ai_v2",
+      "name": "AI Davranış Ağacı V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Kompleks kararı AI",
+      "effect": "20 AI'e başlamak ve Procedural Nesil ve AI Diyaloğu gibi bileşenleri kilidini açmak için işaret eder."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Yol bulma",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Otomatik yol bulma",
+      "effect": "Roguelike türü için araştırma ön koşulu."
+    },
+    {
+      "id": "ml_ai",
+      "name": "Makine öğrenimiyle yapay zekâ",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC oyuncu alışkanlıklarını öğrenir",
+      "effect": "30'in AI'e başlama noktaları da dahildir. Hem AI Davranış Ağaçları V2 hem de Çok Hazırlanma gerektirir."
+    },
+    {
+      "id": "gen_story",
+      "name": "Prosedürel hikâye",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Auto-generates side Görevleri",
+      "effect": "15 oyun başlatmak için puanlar ekleyin."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Platformlar arası destek V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC konsol port",
+      "effect": "Bir oyun projesine başladığında Konsol platformunu kapat."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Platformlar arası destek V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Full platform senkronizasyon",
+      "effect": "Yeni oyun projeleri için cep telefonları ve tüm Platformlar ve aynı zamanda Konsol için liman gereksinimini karşılar."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Konsol Donanım Tasarım",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Donanım tasarımı",
+      "effect": "Stüdyonun kendi konsol projesi için araştırma ön koşulu Geliştirmede."
+    },
+    {
+      "id": "console_os",
+      "name": "Konsol OS",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Konsol işletim sistemi sistem",
+      "effect": "Geliştirici SDK için araştırma ön koşulu."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Üçüncü taraf SDK",
+      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Yarış oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Unlock yarış oyunları",
+      "effect": "Yarış türünün kilidini açar"
+    },
+    {
+      "id": "genre_sim",
+      "name": "Simülasyon Genre",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Unlock Simülasyon oyunları",
+      "effect": "Unlocks Simülasyon türü"
+    },
+    {
+      "id": "genre_spo",
+      "name": "Spor oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Unlock spor oyunları",
+      "effect": "Spor türünün kilidini açar"
+    },
+    {
+      "id": "genre_mus",
+      "name": "Müzik oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Unlock müzik oyunları",
+      "effect": "Müzik türünün kilidini açar"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Dövüş oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Unlock dövüş oyunları",
+      "effect": "Unlocks Mücadele türü"
+    },
+    {
+      "id": "genre_moba",
+      "name": "MOBA türü",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "MOBA türünü açar",
+      "effect": "Unlocks MOBA tipi"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "MMO türü",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "MMO türünü açar",
+      "effect": "Unlocks MMO tipi"
+    },
+    {
+      "id": "genre_rts",
+      "name": "RTS türü",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Gerçek zamanlı strateji türünü açar",
+      "effect": "Unlocks RTS tipi"
+    },
+    {
+      "id": "genre_hor",
+      "name": "Korku oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Unlock korku oyunları",
+      "effect": "Unlocks Korku türü"
+    },
+    {
+      "id": "genre_san",
+      "name": "Serbest oyun türü",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Unlock sandbox oyunları",
+      "effect": "Unlocks Sandbox türü"
+    },
+    {
+      "id": "genre_rog",
+      "name": "Roguelike türü",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Roguelike türünü açar",
+      "effect": "Roguelike türünün kilidini açar"
+    },
+    {
+      "id": "genre_vis",
+      "name": "Görsel Roman Genre",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Unlock görsel romanları",
+      "effect": "Görsel roman türünün kilidini açar"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Bulmaca oyunları",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Unlock puzzle oyunları",
+      "effect": "Bulmaca türünün kilidini açar"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Siberpunk teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Siberpunk temasını açar",
+      "effect": "Unlocks Cyberpunk tema"
+    },
+    {
+      "id": "theme_steam",
+      "name": "Steampunk teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Unlock buharpunk",
+      "effect": "Unlocks Steampunk tema"
+    },
+    {
+      "id": "theme_horror",
+      "name": "Korku",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Unlock korku",
+      "effect": "Unlocks Korku Teması"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Komedi Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Unlock komedi",
+      "effect": "Unlocks Komedi Teması"
+    },
+    {
+      "id": "theme_romance",
+      "name": "Aşk teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Unlock romantizm",
+      "effect": "Unlocks Romance tema"
+    },
+    {
+      "id": "theme_war",
+      "name": "Savaş Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Unlock savaş",
+      "effect": "Unlocks War teması"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Gizem",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Unlock gizemi",
+      "effect": "Unlocks Gizem Teması"
+    },
+    {
+      "id": "theme_school",
+      "name": "Okul Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Unlock okul",
+      "effect": "Unlocks School tema"
+    },
+    {
+      "id": "theme_myth",
+      "name": "Mitoloji Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Unlock mitoloji",
+      "effect": "Unlocks Mitology tema"
+    },
+    {
+      "id": "theme_western",
+      "name": "Batı Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Unlock batı",
+      "effect": "Unlocks Western tema"
+    },
+    {
+      "id": "theme_space",
+      "name": "Uzay Teması",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Unlock uzay",
+      "effect": "Unlocks Space tema"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Geliştirme Akışı",
+      "sections": [
+        {
+          "heading": "Projeyi başlatma",
+          "content": "Geliştirmede bir proje başlayın ve onun türünü seçin, tema, platform ve ölçek. 40% uzunluğuens the tahmini. Pairings at 90% or above a release puan bonus."
+        },
+        {
+          "heading": "Planlama faz planlama",
+          "content": "Fiyat ve bileşenleri ayarlayın, sonra boş bir takım tayin edin. Bileşenler kendi etkileri ve araştırma gereksinimlerine sahiptir. Scale ayrıca zaman ve maliyet etkiler de etkiler."
+        },
+        {
+          "heading": "Geliştirme Aşaması",
+          "content": "Takımlar oyun zamanı geçtikçe altı modüle başlarlar. Proje planlaması sırasında, görselleri, ses ve oyun kaydırıcıları birleştirilmiş 100% ile setler. Stüdyo zaman kontrolleri yönetim pencereleri açıkken kullanılabilir."
+        },
+        {
+          "heading": "Son rötuş aşaması",
+          "content": "Geliştirme tamamlanınca son rötuş aşaması başlar. Ek rötuşlar proje süresini uzatır. Projenin durumuna bakarak kaliteyi artırabilir veya oyunu yayımlamaya geçebilirsin."
+        },
+        {
+          "heading": "Test fazı",
+          "content": "QA'i serbest bırakma hazırlığından izleyin, hataların tespit edildiğini ve sabit olduğunu ve kalitenin bozulmasını görebilirsiniz. raporu yeniden açabilirsiniz. QA çözülmemiş böceklerle birlikte çalıştırabilirsiniz."
+        },
+        {
+          "heading": "Pazarlama Sprint",
+          "content": "Bir önceki sürüm kampanyasına başlarsanız, Studio Mesajlarından aylık bir aktivite seçin. Reklam ve kongreler paraya mal olur. Demo veya Devlog ücretsizdir.Aylar hiçbir seçim zamanı ilerledikçe atılır."
+        },
+        {
+          "heading": "Yayın ve Operasyonlar",
+          "content": "Başlangıçta satışlar yapılır, aylık uzun vadeli satışlar tarafından takip edilir.Soru mesajlarında dikkat gerektiren olaylar Stüdyo Mesajlarında görünür. ayrıntıları veya seçimleri açmak için bir sıra seçin. Streamer bug olayları ve ciddi otobüs krizleri proje başına bir tetikleyiciyi paylaşır, böylece bir başlık çoğundan elde edebilir."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Çalışan Sistem",
+      "sections": [
+        {
+          "heading": "Beceri sistemi",
+          "content": "Çalışanlar 0'den 10'e 6 beceriler puan aldı: programlama, sanat, ses, ağ, AI ve planlama. en yüksek yetenekleri onların işini belirler."
+        },
+        {
+          "heading": "Çalışan Traits",
+          "content": "Candidate profiller çalışan özellikleri gösterir. onları beceriler, verimlilik ve aylık maaşla karşılaştırın."
+        },
+        {
+          "heading": "Mutluluk ve Fatigue",
+          "content": "Çalışanlar her ay yorgunluk yaratır; Overtime yorgunluk inşasını hızlandırır. Yüksek yorgunluk verimlilik ve memnuniyeti azaltır. Kurucu tatminler her ay kalır. 100%. ay sonunda, işe alınan personel yorgunluk ulaşırsa bir zam isteyebilir 80, memnuniyeti aşağıdan aşağıya düşüyor 30Ancak, veya yüksek beceri ödemelerini iptal eder. Talep edilen maaşa kabul edilir veya aylık bir zam teklif eder. Çalışan teklifinizi sunduğunuzda yanıt verir."
+        },
+        {
+          "heading": "Ruh Sağlığı ve Burnout",
+          "content": "Sustained baskı zihinsel sağlık zarar verir. Burnout, zihinsel sağlık durumuna göre hafif, orta ve şiddetli ve kriz aşamalarına sınıflandırılır."
+        },
+        {
+          "heading": "Arkadaşlık ve Rivalry",
+          "content": "İnsanlar birlikte çalışarak ilişkileri inşa ederler. Takım kimyası, becerileri ve bir takım organize ederken mevcut atamayı düşünün."
+        },
+        {
+          "heading": "Yetenek çekilişi ve işe alım",
+          "content": "Açık Yetenek Takım veya Çalışanlarda çizilir. Biri maliyetleri çekiyor ¥5,000 ve on maliyet ¥50,000. İsteseydiniz ortaya çıkın, sonra her adayı işaret veya geç. Base R / /SR/SSR/UR oranlar düşüşler 80.99%/15%/4%/0.01%. Passing yükseliyor SSR ve UR Gelecekteki oranlar çizilir, şansla kapıldı 200 Başarılı bir işe geç ve sıfırlayın. Bir toplu çizimin başlangıcında şans kullanır.Her slot da bağımsız bir işe sahiptir. 0.002Başarı için Zero. Sign Zero'nun % şansı. Hiring ücretsiz bir iş istasyonu gerektirir."
+        },
+        {
+          "heading": "Eğitim ve Büyüme",
+          "content": "Her çalışma yıldönümü aşağıda bir yetenek ortaya çıkarır 10Uzmanlık ve eğitim odakları için daha iyi oranlarla. Personel eğitimi maliyetleri ¥30,000 Çalışanı bir ay boyunca üretimden çıkarır. Rahatlıyor 10 yorgunluk ve ekliyor 5 Memnuniyet. Personelin geri dönüşü bir 50Aşağıdaki rastgele bir yetenekte bir seviye kazanma şansı 10Bir yükseltme için sormak isteyen çalışanlar. Declining maliyetleri 10 memnuniyet."
+        },
+        {
+          "heading": "Takım Binası & Kimya",
+          "content": "Takım Yönetiminde üyeleri ve kaptanları yönetin, sonra boş takımları projelere tayin edin. Beceriler, kimya ve personel tüm etkileri etkiler."
+        },
+        {
+          "heading": "Çalışan Rüyalar ve Loyalty",
+          "content": "Çalışan profiller rüyaları ve sadakati takip eder. Personelini korurken, memnuniyeti, yorgunluk, ödeme ve çığlık mesajları izleyin."
+        },
+        {
+          "heading": "Çalışanların rakiplere geçmesi ve işten ayrılması",
+          "content": "Çalışanlar rakiplerinden gelen teklifleri alabilirler. Bir teklif geldiğinde, çalışan bunu bir maaş incelemesine getirir. asgari aylık maaşlarını karşılamak onları karşılayabilir. Poached çalışanlar rakip stüdyolarında sona erebilir, size karşı çalışır."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Ekonomi Sistemi",
+      "sections": [
+        {
+          "heading": "Gelir Kaynakları",
+          "content": "Income, oyun ve yazılım satışlarını, sözleşmeleri, yayın paylarını ve motor ve ses banka lisansını içerir. Bir sunucu aynı zamanda bir dönüm noktasına ulaşırsa, şirket fonlarıyla birlikte bir Studio Pack satın almak, mevcut kurtarmada nakit paraları veya piyango satın alın."
+        },
+        {
+          "heading": "Açıklamalar",
+          "content": "Main maliyetler: çalışan maaşları (günde aylık maliyet), ofis kiralama, pazarlama, teknoloji araştırmaları, dışlama, platform lisans ücretleri, kredi faizi."
+        },
+        {
+          "heading": "Nakit akışı ve liderlik",
+          "content": "İş masasına nakit akışı özetini aşağıda seçin ve borç almak, asıl geri ödemeleri ve ticaretlerini içerir. Faturalar ve son zamanlarda nakit akışı işletmekten sonra mevcut nakit para miktarı nedeniyle faturaları seçin. Nakitbook bireysel işlemleri listeler."
+        },
+        {
+          "heading": "Bills nedeniyle ve varsayılan dönem",
+          "content": "Her yakın zamanda, nakit ilk önce ödeme yapar, sonra kiralanır ve faturalı kredi taksitleri. Kısmen bir ödeme, ödenmemiş faturalarla ilgili her şey varsayılan olarak sayılır.Üç ardı sıra varsayılan gecikmeler oyunu sona erdirmek için Pay faturalarını kullanın. üçüncü yakınlıkta bakiyeyi temizlemek ve gözlemi netleştirmek için ücret alın."
+        },
+        {
+          "heading": "Krediler ve asıl çünkü",
+          "content": "→ Kredileri nedeniyle kredi limitinizi görmek için öne çıkan makalelere bağlıdır. Nakit, son gelir, şöhret ve liste durumuna bağlı. Ödemeler ilk önce en eski taksitlere gider ve faizini zaten kapsar."
+        },
+        {
+          "heading": "Ekonomik Döngüsü",
+          "content": "Genre ve tema trendleri, salıverme ortamını zamanla değiştirir. Borsa kendi alıntılarına sahiptir. Check market raporları ve ticaret ekranları ilgili eğilimleri için."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Pazar sistemi",
+      "sections": [
+        {
+          "heading": "Oyun puanlaması",
+          "content": "Yayınlamaları görsellerle, oyun, ses, hikaye, ağ kalitesi ve istikrarla başlar, sonra böcekler, uyumluluk, halklık ve fiyat gibi faktörler uygulanır. Referans fiyatının altında fiyat artışları, daha az oda ile birlikte değerlendirmeleri geliştirir 100Yukarıdaki fiyat, onu kaldırabileceğinden 58Fiyatlamadan önce incelemenin % of the review. Theme article list pairings at 80% uyumluluk veya daha yüksek. Olumlu salıverme puanı ayarlaması başlar 90%."
+        },
+        {
+          "heading": "Oyun satışları ve makbuzları",
+          "content": "Bir oyunun satış dökümünü açarak çıkıştaki tahmini kitleyi aylık satış veya indirme sayılarıyla karşılaştır. Platform, incelemeler, oyuncu tercihleri, pazarlama ve fiyat talebi etkiler. Ücretli oyunlarda brüt gelir satılan kopyalar üzerinden hesaplanır. Ücretsiz oyunlarda indirmeler ve reklam yoğunluğu, reklam veya uygulama içi satın alma gelirini belirler. Platform kesintisinden kalan pay stüdyoya ödenir."
+        },
+        {
+          "heading": "Yarışma başlatıp rekabet baskıları",
+          "content": "Son zamanlarda aylık siparişler için aynı tür yarışıyor. Aynı serinin sürümleri hala platform seyircisi çakışmaya karşı rekabet ediyor. Ports ve remasters orijinal unvanın erişimine giriyor.A port, daha önce kaç müşteriye ulaşmanın henüz sahip olduğu konusunda bağlıdır. Açıklama en çok alıcıları tanımlar."
+        },
+        {
+          "heading": "Pazar Trendleri",
+          "content": "Oyuncu tercihleri zamanla değişir. Bazı türler / listeler satış bonusları ile trende dönemlere girer.Rezervasyonlar için pazarlama raporları izleyin."
+        },
+        {
+          "heading": "Hayranlar ve marka",
+          "content": "Serbestleşmeler, gelecekteki başlıklara satışlara katkıda bulunabilecek olan fan üssünüzün boyutunu etkiler.Her başlık IP marka gücü kendi satış ve derecelendirmesine dayanmaktadır."
+        },
+        {
+          "heading": "Yazılım müşterileri ve yenilemeleri",
+          "content": "Yazılım stüdyosunda bir katalog unvanı için açık satış ve bakım. Titles müşterileri günlük olarak kazanır. Aynı kategoride, platform ve bölge trafik için rekabet eder ve mevsimsellik ve yorumları etkiler. Kayıt siparişleri ve geri ödemeler. Aboneler faturaları işaret ediyor ve her başarılı 30-gün yenileme."
+        },
+        {
+          "heading": "Yazılım receivables ve ürün kâr",
+          "content": "Ayda stüdyo her unvanın receivables toplanıyor, sonra mevcut nakitten hizmet masraflarını öder.Ücretli ücretsiz servis maliyetleri faturaları makbullarla uzlaşmak için, geri ödeme hesaplarını, kanal ücretlerini, yayıncılık ve herhangi bir garanti veya sponsorluk için hesaplar."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Teknoloji sistemi",
+      "sections": [
+        {
+          "heading": "Teknoloji dalları",
+          "content": "Teknoloji ağacının sahip olduğu teknoloji ağacı 6 ana dallar: ProgramBase, Render2D, Render3D, Audio, Network, AI. Plus 3 Özel şubeler: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "İlk önce kilidini açın",
+          "content": "AI Araştırma Masası Geliştirme veya Daha Fazla Araştırma Masası açın, bir asistan seçin ve bir teknoloji seçin. İlk kilidinin tüm önkoşulları gerektirir.Herhangi bir şekilde deneyin ve yardımcının toparlarında bile başarılı olun. Teams aynı anda diğer projeler üzerinde çalışabilir."
+        },
+        {
+          "heading": "Kapsüller ve asistanlar",
+          "content": "Her kapsül ¥3,000. Spark, Prism ve Echo her biri bir 32% 12'i kendi jetleri geliştirme şansına sahip.En İyileştirici Taşlar ve Paketler her birinin 2% şansı vardır. Bir taş bir denemeyi garanti eder ve hala bir seviye tarafından seçilmiş bir asistana sahiptir, 5 Seviyeye kadar."
+        },
+        {
+          "heading": "Etkiler ve bonuslar",
+          "content": "Bazı teknolojiler yeni oyunlar için başlangıç özelliklerini veya kısa tahminleri geliştirir. Diğerleri bileşenler, türler, temalar veya platformları açar. Yeterlikkkksiklopedin teknoloji seviyesi zorluk açıklar. Araştırma masası ustalığı ayrı gösterir."
+        },
+        {
+          "heading": "Teknolojide uzmanlaşma",
+          "content": "Bir teknoloji ustalık seviyesini garanti eder 1. Tekrar usta yetiştirmek için araştırma, seviyeye kadar 5Her seviyeden 2 Sağda eksler 0.5Oyun geliştirme hızına göre % 5 Teknoloji katkıda bulunur 2%, ve birleşik mastery bonus kapılır 20%."
+        },
+        {
+          "heading": "Daha eski bir tasarruf yükleme",
+          "content": "Yaşlı kurtarmalarda çalışan takımlar mevcut hale gelir. Miras bu teknoloji için ilk token maliyeti indirimleri ve teşebbüs çözdüğü zaman tüketilir."
+        },
+        {
+          "heading": "Araştırma Stratejik Araştırmalar",
+          "content": "Planlamanız için ön koşullarla başlayın. Hediyeler kapsüllerden gelir ve yardımcı başına ayrı depolanır. Doğru uzmanlık veya yeterli Jetonlarla bir asistan için maliyet ve oranlarla karşılaştırın."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Kurucu Sistem Kurucu Sistemi",
+      "sections": [
+        {
+          "heading": "Kurucu bir Kurucu Yaratmak",
+          "content": "Oyun başlangıcında, 6 becerilerine karşı tüm noktalarınızı oluşturursunuz (Program, Sanat, Audio, Network, AI, Business), her biri 1~10 ile 8, ilk gelişim yeteneklerini ve araştırma yönünü belirlemektedir."
+        },
+        {
+          "heading": "Kurucu Traits",
+          "content": "Vizyon puanı alır. Teknik araştırma verimliliğini geliştirir ve maliyetleri azaltır. İş nakit olarak yükselir, Indie fan büyümesini artırır, Risk Taker yüksek riskli oranları arttırır ve kurucu çalışanın yeteneklerini artırır."
+        },
+        {
+          "heading": "Kurucu Büyüme",
+          "content": "Kurucu ayrıca stüdyo roster'da bir iş istasyonu kaplamaktadır. Başlangıç profesyonel beceriler bu üyenin ilk yeteneklerini belirler."
+        },
+        {
+          "heading": "Kurucu Legacy Kurucu",
+          "content": "Başarı kilometrekarelerinde stüdyo için bir yeni arşiv seçin.Seç ekran her seçeneğin ne yaptığını açıklıyor."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Proje tasarımı",
+      "sections": [
+        {
+          "heading": "Proje tasarımı",
+          "content": "Bir projeye başladığında türü, temayı, platformunu, ölçek ve fiyat ayarlamasını sağlayın. Oyunlarını, görsellerini ve seslerini şekillendirmek için bileşenleri kullanın."
+        },
+        {
+          "heading": "Uyumluluk ve pazar",
+          "content": "Uyumluluk, piyasa eğilimleri ve çiftleşmenin yenilikleri performans etkileyebilir. Talepleri ve türleri ile yeni bir çiftleştirmeyi takip edip deneyebilmeyi karar verirken karşılaştırabilir."
+        },
+        {
+          "heading": "Tasarım Kombinasyonları",
+          "content": "Bitirme etkileri planlama sırasında gösterilmiştir. Focus gelişim zamanı, tasarım için en önemli özellikler üzerindedir."
+        },
+        {
+          "heading": "Tasarım seçeneklerinin kilidini açma",
+          "content": "AI Araştırma Masası'nda tema ve bileşen önkoşulları, daha sonra yeni projeyi yapılandırmaya gelişime geri dönüyor."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Oyun bileşenleri Sistem",
+      "sections": [
+        {
+          "heading": "Bitirme Meclisi",
+          "content": "Equip oyunu, görsel, ses, hikaye, online veya istikrar bileşenleri bir proje planlarken.Mevcut liste tamamlanmış araştırmaya bağlıdır."
+        },
+        {
+          "heading": "Niteliklere etkileri",
+          "content": "Bileşenler bazı özellikleri ve diğerlerini yükseltebilir. - Örneğin, ağ kalitesini ve oyunlarını bir istikrar maliyetinde geliştirir. Ekran ticaretiyle karşılaştırın."
+        },
+        {
+          "heading": "Sinerji etkileri",
+          "content": "Ortak bileşen etiketleri oyuna başlamak için ekler sinerji yaratır. Planlama sırasında önizlemeyi kontrol edin."
+        },
+        {
+          "heading": "Kompleksi Yönetimi",
+          "content": "Daha fazla bileşen genellikle karmaşıklaşır. Tahmini, performans ve böcekleri izleyin ve takımın ne idare edebileceğine bakın."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Tech Borç Sistemi",
+      "sections": [
+        {
+          "heading": "Tech Borç Nedir",
+          "content": "Teknik borç projeler ve motorlar üzerinde bakım yükü temsil eder. Genel olarak borç 30 aracılığıyla sağlıklıdır ve 30'in üzerindeki yüksek risklere taşınır, 60 ve 80. Bireysel projeler de kendi borcundan etkilenir."
+        },
+        {
+          "heading": "996 fazla mesai modu",
+          "content": "Proje durumu, uygun olduğunda 996 crunch'i sunar. Crunch borç ve yorgunluk risklerinin maliyetine kısa vadeli bir itme sağlar."
+        },
+        {
+          "heading": "Bir projede borç azaltın",
+          "content": "Geliştirmede bir proje açın ve risk kontrolü altında görün. 20 borç veya daha fazla, borçları geri almak ve programı genişletebilirsiniz. Ayrıca Kod Cleanup (-5) veya Deep Repha (-20) aktif bir projede izleyebilirsiniz."
+        },
+        {
+          "heading": "Komisyon bir stüdyo çapında refaksiyon",
+          "content": "Testin en üst hakkı için Tech borcu seçin veya Geliştirmede açık bir Tech borç yönetimi. Risk topları 100'te ortaya çıkıyor. Ücret aktif projeler, serbest başlık ve motorlar arasında gerçek noktada ¥1,000'dir."
+        },
+        {
+          "heading": "Borç Krizi",
+          "content": "Accumated borç yavaş gelişim yapabilir, böcekleri ekleyebilir ve borç krizlerini tetikleyebilir. Proje statüsündeki uyarıları kontrol edin."
+        },
+        {
+          "heading": "Devam oyunlarına aktarılan teknik borç",
+          "content": "Bir devamı planlarken, her stratejinin programdaki etkilerini karşılaştırır, kaliteli ve teknik yük. Geçmiş çalışmayı yeniden kullanarak zaman hazırlık süresini kurtarabilir."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Çıkış sonrası faaliyetler",
+      "sections": [
+        {
+          "heading": "Post-Release Content Type",
+          "content": "Uygun yamalar planlamak için, içerik güncelleştirmeleri, cilt DLC, genişlemeler, remasters, portlar, listeler veya mod araçları."
+        },
+        {
+          "heading": "Content Planlama Stratejisi",
+          "content": "Her ek-on'un kendi gereksinimleri vardır. Patches, böcekleri düzeltmek için yararlıdır, genişlemeler minimum bir derecelendirme gerektirir. tahmini zaman, maliyet ve etki aşağıdaki ekrandaki etkisini karşılaştırın."
+        },
+        {
+          "heading": "Devam oyunu mekanikleri",
+          "content": "Sequels, orijinalin derecelendirme ve satış eşleriyle tanışmasını ve IP marka gücünden faydalanmasını gerektirir. mirasa sahip olmak, zaman ve bir strateji seçerken maliyet gerektirir."
+        },
+        {
+          "heading": "Uzun vadeli satışlar",
+          "content": "Başlangıç ve geç ay ayrı olarak yerleşmek. Yaşam döngüsü eğrisi, satış penceresinde talep ediyor. Ağız, sezon, promosyonlar, tür rakipler ve yarış baskıları sonra her ayın siparişlerini etkiler, böylece satışlar gelecek emirlerine etki eder. önceki makbuzlar tutarlarını tutar."
+        },
+        {
+          "heading": "Sunucular ve çevrimiçi hizmetler",
+          "content": "Yeni stüdyolar bir sunucu olmadan başlar. Bir oyun planlama yaparken Online Hizmetler seçin. Daha fazla → Servers altında barındırma kapasite satın alın ve yükseltme kapasitesi ile satışa devam edebilirsiniz.Bu ekrandan satış avantajları satışı yapmak için hala satışta olan bu olayı tekrar edin."
+        },
+        {
+          "heading": "Plak koleksiyonu ve tatil filmi",
+          "content": "Daha fazla → Record Shop maliyetleri ¥10,000,000. Oyuncu ve AI her biri bağımsız olarak çizilir ve tekrarlar koleksiyonunuzu değiştiremez.Her iki parça da tatil filmi oynamak için setleri seçebilir."
+        },
+        {
+          "heading": "Sonlar galerisi",
+          "content": "Son bir koşulla tanışın, sonra daha fazla → Ending Albüm'den filmini oynayın.Konuşmalı başarı oyun başladığında kaydedilir. manzaralanan sonlar yeniden oynatılabilir ve stüdyo da çalışabilir."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Motor Business System",
+      "sections": [
+        {
+          "heading": "Motor geliştirme",
+          "content": "Teknoloji AI Araştırma Masası'nda ortaya çıktı. Bir motor inşa etmek veya yükseltmek için bir boş takım olarak, o zaman bir oyun planlamada son bir motor seçin."
+        },
+        {
+          "heading": "İş modeli seçimi",
+          "content": "Oyun motorunu yalnızca kendi stüdyonda kullanabilir veya açık kaynak, tek seferlik lisans satışı, abonelik ya da gelir payı modelini seçebilirsin. İşletme ekranında lisans sayısını ve gelirleri görebilirsin. Açık kaynak kullanımı motorun itibarını artırabilir."
+        },
+        {
+          "heading": "Pazar payı",
+          "content": "Motor görüşü, pay, itibar, lisans ve kazançları gösterir. motor işletmesini takip etmek için onları kullanın."
+        },
+        {
+          "heading": "Motor Perk Sistemi",
+          "content": "Entegre teknolojiler motor yeteneklerini belirler. Yetenekler ve konumlandırma, bir proje için seçmeden önce bir motorun perks kontrol eder."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Yetkin Sistem",
+      "sections": [
+        {
+          "heading": "Yapay zekâ stüdyoları",
+          "content": "Rival stüdyolar başlıyor, kendi oyunlarını geliştiriyor ve serbest bırakıyor. Firma listesini kullanın ve projelerini ve iş faaliyetlerini takip etmek için haber verin."
+        },
+        {
+          "heading": "Stüdyo tutuyor ve kayıt paylaşıyor",
+          "content": "Daha fazla → Stüdyoları, kayıt ve risk statüsünü denetlemek için My holdings'in detaylarını seçin.Mevcut alıntıda kayıtlı hisseler transfer edilir. Kurucu paylar rezervasyon yapılır ve 99% of alıntı değere geri ödersiniz, sentlere yuvarlanır."
+        },
+        {
+          "heading": "AI stüdyo süspansiyonu, listeleme ve kararlılık",
+          "content": "Bu simülasyonda bir yapay zekâ stüdyosunun hissesi iki çeyrek üst üste ¥5 veya altında kapanırsa işlemler askıya alınır. Üçüncü çeyrekte de bu düzeyde kalırsa hisse borsadan çıkarılır. Stüdyo çalışmayı sürdürebilir. Hisseler borsa dışında tutulur. Çeyrek sonunda tüm hissedarlara ödeme yapacak nakit varsa hisselerin bedeli son fiyattan ödenir. Üç çeyrek üst üste nakit bakiyesi negatifse stüdyo işlem gören hisselerini satar. Donmuş hisselerin nakitle karşılanabilen değeri de açığı kapatmaya yetmezse stüdyo kapanır ve hissedarlara ödeme yapılmaz."
+        },
+        {
+          "heading": "Yetkin Stratejiler",
+          "content": "Rival türleri, salıverme ve iş kararları değişir. Daha fazla → Stüdyoları altında rakipleri kontrol edin ve daha fazla → Rivalry altında rekabetçi eylemler mevcut."
+        },
+        {
+          "heading": "Çalışanı Poaching",
+          "content": "Rakipler çalışanlarınızı avlayabilir. Dış bir teklifle çalışan bir çalışan size bir ücret incelemesinde getirebilir. Ayrıca proaktif olarak rakipli çalışanlar için bir maliyet için, hedef memnuniyet ve itibarınızla etkilenen başarı oranıyla."
+        },
+        {
+          "heading": "Pazar Yarışması Etkileri",
+          "content": "Tanıtım etrafında rekabet piyasa performansını etkileyebilir. Rakip sürümlere, pazar trendlerine ve zamanlamayı planlarken veya bir oyun yayınlamada görebilirsiniz."
+        },
+        {
+          "heading": "Pazar Haber Feed",
+          "content": "Daha önce manşetleri görmek için stüdyo haber çubuğunu seçin. Doğrudaki Stüdyo Mesajları bir karara veya kabule ihtiyaç duyan olayları içerir.Açıklama için giriş yapın. Zamana duyarlı seçimler zaman ilerledikçe sona erebilir."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Hayran ve topluluk sistemi",
+      "sections": [
+        {
+          "heading": "İki kademeli hayran sistemi",
+          "content": "Fanlar rahat ve ölü gruplara bölünmüşlerdir.Dış performansı fan büyümesini etkiler ve hayranları yeni bir başlık satışlarına katkıda bulunabilirler."
+        },
+        {
+          "heading": "Fan Büyüme & Attrition",
+          "content": "Fanlar serbest bırakılmasına bağlı olarak kalite ve pazar performansına bağlıdır. Fan totals ayrıca daha sonraki aylarda değişir."
+        },
+        {
+          "heading": "Marka gücü ve sadakat bonusu",
+          "content": "Sıkı hayranlarla ilgili koşullar sağlandığında çıkış satışlarına sadakat bonusu uygulanabilir. Markanın gücü, oyunun kendi puanı ve satışları üzerinden ayrıca hesaplanır."
+        },
+        {
+          "heading": "Toplulukla etkileşim",
+          "content": "Toplum sistemi, mesajları ve medya güncelleştirmelerini üretir. Operasyonel konular ve dikkat gerektiren aktiviteler için Studio Mesajlarını izleyin."
+        },
+        {
+          "heading": "Hayran dilekçeleri",
+          "content": "Fanlar bazen başlıklar talep eder. Bir dilekçenin koşullarını yerine getiren bir projeyi alır."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Ofis arsaları ve inşaat",
+      "sections": [
+        {
+          "heading": "Bir arsa satın almak",
+          "content": "Ofis arsalarını, zemin alanını genişletmek için masaya kullanın. Mobilya stüdyo ile hareket eder.Her Personel Workstation koltuklar bir çalışan.Yeni kira imzalamadan önce inşa edilen modda yer masası. ¥1,500, ¥5,000, ¥15,000, ¥40,000 ve ¥120,000."
+        },
+        {
+          "heading": "Ofise teslim olmak",
+          "content": "Daha düşük soldaki açık makyaj modu. Tüm veya filtre mobilyaları ve dekore kategori tarafından göz atın, sonra satın almak ve yerine koymak için boş bir karo tıklayın. WASD Pan. Hested masaları boş bir şekilde iş istasyonu yerleştirin ve geri dönebilir.İş saat duraklarken iş saati duraklamalar veya basın Esc önceki saat ayarını restore etmek için."
+        },
+        {
+          "heading": "Mobilya ve dekor",
+          "content": "Fonksiyonel mobilya tatmini, yorgunluk kurtarmayı, programlamayı, sanat, ses, tasarım, AI araştırma verimliliğini veya ilhamını geliştirir. Her etki 20-point cap. Décor bitkiler, lambalar ve halıları içerir, görüntüler ve depolama."
+        },
+        {
+          "heading": "Hareketli ve satış",
+          "content": "Arrange'ı seçin ve bir mobilya seçin. Ücretsiz, basın R'yi döndürmek için masaya taşımak için boş bir karo seçin veya kopya için doğru tıkla, Rotate ve Delete. Copies yerleştirilen süre dışında para öder.Deleting geri ödemeleri yarım fiyat ve bir oturma masasının bir yedek gerekir. sekiz katlı üç komşunun en az üç tane sandalyesi 3 ekstra memnuniyetini kaybeder."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprint ile geliştirme",
+      "sections": [
+        {
+          "heading": "Sprint yönünü bir kez seçme",
+          "content": "Bir proje gelişim sırasında yön için en çok bir istekte bulunur. Sprint planlama mümkün olan bir olaydır ve farklı bir yöne etkinliği bu fırsatı alabilir."
+        },
+        {
+          "heading": "Sprint Planlama Plan Planlama",
+          "content": "Stüdyo Mesajlarında sprint girişi açın, Plan sprint'i seçin ve onaylayın. Bütçe programlama ve sanat becerilerine ve proje ölçeğine bağlıdır. Seçilen görevlerin birleşik maliyeti bütçeye uygun olmalıdır."
+        },
+        {
+          "heading": "Sprint Sonuçlar",
+          "content": "Onay, seçilen görevleri hemen çözüyor. İlerlemeyi, modül kalitesini ve bug sayılarını etkiler ve projenin kaydettiği zamana üç ay ekler.Her görev bir kez sayılır."
+        },
+        {
+          "heading": "Görevler ve Kaynak Allocation",
+          "content": "Toggling görevleri mevcut planın noktayı değiştirir. Planlama sırasında ayarladığınız kaynak, modül ilerlemesini zamanla etkileyebilir.Proje ayrıntılarında inceleyebilirsiniz."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Kart Sistem",
+      "sections": [
+        {
+          "heading": "Kartlar Nedir",
+          "content": "Kartlar tek kullanımlıktır. Ücretsiz yuvalardan veya kart mağazasından alınır. Proje kartları geliştirme aşamasındaki oyunları etkiler. Araştırma kartları, bir sonraki yapay zekâ araştırmasında gereken jeton miktarını azaltır."
+        },
+        {
+          "heading": "Kart nadirliği",
+          "content": "Kartlar 4 rarities: Common (grey sınırı), Nadir (mavi sınır) ve Legendary (altın sınır). Yüksek rarlık kartları daha güçlü etkilere sahiptir, ancak 1'i çeyrekte satın almakla sınırlı."
+        },
+        {
+          "heading": "Kart Etkisi Tipi",
+          "content": "Proje kartları gelişim, özellikleri artırmak, teknoloji borçlarını azaltmak veya takım enerjisini geri yüklemek için araştırmayı 5% ile azaltabilir, % 40 ve Tech Down tarafından 100%. Her bir token en az biri seçilmiş asistanına ait."
+        },
+        {
+          "heading": "Ücretsiz kart edinme",
+          "content": "3 Oyun başlangıcında ücretsiz kartlar verilir. Ücretsiz kart yuvaları her yılın başında yenilenir - eski kartları temizlenir ve temizlenir ve 3 Yeni olanlar çizilir. Ücretsiz kartlar temel etkilere sahiptir, ancak hiçbir şeye mal olur, onları erken projeler için ideal hale getirir. Free slot kapasitesidir. 3 Kartlar."
+        },
+        {
+          "heading": "Kart satın alma",
+          "content": "Kart mağazasında para veya ilham harcayarak kart satın alabilirsin. Stok üç ayda bir rastgele yenilenir: 4–6 sıradan, 2–4 nadir ve 1–2 destansı kart gelir. Ayrıca %30 olasılıkla bir efsanevi kart çıkar. Satın alınan kartlar için toplam beş yuva vardır. Her çeyrekte en fazla bir efsanevi kart satın alabilirsin."
+        },
+        {
+          "heading": "Kartları kullanarak",
+          "content": "Bir proje kartı çekmecede seçin ve bir oyun geliştirmede seçin. Tek bir indirim hazırlamak için bir araştırma kartınızı onaylayın.Bir sonraki ücretli token denemesi bunu her iki sonuca da harcıyor."
+        },
+        {
+          "heading": "Kart Stratejisi",
+          "content": "Mevcut şişeneck'a hitap eden kartları önceden kullanın. Yıl yenilemeden önce ücretsiz kartlar kullanın ve satın almadan önce depolama ve fiyatlar kontrol edin."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Borsa ve halka arz sistemi",
+      "sections": [
+        {
+          "heading": "Listenizi nerede yönetin",
+          "content": "Ticaret masası paketi ile, açık Business → Borsa, kapalı ve sorun yönetimi arasından Studio stoğu seçin. More → Studios → Listesi ve hissedarlar aynı sayfayı açar. İşletim tarihi için Eligability & gözetimi kontrol edin, kârlı aylar, nakit ve borç gerekli."
+        },
+        {
+          "heading": "IPO fiyatlandırma, maliyetler ve dillem",
+          "content": "Her bir önbellek paylaşma fiyatına göre, brüt devamlar, maliyetler, net nakit ve kurucunun ortaya çıkardığı hisse senedinin normalleştirilmiş satışları, kazançları ve nakit daha az borç alanlarını kullanarak daha büyük bir sorun, daha az sayıda kârlı ay veya daha yüksek borç indirimi geri çekilme veya başarısızlıkla karşı karşıya kalır. Yeni filings kilit fiyat ve miktar onayda gerçekleşir."
+        },
+        {
+          "heading": "Pazar derinliği ve ortalama fiyatı doldurun",
+          "content": "Değişim, her fiyat seviyesinde mevcut hisselere karşı siparişler doldurur. Low ticaret faaliyeti veya geniş bir günlük aralığı yayılabilir. büyük bir düzen birkaç fiyatlara ulaşabilir.Bunu yapmadan önce ortalama doldurma fiyatı, ücretleri ve rezervuar fonları makbulunmadan önce kontrol edin."
+        },
+        {
+          "heading": "Spot trades and un completed order",
+          "content": "Bir nokta pazarı düzeni mevcut derinliği alır ve geri kalanını iptal eder. Sınırda limitli bir sipariş doldurur ve kalan açık, yeniden rezerve edilen nakit veya satılabilir hisseleri bırakır.Bugün satın alınan puanlar ertesi ticaret gününde satışa edilebilir hale gelir."
+        },
+        {
+          "heading": "Bölünmüşler, geri alımlar ve takip sorunları",
+          "content": "Mevcut ödenekleri ve Quarterly kazançları kontrol etmek için açık sermaye kararları. Her uygun kârlı rapor bir kar payı destekliyor ve en az 20% kamu mülkiyetini terk etmeli.En azından 60 kurucu mülkiyeti ile ilgili iki konuya izin verilir. Nakit maliyeti veya net ilerlemeleri önizlemek ve sahipliğe etkisi."
+        },
+        {
+          "heading": "Margin, kısa satış ve özel satın almalar",
+          "content": "Margin ticaretleri, tam sipariş için yeterince derinlik gerektirir. Margin satış ilk önce borç öder. Kısa satışlar günlük olarak kilitlenir ve ödünç ücret alabilir. Yeterli kapsama sıvılaştırmayı tetikleyebilir. Özel satın almalarda, bir hedef payını geri döndürür."
+        },
+        {
+          "heading": "Sürekli liste ve yeniden düzenleme",
+          "content": "Borç sıkıntısı veya iki ardıl zayıf ya da eksik çeyrek bir uyarıyı tetikler ve karları dondurur, geri alımlar ve yeni sorunlar. İki sıkıntılı aylık incelemeler veya üç başarısız çeyrekler ticaret askıya alındı. Eligability & gözetim ertesi gün yapılan inceleme kısıtlamaları gösterir. aylık inceleme asansörleri iki ardına kadar borç sıkıntısı net ve daha az başarısız oldu."
+        },
+        {
+          "heading": "Oyuncu listeleniyor ve yeniden listeliyor",
+          "content": "Yeniden düzenlemeden sonra, aylık bir inceleme stüdyoyu bir uyarının devam ettiği bir kez listeleyebilir. 45 Günler ve ya da üç aylık borç incelemesi veya dört ardıl çeyrek başarısız oldu. Paylaş kaydı hayatta kaldıktan sonra. 365 Günler, uygunluk, en az altı yeterlilik sonrası ayları takip eden yıl boyunca aynı zamanda diğer giriş koşulları olarak gerektirir. Ticaret mevcut hisse sayısı ve mülkiyeti ile yeniden değerlemede başlar, sıfır nakit yükseltir."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Yerelleşme ve Çok Dili",
+      "sections": [
+        {
+          "heading": "Dil Destek",
+          "content": "arayüz Siized Chinese ve English'i destekliyor. Ayarlarda bir dil seçin. Otomatik mod ilk önce Steam oyununu kontrol eder, sonra sistem yerelleşir."
+        },
+        {
+          "heading": "Mod dil paketleri",
+          "content": "Modlar, locale klasöründe zh.json ve en.json dosyalarıyla anahtar-değer çiftleri sunabilir. Bu girdiler ilgili dilin sözlüğüne eklenir."
+        },
+        {
+          "heading": "DLC Multi-dil",
+          "content": "DLC sağlayabilir dlc_zh.json ve dlc_en.json Ayrıca birlikte de aynı şekilde dlc.jsonYerelleştirilmiş isimler ve açıklamalar mevcut oyun dilini takip eder, açık varsayılanlara geri döner."
+        },
+        {
+          "heading": "Mod Display Name Multi-dil",
+          "content": "Mod ekran isimleri aynı zamanda çok dil desteği. Place mod_zh.json ve mod_en.json ile mod.json. Oyun mod_{lang}.json ilk olarak, mod.json'de geri döndü."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA Test ve Kalite Güvencesi",
+      "sections": [
+        {
+          "heading": "Test Süreci",
+          "content": "QA, bir rapor üretmek için serbest bırakılması sırasında. Mevcut böcekler ve bu kişilerin yarısının düzeltilmesi, yuvarlak aşağıya doğru yeniden yorumlayabilirsiniz.Daha sonra kaydedilen raporu yeniden açabilirsiniz."
+        },
+        {
+          "heading": "Hata yönetimi",
+          "content": "Bugs gelişim sırasında bir araya gelir. istikrar çalışması kullanın, par, refaksiyon ve QA salıvermeye hazırlar.Dersler sürüm notunu etkiler."
+        },
+        {
+          "heading": "Kalite Breakdown",
+          "content": "QA raporu, görseller, oyun, ses, hikaye, istikrar ve AI / tasarım için yıldızları ve yüzdeleri listeliyor."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Mod Destek Sistemi",
+      "sections": [
+        {
+          "heading": "Mod Türleri",
+          "content": "Bir mod veri, senaryolar ve yerelleştirme içerebilir ve yükleme bilgilerini açık bir şekilde ilan edebilir."
+        },
+        {
+          "heading": "Mod kurulumu",
+          "content": "Her yerel modda kendi alt noktalarında bir mod.json ile ortaya çıkıyor. Steam aktif olduğunda, yüklü Workshop abonelikleri de keşfedildi. Mod Management'te onları kontrol edin."
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "Senaryo modları OnLoad'da bir ModBridge nesnesi alır ve oyun API’i köprü aracılığıyla kullanır.* yöntemler kullanılabilir APIsler: para yönetimi, ilham, teknoloji operasyonları, çalışan işlemleri, UI bildirimleri, anahtar kayıt, özel mini oyunlar, ve Inter-mod iletişim. Tüm yöntemler yılan_case adlandırmayı kullanır."
+        },
+        {
+          "heading": "Mod güvenlik taraması",
+          "content": "Mod içeriği yüklemeden önce taranır. senaryolar veya toplantılara izin vermeden önce risk bildirimleri için Mod Management ekranını kontrol edin."
+        },
+        {
+          "heading": "Modlar arası iletişim",
+          "content": "ModCommAPI ile iletişim uç noktaları kaydetmek için kayıt_endpoint kullanarak iletişim kurmak, belirli bir moda mesaj göndermek ve yayın_message tüm modlara yayınlamak için. Endpoint isimleri hem C# delegeler hem GDiff Callables."
+        }
+      ]
+    }
+  }
+}

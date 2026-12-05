@@ -25,14 +25,27 @@ public partial class GameManager
     private static string DeskText(string key) => Loc.Tr("desk." + key);
     private static Label DeskLabel(Control host, string text, int size, Color color, float x, float y, float w, float h)
     {
-        var label = new Label { Text = text, Position = new(x, y), Size = new(w, h),
+        var label = new Label { Text = text,
             VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color);
         host.AddChild(label);
+        if (host is HBoxContainer)
+        {
+            label.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            return label;
+        }
+        label.OffsetLeft = x;
+        label.OffsetRight = x + w;
+        label.OffsetTop = y;
+        label.OffsetBottom = y + h;
         return label;
     }
+
+    private static float DeskTextWidth(Control control, string text) => Mathf.Ceil(control.GetThemeFont("font").GetStringSize(
+        text, fontSize: control.GetThemeFontSize("font_size")).X);
 
     private static Panel DeskPanel(Control host, float x, float y, float w, float h, Color color, int radius = 8)
     {
@@ -42,14 +55,19 @@ public partial class GameManager
         return panel;
     }
 
-    private static Panel DeskCardHeader(Control card, float width, float height)
+    private static HBoxContainer DeskCardHeader(Control card, float width, float height)
     {
         var header = new Panel { Size = new(width, height), MouseFilter = Control.MouseFilterEnum.Ignore };
         var style = Theme.Panel(DeskInk);
         style.CornerRadiusBottomLeft = style.CornerRadiusBottomRight = 0;
         header.AddThemeStyleboxOverride("panel", style);
         card.AddChild(header);
-        return header;
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        header.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        row.OffsetLeft = 12;
+        row.OffsetRight = -12;
+        return row;
     }
 
     private static StyleBoxFlat DeskButtonSurface(Color color)
@@ -64,8 +82,6 @@ public partial class GameManager
     {
         button ??= new Button();
         button.Text = text;
-        button.Position = new(x, y);
-        button.Size = new(w, h);
         button.ClipText = true;
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         button.AddThemeFontSizeOverride("font_size", fs);
@@ -78,6 +94,10 @@ public partial class GameManager
             button.AddThemeColorOverride(state, ink);
         button.Pressed += action;
         host.AddChild(button);
+        button.OffsetLeft = x;
+        button.OffsetRight = x + w;
+        button.OffsetTop = y;
+        button.OffsetBottom = y + h;
         return button;
     }
 
@@ -182,7 +202,15 @@ public partial class GameManager
         int minutes = StudioMinuteOfDay;
         _clockTime.Text = $"{minutes / 60:00}:{minutes % 60:00}";
         int day = StudioCalendar.DayIndex(GameMonth, MonthProgress) + 1;
-        _clockDate.Text = Loc.CurrentLang == 0 ? $"{GameYear:0000}/{MonthInYear:00}/{day:00}" : $"{MonthInYear:00}/{day:00}/{GameYear:0000}";
+        _clockDate.Text = Loc.CurrentLangCode switch
+        {
+            "zh" or "zh_TW" or "lzh" or "ja" or "ko" => $"{GameYear:0000}/{MonthInYear:00}/{day:00}",
+            "hu" => $"{GameYear:0000}. {MonthInYear:00}. {day:00}.",
+            "nl" => $"{day:00}-{MonthInYear:00}-{GameYear:0000}",
+            "ru" or "tr" or "de" or "pl" or "uk" or "cs" or "ro" => $"{day:00}.{MonthInYear:00}.{GameYear:0000}",
+            "en" or "meow" => $"{MonthInYear:00}/{day:00}/{GameYear:0000}",
+            _ => $"{day:00}/{MonthInYear:00}/{GameYear:0000}"
+        };
         _clockTime.TooltipText = _clockDate.TooltipText = $"{StudioDate}  {_clockTime.Text}\n{Loc.Tr("tut.window.clock.body")}";
         string hold = PauseMenuHoldsClock ? "menu" : ImportantEventWaiting ? "event" :
             _tutorialOfferOpen || _tutorialOfferPending || _files?.OfficeTutorialPending == true ? "guide" : null;
@@ -203,8 +231,7 @@ public partial class GameManager
         var viewport = GetViewport().GetVisibleRect().Size;
         BuildDeskHeader(viewport.X);
         BuildProductionBrief();
-        if (GlobalSettings.MultiplayerCareerSaves) BuildOfficeRosterButton();
-        BuildLedger(viewport.X);
+        BuildLedger();
         BuildDeskDock(viewport);
         BuildStudioMessages();
         BuildStudioDesktop();
@@ -240,30 +267,47 @@ public partial class GameManager
             for (int i = 0; i < 3; i++) mark.DrawRect(new Rect2(7 + i * 8, 20 - i * 5, 5, 8 + i * 5), i == 2 ? DeskGold : DeskMint);
         };
         header.AddChild(mark);
-        float brandW = width >= 1080 ? 180 : 122;
-        _studioTitle = DeskLabel(header, "", 16, DeskPaper, 61, 8, brandW - 10, 25);
-        _dateLabel = DeskLabel(header, "", 12, DeskMint, 61, 33, brandW, 21);
-        float left = 61 + brandW, right = width - 12;
-        float[] weights = { 1.45f, 1.05f, 1.12f, .82f, .82f, .8f };
+        var row = new HBoxContainer();
+        header.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        row.OffsetLeft = 61;
+        row.OffsetRight = -12;
+        row.OffsetTop = 3;
+        row.OffsetBottom = -3;
+        var brand = WorkspaceUi.Stack(0);
+        brand.Alignment = BoxContainer.AlignmentMode.Center;
+        row.AddChild(brand);
+        _studioTitle = DeskLabel(brand, Founder.CompanyName, 16, DeskPaper, 0, 0, 0, 0);
+        _studioTitle.MouseFilter = Control.MouseFilterEnum.Pass;
+        _dateLabel = DeskLabel(brand, StudioDate, 12, DeskMint, 0, 0, 0, 0);
         string[] keys = { "cash", "ideas", "fans", "staff", "trust", "best" };
         var values = new Label[keys.Length];
         _resourceTiles = new TutorialResourceTile[keys.Length];
         for (int i = 0; i < keys.Length; i++)
         {
-            float cell = (right - 61 - brandW) * weights[i] / 6.06f;
-            header.AddChild(new ColorRect { Position = new(left, 14), Size = new(1, 35), Color = DeskSlate, MouseFilter = Control.MouseFilterEnum.Ignore });
-            var tile = new TutorialResourceTile { Name = $"Resource_{keys[i]}", Position = new(left + 2, 3), Size = new(cell - 3, 56) };
-            header.AddChild(tile);
+            row.AddChild(new VSeparator { MouseFilter = Control.MouseFilterEnum.Ignore });
+            var tile = new TutorialResourceTile { Name = $"Resource_{keys[i]}", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                SizeFlagsStretchRatio = i == 0 ? 1.45f : 1 };
+            row.AddChild(tile);
             _resourceTiles[i] = tile;
-            DeskLabel(tile, DeskText(keys[i]), 11, DeskMint, 7, 3, cell - 11, 20);
-            values[i] = DeskLabel(tile, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, 7, 22, cell - 11, 30);
-            float start = (left - 61 - brandW) / (right - 61 - brandW);
-            float end = start + weights[i] / 6.06f;
-            PinDesk((Control)header.GetChild(tile.GetIndex() - 1), start, 0, start, 0);
-            PinDesk(tile, start, 0, end, 0);
-            foreach (Control label in tile.GetChildren()) PinDesk(label, 0, 0, 1, 0);
-            left += cell;
+            var caption = DeskLabel(tile, DeskText(keys[i]), 11, DeskMint, 5, 3, 0, 20);
+            values[i] = DeskLabel(tile, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, 5, 24, 0, 30);
+            foreach (var line in new[] { caption, values[i] })
+            {
+                line.SetAnchor(Side.Right, 1);
+                line.OffsetRight = -5;
+            }
+            tile.CustomMinimumSize = new(10 + DeskTextWidth(caption, caption.Text), 0);
         }
+        void FitBrand()
+        {
+            float preferred = Math.Max(DeskTextWidth(_studioTitle, _studioTitle.Text), DeskTextWidth(_dateLabel, _dateLabel.Text));
+            brand.CustomMinimumSize = new(Mathf.Clamp(preferred + 4, 122, Math.Max(122, row.Size.X * .32f)), 0);
+        }
+        row.Resized += FitBrand;
+        _studioTitle.MinimumSizeChanged += FitBrand;
+        _dateLabel.MinimumSizeChanged += FitBrand;
+        FitBrand();
         _inspirationTile = _resourceTiles[1];
         (_moneyLabel, _inspirationLabel, _fanLabel, _empLabel, _trustLabel, _bestScoreLabel) = (values[0], values[1], values[2], values[3], values[4], values[5]);
 
@@ -271,50 +315,139 @@ public partial class GameManager
 
     private void BuildProductionBrief()
     {
-        var card = DeskPanel(_desk, 16, 80, 292, 224, DeskPaper);
-        var banner = DeskCardHeader(card, 292, 66);
-        var statusChip = DeskPanel(banner, 169, 9, 109, 20, DeskSlate, 4);
-        statusChip.MouseFilter = Control.MouseFilterEnum.Ignore;
-        DeskLabel(banner, DeskText("brief"), 12, DeskMint, 14, 8, 151, 20);
-        _briefStatus = DeskLabel(statusChip, "", 11, DeskPaper, 3, 0, 103, 20);
-        _briefStatus.HorizontalAlignment = HorizontalAlignment.Center;
-        _briefTitle = DeskLabel(banner, "", 22, DeskPaper, 14, 28, 264, 32);
-        _stageMarkers = new ColorRect[4];
-        for (int i = 0; i < 4; i++)
+        var scroll = new ScrollContainer { Name = "ProductionBrief", FollowFocus = true,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _desk.AddChild(scroll);
+        scroll.OffsetLeft = 16;
+        scroll.OffsetRight = 366;
+        scroll.OffsetTop = 80;
+        var column = WorkspaceUi.Stack(0);
+        scroll.AddChild(column);
+        VBoxContainer Section(Color fill, int paddingY, int gap)
         {
-            var marker = new ColorRect { Position = new(14 + 67 * i, 82), Size = new(61, 4), Color = DeskSlate,
-                MouseFilter = Control.MouseFilterEnum.Ignore };
-            card.AddChild(marker); _stageMarkers[i] = marker;
-            _stageCaptions[i] = DeskLabel(card, DeskText("stage" + i), 12, DeskMuted, 14 + 67 * i, 88, 64, 20);
+            var section = new PanelContainer();
+            var style = Theme.Panel(fill, radius: 6);
+            style.ContentMarginLeft = style.ContentMarginRight = 14;
+            style.ContentMarginTop = style.ContentMarginBottom = paddingY;
+            section.AddThemeStyleboxOverride("panel", style);
+            column.AddChild(section);
+            var stack = WorkspaceUi.Stack(gap);
+            section.AddChild(stack);
+            return stack;
         }
-        _briefNote = DeskLabel(card, "", 14, DeskInk, 14, 114, 264, 46);
-        _briefNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _briefProgress = new ProgressBar { ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+
+        var header = Section(DeskInk, 8, 3);
+        var heading = new HBoxContainer();
+        header.AddChild(heading);
+        var caption = WorkspaceUi.Text(DeskText("brief"), 12, DeskMint);
+        caption.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        heading.AddChild(caption);
+        _briefStatus = WorkspaceUi.Text("", 11, DeskPaper);
+        var chip = DeskButtonSurface(DeskSlate);
+        _briefStatus.AddThemeStyleboxOverride("normal", chip);
+        _briefStatus.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _briefStatus.HorizontalAlignment = HorizontalAlignment.Center;
+        heading.AddChild(_briefStatus);
+        _briefTitle = WorkspaceUi.Text("", 22, DeskPaper);
+        _briefTitle.MouseFilter = Control.MouseFilterEnum.Pass;
+        header.AddChild(_briefTitle);
+
+        var body = Section(DeskPaper, 12, 8);
+        var stages = new HBoxContainer();
+        stages.AddThemeConstantOverride("separation", 8);
+        body.AddChild(stages);
+        _stageMarkers = new ColorRect[4];
+        for (int i = 0; i < _stageMarkers.Length; i++)
+        {
+            var stage = WorkspaceUi.Stack(3);
+            stages.AddChild(stage);
+            _stageMarkers[i] = new ColorRect { CustomMinimumSize = new(0, 4), Color = DeskSlate,
+                MouseFilter = Control.MouseFilterEnum.Ignore };
+            stage.AddChild(_stageMarkers[i]);
+            _stageCaptions[i] = WorkspaceUi.Text(DeskText("stage" + i), 12, DeskMuted);
+            _stageCaptions[i].AutowrapMode = TextServer.AutowrapMode.Off;
+            stage.AddChild(_stageCaptions[i]);
+        }
+        _briefNote = WorkspaceUi.Text("", 14, DeskInk);
+        body.AddChild(_briefNote);
+        _briefProgress = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new(0, 4),
+            MouseFilter = Control.MouseFilterEnum.Ignore };
         Theme.ApplyProgressBar(_briefProgress, DeskTeal, new Color("dedfd3"), 2);
-        _briefProgress.Position = new(14, 165); _briefProgress.Size = new(264, 4);
-        card.AddChild(_briefProgress);
-        _briefButton = DeskButton(card, "", OpenBriefAction, 14, 178, 264, 32, DeskTeal, Colors.White);
+        body.AddChild(_briefProgress);
+        var actions = WorkspaceUi.Actions();
+        body.AddChild(actions);
+        _briefButton = DeskButton(actions, "", OpenBriefAction, 0, 0, 0, 32, DeskTeal, Colors.White);
         _briefButton.Name = "ProductionBriefAction";
-        _briefSoftware = DeskButton(card, Loc.Tr("proj.develop_software"), () => { if (CanUseDeskWindows) OpenSoftwareDevelopment(); },
-            150, 178, 128, 32, DeskTeal, Colors.White);
+        _briefSoftware = DeskButton(actions, Loc.Tr("proj.develop_software"), () => { if (CanUseDeskWindows) OpenSoftwareDevelopment(); },
+            0, 0, 0, 32, DeskTeal, Colors.White);
+        foreach (var button in new[] { _briefButton, _briefSoftware })
+        {
+            button.ClipText = false;
+            button.CustomMinimumSize = new(120, 32);
+            button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        }
+        if (GlobalSettings.MultiplayerCareerSaves) BuildOfficeRosterButton();
+        var roster = _desk.GetNodeOrNull<Button>("OfficePlayers");
+        void FitBrief()
+        {
+            float bottomLimit = _desk.Size.Y - DeskNewsBottomInset - 42;
+            if (roster != null) bottomLimit -= 34;
+            scroll.OffsetBottom = Math.Min(scroll.OffsetTop + column.GetCombinedMinimumSize().Y, bottomLimit);
+            if (roster != null)
+            {
+                roster.OffsetTop = scroll.OffsetBottom + 6;
+                roster.OffsetBottom = roster.OffsetTop + 28;
+                roster.OffsetRight = scroll.OffsetRight;
+            }
+        }
+        column.MinimumSizeChanged += FitBrief;
+        _desk.Resized += FitBrief;
+        FitBrief();
     }
 
-    private void BuildLedger(float width)
+    private void BuildLedger()
     {
-        var ledger = DeskPanel(_desk, width - 236, 80, 220, 148, DeskPaper);
-        PinDesk(ledger, 1, 0, 1, 0);
-        DeskLabel(ledger, DeskText("ledger"), 12, DeskTeal, 14, 8, 140, 20);
-        _deskLedgerButton = DeskButton(ledger, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); }, 146, 8, 60, 24, new Color("e6ede6"), DeskTeal, 11);
-        _ledgerValue = DeskLabel(ledger, "", 20, DeskInk, 14, 31, 194, 27);
-        _ledgerPeriod = DeskLabel(ledger, "", 11, DeskMuted, 14, 59, 194, 18);
+        var ledger = new PanelContainer { GrowHorizontal = Control.GrowDirection.Begin };
+        var surface = Theme.Panel(DeskPaper, shadowSize: 3);
+        surface.ContentMarginLeft = surface.ContentMarginRight = 14;
+        surface.ContentMarginTop = surface.ContentMarginBottom = 6;
+        ledger.AddThemeStyleboxOverride("panel", surface);
+        _desk.AddChild(ledger);
+        ledger.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        ledger.OffsetLeft = -236;
+        ledger.OffsetRight = -16;
+        ledger.OffsetTop = 80;
+        ledger.OffsetBottom = 228;
+        var stack = WorkspaceUi.Stack(1);
+        ledger.AddChild(stack);
+        Label Line(Control parent, string text, int size, Color ink)
+        {
+            var line = WorkspaceUi.Text(text, size, ink);
+            line.AutowrapMode = TextServer.AutowrapMode.Off;
+            line.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            parent.AddChild(line);
+            return line;
+        }
+        var heading = new HBoxContainer();
+        stack.AddChild(heading);
+        Line(heading, DeskText("ledger"), 12, DeskTeal);
+        _deskLedgerButton = DeskButton(heading, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); },
+            0, 0, 0, 24, new Color("e6ede6"), DeskTeal, 11);
         _deskLedgerButton.Name = "DeskLedger";
-        var plot = new Control { Position = new(14, 80), Size = new(192, 35), MouseFilter = Control.MouseFilterEnum.Stop };
+        _deskLedgerButton.ClipText = false;
+        _ledgerValue = Line(stack, "", 20, DeskInk);
+        _ledgerPeriod = Line(stack, "", 11, DeskMuted);
+        var plot = new Control { CustomMinimumSize = new(0, 24), SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            MouseFilter = Control.MouseFilterEnum.Stop };
         plot.Draw += () => DrawProfitPlot(plot);
-        ledger.AddChild(plot);
+        stack.AddChild(plot);
         _profitPlot = plot;
-        _cycleLabel = DeskLabel(ledger, "", 11, DeskMuted, 14, 120, 101, 21);
-        _deskDebtButton = DeskButton(ledger, "", () => { if (CanUseDeskWindows) ShowDebtDesk(); },
-            117, 118, 89, 25, DeskMint, DeskTeal, 11);
+        var footer = new HBoxContainer();
+        stack.AddChild(footer);
+        _cycleLabel = Line(footer, "", 11, DeskMuted);
+        _deskDebtButton = DeskButton(footer, "", () => { if (CanUseDeskWindows) ShowDebtDesk(); },
+            0, 0, 0, 25, DeskMint, DeskTeal, 11);
+        _deskDebtButton.ClipText = false;
         _deskDebtButton.Name = "DeskTechDebt";
         _deskDebtButton.TooltipText = Loc.Tr("debt.desk_hint");
     }
@@ -358,17 +491,32 @@ public partial class GameManager
         var dock = DeskPanel(_desk, 12, vp.Y - 58, vp.X - 24, 48, DeskInk);
         dock.Name = "Navigation";
         PinDesk(dock, 0, 1, 1, 1);
-        float w = (dock.Size.X - 12) / count;
+        var navigation = new Button[count];
         for (int i = 0; i < count; i++)
         {
             var (tab, key, icon) = entries[i];
             var button = DeskButton(dock, tab == MoreTab ? MoreLabel : DeskText("nav_" + key),
-                () => { if (CanUseDeskWindows) OnTabClick(tab); }, 6 + i * w, 6, w - 3, 36,
+                () => { if (CanUseDeskWindows) OnTabClick(tab); }, 0, 6, 0, 36,
                 i < 2 ? new Color("d4e6d9") : new Color("eef0e6"), DeskInk, 12);
-            PinDesk(button, (float)i / count, 0, (float)(i + 1) / count, 0);
-            if (icon != null && w >= 89) { button.Icon = ModAssetOverride.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
+            navigation[i] = button;
+            button.ClipText = false;
+            if (icon != null) { button.Icon = ModAssetOverride.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
             button.TooltipText = tab == MoreTab ? MoreLabel : Loc.Tr("hud." + key);
         }
+        void FitNavigation()
+        {
+            float spare = Math.Max(0, dock.Size.X - 12 - (count - 1) * 4 - navigation.Sum(b => b.GetCombinedMinimumSize().X));
+            float x = 6;
+            foreach (var button in navigation)
+            {
+                button.OffsetLeft = Mathf.Round(x);
+                x += button.GetCombinedMinimumSize().X + spare / count;
+                button.OffsetRight = Mathf.Round(x);
+                x += 4;
+            }
+        }
+        dock.Resized += FitNavigation;
+        FitNavigation();
         float y = vp.Y - DeskToolsRowInset;
         const float wireHeight = 34;
         var wire = DeskPanel(_desk, 14, vp.Y - DeskNewsBottomInset - wireHeight,
@@ -383,12 +531,14 @@ public partial class GameManager
         _newsTickerButton.TooltipText = Loc.Tr("ui.history_log");
         _newsTickerButton.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        const float badgeWidth = 75, inset = 4, gap = 8;
-        var newsTag = DeskLabel(_newsTickerButton, DeskText("wire"), 11, DeskTeal, inset, inset, badgeWidth, wireHeight - 2 * inset);
+        const float inset = 4, gap = 8;
+        var newsTag = DeskLabel(_newsTickerButton, DeskText("wire"), 11, DeskTeal, inset, inset, 0, wireHeight - 2 * inset);
         newsTag.Name = "NewsBadge";
         newsTag.HorizontalAlignment = HorizontalAlignment.Center;
         newsTag.AddThemeStyleboxOverride("normal", Theme.Panel(new Color("e2e9df"), null, 5));
 
+        float badgeWidth = Math.Max(75, DeskTextWidth(newsTag, newsTag.Text) + 8);
+        newsTag.OffsetRight = inset + badgeWidth;
         _newsTickerLabel = DeskLabel(_newsTickerButton, DeskText("no_news"), 12, DeskInk, 0, 0, 0, 0);
         _newsTickerLabel.Name = "NewsHeadline";
         _newsTickerLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -400,18 +550,28 @@ public partial class GameManager
         build.Name = "OpenOfficeBuilder";
         _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
             vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12, new TaskGuideButton());
-        PinDesk(_deskTaskGuide, 1, 1, 1, 1);
         _deskTaskGuide.Name = "StudioTasks";
-        var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, vp.X - 364, y + 2, 96, 30, DeskMint, DeskInk);
-        PinDesk(business, 1, 1, 1, 1);
+        var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, 0, y + 2, 96, 30, DeskMint, DeskInk);
         business.Name = "BusinessHub";
         string[] tools = { "cards", "awards", "guide" };
         Action[] actions = { CardUI.ToggleDrawer, () => _uiSysEx.ShowAchievementGallery(), () => _uiSysEx.ShowEncyclopedia() };
+        var shortcuts = new Button[] { _deskTaskGuide, business, null, null, null };
         for (int i = 0; i < tools.Length; i++)
         {
             int index = i;
-            var tool = DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); }, vp.X - 261 + i * 84, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
-            PinDesk(tool, 1, 1, 1, 1);
+            shortcuts[i + 2] = DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); },
+                0, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
+        }
+        build.ClipText = false;
+        float right = -14;
+        foreach (var button in shortcuts.Reverse())
+        {
+            button.ClipText = false;
+            float width = Math.Max(button.Size.X, button.GetCombinedMinimumSize().X);
+            PinDesk(button, 1, 1, 1, 1);
+            button.OffsetLeft = right - width;
+            button.OffsetRight = right;
+            right -= width + 6;
         }
     }
 
@@ -495,7 +655,7 @@ public partial class GameManager
     private void UpdateHUDFull()
     {
         if (_desk == null) return;
-        _studioTitle.Text = Founder.CompanyName;
+        _studioTitle.Text = _studioTitle.TooltipText = Founder.CompanyName;
         _dateLabel.Text = StudioDate;
         _inspirationLabel.Text = $"{_res.Inspiration:F0} / {_res.MaxInspiration:F0}";
         _fanLabel.Text = $"{_fanMgr.TotalFans:N0}";
@@ -539,14 +699,7 @@ public partial class GameManager
         _briefBusinessAction = null;
         var p = _focusProject;
         bool showingBusiness = p == null && !followingGame && UpdateBusinessBrief();
-        // Keep the full row for project-specific actions, which can be long in English.
-        bool stackActions = p != null;
         _briefSoftware.Visible = !showingBusiness;
-        _briefSoftware.Position = stackActions ? new(14, 216) : new(150, 178);
-        _briefSoftware.Size = new(stackActions ? 264 : 128, 32);
-        _briefButton.Size = new(stackActions || showingBusiness ? 264 : 128, 32);
-        var card = _briefButton.GetParent<Panel>();
-        card.Size = new(292, stackActions ? 262 : 224);
         var last = _devMgr.CompletedProjects.LastOrDefault();
         string releaseNote = !showingBusiness && p == null && last != null
             ? Loc.TrF("desk.last_release", GameTitles.DisplayName(last), last.FinalScore, last.Sales) : null;
@@ -592,14 +745,14 @@ public partial class GameManager
             _briefTitle.Text = _briefTitle.TooltipText = ready?.Name ?? order.Name;
             _briefStatus.Text = BusinessText("团队软件", "Team project");
             int orderStage = ready != null ? 3 : Math.Clamp((int)(order.Done * 3 / order.Target), 0, 2);
-            var steps = Loc.CurrentLang == 0 ? new[] { "排期", "制作", "交付", "货架" } : new[] { "Plan", "Build", "Deliver", "Shelf" };
+            var steps = Loc.CurrentLang == 0 ? new[] { "排期", "制作", "交付", "货架" } : Loc.Russian ? new[] { "План", "Работа", "Сдача", "Каталог" } : new[] { Loc.Inline("Plan"), Loc.Inline("Build"), Loc.Inline("Deliver"), Loc.Inline("Shelf") };
             for (int i = 0; i < steps.Length; i++) {
                 _stageCaptions[i].Text = steps[i];
                 _stageMarkers[i].Color = i == orderStage ? DeskTeal : i < orderStage ? new Color("9dc8ab") : new Color("dedfd3");
             }
-            _briefNote.Text = ready != null ? BusinessText($"{_side.Shelf.Count} 个产品已交付，可安排发行。", $"Ready to release: {_side.Shelf.Count} product(s) on the shelf.")
+            _briefNote.Text = ready != null ? BusinessText($"{_side.Shelf.Count} 个产品已交付，可安排发行。", Loc.InlineFormat($"Ready to release: {_side.Shelf.Count} product(s) on the shelf."))
                 : order.Paused ? BusinessText("工单已暂停，可在团队页面调整分工。", "Order paused. Review its team allocations.")
-                : BusinessText($"团队工单进度 {order.Done / order.Target:P0}", $"Team work order {order.Done / order.Target:P0} complete");
+                : BusinessText($"团队工单进度 {order.Done / order.Target:P0}", Loc.InlineFormat($"Team work order {order.Done / order.Target:P0} complete"));
             _briefProgress.Visible = ready == null;
             _briefProgress.Value = ready != null ? 100 : order.Done * 100 / order.Target;
             _briefButton.Text = ready != null ? BusinessText("查看待发行软件", "Open release shelf") : BusinessText("查看团队工单", "Open team order");
@@ -609,8 +762,8 @@ public partial class GameManager
         bool software = app != null;
         int stage = software ? (app.Progress >= 100 ? 3 : app.Stage) : voice.Stage;
         double progress = software ? app.Progress : voice.Work * 100.0 / voice.Required;
-        string[] names = software ? (Loc.CurrentLang == 0 ? new[] { "需求", "开发", "测试", "发行" } : new[] { "Design", "Build", "QA", "Release" })
-            : (Loc.CurrentLang == 0 ? new[] { "录制", "调校", "试唱", "发行" } : new[] { "Record", "Tune", "Test", "Release" });
+        string[] names = software ? (Loc.CurrentLang == 0 ? new[] { "需求", "开发", "测试", "发行" } : Loc.Russian ? new[] { "План", "Разработка", "Тесты", "Релиз" } : new[] { Loc.Inline("Design"), Loc.Inline("Build"), Loc.Inline("QA"), Loc.Inline("Release") })
+            : (Loc.CurrentLang == 0 ? new[] { "录制", "调校", "试唱", "发行" } : Loc.Russian ? new[] { "Запись", "Настройка", "Проба", "Релиз" } : new[] { Loc.Inline("Record"), Loc.Inline("Tune"), Loc.Inline("Test"), Loc.Inline("Release") });
         for (int i = 0; i < names.Length; i++)
         {
             _stageCaptions[i].Text = names[i];
@@ -618,9 +771,9 @@ public partial class GameManager
         }
         _briefTitle.Text = _briefTitle.TooltipText = software ? app.Name : voice.Name;
         _briefStatus.Text = software ? BusinessText("软件开发", "Software") : BusinessText("声库制作", "Voice bank");
-        _briefNote.Text = software && app.LaunchDay > 0 ? BusinessText($"已排期，第 {app.LaunchDay} 天上线。", $"Scheduled for launch on day {app.LaunchDay}.") :
+        _briefNote.Text = software && app.LaunchDay > 0 ? BusinessText($"已排期，第 {app.LaunchDay} 天上线。", Loc.InlineFormat($"Scheduled for launch on day {app.LaunchDay}.")) :
             stage == 3 ? BusinessText("已完成，可安排发行。", "Production complete. Arrange the release.") :
-            BusinessText($"{names[stage]}中 · 总进度 {progress:F0}%", $"{names[stage]} · {progress:F0}% complete");
+            BusinessText($"{names[stage]}中 · 总进度 {progress:F0}%", Loc.InlineFormat($"{names[stage]} · {progress:F0}% complete"));
         _briefProgress.Visible = stage < 3;
         _briefProgress.Value = progress;
         _briefButton.Text = software ? BusinessText("查看软件项目", "Open software project") : BusinessText("查看声库项目", "Open voice bank");

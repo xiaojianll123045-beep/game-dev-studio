@@ -21,14 +21,18 @@ public static class ModTestRunner
         TestSandbox();
         TestSaveVersion();
 
-        Log($"=== 结果: {_passed} 通过, {_failed} 失败 ===");
+        Log($"=== ✓ {_passed}  /  ✗ {_failed} ===");
     }
 
-    private static void Log(string m) => GD.Print($"[Test] {m}");
+    private static void Log(string message)
+    {
+        ModConsole.Print(message);
+        GD.Print($"[Test] {message}");
+    }
     private static void Assert(bool cond, string desc)
     {
         if (cond) { _passed++; Log($"  ✅ {desc}"); }
-        else { _failed++; GD.PrintErr($"[Test] ❌ {desc}"); }
+        else { _failed++; ModConsole.Print($"  ❌ {desc}"); GD.PrintErr($"[Test] ❌ {desc}"); }
     }
 
     // ═══════════════ 财务测试 ═══════════════

@@ -206,7 +206,7 @@ public partial class GameManager
             if (current == last) return;
             last = current;
             string clock = Paused ? BusinessText("已暂停", "Paused") : BusinessText("进行中", "Running");
-            status.Text = compact ? $"{current.date}  ·  ¥{_res.Money:N0}" : BusinessText($"{clock}   ·   {current.date}   /   资金 ¥{_res.Money:N0}", $"{clock}   ·   {current.date}   /   Cash ¥{_res.Money:N0}");
+            status.Text = compact ? $"{current.date}  ·  ¥{_res.Money:N0}" : BusinessText($"{clock}   ·   {current.date}   /   资金 ¥{_res.Money:N0}", Loc.InlineFormat($"{clock}   ·   {current.date}   /   Cash ¥{_res.Money:N0}"));
             for (int i = 0; i < tabs.Length; i++)
             {
                 var dest = destinations[i];

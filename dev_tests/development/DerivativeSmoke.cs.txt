@@ -1,0 +1,182 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+public partial class DerivativeSmoke : Node
+{
+    private GameManager game;
+    private GameDevManager Dev => Services.GameDevManager;
+    private readonly List<string> failures = new();
+    private int checks;
+
+    private void Check(string name, bool passed, string observed)
+    {
+        checks++;
+        GD.Print($"DERIVATIVE {(passed ? "OK" : "MISMATCH")} {name} | {observed}");
+        if (!passed) failures.Add(name);
+    }
+
+    private static IEnumerable<T> Visible<T>(Node parent) where T : Control
+    {
+        if (parent.IsQueuedForDeletion()) yield break;
+        if (parent is T control && control.IsVisibleInTree()) yield return control;
+        foreach (Node child in parent.GetChildren())
+            foreach (var item in Visible<T>(child)) yield return item;
+    }
+
+    private object Call(string name, params object[] args) => typeof(GameManager)
+        .GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
+        .Single(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(game, args);
+
+    private Panel Popup(string field)
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var popup = typeof(GameManager).GetField(field, flags).GetValue(game);
+        return (Panel)popup.GetType().GetField("_panel", flags).GetValue(popup);
+    }
+
+    private static void Press(Button button)
+    {
+        if (button.Disabled) throw new InvalidOperationException("Disabled: " + button.Text);
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private Button ProductAction(GameProject source, PostReleaseType type)
+    {
+        string id = "game:" + source.DesktopId;
+        Call("OpenProduct", id);
+        var window = Visible<DragPanel>(game.UiLayer).Single(p => p.HasMeta("file_id") && p.GetMeta("file_id").AsString() == id);
+        return Visible<Button>(window).Single(b => b.Text == GameManager.ProjectKind(type));
+    }
+
+    private async Task<GameProject> ShipEdition(GameProject source, PostReleaseType type)
+    {
+        Press(ProductAction(source, type));
+        Press(Visible<Button>(Popup("_openPopup")).Single(b => b.Name == "Start" + type));
+        var project = Dev.Projects.Last();
+        Press(Visible<Button>(Popup("_openDevPopup")).First(b => b.Text == Loc.Tr("dev.assign_dev")));
+        var crew = Services.TeamManager.Teams.Single(t => t.CurrentProject == project);
+        for (int month = 0; month < 12 && !project.IsReleased; month++)
+        {
+            game.GameMonth++;
+            Dev.ProcessMonthlyDev(crew, 100);
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(type + " delivered", project.IsReleased && project.BaseProject == source && crew.CurrentProject == null, project.Name);
+        if (GameDevManager.IsMarketEdition(project))
+        {
+            Check(type + " independent launch", project.Sales > 0 && project.Market?.Receipts.Count == 1 &&
+                project.Market.Receipts[0].Units == project.Sales && project.Market.Receipts[0].Net == project.Revenue &&
+                Dev.CompletedProjects.Count(p => p == project) == 1, $"units={project.Sales} net={project.Revenue}");
+            await CloseReview();
+        }
+        return project;
+    }
+
+    private async Task CloseReview()
+    {
+        var overlay = Visible<Button>(game.UiLayer).Single(b => b.Name == "SkipReviewAnimation" || b.Name == "CloseReleaseReview").GetParent();
+        var skip = Visible<Button>(overlay).SingleOrDefault(b => b.Name == "SkipReviewAnimation");
+        if (skip != null) Press(skip);
+        Press(Visible<Button>(overlay).Single(b => b.Name == "CloseReleaseReview"));
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private GameProject BoundaryTitle(float raw)
+    {
+        var p = new GameProject { Name = "Review " + raw, Platform = Platform.PC, Phase = DevPhase.Released, FinalScore = raw,
+            PublishedReviewScore = (int)MathF.Round(raw), IsReleased = true, EstimatedMonths = 8 };
+        Dev.Projects.Add(p);
+        Dev.CompletedProjects.Add(p);
+        return p;
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.LoadGame = GlobalSettings.SoundEnabled = false;
+            GlobalSettings.Language = 1;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
+            game.Founder.HasCreated = true;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetTree().Root.AddChild(game);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Paused = true;
+            Call("ResetTutorialOverlaysForLoad");
+            game.GetNode<TutorialManager>("TutorialManager").SkipAll();
+            game.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled = false;
+            Loc.SetLang(1);
+            game.ResMgr.Money = 4_000_000;
+            Services.TechManager.ResearchedTech["cross_v1"] = true;
+            foreach (float raw in new[] { 69.4f, 69.6f })
+            {
+                var title = BoundaryTitle(raw);
+                var button = ProductAction(title, PostReleaseType.Remaster);
+                Check("remaster cutoff " + raw, button.Disabled == (title.ReleaseReviewScore < 70),
+                    $"display={title.ReleaseReviewScore} disabled={button.Disabled} tooltip={button.TooltipText}");
+                Dev.CompletedProjects.Remove(title);
+                Dev.Projects.Remove(title);
+            }
+
+            var original = new GameProject { Name = "Orbit", Genre = GameGenre.SIM, Theme = GameTheme.Modern, Platform = Platform.PC,
+                Phase = DevPhase.ReadyToRelease, EstimatedMonths = 12, Scale = 1, SuggestedPrice = 15, DevelopmentCost = 200000,
+                OnlineServices = true, GameplayScore = 95, AudioScore = 95, StoryScore = 95, GraphicsScore = 95, StabilityScore = 95, NetworkScore = 95 };
+            Dev.Projects.Add(original);
+            Dev.TryApplyPlaytest(original, PlaytestChoice.Keep);
+            Dev.ReleaseGameDirect(original);
+            await CloseReview();
+            var remaster = await ShipEdition(original, PostReleaseType.Remaster);
+            var port = await ShipEdition(remaster, PostReleaseType.Port);
+            foreach (var edition in new[] {remaster, port})
+                Check(edition.PostRelease + " online service", edition.OnlineServices && ServerData.TitleDemand(edition, game.GameMonth) > 0,
+                    $"sourceOnline={edition.BaseProject.OnlineServices} online={edition.OnlineServices} hostingDemand={ServerData.TitleDemand(edition, game.GameMonth)}");
+
+            var receipt = port.Market.Receipts.Single();
+            double OlderEditionShare(GameProject other) => 1 - .22 * GameDevManager.AudienceOverlap(port.Platform, other.Platform) /
+                (1 + .1 * (receipt.Month - other.OriginalReleaseMonth));
+            double expected = OlderEditionShare(original) * OlderEditionShare(remaster);
+            Check("port of remaster competes with both editions", Math.Abs(receipt.Editions - expected) < 1e-8,
+                $"actual={receipt.Editions:F6} expected={expected:F6}");
+
+            int originalUnits = original.Sales, portUnits = port.Sales, originalBugs = original.BugCount;
+            port.BugCount = 20;
+            var patch = await ShipEdition(port, PostReleaseType.BugFixPatch);
+            Check("patch applies to selected port", port.BugCount == 8 && original.BugCount == originalBugs && port.PostReleaseCount == 1 &&
+                original.PostReleaseCount == 1 && remaster.PostReleaseCount == 1, $"portBugs={port.BugCount} counts={original.PostReleaseCount}/{remaster.PostReleaseCount}/{port.PostReleaseCount}");
+            Check("patch has no separate sales", patch.Market == null && patch.Sales == 0 && !Dev.CompletedProjects.Contains(patch) &&
+                port.Sales == portUnits && original.Sales == originalUnits, $"patchUnits={patch.Sales}");
+
+            string path = "user://derivative-chain.json";
+            if (!(bool)Call("SaveGame", path) || !(bool)Call("LoadGame", path)) throw new InvalidOperationException("round trip " + path);
+            var restored = Dev.Projects.ToArray();
+            var loadedPort = restored.Single(p => p.PostRelease == PostReleaseType.Port);
+            var loadedPatch = restored.Single(p => p.PostRelease == PostReleaseType.BugFixPatch);
+            var loadedRemaster = loadedPort.BaseProject;
+            Check("reloaded ownership and receipts", loadedPatch.BaseProject == loadedPort && loadedRemaster?.BaseProject?.Name == original.Name &&
+                loadedPort.Market.Receipts.Single() == receipt && loadedPort.Sales == portUnits && loadedPort.PostReleaseCount == 1,
+                $"portUnits={loadedPort.Sales} receipts={loadedPort.Market.Receipts.Count}");
+            Dev.ReleaseGameDirect(loadedPatch);
+            Dev.ReleaseGameDirect(loadedPort);
+            Check("release retries do not rebook", loadedPort.PostReleaseCount == 1 && loadedPort.Sales == portUnits && loadedPort.Market.Receipts.Count == 1,
+                $"patches={loadedPort.PostReleaseCount} receipts={loadedPort.Market.Receipts.Count}");
+            foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            foreach (Node child in game.UiLayer.GetChildren().ToArray()) child.QueueFree();
+            var parent = game.GetParent();
+            parent?.RemoveChild(game);
+            game.Free();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print($"DERIVATIVE RESULT passed={checks-failures.Count}/{checks} failures={failures.Count}");
+            GetTree().Quit(failures.Count == 0 ? 0 : 1);
+        }
+        catch (Exception error) { GD.PrintErr("DERIVATIVE ERROR " + error); GetTree().Quit(1); }
+    }
+}

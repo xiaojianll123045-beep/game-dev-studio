@@ -75,7 +75,7 @@ public partial class GameManager
             string blocker = SoftwareSubmitBlock(p);
             forecast.Text = BusinessText(
                 $"品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个\n预计评分 {preview.Rating}，首日预计新增 {preview.Users:N0} 人，渠道应收 ¥{preview.Pending:N0}，服务成本 ¥{preview.ServiceCosts:N0}。",
-                $"Quality {p.Quality:F1} · {p.Bugs} defects\nEstimated rating {preview.Rating}, day one: {preview.Users:N0} new users, ¥{preview.Pending:N0} receivable and ¥{preview.ServiceCosts:N0} service cost.");
+                Loc.InlineFormat($"Quality {p.Quality:F1} · {p.Bugs} defects\nEstimated rating {preview.Rating}, day one: {preview.Users:N0} new users, ¥{preview.Pending:N0} receivable and ¥{preview.ServiceCosts:N0} service cost."));
             bool ready = blocker.Length == 0;
             verdict.Text = ready ? BusinessText("可以发行", "Ready to publish") : BusinessText("暂不能发行", "Release unavailable");
             surface.BorderColor = ready ? DeskTeal : new Color("8a5317");
@@ -105,11 +105,11 @@ public partial class GameManager
             var works=_software.Library;
             long users=works.Sum(r=>r.Users), paid=works.Sum(r=>r.Paid), pending=works.Sum(r=>r.Pending);
             totals.Text=BusinessText($"{works.Count} 款软件 · 累计用户 {users:N0}\n已到账 ¥{paid:N0} · 本期应收 ¥{pending:N0} · 累计产品损益 ¥{works.Sum(r=>r.OperatingResult):N0}",
-                $"{works.Count} titles · {users:N0} lifetime users\nReceived ¥{paid:N0} · Receivable ¥{pending:N0} · Lifetime product profit ¥{works.Sum(r=>r.OperatingResult):N0}");
+                Loc.InlineFormat($"{works.Count} titles · {users:N0} lifetime users\nReceived ¥{paid:N0} · Receivable ¥{pending:N0} · Lifetime product profit ¥{works.Sum(r=>r.OperatingResult):N0}"));
             while(shown<works.Count)
             {
                 var r=works[shown++];
-                var b=BusinessButton(rows,r.Plan.Name+" · 销售与维护",r.Plan.Name+" · Sales & maintenance",()=>ShowSoftwareRelease(r));
+                var b=BusinessButton(rows,r.Plan.Name+" · 销售与维护",Loc.InlineFormat($"{r.Plan.Name} · Sales & maintenance"),()=>ShowSoftwareRelease(r));
                 b.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
                 b.TooltipText = b.Text;
                 rows.MoveChild(b,0);
@@ -126,7 +126,7 @@ public partial class GameManager
         SoftwareHeading(page,p.Name,p.Name);
         string product=string.Join("  ·  ",SoftwareName(SoftwareGenres[p.Genre]), SoftwareName(SoftwarePlatforms[p.Platform]),
             p.Overseas ? BusinessText("海外","Overseas") : BusinessText("国内","Domestic"),SoftwareName(SoftwareModes[(int)p.Mode]));
-        BusinessLabel(page,$"第 {p.LaunchDay} 天发行 · {product}",$"Released on day {p.LaunchDay} · {product}");
+        BusinessLabel(page,$"第 {p.LaunchDay} 天发行 · {product}",Loc.InlineFormat($"Released on day {p.LaunchDay} · {product}"));
         var sales=BusinessLabel(page,"","");
         SoftwareHeading(page,"经营报告","Operating report");
         var period = BusinessLabel(page,"","");
@@ -150,15 +150,15 @@ public partial class GameManager
             money.Text = SoftwareIncomeReport(r);
             settlement.Text = SoftwareSettlementReport(r, BusinessDay);
             var active=_software.Library.FirstOrDefault(w=>w.MaintenanceDue>0);
-            update.Text=active==null ? BusinessText($"已更新 {r.Updates} 次。修复可减少退款，兼容更新带来较持久的曝光，内容更新可提高评分。",$"{r.Updates} completed updates. Fixes reduce refunds, compatibility extends discovery, and content improves ratings.") :
+            update.Text=active==null ? BusinessText($"已更新 {r.Updates} 次。修复可减少退款，兼容更新带来较持久的曝光，内容更新可提高评分。",Loc.InlineFormat($"{r.Updates} completed updates. Fixes reduce refunds, compatibility extends discovery, and content improves ratings.")) :
                 BusinessText($"《{active.Plan.Name}》正在进行{SoftwareName(SoftwareUpdates[(int)active.Maintenance])}，第 {active.MaintenanceDue} 天完工。",
-                    $"{active.Plan.Name} · {SoftwareName(SoftwareUpdates[(int)active.Maintenance])} in progress, due day {active.MaintenanceDue}.");
+                    Loc.InlineFormat($"{active.Plan.Name} · {SoftwareName(SoftwareUpdates[(int)active.Maintenance])} in progress, due day {active.MaintenanceDue}."));
             bool teamReserved=SidePatchReserved(r);
             if (teamReserved) update.Text=BusinessText("此作品已有团队维护工单。", "A team already has a maintenance order for this product.");
             for(int i=0;i<buttons.Length;i++)
             {
                 var kind=(SoftwareUpdate)(i+1); int days=SoftwareUpdateDays(kind);
-                buttons[i].Text=SoftwareName(SoftwareUpdates[i+1])+BusinessText($" · {days} 天",$" · {days} days");
+                buttons[i].Text=SoftwareName(SoftwareUpdates[i+1])+BusinessText($" · {days} 天",Loc.InlineFormat($" · {days} days"));
                 buttons[i].Disabled=active!=null || teamReserved;
             }
         };
@@ -170,33 +170,33 @@ public partial class GameManager
         int age = day - r.Plan.LaunchDay;
         string phase = SoftwareName(SoftwarePhases[SoftwareMarket.Phase(age)]);
         return BusinessText($"{phase} · 上市第 {age + 1} 天 · 竞争分流 {r.Competition:P0} · 季节需求 {r.SeasonalDemand:P0}\n评分 {r.Rating}/100 · 缺陷 {r.Bugs} · 好评 {r.Positive:N0}/{r.Reviews:N0}",
-            $"{phase} · Day {age + 1} on sale · Reach lost to competition {r.Competition:P0} · Seasonal demand {r.SeasonalDemand:P0}\nRating {r.Rating}/100 · Defects {r.Bugs} · Positive reviews {r.Positive:N0}/{r.Reviews:N0}");
+            Loc.InlineFormat($"{phase} · Day {age + 1} on sale · Reach lost to competition {r.Competition:P0} · Seasonal demand {r.SeasonalDemand:P0}\nRating {r.Rating}/100 · Defects {r.Bugs} · Positive reviews {r.Positive:N0}/{r.Reviews:N0}"));
     }
     private static string SoftwareCustomerReport(SoftwareRelease r)
     {
         string result = BusinessText($"累计获客 {r.Users:N0} · 当前活跃 {r.Active:N0}\n本月新增 {r.Period.NewUsers:N0} · 流失 {r.Period.Lost:N0}",
-            $"Lifetime users {r.Users:N0} · Active now {r.Active:N0}\nThis month: {r.Period.NewUsers:N0} acquired · {r.Period.Lost:N0} lost");
+            Loc.InlineFormat($"Lifetime users {r.Users:N0} · Active now {r.Active:N0}\nThis month: {r.Period.NewUsers:N0} acquired · {r.Period.Lost:N0} lost"));
         if (r.Plan.Mode == SoftwareMode.Subscription)
             result += BusinessText($" · 续订 {r.Period.Renewals:N0}\n每人每 30 天 ¥{r.Plan.MonthlyPrice:N0}，在首次订阅和到期续订时收费。",
-                $" · {r.Period.Renewals:N0} renewals\n¥{r.Plan.MonthlyPrice:N0} per 30 days, billed at signup and renewal.");
+                Loc.InlineFormat($" · {r.Period.Renewals:N0} renewals\n¥{r.Plan.MonthlyPrice:N0} per 30 days, billed at signup and renewal."));
         if (r.Plan.Mode == SoftwareMode.Buyout)
-            result += BusinessText($"\n累计订单 {r.Orders:N0} · 退款 {r.Refunds:N0} 单", $"\nLifetime orders {r.Orders:N0} · Refunded orders {r.Refunds:N0}");
+            result += BusinessText($"\n累计订单 {r.Orders:N0} · 退款 {r.Refunds:N0} 单", Loc.InlineFormat($"\nLifetime orders {r.Orders:N0} · Refunded orders {r.Refunds:N0}"));
         if (r.LastCloseMonth > 0)
             result += BusinessText($"\n第 {r.LastCloseMonth} 月：新增 {r.LastClose.NewUsers:N0} · 流失 {r.LastClose.Lost:N0} · 净回款 ¥{r.LastClose.Receipts:N0} · 服务成本 ¥{r.LastClose.Service:N0}",
-                $"\nMonth {r.LastCloseMonth}: {r.LastClose.NewUsers:N0} acquired · {r.LastClose.Lost:N0} lost · Net receipts ¥{r.LastClose.Receipts:N0} · Service cost ¥{r.LastClose.Service:N0}");
+                Loc.InlineFormat($"\nMonth {r.LastCloseMonth}: {r.LastClose.NewUsers:N0} acquired · {r.LastClose.Lost:N0} lost · Net receipts ¥{r.LastClose.Receipts:N0} · Service cost ¥{r.LastClose.Service:N0}"));
         return result;
     }
     private static string SoftwareIncomeReport(SoftwareRelease r)
     {
         string result = BusinessText($"累计毛收入 ¥{r.Gross:N0} · 买断 ¥{r.SalesIncome:N0} · 订阅 ¥{r.SubscriptionIncome:N0} · 广告 ¥{r.AdIncome:N0} · 内购 ¥{r.PurchaseIncome:N0}\n退款 ¥{r.RefundAmount:N0} · 渠道费 ¥{r.PlatformFees:N0} · 发行分成 ¥{r.PublisherFees:N0} · 保底/赞助 ¥{r.Guarantee:N0}",
-            $"Lifetime billings ¥{r.Gross:N0} · Buyout ¥{r.SalesIncome:N0} · Subscription ¥{r.SubscriptionIncome:N0} · Ads ¥{r.AdIncome:N0} · Purchases ¥{r.PurchaseIncome:N0}\nRefunds ¥{r.RefundAmount:N0} · Channel fees ¥{r.PlatformFees:N0} · Publisher share ¥{r.PublisherFees:N0} · Guarantee/sponsor ¥{r.Guarantee:N0}");
-        if (r.LegacyReceipts > 0) result += BusinessText($"\n旧存档净额 · 买断 ¥{r.LegacySales:N0} · 广告 ¥{r.LegacyAds:N0} · 内购 ¥{r.LegacyPurchases:N0}", $"\nPrior-save net receipts · Buyout ¥{r.LegacySales:N0} · Ads ¥{r.LegacyAds:N0} · Purchases ¥{r.LegacyPurchases:N0}");
+            Loc.InlineFormat($"Lifetime billings ¥{r.Gross:N0} · Buyout ¥{r.SalesIncome:N0} · Subscription ¥{r.SubscriptionIncome:N0} · Ads ¥{r.AdIncome:N0} · Purchases ¥{r.PurchaseIncome:N0}\nRefunds ¥{r.RefundAmount:N0} · Channel fees ¥{r.PlatformFees:N0} · Publisher share ¥{r.PublisherFees:N0} · Guarantee/sponsor ¥{r.Guarantee:N0}"));
+        if (r.LegacyReceipts > 0) result += BusinessText($"\n旧存档净额 · 买断 ¥{r.LegacySales:N0} · 广告 ¥{r.LegacyAds:N0} · 内购 ¥{r.LegacyPurchases:N0}", Loc.InlineFormat($"\nPrior-save net receipts · Buyout ¥{r.LegacySales:N0} · Ads ¥{r.LegacyAds:N0} · Purchases ¥{r.LegacyPurchases:N0}"));
         return result;
     }
     private string SoftwareSettlementReport(SoftwareRelease r, int day)
     {
         long next = _calendar.Start(_calendar.MonthOf(day) + 1) + 1;
         return BusinessText($"累计净营收 ¥{r.Revenue:N0} · 已到账 ¥{r.Paid:N0} · 待收 ¥{r.Pending:N0}（第 {next} 天结算）\n服务成本：本月 ¥{r.Period.Service:N0} · 累计已付 ¥{r.ServicePaid:N0} · 逾期 ¥{r.Overdue:N0}\n已付物料 ¥{r.Plan.MaterialsPaid:N0} · 累计产品损益 ¥{r.OperatingResult:N0}（未分摊公司公共开支）",
-            $"Lifetime net revenue ¥{r.Revenue:N0} · Received ¥{r.Paid:N0} · Receivable ¥{r.Pending:N0} (settles on day {next})\nService costs: ¥{r.Period.Service:N0} this month · ¥{r.ServicePaid:N0} paid to date · ¥{r.Overdue:N0} overdue\nMaterials paid ¥{r.Plan.MaterialsPaid:N0} · Lifetime product profit ¥{r.OperatingResult:N0} before shared overhead");
+            Loc.InlineFormat($"Lifetime net revenue ¥{r.Revenue:N0} · Received ¥{r.Paid:N0} · Receivable ¥{r.Pending:N0} (settles on day {next})\nService costs: ¥{r.Period.Service:N0} this month · ¥{r.ServicePaid:N0} paid to date · ¥{r.Overdue:N0} overdue\nMaterials paid ¥{r.Plan.MaterialsPaid:N0} · Lifetime product profit ¥{r.OperatingResult:N0} before shared overhead"));
     }
 }

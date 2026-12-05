@@ -9,8 +9,16 @@ internal static class SupporterCosmetics
 {
     internal const string Wardrobe = "supporter_wardrobe", LaunchNight = "supporter_launch_night";
     internal const string FurniturePrefix = "launch_night_";
-    internal sealed record Asset(string Id, string Zh, string En, string Category, string Folder)
+    internal sealed record Asset(string Id, JsonElement Names, string Category, string Folder)
     {
+        internal string DisplayName => NameFor(Loc.CurrentLangCode);
+        internal string NameFor(string language)
+        {
+            foreach (string code in DlcText.Languages(language))
+                if (DlcText.Field(Names, DlcText.RowLanguage(code)) is string name) return name;
+            return Id;
+        }
+
         internal PackedScene Scene;
         internal Texture2D Icon;
     }
@@ -41,9 +49,10 @@ internal static class SupporterCosmetics
                     if (dlc.Id == Wardrobe && !InRange(id, 'P', 16)) continue;
                     if (!outfit && !InRange(id, 'B', 16) && !InRange(id, 'D', 48)) continue;
                     if (!FileAccess.FileExists($"{dlc.Folder}/models/{id}.glb")) continue;
-                    var asset = new Asset(id, row.GetProperty("zh").GetString(), row.GetProperty("en").GetString(), category, dlc.Folder);
+                    var asset = new Asset(id, row.Clone(), category, dlc.Folder);
                     if (!Assets.TryAdd(id, asset) || outfit) continue;
-                    furniture.Add(new OfficeItem(FurniturePrefix + id, FurniturePrefix + category, asset.Zh, asset.En, 0, OfficeEffect.None, 0));
+                    furniture.Add(new OfficeItem(FurniturePrefix + id, FurniturePrefix + category, asset.NameFor("zh"), asset.NameFor("en"), 0, OfficeEffect.None, 0)
+                    { CatalogAsset = asset });
                 }
             }
             catch (Exception e) { GD.PushWarning($"Could not read cosmetic pack {dlc.Id}: {e.Message}"); }

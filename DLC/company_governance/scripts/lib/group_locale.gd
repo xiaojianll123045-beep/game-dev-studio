@@ -1,24 +1,24 @@
 extends RefCounted
 
 var _language: Callable
-var _en: Dictionary
-var _zh: Dictionary
+var _folder: String
+var _tables := {}
 
 
 func _init(dlc_folder: String, get_language: Callable) -> void:
 	_language = get_language
-	var folder := dlc_folder.path_join("locales")
-	_en = _read(folder.path_join("en.json"))
-	_zh = _read(folder.path_join("zh.json"))
+	_folder = dlc_folder.path_join("locales")
 
 
 func text(key: String) -> String:
-	if _language.call() == "zh" and _zh.has(key):
-		return _zh[key]
-	if _en.has(key):
-		return _en[key]
-	if _zh.has(key):
-		return _zh[key]
+	var language := str(_language.call())
+	var priority := ["zh", "en"] if language in ["zh", "zh_TW", "lzh"] else ["en", "zh"]
+	if language not in priority: priority.push_front(language)
+	for code: String in priority:
+		if not _tables.has(code):
+			var path := _folder.path_join(code + ".json")
+			_tables[code] = _read(path) if FileAccess.file_exists(path) else {}
+		if _tables[code].has(key): return _tables[code][key]
 	push_warning("Unknown group management text key: " + key)
 	return key
 

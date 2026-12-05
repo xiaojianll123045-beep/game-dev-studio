@@ -43,7 +43,7 @@ public partial class AIStudio
         && SharesOutstanding > 0 && float.IsFinite(SharePrice) && SharePrice > 0;
     public int PlayerShares => Shareholders.GetValueOrDefault(StudioShares.Player);
 
-    private static string Text(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    private static string Text(string zh, string en) => Loc.UiText(zh, en);
     public string MarketStatusLabel => MarketStatus switch
     {
         StudioMarketStatus.LowPriceWatch => Text("低价预警", "Low price"),
@@ -64,24 +64,24 @@ public partial class AIStudio
             {
                 lines.Add(Text("工作室已停业。剩余资产移交债权人，股东清偿额为零。", "Operations ended. Remaining assets pass to creditors. Shareholders receive zero."));
                 if (MarketRecord.UnpaidDebtAtClosure is float debt)
-                    lines.Add(Text($"清算时未获现金偿付的债权 ¥{debt:N2}。", $"Debt still owed in cash at closure was ¥{debt:N2}."));
+                    lines.Add(Text($"清算时未获现金偿付的债权 ¥{debt:N2}。", Loc.InlineFormat($"Debt still owed in cash at closure was ¥{debt:N2}.")));
                 else lines.Add(Text("旧清算记录未记载未偿金额。", "The unpaid amount was not recorded at closure."));
             }
             else
             {
                 if (MarketRecord.Delisted) lines.Add(Text("已结束挂牌，工作室继续经营。", "The listing has ended. The studio continues operating."));
                 if (MarketRecord.Delisted && Shareholders.Count > 0 && MarketRecord.RedemptionPrice > 0)
-                    lines.Add(Text($"股份转为非上市持股。季末现金足额时按每股 ¥{MarketRecord.RedemptionPrice:N2} 兑付。", $"Shares are held privately. Redemption at ¥{MarketRecord.RedemptionPrice:N2} per share is due when quarter-end cash covers the register."));
+                    lines.Add(Text($"股份转为非上市持股。季末现金足额时按每股 ¥{MarketRecord.RedemptionPrice:N2} 兑付。", Loc.InlineFormat($"Shares are held privately. Redemption at ¥{MarketRecord.RedemptionPrice:N2} per share is due when quarter-end cash covers the register.")));
                 if (IsListed && MarketRecord.LowPriceQuarters > 0)
                     lines.Add(Text($"季末股价 ≤ ¥{LowQuote}，已连续 {MarketRecord.LowPriceQuarters} 季。第 2 季停牌，第 3 季摘牌。按末价兑付前保留股权。",
-                        $"Closed at ¥{LowQuote} or below for {MarketRecord.LowPriceQuarters} quarter(s). Trading halts at 2. At 3, the stock delists. Holders keep their shares until redemption at the final quote."));
+                        Loc.InlineFormat($"Closed at ¥{LowQuote} or below for {MarketRecord.LowPriceQuarters} quarter(s). Trading halts at 2. At 3, the stock delists. Holders keep their shares until redemption at the final quote.")));
                 if (BankruptcyCounter > 0)
                     lines.Add(Text($"季末现金已连续 {BankruptcyCounter} 季为负。上市股票第 2 季停牌，第 3 季变现可交易持仓偿债。停牌持仓有足额现金支持时延后清算，否则资不抵债即停业。",
-                        $"Cash was negative for {BankruptcyCounter} quarter(s). Listed shares halt at 2. At 3, marketable holdings are sold to cover debts. Cash-backed frozen holdings can defer liquidation. Uncovered debt closes the studio."));
+                        Loc.InlineFormat($"Cash was negative for {BankruptcyCounter} quarter(s). Listed shares halt at 2. At 3, marketable holdings are sold to cover debts. Cash-backed frozen holdings can defer liquidation. Uncovered debt closes the studio.")));
             }
             if (MarketRecord.SettlementMonth >= 0)
                 lines.Add(Text($"{CompetitorAI.NewsDate(MarketRecord.SettlementMonth)} 股东结算 · 玩家 {MarketRecord.PlayerSharesClosed:N0} 股，实收 ¥{MarketRecord.PlayerCashPaid:N2}。",
-                    $"{CompetitorAI.NewsDate(MarketRecord.SettlementMonth)} settlement · your {MarketRecord.PlayerSharesClosed:N0} shares paid ¥{MarketRecord.PlayerCashPaid:N2}."));
+                    Loc.InlineFormat($"{CompetitorAI.NewsDate(MarketRecord.SettlementMonth)} settlement · your {MarketRecord.PlayerSharesClosed:N0} shares paid ¥{MarketRecord.PlayerCashPaid:N2}.")));
             return string.Join("\n", lines);
         }
     }

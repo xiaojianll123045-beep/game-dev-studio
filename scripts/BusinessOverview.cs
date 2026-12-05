@@ -48,22 +48,22 @@ public partial class GameManager
             var project = _software.Current;
             var voice = _voice.Releases.FirstOrDefault(v => v.Published == 0);
             studio.info.Text = project != null ? SoftwareProgressText(project) : voice != null ? $"{voice.Name}   ·   {voice.Work * 100.0 / voice.Required:F0}%" :
-                _side.Jobs.Count + _side.Shelf.Count > 0 ? BusinessText($"并行工单 {_side.Jobs.Count}  ·  待发行 {_side.Shelf.Count}", $"Team orders {_side.Jobs.Count}  ·  On shelf {_side.Shelf.Count}") :
+                _side.Jobs.Count + _side.Shelf.Count > 0 ? BusinessText($"并行工单 {_side.Jobs.Count}  ·  待发行 {_side.Shelf.Count}", Loc.InlineFormat($"Team orders {_side.Jobs.Count}  ·  On shelf {_side.Shelf.Count}")) :
                 BusinessText("主档期空闲，可以规划新软件。", "Your main team is available for a new product.");
             studio.open.Text = project != null ? BusinessText("继续项目", "Continue project") : voice != null ? BusinessText("查看声库", "Open voice bank") :
                 _side.Jobs.Count + _side.Shelf.Count > 0 ? BusinessText("查看团队与货架", "Open teams & shelf") : BusinessText("规划新软件", "Plan new software");
             var x = Exchange;
             market.info.Text = (x.Open ? BusinessText("今日开市", "Market open") : BusinessText("周末休市", "Weekend close")) + "\n" +
-                BusinessText($"现货持仓 {x.S.Spot.Count} 只  ·  在途委托 {x.S.Orders.Count} 笔", $"Spot positions {x.S.Spot.Count}  ·  Open orders {x.S.Orders.Count}");
+                BusinessText($"现货持仓 {x.S.Spot.Count} 只  ·  在途委托 {x.S.Orders.Count} 笔", Loc.InlineFormat($"Spot positions {x.S.Spot.Count}  ·  Open orders {x.S.Orders.Count}"));
             market.open.Text = x.S.Orders.Count > 0 ? BusinessText("管理委托", "Manage orders") : BusinessText("查看行情", "View quotes");
             var tickets = Lottery.GetStatistics(); claimable = tickets.claimable;
-            lottery.info.Text = BusinessText($"累计购票 {tickets.purchased:N0} 张\n待兑奖 ¥{claimable:N0}", $"Tickets bought {tickets.purchased:N0}\nReady to claim ¥{claimable:N0}");
+            lottery.info.Text = BusinessText($"累计购票 {tickets.purchased:N0} 张\n待兑奖 ¥{claimable:N0}", Loc.InlineFormat($"Tickets bought {tickets.purchased:N0}\nReady to claim ¥{claimable:N0}"));
             lottery.open.Text = claimable > 0 ? BusinessText("领取奖金", "Collect winnings") : BusinessText("去选票", "Browse tickets");
             void MarkLocked(string id, (Label info, Button open) card)
             {
                 if (HasStudioPack(id)) return;
                 var pack = Array.Find(StudioPacks, entry => entry.Id == id);
-                card.info.Text = BusinessText($"营收门槛 ¥{pack.Revenue:N0}　·　礼包 ¥{pack.Price:N0}", $"Revenue goal ¥{pack.Revenue:N0}  ·  Pack ¥{pack.Price:N0}");
+                card.info.Text = BusinessText($"营收门槛 ¥{pack.Revenue:N0}　·　礼包 ¥{pack.Price:N0}", Loc.InlineFormat($"Revenue goal ¥{pack.Revenue:N0}  ·  Pack ¥{pack.Price:N0}"));
                 card.open.Text = BusinessText("查看礼包", "View pack");
             }
             MarkLocked("software", studio);
@@ -73,7 +73,7 @@ public partial class GameManager
                 ? BusinessText("上市治理：游戏公司股市 → 发行人治理", "Listing: Studio stock market → Issuer governance")
                 : BusinessText("上市治理：更多 → 公司 → 上市与股东事务", "Listing: More → Studios → Listing & shareholders"));
             int settlement = _calendar.Start(_calendar.MonthOf(BusinessDay) + 1) + 1;
-            string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", $"Day {day}    {en}");
+            string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", Loc.InlineFormat($"Day {day}    {en}"));
             var events = new System.Collections.Generic.List<(int day, string text)> {
                 (settlement, dayLine(settlement, "下月开始，结算软件应收款", "Next month begins and software receipts settle"))
             };

@@ -23,6 +23,7 @@ var model: RefCounted
 var folder: String
 var locale: Dictionary
 var lang := ""
+var _argument_slots := RegEx.create_from_string(r"\{([0-9]+)\}")
 var root: VBoxContainer
 var body: VBoxContainer
 var metrics: Array[Label] = []
@@ -59,8 +60,33 @@ func _init(host: Object, product: RefCounted, path: String) -> void:
 	model = product
 	folder = path
 
+func _load_text(language: String) -> void:
+	lang = language
+	locale.clear()
+	var priority := ["zh", "en"] if language not in ["zh", "zh_TW", "lzh"] else ["en", "zh"]
+	if language not in priority: priority.append(language)
+	for code: String in priority:
+		var file := folder.path_join("locales/%s.json" % code)
+		if not FileAccess.file_exists(file): continue
+		var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not entries is Dictionary: continue
+		for key in entries:
+			if entries[key] is String and not entries[key].strip_edges().is_empty():
+				locale[key] = entries[key]
+
 func t(key: String, values: Array = []) -> String:
-	return str(locale.get(key, key)).format(values)
+	var language := str(bridge.get_lang())
+	if lang != language: _load_text(language)
+	var template: String = locale.get(key, key)
+	if values.is_empty(): return template
+	# Match the template once so braces inside a player's name remain literal.
+	var matches := _argument_slots.search_all(template)
+	matches.reverse()
+	for slot in matches:
+		var index := slot.get_string(1).to_int()
+		if index < values.size():
+			template = template.left(slot.get_start()) + str(values[index]) + template.substr(slot.get_end())
+	return template
 
 func cash(value: int) -> String:
 	var digits := str(absi(value))
@@ -78,10 +104,6 @@ func when(month: int) -> String:
 
 func open() -> void:
 	if is_instance_valid(root) and root.is_inside_tree() and root.is_visible_in_tree(): return
-	lang = str(bridge.get_lang())
-	var file := folder.path_join("locales/zh.json" if lang == "zh" else "locales/en.json")
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
-	locale = data if data is Dictionary else {}
 	var preferences := ConfigFile.new()
 	if preferences.load(GUIDE_SETTINGS) == OK:
 		_guide_enabled = preferences.get_value("guide", "show_hints", true) == true
@@ -540,6 +562,9 @@ func _slate(machine: Dictionary) -> void:
 	var selectors := _flow(card)
 	for index in 5:
 		var pick := _pick(selectors, t("slate.slot", [index + 1]), entries)
+		pick.custom_minimum_size.x = 232
+		pick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pick.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		var found: int = ids.find(machine.titles[index]) if index < machine.titles.size() else -1
 		pick.select(found + 1)
 		picks.append(pick)

@@ -49,10 +49,11 @@ public partial class UiLifecycleSmoke : Node
         await Frames();
     }
 
-    private async Task DragBetween(Vector2 start, Vector2 end, bool ctrl, bool rearrangePreview = false)
+    private async Task DragBetween(Vector2 start, Vector2 end, bool ctrl, bool rearrangePreview = false, string expectedHint = null, bool cancel = false)
     {
         var viewport = GetViewport();
         if (ctrl) { Input.ParseInputEvent(new InputEventKey { Keycode = Key.Ctrl, Pressed = true }); await Frames(); }
+        viewport.WarpMouse(start);
         viewport.PushInput(new InputEventMouseMotion { Position = start, GlobalPosition = start }, true);
         await Frames();
         var source = viewport.GuiGetHoveredControl();
@@ -62,7 +63,7 @@ public partial class UiLifecycleSmoke : Node
             Tree rows => rows.GetItemAtPosition(rows.MakeCanvasPositionLocal(start))?.GetIcon(0),
             _ => null
         };
-        Check(expectedIcon != null, "source has an icon");
+        Check(expectedIcon != null, $"expected a file icon at {start}, got {source?.GetPath()}");
         viewport.PushInput(new InputEventMouseButton { Position = start, GlobalPosition = start, ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true, CtrlPressed = ctrl }, true);
         Vector2 prev = start;
         foreach (Vector2 pos in new[] { start + new Vector2(12, 0), start.Lerp(end, .5f), end })
@@ -79,7 +80,8 @@ public partial class UiLifecycleSmoke : Node
         var icon = Named<TextureRect>(preview, "DraggedIcon");
         Check(icon.Texture == expectedIcon && icon.Size == new Vector2(40, 40), $"preview uses the grabbed icon (source {expectedIcon.GetInstanceId()}, preview {icon.Texture?.GetInstanceId()}, size {icon.Size}, min {icon.GetCombinedMinimumSize()}, mode {icon.ExpandMode})");
         Check(icon.GetGlobalRect().HasPoint(end), "dragged icon follows the pointer");
-        int count = viewport.GuiGetDragData().AsStringArray().Length;
+        Check(StudioFileDrag.TryRead(viewport.GuiGetDragData(), out var drag), "recognized file drag");
+        int count = drag.Ids.Length;
         var badge = preview.GetNodeOrNull<Label>("SelectionCount");
         Check(count > 1 ? badge?.Text == count.ToString() : badge == null, "drag badge matches selection");
         var hint = Named<Label>(preview, "DropHint");
@@ -90,6 +92,8 @@ public partial class UiLifecycleSmoke : Node
             viewport.GuiCancelDrag();
         }
         else Check(hint.Visible && hint.GetLineCount() == 1 && hint.Size.X <= 216 && hint.Size.Y < 36, "compact single-line drop hint");
+        if (expectedHint != null) Check(hint.Text == expectedHint, $"expected drop hint {expectedHint}, got {hint.Text}");
+        if (cancel) viewport.GuiCancelDrag();
         viewport.PushInput(new InputEventMouseButton { Position = end, GlobalPosition = end, ButtonIndex = MouseButton.Left, Pressed = false, CtrlPressed = ctrl }, true);
         await Frames();
         if (ctrl) { Input.ParseInputEvent(new InputEventKey { Keycode = Key.Ctrl, Pressed = false }); await Frames(); }
@@ -177,6 +181,175 @@ public partial class UiLifecycleSmoke : Node
         await ClickAt(Row(third.Id), true);
         await DragBetween(Row(second.Id), Row(empty.Id), true);
         Check(files.Children(empty.Id).Count() == 3 && third.Parent == docs, "Ctrl-drag retains detail-row multiselection");
+
+        game.Call("OpenFile", "pc");
+        await Frames();
+        var grid = (StudioFileGrid)desk;
+        Vector2 FreeDesktopCell()
+        {
+            var rect = grid.GetGlobalRect().Intersection(GetViewport().GetVisibleRect());
+            for (int x = 0; (x + 1) * 108 <= rect.Size.X; x++)
+                for (int y = 0; (y + 1) * 88 + 2 <= rect.Size.Y; y++)
+                {
+                    var point = grid.GlobalPosition + new Vector2(x * 108 + 51, y * 88 + 41);
+                    if (!explorer.GetGlobalRect().HasPoint(point) && !grid.GetChildren().OfType<StudioFileTile>().Any(t => t.GetGlobalRect().HasPoint(point))) return point;
+                }
+            throw new Exception("No exposed desktop cell");
+        }
+        string shortcutHint = zh ? "在桌面创建快捷方式" : "Create shortcut in Desktop";
+        var diskPoint = FreeDesktopCell();
+        await DragBetween(Row("disk"), diskPoint, false, expectedHint: shortcutHint);
+        var diskLink = files.Items.Single(e => e.Parent == "desktop" && e.Target == "disk");
+        Check(ButtonText(grid, diskLink.Name).GetGlobalRect().HasPoint(diskPoint), $"disk shortcut {diskLink.Column},{diskLink.Row} at {ButtonText(grid, diskLink.Name).GetGlobalRect()}, requested {diskPoint}, grid {grid.GetGlobalRect()}");
+        await OpenIcon(diskLink.Name);
+        Check(Named<LineEdit>(explorer, "FileAddress").Text == @"C:\", "disk shortcut opens the original drive");
+        await FileViewSelection(explorer, zh);
+        var taskbar = Named<Control>(game, "DesktopTaskbar");
+        async Task<Button> StartResult(string name, bool search)
+        {
+            Press(ButtonText(taskbar, zh ? "开始" : "Start"));
+            await Frames();
+            var box = (LineEdit)GetViewport().GuiGetFocusOwner();
+            if (search)
+            {
+                box.Text = name;
+                box.EmitSignal(LineEdit.SignalName.TextChanged, name);
+                await Frames();
+            }
+            return ButtonText(box.GetParent(), name);
+        }
+        var officeButton = await StartResult(zh ? "工作室现场" : "Studio office", false);
+        var officePoint = FreeDesktopCell();
+        await DragBetween(officeButton.GetGlobalRect().GetCenter(), officePoint, false, expectedHint: shortcutHint);
+        var officeLink = files.Items.Single(e => e.Target == "app:office" && e.EnglishName == null);
+        Check(!files.OfficeVisible && ButtonText(grid, officeLink.Name).GetGlobalRect().HasPoint(officePoint), "dragging a Start app pins it without launching it");
+        var docPoint = FreeDesktopCell();
+        var docButton = await StartResult(second.Name, true);
+        await DragBetween(docButton.GetGlobalRect().GetCenter(), docPoint, false, expectedHint: shortcutHint, cancel: true);
+        Check(files.Items.All(e => e.Target != second.Id), "canceling a Start drag leaves no shortcut");
+        var bin = ButtonText(grid, zh ? "回收站" : "Recycle Bin");
+        Press(Named<Button>(explorer, "WindowMinimize"));
+        await Frames();
+        docButton = await StartResult(second.Name, true);
+        await DragBetween(docButton.GetGlobalRect().GetCenter(), bin.GetGlobalRect().GetCenter(), false, expectedHint: zh ? "无法放在这里" : "Cannot drop here");
+        Check(second.Parent == docs && files.Items.All(e => e.Target != second.Id), "dropping a search result on the bin leaves the original intact");
+        docButton = await StartResult(second.Name, true);
+        await DragBetween(docButton.GetGlobalRect().GetCenter(), docPoint, true, expectedHint: shortcutHint);
+        var docLink = files.Items.Single(e => e.Target == second.Id);
+        Check(second.Parent == docs && ButtonText(grid, docLink.Name).GetGlobalRect().HasPoint(docPoint), "Ctrl-dragging a search result creates a shortcut at the pointer");
+        using var saved = JsonDocument.Parse(game.Call("BuildSaveJson").AsString());
+        var restored = StudioFiles.Load(saved.RootElement);
+        Check(new[] { diskLink, officeLink, docLink }.All(e => restored.Get(e.Id) is { Kind: "link" } link && link.Target == e.Target && link.Row == e.Row && link.Column == e.Column), "dragged shortcuts retain target and position across saves");
+        await OpenIcon(docLink.Name);
+        Check(game.FindChildren("*", "TextEdit", true, false).OfType<TextEdit>().Any(t => t.IsVisibleInTree() && t.Editable), "search shortcut opens original document");
+        game.Call("TryCloseTopPage");
+        await Frames();
+        var docsButton = await StartResult(zh ? "我的文档" : "Documents", false);
+        await ClickAt(docsButton.GetGlobalRect().GetCenter());
+        Check(explorer.IsVisibleInTree() && Named<LineEdit>(explorer, "FileAddress").Text.EndsWith(@"\Documents"), "Start still opens items on a single click");
+    }
+
+    private async Task StudioDiagnostics(StudioFiles files)
+    {
+        ModConsole.Toggle();
+        await Frames();
+        var terminal = GetNode<ModConsole>("/root/ConsoleRuntime");
+        var input = Named<LineEdit>(terminal, "Command");
+        void Send(string value) => input.EmitSignal(LineEdit.SignalName.TextSubmitted, value);
+        var bridge = game.GetNode<ModBridge>("ModBridge");
+        foreach (float rate in new[] { .1f, .25f, .5f, 1f, 8f })
+        {
+            Send("set_speed " + rate.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Check(game.StudioTimeRate == rate, "F10 accepted " + rate);
+        }
+        bridge.Call("set_speed", .25f);
+        Check(game.StudioTimeRate == .25f, "the GDScript bridge preserves fractional rates");
+        Send("set_speed 0.2");
+        Check(game.StudioTimeRate == .25f, "unsupported console speed leaves the rate intact");
+        Send("set_speed");
+        var output = Named<RichTextLabel>(terminal, "Output");
+        Check(output.GetParsedText().Contains(Loc.TrF("modui.console.speed", .25f)), "query reports the fractional rate");
+        Send("set_speed 1");
+        Send("test");
+        string id = files.Resolve(@"C:\StudioOS\Logs\test.log", "pc");
+        string report = files.Read(id, true);
+        Check(files.Kind(id) == "log" && report.Contains("ModTestRunner") && report.Contains("✓") && output.GetParsedText().Contains(@"C:\StudioOS\Logs\test.log"), "test output is visible in the terminal and its log");
+        ModConsole.Toggle();
+        await Frames();
+        bridge.log("mod-log-fixture");
+        Check(files.Read("mod-log", true).Contains("mod-log-fixture"), "Explorer shows the real Mod/DLC log");
+        game.Call("OpenFile", id);
+        await Frames();
+        Check(game.FindChildren("*", "TextEdit", true, false).OfType<TextEdit>().Any(t => t.IsVisibleInTree() && t.Text == report), "the generated test report opens in the game");
+        game.Call("TryCloseTopPage");
+        await Frames();
+        Check(files.Recycle("boot") && files.Resolve(@"C:\StudioOS\Logs\boot.log", "pc") == null, "recycle removes boot.log from Logs");
+        using var json = JsonDocument.Parse(game.Call("BuildSaveJson").AsString());
+        var restored = StudioFiles.Load(json.RootElement);
+        restored.OpenSessionLogs("next session");
+        Check(restored.Parent("boot") == "trash" && restored.Read(id, true) == report, "removed logs and test results survive reload");
+        restored.Restore("boot");
+        Check(restored.Parent("boot") == "logs", "a recycled log can be restored into Logs");
+        files.Restore("boot");
+    }
+
+    private async Task FileViewSelection(DragPanel explorer, bool zh)
+    {
+        var tree = Named<Tree>(explorer, "FileList");
+        var users = tree.GetRoot().GetFirstChild();
+        var unselectedColor = users.GetCustomBgColor(0);
+        var row = tree.GetItemAreaRect(users, 0);
+        var point = tree.GlobalPosition + new Vector2(45, row.GetCenter().Y);
+        await ClickAt(point);
+        string lang = zh ? "zh" : "en";
+        await Shot("explorer-row-" + lang);
+        var selectedColor = users.GetCustomBgColor(0);
+        Check(selectedColor != unselectedColor && users.GetCustomBgColor(1) == selectedColor, "selection fills both details columns");
+        var next = users.GetNext();
+        var type = tree.GetItemAreaRect(next, 1);
+        await ClickAt(tree.GlobalPosition + type.GetCenter());
+        Check(next.GetCustomBgColor(0) == selectedColor && users.GetCustomBgColor(0) == unselectedColor, "clicking Type selects that row and clears the previous row");
+        Press(ButtonText(explorer, zh ? "大图标" : "Large icons"));
+        await Frames();
+        var folder = ButtonText(explorer, "StudioOS");
+        var neighbor = ButtonText(explorer, "System Volume Information");
+        await ClickAt(neighbor.GetGlobalRect().GetCenter());
+        var tileRect = folder.GetGlobalRect();
+        var neighborRect = neighbor.GetGlobalRect();
+        var pointInTile = tileRect.GetCenter();
+        async Task Hover(Vector2 pos)
+        {
+            GetViewport().WarpMouse(pos);
+            GetViewport().PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos }, true);
+            await Frames();
+        }
+        async Task<Vector2I> FolderPixel()
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var image = GetViewport().GetTexture().GetImage();
+            Vector2 scale = (Vector2)image.GetSize() / GetViewport().GetVisibleRect().Size;
+            int x = Mathf.RoundToInt(tileRect.GetCenter().X * scale.X);
+            for (int y = Mathf.CeilToInt(tileRect.Position.Y * scale.Y) + 2; y < tileRect.GetCenter().Y * scale.Y; y++)
+            {
+                var color = image.GetPixel(x, y);
+                if (color.R > .9f && color.G > .6f && color.G < .85f && color.B < .55f)
+                    return new Vector2I(x, y);
+            }
+            throw new Exception("Folder icon not visible");
+        }
+        await Hover(pointInTile);
+        var iconPixel = await FolderPixel();
+        await Shot("explorer-icon-hover-" + lang);
+        await ClickAt(pointInTile);
+        await Hover(neighborRect.GetCenter());
+        await Shot("explorer-icon-selected-" + lang);
+        Check(await FolderPixel() == iconPixel, "the selected icon stays at the same pixel after mouse exit");
+        await Hover(pointInTile);
+        await Shot("explorer-icon-rehover-" + lang);
+        Check(await FolderPixel() == iconPixel, "the selected icon stays at the same pixel after mouse re-entry");
+        Check(folder.GetGlobalRect() == tileRect && neighbor.GetGlobalRect() == neighborRect, "selecting a large icon preserves the grid layout");
+        Press(ButtonText(explorer, zh ? "详细信息" : "Details"));
+        await Frames();
     }
 
     private async Task Shot(string name, Rect2I? region = null)
@@ -207,6 +380,7 @@ public partial class UiLifecycleSmoke : Node
             GlobalSettings.DisplayMode = 0;
             GlobalSettings.Resolution = 4;
             var model = new StudioFiles();
+            model.OpenSessionLogs("startup");
             var f = model.Create("documents", "folder", "drafts");
             var text = model.Create(f.Id, "text", "memo");
             text.Text = "edition notes";
@@ -234,7 +408,11 @@ public partial class UiLifecycleSmoke : Node
                 Check(ModManager.GameVersion == version && GetTree().CurrentScene.FindChildren("*", "Label", true, false)
                     .OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text == "v" + version), "menu and mods use project version");
                 Press(Named<Button>(GetTree().CurrentScene, "Play"));
-                await Frames(15);
+                Check(StudioCareerBoot.Active(GetTree()), "new game immediately shows the startup overlay");
+                await Frames(10);
+                await Shot("studio-boot-" + (zh ? "zh" : "en"));
+                for (int frame = 0; StudioCareerBoot.Active(GetTree()) && frame < 150; frame++) await Frames(1);
+                Check(!StudioCareerBoot.Active(GetTree()), "startup completes after the studio is ready");
                 game = (GameManager)GetTree().CurrentScene;
                 Press(ButtonText(game, "▶ " + Loc.Tr("founder.start")));
                 await Frames(8);
@@ -261,10 +439,25 @@ public partial class UiLifecycleSmoke : Node
                 await DragBetween(origin, origin + new Vector2(148, 6), false, true);
                 await OpenIcon(zh ? "工作室现场" : "Studio office");
                 Check(Named<Control>(game, "StudioDesk").IsVisibleInTree(), "office opens");
-                Press(ButtonText(Named<Control>(game, "OfficeCaption"), "❐"));
+                Press(Named<Button>(Named<Control>(game, "OfficeCaption"), "OfficeRestore"));
                 await Frames();
-                Check(Named<Control>(game, "OfficeWindow").IsVisibleInTree(), "compact office");
-                Press(ButtonText(Named<Control>(game, "OfficeWindow"), "−"));
+                var office = Named<Control>(game, "OfficeWindow");
+                Check(office.IsVisibleInTree(), "compact office");
+                var view = office.FindChildren("*", "SubViewport", true, false).OfType<SubViewport>().Single();
+                var window = GetWindow();
+                float originalScale = window.ContentScaleFactor;
+                foreach (float factor in new[] { 1.25f, 1f })
+                {
+                    window.ContentScaleFactor = originalScale * factor;
+                    await Frames();
+                    var area = Named<Control>(office, "OfficeSceneArea").GetGlobalRect();
+                    var pixelRatio = (Vector2)window.Size / window.GetVisibleRect().Size;
+                    var expected = (Vector2I)(area.Size * pixelRatio).Round();
+                    var error = (view.Size - expected).Abs();
+                    Check(error.X <= 1 && error.Y <= 1 && view.Msaa3D == window.Msaa3D,
+                        $"office render target {view.Size} matches displayed {expected} and window antialiasing");
+                }
+                Press(Named<Button>(office, "OfficeMinimize"));
                 await Frames();
                 await OpenIcon(zh ? "此电脑" : "This PC");
                 var explorer = Named<DragPanel>(game, "FileExplorer");
@@ -283,7 +476,7 @@ public partial class UiLifecycleSmoke : Node
                 address.EmitSignal(LineEdit.SignalName.TextSubmitted, @"C:\StudioOS\Logs\boot.log");
                 await Frames();
                 var log = game.FindChildren("*", "TextEdit", true, false).OfType<TextEdit>().Single(x => x.IsVisibleInTree());
-                Check(!log.Editable && log.Text.Contains("08:01"), "readable fictional log");
+                Check(!log.Editable && log.Text.Contains(version), "boot log records this game session");
                 game.Call("TryCloseTopPage");
                 await Frames();
                 var files = (StudioFiles)typeof(GameManager).GetField("_files", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(game);
@@ -400,6 +593,18 @@ public partial class UiLifecycleSmoke : Node
                 Check(ButtonText(game, zh ? "销量与维护" : "Sales & maintenance").IsVisibleInTree(), "software report after loading slot");
                 game.CloseAll();
                 await Frames();
+                var currentFiles = (StudioFiles)typeof(GameManager).GetField("_files", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(game);
+                await StudioDiagnostics(currentFiles);
+                if (!zh)
+                {
+                    Check(game.ApplySaveSlot(GlobalSettings.GetSlotPath(1), true), "create a continue fixture");
+                    GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+                    await Frames(12);
+                    Press(ButtonText(GetTree().CurrentScene, Loc.Tr("menu.continue")));
+                    Check(StudioCareerBoot.Active(GetTree()), "Continue shows boot before reading the slot");
+                    await Frames(100);
+                    Check(!StudioCareerBoot.Active(GetTree()) && GetTree().CurrentScene is GameManager loaded && loaded.HasStudioClock, "Continue reveals the loaded studio");
+                }
                 GD.Print("DESKTOP CASE " + lang + " passed");
             }
 

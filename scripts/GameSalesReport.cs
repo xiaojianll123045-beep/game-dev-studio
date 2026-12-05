@@ -4,11 +4,11 @@ using Godot;
 
 internal static class GameSalesReport
 {
-    private static string T(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    private static string T(string zh, string en) => Loc.UiText(zh, en);
     private static string Units(GameProject p) => p.PriceModel == PriceModel.Free ? T("下载", "downloads") : T("售出", "copies sold");
     internal static string Totals(GameProject p) => T(
         $"累计{Units(p)} {p.Sales:N0}　·　毛收入 ¥{p.Market?.Gross:N0}　·　实际到款 ¥{p.Revenue:N0}",
-        $"{p.Sales:N0} {Units(p)} to date  ·  Gross ¥{p.Market?.Gross:N0}  ·  Received ¥{p.Revenue:N0}");
+        Loc.InlineFormat($"{p.Sales:N0} {Units(p)} to date  ·  Gross ¥{p.Market?.Gross:N0}  ·  Received ¥{p.Revenue:N0}"));
 
     private static string Name(string key) => key switch
     {
@@ -32,28 +32,28 @@ internal static class GameSalesReport
         if (a.Receipts.LastOrDefault() is {} r)
         {
             result += "\n" + T($"第 {r.Month+1} 月 · {Units(p)} {r.Units:N0} · 毛收入 ¥{r.Gross:N0} · 退款与分成后 ¥{r.Net:N0}",
-                $"Month {r.Month+1} · {r.Units:N0} {Units(p)} · Gross ¥{r.Gross:N0} · Net after refunds and store share ¥{r.Net:N0}");
+                Loc.InlineFormat($"Month {r.Month+1} · {r.Units:N0} {Units(p)} · Gross ¥{r.Gross:N0} · Net after refunds and store share ¥{r.Net:N0}"));
             result += "\n" + T($"上市曲线第 {r.Age+1} 月 {r.Share:P1} · 口碑 ×{r.Reputation:F2} · 档期 ×{r.Season:F2} · 同类竞品 {r.Rivals} 款 ×{r.Competition:F2} · 新老版本分流 ×{r.Editions:F2}",
-                $"Lifecycle month {r.Age+1} {r.Share:P1} · Word of mouth ×{r.Reputation:F2} · Season ×{r.Season:F2} · {r.Rivals} genre rivals ×{r.Competition:F2} · Edition competition ×{r.Editions:F2}");
+                Loc.InlineFormat($"Lifecycle month {r.Age+1} {r.Share:P1} · Word of mouth ×{r.Reputation:F2} · Season ×{r.Season:F2} · {r.Rivals} genre rivals ×{r.Competition:F2} · Edition competition ×{r.Editions:F2}"));
             if (r.PurchasePrice > 0)
                 result += "\n" + Loc.TrF("social.sales_factors", r.MarketIntent, r.StudioIntent, r.SocialReach) +
                     (p.PriceModel == PriceModel.Free ? "" : Loc.TrF("social.sales_price", r.PurchasePrice));
-            if (r.Refunds > 0) result += T($" · 退款 {r.Refunds:N0} 份", $" · {r.Refunds:N0} refunds");
+            if (r.Refunds > 0) result += T($" · 退款 {r.Refunds:N0} 份", Loc.InlineFormat($" · {r.Refunds:N0} refunds"));
             if (r.CompetingEdition != null) result += "\n" + T($"分流最多的版本：《{r.CompetingEdition}》，平台受众重叠 {r.PlatformOverlap:P0}",
-                $"Largest competing edition: {r.CompetingEdition} ({r.PlatformOverlap:P0} platform overlap)");
+                Loc.InlineFormat($"Largest competing edition: {r.CompetingEdition} ({r.PlatformOverlap:P0} platform overlap)"));
             if (r.Promotion != 1 || r.Generation != 1) result += T($" · 推广/事件 ×{r.Promotion:F2} · 主机世代 ×{r.Generation:F2}",
-                $" · Promotion/events ×{r.Promotion:F2} · Console cycle ×{r.Generation:F2}");
+                Loc.InlineFormat($" · Promotion/events ×{r.Promotion:F2} · Console cycle ×{r.Generation:F2}"));
         }
-        result += "\n" + (p.PriceModel == PriceModel.Free ? T($"每次下载广告/内购毛收入 ¥{a.UnitValue:F2}", $"Ad/IAP gross per download ¥{a.UnitValue:F2}") :
+        result += "\n" + (p.PriceModel == PriceModel.Free ? T($"每次下载广告/内购毛收入 ¥{a.UnitValue:F2}", Loc.InlineFormat($"Ad/IAP gross per download ¥{a.UnitValue:F2}")) :
             Loc.TrF("social.launch_price", a.UnitValue, a.ReferencePrice)) +
-            T($" · 到款比例 {GameDevManager.StoreShare(p.Platform):P0}", $" · Studio share {GameDevManager.StoreShare(p.Platform):P0}");
+            T($" · 到款比例 {GameDevManager.StoreShare(p.Platform):P0}", Loc.InlineFormat($" · Studio share {GameDevManager.StoreShare(p.Platform):P0}"));
         if (a.Edition is {} e) result += "\n" + T($"基于《{e.Source}》 · {e.SourcePlatform.Name()} → {p.Platform.Name()} · 新平台未覆盖受众 {e.Unserved:P0} · 请愿前版本受众上限 {e.Ceiling:N0}",
-            $"Based on {e.Source} · {e.SourcePlatform.Name()} → {p.Platform.Name()} · Unserved audience {e.Unserved:P0} · Edition ceiling before petitions {e.Ceiling:N0}");
+            Loc.InlineFormat($"Based on {e.Source} · {e.SourcePlatform.Name()} → {p.Platform.Name()} · Unserved audience {e.Unserved:P0} · Edition ceiling before petitions {e.Ceiling:N0}"));
         if (p.TrackedMarketingSpend is double spend)
             result += "\n" + Loc.TrF("development.campaign.report_spend", spend);
         if (a.Factors.FirstOrDefault(f => f.Key == "marketing") is { } marketing)
             result += "\n" + Loc.TrF("development.campaign.report_reach", marketing.Value);
-        if (a.Factors.Count > 0) result += "\n" + T($"发行受众估计 {a.Demand:N0} 人", $"Release audience estimate {a.Demand:N0}") + "\n" +
+        if (a.Factors.Count > 0) result += "\n" + T($"发行受众估计 {a.Demand:N0} 人", Loc.InlineFormat($"Release audience estimate {a.Demand:N0}")) + "\n" +
             string.Join(" · ", a.Factors.Where(f => f.Key != "marketing" && (f.Key is "audience" or "price" or "review" or "production" or "edition" or "base" || f.Value != (f.Key == "fans" ? 0 : 1)))
                 .Select(f => f.Key is "base" or "fans" ? $"{Name(f.Key)} +{f.Value:N0}" : $"{Name(f.Key)} ×{f.Value:F2}"));
         return result;

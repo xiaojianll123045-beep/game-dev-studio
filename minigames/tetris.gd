@@ -81,12 +81,8 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	grid_container = Control.new()
-	grid_container.clip_contents = true
+	grid_container = _playfield(panel, Vector2(20, 10), Vector2(COLS * CELL, ROWS * CELL))
 	grid_container.mouse_filter = Control.MOUSE_FILTER_PASS
-	grid_container.position = Vector2(20, 10)
-	grid_container.size = Vector2(COLS * CELL, ROWS * CELL)
-	panel.add_child(grid_container)
 
 	preview_cells.clear()
 	for r in range(ROWS):
@@ -104,7 +100,7 @@ func _build_ui():
 	info.text = _text("方块叠叠", "Block Stack")
 	info.add_theme_font_size_override("font_size", 16)
 	info.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	info.position = Vector2(ox, 10)
+	info.position = Vector2(ox, 42)
 	info.size = Vector2(140, 24)
 	panel.add_child(info)
 
@@ -112,43 +108,45 @@ func _build_ui():
 	next_label.text = _text("下一个", "Next")
 	next_label.add_theme_font_size_override("font_size", 12)
 	next_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.7))
-	next_label.position = Vector2(ox, 40)
+	next_label.position = Vector2(ox, 72)
 	next_label.size = Vector2(140, 20)
 	panel.add_child(next_label)
+	var preview := _playfield(panel, Vector2(ox, 98), Vector2(4 * 17, 2 * 17))
 	next_blocks.clear()
 	for index in range(4):
 		var block = ColorRect.new()
 		block.size = Vector2(15, 15)
 		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.add_child(block)
+		preview.add_child(block)
 		next_blocks.append(block)
 
 	score_label = Label.new()
 	score_label.add_theme_font_size_override("font_size", 13)
 	score_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	score_label.position = Vector2(ox, 123)
+	score_label.position = Vector2(ox, 155)
 	score_label.size = Vector2(140, 20)
 	panel.add_child(score_label)
 
 	lines_label = Label.new()
 	lines_label.add_theme_font_size_override("font_size", 13)
 	lines_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	lines_label.position = Vector2(ox, 148)
+	lines_label.position = Vector2(ox, 180)
 	lines_label.size = Vector2(140, 20)
 	panel.add_child(lines_label)
 
 	level_label = Label.new()
 	level_label.add_theme_font_size_override("font_size", 13)
 	level_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	level_label.position = Vector2(ox, 173)
+	level_label.position = Vector2(ox, 205)
 	level_label.size = Vector2(140, 20)
 	panel.add_child(level_label)
 
 	var controls = Label.new()
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.text = _text("A/D 或 ←/→ 移动\nW 或 ↑ 旋转\nS、↓ 或空格 速降\nP 暂停", "A/D or ←/→ Move\nW or ↑ Rotate\nS, ↓ or Space Hard drop\nP Pause")
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.add_theme_color_override("font_color", Color("a6bdc4"))
-	controls.position = Vector2(ox, 216)
+	controls.position = Vector2(ox, 248)
 	controls.size = Vector2(140, 100)
 	panel.add_child(controls)
 
@@ -193,7 +191,7 @@ func _spawn_piece():
 	next_piece = _random_piece()
 	piece_pos = Vector2(3, 0)
 	for index in range(next_blocks.size()):
-		next_blocks[index].position = next_piece.blocks[index] * 17 + Vector2(COLS * CELL + 30, 66)
+		next_blocks[index].position = next_piece.blocks[index] * 17
 		next_blocks[index].color = next_piece.color
 	if _collides(current_piece.blocks, piece_pos):
 		game_over = true
@@ -205,23 +203,7 @@ func _spawn_piece():
 
 func _show_game_over():
 	_sfx("lose")
-	var pw = panel.size.x; var ph = panel.size.y
-	var lbl = Label.new()
-	lbl.text = _text("游戏结束", "Game over")
-	lbl.add_theme_font_size_override("font_size", 22)
-	lbl.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
-	lbl.position = Vector2(pw/2 - 80, ph/2 - 40)
-	lbl.size = Vector2(160, 30); lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(lbl)
-	var rst = Button.new()
-	rst.text = _text("↻ 重新开始", "↻ Restart")
-	rst.flat = true
-	rst.add_theme_font_size_override("font_size", 14)
-	rst.add_theme_color_override("font_color", Color(0.8, 0.8, 0.9))
-	rst.position = Vector2(pw/2 - 50, ph/2)
-	rst.size = Vector2(100, 28)
-	rst.pressed.connect(self.start_game)
-	panel.add_child(rst)
+	_restart_prompt(panel, _text("游戏结束", "Game over"), 22, start_game)
 
 func _random_piece():
 	if piece_bag.is_empty():

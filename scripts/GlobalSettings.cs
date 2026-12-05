@@ -177,7 +177,7 @@ public static class GlobalSettings
             if (r.TryGetProperty("AutoSaveEnabled", out var ae)) AutoSaveEnabled = ae.GetBoolean();
             if (r.TryGetProperty("AutoSaveIntervalMonths", out var ai)) AutoSaveIntervalMonths = ai.GetInt32();
             if (r.TryGetProperty("CustomSavePath", out var cp)) CustomSavePath = cp.GetString();
-            if (r.TryGetProperty("Language", out var lang)) Language = lang.TryGetInt32(out var index) && index is 0 or 1 ? index : -1;
+            Language = r.TryGetProperty("Language", out var lang) && lang.ValueKind == JsonValueKind.Number && lang.TryGetInt32(out var index) && Loc.IsSupported(index) ? index : -1;
             if (r.TryGetProperty("ArabicNameAbbr", out var ana)) ArabicNameAbbr = ana.GetBoolean();
             if (r.TryGetProperty("SoundEnabled", out var se)) SoundEnabled = se.GetBoolean();
             if (r.TryGetProperty("MusicEnabled", out var me)) MusicEnabled = me.GetBoolean();

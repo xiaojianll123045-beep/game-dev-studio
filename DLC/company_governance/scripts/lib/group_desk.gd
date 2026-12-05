@@ -1348,7 +1348,7 @@ func _render_board_vote(agenda: Container, row: Dictionary) -> void:
 	if first > 0:
 		label(agenda, _board_cash_line(t("board.vote.split_amounts") % [cash(first), cash(total - first)],
 			int(data.available) - first, data.payroll), 14)
-	var actions := flow(agenda)
+	var actions: Container = adaptive_grid(agenda, 2, 260) if first > 0 else flow(agenda)
 	button(actions, t("board.vote.approve"), func() -> void:
 		finish_resolution(model.decide_resolution(id, true), t("board.vote.approved")), true, open and full_problem.is_empty())
 	if first > 0:

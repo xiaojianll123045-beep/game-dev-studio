@@ -18,12 +18,14 @@ var model: RefCounted
 var _catalog_rows: Dictionary = {}
 var folder: String
 var text := {}
+var lang := ""
+var _argument_slots := RegEx.create_from_string(r"\{([0-9]+)\}")
 var art := {}
 var root: VBoxContainer
 var body: VBoxContainer
 var scroll: ScrollContainer
 var switcher: OptionButton
-var nav: HBoxContainer
+var nav: HFlowContainer
 var compact_nav: OptionButton
 var hint: Label
 var prompt: Button
@@ -43,9 +45,6 @@ func _init(host: Object, state_model: RefCounted, path: String) -> void:
 
 func open() -> void:
 	if is_instance_valid(root) and root.is_inside_tree() and root.is_visible_in_tree(): return
-	var locale := "zh" if str(bridge.get_lang()) == "zh" else "en"
-	var resource: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("locales/" + locale + ".json")))
-	text = resource if resource is Dictionary else {}
 	var preferences := ConfigFile.new()
 	if preferences.load(SETTINGS) == OK: guide = bool(preferences.get_value("guide", "steps", true))
 	var target: VBoxContainer = bridge.franchise_open()
@@ -60,12 +59,13 @@ func open() -> void:
 	notice = button(top, t("review.queue", [0]), func() -> void: change_page("production"), true)
 	notice.hide()
 	summary = label(root, "", 15, MUTED)
-	nav = HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 4)
+	nav = HFlowContainer.new()
+	nav.add_theme_constant_override("h_separation", 4)
 	root.add_child(nav)
 	var group := ButtonGroup.new()
 	for id: String in PAGES:
 		var tab := button(nav, t("page." + id), func() -> void: change_page(id))
+		tab.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		tab.name = id
 		tab.toggle_mode = true
 		tab.button_group = group
@@ -91,12 +91,45 @@ func open() -> void:
 
 func _layout() -> void:
 	if not is_instance_valid(root): return
-	var compact := root.size.x < 700
+	var tabs_width := nav.get_theme_constant("h_separation") * (nav.get_child_count() - 1)
+	for tab: Button in nav.get_children():
+		tabs_width += ceili(tab.get_combined_minimum_size().x)
+	var compact := root.size.x < maxi(700, tabs_width)
+	var focus := root.get_viewport().gui_get_focus_owner()
+	var move_focus := focus == compact_nav or (focus != null and nav.is_ancestor_of(focus))
 	nav.visible = not compact
 	compact_nav.visible = compact
+	if move_focus and not focus.is_visible_in_tree():
+		var target: Control = compact_nav if compact else nav.get_node(NodePath(page))
+		target.grab_focus()
+
+func _load_text(language: String) -> void:
+	lang = language
+	text.clear()
+	var priority := ["zh", "en"] if language not in ["zh", "zh_TW", "lzh"] else ["en", "zh"]
+	if language not in priority: priority.append(language)
+	for code: String in priority:
+		var file := folder.path_join("locales/%s.json" % code)
+		if not FileAccess.file_exists(file): continue
+		var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not entries is Dictionary: continue
+		for key in entries:
+			if entries[key] is String and not entries[key].strip_edges().is_empty():
+				text[key] = entries[key]
 
 func t(key: String, values: Array = []) -> String:
-	return str(text.get(key, key)).format(values)
+	var language := str(bridge.get_lang())
+	if lang != language: _load_text(language)
+	var template: String = text.get(key, key)
+	if values.is_empty(): return template
+	# Match the template once so braces inside a player's name remain literal.
+	var matches := _argument_slots.search_all(template)
+	matches.reverse()
+	for slot in matches:
+		var index := slot.get_string(1).to_int()
+		if index < values.size():
+			template = template.left(slot.get_start()) + str(values[index]) + template.substr(slot.get_end())
+	return template
 
 func money(value: int) -> String:
 	var digits := str(absi(value))

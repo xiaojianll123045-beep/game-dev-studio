@@ -121,7 +121,9 @@ public partial class Employee
     // 性格深度
     public string Nickname { get; set; }                // 绰号（事件赋予）
     public List<string> Memories { get; set; } = new(); // 职业生涯重要事件
-    public int SickDays { get; set; }                   // 本月病假
+    public int SickDays { get; set; }                   // 剩余病假天数
+    internal int SickWorkdaysThisMonth { get; set; }
+    internal int CrowdedWorkdaysThisMonth { get; set; }
     public bool OnVacation { get; set; }                // 休假中
     internal int TrainingReturnDay { get; set; }
     internal int TrainingRoll { get; set; }

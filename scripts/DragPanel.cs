@@ -47,7 +47,7 @@ public partial class DragPanel : Panel
         if (!IsInGroup(UiEscape.Pages)) UiEscape.Bind(this, close);
         var button = new Button { Name = "WindowMinimize", Text = "−", Flat = close.Flat,
             FocusMode = close.FocusMode, MouseDefaultCursorShape = CursorShape.PointingHand,
-            TooltipText = Loc.CurrentLang == 0 ? "最小化" : "Minimize",
+            TooltipText = Loc.CurrentLang == 0 ? "最小化" : Loc.Inline("Minimize"),
             CustomMinimumSize = close.CustomMinimumSize, SizeFlagsVertical = close.SizeFlagsVertical };
         foreach (string style in new[] { "normal", "hover", "pressed", "disabled", "focus" })
             if (close.HasThemeStyleboxOverride(style)) button.AddThemeStyleboxOverride(style, close.GetThemeStylebox(style));
@@ -76,7 +76,7 @@ public partial class DragPanel : Panel
     {
         var button = new Button { Name = "WindowClose", Text = "×", Flat = true,
             MouseDefaultCursorShape = CursorShape.PointingHand,
-            TooltipText = Loc.CurrentLang == 0 ? "关闭" : "Close" };
+            TooltipText = Loc.CurrentLang == 0 ? "关闭" : Loc.Inline("Close") };
         button.Pressed += close;
         AddChild(button);
         button.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
@@ -124,7 +124,7 @@ public partial class DragPanel : Panel
         label.OffsetRight = -80 * _scale;
 
         bool hadBackdrop = IsInstanceValid(backdrop) && backdrop.Visible;
-        var restore = card.CompactButton("▣", Loc.CurrentLang == 0 ? "恢复窗口" : "Restore window", 70,
+        var restore = card.CompactButton("▣", Loc.CurrentLang == 0 ? "恢复窗口" : Loc.Inline("Restore window"), 70,
             () => RestoreWindow());
         restore.Name = "WindowRestore";
         void Dismiss()
@@ -134,7 +134,7 @@ public partial class DragPanel : Panel
             // Close actions can hide a reusable window instead of freeing it.
             if (!IsQueuedForDeletion()) RemoveCompactCard();
         }
-        var cardClose = card.CompactButton("×", Loc.CurrentLang == 0 ? "关闭" : "Close", 36, Dismiss);
+        var cardClose = card.CompactButton("×", Loc.CurrentLang == 0 ? "关闭" : Loc.Inline("Close"), 36, Dismiss);
         cardClose.Name = "WindowClose";
         UiEscape.Bind(card, Dismiss);
         if (HasMeta("menu_dismissible")) card.SetMeta("menu_dismissible", true);

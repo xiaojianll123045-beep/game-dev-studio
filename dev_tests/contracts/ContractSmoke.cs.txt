@@ -9,6 +9,8 @@ public partial class ContractSmoke : Node
     {
         try
         {
+            GlobalSettings.EnsureLoaded();
+            GlobalSettings.MusicEnabled = false;
             GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
             GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.SoundEnabled = false;
             var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
@@ -19,8 +21,15 @@ public partial class ContractSmoke : Node
             game.Paused = true;
             game.CloseAll();
             game.CheckContractPayments();
+            foreach (var player in game.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+            // The fixed-step headless fixture can exhaust its frame budget before a wall-clock timer fires.
+            OS.DelayMsec(250);
             game.QueueFree();
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            for (int frame = 0; frame < 8; frame++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GD.Print("CONTRACT PASS");
             GetTree().Quit();
         }

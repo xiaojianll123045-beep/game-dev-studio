@@ -58,13 +58,38 @@ public partial class LocalizationSmoke : Node
         if (image.IsEmpty() || image.SavePng(ProjectSettings.GlobalizePath("res://" + name + ".png")) != Error.Ok)
             throw new Exception("Could not capture " + name);
     }
-    private async Task Language(Node root, int index)
+    private async Task Language(Node root, int index, bool keepOpen = false)
     {
-        var picker = Visible<OptionButton>(root).Single(b => b.Name == "SettingsLanguage");
-        picker.Select(index);
-        picker.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+        if (root.FindChild("PageTutorialPopup", true, false) is AcceptDialog { Visible: true } guide)
+        {
+            Press(guide.GetOkButton());
+            await Frames();
+        }
+        var picker = Visible<Button>(root).Single(b => b.Name == "SettingsLanguage");
+        if (Loc.CurrentLang < 3) Check(Visible<CheckButton>(root).Any(b => b.Text == Loc.UiText("使用安详配乐", "Use Serene Music") ||
+            (Loc.Russian && b.Text == "Включить умиротворяющую музыку")), "DLC settings renderer missing");
+        var bridge = Engine.GetSingleton("ModBridge");
+        Press(picker); await Frames();
+        var page = Visible<VBoxContainer>(root).Single(p => p.Name == "LanguagePage");
+        var grid = page.GetNode<GridContainer>("LanguageScroll/LanguageChoices");
+        Check(grid.GetChildCount() == Loc.LangNames.Length + 1, "Language list size");
+        var search = Visible<LineEdit>(page).Single(b => b.Name == "LanguageSearch");
+        string code = index == Loc.LangNames.Length ? "auto" : Loc.LangNames[index];
+        search.Text = code;
+        search.EmitSignal(LineEdit.SignalName.TextChanged, code); await Frames();
+        var choice = Visible<Button>(grid).Single(button => button.Name == "Language_" + code);
+        choice.GrabFocus(); await Frames();
+        foreach (bool down in new[] { true, false })
+            GetTree().Root.PushInput(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = down }, true);
         await Frames(15);
-        Check(Loc.PreferenceIndex == index && Loc.CurrentLang == index, "Settings selection lost: " + index);
+        Check(IsInstanceValid(bridge) && Engine.GetSingleton("ModBridge") == bridge, "Language switch replaced the DLC host");
+        int resolved = Loc.ResolveLanguage(index, SteamManager.GameLanguage, OS.GetLocale());
+        Check(Loc.PreferenceIndex == index && Loc.CurrentLang == resolved, "Settings selection lost: " + index);
+        var sheet = Visible<DragPanel>(root).Single(p => p.Name == "SettingsSheet");
+        var active = Visible<Button>(sheet).Single(p => p.Name == "SettingsLanguage");
+        Check(active.Text.Contains(Loc.PreferenceLabels[index]) && Texts(sheet).Contains(Loc.Tr("set.title")),
+            "Settings sheet did not refresh: " + index);
+        if (root is MenuManager && !keepOpen) { Press(sheet.GetNode<Button>("WindowClose")); await Frames(); }
     }
     private async Task About(MenuManager menu, string credit)
     {
@@ -81,6 +106,12 @@ public partial class LocalizationSmoke : Node
         GD.Print($"L10N {Loc.CurrentLangCode} About [{author?.GetParsedText()}] closed={!sheet.IsVisibleInTree()}");
     }
     private DragPanel Top() => game.UiLayer.GetChildren().OfType<DragPanel>().Single(game.IsTopManagementPanel);
+    private async Task OpenOffice()
+    {
+        var office = Visible<StudioFileTile>(game.UiLayer).Single(tile => tile.Text == Loc.UiText("工作室现场", "Studio office"));
+        office._GuiInput(new InputEventKey { Keycode = Key.Enter, Pressed = true });
+        await Frames(12);
+    }
     private async Task OpenTab(string key)
     {
         Press(ButtonText(game.UiLayer.GetNode("StudioDesk/Navigation"), Loc.Tr("desk.nav_" + key)));
@@ -115,11 +146,11 @@ public partial class LocalizationSmoke : Node
             FinalScore = 86, Sales = 43210, MonthsOnMarket = 3 };
         Services.GameDevManager.Projects.Add(published);
         await OpenTab("projects");
-        Press(ButtonText(Top(), Loc.Tr("proj.post_release"))); await Frames(12);
-        string sales = Loc.TrF("development.post.game", published.Name, published.FinalScore, published.Sales, published.BrandPower)
-            + Loc.TrF("development.post.actions", published.PostReleaseCount);
-        Check(sales.Contains(published.Name) && sales.Contains(published.Sales.ToString("N0")), lang + " post-release lost sales units");
-        CheckSurface("post-release", Top(), sales, Loc.Tr("development.post.title"));
+        Press(ButtonText(Top(), Loc.Tr("development.project.new_followup"))); await Frames(12);
+        string metrics = Loc.TrF("development.post.metrics", published.FinalScore, published.Sales, published.BrandPower);
+        string sales = $"{ReleaseCatalogue.ReleaseInfo(published)} · {metrics}";
+        Check(sales.Contains(published.Sales.ToString("N0")), lang + " post-release lost sales units");
+        CheckSurface("post-release", Top(), published.Name, sales, Loc.Tr("development.project.new_followup"));
         GD.Print($"L10N {lang} post-release [{sales}]");
         await Snap(lang + "-post-release");
         Escape(); await Frames(); Escape(); await Frames();
@@ -166,13 +197,50 @@ public partial class LocalizationSmoke : Node
         try
         {
             if (!System.IO.Path.GetFileName(OS.GetUserDataDir()).StartsWith("localization-")) throw new Exception("Profile isolation failed");
+            using (var enabled = FileAccess.Open("user://dlc_enabled.json", FileAccess.ModeFlags.Write))
+                enabled.StoreString("[\"serene_music\"]");
+            bool routing = OS.GetCmdlineUserArgs().Contains("--routing");
+            if (routing) InstallRoutingFixture();
             await Frames(80);
             var menu = (MenuManager)GetTree().CurrentScene;
+            bool catalogs = OS.GetCmdlineUserArgs().Contains("--catalogs");
+            bool browser = OS.GetCmdlineUserArgs().Contains("--browser");
+            if (routing || catalogs || browser)
+            {
+                if (routing) await CheckRouting(menu);
+                else if (browser) await CheckInstalledLanguageBrowser(menu);
+                else await CheckInstalledCatalogs(menu);
+                await Finish();
+                return;
+            }
             if (Loc.CurrentLang != 0)
             {
                 Press(ButtonText(menu, Loc.Tr("menu.settings"))); await Frames(); await Language(menu, 0);
                 menu = (MenuManager)GetTree().CurrentScene;
             }
+            Press(ButtonText(menu, Loc.Tr("menu.settings"))); await Frames(); await Language(menu, 2);
+            menu = (MenuManager)GetTree().CurrentScene;
+            Check(ButtonText(menu, "Новая игра").IsVisibleInTree() && TranslationServer.GetLocale().StartsWith("ru"), "Russian main menu");
+            Check(Loc.UiText("产品开发", "Product development") == "Разработка продуктов", "Russian desktop caption");
+            Check(Loc.InlineFormat($"{4} / {8}").Contains("4"), "Russian formatted value");
+            GlobalSettings.Load();
+            Check(GlobalSettings.Language == 2, "Russian preference persisted");
+            if (OS.GetCmdlineUserArgs().Contains("--russian"))
+            {
+                Press(ButtonText(menu, "Новая игра")); await Frames(24);
+                game = (GameManager)GetTree().CurrentScene;
+                Press(ButtonText(game, "▶ " + Loc.Tr("founder.start"))); await Frames(18);
+                var tutorial = game.FindChild("DeclineTutorial", true, false) as Button;
+                Check(tutorial != null && Regex.IsMatch(tutorial.Text, "[А-Яа-я]"), "Russian tutorial offer");
+                Press(tutorial); await Frames();
+                Check(ButtonText(game, "Разработка продуктов").IsVisibleInTree(), "Russian desktop shortcut");
+                var note = new StudioFiles().Create("desktop", "text", "Product development");
+                Check(note.Name == "Product development", "Player document name preserved");
+                await Finish();
+                return;
+            }
+            Press(ButtonText(menu, Loc.Tr("menu.settings"))); await Frames(); await Language(menu, 0);
+            menu = (MenuManager)GetTree().CurrentScene;
             await About(menu, "开发：王大爷工作室");
             Press(ButtonText(menu, Loc.Tr("menu.settings")));
             await Frames(); await Language(menu, 1);
@@ -191,6 +259,7 @@ public partial class LocalizationSmoke : Node
             CheckSurface("tutorial offer", offer, Loc.Tr("tut.offer.title"));
             await Snap("en-offer");
             Press((Button)offer.FindChild("DeclineTutorial", true, false)); await Frames();
+            await OpenOffice();
             game.Paused = true;
             var project = new GameProject { Name = ProjectName, Phase = DevPhase.Developing, DevProgress = .37f };
             Services.GameDevManager.Projects.Add(project);
@@ -203,11 +272,15 @@ public partial class LocalizationSmoke : Node
             {
                 if (language == 0)
                 {
-                    Escape(); await Frames();
+                    for (int back = 0; back < 12 && !Visible<Button>(game.UiLayer).Any(b => b.Text == Loc.Tr("ui.settings")); back++)
+                    {
+                        Escape(); await Frames();
+                    }
                     Press(ButtonText(game.UiLayer, Loc.Tr("ui.settings"))); await Frames();
                     await Language(game, 0);
                     Escape(); await Frames();
                     if (Visible<Button>(game.UiLayer).Any(b => b.Text == Loc.Tr("proj.resume_btn"))) { Escape(); await Frames(); }
+                    await OpenOffice();
                     Check(Han.IsMatch(ButtonText(game.UiLayer.GetNode("StudioDesk/Navigation"), Loc.Tr("desk.nav_teams")).Text), "HUD did not switch to Chinese");
                 }
                 await Workspaces();
@@ -216,6 +289,10 @@ public partial class LocalizationSmoke : Node
             }
         }
         catch (Exception ex) { Check(false, ex.ToString()); }
+        await Finish();
+    }
+    private async Task Finish()
+    {
         // The dummy audio mixer runs in real time even at fixed frame rate.
         GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
         foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) player.Stop();

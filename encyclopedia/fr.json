@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Jeu de rôle",
+      "description": "Incarnez un personnage dans un monde fictif et faites-le progresser grâce aux combats, aux dialogues et à l’exploration. L’évolution des personnages et la richesse du récit donnent vie à cet univers.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La fantasy et la mythologie conviennent particulièrement bien. Les arbres de compétences renforcent la jouabilité et la narration à embranchements enrichit le scénario."
+    },
+    {
+      "id": "ACT",
+      "name": "Décision",
+      "description": "Combats en temps réel, séquences de plateforme et rythme soutenu mettent à l’épreuve les réflexes, l’adresse et la précision.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Les univers post-apocalyptiques et cyberpunk fonctionnent bien. Les mécaniques fondées sur la physique peuvent améliorer la jouabilité."
+    },
+    {
+      "id": "AVG",
+      "name": "Aventure",
+      "description": "L’exploration, les énigmes et le récit sont au premier plan. Le joueur interagit avec les personnages et leur environnement pour faire avancer l’histoire.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La romance et le mystère s’y prêtent bien. La narration à embranchements peut enrichir le scénario."
+    },
+    {
+      "id": "SLG",
+      "name": "Stratégie",
+      "description": "Pour atteindre ses objectifs, le joueur planifie ses actions, gère ses ressources et prend des décisions tactiques. L’anticipation compte davantage que les réflexes.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La guerre et l’histoire sont de bons choix. En préparant le projet, comparez aussi la science-fiction et consultez les tendances du marché."
+    },
+    {
+      "id": "FPS",
+      "name": "Jeu de tir à la première personne",
+      "description": "Le combat en vue subjective mise sur la précision du tir, les réflexes et la coordination tactique de l’équipe. L’immersion se mêle à l’adrénaline.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La guerre, l’époque contemporaine et le cyberpunk se marient bien avec ce genre. L’audio spatial améliore le son dès le début du projet."
+    },
+    {
+      "id": "RAC",
+      "name": "Course",
+      "description": "Sur circuit ou sur route, les joueurs recherchent vitesse et précision. Personnalisation des véhicules, dérapages et accélérations ponctuent la course.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Recherchez d’abord le genre Course. Comparez l’époque contemporaine et le cyberpunk, puis choisissez des composants adaptés au budget."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulation",
+      "description": "Le joueur gère, construit ou endosse un rôle au sein d’un système réel ou imaginaire. La crédibilité de la simulation tient au souci du détail.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "L’époque contemporaine s’y prête bien. Choisissez une envergure que l’équipe pourra mener à terme dans les délais."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Les joueurs dirigent des athlètes ou des équipes lors de compétitions sportives qui mêlent adresse et tactique.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "L’époque contemporaine et la vie scolaire fonctionnent bien. Consultez les tendances du marché avant de choisir les composants."
+    },
+    {
+      "id": "MUS",
+      "name": "Musique",
+      "description": "Le joueur agit en rythme avec la musique. Le sens du tempo est essentiel, qu’il suive une partition ou crée ses propres morceaux.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Recherchez le genre Musique pour pouvoir le sélectionner. Les technologies audio améliorent le son au début des nouveaux projets."
+    },
+    {
+      "id": "FTG",
+      "name": "Combat",
+      "description": "Au corps à corps, le joueur enchaîne attaques, parades et contres. La précision des commandes et la connaissance des duels entre personnages font la différence.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comparez la compatibilité de thèmes comme les ninjas. Choisissez séparément les composants de jeu en ligne et l’hébergement selon les besoins du projet."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Sur une carte symétrique, deux équipes de héros aux capacités distinctes coopèrent pour détruire la base adverse.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La recherche du genre MOBA nécessite le réseau V1. Les composants en ligne et l’hébergement par le studio se règlent séparément."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Des milliers de joueurs explorent un monde virtuel persistant, s’y affrontent et y tissent des liens. L’échelle et la continuité du monde définissent le genre.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La recherche du genre MMO nécessite le réseau V2. Si vous hébergez le jeu, surveillez la capacité et les coûts des serveurs."
+    },
+    {
+      "id": "RTS",
+      "name": "Stratégie en temps réel",
+      "description": "Le joueur récolte des ressources, construit des bases, entraîne ses troupes et commande les batailles en temps réel. Il faut à la fois gérer l’ensemble et diriger les unités avec précision.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La guerre et la science-fiction sont des thèmes adaptés. La recherche du genre nécessite les arbres de comportement de l’IA V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Horreur",
+      "description": "Le jeu installe la tension, l’angoisse et la peur par des ressorts psychologiques ou des réactions viscérales. Sursauts et ambiances oppressantes y sont fréquents.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Le thème Horreur se marie particulièrement bien avec le genre Horreur. Le genre et le thème doivent être débloqués par deux recherches distinctes."
+    },
+    {
+      "id": "SAN",
+      "name": "Bac à sable",
+      "description": "Le joueur explore, crée et transforme librement un monde virtuel. Il se fixe ses propres objectifs et choisit comment les atteindre.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La recherche du genre Bac à sable nécessite la gestion de la mémoire V2. Surveillez la complexité lorsque vous choisissez les composants."
+    },
+    {
+      "id": "ROG",
+      "name": "C’est comme une rogue.",
+      "description": "La mort définitive, la génération procédurale et les combats au tour par tour ou en temps réel rendent chaque partie différente et donnent envie de recommencer.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La recherche du genre Roguelike nécessite la recherche d’itinéraire. La génération procédurale améliore la jouabilité au détriment de la stabilité."
+    },
+    {
+      "id": "VNA",
+      "name": "Roman visuel",
+      "description": "Le texte, les portraits des personnages, les décors illustrés et la musique portent le récit. Les choix du joueur ouvrent des branches narratives et mènent à différentes fins.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La romance et la vie scolaire sont de bons choix. Les composants narratifs peuvent améliorer la qualité initiale du scénario."
+    },
+    {
+      "id": "PZL",
+      "name": "Réflexion",
+      "description": "Le joueur s’appuie sur la logique, la reconnaissance de motifs et le raisonnement spatial pour résoudre des casse-têtes, des plus simples aux mécanismes les plus complexes.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La comédie et l’époque contemporaine s’y prêtent bien. Consultez les tendances du marché et choisissez les composants qui renforcent les attributs visés."
+    },
+    {
+      "id": "PTY",
+      "name": "Jeu d’ambiance",
+      "description": "Une collection de mini-jeux multijoueurs faciles à prendre en main, idéale pour animer une soirée dans une ambiance conviviale.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La comédie et la vie scolaire conviennent bien. Un projet de petite envergure permet de tester la demande sans trop engager de temps ni d’argent."
+    },
+    {
+      "id": "TOW",
+      "name": "Défense de tours",
+      "description": "Placez des tours le long d’un parcours pour empêcher les ennemis d’atteindre leur objectif. L’emplacement des défenses et le choix des améliorations sont déterminants.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "La guerre et la fantasy sont de bons thèmes. Adaptez la complexité des composants aux capacités de votre équipe."
+    },
+    {
+      "id": "SUR",
+      "name": "Survie",
+      "description": "Dans un environnement hostile, le joueur récolte des ressources, construit des abris et affronte le danger. Bien gérer les réserves et réagir aux crises est essentiel.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Le thème post-apocalyptique fonctionne bien. Comparez d’autres possibilités, comme les grands fonds, aux tendances actuelles du marché."
+    },
+    {
+      "id": "CIN",
+      "name": "Film interactif",
+      "description": "Le joueur influe sur le déroulement d’un récit cinématographique par ses choix. La mise en scène, le travail de l’image et la musique font l’attrait du genre.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comparez le mystère et l’époque contemporaine. Les composants visuels et narratifs améliorent respectivement les graphismes et le scénario de départ."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantastique",
+      "description": "Magie, épées, dragons, elfes et nains peuplent ces mondes sans limites. C’est le thème le plus susceptible de séduire un large public.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Science-fiction",
+      "description": "Technologies futures, civilisations extraterrestres, intelligence artificielle et exploration spatiale permettent d’interroger les effets du progrès sur la société.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Époque contemporaine",
+      "description": "Ancrée dans le monde réel d’aujourd’hui, cette époque offre des repères familiers, particulièrement pour les jeux de simulation et de sport.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Histoire",
+      "description": "Des civilisations antiques aux guerres modernes, les événements se déroulent à des périodes réelles. Une reconstitution fidèle permet de découvrir l’histoire de l’intérieur.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Post-apocalyptique",
+      "description": "Après l’effondrement de la civilisation, les survivants luttent parmi les ruines. Dans cet univers brutal et désolé subsiste une lueur d’espoir.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "Dans un futur dystopique, la haute technologie côtoie la misère. Les néons illuminent des villes dominées par les multinationales, où se croisent hackers et humains augmentés.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Un pantin de vapeur",
+      "description": "Engrenages, laiton, lunettes et dirigeables donnent à cette époque victorienne mue par la vapeur son mélange de rétro et de science-fiction. Aucune association n’atteint actuellement 80 % de compatibilité. Comparez les valeurs exactes lors de la préparation du projet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horreur",
+      "description": "Phénomènes surnaturels, monstres et terreur psychologique entretiennent la peur. Le thème cherche à provoquer frissons et tension.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Comédie",
+      "description": "Situations cocasses, personnages outranciers et dialogues absurdes créent une expérience légère et enjouée.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Romance",
+      "description": "Les relations amoureuses sont au cœur du récit. Les échanges avec les personnages tissent des liens et font naître des moments de tendresse.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Guerre",
+      "description": "Des batailles antiques aux conflits modernes, ce thème militaire entremêle tactique, stratégie et patriotisme.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Mystère",
+      "description": "Énigmes, enquêtes et jeux psychologiques invitent le joueur à réunir des indices et à reconstituer la vérité.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Vie scolaire",
+      "description": "Amitiés de jeunesse, activités en club et défis scolaires rythment un quotidien chaleureux et détendu.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mythologie",
+      "description": "Dieux, héros, monstres et récits épiques s’inspirent des mythes du monde entier. Un riche héritage culturel nourrit ces vastes univers imaginaires.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Ouest",
+      "description": "Cow-boys, revolvers, chasseurs de primes et villes du désert incarnent la légende de l’Ouest américain. Aucune association n’atteint actuellement 80 % de compatibilité. Comparez les valeurs exactes lors de la préparation du projet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Espace",
+      "description": "Voyages interstellaires, civilisations extraterrestres, stations spatiales et guerres galactiques donnent le goût d’explorer l’inconnu.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja",
+      "description": "Inspiré des ninjas du Japon, ce thème associe infiltration, assassinat, shurikens et katanas à des arts martiaux aussi discrets qu’élégants.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Pirate",
+      "description": "À l’âge d’or de la piraterie, navigation, abordages, trésors et rhum promettent des aventures sans entraves en haute mer.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Époque victorienne",
+      "description": "Dans l’Angleterre victorienne du XIXᵉ siècle, révolution industrielle, étiquette rigoureuse et esthétique gothique font se côtoyer l’élégance et l’ombre. Aucune association n’atteint actuellement 80 % de compatibilité. Comparez les valeurs exactes lors de la préparation du projet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Grands fonds",
+      "description": "Créatures inconnues, épaves et pression écrasante attendent les joueurs au fond de l’océan. L’exploration des abysses crée une atmosphère claustrophobe.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Donjon",
+      "description": "Des labyrinthes souterrains regorgent de monstres, de pièges, de trésors et de dangers inconnus. Un grand classique de l’aventure sous terre.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Vie professionnelle",
+      "description": "Jeux de pouvoir, gestion de projets et perspectives de carrière composent une simulation réaliste de la vie de bureau contemporaine.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Système de sauvegarde",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Sauvegarde et chargement de base",
+      "effect": "Débloque la narration à embranchements et la sauvegarde automatique. Cette technologie est aussi nécessaire au réseau V1 et à la génération de récits."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Gestion de la mémoire V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Gestion élémentaire de la mémoire",
+      "effect": "Ajoute 10 points à la stabilité de départ d’un nouveau jeu."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Gestion de la mémoire V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Ordonnancement avancé de la mémoire",
+      "effect": "Ajoute 15 points à la stabilité de départ. Nécessaire au genre Bac à sable et au traitement multifil."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Moteur physique V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Collisions entre corps rigides",
+      "effect": "Prérequis du moteur physique V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Moteur physique V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Simulation des tissus et des fluides",
+      "effect": "Débloquer puis améliorer cette technologie permet de progresser vers la maîtrise technologique."
+    },
+    {
+      "id": "multithread",
+      "name": "Traitement multifil",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Exploitation de plusieurs cœurs du processeur",
+      "effect": "Multiplie par 0,8 la durée de développement estimée d’un nouveau jeu. Nécessaire aussi à l’IA par apprentissage automatique."
+    },
+    {
+      "id": "2d_v1",
+      "name": "Rendu 2D V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixel art disponible dès le départ",
+      "effect": "Disponible dès le départ et nécessaire au rendu 2D V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "Rendu 2D V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Rendu des personnages en haute définition",
+      "effect": "Ajoute 15 points aux graphismes de départ. Nécessaire au rendu 2D V3 et au rendu 3D V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "Rendu 2D V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Animation par squelette",
+      "effect": "Ajoute 10 points aux graphismes de départ et multiplie par 0,75 la durée de développement estimée."
+    },
+    {
+      "id": "2d_v4",
+      "name": "Rendu 2D V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 3,
+      "description": "Rendu 4K et effets de particules",
+      "effect": "Ajoute 15 points aux graphismes de départ et multiplie par 0,7 la durée de développement estimée."
+    },
+    {
+      "id": "2d_v5",
+      "name": "Rendu 2D V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 3,
+      "description": "Rendu peint à la main de très haute qualité",
+      "effect": "Ajoute 20 points aux graphismes de départ et multiplie par 0,5 la durée de développement estimée."
+    },
+    {
+      "id": "3d_v1",
+      "name": "Rendu 3D V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 2,
+      "description": "3D à faible nombre de polygones, sans éclairage",
+      "effect": "Ajoute 10 points aux graphismes de départ et débloque notamment l’éclairage dynamique et les mécaniques fondées sur la physique."
+    },
+    {
+      "id": "3d_v2",
+      "name": "Rendu 3D V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 3,
+      "description": "Rendu standard par rastérisation",
+      "effect": "Ajoute 15 points aux graphismes de départ et débloque les environnements destructibles."
+    },
+    {
+      "id": "3d_v3",
+      "name": "Rendu 3D V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 4,
+      "description": "Rendu physique et illumination globale",
+      "effect": "Ajoute 20 points aux graphismes de départ et débloque le lancer de rayons."
+    },
+    {
+      "id": "3d_v4",
+      "name": "Rendu 3D V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 5,
+      "description": "Traçage de chemins en temps réel",
+      "effect": "Ajoute 25 points aux graphismes de départ."
+    },
+    {
+      "id": "daynight",
+      "name": "Cycle jour-nuit",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Alternance du jour et de la nuit",
+      "effect": "Débloquer puis améliorer cette technologie permet de progresser vers la maîtrise technologique."
+    },
+    {
+      "id": "volumetric",
+      "name": "Nuages volumétriques",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Brouillard volumétrique",
+      "effect": "Débloquer puis améliorer cette technologie permet de progresser vers la maîtrise technologique."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Bibliothèque sonore V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Effets sonores de base",
+      "effect": "Prérequis de la bibliothèque sonore V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Bibliothèque sonore V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Effets sonores réalistes",
+      "effect": "Ajoute 20 points à l’audio de départ et donne accès à la recherche sur la musique dynamique."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Musique dynamique",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Transitions musicales fluides entre combat et exploration",
+      "effect": "Ajoute 15 points à l’audio de départ."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "Audio spatial 3D",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Son spatialisé en trois dimensions",
+      "effect": "Ajoute 10 points à l’audio de départ, quel que soit le genre."
+    },
+    {
+      "id": "net_v1",
+      "name": "Réseau V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Jeu à deux en pair à pair",
+      "effect": "Ajoute 15 points au réseau de départ et débloque notamment le multijoueur, les classements, la coopération et les sauvegardes en ligne."
+    },
+    {
+      "id": "net_v2",
+      "name": "Réseau V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Architecture client-serveur pour 32 joueurs",
+      "effect": "Ajoute 20 points au réseau de départ et débloque le suivi du jeu en ligne. Nécessaire au genre MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Réseau V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 4,
+      "description": "MMO à 1 000 joueurs",
+      "effect": "Ajoute 25 points au réseau de départ. L’hébergement dépend des services en ligne choisis pour le projet et du serveur du studio."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Synchronisation des images",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Synchronisation des images du jeu",
+      "effect": "Débloquer puis améliorer cette technologie permet de progresser vers la maîtrise technologique."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Sauvegarde en ligne",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Sauvegarde et chargement en ligne",
+      "effect": "Débloquer puis améliorer cette technologie fait progresser la maîtrise technologique. Le composant de projet correspondant se débloque avec le réseau V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Arbre de comportement de l’IA V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Patrouilles et attaques simples",
+      "effect": "Débloque l’audio procédural. Nécessaire aux arbres de comportement de l’IA V2 et au genre Stratégie en temps réel."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Arbre de comportement de l’IA V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 3,
+      "description": "IA de décision complexe",
+      "effect": "Ajoute 20 points à l’IA de départ et débloque notamment la génération procédurale et les dialogues par IA."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Recherche d’itinéraire",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Calcul automatique des trajets",
+      "effect": "Prérequis de recherche du genre Roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "IA par apprentissage automatique",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Réseau",
+      "secondary_skill_level": 3,
+      "description": "Les PNJ apprennent les habitudes du joueur",
+      "effect": "Ajoute 30 points à l’IA de départ. Nécessite à la fois les arbres de comportement de l’IA V2 et le traitement multifil."
+    },
+    {
+      "id": "gen_story",
+      "name": "Récit procédural",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 3,
+      "description": "Génération automatique de quêtes secondaires",
+      "effect": "Ajoute 15 points à la jouabilité de départ."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Multiplateforme V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Portage du PC vers les consoles",
+      "effect": "Débloque les consoles comme plateforme lors de la création d’un projet de jeu."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Multiplateforme V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Réseau",
+      "secondary_skill_level": 2,
+      "description": "Synchronisation complète entre plateformes",
+      "effect": "Débloque les options Mobile et Toutes les plateformes pour les nouveaux projets. Permet aussi de porter un jeu sur console."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Conception de consoles",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 3,
+      "description": "Conception matérielle",
+      "effect": "Prérequis de recherche pour lancer un projet de console du studio depuis Développement."
+    },
+    {
+      "id": "console_os",
+      "name": "Système de la console",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Réseau",
+      "secondary_skill_level": 3,
+      "description": "Système d’exploitation de la console",
+      "effect": "Prérequis du kit de développement logiciel."
+    },
+    {
+      "id": "sdk",
+      "name": "Kit de développement logiciel (SDK)",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Kit de développement pour les studios tiers",
+      "effect": "Débloquer puis améliorer cette technologie permet de progresser vers la maîtrise technologique."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Genre : Course",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Course ».",
+      "effect": "Permet de sélectionner le genre « Course » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Genre : Simulation",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "IA",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Simulation ».",
+      "effect": "Permet de sélectionner le genre « Simulation » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Genre : Sport",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Sport ».",
+      "effect": "Permet de sélectionner le genre « Sport » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Genre : Musique",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Musique ».",
+      "effect": "Permet de sélectionner le genre « Musique » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Genre : Combat",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Donne accès au genre « Combat ».",
+      "effect": "Permet de sélectionner le genre « Combat » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Genre : MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Donne accès au genre « MOBA ».",
+      "effect": "Permet de sélectionner le genre « MOBA » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Genre : MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Donne accès au genre « MMO ».",
+      "effect": "Permet de sélectionner le genre « MMO » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Genre : Stratégie en temps réel",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Stratégie en temps réel ».",
+      "effect": "Permet de sélectionner le genre « Stratégie en temps réel » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Genre : Horreur",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Horreur ».",
+      "effect": "Permet de sélectionner le genre « Horreur » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_san",
+      "name": "Genre : Bac à sable",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "IA",
+      "secondary_skill_level": 2,
+      "description": "Donne accès au genre « Bac à sable ».",
+      "effect": "Permet de sélectionner le genre « Bac à sable » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Genre : Roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "IA",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Roguelike ».",
+      "effect": "Permet de sélectionner le genre « Roguelike » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Genre : Roman visuel",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Donne accès au genre « Roman visuel ».",
+      "effect": "Permet de sélectionner le genre « Roman visuel » pour un nouveau jeu."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Genre : Réflexion",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au genre « Réflexion ».",
+      "effect": "Permet de sélectionner le genre « Réflexion » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Thème : Cyberpunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au thème « Cyberpunk ».",
+      "effect": "Permet de sélectionner le thème « Cyberpunk » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Thème : Steampunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au thème « Steampunk ».",
+      "effect": "Permet de sélectionner le thème « Steampunk » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Thème : Horreur",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Graphismes",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au thème « Horreur ».",
+      "effect": "Permet de sélectionner le thème « Horreur » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Thème : Comédie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Donne accès au thème « Comédie ».",
+      "effect": "Permet de sélectionner le thème « Comédie » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Thème : Romance",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Donne accès au thème « Romance ».",
+      "effect": "Permet de sélectionner le thème « Romance » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_war",
+      "name": "Thème : Guerre",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "IA",
+      "secondary_skill_level": 2,
+      "description": "Donne accès au thème « Guerre ».",
+      "effect": "Permet de sélectionner le thème « Guerre » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Thème : Mystère",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au thème « Mystère ».",
+      "effect": "Permet de sélectionner le thème « Mystère » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_school",
+      "name": "Thème : Vie scolaire",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Donne accès au thème « Vie scolaire ».",
+      "effect": "Permet de sélectionner le thème « Vie scolaire » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Thème : Mythologie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Donne accès au thème « Mythologie ».",
+      "effect": "Permet de sélectionner le thème « Mythologie » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_western",
+      "name": "Thème : Western",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Donne accès au thème « Western ».",
+      "effect": "Permet de sélectionner le thème « Western » pour un nouveau jeu."
+    },
+    {
+      "id": "theme_space",
+      "name": "Thème : Espace",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Programme",
+      "secondary_skill_level": 2,
+      "description": "Donne accès au thème « Espace ».",
+      "effect": "Permet de sélectionner le thème « Espace » pour un nouveau jeu."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Étapes du développement",
+      "sections": [
+        {
+          "heading": "Lancement du projet",
+          "content": "Commencez un projet en Développement et choisissez son genre, son thème, sa plateforme et son échelle. La compatibilité inférieure à 40 % allonge l’estimation. Les paires à 90% ou plus obtiennent un bonus de score de sortie."
+        },
+        {
+          "heading": "Phase de planification",
+          "content": "Réglez le prix et les composants, puis assignez une équipe inactive. Les composants ont leurs propres effets et exigences en matière de recherche. L’échelle affecte également le temps et les coûts."
+        },
+        {
+          "heading": "Phase de développement",
+          "content": "Les équipes avancent six modules à mesure que le temps de jeu passe. Lors de la planification du projet, réglez les curseurs visuels, audio et de gameplay à une combinaison de 100%. Les contrôles du temps du studio restent disponibles pendant que les fenêtres de gestion sont ouvertes."
+        },
+        {
+          "heading": "Phase polonaise",
+          "content": "Le développement passe au polissage lorsque le progrès est terminé. Le polissage supplémentaire ajoute du temps au projet. Utilisez l’état d’avancement du projet pour décider s’il faut améliorer la qualité ou aller vers la libération."
+        },
+        {
+          "heading": "Phase d’essai",
+          "content": "Exécutez QA depuis la vue de préparation de la version pour voir les bogues trouvés et corrigés et la dégradation de la qualité. Vous pouvez rouvrir le rapport. QA peut fonctionner avec des bugs non résolus."
+        },
+        {
+          "heading": "Sprint marketing",
+          "content": "Si vous lancez une campagne de pré-libération, choisissez une activité mensuelle parmi les messages Studio. La publicité et les conventions coûtent de l’argent. Une démo ou devlog est gratuite. Les mois sans choix sont ignorés comme des avances de temps."
+        },
+        {
+          "heading": "Release & Opérations",
+          "content": "Le lancement règle les ventes du premier mois, suivies des ventes mensuelles à longue queue. Les événements de sortie et d’exploitation qui nécessitent une attention apparaissent dans les messages Studio sur la droite. Sélectionnez une ligne pour ouvrir ses détails ou ses choix. Les incidents de bogues de Streamer et les crises de bogues graves partagent un déclencheur par projet, de sorte qu’un titre peut obtenir au plus l’un d’entre eux."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Gestion du personnel",
+      "sections": [
+        {
+          "heading": "Système de compétences",
+          "content": "Les employés ont six compétences cotées de 0 à 10 : programmation, art, audio, réseautage, IA et planification. Leur compétence la plus élevée détermine leur travail. Lorsque les compétences sont liées, choisissez un rôle dans le profil de l’employé."
+        },
+        {
+          "heading": "Traits des employés",
+          "content": "Les profils des candidats montrent les caractéristiques des employés. Comparez-les avec les compétences, l’efficacité et le salaire mensuel."
+        },
+        {
+          "heading": "Satisfaction et fatigue",
+          "content": "Les employés accumulent de la fatigue chaque mois; les heures supplémentaires accélèrent l’accumulation de fatigue. Une fatigue élevée réduit l’efficacité et la satisfaction. La satisfaction des Fondateurs reste à 100%. À la fin du mois, le personnel embauché peut demander une augmentation si la fatigue atteint 80, la satisfaction tombe en dessous de 30, ou les compétences élevées surgissent de leur salaire. Acceptez le salaire demandé ou offrez une augmentation mensuelle de votre propre. L’employé répond lorsque vous soumettez votre offre."
+        },
+        {
+          "heading": "Santé mentale et brulure",
+          "content": "Une pression soutenue nuit à la santé mentale. La brûlure est classée en stades légers, modérés, sévères et de crise selon la santé mentale. Laisser le temps de se reposer et de surveiller les décisions de crise."
+        },
+        {
+          "heading": "L’amitié et la rivalité",
+          "content": "Les gens établissent des relations en travaillant ensemble. Considérez la chimie de l’équipe, les compétences et l’affectation actuelle lors de l’organisation d’une équipe."
+        },
+        {
+          "heading": "Dessin et embauche de talents",
+          "content": "Open Talent dessine en équipe ou en employés. Un tirage coûte ¥5 000 et dix ¥50 000. Passez la divulgation si vous le souhaitez, puis signez ou passez sur chaque candidat. Les cotes R/SR/RSS/UR de base sont 80.99%/15%/4%/0.01%. La réussite augmente les chances de réussite et de réussite en matière de SSR et d’UR sur les tirages futurs, avec une chance limitée à 200 laissez-passer et une réinitialisation par une embauche réussie. Un lot utilise la chance au début du tirage. Chaque emplacement a également un indépendant 0.002% de probabilité de zéro. Signez Zéro pour la réalisation. L’embauche nécessite un poste de travail gratuit."
+        },
+        {
+          "heading": "Formation et croissance",
+          "content": "Chaque anniversaire de travail élève une compétence en dessous de 10, avec de meilleures chances pour la spécialité et la formation. La formation du personnel coûte ¥30 000 dollars et retire l’employé de la production pendant un mois. Il soulage 10 fatigue et ajoute 5 satisfaction. Le personnel de retour a une chance de 50 % d’obtenir un niveau dans une compétence aléatoire inférieure à 10. Les employés qui s’améliorent demandent une augmentation. Réduction des coûts 10 satisfaction."
+        },
+        {
+          "heading": "Construction d’équipes & Chimie",
+          "content": "Gérer les membres et les capitaines en gestion d’équipe, puis affecter des équipes inactives aux projets. Les compétences, la chimie et la disponibilité du personnel influent tous sur la production."
+        },
+        {
+          "heading": "Rêves d’employés & fidélité",
+          "content": "Les profils des employés suivent les rêves et la loyauté. Lorsque vous gardez du personnel, regardez les messages de satisfaction, de fatigue, de paye et de braconnage."
+        },
+        {
+          "heading": "Braconnage et attrition",
+          "content": "Les employés peuvent recevoir des offres de braconnage de leurs concurrents. Lorsqu’une offre est due, l’employé l’apporte à un examen de la paye. Le salaire mensuel minimum est maintenu. Les employés braconnés peuvent finir dans des studios concurrents, travaillant contre vous."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Économie du studio",
+      "sections": [
+        {
+          "heading": "Sources de recettes",
+          "content": "Les revenus comprennent les ventes de jeux et de logiciels, les contrats, les actions d’édition et les licences de moteurs et de banques vocales. Un serveur vous permet également de gagner des revenus d’hébergement. Une fois que le revenu d’entreprise atteint une étape importante, achetez un Studio Pack avec des fonds de l’entreprise pour débloquer des logiciels, des banques vocales, des titres ou la loterie dans l’épargne actuelle."
+        },
+        {
+          "heading": "Dépenses",
+          "content": "Coûts principaux: salaires des salariés (coût mensuel le plus élevé), loyer de bureau, marketing, recherche technologique, externalisation, frais de licence de plateforme, intérêts de prêt."
+        },
+        {
+          "heading": "Flux de trésorerie et registre",
+          "content": "Choisissez Ouvrir le grand livre sous le résumé des flux de trésorerie sur le bureau d’affaires. L’encaisse comprend les emprunts, les remboursements de capital et les opérations d’actions. Les bons dus montrent les espèces disponibles après les bons et les flux de trésorerie opérationnels à la dernière clôture. Le carnet de caisse énumère les opérations individuelles."
+        },
+        {
+          "heading": "Factures dues et période de défaut",
+          "content": "À chaque fermeture, l’argent liquide paie d’abord, puis le loyer, l’entretien du moteur et les versements de prêt facturés. Un paiement partiel laisse le solde dû. Chaque clôture avec des factures impayées compte comme un défaut. Trois par défaut consécutifs mettent fin au jeu. Utilisez les factures de paye pour effacer le solde et terminer l’observation avant la troisième clôture."
+        },
+        {
+          "heading": "Prêts et principal dû",
+          "content": "Projets de loi ouverts attendus → Prêts dans le grand livre pour voir votre limite de crédit. Cela dépend de l’argent comptant, des revenus récents, de la réputation et du statut d’inscription. Les paiements vont d’abord au plus ancien versement et couvrent ses intérêts avant le principal. Le principal exceptionnel comprend le principal déjà dû. Le paiement anticipé ajoute des intérêts facturés impayés au capital restant."
+        },
+        {
+          "heading": "Cycles économiques",
+          "content": "Les tendances du genre et du thème changent l’environnement des rejets au fil du temps. La bourse a ses propres cotations. Vérifiez les rapports de marché et les écrans de négociation pour connaître leurs tendances respectives."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Fonctionnement du marché",
+      "sections": [
+        {
+          "heading": "Score du jeu",
+          "content": "Le score de sortie commence par les visuels, le gameplay, l’audio, l’histoire, la qualité du réseau et la stabilité, puis applique des facteurs tels que les bugs, la compatibilité, la publicité et les prix. Prix inférieur au prix de référence améliore les avis, avec moins de place pour un bonus près de 100. Le prix au-dessus peut soustraire jusqu’à 58% de la revue avant le prix. Liste des articles de thème appariements à 80% de compatibilité ou plus. L’ajustement positif du score de libération commence à 90%."
+        },
+        {
+          "heading": "Ventes et recettes de jeux",
+          "content": "Ouvrir un titre , Déclaration de ventes pour comparer son public estimé de sortie avec les copies mensuelles réelles vendues ou téléchargées. La plateforme, les examens, la qualité de l’audience, le marketing et les prix influent sur la demande. Les titres payés gagnent des ventes brutes par exemplaire. Les titres gratuits gagnent des recettes publicitaires ou d’achat par téléchargement en fonction de l’intensité de la publicité. Le studio reçoit sa plateforme."
+        },
+        {
+          "heading": "Lancer la compétition et les éditions concurrentes",
+          "content": "Les dernières parutions dans le même genre se disputent des commandes mensuelles. Les éditions de la même série encore en vente sont également en concurrence selon le chevauchement d’audience de la plate-forme. Les ports et les remasters s’inspirent du titre original. Un port dépend du nombre de clients que les éditions précédentes n’ont pas encore atteint. L’énoncé identifie l’édition qui attire le plus d’acheteurs."
+        },
+        {
+          "heading": "Tendances du marché",
+          "content": "Les préférences des joueurs changent au fil du temps. Certains genres/thèmes entrent dans les périodes de tendance avec des primes de vente. Regardez les rapports de marché pour connaître les tendances."
+        },
+        {
+          "heading": "Eventails & Marque",
+          "content": "Les rejets affectent la taille de votre base de fans, qui peuvent contribuer à la vente de titres futurs. Chaque titre de la marque IP est basé sur ses propres ventes et notations."
+        },
+        {
+          "heading": "Clients et renouvellements de logiciels",
+          "content": "Ouvrez les ventes et la maintenance pour un titre de catalogue dans Software studio. Les titres gagnent des clients quotidiennement. D’autres logiciels de la même catégorie, plate-forme et région sont en concurrence pour le trafic, et la saisonnalité et les examens affectent la demande. Les rachats enregistrent les commandes et les remboursements. La facture d’abonnement à l’inscription et chaque renouvellement réussi de 30 jours. Les annonces dépendent des utilisateurs actifs, et les achats dans l’application dépendent des conversions."
+        },
+        {
+          "heading": "Créances sur les logiciels et bénéfice de produits",
+          "content": "À la fermeture du mois, le studio perçoit chaque titre des créances, puis paie les frais de service à partir de l’argent disponible. Les frais de service non payés demeurent en retard. Pour rapprocher les factures avec les reçus, comptabilisez les remboursements, les frais de canal, les parts d’éditeur et toute garantie ou parrainage. Le bénéfice du produit déduit les frais de service et les matériaux payés. Les frais généraux des studios sont comptabilisés séparément."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Recherche technologique",
+      "sections": [
+        {
+          "heading": "Branches techniques",
+          "content": "L’arborescence technique compte 6 branches principales : ProgramBase, Render2D, Render3D, Audio, Réseau, IA. Plus 3 branches spéciales: Plateforme, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "Première déverrouillage",
+          "content": "Ouvrez le bureau de recherche sur l’IA depuis Développement ou plus. Activer la recherche, choisir un assistant et sélectionner une technologie. Le premier déverrouillage nécessite toutes les conditions préalables. Les tentatives se résolvent immédiatement et dépensent les jetons d’assistants même en échec. Les équipes peuvent travailler sur d’autres projets en même temps."
+        },
+        {
+          "heading": "Capsules et assistants",
+          "content": "Chaque capsule coûte ¥3000. Spark, Prism et Echo ont chacun une 32Pourcentage de chance de rendement 12 de leurs propres jetons. Enhancement Stones et Upgrade Packs ont chacun une chance de 2%. Une pierre garantit une tentative et nécessite toujours des jetons. Un pack de mise à niveau élève un assistant choisi par niveau, jusqu’au niveau 5. Le niveau et la spécialité affectent les chances de réussite."
+        },
+        {
+          "heading": "Effets & Bonus",
+          "content": "Certaines technologies améliorent les attributs de départ ou raccourcissent les estimations pour les nouveaux jeux. D’autres déverrouillent des composants, genres, thèmes ou plateformes. Le niveau technologique de l’encyclopédie décrit la difficulté. Le bureau de recherche affiche la maîtrise séparément."
+        },
+        {
+          "heading": "Maîtrise technique",
+          "content": "Déverrouillage d’une bourse de technologie niveau de maîtrise 1. Recherchons-le encore pour élever la maîtrise, jusqu’au niveau 5. Chaque niveau de 2 vers l’avant ajoute 0.5% à la vitesse de développement du jeu. Une technologie de niveau 5 contribue 2 %, et le bonus de maîtrise combiné est plafonné à 20 %."
+        },
+        {
+          "heading": "Chargement d’une sauvegarde plus ancienne",
+          "content": "Des équipes de recherche dans des économies plus anciennes deviennent disponibles. Les progrès de l’héritage rabaissent le premier coût symbolique de cette technologie et est consommé lorsque la tentative se résout."
+        },
+        {
+          "heading": "Stratégie de recherche",
+          "content": "Commencez par les conditions préalables au projet que vous planifiez. Les jetons proviennent de capsules et sont stockés séparément par assistant. Comparez le coût et les chances d’un assistant avec la bonne spécialité ou suffisamment de jetons."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Création du fondateur",
+      "sections": [
+        {
+          "heading": "Créer un Fondateur",
+          "content": "Au début du jeu, vous créez votre Fondateur en répartissant des points sur 6 compétences (Programme, Art, Audio, Réseau, IA, Business), chacune allant de 1 ~ 10 avec 8 points pour distribuer au-delà des bases. L’attribution des compétences détermine vos capacités de développement et votre orientation de recherche initiales."
+        },
+        {
+          "heading": "Les traits du fondateur",
+          "content": "Visionnaire élève le plafond de score. La technique améliore l’efficacité de la recherche et peut réduire les coûts. Les entreprises lèvent de l’argent de départ, Indie augmente la croissance des fans, Risque Taker améliore les cotes de risque élevé et Équilibré stimule les compétences de l’employé fondateur de départ."
+        },
+        {
+          "heading": "La croissance des fondateurs",
+          "content": "Le fondateur occupe également un poste de travail sur la liste des studios. Les compétences professionnelles de départ déterminent les capacités initiales de ce membre."
+        },
+        {
+          "heading": "Fondateur Héritage",
+          "content": "Lors des étapes de succession, choisissez un archétype successeur pour le studio. L’écran de sélection explique ce que chaque option fait."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Conception des projets",
+      "sections": [
+        {
+          "heading": "Conception des projets",
+          "content": "Définissez le genre, le thème, la plateforme, l’échelle et le prix lors du démarrage d’un projet. Utilisez des composants pour façonner son gameplay, ses visuels et son audio."
+        },
+        {
+          "heading": "Compatibilité et marché",
+          "content": "La compatibilité, les tendances du marché et la nouveauté de l’appariement peuvent affecter les performances. Comparez les thèmes et les genres lors de la décision de suivre la demande ou d’essayer un nouvel appariement."
+        },
+        {
+          "heading": "Combinaisons de conception",
+          "content": "Les effets des composantes sont présentés au cours de la planification. Concentrer le temps de développement sur les attributs les plus importants du projet."
+        },
+        {
+          "heading": "Déverrouillages de conception",
+          "content": "Débloquez les genres, les thèmes et les prérequis des composants dans le bureau de recherche sur l’IA, puis retournez au service Développement pour configurer le nouveau projet."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Composants des jeux",
+      "sections": [
+        {
+          "heading": "Assemblée des composantes",
+          "content": "Equip gameplay, visuel, audio, histoire, en ligne ou composants de stabilité lors de la planification d’un projet. La liste disponible dépend de la recherche terminée."
+        },
+        {
+          "heading": "Effets des attributs",
+          "content": "Les composants peuvent augmenter certains attributs et en réduire d’autres. Multijoueur, par exemple, améliore la qualité du réseau et le gameplay à un coût de stabilité. Comparez les compromis affichés."
+        },
+        {
+          "heading": "Effets synergiques",
+          "content": "Les balises de composants partagées créent une synergie qui ajoute au gameplay de départ. Vérifiez l’aperçu lors de la planification."
+        },
+        {
+          "heading": "Gestion de la complexité",
+          "content": "Plus de composants ajoutent généralement de la complexité. Regardez l’estimation, les performances et les bugs, et prenez ce que l’équipe peut gérer."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Dette technique",
+      "sections": [
+        {
+          "heading": "Qu’est-ce que la dette technologique?",
+          "content": "La dette technique représente le fardeau de maintenance des projets et des moteurs. La dette globale est en bonne santé jusqu’à 30 ans et passe à des niveaux de risque supérieurs à 30, 60 et 80. Les projets individuels sont également affectés par leur propre dette."
+        },
+        {
+          "heading": "996 Mode crunch",
+          "content": "La vue sur l’état du projet offre 996 crunch quand elle est admissible. La crise entraîne une poussée à court terme au coût de la dette et des risques de fatigue."
+        },
+        {
+          "heading": "Réduction de la dette pour un projet",
+          "content": "Ouvrir un projet en cours d’élaboration et examiner sous Contrôle des risques. À 20 dettes ou plus, le refactoring réduit de moitié sa dette et prolonge le calendrier. Vous pouvez également jouer au nettoyage de code (−5) ou au retraitement profond (−20) sur un projet actif."
+        },
+        {
+          "heading": "Commandez un refacteur à l’échelle du studio",
+          "content": "Sélectionnez la dette Tech en haut à droite du bureau, ou ouvrez la gestion de la dette Tech dans Développement. Le risque est supérieur à 100. La redevance est de ¥1000 par point réel pour les projets actifs, les titres libérés et les moteurs. La commission efface immédiatement tous les effets de la dette et de l’accident et apparaît dans le carnet de caisse."
+        },
+        {
+          "heading": "Crise de la dette",
+          "content": "La dette accumulée peut ralentir le développement, ajouter des bugs et déclencher des crises d’endettement. Vérifiez les avertissements dans la vue d’état du projet."
+        },
+        {
+          "heading": "Héritage de la dette du Sequel",
+          "content": "Lors de la planification d’une suite, comparez les effets de chaque stratégie sur le calendrier, la qualité et la charge technique. Réutiliser les travaux antérieurs peut gagner du temps de préparation tout en poursuivant les travaux d’entretien."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Suivi après la sortie",
+      "sections": [
+        {
+          "heading": "Types de contenu après la libération",
+          "content": "Sélectionnez un jeu publié dans Development pour planifier les correctifs éligibles, les mises à jour de contenu, le DLC de peau, les extensions, les remasters, les ports, les suites ou les outils mod."
+        },
+        {
+          "heading": "Stratégie de planification du contenu",
+          "content": "Chaque add-on a ses propres exigences. Les patchs sont utiles pour corriger les bogues, tandis que les extensions nécessitent une note minimale. Comparez le temps, le coût et l’effet estimés sur l’écran de suivi."
+        },
+        {
+          "heading": "Mécanique du Sequel",
+          "content": "Sequels exigent l’original pour respecter les seuils de notation et de vente, et peuvent bénéficier de sa puissance de marque IP. Comparez la qualité, le temps et le coût hérités lors du choix d’une stratégie."
+        },
+        {
+          "heading": "Ventes sur longue distance",
+          "content": "Lancement et les mois suivants s’installent séparément. La courbe du cycle de vie répartit la demande à travers la fenêtre des ventes. Mots-clés, saison, promotions, rivaux de genre et éditions concurrentes affectent ensuite chaque mois les commandes, de sorte que les ventes peuvent rebondir. Les événements qui changent la demande après le règlement affectent les commandes futures. Les reçus antérieurs conservent leurs montants réservés."
+        },
+        {
+          "heading": "Serveurs & Services en ligne",
+          "content": "Les nouveaux studios commencent sans serveur. Choisissez Services en ligne lors de la planification d’un jeu. Acheter ou mettre à niveau la capacité d’hébergement sous Plus → Serveurs. Vous pouvez également changer d’hébergement pour les titres toujours en vente à partir de cet écran. Les avantages du lancement dépendent de la fiabilité et de la capacité inutilisée. L’hébergement règle les frais et les revenus mensuels, avec des locataires optionnels utilisant une capacité de réserve. DDoS ne peut se produire que pour un titre hébergé encore en vente. Résoudre cet événement utilise son occurrence pour l’enregistrement."
+        },
+        {
+          "heading": "Collection de disques et film de vacances",
+          "content": "Une tournée à More → Record Shop coûte ¥10 000 000. Le joueur et l’IA rivalisent chacun de façon indépendante et des duplicatas sont possibles. Le résultat de rivales ne change pas votre collection. Les deux morceaux peuvent être choisis comme musique de menu dans la collection d’enregistrement. Compléter l’ensemble pour jouer le film de vacances."
+        },
+        {
+          "heading": "Terminer l’album",
+          "content": "Rencontrer une condition de fin d’année, puis jouer son film de More → L’album final. La réalisation associée est enregistrée lorsque la lecture commence. Les terminaisons vues peuvent être rejouées et le studio peut continuer à fonctionner."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Exploitation commerciale des moteurs",
+      "sections": [
+        {
+          "heading": "Développement du moteur",
+          "content": "Déverrouillage des technologies au bureau de recherche sur l’IA. Affecter une équipe de développement pour construire ou mettre à niveau un moteur, puis sélectionner un moteur fini lors de la planification d’un jeu."
+        },
+        {
+          "heading": "Sélection du modèle d’entreprise",
+          "content": "Gardez un moteur à l’interne ou choisissez open source, buyout, abonnement ou redevances. La vue d’affaires montre le nombre de licences et les revenus. Open source peut augmenter la réputation du moteur."
+        },
+        {
+          "heading": "Part de marché",
+          "content": "La vue sur le moteur montre les parts, la réputation, les licences et les gains. Utilisez-les pour suivre l’activité moteur."
+        },
+        {
+          "heading": "Système de perche du moteur",
+          "content": "Les technologies intégrées déterminent les capacités du moteur. Les capacités et le positionnement déterminent ses avantages. Vérifiez les avantages d’un moteur avant de le choisir pour un projet."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Studios concurrents",
+      "sections": [
+        {
+          "heading": "Studios IA",
+          "content": "Les studios Rival démarrent, développent et sortent leurs propres jeux. Utilisez la liste de l’entreprise et les nouvelles pour suivre leurs projets et leurs activités commerciales."
+        },
+        {
+          "heading": "Exploitations de studios et registres d’actions",
+          "content": "Sous Plus → Studios, sélectionnez Mes avoirs et ouvrez un studio pour inspecter son registre et son état des risques. Les trades transfèrent des actions enregistrées à la cote actuelle. Les actions des fondateurs sont réservées. Les actions que vous vendez reviennent au public et paient 99 % de la valeur cotée, arrondie à centimes."
+        },
+        {
+          "heading": "Suspension de studio IA, radiation et insolvabilité",
+          "content": "Dans cette simulation, un studio d’IA dont les parts se ferment à ¥5 ou moins pendant deux trimestres consécutifs est suspendu. Un tiers délire. Le studio peut continuer à fonctionner. Ses actions deviennent privées et versent à la dernière cotation une fois que l’argent en fin de trimestre couvre l’ensemble du registre. Après trois fermetures négatives de cash, le studio vend des parts négociables. Si les avoirs gelés adossés à des liquidités ne peuvent pas couvrir le déficit restant, il se termine et les actionnaires reçoivent zéro."
+        },
+        {
+          "heading": "Stratégies des concurrents",
+          "content": "Les genres rivaux, le calendrier de sortie et les décisions d’affaires varient. Vérifiez les rivaux sous Plus → Studios et actions compétitives disponibles sous Plus → La rivalité."
+        },
+        {
+          "heading": "Braconnage des employés",
+          "content": "Les concurrents peuvent braquer vos employés. Un employé ayant une offre extérieure peut vous l’apporter dans un examen de la paye. Vous pouvez également braquer les employés concurrents de façon proactive pour un coût, avec le taux de réussite affecté par la satisfaction cible et votre réputation. Le braconnage nuit aux relations de studio."
+        },
+        {
+          "heading": "Effets de la concurrence sur les marchés",
+          "content": "La concurrence autour du lancement peut affecter les performances du marché. Regardez les sorties rivales, les tendances du marché et le moment où vous planifiez ou relâchez un jeu."
+        },
+        {
+          "heading": "Flux d’informations sur le marché",
+          "content": "Sélectionnez la barre d’information du studio pour voir les titres précédents. Studio Messages sur la droite contient des événements qui nécessitent une décision ou une reconnaissance. Sélectionnez une entrée pour l’ouvrir. Les choix en fonction du temps peuvent expirer au fur et à mesure que le temps avance."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Gestion des fans et de la communauté",
+      "sections": [
+        {
+          "heading": "Système de fan à deux étages",
+          "content": "Les fans sont divisés en groupes occasionnels et diehards. Les performances de sortie affectent la croissance des fans, et les fans peuvent contribuer à un nouveau titre , les ventes de lancement."
+        },
+        {
+          "heading": "Croissance et attrition de l’éventail",
+          "content": "Les gains des fans à la sortie dépendent de la qualité et de la performance du marché. Les totaux des fans changent aussi dans les mois à venir."
+        },
+        {
+          "heading": "Prime de pouvoir de marque et de foi",
+          "content": "Répondre aux exigences des fans inconditionnels peut déclencher un bonus de vente de Faith au lancement. La puissance de la marque IP est suivie séparément et provient d’un titre propre notation et des ventes."
+        },
+        {
+          "heading": "Interaction communautaire",
+          "content": "Le système communautaire génère des postes et des mises à jour médiatiques. Regardez les messages de Studio pour les questions opérationnelles et les activités qui nécessitent une attention particulière."
+        },
+        {
+          "heading": "Pétitions des fans",
+          "content": "Les fans demandent parfois des titres. Relâchez un projet qui répond à des conditions de pétition pour gagner sa récompense."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Terrains et aménagement des bureaux",
+      "sections": [
+        {
+          "heading": "Achat d’un terrain",
+          "content": "Utilisez des parcelles de bureau sur le bureau pour agrandir la surface du plancher. Le mobilier bouge avec le studio. Chaque poste de travail du personnel siège à un employé. Placez les bureaux en mode Construction avant de signer de nouvelles locations. Les cinq loyers mensuels sont de ¥1 500, ¥5 000, ¥15 000, ¥40 000 et ¥120 000."
+        },
+        {
+          "heading": "Meuvoir le bureau",
+          "content": "Ouvrez le mode Build en bas à gauche. Parcourez tous les meubles ou filtrez et décorez par catégorie, puis cliquez sur une tuile vide pour l’acheter et la placer. Drag droit pour orbiter, faire défiler pour zoomer et utiliser WASD pour lancer. Placer un poste de travail sur n’importe quelle tuile vide. Les bureaux occupés peuvent être déplacés et pivotés. L’horloge d’affaires s’arrête pendant la construction. Terminer le bâtiment ou appuyez sur Esc pour restaurer le réglage de l’horloge précédente."
+        },
+        {
+          "heading": "Mobilier et décoration",
+          "content": "Le mobilier fonctionnel améliore la satisfaction, la récupération de fatigue, la programmation, l’art, l’audio, le design, l’efficacité de la recherche sur l’IA ou l’inspiration. Chaque effet a un plafond de 20 points. Décor comprend les plantes, lampes et tapis, les pièces d’exposition et le rangement."
+        },
+        {
+          "heading": "Déménagement et vente",
+          "content": "Choisissez Arrangez et sélectionnez une tuile meublée. Cliquez sur une tuile vide pour déplacer l’article gratuitement, appuyez sur R pour la faire tourner, ou faites un clic droit pour copier, tourner et supprimer. Les copies coûtent de l’argent quand elles sont placées. Supprimer les remboursements à moitié prix et un bureau occupé a besoin d’un autre. Un bureau d’exclamation jaune marque les drapeaux avec au moins trois voisins dans les huit tuiles environnantes. Leurs occupants perdent 3 satisfactions supplémentaires par mois, sauf pour le fondateur."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Développement par sprints",
+      "sections": [
+        {
+          "heading": "Un choix de direction",
+          "content": "Un projet reçoit au plus une demande de direction pendant le développement. La planification du sprint est un événement possible, et un événement de direction différent peut saisir cette occasion."
+        },
+        {
+          "heading": "Planification du sprint",
+          "content": "Ouvrez l’entrée sprint dans les messages Studio, choisissez Plan sprint, puis sélectionnez les tâches et confirmez. Le budget dépend de la programmation, des compétences artistiques et de l’échelle des projets. Le coût combiné de certaines tâches doit correspondre au budget."
+        },
+        {
+          "heading": "Résultats du sprint",
+          "content": "La confirmation résout immédiatement les tâches sélectionnées. Il affecte le progrès, la qualité du module et le nombre de bugs et ajoute trois mois au temps enregistré du projet. Chaque tâche compte une fois."
+        },
+        {
+          "heading": "Tâches et allocation des ressources",
+          "content": "Les tâches de basculement changent le coût de point du plan actuel. La répartition des ressources que vous avez définie au cours de la planification affecte les progrès du module au fil du temps. Vous pouvez l’examiner dans les détails du projet."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Fonctionnement des cartes",
+      "sections": [
+        {
+          "heading": "Ce sont des cartes",
+          "content": "Les cartes sont des articles à usage unique provenant de machines à sous gratuites ou de la boutique de cartes. Les cartes de projet affectent les jeux en développement. Les cartes de recherche préparent une remise symbolique pour la prochaine tentative de recherche sur l’IA."
+        },
+        {
+          "heading": "Rareté des cartes",
+          "content": "Les cartes sont disponibles en 4 raretés : communes (frontière grise), rares (frontière bleue), épiques (frontière violette) et légendaires (frontière or). Les cartes de rareté plus élevées ont des effets plus forts mais sont plus difficiles à obtenir. Les cartes légendaires sont limitées à 1 achat par trimestre."
+        },
+        {
+          "heading": "Types d’effets de la carte",
+          "content": "Les cartes de projet peuvent faire progresser le développement, stimuler les attributs, réduire la dette technologique ou restaurer l’énergie de l’équipe. Lire Documentation réduit les coûts de jeton de recherche de 5%, Tech Breakthrough de 40% et Tech Down de 100%. Chaque niveau coûte au moins un jeton appartenant à l’assistant sélectionné."
+        },
+        {
+          "heading": "L’obtention de cartes gratuites",
+          "content": "3 cartes gratuites sont accordées au début du jeu. Les emplacements gratuits des cartes se rafraîchissent au début de chaque année – les cartes âgées sont nettoyées et 3 nouvelles cartes sont tirées. Les cartes gratuites ont des effets de base mais ne coûtent rien, les rendant idéales pour les premiers projets. Capacité de fente gratuite est de 3 cartes."
+        },
+        {
+          "heading": "Achat de cartes",
+          "content": "La boutique de cartes vous permet de dépenser de l’argent ou de l’inspiration pour acheter des cartes. L’inventaire se rafraîchit tous les 3 mois, générant au hasard des cartes communes (4~6), rares (2~4), épiques (1~2) et légendaires (30% de chance pour 1). Les cartes achetées entrent dans des créneaux payants (max 5). Les achats de cartes légendaires sont limités à 1 par trimestre."
+        },
+        {
+          "heading": "Utilisation des cartes",
+          "content": "Choisissez une carte de projet dans le tiroir et sélectionnez un jeu en développement. Confirmer une carte de recherche pour préparer un seul rabais. La prochaine tentative de jeton payé la consume sur l’un ou l’autre résultat."
+        },
+        {
+          "heading": "Stratégie de la carte",
+          "content": "Prioriser les cartes qui s’attaquent au goulot d’étranglement actuel. Utilisez des cartes gratuites avant le rafraîchissement annuel, et vérifiez le stockage et les prix avant d’acheter."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Bourse et introduction en bourse",
+      "sections": [
+        {
+          "heading": "Où gérer votre liste",
+          "content": "Avec le pack de bureau Trading, ouvert Business → Bourse, sélectionnez le marché boursier de Studio à partir de la liste déroulante et choisissez la gouvernance d’émetteur. Plus → Studios → Annonce & actionnaires ouvre la même page. Vérifier l’admissibilité et la supervision pour les antécédents opérationnels, les mois rentables, les espèces et les dettes requises."
+        },
+        {
+          "heading": "Prix, coûts et dilution de l’IPO",
+          "content": "Comparer trois tailles de numéros avant le dépôt. Chaque prévision indique le prix par action, le produit brut, les coûts, l’argent liquide net et la participation résultante du fondateur. L’évaluation utilise des ventes normalisées, des bénéfices et de l’argent comptant moins la dette. Une émission plus importante, moins de mois rentables admissibles ou plus de dettes élargit l’escompte. Les frais d’audit initial sont conservés au moment du retrait ou de l’échec. Les nouveaux dépôts verrouillent le prix et la quantité lors de l’approbation. L’offre échoue si la juste valeur tombe sous le prix de l’offre au règlement."
+        },
+        {
+          "heading": "Profondeur du marché et prix moyen de remplissage",
+          "content": "L’échange remplit les commandes par rapport aux actions disponibles à chaque niveau de prix. Une faible activité de trading ou une large gamme intrajournalière peuvent élargir la propagation. Une grande commande peut atteindre plusieurs prix. Vérifiez la profondeur avant de la placer, puis comparez le prix moyen de remplissage, les frais et les fonds réservés sur le reçu."
+        },
+        {
+          "heading": "Opérations ponctuelles et commandes non remplies",
+          "content": "Une commande de marché spot prend la profondeur disponible et annule le reste. Une commande limite remplit à sa limite ou mieux et laisse le reste ouvert, réservant des espèces ou des actions vendables. Annuler sous Portfolio & Orders pour libérer le solde. Les actions de Spot achetées aujourd’hui deviennent vendables le jour suivant."
+        },
+        {
+          "heading": "Dividendes, rachats et émissions de suivi",
+          "content": "Les décisions d’open Capital pour voir les allocations actuelles et les rapports trimestriels pour vérifier les gains. Chaque rapport bénéficiaire admissible appuie un dividende. Les rachats prennent leur retraite et doivent laisser au moins 20 % de la propriété publique. Jusqu’à deux questions de suivi sont autorisées, avec au moins 60% de la propriété du fondateur. Inscrivez une quantité pour prévoir le coût en espèces ou le produit net et l’effet sur la propriété."
+        },
+        {
+          "heading": "Marge, ventes à découvert et acquisitions privées",
+          "content": "Les échanges de marge nécessitent une profondeur suffisante pour l’ordre complet. Le produit de la vente de marge rembourse d’abord la dette. Le produit de la vente à découvert reste verrouillé et les frais d’emprunt s’accumulent tous les jours. Une couverture insuffisante peut déclencher une liquidation. Dans les acquisitions privées, citer un enjeu cible. Pour une offre à l’étude, confirmez dans sa fenêtre de clôture pour transférer de l’argent liquide."
+        },
+        {
+          "heading": "Poursuite de l ' inscription sur la Liste et des mesures correctives",
+          "content": "La détresse de la dette ou deux quartiers faibles ou manquants consécutifs déclenche un avertissement et gèle les dividendes, les rachats et les nouvelles émissions. Deux examens mensuels en difficulté ou trois trimestres ratés suspendent le commerce. L’admissibilité et la surveillance montrent le jour suivant. L’examen mensuel lève les restrictions une fois que la détresse de la dette s’est dissipée et que moins de deux trimestres consécutifs ont échoué."
+        },
+        {
+          "heading": "Délister et relister les joueurs",
+          "content": "Après la remise en état, un examen mensuel supplémentaire peut radier le studio une fois qu’un avertissement a duré 45 jours et que soit trois examens mensuels consécutifs de la dette ou quatre trimestres consécutifs ont échoué. Le registre des actions survit. Au bout de 365 jours, l’admissibilité exige au moins six mois de post-exclusion admissibles au cours de l’année suivante ainsi que les autres conditions d’admission. La négociation reprend à la réouverture de l’évaluation avec le nombre d’actions existantes et la propriété, en recueillant zéro en espèces."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Traduction et prise en charge des langues",
+      "sections": [
+        {
+          "heading": "Appui linguistique",
+          "content": "L’interface prend en charge le chinois simplifié et l’anglais. Choisissez une langue dans Paramètres. Le mode automatique vérifie d’abord la langue de jeu Steam, puis la localisation du système."
+        },
+        {
+          "heading": "Packs de langues mod",
+          "content": "Mods peut fournir zh.json et en.json traductions de valeur-clé dans leur répertoire local. Les entrées fusionnent dans le dictionnaire de langue correspondant."
+        },
+        {
+          "heading": "DLC Multi-langue",
+          "content": "DLC peut fournir dlc_zh.json et dlc_en.json aux côtés de dlc.json. Les noms et descriptions localisés suivent la langue courante du jeu, avec un retour aux valeurs par défaut du manifeste."
+        },
+        {
+          "heading": "Mod Afficher le nom Multi-langue",
+          "content": "Les noms d’affichage mod prennent également en charge le multi-langue. Placer mod_zh.json et mod_en.json aux côtés de mod.json . Le jeu lit mod_ {lang}.json d’abord, en revenant au nom/description en mod.json ."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Tests et assurance qualité",
+      "sections": [
+        {
+          "heading": "Processus d’essai",
+          "content": "Exécutez l’AQ pendant la préparation de la libération pour produire un rapport. Le premier essai échantillonne les bogues courants et corrige la moitié de ceux trouvés, arrondis vers le bas. Vous pouvez rouvrir le rapport enregistré plus tard."
+        },
+        {
+          "heading": "Gestion des bogues",
+          "content": "Les bogues s’accumulent pendant le développement. Utiliser le travail de stabilité, le polissage, la refacturation et l’AQ pour se préparer à la libération. Les bogues restants affectent la cote de publication."
+        },
+        {
+          "heading": "Ventilation de la qualité",
+          "content": "Le rapport d’AQ énumère les étoiles et les pourcentages pour les visuels, le gameplay, l’audio, l’histoire, la stabilité et l’IA/design. La cote de sortie est calculée séparément au lancement."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Prise en charge des mods",
+      "sections": [
+        {
+          "heading": "Types de modifications",
+          "content": "Un mod peut contenir des données, des scripts et une localisation et déclarer ses informations de chargement dans un manifeste."
+        },
+        {
+          "heading": "Installation des mods",
+          "content": "Placer chaque mod local dans son propre sous-dossier sous des mods avec un manifeste mod.json. Lorsque Steam est actif, les abonnements à l’atelier installés sont également découverts. Vérifiez-les dans Mod Management."
+        },
+        {
+          "heading": "API ModBridge",
+          "content": "Les mods Script reçoivent un objet ModBridge dans OnLoad(gm, bridge) et accèdent à l’API de jeu via bridge.* méthodes. Les API disponibles comprennent : la gestion de l’argent, l’inspiration, les opérations technologiques, les opérations des employés, les notifications d’assurance-chômage, l’enregistrement des clés, les minijeux personnalisés et la communication intermod. Toutes les méthodes utilisent le nom serpent_case."
+        },
+        {
+          "heading": "Scan de sécurité Mod",
+          "content": "Le contenu Mod est scanné avant le chargement. Vérifiez l’écran Mod Management pour les avis de risque avant d’activer les scripts ou les assemblages."
+        },
+        {
+          "heading": "Communication intermodaux",
+          "content": "Mods peut communiquer via ModCommAPI. Utilisez register_endpoint pour enregistrer les paramètres de communication, send_message pour envoyer un mod spécifique et broadcast_message pour diffuser tous les mods. Les noms d’extrémité sont insensibles aux cas. Soutient les délégués C# et GDScript Callables."
+        }
+      ]
+    }
+  }
+}

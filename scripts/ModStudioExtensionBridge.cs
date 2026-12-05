@@ -26,11 +26,15 @@ public partial class ModBridge
         (Engine.GetMainLoop() as SceneTree)?.CurrentScene is MenuManager menu && menu.SetExtensionMenuMusic(track);
     public double studio_last_operating_cost() => studio_session_ready() ? _gm.ExtensionOperatingCost() : 0;
     public bool studio_session_ready() => _gm != null && GodotObject.IsInstanceValid(_gm) && !_gm.IsQueuedForDeletion();
-    public bool studio_register_desktop_app(string id, string name_zh, string name_en, Callable open)
+    public bool studio_register_desktop_app(string id, string name_zh, string name_en, Callable open) =>
+        RegisterDesktopApp(id, name_zh, name_en, open, null);
+    public bool studio_register_localized_app(string id, string zh, string en, Callable open, Callable title) =>
+        ExtensionCallbackAlive(title) && RegisterDesktopApp(id, zh, en, open, () => ExtensionCallbackAlive(title) ? title.Call().AsString() : null);
+    private bool RegisterDesktopApp(string id, string zh, string en, Callable open, Func<string> title)
     {
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || id.Length > 96 ||
-            !StudioFiles.ValidName(name_zh) || !StudioFiles.ValidName(name_en) || !ExtensionCallbackAlive(open)) return false;
-        _gm.RegisterExtensionApp(id, name_zh, name_en, open);
+            !StudioFiles.ValidName(zh) || !StudioFiles.ValidName(en) || !ExtensionCallbackAlive(open)) return false;
+        _gm.RegisterExtensionApp(id, zh, en, open, title);
         return true;
     }
     public bool studio_register_panel(string id, string surface, Callable render)

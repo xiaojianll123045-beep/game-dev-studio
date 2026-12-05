@@ -28,6 +28,8 @@ internal sealed class StudioFiles
     public bool Descending { get; set; } = true;
     public bool Tiles { get; set; }
     public List<string> Archived { get; set; } = new();
+    public bool LogsInitialized { get; set; }
+    private bool _sessionLogged;
     public bool OfficeTutorialPending { get; set; }
     public bool OfficeOpen { get; set; }
     public bool OfficeVisible { get; set; }
@@ -47,7 +49,6 @@ internal sealed class StudioFiles
         new(Trash, "disk", "回收站", "Recycle Bin", "trash", "Recycle Bin"),
         new("os", "disk", "StudioOS", "StudioOS", "folder", "StudioOS"),
         new("logs", "os", "日志", "Logs", "folder", "Logs"),
-        new("boot", "logs", "boot.log", "boot.log", "read", "boot.log", "08:00  工位控制器就绪。\n08:01  工作室网络已连接。\n08:02  桌面已启动。", "08:00  Workstation controller ready.\n08:01  Studio network connected.\n08:02  Desktop started."),
         new("readme", "os", "Readme.txt", "Readme.txt", "read", "Readme.txt", "StudioOS 工作站手册\n\n个人文件存放在工作室用户目录。项目交付后，档案会自动出现在「已有项目」。", "StudioOS workstation handbook\n\nKeep personal files in the Studio user folder. Shipped products appear automatically under Released projects."),
         new("theme", "os", "desktop.theme", "desktop.theme", "read", "desktop.theme", "[桌面]\n主题 = 海松绿\n强调色 = 蜂蜜金", "[Desktop]\nTheme = Sea pine\nAccent = Honey gold"),
         new("core", "os", "System32", "System32", "locked", "System32"),
@@ -58,8 +59,46 @@ internal sealed class StudioFiles
     internal Entry Get(string id) => Items.Find(x => x.Id == id);
     internal string Kind(string id) => Fixed(id)?.Kind ?? Get(id)?.Kind;
     internal string Parent(string id) => Fixed(id)?.Parent ?? Get(id)?.Parent;
-    internal string Name(string id, bool zh) => Fixed(id) is { } place ? (zh ? place.Zh : place.En) : (zh ? Get(id)?.Name : Get(id)?.EnglishName ?? Get(id)?.Name);
-    internal string Read(string id, bool zh) => Fixed(id) is { } place ? (zh ? place.ZhText : place.EnText) : Get(id)?.Text;
+    internal string Name(string id, bool zh) => Fixed(id) is { } place ? (zh ? place.Zh : Loc.Inline(place.En)) : (zh ? Get(id)?.Name : Loc.Inline(Get(id)?.EnglishName) ?? Get(id)?.Name);
+    internal string Read(string id, bool zh)
+    {
+        if (Fixed(id) is { } place) return zh ? place.ZhText : Loc.Inline(place.EnText);
+        var entry = Get(id);
+        if (entry?.Kind == "log" && !Inside(id, Trash))
+        {
+            if (id == "mod-log") return Tail(DlcManager.ReadLog());
+            if (id == "diagnostics-log") return Tail(ModConsole.DiagnosticLog());
+        }
+        return entry?.Text;
+    }
+
+    private static string Tail(string text) => text?.Length > 32768 ? text[^32768..] : text ?? "";
+
+    internal void OpenSessionLogs(string bootMessage)
+    {
+        if (_sessionLogged) return;
+        _sessionLogged = true;
+        if (!LogsInitialized)
+        {
+            foreach (var (id, name) in new[] { ("boot", "boot.log"), ("mod-log", "mod.log"), ("diagnostics-log", "diagnostics.log") })
+                Items.Add(new Entry { Id = id, Kind = "log", Name = AvailableName("logs", name), Parent = "logs" });
+            LogsInitialized = true;
+        }
+        if (Get("boot") is { } boot && !Inside(boot.Id, Trash))
+            boot.Text = Tail($"{boot.Text}[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {bootMessage}\n");
+    }
+
+    internal Entry WriteTestReport(string report)
+    {
+        var file = Items.Find(e => e.Parent == "logs" && e.Kind == "log" && e.Id.StartsWith("test-report:", StringComparison.Ordinal));
+        if (file == null)
+        {
+            file = new Entry { Id = "test-report:" + Guid.NewGuid().ToString("N"), Kind = "log", Parent = "logs", Name = AvailableName("logs", "test.log") };
+            Items.Add(file);
+        }
+        file.Text = Tail(report);
+        return file;
+    }
     internal IEnumerable<string> Children(string id) => Map.Where(x => x.Parent == id).Select(x => x.Id).Concat(Items.Where(x => x.Parent == id).Select(x => x.Id));
     internal bool Inside(string id, string ancestor)
     {
@@ -74,7 +113,7 @@ internal sealed class StudioFiles
         return false;
     }
 
-    internal bool Writable(string id) => (id == Desktop || id == Documents || Get(id)?.Kind == "folder") && !Inside(id, Trash);
+    internal bool Writable(string id) => (id == Desktop || id == Documents || id == "logs" || Get(id)?.Kind == "folder") && !Inside(id, Trash);
     internal string Path(string id)
     {
         if (id == Computer)
@@ -178,7 +217,7 @@ internal sealed class StudioFiles
     internal Entry TransferItem(string id, string dest, bool copy, bool zh)
     {
         if (!CanTransfer(id, dest, copy)) return null;
-        if (Kind(id) == "read")
+        if (Kind(id) == "read" || copy && Kind(id) == "log")
         {
             var document = Create(dest, "text", AvailableName(dest, Name(id, zh)));
             document.Text = Read(id, zh);
@@ -220,6 +259,7 @@ internal sealed class StudioFiles
     {
         if (Get(id) is not { } item || Inside(id, Trash))
             return false;
+        if (item.Kind == "log") item.Text = Read(id, true);
         item.RestoreTo = item.Parent;
         item.Parent = Trash;
         return true;
@@ -250,9 +290,9 @@ internal sealed class StudioFiles
         try
         {
             var files = json.Deserialize<StudioFiles>();
-            if (files?.Items == null || files.Items.Any(e => e?.Id == null || Fixed(e.Id) != null || !ValidName(e.Name) || e.Kind is not ("text" or "folder" or "link")) || files.Items.Select(e => e.Id).Distinct().Count() != files.Items.Count)
+            if (files?.Items == null || files.Items.Any(e => e?.Id == null || Fixed(e.Id) != null || !ValidName(e.Name) || e.Kind is not ("text" or "folder" or "link" or "log")) || files.Items.Select(e => e.Id).Distinct().Count() != files.Items.Count)
                 return null;
-            var unreachable = files.Items.Where(e => !files.Inside(e.Id, Desktop) && !files.Inside(e.Id, Documents) && !files.Inside(e.Id, Trash)).ToHashSet();
+            var unreachable = files.Items.Where(e => !files.Inside(e.Id, Desktop) && !files.Inside(e.Id, Documents) && !files.Inside(e.Id, "logs") && !files.Inside(e.Id, Trash)).ToHashSet();
             files.Items.RemoveAll(unreachable.Contains);
             if (files.OfficeBounds is not { Length: 4 } bounds || !bounds.All(float.IsFinite))
                 files.OfficeBounds = null;

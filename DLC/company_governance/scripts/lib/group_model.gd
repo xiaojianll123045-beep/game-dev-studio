@@ -699,7 +699,10 @@ func _prepare_title(studio: Dictionary, project: Dictionary) -> bool:
 	if not names.has_all(["zh", "en", "theme"]):
 		return false
 	var genres := available_genres()
-	project.merge({"title_zh": names.zh, "title_en": names.en, "theme": int(names.theme),
+	for code in names:
+		if code != "theme" and names[code] is String and not names[code].strip_edges().is_empty():
+			project.get_or_add("title_" + str(code), names[code])
+	project.merge({"theme": int(names.theme),
 		"genre": int(studio.get("next_genre", genres[0].id if not genres.is_empty() else 0))})
 	return true
 
@@ -713,9 +716,12 @@ func get_locale() -> RefCounted:
 
 
 func title_of(game: Dictionary) -> String:
-	var field := "title_zh" if bridge.get_lang() == "zh" else "title_en"
-	if game.has(field):
-		return str(game[field])
+	var language := str(bridge.get_lang())
+	var priority := ["zh", "en"] if language in ["zh", "zh_TW", "lzh"] else ["en", "zh"]
+	if language not in priority: priority.push_front(language)
+	for code: String in priority:
+		var title: Variant = game.get("title_" + code)
+		if title is String and not title.strip_edges().is_empty(): return title
 	return get_locale().text("work.fallback_title") % int(game.serial)
 
 
@@ -782,8 +788,11 @@ func release(studio: Dictionary, month: int, book_now: bool = true) -> bool:
 	if demand <= 0.0:
 		return false
 	var game := {"market_id": project.get("market_id", "%s/%d" % [studio.id, int(project.serial)]), "serial": int(project.serial), "plan": project.plan,
-		"title_zh": project.title_zh, "title_en": project.title_en, "genre": int(project.genre), "score": score,
+		"genre": int(project.genre), "score": score,
 		"sales": 0, "revenue": 0, "month": month, "demand": clampf(demand, 1, 100000000), "price": int(plan.price), "selling": true}
+	for key in project:
+		if str(key).begins_with("title_") and project[key] is String and not project[key].strip_edges().is_empty():
+			game[key] = project[key]
 	studio.launches = int(project.serial)
 	studio.releases.push_front(game)
 	studio.project = {}

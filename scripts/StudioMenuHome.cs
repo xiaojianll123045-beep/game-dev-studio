@@ -12,7 +12,6 @@ public partial class StudioMenuHome : Control
 	private VBoxContainer _actions;
 	private HBoxContainer _saveActions;
 	private Label _masthead, _version, _title;
-	private string _titleText;
 	private Button _newGame, _resume, _load;
 	private Rect2 _body;
 	private float _headerRule, _footerRule;
@@ -27,13 +26,14 @@ public partial class StudioMenuHome : Control
 		_art = new StudioMenuWorkbench { Name = "Workbench", MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
 		AddChild(_art);
 		_masthead = TextLabel(Loc.Tr("menu.subtitle"), 16, Ink);
+		_masthead.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_version = TextLabel("v" + ProjectSettings.GetSetting("application/config/version").AsString(), 14, Teal);
 		_version.HorizontalAlignment = HorizontalAlignment.Right;
 		_actions = new VBoxContainer { Name = "GameActions", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
 		_actions.AddThemeConstantOverride("separation", 12);
 		AddChild(_actions);
-		_titleText = Loc.Tr("menu.title");
-		_title = TextLabel("", 62, Ink, _actions);
+		_title = TextLabel(Loc.Tr("menu.title"), 62, Ink, _actions);
+		_title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_title.AddThemeConstantOverride("line_spacing", -5);
 		_title.AddThemeFontOverride("font", new SystemFont {
 			FontNames = new[] { "DM Serif Text", "Georgia", "Noto Serif CJK SC", "STSong", "SimSun", "serif" },
@@ -87,8 +87,8 @@ public partial class StudioMenuHome : Control
 		var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		lines.AddThemeConstantOverride("separation", 1);
 		card.AddChild(lines);
-		TextLabel(Loc.Tr("ach.talent_zero_feature"), 13, Amber, lines);
-		TextLabel(Loc.Tr("ach.talent_zero"), 22, Paper, lines);
+		TextLabel(Loc.Tr("ach.talent_zero_feature"), 13, Amber, lines).AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		TextLabel(Loc.Tr("ach.talent_zero"), 22, Paper, lines).AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		var desc = TextLabel(Loc.Tr("ach.talent_zero_desc"), 14, Paper, lines);
 		desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 	}
@@ -124,6 +124,7 @@ public partial class StudioMenuHome : Control
 	{
 		var button = new Button { Name = glyph.ToString(), Text = text, Alignment = HorizontalAlignment.Left,
 			MouseDefaultCursorShape = CursorShape.PointingHand, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+		if (!utility) button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		var textColor = primary ? Paper : Ink;
 		button.AddThemeFontSizeOverride("font_size", primary ? 22 : utility ? 16 : 18);
 		button.AddThemeColorOverride("font_color", textColor);
@@ -134,8 +135,9 @@ public partial class StudioMenuHome : Control
 		void State(string state, Color fill, Color border, int width = 1)
 		{
 			var style = Box(fill, border, width);
-			style.ContentMarginLeft = utility ? 38 : 48;
-			style.ContentMarginRight = primary ? 46 : 10;
+			int leading = utility ? 38 : 48, trailing = primary ? 46 : 10;
+			style.ContentMarginLeft = Loc.IsRTL ? trailing : leading;
+			style.ContentMarginRight = Loc.IsRTL ? leading : trailing;
 			button.AddThemeStyleboxOverride(state, style);
 		}
 		State("normal", primary ? Teal : utility ? Colors.Transparent : new Color("fbf7ed"), primary ? Teal : Line, utility ? 0 : 1);
@@ -157,7 +159,7 @@ public partial class StudioMenuHome : Control
 		icon.OffsetTop = -10; icon.OffsetBottom = 10;
 		if (primary)
 		{
-			var arrow = new Label { Text = "→", MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
+			var arrow = new Label { Text = Loc.IsRTL ? "←" : "→", TextDirection = TextDirection.Ltr, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
 			arrow.AddThemeFontSizeOverride("font_size", 23);
 			arrow.AddThemeColorOverride("font_color", Paper);
 			button.AddChild(arrow);
@@ -167,10 +169,10 @@ public partial class StudioMenuHome : Control
 		return button;
 	}
 
-	private static void Place(Control control, float x, float y, float w, float h)
+	private void Place(Control control, float x, float y, float w, float h)
 	{
-		control.Position = new(Mathf.Round(x), Mathf.Round(y));
 		control.Size = new(Mathf.Round(w), Mathf.Round(h));
+		control.Position = new(Mathf.Round(IsLayoutRtl() ? Size.X - x - control.Size.X : x), Mathf.Round(y));
 	}
 
 	private void Arrange()
@@ -203,22 +205,12 @@ public partial class StudioMenuHome : Control
 		Place(_art, artX, artTop, right - artX, artHeight);
 
 		int fs = (int)Mathf.Clamp(actionWidth * (Loc.CurrentLang == 0 ? .14f : .112f), 38, 70);
-		if (_title.GetThemeFontSize("font_size") != fs) _title.AddThemeFontSizeOverride("font_size", fs);
+		// Prefer a natural word or hyphen break over splitting a long compound at an arbitrary glyph.
 		var font = _title.GetThemeFont("font");
-		var lines = new List<string>();
-		string line = "";
-		foreach (string word in _titleText.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-		{
-			string next = line.Length == 0 ? word : line + " " + word;
-			if (line.Length > 0 && font.GetStringSize(next, fontSize: fs).X > actionWidth)
-			{
-				lines.Add(line);
-				line = word;
-			}
-			else line = next;
-		}
-		lines.Add(line);
-		_title.Text = string.Join("\n", lines);
+		float widest = font.GetMultilineStringSize(_title.Text, HorizontalAlignment.Left, actionWidth, fs, -1,
+			TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Mandatory).X;
+		if (widest > actionWidth) fs = Mathf.Max(Mathf.RoundToInt(fs * .85f), Mathf.FloorToInt(fs * actionWidth / widest));
+		if (_title.GetThemeFontSize("font_size") != fs) _title.AddThemeFontSizeOverride("font_size", fs);
 		float actionTop = stacked ? artTop + artHeight : _headerRule;
 		Place(_actions, x, actionTop, actionWidth, _footerRule - actionTop);
 
@@ -239,6 +231,7 @@ public partial class StudioMenuHome : Control
 		DrawLine(new(x, _headerRule), new(end, _headerRule), Ink, 2);
 		DrawLine(new(x, _footerRule), new(end, _footerRule), Line, 1);
 		// A stack of game cartridges, used as the small masthead mark.
+		if (IsLayoutRtl()) x = end - 31;
 		float y = _headerRule / 2;
 		Vector2[] tile = { new(x, y - 6), new(x + 15, y - 15), new(x + 31, y - 6), new(x + 15, y + 3) };
 		DrawColoredPolygon(tile, Teal);

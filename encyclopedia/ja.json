@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "ロールプレイング",
+      "description": "プレイヤーは、格闘、対話、探求を通じて、フィクションの世界におけるキャラクターの役割を想定しています。キャラクターの成長、ディープストーリーテリング、世界没入に重点を置きます。",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "幻想と神話は強い試合です。スキルツリーや、ナレーションのブランチングはゲームプレイやストーリーを強化します。"
+    },
+    {
+      "id": "ACT",
+      "name": "アクション",
+      "description": "プレイヤーの反射、手目の調整、スキルを強調表示します。リアルタイムの戦闘、プラットフォーム化、高速ペースのインタラクティブなゲームプレイを備えています。",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ポストアポカリプスとサイバーパンクのペアもよく。物理ゲームプレイは、ゲームプレイを改善するためのオプションです。"
+    },
+    {
+      "id": "AVG",
+      "name": "アドベンチャー",
+      "description": "探索、パズル解決、物語に焦点を当てます。プレイヤーはキャラクターや環境と対話してストーリーを前進させます。",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ロマンスとミステリーは強いマッチです。物語を改善するために、ナレーションのブランチを検討してください。"
+    },
+    {
+      "id": "SLG",
+      "name": "戦略性",
+      "description": "プレイヤーは、戦術的な計画、リソース管理、および戦略的意思決定を使用してゴールを達成します。迅速な反射を超える予感を強調します。",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戦争と歴史は強いマッチです。Sci-Fiを比較し、計画するときに現在の市場の動向をチェックします。"
+    },
+    {
+      "id": "FPS",
+      "name": "ファーストパーソンシューター",
+      "description": "精密な目指す、素早い反射、戦術的なチームワークに焦点を当てた第一人視点の戦闘。アドレナリンに没入するバランス。",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戦争、近代とサイバーパンクのペアもよく。空間オーディオは音声を発音する。"
+    },
+    {
+      "id": "RAC",
+      "name": "レース",
+      "description": "スピードと精度を追求したトラックやオープンロードでプレイヤーレース車両。カスタマイズ、ドリフト、およびブーストメカニックスが含まれています。",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "まずは、レーシングのジャンルを調べます。モダンとサイバーパンクを比較し、予算に合ったコンポーネントを選択します。"
+    },
+    {
+      "id": "SIM",
+      "name": "シミュレーション",
+      "description": "プレイヤーが特定のロールを管理、構築、または経験することを可能にする、実際のまたはフィクション・システムを模倣します。 正当性と詳細は重要です。",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "モダンは強いマッチです。スケジュール通りに仕上げるまで、プロジェクトスケールを保ちます。"
+    },
+    {
+      "id": "SPO",
+      "name": "スポーツ",
+      "description": "競技大会をシミュレートします。選手やチームをコントロールし、機械的なスキルと戦術的戦略を組み合わせたプレイヤーです。",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "スポーツとモダンで学校がよくペアリング。コンポーネントを選択する前に、現在の市場のトレンドを確認してください。"
+    },
+    {
+      "id": "MUS",
+      "name": "音楽",
+      "description": "プレイヤーは音楽、タイミングを強調し、音楽鑑賞とリズムでアクションを実行します。メモチャートや楽曲作成が含まれます。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ミュージックジャンルを調べて選択します。オーディオ技術は、新しいプロジェクトで音声の開始を改善します。"
+    },
+    {
+      "id": "FTG",
+      "name": "格闘技",
+      "description": "プレイヤーはコンボ、ブロック、カウンターで、クローズド・カンパニーの戦闘をしています。精密な入力とマッチングに関する知識が必要です。",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "忍者などのテーマの互換性を比較します。 オンラインコンポーネントを選択し、プロジェクトに合わせて個別にホスティングしてください。"
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "チームワークや戦略を通じて敵の基地を破壊するユニークな能力を持つヒーローを制御する、対称マップ上で2つのチームが競争します。",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBAの研究はオンラインV1を要求します。 別にホスティングするオンラインコンポーネントと会社を選択します。"
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "プレイヤーの数千人が、永続的な仮想世界、探索、打撲、そして社会化に共存する。大規模な規模と持続性は、このジャンルを定義します。",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMOの研究では、オンラインV2が必要です。 タイトルをホスティングするときは、サーバーの容量とコストを見ます。"
+    },
+    {
+      "id": "RTS",
+      "name": "リアルタイム戦略",
+      "description": "プレイヤーはリソースを集め、ベースを構築し、アームを訓練し、リアルタイムでコマンドバトルを行います。マクロ管理とマイクロ制御の両方が不可欠です。",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戦争とSci-Fiは、有用な試合です。 RTSの研究では、AI行動ツリーV1が必要です。"
+    },
+    {
+      "id": "HOR",
+      "name": "ホラー",
+      "description": "心理的および視覚的な手段によって緊張、ドレッド、そして恐れを作成します。 ジャンプの傷および抑圧的な大気は共通の用具です。",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ホラーはホラーのジャンルに優れたマッチです。テーマとジャンルはそれぞれ独自の研究アンロックを持っています。"
+    },
+    {
+      "id": "SAN",
+      "name": "サンドボックス",
+      "description": "プレイヤーは、非常に無料の仮想世界を提供し、探索、作成、変更を行います。固定パスなし - プレーヤーは独自の目標を定義します。",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Sandboxの研究では、メモリ管理V2が必要です。コンポーネントを選択する際の複雑さを観察してください。"
+    },
+    {
+      "id": "ROG",
+      "name": "ローグライク",
+      "description": "パーマデアス、手続き世代、ターンベース/リアルタイムの戦闘によって特徴付けられます。各実行はユニークで再現性を強調しています。",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ルーグライクの研究では、パスファインディングが必要です。 手続き型生成コンポーネントは、安定性コストでゲームプレイを改善します。"
+    },
+    {
+      "id": "VNA",
+      "name": "ビジュアルノベル",
+      "description": "キャラクターの肖像画、CGの背景、音楽でテキスト主導のストーリーテリング。プレイヤーの選択は、物語の枝や終了に影響を与えます。",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ロマンスと学校は強いマッチです。ストーリーコンポーネントは、スタートストーリーの品質を向上させることができます。"
+    },
+    {
+      "id": "PZL",
+      "name": "パズル",
+      "description": "ロジック、パターン認識、空間推論による課題を解決。シンプルな脳ティーザーから複雑な機械的パズルまで。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "市場動向をチェックし、必要な属性を改善するためにコンポーネントを使用します。"
+    },
+    {
+      "id": "PTY",
+      "name": "パーティ",
+      "description": "集会にぴったりのミニゲームを集うマルチプレイで楽しい。明るく、ソーシャルな雰囲気で学ぶのが簡単。",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "コメディと学校は、強いマッチです。スケジュールやコストを管理できるまま、小規模なプロジェクトでは、要求をテストすることができます。"
+    },
+    {
+      "id": "TOW",
+      "name": "タワー防衛",
+      "description": "プレイヤーは、敵をゴールにしないように固定されたパスに沿って防御的なタワーを構築します。戦略的配置とアップグレードの選択肢の問題。",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戦争とファンタシーは強いマッチです。あなたのチームが対処できるものに対してコンポーネントの複雑性を秤量します。"
+    },
+    {
+      "id": "SUR",
+      "name": "サバイバル",
+      "description": "プレイヤーは、過酷な環境で生き残るために、リソースを集め、避難所を建設し、危険を戦う。 リソース管理と危機対応がコアです。",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ポストアポカリブは強いマッチです。現在の市場の傾向に対するDeep Seaなどの代替品を比較します。"
+    },
+    {
+      "id": "CIN",
+      "name": "インタラクティブムービー",
+      "description": "プレイヤーの選択肢が物語を形づくシネマティックな物語体験。高品質プレゼンテーション、映画撮影、音楽はコアの魅力です。",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Mystery と Modern を比較します。ビジュアルとストーリーのコンポーネントは、それぞれの開始属性を改善します。"
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "ファンタジー",
+      "description": "魔法、剣、ドラゴン、エルブス、そしてドワーフの世界。無制限の想像力と最も普遍的な魅力のテーマ。",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "SF",
+      "description": "未来の技術、異国文明、AI、宇宙探査。社会に大きな影響を与える技術の発見",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "モダン",
+      "description": "現代的な現実世界。シミュレーションやスポーツゲームに非常に再構築可能。",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "歴史",
+      "description": "古代文明から現代戦争に至るまで、歴史ある時代を舞台に。歴史的に正確な世界はユニークな教育的没入を提供します。",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "ポストアポカリプス",
+      "description": "文明の崩壊後、廃地。生存者は遺跡に苦しむ - 弱い、残酷、まだ期待して.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "サイバーパンク",
+      "description": "ハイテクで低ライフのディストピアンの未来。ネオンライト都市、サイバーネティックの強化、ハッカー文化、およびメガコープルール。",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "スチームパンク",
+      "description": "ヴィクトリアの世界を蒸気で供給。ギア、真鍮、ゴーグル、そして空気 - レトロとSFのロマンチックな融合。対向は、現在80%の互換性に達することはありません。プロジェクトを計画するときに正確な値を比較します。",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "ホラー",
+      "description": "自然現象、モンスター、心理的なテロワールを特徴とする恐怖のテーマ。スリルと緊張感をみせます。",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "コメディ",
+      "description": "面白いシナリオ、誇張された文字、および侮辱的な対話で、ユーモアと光心。陽気なゲーム体験。",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "恋愛",
+      "description": "ロマンチックな関係に集中。プレイヤーは、やりとりを通してキャラクターと結び付けます。甘い感情的な経験を熱心に。",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "戦争",
+      "description": "古代の戦いから現代戦場まで、軍事的紛争。戦術、戦略、およびパトリオシズムのインターテイン。",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "ミステリー",
+      "description": "パズル、探偵調査、心理ゲームを中心にした。プレイヤーは手がかりを集めて真理を誘発する。",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "学園もの",
+      "description": "学校の生活、友情、クラブ活動、学術課題をセット。毎日温かくリラックスした雰囲気。",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "神話",
+      "description": "神話と伝説の物語をベースとした、ゴッド、ヒーロー、モンスター、壮大な物語。深い文化遺産は、壮大な幻想的な世界を満たしています。",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "西部劇",
+      "description": "アメリカのワイルド・ウエスト(カウボーイ、リボルバー、ボウンティハンター、砂漠の町)にセット。頑丈なフロンティアロマン主義。ペアリングは80%の互換性に達しません。プロジェクトを計画するときに正確な値を比較します。",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "スペース",
+      "description": "宇宙旅行、外国人文明、宇宙ステーション、銀河戦争の宇宙空間に設置。無限の未知の探検のロマンス。",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "忍者",
+      "description": "忍者文化の根源である、鎮静、修繕、カタナ。神秘的でエレガントな東武術。",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "海賊団",
+      "description": "サイリング、プルダウン、宝物、ラムの黄金時代を舞台に。ハイシーズ・アドベンチャーを禁止。",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "ヴィクトリア",
+      "description": "19th 世紀ビクトリア朝時代、産業革命、厳格な社会的エチケット、ゴシックな美学にセット。エレガンスは暗闇を満たしています。対比は現在 80% の互換性に達しません。プロジェクトを計画するときに正確な値を比較します。",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "深海",
+      "description": "深海に置く—神秘的な海の生き物、船の船員、圧力危険。 クラロストロポブティックによる探査。",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "ダンジョン",
+      "description": "モンスター、トラップ、宝物、未知の危険性が満たされた迷路地下複合体。 クラシックの地下冒険。",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "職場",
+      "description": "近代的なオフィスライフ、オフィスの政治、プロジェクト管理、キャリア開発。現実的な職場の生態系シミュレーション。",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "セーブシステム",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "基本のセーブ・ロード",
+      "effect": "ブランチングの物語とAutosaveコンポーネントをアンロックします。 また、オンラインV1および生成ストーリーに必要です。"
+    },
+    {
+      "id": "memory_v1",
+      "name": "記憶 Mgmt V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "基本的なメモリ管理",
+      "effect": "10ポイントを新規ゲームプロジェクトの開始安定性に追加します。"
+    },
+    {
+      "id": "memory_v2",
+      "name": "記憶 Mgmt V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "高度なメモリスケジューリング",
+      "effect": "15ポイントを安定化。サンドボックスのジャンルやマルチスレッドにも必要です。"
+    },
+    {
+      "id": "physics_v1",
+      "name": "物理エンジン V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "堅いボディ衝突",
+      "effect": "物理エンジンV2の前提条件。"
+    },
+    {
+      "id": "physics_v2",
+      "name": "物理エンジン V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "布/流体シミュレーション",
+      "effect": "技術のマスターのために鍵を開け、改善することができます。"
+    },
+    {
+      "id": "multithread",
+      "name": "マルチスレッド処理",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "マルチコアCPU利用",
+      "effect": "0.8によるゲームプロジェクトの推定開発時間を多用します。また、AIの機械学習に必要です。"
+    },
+    {
+      "id": "2d_v1",
+      "name": "2DレンダリングV1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "ピクセルアート(スタート)",
+      "effect": "2DレンダリングV2の開始そして要求に応じて利用できます。"
+    },
+    {
+      "id": "2d_v2",
+      "name": "2DレンダリングV2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "HD 文字レンダリング",
+      "effect": "15ポイントをビジュアルを起動します。また、2DレンダリングV3と3DレンダリングV1の必要があります。"
+    },
+    {
+      "id": "2d_v3",
+      "name": "2DレンダリングV3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "骨格アニメーション",
+      "effect": "10ポイントを加えて、0.75で推定開発時間を多量化。"
+    },
+    {
+      "id": "2d_v4",
+      "name": "2DレンダリングV4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/粒子効果",
+      "effect": "15ポイントを加えて、0.7で推定開発時間を多量化。"
+    },
+    {
+      "id": "2d_v5",
+      "name": "2DレンダリングV5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "究極の手塗り",
+      "effect": "20ポイントを加えて、0.5で推定開発時間を多量化。"
+    },
+    {
+      "id": "3d_v1",
+      "name": "3DレンダリングV1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "低ポリ/非リット 3D",
+      "effect": "10ポイントを追加して、ダイナミックライティングや物理ゲームプレイなどのコンポーネントを視覚化し、ロック解除します。"
+    },
+    {
+      "id": "3d_v2",
+      "name": "3DレンダリングV2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "スタンダード/ラスタライズ",
+      "effect": "15ポイントを追加して、視覚化し、破壊的な環境コンポーネントのロックを解除します。"
+    },
+    {
+      "id": "3d_v3",
+      "name": "3DレンダリングV3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/グローバルイルミネーション",
+      "effect": "20ポイントを追加して、レイトレーシングコンポーネントのビジュアルを開始し、ロック解除します。"
+    },
+    {
+      "id": "3d_v4",
+      "name": "3DレンダリングV4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "リアルタイムパストレーシング",
+      "effect": "25ポイントをビジュアルから始める"
+    },
+    {
+      "id": "daynight",
+      "name": "日/夜周期",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "昼/夜サイクル",
+      "effect": "技術のマスターのために鍵を開け、改善することができます。"
+    },
+    {
+      "id": "volumetric",
+      "name": "ボリューム・クラウド",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "容積測定の霧",
+      "effect": "技術のマスターのために鍵を開け、改善することができます。"
+    },
+    {
+      "id": "audio_v1",
+      "name": "サウンドライブラリ V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "基本的な音の効果",
+      "effect": "サウンドライブラリV2の前提条件。"
+    },
+    {
+      "id": "audio_v2",
+      "name": "サウンドライブラリ V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "リアルなサウンド効果",
+      "effect": "20ポイントを追加して、音声を開始し、ダイナミックミュージックの研究をアンロックします。"
+    },
+    {
+      "id": "dynamic_music",
+      "name": "状況に応じて変化するBGM",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "シームレスな戦闘/探検音楽",
+      "effect": "15ポイントをオーディオ開始に追加します。"
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D空間音声",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3Dのポジシャル・オーディオ",
+      "effect": "10 ポイントを追加して、すべてのジャンルの音声を始動させます。"
+    },
+    {
+      "id": "net_v1",
+      "name": "ネットワーキング V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P 2 プレーヤー",
+      "effect": "15ポイントを追加して、ネットワークの品質をスタートし、マルチプレイヤー、リーダーボード、コプとクラウドセーブなどのコンポーネントのロックを解除します。"
+    },
+    {
+      "id": "net_v2",
+      "name": "ネットワーキング V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "クライアント・サーバー方式の32人対戦",
+      "effect": "20ポイントをネットワーク品質から始める、ライブOpsコンポーネントのロック解除、MMOのジャンルに必要な。"
+    },
+    {
+      "id": "net_v3",
+      "name": "ネットワーキング V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000-playerの特長",
+      "effect": "25ポイントをネットワーク品質を開始。ホスティングは、プロジェクトのオンラインサービス設定とスタジオのサーバーによって異なります。"
+    },
+    {
+      "id": "frame_sync",
+      "name": "フレーム同期",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "フレームの同時性",
+      "effect": "技術のマスターのために鍵を開け、改善することができます。"
+    },
+    {
+      "id": "cloud_save",
+      "name": "クラウドセーブ",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "クラウド保存/読み込み",
+      "effect": "技術のマスターのために鍵が開くことおよび改善することができます。 オンラインV1によって同じ名前の鍵を開けるプロジェクト コンポーネント。"
+    },
+    {
+      "id": "ai_v1",
+      "name": "AIの行動木V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "基本的なパトロール/攻撃",
+      "effect": "プロシージャラルオーディオコンポーネントをロック解除し、AI Behavior Trees V2とRTSのジャンルで必要です。"
+    },
+    {
+      "id": "ai_v2",
+      "name": "AIの行動木V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "複雑な決定 AI",
+      "effect": "20ポイントをAIから始め、プロシージャジェネレーションやAI Dialogueなどのコンポーネントのロックを解除します。"
+    },
+    {
+      "id": "pathfinding",
+      "name": "経路探索",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "自動パスファインディング",
+      "effect": "ルーグライクのジャンルに関する研究前提条件"
+    },
+    {
+      "id": "ml_ai",
+      "name": "マシンラーニングAI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPCはプレーヤーの習慣を学びます",
+      "effect": "AI を起動する 30 ポイントを追加します。 AI の挙動ツリー V2 とマルチスレッドの両方が必要です。"
+    },
+    {
+      "id": "gen_story",
+      "name": "手続きのストーリー",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "オート生成サイドクエスト",
+      "effect": "ゲームの開始に15ポイントを追加します。"
+    },
+    {
+      "id": "cross_v1",
+      "name": "十字プラットホーム V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC コンソールポート",
+      "effect": "ゲームプロジェクトを開始するとコンソールプラットフォームを解除します。"
+    },
+    {
+      "id": "cross_v2",
+      "name": "十字プラットホーム V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "完全なプラットホームのsync",
+      "effect": "モバイルとプラットフォームを解除して、新しいゲームプロジェクトやコンソールのポーティング要件を満たします。"
+    },
+    {
+      "id": "hardware_design",
+      "name": "コンソールハードウェア設計",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "ゲーム機のハードウェア設計",
+      "effect": "開発におけるスタジオのコンソールプロジェクトに関する研究前提条件"
+    },
+    {
+      "id": "console_os",
+      "name": "ゲーム機用OS",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "コンソールのオペレーティング システム",
+      "effect": "開発者 SDK のリサーチ前提条件"
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "サードパーティーSDK",
+      "effect": "技術のマスターのために鍵を開け、改善することができます。"
+    },
+    {
+      "id": "genre_rac",
+      "name": "レースゲーム",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "レースゲームをロック解除",
+      "effect": "ノロック解除 レーシングタイプ"
+    },
+    {
+      "id": "genre_sim",
+      "name": "シミュレーションジャンル",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "シミュレーションゲームをロック解除",
+      "effect": "シミュレーション型アンロック"
+    },
+    {
+      "id": "genre_spo",
+      "name": "スポーツジャンル",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "スポーツゲームをロック解除",
+      "effect": "ブロック解除 スポーツタイプ"
+    },
+    {
+      "id": "genre_mus",
+      "name": "音楽ジャンル",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "音楽ゲームをアンロックする",
+      "effect": "ミュージックタイプをアンロック"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "格闘ゲーム",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "格闘ゲームをロック解除",
+      "effect": "ブロック解除 格闘タイプ"
+    },
+    {
+      "id": "genre_moba",
+      "name": "MOBAのGenre",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "ブロック解除 MOBA",
+      "effect": "MOBAタイプをアンロック"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "MMOのGenre",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "ブロック解除 MMO",
+      "effect": "MMOタイプをアンロック"
+    },
+    {
+      "id": "genre_rts",
+      "name": "RTSのGenre",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "ブロック解除 RTS",
+      "effect": "RTSタイプをアンロック"
+    },
+    {
+      "id": "genre_hor",
+      "name": "ホラーゲーム",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "恐怖ゲームをロック解除",
+      "effect": "防火装置タイプ"
+    },
+    {
+      "id": "genre_san",
+      "name": "サンドボックス ジェノレ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "サンドボックスゲームをロック解除",
+      "effect": "サンドボックス型アンロック"
+    },
+    {
+      "id": "genre_rog",
+      "name": "ローグライクジャンル",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "ロゲライシャのロック解除",
+      "effect": "ルーグライク型を解除"
+    },
+    {
+      "id": "genre_vis",
+      "name": "ビジュアルノベルジェナーレ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "視覚的な小説のロック解除",
+      "effect": "ビジュアルノベル型を解除"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "パズルジャンル",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "パズルゲームを解凍",
+      "effect": "パズルタイプのロック解除"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "サイバーパンクのテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "サイバーパンクのロック解除",
+      "effect": "サイバーパンクのテーマをアンロック"
+    },
+    {
+      "id": "theme_steam",
+      "name": "スチームパンクのテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "蒸気パンクをロックする",
+      "effect": "スチームパンクのテーマをアンロック"
+    },
+    {
+      "id": "theme_horror",
+      "name": "恐怖のテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "ノロックホラー",
+      "effect": "恐怖のテーマをアンロック"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "喜劇のテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "ノロックコメディ",
+      "effect": "ノロックのコメディテーマ"
+    },
+    {
+      "id": "theme_romance",
+      "name": "ロマンステーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "ロマンスを解除",
+      "effect": "ロマンステーマのロックを解除"
+    },
+    {
+      "id": "theme_war",
+      "name": "戦争テーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "戦争のロックを解除",
+      "effect": "戦争テーマのロックを解除"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "ミステリーテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "謎の解き",
+      "effect": "謎のテーマを解き放つ"
+    },
+    {
+      "id": "theme_school",
+      "name": "学校のテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "スクールの解凍",
+      "effect": "学校のテーマをアンロック"
+    },
+    {
+      "id": "theme_myth",
+      "name": "神話のテーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "神話のロックを解除",
+      "effect": "神話のテーマを解除"
+    },
+    {
+      "id": "theme_western",
+      "name": "西洋テーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "西洋のロック解除",
+      "effect": "西洋テーマのロックを解除"
+    },
+    {
+      "id": "theme_space",
+      "name": "宇宙テーマ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "スペースを解除",
+      "effect": "宇宙テーマのロック解除"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "開発の流れ",
+      "sections": [
+        {
+          "heading": "プロジェクト・イニテーション",
+          "content": "開発プロジェクトを開始し、そのジャンル、テーマ、プラットフォーム、スケールを選択します。 40%の下の互換性は見積もりを延長します。 90%でペアリングするか、リリーススコアボーナス以上を入手してください。"
+        },
+        {
+          "heading": "計画段階",
+          "content": "プライシングとコンポーネントを設定し、アイドルチームを割り当てます。コンポーネントは独自の効果と研究要件を持っています。スケールも時間とコストに影響を与えます。"
+        },
+        {
+          "heading": "開発フェーズ",
+          "content": "チームはゲームタイムパスとして6つのモジュールを進展させます。プロジェクト計画中、ビジュアル、オーディオ、ゲームプレイスライダーを組み合わせた100%に設定します。管理ウィンドウが開いている間、スタジオのタイムコントロールは利用できます。"
+        },
+        {
+          "heading": "ポーランドの段階",
+          "content": "進行が終わったら、開発はポーランドに変わります。余分な研磨はプロジェクト時間を追加します。プロジェクトの状態を使用して品質をさらに向上するか、リリースに向かって移動するかを決定します。"
+        },
+        {
+          "heading": "試験フェーズ",
+          "content": "リリース準備ビューからQAを実行して、バグの発見と修正と品質の故障を確認します。レポートを再開できます。 QAは未解決のバグで実行できます。"
+        },
+        {
+          "heading": "マーケティングスプリント",
+          "content": "プレリリースキャンペーンを開始したら、スタジオメッセージから月間アクティビティを選択します。広告と慣行は費用がかかります。デモやデベロッブは無料です。選択無しの月間は時間通り前までスキップされます。"
+        },
+        {
+          "heading": "リリース&オペレーション",
+          "content": "発売は、毎月のロングテール販売で先行して最初の月間売上高を決済します。 注目が必要なリリースと操作イベントが右側にスタジオメッセージに表示されます。 詳細については、または選択肢を開くために行を選択します。 バグのインシデントと深刻なバグの危機は、1プロジェクトごとに1つのトリガーを共有しているので、タイトルはそれらのほとんど1つを得ることができます。"
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "従業員システム",
+      "sections": [
+        {
+          "heading": "スキルシステム",
+          "content": "従業員は0から10に6つのスキルを評価しています:プログラミング、アート、オーディオ、ネットワーキング、AIおよび計画。 彼らの最高スキルは自分の仕事を決定します。 スキルタイがいるときは、従業員のプロフィールのロールを選択します。"
+        },
+        {
+          "heading": "従業員のトレイト",
+          "content": "プロフィールを候補者に見せる従業員の特性。スキル、効率性、月次給与などと比較する。"
+        },
+        {
+          "heading": "満足度と疲労",
+          "content": "スタッフには毎月疲労がたまり、残業でさらに増えます。疲労が高くなると効率と満足度が下がります。創業者の満足度は100%で固定です。従業員は疲労が80に達したとき、満足度が30を下回ったとき、または技能に給与が見合わないときに、月末に昇給を求めることがあります。希望月給を受け入れるか、月給の増額分を提示してください。従業員はその条件で残るかを回答します。"
+        },
+        {
+          "heading": "精神的健康と燃え尽き",
+          "content": "持続的な圧力は精神的健康に害を与えます。 バーンアウトは、精神的健康に応じて軽度で、適度で危機的な段階に分類されます。 時間休息を許し、危機の決定を監視します。"
+        },
+        {
+          "heading": "友情と祭典",
+          "content": "チーム化学、スキル、チームの組織化のタイミングで関係を築き上げています。"
+        },
+        {
+          "heading": "才能の引くこと及び採用",
+          "content": "「チーム」か「スタッフ」から人材ガチャを開きます。1回は¥5,000、10連は¥50,000です。演出はスキップでき、候補者ごとに採用するか見送るかを決めます。R／SR／SSR／URの基本確率は80.99%／15%／4%／0.01%。見送ると次回以降のSSRとURの確率が上がります。幸運値の上限は見送り200回分で、採用するとリセットされます。10連の全枠に開始時の幸運値が適用されます。各枠には別途0.002%の確率でゼロ号が登場し、採用すると実績が解除されます。採用には空きの作業席が必要です。"
+        },
+        {
+          "heading": "トレーニングと成長",
+          "content": "勤続1年ごとに、上限に達していないスキルがランダムで1つ伸びます。専門スキルと指定した育成分野は伸びやすくなります。外部研修はスタッフ1人につき¥30,000で、1か月間開発を離れます。疲労が10下がり、満足度が5上がります。復帰時は50%の確率で上限未満のスキルが1つ伸びます。成長したスタッフは昇給を求め、断ると満足度が10下がります。"
+        },
+        {
+          "heading": "チームビルディング&化学",
+          "content": "チーム管理でメンバーを管理し、チーム管理にキャプテンを置き、アイドルチームをプロジェクトに割り当てます。スキル、化学、スタッフの可用性は、すべての出力に影響を与えます。"
+        },
+        {
+          "heading": "社員の夢と忠誠",
+          "content": "従業員のプロフィールは夢と忠誠を追跡します。スタッフを保持するとき、満足度を見て下さい、疲労を確かめ、メッセージの支払いおよび気孔をつけて下さい。"
+        },
+        {
+          "heading": "ポーチ&アトリション",
+          "content": "従業員は、競合他社から提供を受けることができます。オファーが原因になると、従業員はそれを支払いレビューに引き受けます。最低の月間給与はそれらを保持します。 受給された従業員は、あなたの反対に働く競争相手スタジオで終わることがあります。"
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "経済システム",
+      "sections": [
+        {
+          "heading": "収益源",
+          "content": "収入には、ゲームやソフトウェアの販売、契約、出版株式、エンジン、ボイスバンクライセンスが含まれます。 サーバーはまた、ホスティング収益を得ることができます。 ビジネス所得がマイルストーンに達すると、同社の資金でStudio Packを購入して、ソフトウェア、音声銀行、有価証券または現在の保存中の宝くじをアンロックします。"
+        },
+        {
+          "heading": "費用について",
+          "content": "主な費用:従業員給与(月間コストが大きい)、オフィスの賃貸料、マーケティング、技術調査、アウトソーシング、プラットフォームライセンス料、融資利息。"
+        },
+        {
+          "heading": "キャッシュフローと帳簿",
+          "content": "経営画面のキャッシュフロー概要の下にある「帳簿を開く」を選びます。入出金には借入、元金返済、株式取引も含まれます。支払期限を迎えた請求の画面で、支払い後の使用可能な現金と前月の営業キャッシュフローを確認できます。個々の取引は入出金明細に記録されます。"
+        },
+        {
+          "heading": "支払期日と経過観察期間",
+          "content": "月末には給与、家賃、エンジン維持費、期限が来たローン返済額の順に支払います。現金が足りなければ未払い分は翌月に繰り越します。締め時点で未払いがある月が3回続くと経営失敗です。3回目の月末までに期限到来分を完済すれば経過観察は終了します。"
+        },
+        {
+          "heading": "ローンと返済期限を迎えた元金",
+          "content": "帳簿の支払期限を迎えた請求からローンを開くと、借入限度額を確認できます。限度額は手元資金、直近の売上、評判、上場状況で決まります。古い返済期日から順に、各回の利息を先に払い、次に元金を返します。元金残高には期限到来分も含まれます。繰り上げ完済額は残りの元金と支払期日が来た未払い利息の合計です。"
+        },
+        {
+          "heading": "経済サイクル",
+          "content": "ジャンルやテーマトレンドは、リリース環境を時間とともに変化させます。株式交換には独自の引用符があります。各トレンドの市場レポートと取引画面をチェックしてください。"
+        }
+      ]
+    },
+    "market_system": {
+      "title": "市場システム",
+      "sections": [
+        {
+          "heading": "ゲームスキャリング",
+          "content": "リリーススコアリングは、ビジュアル、ゲームプレイ、オーディオ、ストーリー、ネットワークの品質と安定性から始まり、バグ、互換性、広報性、価格などの要因が適用されます。 参照価格は、近くのボーナスのためのより少ない部屋でレビューを改善します 100. 価格設定は、それまでの引き込みができます 58値付け前のレビューの%。 テーマの記事は、ペアリングをリスト 80%の互換性以上。 正式リリーススコア調整は、 90%."
+        },
+        {
+          "heading": "ゲーム販売とレシート",
+          "content": "作品の販売明細では、発売時の想定客数と、各月の実売本数またはダウンロード数を比較できます。需要はプラットフォーム、評価、客層との相性、宣伝、価格で変わります。有料ゲームの総売上は実売本数×販売価格です。無料ゲームではダウンロード数と広告の強さに応じて広告・ゲーム内購入の売上が決まります。スタジオにはプラットフォームとの契約に応じた取り分が入金されます。"
+        },
+        {
+          "heading": "競争と競争版の開始",
+          "content": "同じジャンルの最近のリリースは、毎月の注文のために競争しています。 同じシリーズのエディションはまだ販売でまた、プラットフォームオーディエンスオーバーラップに応じて競合します。 ポートとリマスターは、元のタイトルのリーチに描画されます。 ポートは、以前の数の顧客に達していないかによって異なります。 ステートメントは、ほとんどのバイヤーを離れて描画する版を特定します。"
+        },
+        {
+          "heading": "市場動向",
+          "content": "プレイヤーの好みは時間とともに変わります。特定のジャンル/テーマは、販売ボーナスでトレンド期間を入力します。トレンドの市場レポートをご覧ください。"
+        },
+        {
+          "heading": "ファン&ブランド",
+          "content": "リリースは、将来のタイトルに販売を貢献することができるファンベースのサイズに影響を与えます。 各タイトルのIPブランドパワーは、独自の売上高と評価に基づいています。"
+        },
+        {
+          "heading": "ソフトウェアの顧客および更新",
+          "content": "ソフトウェアスタジオのカタログタイトルのための販売とメンテナンスを開きます。 タイトルは毎日顧客を獲得します。 他のソフトウェア同じカテゴリで、プラットフォームや地域はトラフィックのために競争し、季節性やレビューの需要に影響します。 購入記録注文と払い戻し。 サインアップ時にサブスクリプション請求書と各成功した30-day更新。 広告はアクティブなユーザーに依存し、アプリ内購入は変換に依存しています。"
+        },
+        {
+          "heading": "ソフトウェアの受取可能およびプロダクト利益",
+          "content": "月間、スタジオは各タイトルの受取人を集め、利用可能な現金からサービスコストを支払います。 未払いのサービス費用は超過します。 領収書、払い戻しのためのアカウント、チャンネル手数料、出版社株式および任意の保証またはスポンサーシップとの請求を調整するには。 製品の利益は、サービスのコストと支払われる材料を差し引く。 Studioオーバーヘッドは、別途考慮されます。"
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "テックシステム",
+      "sections": [
+        {
+          "heading": "テック・ブランチ",
+          "content": "テックツリーには6のメインブランチがあります。プログラムベース、Render2D、Render 3D, オーディオ、ネットワーク、AI.プラス3の特別な枝:プラットフォーム、GenreUnlock、テーマアンロック。"
+        },
+        {
+          "heading": "初回アンロック",
+          "content": "AI ResearchdeskをDevelopmentからまたはmoreから開きます。 リサーチを有効にし、アシスタントを選択し、テクノロジーを選択します。 最初のアンロックはすべての前提条件を必要とします。 すぐに解決し、障害でアシスタントのトークンを消費する試み。 チームは他のプロジェクトに同時に取り組むことができます。"
+        },
+        {
+          "heading": "カプセルおよび助手",
+          "content": "各カプセルの費用 ¥3,000. それぞれにスパーク、プリズムおよびエコーがある 32歩留まりの%チャンス 12 自分のトークンの。ストーンの強化とアップグレードパックそれぞれに 2%チャンス。石は1つの試みを保証し、トークンを必要としています。アップグレードパックはレベルまで選択したアシスタントを上げます 5. レベルと専門性は、成功のオッズに影響を与えます。"
+        },
+        {
+          "heading": "効果とボーナス",
+          "content": "一部の技術は、開始属性を改善したり、新しいゲームのための推定値が短縮されます。他のコンポーネント、ジャンル、テーマ、プラットフォームのロックを解除します。百科事典の技術レベルは難しさを示しています。研究デスクでは、マスタリーを別々に表示しています。"
+        },
+        {
+          "heading": "テックマスタリー",
+          "content": "技術のロック解除は、マスターレベル1を付与します。再びマスタリーを上げて、レベル5まで引き上げます。 2以降の各レベルが0.5%をゲーム開発スピードに追加します。 5技術は2%に貢献し、結合されたマスタリのボーナスは20%でキャップされます。"
+        },
+        {
+          "heading": "古い保存をロードする",
+          "content": "以前の保存で研究するチームは利用できます。レガシーの進行は、その技術の最初のトークンコストを割引し、試行が解決したときに消費されます。"
+        },
+        {
+          "heading": "リサーチ戦略",
+          "content": "計画しているプロジェクトのための前提条件から始まります。トークンはカプセルから来て、アシスタントごとに個別に保存されます。適切な専門または十分なトークンを持つアシスタントの費用とオッズを比較します。"
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "創設者システム",
+      "sections": [
+        {
+          "heading": "創業者の育成",
+          "content": "ゲームのスタートでは、6のスキル(プログラム、アート、オーディオ、ネットワーク、AI、ビジネス)を横断してポイントを割り当てることで、各リーダーが作成します。 1〜10と8は、ベースを超えて配布するポイントを提供します。 スキル配分はあなたの初期開発能力と研究方向を決定します。"
+        },
+        {
+          "heading": "創業者のトレイツ",
+          "content": "視覚的にスコアキャップを上げます。技術は研究の効率を改善し、トークンコストを下げることができます。ビジネスは現金を始めて上昇します、インディーはファンの成長を増加させます、リスクテイカーは高リスクオッズを向上させ、バランスが取れたスタートアップファウンダーの従業員のスキルを高めます。"
+        },
+        {
+          "heading": "創設者の成長",
+          "content": "創設者はまた、スタジオのロスターでワークステーションを占めています。 開始された専門家スキルは、このメンバーの初期能力を決定します。"
+        },
+        {
+          "heading": "創業者レガシー",
+          "content": "成功マイルストーンで、スタジオの成功アーチ型を選択します。選択画面では、各オプションが何をするかを説明します。"
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "プロジェクトデザイン",
+      "sections": [
+        {
+          "heading": "プロジェクトデザイン",
+          "content": "プロジェクトを始めるときに、ジャンル、テーマ、プラットフォーム、スケール、価格設定を設定します。コンポーネントを使用してゲームプレイ、ビジュアル、オーディオを形作ります。"
+        },
+        {
+          "heading": "互換性と市場",
+          "content": "互換性、市場の傾向とペアリングのノベルティはパフォーマンスに影響を与えることができます。需要に従うか、新しいペアリングを試すかどうかを決定するときにテーマやジャンルを比較します。"
+        },
+        {
+          "heading": "デザインコンビネーション",
+          "content": "計画中にコンポーネント効果が示されます。プロジェクトに最も重要な属性の開発時間を集中します。"
+        },
+        {
+          "heading": "デザインアンロック",
+          "content": "AI Research Desk のジャンル、テーマ、コンポーネントの前提条件を解除し、開発に戻り、新規プロジェクトを構成する。"
+        }
+      ]
+    },
+    "components_system": {
+      "title": "ゲームコンポーネントシステム",
+      "sections": [
+        {
+          "heading": "コンポーネントアセンブリ",
+          "content": "プロジェクトの計画を行う際のゲームプレイ、ビジュアル、オーディオ、ストーリー、オンライン、または安定性のコンポーネントを装備します。利用可能なリストは、完全な研究に依存しています。"
+        },
+        {
+          "heading": "属性効果",
+          "content": "コンポーネントは、いくつかの属性を上げて他の人を下げることができます。例えば、マルチプレイヤーは、ネットワークの品質とゲームプレイを改善します。表示されたトレードオフを比較します。"
+        },
+        {
+          "heading": "シナジー効果",
+          "content": "共有コンポーネントタグは、ゲームプレイを開始するために追加するシナジーを作成します。 計画中にプレビューをチェックしてください。"
+        },
+        {
+          "heading": "複雑性管理",
+          "content": "一般的に、より複雑な要素を追加します。見積り、パフォーマンス、バグを調べて、チームの処理に役立てるものを見てみましょう。"
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "テックデビットシステム",
+      "sections": [
+        {
+          "heading": "テックデビットとは",
+          "content": "技術的な債務は、プロジェクトやエンジンの保守負担を表しています。 全体的な債務は30を介して健康であり、30、60および80上のより高いリスク層に移動します。 個人プロジェクトも独自の債務によって影響されます。"
+        },
+        {
+          "heading": "996 の破裂モード",
+          "content": "プロジェクトのステータスビューでは、適格時に996のランチを提供しています。Crunchは、債務や疲労リスクのコストで短期プッシュを提供します。"
+        },
+        {
+          "heading": "1つのプロジェクトで債務を削減",
+          "content": "開発中のプロジェクトを開き、リスクコントロールを調べます。20の借金で、債務を半減し、スケジュールを拡張します。また、アクティブプロジェクトではコードクリーンアップ(-5)やディープリファクタ(−20)も再生できます。"
+        },
+        {
+          "heading": "スタジオワイドレファクタのコミッション",
+          "content": "机の右上にあるテック債務を選択したり、開発中のテック債務管理を開きます。 100でリスクトップアウトします。料金は、アクティブなプロジェクト、リリースされたタイトルとエンジンを横断して実際のポイントあたり¥1,000です。 手数料はすぐにすべての債務およびクラッシュ効果をクリアし、キャッシュブックに表示されます。"
+        },
+        {
+          "heading": "デビットクリスシス",
+          "content": "累積債務は、開発を遅くし、バグを追加して債務危機をトリガーすることができます。プロジェクトステータスビューで警告を確認してください。"
+        },
+        {
+          "heading": "シーケルデブト継承",
+          "content": "続編を計画するときは、スケジュール、品質、技術的な負担に関する各戦略の効果を比較します。過去の作業を再利用することで、前方メンテナンス作業を遂行しながら準備時間を節約できます。"
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "リリース後の操作",
+      "sections": [
+        {
+          "heading": "投稿リリースコンテンツタイプ",
+          "content": "開発中のリリースゲームを選択して、対象となるパッチ、コンテンツの更新、スキンDLC、拡張、リマスター、ポート、シーケル、またはMODツールを計画します。"
+        },
+        {
+          "heading": "コンテンツ企画戦略",
+          "content": "各アドオンには独自の要件があります。 拡張は最小限の評価を必要とする間、パッチはバグの修正に役立ちます。 推定時間、コスト、フォローアップ画面への影響を比較します。"
+        },
+        {
+          "heading": "続編メカニックス",
+          "content": "Sequelsは、評価と販売のしきい値を満たすために元のものを必要とし、IPブランドパワーから利益を得ることができます。 戦略を選択する際に相続品質、時間、コストを比較します。"
+        },
+        {
+          "heading": "ロングテール販売",
+          "content": "開始と後月は別々に解決します。 ライフサイクルの曲線は、販売ウィンドウ全体で需要を割り当てます。 口の言葉、季節、プロモーション、ジャンルのライバルや競合版が各月の注文に影響を与えるので、売上高はリバウンドすることができます。 決済後の需要を変更するイベントは将来の注文に影響を与えます。 初期レシートは、予約した金額を保持しています。"
+        },
+        {
+          "heading": "サーバーとオンラインサービス",
+          "content": "新規スタジオはサーバーなしで起動します。 ゲームを計画するときにオンラインサービスを選択します。 より多くの→サーバーの下でホスティング容量を購入またはアップグレードしてください。 また、その画面から販売中のタイトルのホスティングを変更することもできます。 販売の利点は信頼性と予備能力に依存しています。 ホスティングは、追加料金と収入月額決済、オプションのテナントを使用してスペアキャパシティ。 DDoSは、ホストされているタイトルだけのために発生することができます。 イベントが保存のためにその発生を使用する問題を解決する。"
+        },
+        {
+          "heading": "記録コレクション&ホリデーフィルム",
+          "content": "ラウンドでより多くの→レコードショップは、¥10,000,000を要します。プレイヤーとAIのライバル各引き出しが独立して重複することができます。ライバルの結果はあなたのコレクションを変更しません。両方のトラックは、レコードコレクション内のメニュー音楽として選択できます。ホリデーフィルムを再生するためのセットを完了してください。"
+        },
+        {
+          "heading": "エンディング集",
+          "content": "終了条件を満たし、さらには→ Ending Albumから映画を再生します。再生が開始されると関連する成果が記録されます。閲覧されたエンディングは再生でき、スタジオは動作を維持できます。"
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "エンジン事業システム",
+      "sections": [
+        {
+          "heading": "エンジン開発",
+          "content": "AI Researchdeskで技術がロック解除されます。開発チームを割り当て、エンジンの構築やアップグレードを行い、ゲームを計画する際にエンジンの完成度を選択します。"
+        },
+        {
+          "heading": "業務モデル選定",
+          "content": "エンジンを社内に保管するか、オープンソース、買い出し、サブスクリプションまたはロイヤリティを選択してください。ビジネスビューはライセンスカウントと収益を示しています。オープンソースはエンジンの評判を高めることができます。"
+        },
+        {
+          "heading": "市場シェア",
+          "content": "エンジンビューは、シェア、評判、ライセンス、収益を示しています。エンジンビジネスを追跡するためにそれらを使用してください。"
+        },
+        {
+          "heading": "エンジンのパーク システム",
+          "content": "統合技術はエンジン能力を決定します。機能と位置決めは、そのパークスを決定します。プロジェクトを選択する前にエンジンのパークを確認してください。"
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "競争システム",
+      "sections": [
+        {
+          "heading": "AIスタジオ",
+          "content": "ライバルスタジオは、自社ゲームを始動、開発、リリースします。会社リストやニュースを使用して、プロジェクトやビジネス活動のフォローを行います。"
+        },
+        {
+          "heading": "スタジオ保有・シェアレジスタ",
+          "content": "より多くの→スタジオで、マイホールドを選択し、そのレジスタとリスクステータスを調べるためにスタジオの詳細を開きます。 取引は、現在の引用符で登録された株式を転送します。 創設者株式が予約されています。 あなたが公開フロートに戻って販売し、引用値の99%を支払う株式をシェアし、切り株をまでラウンドダウンしました。"
+        },
+        {
+          "heading": "AIのスタジオの懸濁液、deslistingおよび無溶剤",
+          "content": "このシミュレーションでは、¥5 で共有している AI スタジオが、2つの連続四半期の以下に中断されます。このようなクローズドデリストは3分の1です。スタジオは稼働を続けることができます。その株式はプライベートになり、四半期末の現金がレジスタ全体をカバーすると最後の引用符で支払います。 3つの負のキャッシュクローズ後、スタジオは取引可能な保有物を販売します。キャッシュバックされた冷凍保持が残りの不足を覆うことができない場合は、それは閉鎖し、株主ゼロを受け取る。"
+        },
+        {
+          "heading": "競技者戦略",
+          "content": "ライバルのジャンル、リリースタイミング、ビジネスの決定は異なります。詳細は→スタジオでご確認ください。また、より → Rivalry の下での競争上のアクションも利用できます。"
+        },
+        {
+          "heading": "社員の接客",
+          "content": "競合他社は従業員に気づくことがあります。外部オファーを持つ社員は、ペイレビューであなたにそれをもたらすことができます。また、ターゲットの満足度とあなたの評判の影響を受ける成功率で、積極的に競争相手の従業員を養うこともできます。被害スタジオ関係。"
+        },
+        {
+          "heading": "市場競争効果",
+          "content": "発売中の競争は市場パフォーマンスに影響を及ぼす可能性があります。 ゲームを計画またはリリースする際にライバルリリース、市場の動向、タイミングを見てください。"
+        },
+        {
+          "heading": "市場ニュースフィード",
+          "content": "スタジオニュースバーを選択して、以前の見出しを確認します。 右のスタジオメッセージには、決定や承認が必要なイベントが含まれています。 エントリを選択すると、開きます。 時間感度の選択は時間経過とともに期限が切れる可能性があります。"
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "ファン&コミュニティシステム",
+      "sections": [
+        {
+          "heading": "2層ファンシステム",
+          "content": "ファンは、カジュアルでダイハルトのグループに分けられます。ファンの成長に影響するリリースパフォーマンスとファンは、新しいタイトルの発売販売に貢献することができます。"
+        },
+        {
+          "heading": "ファンの成長と貢献",
+          "content": "リリース時のファンゲインは品質と市場性能に依存します。 ファンの合計も後年変化します。"
+        },
+        {
+          "heading": "ブランドパワー&信仰ボーナス",
+          "content": "ダイハードファンの要件を満たすと、発売時にフェースセールスボーナスをトリガーできます。 IPブランドパワーは別々に追跡され、タイトル独自の評価と販売から来ます。"
+        },
+        {
+          "heading": "コミュニティの相互作用",
+          "content": "コミュニティシステムでは、投稿やメディアの更新が生成されます。 注意が必要な操作上の問題や活動のスタジオメッセージをご覧ください。"
+        },
+        {
+          "heading": "ファンのプチオン",
+          "content": "ファンはタイトルを要求することもあります。 ペットコンディションに合ったプロジェクトをリリースして報酬を獲得しましょう。"
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "オフィス・プロット&ビル",
+      "sections": [
+        {
+          "heading": "作図を購入する",
+          "content": "オフィスは床面積を拡大するために机の上にプロットを使用します。家具はスタジオで移動します。各スタッフワークステーションは1人の従業員を席とします。新しい雇用に署名する前に、ビルドモードでデスクを配置します。5つの月間家賃はあります ¥1,500, ¥5,000, ¥15,000, ¥40,000 とりあえず ¥120,000."
+        },
+        {
+          "heading": "事務所の備品",
+          "content": "左下にあるビルドモードを開きます。すべてのまたはフィルター家具とカテゴリ別に装飾をブラウズし、空のタイルをクリックして購入して配置します。右ドラッグして軌道にスクロールしてズームレンズに移動し、WASDをパンに使用してください。任意の空のタイルにワークステーションを配置します。占有デスクは移動して回転することができます。ビジネス時計は建物中に一時停止します。完成の建物やプレス Esc 前のクロック設定を復元するには."
+        },
+        {
+          "heading": "家具・インテリア",
+          "content": "機能的な家具は満足、疲労回復、プログラミング、芸術、オーディオ、デザイン、AIの研究の効率またはインスピレーションを改善します。 各効果には20ポイントキャップがあります。 Décorには植物、ランプおよび敷物、ディスプレイピース、およびストレージが含まれています。"
+        },
+        {
+          "heading": "移動販売・販売",
+          "content": "選択する 配置し、家具付きタイルを選択します。 空のタイルをクリックしてアイテムを自由に移動させ、Rを押してコピー、回転および削除の右クリックします。 コピーは置いたときに費用がかかります。 払い戻し半額の価格と占有デスクにはスペアが必要です。 黄色の排他マークは、周囲8つのタイルで少なくとも3つの隣人を持つ机にフラグを付けます。 彼らの占有者は3を失います 月、ただし、発見者を除いては1ヶ月あたり。"
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "プリント開発システム",
+      "sections": [
+        {
+          "heading": "ワンディレクションチョイス",
+          "content": "開発中の方向性を要求するプロジェクトが最も多くあります。スプリント計画は1つの可能なイベントであり、異なる方向イベントではその機会を取ることができます。"
+        },
+        {
+          "heading": "プリントプランニング",
+          "content": "スタジオメッセージのスプリントエントリーを開き、プランスプリントを選択し、タスクを選択して確認します。予算はプログラミングとアートスキルやプロジェクトスケールによって異なります。選択したタスクの結合されたコストは予算に合わせてする必要があります。"
+        },
+        {
+          "heading": "プリント結果",
+          "content": "確認は、選択したタスクを即座に解決します。進捗、モジュールの品質、バグ数に影響し、プロジェクトの録画時間に3か月追加します。各タスクは一度カウントされます。"
+        },
+        {
+          "heading": "タスクとリソース割り当て",
+          "content": "タスクを集計すると、現在の計画のポイントコストが変わります。計画中に設定したリソース分割は、モジュールの進捗状況に時間をかけて影響します。プロジェクトの詳細で確認することができます。"
+        }
+      ]
+    },
+    "card_system": {
+      "title": "カード システム",
+      "sections": [
+        {
+          "heading": "カードとは",
+          "content": "カードは、フリースロットやカードショップから単価アイテムです。プロジェクトカードは開発中のゲームに影響を与えます。リサーチカードは、次のAI研究の試みのためのトークン割引を用意します。"
+        },
+        {
+          "heading": "カード レアリティ",
+          "content": "カードは、4のレアリティ: 共通(灰色の境界)、まれ(青い境界線)、叙事詩(紫色の境界)およびレジェンダリー(金枠)に来ます。より高い希少カードはより強い効果を持っていますが、入手するのが困難です。 レジェンダリーカードは四半期ごとに1の購入に限定されています。"
+        },
+        {
+          "heading": "カード効果のタイプ",
+          "content": "プロジェクトカードは、開発を進めることができます, 属性をブースト, 技術の債務を減らすか、チームエネルギーを回復. 読むドキュメントは、5%による研究トークンコストを削減します, 40%と100%で技術ブレイクスルー. すべての層は、選択したアシスタントに属する少なくとも1つのトークンを負担."
+        },
+        {
+          "heading": "無料カードの取得",
+          "content": "3フリーカードはゲームスタート時に付与されます。 無料のカードスロットは、毎年初めに更新され、古いカードがクリアされ、3の新しいカードが描画されます。 無料カードには基本的な効果がありますが、何も費用もかかりません。 初期プロジェクトに最適です。 無料スロット容量は3カードです。"
+        },
+        {
+          "heading": "カードの購入",
+          "content": "カードショップでは、購入カードにお金やインスピレーションを費やすことができます。 在庫は毎日更新されます 3 月、ランダムに生成 Common()4~6), レア (()2~4), Epic ((エピック)1~2), と レジェンダリー ()30% チャンス 1) カード。購入されたカードは支払われたスロットに行きます(最高 5)。レジェンダリーカードの購入は限られます 1 四半期ごとの。"
+        },
+        {
+          "heading": "カードの使用",
+          "content": "引き出し内のプロジェクトカードを選択し、開発中のゲームを選択します。単一の割引を作成するためにリサーチカードを確認します。次の有料トークンは、いずれかの結果にそれを消費します。"
+        },
+        {
+          "heading": "カード戦略",
+          "content": "現在のボトルネックに取り組むカードを優先します。 年々のリフレッシュの前に無料のカードを使用して、購入前にストレージと価格をチェックしてください。"
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "株式市場とIPOシステム",
+      "sections": [
+        {
+          "heading": "リストを管理する場所",
+          "content": "トレーディングデスクパックで、オープンビジネス → 株式交換、ドロップダウンからStudioの株式市場を選択し、発行者ガバナンスを選択します。 詳細 → スタジオ → 上場株主は同じページを開きます。 運用履歴、収益性の高い月、現金および債務に必要な適格性及び監督を確認してください。"
+        },
+        {
+          "heading": "IPO の価格設定、コストと希釈",
+          "content": "申請前に3つの発行規模について、1株当たりの価格、調達総額、発行費用、手取額、発行後の創業者持分を比較しましょう。評価額には平常時の売上・利益と現金を反映し、負債を差し引きます。発行規模が大きいほど、条件を満たす黒字月が少ないほど、また負債が多いほど割引率が高くなります。申請時の監査費用は、取り下げや失敗の場合も戻りません。承認時に株価と株数が確定し、決済時の公正価値が発行価格を下回ると発行は失敗します。"
+        },
+        {
+          "heading": "市場深度と平均充填価格",
+          "content": "為替は、各価格レベルで利用可能な株式に対して注文を満たします。低い取引活動や広い取引範囲はスプレッドを広げることができます。大きな注文はいくつかの価格に達することがあります。それを置く前に深さをチェックし、レシートの平均充填価格、手数料および予約された資金を比較します。"
+        },
+        {
+          "heading": "スポット取引と未充填注文",
+          "content": "スポット市場注文は利用可能な深さをとり、残りの部分をキャンセルします。制限順が限界かそれ以上で埋め込まれ、残りは開いて残余地を残します。現金または販売可能な株式を保存します。 ポートフォリオ&オーダーの下でキャンセルして残高を解放します。 今日のスポットシェアは、次の取引日に売られます。"
+        },
+        {
+          "heading": "配当、買戻し、フォローオンの問題",
+          "content": "利益を確認する現在の許容量と四半期報告書を参照するために、資本の決定を開きます。各適格な収益性の高いレポートは、1つの配当をサポートしています。買戻しは、公開株式を退職し、少なくとも20%の所有権を残しなければなりません。最大2つのフォローオンの問題が許可されています。少なくとも60%創設者所有。現金費用または純利益をプレビューする数量を入力してください。そして所有権への影響。"
+        },
+        {
+          "heading": "営業・短期・個人買収",
+          "content": "マージン取引は、完全な注文のために十分な深さを必要とします。 証拠金販売は最初に債務を支払います。 ショートセールは、毎日ロックされた契約料のaccrueを借りることになります。 不足しているカバレッジは清算を引き起こすことができます。 プライベート買収では、ターゲット株式を引用します。 レビューに基づくオファーについては、クローズドウィンドウ内で現金を転送することを確認します。"
+        },
+        {
+          "heading": "リストおよび修正の継続",
+          "content": "債務の利害、または2つの連続した弱点または欠落した四半期は、警告をトリガーし、配当、買い戻り、新しい問題を凍結します。 2つの苦難月レビューまたは3失敗した四半期が取引を停止しました。 適格性と監督は、次の見直し日を示しています。 毎月の検討リフト制限は、債務の処分がクリアされ、2つの連続四半期よりも少ない場合です。"
+        },
+        {
+          "heading": "プレイヤーのデリストとリスティング",
+          "content": "再会後、さらに毎月のレビューは、警告が45の日に持続し、3連月間借金レビューまたは4連続四半期が失敗したとスタジオをリストすることができます。 株式レジスタは生き残ります。 365日後に、資格は、末尾に6回以上経過する月間だけでなく、他のエントリ条件が必要です。 取引は既存の株式数や所有権、raisingゼロで再オープン評価で再開します。"
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "現地化と多言語化",
+      "sections": [
+        {
+          "heading": "語学サポート",
+          "content": "インターフェイスは、簡体字中国語と英語をサポートしています。 設定で言語を選択します。 自動モードは、最初にSteamゲーム言語をチェックし、システムロケールを確認します。"
+        },
+        {
+          "heading": "Mod の言語パック",
+          "content": "Mods は、ローカルディレクトリに zh.json と en.json キー値の翻訳を提供できます。Entries は対応する言語辞書に統合します。"
+        },
+        {
+          "heading": "DLC 多言語",
+          "content": "DLCは、dlc_zh.jsonとdlc_en.jsonをdlc.jsonと一緒に提供することができます。 局所化された名前と説明は、現在のゲーム言語に従います。"
+        },
+        {
+          "heading": "Mod の表示名前 複数の言語",
+          "content": "Mod の表示名は複数の言語にも対応しています。 mod_zh.json と mod_en.json を mod.json に置きます。このゲームでは、まず mod_{lang}.json を読み、 mod.json で名前/説明に戻します。"
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QAのテスト及び品質保証",
+      "sections": [
+        {
+          "heading": "試験プロセス",
+          "content": "リリース準備中にQAを実行してレポートを作成します。最初の実行サンプル現在のバグと、その見つかったものの半分を丸めました。保存されたレポートを後で再オープンできます。"
+        },
+        {
+          "heading": "バグ管理",
+          "content": "開発中に蓄積されたバグ。安定性の作業、研磨、リファクタリング、QAを使用してリリースの準備を行います。バグの残量はリリースの評価に影響します。"
+        },
+        {
+          "heading": "品質 故障",
+          "content": "QAレポートでは、視覚、ゲームプレイ、音声、ストーリー、安定性、およびAI/デザインに関する星とパーセンテージをリストしています。リリースの格付けは、起動時に別々に計算されます。"
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Mod サポート システム",
+      "sections": [
+        {
+          "heading": "Mod のタイプ",
+          "content": "mod は、データ、スクリプト、ローカリゼーションを含み、マニフェストにその読み込み情報を宣言することができます。"
+        },
+        {
+          "heading": "Mod の取付け",
+          "content": "mod.jsonマニフェストでMODの下に各ローカルMODを独自のサブフォルダに配置します。 Steamがアクティブにすると、ワークショップのサブスクリプションも発見されます。 Mod Managementでそれらを確認してください。"
+        },
+        {
+          "heading": "ModBridge API の特長",
+          "content": "スクリプト・モッズは、OnLoad(gm, bridge)でModBridgeオブジェクトを受信し、Bridge.*メソッドを介してゲームAPIにアクセスします。利用可能なAPIには、マネー管理、インスピレーション、技術操作、従業員の操作、UI通知、キー登録、カスタムミニゲーム、およびインターモードコミュニケーションが含まれます。すべての方法は、ヘビ_caseネーミングを使用します。"
+        },
+        {
+          "heading": "Mod の保証スキャン",
+          "content": "Mod コンテンツは読み込み前にスキャンされます。スクリプトやアセンブリを有効にする前に、Mod Management スクリーンでリスク通知を確認します。"
+        },
+        {
+          "heading": "インターモッドコミュニケーション",
+          "content": "Mod は ModCommAPI 経由で通信できます。register_endpoint を使用して、コミュニケーションエンドポイントを登録し、特定のモッドをメッセージに send_message を送信して、すべてのモジュにブロードキャストする local_messages を使用します。エンドポイント名は大文字小文字です。C# デリゲートと GDScript コール対応の両方をサポートします。"
+        }
+      ]
+    }
+  }
+}

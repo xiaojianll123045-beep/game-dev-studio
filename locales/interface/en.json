@@ -1,4 +1,6 @@
 {
+  "set.serene_music": "Serene Music",
+  "set.use_serene_music": "Use Serene Music",
   "pay_request.title": "Pay review · {0}",
   "pay_request.fatigue": "The workload has been exhausting.",
   "pay_request.skill": "Current pay is below the benchmark for this skill level.",

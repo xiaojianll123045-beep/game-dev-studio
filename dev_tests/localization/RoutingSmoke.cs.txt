@@ -1,0 +1,309 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+public partial class LocalizationSmoke
+{
+    private static readonly string[] Codes = { "zh", "en", "ru", "zh_TW", "es_ES", "es_419", "pt_PT", "pt_BR", "ko", "tr", "ja", "de", "fr", "pl", "it", "uk", "nl", "cs", "el", "hu", "ro", "ar", "lzh", "meow", "da", "bg", "id", "nb", "th", "sv", "fi", "vi", "ms" };
+    private const string FixtureMod = "res://mods/routing-mod";
+
+    // Only the copied smoke project receives these identifiable strings. Real catalogs can arrive independently.
+    private static void InstallRoutingFixture()
+    {
+        static void Write(string path, object data)
+        {
+            using var file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
+            file.StoreString(JsonSerializer.Serialize(data));
+        }
+        const string menuFile = "res://locales/studio_menu.json";
+        var overlay = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(FileAccess.GetFileAsString(menuFile));
+        DirAccess.MakeDirRecursiveAbsolute(FixtureMod);
+        DirAccess.MakeDirRecursiveAbsolute(FixtureMod + "/locale");
+        const string legacy = "res://mods/legacy-zh";
+        DirAccess.MakeDirRecursiveAbsolute(legacy + "/locale");
+        Write(legacy + "/mod.json", new { name = "旧模组", type = "language" });
+        Write(legacy + "/locale/zh.json", new Dictionary<string, string> { ["smoke.mod.zh_only"] = "旧模组" });
+        Write("user://mods_enabled.json", new[] { "routing-mod", "legacy-zh" });
+        Write(FixtureMod + "/locale/zh.json", new Dictionary<string, string> { ["smoke.mod.shared"] = "中文" });
+        Write(FixtureMod + "/locale/en.json", new Dictionary<string, string> { ["smoke.mod.shared"] = "English mod value" });
+        Write(FixtureMod + "/locale/ja.json", new Dictionary<string, string> { ["smoke.mod.shared"] = "日本語" });
+        Write(FixtureMod + "/mod.json", new { name = "legacy", type = "language" });
+        Write(FixtureMod + "/mod_en.json", new { name = "English mod", description = "English description" });
+        foreach (string code in Codes.Skip(3))
+        {
+            Write($"res://locales/{code}.json", new Dictionary<string, string> { ["set.title"] = "settings-" + code });
+            Write($"res://locales/modui/{code}.json", new Dictionary<string, string> { ["smoke.section"] = code });
+            Write($"res://locales/inline_{code}.json", new Dictionary<string, string> {
+                ["Product development"] = "app-" + code, ["Probe {0}"] = code + " [{0}]" });
+            overlay[code] = new() { ["menu.new_game"] = "start-" + code };
+            Write($"res://encyclopedia/{code}.json", new { genre_guide = new[] { new { id = "probe", name = code } } });
+            if (code != "de") Write($"{FixtureMod}/mod_{code}.json", new { name = "mod-" + code });
+        }
+        Write(menuFile, overlay);
+    }
+
+    private async Task CheckMenuLayout(MenuManager menu, string code, string screenshot = null)
+    {
+        var home = Visible<StudioMenuHome>(menu).Single();
+        var art = home.GetNode<Control>("Workbench").GetGlobalRect();
+        var actions = home.GetNode<Control>("GameActions");
+        var title = Visible<Label>(actions).Single(label => label.Text == Loc.Tr("menu.title"));
+        var column = actions.GetGlobalRect();
+        foreach (var control in Visible<Control>(actions).Append(actions))
+        {
+            var bounds = control.GetGlobalRect();
+            Check(!bounds.Intersects(art) && column.Encloses(bounds), $"{code} {control.Name} outside action column: {bounds}, column {column}, art {art}");
+        }
+        foreach (var label in Visible<Label>(actions))
+        {
+            Check(label.GetLineCount() == label.GetVisibleLineCount(), $"{code} truncated label: {label.Text}");
+            for (int i = 0; i < label.GetTotalCharacterCount(); i++)
+            {
+                var glyph = label.GetCharacterBounds(i);
+                if (glyph.HasArea()) Check(glyph.Position.X >= -1 && glyph.End.X <= label.Size.X + 1, $"{code} glyph outside label: {label.Text} at {i}");
+            }
+        }
+        var tools = home.GetChildren().OfType<Button>().ToArray();
+        foreach (var tool in tools)
+            Check(home.GetGlobalRect().Encloses(tool.GetGlobalRect()) && !tools.Any(other => other != tool && other.GetGlobalRect().Intersects(tool.GetGlobalRect())),
+                $"{code} footer button outside its space: {tool.Text}");
+        GD.Print($"L10N {code} menu layout: viewport {home.Size}, title {title.GetLineCount()} line(s), actions {column}, art {art}");
+        if (screenshot != null) await Snap(screenshot);
+    }
+
+    private async Task CheckInstalledCatalogs(MenuManager menu)
+    {
+        static JsonElement Read(string path)
+        {
+            using var doc = JsonDocument.Parse(FileAccess.GetFileAsString("res://" + path));
+            return doc.RootElement.Clone();
+        }
+        var overlays = Read("locales/studio_menu.json");
+        var credits = Read("locales/thanks.json");
+        var book = new EncyclopediaManager();
+        AddChild(book);
+        for (int i = 0; i < Codes.Length; i++)
+        {
+            string code = Codes[i];
+            Press(Visible<Button>(menu).Single(button => button.Name == "Settings")); await Frames();
+            await Language(menu, i);
+            await CheckMenuLayout(menu, code, code is "de" or "ar" or "lzh" or "meow" ? code + "-menu" : null);
+            var catalog = Read($"locales/{code}.json");
+            Check(Visible<Button>(menu).Single(button => button.Name == "Play").Text == catalog.GetProperty("menu.new_game").GetString(), "Main menu " + code);
+            // Use a distinct threshold so a stale, hard-coded skill requirement cannot pass.
+            string quote = Loc.TrF("devmenu.base_cost", 800000, 4, 73);
+            string missingTeam = Loc.TrF("devmenu.need_team", 73);
+            Check(quote.Contains("73") && !quote.Contains('{'), "Engine requirement in quote: " + code);
+            Check(missingTeam.Contains("73") && !missingTeam.Contains('{'), "Engine requirement on refusal: " + code);
+            var logTitle = overlays.GetProperty(code).GetProperty("menu.mod_log_title").GetString();
+            Check(Loc.Tr("menu.mod_log_title") == logTitle, "Menu overlay " + code);
+            if (i >= 2)
+            {
+                string app = Read($"locales/inline_{code}.json").GetProperty("Product development").GetString();
+                Check(Loc.UiText("产品开发", "Product development") == app, "Inline file " + code);
+            }
+            var article = Read($"encyclopedia/{code}.json").GetProperty("genre_guide")[0];
+            Check(book.GetGenreInfo(article.GetProperty("id").GetString())?.name == article.GetProperty("name").GetString(), "Encyclopedia " + code);
+            Press(Visible<Button>(menu).Single(button => button.Name == "About")); await Frames();
+            var about = Visible<DragPanel>(menu).Single(panel => panel.Name == "AboutSheet");
+            Press(ButtonText(about, Loc.Tr("about.thanks"))); await Frames();
+            var sheet = Visible<DragPanel>(menu).Single(p => p.Name == "SpecialThanks");
+            var labels = Visible<Label>(sheet).ToArray();
+            foreach (var entry in credits.GetProperty(code).EnumerateArray())
+            {
+                string name = entry.GetProperty("name").GetString();
+                string role = entry.GetProperty("role").GetString();
+                Check(labels.Any(label => label.Text == name), $"Missing credit {name} in {code}");
+                var detail = labels.Single(label => label.Text.StartsWith(role, StringComparison.Ordinal));
+                Check(detail.GetLineCount() == detail.GetVisibleLineCount() &&
+                    detail.GetGlobalRect().End.X <= sheet.GetGlobalRect().End.X + 1 &&
+                    detail.GetGlobalRect().Position.X >= sheet.GetGlobalRect().Position.X - 1,
+                    $"Clipped credit {name} in {code}");
+            }
+            Escape(); await Frames(); Escape(); await Frames();
+            GD.Print($"L10N installed {code} menu / inline / encyclopedia / credits");
+        }
+        var window = GetTree().Root;
+        window.Mode = Window.ModeEnum.Windowed;
+        await Frames();
+        foreach (var size in new[] { new Vector2I(1280, 720), new Vector2I(800, 600) })
+        {
+            window.Size = size;
+            await Frames(15);
+            Check(window.Size == size, "Window resize to " + size);
+            await CheckMenuLayout(menu, Loc.CurrentLangCode, $"{Loc.CurrentLangCode}-menu-{size.X}x{size.Y}");
+        }
+    }
+
+    private void CheckPeople()
+    {
+        foreach (var (code, first, last, expected) in new[] {
+            ("zh", "陈", "琳", "陈琳"), ("en", "Jo", "Smith", "Jo Smith"), ("ru", "Ирина", "Коваль", "Ирина Коваль"),
+            ("zh_TW", "陳", "琳", "陳琳"), ("ja", "さくら", "佐藤", "佐藤さくら"), ("ko", "민준", "김", "김민준"),
+            ("es_ES", "María José", "del Río", "María José del Río"), ("es_419", "Ana", "Díaz", "Ana Díaz"),
+            ("pt_PT", "João", "da Silva", "João da Silva"), ("pt_BR", "Ana Luísa", "Sá", "Ana Luísa Sá"),
+            ("tr", "İpek", "Öztürk", "İpek Öztürk"), ("de", "Jörg", "Groß", "Jörg Groß"),
+            ("fr", "Anaïs", "Lefèvre", "Anaïs Lefèvre"), ("pl", "Łukasz", "Król", "Łukasz Król"),
+            ("vi", "Minh Anh", "Trần", "Trần Minh Anh"), ("hu", "Anna", "Kovács", "Kovács Anna"),
+            ("it", "Niccolò", "De Luca", "Niccolò De Luca"), ("uk", "Софія", "Коваль", "Софія Коваль") })
+        {
+            Loc.SetLang(Array.IndexOf(Codes, code));
+            Loc.MergeDictionary(code, new() { ["person.firstnames"] = first, ["person.lastnames"] = last });
+            Check(Services.EmployeeManager.GenerateRecruit().Name == expected, "Recruit name in " + code + ": " + expected);
+            Check(Services.CompetitorAI.GetRandomPersonName() == expected, "Rival name in " + code + ": " + expected);
+        }
+        Loc.SetLang(3);
+        Loc.MergeDictionary("zh_TW", new() { ["person.firstnames"] = "張陳", ["person.lastnames"] = "琳瑋" });
+        for (int i = 0; i < 8; i++)
+            foreach (string name in new[] { Services.EmployeeManager.GenerateRecruit().Name, Services.CompetitorAI.GetRandomPersonName() })
+                Check(name.Length == 2 && "張陳".Contains(name[0]) && "琳瑋".Contains(name[1]), "Legacy Chinese pool order: " + name);
+    }
+
+    private async Task CheckLanguageSearch(MenuManager menu)
+    {
+        var sheet = Visible<DragPanel>(menu).Single(p => p.Name == "SettingsSheet");
+        var entry = Visible<Button>(sheet).Single(b => b.Name == "SettingsLanguage");
+        Click(entry); await Frames();
+        var page = sheet.GetNode<Control>("LanguagePage");
+        var field = page.GetNode<LineEdit>("LanguageSearch");
+        var grid = page.GetNode<GridContainer>("LanguageScroll/LanguageChoices");
+        var empty = page.GetNode<Label>("LanguageNoResults");
+        void Filter(string term, params string[] codes)
+        {
+            field.Text = term;
+            field.EmitSignal(LineEdit.SignalName.TextChanged, term);
+            var found = Visible<Button>(grid).Select(b => b.Name.ToString()[9..]).Order().ToArray();
+            Check(found.SequenceEqual(codes.Order()) && empty.Visible == (codes.Length == 0), "Search " + term + " returned " + string.Join(", ", found));
+        }
+        Filter("挪威", "nb"); Filter("TiEnG Viet", "vi"); Filter("Portuguese", "pt_PT", "pt_BR");
+        Filter("芬蘭語", "fi"); Filter("zh-hant", "zh_TW"); Filter("no_such_language");
+        var originalSize = sheet.Size;
+        field.Text = ""; field.EmitSignal(LineEdit.SignalName.TextChanged, "");
+        sheet.Size = new Vector2(408, 380); await Frames();
+        Check(grid.Columns == 1, "Language picker did not switch to one column");
+        sheet.Size = originalSize; await Frames();
+        Check(grid.Columns == 2 && Visible<Button>(grid).Count() == Codes.Length + 1, "Language picker did not restore the whole list");
+        Escape(); await Frames();
+        Check(entry.IsVisibleInTree() && !page.Visible, "Escape did not return to settings");
+    }
+
+    private async Task CheckInstalledLanguageBrowser(MenuManager menu)
+    {
+        Press(Visible<Button>(menu).Single(b => b.Name == "Settings")); await Frames();
+        await CheckLanguageSearch(menu);
+        var open = Visible<Button>(menu).Single(b => b.Name == "SettingsLanguage");
+        Click(open); await Frames();
+        var back = Visible<Button>(menu).Single(b => b.Name == "LanguageBack");
+        var point = GetViewport().GetFinalTransform() * (back.GetGlobalTransformWithCanvas() * (back.Size / 2));
+        foreach (bool down in new[] { true, false })
+        {
+            Input.ParseInputEvent(new InputEventScreenTouch { Index = 0, Position = point, WindowId = GetWindow().GetWindowId(), Pressed = down });
+            Input.FlushBufferedEvents(); await Frames(2);
+        }
+        Check(open.IsVisibleInTree(), "Touch tap did not return to settings");
+        foreach (string code in Codes.SkipWhile(c => c != "da").Prepend("ar").Prepend("zh_TW").Prepend("zh"))
+        {
+            await Language(menu, Array.IndexOf(Codes, code), keepOpen: true);
+            var entry = Visible<Button>(menu).Single(b => b.Name == "SettingsLanguage");
+            Click(entry); await Frames();
+            var page = Visible<Control>(menu).Single(c => c.Name == "LanguagePage");
+            var search = page.GetNode<LineEdit>("LanguageSearch");
+            var heading = page.FindChild("LanguageHeading", true, false) as Label;
+            Check(heading.GetLineCount() == 1 && heading.Size.X >= heading.GetThemeFont("font").GetStringSize(heading.Text, fontSize: heading.GetThemeFontSize("font_size")).X, "Language heading wraps or clips: " + code);
+            using var catalog = JsonDocument.Parse(FileAccess.GetFileAsString($"res://locales/{code}.json"));
+            Check(search.PlaceholderText == catalog.RootElement.GetProperty("encyclopedia.search").GetString(), "Search prompt " + code);
+            Check(page.IsLayoutRtl() == (code == "ar"), "Picker direction " + code);
+            string title = catalog.RootElement.GetProperty("menu.title").GetString();
+            Check(Loc.Tr("menu.title") == title, "Real menu title " + code);
+            if (code is "zh" or "ar" or "th") await Snap("language-page-" + code);
+            search.GrabFocus(); search.Edit(); search.Text = Loc.LangLabels[Array.IndexOf(Codes, code)];
+            search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+            foreach (bool down in new[] { true, false }) GetViewport().PushInput(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = down }, true);
+            await Frames();
+            Check(!page.Visible && entry.IsVisibleInTree(), "Enter did not accept the exact language name: " + code);
+            GD.Print("L10N installed language picker, search, title and native caption checked: " + code);
+        }
+    }
+
+    private async Task CheckRouting(MenuManager menu)
+    {
+        string[] steam = { "schinese", "english", "russian", "tchinese", "spanish", "latam", "portuguese", "brazilian", "koreana", "turkish", "japanese", "german", "french", "polish", "italian", "ukrainian", "dutch", "czech", "greek", "hungarian", "romanian", "arabic", null, null, "danish", "bulgarian", "indonesian", "norwegian", "thai", "swedish", "finnish", "vietnamese", "malay" };
+        string[] os = { "zh-Hans-HK", "en_US", "ru-RU", "zh-Hant-CN", "es_ES", "es-419", "pt-PT", "pt_BR.UTF-8", "ko-KR", "tr_TR", "ja-JP", "de_AT", "fr_CA", "pl-PL", "it_CH", "uk-UA", "nl-BE", "cs-CZ", "el-GR", "hu_HU", "ro-MD", "ar-EG", null, null, "da-DK", "bg-BG", "id-ID", "nb-NO", "th-TH", "sv-SE", "fi-FI", "vi-VN", "ms-MY" };
+        Check(Loc.LangNames.SequenceEqual(Codes), "Persisted language indices changed");
+        foreach (var (tag, code) in new[] { ("zh_Hant", "zh_TW"), ("zh_HK", "zh_TW"), ("zh-MO", "zh_TW"), ("zh-CN", "zh"),
+            ("es-MX", "es_419"), ("es-AR", "es_419"), ("es-US", "es_419"), ("es-ES-u-co-trad", "es_ES"), ("es", "es_ES"), ("pt", "pt_PT"), ("fr", "fr"), ("nl", "nl"), ("ar-SA", "ar"), ("no-NO", "nb"), ("in-ID", "id"), ("sv", "sv"), ("et-EE", "en"), ("", "en") })
+            Check(Codes[Loc.ResolveLanguage(-1, null, tag)] == code, "OS alias " + tag);
+        Check(Loc.ResolveLanguage(-1, null, "en-GB") == 1 && Loc.ResolveLanguage(-1, "tchinese", "en") == 3, "Special modes must not replace English or Traditional Chinese");
+        Loc.MergeDictionary("en", new() { ["smoke.argument"] = "Probe {0}" });
+        Loc.MergeBuiltInDictionary("zh", new() { ["smoke.zh_only"] = "中文" });
+        var files = new StudioFiles();
+        var note = files.Create("desktop", "text", "Product development");
+        note.Text = "Product development";
+        var book = new EncyclopediaManager();
+        AddChild(book);
+        Press(ButtonText(menu, Loc.Tr("menu.settings"))); await Frames();
+        await CheckLanguageSearch(menu);
+        for (int i = 0; i < Codes.Length; i++)
+        {
+            string code = Codes[i];
+            Check(Loc.ResolveLanguage(i, "german", "en_US") == i && (steam[i] == null || (Loc.ResolveLanguage(-1, steam[i], "fr_FR") == i &&
+                Loc.ResolveLanguage(99, "unsupported", os[i]) == i)), "Preference / Steam / OS priority for " + code);
+            await Language(menu, i, keepOpen: true);
+            string engine = code switch { "zh" => "zh_CN", "es_419" => "es_MX", "lzh" => "zh_TW", "meow" => "en", _ => code };
+            Check(TranslationServer.GetLocale() == engine && Engine.GetSingleton("ModBridge").Call("get_lang").AsString() == code, "Engine or ModBridge locale for " + code);
+            if (code == "id")
+            {
+                using var record = JsonDocument.Parse("""{"id":"P01","en":"Jacket","id_ID":"Jaket"}""");
+                var outfit = new SupporterCosmetics.Asset("P01", record.RootElement, "outfit", "");
+                Check(outfit.DisplayName == "Jaket", "Indonesian outfit used the item's ID");
+                using var legacy = JsonDocument.Parse("""{"id":"P02","en":"Lamp"}""");
+                Check(new SupporterCosmetics.Asset("P02", legacy.RootElement, "decor", "").DisplayName == "Lamp", "Indonesian fallback used the item's ID");
+                using var achievement = JsonDocument.Parse("""{"id":"ACH_ONE","id_ID":{"name":"Promosi"},"en":{"name":"Promotion","description":"Appoint a manager"}}""");
+                var dlc = new DlcManifest { Achievements = new() { ["ACH_ONE"] = achievement.RootElement } };
+                Check(DlcText.AchievementField(dlc, "ACH_ONE", "name") == "Promosi" && DlcText.AchievementField(dlc, "ACH_ONE", "description") == "Appoint a manager", "Indonesian DLC achievement fields or fallback");
+            }
+            Check(Loc.IsRTL == (code == "ar") && Visible<StudioMenuHome>(menu).Single().IsLayoutRtl() == Loc.IsRTL, "Menu direction: " + code);
+            GlobalSettings.Load();
+            Check(GlobalSettings.Language == i, "Saved setting for " + code);
+            Check(files.Name(note.Id, i == 0) == note.Name && files.Read(note.Id, i == 0) == note.Text, "User text changed in " + code);
+            if (i < 3) continue;
+            Check(Texts(menu).Contains("start-" + code) && Loc.Tr("smoke.section") == code && Loc.UiText("产品开发", "Product development") == "app-" + code, "Menu / section / inline for " + code);
+            Check(Loc.TrF("smoke.argument", note.Name) == code + " [Product development]" && Loc.InlineFormat($"Probe {note.Name}") == code + " [Product development]", "Template / user argument " + code);
+            Check(!Loc.HasKey("smoke.zh_only") && Loc.Tr("smoke.zh_only") == "smoke.zh_only", "Chinese fallback for " + code);
+            Check(book.GetGenreInfo("probe")?.name == code, "Handbook " + code);
+            var mod = ModManifest.Load(FixtureMod);
+            Check(mod?.Name == (code == "de" ? "English mod" : "mod-" + code) && mod.Description == "English description", "Mod manifest " + code);
+        }
+        Check(Loc.TrForLanguage(4, "smoke.argument") == "es_ES [{0}]", "Explicit language lookup leaked current locale");
+        await Language(menu, Codes.Length, keepOpen: true);
+        GlobalSettings.Load();
+        Check(GlobalSettings.Language == -1, "Automatic preference was not saved");
+        await Language(menu, 11);
+        Press(ButtonText(menu, "start-de")); await Frames(24);
+        for (int frame = 0; frame < 180 && StudioCareerBoot.Active(GetTree()); frame++) await Frames(1);
+        Check(!StudioCareerBoot.Active(GetTree()), "Career startup still intercepts input");
+        game = (GameManager)GetTree().CurrentScene;
+        Press(ButtonText(game, "▶ " + Loc.Tr("founder.start"))); await Frames(18);
+        Press((Button)game.FindChild("DeclineTutorial", true, false)); await Frames();
+        Check(ButtonText(game, "app-de").IsVisibleInTree(), "Game scene did not load German inline catalog");
+        Escape(); await Frames(); Press(ButtonText(game.UiLayer, Loc.Tr("ui.settings"))); await Frames();
+        await Language(game, 10);
+        Check(ButtonText(game, "app-ja").IsVisibleInTree() && Loc.Tr("set.title") == "settings-ja", "Desktop refresh to Japanese");
+        var bridge = Engine.GetSingleton("ModBridge");
+        foreach (string code in Codes)
+        {
+            Loc.SetLang(Array.IndexOf(Codes, code));
+            string expected = code switch { "zh" => "中文", "ja" => "日本語", _ => "English mod value" };
+            Check(Loc.HasKey("smoke.mod.zh_only") && bridge.Call("mod_text", "smoke.mod.zh_only").AsString() == "旧模组" &&
+                bridge.Call("mod_text", "smoke.mod.shared").AsString() == expected, "Installed mod fallback / precedence in " + code);
+        }
+        Loc.Init();
+        Check(!Loc.HasKey("smoke.mod.zh_only"), "Reload retained a removed mod fallback");
+        CheckPeople();
+        GD.Print("L10N regional recruit and rival names checked");
+        GD.Print($"L10N {Codes.Length} settings / Steam / OS / Godot / ModBridge routes, regional files and live desktop refresh checked");
+    }
+}

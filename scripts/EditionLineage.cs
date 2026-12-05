@@ -39,6 +39,6 @@ public partial class GameDevManager
             return Loc.Tr("development.post.original_only");
         if (dev != null && dev.RemasteredOriginals(releasedOnly: false).Contains(source))
             return Loc.Tr("development.post.already_remastered");
-        return source.FinalScore >= 70 ? null : Loc.TrF("development.post.need_70", source.FinalScore);
+        return source.ReleaseReviewScore >= 70 ? null : Loc.TrF("development.post.need_70", source.ReleaseReviewScore);
     }
 }

@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "สวมบทบาท (RPG)",
+      "description": "ผู้เล่นสวมบทเป็นตัวละครหนึ่งตัวหรือหลายตัวในโลกสมมติ ต่อสู้ พูดคุย และออกสำรวจเพื่อดำเนินเรื่อง จุดเด่นอยู่ที่การเติบโตของตัวละคร เนื้อเรื่องที่มีมิติ และความรู้สึกเป็นส่วนหนึ่งของโลกในเกม",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมแฟนตาซีและเทพปกรณัมเข้ากันได้ดีมาก ผังทักษะช่วยเพิ่มความสนุก ส่วนเนื้อเรื่องแตกแขนงช่วยเสริมการเล่าเรื่อง"
+    },
+    {
+      "id": "ACT",
+      "name": "แอ็กชัน",
+      "description": "ผู้เล่นต้องตอบสนองอย่างรวดเร็วและใช้มือกับสายตาให้สัมพันธ์กัน ทั้งต่อสู้ กระโดดข้ามสิ่งกีดขวาง และหลบหลีกแบบเรียลไทม์ จังหวะเกมรวดเร็วสะใจ",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "เข้ากับธีมหลังวันสิ้นโลกและไซเบอร์พังก์ได้ดี เลือกองค์ประกอบการเล่นที่ใช้ฟิสิกส์เพื่อเพิ่มความสนุกได้"
+    },
+    {
+      "id": "AVG",
+      "name": "ผจญภัย",
+      "description": "ผู้เล่นออกสำรวจฉากต่าง ๆ พูดคุยกับตัวละคร เก็บสิ่งของ และแก้ปริศนาเพื่อให้เรื่องราวเดินหน้า",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมโรแมนติกและลึกลับเข้ากันได้ดีมาก องค์ประกอบเนื้อเรื่องแตกแขนงช่วยเสริมการเล่าเรื่อง"
+    },
+    {
+      "id": "SLG",
+      "name": "กลยุทธ์",
+      "description": "ผู้เล่นบริหารทรัพยากร วางแผน และตัดสินใจเชิงยุทธวิธีเพื่อบรรลุเป้าหมาย การมองภาพรวมและคิดล่วงหน้าสำคัญกว่าความไวในการบังคับ",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมสงครามและประวัติศาสตร์เข้ากันได้ดีมาก ตอนตั้งโครงการ ลองเทียบความเข้ากันของธีมไซไฟและดูความนิยมในตลาดช่วงนั้นด้วย"
+    },
+    {
+      "id": "FPS",
+      "name": "ยิงมุมมองบุคคลที่หนึ่ง",
+      "description": "ผู้เล่นมองผ่านสายตาของตัวละครขณะยิงต่อสู้ ต้องเล็งแม่น ตอบสนองไว และประสานแผนกับเพื่อนร่วมทีม จึงได้ทั้งความตื่นเต้นและความรู้สึกเหมือนอยู่ในเหตุการณ์",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมสงคราม ร่วมสมัย และไซเบอร์พังก์เข้ากันได้ดีมาก เสียงสามมิติช่วยเพิ่มค่าเสียงเริ่มต้น"
+    },
+    {
+      "id": "RAC",
+      "name": "แข่งรถ",
+      "description": "ผู้เล่นขับรถชิงความเร็วในสนามหรือบนถนนเปิด ต้องควบคุมรถอย่างแม่นยำ มีทั้งการแต่งรถ ดริฟต์ และเร่งความเร็วด้วยไนตรัส",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "วิจัยเกมประเภทแข่งรถก่อน จากนั้นเปรียบเทียบธีมร่วมสมัยกับไซเบอร์พังก์ แล้วเลือกองค์ประกอบให้เหมาะกับงบโครงการ"
+    },
+    {
+      "id": "SIM",
+      "name": "จำลองสถานการณ์",
+      "description": "จำลองการทำงานของระบบจริงหรือระบบสมมติ ให้ผู้เล่นบริหาร ก่อสร้าง หรือลองใช้ชีวิตในบทบาทและสถานการณ์ต่าง ๆ ความสมจริงและรายละเอียดคือหัวใจของเกม",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมร่วมสมัยเข้ากันได้ดีมาก เลือกขนาดโครงการที่ทีมจะทำเสร็จได้ทันกำหนด"
+    },
+    {
+      "id": "SPO",
+      "name": "กีฬา",
+      "description": "จำลองการแข่งขันกีฬาชนิดต่าง ๆ ผู้เล่นบังคับนักกีฬาหรือทั้งทีม ต้องใช้ทั้งทักษะการควบคุมและการวางแผนการเล่น",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมร่วมสมัยและรั้วโรงเรียนเข้ากับเกมกีฬา ตรวจดูความนิยมในตลาดก่อนเลือกองค์ประกอบได้"
+    },
+    {
+      "id": "MUS",
+      "name": "ดนตรี",
+      "description": "ผู้เล่นกดหรือเคลื่อนไหวตามจังหวะเพลง ฝึกจับจังหวะพร้อมเพลิดเพลินไปกับดนตรี มีทั้งการเล่นตามโน้ตและการสร้างแทร็กเพลง",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "เลือกประเภทดนตรีได้เมื่อวิจัยสำเร็จ เทคโนโลยีเสียงช่วยเพิ่มค่าเสียงเริ่มต้นของโครงการใหม่"
+    },
+    {
+      "id": "FTG",
+      "name": "ต่อสู้",
+      "description": "ผู้เล่นบังคับตัวละครต่อสู้ระยะประชิดแบบตัวต่อตัวหรือเป็นทีม ใช้คอมโบ ตั้งรับ และสวนกลับ การป้อนคำสั่งให้แม่นและรู้ทางคู่ต่อสู้เป็นเรื่องสำคัญ",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ลองเทียบความเข้ากันของธีมต่าง ๆ เช่น นินจา เลือกองค์ประกอบการเล่นออนไลน์และการโฮสต์บนเซิร์ฟเวอร์แยกกันได้ตามที่โครงการต้องใช้"
+    },
+    {
+      "id": "MOBA",
+      "name": "ประลองออนไลน์เป็นทีม (MOBA)",
+      "description": "ผู้เล่นสองทีมบังคับฮีโร่ที่มีความสามารถเฉพาะตัวบนแผนที่สมมาตร ประสานงานและวางกลยุทธ์แบบเรียลไทม์เพื่อทำลายฐานฝ่ายตรงข้าม",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ต้องวิจัยระบบเล่นออนไลน์ V1 ก่อนวิจัยประเภท MOBA ตั้งค่าองค์ประกอบออนไลน์และการโฮสต์บนเซิร์ฟเวอร์ของบริษัทแยกกัน"
+    },
+    {
+      "id": "MMO",
+      "name": "ออนไลน์ผู้เล่นจำนวนมาก (MMO)",
+      "description": "ผู้เล่นนับพันสำรวจ ต่อสู้ และพบปะกันในโลกเสมือนเดียวกัน โลกขนาดใหญ่ที่ดำเนินต่อไปแม้ผู้เล่นออกจากเกมเป็นจุดเด่นของเกมประเภทนี้",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ต้องวิจัยระบบเล่นออนไลน์ V2 ก่อนวิจัยประเภท MMO หากจะโฮสต์เกม ให้ดูทั้งความจุและค่าใช้จ่ายของเซิร์ฟเวอร์"
+    },
+    {
+      "id": "RTS",
+      "name": "กลยุทธ์เรียลไทม์",
+      "description": "ผู้เล่นเก็บทรัพยากร สร้างฐาน ฝึกกองทัพ และสั่งการรบแบบเรียลไทม์ ต้องบริหารทั้งภาพรวมและควบคุมหน่วยย่อยให้แม่นยำ",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมสงครามและไซไฟมักเข้ากันได้ดี ต้องวิจัยผังต้นไม้พฤติกรรม AI V1 ก่อนวิจัยเกมกลยุทธ์เรียลไทม์"
+    },
+    {
+      "id": "HOR",
+      "name": "สยองขวัญ",
+      "description": "สร้างบรรยากาศกดดัน ชวนหวาดระแวง และกระตุ้นความกลัวทั้งทางจิตใจและสัญชาตญาณ มักใช้จังหวะให้ตกใจฉับพลันควบคู่กับความกดดันที่ค่อย ๆ สะสม",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมสยองขวัญเข้ากับเกมประเภทสยองขวัญได้ดีมาก ต้องวิจัยปลดล็อกธีมและประเภทเกมแยกกัน"
+    },
+    {
+      "id": "SAN",
+      "name": "แซนด์บ็อกซ์",
+      "description": "เปิดโลกเสมือนให้ผู้เล่นสำรวจ สร้างสิ่งต่าง ๆ และปรับเปลี่ยนสภาพแวดล้อมได้อย่างอิสระ ผู้เล่นกำหนดเป้าหมายและเส้นทางได้เอง",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ต้องวิจัยการจัดการหน่วยความจำ V2 ก่อนวิจัยประเภทแซนด์บ็อกซ์ พิจารณาความซับซ้อนขององค์ประกอบที่จะเลือกด้วย"
+    },
+    {
+      "id": "ROG",
+      "name": "โร้กไลก์",
+      "description": "เมื่อตายต้องเริ่มรอบใหม่ ด่านสร้างขึ้นด้วยอัลกอริทึม ส่วนการต่อสู้อาจเป็นแบบผลัดตาหรือเรียลไทม์ แต่ละรอบจึงต่างกันและชวนให้กลับมาเล่นซ้ำ",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ต้องวิจัยอัลกอริทึมค้นหาเส้นทางก่อนวิจัยประเภทโร้กไลก์ องค์ประกอบการสร้างเนื้อหาด้วยอัลกอริทึมเพิ่มความสนุกแต่ลดเสถียรภาพ"
+    },
+    {
+      "id": "VNA",
+      "name": "วิชวลโนเวล",
+      "description": "เล่าเรื่องผ่านข้อความเป็นหลัก โดยมีภาพตัวละคร ภาพฉากหลัง และดนตรีประกอบ การตัดสินใจของผู้เล่นกำหนดทั้งเส้นเรื่องและตอนจบ",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมโรแมนติกและรั้วโรงเรียนเข้ากันได้ดีมาก องค์ประกอบด้านเนื้อเรื่องช่วยเพิ่มค่าเนื้อเรื่องเริ่มต้น"
+    },
+    {
+      "id": "PZL",
+      "name": "ปริศนา",
+      "description": "ผู้เล่นใช้เหตุผล มองหาแบบแผน และจินตนาการรูปทรงในพื้นที่เพื่อไขปริศนา ตั้งแต่โจทย์ลับสมองสั้น ๆ ไปจนถึงกลไกซับซ้อน",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมตลกและร่วมสมัยเข้ากันได้ดี ดูความนิยมในตลาดก่อนเลือก แล้วใช้องค์ประกอบเสริมค่าที่ต้องการ"
+    },
+    {
+      "id": "PTY",
+      "name": "ปาร์ตี้",
+      "description": "รวมมินิเกมที่เพื่อนหรือคนในครอบครัวเล่นด้วยกันได้ในงานสังสรรค์ เรียนรู้ง่ายและเน้นบรรยากาศสนุกสนาน",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมตลกและรั้วโรงเรียนเข้ากันได้ดีมาก เริ่มจากโครงการขนาดเล็กเพื่อทดสอบตลาดและควบคุมทั้งระยะเวลากับต้นทุน"
+    },
+    {
+      "id": "TOW",
+      "name": "ป้องกันฐาน",
+      "description": "ผู้เล่นวางหอป้องกันตามเส้นทางเพื่อหยุดศัตรูก่อนถึงเป้าหมาย ต้องเลือกชนิด ตำแหน่ง และการอัปเกรดหอให้รับมือกับศัตรูแต่ละแบบได้",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมสงครามและแฟนตาซีเข้ากันได้ดีมาก ตอนวางแผน ให้เทียบความซับซ้อนขององค์ประกอบกับขีดความสามารถของทีม"
+    },
+    {
+      "id": "SUR",
+      "name": "เอาชีวิตรอด",
+      "description": "ผู้เล่นรวบรวมทรัพยากร สร้างที่พักพิง และรับมือกับอันตรายเพื่อเอาตัวรอดในสภาพแวดล้อมโหดร้าย หัวใจของเกมคือการจัดสรรทรัพยากรและแก้วิกฤตเฉพาะหน้า",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ธีมหลังวันสิ้นโลกเข้ากันได้ดีมาก ลองเทียบกับธีมอื่น เช่น ใต้ทะเลลึก แล้วตัดสินใจตามตลาดในขณะนั้น"
+    },
+    {
+      "id": "CIN",
+      "name": "ภาพยนตร์โต้ตอบ",
+      "description": "เล่าเรื่องแบบภาพยนตร์ โดยให้ผู้เล่นตัดสินใจในจุดสำคัญเพื่อเปลี่ยนทิศทางของเรื่อง จุดดึงดูดอยู่ที่การนำเสนอ การใช้กล้อง และดนตรี",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ลองเทียบความเข้ากันของธีมลึกลับและร่วมสมัย องค์ประกอบด้านภาพและเนื้อเรื่องช่วยเพิ่มค่าเริ่มต้นของด้านนั้น ๆ"
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "แฟนตาซี",
+      "description": "โลกแห่งดาบและเวทมนตร์ที่มีทั้งมังกร เอลฟ์ และคนแคระ เปิดพื้นที่ให้จินตนาการได้ไม่รู้จบ และเป็นหนึ่งในธีมที่เข้าถึงผู้เล่นได้กว้างที่สุด",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "ไซไฟ",
+      "description": "เทคโนโลยีอนาคต อารยธรรมต่างดาว ปัญญาประดิษฐ์ และการสำรวจอวกาศ เปิดโอกาสให้สำรวจว่าความก้าวหน้าทางเทคโนโลยีเปลี่ยนสังคมมนุษย์อย่างไร",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "ร่วมสมัย",
+      "description": "ใช้โลกปัจจุบันและชีวิตประจำวันเป็นฉากหลัง ผู้เล่นจึงอินกับเกมจำลองสถานการณ์และเกมกีฬาในธีมนี้ได้ง่าย",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "ประวัติศาสตร์",
+      "description": "หยิบยุคที่มีอยู่จริง ตั้งแต่อารยธรรมโบราณถึงสงครามสมัยใหม่ การสร้างโลกตามหลักฐานทางประวัติศาสตร์ให้ทั้งความรู้และความรู้สึกเหมือนได้ย้อนเข้าไปในยุคนั้น",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "หลังวันสิ้นโลก",
+      "description": "หลังอารยธรรมล่มสลาย ผู้รอดชีวิตต้องดิ้นรนท่ามกลางซากปรักหักพัง โลกอ้างว้างและโหดร้าย แต่ยังมีความหวังหลงเหลืออยู่",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "ไซเบอร์พังก์",
+      "description": "อนาคตอันมืดมนที่เทคโนโลยีก้าวไกลแต่ผู้คนอยู่กันอย่างยากลำบาก เมืองกลางแสงนีออนเต็มไปด้วยอวัยวะกล วัฒนธรรมแฮกเกอร์ และอำนาจของบริษัทยักษ์ใหญ่",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "สตีมพังก์",
+      "description": "โลกยุควิกตอเรียสมมติที่ขับเคลื่อนด้วยไอน้ำ เฟือง ท่อทองเหลือง แว่นตานิรภัย และเรือเหาะผสานเสน่ห์ย้อนยุคเข้ากับไซไฟ ปัจจุบันยังไม่มีประเภทเกมใดเข้ากับธีมนี้ถึง 80% ดูค่าของแต่ละคู่ได้ตอนตั้งโครงการ",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "สยองขวัญ",
+      "description": "ใช้ปรากฏการณ์เหนือธรรมชาติ สัตว์ประหลาด หรือความหลอนทางจิตวิทยาเพื่อกระตุ้นความกลัว ให้ผู้เล่นลุ้นระทึกและรู้สึกตึงเครียด",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "ตลก",
+      "description": "สถานการณ์ชวนหัว ตัวละครที่มีนิสัยเกินจริง และบทสนทนาไร้สาระสร้างเสียงหัวเราะ ให้ประสบการณ์การเล่นที่เบาสบาย",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "โรแมนติก",
+      "description": "เรื่องราวมีความรักเป็นแกนหลัก ผู้เล่นสร้างความผูกพันกับตัวละครผ่านการพบปะพูดคุย ได้สัมผัสทั้งความหวานและความอบอุ่น",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "สงคราม",
+      "description": "ความขัดแย้งทางทหารตั้งแต่ศึกโบราณถึงการรบสมัยใหม่ ผสานเรื่องของยุทธวิธี ยุทธศาสตร์ และความรู้สึกรักชาติ",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "ลึกลับ",
+      "description": "ปมปริศนา การสืบสวน และการชิงไหวชิงพริบเป็นหัวใจของเรื่อง ผู้เล่นเก็บเบาะแสแล้วใช้เหตุผลปะติดปะต่อความจริง",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "รั้วโรงเรียน",
+      "description": "ชีวิตวัยเรียนที่มีทั้งมิตรภาพ กิจกรรมชมรม และความท้าทายในการเรียน ถ่ายทอดบรรยากาศอบอุ่นของวันธรรมดาในโรงเรียน",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "เทพปกรณัม",
+      "description": "อิงตำนานจากทั่วโลก มีทั้งเทพเจ้า วีรบุรุษ อสูร และมหากาพย์ นำรากเหง้าทางวัฒนธรรมมาสร้างโลกจินตนาการอันยิ่งใหญ่",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "คาวบอยตะวันตก",
+      "description": "ฉากหลังคือยุคบุกเบิกตะวันตกของอเมริกา มีคาวบอย ปืนลูกโม่ นักล่าค่าหัว และเมืองเล็กกลางทะเลทราย สื่อถึงเสน่ห์ของชีวิตอิสระในแดนกันดาร ปัจจุบันยังไม่มีประเภทเกมใดเข้ากับธีมนี้ถึง 80% ดูค่าของแต่ละคู่ได้ตอนตั้งโครงการ",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "อวกาศ",
+      "description": "เดินทางระหว่างดวงดาว พบอารยธรรมต่างดาว แวะสถานีอวกาศ หรือทำสงครามระดับกาแล็กซี เสน่ห์อยู่ที่การสำรวจสิ่งที่ยังไม่มีใครรู้ในจักรวาลอันกว้างใหญ่",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "นินจา",
+      "description": "วัฒนธรรมนินจาญี่ปุ่นที่มีทั้งการลอบเร้น การลอบสังหาร ดาวกระจาย และดาบคาตานะ ถ่ายทอดศิลปะการต่อสู้ที่ลึกลับและสง่างาม",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "โจรสลัด",
+      "description": "ออกผจญภัยอย่างเสรีในทะเลแคริบเบียนยุคทองของโจรสลัด มีทั้งการเดินเรือ การปล้นสะดม ขุมทรัพย์ และเหล้ารัม",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "ยุควิกตอเรีย",
+      "description": "ฉากหลังคือยุควิกตอเรียในศตวรรษที่ 19 มีทั้งการปฏิวัติอุตสาหกรรม มารยาททางสังคมที่เคร่งครัด และสุนทรียะแบบโกธิก ความหรูหราอยู่เคียงคู่กับด้านมืด ปัจจุบันยังไม่มีประเภทเกมใดเข้ากับธีมนี้ถึง 80% ดูค่าของแต่ละคู่ได้ตอนตั้งโครงการ",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "ใต้ทะเลลึก",
+      "description": "สำรวจห้วงลึกที่ทั้งลึกลับและชวนอึดอัด พบสิ่งมีชีวิตใต้ทะเลและซากเรืออับปาง ท่ามกลางอันตรายจากแรงดันน้ำ",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "ดันเจียน",
+      "description": "การผจญภัยใต้ดินแบบดั้งเดิม ผ่านทางเดินวกวนราวเขาวงกตที่เต็มไปด้วยสัตว์ประหลาด กับดัก สมบัติ และภัยที่คาดไม่ถึง",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "ชีวิตการทำงาน",
+      "description": "จำลองชีวิตในสำนักงานสมัยใหม่ ทั้งการเมืองในที่ทำงาน การบริหารโครงการ และการเติบโตในสายอาชีพ",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "ระบบบันทึกเกม",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "บันทึกและโหลดเกมขั้นพื้นฐาน",
+      "effect": "ปลดล็อกองค์ประกอบเนื้อเรื่องแตกแขนงและการบันทึกอัตโนมัติ ต้องมีเทคโนโลยีนี้ก่อนวิจัยระบบเล่นออนไลน์ V1 และการสร้างเนื้อเรื่องอัตโนมัติ"
+    },
+    {
+      "id": "memory_v1",
+      "name": "การจัดการหน่วยความจำ V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "จัดการหน่วยความจำขั้นพื้นฐาน",
+      "effect": "เพิ่มค่าเสถียรภาพเริ่มต้นของโครงการเกมใหม่ 10 แต้ม"
+    },
+    {
+      "id": "memory_v2",
+      "name": "การจัดการหน่วยความจำ V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "จัดสรรหน่วยความจำขั้นสูง",
+      "effect": "เพิ่มค่าเสถียรภาพเริ่มต้นของโครงการเกมใหม่ 15 แต้ม และเป็นพื้นฐานสำหรับวิจัยประเภทแซนด์บ็อกซ์และการปรับประสิทธิภาพแบบหลายเธรด"
+    },
+    {
+      "id": "physics_v1",
+      "name": "เอนจินฟิสิกส์ V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "ตรวจจับการชนของวัตถุแข็ง",
+      "effect": "ต้องมีเทคโนโลยีนี้ก่อนวิจัยเอนจินฟิสิกส์ V2"
+    },
+    {
+      "id": "physics_v2",
+      "name": "เอนจินฟิสิกส์ V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "จำลองผ้าและของไหล",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้"
+    },
+    {
+      "id": "multithread",
+      "name": "การปรับประสิทธิภาพแบบหลายเธรด",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "ใช้ประโยชน์จากซีพียูหลายแกน",
+      "effect": "คูณระยะเวลาพัฒนาโดยประมาณของโครงการเกมใหม่ด้วย 0.8 และเป็นหนึ่งในเทคโนโลยีที่ต้องมีก่อนวิจัย AI แบบเรียนรู้ด้วยเครื่อง"
+    },
+    {
+      "id": "2d_v1",
+      "name": "การเรนเดอร์ 2D V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "ภาพพิกเซล มีตั้งแต่เริ่มเกม",
+      "effect": "มีให้ตั้งแต่เริ่มเกม และเป็นพื้นฐานสำหรับวิจัยการเรนเดอร์ 2D V2"
+    },
+    {
+      "id": "2d_v2",
+      "name": "การเรนเดอร์ 2D V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เรนเดอร์ภาพตัวละครความละเอียดสูง",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 15 แต้ม และเป็นพื้นฐานสำหรับวิจัยการเรนเดอร์ 2D V3 และ 3D V1"
+    },
+    {
+      "id": "2d_v3",
+      "name": "การเรนเดอร์ 2D V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "ระบบแอนิเมชันแบบโครงกระดูก",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 10 แต้ม และคูณระยะเวลาพัฒนาโดยประมาณด้วย 0.75"
+    },
+    {
+      "id": "2d_v4",
+      "name": "การเรนเดอร์ 2D V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "ภาพ 4K และเอฟเฟกต์อนุภาค",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 15 แต้ม และคูณระยะเวลาพัฒนาโดยประมาณด้วย 0.7"
+    },
+    {
+      "id": "2d_v5",
+      "name": "การเรนเดอร์ 2D V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "จำลองลายเส้นภาพวาดมืออย่างประณีต",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 20 แต้ม และคูณระยะเวลาพัฒนาโดยประมาณด้วย 0.5"
+    },
+    {
+      "id": "3d_v1",
+      "name": "การเรนเดอร์ 3D V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "โมเดล 3D โพลิกอนต่ำแบบไม่คำนวณแสง",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 10 แต้ม และปลดล็อกองค์ประกอบต่าง ๆ เช่น แสงแบบไดนามิกและการเล่นที่ใช้ฟิสิกส์"
+    },
+    {
+      "id": "3d_v2",
+      "name": "การเรนเดอร์ 3D V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "เรนเดอร์แบบมาตรฐานด้วยการแปลงเป็นพิกเซล",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 15 แต้ม และปลดล็อกองค์ประกอบฉากที่ทำลายได้"
+    },
+    {
+      "id": "3d_v3",
+      "name": "การเรนเดอร์ 3D V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "เรนเดอร์ตามหลักฟิสิกส์ (PBR) และคำนวณแสงทั่วทั้งฉาก",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 20 แต้ม และปลดล็อกองค์ประกอบการติดตามรังสี"
+    },
+    {
+      "id": "3d_v4",
+      "name": "การเรนเดอร์ 3D V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "ติดตามเส้นทางแสงแบบเรียลไทม์",
+      "effect": "เพิ่มค่าภาพเริ่มต้นของโครงการเกมใหม่ 25 แต้ม"
+    },
+    {
+      "id": "daynight",
+      "name": "วัฏจักรกลางวันกลางคืน",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "ระบบเปลี่ยนเวลาระหว่างกลางวันกับกลางคืน",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้"
+    },
+    {
+      "id": "volumetric",
+      "name": "เมฆและหมอกแบบมีปริมาตร",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "เรนเดอร์หมอกแบบมีปริมาตร",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้"
+    },
+    {
+      "id": "audio_v1",
+      "name": "คลังเสียงเอฟเฟกต์ V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "เสียงเอฟเฟกต์พื้นฐาน",
+      "effect": "ต้องมีเทคโนโลยีนี้ก่อนวิจัยคลังเสียงเอฟเฟกต์ V2"
+    },
+    {
+      "id": "audio_v2",
+      "name": "คลังเสียงเอฟเฟกต์ V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "เสียงเอฟเฟกต์สมจริง",
+      "effect": "เพิ่มค่าเสียงเริ่มต้นของโครงการเกมใหม่ 20 แต้ม และเปิดให้วิจัยดนตรีปรับตามสถานการณ์"
+    },
+    {
+      "id": "dynamic_music",
+      "name": "ดนตรีปรับตามสถานการณ์",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "ดนตรีเปลี่ยนต่อเนื่องระหว่างการต่อสู้กับการสำรวจ",
+      "effect": "เพิ่มค่าเสียงเริ่มต้นของโครงการเกมใหม่ 15 แต้ม"
+    },
+    {
+      "id": "spatial_audio",
+      "name": "เสียงสามมิติ (3D)",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "ระบุตำแหน่งเสียงในพื้นที่ 3D",
+      "effect": "เพิ่มค่าเสียงเริ่มต้นของโครงการเกมใหม่ทุกประเภท 10 แต้ม"
+    },
+    {
+      "id": "net_v1",
+      "name": "ระบบเล่นออนไลน์ V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เชื่อมต่อผู้เล่นสองคนแบบ P2P",
+      "effect": "เพิ่มค่าเครือข่ายเริ่มต้นของโครงการเกมใหม่ 15 แต้ม และปลดล็อกองค์ประกอบ เช่น ผู้เล่นหลายคน กระดานจัดอันดับ โหมดร่วมมือ และการบันทึกบนคลาวด์"
+    },
+    {
+      "id": "net_v2",
+      "name": "ระบบเล่นออนไลน์ V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "รองรับการประลอง 32 คนแบบไคลเอนต์และเซิร์ฟเวอร์",
+      "effect": "เพิ่มค่าเครือข่ายเริ่มต้นของโครงการเกมใหม่ 20 แต้ม ปลดล็อกองค์ประกอบการดูแลเกมออนไลน์ และเป็นพื้นฐานสำหรับวิจัยประเภท MMO"
+    },
+    {
+      "id": "net_v3",
+      "name": "ระบบเล่นออนไลน์ V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "รองรับผู้เล่น MMO 1000 คนในเซิร์ฟเวอร์เดียว",
+      "effect": "เพิ่มค่าเครือข่ายเริ่มต้นของโครงการเกมใหม่ 25 แต้ม การโฮสต์จริงขึ้นอยู่กับการเปิดบริการออนไลน์ของโครงการและเซิร์ฟเวอร์ของบริษัท"
+    },
+    {
+      "id": "frame_sync",
+      "name": "การเชื่อมต่อใหม่และซิงก์เฟรม",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "ระบบซิงก์เฟรมให้ตรงกัน",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้"
+    },
+    {
+      "id": "cloud_save",
+      "name": "การบันทึกบนคลาวด์",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "บันทึกและโหลดเกมผ่านคลาวด์",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้ ส่วนองค์ประกอบชื่อเดียวกันที่ใช้ในโครงการจะปลดล็อกด้วยระบบเล่นออนไลน์ V1"
+    },
+    {
+      "id": "ai_v1",
+      "name": "ผังต้นไม้พฤติกรรม AI V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "การลาดตระเวนและโจมตีขั้นพื้นฐาน",
+      "effect": "ปลดล็อกองค์ประกอบเสียงที่สร้างด้วยอัลกอริทึม และเป็นพื้นฐานสำหรับวิจัยผังต้นไม้พฤติกรรม AI V2 และประเภทกลยุทธ์เรียลไทม์"
+    },
+    {
+      "id": "ai_v2",
+      "name": "ผังต้นไม้พฤติกรรม AI V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "ให้ AI ตัดสินใจในสถานการณ์ซับซ้อน",
+      "effect": "เพิ่มค่า AI เริ่มต้นของโครงการเกมใหม่ 20 แต้ม และปลดล็อกองค์ประกอบ เช่น การสร้างเนื้อหาด้วยอัลกอริทึมและบทสนทนา AI"
+    },
+    {
+      "id": "pathfinding",
+      "name": "อัลกอริทึมค้นหาเส้นทาง",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "ค้นหาเส้นทางโดยอัตโนมัติ",
+      "effect": "ต้องมีเทคโนโลยีนี้ก่อนวิจัยเกมประเภทโร้กไลก์"
+    },
+    {
+      "id": "ml_ai",
+      "name": "AI แบบเรียนรู้ด้วยเครื่อง",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "ตัวละครที่เกมควบคุมเรียนรู้นิสัยของผู้เล่น",
+      "effect": "เพิ่มค่า AI เริ่มต้นของโครงการเกมใหม่ 30 แต้ม ต้องปลดล็อกทั้งผังต้นไม้พฤติกรรม AI V2 และการปรับประสิทธิภาพแบบหลายเธรดก่อนวิจัย"
+    },
+    {
+      "id": "gen_story",
+      "name": "การสร้างเนื้อเรื่องอัตโนมัติ",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "สร้างภารกิจเสริมโดยอัตโนมัติ",
+      "effect": "เพิ่มค่าความสนุกเริ่มต้นของโครงการเกมใหม่ 15 แต้ม"
+    },
+    {
+      "id": "cross_v1",
+      "name": "การพอร์ตข้ามแพลตฟอร์ม V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "พอร์ตเกมจากพีซีลงเครื่องคอนโซล",
+      "effect": "ปลดล็อกตัวเลือกเครื่องคอนโซลเมื่อตั้งโครงการเกม"
+    },
+    {
+      "id": "cross_v2",
+      "name": "การพอร์ตข้ามแพลตฟอร์ม V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "ออกเกมพร้อมกันทุกแพลตฟอร์ม",
+      "effect": "ปลดล็อกตัวเลือกมือถือและทุกแพลตฟอร์มสำหรับโครงการเกมใหม่ และผ่านเงื่อนไขด้านเทคโนโลยีการพอร์ตสำหรับเครื่องคอนโซลด้วย"
+    },
+    {
+      "id": "hardware_design",
+      "name": "การออกแบบฮาร์ดแวร์คอนโซลของบริษัท",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "ออกแบบฮาร์ดแวร์เครื่องคอนโซล",
+      "effect": "ต้องมีเทคโนโลยีนี้ก่อนเริ่มโครงการสร้างคอนโซลของบริษัทในเมนูพัฒนา"
+    },
+    {
+      "id": "console_os",
+      "name": "ระบบปฏิบัติการคอนโซล",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "ระบบปฏิบัติการสำหรับเครื่องคอนโซล",
+      "effect": "ต้องมีเทคโนโลยีนี้ก่อนวิจัยชุดเครื่องมือพัฒนา SDK"
+    },
+    {
+      "id": "sdk",
+      "name": "ชุดเครื่องมือพัฒนา SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "ชุดเครื่องมือสำหรับนักพัฒนาภายนอก",
+      "effect": "วิจัยเพื่อปลดล็อก แล้วพัฒนาระดับความชำนาญทางเทคโนโลยีต่อได้"
+    },
+    {
+      "id": "genre_rac",
+      "name": "เกมประเภทแข่งรถ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทแข่งรถ",
+      "effect": "ปลดล็อกเกมประเภทแข่งรถ"
+    },
+    {
+      "id": "genre_sim",
+      "name": "เกมประเภทจำลองสถานการณ์",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทจำลองสถานการณ์",
+      "effect": "ปลดล็อกเกมประเภทจำลองสถานการณ์"
+    },
+    {
+      "id": "genre_spo",
+      "name": "เกมประเภทกีฬา",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทกีฬา",
+      "effect": "ปลดล็อกเกมประเภทกีฬา"
+    },
+    {
+      "id": "genre_mus",
+      "name": "เกมประเภทดนตรี",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทดนตรี",
+      "effect": "ปลดล็อกเกมประเภทดนตรี"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "เกมประเภทต่อสู้",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "เปิดให้พัฒนาเกมประเภทต่อสู้",
+      "effect": "ปลดล็อกเกมประเภทต่อสู้"
+    },
+    {
+      "id": "genre_moba",
+      "name": "เกมประเภทประลองออนไลน์เป็นทีม (MOBA)",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "เปิดให้พัฒนาเกมประเภทประลองออนไลน์เป็นทีม (MOBA)",
+      "effect": "ปลดล็อกเกมประเภทประลองออนไลน์เป็นทีม (MOBA)"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "เกมประเภทออนไลน์ผู้เล่นจำนวนมาก (MMO)",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "เปิดให้พัฒนาเกมประเภทออนไลน์ผู้เล่นจำนวนมาก (MMO)",
+      "effect": "ปลดล็อกเกมประเภทออนไลน์ผู้เล่นจำนวนมาก (MMO)"
+    },
+    {
+      "id": "genre_rts",
+      "name": "เกมประเภทกลยุทธ์เรียลไทม์",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทกลยุทธ์เรียลไทม์",
+      "effect": "ปลดล็อกเกมประเภทกลยุทธ์เรียลไทม์"
+    },
+    {
+      "id": "genre_hor",
+      "name": "เกมประเภทสยองขวัญ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทสยองขวัญ",
+      "effect": "ปลดล็อกเกมประเภทสยองขวัญ"
+    },
+    {
+      "id": "genre_san",
+      "name": "เกมประเภทแซนด์บ็อกซ์",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "เปิดให้พัฒนาเกมประเภทแซนด์บ็อกซ์",
+      "effect": "ปลดล็อกเกมประเภทแซนด์บ็อกซ์"
+    },
+    {
+      "id": "genre_rog",
+      "name": "เกมประเภทโร้กไลก์",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทโร้กไลก์",
+      "effect": "ปลดล็อกเกมประเภทโร้กไลก์"
+    },
+    {
+      "id": "genre_vis",
+      "name": "เกมประเภทวิชวลโนเวล",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทวิชวลโนเวล",
+      "effect": "ปลดล็อกเกมประเภทวิชวลโนเวล"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "เกมประเภทปริศนา",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้พัฒนาเกมประเภทปริศนา",
+      "effect": "ปลดล็อกเกมประเภทปริศนา"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "ธีมไซเบอร์พังก์",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมไซเบอร์พังก์",
+      "effect": "ปลดล็อกธีมไซเบอร์พังก์"
+    },
+    {
+      "id": "theme_steam",
+      "name": "ธีมสตีมพังก์",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมสตีมพังก์",
+      "effect": "ปลดล็อกธีมสตีมพังก์"
+    },
+    {
+      "id": "theme_horror",
+      "name": "ธีมสยองขวัญ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมสยองขวัญ",
+      "effect": "ปลดล็อกธีมสยองขวัญ"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "ธีมตลก",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมตลก",
+      "effect": "ปลดล็อกธีมตลก"
+    },
+    {
+      "id": "theme_romance",
+      "name": "ธีมโรแมนติก",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมโรแมนติก",
+      "effect": "ปลดล็อกธีมโรแมนติก"
+    },
+    {
+      "id": "theme_war",
+      "name": "ธีมสงคราม",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "เปิดให้ใช้ธีมสงคราม",
+      "effect": "ปลดล็อกธีมสงคราม"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "ธีมลึกลับ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมลึกลับ",
+      "effect": "ปลดล็อกธีมลึกลับ"
+    },
+    {
+      "id": "theme_school",
+      "name": "ธีมรั้วโรงเรียน",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมรั้วโรงเรียน",
+      "effect": "ปลดล็อกธีมรั้วโรงเรียน"
+    },
+    {
+      "id": "theme_myth",
+      "name": "ธีมเทพปกรณัม",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "เปิดให้ใช้ธีมเทพปกรณัม",
+      "effect": "ปลดล็อกธีมเทพปกรณัม"
+    },
+    {
+      "id": "theme_western",
+      "name": "ธีมคาวบอยตะวันตก",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "เปิดให้ใช้ธีมคาวบอยตะวันตก",
+      "effect": "ปลดล็อกธีมคาวบอยตะวันตก"
+    },
+    {
+      "id": "theme_space",
+      "name": "ธีมอวกาศ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "เปิดให้ใช้ธีมอวกาศ",
+      "effect": "ปลดล็อกธีมอวกาศ"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "ขั้นตอนการพัฒนาเกม",
+      "sections": [
+        {
+          "heading": "ตั้งโครงการ",
+          "content": "เปิดเมนูพัฒนา แล้วเลือกประเภทเกม ธีม แพลตฟอร์ม และขนาดโครงการ คู่ที่มีความเข้ากันต่ำกว่า 40% จะใช้เวลาพัฒนานานขึ้นตามประมาณการ ส่วนคู่ที่เข้ากันตั้งแต่ 90% ขึ้นไปจะได้โบนัสคะแนนเมื่อวางจำหน่าย"
+        },
+        {
+          "heading": "วางแผน",
+          "content": "กำหนดราคาและเลือกองค์ประกอบของเกม จากนั้นมอบหมายงานให้ทีมที่ว่าง แต่ละองค์ประกอบให้ผลต่อค่าต่าง ๆ และต้องใช้เทคโนโลยีต่างกัน ขนาดโครงการก็มีผลต่อเวลาและต้นทุน"
+        },
+        {
+          "heading": "พัฒนา",
+          "content": "ทีมจะพัฒนางานทั้งหกส่วนตามเวลาที่ผ่านไปในเกม ตอนตั้งโครงการ ให้ปรับแถบภาพ เสียง และการเล่นให้รวมกันได้ 100% จึงจะเริ่มได้ แม้เปิดหน้าต่างบริหารงานอยู่ก็ยังใช้แถบควบคุมเวลาของสตูดิโอได้"
+        },
+        {
+          "heading": "ขัดเกลา",
+          "content": "เมื่อพัฒนาเสร็จ โครงการจะเข้าสู่ขั้นขัดเกลา การขัดเกลาเพิ่มย่อมใช้เวลาเพิ่ม ดูสถานะโครงการเพื่อตัดสินใจว่าจะพัฒนาคุณภาพต่อหรือเตรียมวางจำหน่าย"
+        },
+        {
+          "heading": "ทดสอบ",
+          "content": "เริ่มตรวจสอบคุณภาพ (QA) จากหน้าเตรียมวางจำหน่ายได้แม้ยังมีบั๊กค้างอยู่ รายงานแสดงบั๊กที่พบและแก้ไขแล้ว พร้อมผลคุณภาพแต่ละด้าน เปิดกลับมาดูซ้ำได้"
+        },
+        {
+          "heading": "เร่งประชาสัมพันธ์",
+          "content": "หากเริ่มแคมเปญก่อนวางจำหน่าย ให้เลือกกิจกรรมแต่ละเดือนในข้อความของสตูดิโอ การลงโฆษณาและออกงานแสดงมีค่าใช้จ่าย ส่วนเดโมและบันทึกการพัฒนาทำได้ฟรี ถ้าไม่เลือกกิจกรรม เดือนนั้นจะผ่านไปตามเวลาในเกม"
+        },
+        {
+          "heading": "วางจำหน่ายและดูแลหลังเปิดตัว",
+          "content": "เมื่อวางจำหน่าย เกมจะสรุปยอดขายเดือนแรก แล้วทยอยสรุปยอดขายต่อเนื่องทุกเดือน เหตุการณ์ที่ต้องจัดการจะปรากฏในข้อความของสตูดิโอทางขวา กดรายการเพื่ออ่านรายละเอียดหรือเลือกวิธีรับมือ เหตุการณ์สตรีมเมอร์พบบั๊กกับวิกฤตบั๊กร้ายแรงใช้โอกาสเกิดเดียวกัน แต่ละโครงการจึงเจอได้อย่างมากหนึ่งเหตุการณ์จากสองแบบนี้"
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "ระบบพนักงาน",
+      "sections": [
+        {
+          "heading": "ทักษะ",
+          "content": "พนักงานมีหกทักษะ ได้แก่ การเขียนโปรแกรม ศิลปะ เสียง เครือข่าย AI และการออกแบบเกม แต่ละทักษะมีระดับ 0–10 ทักษะสูงสุดกำหนดตำแหน่งงาน หากสูงสุดเท่ากันหลายทักษะ ให้เลือกเปลี่ยนตำแหน่งได้ในประวัติพนักงาน"
+        },
+        {
+          "heading": "ลักษณะประจำตัว",
+          "content": "ประวัติผู้สมัครแสดงลักษณะประจำตัวของแต่ละคน ให้พิจารณาควบคู่กับทักษะ ประสิทธิภาพการทำงาน และเงินเดือน"
+        },
+        {
+          "heading": "ความพึงพอใจและความเหนื่อยล้า",
+          "content": "ความเหนื่อยล้าสะสมทุกเดือนและเพิ่มเร็วขึ้นเมื่อทำงานล่วงเวลา หากเหนื่อยมาก ประสิทธิภาพและความพึงพอใจจะลดลง ผู้ก่อตั้งมีความพึงพอใจคงที่ที่ 100% เมื่อสิ้นเดือน พนักงานอาจขอขึ้นเงินเดือนหากความเหนื่อยล้าถึง 80 ความพึงพอใจต่ำกว่า 30 หรือฝีมือสูงเกินค่าตอบแทน คุณจะให้เงินเดือนตามที่ขอหรือกำหนดจำนวนเงินที่เพิ่มต่อเดือนเองก็ได้ เมื่อยื่นข้อเสนอ พนักงานจะตอบว่าจะอยู่หรือออก"
+        },
+        {
+          "heading": "สุขภาพจิตและภาวะหมดไฟ",
+          "content": "แรงกดดันสะสมนาน ๆ ส่งผลเสียต่อสุขภาพจิต ภาวะหมดไฟแบ่งตามสุขภาพจิตเป็นระดับเล็กน้อย ปานกลาง รุนแรง และวิกฤต เผื่อเวลาพักและติดตามข้อความที่ให้ตัดสินใจเมื่อเกิดวิกฤต"
+        },
+        {
+          "heading": "มิตรภาพและการแข่งขัน",
+          "content": "พนักงานที่ทำงานร่วมกันจะค่อย ๆ สร้างความสัมพันธ์ เมื่อจัดทีม ให้พิจารณาความเข้าขาของทีม ทักษะ และงานที่ได้รับมอบหมาย"
+        },
+        {
+          "heading": "สุ่มผู้สมัครและรับเข้าทำงาน",
+          "content": "เปิดหน้าสุ่มผู้สมัครจากเมนูทีม หรือเมนูพนักงาน สุ่มครั้งเดียวราคา ¥5,000 สุ่มสิบครั้งราคา ¥50,000 ข้ามแอนิเมชันเปิดตัวได้ แล้วเลือกจ้างหรือผ่านทีละคน โอกาสพื้นฐานของระดับ R/SR/SSR/UR คือ 80.99%/15%/4%/0.01% ตามลำดับ การผ่านจะเพิ่มเฉพาะโอกาสได้ SSR และ UR ในการสุ่มครั้งต่อไป ค่าโชคสะสมได้ถึง 200 ครั้งและกลับเป็นศูนย์เมื่อจ้างสำเร็จ การสุ่มสิบครั้งใช้ค่าโชคตอนเริ่มสุ่ม แต่ละช่องยังมีโอกาส 0.002% แยกกันที่จะพบซีโร่ (Zero) ต้องจ้างซีโร่จึงจะปลดล็อกความสำเร็จ และต้องมีโต๊ะทำงานว่างจึงจะจ้างได้"
+        },
+        {
+          "heading": "การฝึกอบรมและการเติบโต",
+          "content": "ทุกครั้งที่ทำงานครบปี พนักงานจะสุ่มเพิ่มทักษะที่ยังไม่ถึงระดับ 10 หนึ่งทักษะ โดยมีโอกาสเพิ่มทักษะเฉพาะทางและด้านที่กำหนดให้ฝึกมากกว่า การส่งไปอบรมจากเมนูพนักงานมีค่าใช้จ่ายคนละ ¥30,000 และหยุดงานพัฒนาหนึ่งเดือน ความเหนื่อยล้าลดลง 10 ความพึงพอใจเพิ่ม 5 เมื่อกลับมามีโอกาส 50% ที่ทักษะสุ่มหนึ่งด้านซึ่งยังไม่ถึงระดับ 10 จะเพิ่มหนึ่งระดับ ผู้ที่ทักษะเพิ่มจะขอขึ้นเงินเดือน หากปฏิเสธ ความพึงพอใจจะลดลง 10 แต้ม"
+        },
+        {
+          "heading": "การจัดทีมและความเข้าขา",
+          "content": "จัดสมาชิกและตั้งหัวหน้าทีมในหน้าจัดการทีม แล้วมอบโครงการให้ทีมที่ว่าง ทักษะ ความเข้าขา และจำนวนคนที่พร้อมทำงานล้วนมีผลต่อผลงาน"
+        },
+        {
+          "heading": "ความฝันและความภักดี",
+          "content": "ประวัติพนักงานบันทึกทั้งความฝันและความภักดี หากต้องการรักษาคนเก่งไว้ ให้ติดตามความพึงพอใจ ความเหนื่อยล้า เงินเดือน และข้อความเกี่ยวกับการทาบทามตัว"
+        },
+        {
+          "heading": "การถูกทาบทามและการเสียพนักงาน",
+          "content": "บริษัทคู่แข่งอาจยื่นข้อเสนอให้พนักงานของคุณ เมื่อถึงเวลาตัดสินใจ พนักงานจะมาเจรจาเรื่องค่าตอบแทนโดยตรง หากให้เงินเดือนถึงขั้นต่ำที่ยอมรับได้ พนักงานจะอยู่ต่อ คนที่ย้ายออกอาจไปร่วมทีมคู่แข่งและแข่งขันกับบริษัทคุณในตลาด"
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "ระบบเศรษฐกิจ",
+      "sections": [
+        {
+          "heading": "แหล่งรายได้",
+          "content": "รายได้หลักมาจากยอดขายเกมและซอฟต์แวร์ งานรับจ้าง ส่วนแบ่งจากการจัดจำหน่าย และค่าลิขสิทธิ์เอนจินกับคลังเสียงพูด หากมีเซิร์ฟเวอร์ ก็หารายได้จากการให้บริการโฮสต์ได้ เมื่อรายได้จากการดำเนินงานถึงเกณฑ์ ใช้เงินบริษัทซื้อแพ็กธุรกิจเพื่อปลดล็อกสตูดิโอซอฟต์แวร์ ห้องทดลองเสียง หลักทรัพย์ หรือลอตเตอรี่ในเซฟปัจจุบัน"
+        },
+        {
+          "heading": "รายจ่าย",
+          "content": "เงินเดือนพนักงานเป็นรายจ่ายรายเดือนที่สูงที่สุด รายจ่ายหลักอื่น ๆ ได้แก่ ค่าเช่าสำนักงาน ค่าประชาสัมพันธ์ ค่าวิจัยเทคโนโลยี ค่าจ้างงานภายนอก ค่าลิขสิทธิ์แพลตฟอร์ม และดอกเบี้ยเงินกู้"
+        },
+        {
+          "heading": "กระแสเงินสดและสมุดบัญชี",
+          "content": "กดเปิดสมุดบัญชีใต้สรุปกระแสเงินสดในศูนย์ธุรกิจ กระแสเงินเข้าออกครอบคลุมทั้งเงินกู้ การคืนเงินต้น และการซื้อขายหุ้น ในหน้ายอดที่ถึงกำหนดชำระ ดูเงินสดที่ใช้ได้หลังหักบิลและกระแสเงินสดสุทธิจากการดำเนินงานเมื่อสิ้นเดือนก่อน ส่วนรายการเดินบัญชีแสดงรายรับรายจ่ายแต่ละรายการ"
+        },
+        {
+          "heading": "ยอดที่ถึงกำหนดและช่วงเฝ้าระวัง",
+          "content": "เมื่อปิดบัญชีสิ้นเดือน จะจ่ายเงินเดือน ค่าเช่า ค่าบำรุงรักษาเอนจิน และค่างวดเงินกู้ที่ถึงกำหนดตามลำดับ หากจ่ายได้บางส่วน ยอดที่เหลือจะยกไป เดือนที่ปิดบัญชีโดยมียอดค้างนับเป็นการผิดนัดหนึ่งครั้ง หากผิดนัดสามครั้งติดกัน กิจการจะล้มเหลว ก่อนปิดบัญชีครั้งที่สาม กดชำระยอดที่ถึงกำหนดเพื่อล้างยอดค้างและออกจากช่วงเฝ้าระวังได้"
+        },
+        {
+          "heading": "เงินกู้และเงินต้นที่ถึงกำหนด",
+          "content": "ดูวงเงินกู้ในสมุดบัญชีที่ ยอดที่ถึงกำหนดชำระ → เงินกู้ วงเงินขึ้นกับเงินสด รายได้ล่าสุด ชื่อเสียง และสถานะการจดทะเบียนในตลาดหลักทรัพย์ เงินที่ชำระจะตัดงวดเก่าที่สุดก่อน โดยตัดดอกเบี้ยของงวดนั้นก่อนเงินต้น เงินต้นคงเหลือรวมส่วนที่ถึงกำหนดแล้ว ยอดปิดหนี้ก่อนกำหนดเท่ากับเงินต้นคงเหลือบวกดอกเบี้ยที่เรียกเก็บแล้วแต่ยังไม่ได้ชำระ"
+        },
+        {
+          "heading": "วัฏจักรเศรษฐกิจ",
+          "content": "ความนิยมของประเภทเกมและธีมเปลี่ยนไปตามเดือน ส่งผลต่อสภาพตลาดตอนวางจำหน่าย ตลาดหลักทรัพย์มีราคาซื้อขายของตัวเอง ติดตามตลาดเกมผ่านรายงานตลาด และดูราคาหุ้นที่หน้าซื้อขาย"
+        }
+      ]
+    },
+    "market_system": {
+      "title": "ระบบตลาด",
+      "sections": [
+        {
+          "heading": "คะแนนรีวิวเกม",
+          "content": "คะแนนเมื่อวางจำหน่ายคำนวณจากภาพ ความสนุก เสียง เนื้อเรื่อง เครือข่าย และเสถียรภาพ แล้วปรับตามบั๊ก ความเข้ากัน การประชาสัมพันธ์ และราคา การตั้งราคาต่ำกว่าราคาอ้างอิงช่วยเพิ่มคะแนนสื่อ แต่ยิ่งคุณภาพใกล้เต็ม 100 ยิ่งได้แต้มเพิ่มน้อยลง ราคาที่สูงกว่าราคาอ้างอิงอาจทำให้เสียคะแนนสูงสุดถึง 58% ของคะแนนก่อนปรับราคา หน้าแต่ละธีมในสารานุกรมแนะนำคู่ที่เข้ากันตั้งแต่ 80% ส่วนโบนัสคะแนนเมื่อวางจำหน่ายเริ่มที่ 90%"
+        },
+        {
+          "heading": "ยอดขายเกมและเงินรับ",
+          "content": "เปิดสรุปยอดขายของเกมเพื่อเทียบจำนวนผู้เล่นที่คาดว่าจะเข้าถึงตอนเปิดตัวกับยอดขายหรือยอดดาวน์โหลดจริงรายเดือน แพลตฟอร์ม คะแนนรีวิว ความชอบของผู้เล่น การตลาด และราคาล้วนมีผลต่อความต้องการซื้อ เกมเสียเงินมีรายได้ขั้นต้นเท่ากับจำนวนชุดที่ขายได้จริงคูณราคาขาย ส่วนเกมฟรีคิดรายได้ขั้นต้นจากโฆษณาหรือการซื้อในเกมตามยอดดาวน์โหลดและความถี่โฆษณา สตูดิโอรับเงินตามสัดส่วนรายได้บนแพลตฟอร์ม"
+        },
+        {
+          "heading": "การแข่งขันช่วงเปิดตัวและระหว่างรุ่น",
+          "content": "เกมประเภทเดียวกันที่เพิ่งวางขายจะแย่งยอดสั่งซื้อในเดือนนั้น เกมรุ่นอื่นในซีรีส์ที่ยังขายอยู่ก็แย่งผู้ซื้อตามสัดส่วนกลุ่มผู้เล่นบนแพลตฟอร์มที่ทับซ้อนกัน เพดานผู้ซื้อของเกมพอร์ตและรีมาสเตอร์อิงจากยอดเข้าถึงของต้นฉบับ เกมพอร์ตยังขึ้นกับจำนวนผู้ซื้อที่รุ่นก่อนเข้าไม่ถึง สรุปยอดขายแสดงรุ่นที่แย่งผู้ซื้อไปมากที่สุด"
+        },
+        {
+          "heading": "แนวโน้มตลาด",
+          "content": "ตลาดเกมและรสนิยมของผู้เล่นเปลี่ยนไปตามเวลา เมื่อประเภทเกมหรือธีมกำลังเป็นกระแส จะได้โบนัสยอดขาย ติดตามแนวโน้มได้ในรายงานตลาด"
+        },
+        {
+          "heading": "แฟนเกมและแบรนด์",
+          "content": "การออกเกมใหม่ส่งผลต่อจำนวนแฟน แฟนเกมช่วยสร้างยอดขายให้ผลงานในอนาคต ความแข็งแกร่งของแบรนด์ IP ของแต่ละเกมคำนวณจากยอดขายและคะแนนของเกมนั้นเอง"
+        },
+        {
+          "heading": "ลูกค้าซอฟต์แวร์และการต่ออายุ",
+          "content": "เปิดหน้าการขายและบำรุงรักษาของผลิตภัณฑ์ในคลังผลงานของสตูดิโอซอฟต์แวร์ แต่ละผลิตภัณฑ์ได้ลูกค้าใหม่ทุกวัน ซอฟต์แวร์ประเภทเดียวกันบนแพลตฟอร์มและในภูมิภาคเดียวกันจะแบ่งผู้เข้าชมกัน ฤดูกาลและรีวิวก็มีผลต่อยอดสั่งซื้อ แบบซื้อขาดให้ดูยอดสั่งซื้อและยอดคืนเงิน แบบสมาชิกจะเรียกเก็บเงินตอนสมัครและทุกครั้งที่ต่ออายุสำเร็จในรอบ 30 วัน รายได้โฆษณาขึ้นกับผู้ใช้ที่ใช้งานอยู่ ส่วนยอดซื้อในแอปขึ้นกับสัดส่วนผู้ใช้ที่ตัดสินใจซื้อ"
+        },
+        {
+          "heading": "ลูกหนี้และกำไรขาดทุนรายผลิตภัณฑ์",
+          "content": "เมื่อปิดบัญชีสิ้นเดือน บริษัทจะเก็บเงินค้างรับของแต่ละผลิตภัณฑ์ก่อน แล้วจ่ายค่าบริการจากเงินสดที่มี ส่วนที่ยังจ่ายไม่ได้จะกลายเป็นยอดค้างชำระ เมื่อตรวจยอดเรียกเก็บกับเงินรับจริง ให้รวมยอดคืนเงิน ค่าช่องทางจัดจำหน่าย ส่วนแบ่งผู้จัดจำหน่าย และเงินประกันรายได้ขั้นต่ำหรือเงินสนับสนุน กำไรขาดทุนรายผลิตภัณฑ์หักค่าบริการและค่าวัสดุที่จ่ายแล้ว ส่วนค่าใช้จ่ายส่วนกลางของบริษัทคิดแยกต่างหาก"
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "ระบบเทคโนโลยี",
+      "sections": [
+        {
+          "heading": "สาขาเทคโนโลยี",
+          "content": "ผังเทคโนโลยีมี 6 สาขาหลัก ได้แก่ พื้นฐานการเขียนโปรแกรม (ProgramBase) การเรนเดอร์ 2D (Render2D) การเรนเดอร์ 3D (Render3D) เสียง (Audio) เครือข่าย (Network) และปัญญาประดิษฐ์ (AI) อีก 3 สาขาพิเศษคือ แพลตฟอร์ม (Platform) การปลดล็อกประเภทเกม (GenreUnlock) และการปลดล็อกธีม (ThemeUnlock)"
+        },
+        {
+          "heading": "วิจัยเพื่อปลดล็อกครั้งแรก",
+          "content": "เข้าโต๊ะวิจัย AI จากเมนูพัฒนาหรือเพิ่มเติม เปิดการวิจัย แล้วเลือกผู้ช่วยและเทคโนโลยี การปลดล็อกครั้งแรกต้องมีเทคโนโลยีก่อนหน้าครบ ผลออกทันทีที่ลองวิจัย หากสำเร็จจะปลดล็อกหรือเพิ่มระดับ แม้ล้มเหลวก็ยังใช้โทเคนของผู้ช่วย ทีมพัฒนาไปทำโครงการอื่นพร้อมกันได้"
+        },
+        {
+          "heading": "แคปซูลและผู้ช่วย",
+          "content": "สุ่มแคปซูลครั้งละ ¥3,000 สปาร์ก ปริซึม และเอคโคมีโอกาสคนละ 32% ที่จะออกโทเคนของตัวเอง 12 ชิ้น หินเสริมพลังและแพ็กเพิ่มระดับมีโอกาสออกอย่างละ 2% หินรับประกันความสำเร็จหนึ่งครั้งแต่ยังต้องจ่ายโทเคน ส่วนแพ็กเพิ่มระดับให้ผู้ช่วยที่เลือกหนึ่งระดับ สูงสุดระดับ 5 ทั้งระดับและความถนัดมีผลต่อโอกาสสำเร็จ"
+        },
+        {
+          "heading": "ผลของเทคโนโลยี",
+          "content": "เทคโนโลยีบางอย่างเพิ่มค่าเริ่มต้นหรือลดเวลาพัฒนาโดยประมาณของเกมใหม่ บางอย่างปลดล็อกองค์ประกอบ ประเภทเกม ธีม หรือแพลตฟอร์มจัดจำหน่าย ระดับเทคโนโลยีในสารานุกรมแสดงความยาก ส่วนระดับความชำนาญดูแยกได้ที่โต๊ะวิจัย"
+        },
+        {
+          "heading": "ความชำนาญทางเทคโนโลยี",
+          "content": "เมื่อปลดล็อกเทคโนโลยีจะมีความชำนาญระดับ 1 วิจัยซ้ำเพื่อเพิ่มได้ถึงระดับ 5 ตั้งแต่ระดับ 2 เป็นต้นไป แต่ละระดับเพิ่มความเร็วพัฒนาเกม 0.5% เทคโนโลยีที่ถึงระดับ 5 ช่วยเพิ่มความเร็ว 2% โบนัสความชำนาญจากทุกเทคโนโลยีรวมกันสูงสุด 20%"
+        },
+        {
+          "heading": "โหลดเซฟเก่า",
+          "content": "ทีมที่กำลังวิจัยอยู่ในเซฟเก่าจะกลับมาว่าง ความคืบหน้าเดิมใช้ลดค่าโทเคนของการวิจัยเทคโนโลยีนั้นครั้งแรก และจะใช้หมดเมื่อตัดสินผลครั้งนั้น"
+        },
+        {
+          "heading": "วางแผนการวิจัย",
+          "content": "เริ่มจากเทคโนโลยีที่เป็นเงื่อนไขของโครงการที่วางแผนไว้ ผู้ช่วยแต่ละคนเก็บโทเคนที่ได้จากแคปซูลแยกกัน ลองเทียบค่าใช้จ่ายและโอกาสสำเร็จที่โต๊ะวิจัย แล้วเลือกผู้ช่วยที่เชี่ยวชาญตรงด้านหรือมีโทเคนเพียงพอ"
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "ระบบผู้ก่อตั้ง",
+      "sections": [
+        {
+          "heading": "สร้างผู้ก่อตั้ง",
+          "content": "ตอนเริ่มเกม ให้แบ่งแต้มแก่ผู้ก่อตั้งใน 6 ทักษะ ได้แก่ การเขียนโปรแกรม ศิลปะ เสียง เครือข่าย AI และธุรกิจ แต่ละทักษะมีระดับ 1–10 และมีแต้มให้จัดสรรเพิ่มจากค่าพื้นฐานอีก 8 แต้ม การลงแต้มกำหนดทั้งความสามารถในการพัฒนาช่วงแรกและทิศทางการวิจัย"
+        },
+        {
+          "heading": "ลักษณะประจำตัวผู้ก่อตั้ง",
+          "content": "นักวิสัยทัศน์เพิ่มเพดานคะแนน สายเทคนิคเพิ่มประสิทธิภาพวิจัยและอาจลดค่าโทเคน นักธุรกิจเพิ่มเงินทุนตั้งต้น สายอินดี้ช่วยให้ฐานแฟนโตเร็วขึ้น กล้าเสี่ยงเพิ่มโอกาสสำเร็จในเหตุการณ์เสี่ยงสูง ส่วนรอบด้านเพิ่มทักษะของผู้ก่อตั้งในฐานะพนักงานตอนเริ่มเกม"
+        },
+        {
+          "heading": "การเติบโตของผู้ก่อตั้ง",
+          "content": "ผู้ก่อตั้งอยู่ในรายชื่อบุคลากรของสตูดิโอและใช้โต๊ะทำงานหนึ่งที่ ทักษะอาชีพที่เลือกตอนเริ่มเกมกำหนดความสามารถตั้งต้นของสมาชิกคนนี้"
+        },
+        {
+          "heading": "การสืบทอดกิจการ",
+          "content": "เมื่อบริษัทดำเนินงานถึงปีที่กำหนดให้สืบทอดกิจการ คุณจะเลือกแนวทางผู้สืบทอดให้สตูดิโอได้ ดูผลต่อการดำเนินงานของแต่ละแนวทางได้ที่หน้าเลือก"
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "การออกแบบโครงการ",
+      "sections": [
+        {
+          "heading": "ออกแบบเกมตอนตั้งโครงการ",
+          "content": "เริ่มจากกำหนดประเภทเกม ธีม แพลตฟอร์ม ขนาด และราคา จากนั้นเลือกองค์ประกอบเพื่อกำหนดรูปแบบการเล่น ภาพ และเสียงของเกม"
+        },
+        {
+          "heading": "ความเข้ากันและตลาด",
+          "content": "ความเข้ากัน กระแสตลาด และความแปลกใหม่ของคู่ที่เลือกส่งผลต่อผลงาน เปรียบเทียบธีมกับประเภทเกมตอนตั้งโครงการ เพื่อตัดสินใจว่าจะตามความต้องการในตลาดหรือลองจับคู่ใหม่"
+        },
+        {
+          "heading": "เลือกองค์ประกอบให้เข้ากัน",
+          "content": "ดูผลของแต่ละองค์ประกอบได้ตอนวางแผน ใช้เวลาพัฒนาที่มีจำกัดกับคุณสมบัติที่สำคัญที่สุดสำหรับเกมที่ตั้งใจทำ"
+        },
+        {
+          "heading": "ปลดล็อกตัวเลือกการออกแบบ",
+          "content": "วิจัยปลดล็อกประเภทเกม ธีม และเทคโนโลยีที่องค์ประกอบต้องใช้ที่โต๊ะวิจัย AI แล้วกลับไปเมนูพัฒนาเพื่อตั้งค่าโครงการใหม่"
+        }
+      ]
+    },
+    "components_system": {
+      "title": "ระบบองค์ประกอบเกม",
+      "sections": [
+        {
+          "heading": "ติดตั้งองค์ประกอบ",
+          "content": "ตอนตั้งโครงการ คุณเลือกองค์ประกอบด้านการเล่น ภาพ เสียง เนื้อเรื่อง การเล่นออนไลน์ และเสถียรภาพได้ รายการที่เลือกได้ขึ้นอยู่กับเทคโนโลยีที่วิจัยแล้ว"
+        },
+        {
+          "heading": "ผลต่อคุณสมบัติ",
+          "content": "องค์ประกอบหนึ่งอาจเพิ่มค่าบางด้านและลดค่าอีกด้าน เช่น ระบบผู้เล่นหลายคนเพิ่มค่าเครือข่ายและความสนุก แต่ลดเสถียรภาพ พิจารณาผลได้และผลเสียที่แสดงในหน้าจอก่อนเลือก"
+        },
+        {
+          "heading": "โบนัสจากการใช้ร่วมกัน",
+          "content": "เมื่อองค์ประกอบที่เลือกมีแท็กร่วมกัน จะได้โบนัสเพิ่มค่าความสนุกเริ่มต้น ดูผลของการใช้ร่วมกันได้ตอนตั้งโครงการ"
+        },
+        {
+          "heading": "จัดการความซับซ้อน",
+          "content": "โดยทั่วไป ยิ่งเลือกองค์ประกอบมาก โครงการก็ยิ่งซับซ้อน ติดตามระยะเวลาโดยประมาณ ประสิทธิภาพของเกม และบั๊ก แล้วเลือกให้เหมาะกับกำลังของทีม"
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "ระบบหนี้ทางเทคนิค",
+      "sections": [
+        {
+          "heading": "หนี้ทางเทคนิคคืออะไร",
+          "content": "หนี้ทางเทคนิคสะท้อนภาระบำรุงรักษาที่สะสมในโครงการและเอนจิน หนี้รวมไม่เกิน 30 ถือว่าอยู่ในเกณฑ์ดี ความเสี่ยงจะสูงขึ้นทีละขั้นเมื่อเกิน 30, 60 และ 80 ตามลำดับ แต่ละโครงการยังได้รับผลจากหนี้ของตัวเองด้วย"
+        },
+        {
+          "heading": "การทำงานล่วงเวลาแบบ 996",
+          "content": "หน้าสถานะโครงการจะมีตัวเลือกทำงานล่วงเวลาแบบ 996 เมื่อเข้าเงื่อนไข งานจะคืบหน้าเร็วขึ้นในระยะสั้น แต่เสี่ยงต่อหนี้ทางเทคนิคและความเหนื่อยล้าที่เพิ่มขึ้น"
+        },
+        {
+          "heading": "ลดหนี้เฉพาะโครงการ",
+          "content": "เปิดโครงการที่กำลังพัฒนาแล้วดูหนี้ทางเทคนิคในหัวข้อควบคุมความเสี่ยง เมื่อหนี้ถึง 20 แต้ม ใช้การปรับโครงสร้างเฉพาะส่วนเพื่อลดหนี้ลงครึ่งหนึ่งได้ โดยจะใช้เวลาพัฒนานานขึ้น หากมีการ์ดเก็บกวาดโค้ดหรือการ์ดปรับโครงสร้างเชิงลึก ใช้กับโครงการที่กำลังพัฒนาเพื่อลดหนี้ 5 หรือ 20 แต้มตามลำดับได้เช่นกัน"
+        },
+        {
+          "heading": "จ้างปรับโครงสร้างทั้งสตูดิโอ",
+          "content": "เลือกหนี้ทางเทคนิคที่มุมขวาบนของโต๊ะทำงาน หรือเปิดจัดการหนี้ทางเทคนิคในเมนูพัฒนา หน้าจอแสดงความเสี่ยงสูงสุด 100 แต่ค่าจ้างคิดจากหนี้จริงทั้งหมดของโครงการที่กำลังพัฒนา เกมที่วางขายแล้ว และเอนจิน ในอัตราแต้มละ ¥1,000 เมื่อว่าจ้าง หนี้ทั้งหมดและผลตกค้างจากการล่มจะหายทันที ค่าจ้างจะบันทึกในสมุดบัญชี"
+        },
+        {
+          "heading": "วิกฤตหนี้ทางเทคนิค",
+          "content": "หนี้สะสมทำให้พัฒนาช้าลง เกิดบั๊กเพิ่ม และอาจก่อวิกฤตหนี้ทางเทคนิค ตรวจคำเตือนความเสี่ยงในหน้าสถานะโครงการ"
+        },
+        {
+          "heading": "หนี้ที่สืบทอดสู่ภาคต่อ",
+          "content": "ตอนวางแผนภาคต่อ ให้เทียบผลของแต่ละแนวทางต่อระยะเวลา คุณภาพ และภาระทางเทคนิค การนำผลงานเดิมกลับมาใช้ช่วยลดเวลาเตรียมงาน แต่ทีมต้องดูแลปัญหาที่ติดมาด้วย"
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "การดูแลเกมหลังวางจำหน่าย",
+      "sections": [
+        {
+          "heading": "เนื้อหาหลังวางจำหน่าย",
+          "content": "เลือกเกมที่วางขายแล้วในเมนูพัฒนา เพื่อทำแพตช์แก้บั๊ก อัปเดตเนื้อหา DLC สกิน ภาคเสริม รีมาสเตอร์ เกมพอร์ต ภาคต่อ หรือเครื่องมือสร้างม็อด ตามเงื่อนไขของแต่ละรายการ"
+        },
+        {
+          "heading": "วางแผนเนื้อหา",
+          "content": "เนื้อหาเสริมแต่ละแบบมีเงื่อนไขต่างกัน แพตช์เหมาะกับการแก้บั๊ก ส่วนภาคเสริมต้องมีคะแนนถึงขั้นต่ำ ดูระยะเวลาโดยประมาณ ต้นทุน และผลที่ได้ในหน้าเนื้อหาต่อยอด"
+        },
+        {
+          "heading": "การสร้างภาคต่อ",
+          "content": "เกมต้นฉบับต้องมีคะแนนและยอดขายถึงเกณฑ์จึงจะทำภาคต่อได้ ภาคต่อใช้ประโยชน์จากความแข็งแกร่งของแบรนด์ IP เดิมได้ เมื่อเลือกแนวทาง ให้เทียบคุณภาพที่สืบทอด ระยะเวลา และต้นทุน"
+        },
+        {
+          "heading": "ยอดขายระยะยาว",
+          "content": "เดือนเปิดตัวและเดือนต่อ ๆ ไปคิดยอดแยกกัน เส้นโค้งวงจรชีวิตจะกระจายผู้ซื้อตลอดช่วงวางขาย ยอดสั่งซื้อแต่ละเดือนปรับตามเสียงบอกต่อ จังหวะวางขาย การโปรโมต เกมคู่แข่งประเภทเดียวกัน และการแย่งผู้ซื้อระหว่างรุ่น ยอดขายจึงกลับมาสูงขึ้นได้ เหตุการณ์ที่เปลี่ยนความต้องการซื้อหลังปิดยอดมีผลต่อคำสั่งซื้อในอนาคต ส่วนเงินที่รับแล้วคงยอดตามที่ลงบัญชีไว้"
+        },
+        {
+          "heading": "เซิร์ฟเวอร์และบริการออนไลน์",
+          "content": "สตูดิโอเริ่มเกมโดยยังไม่มีเซิร์ฟเวอร์ เลือกเปิดบริการออนไลน์ตอนวางแผนเกม แล้วซื้อหรืออัปเกรดอุปกรณ์ที่ เพิ่มเติม → เซิร์ฟเวอร์ เพื่อเริ่มโฮสต์ จากหน้านี้ยังเปลี่ยนสถานะการโฮสต์ของเกมที่ยังวางขายได้ โบนัสยอดขายตอนเปิดตัวขึ้นกับความน่าเชื่อถือของเซิร์ฟเวอร์และความจุที่เหลือ รายรับรายจ่ายจากการโฮสต์คิดทุกเดือน และให้ผู้เช่าภายนอกใช้ความจุส่วนเกินได้ เหตุการณ์ DDoS เกิดได้เฉพาะกับเกมที่ยังวางขายและมีเซิร์ฟเวอร์โฮสต์ เมื่อจัดการเหตุการณ์แล้วจะไม่เกิดซ้ำในเซฟนั้น"
+        },
+        {
+          "heading": "สะสมแผ่นเสียงและภาพยนตร์ท่องเที่ยว",
+          "content": "สุ่มหนึ่งรอบใน เพิ่มเติม → ร้านแผ่นเสียง ราคา ¥10,000,000 ผู้เล่นกับคู่แข่ง AI สุ่มคนละแผ่นอย่างอิสระและอาจได้แผ่นซ้ำ ผลของคู่แข่งไม่มีผลต่อคอลเลกชันของคุณ เลือกเพลงทั้งสองเป็นเพลงเมนูหลักได้ในหน้าคอลเลกชันแผ่นเสียง เมื่อสะสมครบจะเปิดชมภาพยนตร์ท่องเที่ยวได้"
+        },
+        {
+          "heading": "อัลบั้มฉากจบ",
+          "content": "เมื่อทำเงื่อนไขของฉากจบสำเร็จ ให้เปิดชมภาพยนตร์ด้วยตัวเองใน เพิ่มเติม → อัลบั้มฉากจบ ความสำเร็จที่เกี่ยวข้องจะบันทึกเมื่อภาพยนตร์เริ่มเล่น ดูฉากจบเดิมซ้ำได้ และยังบริหารสตูดิโอต่อได้หลังถึงฉากจบ"
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "ธุรกิจเอนจินเกม",
+      "sections": [
+        {
+          "heading": "พัฒนาเอนจิน",
+          "content": "ปลดล็อกเทคโนโลยีที่โต๊ะวิจัย AI แล้วมอบหมายทีมว่างในเมนูพัฒนาให้สร้างหรืออัปเกรดเอนจินแยกต่างหาก เอนจินที่สร้างเสร็จแล้วจะเลือกใช้ได้ตอนวางแผนเกม"
+        },
+        {
+          "heading": "เลือกรูปแบบธุรกิจ",
+          "content": "จะเก็บเอนจินไว้ใช้ในสตูดิโอ หรือเลือกโอเพนซอร์ส ใบอนุญาตแบบซื้อขาด การสมัครสมาชิก หรือส่วนแบ่งค่าลิขสิทธิ์ก็ได้ หน้าธุรกิจแสดงจำนวนใบอนุญาตและรายได้ การเปิดซอร์สโค้ดอาจช่วยเพิ่มชื่อเสียงของเอนจิน"
+        },
+        {
+          "heading": "ส่วนแบ่งตลาด",
+          "content": "หน้าเอนจินแสดงส่วนแบ่งตลาด ชื่อเสียง จำนวนใบอนุญาต และรายได้ ใช้ตัวเลขเหล่านี้ติดตามผลประกอบการของธุรกิจเอนจิน"
+        },
+        {
+          "heading": "คุณสมบัติพิเศษของเอนจิน",
+          "content": "เทคโนโลยีที่รวมเข้าไปกำหนดความสามารถของเอนจิน ความสามารถเหล่านี้กับจุดยืนของเอนจินกำหนดคุณสมบัติพิเศษ ตรวจรายการคุณสมบัติของเอนจินแต่ละตัวก่อนเลือกใช้กับโครงการ"
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "ระบบบริษัทคู่แข่ง",
+      "sections": [
+        {
+          "heading": "สตูดิโอ AI",
+          "content": "สตูดิโอคู่แข่งตั้งโครงการ พัฒนา และวางจำหน่ายเกมของตัวเอง ติดตามโครงการและความเคลื่อนไหวทางธุรกิจได้จากรายชื่อบริษัทและข่าว"
+        },
+        {
+          "heading": "หุ้นที่ถือและทะเบียนผู้ถือหุ้น",
+          "content": "เข้า เพิ่มเติม → บริษัท เลือกหุ้นที่ฉันถือ แล้วเปิดรายละเอียดบริษัทเพื่อดูทะเบียนผู้ถือหุ้นและสถานะความเสี่ยง การซื้อขายจะโอนหุ้นในทะเบียนตามราคาปัจจุบัน หุ้นของผู้ก่อตั้งสงวนไว้และซื้อไม่ได้ หุ้นที่คุณขายจะกลับไปอยู่ในมือผู้ถือหุ้นทั่วไป คุณได้รับ 99% ของมูลค่าตามราคาที่เสนอ โดยปัดลงจนเหลือทศนิยมสองตำแหน่ง"
+        },
+        {
+          "heading": "การพักซื้อขาย เพิกถอนหุ้น และล้มละลายของบริษัท AI",
+          "content": "ในเกม หากหุ้นของบริษัทจดทะเบียนที่ AI ควบคุมปิดไตรมาสที่ราคาไม่เกิน ¥5 สองไตรมาสติดกัน จะถูกพักการซื้อขาย หากไตรมาสที่สามยังเข้าเกณฑ์เดิมจะถูกเพิกถอน บริษัทดำเนินงานต่อได้ หุ้นจะกลายเป็นหุ้นนอกตลาดและจ่ายคืนตามราคาสุดท้ายเมื่อเงินสดสิ้นไตรมาสพอชำระให้ผู้ถือหุ้นทั้งทะเบียน หากเงินสดสิ้นไตรมาสติดลบสามไตรมาสติด บริษัทจะขายหลักทรัพย์ที่ซื้อขายได้ก่อน หากเงินสดที่หนุนหลังหลักทรัพย์ที่ถูกอายัดยังไม่พอปิดส่วนขาด บริษัทจะปิดกิจการและผู้ถือหุ้นไม่ได้รับเงินคืน"
+        },
+        {
+          "heading": "กลยุทธ์ของคู่แข่ง",
+          "content": "คู่แข่งเปลี่ยนแนวเกม กำหนดวางจำหน่าย และการตัดสินใจทางธุรกิจได้ ดูคู่แข่งที่ เพิ่มเติม → บริษัท และดูวิธีแข่งขันที่ใช้ได้ที่ เพิ่มเติม → ศึกธุรกิจ"
+        },
+        {
+          "heading": "ทาบทามพนักงาน",
+          "content": "คู่แข่งอาจยื่นข้อเสนอจ้างพนักงานของคุณ เมื่อพนักงานได้รับข้อเสนอภายนอกจะมาเจรจาเงินเดือนก่อนตัดสินใจ คุณเองก็จ่ายเงินเพื่อทาบทามพนักงานคู่แข่งได้ โอกาสสำเร็จขึ้นกับความพึงพอใจของพนักงานคนนั้นและชื่อเสียงบริษัทคุณ การทาบทามทำให้ความสัมพันธ์ระหว่างบริษัทแย่ลง"
+        },
+        {
+          "heading": "ผลของการแข่งขันในตลาด",
+          "content": "การมีคู่แข่งออกเกมในช่วงเดียวกันส่งผลต่อผลงานในตลาด พิจารณาเกมของคู่แข่ง กระแสตลาด และช่วงเวลาที่เลือกได้ทั้งตอนวางแผนและก่อนวางจำหน่าย"
+        },
+        {
+          "heading": "ข่าวตลาด",
+          "content": "กดแถบข่าวของสตูดิโอเพื่อย้อนอ่านข่าว เหตุการณ์ทางธุรกิจที่ต้องตัดสินใจหรือยืนยันอยู่ในข้อความของสตูดิโอทางขวา กดแต่ละรายการเพื่อเปิดดู หากปล่อยเวลาเดินต่อ ตัวเลือกที่มีกำหนดอาจหมดอายุ"
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "ระบบแฟนเกมและชุมชน",
+      "sections": [
+        {
+          "heading": "แฟนเกมสองกลุ่ม",
+          "content": "แฟนเกมแบ่งเป็นแฟนทั่วไปและแฟนตัวยง ผลงานของเกมที่วางขายมีผลต่อการเติบโตของฐานแฟน และแฟนเกมช่วยเพิ่มยอดขายช่วงเปิดตัวของผลงานใหม่ได้"
+        },
+        {
+          "heading": "การเพิ่มและลดของแฟนเกม",
+          "content": "จำนวนแฟนที่เปลี่ยนไปตอนเปิดตัวขึ้นกับคุณภาพเกมและผลงานในตลาด จำนวนแฟนยังเปลี่ยนแปลงได้ในเดือนต่อ ๆ มา"
+        },
+        {
+          "heading": "ความแข็งแกร่งของแบรนด์และโบนัสศรัทธา",
+          "content": "เมื่อแฟนตัวยงเข้าเงื่อนไข อาจเกิดโบนัสศรัทธาซึ่งช่วยเพิ่มยอดขายช่วงเปิดตัว ส่วนความแข็งแกร่งของแบรนด์ IP คิดแยกจากคะแนนและยอดขายของผลงานนั้น"
+        },
+        {
+          "heading": "การมีส่วนร่วมของชุมชน",
+          "content": "ระบบชุมชนสร้างโพสต์และข่าวความเคลื่อนไหวจากสื่อ ติดตามปัญหาและกิจกรรมที่ต้องจัดการเพิ่มเติมได้ในข้อความของสตูดิโอ"
+        },
+        {
+          "heading": "คำร้องจากแฟนเกม",
+          "content": "บางครั้งแฟนเกมจะขอให้สร้างผลงานที่อยากเล่น หากวางจำหน่ายโครงการที่ตรงตามเงื่อนไขของคำร้อง จะได้รับรางวัลของคำร้องนั้น"
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "พื้นที่สำนักงานและการก่อสร้าง",
+      "sections": [
+        {
+          "heading": "ซื้อพื้นที่สำนักงาน",
+          "content": "เลือกซื้อพื้นที่สำนักงานบนโต๊ะทำงานเพื่อขยายพื้นที่ตกแต่ง เมื่อจ่ายเงินแล้ว ของที่จัดวางไว้เดิมจะย้ายตามสตูดิโอไปด้วย โต๊ะทำงานพนักงานแต่ละชุดนั่งได้หนึ่งคน วางโต๊ะเพิ่มในโหมดก่อสร้างได้ก่อนเซ็นสัญญาจ้าง พื้นที่ทั้งห้าแบบมีค่าเช่าพื้นฐานต่อเดือน ¥1,500, ¥5,000, ¥15,000, ¥40,000 และ ¥120,000 ตามลำดับ"
+        },
+        {
+          "heading": "จัดสำนักงาน",
+          "content": "เปิดโหมดก่อสร้างที่มุมล่างซ้าย เลือกเฟอร์นิเจอร์หรือของตกแต่งจากหมวดทั้งหมด หรือกรองตามการใช้งาน แล้วคลิกช่องว่างบนพื้นเพื่อซื้อและวาง ลากเมาส์ขวาเพื่อหมุนมุมมอง หมุนล้อเมาส์เพื่อซูม และใช้ WASD เพื่อเลื่อนกล้อง โต๊ะทำงานวางได้ทุกช่องที่ว่าง โต๊ะที่มีคนนั่งก็ย้ายและหมุนได้ เวลาในเกมจะหยุดระหว่างจัดวาง กดเสร็จสิ้นการก่อสร้างหรือกด Esc เพื่อกลับไปใช้การตั้งค่าเวลาเดิม"
+        },
+        {
+          "heading": "เฟอร์นิเจอร์ใช้งานและของตกแต่ง",
+          "content": "เฟอร์นิเจอร์ใช้งานช่วยเพิ่มความพึงพอใจ การฟื้นจากความเหนื่อยล้า การเขียนโปรแกรม ศิลปะ เสียง การออกแบบเกม ประสิทธิภาพวิจัย AI หรือแรงบันดาลใจ ผลแต่ละด้านมีเพดาน 20 แต้ม ของตกแต่งมีทั้งต้นไม้ โคมไฟและพรม ของตั้งโชว์ และที่เก็บของบริเวณโถงทางเข้า"
+        },
+        {
+          "heading": "ย้ายและขายคืน",
+          "content": "เลือกจัดเฟอร์นิเจอร์แล้วคลิกของที่วางไว้ คลิกช่องว่างเพื่อย้ายฟรี กด R เพื่อหมุน หรือคลิกขวาที่เฟอร์นิเจอร์เพื่อทำสำเนา หมุน หรือลบ คิดเงินสำเนาเมื่อวางของ การลบได้เงินคืนครึ่งราคา หากลบโต๊ะที่มีคนนั่ง พนักงานจะย้ายไปโต๊ะสำรองที่ว่าง โหมดก่อสร้างจะแสดงเครื่องหมายอัศเจรีย์สีเหลืองเมื่อมีโต๊ะอื่นอย่างน้อยสามโต๊ะในแปดช่องรอบโต๊ะนั้น พนักงานที่นั่งโต๊ะแออัดจะเสียความพึงพอใจเพิ่มเดือนละ 3 แต้ม ยกเว้นผู้ก่อตั้ง"
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "การพัฒนาแบบสปรินต์",
+      "sections": [
+        {
+          "heading": "เลือกทิศทางได้ครั้งเดียว",
+          "content": "ระหว่างพัฒนา แต่ละโครงการจะได้รับคำขอให้เลือกทิศทางอย่างมากหนึ่งครั้ง การวางแผนสปรินต์เป็นเหตุการณ์หนึ่งที่อาจเกิดได้ หากเหตุการณ์เลือกทิศทางอื่นเกิดขึ้นก่อน ก็จะใช้โอกาสนั้นไป"
+        },
+        {
+          "heading": "วางแผนสปรินต์",
+          "content": "เปิดรายการสปรินต์ในข้อความของสตูดิโอทางขวา กดวางแผนสปรินต์ เลือกงาน แล้วยืนยัน งบแต้มขึ้นกับทักษะการเขียนโปรแกรมและศิลปะของทีม รวมทั้งขนาดโครงการ แต้มรวมของงานที่เลือกต้องไม่เกินงบ"
+        },
+        {
+          "heading": "ผลของสปรินต์",
+          "content": "เมื่อยืนยัน ระบบจะคิดผลของงานที่เลือกทันที ทั้งความคืบหน้า คุณภาพของแต่ละส่วน และจำนวนบั๊ก พร้อมบันทึกเวลาโครงการเพิ่มสามเดือน งานแต่ละอย่างคิดผลครั้งเดียว"
+        },
+        {
+          "heading": "งานและการจัดสรรทรัพยากร",
+          "content": "การเลือกหรือยกเลิกงานเปลี่ยนเฉพาะค่าแต้มของแผนสปรินต์ครั้งนี้ สัดส่วนทรัพยากรที่กำหนดตอนตั้งโครงการมีผลต่อความคืบหน้าของแต่ละส่วนตลอดการพัฒนา ดูสัดส่วนได้ในรายละเอียดโครงการ"
+        }
+      ]
+    },
+    "card_system": {
+      "title": "ระบบการ์ด",
+      "sections": [
+        {
+          "heading": "การ์ดคืออะไร",
+          "content": "การ์ดเป็นไอเทมใช้ครั้งเดียว ได้จากช่องการ์ดฟรีหรือร้านการ์ด การ์ดโครงการใช้กับเกมที่กำลังพัฒนา ส่วนการ์ดวิจัยใช้เตรียมส่วนลดค่าโทเคนสำหรับการวิจัย AI ครั้งถัดไป"
+        },
+        {
+          "heading": "ระดับความหายาก",
+          "content": "การ์ดมี 4 ระดับ ได้แก่ ธรรมดา (ขอบเทา) หายาก (ขอบน้ำเงิน) มหากาพย์ (ขอบม่วง) และตำนาน (ขอบทอง) ยิ่งหายาก ผลยิ่งแรงแต่ยิ่งหาได้ยาก การ์ดตำนานซื้อได้ไตรมาสละ 1 ใบ"
+        },
+        {
+          "heading": "ผลของการ์ดแต่ละประเภท",
+          "content": "การ์ดโปรเจกต์ช่วยเร่งการพัฒนา เพิ่มค่าสถานะ ลดหนี้ทางเทคนิค หรือฟื้นพลังทีม การ์ด “อ่านเอกสารประกอบ” ลดค่าโทเคนวิจัย 5% การ์ดระดับมหากาพย์ “ก้าวกระโดดทางเทคโนโลยี” ลด 40% และการ์ดระดับตำนาน “ลดต้นทุนเทคโนโลยี” ลด 100% ทุกระดับยังต้องจ่ายอย่างน้อย 1 โทเคนของผู้ช่วยที่เลือก"
+        },
+        {
+          "heading": "รับการ์ดฟรี",
+          "content": "เริ่มเกมจะได้รับการ์ดฟรี 3 ใบ ต้นปีของทุกปี ช่องการ์ดฟรีจะล้างการ์ดเก่าแล้วสุ่มใบใหม่ 3 ใบ การ์ดฟรีมีผลพื้นฐาน ไม่มีค่าใช้จ่าย เหมาะกับโครงการช่วงแรก ช่องฟรีเก็บได้สูงสุด 3 ใบ"
+        },
+        {
+          "heading": "ซื้อการ์ด",
+          "content": "ใช้เงินหรือแรงบันดาลใจซื้อการ์ดได้ในร้านการ์ด ร้านสุ่มสินค้าใหม่ทุก 3 เดือน โดยมีการ์ดธรรมดา 4–6 ใบ หายาก 2–4 ใบ มหากาพย์ 1–2 ใบ และมีโอกาส 30% ที่จะมีการ์ดตำนาน 1 ใบ การ์ดที่ซื้อเก็บในช่องการ์ดซื้อได้สูงสุด 5 ใบ ซื้อการ์ดตำนานได้ไม่เกินไตรมาสละ 1 ใบ"
+        },
+        {
+          "heading": "ใช้การ์ด",
+          "content": "เลือกการ์ดโครงการจากลิ้นชักการ์ด แล้วระบุเกมที่กำลังพัฒนา สำหรับการ์ดวิจัย ต้องยืนยันก่อน ระบบจะเก็บส่วนลดรอใช้ไว้ได้หนึ่งรายการ การวิจัยครั้งถัดไปที่จ่ายโทเคนจริงจะใช้ส่วนลดนั้นทันที ไม่ว่าผลจะสำเร็จหรือล้มเหลว"
+        },
+        {
+          "heading": "กลยุทธ์การใช้การ์ด",
+          "content": "เลือกการ์ดที่ช่วยแก้ปัญหาที่กำลังถ่วงงานอยู่ ใช้การ์ดฟรีได้ก่อนรีเฟรชประจำปี และตรวจทั้งช่องเก็บกับราคาก่อนซื้อ"
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "ตลาดหุ้นและการเสนอขายหุ้นครั้งแรก (IPO)",
+      "sections": [
+        {
+          "heading": "จัดการการเข้าตลาดหุ้นของสตูดิโอ",
+          "content": "เมื่อมีแพ็กโต๊ะซื้อขาย ให้เข้า ศูนย์ธุรกิจ → ตลาดหลักทรัพย์ เลือกตลาดหุ้นบริษัทเกมจากรายการแบบเลื่อนลง แล้วกดกำกับดูแลผู้ออกหลักทรัพย์ หรือเข้าหน้าเดียวกันจาก เพิ่มเติม → บริษัท → การเข้าตลาดและกิจการผู้ถือหุ้น ตรวจเกณฑ์ประวัติการดำเนินงาน จำนวนเดือนที่มีกำไร เงินสด และหนี้ในหัวข้อคุณสมบัติและกฎการคงสถานะจดทะเบียน"
+        },
+        {
+          "heading": "ราคา IPO ค่าใช้จ่าย และสัดส่วนหุ้นที่ลดลง",
+          "content": "ก่อนยื่นคำขอ ให้เทียบการออกหุ้นทั้งสามขนาด โดยดูราคาต่อหุ้น ยอดระดมทุนรวม ค่าใช้จ่าย เงินรับสุทธิ และสัดส่วนหุ้นผู้ก่อตั้งหลังออกหุ้น การประเมินมูลค่าคำนึงถึงรายได้ประจำ กำไร และเงินสด แล้วหักหนี้ การออกหุ้นมากขึ้น มีเดือนที่กำไรผ่านเกณฑ์น้อยลง หรือมีหนี้สูงขึ้น ล้วนทำให้ต้องให้ส่วนลดมากขึ้น ค่าตรวจสอบบัญชีจ่ายล่วงหน้าและไม่คืนเมื่อถอนคำขอหรือออกหุ้นไม่สำเร็จ คำขอใหม่จะล็อกราคาและจำนวนหุ้นเมื่ออนุมัติ หากมูลค่ายุติธรรม ณ วันชำระราคาต่ำกว่าราคาเสนอขาย การออกหุ้นจะล้มเหลว"
+        },
+        {
+          "heading": "ความลึกของตลาดและราคาเฉลี่ยที่จับคู่ได้",
+          "content": "ตลาดจับคู่คำสั่งตามจำนวนหุ้นที่มีในแต่ละระดับราคา เมื่อปริมาณซื้อขายต่ำหรือราคาแกว่งมากระหว่างวัน ส่วนต่างราคาเสนอซื้อกับเสนอขายอาจกว้างขึ้น คำสั่งขนาดใหญ่อาจจับคู่หลายราคา ตรวจปริมาณหุ้นแต่ละระดับก่อนส่งคำสั่ง แล้วตรวจราคาเฉลี่ยจริง ค่าธรรมเนียม และยอดที่กันไว้ในใบยืนยัน"
+        },
+        {
+          "heading": "การซื้อขายหุ้นทันทีและคำสั่งคงค้าง",
+          "content": "คำสั่งซื้อขายหุ้นที่ราคาตลาดจะจับคู่เท่าที่มี แล้วยกเลิกส่วนที่เหลือ คำสั่งจำกัดราคาจะจับคู่ที่ราคาที่กำหนดหรือดีกว่า ส่วนที่เหลือค้างเป็นคำสั่งเปิด โดยกันเงินสดหรือหุ้นที่ขายได้ไว้ตามจำนวน ยกเลิกในหน้าพอร์ตและคำสั่งซื้อขายเพื่อปล่อยส่วนที่กันไว้ หุ้นที่ซื้อวันนี้จะขายได้ตั้งแต่วันซื้อขายถัดไป"
+        },
+        {
+          "heading": "เงินปันผล การซื้อหุ้นคืน และการออกหุ้นเพิ่ม",
+          "content": "ดูวงเงินประจำวันในหน้าตัดสินใจด้านทุนและผู้ถือหุ้น และตรวจผลกำไรในรายงานรายไตรมาส รายงานที่มีกำไรและเข้าเกณฑ์แต่ละฉบับจ่ายปันผลได้หนึ่งครั้ง การซื้อคืนจะนำหุ้นของผู้ถือหุ้นทั่วไปมาตัดออก โดยต้องเหลือสัดส่วนหุ้นของผู้ถือหุ้นทั่วไปอย่างน้อย 20% ออกหุ้นเพิ่มได้ไม่เกินสองครั้ง และต้องเหลือหุ้นผู้ก่อตั้งอย่างน้อย 60% กรอกจำนวนเพื่อดูค่าใช้จ่ายหรือเงินระดมทุนสุทธิพร้อมผลต่อสัดส่วนถือหุ้นก่อนยืนยัน"
+        },
+        {
+          "heading": "บัญชีมาร์จิน การขายชอร์ต และการซื้ออำนาจควบคุม",
+          "content": "การซื้อขายด้วยมาร์จินต้องมีหุ้นในตลาดเพียงพอให้จับคู่ทั้งคำสั่ง เงินจากการขายหุ้นในบัญชีมาร์จินจะชำระหนี้ก่อน เงินที่ได้จากการยืมหุ้นมาขายชอร์ตจะถูกกันไว้ และคิดค่ายืมหุ้นทุกวัน หากหลักประกันไม่พออาจถูกบังคับปิดสถานะ ในหน้าซื้อหุ้นเพื่อควบคุมกิจการ คุณยื่นข้อเสนอซื้อหุ้นนอกตลาดตามสัดส่วนเป้าหมายได้ หากต้องตรวจสอบกิจการ ให้ยืนยันการปิดดีลหลังตรวจเสร็จและก่อนข้อเสนอหมดอายุ เงินจึงจะโอน"
+        },
+        {
+          "heading": "รักษาสถานะจดทะเบียนและแก้เหตุพักการซื้อขาย",
+          "content": "ความเสี่ยงในการชำระหนี้ หรือผลดำเนินงานหรือการเปิดเผยข้อมูลไม่ผ่านเกณฑ์สองไตรมาสติด จะทำให้ได้รับคำเตือนและระงับการปันผล ซื้อคืน และออกหุ้นเพิ่ม หากไม่ผ่านการตรวจหนี้รายเดือนสองครั้งติด หรือไม่ผ่านเกณฑ์สามไตรมาสติด จะถูกพักการซื้อขายเพื่อแก้ไข ดูวันตรวจครั้งถัดไปในหัวข้อคุณสมบัติและกฎการคงสถานะจดทะเบียน การตรวจรายเดือนจะยกเลิกข้อจำกัดได้เมื่อพ้นความเสี่ยงด้านหนี้และไม่ผ่านเกณฑ์ติดต่อกันน้อยกว่าสองไตรมาส"
+        },
+        {
+          "heading": "การเพิกถอนและกลับเข้าจดทะเบียน",
+          "content": "เมื่อตรวจรายเดือนอีกครั้งหลังแก้ไข หากคำเตือนมีอายุครบ 45 วัน และไม่ผ่านการตรวจหนี้รายเดือนสามครั้งติดหรือไม่ผ่านเกณฑ์สี่ไตรมาสติด หุ้นจะถูกเพิกถอน ทะเบียนผู้ถือหุ้นเดิมยังคงอยู่ หลังครบ 365 วัน หากในช่วงสิบสองเดือนล่าสุดมีเดือนหลังเพิกถอนที่กำไรเข้าเกณฑ์อย่างน้อยหกเดือนและผ่านเงื่อนไขรับเข้าตลาดอื่น ๆ จึงจะยื่นขอกลับเข้าจดทะเบียนได้ เมื่อเปิดซื้อขายใหม่จะใช้มูลค่าประเมินในขณะนั้น จำนวนหุ้นและสัดส่วนถือหุ้นคงตามทะเบียนเดิม และไม่มีการระดมเงินเพิ่ม"
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "การแปลเกมและระบบหลายภาษา",
+      "sections": [
+        {
+          "heading": "ภาษาที่รองรับ",
+          "content": "อินเทอร์เฟซรองรับภาษาจีนตัวย่อและภาษาอังกฤษ เลือกภาษาได้ในการตั้งค่า โหมดอัตโนมัติจะตรวจภาษาของเกมใน Steam ก่อน แล้วจึงเลือกตามภาษาของระบบ"
+        },
+        {
+          "heading": "แพ็กภาษาของม็อด",
+          "content": "ม็อดใส่คำแปลแบบคู่คีย์กับค่าในไฟล์ zh.json และ en.json ภายในโฟลเดอร์ locale ของตัวเองได้ รายการคำแปลจะถูกรวมเข้ากับพจนานุกรมของภาษานั้น"
+        },
+        {
+          "heading": "DLC หลายภาษา",
+          "content": "วาง dlc_zh.json และ dlc_en.json ไว้ข้าง dlc.json ได้ เกมจะอ่านชื่อและคำอธิบาย DLC ตามภาษาที่ใช้อยู่ หากไม่มีคำแปลจะใช้ค่าเริ่มต้นจากไฟล์กำกับ"
+        },
+        {
+          "heading": "ชื่อม็อดหลายภาษา",
+          "content": "ชื่อที่แสดงของม็อดรองรับหลายภาษา วาง mod_zh.json และ mod_en.json ไว้ในโฟลเดอร์เดียวกับ mod.json ตอนโหลดม็อด เกมจะหา mod_{lang}.json ก่อน หากไม่พบจะใช้ฟิลด์ name และ description ใน mod.json"
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "การทดสอบและประกันคุณภาพ (QA)",
+      "sections": [
+        {
+          "heading": "ขั้นตอนการทดสอบ",
+          "content": "เริ่ม QA ในช่วงเตรียมวางจำหน่ายเพื่อสร้างรายงานทดสอบ ครั้งแรกจะสุ่มตรวจบั๊กที่มีอยู่และแก้ครึ่งหนึ่งของจำนวนที่พบโดยปัดลง กลับมาเปิดรายงานที่บันทึกไว้ได้ภายหลัง"
+        },
+        {
+          "heading": "การจัดการบั๊ก",
+          "content": "บั๊กจะสะสมระหว่างพัฒนา เตรียมเกมให้พร้อมวางจำหน่ายด้วยการปรับเสถียรภาพ ขัดเกลา ปรับโครงสร้างโค้ด และทดสอบ QA บั๊กที่เหลือมีผลต่อคะแนนเมื่อวางจำหน่าย"
+        },
+        {
+          "heading": "คุณภาพรายด้าน",
+          "content": "รายงาน QA แสดงทั้งดาวและเปอร์เซ็นต์แยกตามภาพ ความสนุก เสียง เนื้อเรื่อง เสถียรภาพ และ AI/การออกแบบ ส่วนคะแนนวางจำหน่ายจะคำนวณแยกอีกครั้งตอนเปิดตัว"
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "ระบบรองรับม็อด",
+      "sections": [
+        {
+          "heading": "ประเภทม็อด",
+          "content": "ม็อดใส่ข้อมูล สคริปต์ และคำแปลได้ โดยระบุข้อมูลสำหรับโหลดไว้ในไฟล์กำกับ"
+        },
+        {
+          "heading": "ติดตั้งม็อด",
+          "content": "วางม็อดในเครื่องแต่ละตัวไว้ในโฟลเดอร์ย่อยของตัวเองใต้ mods พร้อมไฟล์กำกับ mod.json เมื่อเปิดเกมผ่าน Steam เกมจะตรวจพบรายการเวิร์กชอปที่สมัครรับและติดตั้งแล้วด้วย ดูรายการได้ในหน้าจัดการม็อด"
+        },
+        {
+          "heading": "ส่วนเชื่อมต่อ ModBridge API",
+          "content": "ม็อดแบบสคริปต์รับออบเจ็กต์ ModBridge ใน OnLoad(gm, bridge) แล้วใช้เมธอด bridge.* เพื่อเข้าถึง API ของเกม ทั้งการจัดการเงิน แรงบันดาลใจ เทคโนโลยี และพนักงาน การแจ้งเตือนบนหน้าจอ การลงทะเบียนปุ่มกดและมินิเกมที่สร้างเอง รวมถึงการสื่อสารระหว่างม็อด ชื่อเมธอดทั้งหมดใช้รูปแบบ snake_case"
+        },
+        {
+          "heading": "ตรวจสอบความปลอดภัยของม็อด",
+          "content": "ระบบสแกนเนื้อหาม็อดก่อนโหลด ตรวจข้อความแจ้งความเสี่ยงได้ในหน้าจัดการม็อด และตรวจสอบแหล่งที่มาก่อนเปิดใช้สคริปต์หรือแอสเซมบลี"
+        },
+        {
+          "heading": "การสื่อสารระหว่างม็อด",
+          "content": "ม็อดสื่อสารกันผ่าน ModCommAPI ใช้ register_endpoint เพื่อลงทะเบียนจุดรับข้อความ ใช้ send_message เพื่อส่งถึงม็อดที่ระบุ หรือ broadcast_message เพื่อส่งถึงทุกม็อด ชื่อจุดรับข้อความไม่แยกตัวพิมพ์ใหญ่และเล็ก รองรับทั้งดีลิเกตของ C# และ Callable ของ GDScript"
+        }
+      ]
+    }
+  }
+}

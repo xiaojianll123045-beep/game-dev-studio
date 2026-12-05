@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Rollenspel",
+      "description": "Spelers nemen de rollen van personages in een fictieve wereld op zich, door middel van strijd, dialoog en verkenning. Focussen op karaktergroei, diep verhaal vertellen, en werelddompeling.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Fantasie en Mythologie zijn sterke overeenkomsten. Skill Trees en Branching Narrative versterken gameplay of verhaal."
+    },
+    {
+      "id": "ACT",
+      "name": "Actie",
+      "description": "Benadrukt speler reflexen, hand-oog coördinatie, en vaardigheden. Kenmerken real-time gevecht, platforming en snelle interactieve gameplay.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptische en Cyberpunk paar goed. Fysica Gameplay is een optie voor het verbeteren van gameplay."
+    },
+    {
+      "id": "AVG",
+      "name": "Avontuur",
+      "description": "Richt zich op verkenning, puzzeloplossing en verhaal. Spelers communiceren met personages en omgevingen om het verhaal vooruit te helpen.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantiek en Mysterie zijn sterke overeenkomsten. Overweeg Branching Narrative om het verhaal te verbeteren."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategie",
+      "description": "Spelers gebruiken tactische planning, resource management en strategische besluitvorming om doelen te bereiken. Benadrukt vooruitziendheid over snelle reflexen.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Oorlog en Historisch zijn sterke overeenkomsten. Vergelijk Sci-Fi en controleer de huidige markttrends bij het plannen."
+    },
+    {
+      "id": "FPS",
+      "name": "First-person shooter",
+      "description": "First-person perspectief gevecht gericht op precisie richten, snelle reflexen, en tactische teamwork. Balanceert onderdompeling met adrenaline.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Oorlog, Modern en Cyberpunk paar goed. Ruimtelijke audio verhoogt het starten van audio."
+    },
+    {
+      "id": "RAC",
+      "name": "Racen",
+      "description": "Spelers racen voertuigen op sporen of open wegen, het nastreven van snelheid en precisie. Inclusief maatwerk, drijven, en boost mechanica.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Onderzoek eerst het Racing genre. Vergelijk Modern en Cyberpunk, kies dan onderdelen om het budget aan te passen."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulatie",
+      "description": "Simuleert echte of fictieve systemen, laat spelers specifieke rollen beheren, bouwen of ervaren. Echtheid en detail zijn belangrijk.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Modern is een sterke match. Houd projectschaal binnen wat het team op schema kan afmaken."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Simuleert atletische wedstrijden. Spelers controleren atleten of teams, het combineren van mechanische vaardigheid met tactische strategie.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Modern en School passen goed bij Sport. Controleer de huidige markttrends voordat u onderdelen kiest."
+    },
+    {
+      "id": "MUS",
+      "name": "Muziek",
+      "description": "Spelers voeren acties uit in ritme met muziek, benadrukkend timing en muzikale waardering. Inclusief notitiekaarten en spoorcreatie.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Onderzoek het muziekgenre om het te selecteren. Audiotechnologieën verbeteren het starten van audio over nieuwe projecten."
+    },
+    {
+      "id": "FTG",
+      "name": "Vechtgame",
+      "description": "Spelers voeren een gevecht met combo's, blokken en toonbanken. Vereist precisie-inputs en matchup kennis.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Vergelijk de compatibiliteit van thema's zoals Ninja. Kies online componenten en hosting apart om het project te passen."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Twee teams strijden op een symmetrische kaart, controleren helden met unieke vaardigheden om de vijandelijke basis te vernietigen door teamwork en strategie.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA onderzoek vereist Online V 1. Kies online componenten en bedrijfshosting apart."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Duizenden spelers bestaan samen in een aanhoudende virtuele wereld, verkennen, vechten en socialiseren. Dit genre wordt gedefinieerd door een enorme schaal en persistentie.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO onderzoek vereist Online V 2. Bij het hosten van een titel, bekijk server capaciteit en kosten."
+    },
+    {
+      "id": "RTS",
+      "name": "Realtime strategie",
+      "description": "Spelers verzamelen middelen, bouwen bases, train legers, en bevelen gevechten in real-time. Macromanagement en microcontrole zijn beide essentieel.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Oorlog en Sci-Fi zijn nuttige overeenkomsten. RTS onderzoek vereist AI Gedragsbomen V 1."
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Creëert spanning, angst en angst via psychologische en viscerale middelen. Spring angsten en onderdrukkende atmosferen zijn gemeenschappelijke hulpmiddelen.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Horror is een uitstekende match voor het Horror genre. Het thema en genre hebben elk hun eigen onderzoek ontgrendelen."
+    },
+    {
+      "id": "SAN",
+      "name": "Sandbox",
+      "description": "Biedt spelers een zeer vrije virtuele wereld om te verkennen, creëren en wijzigen. Geen vaste paden spelers definiëren hun eigen doelen.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Sandbox onderzoek vereist geheugenbeheer V 2. Kijk naar complexiteit bij het kiezen van componenten."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Getekend door permadeath, procedurele generatie en turn-based/real-time strijd. Elke run is uniek, met nadruk op de afspeelbaarheid.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Roguelike onderzoek vereist Pathfinding. De component Procedurele Generatie verbetert gameplay tegen een stabiliteitskosten."
+    },
+    {
+      "id": "VNA",
+      "name": "Visual novel",
+      "description": "Tekstgestuurde verhalen vertellen met karakterportretten, CG achtergronden en muziek. Speler keuzes beïnvloeden verhaal branches en eindes.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantiek en school zijn sterke overeenkomsten. Verhaalcomponenten kunnen de beginkwaliteit van het verhaal verbeteren."
+    },
+    {
+      "id": "PZL",
+      "name": "Puzzel",
+      "description": "Spelers lossen uitdagingen op met behulp van logica, patroonherkenning en ruimtelijke redenering. Van simpele hersenteasers tot complexe mechanische puzzels.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komedie en Modern paar goed. Controleer markttrends, gebruik dan componenten om de attributen die u nodig hebt te verbeteren."
+    },
+    {
+      "id": "PTY",
+      "name": "Partygame",
+      "description": "Multiplayer plezier met een collectie mini-games, perfect voor bijeenkomsten. Makkelijk te leren, met een vrolijke en sociale sfeer.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comedy en School zijn sterke wedstrijden. Een klein project kan u helpen de vraag te testen terwijl het tijdschema en kosten beheersbaar blijven."
+    },
+    {
+      "id": "TOW",
+      "name": "Tower defense",
+      "description": "Spelers bouwen verdedigingstorens langs een vast pad om vijanden te stoppen hun doel te bereiken. Strategische plaatsing en upgrade keuzes zijn belangrijk.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Oorlog en Fantasy zijn sterke overeenkomsten. Weeg de complexiteit van onderdelen af tegen wat uw team aankan."
+    },
+    {
+      "id": "SUR",
+      "name": "Survival",
+      "description": "Spelers verzamelen middelen, bouwen schuilplaatsen, en bestrijden gevaren om te overleven in harde omgevingen. Het beheer van hulpbronnen en de crisisrespons zijn essentieel.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptic is een sterke match. Vergelijk alternatieven zoals Deep Sea met de huidige markttrends."
+    },
+    {
+      "id": "CIN",
+      "name": "Interactieve film",
+      "description": "Cinematische narratieve ervaringen waarbij spelerskeuzes het verhaal vormgeven. Hoogwaardige presentatie, cinematografie en muziek zijn de belangrijkste aantrekkingskracht.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Vergelijk Mystery en Modern. Visuele en verhaalcomponenten verbeteren hun respectieve startattributen."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasy",
+      "description": "Een wereld van magie, zwaarden, draken, elfen en dwergen. Onbeperkte verbeelding en het meest universeel aantrekkelijke thema.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Sciencefiction",
+      "description": "Toekomsttechnologie, buitenaardse beschavingen, AI en ruimteverkenning. Exploreert technologie's diepgaande impact op de samenleving.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Hedendaags",
+      "description": "Gevestigd in de hedendaagse echte wereld. Zeer relateerbaar voor simulatie- en sportspelletjes.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Historisch",
+      "description": "In echte historische perioden, van oude beschavingen tot moderne oorlogen. Historisch nauwkeurige werelden bieden unieke educatieve onderdompeling.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Postapocalyptisch",
+      "description": "Een woestenij na de ineenstorting van de beschaving. Overlevenden worstelen in ruïnes bleak, wreed, maar hoopvol.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "High-tech, low-life dystopische toekomst. Neon-lit steden, cybernetische verbeteringen, hacker cultuur, en megacorporation regel.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Een Victoriaanse wereld aangedreven door stoom. Gears, messing, bril en luchtschepen een romantische fusie van retro en sci-fi. Geen koppeling bereikt momenteel 80% compatibiliteit. Vergelijk exacte waarden bij het plannen van een project.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Angstgedreven thema met bovennatuurlijke fenomenen, monsters en psychologische terreur. Zoekt sensatie en spanning.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Komedie",
+      "description": "Humoristisch en lichthartig, met grappige scenario's, overdreven personages en absurde dialoog. Een vrolijke game-ervaring.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantiek",
+      "description": "Gecentreerd op romantische relaties. Spelers verbinden zich met karakters door interactie. Lieve en hartverwarmende emotionele ervaringen.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Oorlog",
+      "description": "Militair conflict van oude gevechten tot moderne oorlogvoering. Tactieken, strategie en patriottisme verstrengelen elkaar.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Mysterie",
+      "description": "Gecentreerd op puzzels, detective onderzoeken en psychologische spelletjes. Spelers verzamelen aanwijzingen en afleiden de waarheid.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "School",
+      "description": "Gelegen in het schoolleven, de jeugd, vriendschap, clubactiviteiten en academische uitdagingen. Een warme en ontspannen dagelijkse sfeer.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mythologie",
+      "description": "Gebaseerd op wereldwijde mythes en legendes... goden, helden, monsters en epische verhalen. Diep cultureel erfgoed ontmoet grootse fantasiewerelden.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Western",
+      "description": "Gevestigd in de Amerikaanse Wild West Cowboys, revolvers, premiejagers en woestijnsteden. Robuuste grensromantiek. Geen koppeling bereikt momenteel 80% compatibiliteit. Vergelijk exacte waarden bij het plannen van een project.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Ruimte",
+      "description": "In de ruimte reizen, buitenaardse beschavingen, ruimtestations en galactische oorlogvoering. De romantiek van het verkennen van het oneindige onbekende.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja’s",
+      "description": "Gecentreerd op de Japanse ninja cultuur... stealth, moord, shuriken en katana's. Mysterieuze en elegante Oosterse vechtsporten.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Piraten",
+      "description": "Gevestigd in de Gouden Eeuw van Piracy zeilen, plunderen, schat en rum. Ongeremd zeeavontuur.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Victoriaans",
+      "description": "Set in 19 de eeuw Victoriaanse tijdperk.Indirecte revolutie, strikte sociale etiquette, en gotische esthetiek. Elegantie ontmoet duisternis. Geen koppeling bereikt momenteel 80% compatibiliteit. Vergelijk exacte waarden bij het plannen van een project.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Diepzee",
+      "description": "Gevestigd in de diepe oceaan mysterieuze zeedieren, scheepswrakken en druk gevaren. Claustrofobische verkenning.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Kerker",
+      "description": "Labyrintine ondergrondse complexen gevuld met monsters, vallen, schat en onbekende gevaren. Klassiek ondergronds avontuur.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Werkvloer",
+      "description": "Gelegen in het moderne kantoorleven kantoorpolitiek, projectmanagement en loopbaanontwikkeling. Realistische simulatie van het ecosysteem op de werkplek.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Opslagsysteem",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Opslaan en laden",
+      "effect": "Speelt de componenten Vertakkend verhaal en Automatisch opslaan vrij. Ook vereist voor Online V1 en Procedureel verhaal."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Geheugenbeheer V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Basisgeheugenbeheer",
+      "effect": "Verhoogt de beginstabiliteit van een nieuw gameproject met 10 punten."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Geheugenbeheer V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Geavanceerde geheugenplanning",
+      "effect": "Verhoogt de beginstabiliteit met 15 punten. Ook vereist voor het sandboxgenre en multithreading."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Physics-engine V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Botsingen tussen starre lichamen",
+      "effect": "Vereist voor Physics-engine V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Physics-engine V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Simulatie van stof en vloeistoffen",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten."
+    },
+    {
+      "id": "multithread",
+      "name": "Multithreading",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Meerdere processorkernen benutten",
+      "effect": "Vermenigvuldigt de geschatte ontwikkeltijd van een nieuw gameproject met 0,8. Ook vereist voor AI met machinaal leren."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D-rendering V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixelart (beschikbaar bij aanvang)",
+      "effect": "Vanaf het begin beschikbaar en vereist voor 2D-rendering V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D-rendering V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Personages renderen in HD",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 15 punten. Ook vereist voor 2D-rendering V3 en 3D-rendering V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D-rendering V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Skeletanimatie",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 10 punten en vermenigvuldigt de geschatte ontwikkeltijd met 0,75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D-rendering V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K- en deeltjeseffecten",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 15 punten en vermenigvuldigt de geschatte ontwikkeltijd met 0,7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D-rendering V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Handgeschilderd beeld van topkwaliteit",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 20 punten en vermenigvuldigt de geschatte ontwikkeltijd met 0,5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D-rendering V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Eenvoudige 3D-modellen zonder belichting",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 10 punten en speelt onder meer Dynamische belichting en Gameplay met fysica vrij."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D-rendering V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Standaardrasterisatie",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 15 punten en speelt de component Verwoestbare omgevingen vrij."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D-rendering V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR en globale belichting",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 20 punten en speelt de component Raytracing vrij."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D-rendering V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Realtime pathtracing",
+      "effect": "Verhoogt de beginkwaliteit van het beeld met 25 punten."
+    },
+    {
+      "id": "daynight",
+      "name": "Dag-nachtcyclus",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Afwisseling tussen dag en nacht",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten."
+    },
+    {
+      "id": "volumetric",
+      "name": "Volumetrische wolken",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Volumetrische mist",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Geluidsbibliotheek V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Eenvoudige geluidseffecten",
+      "effect": "Vereist voor Geluidsbibliotheek V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Geluidsbibliotheek V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Realistische geluidseffecten",
+      "effect": "Verhoogt de beginkwaliteit van de audio met 20 punten en maakt onderzoek naar Dynamische muziek mogelijk."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Dynamische muziek",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Naadloze overgangen tussen gevechts- en verkenningsmuziek",
+      "effect": "Verhoogt de beginkwaliteit van de audio met 15 punten."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "Ruimtelijke 3D-audio",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Geluid met een positie in de 3D-ruimte",
+      "effect": "Verhoogt de beginkwaliteit van de audio in alle genres met 10 punten."
+    },
+    {
+      "id": "net_v1",
+      "name": "Netwerk V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Peer-to-peer voor twee spelers",
+      "effect": "Verhoogt de beginkwaliteit van het netwerk met 15 punten en speelt onder meer Multiplayer, Ranglijsten, Coöp en Opslaan in de cloud vrij."
+    },
+    {
+      "id": "net_v2",
+      "name": "Netwerk V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Client-server voor 32 spelers",
+      "effect": "Verhoogt de beginkwaliteit van het netwerk met 20 punten, speelt de component Livebeheer vrij en is vereist voor het MMO-genre."
+    },
+    {
+      "id": "net_v3",
+      "name": "Netwerk V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO voor 1000 spelers",
+      "effect": "Verhoogt de beginkwaliteit van het netwerk met 25 punten. Hosting hangt af van de instelling voor onlinediensten van het project en van de studioserver."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Framesynchronisatie",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Frames synchroniseren",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Opslaan in de cloud",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Opslaan en laden via de cloud",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten. De gelijknamige projectcomponent speel je vrij via Online V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "AI-gedragsboom V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Eenvoudige patrouilles en aanvallen",
+      "effect": "Speelt de component Procedurele audio vrij en is vereist voor AI-gedragsboom V2 en het RTS-genre."
+    },
+    {
+      "id": "ai_v2",
+      "name": "AI-gedragsboom V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "AI voor complexe beslissingen",
+      "effect": "Verhoogt de beginkwaliteit van de AI met 20 punten en speelt onder meer Procedurele generatie en AI-dialogen vrij."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Padzoeken",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Automatisch routes zoeken",
+      "effect": "Vereist onderzoek voor het roguelikegenre."
+    },
+    {
+      "id": "ml_ai",
+      "name": "AI met machinaal leren",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC’s leren de gewoonten van spelers",
+      "effect": "Verhoogt de beginkwaliteit van de AI met 30 punten. Vereist AI-gedragsboom V2 én multithreading."
+    },
+    {
+      "id": "gen_story",
+      "name": "Procedureel verhaal",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Automatisch nevenmissies genereren",
+      "effect": "Verhoogt de beginkwaliteit van de gameplay met 15 punten."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Multiplatform V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Van pc naar console porten",
+      "effect": "Maakt het consoleplatform beschikbaar voor nieuwe gameprojecten."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Multiplatform V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Volledige platformsynchronisatie",
+      "effect": "Maakt Mobiel en Alle platforms beschikbaar voor nieuwe gameprojecten en voldoet aan de vereiste voor een consoleport."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Consolehardware ontwerpen",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Hardwareontwerp",
+      "effect": "Vereist onderzoek om via Ontwikkeling een eigen consoleproject te beginnen."
+    },
+    {
+      "id": "console_os",
+      "name": "Consolebesturingssysteem",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Besturingssysteem voor consoles",
+      "effect": "Vereist onderzoek voor de ontwikkelaars-SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "SDK voor externe ontwikkelaars",
+      "effect": "Speel deze technologie vrij en verbeter haar om je technische beheersing te vergroten."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Genre: Racen",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Racen vrij.",
+      "effect": "Maakt het genre Racen beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Genre: Simulatie",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Simulatie vrij.",
+      "effect": "Maakt het genre Simulatie beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Genre: Sport",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Sport vrij.",
+      "effect": "Maakt het genre Sport beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Genre: Muziek",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Muziek vrij.",
+      "effect": "Maakt het genre Muziek beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Genre: Vechtgame",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Speel het genre Vechtgame vrij.",
+      "effect": "Maakt het genre Vechtgame beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Genre: MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Speel het genre MOBA vrij.",
+      "effect": "Maakt het genre MOBA beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Genre: MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Speel het genre MMO vrij.",
+      "effect": "Maakt het genre MMO beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Genre: RTS",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre RTS vrij.",
+      "effect": "Maakt het genre RTS beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Genre: Horror",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Horror vrij.",
+      "effect": "Maakt het genre Horror beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_san",
+      "name": "Genre: Sandbox",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Speel het genre Sandbox vrij.",
+      "effect": "Maakt het genre Sandbox beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Genre: Roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Roguelike vrij.",
+      "effect": "Maakt het genre Roguelike beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Genre: Visual novel",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Speel het genre Visual novel vrij.",
+      "effect": "Maakt het genre Visual novel beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Genre: Puzzel",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Speel het genre Puzzel vrij.",
+      "effect": "Maakt het genre Puzzel beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Thema: Cyberpunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Speel het thema Cyberpunk vrij.",
+      "effect": "Maakt het thema Cyberpunk beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Thema: Steampunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Speel het thema Steampunk vrij.",
+      "effect": "Maakt het thema Steampunk beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Thema: Horror",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Speel het thema Horror vrij.",
+      "effect": "Maakt het thema Horror beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Thema: Komedie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Speel het thema Komedie vrij.",
+      "effect": "Maakt het thema Komedie beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Thema: Romantiek",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Speel het thema Romantiek vrij.",
+      "effect": "Maakt het thema Romantiek beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_war",
+      "name": "Thema: Oorlog",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Speel het thema Oorlog vrij.",
+      "effect": "Maakt het thema Oorlog beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Thema: Mysterie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Speel het thema Mysterie vrij.",
+      "effect": "Maakt het thema Mysterie beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_school",
+      "name": "Thema: School",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Speel het thema School vrij.",
+      "effect": "Maakt het thema School beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Thema: Mythologie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Speel het thema Mythologie vrij.",
+      "effect": "Maakt het thema Mythologie beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_western",
+      "name": "Thema: Western",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Speel het thema Western vrij.",
+      "effect": "Maakt het thema Western beschikbaar voor nieuwe games."
+    },
+    {
+      "id": "theme_space",
+      "name": "Thema: Ruimte",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Speel het thema Ruimte vrij.",
+      "effect": "Maakt het thema Ruimte beschikbaar voor nieuwe games."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Ontwikkelingsstroom",
+      "sections": [
+        {
+          "heading": "Inleiding van het project",
+          "content": "Start een project in Ontwikkeling en kies het genre, thema, platform en schaal. Compatibiliteit onder 40% verlengt de schatting. Pairings op 90% of hoger krijgen een release score bonus."
+        },
+        {
+          "heading": "Planningsfase",
+          "content": "Stel de prijzen en componenten in, dan wijzen we een inactief team toe. Componenten hebben hun eigen effecten en onderzoekseisen. Schaal beïnvloedt ook tijd en kosten."
+        },
+        {
+          "heading": "Ontwikkelingsfase",
+          "content": "Teams gaan zes modules vooruit naarmate de speeltijd verstrijkt. Tijdens de projectplanning, zet de visuals, audio en gameplay sliders op een gecombineerde 100%. De studiotijdregeling blijft beschikbaar terwijl de managementvensters open zijn."
+        },
+        {
+          "heading": "Afwerking fase",
+          "content": "De ontwikkeling gaat in polijsten als de vooruitgang voltooid is. Extra polijst voegt projecttijd toe. Gebruik de projectstatus om te beslissen of u de kwaliteit verder wilt verbeteren of naar de release toe wilt gaan."
+        },
+        {
+          "heading": "Testfase",
+          "content": "Voer QA uit van de release preparation view om bugs gevonden en vast te zien en de afbraak van kwaliteit. U kunt het rapport heropenen. QA kan lopen met onopgeloste bugs."
+        },
+        {
+          "heading": "Marketingcampagne",
+          "content": "Als u een pre-release campagne start, kies dan een maandelijkse activiteit uit Studio Berichten. Reclame en conventies kosten geld. Een demo of devlog is gratis. Maanden zonder keuze worden overgeslagen naarmate de tijd vordert."
+        },
+        {
+          "heading": "Vrijgave van & bewerkingen",
+          "content": "De lancering regelt eerste maand verkoop, gevolgd door maandelijkse lange-tail verkopen. Loslaten en operaties gebeurtenissen die aandacht nodig zijn verschijnen in Studio Berichten aan de rechterkant. Selecteer een rij om de details of keuzes te openen. Streamer bug incidenten en ernstige bug crises delen een trigger per project, zodat een titel kan krijgen op de meeste van hen."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Werknemersstelsel",
+      "sections": [
+        {
+          "heading": "Vaardigheidssysteem",
+          "content": "Werknemers hebben zes vaardigheden beoordeeld van 0 tot 10: programmering, kunst, audio, netwerken, AI en planning. Hun hoogste vaardigheid bepaalt hun baan. Kies bij gelijkspel een rol in het werknemersprofiel."
+        },
+        {
+          "heading": "Werknemerskenmerken",
+          "content": "Kandidaat-profielen tonen eigenschappen van de werknemer. Vergelijk ze naast vaardigheden, efficiëntie en maandelijks salaris."
+        },
+        {
+          "heading": "Tevredenheid en vermoeidheid",
+          "content": "Werknemers hopen elke maand vermoeidheid op; overuren versnellen de opbouw van vermoeidheid. Hoge vermoeidheid vermindert efficiëntie en tevredenheid. Oprichter tevredenheid blijft op 100%. Aan het einde van de maand, gehuurd personeel kan vragen om een verhoging als vermoeidheid 80 bereikt, tevredenheid daalt onder 30, of hoge vaardigheid hun loon overgroeit. Ga akkoord met het gevraagde salaris of bied een maandelijkse verhoging van uw eigen. De werknemer reageert wanneer u uw aanbod indient."
+        },
+        {
+          "heading": "Geestelijke gezondheid & burnout",
+          "content": "Aanhoudende druk schaadt de geestelijke gezondheid. Burnout wordt ingedeeld in milde, matige, ernstige en crisisfasen volgens de geestelijke gezondheid. Geef tijd om uit te rusten en toe te kijken naar crisisbeslissingen."
+        },
+        {
+          "heading": "Vriendschap en Rivaliteit",
+          "content": "Mensen bouwen relaties op door samen te werken. Denk aan teamchemie, vaardigheden en de huidige opdracht bij het organiseren van een team."
+        },
+        {
+          "heading": "Talent tekenen & huren",
+          "content": "Open Talent trekken in Team of Medewerkers. Een trekking kost ¥5,000 en tien kosten ¥50,000. Sla de onthulling over als u wilt, dan ondertekenen of doorgeven op elke kandidaat. Basis R/ SR / SSR / UR kansen zijn 80.99% / 15% / 4% / 0.01%. Passing verhoogt SSR en UR kansen op toekomstige trekt, met een maximum van 200 passen en reset door een succesvolle huur. Een batch maakt gebruik van geluk bij het begin van de trekking. Elke slot heeft ook een onafhankelijke 0.002% kans op Zero. Teken Zero voor de prestatie. Voor inhuren is een gratis werkplek nodig."
+        },
+        {
+          "heading": "Opleiding en groei",
+          "content": "Elk werk jubileum verhoogt een vaardigheid onder 10, met betere kansen voor de specialiteit en training focus. De opleiding van het personeel kost ¥30,000 en haalt de werknemer een maand uit de productie. Het verlicht 10 vermoeidheid en voegt 5 tevredenheid. Returning staff hebben een 50% kans om een niveau te krijgen in een willekeurige vaardigheid onder 10. Werknemers die verbeteren vragen om opslag. Declinatie kost 10 voldoening."
+        },
+        {
+          "heading": "Teambouw & Scheikunde",
+          "content": "Beheer leden en captains in Team Management, en wijs vervolgens ploegen aan projecten toe. Vaardigheden, chemie en beschikbaarheid van personeel hebben allemaal invloed op de output."
+        },
+        {
+          "heading": "Dromen en loyaliteit van medewerkers",
+          "content": "Werknemerprofielen volgen dromen en loyaliteit. Bij het vasthouden van personeel, kijken naar tevredenheid, vermoeidheid, betalen en stroperij berichten."
+        },
+        {
+          "heading": "Poaching & attrition",
+          "content": "Werknemers kunnen stroperij aanbiedingen ontvangen van concurrenten. Wanneer een aanbod komt te vervallen, de werknemer brengt het naar een loon beoordeling. Het voldoen aan hun minimum maandsalaris behoudt hen. Gepocheerde werknemers kunnen eindigen in concurrent studio's, werken tegen u."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Economiesysteem",
+      "sections": [
+        {
+          "heading": "Ontvangstenbronnen",
+          "content": "Inkomen omvat game en software verkoop, contracten, het publiceren van aandelen, engine en voice bank licentie. Een server kunt u ook verdienen hosting inkomsten. Zodra zakelijke inkomsten bereikt een mijlpaal, kopen een Studio Pack met bedrijfsfondsen om software te ontgrendelen, spraakbanken, effecten of loterij in de huidige besparing."
+        },
+        {
+          "heading": "Kosten",
+          "content": "Belangrijkste kosten: salarissen van werknemers (grootste maandelijkse kosten), kantoorhuur, marketing, tech research, uitbesteding, platform licentiekosten, lening rente."
+        },
+        {
+          "heading": "Cashflow en het grootboek",
+          "content": "Kies Open grootboek onder de cash-flow samenvatting op de Business desk. In- en uitbetalingen omvatten opgenomen leningen, aflossingen en aandelentransacties. De verschuldigde rekeningen tonen contant geld beschikbaar na facturen en operationele kasstroom bij de laatste sluiting. In de kassa staan afzonderlijke transacties."
+        },
+        {
+          "heading": "Verschuldigde rekeningen en de wanbetalingsperiode",
+          "content": "Bij elke sluiting betaalt contant loon eerst, dan huur, engine onderhoud en gefactureerde lening termijnen. Een gedeeltelijke betaling laat het saldo verschuldigd. Elke sluiting met onbetaalde rekeningen telt als een wanbetaling. Drie opeenvolgende defaults eindigen het spel. Gebruik Betaalrekeningen om het saldo en de eindwaarneming voor de derde sluiten."
+        },
+        {
+          "heading": "Leningen en hoofdsom",
+          "content": "Openen van rekeningen → Leningen in het grootboek om je kredietlimiet te zien. Het hangt af van cash, recente inkomsten, reputatie en de status van listing. Betalingen gaan eerst naar de oudste betaling en dekken haar rente voor opdrachtgever. Uitstaande hoofdsom omvat de opdrachtgever die al verschuldigd is. Vroegtijdige uitbetaling voegt onbetaalde factureerde rente toe aan de resterende hoofdsom."
+        },
+        {
+          "heading": "Economische cycli",
+          "content": "Genre en thema trends veranderen de release omgeving in de tijd. De beurs heeft zijn eigen citaten. Controleer marktrapporten en trading screens op hun respectieve trends."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Marktsysteem",
+      "sections": [
+        {
+          "heading": "Spelscore",
+          "content": "Release scoren begint met visuals, gameplay, audio, verhaal, netwerkkwaliteit en stabiliteit, dan gelden factoren zoals bugs, compatibiliteit, publiciteit en prijzen. Prijzen onder de referentieprijs verbetert beoordelingen, met minder ruimte voor een bonus in de buurt 100. Prijzen boven het kan aftrekken tot 58% van de herziening vóór de prijsstelling. Thema artikelen lijst van paren op 80% compatibiliteit of hoger. De aanpassing van de positieve afgiftescore begint bij 90%."
+        },
+        {
+          "heading": "Spelverkoop en -ontvangsten",
+          "content": "Open een titel \"Sales statement om de geschatte release publiek te vergelijken met werkelijke maandelijkse kopieën verkocht of downloads. Platform, reviews, publiek fit, marketing en prijzen beïnvloeden de vraag. Betaalde titels verdienen bruto omzet per exemplaar. Gratis titels verdienen advertentie of aankoop inkomsten per download op basis van ad intensiteit. De studio ontvangt haar platform aandeel."
+        },
+        {
+          "heading": "Start concurrentie en concurrerende edities",
+          "content": "Recente releases in hetzelfde genre concurreren om maandelijkse bestellingen. Editions van dezelfde serie nog steeds in de verkoop concurreren ook volgens platformpubliek overlapping. Havens en remasters putten uit de oorspronkelijke titel. Een poort hangt af van hoeveel klanten eerdere edities nog moeten bereiken. De verklaring identificeert de editie die de meeste kopers wegtrekt."
+        },
+        {
+          "heading": "Markttrends",
+          "content": "De voorkeuren van de speler veranderen in de loop der tijd. Bepaalde genres/thema's gaan trending periodes met sales bonussen. Bekijk marktrapporten voor trends."
+        },
+        {
+          "heading": "Fans & merk",
+          "content": "Releases beïnvloeden de grootte van uw fanbase, die kan bijdragen aan de verkoop van toekomstige titels. Elke titel van IP merk power is gebaseerd op zijn eigen verkoop en rating."
+        },
+        {
+          "heading": "Software-klanten en -vernieuwingen",
+          "content": "Open Sales & onderhoud voor een catalogustitel in Software studio. Titels krijgen dagelijks klanten. Andere software in dezelfde categorie, platform en regio strijdt voor verkeer, en seizoensgebondenheid en reviews beïnvloeden de vraag. Uitkopen registreren orders en terugbetalingen. Abonnementen factuur bij aanmelding en elke succesvolle 30 -dag vernieuwing. Ads zijn afhankelijk van actieve gebruikers, en in-app aankopen zijn afhankelijk van conversies."
+        },
+        {
+          "heading": "Softwarevorderingen en productwinst",
+          "content": "Na maand sluit de studio verzamelt elke titel..onkosten, dan betaalt service kosten uit beschikbare contant geld. Onbetaalde servicekosten blijven te laat. Om facturaties te combineren met ontvangsten, rekening houden met terugbetalingen, kanaalkosten, uitgeversaandelen en eventuele garanties of sponsoring. Product winst aftrekt servicekosten en betaalde materialen. Studio overhead wordt afzonderlijk verantwoord."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Technologiesysteem",
+      "sections": [
+        {
+          "heading": "Technische afdelingen",
+          "content": "De tech tree heeft 6 belangrijkste branches: ProgramBase, Render 2 D, Render 3 D, Audio, Netwerk, AI. Plus 3 speciale branches: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "Eerste ontgrendeling",
+          "content": "Open de AI Research Desk from Development or More. Schakel onderzoek in, kies een assistent en selecteer een technologie. De eerste ontgrendeling vereist alle voorwaarden. Pogingen te lossen onmiddellijk en besteden de assistant Teams kunnen tegelijkertijd aan andere projecten werken."
+        },
+        {
+          "heading": "Capsules en assistenten",
+          "content": "Elke capsule kost ¥3,000. Spark, Prism en Echo hebben elk een 32% kans om 12 van hun eigen tokens af te leveren. Enhancement Stones en Upgrade Packs hebben elk een 2% kans. Een steen garandeert één poging en vereist nog steeds tokens. Een upgrade pack verhoogt een gekozen assistent door een niveau, tot niveau 5. Niveau en specialiteit beïnvloeden succes kansen."
+        },
+        {
+          "heading": "Effecten & Bonussen",
+          "content": "Sommige technologieën verbeteren start attributen of verkort schattingen voor nieuwe games. Anderen ontgrendelen componenten, genres, thema's of platforms. De encyclopedie technologie niveau beschrijft moeilijkheden. De onderzoeksbalie toont meesterschap apart."
+        },
+        {
+          "heading": "Techmasterie",
+          "content": "Ontgrendelen van een tech verleent mastery niveau 1. Onderzoek het opnieuw om meesterschap te verhogen, tot niveau 5. Elk niveau van 2 opwaarts voegt 0.5% aan spel ontwikkeling snelheid. Een niveau 5 tech draagt 2%, en de gecombineerde mastery bonus is begrensd op 20%."
+        },
+        {
+          "heading": "Een oudere opslag laden",
+          "content": "Teams die onderzoek doen naar oudere spaarders komen beschikbaar. Legacy vooruitgang kortingen de eerste token kosten voor die technologie en wordt verbruikt wanneer de poging oplost."
+        },
+        {
+          "heading": "Onderzoeksstrategie",
+          "content": "Begin met de voorwaarden voor het project dat u van plan bent. Tokens komen uit capsules en worden apart per assistent bewaard. Vergelijk de kosten en kansen voor een assistent met de juiste specialiteit of voldoende tokens."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Oprichtersysteem",
+      "sections": [
+        {
+          "heading": "Een oprichter aanmaken",
+          "content": "Bij de start maak je je oprichter. Verdeel 8 extra punten over 6 vaardigheden: programmeren, vormgeving, audio, netwerk, AI en ondernemen. Elke vaardigheid loopt van 1 tot 10. De verdeling bepaalt wat je in het begin kunt ontwikkelen en welke kant je onderzoek opgaat."
+        },
+        {
+          "heading": "Oprichtershandleidingen",
+          "content": "Visionair verhoogt de score. Technisch verbetert de efficiëntie van het onderzoek en kan de kosten van token verlagen. Business verhoogt het starten van contant geld, Indie verhoogt de groei van de fan, Risk Taker verbetert hoge risico kansen en Balanced verhoogt de beginnende oprichter werknemer skills."
+        },
+        {
+          "heading": "Oprichtergroei",
+          "content": "De oprichter heeft ook een werkstation op het atelierrooster. De beginnende professionele vaardigheden bepalen dit lid zijn initiële capaciteiten."
+        },
+        {
+          "heading": "Oprichter Legacy",
+          "content": "Kies bij successie mijlpalen een opvolger archetype voor de studio. Het selectiescherm legt uit wat elke optie doet."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Projectontwerp",
+      "sections": [
+        {
+          "heading": "Projectontwerp",
+          "content": "Stel het genre, thema, platform, schaal en prijsstelling in bij het starten van een project. Gebruik componenten om de gameplay, visuals en audio vorm te geven."
+        },
+        {
+          "heading": "Verenigbaarheid en markt",
+          "content": "Compatibiliteit, markttrends en de nieuwigheid van de koppeling kunnen de prestaties beïnvloeden. Vergelijk thema's en genres bij het bepalen of je de vraag moet volgen of een nieuwe koppeling wilt proberen."
+        },
+        {
+          "heading": "Ontwerpcombinaties",
+          "content": "De effecten van componenten worden tijdens de planning getoond. Concentreer de ontwikkelingstijd op de attributen die het belangrijkst zijn voor het project."
+        },
+        {
+          "heading": "Ontgrendelen van ontwerp",
+          "content": "Ontgrendel genres, thema's en componentvoorwaarden in de AI Research Desk, keer dan terug naar Development om het nieuwe project te configureren."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Spelcomponentensysteem",
+      "sections": [
+        {
+          "heading": "Onderdeelmontering",
+          "content": "Equip gameplay, visuele, audio, verhaal, online of stabiliteit componenten bij het plannen van een project. De beschikbare lijst is afhankelijk van afgerond onderzoek."
+        },
+        {
+          "heading": "Attribuuteffecten",
+          "content": "Componenten kunnen sommige attributen verhogen en andere verlagen. Multiplayer, bijvoorbeeld, verbetert de netwerkkwaliteit en gameplay tegen een stabiliteitskosten. Vergelijk de getoonde trade-offs."
+        },
+        {
+          "heading": "Synergy effecten",
+          "content": "Gedeelde component tags maken synergie die bijdraagt aan het starten van gameplay. Controleer de preview tijdens het plannen."
+        },
+        {
+          "heading": "Complexiteitsbeheer",
+          "content": "Meer componenten voegen over het algemeen complexiteit toe. Bekijk de schatting, prestaties en bugs, en neem wat het team aankan."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Technische schuld",
+      "sections": [
+        {
+          "heading": "Wat is Tech Schuld",
+          "content": "De technische schuld vertegenwoordigt de onderhoudslast voor projecten en engines. De totale schuld is gezond tot 30 en gaat naar hogere risiconiveaus boven 30, 60 en 80. De afzonderlijke projecten worden ook door hun eigen schuld beïnvloed."
+        },
+        {
+          "heading": "996 Crunch-modus",
+          "content": "De statusweergave van het project biedt 996 crunch indien in aanmerking komt. Crunch zorgt voor een korte termijn duw ten koste van schulden- en vermoeidheidsrisico's."
+        },
+        {
+          "heading": "Schulden verminderen bij één project",
+          "content": "Open een project in ontwikkeling en kijk onder Risk Control. Bij 20 schuld of meer, refactoring halveert zijn schuld en verlengt het schema. U kunt ook Code Cleanup (−5) of Deep Refactor (−20) spelen op een actief project."
+        },
+        {
+          "heading": "Commissie een studio-brede refactor",
+          "content": "Selecteer Tech schuld aan de rechterkant van de balie, of open Tech debt management in Development. Het risico is maximaal 100. De vergoeding is ¥1,000 per punt in actieve projecten, vrijgegeven titels en engines. De commissie ruimt alle schulden en crash effecten onmiddellijk en verschijnt in het kasboek."
+        },
+        {
+          "heading": "Schuldencrisis",
+          "content": "Een achtergestelde schuld kan de ontwikkeling vertragen, fouten toevoegen en schuldencrises veroorzaken. Controleer de waarschuwingen in het projectstatusscherm."
+        },
+        {
+          "heading": "Vervolgschulderfgoed",
+          "content": "Bij de planning van een vervolg, vergelijkt u de effecten van elke strategie op het schema, de kwaliteit en de technische lasten. Hergebruik van vroegere werkzaamheden kan de voorbereiding tijd besparen tijdens het uitvoeren van vooruit onderhoud werk."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Operaties na het opzeggen",
+      "sections": [
+        {
+          "heading": "Typen inhoud na het opzeggen",
+          "content": "Selecteer een vrijgegeven spel in Ontwikkeling om in aanmerking komende patches, content updates, huid DLC, uitbreidingen, remasters, poorten, sequels of mod tools te plannen."
+        },
+        {
+          "heading": "Inhoudsplanningsstrategie",
+          "content": "Elke add-on heeft zijn eigen eisen. Patches zijn handig voor het repareren van bugs, terwijl uitbreidingen een minimale waardering vereisen. Vergelijk de geschatte tijd, kosten en effect op het vervolgscherm."
+        },
+        {
+          "heading": "Hoe vervolgen werken",
+          "content": "Sequels vereisen dat het origineel voldoet aan de rating- en verkoopdrempels, en kunnen profiteren van zijn merkvermogen van IP. Vergelijk erfelijke kwaliteit, tijd en kosten bij het kiezen van een strategie."
+        },
+        {
+          "heading": "Langetermijnverkoop",
+          "content": "Lancering en latere maanden apart vestigen. De levenscycluscurve wijst de vraag toe in het verkoopvenster. Woord van mond, seizoen, promoties, genre rivalen en concurrerende edities hebben dan invloed op elke maand. Gebeurtenissen die de vraag veranderen na afwikkeling beïnvloeden toekomstige orders. Eerdere bonnetjes houden hun geboekte bedragen."
+        },
+        {
+          "heading": "Servers en online diensten",
+          "content": "Nieuwe studio's beginnen zonder server. Kies Online Services bij het plannen van een spel. Koop of upgrade hostingcapaciteit onder Meer → Servers. U kunt ook wijzigen hosting voor titels nog steeds in de verkoop vanaf dat scherm. De voordelen van de lancering zijn afhankelijk van betrouwbaarheid en reservecapaciteit. Hosting regelt de vergoedingen en inkomsten maandelijks, met optionele huurders met behulp van reservecapaciteit. DDoS kan alleen optreden voor een gehoste titel nog steeds in de verkoop. Het oplossen van die gebeurtenis maakt gebruik van het voorkomen ervan voor de opslag."
+        },
+        {
+          "heading": "Platenverzameling & Holiday Film",
+          "content": "Een ronde bij More → Platenwinkel kost ¥10,000,000. De speler en AI rivaal elk trekken onafhankelijk en duplicaten zijn mogelijk. De rivaal resultaat verandert uw collectie niet. Beide nummers kunnen worden gekozen als menumuziek in Record Collection. Voltooi de set om de vakantiefilm te spelen."
+        },
+        {
+          "heading": "Album beëindigen",
+          "content": "Maak kennis met een einde van de voorwaarden, dan spelen haar film van More → Einde van het album. De bijbehorende prestatie wordt opgenomen wanneer het afspelen begint. Bekeken eindes kunnen worden opnieuw afgespeeld en de studio kan blijven werken."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Motorbedrijfssysteem",
+      "sections": [
+        {
+          "heading": "Ontwikkeling van de engine",
+          "content": "Technologieën ontgrendelen bij de AI Research Desk. Stel een inactief team in Ontwikkeling voor het bouwen of upgraden van een engine, selecteer vervolgens een voltooide engine bij de planning van een spel."
+        },
+        {
+          "heading": "Bedrijfsmodelselectie",
+          "content": "Houd een engine in huis of kies voor open source, buy-out, abonnement of royalty's. De business view toont de licentie telt en omzet. Open source kan de engine reputatie verhogen."
+        },
+        {
+          "heading": "Marktaandeel",
+          "content": "De weergave van de engine toont aandeel, reputatie, licenties en winst. Gebruik ze om het motorbedrijf te volgen."
+        },
+        {
+          "heading": "Motorperksysteem",
+          "content": "Geïntegreerde technologieën bepalen motorcapaciteiten. Mogelijkheden en positionering bepalen zijn voordelen. Controleer een engine en extraatjes voordat u het kiest voor een project."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Concurrentensysteem",
+      "sections": [
+        {
+          "heading": "AI-studio’s",
+          "content": "Rivaliserende studio's beginnen, ontwikkelen en uitbrengen hun eigen games. Gebruik de bedrijfslijst en nieuws om hun projecten en zakelijke activiteiten te volgen."
+        },
+        {
+          "heading": "Studiobedrijven en aandelenregisters",
+          "content": "Onder meer → Studios, selecteer Mijn holdings en open een studio details om haar register en risico status te inspecteren. Handelen overdracht geregistreerde aandelen op de huidige offerte. Oprichter aandelen zijn voorbehouden. Aandelen die u verkoopt terug aan de publieke float en betalen 99% van de geciteerde waarde, afgerond naar beneden naar centen."
+        },
+        {
+          "heading": "AI studioophanging, uitval en insolventie",
+          "content": "In deze simulatie wordt een AI studio waarvan de aandelen op ¥5 of lager voor twee opeenvolgende kwartalen worden opgeschort. Een derde zo dicht bij de delitis het. De studio kan blijven werken. De aandelen worden privé en betalen bij de laatste quote eenmaal kwartaal-einde contant geld dekt het gehele register. Nadat drie negatieve cash gesloten is, verkoopt de studio verhandelbare deelnemingen. Indien niet kan worden voldaan aan het resterende tekort, sluit de bank en ontvangen aandeelhouders nul."
+        },
+        {
+          "heading": "Concurrent Strategieën",
+          "content": "Rival genres, release timing en zakelijke beslissingen variëren. Controleer rivalen onder Meer → Studio's en beschikbare concurrerende acties in het kader van More → Rivaliteit."
+        },
+        {
+          "heading": "Bediening van werknemers",
+          "content": "Concurrenten kunnen uw werknemers stelen. Een medewerker met een extern aanbod kan het u brengen in een loonoverzicht. U kunt ook proactief concurrenten voor een prijs inpakken, met succespercentage beïnvloed door doeltevredenheid en uw reputatie. Stroping beschadigt studiorelaties."
+        },
+        {
+          "heading": "Gevolgen voor de mededinging op de markt",
+          "content": "Concurrentie rond lancering kan de marktprestaties beïnvloeden. Kijk naar rivaliserende releases, markttrends en timing bij het plannen of vrijgeven van een spel."
+        },
+        {
+          "heading": "Marktnieuws Feed",
+          "content": "Selecteer de nieuwsbalk van de studio om eerdere krantenkoppen te zien. Studio Berichten aan de rechterkant bevat gebeurtenissen die een beslissing of erkenning nodig hebben. Selecteer een item om het te openen. Tijdgevoelige keuzes kunnen verlopen als de tijd vordert."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Fans en de community",
+      "sections": [
+        {
+          "heading": "Two-Tier Ventilatorsysteem",
+          "content": "Fans zijn verdeeld in casual en diehard groepen. Release performance beïnvloedt de groei van de fans, en fans kunnen bijdragen aan een nieuwe titel te lanceren verkoop."
+        },
+        {
+          "heading": "Ventilatorgroei & attritie",
+          "content": "Fan winsten bij release zijn afhankelijk van kwaliteit en marktprestaties. Fan totalen veranderen ook in latere maanden."
+        },
+        {
+          "heading": "Merkwaarde en vertrouwensbonus",
+          "content": "Voldoen aan de diehard fan eisen kan leiden tot een Faith sales bonus bij de lancering. IP merk power wordt apart bijgehouden en komt uit een titel. eigen rating en verkoop."
+        },
+        {
+          "heading": "Communautaire interactie",
+          "content": "Het community systeem genereert berichten en media-updates. Bekijk Studio Berichten voor operationele kwesties en activiteiten die aandacht nodig hebben."
+        },
+        {
+          "heading": "Fan-verzoekschriften",
+          "content": "Fans vragen soms titels aan. Laat een project dat voldoet aan een petitie voorwaarden om zijn beloning te verdienen."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Kantoorplotten & gebouw",
+      "sections": [
+        {
+          "heading": "Een perceel kopen",
+          "content": "Gebruik Office percelen op het bureau om het vloeroppervlak uit te breiden. Meubilair beweegt met de studio. Elke Staff Workstation plaatst één werknemer. Plaats bureaus in Build-modus voordat u nieuwe huren. De vijf maandelijkse huur bedraagt ¥1,500, ¥5,000, ¥15,000, ¥40,000 en ¥120,000."
+        },
+        {
+          "heading": "Inrichting van het kantoor",
+          "content": "Open Build-modus linksonder. Blader door alles of filter meubels en decoratie per categorie, klik vervolgens op een lege tegel om het te kopen en plaatsen. Rechts-sleep naar baan, scroll naar zoom en gebruik WASD om te paneren. Plaats een werkstation op lege tegels. Bezette bureaus kunnen worden verplaatst en gedraaid. De zakelijke klok pauzeert tijdens het bouwen. Eindig bouwen of druk op Esc om de vorige klokinstelling te herstellen."
+        },
+        {
+          "heading": "Meubilair en inrichting",
+          "content": "Functioneel meubilair verbetert tevredenheid, vermoeidheid herstel, programmering, kunst, audio, design, AI onderzoeksefficiëntie of inspiratie. Elk effect heeft een 20 -punt kap. Décor omvat planten, lampen en tapijten, display stukken, en opslag."
+        },
+        {
+          "heading": "Verplaatsen en verkopen",
+          "content": "Kies Arrange en selecteer een gemeubileerde tegel. Klik op een lege tegel om het item gratis te verplaatsen, druk op R om het te roteren, of met de rechtermuisknop voor kopiëren, draaien en verwijderen. Kopieën kosten geld als ze geplaatst worden. Het verwijderen van de helft prijs en een bezet bureau heeft een reserve nodig. Een gele uitroepteken vlaggen bureaus met ten minste drie buren in de omliggende acht tegels. Hun bewoners verliezen 3 extra tevredenheid per maand, behalve voor de oprichter."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprintontwikkelingssysteem",
+      "sections": [
+        {
+          "heading": "Eén richtingskeuze",
+          "content": "Een project krijgt hoogstens één verzoek om richting tijdens de ontwikkeling. Sprint planning is een mogelijk evenement, en een andere richting gebeurtenis kan van die gelegenheid gebruik maken."
+        },
+        {
+          "heading": "Sprintplanning",
+          "content": "Open de sprint-item in Studioberichten, kies Plan sprint, selecteer vervolgens taken en bevestig. Het budget is afhankelijk van programmering, kunstvaardigheden en projectschaal. De gecombineerde kosten van geselecteerde taken moeten in het budget passen."
+        },
+        {
+          "heading": "Sprintresultaten",
+          "content": "Bevestiging lost de geselecteerde taken onmiddellijk op. Het beïnvloedt de vooruitgang, modulekwaliteit en bug telt en voegt drie maanden aan het project opgenomen tijd. Elke taak telt één keer."
+        },
+        {
+          "heading": "Taken & Allocatie van hulpbronnen",
+          "content": "Het aan/uitschakelen van taken verandert de huidige kosten van het plan. De resource split die u tijdens de planning hebt ingesteld, beïnvloedt de voortgang van de module in de tijd. U kunt het bekijken in de details van het project."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Kaartsysteem",
+      "sections": [
+        {
+          "heading": "Wat zijn kaarten",
+          "content": "Kaarten zijn items voor eenmalig gebruik uit gratis slots of de Card Shop. Projectkaarten beïnvloeden games in ontwikkeling. Onderzoekskaarten bereiden een token korting voor de volgende AI onderzoek poging."
+        },
+        {
+          "heading": "Kaart Rarity",
+          "content": "Kaarten komen in 4 rariteiten: Gemeenschappelijke (grijs grens), Zeldzame (blauwe grens), Epische (paarse grens), en Legendary (gouden grens). Hogere zeldzaamheid kaarten hebben sterkere effecten, maar zijn moeilijker te verkrijgen. Legendarische kaarten zijn beperkt tot 1 aankoop per kwartaal."
+        },
+        {
+          "heading": "Kaarteffecttypes",
+          "content": "Projectkaarten kunnen de ontwikkeling bevorderen, attributen stimuleren, techschuld verminderen of teamenergie herstellen. Lees Documentatie vermindert de kosten van onderzoek token door 5%, Tech Doorbraak door 40% en Tech Down door 100%. Elk niveau kost ten minste één token van de geselecteerde assistent."
+        },
+        {
+          "heading": "Gratis kaarten ophalen",
+          "content": "3 gratis kaarten worden toegekend bij het starten van het spel. Gratis kaartslots vernieuwen aan het begin van elk jaar worden oude kaarten gewist en 3 nieuwe getekend. Gratis kaarten hebben basiseffecten maar kosten niets, waardoor ze ideaal voor vroege projecten. Gratis slot capaciteit is 3 kaarten."
+        },
+        {
+          "heading": "Kaarten kopen",
+          "content": "Met de Card Shop kunt u geld of inspiratie uitgeven om kaarten te kopen. Inventaris verfrist elke 3 maanden, willekeurig genererend Common (4 ~ 6), Zeldzaam (2 ~ 4), Epic (1 ~ 2), en Legendary (30% kans voor 1) kaarten. Gekochte kaarten gaan in betaalde slots (max 5). Legendarische kaart aankopen zijn beperkt tot 1 per kwartaal."
+        },
+        {
+          "heading": "Kaarten gebruiken",
+          "content": "Kies een projectkaart in de lade en selecteer een spel in ontwikkeling. Bevestig een onderzoekskaart om een enkele korting voor te bereiden. De volgende betaalde token poging verbruikt het op beide resultaten."
+        },
+        {
+          "heading": "Kaartstrategie",
+          "content": "Prioriteer kaarten die de huidige knelpunt aanpakken. Gebruik gratis kaarten voor de jaarlijkse verfrissen, en controleer opslag en prijzen voordat u koopt."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Beurs en beursgang",
+      "sections": [
+        {
+          "heading": "Waar te beheren uw lijst",
+          "content": "Met de Trading bureau pack, open Business → Beurs, selecteer Studio aandelenmarkt uit de dropdown en kies Emittent governance. Meer → Studio's → Opname & aandeelhouders opent dezelfde pagina. Controleer de geschiktheid en het toezicht op de operationele geschiedenis, winstgevende maanden, contant geld en schuld vereist."
+        },
+        {
+          "heading": "IPO prijzen, kosten en verdunning",
+          "content": "Vergelijk drie uitgifte maten voordat u het bestand indient. Elk voorbeeld toont de prijs per aandeel, brutoopbrengst, kosten, nettokas en het daaruit voortvloeiende belang van de oprichter. Waardering maakt gebruik van genormaliseerde verkoop, inkomsten en contant geld minder schuld. Een grotere uitgifte, minder gekwalificeerde winstgevende maanden of hogere schulden vergroot de korting. De vooraf gemaakte auditvergoeding wordt gehandhaafd bij intrekking of mislukking. Nieuwe dossiers vergrendelen prijs en hoeveelheid op goedkeuring. Het bod faalt indien de reële waarde onder de aanbiedingsprijs bij afwikkeling daalt."
+        },
+        {
+          "heading": "Marktdiepte en gemiddelde vulprijs",
+          "content": "De beurs vult orders in tegen de aandelen die beschikbaar zijn op elk prijsniveau. Lage handelsactiviteit of een breed intraday bereik kan de spread vergroten. Een grote order kan verschillende prijzen bereiken. Controleer diepte voordat u het plaatst, vergelijk dan de gemiddelde vulprijs, vergoedingen en gereserveerde fondsen op het ontvangstbewijs."
+        },
+        {
+          "heading": "Spot trades en niet-gevulde bestellingen",
+          "content": "Een spot market order neemt de beschikbare diepte en annuleert de rest. Een limiet order vult op zijn limiet of beter en laat de rest open, het reserveren van contant geld of verkoopbare aandelen. Annuleren onder Portfolio & orders om het saldo vrij te geven. Spot aandelen die vandaag gekocht zijn, worden de volgende handelsdag te verkopen."
+        },
+        {
+          "heading": "Dividenden, opkoop en vervolgproblemen",
+          "content": "Open Kapitaalbeslissingen om de huidige emissierechten en kwartaalverslagen te zien om de inkomsten te controleren. Elk in aanmerking komend winstgevend rapport ondersteunt één dividend. De overnames houden de publieke aandelen in rust en moeten ten minste 20% overheidseigendom achterlaten. Er zijn maximaal twee vervolgproblemen toegestaan, met ten minste 60% eigenaar van de oprichter. Voer een hoeveelheid in om de contante kosten of netto opbrengsten en het effect op de eigendom te bekijken."
+        },
+        {
+          "heading": "Marge, short sales en private overnames",
+          "content": "Marge trades vereisen voldoende diepte voor de volledige bestelling. Marge sale opbrengsten betalen eerst schuld af. De opbrengst van de korte verkoop blijft gesloten en de kosten van de lening komen dagelijks op. Onvoldoende dekking kan leiden tot liquidatie. In Private overnames, citeer een doel belang. Voor een bod dat wordt beoordeeld, bevestig binnen het sluiten venster om contant geld over te maken."
+        },
+        {
+          "heading": "Voortzetting van de notering en sanering",
+          "content": "Schuldnood of twee opeenvolgende zwakke of ontbrekende kwartjes leidt tot een waarschuwing en bevriest dividenden, opkoop en nieuwe problemen. Twee verontrustende maandelijkse beoordelingen of drie mislukte kwartjes onderbreken de handel. Subsidiabiliteit & toezicht toont de volgende beoordelingsdag. De maandelijkse herziening heft beperkingen op zodra schuldnood weg is en minder dan twee opeenvolgende kwartalen hebben gefaald."
+        },
+        {
+          "heading": "Speler verwijderen en hernoemen",
+          "content": "Na sanering kan een verdere maandelijkse beoordeling de studio verwijderen zodra een waarschuwing 45 dagen heeft geduurd en drie opeenvolgende maandelijkse schuldbeoordelingen of vier opeenvolgende kwartalen hebben gefaald. Het aandelenregister overleeft het. Na 365 dagen is voor de toelating minstens zes gekwalificeerde post-deliste maanden nodig in het lopende jaar en ook de overige voorwaarden voor toegang. De handel hervat bij de heropening van de waardering met bestaande aandelentellingen en eigendom, waarbij nul cash wordt aangetrokken."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalisatie & meertalig",
+      "sections": [
+        {
+          "heading": "Taalondersteuning",
+          "content": "De interface ondersteunt Vereenvoudigd Chinees en Engels. Kies een taal in Instellingen. De automatische modus controleert eerst de taal van het Steam-spel en vervolgens de systeemlocatie."
+        },
+        {
+          "heading": "Mod Taalpakketten",
+          "content": "Mods kunnen in hun taalmap vertalingen voor de bestanden zh.json en en.json aanleveren als sleutel-waardeparen. De game voegt ze toe aan de bijbehorende taalwoordenboeken."
+        },
+        {
+          "heading": "DLC Meertalig",
+          "content": "DLC kan dlc_zh.json en dlc_en.json leveren naast dlc.json. Gelokaliseerde namen en beschrijvingen volgen de huidige speltaal, met terugval naar de manifeste standaards."
+        },
+        {
+          "heading": "Mod Display naam Multi-language",
+          "content": "Mod display namen ondersteunen ook multi-taal. Plaats mod_zh.json en mod_en.json naast mod.json. Het spel leest eerst mod_ {lang}.json, terugvallend op naam/beschrijving in mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA Testen en kwaliteitsborging",
+      "sections": [
+        {
+          "heading": "Testproces",
+          "content": "Voer QA uit tijdens de release voorbereiding om een rapport op te stellen. De eerste run samples huidige bugs en repareert de helft van die gevonden, afgerond naar beneden. U kunt het opgeslagen rapport later heropenen."
+        },
+        {
+          "heading": "Bugbeheer",
+          "content": "Bugs accumuleren tijdens de ontwikkeling. Gebruik stabiliteitswerk, polijsten, refactoring en QA om zich voor te bereiden op de introductie. De resterende bugs beïnvloeden de vrijgave rating."
+        },
+        {
+          "heading": "Kwaliteitsindeling",
+          "content": "Het QA rapport bevat sterren en percentages voor visuals, gameplay, audio, story, stability en AI /design. De vrijgaverating wordt bij de lancering afzonderlijk berekend."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Mod ondersteuningssysteem",
+      "sections": [
+        {
+          "heading": "Modtypes",
+          "content": "Een mod kan gegevens, scripts en localisatie bevatten en de laadinformatie ervan in een manifest verklaren."
+        },
+        {
+          "heading": "Mod installatie",
+          "content": "Plaats elke lokale mod in zijn eigen submap onder mods met een mod.json manifest. Wanneer Steam actief is, worden geïnstalleerde Workshop abonnementen ook ontdekt. Controleer ze in Mod Management."
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "Script mods ontvangen een ModBridge object in OnLoad(gm, brug) en toegang tot het spel API via bridge.* methoden. Beschikbare API's zijn onder andere: geldbeheer, inspiratie, tech-operaties, personeelsactiviteiten, UI meldingen, belangrijke registratie, aangepaste minigames en intermod communicatie. Alle methoden gebruiken snake_case naamgeving."
+        },
+        {
+          "heading": "Beveiligingsscan voor mods",
+          "content": "Mod inhoud wordt gescand voor het laden. Controleer het scherm Mod Management voor risicomeldingen alvorens scripts of assemblages in te schakelen."
+        },
+        {
+          "heading": "Intermodaal communicatie",
+          "content": "Mods kunnen communiceren via ModCommAPI. Gebruik register_endpoint om communicatie-eindpunten te registreren, send_message om een specifieke mod te melden en broadcast_message om uit te zenden naar alle mods. Endpoint namen zijn hoofdlettergevoelig. Ondersteunt zowel C# gedelegeerden als GDScript Callables."
+        }
+      ]
+    }
+  }
+}

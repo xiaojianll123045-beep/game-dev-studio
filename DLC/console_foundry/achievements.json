@@ -8,6 +8,130 @@
     "en": {
       "name": "Open for Business",
       "description": "Open your digital store and list a released game."
+    },
+    "ru": {
+      "name": "Мы открылись",
+      "description": "Откройте цифровой магазин и добавьте в продажу уже выпущенную игру."
+    },
+    "zh_TW": {
+      "name": "開門做生意",
+      "description": "開設自家的數位商店，並上架一款已發行的遊戲。"
+    },
+    "es_ES": {
+      "name": "Abierto al público",
+      "description": "Abre tu tienda digital y pon a la venta un juego que ya se haya lanzado."
+    },
+    "es_419": {
+      "name": "Abrimos las puertas",
+      "description": "Abre tu tienda digital y pon a la venta un juego que ya se haya lanzado."
+    },
+    "pt_PT": {
+      "name": "De portas abertas",
+      "description": "Abre a tua loja digital e põe à venda um jogo já lançado."
+    },
+    "pt_BR": {
+      "name": "De portas abertas",
+      "description": "Abra sua loja digital e coloque à venda um jogo já lançado."
+    },
+    "ko": {
+      "name": "영업 시작",
+      "description": "자체 디지털 스토어를 열고 이미 출시된 게임 한 작품을 입점시킨다."
+    },
+    "tr": {
+      "name": "Dükkân Açıldı",
+      "description": "Kendi dijital mağazanı aç ve daha önce yayımlanmış bir oyunu satışa koy."
+    },
+    "ja": {
+      "name": "いらっしゃいませ",
+      "description": "自社のデジタルストアを開き、発売済みのゲームを1本ストアに並べる。"
+    },
+    "de": {
+      "name": "Der Laden ist offen",
+      "description": "Öffne deinen eigenen digitalen Shop und biete dort ein bereits veröffentlichtes Spiel zum Verkauf an."
+    },
+    "fr": {
+      "name": "Ouvert au public",
+      "description": "Ouvrez votre boutique numérique et mettez-y en vente un jeu déjà sorti."
+    },
+    "pl": {
+      "name": "Sklep otwarty",
+      "description": "Otwórz sklep cyfrowy i wystaw w nim wydaną już grę."
+    },
+    "it": {
+      "name": "Aperti al pubblico",
+      "description": "Apri il tuo negozio digitale e metti in vendita un gioco già pubblicato."
+    },
+    "uk": {
+      "name": "Ми відчинилися!",
+      "description": "Відкрийте цифрову крамницю й додайте до неї вже випущену гру."
+    },
+    "nl": {
+      "name": "De winkel is open",
+      "description": "Open je digitale winkel en zet een al uitgebrachte game te koop."
+    },
+    "cs": {
+      "name": "Máme otevřeno",
+      "description": "Otevřete svůj digitální obchod a zařaďte do nabídky již vydanou hru."
+    },
+    "el": {
+      "name": "Ανοίξαμε",
+      "description": "Άνοιξε το ψηφιακό σου κατάστημα και πρόσθεσε στον κατάλογό του ένα παιχνίδι που έχει κυκλοφορήσει."
+    },
+    "hu": {
+      "name": "Nyitva az üzlet",
+      "description": "Nyisd meg a digitális áruházadat, és kínálj benne egy már megjelent játékot."
+    },
+    "ro": {
+      "name": "Am deschis!",
+      "description": "Deschide-ți magazinul digital și pune în vânzare un joc deja lansat."
+    },
+    "ar": {
+      "name": "افتتحنا المتجر",
+      "description": "افتح متجرك الرقمي وأدرج فيه لعبة صدرت بالفعل."
+    },
+    "lzh": {
+      "name": "肆門初闢",
+      "description": "自開網肆，陳已發市之戲作一款。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Butikken er åben",
+      "description": "Åbn din digitale butik, og sæt et allerede udgivet spil til salg."
+    },
+    "nb": {
+      "name": "Butikken er åpen",
+      "description": "Åpne din egen digitale butikk og legg ut et allerede utgitt spill for salg."
+    },
+    "sv": {
+      "name": "Butiken har öppnat",
+      "description": "Öppna din digitala butik och lägg ut ett redan utgivet spel till försäljning."
+    },
+    "fi": {
+      "name": "Kauppa on auki",
+      "description": "Avaa oma digikauppasi ja aseta jo julkaistu peli myyntiin."
+    },
+    "ms": {
+      "name": "Kedai sudah dibuka",
+      "description": "Buka kedai digital anda dan senaraikan sebuah permainan yang sudah diterbitkan untuk dijual."
+    },
+    "th": {
+      "name": "เปิดร้านแล้ว",
+      "description": "เปิดร้านค้าดิจิทัลของคุณเอง แล้วนำเกมที่วางจำหน่ายแล้วหนึ่งเกมขึ้นขาย"
+    },
+    "vi": {
+      "name": "Cửa hàng khai trương",
+      "description": "Mở cửa hàng số của bạn và đăng bán một trò chơi đã phát hành."
+    },
+    "bg": {
+      "name": "Магазинът е отворен",
+      "description": "Отвори свой дигитален магазин и предложи за продажба вече издадена игра."
+    },
+    "id_ID": {
+      "name": "Toko sudah buka",
+      "description": "Buka toko digitalmu dan tawarkan gim yang sudah dirilis untuk dijual."
     }
   },
   {
@@ -18,7 +142,131 @@
     },
     "en": {
       "name": "First Unit Sold",
-      "description": "Sell your first own-brand console to a customer in any region."
+      "description": "Sell the first unit of a console designed by your studio to a customer in any region."
+    },
+    "ru": {
+      "name": "Первый покупатель",
+      "description": "Продайте покупателю в любом регионе первый экземпляр консоли собственной разработки."
+    },
+    "zh_TW": {
+      "name": "第一台到家了",
+      "description": "在任一地區將第一台自家研發的遊戲主機賣給玩家。"
+    },
+    "es_ES": {
+      "name": "La primera consola ya tiene dueño",
+      "description": "Vende a un cliente de cualquier región la primera unidad de una consola que hayas diseñado."
+    },
+    "es_419": {
+      "name": "La primera consola ya tiene dueño",
+      "description": "Vende a un cliente de cualquier región la primera unidad de una consola que hayas diseñado."
+    },
+    "pt_PT": {
+      "name": "A primeira consola já tem dono",
+      "description": "Vende a um cliente de qualquer região a primeira unidade de uma consola que tenhas desenvolvido."
+    },
+    "pt_BR": {
+      "name": "O primeiro console já tem dono",
+      "description": "Venda a um cliente de qualquer região a primeira unidade de um console que você desenvolveu."
+    },
+    "ko": {
+      "name": "첫 주인을 만나다",
+      "description": "어느 지역에서든 자체 개발한 게임기를 고객에게 처음으로 1대 판매한다."
+    },
+    "tr": {
+      "name": "İlk Konsol Satıldı",
+      "description": "Kendi geliştirip markanla sunduğun ilk konsolu herhangi bir bölgede bir müşteriye sat."
+    },
+    "ja": {
+      "name": "最初の1台",
+      "description": "いずれかの地域で、自社開発のゲーム機が初めて1台売れる。"
+    },
+    "de": {
+      "name": "Die erste Konsole ist verkauft",
+      "description": "Verkaufe in einer beliebigen Region deine erste selbst entwickelte Konsole unter eigener Marke an einen Kunden."
+    },
+    "fr": {
+      "name": "Première console vendue",
+      "description": "Vendez votre première console de marque propre à un client, quelle que soit la région."
+    },
+    "pl": {
+      "name": "Pierwsza sprzedana konsola",
+      "description": "Sprzedaj klientowi w dowolnym regionie pierwszy egzemplarz konsoli zaprojektowanej przez twoje studio."
+    },
+    "it": {
+      "name": "La prima console venduta",
+      "description": "Vendi la prima console del tuo marchio a un cliente di una regione qualsiasi."
+    },
+    "uk": {
+      "name": "Першу консоль продано",
+      "description": "Продайте покупцеві в будь-якому регіоні першу консоль власної марки."
+    },
+    "nl": {
+      "name": "Het eerste exemplaar",
+      "description": "Verkoop in een regio naar keuze de eerste console die je studio zelf heeft ontworpen."
+    },
+    "cs": {
+      "name": "První prodaný kus",
+      "description": "Prodejte v libovolném regionu první kus konzole, kterou navrhlo vaše studio."
+    },
+    "el": {
+      "name": "Πρώτη πώληση κονσόλας",
+      "description": "Πούλησε σε οποιαδήποτε περιοχή την πρώτη κονσόλα που σχεδίασε το στούντιό σου."
+    },
+    "hu": {
+      "name": "Az első eladott konzol",
+      "description": "Adj el bármelyik régióban egy példányt a stúdiód által tervezett konzolból."
+    },
+    "ro": {
+      "name": "Prima consolă vândută",
+      "description": "Vinde, în orice regiune, primul exemplar al unei console proiectate de studioul tău."
+    },
+    "ar": {
+      "name": "بيع أول جهاز",
+      "description": "بِع في أي منطقة أول جهاز ألعاب من تصميم الاستوديو الخاص بك."
+    },
+    "lzh": {
+      "name": "一機入戶",
+      "description": "自製之主機，初售一臺予玩家，所在之地不限。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Den første konsol er solgt",
+      "description": "Sælg det første eksemplar af en konsol, dit studie har udviklet, til en kunde i en valgfri region."
+    },
+    "nb": {
+      "name": "Den første konsollen er solgt",
+      "description": "Selg det første eksemplaret av en konsoll studioet ditt har utviklet, til en kunde i en hvilken som helst region."
+    },
+    "sv": {
+      "name": "Första konsolen såld",
+      "description": "Sälj det första exemplaret av en konsol som din studio har utvecklat till en kund i valfri region."
+    },
+    "fi": {
+      "name": "Ensimmäinen konsoli myyty",
+      "description": "Myy ensimmäinen kappale studiosi kehittämää konsolia asiakkaalle millä tahansa alueella."
+    },
+    "ms": {
+      "name": "Konsol pertama terjual",
+      "description": "Jual unit pertama konsol rekaan studio anda kepada pelanggan di mana-mana rantau."
+    },
+    "th": {
+      "name": "เครื่องแรกถึงมือลูกค้า",
+      "description": "ขายเครื่องเกมที่สตูดิโอของคุณพัฒนาเองเครื่องแรกให้ลูกค้าในภูมิภาคใดก็ได้"
+    },
+    "vi": {
+      "name": "Bán được chiếc máy đầu tiên",
+      "description": "Bán chiếc máy chơi game đầu tiên do studio của bạn thiết kế cho một khách hàng ở bất kỳ khu vực nào."
+    },
+    "bg": {
+      "name": "Първата продадена бройка",
+      "description": "Продай първата бройка от конзола, разработена от студиото ти, на клиент в произволен регион."
+    },
+    "id_ID": {
+      "name": "Konsol pertama terjual",
+      "description": "Jual unit pertama konsol rancangan studiomu kepada pelanggan di wilayah mana pun."
     }
   },
   {
@@ -29,18 +277,266 @@
     },
     "en": {
       "name": "Our Own Production Line",
-      "description": "Complete the first batch of consoles at a factory you own."
+      "description": "Have a factory you built produce its first batch of consoles."
+    },
+    "ru": {
+      "name": "Свой конвейер",
+      "description": "Выпустите первую партию консолей на заводе, который вы построили."
+    },
+    "zh_TW": {
+      "name": "自家生產線",
+      "description": "在自建工廠完成第一批遊戲主機的生產。"
+    },
+    "es_ES": {
+      "name": "Nuestra propia línea de producción",
+      "description": "Completa el primer lote de consolas en una fábrica que hayas construido."
+    },
+    "es_419": {
+      "name": "Nuestra propia línea de producción",
+      "description": "Completa el primer lote de consolas en una fábrica que hayas construido."
+    },
+    "pt_PT": {
+      "name": "A nossa própria linha de produção",
+      "description": "Produz o primeiro lote de consolas numa fábrica que tenhas construído."
+    },
+    "pt_BR": {
+      "name": "Nossa própria linha de produção",
+      "description": "Produza o primeiro lote de consoles em uma fábrica que você construiu."
+    },
+    "ko": {
+      "name": "우리 손으로 만든 생산 라인",
+      "description": "직접 세운 공장에서 첫 게임기 생산 물량을 완성한다."
+    },
+    "tr": {
+      "name": "Kendi Üretim Hattımız",
+      "description": "Kendi kurduğun fabrikada ilk parti konsolu üret."
+    },
+    "ja": {
+      "name": "自前の生産ライン",
+      "description": "自社で建てた工場で、ゲーム機の初回生産分を完成させる。"
+    },
+    "de": {
+      "name": "Unser eigenes Fließband",
+      "description": "Produziere die erste Charge Konsolen in einer Fabrik, die du selbst gebaut hast."
+    },
+    "fr": {
+      "name": "Notre propre chaîne de montage",
+      "description": "Achevez le premier lot de consoles dans une usine qui vous appartient."
+    },
+    "pl": {
+      "name": "Własna linia produkcyjna",
+      "description": "Wyprodukuj pierwszą partię konsol w zbudowanej przez siebie fabryce."
+    },
+    "it": {
+      "name": "La nostra linea di produzione",
+      "description": "Completa il primo lotto di console in una fabbrica di tua proprietà."
+    },
+    "uk": {
+      "name": "Власна виробнича лінія",
+      "description": "Завершіть виробництво першої партії консолей на власному заводі."
+    },
+    "nl": {
+      "name": "Onze eigen productielijn",
+      "description": "Produceer de eerste partij consoles in een fabriek die je zelf hebt gebouwd."
+    },
+    "cs": {
+      "name": "Vlastní výrobní linka",
+      "description": "Vyrobte první sérii konzolí v továrně, kterou jste sami postavili."
+    },
+    "el": {
+      "name": "Η δική μας γραμμή παραγωγής",
+      "description": "Ολοκλήρωσε την παραγωγή της πρώτης παρτίδας κονσολών σε εργοστάσιο που έχτισες."
+    },
+    "hu": {
+      "name": "Saját gyártósor",
+      "description": "Gyártsd le az első sorozat konzolt egy olyan gyárban, amelyet te építettél."
+    },
+    "ro": {
+      "name": "Linia noastră de producție",
+      "description": "Produ primul lot de console într-o fabrică pe care ai construit-o."
+    },
+    "ar": {
+      "name": "خط إنتاجنا الخاص",
+      "description": "أنتج الدفعة الأولى من أجهزة الألعاب في مصنع بنيته بنفسك."
+    },
+    "lzh": {
+      "name": "百工就緒",
+      "description": "自立其廠，造畢首批主機。"
+    },
+    "meow": {
+      "name": "meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Vores egen produktionslinje",
+      "description": "Lad en fabrik, du selv har bygget, producere sit første parti konsoller."
+    },
+    "nb": {
+      "name": "Vår egen produksjonslinje",
+      "description": "La en fabrikk du har bygd, produsere sitt første parti konsoller."
+    },
+    "sv": {
+      "name": "Vår egen produktionslinje",
+      "description": "Låt en fabrik som du själv har byggt tillverka sin första omgång konsoler."
+    },
+    "fi": {
+      "name": "Oma tuotantolinja",
+      "description": "Valmista ensimmäinen konsolierä itse rakentamassasi tehtaassa."
+    },
+    "ms": {
+      "name": "Barisan pengeluaran sendiri",
+      "description": "Hasilkan kelompok konsol pertama di kilang yang anda bina sendiri."
+    },
+    "th": {
+      "name": "สายการผลิตของเราเอง",
+      "description": "ให้โรงงานที่คุณสร้างเองผลิตเครื่องเกมล็อตแรกให้เสร็จ"
+    },
+    "vi": {
+      "name": "Dây chuyền sản xuất của riêng ta",
+      "description": "Để nhà máy do bạn xây dựng sản xuất lô máy chơi game đầu tiên."
+    },
+    "bg": {
+      "name": "Наша собствена поточна линия",
+      "description": "Нека фабрика, която си построил, произведе първата си партида конзоли."
+    },
+    "id_ID": {
+      "name": "Lini produksi sendiri",
+      "description": "Produksi satu batch konsol untuk pertama kalinya di pabrik yang kamu bangun sendiri."
     }
   },
   {
     "id": "ACH_FOUNDRY_THREE_MARKETS",
     "zh": {
       "name": "跨区上架",
-      "description": "在至少三个不同地区各累计售出 1,000 台自研游戏机。"
+      "description": "让至少三个地区的自研游戏机累计销量分别达到 1,000 台。"
     },
     "en": {
       "name": "Three Markets",
-      "description": "Sell at least 1,000 own-brand consoles in each of three different regions."
+      "description": "Sell at least 1,000 consoles developed by your studio in each of at least three different regions."
+    },
+    "ru": {
+      "name": "Три рынка",
+      "description": "Продайте консоли собственной разработки как минимум в трёх разных регионах, не менее 1 000 штук в каждом."
+    },
+    "zh_TW": {
+      "name": "跨區開賣",
+      "description": "在至少 3 個不同地區，各累計售出至少 1,000 台自家研發的遊戲主機。"
+    },
+    "es_ES": {
+      "name": "Tres mercados",
+      "description": "Vende al menos 1000 consolas desarrolladas por tu estudio en cada una de al menos tres regiones distintas."
+    },
+    "es_419": {
+      "name": "Tres mercados",
+      "description": "Vende al menos 1000 consolas desarrolladas por tu estudio en cada una de al menos tres regiones distintas."
+    },
+    "pt_PT": {
+      "name": "Três mercados",
+      "description": "Vende pelo menos 1000 consolas desenvolvidas pelo teu estúdio em cada uma de pelo menos três regiões diferentes."
+    },
+    "pt_BR": {
+      "name": "Três mercados",
+      "description": "Venda pelo menos mil consoles desenvolvidos pelo seu estúdio em cada uma de pelo menos três regiões diferentes."
+    },
+    "ko": {
+      "name": "세 곳의 시장",
+      "description": "서로 다른 3개 이상의 지역에서 자체 개발한 게임기를 지역마다 누적 1,000대 이상 판매한다."
+    },
+    "tr": {
+      "name": "Üç Pazar",
+      "description": "En az 3 farklı bölgenin her birinde kendi geliştirip markanla sunduğun konsollardan en az 1.000 adet sat."
+    },
+    "ja": {
+      "name": "三つの市場",
+      "description": "異なる3地域以上で、自社開発のゲーム機をそれぞれ累計1,000台以上販売する。"
+    },
+    "de": {
+      "name": "Drei Märkte",
+      "description": "Verkaufe in mindestens 3 verschiedenen Regionen jeweils mindestens 1.000 deiner selbst entwickelten Konsolen unter eigener Marke."
+    },
+    "fr": {
+      "name": "Trois marchés",
+      "description": "Vendez au moins 1 000 consoles de votre marque dans chacune de trois régions différentes."
+    },
+    "pl": {
+      "name": "Trzy rynki",
+      "description": "Sprzedaj co najmniej 1000 własnych konsol w każdym z co najmniej trzech różnych regionów."
+    },
+    "it": {
+      "name": "Tre mercati",
+      "description": "Vendi almeno 1.000 console del tuo marchio in ciascuna di tre regioni diverse."
+    },
+    "uk": {
+      "name": "Три ринки",
+      "description": "Продайте щонайменше по 1 000 консолей власної марки в кожному з трьох різних регіонів."
+    },
+    "nl": {
+      "name": "Drie markten",
+      "description": "Verkoop in minstens drie regio’s elk in totaal minstens 1.000 consoles die je studio zelf heeft ontworpen."
+    },
+    "cs": {
+      "name": "Tři trhy",
+      "description": "Dosáhněte prodeje alespoň 1 000 konzolí navržených vaším studiem v každém z nejméně tří různých regionů."
+    },
+    "el": {
+      "name": "Τρεις αγορές",
+      "description": "Πούλησε κονσόλες που σχεδίασε το στούντιό σου σε τουλάχιστον τρεις περιοχές, φτάνοντας τις 1.000 πωλήσεις σε καθεμία."
+    },
+    "hu": {
+      "name": "Három piac",
+      "description": "Adj el a stúdiód által tervezett konzolokból legalább három különböző régióban egyenként legalább 1 000 darabot."
+    },
+    "ro": {
+      "name": "Trei piețe",
+      "description": "Vinde console proiectate de studioul tău în cel puțin trei regiuni, cu minimum 1.000 de unități vândute în fiecare."
+    },
+    "ar": {
+      "name": "ثلاث أسواق",
+      "description": "بِع من أجهزة الألعاب التي صمّمها الاستوديو الخاص بك ما لا يقل عن 1,000 جهاز في كل منطقة من ثلاث مناطق مختلفة على الأقل."
+    },
+    "lzh": {
+      "name": "貨通三市",
+      "description": "自製主機行於至少 3 地，每地歷售皆滿 1,000 臺。"
+    },
+    "meow": {
+      "name": "meow meow",
+      "description": "meow meow meow 1,000 meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Tre markeder",
+      "description": "Sælg mindst 1.000 af studiets egenudviklede konsoller i hver af mindst tre forskellige regioner."
+    },
+    "nb": {
+      "name": "Tre markeder",
+      "description": "Selg minst 1 000 av studioets egenutviklede konsoller i hver av minst tre forskjellige regioner."
+    },
+    "sv": {
+      "name": "Tre marknader",
+      "description": "Sälj minst 1 000 av studions egenutvecklade konsoler i var och en av minst tre olika regioner."
+    },
+    "fi": {
+      "name": "Kolmet markkinat",
+      "description": "Myy studiosi kehittämiä konsoleita vähintään kolmella eri alueella niin, että kunkin alueen kokonaismyynti on vähintään 1 000 kappaletta."
+    },
+    "ms": {
+      "name": "Tiga pasaran",
+      "description": "Jual konsol rekaan studio anda di sekurang-kurangnya tiga rantau berbeza, dengan jualan sekurang-kurangnya 1,000 unit di setiap rantau."
+    },
+    "th": {
+      "name": "สามตลาด",
+      "description": "ขายเครื่องเกมที่สตูดิโอของคุณพัฒนาเองในอย่างน้อย 3 ภูมิภาค โดยมียอดขายสะสมอย่างน้อยภูมิภาคละ 1,000 เครื่อง"
+    },
+    "vi": {
+      "name": "Ba thị trường",
+      "description": "Bán máy chơi game do studio của bạn phát triển ở ít nhất ba khu vực khác nhau, đạt tổng cộng ít nhất 1.000 máy tại mỗi khu vực."
+    },
+    "bg": {
+      "name": "Три пазара",
+      "description": "Продай конзоли, разработени от студиото ти, в поне три различни региона с общи продажби от най-малко 1000 бройки във всеки от тях."
+    },
+    "id_ID": {
+      "name": "Tiga pasar",
+      "description": "Jual konsol buatan studiomu di sedikitnya tiga wilayah berbeda, dengan total penjualan minimal 1.000 unit di masing-masing wilayah."
     }
   },
   {
@@ -52,6 +548,130 @@
     "en": {
       "name": "An Ecosystem Takes Off",
       "description": "Have at least three third-party studios selling games on your platform in one month, and earn a commission that month."
+    },
+    "ru": {
+      "name": "Платформа набирает ход",
+      "description": "Получите комиссию за месяц, в котором игры на вашей платформе продавали не менее трёх сторонних студий."
+    },
+    "zh_TW": {
+      "name": "平台生態起飛",
+      "description": "同一個月內有至少 3 家第三方工作室在自家平台上販售遊戲，並在當月收到第三方遊戲的銷售分潤。"
+    },
+    "es_ES": {
+      "name": "Despega el ecosistema",
+      "description": "Consigue que al menos tres estudios externos vendan juegos en tu plataforma en un mismo mes y cobra una comisión por esas ventas ese mes."
+    },
+    "es_419": {
+      "name": "Despega el ecosistema",
+      "description": "Consigue que al menos tres estudios externos vendan juegos en tu plataforma en un mismo mes y recibe una comisión por esas ventas ese mes."
+    },
+    "pt_PT": {
+      "name": "O ecossistema ganha asas",
+      "description": "Faz com que pelo menos três estúdios externos vendam jogos na tua plataforma no mesmo mês e recebe nesse mês uma comissão sobre essas vendas."
+    },
+    "pt_BR": {
+      "name": "O ecossistema decola",
+      "description": "Faça pelo menos três estúdios externos venderem jogos na sua plataforma no mesmo mês e receba nesse mês uma comissão sobre essas vendas."
+    },
+    "ko": {
+      "name": "생태계의 도약",
+      "description": "한 달 동안 서드파티 스튜디오 3곳 이상이 내 플랫폼에서 게임을 판매하고, 같은 달에 그 판매 수수료를 받는다."
+    },
+    "tr": {
+      "name": "Ekosistem Büyüyor",
+      "description": "Aynı ay içinde en az 3 üçüncü taraf stüdyo platformunda oyun satsın ve o ay bu satışlardan komisyon al."
+    },
+    "ja": {
+      "name": "広がるゲームの輪",
+      "description": "同じ月に3社以上のサードパーティースタジオが自社プラットフォームでゲームを販売し、その月に販売手数料を受け取る。"
+    },
+    "de": {
+      "name": "Eine Plattform kommt in Schwung",
+      "description": "In einem Monat müssen mindestens 3 externe Studios Spiele auf deiner Plattform verkaufen. Nimm im selben Monat Provision aus diesen Verkäufen ein."
+    },
+    "fr": {
+      "name": "Un écosystème prend son envol",
+      "description": "Au cours d’un même mois, accueillez sur votre plateforme les jeux d’au moins trois studios tiers qui y réalisent des ventes, et percevez une commission."
+    },
+    "pl": {
+      "name": "Rozkwit platformy",
+      "description": "W jednym miesiącu co najmniej trzy zewnętrzne studia muszą sprzedać gry na twojej platformie, a ty musisz uzyskać z tego prowizję."
+    },
+    "it": {
+      "name": "Decolla un ecosistema",
+      "description": "In uno stesso mese, fai vendere giochi sulla tua piattaforma ad almeno tre studi esterni e incassa una commissione."
+    },
+    "uk": {
+      "name": "Екосистема набирає обертів",
+      "description": "Нехай за один місяць ігри на вашій платформі продають щонайменше три сторонні студії. Отримайте комісійні того ж місяця."
+    },
+    "nl": {
+      "name": "Een ecosysteem komt op gang",
+      "description": "Laat in één maand minstens drie externe studio’s games verkopen op je platform en verdien die maand commissie."
+    },
+    "cs": {
+      "name": "Platforma se rozjíždí",
+      "description": "V jediném měsíci musí na vaší platformě prodávat hry alespoň tři externí studia a vy z jejich prodeje musíte v tomtéž měsíci získat provizi."
+    },
+    "el": {
+      "name": "Το οικοσύστημα απογειώνεται",
+      "description": "Μέσα στον ίδιο μήνα, τουλάχιστον τρία ανεξάρτητα στούντιο πρέπει να πουλούν παιχνίδια στην πλατφόρμα σου και εσύ να εισπράξεις προμήθεια."
+    },
+    "hu": {
+      "name": "Szárnyra kap az ökoszisztéma",
+      "description": "Ugyanabban a hónapban legalább három külső stúdió árusítson játékot a platformodon, és kapj jutalékot az eladásaik után."
+    },
+    "ro": {
+      "name": "Un ecosistem prinde viață",
+      "description": "În aceeași lună, cel puțin trei studiouri terțe vând jocuri pe platforma ta, iar tu încasezi un comision."
+    },
+    "ar": {
+      "name": "منصة تنطلق",
+      "description": "اجعل ثلاثة استوديوهات خارجية على الأقل تبيع ألعابها على منصتك في الشهر نفسه، واكسب عمولة خلاله."
+    },
+    "lzh": {
+      "name": "諸坊輻輳",
+      "description": "一月之內，至少 3 家他坊於己之平臺售戲作，當月實得其銷款之分成。"
+    },
+    "meow": {
+      "name": "meow meow meow meow",
+      "description": "meow meow meow meow meow-meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Økosystemet får luft under vingerne",
+      "description": "Lad mindst tre eksterne studier sælge spil på din platform i samme måned, og modtag provision af salget den måned."
+    },
+    "nb": {
+      "name": "Økosystemet tar av",
+      "description": "La minst tre eksterne studioer selge spill på plattformen din i samme måned, og få provisjon av salget den måneden."
+    },
+    "sv": {
+      "name": "Ekosystemet tar fart",
+      "description": "Låt minst tre externa studior sälja spel på din plattform under samma månad och få provision på försäljningen den månaden."
+    },
+    "fi": {
+      "name": "Ekosysteemi lähtee lentoon",
+      "description": "Saa vähintään kolme ulkopuolista studiota myymään pelejä alustallasi saman kuukauden aikana ja ansaitse niiden myynnistä provisiota kyseisenä kuukautena."
+    },
+    "ms": {
+      "name": "Ekosistem mula berkembang",
+      "description": "Pastikan sekurang-kurangnya tiga studio pihak ketiga menjual permainan di platform anda dalam bulan yang sama dan terima komisen daripada jualan mereka pada bulan itu."
+    },
+    "th": {
+      "name": "ระบบนิเวศเริ่มเติบโต",
+      "description": "ให้สตูดิโอภายนอกอย่างน้อย 3 แห่งขายเกมบนแพลตฟอร์มของคุณภายในเดือนเดียวกัน และรับส่วนแบ่งจากยอดขายในเดือนนั้น"
+    },
+    "vi": {
+      "name": "Hệ sinh thái cất cánh",
+      "description": "Trong cùng một tháng, hãy để ít nhất ba studio bên thứ ba bán game trên nền tảng của bạn và thu hoa hồng từ doanh số của họ."
+    },
+    "bg": {
+      "name": "Екосистемата набира скорост",
+      "description": "Нека поне три външни студиа продават игри на платформата ти през един и същи месец и получи комисиона от продажбите им през този месец."
+    },
+    "id_ID": {
+      "name": "Ekosistem mulai berkembang",
+      "description": "Pastikan sedikitnya tiga studio pihak ketiga menjual gim di platformmu dalam bulan yang sama dan terima komisi dari penjualan mereka bulan itu."
     }
   },
   {
@@ -63,6 +683,130 @@
     "en": {
       "name": "Passing the Torch",
       "description": "Sell a backward-compatible successor console whose predecessor also sold at least one unit."
+    },
+    "ru": {
+      "name": "Передача эстафеты",
+      "description": "Продайте консоль следующего поколения с обратной совместимостью. Её предшественница тоже должна разойтись хотя бы в одном экземпляре."
+    },
+    "zh_TW": {
+      "name": "世代交棒",
+      "description": "賣出第一台向下相容的後繼機種，且前一代主機也曾售出至少 1 台。"
+    },
+    "es_ES": {
+      "name": "El relevo generacional",
+      "description": "Vende la primera unidad de una consola retrocompatible cuya predecesora también haya vendido al menos una unidad."
+    },
+    "es_419": {
+      "name": "El relevo generacional",
+      "description": "Vende la primera unidad de una consola retrocompatible cuya predecesora también haya vendido al menos una unidad."
+    },
+    "pt_PT": {
+      "name": "Passar o testemunho",
+      "description": "Vende a primeira unidade de uma consola retrocompatível cuja antecessora também tenha vendido pelo menos uma unidade."
+    },
+    "pt_BR": {
+      "name": "Passando o bastão",
+      "description": "Venda a primeira unidade de um console retrocompatível cujo antecessor também tenha vendido pelo menos uma unidade."
+    },
+    "ko": {
+      "name": "세대교체",
+      "description": "이전 세대 기종이 1대 이상 팔린 상태에서, 하위 호환을 지원하는 후속 기종의 첫 1대를 판매한다."
+    },
+    "tr": {
+      "name": "Nesilden Nesle",
+      "description": "Geriye uyumlu yeni nesil konsolun ilk ünitesini sat. Önceki modelden de en az bir adet satılmış olmalı."
+    },
+    "ja": {
+      "name": "次の世代へ",
+      "description": "前世代機が1台以上売れた状態で、後方互換性のある後継機を初めて1台販売する。"
+    },
+    "de": {
+      "name": "Stabwechsel",
+      "description": "Verkaufe das erste Exemplar einer abwärtskompatiblen Nachfolgekonsole. Vom Vorgängermodell muss ebenfalls mindestens ein Exemplar verkauft worden sein."
+    },
+    "fr": {
+      "name": "Passage de relais",
+      "description": "Vendez un exemplaire d’une console rétrocompatible dont le modèle précédent s’est lui aussi vendu à au moins un exemplaire."
+    },
+    "pl": {
+      "name": "Zmiana warty",
+      "description": "Sprzedaj konsolę nowej generacji ze zgodnością wsteczną. Jej poprzedniczka musi mieć co najmniej jeden sprzedany egzemplarz."
+    },
+    "it": {
+      "name": "Il passaggio del testimone",
+      "description": "Vendi una console di nuova generazione retrocompatibile dopo aver venduto almeno un esemplare del modello precedente."
+    },
+    "uk": {
+      "name": "Передача естафети",
+      "description": "Продайте консоль наступного покоління зі зворотною сумісністю. Має бути продано принаймні одну консоль попереднього покоління."
+    },
+    "nl": {
+      "name": "Het stokje doorgeven",
+      "description": "Verkoop een opvolger die ook games van de vorige console kan draaien. Van die voorganger moet minstens één exemplaar zijn verkocht."
+    },
+    "cs": {
+      "name": "Předání štafety",
+      "description": "Prodejte nástupnickou konzoli se zpětnou kompatibilitou, jejíž předchůdce se prodal alespoň v jednom kuse."
+    },
+    "el": {
+      "name": "Η σκυτάλη περνάει",
+      "description": "Πούλησε μια κονσόλα επόμενης γενιάς συμβατή με την προηγούμενη, αφού πουληθεί τουλάχιστον μία μονάδα του προηγούμενου μοντέλου."
+    },
+    "hu": {
+      "name": "Generációváltás",
+      "description": "Adj el egy visszafelé kompatibilis utódkonzolt, ha az elődjéből is elkelt már legalább egy példány."
+    },
+    "ro": {
+      "name": "Ștafeta trece mai departe",
+      "description": "Vinde o consolă din generația următoare, compatibilă cu jocurile de pe modelul precedent. Trebuie să fi vândut și cel puțin o unitate din modelul precedent."
+    },
+    "ar": {
+      "name": "تسليم الشعلة",
+      "description": "بع جهازا جديدا يشغّل ألعاب سلفه، على أن يكون السلف قد باع وحدة واحدة على الأقل."
+    },
+    "lzh": {
+      "name": "後機承舊",
+      "description": "前代已售至少 1 臺，復售出首臺能兼行舊作之繼任機。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow-meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Faklen gives videre",
+      "description": "Sælg det første eksemplar af en bagudkompatibel efterfølger til en konsol, der også har solgt mindst ét eksemplar."
+    },
+    "nb": {
+      "name": "Stafettpinnen går videre",
+      "description": "Selg det første eksemplaret av en bakoverkompatibel oppfølger til en konsoll som også har solgt minst ett eksemplar."
+    },
+    "sv": {
+      "name": "Facklan går vidare",
+      "description": "Sälj det första exemplaret av en bakåtkompatibel efterföljare till en konsol som också har sålt i minst ett exemplar."
+    },
+    "fi": {
+      "name": "Kapula vaihtaa omistajaa",
+      "description": "Myy ensimmäinen kappale taaksepäin yhteensopivaa seuraajamallia, jonka edeltäjääkin on myyty vähintään yksi kappale."
+    },
+    "ms": {
+      "name": "Meneruskan legasi",
+      "description": "Jual unit pertama konsol pengganti yang serasi dengan permainan generasi sebelumnya. Sekurang-kurangnya satu unit konsol terdahulu juga mesti sudah terjual."
+    },
+    "th": {
+      "name": "ส่งไม้ต่อให้รุ่นถัดไป",
+      "description": "ขายเครื่องเกมรุ่นสืบทอดที่เล่นเกมรุ่นก่อนได้เป็นเครื่องแรก โดยรุ่นก่อนหน้าต้องเคยขายได้อย่างน้อยหนึ่งเครื่องด้วย"
+    },
+    "vi": {
+      "name": "Trao đuốc cho thế hệ sau",
+      "description": "Bán chiếc máy đầu tiên của thế hệ kế nhiệm có khả năng tương thích ngược. Thế hệ trước đó cũng phải từng bán được ít nhất một chiếc."
+    },
+    "bg": {
+      "name": "Предай щафетата",
+      "description": "Продай първата бройка от нов модел конзола с обратна съвместимост, след като е продадена поне една бройка от предишния модел."
+    },
+    "id_ID": {
+      "name": "Estafet antargenerasi",
+      "description": "Jual unit pertama konsol penerus yang bisa menjalankan gim generasi sebelumnya. Konsol pendahulunya juga harus sudah terjual setidaknya satu unit."
     }
   },
   {
@@ -74,6 +818,130 @@
     "en": {
       "name": "Six Months in the Black",
       "description": "Record six consecutive profitable, arrears-free platform months with hardware sales in each month."
+    },
+    "ru": {
+      "name": "Полгода в плюсе",
+      "description": "Шесть месяцев подряд получайте прибыль от платформы без просроченных платежей и каждый месяц продавайте консоли."
+    },
+    "zh_TW": {
+      "name": "連續六個月獲利",
+      "description": "連續 6 個月都有硬體銷量，且平台每月結算時都獲利、沒有欠款。"
+    },
+    "es_ES": {
+      "name": "Seis meses en positivo",
+      "description": "Cierra 6 meses consecutivos con beneficios en tu plataforma, sin pagos atrasados y con ventas de hardware en cada uno de esos meses."
+    },
+    "es_419": {
+      "name": "Seis meses con ganancias",
+      "description": "Cierra 6 meses consecutivos con ganancias en tu plataforma, sin pagos atrasados y con ventas de hardware en cada uno de esos meses."
+    },
+    "pt_PT": {
+      "name": "Seis meses de lucro",
+      "description": "Fecha 6 meses consecutivos com lucro na tua plataforma, sem pagamentos em atraso e com vendas de hardware em cada um desses meses."
+    },
+    "pt_BR": {
+      "name": "Seis meses no azul",
+      "description": "Feche 6 meses consecutivos com lucro na sua plataforma, sem pagamentos em atraso e com vendas de hardware em cada um desses meses."
+    },
+    "ko": {
+      "name": "6개월 연속 흑자",
+      "description": "6개월 연속으로 하드웨어를 매달 판매하면서 매월 결산을 연체금 없이 플랫폼 사업 흑자로 마친다."
+    },
+    "tr": {
+      "name": "Altı Ay Boyunca Kârda",
+      "description": "Platformun art arda 6 ayın her birini kârla kapatsın. Her ay donanım sat ve hiçbir ayı vadesi geçmiş borçla kapatma."
+    },
+    "ja": {
+      "name": "6か月連続の黒字",
+      "description": "6か月連続で毎月ハードウェアを販売し、各月の決算でプラットフォーム事業が黒字かつ滞納のない状態を達成する。"
+    },
+    "de": {
+      "name": "Sechs Monate schwarze Zahlen",
+      "description": "Schließe 6 Monate in Folge mit deiner Plattform jeweils mit Gewinn ab. Verkaufe in jedem dieser Monate Hardware und habe bei keinem Monatsabschluss offene Zahlungsrückstände."
+    },
+    "fr": {
+      "name": "Six mois dans le vert",
+      "description": "Pendant six mois consécutifs, réalisez chaque mois des ventes de matériel et dégagez un bénéfice sur la plateforme sans aucun arriéré."
+    },
+    "pl": {
+      "name": "Pół roku na plusie",
+      "description": "Przez sześć miesięcy z rzędu sprzedawaj sprzęt, osiągaj zysk z platformy i nie miej zaległości w płatnościach."
+    },
+    "it": {
+      "name": "Sei mesi in attivo",
+      "description": "Per sei mesi consecutivi, chiudi in utile l’attività della piattaforma, senza arretrati e con vendite hardware ogni mese."
+    },
+    "uk": {
+      "name": "Пів року в плюсі",
+      "description": "Шість місяців поспіль продавайте обладнання й щомісяця отримуйте прибуток від платформи без прострочених платежів."
+    },
+    "nl": {
+      "name": "Zes maanden in de plus",
+      "description": "Draai zes maanden achter elkaar winst met je platform, zonder betalingsachterstand en met hardwareverkopen in elke maand."
+    },
+    "cs": {
+      "name": "Šest měsíců v plusu",
+      "description": "Šest měsíců v řadě dosáhněte na platformě zisku. Každý měsíc prodejte hardware a mějte vyrovnané všechny závazky po splatnosti."
+    },
+    "el": {
+      "name": "Έξι μήνες με κέρδη",
+      "description": "Κλείσε έξι συνεχόμενους μήνες με κέρδος στην πλατφόρμα, χωρίς ληξιπρόθεσμες οφειλές και με πωλήσεις υλικού κάθε μήνα."
+    },
+    "hu": {
+      "name": "Fél év nyereségben",
+      "description": "Zárj hat egymást követő hónapot nyereséges, tartozásmentes platformmal úgy, hogy minden hónapban hardvert is eladsz."
+    },
+    "ro": {
+      "name": "Șase luni pe plus",
+      "description": "Înregistrează șase luni consecutive în care platforma are profit, nu are restanțe și vinde hardware în fiecare lună."
+    },
+    "ar": {
+      "name": "ستة أشهر من الأرباح",
+      "description": "سجّل للمنصة ستة أشهر متتالية من الأرباح دون متأخرات، مع بيع أجهزة في كل شهر منها."
+    },
+    "lzh": {
+      "name": "六月無逋",
+      "description": "連續 6 月皆售出硬體，平臺逐月結算，皆有盈而無逋。"
+    },
+    "meow": {
+      "name": "meow meow meow meow meow",
+      "description": "meow meow meow meow, meow-meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Seks måneder med sorte tal",
+      "description": "Afslut seks måneder i træk med overskud på platformen. Sælg hardware hver måned, og sørg for, at der ikke er restancer ved nogen af de seks månedsafslutninger."
+    },
+    "nb": {
+      "name": "Seks måneder i pluss",
+      "description": "Avslutt seks måneder på rad med overskudd på plattformen, maskinvaresalg og ingen forfalte regninger i hver måned."
+    },
+    "sv": {
+      "name": "Sex månader på plus",
+      "description": "Avsluta sex månader i rad med vinst på plattformen, hårdvaruförsäljning och inga förfallna skulder varje månad."
+    },
+    "fi": {
+      "name": "Kuusi kuukautta plussalla",
+      "description": "Päätä kuusi peräkkäistä kuukautta niin, että alustasi tekee joka kuukausi voittoa, laitteita myydään eikä maksurästejä ole."
+    },
+    "ms": {
+      "name": "Enam bulan mencatat untung",
+      "description": "Akhiri enam bulan berturut-turut dengan platform mencatat keuntungan, jualan perkakasan direkodkan dan tiada tunggakan pada setiap bulan tersebut."
+    },
+    "th": {
+      "name": "กำไรหกเดือนติด",
+      "description": "ปิดบัญชีแพลตฟอร์มด้วยกำไรหกเดือนติดต่อกัน โดยทุกเดือนต้องขายฮาร์ดแวร์ได้และไม่มียอดค้างชำระ"
+    },
+    "vi": {
+      "name": "Sáu tháng có lãi",
+      "description": "Kết sổ sáu tháng liên tiếp với nền tảng có lãi, bán được phần cứng và không có khoản nợ quá hạn trong từng tháng."
+    },
+    "bg": {
+      "name": "Шест месеца на печалба",
+      "description": "В шест поредни месеца отчети печалба от платформата, продажби на хардуер и липса на просрочени плащания за всеки от тях."
+    },
+    "id_ID": {
+      "name": "Enam bulan untung",
+      "description": "Tutup enam bulan berturut-turut dengan platform mencetak laba, perangkat keras terjual, dan tanpa tunggakan pada setiap bulan tersebut."
     }
   }
 ]

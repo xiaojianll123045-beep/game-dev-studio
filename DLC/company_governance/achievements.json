@@ -1,10 +1,1082 @@
 [
-  {"id":"ACH_CORP_DELEGATE","zh":{"name":"交给专业的人","description":"在集团管理中让分管部门成功执行一项工作。"},"en":{"name":"Leave It to the Specialists","description":"Have a department complete a task through Group Management."}},
-  {"id":"ACH_CORP_DEPUTY","zh":{"name":"有人接班","description":"让代理人在原负责人离职后接手，并完成一项部门工作。"},"en":{"name":"The Deputy Steps In","description":"Have a deputy complete a department task after the original manager leaves the studio."}},
-  {"id":"ACH_CORP_INCORPORATE","zh":{"name":"第二块招牌","description":"出资成立第一家独立运营的子公司。"},"en":{"name":"A Second Sign on the Door","description":"Fund and incorporate your first independently operated subsidiary."}},
-  {"id":"ACH_CORP_FIRST_RELEASE","zh":{"name":"他们做出来了","description":"让一家自建子公司发售第一款游戏。"},"en":{"name":"They Shipped It","description":"Have a subsidiary you founded release its first game."}},
-  {"id":"ACH_CORP_DIVIDEND","zh":{"name":"第一笔回款","description":"从一家自建子公司的经营利润中收到第一笔分红。"},"en":{"name":"First Dividend","description":"Receive your first dividend from the operating profits of a subsidiary you founded."}},
-  {"id":"ACH_CORP_PORTFOLIO","zh":{"name":"三块招牌","description":"同时经营三家自建子公司。"},"en":{"name":"Three Signs on the Door","description":"Have three subsidiaries you founded operating at the same time."}},
-  {"id":"ACH_CORP_TURNAROUND","zh":{"name":"重新开工","description":"替一家自建子公司结清拖欠的工资与运营费，并让它随后发售一款游戏。"},"en":{"name":"Back in Production","description":"Clear a founded subsidiary's overdue payroll and operating bills, then have it release a game."}},
-  {"id":"ACH_CORP_CONTROL","zh":{"name":"新股东的投资","description":"通过集团管理向一家已取得控制权的外部工作室注资。"},"en":{"name":"A Controlling Interest","description":"Use Group Management to fund an outside studio you control."}}
+  {
+    "id": "ACH_CORP_DELEGATE",
+    "zh": {
+      "name": "交给专业的人",
+      "description": "在集团管理中让分管部门成功执行一项工作。"
+    },
+    "en": {
+      "name": "Leave It to the Specialists",
+      "description": "Have a department complete a task through Group Management."
+    },
+    "ru": {
+      "name": "Пусть решают специалисты",
+      "description": "Поручите отделу задачу через окно управления группой и дождитесь её выполнения."
+    },
+    "zh_TW": {
+      "name": "交給專業的來",
+      "description": "在集團管理中，讓負責的部門完成一項工作。"
+    },
+    "es_ES": {
+      "name": "En manos de especialistas",
+      "description": "Haz que un departamento complete una tarea desde Gestión del grupo."
+    },
+    "es_419": {
+      "name": "En manos de especialistas",
+      "description": "Haz que un departamento complete una tarea desde Gestión del grupo."
+    },
+    "pt_PT": {
+      "name": "Nas mãos de especialistas",
+      "description": "Na Gestão do grupo, delega uma tarefa num departamento e faz com que este a conclua."
+    },
+    "pt_BR": {
+      "name": "Nas mãos de especialistas",
+      "description": "Na Gestão do grupo, delegue uma tarefa a um departamento e faça com que ele a conclua."
+    },
+    "ko": {
+      "name": "전문가에게 맡겨",
+      "description": "그룹 경영에서 담당 부서에 업무를 하나 맡겨 완료하게 한다."
+    },
+    "tr": {
+      "name": "İşi Uzmanına Bırak",
+      "description": "Grup yönetimi üzerinden bir görevi ilgili departmana tamamlat."
+    },
+    "ja": {
+      "name": "専門家にお任せ",
+      "description": "グループ経営で担当部署に業務をひとつ任せ、完了させる。"
+    },
+    "de": {
+      "name": "Das machen die Profis",
+      "description": "Lass über die Konzernleitung eine Aufgabe von der zuständigen Abteilung erledigen."
+    },
+    "fr": {
+      "name": "Laissons faire les spécialistes",
+      "description": "Depuis la gestion du groupe, confiez une tâche à un département et faites-lui mener cette tâche à bien."
+    },
+    "pl": {
+      "name": "Zostaw to specjalistom",
+      "description": "Zleć działowi zadanie w panelu zarządzania koncernem i poczekaj, aż je wykona."
+    },
+    "it": {
+      "name": "Lascia fare agli specialisti",
+      "description": "Fai completare un incarico a un reparto dalla gestione del gruppo."
+    },
+    "uk": {
+      "name": "Доручіть фахівцям",
+      "description": "Через керування групою доручіть відділу завдання й дочекайтеся його виконання."
+    },
+    "nl": {
+      "name": "Laat dat maar aan de vakmensen over",
+      "description": "Laat een afdeling via het concernbeheer een taak voltooien."
+    },
+    "cs": {
+      "name": "Nechte to na odbornících",
+      "description": "Nechte oddělení dokončit úkol prostřednictvím správy skupiny."
+    },
+    "el": {
+      "name": "Άσ’ το στους ειδικούς",
+      "description": "Βάλε ένα τμήμα να ολοκληρώσει μια εργασία μέσω της διαχείρισης ομίλου."
+    },
+    "hu": {
+      "name": "Bízd a szakértőkre",
+      "description": "A vállalatcsoport irányításán keresztül végeztess el egy feladatot valamelyik osztállyal."
+    },
+    "ro": {
+      "name": "Pe mâna specialiștilor",
+      "description": "Folosește gestionarea grupului pentru a încredința o sarcină unui departament care o duce la bun sfârșit."
+    },
+    "ar": {
+      "name": "اتركها لأهل الاختصاص",
+      "description": "اجعل أحد الأقسام ينجز مهمة عبر إدارة المجموعة."
+    },
+    "lzh": {
+      "name": "百工任事",
+      "description": "於集團治務，委一事於其部，使辦訖。"
+    },
+    "meow": {
+      "name": "meow meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Lad fagfolkene tage sig af det",
+      "description": "Få en afdeling til at fuldføre en opgave via koncernledelsen."
+    },
+    "nb": {
+      "name": "Overlat det til fagfolkene",
+      "description": "La en avdeling fullføre en oppgave via konsernledelsen."
+    },
+    "sv": {
+      "name": "Låt proffsen ta hand om det",
+      "description": "Låt en avdelning slutföra en uppgift via koncernledningen."
+    },
+    "fi": {
+      "name": "Jätä se ammattilaisille",
+      "description": "Anna osastolle tehtävä konsernin hallinnassa ja varmista, että osasto saa sen valmiiksi."
+    },
+    "ms": {
+      "name": "Serahkan kepada yang pakar",
+      "description": "Gunakan pengurusan kumpulan untuk memberikan tugas kepada sebuah jabatan dan pastikan jabatan itu menyelesaikannya."
+    },
+    "th": {
+      "name": "ปล่อยให้มืออาชีพจัดการ",
+      "description": "มอบหมายงานผ่านการบริหารกลุ่มบริษัท แล้วให้แผนกที่รับผิดชอบทำงานนั้นสำเร็จ"
+    },
+    "vi": {
+      "name": "Cứ để chuyên gia lo",
+      "description": "Qua mục quản lý tập đoàn, giao một nhiệm vụ cho một phòng ban và để họ hoàn thành."
+    },
+    "bg": {
+      "name": "Остави го на специалистите",
+      "description": "Възложи задача на отдел чрез управлението на групата и изчакай отделът да я изпълни."
+    },
+    "id_ID": {
+      "name": "Serahkan pada ahlinya",
+      "description": "Tugaskan sebuah divisi melalui manajemen grup dan pastikan tugasnya selesai."
+    }
+  },
+  {
+    "id": "ACH_CORP_DEPUTY",
+    "zh": {
+      "name": "有人接班",
+      "description": "让代理人在原负责人离职后接手，并完成一项部门工作。"
+    },
+    "en": {
+      "name": "The Deputy Steps In",
+      "description": "Have a deputy complete a department task after the original manager leaves the studio."
+    },
+    "ru": {
+      "name": "На подхвате",
+      "description": "После ухода руководителя дождитесь, пока его заместитель завершит задачу отдела."
+    },
+    "zh_TW": {
+      "name": "有人接班",
+      "description": "在原負責人離職後，讓代理人接手並完成一項部門工作。"
+    },
+    "es_ES": {
+      "name": "Alguien toma el relevo",
+      "description": "Cuando el responsable de un departamento deje el estudio, haz que su sustituto se haga cargo y complete una tarea del departamento."
+    },
+    "es_419": {
+      "name": "Alguien toma el relevo",
+      "description": "Cuando el jefe de un departamento deje el estudio, haz que su suplente asuma el cargo y complete una tarea del departamento."
+    },
+    "pt_PT": {
+      "name": "Alguém assume o cargo",
+      "description": "Quando o responsável de um departamento sair do estúdio, faz com que o seu substituto assuma o cargo e conclua uma tarefa do departamento."
+    },
+    "pt_BR": {
+      "name": "Alguém assume o cargo",
+      "description": "Quando o chefe de um departamento sair do estúdio, faça o substituto assumir o cargo e concluir uma tarefa do departamento."
+    },
+    "ko": {
+      "name": "뒤를 잇는 사람",
+      "description": "기존 책임자가 스튜디오를 떠난 뒤, 직무 대행자가 부서 업무를 하나 마치게 한다."
+    },
+    "tr": {
+      "name": "Vekil Devraldı",
+      "description": "Bölüm yöneticisi stüdyodan ayrıldıktan sonra vekili görevi devralsın ve bölüme ait bir işi tamamlasın."
+    },
+    "ja": {
+      "name": "後は任せた",
+      "description": "元の責任者がスタジオを辞めた後、代理の責任者に部署の業務をひとつ完了させる。"
+    },
+    "de": {
+      "name": "Die Vertretung übernimmt",
+      "description": "Lass nach dem Ausscheiden der bisherigen Abteilungsleitung deren Stellvertretung eine Aufgabe der Abteilung erledigen."
+    },
+    "fr": {
+      "name": "La relève est assurée",
+      "description": "Après le départ du responsable, faites achever une tâche du département par son suppléant."
+    },
+    "pl": {
+      "name": "Zastępca wkracza do akcji",
+      "description": "Po odejściu kierownika ze studia doprowadź do ukończenia zadania działu przez jego zastępcę."
+    },
+    "it": {
+      "name": "Ci pensa il vice",
+      "description": "Dopo che il responsabile lascia lo studio, fai completare un incarico del reparto al suo vice."
+    },
+    "uk": {
+      "name": "Заступник підхоплює справу",
+      "description": "Після звільнення керівника доручіть його заступнику завершити завдання відділу."
+    },
+    "nl": {
+      "name": "De plaatsvervanger neemt het over",
+      "description": "Laat een plaatsvervanger een afdelingstaak voltooien nadat de oorspronkelijke leidinggevende de studio heeft verlaten."
+    },
+    "cs": {
+      "name": "Zástupce přebírá štafetu",
+      "description": "Nechte zástupce dokončit úkol oddělení poté, co původní vedoucí odejde ze studia."
+    },
+    "el": {
+      "name": "Αναλαμβάνει ο αναπληρωτής",
+      "description": "Βάλε έναν αναπληρωτή να ολοκληρώσει εργασία του τμήματός του αφού ο διευθυντής του φύγει από το στούντιο."
+    },
+    "hu": {
+      "name": "Beugrik a helyettes",
+      "description": "Miután az eredeti vezető távozott a stúdióból, a helyettese fejezzen be egy osztályfeladatot."
+    },
+    "ro": {
+      "name": "Intră în scenă adjunctul",
+      "description": "Lasă un adjunct să încheie o sarcină a departamentului după plecarea directorului din studio."
+    },
+    "ar": {
+      "name": "النائب يتولى المهمة",
+      "description": "اجعل النائب ينجز مهمة للقسم بعد مغادرة المدير الأصلي للاستوديو."
+    },
+    "lzh": {
+      "name": "副以承之",
+      "description": "主事去職，由署理繼任，竟其部一事。"
+    },
+    "meow": {
+      "name": "meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Stedfortræderen tager over",
+      "description": "Lad en stedfortræder overtage og fuldføre en afdelingsopgave, efter at den tidligere leder har forladt studiet."
+    },
+    "nb": {
+      "name": "Stedfortrederen tar over",
+      "description": "La en stedfortreder ta over og fullføre en avdelingsoppgave etter at den forrige lederen har sluttet i studioet."
+    },
+    "sv": {
+      "name": "Ställföreträdaren tar över",
+      "description": "Låt en ställföreträdare ta över och slutföra en avdelningsuppgift efter att den tidigare chefen har lämnat studion."
+    },
+    "fi": {
+      "name": "Sijainen astuu remmiin",
+      "description": "Anna sijaisen ottaa vetovastuu ja hoitaa osaston tehtävä sen jälkeen, kun edellinen johtaja on lähtenyt studiolta."
+    },
+    "ms": {
+      "name": "Timbalan mengambil alih",
+      "description": "Selepas ketua jabatan meninggalkan studio, biarkan timbalannya mengambil alih dan menyelesaikan satu tugas jabatan."
+    },
+    "th": {
+      "name": "มีคนรับช่วงต่อ",
+      "description": "หลังจากหัวหน้าเดิมออกจากสตูดิโอ ให้รองหัวหน้ารับช่วงต่อและทำงานของแผนกให้สำเร็จหนึ่งงาน"
+    },
+    "vi": {
+      "name": "Cấp phó tiếp quản",
+      "description": "Sau khi người quản lý cũ rời studio, để cấp phó tiếp quản và hoàn thành một nhiệm vụ của phòng ban."
+    },
+    "bg": {
+      "name": "Заместникът поема щафетата",
+      "description": "След като предишният ръководител напусне студиото, нека заместникът му поеме отдела и изпълни една негова задача."
+    },
+    "id_ID": {
+      "name": "Wakil mengambil alih",
+      "description": "Setelah kepala divisi keluar dari studio, biarkan wakilnya mengambil alih dan menyelesaikan satu tugas divisi."
+    }
+  },
+  {
+    "id": "ACH_CORP_INCORPORATE",
+    "zh": {
+      "name": "第二块招牌",
+      "description": "出资成立第一家独立运营的子公司。"
+    },
+    "en": {
+      "name": "A Second Sign on the Door",
+      "description": "Fund and incorporate your first independently operated subsidiary."
+    },
+    "ru": {
+      "name": "Ещё одна вывеска",
+      "description": "Профинансируйте и учредите свою первую самостоятельную дочернюю студию."
+    },
+    "zh_TW": {
+      "name": "第二塊招牌",
+      "description": "出資成立第一家獨立營運的子公司。"
+    },
+    "es_ES": {
+      "name": "Un segundo letrero en la puerta",
+      "description": "Aporta el capital y constituye tu primera filial con gestión independiente."
+    },
+    "es_419": {
+      "name": "Un segundo letrero en la puerta",
+      "description": "Aporta el capital y constituye tu primera filial con gestión independiente."
+    },
+    "pt_PT": {
+      "name": "Uma segunda placa na porta",
+      "description": "Financia e constitui a tua primeira subsidiária com gestão independente."
+    },
+    "pt_BR": {
+      "name": "Uma segunda placa na porta",
+      "description": "Financie e constitua sua primeira subsidiária com gestão independente."
+    },
+    "ko": {
+      "name": "두 번째 간판",
+      "description": "자금을 출자해 독립적으로 운영되는 첫 자회사를 설립한다."
+    },
+    "tr": {
+      "name": "Kapıdaki İkinci Tabela",
+      "description": "Sermayesini sağlayarak bağımsız işletilen ilk bağlı şirketini kur."
+    },
+    "ja": {
+      "name": "二枚目の看板",
+      "description": "出資して、独立して運営される最初の子会社を設立する。"
+    },
+    "de": {
+      "name": "Ein zweites Firmenschild",
+      "description": "Finanziere und gründe deine erste eigenständig geführte Tochtergesellschaft."
+    },
+    "fr": {
+      "name": "Une deuxième enseigne",
+      "description": "Financez et créez votre première filiale autonome."
+    },
+    "pl": {
+      "name": "Drugi szyld na drzwiach",
+      "description": "Sfinansuj i załóż pierwszą samodzielnie działającą spółkę zależną."
+    },
+    "it": {
+      "name": "Una seconda insegna",
+      "description": "Finanzia e costituisci la tua prima controllata a gestione autonoma."
+    },
+    "uk": {
+      "name": "Ще одна вивіска",
+      "description": "Профінансуйте й зареєструйте свою першу самостійну дочірню компанію."
+    },
+    "nl": {
+      "name": "Een tweede naambordje",
+      "description": "Financier je eerste zelfstandig opererende dochterbedrijf en richt het op."
+    },
+    "cs": {
+      "name": "Druhá cedule na dveřích",
+      "description": "Zafinancujte a založte svou první samostatně řízenou dceřinou společnost."
+    },
+    "el": {
+      "name": "Δεύτερη ταμπέλα στην πόρτα",
+      "description": "Χρηματοδότησε και σύστησε την πρώτη σου θυγατρική με ανεξάρτητη διοίκηση."
+    },
+    "hu": {
+      "name": "Újabb cégtábla",
+      "description": "Finanszírozd és alapítsd meg az első önállóan működő leányvállalatodat."
+    },
+    "ro": {
+      "name": "Încă o firmă la intrare",
+      "description": "Finanțează și înregistrează prima ta filială cu administrare independentă."
+    },
+    "ar": {
+      "name": "لافتة ثانية على الباب",
+      "description": "موّل أول شركة تابعة لك وأسّسها لتعمل باستقلالية."
+    },
+    "lzh": {
+      "name": "別樹一幟",
+      "description": "初出資立子公司，使自營其業。"
+    },
+    "meow": {
+      "name": "meow meow meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Endnu et skilt på døren",
+      "description": "Finansiér og stift dit første datterselskab med selvstændig drift."
+    },
+    "nb": {
+      "name": "Enda et skilt på døra",
+      "description": "Finansier og stift ditt første datterselskap med selvstendig drift."
+    },
+    "sv": {
+      "name": "Ännu en skylt på dörren",
+      "description": "Finansiera och grunda ditt första dotterbolag med självständig verksamhet."
+    },
+    "fi": {
+      "name": "Toinen kyltti ovessa",
+      "description": "Rahoita ja perusta ensimmäinen itsenäisesti toimiva tytäryhtiösi."
+    },
+    "ms": {
+      "name": "Papan tanda kedua",
+      "description": "Biayai dan tubuhkan anak syarikat pertama anda yang beroperasi secara bebas."
+    },
+    "th": {
+      "name": "ป้ายบริษัทป้ายที่สอง",
+      "description": "ออกทุนก่อตั้งบริษัทย่อยแห่งแรกที่ดำเนินงานอย่างอิสระ"
+    },
+    "vi": {
+      "name": "Tấm biển hiệu thứ hai",
+      "description": "Góp vốn thành lập công ty con đầu tiên có hoạt động kinh doanh độc lập."
+    },
+    "bg": {
+      "name": "Втора табела на вратата",
+      "description": "Финансирай и учреди първото си самостоятелно работещо дъщерно дружество."
+    },
+    "id_ID": {
+      "name": "Papan nama kedua",
+      "description": "Danai dan dirikan anak perusahaan pertamamu yang beroperasi secara mandiri."
+    }
+  },
+  {
+    "id": "ACH_CORP_FIRST_RELEASE",
+    "zh": {
+      "name": "他们做出来了",
+      "description": "让一家自建子公司发售第一款游戏。"
+    },
+    "en": {
+      "name": "They Shipped It",
+      "description": "Have a subsidiary you founded release its first game."
+    },
+    "ru": {
+      "name": "Они её выпустили",
+      "description": "Дождитесь первого релиза основанной вами дочерней студии."
+    },
+    "zh_TW": {
+      "name": "他們做出來了",
+      "description": "讓一家自行成立的子公司推出第一款遊戲。"
+    },
+    "es_ES": {
+      "name": "Lo han conseguido",
+      "description": "Haz que una filial que hayas fundado lance su primer juego."
+    },
+    "es_419": {
+      "name": "Lo lograron",
+      "description": "Haz que una filial que hayas fundado lance su primer juego."
+    },
+    "pt_PT": {
+      "name": "Eles conseguiram",
+      "description": "Faz com que uma subsidiária que fundaste lance o seu primeiro jogo."
+    },
+    "pt_BR": {
+      "name": "Eles conseguiram",
+      "description": "Faça uma subsidiária que você fundou lançar seu primeiro jogo."
+    },
+    "ko": {
+      "name": "드디어 해냈다",
+      "description": "직접 설립한 자회사가 첫 게임을 출시한다."
+    },
+    "tr": {
+      "name": "Oyunları Çıktı",
+      "description": "Kurduğun bir bağlı şirket ilk oyununu yayımlasın."
+    },
+    "ja": {
+      "name": "彼らのデビュー作",
+      "description": "自ら設立した子会社に初めてのゲームを発売させる。"
+    },
+    "de": {
+      "name": "Ihr erstes Spiel ist da",
+      "description": "Lass eine von dir gegründete Tochtergesellschaft ihr erstes Spiel veröffentlichen."
+    },
+    "fr": {
+      "name": "Ils l’ont fait",
+      "description": "Faites sortir son premier jeu à une filiale que vous avez fondée."
+    },
+    "pl": {
+      "name": "Dowiedli, że potrafią",
+      "description": "Niech założona przez ciebie spółka zależna wyda swoją pierwszą grę."
+    },
+    "it": {
+      "name": "Ce l’hanno fatta",
+      "description": "Fai pubblicare il primo gioco a una controllata fondata da te."
+    },
+    "uk": {
+      "name": "Вони випустили гру!",
+      "description": "Дочекайтеся, коли заснована вами дочірня компанія випустить свою першу гру."
+    },
+    "nl": {
+      "name": "Ze hebben hem uitgebracht!",
+      "description": "Laat een door jou opgericht dochterbedrijf zijn eerste game uitbrengen."
+    },
+    "cs": {
+      "name": "Dokázali to vydat",
+      "description": "Nechte některou z vámi založených dceřiných společností vydat její první hru."
+    },
+    "el": {
+      "name": "Το κυκλοφόρησαν!",
+      "description": "Δες μια θυγατρική που ίδρυσες να κυκλοφορεί το πρώτο της παιχνίδι."
+    },
+    "hu": {
+      "name": "Kiadták!",
+      "description": "Az általad alapított leányvállalat jelentesse meg első játékát."
+    },
+    "ro": {
+      "name": "Au reușit să-l lanseze",
+      "description": "O filială înființată de tine își lansează primul joc."
+    },
+    "ar": {
+      "name": "لقد أصدروا لعبتهم!",
+      "description": "اجعل شركة تابعة أسستها تصدر لعبتها الأولى."
+    },
+    "lzh": {
+      "name": "雛成初鳴",
+      "description": "使自立之子公司以首作發市。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "De fik spillet på gaden",
+      "description": "Lad et datterselskab, du selv har stiftet, udgive sit første spil."
+    },
+    "nb": {
+      "name": "De fikk spillet ut",
+      "description": "La et datterselskap du har stiftet, gi ut sitt første spill."
+    },
+    "sv": {
+      "name": "De fick ut spelet",
+      "description": "Låt ett dotterbolag som du själv har grundat ge ut sitt första spel."
+    },
+    "fi": {
+      "name": "He saivat sen ulos",
+      "description": "Anna perustamasi tytäryhtiön julkaista ensimmäinen pelinsä."
+    },
+    "ms": {
+      "name": "Akhirnya berjaya diterbitkan",
+      "description": "Pastikan anak syarikat yang anda tubuhkan menerbitkan permainan pertamanya."
+    },
+    "th": {
+      "name": "พวกเขาทำสำเร็จแล้ว",
+      "description": "ให้บริษัทย่อยที่คุณก่อตั้งวางจำหน่ายเกมแรกของบริษัท"
+    },
+    "vi": {
+      "name": "Họ ra mắt game rồi!",
+      "description": "Để một công ty con do bạn thành lập phát hành trò chơi đầu tay."
+    },
+    "bg": {
+      "name": "Играта им излезе",
+      "description": "Нека основано от теб дъщерно дружество издаде първата си игра."
+    },
+    "id_ID": {
+      "name": "Akhirnya mereka rilis juga",
+      "description": "Pastikan anak perusahaan yang kamu dirikan merilis gim pertamanya."
+    }
+  },
+  {
+    "id": "ACH_CORP_DIVIDEND",
+    "zh": {
+      "name": "第一笔回款",
+      "description": "从一家自建子公司的经营利润中收到第一笔分红。"
+    },
+    "en": {
+      "name": "First Dividend",
+      "description": "Receive your first dividend from the operating profits of a subsidiary you founded."
+    },
+    "ru": {
+      "name": "Первые дивиденды",
+      "description": "Получите первые дивиденды из операционной прибыли основанной вами дочерней студии."
+    },
+    "zh_TW": {
+      "name": "第一筆股利",
+      "description": "從自行成立的子公司收到第一筆以營業利益分配的股利。"
+    },
+    "es_ES": {
+      "name": "El primer dividendo",
+      "description": "Cobra tu primer dividendo de los beneficios de explotación de una filial que hayas fundado."
+    },
+    "es_419": {
+      "name": "El primer dividendo",
+      "description": "Recibe tu primer dividendo de las ganancias operativas de una filial que hayas fundado."
+    },
+    "pt_PT": {
+      "name": "O primeiro dividendo",
+      "description": "Recebe o teu primeiro dividendo proveniente dos lucros operacionais de uma subsidiária que fundaste."
+    },
+    "pt_BR": {
+      "name": "O primeiro dividendo",
+      "description": "Receba seu primeiro dividendo vindo do lucro operacional de uma subsidiária que você fundou."
+    },
+    "ko": {
+      "name": "첫 배당금",
+      "description": "직접 설립한 자회사의 영업이익에서 첫 배당금을 받는다."
+    },
+    "tr": {
+      "name": "İlk Temettü",
+      "description": "Kurduğun bir bağlı şirketin faaliyet kârından ilk temettünü al."
+    },
+    "ja": {
+      "name": "初めての配当",
+      "description": "自ら設立した子会社の営業利益から、初めて配当を受け取る。"
+    },
+    "de": {
+      "name": "Die erste Dividende",
+      "description": "Erhalte deine erste Dividende aus dem operativen Gewinn einer von dir gegründeten Tochtergesellschaft."
+    },
+    "fr": {
+      "name": "Premier dividende",
+      "description": "Touchez votre premier dividende sur les bénéfices d’exploitation d’une filiale que vous avez fondée."
+    },
+    "pl": {
+      "name": "Pierwsza dywidenda",
+      "description": "Odbierz pierwszą dywidendę z zysku operacyjnego założonej przez siebie spółki zależnej."
+    },
+    "it": {
+      "name": "Il primo dividendo",
+      "description": "Ricevi il primo dividendo dagli utili operativi di una controllata fondata da te."
+    },
+    "uk": {
+      "name": "Перші дивіденди",
+      "description": "Отримайте перші дивіденди з операційного прибутку заснованої вами дочірньої компанії."
+    },
+    "nl": {
+      "name": "Eerste dividend",
+      "description": "Ontvang voor het eerst dividend uit de bedrijfswinst van een door jou opgericht dochterbedrijf."
+    },
+    "cs": {
+      "name": "První dividenda",
+      "description": "Získejte první dividendu z provozního zisku vámi založené dceřiné společnosti."
+    },
+    "el": {
+      "name": "Πρώτο μέρισμα",
+      "description": "Λάβε το πρώτο σου μέρισμα από τα λειτουργικά κέρδη μιας θυγατρικής που ίδρυσες."
+    },
+    "hu": {
+      "name": "Az első osztalék",
+      "description": "Kapj először osztalékot egy általad alapított leányvállalat üzemi nyereségéből."
+    },
+    "ro": {
+      "name": "Primul dividend",
+      "description": "Încasează primul dividend din profitul operațional al unei filiale înființate de tine."
+    },
+    "ar": {
+      "name": "أول توزيعات الأرباح",
+      "description": "تسلّم أول توزيعات من الأرباح التشغيلية لشركة تابعة أسستها."
+    },
+    "lzh": {
+      "name": "始食其利",
+      "description": "自所立子公司，初得營業之盈所分股利。"
+    },
+    "meow": {
+      "name": "meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Det første udbytte",
+      "description": "Modtag dit første udbytte fra driftsoverskuddet i et datterselskab, du selv har stiftet."
+    },
+    "nb": {
+      "name": "Første utbytte",
+      "description": "Motta ditt første utbytte fra driftsoverskuddet i et datterselskap du selv har stiftet."
+    },
+    "sv": {
+      "name": "Första utdelningen",
+      "description": "Ta emot din första utdelning från rörelsevinsten i ett dotterbolag som du själv har grundat."
+    },
+    "fi": {
+      "name": "Ensimmäinen osinko",
+      "description": "Saa ensimmäinen osinkosi perustamasi tytäryhtiön liikevoitosta."
+    },
+    "ms": {
+      "name": "Dividen pertama",
+      "description": "Terima dividen pertama anda daripada keuntungan operasi anak syarikat yang anda tubuhkan."
+    },
+    "th": {
+      "name": "เงินปันผลก้อนแรก",
+      "description": "รับเงินปันผลก้อนแรกจากกำไรจากการดำเนินงานของบริษัทย่อยที่คุณก่อตั้ง"
+    },
+    "vi": {
+      "name": "Khoản cổ tức đầu tiên",
+      "description": "Nhận khoản cổ tức đầu tiên từ lợi nhuận hoạt động của một công ty con do bạn thành lập."
+    },
+    "bg": {
+      "name": "Първият дивидент",
+      "description": "Получи първия си дивидент от оперативната печалба на основано от теб дъщерно дружество."
+    },
+    "id_ID": {
+      "name": "Dividen pertama",
+      "description": "Terima dividen pertamamu dari laba usaha anak perusahaan yang kamu dirikan."
+    }
+  },
+  {
+    "id": "ACH_CORP_PORTFOLIO",
+    "zh": {
+      "name": "三块招牌",
+      "description": "同时经营三家自建子公司。"
+    },
+    "en": {
+      "name": "Three Signs on the Door",
+      "description": "Have three subsidiaries you founded operating at the same time."
+    },
+    "ru": {
+      "name": "Три вывески",
+      "description": "Добейтесь, чтобы три основанные вами дочерние студии работали одновременно."
+    },
+    "zh_TW": {
+      "name": "三塊招牌",
+      "description": "同時經營 3 家自行成立的子公司。"
+    },
+    "es_ES": {
+      "name": "Tres letreros en la puerta",
+      "description": "Mantén en funcionamiento a la vez tres filiales que hayas fundado."
+    },
+    "es_419": {
+      "name": "Tres letreros en la puerta",
+      "description": "Mantén en funcionamiento al mismo tiempo tres filiales que hayas fundado."
+    },
+    "pt_PT": {
+      "name": "Três placas na porta",
+      "description": "Mantém em atividade, ao mesmo tempo, três subsidiárias que fundaste."
+    },
+    "pt_BR": {
+      "name": "Três placas na porta",
+      "description": "Mantenha em operação, ao mesmo tempo, três subsidiárias que você fundou."
+    },
+    "ko": {
+      "name": "세 개의 간판",
+      "description": "직접 설립한 자회사 3곳을 동시에 운영한다."
+    },
+    "tr": {
+      "name": "Kapıda Üç Tabela",
+      "description": "Kurduğun 3 bağlı şirketi aynı anda işlet."
+    },
+    "ja": {
+      "name": "三枚の看板",
+      "description": "自ら設立した子会社3社を同時に運営する。"
+    },
+    "de": {
+      "name": "Drei Firmenschilder",
+      "description": "Betreibe gleichzeitig 3 von dir gegründete Tochtergesellschaften."
+    },
+    "fr": {
+      "name": "Trois enseignes",
+      "description": "Exploitez simultanément trois filiales que vous avez fondées."
+    },
+    "pl": {
+      "name": "Trzy szyldy na drzwiach",
+      "description": "Prowadź jednocześnie trzy założone przez siebie spółki zależne."
+    },
+    "it": {
+      "name": "Tre insegne",
+      "description": "Mantieni in attività contemporaneamente tre controllate fondate da te."
+    },
+    "uk": {
+      "name": "Три вивіски",
+      "description": "Заснуйте три дочірні компанії й забезпечте їхню одночасну роботу."
+    },
+    "nl": {
+      "name": "Drie naambordjes",
+      "description": "Laat drie door jou opgerichte dochterbedrijven tegelijk draaien."
+    },
+    "cs": {
+      "name": "Tři cedule na dveřích",
+      "description": "Provozujte současně tři dceřiné společnosti, které jste sami založili."
+    },
+    "el": {
+      "name": "Τρεις ταμπέλες στην πόρτα",
+      "description": "Έχε σε λειτουργία ταυτόχρονα τρεις θυγατρικές που ίδρυσες."
+    },
+    "hu": {
+      "name": "Három cégtábla",
+      "description": "Működjön egyszerre három általad alapított leányvállalat."
+    },
+    "ro": {
+      "name": "Trei firme la intrare",
+      "description": "Ai simultan în activitate trei filiale înființate de tine."
+    },
+    "ar": {
+      "name": "ثلاث لافتات على الباب",
+      "description": "شغّل ثلاث شركات تابعة أسستها في الوقت نفسه."
+    },
+    "lzh": {
+      "name": "三旌並立",
+      "description": "自立子公司 3 家，同時營之。"
+    },
+    "meow": {
+      "name": "meow meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Tre skilte på døren",
+      "description": "Hav tre datterselskaber, du selv har stiftet, i drift samtidig."
+    },
+    "nb": {
+      "name": "Tre skilt på døra",
+      "description": "Ha tre datterselskaper du selv har stiftet, i drift samtidig."
+    },
+    "sv": {
+      "name": "Tre skyltar på dörren",
+      "description": "Driv samtidigt tre dotterbolag som du själv har grundat."
+    },
+    "fi": {
+      "name": "Kolme kylttiä ovessa",
+      "description": "Pidä kolme perustamaasi tytäryhtiötä toiminnassa yhtä aikaa."
+    },
+    "ms": {
+      "name": "Tiga papan tanda",
+      "description": "Kendalikan tiga anak syarikat yang anda tubuhkan pada masa yang sama."
+    },
+    "th": {
+      "name": "ป้ายบริษัทสามป้าย",
+      "description": "บริหารบริษัทย่อยที่คุณก่อตั้งเองสามแห่งพร้อมกัน"
+    },
+    "vi": {
+      "name": "Ba tấm biển hiệu",
+      "description": "Điều hành cùng lúc ba công ty con do bạn thành lập."
+    },
+    "bg": {
+      "name": "Три табели на вратата",
+      "description": "Управлявай едновременно три действащи дъщерни дружества, които си основал."
+    },
+    "id_ID": {
+      "name": "Tiga papan nama",
+      "description": "Jalankan tiga anak perusahaan yang kamu dirikan pada waktu yang sama."
+    }
+  },
+  {
+    "id": "ACH_CORP_TURNAROUND",
+    "zh": {
+      "name": "重新开工",
+      "description": "替一家自建子公司结清拖欠的工资与运营费，并让它随后发售一款游戏。"
+    },
+    "en": {
+      "name": "Back in Production",
+      "description": "Pay the overdue wages and operating bills of a subsidiary you founded, then have it release a game."
+    },
+    "ru": {
+      "name": "Снова в строю",
+      "description": "Погасите задолженность по зарплате и операционным расходам у основанной вами дочерней студии, а затем дождитесь, когда она выпустит игру."
+    },
+    "zh_TW": {
+      "name": "重新開工",
+      "description": "替一家自行成立的子公司結清積欠的薪資與營運費用，再讓它推出一款遊戲。"
+    },
+    "es_ES": {
+      "name": "De vuelta a la producción",
+      "description": "Paga todos los sueldos y gastos de explotación atrasados de una filial que hayas fundado y consigue que después lance un juego."
+    },
+    "es_419": {
+      "name": "De vuelta a la producción",
+      "description": "Paga todos los sueldos y gastos operativos atrasados de una filial que hayas fundado y haz que después lance un juego."
+    },
+    "pt_PT": {
+      "name": "De volta à produção",
+      "description": "Liquida os salários e as despesas operacionais em atraso de uma subsidiária que fundaste e faz com que ela lance um jogo a seguir."
+    },
+    "pt_BR": {
+      "name": "De volta à produção",
+      "description": "Quite os salários e as despesas operacionais em atraso de uma subsidiária que você fundou e faça com que ela lance um jogo em seguida."
+    },
+    "ko": {
+      "name": "다시 가동",
+      "description": "직접 설립한 자회사의 밀린 임금과 운영비를 모두 갚은 뒤, 그 자회사가 게임을 출시한다."
+    },
+    "tr": {
+      "name": "Yeniden Üretimde",
+      "description": "Kurduğun bir bağlı şirketin gecikmiş maaşlarını ve işletme giderlerini öde, ardından şirket bir oyun yayımlasın."
+    },
+    "ja": {
+      "name": "再始動",
+      "description": "自ら設立した子会社の未払い給与と滞納した運営費をすべて支払い、その子会社にゲームを発売させる。"
+    },
+    "de": {
+      "name": "Zurück in der Produktion",
+      "description": "Begleiche die überfälligen Löhne und Betriebskosten einer von dir gegründeten Tochtergesellschaft. Lass sie anschließend ein Spiel veröffentlichen."
+    },
+    "fr": {
+      "name": "Retour en production",
+      "description": "Réglez les arriérés de salaires et les frais d’exploitation impayés d’une filiale que vous avez fondée, puis faites-lui sortir un jeu."
+    },
+    "pl": {
+      "name": "Powrót do produkcji",
+      "description": "Spłać zaległe pensje i rachunki operacyjne założonej przez siebie spółki zależnej, a następnie doprowadź do wydania przez nią gry."
+    },
+    "it": {
+      "name": "Si torna a produrre",
+      "description": "Salda gli stipendi e le spese operative arretrate di una controllata fondata da te, poi falle pubblicare un gioco."
+    },
+    "uk": {
+      "name": "Знову до роботи",
+      "description": "Погасіть прострочену зарплату та операційні рахунки заснованої вами дочірньої компанії, а потім дочекайтеся випуску її гри."
+    },
+    "nl": {
+      "name": "Weer in productie",
+      "description": "Betaal de achterstallige lonen en rekeningen van een door jou opgericht dochterbedrijf en laat het daarna een game uitbrengen."
+    },
+    "cs": {
+      "name": "Zpátky ve výrobě",
+      "description": "Doplaťte dlužné mzdy a provozní účty vámi založené dceřiné společnosti a poté ji nechte vydat hru."
+    },
+    "el": {
+      "name": "Πάλι στην παραγωγή",
+      "description": "Εξόφλησε τους καθυστερημένους μισθούς και τα λειτουργικά έξοδα μιας θυγατρικής που ίδρυσες και δες τη να κυκλοφορεί παιχνίδι."
+    },
+    "hu": {
+      "name": "Újra munkában",
+      "description": "Rendezd az általad alapított leányvállalat lejárt bér- és működési tartozásait, majd adass ki vele egy játékot."
+    },
+    "ro": {
+      "name": "Înapoi în producție",
+      "description": "Achită salariile și facturile restante ale unei filiale înființate de tine, apoi las-o să lanseze un joc."
+    },
+    "ar": {
+      "name": "عودة إلى الإنتاج",
+      "description": "سدّد الأجور المتأخرة وفواتير التشغيل المستحقة على شركة تابعة أسستها، ثم اجعلها تصدر لعبة."
+    },
+    "lzh": {
+      "name": "輟而復興",
+      "description": "為自立子公司清其逋薪、欠費，復使一戲作發市。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Tilbage i produktion",
+      "description": "Betal udestående løn og driftsregninger for et datterselskab, du selv har stiftet, og lad det derefter udgive et spil."
+    },
+    "nb": {
+      "name": "Tilbake i produksjon",
+      "description": "Betal utestående lønn og driftsregninger for et datterselskap du selv har stiftet, og la det deretter gi ut et spill."
+    },
+    "sv": {
+      "name": "I produktion igen",
+      "description": "Betala förfallna löner och driftskostnader åt ett dotterbolag som du själv har grundat och låt det sedan ge ut ett spel."
+    },
+    "fi": {
+      "name": "Takaisin tuotantoon",
+      "description": "Maksa perustamasi tytäryhtiön rästiin jääneet palkat ja toimintakulut ja anna yhtiön sen jälkeen julkaista peli."
+    },
+    "ms": {
+      "name": "Kembali beroperasi",
+      "description": "Jelaskan tunggakan gaji dan bil operasi anak syarikat yang anda tubuhkan, kemudian pastikan syarikat itu menerbitkan sebuah permainan."
+    },
+    "th": {
+      "name": "กลับมาเดินเครื่อง",
+      "description": "ชำระค่าจ้างและค่าใช้จ่ายดำเนินงานที่ค้างอยู่ให้บริษัทย่อยที่คุณก่อตั้ง แล้วให้บริษัทนั้นวางจำหน่ายเกมหนึ่งเกม"
+    },
+    "vi": {
+      "name": "Trở lại sản xuất",
+      "description": "Thanh toán hết lương và chi phí hoạt động còn nợ cho một công ty con do bạn thành lập, rồi để công ty đó phát hành một trò chơi."
+    },
+    "bg": {
+      "name": "Отново в производство",
+      "description": "Изплати просрочените заплати и оперативни разходи на основано от теб дъщерно дружество, след което нека то издаде игра."
+    },
+    "id_ID": {
+      "name": "Kembali berproduksi",
+      "description": "Lunasi tunggakan gaji dan biaya operasional anak perusahaan yang kamu dirikan, lalu pastikan perusahaan itu merilis sebuah gim."
+    }
+  },
+  {
+    "id": "ACH_CORP_CONTROL",
+    "zh": {
+      "name": "新股东的投资",
+      "description": "通过集团管理向一家已取得控制权的外部工作室注资。"
+    },
+    "en": {
+      "name": "A Controlling Interest",
+      "description": "Use Group Management to fund an outside studio you control."
+    },
+    "ru": {
+      "name": "Контрольный пакет",
+      "description": "Через окно управления группой вложите деньги в стороннюю студию, которую вы контролируете."
+    },
+    "zh_TW": {
+      "name": "新股東的投資",
+      "description": "透過集團管理，對一家已取得控制權的外部工作室挹注資金。"
+    },
+    "es_ES": {
+      "name": "La inversión del nuevo accionista",
+      "description": "Desde Gestión del grupo, inyecta capital en un estudio externo del que ya tengas el control."
+    },
+    "es_419": {
+      "name": "La inversión del nuevo accionista",
+      "description": "Desde Gestión del grupo, inyecta capital en un estudio externo que ya esté bajo tu control."
+    },
+    "pt_PT": {
+      "name": "O investimento do novo acionista",
+      "description": "Na Gestão do grupo, injeta capital num estúdio externo que já controles."
+    },
+    "pt_BR": {
+      "name": "O investimento do novo acionista",
+      "description": "Na Gestão do grupo, injete capital em um estúdio externo que você já controle."
+    },
+    "ko": {
+      "name": "새 주주의 투자",
+      "description": "그룹 경영에서 이미 경영권을 확보한 외부 스튜디오에 자금을 투입한다."
+    },
+    "tr": {
+      "name": "Yeni Ortağın Yatırımı",
+      "description": "Kontrolünü elinde tuttuğun bir dış stüdyoya Grup yönetimi üzerinden sermaye aktar."
+    },
+    "ja": {
+      "name": "新しい株主からの出資",
+      "description": "グループ経営を使い、すでに経営権を取得した外部スタジオに出資する。"
+    },
+    "de": {
+      "name": "Kapital vom neuen Gesellschafter",
+      "description": "Führe einem externen Studio, das du bereits kontrollierst, über die Konzernleitung Kapital zu."
+    },
+    "fr": {
+      "name": "Participation majoritaire",
+      "description": "Depuis la gestion du groupe, injectez des fonds dans un studio externe dont vous détenez le contrôle."
+    },
+    "pl": {
+      "name": "Pakiet kontrolny",
+      "description": "W panelu zarządzania koncernem przekaż środki zewnętrznemu studiu, nad którym masz kontrolę."
+    },
+    "it": {
+      "name": "Partecipazione di controllo",
+      "description": "Finanzia uno studio esterno che controlli tramite la gestione del gruppo."
+    },
+    "uk": {
+      "name": "Контрольний пакет",
+      "description": "Через керування групою надайте фінансування сторонній студії, яку ви контролюєте."
+    },
+    "nl": {
+      "name": "Een controlerend belang",
+      "description": "Geef via het concernbeheer financiering aan een externe studio waarover je zeggenschap hebt."
+    },
+    "cs": {
+      "name": "Rozhodující podíl",
+      "description": "Prostřednictvím správy skupiny financujte externí studio, které ovládáte."
+    },
+    "el": {
+      "name": "Μερίδιο ελέγχου",
+      "description": "Χρηματοδότησε μέσω της διαχείρισης ομίλου ένα εξωτερικό στούντιο που ελέγχεις."
+    },
+    "hu": {
+      "name": "Irányító részesedés",
+      "description": "A vállalatcsoport irányításán keresztül juttass tőkét egy irányításod alatt álló külső stúdiónak."
+    },
+    "ro": {
+      "name": "Pachet de control",
+      "description": "Prin gestionarea grupului, finanțează un studio extern pe care îl controlezi."
+    },
+    "ar": {
+      "name": "حصة مسيطرة",
+      "description": "استخدم إدارة المجموعة لتمويل استوديو خارجي تسيطر عليه."
+    },
+    "lzh": {
+      "name": "執股益資",
+      "description": "於集團治務，為已得控權之外坊增資。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Den nye ejer investerer",
+      "description": "Brug koncernledelsen til at skyde kapital i et eksternt studie, som du har overtaget kontrollen med."
+    },
+    "nb": {
+      "name": "Den nye eieren investerer",
+      "description": "Bruk konsernledelsen til å skyte inn kapital i et eksternt studio du har fått kontroll over."
+    },
+    "sv": {
+      "name": "Den nya ägaren investerar",
+      "description": "Använd koncernledningen för att skjuta till kapital i en extern studio som du har tagit kontroll över."
+    },
+    "fi": {
+      "name": "Uusi omistaja sijoittaa",
+      "description": "Sijoita konsernin hallinnan kautta pääomaa ulkopuoliseen studioon, jossa olet hankkinut määräysvallan."
+    },
+    "ms": {
+      "name": "Pelaburan pemegang saham baharu",
+      "description": "Gunakan pengurusan kumpulan untuk menyuntik modal ke dalam studio luar yang telah anda kuasai."
+    },
+    "th": {
+      "name": "เงินลงทุนจากผู้ถือหุ้นรายใหม่",
+      "description": "ใช้การบริหารกลุ่มบริษัทเพื่ออัดฉีดเงินทุนให้สตูดิโอภายนอกที่คุณได้อำนาจควบคุมแล้ว"
+    },
+    "vi": {
+      "name": "Cổ đông mới rót vốn",
+      "description": "Qua mục quản lý tập đoàn, rót vốn vào một studio bên ngoài mà bạn đã nắm quyền kiểm soát."
+    },
+    "bg": {
+      "name": "Инвестиция от новия акционер",
+      "description": "Чрез управлението на групата вложи капитал във външно студио, над което вече имаш контрол."
+    },
+    "id_ID": {
+      "name": "Investasi pemegang saham baru",
+      "description": "Gunakan manajemen grup untuk menyuntikkan modal ke studio luar yang telah kamu kendalikan."
+    }
+  }
 ]

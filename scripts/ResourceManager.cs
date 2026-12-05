@@ -324,22 +324,16 @@ public partial class ResourceManager : Node
 
     public bool FundIndieGame(GameEngine engine)
     {
-        if (!SpendMoney(100000, "engine_eco")) return false;
-        var compAI = _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI");
-        if (compAI != null)
-        {
-            var pool = compAI.Studios.Where(s => !s.IsAcquired).ToList();
-            if (pool.Count > 0)
-            {
-                var studio = pool[Random.Shared.Next(pool.Count)];
-                studio.Money += 500000; // 注资
-                studio.FundedByPlayer = true;
-                studio.FundedMonth = _gm.GameMonth;
-                engine.LicenseCount++;
-                Services.AchievementManager?.TrackLicense(engine, 1);
-                _gm.ShowToast(Loc.Tr("interface.investment.fund"), Loc.TrF("interface.investment.grant", studio.Name, 500000), new Color(0.5f, 0.7f, 0.3f));
-            }
-        }
+        const int grant = 100000;
+        var pool = _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI")?.Studios.Where(s => s.IsOperating).ToList();
+        if (pool == null || pool.Count == 0 || !SpendMoney(grant, "engine_eco")) return false;
+        var studio = pool[Random.Shared.Next(pool.Count)];
+        studio.Money += grant;
+        studio.FundedByPlayer = true;
+        studio.FundedMonth = _gm.GameMonth;
+        engine.LicenseCount++;
+        Services.AchievementManager?.TrackLicense(engine, 1);
+        _gm.ShowToast(Loc.Tr("interface.investment.fund"), Loc.TrF("interface.investment.grant", studio.Name, grant), new Color(0.5f, 0.7f, 0.3f));
         return true;
     }
 

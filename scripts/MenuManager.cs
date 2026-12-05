@@ -37,16 +37,9 @@ public partial class MenuManager : Node
 
 		_canvas = new CanvasLayer();
 		AddChild(_canvas);
-		_ui = new Control();
-		_ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		_canvas.AddChild(_ui);
-		// 预注册 ModBridge 单例让 DLC 脚本能在菜单时注册设置项
-		if (Engine.HasSingleton("ModBridge") == false)
-		{
-			var tempBridge = new ModBridge();
-			Engine.RegisterSingleton("ModBridge", tempBridge);
-			_canvas.AddChild(tempBridge);  // 加入场景树让子节点能启动 Timer
-		}
+		var menuBridge = new ModBridge();
+		_canvas.AddChild(menuBridge);
+		Engine.RegisterSingleton("ModBridge", menuBridge);
 
 		GlobalSettings.EnsureLoaded();
 		RecordCollection.LoadProfile();
@@ -54,7 +47,9 @@ public partial class MenuManager : Node
 
 		Loc.Init();
 		LoadMenuTranslations();
+		if (!DlcManager.HasScanned) DlcManager.ScanAll();
 		RefreshManifestText();
+		DlcManager.RegisterMenuScripts(menuBridge);
 
 		_uiScale = 1.0f; // UI 缩放已隐藏
 		GlobalSettings.ApplyAll(GetWindow());
@@ -215,7 +210,12 @@ public partial class MenuManager : Node
 			return;
 		}
 		if (_activePanel == null || !GodotObject.IsInstanceValid(_activePanel)) return;
-		if (_activePanel == _settingsPanel) { _settingsPanel.Hide(); GlobalSettings.Save(); }
+		if (_activePanel == _settingsPanel)
+		{
+			if (LanguageBrowser.BackIfOpen(_settingsPanel)) return;
+			_settingsPanel.Hide();
+			GlobalSettings.Save();
+		}
 		else if (_activePanel == _loadPanel || _activePanel == _aboutPanel) _activePanel.Hide();
 		else if (_activePanel == _thanksPanel) { _thanksPanel.QueueFree(); _thanksPanel = null; }
 		else if (_activePanel.IsInGroup(UiEscape.Pages)) UiEscape.Dismiss(_activePanel);
@@ -261,36 +261,21 @@ public partial class MenuManager : Node
 		using var file = FileAccess.Open("res://locales/studio_menu.json", FileAccess.ModeFlags.Read);
 		if (file == null) return;
 		var translations = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(file.GetAsText());
-		foreach (var language in translations) Loc.MergeDictionary(language.Key, language.Value);
+		foreach (var language in translations) Loc.MergeBuiltInDictionary(language.Key, language.Value);
 	}
 
 	// Manifests are cached across scene reloads. Refresh display strings without rerunning DLC scripts.
 	private static void RefreshManifestText()
 	{
-		(string name, string description) Read(string folder, string kind, string id)
-		{
-			string path = $"{folder}/{kind}_{Loc.CurrentLangCode}.json";
-			if (!FileAccess.FileExists(path)) path = $"{folder}/{kind}.json";
-			using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-			if (file == null) return (id, "");
-			try
-			{
-				using var doc = System.Text.Json.JsonDocument.Parse(file.GetAsText());
-				var root = doc.RootElement;
-				string Field(string key, string fallback) => root.TryGetProperty(key, out var value) &&
-					value.ValueKind == System.Text.Json.JsonValueKind.String ? value.GetString() : fallback;
-				return (Field("name", id), Field("description", ""));
-			}
-			catch (System.Text.Json.JsonException) { return (id, ""); }
-		}
-		foreach (var d in DlcManager.Loaded) (d.Name, d.Description) = Read(d.Folder, "dlc", d.Id);
-		foreach (var m in ModManager.LoadedMods) (m.Name, m.Description) = Read(m.Folder, "mod", m.Id);
+		foreach (var d in DlcManager.Loaded) (d.Name, d.Description) = DlcText.Manifest(d.Folder, d.Id);
+		foreach (var m in ModManager.LoadedMods) (m.Name, m.Description) = ModManifest.ReadDisplayText(m.Folder, "mod", m.Id);
 	}
 
 	private void BuildUI()
 	{
-		if (!DlcManager.HasScanned) DlcManager.ScanAll();
-
+		_ui = new Control();
+		_canvas.AddChild(_ui);
+		_ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_home = new StudioMenuHome { Name = "StudioMenu" };
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -399,9 +384,20 @@ public partial class MenuManager : Node
 	{
 		_settingsPanel = SettingsSheet.Build(new Vector2(cx * 2, cy * 2), () => _settingsPanel.Hide(), ApplyMusicVol, index =>
 		{
+			if (index == Loc.PreferenceIndex) return;
+			int previous = Loc.CurrentLang;
 			Loc.SelectPreference(index);
 			GlobalSettings.Save();
-			GetTree().ReloadCurrentScene();
+			if (previous == Loc.CurrentLang) return;
+
+			RefreshManifestText();
+			// Only the controls are localized. Keep the active DLC host and music alive.
+			_ui.Hide();
+			_canvas.RemoveChild(_ui);
+			_ui.QueueFree();
+			_activePanel = _loadPanel = _thanksPanel = null;
+			BuildUI();
+			OnSettings();
 		});
 		_settingsPanel.Hide();
 		_ui.AddChild(_settingsPanel);
@@ -473,15 +469,15 @@ public partial class MenuManager : Node
 		var list = new List<(string name, string role, string contact)>();
 		try
 		{
-			string lang = Loc.CurrentLang == 0 ? "zh" : "en";
+			string lang = Loc.CurrentLangCode;
 			if (FileAccess.FileExists("res://locales/thanks.json"))
 			{
 				using var tf = FileAccess.Open("res://locales/thanks.json", FileAccess.ModeFlags.Read);
 				if (tf != null)
 				{
 					var raw = tf.GetAsText();
-					var doc = System.Text.Json.JsonDocument.Parse(raw);
-					if (doc.RootElement.TryGetProperty(lang, out var arr))
+					using var doc = System.Text.Json.JsonDocument.Parse(raw);
+					if (doc.RootElement.TryGetProperty(lang, out var arr) || doc.RootElement.TryGetProperty("en", out arr))
 					{
 						foreach (var item in arr.EnumerateArray())
 						{
@@ -502,56 +498,23 @@ public partial class MenuManager : Node
 		if (_thanksPanel != null) { _thanksPanel.QueueFree(); _thanksPanel = null; }
 		var list = _LoadThanksList();
 		if (list.Count == 0) return;
-		float pw = 460, ph = 60 + list.Count * 52;
-		if (ph > 500) ph = 500;
-		_thanksPanel = new DragPanel { Name = "SpecialThanks", Position = new(cx - pw / 2, cy - ph / 2), Size = new(pw, ph) };
-		var ps = new StyleBoxFlat { BgColor = new Color(0.98f, 0.975f, 0.97f) };
-		ps.SetCornerRadiusAll(8);
-		ps.ShadowColor = new Color(0, 0, 0, 0.18f);
-		ps.ShadowSize = 8;
-		ps.ShadowOffset = new(0, 2);
-		_thanksPanel.AddThemeStyleboxOverride("panel", ps);
-		_thanksPanel.Visible = true;
-		_ui.AddChild(_thanksPanel);
-		_thanksPanel.AddChild(MkLabel(Loc.Tr("about.thanks"), pw / 2 - 60, 12, 120, 22, 14, Colors.Black, HorizontalAlignment.Center));
-		var sep = new ColorRect { Position = new(30, 38), Size = new(pw - 60, 1), Color = new Color(0.50f, 0.55f, 0.65f, 0.2f), MouseFilter = Control.MouseFilterEnum.Ignore };
-		_thanksPanel.AddChild(sep);
-		float ew = pw - 80, ex = (pw - ew) / 2;
-		float ly = 50;
-		int idx = 0;
-		foreach (var t in list)
+		var viewport = new Vector2(cx * 2, cy * 2);
+		var size = new Vector2(460, Mathf.Min(500, 86 + list.Count * 78)).Min(viewport - new Vector2(32, 32));
+		var panel = new DragPanel { Name = "SpecialThanks", Position = ((viewport - size) / 2).Round(),
+			Size = size, MinimumWindowSize = new(320, 180), DragZoneHeight = 46, ClipContents = true };
+		_thanksPanel = panel;
+		_ui.AddChild(panel);
+		var body = WorkspaceUi.SheetBody(panel, Loc.Tr("about.thanks"), () =>
 		{
-			var rowBg = new ColorRect { Position = new(ex - 4, ly), Size = new(ew + 8, 44), Color = idx % 2 == 0 ? new Color(1, 1, 1, 0.5f) : new Color(0, 0, 0, 0.02f), MouseFilter = Control.MouseFilterEnum.Ignore };
-			_thanksPanel.AddChild(rowBg);
-			var tn = new Label { Text = t.name, Position = new(ex, ly + 2), Size = new(ew, 20), MouseFilter = Control.MouseFilterEnum.Ignore };
-			tn.AddThemeFontSizeOverride("font_size", 13);
-			tn.AddThemeColorOverride("font_color", Colors.Black);
-			_thanksPanel.AddChild(tn);
-			ly += 18;
-			bool hasExtra = !string.IsNullOrEmpty(t.role) || !string.IsNullOrEmpty(t.contact);
-			if (hasExtra)
-			{
-				var extra = "";
-				if (!string.IsNullOrEmpty(t.role)) extra += t.role;
-				if (!string.IsNullOrEmpty(t.contact)) extra += (extra.Length > 0 ? "  ·  " : "") + t.contact;
-				var te = new Label { Text = extra, Position = new(ex, ly), Size = new(ew, 16) };
-				te.AddThemeFontSizeOverride("font_size", 9);
-				te.AddThemeColorOverride("font_color", Colors.Black);
-				te.MouseFilter = Control.MouseFilterEnum.Ignore;
-				_thanksPanel.AddChild(te);
-				ly += 18;
-			}
-			ly += 8; idx++;
+			panel.QueueFree();
+			if (_thanksPanel == panel) _thanksPanel = null;
+		}, out _);
+		foreach (var (name, role, contact) in list)
+		{
+			var card = WorkspaceUi.Card(body);
+			var details = string.IsNullOrEmpty(contact) ? role : string.IsNullOrEmpty(role) ? contact : $"{role}  ·  {contact}";
+			WorkspaceUi.Heading(card, name, details);
 		}
-		var closeX = new Button { Text = "×", Position = new(pw - 30, 6), Size = new(24, 24), Flat = true };
-		closeX.AddThemeFontSizeOverride("font_size", 16);
-		Theme.StyleToggle(closeX, WorkspaceUi.Ink);
-		closeX.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
-		closeX.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
-		closeX.Pressed += () => { _thanksPanel.QueueFree(); _thanksPanel = null; };
-		_thanksPanel.AddChild(closeX);
-		var minimize = ((DragPanel)_thanksPanel).AddMinimizeButton(Loc.Tr("about.thanks"), closeX);
-		Theme.StyleToggle(minimize, WorkspaceUi.Ink);
 	}
 	private void ShowThanksPanel(float cx, float cy)
 	{
@@ -561,22 +524,17 @@ public partial class MenuManager : Node
 	private void EnterNetworkOffice()
 	{
 		var room = StudioMultiplayer.Instance;
-		if (!IsInsideTree() || GlobalSettings.MultiplayerCareerSaves || room?.State?.Phase != StudioMatchPhase.Office) return;
+		if (!IsInsideTree() || StudioCareerBoot.Active(GetTree()) || GlobalSettings.MultiplayerCareerSaves || room?.State?.Phase != StudioMatchPhase.Office) return;
 		GlobalSettings.MultiplayerCareerSaves = true;
 		string save = room.ResumeOffice ? LatestCareerSave() : null;
 		if (save != null) LoadSave(save);
 		else OnNewGame();
-		if (IsInsideTree() && GetTree().CurrentScene == this)
-		{
-			GlobalSettings.MultiplayerCareerSaves = false;
-			room.Leave("connect_failed");
-		}
 	}
 
 	internal static string LatestCareerSave() => Enumerable.Range(0, 6).Select(GlobalSettings.CareerSlotPath)
 		.Where(FileAccess.FileExists).OrderByDescending(FileAccess.GetModifiedTime).FirstOrDefault(path => SaveFileIO.TryGetSummary(path, out _));
 
-	private void OnNewGame() { GlobalSettings.NewGame = true; GlobalSettings.LoadGame = false; GetTree().ChangeSceneToFile("res://scenes/main.tscn"); }
+	private void OnNewGame() => StartCareer(null, false);
 
 	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
 	private static string FindLatestSave()
@@ -602,29 +560,34 @@ public partial class MenuManager : Node
 		return bestPath;
 	}
 
-	private void OnContinue()
-	{
-		string latest = FindLatestSave();
-		if (latest == null) { RefreshSaveActions(); return; }
-		LoadSave(latest);
-	}
+	private void OnContinue() => StartCareer(null, true);
 
-	private void LoadSave(string path)
+	private void LoadSave(string path) => StartCareer(path, true);
+
+	private void StartCareer(string path, bool load)
 	{
-		if (!SaveFileIO.TryGetSummary(path, out _))
+		StudioCareerBoot.Start(this, () =>
 		{
-			RebuildLoadPanel();
+			bool findLatest = load && path == null;
+			if (findLatest) path = FindLatestSave();
+			if ((!load || (path != null && (findLatest || SaveFileIO.TryGetSummary(path, out _)))) &&
+				GetTree().ChangeSceneToFile("res://scenes/main.tscn") == Error.Ok)
+			{
+				GlobalSettings.LoadGame = load;
+				GlobalSettings.NewGame = !load;
+				_loadPathOverride = path;
+				return true;
+			}
+			if (GlobalSettings.MultiplayerCareerSaves)
+			{
+				GlobalSettings.MultiplayerCareerSaves = false;
+				StudioMultiplayer.Instance?.Leave("connect_failed");
+			}
+			RefreshSaveActions();
+			if (_loadPanel != null) RebuildLoadPanel();
 			ShowLoadFailure();
-			return;
-		}
-		if (GetTree().ChangeSceneToFile("res://scenes/main.tscn") != Error.Ok)
-		{
-			ShowLoadFailure();
-			return;
-		}
-		GlobalSettings.LoadGame = true;
-		GlobalSettings.NewGame = false;
-		_loadPathOverride = path;
+			return false;
+		});
 	}
 
 	private static string _loadPathOverride;

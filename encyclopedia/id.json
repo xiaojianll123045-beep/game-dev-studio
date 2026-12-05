@@ -1,0 +1,591 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Bermain peran (RPG)",
+      "description": "Pemain memerankan satu atau beberapa tokoh di dunia rekaan. Pertarungan, percakapan, dan penjelajahan menggerakkan cerita. Daya tariknya terletak pada perkembangan tokoh, kedalaman cerita, dan dunia yang terasa hidup.",
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Fantasi dan Mitologi sangat cocok. Pohon Keterampilan memperkuat aspek permainan, sedangkan Cerita Bercabang memperkuat alur cerita."
+    },
+    {
+      "id": "ACT",
+      "name": "Aksi",
+      "description": "Genre ini menguji refleks, koordinasi mata dan tangan, serta ketangkasan pemain. Bertarung, melompat dari pijakan ke pijakan, dan mengelak berlangsung cepat dalam waktu nyata.",
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Pascakiamat dan Cyberpunk sangat cocok. Gunakan komponen Mekanika Fisika untuk meningkatkan aspek permainan."
+    },
+    {
+      "id": "AVG",
+      "name": "Petualangan",
+      "description": "Pemain menjelajah, berbicara dengan tokoh, mengumpulkan barang, dan memecahkan teka-teki untuk melanjutkan cerita.",
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Romansa dan Misteri sangat cocok. Pilih Cerita Bercabang untuk memperkuat narasi."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategi",
+      "description": "Pemain mengatur sumber daya dan mengambil keputusan taktis untuk mencapai tujuan. Kemampuan membaca keadaan dan menyusun rencana jangka panjang lebih menentukan daripada kecepatan tangan.",
+      "compatible_themes": ["WAR", "HIS", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Perang dan Sejarah sangat cocok. Saat merencanakan proyek, bandingkan juga kecocokan Fiksi Ilmiah dan periksa tren pasar saat ini."
+    },
+    {
+      "id": "FPS",
+      "name": "Tembak-menembak orang pertama",
+      "description": "Pemain membidik dan bertempur dari sudut pandang tokoh. Ketepatan, refleks, dan kerja sama taktis membuat pertempuran terasa menegangkan dan nyata.",
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Perang, Modern, dan Cyberpunk sangat cocok. Audio Spasial meningkatkan nilai audio awal."
+    },
+    {
+      "id": "RAC",
+      "name": "Balapan",
+      "description": "Pemain memacu kendaraan di sirkuit atau jalan terbuka. Kecepatan dan ketepatan sama pentingnya, dengan pilihan untuk memodifikasi kendaraan, melakukan drift, dan memakai dorongan kecepatan.",
+      "compatible_themes": ["MOD", "CYP"],
+      "base_score_bonus": 0,
+      "tips": "Teliti genre Balapan terlebih dahulu. Bandingkan Modern dan Cyberpunk, lalu pilih komponen sesuai anggaran."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulasi",
+      "description": "Pemain mengelola, membangun, atau menjalani peran tertentu dalam sistem nyata maupun rekaan. Keaslian dan perhatian pada detail menentukan seberapa meyakinkan simulasinya.",
+      "compatible_themes": ["MOD", "WOR"],
+      "base_score_bonus": 0,
+      "tips": "Modern sangat cocok. Pilih skala proyek yang dapat diselesaikan tim tepat waktu."
+    },
+    {
+      "id": "SPO",
+      "name": "Olahraga",
+      "description": "Pemain mengendalikan atlet atau tim dalam pertandingan olahraga. Ketangkasan mengendalikan pemain sama pentingnya dengan taktik pertandingan.",
+      "compatible_themes": ["MOD", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Modern dan Sekolah cocok untuk Olahraga. Periksa tren pasar sebelum memilih komponen."
+    },
+    {
+      "id": "MUS",
+      "name": "Musik",
+      "description": "Pemain bertindak mengikuti irama musik. Ketepatan tempo dan kepekaan musikal menjadi andalan, baik saat memainkan pola not maupun membuat trek sendiri.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Teliti genre Musik agar bisa memilihnya. Teknologi audio meningkatkan nilai audio awal proyek baru."
+    },
+    {
+      "id": "FTG",
+      "name": "Tarung",
+      "description": "Pemain bertarung jarak dekat dengan rangkaian serangan, tangkisan, dan serangan balik. Mereka perlu menekan tombol dengan tepat dan memahami keunggulan tiap petarung saat menghadapi lawannya.",
+      "compatible_themes": ["NIN", "FAN", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Bandingkan kecocokan tema seperti Ninja. Sesuaikan komponen daring dan pilihan hosting secara terpisah dengan kebutuhan proyek."
+    },
+    {
+      "id": "MOBA",
+      "name": "Arena pertarungan daring multipemain (MOBA)",
+      "description": "Dua tim bertanding di peta simetris. Setiap pemain mengendalikan pahlawan dengan kemampuan khas dan bekerja sama untuk menghancurkan markas lawan.",
+      "compatible_themes": ["FAN", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Riset MOBA memerlukan Jaringan V1. Atur komponen daring dan hosting di server perusahaan secara terpisah."
+    },
+    {
+      "id": "MMO",
+      "name": "Game daring multipemain masif (MMO)",
+      "description": "Ribuan pemain menjelajah, bertarung, dan bersosialisasi di dunia virtual yang sama. Skala besar dan dunia yang terus berjalan menjadi ciri genre ini.",
+      "compatible_themes": ["FAN", "SCI", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Riset MMO memerlukan Jaringan V2. Jika menjadi penyedia hosting untuk game, pantau kapasitas dan biaya server."
+    },
+    {
+      "id": "RTS",
+      "name": "Strategi waktu nyata (RTS)",
+      "description": "Pemain mengumpulkan sumber daya, membangun markas, melatih pasukan, dan memimpin pertempuran dalam waktu nyata. Mereka harus mengelola ekonomi sekaligus mengendalikan tiap unit.",
+      "compatible_themes": ["WAR", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Perang dan Fiksi Ilmiah cocok untuk genre ini. Riset RTS memerlukan Pohon Perilaku AI V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Horor",
+      "description": "Genre ini membangkitkan ketegangan dan rasa takut melalui tekanan psikologis maupun kejutan fisik. Kejutan mendadak dan suasana mencekam sering digunakan.",
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Tema Horor sangat cocok dengan genre Horor. Tema dan genrenya dibuka melalui riset terpisah."
+    },
+    {
+      "id": "SAN",
+      "name": "Kotak pasir",
+      "description": "Pemain bebas menjelajahi, menciptakan, dan mengubah dunia virtual. Mereka menentukan sendiri tujuan dan jalan yang ingin ditempuh.",
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
+      "base_score_bonus": 0,
+      "tips": "Riset Kotak Pasir memerlukan Manajemen Memori V2. Perhatikan kompleksitas saat memilih komponen."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Kematian permanen, level yang dihasilkan secara prosedural, serta pertarungan bergiliran atau waktu nyata menjadi ciri khasnya. Tiap percobaan berbeda sehingga game menarik untuk dimainkan kembali.",
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Riset Roguelike memerlukan Pencarian Jalur. Komponen Pembangkitan Prosedural meningkatkan aspek permainan dengan mengorbankan stabilitas."
+    },
+    {
+      "id": "VNA",
+      "name": "Novel visual",
+      "description": "Cerita disampaikan lewat teks, ilustrasi tokoh, gambar latar, dan musik. Pilihan pemain menentukan cabang cerita dan akhir yang mereka temui.",
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Romansa dan Sekolah sangat cocok. Komponen cerita membantu meningkatkan nilai cerita awal."
+    },
+    {
+      "id": "PZL",
+      "name": "Teka-teki",
+      "description": "Pemain menggunakan logika, mengenali pola, dan membayangkan posisi benda dalam ruang untuk memecahkan tantangan, mulai dari asah otak sederhana hingga mekanisme yang rumit.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedi dan Modern cocok. Periksa tren pasar, lalu pilih komponen untuk meningkatkan atribut yang dibutuhkan."
+    },
+    {
+      "id": "PTY",
+      "name": "Pesta",
+      "description": "Kumpulan permainan singkat untuk dimainkan bersama teman atau keluarga. Aturannya mudah dipelajari dan suasananya meriah.",
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedi dan Sekolah sangat cocok. Proyek kecil memungkinkan Anda menguji minat pasar sambil mengendalikan jadwal dan biaya."
+    },
+    {
+      "id": "TOW",
+      "name": "Pertahanan menara",
+      "description": "Pemain menempatkan menara di sepanjang jalur musuh agar mereka tidak mencapai tujuan. Jenis menara, posisi, dan pilihan peningkatan menentukan keberhasilan pertahanan.",
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
+      "base_score_bonus": 0,
+      "tips": "Perang dan Fantasi sangat cocok. Pertimbangkan kemampuan tim saat memilih tingkat kompleksitas komponen."
+    },
+    {
+      "id": "SUR",
+      "name": "Bertahan hidup",
+      "description": "Pemain mengumpulkan sumber daya, membangun tempat berlindung, dan menghadapi ancaman di lingkungan yang keras. Mereka harus pandai mengatur persediaan dan mengatasi krisis.",
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Pascakiamat sangat cocok. Bandingkan dengan tema seperti Laut Dalam, lalu pertimbangkan tren pasar saat ini."
+    },
+    {
+      "id": "CIN",
+      "name": "Film interaktif",
+      "description": "Pemain mengubah jalannya cerita lewat pilihan penting dalam penyajian bergaya film. Adegan yang digarap dengan baik, tata kamera, dan musik menjadi daya tarik utama.",
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Bandingkan kecocokan Misteri dan Modern. Komponen visual dan cerita meningkatkan nilai awal atribut masing-masing."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasi",
+      "description": "Pedang, sihir, naga, elf, dan kurcaci menghuni dunia yang memberi ruang luas bagi imajinasi. Fantasi termasuk tema yang paling luas peminatnya.",
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
+    },
+    {
+      "id": "SCI",
+      "name": "Fiksi ilmiah",
+      "description": "Teknologi masa depan, peradaban asing, kecerdasan buatan, dan penjelajahan antariksa menjadi sarana untuk melihat bagaimana kemajuan teknologi mengubah masyarakat.",
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
+    },
+    {
+      "id": "MOD",
+      "name": "Modern",
+      "description": "Latar dunia masa kini terasa akrab karena dekat dengan kehidupan sehari-hari. Tema ini cocok untuk game simulasi dan olahraga.",
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "HIS",
+      "name": "Sejarah",
+      "description": "Kisah berlangsung pada zaman yang benar-benar pernah ada, dari peradaban kuno hingga perang modern. Rekonstruksi yang cermat mengajak pemain belajar sambil mengalami suasana masa itu.",
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
+    },
+    {
+      "id": "APO",
+      "name": "Pascakiamat",
+      "description": "Setelah peradaban runtuh, para penyintas berjuang di antara puing-puing. Dunia ini gersang dan kejam, tetapi masih menyisakan harapan.",
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "Di masa depan yang suram, teknologi tinggi berdampingan dengan kemiskinan. Kota bercahaya neon, implan sibernetik, dan budaya peretas tumbuh di bawah kuasa korporasi raksasa.",
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Mesin uap menggerakkan dunia alternatif era Victoria. Roda gigi, pipa kuningan, kacamata pelindung, dan kapal udara memadukan pesona masa lalu dengan fiksi ilmiah. Saat ini belum ada pasangan yang mencapai kecocokan 80%. Bandingkan nilainya saat merencanakan proyek.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horor",
+      "description": "Fenomena gaib, monster, dan teror psikologis membangkitkan rasa takut. Ketegangan dan sensasi menghadapi bahaya menjadi daya tariknya.",
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
+    },
+    {
+      "id": "COM",
+      "name": "Komedi",
+      "description": "Situasi kocak, tokoh dengan tingkah berlebihan, dan percakapan absurd menciptakan pengalaman bermain yang ringan dan ceria.",
+      "compatible_genres": ["PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "LOV",
+      "name": "Romansa",
+      "description": "Hubungan romantis menjadi pusat cerita. Kedekatan dengan tokoh tumbuh melalui interaksi yang manis dan menghangatkan hati.",
+      "compatible_genres": ["VNA", "CIN", "AVG"]
+    },
+    {
+      "id": "WAR",
+      "name": "Perang",
+      "description": "Konflik militer dari pertempuran kuno hingga peperangan modern mempertemukan taktik, strategi, dan semangat membela tanah air.",
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
+    },
+    {
+      "id": "MYS",
+      "name": "Misteri",
+      "description": "Teka-teki, penyelidikan detektif, dan adu siasat menggerakkan cerita. Pemain mengumpulkan petunjuk dan menalar kaitannya untuk mengungkap kebenaran.",
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
+    },
+    {
+      "id": "SCH",
+      "name": "Sekolah",
+      "description": "Persahabatan, kegiatan klub, dan tantangan belajar mewarnai kehidupan sekolah. Suasana keseharian remaja terasa hangat dan santai.",
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
+    },
+    {
+      "id": "MYT",
+      "name": "Mitologi",
+      "description": "Dewa, pahlawan, monster, dan kisah kepahlawanan berasal dari mitos serta legenda berbagai bangsa. Warisan budaya itu menjadi dasar dunia fantasi yang megah.",
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
+    },
+    {
+      "id": "WES",
+      "name": "Koboi",
+      "description": "Di kota-kota gurun wilayah barat Amerika pada masa perintisan, koboi dan pemburu hadiah membawa revolver. Daya tariknya terletak pada kerasnya hidup dan kebebasan di perbatasan. Saat ini belum ada pasangan yang mencapai kecocokan 80%. Bandingkan nilainya saat merencanakan proyek.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Antariksa",
+      "description": "Pelayaran antarbintang, peradaban asing, stasiun antariksa, dan perang antargalaksi mengajak pemain menjelajahi jagat raya yang seolah tak berujung.",
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja",
+      "description": "Budaya ninja Jepang mengilhami aksi menyusup dan misi pembunuhan dengan shuriken dan katana. Seni bela dirinya memadukan keanggunan dengan misteri.",
+      "compatible_genres": ["ACT", "FTG"]
+    },
+    {
+      "id": "PIR",
+      "name": "Bajak laut",
+      "description": "Berlayar, menjarah, memburu harta karun, dan menikmati rum pada masa keemasan bajak laut Karibia. Laut lepas menjanjikan petualangan yang bebas.",
+      "compatible_genres": ["ACT", "SUR"]
+    },
+    {
+      "id": "VIC",
+      "name": "Era Victoria",
+      "description": "Revolusi Industri, tata krama yang ketat, dan estetika Gotik mewarnai abad ke-19. Keanggunan hidup berdampingan dengan sisi gelap zaman itu. Saat ini belum ada pasangan yang mencapai kecocokan 80%. Bandingkan nilainya saat merencanakan proyek.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Laut dalam",
+      "description": "Makhluk laut misterius dan bangkai kapal menunggu di kedalaman. Tekanan air yang berbahaya dan ruang yang terasa sempit membuat penjelajahan menegangkan.",
+      "compatible_genres": ["SUR"]
+    },
+    {
+      "id": "DUN",
+      "name": "Ruang bawah tanah",
+      "description": "Lorong bawah tanah yang berliku menyimpan monster, jebakan, harta karun, dan bahaya tak terduga. Inilah latar klasik petualangan bawah tanah.",
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
+    },
+    {
+      "id": "WOR",
+      "name": "Dunia kerja",
+      "description": "Politik kantor, pengelolaan proyek, dan perkembangan karier menggambarkan kehidupan di tempat kerja modern secara realistis.",
+      "compatible_genres": ["SIM"]
+    }
+  ],
+  "tech_tree": [
+    {"id":"save_system","name":"Sistem simpanan","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Menyimpan dan memuat permainan.","effect":"Membuka komponen Cerita Bercabang dan Simpan Otomatis. Juga diperlukan untuk Jaringan V1 dan Cerita Generatif."},
+    {"id":"memory_v1","name":"Manajemen Memori V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Pengelolaan memori dasar.","effect":"Menambah 10 poin stabilitas awal proyek game baru."},
+    {"id":"memory_v2","name":"Manajemen Memori V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Penjadwalan memori tingkat lanjut.","effect":"Menambah 15 poin stabilitas awal. Diperlukan juga untuk genre Kotak Pasir dan Optimasi Multithread."},
+    {"id":"physics_v1","name":"Mesin Fisika V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Deteksi tumbukan benda tegar.","effect":"Prasyarat untuk Mesin Fisika V2."},
+    {"id":"physics_v2","name":"Mesin Fisika V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Simulasi kain dan fluida.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya."},
+    {"id":"multithread","name":"Optimasi Multithread","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Pemanfaatan beberapa inti CPU.","effect":"Mengalikan perkiraan waktu pengembangan proyek game baru dengan 0,8. Juga diperlukan untuk AI Pembelajaran Mesin."},
+    {"id":"2d_v1","name":"Rendering 2D V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Grafis piksel yang tersedia sejak awal.","effect":"Tersedia sejak awal dan diperlukan untuk Rendering 2D V2."},
+    {"id":"2d_v2","name":"Rendering 2D V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Perenderan ilustrasi karakter beresolusi tinggi.","effect":"Menambah 15 poin visual awal. Juga diperlukan untuk Rendering 2D V3 dan Rendering 3D V1."},
+    {"id":"2d_v3","name":"Rendering 2D V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Sistem animasi berbasis kerangka.","effect":"Menambah 10 poin visual awal dan mengalikan perkiraan waktu pengembangan dengan 0,75."},
+    {"id":"2d_v4","name":"Rendering 2D V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Efek partikel dan grafis 4K.","effect":"Menambah 15 poin visual awal dan mengalikan perkiraan waktu pengembangan dengan 0,7."},
+    {"id":"2d_v5","name":"Rendering 2D V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Simulasi lukisan tangan dengan detail tinggi.","effect":"Menambah 20 poin visual awal dan mengalikan perkiraan waktu pengembangan dengan 0,5."},
+    {"id":"3d_v1","name":"Rendering 3D V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Grafis 3D berpoligon rendah tanpa pencahayaan.","effect":"Menambah 10 poin visual awal dan membuka komponen seperti Pencahayaan Dinamis dan Mekanika Fisika."},
+    {"id":"3d_v2","name":"Rendering 3D V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Perenderan standar dengan rasterisasi.","effect":"Menambah 15 poin visual awal dan membuka komponen Lingkungan yang Dapat Dihancurkan."},
+    {"id":"3d_v3","name":"Rendering 3D V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"Perenderan berbasis fisika (PBR) dan pencahayaan global.","effect":"Menambah 20 poin visual awal dan membuka komponen Pelacakan Sinar."},
+    {"id":"3d_v4","name":"Rendering 3D V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Pelacakan lintasan cahaya dalam waktu nyata.","effect":"Menambah 25 poin visual awal."},
+    {"id":"daynight","name":"Siklus Siang dan Malam","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Pergantian siang dan malam.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya."},
+    {"id":"volumetric","name":"Awan dan Kabut Volumetrik","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Perenderan kabut volumetrik.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya."},
+    {"id":"audio_v1","name":"Pustaka Suara V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Efek suara dasar.","effect":"Prasyarat untuk Pustaka Suara V2."},
+    {"id":"audio_v2","name":"Pustaka Suara V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Efek suara realistis.","effect":"Menambah 20 poin audio awal dan membuka riset Musik Dinamis."},
+    {"id":"dynamic_music","name":"Musik Dinamis","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Peralihan musik yang mulus antara pertempuran dan penjelajahan.","effect":"Menambah 15 poin audio awal."},
+    {"id":"spatial_audio","name":"Audio Spasial 3D","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Penempatan sumber suara dalam ruang 3D.","effect":"Menambah 10 poin audio awal untuk semua genre."},
+    {"id":"net_v1","name":"Jaringan V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Koneksi langsung (P2P) untuk dua pemain.","effect":"Menambah 15 poin kualitas jaringan awal dan membuka komponen seperti Multipemain, Papan Peringkat, Mode Kooperatif, dan Simpan di Cloud."},
+    {"id":"net_v2","name":"Jaringan V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Pertandingan 32 pemain dengan arsitektur klien-server.","effect":"Menambah 20 poin kualitas jaringan awal, membuka komponen Operasi Daring, dan menjadi prasyarat genre MMO."},
+    {"id":"net_v3","name":"Jaringan V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO dengan 1.000 pemain dalam satu server.","effect":"Menambah 25 poin kualitas jaringan awal. Hosting bergantung pada pengaturan Layanan Daring proyek dan server milik studio."},
+    {"id":"frame_sync","name":"Koneksi Ulang dan Sinkronisasi Frame","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Menyelaraskan frame permainan.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya."},
+    {"id":"cloud_save","name":"Simpanan awan","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Menyimpan dan memuat permainan melalui penyimpanan awan.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya. Komponen proyek dengan nama yang sama dibuka melalui Jaringan V1."},
+    {"id":"ai_v1","name":"Pohon Perilaku AI V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Perilaku dasar untuk berpatroli dan menyerang.","effect":"Membuka komponen Audio Prosedural dan menjadi prasyarat Pohon Perilaku AI V2 serta genre RTS."},
+    {"id":"ai_v2","name":"Pohon Perilaku AI V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"AI untuk pengambilan keputusan yang rumit.","effect":"Menambah 20 poin AI awal dan membuka komponen seperti Pembangkitan Prosedural dan Dialog AI."},
+    {"id":"pathfinding","name":"Pencarian Jalur","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Mencari jalur secara otomatis.","effect":"Prasyarat riset untuk genre Roguelike."},
+    {"id":"ml_ai","name":"AI Pembelajaran Mesin","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"Karakter nonpemain (NPC) mempelajari kebiasaan pemain.","effect":"Menambah 30 poin AI awal. Pohon Perilaku AI V2 dan Optimasi Multithread harus sudah dibuka."},
+    {"id":"gen_story","name":"Cerita Generatif","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Menghasilkan misi sampingan secara otomatis.","effect":"Menambah 15 poin pada aspek permainan awal."},
+    {"id":"cross_v1","name":"Porting Lintas Platform V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"Mengadaptasi game PC untuk konsol.","effect":"Membuka pilihan platform Konsol saat memulai proyek game."},
+    {"id":"cross_v2","name":"Porting Lintas Platform V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Sinkronisasi di semua platform.","effect":"Membuka pilihan Seluler dan Semua Platform untuk proyek game baru. Teknologi ini juga memenuhi syarat porting untuk Konsol."},
+    {"id":"hardware_design","name":"Desain Perangkat Keras Konsol","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Merancang perangkat keras konsol sendiri.","effect":"Prasyarat untuk memulai proyek konsol milik studio di menu Pengembangan."},
+    {"id":"console_os","name":"Sistem Operasi Konsol","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Sistem operasi untuk konsol.","effect":"Prasyarat riset untuk Kit Pengembangan (SDK)."},
+    {"id":"sdk","name":"Kit Pengembangan (SDK)","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Kit pengembangan perangkat lunak untuk pihak ketiga.","effect":"Teknologi ini dapat dibuka dan ditingkatkan penguasaannya."},
+    {"id":"genre_rac","name":"Genre Balapan","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Membuka game balapan.","effect":"Genre Balapan dapat dipilih."},
+    {"id":"genre_sim","name":"Genre Simulasi","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Membuka game simulasi.","effect":"Genre Simulasi dapat dipilih."},
+    {"id":"genre_spo","name":"Genre Olahraga","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Membuka game olahraga.","effect":"Genre Olahraga dapat dipilih."},
+    {"id":"genre_mus","name":"Genre Musik","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Membuka game musik.","effect":"Genre Musik dapat dipilih."},
+    {"id":"genre_ftg","name":"Genre Tarung","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Membuka game pertarungan.","effect":"Genre Tarung dapat dipilih."},
+    {"id":"genre_moba","name":"Genre MOBA","branch":"GenreUnlock","level":1,"required_months":25,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Membuka game arena pertarungan daring multipemain.","effect":"Genre MOBA dapat dipilih."},
+    {"id":"genre_mmo","name":"Genre MMO","branch":"GenreUnlock","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Membuka game daring multipemain masif.","effect":"Genre MMO dapat dipilih."},
+    {"id":"genre_rts","name":"Genre Strategi Waktu Nyata","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Membuka game strategi waktu nyata.","effect":"Genre RTS dapat dipilih."},
+    {"id":"genre_hor","name":"Genre Horor","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Membuka game horor.","effect":"Genre Horor dapat dipilih."},
+    {"id":"genre_san","name":"Genre Kotak Pasir","branch":"GenreUnlock","level":1,"required_months":20,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"AI","secondary_skill_level":2,"description":"Membuka game kotak pasir.","effect":"Genre Kotak Pasir dapat dipilih."},
+    {"id":"genre_rog","name":"Genre Roguelike","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"pathfinding","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Membuka game roguelike.","effect":"Genre Roguelike dapat dipilih."},
+    {"id":"genre_vis","name":"Genre Novel Visual","branch":"GenreUnlock","level":1,"required_months":5,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Membuka novel visual.","effect":"Genre Novel Visual dapat dipilih."},
+    {"id":"genre_pzl","name":"Genre Teka-teki","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Membuka game teka-teki.","effect":"Genre Teka-teki dapat dipilih."},
+    {"id":"theme_cyber","name":"Tema Cyberpunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Membuka latar cyberpunk.","effect":"Tema Cyberpunk dapat dipilih."},
+    {"id":"theme_steam","name":"Tema Steampunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Membuka latar steampunk.","effect":"Tema Steampunk dapat dipilih."},
+    {"id":"theme_horror","name":"Tema Horor","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Membuka latar horor.","effect":"Tema Horor dapat dipilih."},
+    {"id":"theme_comedy","name":"Tema Komedi","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Membuka cerita komedi.","effect":"Tema Komedi dapat dipilih."},
+    {"id":"theme_romance","name":"Tema Romansa","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Membuka cerita percintaan.","effect":"Tema Romansa dapat dipilih."},
+    {"id":"theme_war","name":"Tema Perang","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":2,"description":"Membuka latar peperangan.","effect":"Tema Perang dapat dipilih."},
+    {"id":"theme_mystery","name":"Tema Misteri","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Membuka cerita misteri.","effect":"Tema Misteri dapat dipilih."},
+    {"id":"theme_school","name":"Tema Sekolah","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Membuka latar sekolah.","effect":"Tema Sekolah dapat dipilih."},
+    {"id":"theme_myth","name":"Tema Mitologi","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"description":"Membuka kisah mitologi.","effect":"Tema Mitologi dapat dipilih."},
+    {"id":"theme_western","name":"Tema Koboi","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Membuka latar perbatasan barat Amerika.","effect":"Tema Koboi dapat dipilih."},
+    {"id":"theme_space","name":"Tema Antariksa","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Membuka latar antariksa.","effect":"Tema Antariksa dapat dipilih."}
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Alur pengembangan",
+      "sections": [
+        {"heading": "Memulai proyek", "content": "Buka Pengembangan, lalu pilih genre, tema, platform, dan skala proyek. Kecocokan di bawah 40% memperpanjang perkiraan waktu pengerjaan. Pasangan dengan kecocokan 90% atau lebih mendapat bonus skor saat rilis."},
+        {"heading": "Perencanaan", "content": "Tentukan harga dan komponen, lalu tugaskan tim yang sedang luang. Setiap komponen memiliki efek dan prasyarat riset sendiri. Skala proyek ikut menentukan waktu dan biaya."},
+        {"heading": "Pengembangan", "content": "Tim mengerjakan enam modul seiring berjalannya waktu dalam game. Saat merencanakan proyek, atur penggeser visual, audio, dan aspek permainan hingga jumlahnya 100%. Kontrol waktu studio tetap bisa digunakan saat jendela pengelolaan terbuka."},
+        {"heading": "Pemolesan", "content": "Setelah pengembangan selesai, proyek memasuki tahap pemolesan. Pemolesan tambahan memperpanjang waktu pengerjaan. Periksa kondisi proyek untuk menentukan apakah kualitasnya masih perlu ditingkatkan atau proyek sudah siap menuju rilis."},
+        {"heading": "Pengujian", "content": "Jalankan pengujian kualitas (QA) dari halaman persiapan rilis untuk melihat bug yang ditemukan dan diperbaiki serta rincian kualitas. Laporan bisa dibuka kembali. QA juga dapat dijalankan saat masih ada bug yang belum teratasi."},
+        {"heading": "Kampanye menjelang rilis", "content": "Jika memulai kampanye prarilis, pilih kegiatan tiap bulan melalui Pesan Studio. Iklan dan pameran berbayar, sedangkan demo dan catatan pengembang gratis. Jika waktu terus berjalan tanpa pilihan, kegiatan bulan itu terlewat."},
+        {"heading": "Rilis dan operasi", "content": "Penjualan bulan pertama dihitung saat peluncuran. Penjualan lanjutan dihitung setiap bulan berikutnya. Peristiwa rilis atau operasi yang perlu ditangani muncul di Pesan Studio di sebelah kanan. Pilih baris untuk membuka rincian atau pilihan tindakan. Insiden bug saat siaran dan krisis bug serius berbagi satu kesempatan pemicu per proyek, sehingga satu game hanya bisa mengalami salah satunya."}
+      ]
+    },
+    "employee_system": {
+      "title": "Pengelolaan karyawan",
+      "sections": [
+        {"heading": "Keterampilan", "content": "Karyawan memiliki enam keterampilan dengan nilai 0 hingga 10, yaitu pemrograman, seni, audio, jaringan, AI, dan perencanaan. Keterampilan tertinggi menentukan jabatan. Jika ada beberapa nilai tertinggi yang sama, pilih jabatan di profil karyawan."},
+        {"heading": "Sifat karyawan", "content": "Sifat kandidat tercantum di profilnya. Pertimbangkan sifat bersama keterampilan, efisiensi, dan gaji bulanan saat membandingkan kandidat."},
+        {"heading": "Kepuasan dan kelelahan", "content": "Kelelahan bertambah tiap bulan dan menumpuk lebih cepat saat lembur. Kelelahan tinggi menurunkan efisiensi dan kepuasan. Kepuasan pendiri tetap 100%. Pada penutupan bulan, karyawan bisa meminta kenaikan gaji jika kelelahan mencapai 80, kepuasan turun di bawah 30, atau gajinya sudah tidak sepadan dengan keterampilan yang tinggi. Setujui gaji yang diminta atau tawarkan sendiri besaran kenaikan per bulan. Karyawan langsung menyampaikan keputusannya setelah tawaran diajukan."},
+        {"heading": "Kesehatan mental dan kelelahan kerja", "content": "Tekanan berkepanjangan mengganggu kesehatan mental. Tingkat kelelahan kerja berkisar dari ringan, sedang, berat, hingga krisis sesuai kondisi mental. Sisakan waktu untuk beristirahat dan pantau pesan yang meminta keputusan saat krisis."},
+        {"heading": "Persahabatan dan persaingan", "content": "Hubungan antarkaryawan berkembang saat mereka bekerja bersama. Saat menyusun tim, pertimbangkan kekompakan, keterampilan, dan tugas yang akan dikerjakan."},
+        {"heading": "Undian talenta dan perekrutan", "content": "Buka Undian Talenta di Tim atau Karyawan. Satu undian berharga ¥5.000 dan sepuluh undian ¥50.000. Anda bisa melewati animasi, lalu merekrut atau melewatkan tiap kandidat. Peluang dasar R/SR/SSR/UR berturut-turut 80,99%/15%/4%/0,01%. Melewatkan kandidat hanya meningkatkan peluang SSR dan UR pada undian berikutnya. Keberuntungan bertambah hingga 200 kali melewatkan kandidat dan kembali ke nol setelah merekrut seseorang. Undian sekaligus memakai keberuntungan saat undian dimulai. Tiap slot juga memiliki peluang tersendiri sebesar 0,002% untuk mendapatkan Zero. Rekrut Zero untuk membuka pencapaiannya. Perekrutan memerlukan meja kerja kosong."},
+        {"heading": "Pelatihan dan perkembangan", "content": "Setiap genap setahun bekerja, satu keterampilan di bawah 10 meningkat. Spesialisasi dan fokus pelatihan lebih berpeluang naik. Pelatihan karyawan menghabiskan ¥30.000 per orang dan membebaskannya dari produksi selama sebulan. Kelelahan berkurang 10 dan kepuasan bertambah 5. Saat kembali ada peluang 50% untuk menaikkan satu tingkat keterampilan acak yang masih di bawah 10. Karyawan yang meningkat keterampilannya akan meminta kenaikan gaji. Penolakan mengurangi kepuasan 10 poin."},
+        {"heading": "Pembentukan dan kekompakan tim", "content": "Atur anggota dan ketua di Manajemen Tim, lalu tugaskan tim yang luang ke proyek. Hasil kerja dipengaruhi keterampilan, kekompakan, dan jumlah anggota yang siap bekerja."},
+        {"heading": "Impian dan loyalitas", "content": "Profil karyawan mencatat impian dan loyalitas mereka. Untuk mempertahankan karyawan, perhatikan kepuasan, kelelahan, gaji, dan pesan tawaran dari pesaing."},
+        {"heading": "Tawaran pesaing dan keluarnya karyawan", "content": "Pesaing bisa menawarkan pekerjaan kepada karyawan Anda. Saat keputusan harus diambil, karyawan akan membicarakan gajinya dengan Anda. Penuhi batas minimum gaji bulanan yang bersedia mereka terima agar mereka bertahan. Karyawan yang pindah bisa bekerja untuk studio pesaing dan bersaing dengan Anda."}
+      ]
+    },
+    "economy_system": {
+      "title": "Ekonomi studio",
+      "sections": [
+        {"heading": "Sumber pendapatan", "content": "Studio memperoleh pendapatan dari penjualan game dan perangkat lunak, kontrak, bagi hasil penerbitan, serta lisensi mesin game dan pustaka suara. Dengan server sendiri, studio juga dapat menjual layanan hosting. Setelah pendapatan usaha mencapai ambang tertentu, gunakan dana perusahaan untuk membeli Paket Studio dan membuka studio perangkat lunak, lab suara, perdagangan efek, atau lotre pada simpanan permainan saat ini."},
+        {"heading": "Pengeluaran", "content": "Gaji karyawan merupakan pengeluaran bulanan terbesar. Pengeluaran utama lainnya meliputi sewa kantor, pemasaran, riset teknologi, alih daya, lisensi platform, dan bunga pinjaman."},
+        {"heading": "Arus kas dan buku kas", "content": "Pilih Buka buku kas di bawah ringkasan arus kas pada meja Bisnis. Kas masuk dan keluar mencakup pinjaman, pembayaran pokok, dan transaksi saham. Bagian Tagihan Jatuh Tempo menampilkan kas yang tersedia setelah tagihan dibayar serta arus kas operasi pada penutupan bulan terakhir. Periksa buku kas untuk melihat setiap transaksi."},
+        {"heading": "Tagihan jatuh tempo dan masa pemantauan", "content": "Pada penutupan bulan, kas digunakan berurutan untuk membayar gaji, sewa, pemeliharaan mesin game, lalu angsuran pinjaman yang telah ditagih. Jika hanya terbayar sebagian, sisanya tetap terutang. Setiap penutupan dengan sisa tagihan dihitung sebagai satu kali gagal bayar. Tiga kali berturut-turut mengakhiri permainan. Sebelum penutupan ketiga, pilih Bayar Tagihan Jatuh Tempo untuk melunasi sisa tagihan dan mengakhiri pemantauan."},
+        {"heading": "Pinjaman dan pokok jatuh tempo", "content": "Di buku kas, buka Tagihan Jatuh Tempo → Pinjaman untuk melihat batas kredit. Batas ini bergantung pada kas, pendapatan terkini, reputasi, dan status pencatatan di bursa. Pembayaran melunasi angsuran tertua terlebih dahulu, dimulai dari bunga lalu pokok. Sisa pokok sudah mencakup pokok yang jatuh tempo. Pelunasan lebih awal memerlukan sisa pokok ditambah bunga tertagih yang belum dibayar."},
+        {"heading": "Siklus ekonomi", "content": "Tren genre dan tema berubah dari bulan ke bulan dan memengaruhi kondisi pasar saat rilis. Bursa efek memiliki pergerakan harga sendiri. Lihat laporan pasar untuk tren game dan halaman perdagangan untuk tren bursa."}
+      ]
+    },
+    "market_system": {
+      "title": "Pasar",
+      "sections": [
+        {"heading": "Skor game", "content": "Skor rilis berawal dari nilai visual, aspek permainan, audio, cerita, kualitas jaringan, dan stabilitas. Skor lalu disesuaikan dengan bug, kecocokan, promosi, harga, dan faktor lain. Harga di bawah acuan meningkatkan nilai ulasan, tetapi ruang bonus mengecil saat nilai mendekati 100. Harga di atas acuan bisa mengurangi hingga 58% dari skor sebelum penyesuaian harga. Halaman tema mencantumkan pasangan dengan kecocokan minimal 80%. Bonus skor rilis mulai berlaku pada 90%."},
+        {"heading": "Penjualan dan penerimaan game", "content": "Buka Laporan penyelesaian penjualan suatu judul untuk membandingkan perkiraan jumlah calon pemain saat rilis dengan jumlah salinan terjual atau unduhan tiap bulan. Permintaan dipengaruhi platform, ulasan, selera pemain, pemasaran, dan harga. Pendapatan kotor game berbayar dihitung dari salinan terjual dikalikan harga. Game gratis memperoleh pendapatan iklan atau pembelian dalam aplikasi per unduhan sesuai intensitas iklan. Studio menerima bagiannya sesuai ketentuan platform."},
+        {"heading": "Persaingan saat rilis dan antarversi", "content": "Game segenre yang baru dirilis ikut memperebutkan pesanan bulanan. Edisi satu seri yang masih dijual juga saling menarik pembeli sesuai besarnya irisan pengguna platform mereka. Jangkauan port dan remaster mengacu pada game asal. Potensi port juga bergantung pada jumlah pelanggan yang belum terjangkau edisi sebelumnya. Laporan penjualan menunjukkan edisi yang paling banyak mengalihkan pembeli."},
+        {"heading": "Tren pasar", "content": "Selera pemain berubah seiring waktu. Genre atau tema tertentu memasuki masa populer dan memperoleh bonus penjualan. Pantau perubahannya di laporan pasar."},
+        {"heading": "Penggemar dan merek", "content": "Rilis baru memengaruhi jumlah penggemar. Mereka dapat menyumbang penjualan bagi game berikutnya. Kekuatan merek IP suatu judul dihitung dari penjualan dan skor judul tersebut."},
+        {"heading": "Pelanggan dan perpanjangan perangkat lunak", "content": "Di katalog Studio Perangkat Lunak, buka Penjualan dan Pemeliharaan untuk suatu produk. Pelanggan baru datang setiap hari. Perangkat lunak lain pada kategori, platform, dan wilayah yang sama ikut menarik pengunjung. Musim dan ulasan juga memengaruhi permintaan. Pembelian putus mencatat pesanan dan pengembalian dana. Langganan ditagih saat pendaftaran dan tiap perpanjangan 30 hari yang berhasil. Pendapatan iklan bergantung pada pengguna aktif, sedangkan pembelian dalam aplikasi bergantung pada pengunjung yang menjadi pembeli."},
+        {"heading": "Piutang dan laba produk perangkat lunak", "content": "Pada penutupan bulan, studio menerima piutang tiap produk, lalu membayar biaya layanan dari kas yang tersedia. Biaya yang belum terbayar menjadi tunggakan. Untuk mencocokkan tagihan dengan penerimaan, perhitungkan pengembalian dana, biaya kanal penjualan, bagian penerbit, serta jaminan pendapatan atau sponsor. Laba produk memperhitungkan biaya layanan dan bahan yang sudah dibayar. Biaya umum studio dicatat terpisah."}
+      ]
+    },
+    "tech_system": {
+      "title": "Teknologi dan riset",
+      "sections": [
+        {"heading": "Cabang teknologi", "content": "Pohon teknologi memiliki 6 cabang utama, yaitu dasar pemrograman (ProgramBase), perenderan 2D (Render2D), perenderan 3D (Render3D), audio (Audio), jaringan (Network), dan AI. Ada 3 cabang khusus untuk platform (Platform), pembukaan genre (GenreUnlock), dan pembukaan tema (ThemeUnlock)."},
+        {"heading": "Membuka teknologi pertama kali", "content": "Buka Meja Riset AI dari Pengembangan atau Lainnya. Aktifkan riset, pilih asisten, lalu pilih teknologi. Untuk membuka teknologi pertama kali, semua prasyarat harus terpenuhi. Hasil percobaan langsung diketahui. Keberhasilan membuka atau meningkatkan teknologi, sementara kegagalan tetap menghabiskan token asisten. Tim bisa mengerjakan proyek lain pada saat yang sama."},
+        {"heading": "Kapsul dan asisten", "content": "Satu kapsul berharga ¥3.000. Spark, Prism, dan Echo masing-masing memiliki peluang 32% untuk memberikan 12 token miliknya. Peluang memperoleh Batu Penguat atau Paket Peningkatan masing-masing 2%. Batu menjamin satu percobaan berhasil, tetapi token tetap diperlukan. Paket menaikkan satu asisten pilihan sebanyak satu level hingga maksimal level 5. Level dan spesialisasi memengaruhi peluang keberhasilan."},
+        {"heading": "Efek dan bonus", "content": "Sebagian teknologi meningkatkan atribut awal atau memperpendek perkiraan waktu pengerjaan game baru. Teknologi lain membuka komponen, genre, tema, atau platform. Level teknologi di ensiklopedia menunjukkan kesulitan riset. Tingkat penguasaan ditampilkan tersendiri di meja riset."},
+        {"heading": "Penguasaan teknologi", "content": "Teknologi yang baru dibuka memiliki penguasaan level 1. Teliti kembali untuk meningkatkannya hingga level 5. Mulai level 2, setiap kenaikan level menambah kecepatan pengembangan game sebesar 0,5%. Satu teknologi level 5 menyumbang 2%. Total bonus penguasaan semua teknologi dibatasi 20%."},
+        {"heading": "Memuat simpanan lama", "content": "Tim yang sedang meneliti dalam simpanan lama akan kembali tersedia. Progres riset lama mengurangi biaya token pada percobaan pertama untuk teknologi itu dan habis terpakai saat hasil percobaan ditentukan."},
+        {"heading": "Strategi riset", "content": "Mulailah dari prasyarat yang diperlukan proyek berikutnya. Token diperoleh dari kapsul dan disimpan terpisah untuk tiap asisten. Di meja riset, bandingkan biaya dan peluang berhasil untuk asisten yang spesialisasinya sesuai atau memiliki cukup token."}
+      ]
+    },
+    "founder_system": {
+      "title": "Pendiri studio",
+      "sections": [
+        {"heading": "Membuat pendiri", "content": "Saat memulai permainan, buat pendiri dengan membagikan 8 poin di luar nilai dasar ke 6 keterampilan, yaitu pemrograman, seni, audio, jaringan, AI, dan bisnis. Tiap keterampilan bernilai 1 hingga 10. Pembagian ini menentukan kemampuan pengembangan awal dan arah riset studio."},
+        {"heading": "Sifat pendiri", "content": "Visioner menaikkan batas skor. Teknis meningkatkan efisiensi riset dan dapat mengurangi biaya token. Bisnis menambah modal awal, Indie mempercepat pertumbuhan penggemar, Pengambil Risiko meningkatkan peluang berhasil pada peristiwa berisiko tinggi, dan Seimbang meningkatkan keterampilan pendiri sebagai karyawan awal."},
+        {"heading": "Perkembangan pendiri", "content": "Pendiri tercatat sebagai anggota studio dan menempati satu meja kerja. Keterampilan profesional yang dipilih saat memulai permainan menentukan kemampuan awalnya."},
+        {"heading": "Penerus pendiri", "content": "Saat studio mencapai tahun pergantian kepemimpinan, pilih tipe penerus untuk studio. Dampak setiap pilihan terhadap bisnis dijelaskan di layar pemilihan."}
+      ]
+    },
+    "design_canvas": {
+      "title": "Desain proyek",
+      "sections": [
+        {"heading": "Merancang proyek", "content": "Tentukan genre, tema, platform, skala, dan harga saat memulai proyek. Pilih komponen untuk membentuk aspek permainan, visual, dan audio."},
+        {"heading": "Kecocokan dan pasar", "content": "Kecocokan, tren pasar, dan kebaruan kombinasi dapat memengaruhi hasil. Bandingkan tema dan genre untuk memutuskan apakah akan mengikuti permintaan atau mencoba pasangan baru."},
+        {"heading": "Memadukan pilihan desain", "content": "Efek tiap komponen ditampilkan saat perencanaan. Pusatkan waktu pengembangan yang terbatas pada atribut yang paling penting bagi game Anda."},
+        {"heading": "Membuka pilihan desain", "content": "Buka genre, tema, serta teknologi prasyarat komponen di Meja Riset AI. Kembali ke Pengembangan untuk mengatur proyek baru."}
+      ]
+    },
+    "components_system": {
+      "title": "Komponen game",
+      "sections": [
+        {"heading": "Memasang komponen", "content": "Saat merencanakan proyek, pilih komponen aspek permainan, visual, audio, cerita, layanan daring, atau stabilitas. Pilihan yang tersedia bergantung pada riset yang telah selesai."},
+        {"heading": "Pengaruh pada atribut", "content": "Komponen bisa meningkatkan beberapa atribut sekaligus menurunkan yang lain. Misalnya, Multipemain meningkatkan kualitas jaringan dan aspek permainan dengan mengurangi stabilitas. Bandingkan efek yang ditampilkan sebelum memilih."},
+        {"heading": "Sinergi komponen", "content": "Komponen dengan tag yang sama memberikan bonus sinergi pada nilai awal aspek permainan. Periksa pratinjaunya saat merencanakan proyek."},
+        {"heading": "Mengelola kompleksitas", "content": "Semakin banyak komponen, biasanya semakin rumit proyeknya. Pantau perkiraan waktu, performa, dan bug agar beban kerja sesuai kemampuan tim."}
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Utang teknis",
+      "sections": [
+        {"heading": "Mengenal utang teknis", "content": "Utang teknis menunjukkan beban pemeliharaan yang menumpuk pada proyek dan mesin game. Utang keseluruhan hingga 30 tergolong sehat. Tingkat risiko naik saat utang melampaui 30, 60, dan 80. Tiap proyek juga dipengaruhi oleh utangnya sendiri."},
+        {"heading": "Mode lembur 996", "content": "Pilihan lembur 996 muncul di halaman status proyek jika syaratnya terpenuhi. Lembur mempercepat kemajuan dalam jangka pendek dengan risiko penumpukan utang dan kelelahan."},
+        {"heading": "Mengurangi utang satu proyek", "content": "Buka proyek yang sedang dikembangkan dan lihat Pengendalian Risiko. Jika utang mencapai 20 poin, refaktorisasi lokal dapat memangkasnya menjadi separuh dengan memperpanjang jadwal. Anda juga bisa memainkan kartu Bersihkan Kode (−5) atau Refaktorisasi Menyeluruh (−20) pada proyek aktif."},
+        {"heading": "Memesan refaktorisasi seluruh studio", "content": "Pilih Utang Teknis di kanan atas meja kerja atau buka Pengelolaan Utang Teknis di Pengembangan. Risiko yang ditampilkan maksimal 100. Biaya dihitung dari utang sebenarnya di semua proyek aktif, game yang telah dirilis, dan mesin game, sebesar ¥1.000 per poin. Pesanan langsung menghapus seluruh utang dan dampak lanjutan dari kerusakan sistem. Biaya tercatat di buku kas."},
+        {"heading": "Krisis utang", "content": "Utang yang menumpuk dapat memperlambat pengembangan, menambah bug, dan memicu krisis utang. Pantau peringatan di halaman status proyek."},
+        {"heading": "Utang yang diwarisi sekuel", "content": "Saat merencanakan sekuel, bandingkan dampak tiap strategi pada jadwal, kualitas, dan beban teknis. Menggunakan kembali hasil proyek lama bisa mempersingkat persiapan, tetapi pekerjaan pemeliharaannya juga ikut terbawa."}
+      ]
+    },
+    "post_release_system": {
+      "title": "Operasi setelah rilis",
+      "sections": [
+        {"heading": "Jenis konten setelah rilis", "content": "Pilih game yang telah dirilis di Pengembangan untuk membuat patch perbaikan, pembaruan konten, DLC kosmetik, ekspansi, remaster, port, sekuel, atau alat mod sesuai syaratnya."},
+        {"heading": "Merencanakan konten", "content": "Tiap konten tambahan memiliki syarat tersendiri. Patch cocok untuk memperbaiki bug, sedangkan ekspansi memerlukan skor minimum. Bandingkan perkiraan waktu, biaya, dan efek di halaman konten lanjutan."},
+        {"heading": "Membuat sekuel", "content": "Game asal harus memenuhi ambang skor dan penjualan agar bisa dibuatkan sekuel. Sekuel dapat memanfaatkan kekuatan merek IP game asal. Saat memilih strategi, bandingkan kualitas yang diwarisi, waktu pengerjaan, dan biaya."},
+        {"heading": "Penjualan jangka panjang", "content": "Penjualan bulan rilis dan bulan-bulan berikutnya dihitung terpisah. Kurva siklus hidup menyebarkan permintaan sepanjang masa penjualan. Reputasi dari mulut ke mulut, musim, promosi, pesaing segenre, dan edisi lain memengaruhi pesanan tiap bulan, sehingga penjualan bisa naik kembali. Peristiwa yang mengubah permintaan setelah penutupan memengaruhi pesanan berikutnya. Penerimaan terdahulu tetap sebesar nilai yang sudah dibukukan."},
+        {"heading": "Server dan layanan daring", "content": "Studio baru belum memiliki server. Pilih Layanan Daring saat merencanakan game, lalu beli atau tingkatkan kapasitas hosting di Lainnya → Server. Di sana Anda juga dapat mengubah hosting game yang masih dijual. Bonus penjualan saat rilis bergantung pada keandalan server dan kapasitas yang tersisa. Biaya dan pendapatan hosting dihitung setiap bulan. Kapasitas kosong dapat disewakan kepada pihak lain. DDoS hanya bisa terjadi pada game yang masih dijual dan memakai hosting. Setelah ditangani, peristiwa itu tidak terulang dalam simpanan yang sama."},
+        {"heading": "Koleksi piringan hitam dan film liburan", "content": "Satu putaran undian di Lainnya → Toko Piringan Hitam berharga ¥10.000.000. Pemain dan pesaing AI masing-masing mengambil satu piringan secara independen. Hasilnya bisa sama dan hasil pesaing tidak mengubah koleksi Anda. Kedua lagu dapat dipilih sebagai musik menu melalui Koleksi Piringan Hitam. Lengkapi koleksi untuk memutar film liburan."},
+        {"heading": "Album akhir cerita", "content": "Penuhi syarat suatu akhir cerita, lalu putar filmnya melalui Lainnya → Album Akhir Cerita. Pencapaian terkait tercatat saat pemutaran dimulai. Anda bisa memutar ulang akhir cerita yang sudah ditonton dan terus mengelola studio."}
+      ]
+    },
+    "engine_business_system": {
+      "title": "Bisnis mesin game",
+      "sections": [
+        {"heading": "Mengembangkan mesin game", "content": "Buka teknologi di Meja Riset AI. Tugaskan tim yang luang melalui Pengembangan untuk membuat atau meningkatkan mesin game. Mesin yang sudah selesai dapat dipilih saat merencanakan game."},
+        {"heading": "Memilih model bisnis", "content": "Gunakan mesin khusus untuk studio sendiri atau pilih model sumber terbuka, pembelian putus, langganan, atau royalti. Halaman bisnis menampilkan jumlah lisensi dan pendapatan. Model sumber terbuka dapat meningkatkan reputasi mesin."},
+        {"heading": "Pangsa pasar", "content": "Halaman mesin menampilkan pangsa pasar, reputasi, jumlah lisensi, dan penghasilan. Gunakan angka tersebut untuk memantau bisnis mesin game."},
+        {"heading": "Keunggulan mesin", "content": "Teknologi yang terintegrasi menentukan kemampuan mesin. Kemampuan dan sasaran penggunaannya menentukan keunggulan khusus mesin tersebut. Periksa daftarnya sebelum memilih mesin untuk proyek."}
+      ]
+    },
+    "competitor_system": {
+      "title": "Studio pesaing",
+      "sections": [
+        {"heading": "Studio AI", "content": "Studio pesaing memulai, mengembangkan, dan merilis game sendiri. Ikuti proyek dan kegiatan bisnis mereka melalui daftar perusahaan dan berita."},
+        {"heading": "Kepemilikan dan daftar pemegang saham", "content": "Di Lainnya → Studio, pilih Kepemilikan Saya dan buka rincian studio untuk melihat daftar pemegang saham dan status risikonya. Transaksi memindahkan saham yang terdaftar pada harga saat itu. Saham milik pendiri tidak tersedia untuk dibeli. Saham yang Anda jual kembali ke publik. Anda menerima 99% dari nilai berdasarkan harga saat itu, dibulatkan ke bawah hingga satuan sen."},
+        {"heading": "Penghentian perdagangan, penghapusan dari bursa, dan kebangkrutan", "content": "Dalam simulasi ini, perdagangan saham studio AI dihentikan jika harga penutupan tidak melebihi ¥5 selama dua kuartal berturut-turut. Jika kuartal ketiga juga ditutup pada harga tersebut atau lebih rendah, saham dihapus dari bursa. Studio tetap bisa beroperasi. Saham menjadi saham privat dan baru dibayar pada harga terakhir ketika kas akhir kuartal cukup untuk membayar semua pemegang saham. Setelah tiga kuartal ditutup dengan kas negatif, studio menjual kepemilikan yang dapat diperdagangkan. Jika kas yang mendukung kepemilikan beku masih tidak menutup kekurangan, studio tutup dan pemegang saham tidak menerima pembayaran."},
+        {"heading": "Strategi pesaing", "content": "Genre, waktu rilis, dan keputusan bisnis pesaing berubah-ubah. Lihat pesaing di Lainnya → Studio dan tindakan persaingan yang tersedia di Lainnya → Persaingan."},
+        {"heading": "Merekrut karyawan pesaing", "content": "Pesaing dapat menawari karyawan Anda pekerjaan. Karyawan yang menerima tawaran bisa membicarakannya saat meninjau gaji dengan Anda. Anda juga dapat membayar untuk mencoba merekrut karyawan pesaing. Peluang berhasil bergantung pada kepuasan karyawan sasaran dan reputasi studio Anda. Tindakan ini memperburuk hubungan antarstudio."},
+        {"heading": "Dampak persaingan pasar", "content": "Persaingan di sekitar tanggal rilis dapat memengaruhi hasil penjualan. Bandingkan jadwal rilis pesaing, tren pasar, dan pilihan waktu saat merencanakan atau meluncurkan game."},
+        {"heading": "Berita pasar", "content": "Klik bilah berita studio untuk melihat berita sebelumnya. Pesan Studio di sebelah kanan memuat peristiwa yang memerlukan keputusan atau konfirmasi. Pilih satu pesan untuk membukanya. Jika waktu terus berjalan, pilihan yang berbatas waktu dapat kedaluwarsa."}
+      ]
+    },
+    "fan_community_system": {
+      "title": "Penggemar dan komunitas",
+      "sections": [
+        {"heading": "Dua kelompok penggemar", "content": "Penggemar terbagi menjadi penggemar biasa dan penggemar setia. Hasil rilis memengaruhi pertumbuhan jumlah penggemar. Mereka dapat meningkatkan penjualan saat game berikutnya diluncurkan."},
+        {"heading": "Pertambahan dan berkurangnya penggemar", "content": "Perubahan jumlah penggemar saat rilis bergantung pada kualitas game dan kinerjanya di pasar. Jumlahnya juga bisa berubah pada bulan-bulan berikutnya."},
+        {"heading": "Kekuatan merek dan bonus keyakinan", "content": "Jika syarat penggemar setia terpenuhi, bonus Keyakinan dapat meningkatkan penjualan saat rilis. Kekuatan merek IP dihitung terpisah berdasarkan skor dan penjualan judul itu sendiri."},
+        {"heading": "Interaksi komunitas", "content": "Komunitas menghasilkan unggahan dan kabar media. Pantau Pesan Studio untuk masalah operasional dan kegiatan yang perlu ditangani."},
+        {"heading": "Petisi penggemar", "content": "Penggemar terkadang mengajukan permintaan game. Rilis proyek yang memenuhi syarat petisi untuk mendapatkan hadiahnya."}
+      ]
+    },
+    "office_room_system": {
+      "title": "Lahan dan penataan kantor",
+      "sections": [
+        {"heading": "Membeli lahan", "content": "Pilih Lahan Kantor di meja kerja untuk memperluas ruangan. Perabot ikut pindah bersama studio. Satu meja kerja karyawan menampung satu orang. Sediakan meja di Mode pembangunan sebelum merekrut karyawan. Sewa bulanan dasar untuk kelima lahan berturut-turut adalah ¥1.500, ¥5.000, ¥15.000, ¥40.000, dan ¥120.000."},
+        {"heading": "Menata kantor", "content": "Buka Mode pembangunan di kiri bawah. Telusuri Semua atau saring perabot dan dekorasi menurut kategori, lalu klik petak kosong untuk membeli dan menempatkan barang. Seret dengan tombol kanan untuk memutar kamera, gunakan roda tetikus untuk memperbesar atau memperkecil, dan geser tampilan dengan WASD. Meja kerja dapat ditempatkan di petak kosong mana pun. Meja yang sedang dipakai pun bisa dipindah dan diputar. Waktu bisnis berhenti saat membangun. Pilih Selesai Membangun atau tekan Esc untuk memulihkan pengaturan waktu sebelumnya."},
+        {"heading": "Perabot dan dekorasi", "content": "Perabot fungsional dapat meningkatkan kepuasan, pemulihan dari kelelahan, pemrograman, seni, audio, perencanaan, efisiensi riset AI, atau inspirasi. Tiap efek dibatasi 20 poin. Dekorasi meliputi tanaman, lampu, karpet, pajangan, dan perabot penyimpanan."},
+        {"heading": "Memindahkan dan menjual", "content": "Pilih Tata Perabot lalu pilih petak berisi barang. Klik petak kosong untuk memindahkannya tanpa biaya, tekan R untuk memutar, atau klik kanan untuk menyalin, memutar, atau menghapus. Salinan dibayar saat ditempatkan. Menghapus barang mengembalikan setengah harganya. Menghapus meja yang sedang dipakai memerlukan meja cadangan. Tanda seru kuning menandai meja dengan setidaknya tiga meja lain di delapan petak sekitarnya. Penggunanya kehilangan 3 poin kepuasan tambahan per bulan, kecuali pendiri."}
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprint pengembangan",
+      "sections": [
+        {"heading": "Satu pilihan arah", "content": "Satu proyek hanya bisa menerima satu permintaan untuk menentukan arah selama pengembangan. Perencanaan sprint adalah salah satu peristiwa yang mungkin muncul. Kesempatan itu bisa lebih dahulu terpakai oleh peristiwa arah lain."},
+        {"heading": "Merencanakan sprint", "content": "Buka pesan sprint di Pesan Studio, pilih Rencanakan Sprint, lalu pilih tugas dan konfirmasi. Anggaran poin bergantung pada keterampilan pemrograman dan seni tim serta skala proyek. Total biaya tugas terpilih harus sesuai anggaran."},
+        {"heading": "Hasil sprint", "content": "Begitu dikonfirmasi, tugas terpilih langsung diselesaikan. Hasilnya memengaruhi progres proyek, kualitas modul, dan jumlah bug, serta menambah tiga bulan pada waktu proyek yang tercatat. Tiap tugas hanya dihitung sekali."},
+        {"heading": "Tugas dan pembagian sumber daya", "content": "Memilih atau membatalkan tugas mengubah biaya poin rencana sprint saat ini. Pembagian sumber daya yang ditetapkan saat perencanaan proyek memengaruhi progres modul seiring waktu. Anda dapat memeriksanya di rincian proyek."}
+      ]
+    },
+    "card_system": {
+      "title": "Kartu",
+      "sections": [
+        {"heading": "Mengenal kartu", "content": "Kartu adalah barang sekali pakai dari slot gratis atau Toko Kartu. Kartu proyek memengaruhi game yang sedang dikembangkan. Kartu riset menyiapkan potongan biaya token untuk percobaan riset AI berikutnya."},
+        {"heading": "Kelangkaan kartu", "content": "Ada 4 tingkat kelangkaan dengan warna bingkai berbeda, yaitu Biasa (abu-abu), Langka (biru), Epik (ungu), dan Legendaris (emas). Kartu yang lebih langka memberi efek lebih kuat dan lebih sulit diperoleh. Pembelian kartu Legendaris dibatasi 1 per kuartal."},
+        {"heading": "Jenis efek kartu", "content": "Kartu proyek bisa memajukan pengembangan, meningkatkan atribut, mengurangi utang teknis, atau memulihkan energi tim. Untuk biaya token riset, Baca Dokumentasi memberi potongan 5%, Terobosan Teknologi epik 40%, dan Terobosan Teknologi legendaris 100%. Pada tingkat mana pun, Anda tetap membayar minimal satu token milik asisten yang dipilih."},
+        {"heading": "Memperoleh kartu gratis", "content": "Anda mendapat 3 kartu gratis saat permainan dimulai. Setiap awal tahun, kartu lama di slot gratis dihapus dan diganti 3 kartu baru. Efeknya sederhana dan tanpa biaya sehingga cocok untuk proyek awal. Slot gratis menampung maksimal 3 kartu."},
+        {"heading": "Membeli kartu", "content": "Di Toko Kartu, gunakan uang atau inspirasi untuk membeli kartu. Stok diacak kembali tiap 3 bulan, dengan 4–6 kartu Biasa, 2–4 Langka, 1–2 Epik, serta peluang 30% untuk 1 Legendaris. Kartu yang dibeli masuk ke slot berbayar dengan kapasitas 5. Anda hanya bisa membeli 1 kartu Legendaris per kuartal."},
+        {"heading": "Menggunakan kartu", "content": "Pilih kartu proyek dari laci kartu, lalu tentukan game yang sedang dikembangkan. Konfirmasikan kartu riset untuk menyiapkan satu potongan harga. Percobaan berikutnya yang menggunakan token menghabiskan potongan tersebut, apa pun hasilnya."},
+        {"heading": "Strategi kartu", "content": "Utamakan kartu yang mengatasi kendala saat ini. Gunakan kartu gratis sebelum pergantian tahun dan periksa ruang penyimpanan serta harga sebelum membeli."}
+      ]
+    },
+    "stock_system": {
+      "title": "Bursa saham dan penawaran umum perdana (IPO)",
+      "sections": [
+        {"heading": "Mengelola pencatatan saham", "content": "Setelah memiliki paket Meja Perdagangan, buka Bisnis → Bursa Efek. Pilih Pasar Saham Studio dari daftar, lalu buka Tata Kelola Emiten. Halaman yang sama dapat dibuka melalui Lainnya → Studio → Pencatatan dan Pemegang Saham. Periksa Kelayakan dan Pengawasan untuk melihat syarat riwayat operasi, jumlah bulan berlaba, kas, dan utang."},
+        {"heading": "Harga IPO, biaya, dan dilusi", "content": "Bandingkan tiga ukuran emisi sebelum mengajukan permohonan. Pratinjau menampilkan harga per saham, dana kotor, biaya, kas bersih, dan porsi pendiri setelah penerbitan. Valuasi memperhitungkan penjualan dan laba yang dinormalisasi serta kas setelah dikurangi utang. Emisi lebih besar, bulan berlaba yang memenuhi syarat lebih sedikit, atau utang lebih tinggi memperbesar diskon. Biaya audit dibayar di muka dan tetap dipungut jika permohonan ditarik atau gagal. Harga dan jumlah saham pengajuan baru dikunci saat disetujui. Jika nilai wajar saat penyelesaian turun di bawah harga penawaran, emisi gagal."},
+        {"heading": "Kedalaman pasar dan harga eksekusi rata-rata", "content": "Bursa mencocokkan pesanan dengan saham yang tersedia pada tiap tingkat harga. Perdagangan yang sepi atau rentang harga harian yang lebar dapat memperbesar selisih harga beli dan jual. Pesanan besar bisa terpenuhi pada beberapa harga. Periksa kedalaman pasar sebelum memesan, lalu cocokkan harga eksekusi rata-rata, biaya, dan dana yang dibekukan pada bukti transaksi."},
+        {"heading": "Transaksi spot dan sisa pesanan", "content": "Pesanan pasar spot mengambil saham yang tersedia lalu membatalkan sisanya. Pesanan berbatas harga hanya dieksekusi pada harga batas atau harga yang lebih baik. Sisanya tetap terbuka dengan kas atau saham yang bisa dijual dicadangkan. Batalkan melalui Portofolio & pesanan untuk melepaskan sisanya. Saham spot yang dibeli hari ini baru bisa dijual pada hari perdagangan berikutnya."},
+        {"heading": "Dividen, pembelian kembali, dan penerbitan lanjutan", "content": "Lihat batas yang berlaku di Keputusan Permodalan dan laba di Laporan Kuartalan. Setiap laporan berlaba yang memenuhi syarat dapat digunakan untuk satu pembagian dividen. Pembelian kembali menghapus saham publik yang dibeli dan harus menyisakan setidaknya 20% kepemilikan publik. Penerbitan lanjutan diperbolehkan paling banyak dua kali dan pendiri harus tetap memiliki minimal 60%. Masukkan jumlah saham untuk melihat perkiraan biaya atau dana bersih serta perubahan kepemilikan."},
+        {"heading": "Margin, penjualan kosong, dan akuisisi privat", "content": "Transaksi margin memerlukan kedalaman pasar yang cukup untuk seluruh pesanan. Hasil penjualan posisi margin digunakan terlebih dahulu untuk melunasi utang. Dana penjualan saham pinjaman tetap dibekukan dan biaya peminjaman bertambah setiap hari. Jaminan yang tidak cukup dapat memicu likuidasi paksa. Di Akuisisi Privat, ajukan penawaran untuk persentase kepemilikan yang diinginkan. Jika penawaran memerlukan uji tuntas, konfirmasikan setelah peninjauan selesai dan sebelum penawaran kedaluwarsa agar dana ditransfer."},
+        {"heading": "Syarat tetap tercatat dan perbaikan", "content": "Kesulitan membayar utang atau dua kuartal berturut-turut dengan kinerja atau pelaporan yang tidak memenuhi syarat memicu peringatan. Dividen, pembelian kembali, dan emisi baru dibekukan. Kegagalan pada dua pemeriksaan utang bulanan berturut-turut atau tiga kuartal berturut-turut menghentikan perdagangan. Lihat tanggal pemeriksaan berikutnya di Kelayakan dan Pengawasan. Pemeriksaan bulanan mencabut pembatasan setelah risiko utang teratasi dan jumlah kuartal gagal berturut-turut kurang dari dua."},
+        {"heading": "Penghapusan dan pencatatan kembali studio pemain", "content": "Setelah masa perbaikan, pemeriksaan bulanan berikutnya dapat menghapus saham studio dari bursa jika peringatan sudah berlangsung 45 hari dan studio gagal dalam tiga pemeriksaan utang bulanan berturut-turut atau empat kuartal berturut-turut. Daftar pemegang saham tetap berlaku. Setelah 365 hari, studio dapat mengajukan pencatatan kembali jika dalam 12 bulan terakhir ada setidaknya enam bulan berlaba yang memenuhi syarat setelah penghapusan dan syarat masuk lainnya terpenuhi. Perdagangan dibuka kembali dengan valuasi saat itu, jumlah saham dan porsi pemilik tetap sama, dan tidak ada dana baru yang dihimpun."}
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalisasi dan pilihan bahasa",
+      "sections": [
+        {"heading": "Dukungan bahasa", "content": "Bahasa antarmuka, termasuk bahasa Indonesia, bisa dipilih di Pengaturan. Mode otomatis mengutamakan bahasa game di Steam, lalu memeriksa bahasa sistem."},
+        {"heading": "Paket bahasa mod", "content": "Mod dapat menyertakan berkas terjemahan untuk tiap bahasa di direktori locale, misalnya id.json untuk bahasa Indonesia. Game menggabungkan pasangan kunci dan nilai dari berkas itu ke kamus bahasa yang sesuai."},
+        {"heading": "Bahasa untuk DLC", "content": "Untuk nama dan deskripsi DLC dalam bahasa Indonesia, letakkan dlc_id.json di samping dlc.json. Jika ada teks yang belum diterjemahkan, game mencarinya dalam berkas bahasa Inggris, lalu bahasa Tionghoa, dan terakhir dalam dlc.json."},
+        {"heading": "Nama tampilan mod dalam beberapa bahasa", "content": "Letakkan mod_zh.json dan mod_en.json di direktori yang sama dengan mod.json untuk menerjemahkan nama tampilan mod. Game membaca mod_{lang}.json terlebih dahulu. Jika berkas itu tidak ditemukan, game memakai kolom name dan description di mod.json."}
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Pengujian dan penjaminan kualitas (QA)",
+      "sections": [
+        {"heading": "Proses pengujian", "content": "Jalankan QA saat persiapan rilis untuk membuat laporan. Pengujian pertama mengambil sampel bug yang ada, lalu memperbaiki separuh dari bug yang ditemukan, dibulatkan ke bawah. Laporan tersimpan dapat dibuka kembali."},
+        {"heading": "Menangani bug", "content": "Bug menumpuk selama pengembangan. Tingkatkan stabilitas, poles game, lakukan refaktorisasi, dan jalankan QA untuk mempersiapkan rilis. Bug yang tersisa memengaruhi skor rilis."},
+        {"heading": "Rincian kualitas", "content": "Laporan QA menampilkan bintang dan persentase untuk visual, aspek permainan, audio, cerita, stabilitas, serta AI/desain. Skor rilis dihitung tersendiri saat peluncuran."}
+      ]
+    },
+    "mod_support_system": {
+      "title": "Dukungan mod",
+      "sections": [
+        {"heading": "Jenis mod", "content": "Mod dapat berisi data, skrip, dan terjemahan. Manifesnya memuat informasi yang diperlukan untuk memuat mod."},
+        {"heading": "Memasang mod", "content": "Letakkan setiap mod lokal dalam subfolder tersendiri di dalam mods, lengkap dengan manifes mod.json. Saat Steam aktif, game juga mendeteksi mod langganan Workshop yang sudah terpasang. Periksa daftarnya di Pengelolaan Mod."},
+        {"heading": "API untuk skrip mod (ModBridge)", "content": "Mod berbasis skrip menerima objek ModBridge di OnLoad(gm, bridge) dan mengakses API game melalui metode bridge.*. API mencakup pengelolaan uang dan inspirasi, operasi teknologi dan karyawan, notifikasi antarmuka, pendaftaran tombol, pendaftaran minigame khusus, dan komunikasi antarmod. Semua metode menggunakan penamaan snake_case."},
+        {"heading": "Pemindaian keamanan mod", "content": "Isi mod dipindai sebelum dimuat. Periksa pemberitahuan risiko di Pengelolaan Mod dan pastikan sumbernya sebelum mengaktifkan skrip atau rakitan kode."},
+        {"heading": "Komunikasi antarmod", "content": "Mod dapat berkomunikasi melalui ModCommAPI. Gunakan register_endpoint untuk mendaftarkan titik akhir komunikasi, send_message untuk mengirim pesan ke mod tertentu, dan broadcast_message untuk menyiarkan pesan ke semua mod. Nama titik akhir tidak membedakan huruf besar dan kecil. API mendukung delegat C# dan Callable GDScript."}
+      ]
+    }
+  }
+}

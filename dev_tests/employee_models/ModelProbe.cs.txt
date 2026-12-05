@@ -1,0 +1,61 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+
+// Links to the shipped GameTycoon.dll and mounts the shipped PCK. All profile data is isolated by the runner.
+public partial class ModelProbe : Node
+{
+    private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    private static void Check(bool ok, string description)
+    {
+        if (!ok) throw new InvalidOperationException(description);
+    }
+
+    public override async void _Ready()
+    {
+        try
+        {
+            Check(ProjectSettings.LoadResourcePack(OS.GetEnvironment("MODEL_PCK"), false), "could not mount game pack");
+            string mode = OS.GetEnvironment("MODEL_MODE");
+            string folder = OS.GetEnvironment("MODEL_MOD");
+            DlcManager.ScanAll();
+            if (mode == "right") DlcManager.EnableDlc("supporter_wardrobe");
+            var manifest = ModManifest.Load(folder);
+            Check(manifest != null, "mod manifest");
+            ModManager.LoadedMods.Add(manifest);
+            ModManager.EnabledMods.Add(manifest.Id);
+            ModSandbox.Init();
+            ModManager.ApplyAll(null);
+            Check(ModManager.LoadErrors.Count == 0, string.Join("\n", ModManager.LoadErrors));
+            var employee = new EmployeeCharacter();
+            typeof(EmployeeCharacter).GetMethod("Build", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(employee, new object[] { new Employee { Name = "QA", Id = 1 }, 0, .46f });
+            AddChild(employee);
+            await Frame();
+            var hand = (Node3D)employee.FindChild(mode == "right" ? "HandR" : "HandL", true, false);
+            var mount = hand.GetNode<Node3D>("ModPart");
+            Check(mount.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Any(n => n.Mesh != null), "missing glove geometry");
+            Check(employee.HasNode("_clickArea"), "click area");
+            if (mode == "full")
+            {
+                Check(employee.FindChild("Torso", true, false) != null && !employee.HasNode("Face"), "full replacement");
+                Check(employee.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().Any(p => p.IsPlaying()), "authored animation");
+            }
+            else
+            {
+                Check(employee.HasNode("P01") == (mode == "right"), "outfit selection");
+                var other = (MeshInstance3D)employee.FindChild(mode == "right" ? "HandL" : "HandR", true, false);
+                Check(((MeshInstance3D)hand).Mesh == null && other.Mesh != null, "original geometry on wrong wrist");
+            }
+            var start = mount.GlobalPosition;
+            float distance = 0;
+            for (int i = 0; i < 24; i++) { await Frame(); distance = Mathf.Max(distance, start.DistanceTo(mount.GlobalPosition)); }
+            Check(distance > .00005f, "wrist remained still");
+            GD.Print($"PACK MODEL PASS {mode} motion={distance:F5}");
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }
+    }
+}

@@ -37,6 +37,8 @@ public partial class UiLifecycleSmoke : Node
             Press(FindButton(GetTree().CurrentScene, Loc.Tr("menu.new_game")));
             await Frames(6);
             game = (GameManager)GetTree().CurrentScene;
+            for (int frame = 0; frame < 180 && StudioCareerBoot.Active(GetTree()); frame++) await Frames(1);
+            Check(!StudioCareerBoot.Active(GetTree()), "new-game boot did not finish");
             Press(FindButton(game, "▶ " + Loc.Tr("founder.start")));
             game.Paused = true;
             GlobalSettings.AutoSaveEnabled = false;
@@ -68,7 +70,8 @@ public partial class UiLifecycleSmoke : Node
             Check(game.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("2 closes left")), "grace missing on ledger");
             Press(FindButton(game, "Loans"));
             await Frames(3);
-            Press(FindButton(game, Loc.TrF("workui.corp.borrow", 50000)));
+            string offer = Loc.TrF("workui.corp.borrow", 50000) + " · ";
+            Press(game.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.IsVisibleInTree() && b.Text.StartsWith(offer, StringComparison.Ordinal)));
             Eq(cash.Money, 50000, "borrowed cash");
             Eq(cash.TotalRevenue, 1000, "loan inflates lifetime revenue");
             await Frames(38);
@@ -79,24 +82,29 @@ public partial class UiLifecycleSmoke : Node
             Check(cash.Cashbook.TakeLast(3).Select(e => e.Category).SequenceEqual(new[]{"salary","rent","engine_maintenance"}), "payment priority");
             game.CloseAll(); await Frames(3);
 
-            // Make the next monthly bill exactly 1,060 (1,000 principal + 60 interest).
+            // Budget for senior bills and 90 toward a reducing-balance installment.
             game.Loan = new(); Check(game.Loan.TakeLoan(12000, 100000), "test loan");
+            float firstInterest = 12000 * game.Loan.InterestRate;
+            float capitalPaid = 90 - firstInterest;
+            float remainingPrincipal = 12000 - capitalPaid;
+            float overdue = 1000 - capitalPaid;
+            float secondInterest = remainingPrincipal * game.Loan.InterestRate;
             cash.Money = 6500 + 90;
             Invoke("OnMonthEnd");
-            Eq(game.Loan.Due, 970, "partially paid installment"); Eq(game.Loan.Principal, 11970, "capital reduced only after debit");
-            Eq(cash.MonthlyCapitalOutflow, 30, "interest is operating");
+            Eq(game.Loan.Due, overdue, "partially paid installment"); Eq(game.Loan.Principal, remainingPrincipal, "capital reduced only after debit");
+            Eq(cash.MonthlyCapitalOutflow, capitalPaid, "interest is operating");
             Check(Defaults() == 1 && game.Loan.OverdueMonths == 1, "new observation starts at one");
             var partial = State(); Load(partial);
-            Eq(game.Loan.Due, 970, "restored installment"); Eq(game.Loan.GetEarlyPayoff(),11970,"no future interest");
+            Eq(game.Loan.Due, overdue, "restored installment"); Eq(game.Loan.GetEarlyPayoff(),remainingPrincipal,"no future interest");
             cash.Money = 0; Invoke("OnMonthEnd");
-            Eq(game.Loan.Due, 2030, "second installment matures");
-            Eq(game.Loan.GetEarlyPayoff(), 12030, "early payoff includes accrued interest once");
+            Eq(game.Loan.Due, overdue + 1000 + secondInterest, "second installment matures");
+            Eq(game.Loan.GetEarlyPayoff(), remainingPrincipal + secondInterest, "early payoff includes accrued interest once");
             var second = State();
             cash.Money = game.SeniorDue + game.Loan.GetEarlyPayoff() - 1;
             Check(!cash.SpendMoney(game.Loan.GetEarlyPayoff(), "loan_payoff"), "payoff jumped senior bills");
             float payout = game.Loan.GetEarlyPayoff(); cash.Money += 1;
             Check(cash.SpendMoney(payout, "loan_payoff"), "funded payoff"); game.Loan.PayOff();
-            Eq(cash.Money, 0, "senior bills + payoff"); Eq(cash.MonthlyCapitalOutflow, 11970, "payoff capital separated");
+            Eq(cash.Money, 0, "senior bills + payoff"); Eq(cash.MonthlyCapitalOutflow, remainingPrincipal, "payoff capital separated");
             Eq(game.StudioDue, 0, "paid loan left ghost bill");
             Invoke("OnMonthEnd"); Check(Defaults() == 1, "payoff cure persisted into next close");
 

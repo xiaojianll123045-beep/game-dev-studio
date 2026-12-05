@@ -149,12 +149,8 @@ func StartNew(nr: int, nc: int, nm: int):
 
 	# 雷区容器（裁剪超出部分，保持固定尺寸）
 	_init_pw = pw; _init_ph = ph; _init_cs = cell_size
-	grid_container = Control.new()
-	grid_container.clip_contents = true
+	grid_container = _playfield(panel, Vector2(offset_x, offset_y), Vector2(cols * _init_cs, rows * _init_cs))
 	grid_container.mouse_filter = Control.MOUSE_FILTER_PASS
-	grid_container.position = Vector2(offset_x, offset_y)
-	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs)
-	panel.add_child(grid_container)
 
 	for r in range(rows):
 		cells.append([])
@@ -433,14 +429,22 @@ func _GameOver():
 			if board[r][c] == -1:
 				revealed[r][c] = true
 				_UpdateCellVisual(r, c)
-	var msg = Label.new()
-	msg.text = _text("踩雷了！选择难度重开", "Mine hit! Pick a difficulty to restart")
+	_result_message(_text("踩雷了！选择难度重开", "Mine hit! Pick a difficulty to restart"), Color(0.9, 0.2, 0.2))
+
+func _result_message(text: String, color: Color):
+	var msg := Label.new()
+	msg.text = text
 	msg.add_theme_font_size_override("font_size", 16)
-	msg.add_theme_color_override("font_color", Color(0.9, 0.2, 0.2))
-	msg.position = Vector2(offset_x, offset_y + rows * _init_cs + 34)
-	msg.size = Vector2(cols * _init_cs, 30)
+	msg.add_theme_color_override("font_color", color)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(msg)
+	msg.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	msg.offset_left = 8
+	msg.offset_right = -8
+	msg.offset_top = bottom_bar.get_rect().end.y
+	msg.offset_bottom = msg.offset_top + msg.get_minimum_size().y
+	panel.custom_minimum_size.y = msg.offset_bottom + 4
 
 func _CheckWin():
 	if won: return
@@ -451,14 +455,7 @@ func _CheckWin():
 	if revealed_count == rows * cols - mine_count:
 		won = true
 		_sfx("win")
-		var msg = Label.new()
-		msg.text = _text("清雷成功！用时 ", "Board cleared in ") + str(int(timer)) + _text(" 秒", "s")
-		msg.add_theme_font_size_override("font_size", 16)
-		msg.add_theme_color_override("font_color", Color(0.2, 0.7, 0.3))
-		msg.position = Vector2(offset_x, offset_y + rows * _init_cs + 34)
-		msg.size = Vector2(cols * _init_cs, 30)
-		msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		panel.add_child(msg)
+		_result_message(_text("清雷成功！用时 ", "Board cleared in ") + str(int(timer)) + _text(" 秒", "s"), Color(0.2, 0.7, 0.3))
 		for r in range(rows):
 			for c in range(cols):
 				if flagged[r][c] and board[r][c] != -1:

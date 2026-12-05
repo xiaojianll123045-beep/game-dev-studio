@@ -21,6 +21,8 @@ Run a game studio out of a garage in this management sim. Double-click **Product
 
 **What success looks like.** You can take your company public or keep chasing a game your players will remember. The base game has **14 endings**, including a hidden trip unlocked by completing the record shop collection. *Franchise Legacy* adds screen and print adaptations, merchandise, and three endings of its own.
 
+**界面语言 / Interface languages**　简体中文 · 繁體中文（台灣） · English · Русский · Español (España) · Español (Latinoamérica) · Português (Portugal) · Português (Brasil) · 한국어 · Türkçe · 日本語 · Deutsch · Français · Polski · Italiano · Українська。可在设置中选择语言，也可跟随 Steam 或系统语言。 Choose a language in Settings or use automatic detection.
+
 ## Mod 与联机 / Mods and multiplayer
 
 支持数据、语言和脚本 Mod。你可以改平衡、添加事件、编写玩法，或在 Steam 创意工坊分享作品。在主菜单的 Mod 管理器启用已安装的 Mod，查看扫描提示。和朋友游玩时，可以通过局域网或 Steam 房间联机。

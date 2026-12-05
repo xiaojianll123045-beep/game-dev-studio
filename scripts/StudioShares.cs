@@ -17,7 +17,7 @@ internal static class StudioShares
         _ => key
     };
 
-    internal static string Label(string key) => key == Creditors ? (Loc.CurrentLang == 0 ? "债权人" : "Creditors")
+    internal static string Label(string key) => key == Creditors ? (Loc.CurrentLang == 0 ? "债权人" : Loc.Inline("Creditors"))
         : key is Player or Public or Founder or Institution ? Loc.Tr(key) : key;
 
     // Presentation only. Never write a player-supplied display name into an issuer register.

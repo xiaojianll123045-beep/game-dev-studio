@@ -52,7 +52,7 @@ public partial class ModConsole
     {
         "money" or "inspiration" => args.Length == 1 || (args.Length == 2 && ReadNumber(args[1], out _)),
         "add_fans" => args.Length == 2 && int.TryParse(args[1], out _),
-        "set_speed" => args.Length == 1 || (args.Length == 2 && int.TryParse(args[1], out int speed) && speed is >= 1 and <= 8),
+        "set_speed" => args.Length == 1 || (args.Length == 2 && ReadNumber(args[1], out float speed) && GameManager.SupportsStudioRate(speed)),
         "save" or "load" => (name == "save" && args.Length == 1) || (args.Length == 2 && int.TryParse(args[1], out int slot) && slot is >= 1 and <= 5),
         "unlock_tech" => args.Length == 2 && (args[1] == "all" || TechTreeData.AllTech.ContainsKey(args[1])),
         "errors" => args.Length <= 3 && (args.Length < 2 || args[1] is "all" or "error" or "warning") &&

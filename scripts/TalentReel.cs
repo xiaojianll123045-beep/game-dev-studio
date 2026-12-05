@@ -42,7 +42,7 @@ public partial class TalentReel : Control
         parent.AddChild(reel);
     }
 
-    internal static string Text(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    internal static string Text(string zh, string en) => Loc.UiText(zh, en);
 
     internal static Profile Snapshot(Employee winner)
     {
@@ -348,7 +348,7 @@ public partial class TalentReel : Control
             _name.Text = data.Name;
             if (Compact) _rank.Text = Employee.TalentRankCode(data.Rank);
             if (!Compact && data.PayBand > 0) _paySeal ??= GD.Load<Texture2D>(GameManager.PayBadgeArt);
-            _role.Text = (Loc.CurrentLang == 0 ? ZhRoles : EnRoles)[data.Role];
+            _role.Text = Loc.UiText(ZhRoles[data.Role], EnRoles[data.Role]);
             if (Compact) {
                 if (data.PayBand > 0) _role.Text = Employee.MatchedPayLabel(data.PayBand);
                 LayoutCompactLabels(Size.X);

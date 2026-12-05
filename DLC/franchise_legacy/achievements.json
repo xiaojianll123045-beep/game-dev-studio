@@ -3,11 +3,135 @@
     "id": "ending_franchise_independent",
     "zh": {
       "name": "招牌还在",
-      "description": "连续持有系列的主线游戏制作权满十个游戏年，累计发售三代主线作品，并让最近三个完整游戏年各自盈利。"
+      "description": "连续持有系列的主线游戏制作权满十个游戏年，累计发售至少三部主线作品，且该系列在最近三个完整游戏年中每年都盈利。"
     },
     "en": {
       "name": "The Sign Is Still Up",
       "description": "Hold the core game rights continuously for ten game years, release three mainline entries, and turn a profit in each of the last three completed game years."
+    },
+    "ru": {
+      "name": "Вывеска всё ещё на месте",
+      "description": "Десять игровых лет подряд сохраняйте основные права на игры серии. Выпустите три основные части и завершите каждый из трёх последних полных игровых лет с прибылью."
+    },
+    "zh_TW": {
+      "name": "招牌還在",
+      "description": "連續持有系列本傳遊戲的製作權滿 10 個遊戲年，累計推出 3 部本傳作品，且最近 3 個已結束的遊戲年度皆有獲利。"
+    },
+    "es_ES": {
+      "name": "El letrero sigue en pie",
+      "description": "Conserva durante 10 años de juego seguidos los derechos para desarrollar los juegos principales de la saga, lanza 3 entregas principales y cierra con beneficios cada uno de los 3 últimos años de juego completos."
+    },
+    "es_419": {
+      "name": "El letrero sigue en pie",
+      "description": "Conserva durante 10 años de juego seguidos los derechos para desarrollar los juegos principales de la saga, lanza 3 entregas principales y cierra con ganancias cada uno de los últimos 3 años de juego completos."
+    },
+    "pt_PT": {
+      "name": "A placa continua à porta",
+      "description": "Mantém por 10 anos de jogo consecutivos os direitos de desenvolver os jogos principais da série, lança 3 títulos da linha principal e obtém lucro em cada um dos últimos 3 anos de jogo completos."
+    },
+    "pt_BR": {
+      "name": "A placa continua na porta",
+      "description": "Mantenha por 10 anos consecutivos dentro do jogo os direitos de desenvolver os jogos principais da franquia, lance 3 títulos da linha principal e registre lucro em cada um dos últimos 3 anos completos dentro do jogo."
+    },
+    "ko": {
+      "name": "간판은 그대로",
+      "description": "게임 내에서 시리즈 본편 제작권을 10년 연속 보유하고 본편을 총 3편 출시한다. 결산을 마친 최근 3개 게임 연도에는 해마다 흑자를 낸다."
+    },
+    "tr": {
+      "name": "Tabela Hâlâ Yerinde",
+      "description": "Bir serinin ana oyunlarını geliştirme haklarını 10 oyun yılı boyunca kesintisiz elinde tut ve ana seriden toplam 3 oyun yayımla. Tamamlanan son 3 oyun yılının her birinde kâr et."
+    },
+    "ja": {
+      "name": "看板は今もここに",
+      "description": "ゲーム内でシリーズ本編の制作権を10年間保有し続け、本編を通算3作発売する。決算を終えた直近3年度は、毎年黒字を出す。"
+    },
+    "de": {
+      "name": "Das Firmenschild hängt noch",
+      "description": "Halte 10 Spieljahre lang ununterbrochen die Entwicklungsrechte an der Hauptreihe und veröffentliche insgesamt 3 Haupttitel. Erziele in jedem der letzten 3 abgeschlossenen Spieljahre Gewinn."
+    },
+    "fr": {
+      "name": "L’enseigne tient bon",
+      "description": "Conservez sans interruption les droits de développement des jeux principaux d’une série pendant dix années de jeu. Sortez trois épisodes principaux et dégagez un bénéfice sur cette série lors de chacune des trois dernières années complètes."
+    },
+    "pl": {
+      "name": "Szyld wciąż wisi",
+      "description": "Przez dziesięć lat gry zachowaj nieprzerwanie prawa do tworzenia głównych gier serii, wydaj co najmniej trzy główne części i osiągnij zysk w każdym z ostatnich trzech pełnych lat gry."
+    },
+    "it": {
+      "name": "L’insegna è ancora lì",
+      "description": "Conserva senza interruzioni i diritti sui giochi principali della serie per dieci anni di gioco, pubblica tre capitoli principali e realizza un utile in ciascuno degli ultimi tre anni di gioco conclusi."
+    },
+    "uk": {
+      "name": "Вивіска досі на місці",
+      "description": "Безперервно володійте основними правами на ігри серії 10 ігрових років, випустіть 3 гри основної серії й отримайте прибуток у кожному з трьох останніх завершених ігрових років."
+    },
+    "nl": {
+      "name": "Het naambordje hangt er nog",
+      "description": "Behoud tien speljaren onafgebroken de kernrechten op de games, breng drie delen uit in de hoofdreeks en maak winst in elk van de laatste drie afgesloten speljaren."
+    },
+    "cs": {
+      "name": "Cedule pořád visí",
+      "description": "Držte hlavní herní práva nepřetržitě deset herních let, vydejte tři díly hlavní série a v každém z posledních tří ukončených herních let dosáhněte zisku."
+    },
+    "el": {
+      "name": "Η ταμπέλα παραμένει",
+      "description": "Διατήρησε αδιάλειπτα τα βασικά δικαιώματα παιχνιδιών για δέκα έτη εντός παιχνιδιού, κυκλοφόρησε τρία παιχνίδια της κύριας σειράς και κλείσε καθένα από τα τρία τελευταία πλήρη έτη με κέρδος."
+    },
+    "hu": {
+      "name": "Még kint a cégtábla",
+      "description": "Tartsd folyamatosan magadnál a sorozat fő játékainak fejlesztési jogát tíz játékéven át, adj ki három fő epizódot, és az utolsó három lezárt játékév mindegyikében érj el nyereséget."
+    },
+    "ro": {
+      "name": "Firma e tot la locul ei",
+      "description": "Păstrează drepturile principale asupra jocurilor seriei timp de zece ani de joc fără întrerupere, lansează trei titluri din seria principală și obține profit în fiecare dintre ultimii trei ani de joc încheiați."
+    },
+    "ar": {
+      "name": "اللافتة ما زالت معلّقة",
+      "description": "احتفظ بحقوق الألعاب الأساسية للسلسلة عشر سنوات متصلة داخل اللعبة، وأصدر ثلاثة أجزاء رئيسية، وحقق ربحا في كل من السنوات الثلاث المكتملة الأخيرة."
+    },
+    "lzh": {
+      "name": "故旌不墜",
+      "description": "連守本系正傳戲作製作權滿 10 載，歷出正傳至少 3 部，近 3 個已結之年皆有盈。"
+    },
+    "meow": {
+      "name": "meow meow meow meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow, meow meow meow meow, meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    "da": {
+      "name": "Skiltet hænger endnu",
+      "description": "Behold retten til at udvikle hovedspillene i serien i ti sammenhængende spilår, udgiv mindst tre hovedspil, og tjen penge på serien i hvert af de seneste tre afsluttede spilår."
+    },
+    "nb": {
+      "name": "Skiltet henger fortsatt",
+      "description": "Behold retten til å utvikle hovedspillene i serien i ti sammenhengende spillår, gi ut minst tre hovedspill, og gå med overskudd på serien i hvert av de tre siste fullførte spillårene."
+    },
+    "sv": {
+      "name": "Skylten sitter kvar",
+      "description": "Behåll rätten att utveckla seriens huvudspel i tio spelår i följd, ge ut minst tre huvudspel och gå med vinst på serien under vart och ett av de tre senaste avslutade spelåren."
+    },
+    "fi": {
+      "name": "Kyltti on yhä paikallaan",
+      "description": "Pidä sarjan pääosien kehitysoikeudet hallussasi kymmenen peräkkäistä pelivuotta, julkaise vähintään kolme pääosaa ja tee sarjalla voittoa jokaisena kolmesta viimeksi päättyneestä pelivuodesta."
+    },
+    "ms": {
+      "name": "Papan tanda masih tergantung",
+      "description": "Pegang hak pembangunan permainan utama siri ini selama sepuluh tahun permainan berturut-turut. Terbitkan sekurang-kurangnya tiga judul utama dan catat keuntungan daripada siri ini pada setiap satu daripada tiga tahun permainan terakhir yang telah berakhir."
+    },
+    "th": {
+      "name": "ป้ายร้านยังอยู่",
+      "description": "ถือสิทธิ์พัฒนาเกมภาคหลักของซีรีส์ต่อเนื่องสิบปีในเกม วางจำหน่ายภาคหลักรวมอย่างน้อยสามภาค และทำกำไรจากซีรีส์นี้ทุกปีตลอดสามปีในเกมล่าสุดที่สิ้นสุดลงแล้ว"
+    },
+    "vi": {
+      "name": "Biển hiệu vẫn còn đó",
+      "description": "Giữ liên tục quyền phát triển các phần game chính của sê-ri trong mười năm trong game, phát hành ít nhất ba phần chính và thu lãi từ sê-ri trong từng năm của ba năm trong game đã kết thúc gần nhất."
+    },
+    "bg": {
+      "name": "Табелата още си е там",
+      "description": "Запази правата за разработка на основните игри от поредицата за десет последователни игрови години. Издай поне три основни части и отчети печалба от поредицата през всяка от последните три завършени игрови години."
+    },
+    "id_ID": {
+      "name": "Papan nama masih terpajang",
+      "description": "Pertahankan hak pengembangan gim utama seri ini selama sepuluh tahun dalam gim tanpa putus. Rilis sedikitnya tiga judul utama dan raih laba dari seri ini pada setiap tahun selama tiga tahun terakhir dalam gim yang sudah berakhir."
     }
   },
   {
@@ -19,17 +143,265 @@
     "en": {
       "name": "After the Credits",
       "description": "Complete screen, print and tabletop adaptations for one series, turn a profit in at least two categories, and then release a game for newcomers with a launch score of at least 75."
+    },
+    "ru": {
+      "name": "После титров",
+      "description": "Создайте экранизацию, печатное издание и настольную игру по одной и той же серии. Получите прибыль хотя бы в двух из этих направлений, а затем выпустите игру этой серии для новых игроков со стартовой оценкой не ниже 75."
+    },
+    "zh_TW": {
+      "name": "片尾之後",
+      "description": "完成同一系列的影視、出版及桌遊改編，其中至少 2 類獲利，再推出一款適合新玩家入門、首發評分達 75 分以上的遊戲。"
+    },
+    "es_ES": {
+      "name": "Después de los créditos",
+      "description": "Adapta una misma saga a la pantalla, a publicaciones impresas y a juegos de mesa. Obtén beneficios en al menos dos categorías y después lanza un juego para quienes llegan a la saga por primera vez, con al menos 75 puntos en su estreno."
+    },
+    "es_419": {
+      "name": "Después de los créditos",
+      "description": "Adapta una misma saga a la pantalla, a publicaciones impresas y a juegos de mesa. Obtén ganancias en al menos dos categorías y luego lanza un juego para quienes recién se acercan a la saga, con al menos 75 puntos en su estreno."
+    },
+    "pt_PT": {
+      "name": "Depois dos créditos",
+      "description": "Adapta a mesma série para o ecrã, para publicações impressas e para jogos de tabuleiro. Obtém lucro em pelo menos duas categorias e depois lança um jogo para quem se estreia na série, com pelo menos 75 pontos no lançamento."
+    },
+    "pt_BR": {
+      "name": "Depois dos créditos",
+      "description": "Adapte a mesma franquia para as telas, para publicações impressas e para jogos de tabuleiro. Lucre em pelo menos duas categorias e depois lance um jogo para quem está chegando à franquia, com pelo menos 75 pontos no lançamento."
+    },
+    "ko": {
+      "name": "엔딩 크레디트가 끝난 뒤",
+      "description": "한 시리즈로 영상물, 출판물, 보드게임 각색을 모두 마치고 그중 2개 이상 분야에서 흑자를 낸다. 그다음 시리즈 입문자를 위한 게임을 출시해 출시 당시 평점 75점 이상을 받는다."
+    },
+    "tr": {
+      "name": "Jenerikten Sonra",
+      "description": "Aynı serinin ekran, basılı yayın ve masa oyunu uyarlamalarını tamamla. Bu alanların en az 2’sinde kâr et. Ardından seriye yeni başlayanlara yönelik, çıkışta en az 75 puan alan bir oyun yayımla."
+    },
+    "ja": {
+      "name": "エンドロールのその先",
+      "description": "同じシリーズで映像化、出版、ボードゲーム化をすべて実現し、少なくとも2分野で黒字を出す。その後、シリーズを初めて遊ぶ人向けのゲームを発売し、発売時の評価で75点以上を獲得する。"
+    },
+    "de": {
+      "name": "Nach dem Abspann",
+      "description": "Adaptiere dieselbe Reihe für Film oder Fernsehen, als Druckwerk und als Brettspiel. Erziele in mindestens 2 dieser Sparten Gewinn und veröffentliche danach ein Spiel für Neueinsteiger mit mindestens 75 Punkten zum Start."
+    },
+    "fr": {
+      "name": "Après le générique",
+      "description": "Pour une même série, achevez une adaptation à l’écran, une sur papier et une en jeu de société. Dégagez un bénéfice dans au moins deux de ces catégories, puis sortez un jeu destiné aux nouveaux venus et noté au moins 75 à sa sortie."
+    },
+    "pl": {
+      "name": "Po napisach końcowych",
+      "description": "Ukończ adaptacje ekranową, drukowaną i planszową jednej serii. Osiągnij zysk w co najmniej dwóch kategoriach, a następnie wydaj grę dla nowych odbiorców z oceną premierową co najmniej 75."
+    },
+    "it": {
+      "name": "Dopo i titoli di coda",
+      "description": "Completa adattamenti per lo schermo, per la stampa e per il gioco da tavolo di una stessa serie. Realizza un utile in almeno due categorie, poi pubblica un gioco per nuovi fan con un voto al lancio di almeno 75."
+    },
+    "uk": {
+      "name": "Після титрів",
+      "description": "Завершіть екранізацію, друковану й настільну адаптації однієї серії. Отримайте прибуток принаймні у двох категоріях, а потім випустіть гру для новачків з оцінкою на старті щонайменше 75."
+    },
+    "nl": {
+      "name": "Na de aftiteling",
+      "description": "Rond voor één serie bewerkingen af voor het scherm, op papier en als tafelspel. Maak in minstens twee categorieën winst en breng daarna voor nieuwkomers een game uit die bij de lancering minstens 75 scoort."
+    },
+    "cs": {
+      "name": "Po závěrečných titulcích",
+      "description": "Dokončete filmovou či televizní, tištěnou a stolní adaptaci jedné série a dosáhněte zisku alespoň ve dvou těchto kategoriích. Poté vydejte hru pro nováčky s hodnocením při vydání alespoň 75 bodů."
+    },
+    "el": {
+      "name": "Μετά τους τίτλους τέλους",
+      "description": "Ολοκλήρωσε διασκευές της ίδιας σειράς για την οθόνη, τα έντυπα και τα επιτραπέζια. Βγάλε κέρδος σε τουλάχιστον δύο κατηγορίες και κυκλοφόρησε παιχνίδι για νέους παίκτες με αρχική βαθμολογία τουλάχιστον 75."
+    },
+    "hu": {
+      "name": "A stáblista után",
+      "description": "Egyetlen sorozathoz készíts filmes vagy tévés, nyomtatott és társasjátékos adaptációt. Legalább két kategóriában termelj nyereséget, majd adj ki új közönségnek szóló játékot legalább 75 pontos nyitóértékeléssel."
+    },
+    "ro": {
+      "name": "După generic",
+      "description": "Finalizează adaptări pentru ecran, tipar și jocuri de masă pentru aceeași serie. Obține profit în cel puțin două categorii, apoi lansează un joc pentru nou-veniți care obține cel puțin 75 de puncte la lansare."
+    },
+    "ar": {
+      "name": "بعد شارة النهاية",
+      "description": "أكمل اقتباسات لسلسلة واحدة للشاشة والمطبوعات وألعاب الطاولة. حقق ربحا في فئتين على الأقل، ثم أصدر لعبة للقادمين الجدد تحصل عند الإطلاق على تقييم 75 على الأقل."
+    },
+    "lzh": {
+      "name": "曲終聲遠",
+      "description": "同一系改為影劇、書、桌戲，至少 2 類有盈。復出宜於新客之戲作，初市得評至少 75 分。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow, meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow meow meow meow meow 75."
+    },
+    "da": {
+      "name": "Efter rulleteksterne",
+      "description": "Færdiggør en film- eller tv-adaptation, en trykt udgivelse og et brætspil baseret på samme serie. Tjen penge på mindst to af de tre kategorier, og udgiv derefter et spil for nye fans, der får mindst 75 point ved udgivelsen."
+    },
+    "nb": {
+      "name": "Etter rulleteksten",
+      "description": "Fullfør en film- eller TV-adaptasjon, en trykt utgivelse og et brettspill basert på samme serie. Gå med overskudd i minst to av kategoriene, og gi deretter ut et spill for nye fans som får minst 75 poeng ved lansering."
+    },
+    "sv": {
+      "name": "Efter eftertexterna",
+      "description": "Färdigställ en film- eller tv-tolkning, en tryckt utgåva och ett brädspel baserade på samma serie. Gå med vinst i minst två av kategorierna och ge sedan ut ett spel för nya fans som får minst 75 poäng vid lanseringen."
+    },
+    "fi": {
+      "name": "Lopputekstien jälkeen",
+      "description": "Tee samasta sarjasta sovitukset valkokankaalle tai televisioon, painotuotteeksi ja lautapeliksi. Tee voittoa vähintään kahdessa näistä luokista. Julkaise sitten sarjan uusille pelaajille suunnattu peli, joka saa julkaisussa vähintään 75 pistettä."
+    },
+    "ms": {
+      "name": "Selepas kredit penutup",
+      "description": "Siapkan adaptasi skrin, penerbitan bercetak dan permainan meja bagi siri yang sama. Catat keuntungan dalam sekurang-kurangnya dua kategori tersebut, kemudian terbitkan permainan untuk pendatang baharu yang meraih sekurang-kurangnya 75 mata ketika dilancarkan."
+    },
+    "th": {
+      "name": "หลังเครดิตท้ายเรื่อง",
+      "description": "นำซีรีส์เดียวกันมาดัดแปลงเป็นผลงานบนจอ สิ่งพิมพ์ และบอร์ดเกมให้ครบทั้งสามประเภท ทำกำไรอย่างน้อยสองประเภท แล้ววางจำหน่ายเกมสำหรับผู้ที่เพิ่งรู้จักซีรีส์ โดยได้คะแนนเปิดตัวอย่างน้อย 75 คะแนน"
+    },
+    "vi": {
+      "name": "Sau phần danh đề",
+      "description": "Hoàn thành bản chuyển thể của cùng một sê-ri ở cả ba loại hình: màn ảnh, ấn phẩm và trò chơi trên bàn. Thu lãi ở ít nhất hai loại hình, rồi phát hành một trò chơi dành cho người mới làm quen với sê-ri, đạt ít nhất 75 điểm khi ra mắt."
+    },
+    "bg": {
+      "name": "След финалните надписи",
+      "description": "Завърши екранна адаптация, печатно издание и настолна игра по една и съща поредица. Отчети печалба в поне две от категориите, а след това издай игра за новодошлите в поредицата с оценка поне 75 точки при премиерата."
+    },
+    "id_ID": {
+      "name": "Selepas kredit penutup",
+      "description": "Tuntaskan adaptasi satu seri ke layar, media cetak, dan permainan meja. Raih laba dalam sedikitnya dua kategori itu, lalu rilis gim untuk pendatang baru dengan skor peluncuran minimal 75."
     }
   },
   {
     "id": "ending_franchise_return",
     "zh": {
       "name": "把它带回家",
-      "description": "回购曾转让的主线游戏制作权，在至少三年的发售空窗后推出首发评分至少 76 分的新作，并将粉丝恢复到历史峰值的 82%。"
+      "description": "回购曾转让的主线游戏制作权，在至少三年的发售空窗后推出首发评分至少 76 分的新作，并让系列粉丝数恢复到历史峰值的至少 82%。"
     },
     "en": {
       "name": "Bring It Home",
-      "description": "Buy back the series’ core game rights, release a game rated at least 76 after a three-year release gap, and recover at least 82% of the series’ peak fandom."
+      "description": "Buy back the series’ core game development rights. Release a new entry at least three years after the previous game in the series and earn a launch score of at least 76. Restore the series’ fanbase to at least 82% of its all-time peak."
+    },
+    "ru": {
+      "name": "Возвращение домой",
+      "description": "Выкупите обратно права на разработку основных игр серии. Выпустите новую часть не раньше чем через три года после предыдущей игры серии и получите на старте оценку не ниже 76. Восстановите число поклонников серии как минимум до 82% от её исторического максимума."
+    },
+    "zh_TW": {
+      "name": "把它帶回家",
+      "description": "買回曾經轉讓的系列本傳遊戲製作權，在至少 3 年的發售空窗後推出一款首發評分達 76 分以上的新作，並讓系列粉絲人數回升至歷史高峰的 82% 以上。"
+    },
+    "es_ES": {
+      "name": "De vuelta a casa",
+      "description": "Recompra los derechos que cediste para desarrollar los juegos principales de la saga. Tras al menos 3 años sin lanzamientos de la saga, estrena un juego con al menos 76 puntos y recupera al menos el 82 % del máximo histórico de fans de la saga."
+    },
+    "es_419": {
+      "name": "De vuelta a casa",
+      "description": "Recompra los derechos que cediste para desarrollar los juegos principales de la saga. Tras al menos 3 años sin lanzamientos de la saga, estrena un juego con al menos 76 puntos y recupera al menos el 82 % del máximo histórico de fans de la saga."
+    },
+    "pt_PT": {
+      "name": "De volta a casa",
+      "description": "Recompra os direitos que cedeste para desenvolver os jogos principais da série. Após pelo menos 3 anos sem lançamentos da série, lança um jogo com pelo menos 76 pontos na estreia e recupera pelo menos 82% do recorde de fãs da série."
+    },
+    "pt_BR": {
+      "name": "De volta para casa",
+      "description": "Recompre os direitos que cedeu para desenvolver os jogos principais da franquia. Após pelo menos 3 anos sem lançamentos da franquia, lance um jogo com pelo menos 76 pontos na estreia e recupere pelo menos 82% do recorde de fãs da franquia."
+    },
+    "ko": {
+      "name": "다시 우리 품으로",
+      "description": "한때 양도한 시리즈 본편 제작권을 되산다. 게임 내에서 3년 이상 시리즈 출시 공백을 거친 뒤 출시 당시 평점 76점 이상인 신작을 내고, 시리즈 팬 수를 역대 최고치의 82% 이상으로 회복한다."
+    },
+    "tr": {
+      "name": "Yuvaya Dönüş",
+      "description": "Serinin ana oyunlarını geliştirme haklarını geri satın al. Serideki son oyundan en az 3 yıl sonra çıkışta en az 76 puan alan yeni bir seri oyunu yayımla. Serinin hayran sayısını eski zirvesinin en az %82’sine çıkar."
+    },
+    "ja": {
+      "name": "おかえりなさい",
+      "description": "一度手放したシリーズ本編のゲーム制作権を買い戻す。シリーズの発売間隔をゲーム内で3年以上空けて、発売時の評価が76点以上の新作を出し、シリーズのファン数を過去最多時の82%以上まで回復させる。"
+    },
+    "de": {
+      "name": "Zurück nach Hause",
+      "description": "Kaufe die Entwicklungsrechte an der Hauptreihe zurück. Veröffentliche nach mindestens 3 Jahren ohne neuen Serientitel ein Spiel der Reihe mit mindestens 76 Punkten zum Start. Bringe die Fangemeinde wieder auf mindestens 82 % ihres bisherigen Höchststands."
+    },
+    "fr": {
+      "name": "Retour au bercail",
+      "description": "Rachetez les droits de développement des jeux principaux de la série. Après trois ans sans nouvelle sortie, publiez un jeu noté au moins 76 et retrouvez au moins 82 % du nombre record de fans de la série."
+    },
+    "pl": {
+      "name": "Powrót do domu",
+      "description": "Odkup prawa do tworzenia głównych gier serii. Wydaj kolejną część co najmniej trzy lata po poprzedniej i zdobądź w dniu premiery co najmniej 76 punktów. Odbuduj grono fanów do co najmniej 82% jego rekordowej liczebności."
+    },
+    "it": {
+      "name": "Di nuovo a casa",
+      "description": "Riacquista i diritti sui giochi principali della serie. Dopo tre anni senza uscite, pubblica un gioco con un voto di almeno 76 e recupera almeno l’82% del numero massimo di fan raggiunto dalla serie."
+    },
+    "uk": {
+      "name": "Повернення додому",
+      "description": "Викупіть основні права на ігри серії. Після трирічної перерви в релізах випустіть гру з оцінкою щонайменше 76 й відновіть аудиторію серії принаймні до 82% її пікової чисельності."
+    },
+    "nl": {
+      "name": "Weer thuis",
+      "description": "Koop de kernrechten op de gameserie terug. Breng na drie jaar zonder release een game uit die minstens 76 scoort en bereik weer minstens 82% van het hoogste aantal fans dat de serie ooit had."
+    },
+    "cs": {
+      "name": "Zpátky doma",
+      "description": "Odkupte zpět hlavní herní práva k sérii. Po tříleté pauze vydejte hru s hodnocením alespoň 76 bodů a získejte zpět alespoň 82 % z nejvyššího počtu fanoušků série."
+    },
+    "el": {
+      "name": "Φέρ’ το πίσω",
+      "description": "Αγόρασε ξανά τα βασικά δικαιώματα παιχνιδιών της σειράς, κυκλοφόρησε παιχνίδι με βαθμολογία τουλάχιστον 76 έπειτα από τρία χρόνια χωρίς κυκλοφορία και ξανακέρδισε τουλάχιστον το 82% του μέγιστου αριθμού θαυμαστών της σειράς."
+    },
+    "hu": {
+      "name": "Hazatérés",
+      "description": "Vásárold vissza a sorozat fő játékainak fejlesztési jogát. Három év megjelenési szünet után adj ki legalább 76 pontos játékot, és szerezd vissza a sorozat csúcskori rajongótáborának legalább 82%-át."
+    },
+    "ro": {
+      "name": "Din nou acasă",
+      "description": "Răscumpără drepturile principale asupra jocurilor seriei. După trei ani fără lansări, lansează un joc care obține cel puțin 76 de puncte și recâștigă cel puțin 82% din numărul maxim de fani ai seriei."
+    },
+    "ar": {
+      "name": "أعدها إلى الديار",
+      "description": "استعد حقوق الألعاب الأساسية للسلسلة بشرائها، وأصدر لعبة بتقييم 76 على الأقل بعد انقطاع الإصدارات ثلاث سنوات، واستعد ما لا يقل عن 82% من جمهور السلسلة في ذروته."
+    },
+    "lzh": {
+      "name": "故物來歸",
+      "description": "贖回昔所讓之正傳戲作製作權。歇市至少 3 年，復出新作，初市得評至少 76 分；本系同好復及往昔極盛之 82% 以上。"
+    },
+    "meow": {
+      "name": "meow meow meow",
+      "description": "meow meow meow meow’ meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow 76. meow meow meow’ meow meow meow meow 82% meow meow meow-meow meow."
+    },
+    "da": {
+      "name": "Få serien hjem igen",
+      "description": "Køb retten til at udvikle seriens hovedspil tilbage. Udgiv et nyt spil i serien mindst tre år efter det forrige, og få mindst 76 point ved udgivelsen. Få seriens fanskare tilbage på mindst 82 % af det højeste antal nogensinde."
+    },
+    "nb": {
+      "name": "Hent serien hjem",
+      "description": "Kjøp tilbake retten til å utvikle hovedspillene i serien. Gi ut et nytt spill i serien minst tre år etter det forrige, og få minst 76 poeng ved lansering. Bygg opp seriens fanskare igjen til minst 82 % av det høyeste antallet noensinne."
+    },
+    "sv": {
+      "name": "Hämta hem serien",
+      "description": "Köp tillbaka rätten att utveckla seriens huvudspel. Ge ut en ny del minst tre år efter föregående spel i serien och få minst 76 poäng vid lanseringen. Bygg åter upp seriens fanskara till minst 82 % av dess tidigare toppnotering."
+    },
+    "fi": {
+      "name": "Tuo sarja kotiin",
+      "description": "Osta sarjan pääosien kehitysoikeudet takaisin. Julkaise uusi osa aikaisintaan kolme vuotta sarjan edellisen pelin jälkeen ja saa julkaisussa vähintään 76 pistettä. Kasvata sarjan fanimäärä takaisin vähintään 82 prosenttiin kaikkien aikojen huipustaan."
+    },
+    "ms": {
+      "name": "Bawa siri ini pulang",
+      "description": "Beli semula hak pembangunan permainan utama siri ini. Terbitkan judul baharu sekurang-kurangnya tiga tahun selepas permainan sebelumnya dalam siri itu dan raih sekurang-kurangnya 76 mata semasa pelancaran. Pulihkan jumlah peminat siri sehingga sekurang-kurangnya 82% daripada jumlah tertinggi yang pernah dicapai."
+    },
+    "th": {
+      "name": "พาซีรีส์กลับบ้าน",
+      "description": "ซื้อสิทธิ์พัฒนาเกมภาคหลักของซีรีส์คืน เว้นช่วงอย่างน้อยสามปีหลังเกมภาคก่อนวางจำหน่าย แล้วออกเกมภาคใหม่ที่ได้คะแนนเปิดตัวอย่างน้อย 76 คะแนน ฟื้นจำนวนแฟนซีรีส์ให้กลับมาอยู่ที่อย่างน้อย 82% ของสถิติสูงสุดตลอดกาล"
+    },
+    "vi": {
+      "name": "Đưa sê-ri về nhà",
+      "description": "Mua lại quyền phát triển các phần game chính của sê-ri. Ra mắt phần mới sau phần trước ít nhất ba năm và đạt ít nhất 76 điểm khi ra mắt. Khôi phục số người hâm mộ của sê-ri lên ít nhất 82% mức kỷ lục từ trước đến nay."
+    },
+    "bg": {
+      "name": "Върни поредицата у дома",
+      "description": "Откупи обратно правата за разработка на основните игри от поредицата. Издай нова част поне три години след предишната игра и получи оценка поне 76 точки при премиерата. Възстанови броя на почитателите на поредицата до поне 82% от историческия му връх."
+    },
+    "id_ID": {
+      "name": "Bawa pulang serinya",
+      "description": "Beli kembali hak pengembangan gim utama seri ini. Rilis judul baru setidaknya tiga tahun setelah gim sebelumnya dalam seri tersebut dan raih skor peluncuran minimal 76. Pulihkan jumlah penggemar seri hingga sedikitnya 82% dari rekor tertingginya."
     }
   }
 ]

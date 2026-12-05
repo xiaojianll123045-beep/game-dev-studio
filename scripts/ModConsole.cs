@@ -70,6 +70,14 @@ public partial class ModConsole : Control
         if (IsOpen) _instance._output.AppendText(msg + "\n");
     }
 
+    internal static string DiagnosticLog()
+    {
+        var entries = _instance?._diagnostics?.Recent("all", 100);
+        return entries is { Length: > 0 }
+            ? string.Join("\n", entries.Select(e => $"[{e.utc.ToLocalTime():HH:mm:ss}] [{e.level}] {e.message}"))
+            : Loc.Tr("menu.mod_log_empty");
+    }
+
     public static void Clear() => _instance?._output?.Clear();
 
     // Legacy entry points used by compiled mods. The autoload owns construction and scene lifetime.
@@ -105,7 +113,7 @@ public partial class ModConsole : Control
 
         // ── 信息类 ──
         RegisterBuiltin("status", (args) => {
-            SetData(new { money = ModAPI.GetMoney(), inspiration = ModAPI.GetInspiration(), maxInspiration = ModAPI.GetMaxInspiration(), month = ModAPI.GetMonth(), year = ModAPI.GetYear(), staff = ModAPI.GetEmployeeCount(), trust = ModAPI.GetPlayerTrust(), fans = ModAPI.GetTotalFans(), office = ModAPI.GetOfficeTier(), paused = ModAPI.IsPaused(), speed = _gm.GameSpeed });
+            SetData(new { money = ModAPI.GetMoney(), inspiration = ModAPI.GetInspiration(), maxInspiration = ModAPI.GetMaxInspiration(), month = ModAPI.GetMonth(), year = ModAPI.GetYear(), staff = ModAPI.GetEmployeeCount(), trust = ModAPI.GetPlayerTrust(), fans = ModAPI.GetTotalFans(), office = ModAPI.GetOfficeTier(), paused = ModAPI.IsPaused(), speed = _gm.StudioTimeRate });
             Print(Loc.Tr("modui.console.status"));
             Print(Loc.TrF("modui.console.funds", ModAPI.GetMoney()));
             Print(Loc.TrF("modui.console.inspiration", ModAPI.GetInspiration(), ModAPI.GetMaxInspiration()));
@@ -174,8 +182,8 @@ public partial class ModConsole : Control
         }, requiresStudio: true);
 
         RegisterBuiltin("set_speed", (args) => {
-            if (args.Length > 1 && int.TryParse(args[1], out var s)) { ModAPI.SetSpeed(Mathf.Clamp(s, 1, 8)); Print(Loc.TrF("modui.console.speed_set", _gm.GameSpeed)); }
-            else Print(Loc.TrF("modui.console.speed", _gm.GameSpeed));
+            if (args.Length > 1 && ReadNumber(args[1], out var s)) { ModAPI.SetSpeed(s); Print(Loc.TrF("modui.console.speed_set", _gm.StudioTimeRate)); }
+            else Print(Loc.TrF("modui.console.speed", _gm.StudioTimeRate));
         }, requiresStudio: true);
 
         // ── 系统类 ──
@@ -184,8 +192,13 @@ public partial class ModConsole : Control
 
         RegisterBuiltin("test", (args) => {
             Print(Loc.Tr("modui.console.test_start"));
-            ModTestRunner.Run(_gm);
-            Print(Loc.Tr("modui.console.test_done"));
+            try { ModTestRunner.Run(_gm); }
+            catch (Exception ex) { Print(ex.Message); throw; }
+            finally
+            {
+                string path = _gm.SaveStudioTestReport(string.Join("\n", _capture));
+                if (path != null) Print(Loc.TrF("modui.console.test_done", path));
+            }
         }, requiresStudio: true);
 
         RegisterBuiltin("reset_mods", (args) => {

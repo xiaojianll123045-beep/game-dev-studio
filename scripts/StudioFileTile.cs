@@ -1,18 +1,41 @@
 using Godot;
 using System;
 
+internal readonly record struct StudioFileDrag(string[] Ids, bool ShortcutsOnly = false)
+{
+    private const string ShortcutKey = "studio_shortcut";
+
+    internal static Variant Shortcut(string id) => new Godot.Collections.Dictionary { [ShortcutKey] = id };
+
+    internal static bool TryRead(Variant data, out StudioFileDrag drag)
+    {
+        if (data.VariantType == Variant.Type.PackedStringArray)
+        {
+            drag = new(data.AsStringArray());
+            return drag.Ids.Length > 0;
+        }
+        if (data.VariantType == Variant.Type.Dictionary && data.AsGodotDictionary().TryGetValue(ShortcutKey, out var id) && id.VariantType == Variant.Type.String)
+        {
+            drag = new(new[] { id.AsString() }, true);
+            return true;
+        }
+        drag = default;
+        return false;
+    }
+}
+
 internal partial class StudioFileTile : Button
 {
     internal string FileId;
     internal Action OpenItem, Context;
     internal Action<bool, bool, bool> SelectItem;
     internal Func<string, string[]> DragSelection;
-    internal StyleBox IdleStyle, SelectedStyle;
+    internal StyleBox IdleStyle, HoverStyle, SelectedStyle;
     internal bool Picked;
     internal Func<Texture2D, int, Control> DragPreview;
     private bool _pickedOnPress, _toggleOnRelease;
-    internal Func<string[], bool> CanDrop;
-    internal Action<string[]> Drop;
+    internal Func<StudioFileDrag, bool> CanDrop;
+    internal Action<StudioFileDrag> Drop;
     private ulong _touchStart;
     private Vector2 _touchPoint;
     private bool _held;
@@ -82,14 +105,17 @@ internal partial class StudioFileTile : Button
         return ids;
     }
 
-    public override bool _CanDropData(Vector2 p, Variant data) => data.VariantType == Variant.Type.PackedStringArray && CanDrop?.Invoke(data.AsStringArray()) == true;
-    public override void _DropData(Vector2 p, Variant data) => Drop?.Invoke(data.AsStringArray());
+    public override bool _CanDropData(Vector2 p, Variant data) => StudioFileDrag.TryRead(data, out var drag) && CanDrop?.Invoke(drag) == true;
+    public override void _DropData(Vector2 p, Variant data)
+    {
+        if (StudioFileDrag.TryRead(data, out var drag)) Drop?.Invoke(drag);
+    }
 }
 
 internal partial class StudioFileGrid : Control
 {
-    internal Action<Vector2, string[]> Dropped;
-    internal Func<string[], bool> AcceptDrop;
+    internal Action<Vector2, StudioFileDrag> Dropped;
+    internal Func<StudioFileDrag, bool> AcceptDrop;
     internal Action<Vector2> Held;
     private ulong _touchStart;
     private int _finger = -1;
@@ -119,16 +145,19 @@ internal partial class StudioFileGrid : Control
         if (IsVisibleInTree()) Held?.Invoke(GetGlobalTransformWithCanvas() * _origin);
     }
 
-    public override bool _CanDropData(Vector2 p, Variant data) => data.VariantType == Variant.Type.PackedStringArray && AcceptDrop?.Invoke(data.AsStringArray()) == true;
-    public override void _DropData(Vector2 p, Variant data) => Dropped?.Invoke(p, data.AsStringArray());
+    public override bool _CanDropData(Vector2 p, Variant data) => StudioFileDrag.TryRead(data, out var drag) && AcceptDrop?.Invoke(drag) == true;
+    public override void _DropData(Vector2 p, Variant data)
+    {
+        if (StudioFileDrag.TryRead(data, out var drag)) Dropped?.Invoke(p, drag);
+    }
 }
 
 internal partial class StudioFileTree : Tree
 {
-    internal Action<string[], string> Dropped;
+    internal Action<StudioFileDrag, string> Dropped;
     internal Func<Texture2D, int, Control> DragPreview;
     internal Func<string, string[]> DragSelection;
-    internal Func<string[], string, bool> AcceptDrop;
+    internal Func<StudioFileDrag, string, bool> AcceptDrop;
     internal Action<Vector2> Context;
     private ulong _touchStart;
     private Vector2 _touchPoint;
@@ -184,6 +213,9 @@ internal partial class StudioFileTree : Tree
         return ids;
     }
 
-    public override bool _CanDropData(Vector2 p, Variant data) => data.VariantType == Variant.Type.PackedStringArray && AcceptDrop?.Invoke(data.AsStringArray(), GetItemAtPosition(p)?.GetMetadata(0).AsString()) == true;
-    public override void _DropData(Vector2 p, Variant data) => Dropped?.Invoke(data.AsStringArray(), GetItemAtPosition(p)?.GetMetadata(0).AsString());
+    public override bool _CanDropData(Vector2 p, Variant data) => StudioFileDrag.TryRead(data, out var drag) && AcceptDrop?.Invoke(drag, GetItemAtPosition(p)?.GetMetadata(0).AsString()) == true;
+    public override void _DropData(Vector2 p, Variant data)
+    {
+        if (StudioFileDrag.TryRead(data, out var drag)) Dropped?.Invoke(drag, GetItemAtPosition(p)?.GetMetadata(0).AsString());
+    }
 }

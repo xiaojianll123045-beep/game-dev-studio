@@ -372,8 +372,17 @@ public partial class DevelopmentSmoke : Node
             releasePanel.GetNode<Timer>("ProjectStatusRefresh").EmitSignal(Timer.SignalName.Timeout);
             Check(!launch.IsQueuedForDeletion(), "release control replaced mid-click");
             Click(false);
-            Check(consoleGame.IsReleased && dev.CompletedProjects.Count(p => p == consoleGame) == 1 &&
-                Texts(releasePanel).Contains(Loc.TrF("dev.release_result", consoleGame.Name)), "console game release click did not settle");
+            Check(consoleGame.IsReleased && dev.CompletedProjects.Count(p => p == consoleGame) == 1, "console game release click did not settle");
+            var review = gm.UiLayer.FindChildren("ReleaseReview", "Panel", true, false).OfType<Panel>()
+                .Single(panel => Texts(panel).Contains(Loc.TrF("dev.review_title", consoleGame.Name)));
+            var statement = review.FindChild("GameSalesStatement", true, false) as Label;
+            string resultTitle = Loc.TrF("dev.release_result", consoleGame.Name);
+            Check(statement != null && !statement.IsVisibleInTree() && !Texts(releasePanel).Contains(resultTitle), "release totals appeared before the reveal");
+            Action(review, Loc.Tr("dev.skip_review_animation")).EmitSignal(BaseButton.SignalName.Pressed);
+            Check(statement.IsVisibleInTree(), "skipping the review did not reveal receipts");
+            Action(review, Loc.Tr("ui.got_it")).EmitSignal(BaseButton.SignalName.Pressed);
+            for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(Texts(releasePanel).Contains(resultTitle), "closing the review did not open the release result");
             dev.ReleaseGameDirect(consoleGame);
             Check(dev.CompletedProjects.Count(p => p == consoleGame) == 1, "duplicate console game release");
             releaseWindow.Close();
@@ -546,8 +555,11 @@ public partial class DevelopmentSmoke : Node
             underway = gm.Engines.Single(engine => engine.Name == "Rotation test");
             second = gm.Engines.Single(engine => engine.Name == "Second engine");
             Check(underway.DevTeam?.Name == "Relief team" && second.DevTeam?.Name == "Original team", "save reassigned engine teams by roster order");
+            double firstWork = GameEngine.WorkPerMonth(underway.DevTeam, gm.WorkMonthDays);
+            double secondWork = GameEngine.WorkPerMonth(second.DevTeam, gm.WorkMonthDays);
             engineTick.Invoke(gm, null);
-            Check(underway.DevMonthsRemaining == 3 && second.DevMonthsRemaining == 6 && underway.Generation == 2,
+            Check(firstWork > 0 && secondWork > 0 && Math.Abs(4 - firstWork - underway.DevMonthsRemaining + underway.WorkCredit) < .0001 &&
+                Math.Abs(7 - secondWork - second.DevMonthsRemaining + second.WorkCredit) < .0001 && underway.Generation == 2,
                 "reloaded engines did not resume their existing progress");
             Check(gm.AssignEngineTeam(underway, null), "could not release the reloaded team");
             Check((bool)saveEngineFixture.Invoke(gm, new object[] { path }) && (bool)loadEngineFixture.Invoke(gm, new object[] { path }),
@@ -555,6 +567,39 @@ public partial class DevelopmentSmoke : Node
             Check(gm.Engines.Single(engine => engine.Name == "Rotation test").DevTeam == null,
                 "reload attached a team to an explicitly unstaffed engine");
             GD.Print("DEVELOPMENT CASE engine crew handover, fatigue recovery, individual transfers and saved assignments");
+            double fullWork = TechTreeData.AllTech.Values.Sum(tech => (double)tech.RequiredManMonths);
+            Check(GameEngine.DevelopmentMonths(0, false) == 6 && GameEngine.DevelopmentMonths(5, true) == 3,
+                "baseline and small upgrades changed unexpectedly");
+            Check(GameEngine.DevelopmentMonths(fullWork, false) == 24 && GameEngine.DevelopmentMonths(fullWork, true) == 18,
+                "full technology set should fit a 24-month build or an 18-month upgrade");
+            var serializeEngine = typeof(GameManager).GetMethod("SerializeEngine", Private);
+            var deserializeEngine = typeof(GameManager).GetMethod("DeserializeEngine", Static);
+            GameEngine ReadSchedule(GameEngine engine, bool legacy)
+            {
+                var row = JsonNode.Parse((string)serializeEngine.Invoke(gm, new object[] { engine })).AsObject();
+                if (legacy) row.Remove("scheduleVersion");
+                using var data = JsonDocument.Parse(row.ToJsonString());
+                return (GameEngine)deserializeEngine.Invoke(null, new object[] { data.RootElement, false });
+            }
+            foreach (bool upgrade in new[] { false, true })
+            {
+                var old = new GameEngine { Name = "Heavy engine", IsDeveloping = true, Generation = upgrade ? 2 : 0,
+                    DevMonthsRemaining = 300, AppliedTechs = TechTreeData.AllTech.Keys.ToList() };
+                var restored = ReadSchedule(old, true);
+                int remaining = restored.DevMonthsRemaining;
+                Check(remaining == (upgrade ? 18 : (int)Math.Ceiling(24 * 300 / Math.Floor(6 + .5 * fullWork))), "legacy engine migration");
+                Check(ReadSchedule(restored, false).DevMonthsRemaining == remaining, "loading shortened a schedule twice");
+                gm.Engines.Add(restored);
+                var crew = Services.TeamManager.Teams.First(gm.CanAssignEngineTeam);
+                Check(gm.AssignEngineTeam(restored, crew), "could not assign a crew to migrated engine");
+                int elapsed = 0;
+                while (restored.IsDeveloping && elapsed++ < remaining)
+                    engineTick.Invoke(gm, null);
+                Check(!restored.IsDeveloping && elapsed <= remaining, "staffed engine did not finish within the migrated estimate");
+                Check(restored.Generation == old.Generation + 1, "engine completion must advance exactly once");
+                gm.Engines.Remove(restored);
+            }
+            GD.Print("DEVELOPMENT CASE bounded engine schedules and one-time migration of 300-month active saves");
             GD.Print("DEVELOPMENT PASS"); GetTree().Quit();
         }
         catch(Exception ex) { GD.PrintErr("DEVELOPMENT FAIL " + ex); GetTree().Quit(1); }

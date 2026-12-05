@@ -418,7 +418,9 @@ public partial class UiLifecycleSmoke : Node
 
     private async Task UseSlot(bool save, int slot)
     {
-        Escape(); await Frames();
+        // Esc first returns an open office to the desktop.
+        for (int press = 0; press < 2 && game.FindChild("PauseSheet", true, false) is not Control { Visible: true }; press++)
+        { Escape(); await Frames(); }
         var pause = Named<DragPanel>(game, "PauseSheet");
         Click(ByText(pause, Loc.Tr(save ? "ui.save_game" : "ui.load_game")));
         await Frames();
@@ -535,6 +537,8 @@ public partial class UiLifecycleSmoke : Node
                 Click(Named<Button>(GetTree().CurrentScene, "Play"));
                 await Frames(10);
                 game = (GameManager)GetTree().CurrentScene;
+                for (int frame = 0; frame < 180 && StudioCareerBoot.Active(GetTree()); frame++) await Frames(1);
+                Check(!StudioCareerBoot.Active(GetTree()), "Startup overlay did not release input");
                 Check(Loc.CurrentLang == language, "Game loaded the wrong locale");
                 room = game.GetNode<RoomManager>("RoomManager");
                 Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
@@ -568,9 +572,21 @@ public partial class UiLifecycleSmoke : Node
                 var flank = new[] { staffCell + Vector2I.Up, founderCell + Vector2I.Up };
                 foreach (var c in flank) Check(room.PlaceFurniture(OfficeFurniture.WorkstationId, c, 0), "prepare month-end crowding");
                 var settle = typeof(GameManager).GetMethod("ProcessEmployeeSatisfaction", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                recruit.CrowdedWorkdaysThisMonth = 0;
+                recruit.TrainingLeaveMonths = 1;
+                game.RecordOfficeWorkday();
+                recruit.TrainingLeaveMonths = 0;
+                recruit.SickDays = 2;
+                game.RecordOfficeWorkday();
+                game.RecordOfficeWorkday();
+                Check(recruit.CrowdedWorkdaysThisMonth == 0 && recruit.SickDays == 0 && recruit.SickWorkdaysThisMonth == 2,
+                    "training and sick days should not count as time at the desk");
+                for (int day = 0; day < game.WorkMonthDays; day++) game.RecordOfficeWorkday();
                 recruit.Satisfaction = 75; settle.Invoke(game, null);
                 float packed = recruit.Satisfaction;
                 foreach (var c in flank) Check(room.SellFurniture(c), "clear crowded desks");
+                recruit.CrowdedWorkdaysThisMonth = 0;
+                game.RecordOfficeWorkday();
                 recruit.Satisfaction = 75; settle.Invoke(game, null);
                 Check(Mathf.IsEqualApprox(recruit.Satisfaction - packed, RoomManager.CrowdedDeskMonthlyLoss) && staff.Employees.Single(e => e.IsFounder).Satisfaction == 100, "local crowding should deduct morale exactly once per month");
                 var target = Cells().First(c => room.FurnitureAt(c) == null);
@@ -585,6 +601,14 @@ public partial class UiLifecycleSmoke : Node
                 staff.FireEmployee(recruit); await Frames();
                 Check(room.FurnitureAt(target).EmployeeId == null && room.MoveFurniture(target, staffCell, 0), "departure frees the workstation");
                 Check(!IsInstanceValid(hiredPlate), "Departing employee left a floating name");
+                var office = game.UiLayer.FindChildren("DeskIcon_*", "Button", true, false).OfType<Button>()
+                    .Single(button => button.IsVisibleInTree() && button.Text == (language == 0 ? "工作室现场" : "Studio office"));
+                var iconCenter = office.GetGlobalRect().GetCenter();
+                Hover(iconCenter);
+                foreach (bool down in new[] { true, false })
+                    GetViewport().PushInput(new InputEventMouseButton { Position = iconCenter, GlobalPosition = iconCenter,
+                        ButtonIndex = MouseButton.Left, Pressed = down, DoubleClick = down }, true);
+                await Frames();
                 var initial = camera.GlobalPosition;
                 var center = GetViewport().GetVisibleRect().GetCenter();
                 foreach (bool down in new[] { true, false })
@@ -599,10 +623,10 @@ public partial class UiLifecycleSmoke : Node
                 string notice = Loc.Tr("tut.window.office.title");
                 game.QueueStudioEvent(notice, Loc.Tr("tut.window.office.body"), WorkspaceUi.Accent);
                 await Frames();
-                var messageRows = Named<VBoxContainer>(game.UiLayer, "MessageRows");
-                var message = messageRows.GetChildren().OfType<Button>().Single(b => b.TooltipText == notice);
-                Named<ScrollContainer>(game.UiLayer, "MessageScroll").EnsureControlVisible(message); await Frames();
-                Click(message); await Frames();
+                var inbox = game.UiLayer.FindChildren("*", "Button", true, false).OfType<Button>()
+                    .Single(button => button.IsVisibleInTree() && button.TooltipText == (language == 0 ? "工作室消息" : "Studio notifications"));
+                Click(inbox); await Frames();
+                Click(ByText(game.UiLayer, notice)); await Frames();
                 var host = Named<DragPanel>(game.UiLayer, "StudioEventDetail");
                 var help = Named<Button>(host, "PageTutorialHelp");
                 help.EmitSignal(BaseButton.SignalName.Pressed); await Frames();

@@ -5,7 +5,7 @@ using Godot;
 
 public partial class RecordAlbumMenu : Panel
 {
-    internal static string TextIn(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    internal static string TextIn(string zh, string en) => Loc.UiText(zh, en);
     private static string ChooseTrackHint => TextIn("选一首作为主菜单音乐。", "Choose your main menu music.");
     internal static string MenuTitle => TextIn("唱片收藏", "Record collection");
 

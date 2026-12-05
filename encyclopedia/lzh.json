@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "扮演人物",
+      "description": "假身為一人，或兼數人，周遊所設之世。遇敵則戰，逢人則語，探幽則往事漸明。其人須可成長，其事須有深意，方足使人忘身於戲。",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "奇幻、神話尤宜。欲增趣味，設技能樹；欲厚其事，取分支劇情。"
+    },
+    {
+      "id": "ACT",
+      "name": "武戲",
+      "description": "交鋒、騰躍、閃避，應之皆在當下。目有所見，手即赴之，故其節疾，其快亦甚。",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "末世、賽博龐克皆宜。可添物理玩法元件以益其趣。"
+    },
+    {
+      "id": "AVG",
+      "name": "探險",
+      "description": "歷諸境，訪其人，拾其物，解其所疑。每得一線，故事即進一層，妙在尋幽而得聞其事。",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "情愛、疑案皆相得。取分支劇情元件，可使敘事益豐。"
+    },
+    {
+      "id": "SLG",
+      "name": "謀略",
+      "description": "量資用，定攻守，運籌以成其志。此戲貴審勢，善者見全局，落一子而思數著。",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "兵戈、往史最相宜。立案亦可較科幻之契合，並察當期行市。"
+    },
+    {
+      "id": "FPS",
+      "name": "第一人稱射擊",
+      "description": "敵情皆從己目見之。瞄須準，應須速，進退須與同袍相合，乃得臨陣之真與交鋒之快。",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "兵戈、當世、賽博龐克皆宜。取空間音效，可增起始音訊。"
+    },
+    {
+      "id": "RAC",
+      "name": "競速",
+      "description": "駕車爭先，或馳賽道，或走通衢。改裝、甩尾、借氮氣疾馳，各試車速與操車之極。",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "須先研成賽車類。較當世、賽博龐克二題，量案中資用而選元件。"
+    },
+    {
+      "id": "SIM",
+      "name": "擬真",
+      "description": "取實有或設想之制，摹其運行。或經營，或營造，或身居其位、親歷其境，細處得真為貴。",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "當世最宜。立案量其大小，審諸匠能否如期完工。"
+    },
+    {
+      "id": "SPO",
+      "name": "競技體育",
+      "description": "摹諸體育之賽，或操一將，或領全隊。臨場既較手上功夫，亦較調度方略。",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "當世、庠序皆宜。裝配元件之前，可先較眼下行市。"
+    },
+    {
+      "id": "MUS",
+      "name": "音律",
+      "description": "循譜擊節，亦可自編音軌。耳能賞其曲，手能應其拍，樂在二者相和。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研成音律類，立案方可選之。精進音訊之技，可增新案起始音訊。"
+    },
+    {
+      "id": "FTG",
+      "name": "搏擊",
+      "description": "短兵相接，或兩人對壘，或數人相搏。連招、格擋、反擊，毫釐早晚皆足分勝負。",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "可較忍者諸題之契合。連線元件與伺服器託管，各隨此案所需而定。"
+    },
+    {
+      "id": "MOBA",
+      "name": "聯網競技",
+      "description": "兩隊各據一方，輿圖兩相對稱。諸將同時上陣，合英雄之技，經營進取，以破敵壘為勝。",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研此類須先通網路連線 V1。連線元件與公司伺服器，各自設置。"
+    },
+    {
+      "id": "MMO",
+      "name": "萬眾聯網",
+      "description": "千萬人同入一境，或結交，或探幽，或並肩赴戰。疆域務廣，其世長存，來去之人共歷其事。",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研此類須先通網路連線 V2。若須託管，宜先核容量與所費。"
+    },
+    {
+      "id": "RTS",
+      "name": "即時用兵",
+      "description": "陣上時刻不待人。採資築壘，練兵授將，既須經營全局，又須調遣一隊一卒。",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "多配兵戈、科幻。研此類須先通人工智慧行為樹 V1。"
+    },
+    {
+      "id": "HOR",
+      "name": "驚怖",
+      "description": "或以異物猝現，使人失聲，或久施無形之壓，使人未見而先懼。務令驚悸及身，疑懼縈心。",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "驚怖之題與同名戲類至為相宜。二者須分別研得。"
+    },
+    {
+      "id": "SAN",
+      "name": "沙盒",
+      "description": "天地任人遊歷、造物、改易地貌。路無定徑，所求何事，由玩家自立。",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研此類須先通記憶體管理 V2。選元件宜量其繁簡。"
+    },
+    {
+      "id": "ROG",
+      "name": "輪迴闖關（Roguelike）",
+      "description": "一死即失此局，重入則程式另生諸關。或分回合，或即時交手，每行一遭所遇皆殊，故耐重遊。",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研此類須先通尋路演算法。程式生成元件可添趣味，亦損穩定。"
+    },
+    {
+      "id": "VNA",
+      "name": "圖敘小說",
+      "description": "以文字敘事，佐以人物立繪、背景畫與樂曲。玩家一念之取捨，足移其事，亦足易其終局。",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "情愛、庠序最宜。取劇情元件，可厚新案起始劇情。"
+    },
+    {
+      "id": "PZL",
+      "name": "破謎",
+      "description": "循理推求，辨反覆之紋，度方位之變。小則一問勞心，大則重重機關，皆待人解。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "諧戲、當世相得。可視行市擇題，再以元件補所短。"
+    },
+    {
+      "id": "PTY",
+      "name": "宴集戲作",
+      "description": "聚諸小戲於一席，親朋皆可同玩。規則易習，一席相與笑樂。",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "諧戲、庠序最宜。可先製小案試市，節其工期與所費。"
+    },
+    {
+      "id": "TOW",
+      "name": "守塔",
+      "description": "料敵所經，沿途擇地築塔，毋使一敵抵其終點。敵各有別，故塔之所用與所置皆須審。",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "兵戈、奇幻最宜。籌工之初，宜兼量元件之繁與諸匠之能。"
+    },
+    {
+      "id": "SUR",
+      "name": "求生",
+      "description": "居險惡之境，搜集物資，結廬自庇，遇危求全。平時量入為用，急時審機應變，方能自存。",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "末世最宜，亦可較深海諸題，視眼下行市而定。"
+    },
+    {
+      "id": "CIN",
+      "name": "可參演之影戲",
+      "description": "以影戲之法敘事，至關節處，由玩家一決而改其後文。表演、鏡頭、配樂三者，皆須足以動人。",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "可較疑案、當世之契合。畫面與劇情元件，各益其起始屬性。"
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "奇幻",
+      "description": "長劍與魔法並行，龍、精靈、矮人各居其境。想像所至，皆可入戲，好之者尤眾。",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "科幻",
+      "description": "設未來之技，寫異星之民、人工智慧與星海探行。由一器之新，推見人間世道將何所變。",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "當世",
+      "description": "取今日耳目所習之人事入戲，故易置身其間。諸般擬真、競技體育，多取材於此。",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "往史",
+      "description": "上溯古國文明，下及近世兵事，皆有所本。考其名物，復其風貌，使人如親其時，亦得以知史。",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "末世",
+      "description": "文明一旦傾覆，倖存者於斷垣中覓生路。滿目荒涼，生計雖酷，一線生機猶在。",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "賽博龐克",
+      "description": "未來機巧極盛，民生極薄。霓虹之下暗城深藏，或改身為義體，或駭入羅網，而巨企執一城之柄。",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "蒸汽龐克",
+      "description": "假維多利亞之世，以蒸汽驅萬機。齒輪嚙合，銅管縱橫，戴護目鏡而登飛艇，古意與奇想並生。眼下各類配此題，契合皆未及 80%，立案時可逐項比勘。",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "驚怖",
+      "description": "怪異違常，妖物逼人，亦有疑從心生者。所求在懼，令玩家屏息而待，猝然心驚。",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "諧戲",
+      "description": "人有誇張之態，事多可笑之變，對白每出無端。使人捧腹，玩來不覺勞神。",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "情愛",
+      "description": "與戲中人往來問答，情愫因而漸生。相知相悅之間，見其甘美溫存。",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "兵戈",
+      "description": "上自古陣交鋒，下迄近世戰役，皆取兩軍相爭為本。臨陣論戰術，籌全局論方略，將士亦各懷報國之志。",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "疑案",
+      "description": "設疑待解，偵者循跡，涉事者各以心計相試。玩家搜證推求，至末始見其真。",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "庠序",
+      "description": "同窗之誼、結社之樂、課業之難，皆少年在學時事。取日常細故，寫一段溫煦光陰。",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "神話",
+      "description": "採諸方傳說，敘神祇、英雄與異獸之史詩。其來有自，而所開境界雄奇壯麗。",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "西部",
+      "description": "美國西部拓荒之時，荒漠小鎮，牛仔佩左輪，賞金獵人往來其間。其風粗獷任俠，不喜拘束。眼下各類配此題，契合皆未及 80%，立案時可逐項比勘。",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "星宇",
+      "description": "舟行星際，或遇異族，或泊太空站，亦或逢星系交兵。宇宙無垠，可喜者在未曾見處。",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "忍者",
+      "description": "取材日本忍者，匿形夜行，伺機暗殺，所用有手裏劍與武士刀。行跡難窺，身手雅捷。",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "海寇",
+      "description": "加勒比海群盜盛時，揚帆遠航，劫掠尋寶，朗姆酒隨船。海闊任來去，冒險無拘束。",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "維多利亞",
+      "description": "取 19 世紀維多利亞時代。工業方興，社交禮數森嚴，哥德之美兼有幽暗與典雅。眼下各類配此題，契合皆未及 80%，立案時可逐項比勘。",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "深海",
+      "description": "下探深淵，奇物出沒，沉船久寂。水壓步步相逼，前途愈暗，愈不知將遇何物。",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "地牢",
+      "description": "地下城曲折如迷宮，怪物、陷阱與寶藏相間。轉一隅便有未知之險，此探幽歷險之舊趣也。",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "職場",
+      "description": "寫當世共事之人。席間有權勢之爭，案頭有工務之繁，個人亦各謀進身，藉此摹一坊實況。",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "存卷之法",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "記當局於卷，亦可啟卷續之。",
+      "effect": "習成可用分支劇情、自動存卷二元件。網路連線 V1 與生成式劇情，亦以此為先。"
+    },
+    {
+      "id": "memory_v1",
+      "name": "記憶體管理 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "習記憶體收放之常法。",
+      "effect": "新案起始穩定性 +10 點。"
+    },
+    {
+      "id": "memory_v2",
+      "name": "記憶體管理 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "精調記憶體之調度。",
+      "effect": "新案起始穩定性 +15 點。沙盒戲類與多執行緒調校，皆須先習此技。"
+    },
+    {
+      "id": "physics_v1",
+      "name": "物理機樞 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "察剛體相觸，以判其碰撞。",
+      "effect": "研物理機樞 V2，須先明此法。"
+    },
+    {
+      "id": "physics_v2",
+      "name": "物理機樞 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "摹布帛之垂動、流體之行止。",
+      "effect": "可初研以通其法，亦可複研以精其藝。"
+    },
+    {
+      "id": "multithread",
+      "name": "多執行緒調校",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "使處理器諸核並力任事。",
+      "effect": "新案預計工期乘以 0.8。研機器學習人工智慧所須諸技，此其一。"
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D 渲染 V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "以像素成畫，開局已習。",
+      "effect": "開局即得此技，可據以進研 2D 渲染 V2。"
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D 渲染 V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "描繪高解析人物立像。",
+      "effect": "新案起始畫面 +15 點。2D 渲染 V3、3D 渲染 V1 皆以此為先。"
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D 渲染 V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "以骨架牽動形體，使之成動畫。",
+      "effect": "新案起始畫面 +10 點，預計工期乘以 0.75。"
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D 渲染 V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "以 4K 成像，兼施粒子特效。",
+      "effect": "新案起始畫面 +15 點，預計工期乘以 0.7。"
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D 渲染 V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "極摹手繪之筆意。",
+      "effect": "新案起始畫面 +20 點，預計工期乘以 0.5。"
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D 渲染 V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "以少面成立體之形，無光照之效。",
+      "effect": "新案起始畫面 +10 點，並可用動態光照、物理玩法等元件。"
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D 渲染 V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "以標準光柵化之法成像。",
+      "effect": "新案起始畫面 +15 點，可用場景破壞元件。"
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D 渲染 V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "循物理之理渲染（PBR），兼計全域光照。",
+      "effect": "新案起始畫面 +20 點，可用光線追蹤元件。"
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D 渲染 V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "即時追算光行之徑。",
+      "effect": "新案起始畫面 +25 點。"
+    },
+    {
+      "id": "daynight",
+      "name": "晝夜更替",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "使晝往夜來，周而復始。",
+      "effect": "可初研以通其法，亦可複研以精其藝。"
+    },
+    {
+      "id": "volumetric",
+      "name": "立體雲霧",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "繪霧之厚薄，使之有體積。",
+      "effect": "可初研以通其法，亦可複研以精其藝。"
+    },
+    {
+      "id": "audio_v1",
+      "name": "音效庫 V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "備常用諸聲。",
+      "effect": "音效庫 V2 由此進研。"
+    },
+    {
+      "id": "audio_v2",
+      "name": "音效庫 V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "摹物之聲，務求肖真。",
+      "effect": "新案起始音訊 +20 點，亦可進研動態配樂。"
+    },
+    {
+      "id": "dynamic_music",
+      "name": "動態配樂",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "交鋒與探行，樂隨境轉，相接無痕。",
+      "effect": "新案起始音訊 +15 點。"
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D 空間音效",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "使人循聲可辨遠近方位。",
+      "effect": "新案起始音訊 +10 點，諸戲類皆受其益。"
+    },
+    {
+      "id": "net_v1",
+      "name": "網路連線 V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "雙人對等直連（P2P）。",
+      "effect": "新案起始網路 +15 點，可用多人連線、排行榜、合作模式、雲端存卷等元件。"
+    },
+    {
+      "id": "net_v2",
+      "name": "網路連線 V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "客端連伺服器（C/S），容 32 人對戰。",
+      "effect": "新案起始網路 +20 點，可用線上營運元件，亦可進研萬眾聯網戲類。"
+    },
+    {
+      "id": "net_v3",
+      "name": "網路連線 V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "同一伺服器可容千人共遊。",
+      "effect": "新案起始網路 +25 點。欲託管，須視本案有無啟用連網服務，亦須察公司伺服器之備。"
+    },
+    {
+      "id": "frame_sync",
+      "name": "斷線重連與影格同步",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "使各端影格步調相應。",
+      "effect": "可初研以通其法，亦可複研以精其藝。"
+    },
+    {
+      "id": "cloud_save",
+      "name": "雲端存卷",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "寄卷於雲端。",
+      "effect": "此技可研可精習。案中另有同名元件，習得網路連線 V1 即可用。"
+    },
+    {
+      "id": "ai_v1",
+      "name": "人工智慧行為樹 V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "使角色知巡行、出擊之節。",
+      "effect": "可用程式化音效元件。欲進研行為樹 V2 或即時用兵戲類，須先習此技。"
+    },
+    {
+      "id": "ai_v2",
+      "name": "人工智慧行為樹 V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "使角色於繁複情勢中自決其行。",
+      "effect": "新案起始人工智慧 +20 點，可用程式生成、人工智慧對話等元件。"
+    },
+    {
+      "id": "pathfinding",
+      "name": "尋路演算法",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "使角色自尋可行之徑。",
+      "effect": "研輪迴闖關（Roguelike）須先通此法。"
+    },
+    {
+      "id": "ml_ai",
+      "name": "機器學習人工智慧",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "使戲中自動行事之角色能學玩家習性。",
+      "effect": "新案起始人工智慧 +30 點。人工智慧行為樹 V2、多執行緒調校，二技俱備方可研。"
+    },
+    {
+      "id": "gen_story",
+      "name": "生成式劇情",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "使程式自生支線故事。",
+      "effect": "新案起始趣味 +15 點。"
+    },
+    {
+      "id": "cross_v1",
+      "name": "跨平臺移植 V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "移個人電腦之作於主機。",
+      "effect": "立案時，自此可擇主機為平臺。"
+    },
+    {
+      "id": "cross_v2",
+      "name": "跨平臺移植 V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "使諸平臺同步。",
+      "effect": "立案時可擇行動端或全平臺，亦已具移植至主機之技。"
+    },
+    {
+      "id": "hardware_design",
+      "name": "自製主機硬體設計",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "自定主機硬體之規制。",
+      "effect": "欲於開發選單立案自造主機，須先通此技。"
+    },
+    {
+      "id": "console_os",
+      "name": "主機作業系統",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "為主機建作業之制。",
+      "effect": "研開發套件 SDK，須先通此技。"
+    },
+    {
+      "id": "sdk",
+      "name": "開發套件 SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "備套件，供第三方開發之用。",
+      "effect": "可初研以通其法，亦可複研以精其藝。"
+    },
+    {
+      "id": "genre_rac",
+      "name": "賽車戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "研習車輛競速之法。",
+      "effect": "立案時可選賽車類。"
+    },
+    {
+      "id": "genre_sim",
+      "name": "擬真戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "研習摹擬諸事之法。",
+      "effect": "立案時可選擬真類。"
+    },
+    {
+      "id": "genre_spo",
+      "name": "競技體育戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "研習體育競賽之法。",
+      "effect": "立案時可選競技體育類。"
+    },
+    {
+      "id": "genre_mus",
+      "name": "音律戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "研習循譜應節之法。",
+      "effect": "立案時可選音律類。"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "搏擊戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "研習近身較技之法。",
+      "effect": "立案時可選搏擊類。"
+    },
+    {
+      "id": "genre_moba",
+      "name": "聯網競技戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "研習分隊聯網競技之法。",
+      "effect": "立案時可選聯網競技類。"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "萬眾聯網戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "研習眾人同服共遊之法。",
+      "effect": "立案時可選萬眾聯網類。"
+    },
+    {
+      "id": "genre_rts",
+      "name": "即時用兵戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "研習臨陣即時調兵之法。",
+      "effect": "立案時可選即時用兵類。"
+    },
+    {
+      "id": "genre_hor",
+      "name": "驚怖戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "研習造境動人以懼之法。",
+      "effect": "立案時可選驚怖類。"
+    },
+    {
+      "id": "genre_san",
+      "name": "沙盒戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "研習自由造物探行之法。",
+      "effect": "立案時可選沙盒類。"
+    },
+    {
+      "id": "genre_rog",
+      "name": "輪迴闖關（Roguelike）戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "研習易關重闖之法。",
+      "effect": "立案時可選輪迴闖關（Roguelike）類。"
+    },
+    {
+      "id": "genre_vis",
+      "name": "圖敘小說戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "研習圖文敘事之法。",
+      "effect": "立案時可選圖敘小說類。"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "破謎戲類",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "研習設謎求解之法。",
+      "effect": "立案時可選破謎類。"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "賽博龐克題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "研治「賽博龐克」一題。",
+      "effect": "立案時可取賽博龐克入戲。"
+    },
+    {
+      "id": "theme_steam",
+      "name": "蒸汽龐克題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "研治「蒸汽龐克」一題。",
+      "effect": "立案時可取蒸汽龐克入戲。"
+    },
+    {
+      "id": "theme_horror",
+      "name": "驚怖題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "研治「驚怖」一題。",
+      "effect": "立案時可取驚怖入戲。"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "諧戲題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "研治「諧戲」一題。",
+      "effect": "立案時可取諧戲入戲。"
+    },
+    {
+      "id": "theme_romance",
+      "name": "情愛題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "研治「情愛」一題。",
+      "effect": "立案時可取情愛入戲。"
+    },
+    {
+      "id": "theme_war",
+      "name": "兵戈題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "研治「兵戈」一題。",
+      "effect": "立案時可取兵戈入戲。"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "疑案題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "研治「疑案」一題。",
+      "effect": "立案時可取疑案入戲。"
+    },
+    {
+      "id": "theme_school",
+      "name": "庠序題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "研治「庠序」一題。",
+      "effect": "立案時可取庠序入戲。"
+    },
+    {
+      "id": "theme_myth",
+      "name": "神話題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "研治「神話」一題。",
+      "effect": "立案時可取神話入戲。"
+    },
+    {
+      "id": "theme_western",
+      "name": "西部題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "研治「西部」一題。",
+      "effect": "立案時可取西部入戲。"
+    },
+    {
+      "id": "theme_space",
+      "name": "星宇題材",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "研治「星宇」一題。",
+      "effect": "立案時可取星宇入戲。"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "製戲工序",
+      "sections": [
+        {
+          "heading": "立案",
+          "content": "入「開發」立案，定戲類、題材、平臺與規模。類與題相契不足 40%，預計工期加長。相契達 90%，發市評分有加。"
+        },
+        {
+          "heading": "籌工",
+          "content": "定售價，選元件，遣一隊閒匠開工。各元件所須先習之技、所益損之屬性，各有不同。案之大小亦繫工期與用度。"
+        },
+        {
+          "heading": "興工",
+          "content": "時鐘一行，諸匠分作六個模組。立案時，畫面、音效、玩法各有滑桿，移之使三者合為 100%，即可開工。管理窗雖開，仍可於作坊調快慢、行止。"
+        },
+        {
+          "heading": "琢磨",
+          "content": "諸工既成，乃加琢磨。每多磨一程，案期亦長。審成品而定，或續求其精，或轉備發市。"
+        },
+        {
+          "heading": "試驗",
+          "content": "於發市準備頁行品驗（QA），可閱查出之疵、已補之數及各項品質。報告可屢閱，縱尚有疵，亦可先驗。"
+        },
+        {
+          "heading": "發市前造勢",
+          "content": "擇入宣發之期，則逐月於作坊訊息選活動。登廣告、赴展會皆有費，出試玩本、刊製作手記則免費。本月未擇，時過即略。"
+        },
+        {
+          "heading": "發市及其後",
+          "content": "發市先結首月之售，餘月續結長尾之售。發市、營運間待決之事，見右側作坊訊息，點其目始見詳情或選項。主播當場遇蟲與重大缺陷共用一機，每案至多遇其一。"
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "僚屬人事",
+      "sections": [
+        {
+          "heading": "六藝與職司",
+          "content": "僚屬各習程式、美術、音訊、網路、人工智慧、籌策六藝，每藝 0–10 級。以所長定其職，同居首位者有數藝，則可入其人詳頁擇一轉任。"
+        },
+        {
+          "heading": "察人所稟",
+          "content": "候聘者各有特質，具載履歷。相人之時，宜合其技、辦事之效、所索月俸而觀。"
+        },
+        {
+          "heading": "滿意與疲勞",
+          "content": "僚屬逐月積勞，加班尤甚。過勞則工效、滿意度俱降，惟創辦人滿意度恆為 100%。受僱者疲勞達 80、滿意度低於 30，或技高而俸薄，則於月結請增俸。可照其所望給足月俸，亦可自定每月所增。報價既出，其人即告去留。"
+        },
+        {
+          "heading": "心力與倦怠",
+          "content": "久任重壓，心力必傷。倦怠視心境分輕、中、重與危機諸等。宜留休息之時，並留意待處危機之訊。"
+        },
+        {
+          "heading": "同袍與競爭",
+          "content": "同事日久，交情漸生。編隊宜度彼此默契、各人所長與當前所任。"
+        },
+        {
+          "heading": "抽卡延才",
+          "content": "入團隊或僚屬頁抽卡。單抽 ¥5,000，十連 ¥50,000。可略過揭曉動畫，逐人聘之或辭之。R／SR／SSR／UR 本率各為 80.99%／15%／4%／0.01%。每辭一人，惟後抽 SSR、UR 之機稍增，幸運值至多積 200 次，聘一人即歸零。十連悉依起抽時之運。每一席另有獨立 0.002% 之機得零號，實聘方記成就。欲聘人，坊中須有空座。"
+        },
+        {
+          "heading": "進修長藝",
+          "content": "任滿一年，隨機長一藝，以未臻滿級者為限，專精及指定修習之藝尤易有進。於僚屬選單遣人外學，每人 ¥30,000，離工一月，疲勞減 10、滿意度增 5。歸坊時有 50% 之機隨機進一項未滿之藝。技進者將請增俸，拒之則滿意度減 10 點。"
+        },
+        {
+          "heading": "編隊與默契",
+          "content": "於團隊管理中編員、立隊長，擇閒隊授以工事。所成多寡，視眾人技藝、彼此默契及當日能到工者而定。"
+        },
+        {
+          "heading": "夙願與忠誠",
+          "content": "僚屬名冊載其夙願與忠誠。欲留其人，宜察滿意度、疲勞、月俸，並留心他坊聘書。"
+        },
+        {
+          "heading": "他坊延攬",
+          "content": "同業或以厚聘相招。僚屬定去留前，必先面議月俸，所給達其肯受之數，即可留之。若改投他坊，昔日同袍，他日或相逢於陣前。"
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "作坊收支",
+      "sections": [
+        {
+          "heading": "所入",
+          "content": "售戲作與軟體、承外包、分發行之利、授機樞與音源庫之權，皆坊中生計。備有伺服器，亦可代客託管。營業收入及額，可動公司之資購「經營禮包」，於本存卷開軟體作坊、聲音實驗室、證券或彩票。"
+        },
+        {
+          "heading": "所出",
+          "content": "逐月所支，以僚屬之俸為大。次有坊租、宣發、研技、外包、平臺授權諸費，及借款之息。"
+        },
+        {
+          "heading": "現銀與帳簿",
+          "content": "於經營中心現金流摘要下開帳本。借款、還本、股權買賣，皆登其出入。「到期應付款」列扣除當期應付後之餘資及上月經營淨現金流。欲稽單筆，查其流水。"
+        },
+        {
+          "heading": "到期款與觀察期",
+          "content": "月結先給俸，次付租，次付機樞維護費，再償到期貸款月供。資不足，則付其所能，餘欠轉下月。月結尚欠即記違約一次，連記三次則經營告敗。第三次月結前，以「償付到期款」清其餘欠，即解觀察。"
+        },
+        {
+          "heading": "貸額與本息",
+          "content": "於帳本「到期應付款 → 貸款」察可貸之額。現資、近來營收、聲譽、上市與否，皆在核算之列。還款先償最早一期，各期先息後本。所列本金餘額已含到期本金，欲提前清償，只須以餘本加到期未付之息。"
+        },
+        {
+          "heading": "行市循環",
+          "content": "月令不同，戲類、題材之冷熱亦異，發市之勢隨之而變。交易所自有證券行情。察戲市閱市場報告，察股市閱交易頁。"
+        }
+      ]
+    },
+    "market_system": {
+      "title": "行市與銷路",
+      "sections": [
+        {
+          "heading": "戲作品第",
+          "content": "評分先合畫面、趣味、音訊、劇情、網路、穩定性六項，再依缺陷、契合、宣傳、定價等增減。售價低於參考價，媒體評分有加，品質愈近滿分，所加愈少。高於參考價則扣分，至多扣定價前評分之 58%。百科題材頁列契合至少 80% 之配，實際發市加分則自 90% 起。"
+        },
+        {
+          "heading": "銷數與到款",
+          "content": "作品「銷售結算」載首發客眾之估與各月實售份數或下載量。平臺、評分、客之所好、宣發、定價皆關客數。收費戲作以售價乘實售份數得毛收入。免費戲作則按下載量及廣告強度，計廣告或內購毛收入。作坊依平臺分成收款。"
+        },
+        {
+          "heading": "同期爭客與各版分流",
+          "content": "同類他作近日發市，必分本月訂單。同系列數版並售，亦視平臺客眾相重之多寡分流。移植、重製所能及之客，以原作為準。移植尤須看舊版尚未及何人。分客最多之版本，見銷售結算。"
+        },
+        {
+          "heading": "市尚推移",
+          "content": "時移則市易，人之所好亦遷。戲類、題材值其風行之時，銷數有加。閱市場報告可察其勢。"
+        },
+        {
+          "heading": "擁躉與名望",
+          "content": "新作發市，擁躉之數隨之而變，亦可為後作添銷路。單作之品牌力，別據該作銷量、評分而計。"
+        },
+        {
+          "heading": "軟體招客與續訂",
+          "content": "由軟體工作臺作品庫入「銷售與維護」。軟體按日招客，同類、同平臺、同地區之他作分其客流，時令、評價亦動訂單。買斷當稽訂單與退款。訂閱於初購收款，其後每 30 天續訂成功，再收一期。廣告視活躍用戶之數，內購視用戶中實購者之率。"
+        },
+        {
+          "heading": "軟體應收與損益",
+          "content": "月結先收各作應收款，再動公司現金給付服務費，未付列逾期。稽流水須計退款、通路費、發行分成及保底或贊助。核一作之盈虧，另扣服務成本與已付物料，公司公費別計。"
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "研技之法",
+      "sections": [
+        {
+          "heading": "技分諸門",
+          "content": "常技六門，曰程式基礎（ProgramBase）、2D 渲染（Render2D）、3D 渲染（Render3D）、音訊（Audio）、網路（Network）、人工智慧（AI）。另設三門，曰平臺（Platform）、開戲類（GenreUnlock）、開題材（ThemeUnlock）。"
+        },
+        {
+          "heading": "初研",
+          "content": "自「開發」或「更多」入 AI 研發工作臺，啟研後，擇助手、定其技。初研須具所列前技。每試立見成敗，成則新通一技，或進其級，敗亦耗此助手之詞元。其間諸匠可另任他案。"
+        },
+        {
+          "heading": "扭蛋與助手",
+          "content": "扭蛋一回 ¥3,000。星火、稜鏡、回聲各有 32% 之機得其專屬詞元 12 枚。強化石、升級包各佔 2%。用石則本試必成，詞元照付。用包則指定助手升一級，以 5 級為限。助手之等級、所專，皆關勝算。"
+        },
+        {
+          "heading": "習技所得",
+          "content": "習技或益新案起始屬性，或縮預計工期，或使元件、戲類、題材、發行平臺可用。科技百科所列等級，言其技之難易。熟練幾何，另見研發工作臺。"
+        },
+        {
+          "heading": "精研",
+          "content": "初通一技，精研即列 1 級，可續研至 5 級。自 2 級起，每進一級，製戲之速增 0.5%。一技至 5 級，所增共 2%。合諸技精研之益，至多 20%。"
+        },
+        {
+          "heading": "舊存卷",
+          "content": "啟舊卷，原承研事之隊復為閒隊。舊有進度可抵此技初試所費詞元，初試一結，此抵額即盡。"
+        },
+        {
+          "heading": "擇技次第",
+          "content": "先研眼下立案所需之前技。詞元出自扭蛋，各助手分藏其數。擇其專長相合者，或擇詞元有餘者，於工作臺比較所費與成算。"
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "創辦人",
+      "sections": [
+        {
+          "heading": "立業之初",
+          "content": "開局先立創辦人，於程式、美術、音訊、網路、人工智慧、營運六藝分配初點。每藝限 1–10 點，總點為各藝底數之和另加 8。點數所歸，定初時製戲之能與研技所向。"
+        },
+        {
+          "heading": "性情之別",
+          "content": "遠見者可提高評分上限。技術宅研技尤速，亦可省詞元。商人起資較厚，獨立魂聚擁躉較速，賭徒遇險事較易得手，均衡則使開局僚屬之技有所長。"
+        },
+        {
+          "heading": "坊中之任",
+          "content": "創辦人亦列作坊名冊，居工位一席。其初任之能，視開局所擇專技而定。"
+        },
+        {
+          "heading": "傳業於後",
+          "content": "公司經營至可傳承之年，得為作坊擇一繼任之道。各道之於經營有何得失，具列擇選之頁。"
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "立案設計",
+      "sections": [
+        {
+          "heading": "定案",
+          "content": "先定戲類、題材、平臺、規模與售價。至於如何玩、如何看、如何聽，則以所選元件成其形。"
+        },
+        {
+          "heading": "合題與趨時",
+          "content": "類與題相契幾何、當下何物風行、此配是否新試，皆關成績。立案宜較題材與戲類，或趁市之所好，或另試新配。"
+        },
+        {
+          "heading": "取捨",
+          "content": "立案之頁明列元件所益所損。工時有限，宜先厚此作最有所賴之長。"
+        },
+        {
+          "heading": "增開設計",
+          "content": "於 AI 研發工作臺研通新戲類、新題材及元件所須前技，再返開發頁，配成新案。"
+        }
+      ]
+    },
+    "components_system": {
+      "title": "戲作元件",
+      "sections": [
+        {
+          "heading": "選件合裝",
+          "content": "立案可裝玩法、畫面、聲音、劇情、連線、穩定性等元件。坊中已通何技，清單即開其相應之件。"
+        },
+        {
+          "heading": "屬性得失",
+          "content": "一件或益此而損彼。如多人連線，網路、趣味皆增，穩定性則減。選時宜依頁上所示權衡。"
+        },
+        {
+          "heading": "諸件相成",
+          "content": "所選之件若有同一標籤，便能聯動，所加之數入起始趣味。立案之時即可察之。"
+        },
+        {
+          "heading": "繁簡之度",
+          "content": "用件愈多，諸工往往愈繁。當量團隊之能，兼顧預計工期、效能與缺陷而取捨。"
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "技術債",
+      "sections": [
+        {
+          "heading": "債從何來",
+          "content": "諸案與機樞日積之維護負擔，記為技術債。全坊之債不逾 30 為健，逾 30、60、80，則風險逐等而升。各案亦各受本案所負之累。"
+        },
+        {
+          "heading": "996 加班",
+          "content": "條件既足，專案狀態頁即有 996 加班可選。一時趕工，固可速進，所積技術債與人之勞頓亦當並計。"
+        },
+        {
+          "heading": "清一案之債",
+          "content": "開在製之案，入「風險管控」察其債。達 20 點，可用「局部重構」折其半，工期亦延。若持「程式碼清理」或「深度重構」卡，施於在製之案，各可減 5 點、20 點。"
+        },
+        {
+          "heading": "委人重構全坊",
+          "content": "按工作臺右上「技術債」，或由「開發」入「技術債管理」。所示風險以 100 為頂，報價則合在製、已發市諸案與機樞之實債，每點 ¥1,000。委託既成，諸債立清，崩潰所遺之患亦解，所費登帳。"
+        },
+        {
+          "heading": "積債之患",
+          "content": "債重則工遲，額外之疵漸生，甚或釀成危機。專案狀態頁有風險之報，宜察之。"
+        },
+        {
+          "heading": "續作承債",
+          "content": "製續作，宜較諸策之於工期、品質與技術負擔。沿用前作之積，可省備工之日，亦須料理前工所遺。"
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "發市後諸務",
+      "sections": [
+        {
+          "heading": "可續製之物",
+          "content": "於開發選單擇已發市之作，視所具條件，可製修補程式、內容更新、外觀增補包、資料片、重製本、移植本、續作或模組工具。"
+        },
+        {
+          "heading": "續製之計",
+          "content": "各物入手之檻不同。修疵宜出補丁，製資料片則原作評分須及格。入後續內容頁，可較預計工期、成本與成效。"
+        },
+        {
+          "heading": "製續作",
+          "content": "原作評分、銷數皆及檻，始得續製，並可藉原作品牌之力。擇策時，宜較可承之品質、所需工期與用度。"
+        },
+        {
+          "heading": "長尾之售",
+          "content": "發市之月先結，其後逐月另結。長尾之售先循作品壽期曲線分客，再依本月口碑、檔期、推廣、同類競作及各版分流調整，故銷數亦可回升。發市後有事改其需求，效及往後訂單，先前已入帳者仍據原錄。"
+        },
+        {
+          "heading": "伺服器與連網服務",
+          "content": "初開作坊，尚無伺服器。立案勾「連網服務」，自「更多 → 伺服器」購置或升級設備，即可託管。尚在市之作，亦可於伺服器頁改其託管與否。發市所益銷數，視機之可靠與餘量而定。託管收支按月結，餘量可租與外客。惟在售且已託管之作，方可能遇 DDoS 攻擊。此事處畢，本存卷不復遇之。"
+        },
+        {
+          "heading": "唱片與旅行畫卷",
+          "content": "由「更多 → 唱片店」出 ¥10,000,000 抽一輪。玩家與人工智慧對手各自抽一張，所得或重，對手之所得無礙己藏。兩曲皆可於主選單「唱片收藏」擇為配樂，集齊可觀旅行畫卷（CG）。"
+        },
+        {
+          "heading": "結局圖鑑",
+          "content": "條件既足，入「更多 → 結局圖鑑」，自選欲觀之結局畫卷。開映即記其成就。舊觀之局可重映，既得結局，作坊仍可經營。"
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "機樞營業",
+      "sections": [
+        {
+          "heading": "造機樞",
+          "content": "通技在 AI 工作臺，造器另有其工。自開發選單遣閒隊新造機樞，或改進既有之器。已成之樞，可於立案時選用。"
+        },
+        {
+          "heading": "自用與授權",
+          "content": "機樞可留坊自用，亦可開源、買斷、訂閱或分成。授權幾何、所得幾何，皆見經營頁。公開源碼，可長機樞聲譽。"
+        },
+        {
+          "heading": "市佔與口碑",
+          "content": "機樞頁列市佔之率、眾口之評、授權之數與所入之資，據此可量此業盛衰。"
+        },
+        {
+          "heading": "機樞特性",
+          "content": "樞中所集之技成其能力，能力與定位合定其特性。為案擇器，宜先按各樞所列特性而察之。"
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "同業之爭",
+      "sections": [
+        {
+          "heading": "對手作坊",
+          "content": "由人工智慧主事之作坊，各自立案、製戲、發市。覽公司名錄與新聞，可知其手中諸案及營業近況。"
+        },
+        {
+          "heading": "持股與股東名冊",
+          "content": "入「更多 → 公司」，擇「我的持倉」，開公司詳頁，可察股東名冊與所處風險。買賣照彼時公司報價過戶，創辦人之股無從買入。賣出則歸公眾持倉，實收報價之 99%，不足一分者捨去。"
+        },
+        {
+          "heading": "對手停牌、摘牌與破產",
+          "content": "人工智慧上市公司若連兩季季末股價不逾 ¥5，則停牌。第三季仍低，則摘牌。作坊仍可營業，所持轉為非上市股份。須待季末現資足兌全冊，方按末價給付。現金連三季為負，先變賣可交易持股。若凍結持股所能提供之現金亦不足彌缺，則停業，股東所得為零。"
+        },
+        {
+          "heading": "察敵之策",
+          "content": "對手所取題材、所擇發市之日與治業之策，皆隨時而變。「更多 → 公司」可察其情，「更多 → 商戰」可閱當下可行之策。"
+        },
+        {
+          "heading": "彼此延才",
+          "content": "他坊或出聘書延我僚屬，其人定去留前，將先來議俸。我亦可出資延彼坊之才，成算繫乎其人在彼之滿意度與我方聲譽。兩坊交情將因之而損。"
+        },
+        {
+          "heading": "同期競市",
+          "content": "諸作同時入市，銷勢互受牽動。立案與發市時，皆宜較同業之勢、市中冷熱與可選檔期。"
+        },
+        {
+          "heading": "坊報與待決事",
+          "content": "點作坊新聞欄可翻閱坊報。經營之事有待裁可者，列於右側作坊訊息，點其目始開。時鐘續行，有期之選擇或因而逾期。"
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "擁躉與社群",
+      "sections": [
+        {
+          "heading": "泛愛與篤好",
+          "content": "擁躉分兩列，或偶來玩賞，或篤好不移。作品成績關乎其眾之消長，新作發市，可得擁躉添購之益。"
+        },
+        {
+          "heading": "聚散",
+          "content": "發市之時，擁躉增減視作品品質與市中成績而定，其後各月仍有聚散。"
+        },
+        {
+          "heading": "篤信與品牌",
+          "content": "核心擁躉一旦達標，或可激起信仰之力，益發市銷數。單作之品牌力另計，惟據本作評分與銷數。"
+        },
+        {
+          "heading": "壇中往來",
+          "content": "社群中時有玩家發帖、媒體刊訊。營運所遇疑難與諸般活動，亦可別察作坊訊息。"
+        },
+        {
+          "heading": "擁躉所請",
+          "content": "擁躉時有請製之作。所發市之案若合其請，可領相應之賞。"
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "坊地與營造",
+      "sections": [
+        {
+          "heading": "購地擴坊",
+          "content": "於工作臺選「購買地塊」，可廣其可布置之地。款付，舊有陳設隨坊遷去。工位一套容一人，簽約前可先於建造模式添座。五等坊地，底租每月依次為 ¥1,500、¥5,000、¥15,000、¥40,000、¥120,000。"
+        },
+        {
+          "heading": "布置坊舍",
+          "content": "按左下「建造模式」，由「全部」選家具或陳設，亦可按用途篩選。點地上一格，即購而置之。按住右鍵拖動以環視，滾輪可縮放，WASD 可平移。工位可置任一空格，有人之座亦可遷、可轉。布置之時坊務暫停，按「完成建造」或 Esc，時鐘即復原狀。"
+        },
+        {
+          "heading": "器用與陳設",
+          "content": "家具各有所益，或增滿意度、助消疲勞，或益程式、美術、音訊、籌策、人工智慧研發之效，或發靈感。每種功效至多計 20 點。純供陳設者，可從園藝、燈毯、陳列擺件、門廳收納諸目中擇之。"
+        },
+        {
+          "heading": "遷置與折售",
+          "content": "按「整理家具」，再選已置之物。點空格，遷置無費。按 R 轉向，亦可右擊家具以複製、旋轉或刪除。複製者落地始付，刪去者折半價收回。撤在用之座，其人轉就空座。一桌周圍八格若另有工位三張以上，坐此之普通僚屬每月額外減 3 點滿意度。過擠之桌，建造模式以黃色驚嘆號標之。"
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "敏捷開發與衝刺",
+      "sections": [
+        {
+          "heading": "一案一決",
+          "content": "在製之案，至多得一次擇方向之機。籌劃衝刺僅為其一，若他事先至，此機即為所佔。"
+        },
+        {
+          "heading": "籌劃衝刺",
+          "content": "由右側作坊訊息開衝刺條目，按「安排衝刺」，擇所辦之務而後確認。點數之額，視隊中程式、美術之技及此案規模。諸務合費須在額內。"
+        },
+        {
+          "heading": "衝刺結算",
+          "content": "一經確認，諸務立結。案之進度、各模組之質與缺陷之數，皆隨所選而變，工期並計三月。每務只計一次。"
+        },
+        {
+          "heading": "分務與派工",
+          "content": "改選任務，只易此番籌劃所費點數。立案之初所定人力物力之分配，則關各模組之進境，具見專案詳頁。"
+        }
+      ]
+    },
+    "card_system": {
+      "title": "卡牌用法",
+      "sections": [
+        {
+          "heading": "卡牌何用",
+          "content": "卡牌一經用即盡，可取自免費牌槽，亦可購於牌店。專案卡施於在製戲作，研發卡則為下次人工智慧研技預留詞元折扣。"
+        },
+        {
+          "heading": "牌之四等",
+          "content": "常牌灰邊，稀有藍邊，史詩紫邊，傳說金邊，凡 4 等。牌愈稀，效愈厚，求之亦愈難。傳說牌每季限購 1 張。"
+        },
+        {
+          "heading": "各牌之效",
+          "content": "專案卡或催工、益屬性，或減技術債、復諸匠精力。研發三牌所減詞元各異：「閱讀文件」減 5%，史詩「技術突破」減 40%，傳說「技術突破」減 100%。無論何等，仍須付當前助手專屬詞元至少 1 枚。"
+        },
+        {
+          "heading": "無償得牌",
+          "content": "開局即得免費牌 3 張。每歲之初，免費牌槽清去舊牌，補新牌 3 張。其效平實，取之無費，初製小案甚宜。此槽至多容 3 張。"
+        },
+        {
+          "heading": "入店購牌",
+          "content": "牌店受現資，亦受靈感。每 3 個月更其庫，隨機陳常牌 4 至 6 張、稀有 2 至 4 張、史詩 1 至 2 張，另有 30% 之機見傳說牌 1 張。所購入付費牌槽，至多容 5 張。傳說牌每季限購 1 張。"
+        },
+        {
+          "heading": "施牌",
+          "content": "自牌屜取專案卡，指定在製戲作。研發卡須先確認，待用之折扣僅留一項。下回實耗詞元之試，不論成敗，折扣皆盡。"
+        },
+        {
+          "heading": "擇牌",
+          "content": "先取能解眼下工難者。免費牌逐年更替，可趁歲末先用。購牌宜兼察餘位與牌價。"
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "股市與公司上市",
+      "sections": [
+        {
+          "heading": "本坊如何請市",
+          "content": "既有交易席位，自「經營中心 → 證券交易所」展下拉選單，擇戲作公司股市，再入「發行人治理」。亦可循「更多 → 公司 → 上市及股東諸務」至同頁。請先閱「准入與持續上市規則」，核營業紀錄、盈利月數、現資與負債是否及檻。"
+        },
+        {
+          "heading": "初次發股：作價、所費與持比",
+          "content": "呈請前，逐較三等發行規模之每股報價、總募資、發行費、實到之款及創辦人持股之比。作價合經常性營收、利潤、現資而扣其債。發行愈多，達標盈利月數愈少，或所負愈重，折價愈深。呈請先納審計費，既納，雖撤請或事敗亦不還。新請獲准即定價、定股數。結算估值若低於發行價，則發行不成。"
+        },
+        {
+          "heading": "盤口與成交均價",
+          "content": "市中各價所陳股數有限，交易所循價逐檔撮合。量薄，或一日之內價勢驟起驟落，則買賣差價拉闊。大單或歷數價始足，下單前宜察盤口，成後宜核實際均價、費用及凍結之款。"
+        },
+        {
+          "heading": "現貨與未成之單",
+          "content": "市價現貨單盡取盤中可得之股，餘數即撤。限價單須遇所指定或更優之價方成，未成者仍掛，相應現資或可售之股暫凍。入「投資組合與委託」撤單，餘數即解凍。今日買入之現貨，須至下個交易日方可賣。"
+        },
+        {
+          "heading": "分紅、買回、增發",
+          "content": "「發行與股東決策」載當日額度，「季度財報」載當季之利。每份盈利季報只可分紅一次。買回公眾股即銷其股，公眾所持須至少餘 20%。增發至多兩次，創辦人須仍持至少 60%。先填股數，可預覽所支或淨募之款，並察持比之變。"
+        },
+        {
+          "heading": "融資、借券與控股收購",
+          "content": "融資買賣須盤口足供全單，一筆成交。賣融資持股，所得先償債。借券賣出，其款暫凍，券費逐日累計。擔保不足，或遭強制平倉。入「控股收購」，可依擬持之股呈報私人股權收購之價。須盡職調查者，俟查畢、報價仍有效時確認交割，至此始劃款。"
+        },
+        {
+          "heading": "示警與停牌",
+          "content": "凡有償債之險，或經營、披露連兩季未達標，即示警，停分紅、買回與增發。月度償債複核連兩次未過，或連三季未達標，則停牌整改。下回複核之日，見「准入與持續上市規則」。債險已解，連續未達標又不足兩季，月核可解其限。"
+        },
+        {
+          "heading": "退市與再掛牌",
+          "content": "整改後再行月核。警示已滿 45 天，且償債月核連三次未過、連四季未達標，兩者居其一，即終止掛牌。退市仍存原股本。退市滿 365 天，近十二月內又至少有六個退市後達標盈利月份，始可合其餘准入條件申請再掛牌。復牌照當時估值開市，股數、持比悉仍原冊，此番募資為零。"
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "各語譯本",
+      "sections": [
+        {
+          "heading": "擇定用語",
+          "content": "於設定可擇簡體中文、繁體中文、文言文、英文等語。若取自動，先從 Steam 所報戲作語言，次循系統用語。"
+        },
+        {
+          "heading": "模組譯文",
+          "content": "模組自設 locale 目錄，依鍵列譯。文言置 lzh.json，繁中置 zh_TW.json，簡中、英文分置 zh.json、en.json。啟用時，各譯併入本語詞典。"
+        },
+        {
+          "heading": "增補包之名與介",
+          "content": "增補包之名及簡介，與清單 dlc.json 同置一處。文言用 dlc_lzh.json，繁中、簡中、英文各用 dlc_zh_TW.json、dlc_zh.json、dlc_en.json。先取本局之語，缺文則循備用語言、清單所錄補之。"
+        },
+        {
+          "heading": "模組所示之名",
+          "content": "模組之名及簡介亦可分語別錄。與 mod.json 同處，文言置 mod_lzh.json，繁中置 mod_zh_TW.json。啟用先尋 mod_{lang}.json。名欄 name 或簡介欄 description 有闕，則依次取備用語言、mod_en.json、mod.json 所錄補足。"
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "試戲與品驗",
+      "sections": [
+        {
+          "heading": "如何試驗",
+          "content": "備發市時，行品驗（QA），即得驗報。初驗抽查當前缺陷，補所查得之半。其後可重閱此報。"
+        },
+        {
+          "heading": "察疵除弊",
+          "content": "製戲日久，疵累而生。備發市，宜兼顧穩定性，斟酌琢磨、重構與品驗之時。疵有遺者，將損發市評分。"
+        },
+        {
+          "heading": "分項品第",
+          "content": "驗報分列畫面、趣味、音訊、劇情、穩定性與人工智慧／設計，各有星等與百分比。發市之評，俟發市時另計。"
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "模組之用",
+      "sections": [
+        {
+          "heading": "模組所載",
+          "content": "一模組可具資料、指令碼及諸語譯文。其啟用所須之資訊，列入清單。"
+        },
+        {
+          "heading": "安置模組",
+          "content": "本地模組各居 mods 下獨立子目錄，內附 mod.json。由 Steam 啟動，亦可識出已訂閱且已安裝之創意工坊之作，其目見模組管理頁。"
+        },
+        {
+          "heading": "ModBridge 介面",
+          "content": "指令碼模組於 OnLoad(gm, bridge) 接得 ModBridge 物件，循 bridge.* 諸方法調用戲作 API。凡資金、靈感之管理，科技與僚屬之操作，介面通知、註冊按鍵與自製小戲、模組互通，皆有法可循。諸方法之名，悉用 snake_case。"
+        },
+        {
+          "heading": "啟用前查驗",
+          "content": "啟用模組前，先掃其內容。有所警示，具見管理頁。欲啟指令碼或程式集，宜先核其所自。"
+        },
+        {
+          "heading": "模組互通",
+          "content": "模組以 ModCommAPI 互通。設端點用 register_endpoint，寄訊予指定模組用 send_message，遍告諸模組用 broadcast_message。端點名不辨字母大小寫。通訊介面兼容 C# 委託與 GDScript Callable 兩式。"
+        }
+      ]
+    }
+  }
+}

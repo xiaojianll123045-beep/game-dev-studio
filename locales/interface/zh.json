@@ -1,4 +1,6 @@
 {
+  "set.serene_music": "安详配乐",
+  "set.use_serene_music": "使用安详配乐",
   "pay_request.title": "薪资面谈 · {0}",
   "pay_request.fatigue": "近期工作强度过高。",
   "pay_request.skill": "目前的工资低于这个技能水平的参考月薪。",

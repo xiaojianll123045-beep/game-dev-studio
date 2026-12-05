@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 /// <summary>
 /// 员工管理器
@@ -30,10 +31,22 @@ public partial class EmployeeManager : Node
     private static string[] RecruitNames(string key)
     {
         string raw = Loc.Tr(key);
-        var builtIn = raw.Contains(',') || raw.Contains('،') ? Loc.SplitLocaleList(raw) : raw.Select(c => c.ToString()).ToArray();
+        var builtIn = Loc.ChineseNamePools && raw.IndexOfAny(new[] { ',', '،', '，', '、' }) < 0
+            ? raw.EnumerateRunes().Select(rune => rune.ToString()).ToArray() : Loc.SplitLocaleList(raw);
         var extra = NameDB.GetNames(key + "." + Loc.CurrentLangCode);
         return extra.Length == 0 ? builtIn : builtIn.Concat(extra).Distinct().ToArray();
     }
+    internal static string GeneratePersonName(RandomNumberGenerator rng)
+    {
+        var first = RecruitNames("person.firstnames");
+        var last = RecruitNames("person.lastnames");
+        if (first.Length == 0 || last.Length == 0) return Loc.Tr("compname.employee");
+        string firstPart = first[rng.RandiRange(0, first.Length - 1)];
+        string lastPart = last[rng.RandiRange(0, last.Length - 1)];
+        // Both Chinese catalogs inherited the original reversed key meanings (firstnames contains surnames).
+        return Loc.ChineseNamePools ? Loc.FormatPersonName(lastPart, firstPart) : Loc.FormatPersonName(firstPart, lastPart);
+    }
+
     public const int TalentDrawPrice = 5000;
     internal const int BulkTalentDrawCount = 1000;
     internal const int ZeroTalentDenominator = 50_000;
@@ -152,11 +165,7 @@ public partial class EmployeeManager : Node
     private Employee GenerateRecruit(int? drawLevel, int? proposedId)
     {
         using var rng = new RandomNumberGenerator();
-        var fns = RecruitNames("person.firstnames"); var lns = RecruitNames("person.lastnames");
-        bool spacedName = Loc.CurrentLang == 1;
-        var emp = CreateEmployee(fns[rng.RandiRange(0, fns.Length - 1)] +
-                                  (spacedName ? " " : "") +
-                                  lns[rng.RandiRange(0, lns.Length - 1)], drawLevel ?? 0, proposedId);
+        var emp = CreateEmployee(GeneratePersonName(rng), drawLevel ?? 0, proposedId);
 
         emp.BirthMonth = _gm.GameMonth - rng.RandiRange(19 * 12, 56 * 12 - 1);
 
@@ -486,6 +495,8 @@ public partial class EmployeeManager : Node
         employee.TeamName = null;
         employee.IsCaptain = false;
         Employees.Remove(employee);
+        foreach (var project in Services.GameDevManager.Projects)
+            if (!project.IsReleased && project.StagePlan != null) teams.ReconcilePlanningRoster(project, Employees);
         _res.TotalEmployees = Employees.Count;
     }
 

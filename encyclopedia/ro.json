@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Joc de rol",
+      "description": "Jucătorii își asumă rolurile personajelor într-o lume fictivă, avansând prin luptă, dialog și explorare. Se concentrează pe creșterea caracterului, povestirea profundă și scufundarea lumii.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Fantezia și mitologia sunt potriviri puternice. Arbori de îndemânare și narativ de ramură consolida gameplay-ul sau poveste."
+    },
+    {
+      "id": "ACT",
+      "name": "Acțiune",
+      "description": "Emfazează reflexele jucătorului, coordonarea mâinii-ochi, și de calificare. Caracteristici de luptă în timp real, platforme, și joc interactiv rapid-paced.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "O pereche post-apocaliptică și Cyberpunk bine. Fizica Gameplay este o opțiune pentru îmbunătățirea gameplay-ului."
+    },
+    {
+      "id": "AVG",
+      "name": "Aventură",
+      "description": "Se concentrează pe explorare, rezolvarea puzzle-urilor și narativă. Jucătorii interacționează cu personajele și mediile pentru a avansa povestea.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantismul și misterul se potrivesc. Să luăm în considerare ramura Narativă pentru a îmbunătăți povestea."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategie",
+      "description": "Jucătorii folosesc planificarea tactică, managementul resurselor și luarea de decizii strategice pentru a atinge obiectivele. Emfazează previziunea asupra reflexelor rapide.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Războiul și istoria sunt meciuri puternice. Comparați Sci-Fi și verificați tendințele actuale ale pieței în momentul planificării."
+    },
+    {
+      "id": "FPS",
+      "name": "Joc de tir la persoana întâi",
+      "description": "Prima-persoana lupta perspectiva axat pe precizie tinta, reflexe rapide, si munca in echipa tactica. Echilibrează scufundarea cu adrenalină.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Război, Modern și Cyberpunk pereche bine. Audio spațial crește pornirea audio."
+    },
+    {
+      "id": "RAC",
+      "name": "Curse",
+      "description": "Jucătorii cursa vehicule pe șenile sau drumuri deschise, urmărirea vitezei și preciziei. Include personalizare, derivă, și de a stimula mecanica.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cercetează mai întâi genul cursei. Compară Modern și Cyberpunk, apoi alege componente pentru a se potrivi bugetului."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulare",
+      "description": "Simulează sisteme reale sau fictive, permițând jucătorilor să gestioneze, să construiască sau să experimenteze roluri specifice. Autenticitatea și detaliile sunt cheia.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Modern este un meci puternic. Păstrați scara proiectului în ceea ce echipa poate termina pe program."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Simulează concursurile sportive. Jucătorii controlează sportivii sau echipele, combinând abilitățile mecanice cu strategia tactică.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Moderne și Școala pereche bine cu sport. Verificați tendințele actuale ale pieței înainte de a alege componente."
+    },
+    {
+      "id": "MUS",
+      "name": "Muzică",
+      "description": "Jucătorii efectuează acțiuni în ritm cu muzica, accentuând sincronizarea și aprecierea muzicală. Include diagrame de note și crearea de cale.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cercetează genul de muzică pentru a-l selecta. Tehnologiile audio îmbunătățesc pornirea audio pe noi proiecte."
+    },
+    {
+      "id": "FTG",
+      "name": "Lupte",
+      "description": "Jucătorii se angajează în luptele de aproape folosind combo-uri, blocuri și contoare. Cere intrări de precizie și cunoștințe de potrivire.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comparați compatibilitatea temelor precum Ninja. Alegeți componente online și găzduirea separat pentru a se potrivi proiectului."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Două echipe concurează pe o hartă simetrică, controlând eroii cu abilități unice de a distruge baza inamică prin muncă în echipă și strategie.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA de cercetări necesită V1 online. Alegeți componente online și hosting-ul companiei separat."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Mii de jucători coexistă într - o lume virtuală persistentă, explorând, luptând și socializând. Scara masivă și persistența definesc acest gen.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO de cercetări necesită V2 online. Atunci când găzduiește un titlu, uita-te la capacitatea serverului și costurile."
+    },
+    {
+      "id": "RTS",
+      "name": "Strategie în timp real",
+      "description": "Jucătorii adună resurse, construi baze, trupe de tren, și lupte de comandă în timp real. Atât managementul macro cât și controlul micro sunt esențiale.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Războiul și SF-ul se potrivesc bine acestui gen. Cercetarea strategiei în timp real necesită tehnologia Arbore de comportament IA V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Creează tensiune, teamă și frică prin mijloace psihologice și viscerale. Sărituri sperie și atmosfere opresive sunt instrumente comune.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Horror este o potrivire excelentă pentru genul Horror. Tema și genurile au fiecare propria lor cercetare."
+    },
+    {
+      "id": "SAN",
+      "name": "Sandbox",
+      "description": "Oferă jucătorilor cu o lume virtuală extrem de liberă pentru a explora, crea și modifica. Nici o cale fixă jucătorii definesc propriile lor obiective.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cercetarea Sandbox necesită Managementul Memoriei V2. Urmăriți complexitatea atunci când alegeți componente."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Genul combină moartea permanentă, generarea procedurală și luptele pe ture sau în timp real. Fiecare încercare e diferită și te îmbie să rejoci.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Cercetarea Roguelike necesită găsirea de căi. Componenta Generație procedurală îmbunătățește gameplay-ul la un cost de stabilitate."
+    },
+    {
+      "id": "VNA",
+      "name": "Roman vizual",
+      "description": "Text-condus povestiri cu portrete de caracter, fundaluri CG, și muzică. Alegerile jucătorilor afectează ramurile poveștii și sfârșiturile.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantismul și școala sunt meciuri puternice. Componentele poveștii pot îmbunătăți calitatea poveștilor de pornire."
+    },
+    {
+      "id": "PZL",
+      "name": "Puzzle",
+      "description": "Jucătorii rezolva provocări folosind logica, recunoașterea model, și raționamentul spațial. De la simple tachinatoare cerebrale la puzzle-uri mecanice complexe.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comedie și pereche modernă bine. Verificați tendințele pieței, apoi utilizați componente pentru a îmbunătăți atributele de care aveți nevoie."
+    },
+    {
+      "id": "PTY",
+      "name": "Joc de petrecere",
+      "description": "Distracție multiplayer cu o colecție de mini-jocuri, perfectă pentru întâlniri. Ușor de învățat, cu o atmosferă veselă și socială.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comedia și Școala sunt meciuri puternice. Un proiect mic vă poate ajuta să testați cererea în timp ce țineți programul și costurile gestionabile."
+    },
+    {
+      "id": "TOW",
+      "name": "Apărare cu turnuri",
+      "description": "Jucătorii construi turnuri defensive de-a lungul unei căi fixe pentru a opri inamicii de la atingerea obiectivului lor. Plasarea strategică și opțiunile de actualizare contează.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Războiul și Fantezia sunt meciuri puternice. Creșterea complexității componentelor împotriva a ceea ce echipa ta poate face față."
+    },
+    {
+      "id": "SUR",
+      "name": "Supraviețuire",
+      "description": "Jucătorii strâng resurse, construiesc adăposturi și luptă împotriva pericolelor pentru a supraviețui în medii dure. Gestionarea resurselor și răspunsul la situații de criză sunt esențiale.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Tema postapocaliptică se potrivește bine. Compară și alte opțiuni, cum ar fi adâncurile mării, cu tendințele actuale ale pieței."
+    },
+    {
+      "id": "CIN",
+      "name": "Film interactiv",
+      "description": "Experiențe narative cinematice în cazul în care alegerile jucătorilor modelează povestea. Prezentarea de înaltă calitate, cinematografia și muzica sunt atracția principală.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Compară Misterul cu Modernul. Componentele vizuale și de poveste îmbunătăți atributele lor de pornire respective."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantezie",
+      "description": "O lume a magiei, săbiilor, dragonilor, elfilor și piticilor. Imaginație nelimitată și cea mai atrăgătoare temă universală.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Științifico-fantastic",
+      "description": "Tehnologia viitorului, civilizații extraterestre, AI și explorarea spațiului. Explorează impactul profund al tehnologiei asupra societății.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Contemporan",
+      "description": "Setat în lumea reală contemporană. Foarte realist pentru simulare și jocuri sportive.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Istoric",
+      "description": "A fost stabilit în perioade istorice reale, de la civilizații antice până la războaie moderne. Lumile exacte din punct de vedere istoric oferă o imersiune educațională unică.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Postapocaliptic",
+      "description": "Un pustiu după prăbușirea civilizației. Supraviețuitorii se luptă în ruine întunecate, crude, dar pline de speranță.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "Un viitor distopic de ultimă oră. Orașe luminate de neon, îmbunătățiri cibernetice, cultura hacker, și regula megacorporare.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "O lume victoriană alimentată de abur. Gears, alamă, ochelari de protecție, și airshisship-uri o fuziune romantică de retro și sci-fi. În prezent, nici o asociere nu atinge 80 % de compatibilitate. Comparați valorile exacte atunci când planificați un proiect.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Tema bazată pe frică, cu fenomene supranaturale, monștri, și teroare psihologică. Caută emoții și tensiune.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Comedie",
+      "description": "Umor și cu inima deschisă, cu scenarii amuzante, personaje exagerate și dialog absurd. O experiență veselă de joc.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantism",
+      "description": "Centrată pe relații romantice. Jucătorii se leagă de personaje prin interacțiune. Experiențe emoționale plăcute și emoționante.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Război",
+      "description": "Conflicte militare de la bătălii antice până la războaie moderne. Tactica, strategia și patriotismul se întrepătrund.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Mister",
+      "description": "Centrul pe puzzle-uri, anchete detectiv, și jocuri psihologice. Jucătorii adună indicii și deduc adevărul.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Viața școlară",
+      "description": "Setat în viața școlară . Tinerețe, prietenie, activități de club, și provocări academice. O atmosferă caldă și relaxantă de zi cu zi.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mitologie",
+      "description": "Bazat pe mituri și legende globale ți zei, eroi, monștri, și povești epice. Moștenirea culturală profundă întâlnește lumi fantastice.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Western",
+      "description": "Setați în sălbăticia americană West, revolvere, vânători de recompense și orașe deșert. Romantismul de frontieră. În prezent, nici o asociere nu atinge 80 % de compatibilitate. Comparați valorile exacte atunci când planificați un proiect.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Spațiu cosmic",
+      "description": "Setat în spațiu extraterestru de călătorie, civilizații extraterestre, stații spațiale și război galactic. Idila explorării infinitului necunoscut.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja",
+      "description": "Centrul pe cultura ninja japoneză .Stealth, asasinat, shuriken, și Katanas. Misterioase și elegante arte marțiale orientale.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Pirați",
+      "description": "Acțiunea se petrece în epoca de aur a pirateriei. Corăbii cu pânze, jafuri, comori și rom într-o aventură fără opreliști pe mările lumii.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Epoca victoriană",
+      "description": "Setați în 19Epoca victoriană a secolului al III-lea: Revoluția industrială, eticheta socială strictă și estetica gotică. Eleganța întâlnește întunericul. În prezent, nici o asociere nu atinge 80 % de compatibilitate. Comparați valorile exacte atunci când planificați un proiect.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Adâncurile mării",
+      "description": "Setați în ocean adânc misterioase creaturi marine, naufragii, și pericole de presiune. Explorarea abisului claustrofobic.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Temnițe",
+      "description": "Complexe subterane labirintine pline cu monștri, capcane, comori și pericole necunoscute. Clasică aventură subterană.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Viața la serviciu",
+      "description": "Setat în viața modernă de birou . . politică, management de proiect, și dezvoltarea carierei. Simulare realistă a ecosistemului la locul de muncă.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Sistem de salvare",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Salvare și încărcare",
+      "effect": "Deblochează componentele Poveste ramificată și Salvare automată. Este necesar și pentru Comunicații în rețea V1 și Poveste procedurală."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Gestionarea memoriei V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Gestionare de bază a memoriei",
+      "effect": "Adaugă 10 puncte la stabilitatea inițială a unui joc nou."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Gestionarea memoriei V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Planificare avansată a memoriei",
+      "effect": "Adaugă 15 puncte la stabilitatea inițială. Este o condiție și pentru genul sandbox și procesarea multifir."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Motor de fizică V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Coliziuni între corpuri rigide",
+      "effect": "Este necesar pentru Motor de fizică V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Motor de fizică V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Simularea țesăturilor și a fluidelor",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire."
+    },
+    {
+      "id": "multithread",
+      "name": "Procesare multifir",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Utilizarea procesoarelor cu mai multe nuclee",
+      "effect": "Înmulțește durata estimată a dezvoltării unui joc nou cu 0,8. Este necesar și pentru IA cu învățare automată."
+    },
+    {
+      "id": "2d_v1",
+      "name": "Randare 2D V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixel art (disponibil de la început)",
+      "effect": "Este disponibilă de la început și necesară pentru Randare 2D V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "Randare 2D V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Randarea personajelor în HD",
+      "effect": "Adaugă 15 puncte la grafica inițială. Este necesară pentru Randare 2D V3 și Randare 3D V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "Randare 2D V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Animație scheletală",
+      "effect": "Adaugă 10 puncte la grafica inițială și înmulțește durata estimată a dezvoltării cu 0,75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "Randare 2D V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K și efecte de particule",
+      "effect": "Adaugă 15 puncte la grafica inițială și înmulțește durata estimată a dezvoltării cu 0,7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "Randare 2D V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Grafică detaliată pictată manual",
+      "effect": "Adaugă 20 de puncte la grafica inițială și înmulțește durata estimată a dezvoltării cu 0,5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "Randare 3D V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Modele 3D cu puține poligoane, fără iluminare",
+      "effect": "Adaugă 10 puncte la grafica inițială și deblochează, printre altele, iluminarea dinamică și mecanicile bazate pe fizică."
+    },
+    {
+      "id": "3d_v2",
+      "name": "Randare 3D V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Rasterizare standard",
+      "effect": "Adaugă 15 puncte la grafica inițială și deblochează mediile destructibile."
+    },
+    {
+      "id": "3d_v3",
+      "name": "Randare 3D V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR și iluminare globală",
+      "effect": "Adaugă 20 de puncte la grafica inițială și deblochează trasarea razelor."
+    },
+    {
+      "id": "3d_v4",
+      "name": "Randare 3D V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Trasarea în timp real a căilor luminii",
+      "effect": "Adaugă 25 de puncte la grafica inițială."
+    },
+    {
+      "id": "daynight",
+      "name": "Ciclu zi/noapte",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Ciclu zi/noapte",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire."
+    },
+    {
+      "id": "volumetric",
+      "name": "Nori volumetrici",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Ceață volumetrică",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Bibliotecă audio V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Efecte sonore de bază",
+      "effect": "Este necesară pentru Bibliotecă audio V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Bibliotecă audio V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Efecte sonore realiste",
+      "effect": "Adaugă 20 de puncte la sunetul inițial și permite cercetarea muzicii dinamice."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Muzică dinamică",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Tranziții muzicale fluide între lupte și explorare",
+      "effect": "Adaugă 15 puncte la sunetul inițial."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "Sunet spațial 3D",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Sunet pozițional 3D",
+      "effect": "Adaugă 10 puncte la sunetul inițial în toate genurile."
+    },
+    {
+      "id": "net_v1",
+      "name": "Comunicații în rețea V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Joc P2P pentru doi jucători",
+      "effect": "Adaugă 15 puncte la calitatea inițială a rețelei și deblochează componente precum modul multiplayer, clasamentele, jocul cooperativ și salvările în cloud."
+    },
+    {
+      "id": "net_v2",
+      "name": "Comunicații în rețea V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Joc client-server pentru 32 de jucători",
+      "effect": "Adaugă 20 de puncte la calitatea inițială a rețelei și deblochează operațiunile live. Este necesară pentru genul MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Comunicații în rețea V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO pentru 1000 de jucători",
+      "effect": "Adaugă 25 de puncte la calitatea inițială a rețelei. Găzduirea depinde de opțiunile online ale proiectului și de serverul studioului."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Sincronizarea cadrelor",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Sincronizarea cadrelor",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Salvare în cloud",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Salvare și încărcare în cloud",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire. Componenta de proiect cu același nume se deblochează prin Comunicații în rețea V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Arbore de comportament IA V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Patrulare și atac de bază",
+      "effect": "Deblochează sunetul procedural și este necesară pentru Arbore de comportament IA V2 și strategia în timp real."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Arbore de comportament IA V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "IA cu decizii complexe",
+      "effect": "Adaugă 20 de puncte la IA inițială și deblochează, printre altele, generarea procedurală și dialogul cu IA."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Găsirea traseului",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Găsire automată a traseului",
+      "effect": "Trebuie cercetată pentru a debloca genul roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "IA cu învățare automată",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC-ul învață obiceiurile jucătorului",
+      "effect": "Adaugă 30 de puncte la IA inițială. Necesită atât Arbore de comportament IA V2, cât și procesare multifir."
+    },
+    {
+      "id": "gen_story",
+      "name": "Poveste procedurală",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Generarea automată a misiunilor secundare",
+      "effect": "Adaugă 15 puncte la valoarea inițială a mecanicilor de joc."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Suport multiplatformă V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Portarea jocurilor de pe PC pe consolă",
+      "effect": "Deblochează platforma Consolă la crearea unui joc nou."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Suport multiplatformă V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Sincronizare completă între platforme",
+      "effect": "Deblochează Mobil și Toate platformele pentru proiecte noi și îndeplinește condiția pentru portarea pe consolă."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Proiectarea consolelor",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Proiectare hardware",
+      "effect": "Trebuie cercetată pentru a proiecta consola proprie a studioului în secțiunea Dezvoltare."
+    },
+    {
+      "id": "console_os",
+      "name": "Sistem de operare pentru console",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Sistem de operare pentru console",
+      "effect": "Trebuie cercetat pentru a debloca kitul de dezvoltare SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "Kit de dezvoltare (SDK)",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Kit de dezvoltare pentru terți",
+      "effect": "Poți debloca și îmbunătăți tehnologia pentru a crește nivelul de stăpânire."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Gen: Curse",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Curse.",
+      "effect": "Disponibil la crearea unui joc nou: Curse."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Gen: Simulare",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Simulare.",
+      "effect": "Disponibil la crearea unui joc nou: Simulare."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Gen: Sport",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Sport.",
+      "effect": "Disponibil la crearea unui joc nou: Sport."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Gen: Muzică",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Muzică.",
+      "effect": "Disponibil la crearea unui joc nou: Muzică."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Gen: Lupte",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Deblochează opțiunea: Lupte.",
+      "effect": "Disponibil la crearea unui joc nou: Lupte."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Gen: MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Deblochează opțiunea: MOBA.",
+      "effect": "Disponibil la crearea unui joc nou: MOBA."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Gen: MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Deblochează opțiunea: MMO.",
+      "effect": "Disponibil la crearea unui joc nou: MMO."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Gen: Strategie în timp real",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Strategie în timp real.",
+      "effect": "Disponibil la crearea unui joc nou: Strategie în timp real."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Gen: Horror",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Horror.",
+      "effect": "Disponibil la crearea unui joc nou: Horror."
+    },
+    {
+      "id": "genre_san",
+      "name": "Gen: Sandbox",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Deblochează opțiunea: Sandbox.",
+      "effect": "Disponibil la crearea unui joc nou: Sandbox."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Gen: Roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Roguelike.",
+      "effect": "Disponibil la crearea unui joc nou: Roguelike."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Gen: Roman vizual",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Deblochează opțiunea: Roman vizual.",
+      "effect": "Disponibil la crearea unui joc nou: Roman vizual."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Gen: Puzzle",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Puzzle.",
+      "effect": "Disponibil la crearea unui joc nou: Puzzle."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Temă: Cyberpunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Cyberpunk.",
+      "effect": "Disponibil la crearea unui joc nou: Cyberpunk."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Temă: Steampunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Steampunk.",
+      "effect": "Disponibil la crearea unui joc nou: Steampunk."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Temă: Horror",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Horror.",
+      "effect": "Disponibil la crearea unui joc nou: Horror."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Temă: Comedie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Deblochează opțiunea: Comedie.",
+      "effect": "Disponibil la crearea unui joc nou: Comedie."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Temă: Romantism",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Deblochează opțiunea: Romantism.",
+      "effect": "Disponibil la crearea unui joc nou: Romantism."
+    },
+    {
+      "id": "theme_war",
+      "name": "Temă: Război",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Deblochează opțiunea: Război.",
+      "effect": "Disponibil la crearea unui joc nou: Război."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Temă: Mister",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Mister.",
+      "effect": "Disponibil la crearea unui joc nou: Mister."
+    },
+    {
+      "id": "theme_school",
+      "name": "Temă: Viața școlară",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Deblochează opțiunea: Viața școlară.",
+      "effect": "Disponibil la crearea unui joc nou: Viața școlară."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Temă: Mitologie",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Deblochează opțiunea: Mitologie.",
+      "effect": "Disponibil la crearea unui joc nou: Mitologie."
+    },
+    {
+      "id": "theme_western",
+      "name": "Temă: Western",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Deblochează opțiunea: Western.",
+      "effect": "Disponibil la crearea unui joc nou: Western."
+    },
+    {
+      "id": "theme_space",
+      "name": "Temă: Spațiu cosmic",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Deblochează opțiunea: Spațiu cosmic.",
+      "effect": "Disponibil la crearea unui joc nou: Spațiu cosmic."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Fluxul de dezvoltare",
+      "sections": [
+        {
+          "heading": "Inițierea proiectului",
+          "content": "Începeți un proiect în Dezvoltare și alegeți genul, tema, platforma și scara acestuia. Compatibilitatea sub 40 % prelungește estimarea. Perechile la 90 % sau mai sus primesc un bonus de lansare a scorului."
+        },
+        {
+          "heading": "Faza de planificare",
+          "content": "Stabiliți prețurile și componentele, apoi atribuiți o echipă inactivă. Componentele au propriile lor efecte și cerințe de cercetare. Scala afectează, de asemenea, timpul și costurile."
+        },
+        {
+          "heading": "Faza de dezvoltare",
+          "content": "Echipele avansează șase module pe măsură ce timpul de joc trece. În timpul planificării proiectului, setați vizuals, audio și slider-uri gameplay la un combinat 100 % . Controalele timpului studioului rămân disponibile în timp ce ferestrele de management sunt deschise."
+        },
+        {
+          "heading": "Faza poloneză",
+          "content": "Dezvoltarea se transformă în lustruire atunci când progresul este complet. Extra lac adaugă timp de proiect. Utilizați statutul proiectului pentru a decide dacă pentru a îmbunătăți calitatea în continuare sau pentru a trece la eliberarea."
+        },
+        {
+          "heading": "Faza de testare",
+          "content": "Rulați QA din vizualizarea de pregătire a eliberării pentru a vedea bug-uri găsite și fixe și descompunerea calității. Puteți redeschide raportul. QA poate rula cu bug-urile nerezolvate."
+        },
+        {
+          "heading": "Sprint de marketing",
+          "content": "Dacă începeți o campanie de pre-eliberare, alegeți o activitate lunară din Mesajele Studio. Publicitatea și convențiile costă bani. Un demo sau devlog este gratuit. Lunile fără nici o alegere sunt omise ca avansuri în timp."
+        },
+        {
+          "heading": "& Operațiuni de lansare",
+          "content": "Lansarea stabilește vânzările în prima lună, urmate de vânzări lunare cu coadă lungă. Evenimentele de lansare și operațiuni care necesită atenție apar în Mesajele Studio din dreapta. Alegeți un rând pentru a deschide detaliile sau opțiunile sale. Incidente de bug Streamer și crize grave de bug-uri partajează un declanșator pe proiect, astfel încât un titlu poate obține la cel mai mult unul dintre ele."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Sistemul angajaților",
+      "sections": [
+        {
+          "heading": "Sistem de competențe",
+          "content": "Angajații au șase abilități evaluate de la 0 la 10: programare, artă, audio, rețea, AI și planificare. Îndemânarea lor cea mai mare le determină munca. Când abilitățile sunt legate, alegeți un rol în profilul angajaților."
+        },
+        {
+          "heading": "Trăsături ale angajaților",
+          "content": "Profilele candidate arată trăsături ale angajaților. Compară-le pe lângă abilități, eficiență și salariu lunar."
+        },
+        {
+          "heading": "Satisfacție și oboseală",
+          "content": "Angajații acumulează oboseală în fiecare lună; orele suplimentare accelerează acumularea de oboseală. Oboseala mare reduce eficiența și satisfacția. Satisfacția fondatorului rămâne la 100 % . La sfârșitul lunii, personalul angajat poate cere o mărire de salariu dacă oboseala ajunge la 80, satisfacția scade sub 30 de ani, sau un nivel ridicat de calificare depășește salariul. De acord cu salariul solicitat sau oferă o mărire lunară a propriului. Angajatul răspunde atunci când depune oferta."
+        },
+        {
+          "heading": "Sănătate mintală și epuizare",
+          "content": "Presiunea susținută dăunează sănătății mintale. Burnout este clasificat în etape ușoare, moderate, severe și de criză în funcție de sănătatea mintală. Permiteți timp pentru a se odihni și urmăriți deciziile de criză."
+        },
+        {
+          "heading": "Prietenie și ierarhie",
+          "content": "Oamenii construiesc relații lucrând împreună. Să luăm în considerare chimia echipei, aptitudinile și repartiția actuală atunci când organizăm o echipă."
+        },
+        {
+          "heading": "Desenează talentul și angajează",
+          "content": "Deschide tragerea la sorți a talentelor din Echipe sau Angajați. O extragere costă ¥5,000, iar zece costă ¥50,000. Poți sări peste prezentare, apoi să semnezi cu fiecare candidat sau să-l refuzi. Șansele de bază pentru R/SR/SSR/UR sunt 80,99%/15%/4%/0,01%. Refuzurile cresc șansele viitoare pentru SSR și UR. Norocul crește până la 200 de refuzuri și se resetează la angajare. Un lot folosește norocul de la începutul extragerii. Fiecare loc are și o șansă independentă de 0,002% să-l primești pe Zero. Semnează cu el pentru realizare. Angajarea necesită un post de lucru liber."
+        },
+        {
+          "heading": "Instruire și creștere",
+          "content": "Fiecare aniversare de lucru ridică o abilitate sub 10, cu cote mai bune pentru specialitatea și concentrarea de formare. Costuri de formare a personalului ¥30,000 și să-l scoată pe angajat din producție pentru o lună. Acesta ușurează 10 oboseală și adaugă 5 satisfacție. Personalul returnant are 50 % de șanse să câștige un nivel într-o abilitate aleatorie sub 10. Angajații care își îmbunătățesc cererea de mărire de salariu. Refuzul costă 10 satisfacții."
+        },
+        {
+          "heading": "Coeziunea și spiritul echipei",
+          "content": "Gestionați membri și căpitani în Team Management, apoi atribuiți echipe inactive proiectelor. Competențele, chimia și disponibilitatea personalului afectează toate rezultatele."
+        },
+        {
+          "heading": "Vise și loialitate ale angajaților",
+          "content": "Profilele angajaților urmăresc visele și loialitatea. Atunci când se păstrează personalul, urmăriți satisfacția, oboseala, plata și braconaj mesaje."
+        },
+        {
+          "heading": "Braconaj & Atribuție",
+          "content": "Angajații pot primi oferte de braconaj de la concurenți. Atunci când o ofertă vine din cauza, angajatul o aduce la o revizuire a salariilor. Salariul lor lunar minim îi reține. Angajații braconați pot ajunge la studiouri concurente, care lucrează împotriva ta."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Sistemul economic",
+      "sections": [
+        {
+          "heading": "Surse de venituri",
+          "content": "Veniturile includ vânzări de jocuri și software, contracte, acțiuni de publicare, și licență pentru motor și vocea băncii. Un server vă permite să câștige venituri de găzduire. Odată ce veniturile afacerii ajunge la un punct de reper, cumpăra un Studio Pack cu fonduri ale companiei pentru a debloca software-ul, băncile de voce, valori mobiliare sau loterie în salva curentă."
+        },
+        {
+          "heading": "Cheltuieli",
+          "content": "Costuri principale: salariile angajaților (cel mai mare cost lunar), chiria de birou, marketing, cercetare tehnică, externalizare, taxe de acordare a licențelor pe platformă, dobânzi de împrumut."
+        },
+        {
+          "heading": "Fluxul de numerar și registrul",
+          "content": "Alegeți registrul deschis sub rezumatul fluxului de numerar de pe biroul de afaceri. În numerarul și în afara acestuia se includ împrumuturile, rambursările principale și tranzacțiile cu acțiuni. Facturile datorate arată că banii sunt disponibili după facturi și operează fluxul de numerar la ultima închidere. Cartea de marcat enumeră tranzacțiile individuale."
+        },
+        {
+          "heading": "Facturi datorate și perioada implicită",
+          "content": "La fiecare închidere, banii plătesc mai întâi salariile, apoi chiria, service motor și rate de împrumut facturate. O plată parțială lasă soldul datorat. Fiecare apropiat cu facturile neplătite contează ca un implicit. Trei cazuri consecutive de nerambursare încheie jocul. Utilizați facturi de plată din cauza pentru a șterge soldul și observarea finală înainte de al treilea închide."
+        },
+        {
+          "heading": "Credite și creanțe aferente principalului",
+          "content": "Facturi deschise datorate → Credite în registru pentru a vedea limita de credit. Depinde de numerar, venituri recente, reputație și statutul de listă. Plățile merg mai întâi la cea mai veche tranșă și își acoperă dobânda înaintea directorului. Principalul principal remarcabil include directorul deja datorat. Plata anticipată adaugă dobânda neplătită principalului rămas."
+        },
+        {
+          "heading": "Cicluri economice",
+          "content": "Genul și tendințele tematice schimbă mediul de eliberare în timp. Bursa are propriile sale cotații. Verificați rapoartele de piață și ecranele de tranzacționare pentru tendințele lor respective."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Sistemul pieței",
+      "sections": [
+        {
+          "heading": "Scoring joc",
+          "content": "Scorurile de lansare încep cu imagini, gameplay-uri, audio, poveste, calitate și stabilitate a rețelei, apoi aplică factori precum bug-uri, compatibilitate, publicitate și prețuri. Prețurile sub prețul de referință îmbunătățesc recenziile, cu mai puțin spațiu pentru un bonus aproape 100. Prețurile de mai sus pot scădea până la 58 % din revizuire înainte de stabilirea prețurilor. Articole tematice lista perechi la 80 % compatibilitate sau mai mare. Ajustarea pozitivă a scorului de lansare începe la 90 % ."
+        },
+        {
+          "heading": "Vânzări și încasări de jocuri",
+          "content": "Deschide o declarație de vânzare titlu pentru a compara publicul său de lansare estimată cu copii lunare reale vândute sau descărcări. Platforma, recenziile, potrivirea publicului, marketingul și prețurile afectează cererea. Titlurile plătite câștigă vânzări brute pe copie. Titluri gratuite câștigă publicitate sau venituri de cumpărare pe descărcare pe baza intensității anunțurilor. Studioul primește partea sa de platformă."
+        },
+        {
+          "heading": "Lansarea concursului și a edițiilor concurente",
+          "content": "Apariții recente în același gen concurează pentru comenzi lunare. Edițiile din aceeași serie încă în vânzare, de asemenea, concurează în funcție de suprapunerea platformei audiență. Porturi și remasters trage pe titlul original . Un port depinde de cât de mulți clienți ediții anterioare încă nu au ajuns. Declarația identifică ediția desen departe cei mai mulți cumpărători."
+        },
+        {
+          "heading": "Tendințe de piață",
+          "content": "Preferințele jucătorilor se schimbă în timp. Anumite genuri/teme intră în perioadele de trend cu bonusuri de vânzări. Urmăriți rapoartele pieței pentru tendințe."
+        },
+        {
+          "heading": "Fanți și mărci",
+          "content": "Lansările afectează dimensiunea bazei de fani, care poate contribui la vânzarea unor titluri viitoare. Fiecare titlu IP putere brand se bazează pe propriile sale vânzări și rating."
+        },
+        {
+          "heading": "Clienti software si reinnoiri",
+          "content": "Open Sales & service pentru un titlu de catalog in Studio Software. Titlurile câștigă zilnic clienți. Alte programe din aceeași categorie, platformă și regiune concurează pentru trafic, iar sezonieritatea și recenziile afectează cererea. Ordinele de cumpărare și rambursările. Abonamente factura la inscriere si fiecare reinnoire de 30 de zile de succes. Anunțurile depind de utilizatorii activi și achizițiile în aplicație depind de conversii."
+        },
+        {
+          "heading": "Creanțe software și profitul produsului",
+          "content": "La sfârșitul lunii studioul colectează fiecare titlu de daune, apoi plătește costurile de servicii din bani disponibili. Costurile neplătite ale serviciului rămân restante. Pentru a reconcilia facturile cu chitanțele, pentru a plăti rambursările, taxele de canal, acțiunile editorului și orice garanție sau sponsorizare. Profitul produsului deduce costurile de serviciu și materialele plătite. Garsoniera este contabilizată separat."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Sistem tehnic",
+      "sections": [
+        {
+          "heading": "Sucursale tehnice",
+          "content": "Cele 6 ramuri principale ale arborelui tehnologic au identificatorii ProgramBase, Render2D, Render3D, Audio, Network și AI. Cele 3 ramuri speciale sunt Platform, GenreUnlock și ThemeUnlock."
+        },
+        {
+          "heading": "Prima deblocare",
+          "content": "Deschide Biroul de cercetare IA din Dezvoltare sau Mai multe. Activează cercetarea, alege un asistent și o tehnologie. Pentru prima deblocare trebuie îndeplinite toate cerințele. Vezi imediat rezultatul încercării, iar jetoanele asistentului se consumă și în caz de eșec. Echipele pot lucra între timp la alte proiecte."
+        },
+        {
+          "heading": "Capsule și asistenți",
+          "content": "Fiecare capsulă costă ¥3,000. Spark, Prism și Echo fiecare au o șansă 32% pentru a produce 12 propriilor jetoane. Pietre de îmbunătățire și pachete Upgrade fiecare au o sansa 2%. O piatră garantează o încercare și încă mai necesită jetoane. Un pachet de actualizare ridică un asistent ales de un nivel, până la nivelul 5. Nivel și specialitatea afectează cotele de succes."
+        },
+        {
+          "heading": "Efecte și Bonusuri",
+          "content": "Unele tehnologii îmbunătățesc atributele de pornire sau scurtează estimările pentru jocuri noi. Altele deblochează componente, genuri, teme sau platforme. Nivelul tehnologiei enciclopediei descrie dificultatea. Biroul de cercetare afișează măiestrie separat."
+        },
+        {
+          "heading": "Masterat tehnic",
+          "content": "Deblocare un nivel de mastery Tech acordă 1. Cercetarea-l din nou pentru a ridica măiestrie, până la nivelul 5. Fiecare nivel de 2 adaugă în continuare 0.5% la viteza de dezvoltare a jocurilor. Un nivel 5 tech contribuie 2%, iar bonusul combinat de masterat este limitat la 20%."
+        },
+        {
+          "heading": "Se încarcă o salvare mai veche",
+          "content": "Echipele de cercetare în economii mai vechi devin disponibile. Progresul legat de moștenire reduce primul cost simbolic pentru această tehnologie și este consumat atunci când încercarea se rezolvă."
+        },
+        {
+          "heading": "Strategia de cercetare",
+          "content": "Începeți cu condițiile prealabile pentru proiectul pe care îl planificați. Jetoanele provin din capsule și sunt depozitate separat pe asistent. Comparați costurile și cotele pentru un asistent cu specialitatea potrivit sau suficiente jetoane."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Sistem fondator",
+      "sections": [
+        {
+          "heading": "Crearea unui fondator",
+          "content": "La începutul jocului creezi fondatorul alocând puncte în 6 abilități: programare, grafică, sunet, rețea, IA și afaceri. Nivelurile sunt între 1 și 10 și ai 8 puncte de distribuit peste valorile de bază. Alegerile tale stabilesc capacitatea inițială de dezvoltare și direcția cercetării."
+        },
+        {
+          "heading": "Trăsături ale fondatorului",
+          "content": "Vizionarul ridică capacul scorului. Tehnica îmbunătățește eficiența cercetării și poate reduce costurile. Business crește de pornire numerar, Indie crește creșterea ventilatorului, Risk Taker îmbunătățește cote de risc ridicat și echilibrează stimulează abilități fondatorilor."
+        },
+        {
+          "heading": "Creștere a fondatorului",
+          "content": "Fondatorul ocupă, de asemenea, o stație de lucru pe lista studioului. Abilitățile profesionale de pornire determină această capacitate inițială a membrului."
+        },
+        {
+          "heading": "Moștenirea Fondatorului",
+          "content": "La reperele succesiunii, alegeți un arhetip succesor pentru studio. Ecranul de selecție explică ce face fiecare opțiune."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Proiectare proiect",
+      "sections": [
+        {
+          "heading": "Proiectare proiect",
+          "content": "Setați genurile, tema, platforma, scara și stabilirea prețurilor la începerea unui proiect. Utilizați componente pentru a forma gameplay-ul său, vizual și audio."
+        },
+        {
+          "heading": "Compatibilitate și piață",
+          "content": "Compatibilitatea, tendințele pieței și noutatea împerecherii pot afecta performanța. Comparați temele și genurile atunci când decideți dacă să urmați cererea sau să încercați o pereche nouă."
+        },
+        {
+          "heading": "Combinații de proiectare",
+          "content": "Efectele componentelor sunt prezentate în timpul planificării. Concentrați timpul de dezvoltare pe atributele cele mai importante pentru proiect."
+        },
+        {
+          "heading": "Deblochează proiectul",
+          "content": "Deblochează genurile, temele și cerințele componentelor la Biroul de cercetare IA, apoi revino la Dezvoltare pentru a configura proiectul nou."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Sistemul componentelor jocului",
+      "sections": [
+        {
+          "heading": "Adunarea componentelor",
+          "content": "Equip gameplay, vizual, audio, poveste, online sau componente de stabilitate atunci când se planifică un proiect. Lista disponibilă depinde de cercetarea finalizată."
+        },
+        {
+          "heading": "Efecte de atribuire",
+          "content": "Componentele pot ridica unele atribute și mai mici altele. Multiplayer, de exemplu, îmbunătățește calitatea rețelei și gameplay-ul la un cost de stabilitate. Compară compromisurile afișate."
+        },
+        {
+          "heading": "Efecte sinergice",
+          "content": "Etichetele de componente partajate creează sinergie care adaugă la jocul de pornire. Verifica previzualizarea în timp ce planificarea."
+        },
+        {
+          "heading": "Managementul complexității",
+          "content": "Mai multe componente adaugă, în general, complexitatea. Urmăriți estimarea, performanța și bug-uri, și să ia pe ceea ce echipa se poate descurca."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Sistemul de datorii tehnice",
+      "sections": [
+        {
+          "heading": "Ce este Datoria tehnică",
+          "content": "Datoria tehnică reprezintă sarcina de întreținere a proiectelor și motoarelor. Datoria globală este sănătoasă până la 30 de ani și trece la niveluri de risc mai ridicate peste 30, 60 și 80. Proiectele individuale sunt, de asemenea, afectate de propriile datorii."
+        },
+        {
+          "heading": "996 Mod Crunch",
+          "content": "Punctul de vedere privind statutul proiectului oferă 996 crunch atunci când este eligibil. Crunch oferă un impuls pe termen scurt cu costul datoriilor și al riscurilor de oboseală."
+        },
+        {
+          "heading": "Reducerea datoriei la un singur proiect",
+          "content": "Deschideți un proiect în dezvoltare și priviți sub controlul riscurilor. La 20 de datorii sau mai mult, refactoring jumătate din datoria sa și extinde calendarul. De asemenea, puteți juca Code Cleanup (−5) sau Deep Refactor (−20) pe un proiect activ."
+        },
+        {
+          "heading": "Comisia este un readucător la nivel de studio",
+          "content": "Selectați datoria Tech în partea dreaptă sus a biroului, sau gestionarea deschisă a datoriilor Tech în Dezvoltare. Riscul e maxim la 100. Taxa este ¥1,000 pe punct real în cadrul proiectelor active, titluri lansate și motoare. Comisia eliberează toate datoriile și efectele de prăbușire imediat și apare în cashbook."
+        },
+        {
+          "heading": "Criza datoriilor",
+          "content": "Datoria acumulată poate încetini dezvoltarea, adăuga erori și declanșa crize de îndatorare. Verificați avertismentele în vizualizarea stării proiectului."
+        },
+        {
+          "heading": "Sequel Datorie moștenire",
+          "content": "Atunci când se planifică o continuare, comparați efectele fiecărei strategii asupra calendarului, calității și sarcinii tehnice. Refolosirea muncii anterioare poate economisi timp de pregătire în timp ce se desfășoară lucrările de întreținere."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Operațiuni post-release",
+      "sections": [
+        {
+          "heading": "Tipuri de conținut post-release",
+          "content": "Selectați un joc lansat în Dezvoltare pentru a planifica patch-uri eligibile, actualizări ale conținutului, piele DLC , expansiuni, remasteri, porturi, sequels sau instrumente de mod."
+        },
+        {
+          "heading": "Strategia de planificare a conținutului",
+          "content": "Fiecare supliment are propriile sale cerințe. Patch-urile sunt utile pentru fixarea bug-uri, în timp ce extinderile necesită un rating minim. Comparați timpul estimat, costul și efectul pe ecranul de urmărire."
+        },
+        {
+          "heading": "Mecanicile continuărilor",
+          "content": "Sequels cere originalul pentru a satisface pragurile de rating și de vânzare, și poate beneficia de puterea sa de brand IP. Comparați calitatea moștenită, timpul și costul atunci când alegeți o strategie."
+        },
+        {
+          "heading": "Vânzări pe distanțe lungi",
+          "content": "Lansarea și lunile ulterioare se stabilesc separat. Curba ciclului de viață alocă cererea pe întreaga fereastră de vânzări. Cuvântul de gură, sezon, promoții, gen rivali și ediții concurente apoi afectează în fiecare lună, comenzile, astfel încât vânzările pot reveni. Evenimentele care schimbă cererea după decontare afectează ordinele viitoare. Chitanțele anterioare își păstrează sumele rezervate."
+        },
+        {
+          "heading": "Servere și servicii online",
+          "content": "Studiourile noi încep fără server. Alegeți servicii online atunci când planificați un joc. Cumpara sau upgrade capacitatea de găzduire sub More → . Puteți schimba, de asemenea, gazduire pentru titlurile încă în vânzare din acel ecran. Beneficiile de lansare a vânzărilor depind de fiabilitate și capacitate de rezervă. Gazduirea stabilește taxe și venituri lunar, cu chiriași opționale folosind capacitatea de rezervă. DDoS poate apărea doar pentru un titlu găzduit încă la vânzare. Rezolvarea că evenimentul utilizează până apariția sa pentru salvare."
+        },
+        {
+          "heading": "Colecția de discuri și filmul de vacanță",
+          "content": "O rundă la More → Costurile de înregistrare ale magazinului ¥10,000,000. Jucătorul și rivalul AI fiecare desen independent și duplicate sunt posibile. Rezultatul rivale nu schimba colectia ta. Ambele piese pot fi alese ca muzică de meniu în Record Collection. Completați setul pentru a juca filmul de vacanță."
+        },
+        {
+          "heading": "Albumul finalurilor",
+          "content": "Indeplineste conditiile unui final, apoi joaca filmul sau de la More → Sfârșitul albumului. Realizarea asociată este înregistrată la începutul redarei. Finalurile vizualizate pot fi reluate, iar studioul poate continua să funcționeze."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Sistemul de afaceri al motorului",
+      "sections": [
+        {
+          "heading": "Dezvoltarea motorului",
+          "content": "Tehnologiile se deblochează la Biroul de cercetare IA. În Dezvoltare, alocă o echipă liberă pentru a construi sau a îmbunătăți un motor, apoi alege motorul terminat când planifici jocul."
+        },
+        {
+          "heading": "Selecție model de afaceri",
+          "content": "Păstrează motorul pentru uz intern sau alege sursa deschisă, vânzarea drepturilor, abonamentele ori redevențele. În ecranul comercial vezi numărul de licențe și veniturile. Sursa deschisă poate spori reputația motorului."
+        },
+        {
+          "heading": "Cotă de piață",
+          "content": "Punctul de vedere al motorului arată cotele, reputația, licențele și câștigurile. Folosește-le pentru a urmări afacerea cu motoare."
+        },
+        {
+          "heading": "Sistem de Perk pentru motoare",
+          "content": "Tehnologiile integrate determină capacitățile motorului. Capabilitățile și poziționarea determină avantajele sale. Verificați un motor de avantaje înainte de a alege pentru un proiect."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Sistem concurent",
+      "sections": [
+        {
+          "heading": "Studiourile AI",
+          "content": "Studiourile Rival încep, dezvoltă și eliberează propriile jocuri. Utilizați lista de companii și știri pentru a urma proiectele lor și activitatea de afaceri."
+        },
+        {
+          "heading": "Exploatații studio și registre de acțiuni",
+          "content": "Sub mai multe → Studios, selectați My holdings și deschideți un studio de detalii pentru a inspecta registrul său și statutul de risc. Tranzacții de transfer de acțiuni înregistrate la cota actuală. Actiunile fondatorilor sunt rezervate. Acțiunile pe care le vinzi se întorc la flota publică și plătesc 99 % din valoarea cotată, rotunjită la cenți."
+        },
+        {
+          "heading": "Suspendarea, delistarea și insolvența studioului AI",
+          "content": "În această simulare, un studio AI ale cărui acțiuni se închid la ¥5 sau mai jos pentru două trimestre consecutive este suspendat. O treime astfel de închide el. Studioul poate continua să funcționeze. Acțiunile sale devin private și plătesc la ultimul cotat odată ce trimestru-end numerar acoperă întregul registru. După trei negativi se închide numerar, studioul vinde participații comercializabile. Dacă participațiile înghețate garantate cu numerar nu pot acoperi deficitul rămas, acesta se închide și acționarii primesc zero."
+        },
+        {
+          "heading": "Strategii de competitori",
+          "content": "Genurile, datele de lansare și deciziile comerciale diferă de la un rival la altul. Consultă studiourile la Mai multe → Studiouri și acțiunile disponibile la Mai multe → Rivalitate."
+        },
+        {
+          "heading": "Braconaj angajat",
+          "content": "Concurenții îți pot bracona angajații. Un angajat cu o ofertă externă poate să ți-o aducă într-o evaluare a salariilor. De asemenea, puteți braconaj proactiv angajații concurent pentru un cost, cu rata de succes afectate de satisfacția țintă și reputația dumneavoastră. Braconajul dăunează relațiilor studiourilor."
+        },
+        {
+          "heading": "Efectele concurenței pe piață",
+          "content": "Concurența în jurul lansării poate afecta performanța pieței. Uită-te la eliberări rivale, trenduri de piață și calendarul atunci când planificarea sau eliberarea unui joc."
+        },
+        {
+          "heading": "Fluxul de știri despre piață",
+          "content": "Selectați bara de știri studio pentru a vedea titlurile anterioare. Mesajele Studio din dreapta conțin evenimente care necesită o decizie sau o recunoaștere. Selectați o intrare pentru a-l deschide. Alegerile sensibile la timp pot expira pe măsură ce timpul avansează."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Sistem de ventilator și comunitar",
+      "sections": [
+        {
+          "heading": "Sistem de ventilatoare cu două axe",
+          "content": "Fanii sunt împărțiți în grupuri ocazionale și diehard. Performanțele de lansare afectează creșterea ventilatorului, iar fanii pot contribui la un nou titlu de vânzări de lansare."
+        },
+        {
+          "heading": "Creștere și uzură a ventilatorului",
+          "content": "Câștigurile fanilor la lansare depind de calitate și performanța pieței. Totalurile de ventilator se schimbă și în lunile următoare."
+        },
+        {
+          "heading": "Puterea mărcii și bonusul de loialitate",
+          "content": "Indeplinirea cerintelor de ventilator diehard poate declansa un bonus de vanzari Faith la lansare. IP brand putere este urmarit separat si vine de la un titlu propria rating si vanzari."
+        },
+        {
+          "heading": "Interacțiunea comunitară",
+          "content": "Sistemul comunitar generează posturi și actualizări media. Urmăriți Mesaje Studio pentru probleme operaționale și activități care necesită atenție."
+        },
+        {
+          "heading": "Petițiile fanilor",
+          "content": "Fanii cer uneori titluri. Eliberează un proiect care îndeplinește condițiile unei petiții pentru a-și câștiga recompensa."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Ploturi și clădiri de birouri",
+      "sections": [
+        {
+          "heading": "Achiziția unui teren",
+          "content": "Utilizați parcele Office pe birou pentru a extinde zona podelei. Mobila se mută cu studioul. Fiecare stație de lucru are un angajat. Plasați birouri în modul Build înainte de a semna noi angajări. Cele cinci chirii lunare sunt ¥1,500, ¥5,000, ¥15,000, ¥40,000 și ¥120,000."
+        },
+        {
+          "heading": "Furnishing birou",
+          "content": "Deschide modul Build în stânga jos. Răsfoiește tot sau filtrează mobilierul și decorul pe categorii, apoi faceți clic pe o piesă goală pentru a cumpăra și plasa. Dreapta-trage pe orbită, defila la zoom, și de a folosi WASD pentru a pan. Așezați o stație de lucru pe orice piesă goală. Birourile ocupate pot fi mutate și rotite. Ceasul de afaceri se oprește în timp ce construiește. Finisați clădirea sau apăsați Esc pentru a restabili setarea ceasului anterior."
+        },
+        {
+          "heading": "Mobilier și decor",
+          "content": "Mobila functionala imbunatateste satisfactia, recuperarea oboselii, programare, arta, audio, design, eficienta sau inspiratie de cercetare AI. Fiecare efect are un capac punct 20. Décor include plante, lămpi si covoare, piese de afisare si depozitare."
+        },
+        {
+          "heading": "Mutarea și vânzarea",
+          "content": "Alegeți o placă mobilată. Faceți clic pe o tigla goală pentru a muta elementul gratuit, apăsați R pentru a-l roti sau faceți clic dreapta pentru Copiere, Rotire și ștergere. Copiile costă bani atunci când sunt plasate. Eliminarea restituirilor jumătate preț și un birou ocupat are nevoie de o rezervă. Un semn galben exclamare pupitre cu cel puțin trei vecini în jur opt plăci. ocupanții lor pierd 3 satisfacție suplimentară pe lună, cu excepția fondatorului."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sistem de dezvoltare a sprintului",
+      "sections": [
+        {
+          "heading": "Alegerea unei direcții",
+          "content": "Un proiect primește cel mult o cerere de direcție în timpul dezvoltării. Planificarea Sprint este un eveniment posibil, iar un eveniment de direcție diferită poate profita de această oportunitate."
+        },
+        {
+          "heading": "Planificarea sprintului",
+          "content": "Deschideți intrarea sprint în Mesaje Studio, alege Sprint Plan, apoi selectați sarcinile și confirmați. Bugetul depinde de programarea și abilitățile artistice și de scara proiectelor. Costul combinat al sarcinilor selectate trebuie să corespundă bugetului."
+        },
+        {
+          "heading": "Rezultate sprint",
+          "content": "Confirmarea rezolvă imediat sarcinile selectate. Acesta afectează progresul, calitatea modulului și numărul de bug-uri și adaugă trei luni la timpul înregistrat proiect. Fiecare sarcină contează o dată."
+        },
+        {
+          "heading": "Sarcini și alocarea resurselor",
+          "content": "Comutarea sarcinilor schimbă costul actual al planului de referință. Resursa pe care ați setat-o în timpul planificării afectează progresul modulului de-a lungul timpului. Puteți să-l revizuiți în detaliile proiectului."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Sistem card",
+      "sections": [
+        {
+          "heading": "Ce sunt cărțile?",
+          "content": "Cardurile sunt produse de unică folosință de la sloturi gratuite sau magazinul de cărți. Cardurile de proiect afectează jocurile în dezvoltare. Cărțile de cercetare pregătesc o reducere simbolică pentru următoarea încercare de cercetare AI."
+        },
+        {
+          "heading": "Raritatea cardului",
+          "content": "Cărțile au 4 rarități: Comune (frontiera gri), Rare (frontiera albastră), Epic (frontiera purpurie) și Legendarul (frontiera de aur). Cardurile de raritate mai mari au efecte mai puternice, dar sunt mai greu de obținut. Cardurile legendare sunt limitate la 1 achiziție pe trimestru."
+        },
+        {
+          "heading": "Tipuri de efecte ale cardului",
+          "content": "Cardurile de proiect pot avansa dezvoltarea, stimula atributele, reduce datoria tech sau restabili energia echipei. Read Documentation reduce costurile de cercetare token cu 5 % , Tech Breakthrough cu 40 % și Tech Down cu 100 %. Fiecare nivel costă cel puțin un simbol aparținând asistentului selectat."
+        },
+        {
+          "heading": "Obținerea de cărți gratuite",
+          "content": "3 carduri gratuite sunt acordate la începutul jocului. Free card sloturi reîmprospătare la începutul fiecărui an carduri vechi sunt eliminate și 3 noi sunt trase. Cărțile gratuite au efecte de bază, dar nu costă nimic, ceea ce le face ideale pentru proiectele timpurii. Capacitatea de slot gratuit este de 3 carduri."
+        },
+        {
+          "heading": "Cumpărarea cardurilor",
+          "content": "Card Shop vă permite să cheltuiți bani sau inspirație pentru a cumpăra carduri. Inventarul reîmprospătează la fiecare 3 luni, generând aleatoriu Frecvente (4~6), Rare (2~4), Epic (1~2) și Legendar (30 % șansă pentru 1) carduri. Cardurile cumpărate intră în sloturile plătite (maxim 5). Achizițiile de carduri legendare sunt limitate la 1 pe trimestru."
+        },
+        {
+          "heading": "Folosind carduri",
+          "content": "Alegeți un card de proiect în sertar și selectați un joc în dezvoltare. Confirmă un card de cercetare pentru a pregăti o singură reducere. Următoarea încercare plătită o consumă la oricare dintre rezultate."
+        },
+        {
+          "heading": "Strategia privind cardul",
+          "content": "Prioritizează cardurile care se adresează block-ului curent. Utilizați carduri gratuite înainte de reîmprospătarea anuală, și verificați depozitarea și prețurile înainte de cumpărare."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Sistemul de piață a stocurilor și IPO",
+      "sections": [
+        {
+          "heading": "Unde să vă gestionați lista",
+          "content": "Cu pachetul de birouri de tranzacționare, deschis Business → Bursa de valori, selectați bursa Studio de valori din scădere și alegeți guvernanța Emițătorului. Mai multe → Studiouri → Listarea & acționarilor deschide aceeași pagină. Verificați Eligibilitatea & supravegherea pentru istoricul de operare, lunile profitabile, numerarul și datoria necesare."
+        },
+        {
+          "heading": "Prețuri, costuri și diluare IPO",
+          "content": "Comparați trei dimensiuni ale emisiunii înainte de depunere. Fiecare previzualizare arată prețul pe acțiune, încasările brute, costurile, numerarul net și miza rezultată din fond. Evaluarea utilizează vânzări normalizate, câștiguri și datorii mai mici în numerar. O emisiune mai mare, mai puține luni profitabile eligibile sau o datorie mai mare lărgește discount-ul. Taxa de audit în avans este menținută la retragere sau eșec. Noul preț de blocare depuneri și cantitatea pe aprobare. Oferta nu reușește dacă valoarea justă scade sub prețul ofertei la decontare."
+        },
+        {
+          "heading": "Adâncimea pieței și prețul mediu de umplere",
+          "content": "Schimbul completează comenzile împotriva acțiunilor disponibile la fiecare nivel de preț. Activitatea comercială scăzută sau o gamă largă de intraday poate lărgi răspândirea. O comandă mare poate ajunge la mai multe prețuri. Verificați adâncimea înainte de plasarea acestuia, apoi compara prețul mediu de umplere, taxele și fondurile rezervate pe primire."
+        },
+        {
+          "heading": "Tranzacții la vedere și ordine necompletate",
+          "content": "Un ordin la piață consumă volumul disponibil din registru, iar restul se anulează. Un ordin cu limită de preț se execută la prețul-limită sau la unul mai bun. Restul rămâne deschis și rezervă numerarul sau acțiunile disponibile pentru vânzare. Anulează ordinul din Portofoliu și ordine pentru a elibera rezerva. Acțiunile cumpărate azi pot fi vândute din următoarea zi de tranzacționare."
+        },
+        {
+          "heading": "Dividende, rambursări și emisiuni de continuare",
+          "content": "Deciziile privind capitalul deschis pentru a vedea certificatele curente și rapoartele trimestriale pentru verificarea câștigurilor. Fiecare raport profitabil eligibil sprijină un dividend. Cumpărările pensionează acțiuni publice și trebuie să părăsească cel puțin 20 % proprietate publică. Sunt permise până la două aspecte de urmărire, cu cel puțin 60 % proprietar fondator. Introduceți o cantitate pentru a previzualiza costul numerarului sau veniturile nete și efectul asupra proprietății."
+        },
+        {
+          "heading": "Marja, vânzările în lipsă și achizițiile private",
+          "content": "Tranzacțiile cu marje necesită suficientă profunzime pentru întreaga ordine. În primul rând, veniturile din vânzarea de marje plătesc datoria. Veniturile din vânzarea pe termen scurt rămân blocate și se obțin zilnic taxe de împrumut. Acoperirea insuficientă poate declanșa lichidarea. În achizițiile private, citează o țintă. Pentru o ofertă care face obiectul reexaminării, confirmați în cadrul ferestrei sale de închidere pentru a transfera numerar."
+        },
+        {
+          "heading": "Continuarea includerii pe listă și a corectării",
+          "content": "Datoria de primejdie sau două sferturi consecutive slabe sau lipsă declanșează un avertisment și îngheță dividende, răscumpărări și noi probleme. Două recenzii lunare în dificultate sau trei trimestre eșuate suspendă tranzacționarea. Eligibilitatea și supravegherea arată următoarea zi de revizuire. Revizuirea lunară ridică restricțiile după ce deficitul datoriei se va anula și mai puțin de două trimestre consecutive au eșuat."
+        },
+        {
+          "heading": "Delistare și relistare a jucătorilor",
+          "content": "După remediere, o nouă revizuire lunară poate delista studioul odată ce un avertisment a durat 45 de zile și fie trei recenzii lunare consecutive ale datoriilor sau patru trimestre consecutive au eșuat. Registrul de acțiuni supraviețuiește. După 365 de zile, eligibilitatea necesită cel puțin șase luni post-delistare eligibile în anul următor, precum și alte condiții de intrare. Tranzacțiile se reiau la reluarea evaluării cu numărul de acțiuni și proprietatea existente, ridicând zero numerar."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Localizare și multi-limbă",
+      "sections": [
+        {
+          "heading": "Suportul lingvistic",
+          "content": "Interfața suportă chineză simplificată și engleză. Alegeți o limbă în Setări. Modul automat verifică mai întâi limba de joc Steam, apoi localizarea sistemului."
+        },
+        {
+          "heading": "Pachete lingvistice de mod",
+          "content": "Modurile pot furniza traduceri ca perechi cheie-valoare în fișierele zh.json și en.json din directorul de limbi. Intrările se adaugă dicționarului limbii corespunzătoare."
+        },
+        {
+          "heading": "DLC Multi-limbă",
+          "content": "DLC poate oferi dlc_zh.json și dlc_en.json alături de dlc.json. Numele și descrierile localizate urmează limbajul actual al jocului, cu regresul la impliciturile manifeste."
+        },
+        {
+          "heading": "Mod Afișează numele în mai multe limbi",
+          "content": "Mod de afișare nume, de asemenea, suportă mai multe limbi. Locul mod_zh.json și mod_en.json, alături de mod.json. Jocul citește mod_ {lang}.json mai întâi, care se încadrează înapoi la numele / descriere în mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA Testarea și asigurarea calității",
+      "sections": [
+        {
+          "heading": "Procesul de testare",
+          "content": "Rulați QA în timpul pregătirii de eliberare pentru a produce un raport. Prima probă de insecte curente și fixează jumătate din cele găsite, rotunjit în jos. Poți redeschide raportul salvat mai târziu."
+        },
+        {
+          "heading": "Managementul bug-urilor",
+          "content": "Gândacii se acumulează în timpul dezvoltării. Utilizați munca de stabilitate, poloneză, refactoring și QA pentru a pregăti pentru eliberare. Gândacii rămași afectează ratingul de eliberare."
+        },
+        {
+          "heading": "Defalcări ale calității",
+          "content": "Raportul QA enumeră stele și procente pentru vizualizări, gameplay, audio, poveste, stabilitate și AI/design. Ratingul de eliberare se calculează separat la lansare."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Sistem de suport Mod",
+      "sections": [
+        {
+          "heading": "Tipuri de mod",
+          "content": "Un mod poate include date, scripturi și traduceri. Informațiile necesare încărcării sunt declarate în manifest."
+        },
+        {
+          "heading": "Instalarea modurilor",
+          "content": "Pune fiecare mod local într-un subdirector propriu din mods, împreună cu manifestul mod.json. Când Steam este activ, jocul detectează și modurile instalate prin abonamentele din Workshop. Le găsești în meniul de administrare a modurilor."
+        },
+        {
+          "heading": "API-ul ModBridge",
+          "content": "Modurile cu script primesc un obiect ModBridge în OnLoad(gm, bridge) și accesează API-ul jocului prin metodele bridge.*. Acestea permit gestionarea banilor, a inspirației, a tehnologiilor și a angajaților, afișarea notificărilor, înregistrarea tastelor, crearea de minijocuri și comunicarea între moduri. Numele metodelor folosesc convenția snake_case."
+        },
+        {
+          "heading": "Scanare de securitate Mod",
+          "content": "Jocul verifică modurile înainte de încărcare. Înainte de a activa scripturi sau biblioteci compilate, consultă avertismentele de risc din meniul de administrare a modurilor."
+        },
+        {
+          "heading": "Comunicarea între moduri",
+          "content": "Modurile pot comunica prin ModCommAPI. Folosește register_endpoint pentru a înregistra un punct de comunicare, send_message pentru a trimite unui anumit mod și broadcast_message pentru a trimite tuturor modurilor. Numele punctelor nu disting între litere mari și mici. Sunt acceptate atât delegate C#, cât și GDScript Callables."
+        }
+      ]
+    }
+  }
+}

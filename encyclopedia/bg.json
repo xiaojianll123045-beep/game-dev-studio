@@ -1,0 +1,591 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Ролева игра",
+      "description": "Играчът влиза в ролята на един или повече герои и напредва чрез битки, разговори и изследване на измислен свят. Водещи са развитието на героите, дълбочината на разказа и усещането за присъствие в света.",
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Фентъзито и митологията са особено подходящи. Дървото с умения обогатява геймплея, а разклоненият сюжет подобрява историята."
+    },
+    {
+      "id": "ACT",
+      "name": "Екшън",
+      "description": "Динамичните битки, скоковете и избягването на препятствия в реално време изискват бързи реакции, точни движения и добра координация.",
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Светът след апокалипсиса и киберпънкът се съчетават добре с жанра. Физическите взаимодействия могат да подобрят геймплея."
+    },
+    {
+      "id": "AVG",
+      "name": "Приключенска игра",
+      "description": "Играчът изследва местности, разговаря с персонажи, събира предмети и решава загадки, за да продължи историята.",
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Романтиката и мистерията са особено подходящи. Разклоненият сюжет може да обогати историята."
+    },
+    {
+      "id": "SLG",
+      "name": "Стратегия",
+      "description": "Играчът постига целите си с планиране, управление на ресурси и тактически решения. Важни са погледът върху цялата обстановка и способността за предвиждане.",
+      "compatible_themes": ["WAR", "HIS", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Войната и историята са особено подходящи. При планирането сравни и научната фантастика и провери текущите пазарни тенденции."
+    },
+    {
+      "id": "FPS",
+      "name": "Стрелба от първо лице",
+      "description": "Играчът вижда сражението през очите на героя. Точното прицелване, бързите реакции и съгласуваните действия на отбора създават напрежение и усещане за присъствие.",
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Войната, съвремието и киберпънкът са подходящи теми. Пространственият звук повишава началното качество на звука."
+    },
+    {
+      "id": "RAC",
+      "name": "Състезателна игра",
+      "description": "Играчът се състезава с превозни средства по писти или открити пътища, като съчетава скорост и прецизно управление. Типични са подобренията по колите, дрифтът и временното ускорение.",
+      "compatible_themes": ["MOD", "CYP"],
+      "base_score_bonus": 0,
+      "tips": "Първо проучи състезателните игри. Сравни съвремието и киберпънка, после подбери компоненти според бюджета."
+    },
+    {
+      "id": "SIM",
+      "name": "Симулатор",
+      "description": "Симулациите на действителни или измислени системи позволяват на играча да строи, да управлява или да изпробва определена роля. Важни са достоверността и детайлите.",
+      "compatible_themes": ["MOD", "WOR"],
+      "base_score_bonus": 0,
+      "tips": "Съвремието е особено подходящо. Избери мащаб, с който екипът ще се справи навреме."
+    },
+    {
+      "id": "SPO",
+      "name": "Спортна игра",
+      "description": "Играчът управлява спортист или отбор в симулация на спортно състезание. Умението за изпълнение се съчетава с тактическа преценка.",
+      "compatible_themes": ["MOD", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Съвремието и училището са подходящи теми. Провери пазарните тенденции, преди да подбереш компонентите."
+    },
+    {
+      "id": "MUS",
+      "name": "Музикална игра",
+      "description": "Играчът действа в ритъма на музиката. Важни са точният момент и музикалният усет. Играта може да включва изпълнение на нотни поредици или създаване на нови записи.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Проучи жанра, за да можеш да го избереш. Звуковите технологии повишават началното качество на звука в новите проекти."
+    },
+    {
+      "id": "FTG",
+      "name": "Бойна игра",
+      "description": "В близък бой играчът свързва удари в комбинации, блокира и контраатакува. Нужни са прецизно управление и познаване на силните и слабите страни на съперника.",
+      "compatible_themes": ["NIN", "FAN", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Сравни съвместимостта с теми като нинджите. Избирай отделно мрежовите компоненти и хостинга според нуждите на проекта."
+    },
+    {
+      "id": "MOBA",
+      "name": "Отборна бойна арена (MOBA)",
+      "description": "Два отбора се изправят един срещу друг на симетрична карта. Играчите управляват герои с различни способности и с тактика и съвместни действия разрушават противниковата база.",
+      "compatible_themes": ["FAN", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Проучването на MOBA изисква „Мрежова игра V1“. Мрежовите компоненти и хостингът на студиото се настройват отделно."
+    },
+    {
+      "id": "MMO",
+      "name": "Масова мрежова игра (MMO)",
+      "description": "Хиляди играчи едновременно изследват, водят битки и общуват в огромен виртуален свят, който продължава да съществува между сесиите.",
+      "compatible_themes": ["FAN", "SCI", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Проучването на MMO изисква „Мрежова игра V2“. При хостинг следи капацитета на сървърите и разходите."
+    },
+    {
+      "id": "RTS",
+      "name": "Стратегия в реално време",
+      "description": "Играчът събира ресурси, строи бази, обучава войски и ръководи сражения в реално време. Важни са както общото управление, така и командването на отделните единици.",
+      "compatible_themes": ["WAR", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Войната и научната фантастика са подходящи. Жанрът изисква „Дърво на поведението на ИИ V1“."
+    },
+    {
+      "id": "HOR",
+      "name": "Ужаси",
+      "description": "Психологически и непосредствени заплахи пораждат тревога, напрежение и страх. Често се използват внезапни уплахи и потискаща атмосфера.",
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Темата за ужасите пасва отлично на жанра. Темата и жанрът се отключват с отделни проучвания."
+    },
+    {
+      "id": "SAN",
+      "name": "Пясъчник",
+      "description": "Играчът получава свободата да изследва, създава и променя виртуалния свят, като сам определя целите си.",
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
+      "base_score_bonus": 0,
+      "tips": "Жанрът изисква „Управление на паметта V2“. Следи сложността при избора на компоненти."
+    },
+    {
+      "id": "ROG",
+      "name": "Роуглайк",
+      "description": "Окончателната смърт, процедурно генерираният свят и битките на ходове или в реално време правят всеки опит различен и насърчават преиграването.",
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Жанрът изисква намиране на път. Процедурното генериране подобрява геймплея за сметка на стабилността."
+    },
+    {
+      "id": "VNA",
+      "name": "Визуален роман",
+      "description": "Историята се разказва чрез текст, портрети, рисувани фонове и музика. Решенията на играча определят разклоненията на сюжета и края.",
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Романтиката и училището са особено подходящи. Сюжетните компоненти повишават началното качество на историята."
+    },
+    {
+      "id": "PZL",
+      "name": "Пъзел",
+      "description": "Играчът използва логика, разпознаване на закономерности и пространствено мислене, за да решава всичко от кратки главоблъсканици до сложни механични загадки.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Комедията и съвремието се съчетават добре с жанра. Провери тенденциите и избери компоненти, които подсилват нужните показатели."
+    },
+    {
+      "id": "PTY",
+      "name": "Парти игра",
+      "description": "Колекция от лесни за научаване миниигри събира приятели и семейства за весела игра в компания.",
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Комедията и училището са особено подходящи. Малък проект позволява да провериш търсенето и да задържиш срока и разходите в разумни граници."
+    },
+    {
+      "id": "TOW",
+      "name": "Защита с кули",
+      "description": "Играчът разполага защитни кули по определен маршрут, за да спре враговете преди целта. Видът, мястото и подобренията на кулите имат значение.",
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
+      "base_score_bonus": 0,
+      "tips": "Войната и фентъзито са особено подходящи. Съобрази сложността на компонентите с възможностите на екипа."
+    },
+    {
+      "id": "SUR",
+      "name": "Оцеляване",
+      "description": "Играчът събира ресурси, строи убежища и се справя с опасности, за да оцелее в сурова среда. Основни са управлението на запасите и реакцията при кризи.",
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Светът след апокалипсиса е особено подходящ. Сравни и други теми като морските дълбини с текущите пазарни тенденции."
+    },
+    {
+      "id": "CIN",
+      "name": "Интерактивен филм",
+      "description": "Играчът насочва филмовия разказ чрез ключови решения. Постановката, операторската работа и музиката са в основата на преживяването.",
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Сравни мистерията и съвремието. Графичните и сюжетните компоненти повишават съответните начални показатели."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Фентъзи",
+      "description": "Свят на магия, мечове, дракони, елфи и джуджета. Темата дава простор на въображението и привлича широка публика.",
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
+    },
+    {
+      "id": "SCI",
+      "name": "Научна фантастика",
+      "description": "Технологии от бъдещето, извънземни цивилизации, изкуствен интелект и космически пътешествия разкриват как научният напредък променя обществото.",
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
+    },
+    {
+      "id": "MOD",
+      "name": "Съвремие",
+      "description": "Действието се развива в познатото съвременно ежедневие. Играчът лесно влиза в ролята си, особено в симулатори и спортни игри.",
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "HIS",
+      "name": "История",
+      "description": "Действителни епохи от древните цивилизации до съвременните войни. Достоверната възстановка вдъхва живот на миналото и помага на играча да го опознае.",
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
+    },
+    {
+      "id": "APO",
+      "name": "След апокалипсиса",
+      "description": "След краха на цивилизацията оцелелите се борят за живот сред руини. Пустошта е мрачна и жестока, но в нея остава надежда.",
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
+    },
+    {
+      "id": "CYP",
+      "name": "Киберпънк",
+      "description": "Високи технологии и мизерия съжителстват в мрачно бъдеще. Неонови градове, кибернетични импланти и хакерска култура се развиват под властта на мегакорпорации.",
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
+    },
+    {
+      "id": "STE",
+      "name": "Стиймпънк",
+      "description": "Алтернативна викторианска епоха, задвижвана от пара. Зъбни колела, месинг, предпазни очила и дирижабли съчетават ретро романтика с фантастика. Засега никоя комбинация не достига 80% съвместимост. Сравни точните стойности при планирането.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Ужаси",
+      "description": "Свръхестествени явления, чудовища и психологически ужас поддържат страх, напрежение и тръпка.",
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
+    },
+    {
+      "id": "COM",
+      "name": "Комедия",
+      "description": "Комични ситуации, преувеличени образи и абсурдни реплики създават леко и весело преживяване.",
+      "compatible_genres": ["PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "LOV",
+      "name": "Романтика",
+      "description": "В центъра са любовните отношения. Играчът опознава персонажите и изгражда близост чрез общуване в топла и нежна история.",
+      "compatible_genres": ["VNA", "CIN", "AVG"]
+    },
+    {
+      "id": "WAR",
+      "name": "Война",
+      "description": "Военни конфликти от древни битки до съвременни операции преплитат тактика, стратегия и патриотични чувства.",
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
+    },
+    {
+      "id": "MYS",
+      "name": "Мистерия",
+      "description": "Загадки, детективски разследвания и психологически двубои движат действието. Играчът събира улики и стига до истината чрез разсъждение.",
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
+    },
+    {
+      "id": "SCH",
+      "name": "Училище",
+      "description": "Младост, приятелства, клубове и учебни предизвикателства създават топлата и спокойна атмосфера на училищното ежедневие.",
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
+    },
+    {
+      "id": "MYT",
+      "name": "Митология",
+      "description": "Богове, герои, чудовища и епични предания от цял свят свързват богатото културно наследство с величествени фантастични светове.",
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
+    },
+    {
+      "id": "WES",
+      "name": "Див запад",
+      "description": "Каубои, револвери, ловци на глави и градчета в пустинята пресъздават суровата романтика на американския Запад. Засега никоя комбинация не достига 80% съвместимост. Сравни точните стойности при планирането.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Космос",
+      "description": "Междузвездни пътувания, извънземни цивилизации, космически станции и галактически войни носят очарованието на необятното и непознатото.",
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
+    },
+    {
+      "id": "NIN",
+      "name": "Нинджа",
+      "description": "Японската традиция на нинджите включва промъкване, тайни убийства, шурикени и катани. Темата пресъздава загадъчността и изяществото на техните бойни изкуства.",
+      "compatible_genres": ["ACT", "FTG"]
+    },
+    {
+      "id": "PIR",
+      "name": "Пирати",
+      "description": "Златният век на карибското пиратство предлага плавания, плячкосване, съкровища и ром. Приключение на воля в открито море.",
+      "compatible_genres": ["ACT", "SUR"]
+    },
+    {
+      "id": "VIC",
+      "name": "Викторианска епоха",
+      "description": "Индустриалната революция на 19-и век, строгият етикет и готическата естетика съчетават изящество и мрак. Засега никоя комбинация не достига 80% съвместимост. Сравни точните стойности при планирането.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Морски дълбини",
+      "description": "Загадъчни същества, останки от кораби и опасно водно налягане очакват играча в задушаващия мрак на дълбините.",
+      "compatible_genres": ["SUR"]
+    },
+    {
+      "id": "DUN",
+      "name": "Подземия",
+      "description": "Лабиринти от подземни проходи крият чудовища, капани, съкровища и непознати опасности. Класическа среда за приключения под земята.",
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
+    },
+    {
+      "id": "WOR",
+      "name": "Работно място",
+      "description": "Офисна политика, управление на проекти и кариерно развитие пресъздават реалистично съвременния професионален живот.",
+      "compatible_genres": ["SIM"]
+    }
+  ],
+  "tech_tree": [
+    {"id":"save_system","name":"Система за запис","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Записване и зареждане на играта","effect":"Отключва разклонения сюжет и автоматичния запис. Изисква се и за „Мрежова игра V1“ и генератора на сюжети."},
+    {"id":"memory_v1","name":"Управление на паметта V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Основно управление на паметта","effect":"Добавя 10 точки към началната стабилност на новите игри."},
+    {"id":"memory_v2","name":"Управление на паметта V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Усъвършенствано разпределяне на паметта","effect":"Добавя 15 точки към началната стабилност. Изисква се и за жанра „Пясъчник“ и многонишковата обработка."},
+    {"id":"physics_v1","name":"Физичен енджин V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Откриване на сблъсъци между твърди тела","effect":"Изисква се за „Физичен енджин V2“."},
+    {"id":"physics_v2","name":"Физичен енджин V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Симулация на тъкани и течности","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване с допълнителни проучвания."},
+    {"id":"multithread","name":"Многонишкова обработка","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Използване на няколко процесорни ядра","effect":"Умножава прогнозния срок за разработка на нова игра по 0,8. Изисква се и за ИИ с машинно обучение."},
+    {"id":"2d_v1","name":"2D рендиране V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Пикселна графика, налична от началото","effect":"Налично от началото. Изисква се за „2D рендиране V2“."},
+    {"id":"2d_v2","name":"2D рендиране V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Портрети на герои с висока разделителна способност","effect":"Добавя 15 точки към началната графика. Изисква се за „2D рендиране V3“ и „3D рендиране V1“."},
+    {"id":"2d_v3","name":"2D рендиране V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Скелетна анимация","effect":"Добавя 10 точки към началната графика и умножава прогнозния срок по 0,75."},
+    {"id":"2d_v4","name":"2D рендиране V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K графика и ефекти с частици","effect":"Добавя 15 точки към началната графика и умножава прогнозния срок по 0,7."},
+    {"id":"2d_v5","name":"2D рендиране V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Прецизно възпроизвеждане на ръчно рисувана графика","effect":"Добавя 20 точки към началната графика и умножава прогнозния срок по 0,5."},
+    {"id":"3d_v1","name":"3D рендиране V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Нискополигонална 3D графика без осветление","effect":"Добавя 10 точки към началната графика и отключва компоненти като динамично осветление и физически взаимодействия."},
+    {"id":"3d_v2","name":"3D рендиране V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Стандартно изобразяване с растеризация","effect":"Добавя 15 точки към началната графика и отключва разрушимата среда."},
+    {"id":"3d_v3","name":"3D рендиране V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"Физически базирано изобразяване и глобално осветление","effect":"Добавя 20 точки към началната графика и отключва проследяването на лъчи."},
+    {"id":"3d_v4","name":"3D рендиране V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Проследяване на светлинни пътища в реално време","effect":"Добавя 25 точки към началната графика."},
+    {"id":"daynight","name":"Смяна на деня и нощта","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Денонощен цикъл","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване с допълнителни проучвания."},
+    {"id":"volumetric","name":"Обемни облаци и мъгла","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Изобразяване на обемна мъгла","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване с допълнителни проучвания."},
+    {"id":"audio_v1","name":"Библиотека за звуци V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Основни звукови ефекти","effect":"Изисква се за „Библиотека за звуци V2“."},
+    {"id":"audio_v2","name":"Библиотека за звуци V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Реалистични звукови ефекти","effect":"Добавя 20 точки към началния звук и отваря проучването на динамична музика."},
+    {"id":"dynamic_music","name":"Динамична музика","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Плавни музикални преходи между битка и изследване","effect":"Добавя 15 точки към началния звук."},
+    {"id":"spatial_audio","name":"Пространствен 3D звук","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Позициониране на звука в 3D пространство","effect":"Добавя 10 точки към началния звук за всички жанрове."},
+    {"id":"net_v1","name":"Мрежова игра V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Директна връзка между двама играчи (P2P)","effect":"Добавя 15 точки към началното качество на мрежата и отключва компоненти като мултиплейър, класации, съвместна игра и облачни записи."},
+    {"id":"net_v2","name":"Мрежова игра V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Игра за 32 души с архитектура клиент–сървър","effect":"Добавя 20 точки към началното качество на мрежата и отключва компонента за текуща онлайн поддръжка. Изисква се за жанра MMO."},
+    {"id":"net_v3","name":"Мрежова игра V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO с 1000 играчи на един сървър","effect":"Добавя 25 точки към началното качество на мрежата. Хостингът зависи от настройката за онлайн услуги на проекта и сървъра на студиото."},
+    {"id":"frame_sync","name":"Синхронизация на кадрите","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Синхронизиране по кадри","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване с допълнителни проучвания."},
+    {"id":"cloud_save","name":"Облачни записи","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Записване и зареждане от облака","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване. Едноименният компонент за проекти се отключва чрез „Мрежова игра V1“."},
+    {"id":"ai_v1","name":"Дърво на поведението на ИИ V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Основно патрулиране и нападение","effect":"Отключва процедурния звук. Изисква се за „Дърво на поведението на ИИ V2“ и жанра „Стратегия в реално време“."},
+    {"id":"ai_v2","name":"Дърво на поведението на ИИ V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"ИИ за вземане на сложни решения","effect":"Добавя 20 точки към началния ИИ и отключва компоненти като процедурно генериране и диалог с ИИ."},
+    {"id":"pathfinding","name":"Намиране на път","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Автоматично определяне на маршрут","effect":"Изисква се за проучване на жанра „Роуглайк“."},
+    {"id":"ml_ai","name":"ИИ с машинно обучение","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"Компютърните персонажи усвояват навиците на играча","effect":"Добавя 30 точки към началния ИИ. Изисква едновременно „Дърво на поведението на ИИ V2“ и многонишкова обработка."},
+    {"id":"gen_story","name":"Генератор на сюжети","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Автоматично създаване на странични задачи","effect":"Добавя 15 точки към началния геймплей."},
+    {"id":"cross_v1","name":"Пренасяне между платформи V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"Пренасяне от компютър на конзола","effect":"Отключва конзолата като платформа при започване на игра."},
+    {"id":"cross_v2","name":"Пренасяне между платформи V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Синхронизация на всички платформи","effect":"Отключва мобилните устройства и избора „Всички платформи“ за нови игри. Покрива и изискването за пренасяне на конзола."},
+    {"id":"hardware_design","name":"Проектиране на конзолен хардуер","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Проектиране на хардуера на конзола","effect":"Изисква се за проекта за собствена конзола на студиото в меню „Разработка“."},
+    {"id":"console_os","name":"Операционна система за конзоли","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Системен софтуер за конзола","effect":"Изисква се за проучване на комплекта за разработка SDK."},
+    {"id":"sdk","name":"Комплект за разработка (SDK)","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Инструменти за външни разработчици","effect":"Можеш да отключиш технологията и да повишаваш степента на овладяване с допълнителни проучвания."},
+    {"id":"genre_rac","name":"Проучване на жанра „Състезателна игра“","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Разработване на игри в жанра „Състезателна игра“","effect":"Отключва жанра „Състезателна игра“."},
+    {"id":"genre_sim","name":"Проучване на жанра „Симулатор“","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Разработване на игри в жанра „Симулатор“","effect":"Отключва жанра „Симулатор“."},
+    {"id":"genre_spo","name":"Проучване на жанра „Спортна игра“","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Разработване на игри в жанра „Спортна игра“","effect":"Отключва жанра „Спортна игра“."},
+    {"id":"genre_mus","name":"Проучване на жанра „Музикална игра“","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Разработване на игри в жанра „Музикална игра“","effect":"Отключва жанра „Музикална игра“."},
+    {"id":"genre_ftg","name":"Проучване на жанра „Бойна игра“","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Разработване на игри в жанра „Бойна игра“","effect":"Отключва жанра „Бойна игра“."},
+    {"id":"genre_moba","name":"Проучване на жанра „MOBA“","branch":"GenreUnlock","level":1,"required_months":25,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Разработване на игри в жанра „MOBA“","effect":"Отключва жанра „MOBA“."},
+    {"id":"genre_mmo","name":"Проучване на жанра „MMO“","branch":"GenreUnlock","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Разработване на игри в жанра „MMO“","effect":"Отключва жанра „MMO“."},
+    {"id":"genre_rts","name":"Проучване на жанра „Стратегия в реално време“","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Разработване на игри в жанра „Стратегия в реално време“","effect":"Отключва жанра „Стратегия в реално време“."},
+    {"id":"genre_hor","name":"Проучване на жанра „Ужаси“","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Разработване на игри в жанра „Ужаси“","effect":"Отключва жанра „Ужаси“."},
+    {"id":"genre_san","name":"Проучване на жанра „Пясъчник“","branch":"GenreUnlock","level":1,"required_months":20,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"AI","secondary_skill_level":2,"description":"Разработване на игри в жанра „Пясъчник“","effect":"Отключва жанра „Пясъчник“."},
+    {"id":"genre_rog","name":"Проучване на жанра „Роуглайк“","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"pathfinding","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Разработване на игри в жанра „Роуглайк“","effect":"Отключва жанра „Роуглайк“."},
+    {"id":"genre_vis","name":"Проучване на жанра „Визуален роман“","branch":"GenreUnlock","level":1,"required_months":5,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Разработване на игри в жанра „Визуален роман“","effect":"Отключва жанра „Визуален роман“."},
+    {"id":"genre_pzl","name":"Проучване на жанра „Пъзел“","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Разработване на игри в жанра „Пъзел“","effect":"Отключва жанра „Пъзел“."},
+    {"id":"theme_cyber","name":"Проучване на темата „Киберпънк“","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Разработване на игри по темата „Киберпънк“","effect":"Отключва темата „Киберпънк“."},
+    {"id":"theme_steam","name":"Проучване на темата „Стиймпънк“","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Разработване на игри по темата „Стиймпънк“","effect":"Отключва темата „Стиймпънк“."},
+    {"id":"theme_horror","name":"Проучване на темата „Ужаси“","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Разработване на игри по темата „Ужаси“","effect":"Отключва темата „Ужаси“."},
+    {"id":"theme_comedy","name":"Проучване на темата „Комедия“","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Разработване на игри по темата „Комедия“","effect":"Отключва темата „Комедия“."},
+    {"id":"theme_romance","name":"Проучване на темата „Романтика“","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Разработване на игри по темата „Романтика“","effect":"Отключва темата „Романтика“."},
+    {"id":"theme_war","name":"Проучване на темата „Война“","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":2,"description":"Разработване на игри по темата „Война“","effect":"Отключва темата „Война“."},
+    {"id":"theme_mystery","name":"Проучване на темата „Мистерия“","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Разработване на игри по темата „Мистерия“","effect":"Отключва темата „Мистерия“."},
+    {"id":"theme_school","name":"Проучване на темата „Училище“","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Разработване на игри по темата „Училище“","effect":"Отключва темата „Училище“."},
+    {"id":"theme_myth","name":"Проучване на темата „Митология“","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"description":"Разработване на игри по темата „Митология“","effect":"Отключва темата „Митология“."},
+    {"id":"theme_western","name":"Проучване на темата „Див запад“","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Разработване на игри по темата „Див запад“","effect":"Отключва темата „Див запад“."},
+    {"id":"theme_space","name":"Проучване на темата „Космос“","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Разработване на игри по темата „Космос“","effect":"Отключва темата „Космос“."}
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Етапи на разработка",
+      "sections": [
+        {"heading": "Начало на проекта", "content": "Започни проект в „Разработка“ и избери жанр, тема, платформа и мащаб. Съвместимост под 40% удължава прогнозния срок. При 90% или повече комбинацията носи бонус към оценката при излизане."},
+        {"heading": "Планиране", "content": "Определи цената и компонентите, след което назначи свободен екип. Всеки компонент има свои ефекти и изисквания за проучване. Мащабът също влияе върху срока и цената."},
+        {"heading": "Разработка", "content": "С напредването на игровото време екипите работят по шест модула. При планирането разпредели общо 100% между плъзгачите за графика, звук и геймплей. Управлението на времето остава достъпно и при отворени административни прозорци."},
+        {"heading": "Доизпипване", "content": "След приключване на разработката започва доизпипването. Допълнителната работа удължава проекта. Прегледай състоянието му и реши дали да подобриш още качеството, или да подготвиш издаването."},
+        {"heading": "Тестване", "content": "Стартирай проверка на качеството при подготовката за издаване. Отчетът показва откритите и поправените грешки и качеството по показатели. Можеш да го отваряш повторно. Проверката е възможна и при останали грешки."},
+        {"heading": "Предпремиерна кампания", "content": "Ако започнеш кампания преди премиерата, избирай месечната дейност от съобщенията на студиото. Рекламата и изложенията струват пари. Демоверсията и дневникът на разработчиците са безплатни. Ако времето напредне без избор, съответният месец се пропуска."},
+        {"heading": "Издаване и поддръжка", "content": "Първо се отчитат продажбите през премиерния месец, а след това — през всеки следващ месец. Събитията около издаването и поддръжката, които изискват намеса, са в „Съобщения на студиото“ вдясно. Избери ред, за да видиш подробностите или вариантите. Грешка по време на стрийм и криза със сериозен дефект използват една и съща възможност за събитие. На проект може да се случи най-много едното."}
+      ]
+    },
+    "employee_system": {
+      "title": "Персонал",
+      "sections": [
+        {"heading": "Умения", "content": "Служителите имат шест умения от 0 до 10: програмиране, графика, звук, мрежи, ИИ и проектиране. Най-високото определя длъжността. При равенство можеш да избереш роля в профила на служителя."},
+        {"heading": "Лични качества", "content": "Профилът на кандидата показва личните му качества. Съпостави ги с уменията, ефективността и месечната заплата."},
+        {"heading": "Удовлетвореност и умора", "content": "Умората расте всеки месец, а извънредният труд я натрупва по-бързо. Силната умора намалява ефективността и удовлетвореността. Удовлетвореността на основателя остава 100%. При месечното приключване нает служител може да поиска увеличение, ако умората достигне 80, удовлетвореността падне под 30 или уменията му надраснат заплатата. Приеми исканата заплата или предложи свое месечно увеличение. Служителят отговаря при подаване на предложението."},
+        {"heading": "Психично здраве и прегаряне", "content": "Продължителното напрежение вреди на психичното здраве. Според състоянието прегарянето е леко, умерено, тежко или в кризисна фаза. Оставяй време за почивка и следи за кризи, изискващи решение."},
+        {"heading": "Приятелство и съперничество", "content": "Съвместната работа създава отношения между хората. При формиране на екип отчитай разбирателството, уменията и текущата задача."},
+        {"heading": "Теглене и наемане на кандидати", "content": "Отвори тегленето на кандидати в „Екип“ или „Служители“. Едно теглене струва 5 000 ¥, а десет — 50 000 ¥. Можеш да пропуснеш представянето и после да наемеш или откажеш всеки кандидат. Базовите шансове за R/SR/SSR/UR са съответно 80,99%/15%/4%/0,01%. Отказът увеличава бъдещия шанс за SSR и UR. Късметът се натрупва до 200 отказа и се нулира при наемане. За цялата серия важи късметът в началото ѝ. Всяко място има и независим шанс от 0,002% да се появи Zero. Наеми Zero за постижението. Необходимо е свободно работно място."},
+        {"heading": "Обучение и развитие", "content": "На всяка годишнина от постъпването се повишава едно умение под 10. Специалността и избраната посока на обучение имат по-голям шанс. Обучението струва 30 000 ¥ и извежда служителя от разработката за един месец. Умората намалява с 10, а удовлетвореността нараства с 5. При връщане има 50% шанс случайно умение под 10 да се повиши с едно ниво. Служителите с подобрение искат увеличение. Отказът отнема 10 точки удовлетвореност."},
+        {"heading": "Състав и сработеност на екипа", "content": "Определи участниците и ръководителите в управлението на екипите и назначавай свободните екипи по проекти. Резултатът зависи от уменията, сработеността и наличните хора."},
+        {"heading": "Мечти и лоялност", "content": "Профилите пазят информация за мечтите и лоялността. За да задържиш хората, следи удовлетвореността, умората, заплащането и съобщенията за предложения от конкуренти."},
+        {"heading": "Привличане на кадри и напускане", "content": "Конкурентите могат да предложат работа на твой служител. Когато дойде време за решение, служителят повдига въпроса при преговорите за заплата. Предложи поне приемливата за него месечна сума, за да остане. Напусналият може да премине в конкурентно студио."}
+      ]
+    },
+    "economy_system": {
+      "title": "Финанси",
+      "sections": [
+        {"heading": "Източници на приходи", "content": "Приходите идват от продажба на игри и софтуер, външни поръчки, издателски дялове и лицензиране на енджини и гласови банки. Със сървър можеш да продаваш и хостинг. Когато приходите от дейността достигнат праг, купи пакет за студиото с фирмени средства. Така отключваш софтуер, гласови банки, ценни книжа или лотария в текущия запис."},
+        {"heading": "Разходи", "content": "Заплатите са най-големият месечен разход. Останалите основни пера са наем, маркетинг, проучвания, външни изпълнители, платформени лицензи и лихви по заеми."},
+        {"heading": "Парични потоци и счетоводна книга", "content": "Избери „Отвори счетоводната книга“ под обобщението на паричните потоци във финансовия център. Постъпленията и плащанията включват заеми, погасяване на главници и сделки с акции. В „Плащания с настъпил падеж“ се виждат средствата след плащане на сметките и оперативният паричен поток при последното приключване. Касовата книга показва отделните операции."},
+        {"heading": "Изискуеми плащания и наблюдение", "content": "При месечно приключване първо се плащат заплатите, после наемът, поддръжката на енджините и изискуемите вноски по заеми. При частично плащане остатъкът остава дължим. Всяко приключване с неплатени сметки се брои за просрочие. Три поредни просрочия приключват играта. Преди третото приключване избери плащане на изискуемите сметки, за да изчистиш остатъка и да прекратиш наблюдението."},
+        {"heading": "Заеми и изискуема главница", "content": "Отвори „Плащания с настъпил падеж → Заеми“ в книгата, за да видиш кредитния лимит. Той зависи от наличните пари, скорошните приходи, репутацията и борсовия статут. Плащанията покриват първо най-старата вноска, а в нея — първо лихвата и после главницата. Остатъчната главница включва вече изискуемата част. При предсрочно погасяване към остатъка се добавя начислената неплатена лихва."},
+        {"heading": "Икономически цикли", "content": "Популярността на жанровете и темите променя условията за издаване. Борсата има свои котировки. Следи тенденциите за игрите в пазарните отчети, а за ценните книжа — в търговските екрани."}
+      ]
+    },
+    "market_system": {
+      "title": "Пазар",
+      "sections": [
+        {"heading": "Оценяване на игрите", "content": "Оценката при издаване започва от графиката, геймплея, звука, сюжета, мрежовото качество и стабилността. Следват корекции за грешки, съвместимост, реклама и цена. Под референтната цена оценката се повишава, но близо до 100 остава по-малко място за бонус. Над нея може да се загубят до 58% от оценката преди ценовата корекция. Статиите за темите изброяват комбинациите със съвместимост поне 80%. Бонусът към оценката започва от 90%."},
+        {"heading": "Продажби и постъпления от игри", "content": "Отвори отчета за продажбите на играта и сравни прогнозната премиерна аудитория с действителните месечни продажби или изтегляния. Платформата, оценките, вкусът на публиката, рекламата и цената влияят на търсенето. Платените игри носят брутен приход на бройка. При безплатните всяко изтегляне носи приход от реклама или покупки според интензитета на рекламата. Студиото получава полагаемия му се дял от платформата."},
+        {"heading": "Конкуренция между премиери и издания", "content": "Скорошни игри от същия жанр се състезават за месечните поръчки. Издания от същата поредица, които още се продават, също си отнемат купувачи според припокриването на публиките на платформите. Обхватът на портовете и обновените издания зависи от оригинала. За порта е от значение и колко купувачи предишните издания още не са достигнали. Отчетът посочва кое издание привлича най-много от потенциалните купувачи."},
+        {"heading": "Пазарни тенденции", "content": "Предпочитанията на играчите се променят. Определени жанрове и теми навлизат в период на популярност и получават бонус към продажбите. Следи пазарните отчети."},
+        {"heading": "Фенове и марка", "content": "Излизането на игра влияе върху броя на феновете, а те могат да увеличат продажбите на следващи заглавия. Силата на марката на всяка игра се основава на собствените ѝ продажби и оценка."},
+        {"heading": "Клиенти и подновявания на софтуер", "content": "Отвори „Продажби и поддръжка“ за продукт от каталога на софтуерното студио. Клиенти се привличат ежедневно. Софтуерът от същата категория, платформа и регион се конкурира за посетители, а сезонът и отзивите влияят на търсенето. При еднократни покупки се записват поръчки и възстановени суми. Абонаментите се таксуват при сключване и при всяко успешно подновяване след 30 дни. Рекламата зависи от активните потребители, а покупките в приложението — от дела на купувачите."},
+        {"heading": "Вземания и печалба от софтуер", "content": "При месечно приключване студиото събира вземанията по продукти, след което плаща разходите за обслужване от касата. Неплатеното остава просрочено. При съпоставка на начисленията с постъпленията отчети възстановените суми, таксите на каналите, издателските дялове, гарантираните плащания и спонсорството. От резултата на продукта се приспадат разходите за обслужване и платените материали. Общите разходи на студиото се отчитат отделно."}
+      ]
+    },
+    "tech_system": {
+      "title": "Технологии и проучвания",
+      "sections": [
+        {"heading": "Клонове на технологиите", "content": "Дървото има 6 основни клона: основи на програмирането (ProgramBase), 2D графика (Render2D), 3D графика (Render3D), звук (Audio), мрежи (Network) и изкуствен интелект (AI). Има и 3 специални клона за платформи (Platform), жанрове (GenreUnlock) и теми (ThemeUnlock)."},
+        {"heading": "Първо отключване", "content": "Отвори работната станция за проучвания с ИИ от „Разработка“ или „Още“. Включи проучванията, избери помощник и технология. За първото отключване са нужни всички предходни технологии. Резултатът излиза веднага, а жетоните на помощника се изразходват и при неуспех. Екипите могат едновременно да работят по други проекти."},
+        {"heading": "Капсули и помощници", "content": "Една капсула струва 3 000 ¥. За всеки от помощниците Искра, Призма и Ехо има 32% шанс да получиш 12 от собствените му жетони. Камъкът за подсилване и пакетът за подобрение имат по 2% шанс. Камъкът гарантира успех за един опит, но жетоните остават нужни. Пакетът повишава избран помощник с едно ниво до максимум 5. Нивото и специалността влияят на шанса за успех."},
+        {"heading": "Ефекти и бонуси", "content": "Някои технологии повишават начални показатели или съкращават прогнозния срок на новите игри. Други отключват компоненти, жанрове, теми или платформи. Нивото в енциклопедията показва трудността. Степента на овладяване се вижда отделно на изследователската станция."},
+        {"heading": "Овладяване на технологии", "content": "Отключената технология започва със степен на овладяване 1. Проучи я отново, за да я повишиш до ниво 5. От ниво 2 нататък всяка следваща степен добавя 0,5% към скоростта на разработка на игри. Технология на ниво 5 дава 2%, а общият бонус е ограничен до 20%."},
+        {"heading": "Зареждане на стар запис", "content": "Екипите, които са проучвали технологии в стар запис, се освобождават. Предишният напредък намалява цената в жетони на първия опит за същата технология. Отстъпката се изразходва при определянето на резултата."},
+        {"heading": "Стратегия за проучване", "content": "Започни с технологиите, нужни за планирания проект. Жетоните идват от капсули и се пазят отделно за всеки помощник. Сравни цената и шанса за успех при помощниците с подходяща специалност или достатъчно жетони."}
+      ]
+    },
+    "founder_system": {
+      "title": "Основател",
+      "sections": [
+        {"heading": "Създаване на основател", "content": "В началото разпределяш 8 точки над базовите стойности между 6 умения: програмиране, графика, звук, мрежи, ИИ и бизнес. Всяко е между 1 и 10. Изборът определя началните възможности за разработка и посоката на проучванията."},
+        {"heading": "Качества на основателя", "content": "„Визионер“ повишава тавана на оценката. „Техничар“ подобрява ефективността на проучванията и може да намали цената в жетони. „Предприемач“ увеличава началния капитал, „Независим творец“ ускорява привличането на фенове, а „Авантюрист“ подобрява шансовете при рискови събития. „Всестранно развит“ повишава началните умения на основателя като служител."},
+        {"heading": "Развитие на основателя", "content": "Основателят е в списъка на персонала и заема работно място. Началните професионални умения определят с какво може да допринесе в началото."},
+        {"heading": "Наследяване на студиото", "content": "Когато настъпи моментът за приемственост, избери тип наследник. Екранът за избор обяснява ефекта на всеки вариант върху студиото."}
+      ]
+    },
+    "design_canvas": {
+      "title": "Проектиране на играта",
+      "sections": [
+        {"heading": "Замисъл на проекта", "content": "В началото определи жанра, темата, платформата, мащаба и цената. Чрез компонентите оформи геймплея, графиката и звука."},
+        {"heading": "Съвместимост и пазар", "content": "Съвместимостта, тенденциите и новостта на комбинацията могат да повлияят на резултата. Сравни темите и жанровете, за да решиш дали да последваш търсенето, или да опиташ нова комбинация."},
+        {"heading": "Съчетаване на компоненти", "content": "Ефектите на компонентите са видими при планирането. Насочи времето за разработка към най-важните за проекта показатели."},
+        {"heading": "Отключване на нови възможности", "content": "Отключи жанрове, теми и необходимите за компонентите технологии на станцията за проучвания с ИИ. След това се върни в „Разработка“, за да настроиш новия проект."}
+      ]
+    },
+    "components_system": {
+      "title": "Игрови компоненти",
+      "sections": [
+        {"heading": "Подбор на компоненти", "content": "При планирането избери компоненти за геймплей, графика, звук, сюжет, мрежова игра или стабилност. Наличният списък зависи от завършените проучвания."},
+        {"heading": "Влияние върху показателите", "content": "Компонентът може да подобри едни показатели и да влоши други. Например мултиплейърът повишава мрежовото качество и геймплея за сметка на стабилността. Сравни показаните ефекти."},
+        {"heading": "Взаимодействие", "content": "Компоненти с общи етикети дават съвместен бонус към началния геймплей. Виж го в предварителния преглед при планирането."},
+        {"heading": "Управление на сложността", "content": "Повече компоненти обичайно усложняват проекта. Следи прогнозния срок, производителността и грешките и се съобразявай с възможностите на екипа."}
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Технически дълг",
+      "sections": [
+        {"heading": "Какво е технически дълг?", "content": "Техническият дълг отразява натрупаната поддръжка на проекти и енджини. Общият дълг е в здравословни граници до 30 включително. Над 30, 60 и 80 рискът преминава към по-високи степени. Всеки проект се влияе и от собствения си дълг."},
+        {"heading": "Извънреден режим 996", "content": "Когато условията го позволяват, в състоянието на проекта се предлага режим 996. Извънредният труд ускорява работата за кратко, но носи риск от повече дълг и умора."},
+        {"heading": "Намаляване на дълга по един проект", "content": "Отвори активен проект и прегледай управлението на риска. При поне 20 точки дълг рефакторирането го намалява наполовина и удължава срока. Можеш да използваш също „Почистване на код“ (−5) или „Основна преработка“ (−20) върху игра в разработка."},
+        {"heading": "Рефакториране на цялото студио", "content": "Избери „Технически дълг“ горе вдясно на работния плот или отвори управлението му в „Разработка“. Скалата за риск стига до 100. Цената е 1 000 ¥ за всяка действителна точка дълг по активни проекти, издадени игри и енджини. Поръчката веднага заличава всички дългове и последици от сривове. Разходът се записва в касовата книга."},
+        {"heading": "Криза на техническия дълг", "content": "Натрупаният дълг може да забави разработката, да добави грешки и да предизвика криза. Следи предупрежденията в състоянието на проекта."},
+        {"heading": "Наследен дълг при продължения", "content": "При планиране на продължение сравни стратегиите по срок, качество и техническо бреме. Повторното използване на стара работа спестява подготовка, но пренася и задължения по поддръжката."}
+      ]
+    },
+    "post_release_system": {
+      "title": "След издаването",
+      "sections": [
+        {"heading": "Видове последващо съдържание", "content": "Избери издадена игра в „Разработка“. Според изпълнените условия можеш да планираш поправки, обновления със съдържание, козметични DLC, разширения, обновени издания, портове, продължения или инструменти за модификации."},
+        {"heading": "Планиране на съдържанието", "content": "Всяка добавка има свои изисквания. Поправките отстраняват грешки, а разширенията изискват минимална оценка. Сравни прогнозните срокове, разходите и ефектите в екрана за последващо съдържание."},
+        {"heading": "Продължения", "content": "Оригиналът трябва да покрие прагове за оценка и продажби. Продължението може да се възползва от силата на марката му. При избора на стратегия сравни наследеното качество, срока и цената."},
+        {"heading": "Продажби в дългосрочен план", "content": "Премиерният и следващите месеци се отчитат поотделно. Кривата на жизнения цикъл разпределя търсенето във времето. След това отзивите на играчите, сезонът, промоциите, жанровите конкуренти и другите издания променят месечните поръчки. Продажбите могат отново да се повишат. Промените в търсенето след приключването засягат бъдещите поръчки. Вече отчетените постъпления запазват стойността си."},
+        {"heading": "Сървъри и онлайн услуги", "content": "Новото студио започва без сървър. Избери онлайн услуги при планирането на играта и купи или разшири капацитета от „Още → Сървъри“. Там можеш да променяш и хостинга на още продавани заглавия. Бонусът към премиерните продажби зависи от надеждността и свободния капацитет. Таксите и приходите се отчитат месечно. Свободният капацитет може да се отдава на външни клиенти. DDoS може да засегне само хоствана игра, която още се продава. След разрешаването на събитието то не се повтаря в този запис."},
+        {"heading": "Колекция от плочи и ваканционен филм", "content": "Едно теглене в „Още → Магазин за плочи“ струва 10 000 000 ¥. Играчът и съперникът с ИИ теглят независимо и са възможни повторения. Резултатът на съперника не променя твоята колекция. И двете мелодии могат да се изберат за музика в менюто от колекцията. Събери комплекта, за да гледаш ваканционния филм."},
+        {"heading": "Албум с финали", "content": "Изпълни условията за даден финал и пусни филма от „Още → Албум с финали“. Свързаното постижение се отчита в началото на прожекцията. Можеш да гледаш финалите повторно и да продължиш да управляваш студиото."}
+      ]
+    },
+    "engine_business_system": {
+      "title": "Разработка и лицензиране на енджини",
+      "sections": [
+        {"heading": "Разработка на енджин", "content": "Технологиите се отключват на станцията за проучвания с ИИ. В „Разработка“ назначи свободен екип да изгради или подобри енджин. После избери завършения енджин при планирането на играта."},
+        {"heading": "Избор на бизнес модел", "content": "Запази енджина за вътрешна употреба или избери отворен код, еднократен лиценз, абонамент или дял от приходите. В бизнес екрана можеш да видиш броя на лицензите и приходите от тях. Отвореният код може да подобри репутацията на енджина."},
+        {"heading": "Пазарен дял", "content": "В екрана на енджина се виждат пазарният дял, репутацията, броят лицензи и приходите. Проследявай ги, за да оцениш резултатите от дейността."},
+        {"heading": "Предимства на енджина", "content": "Вградените технологии определят възможностите на енджина. Те и пазарната му насоченост определят специалните му предимства. Прегледай ги, преди да избереш енджин за проект."}
+      ]
+    },
+    "competitor_system": {
+      "title": "Конкуренти",
+      "sections": [
+        {"heading": "Студиа с ИИ", "content": "Съперниците самостоятелно започват, разработват и издават игри. Следи проектите и стопанската им дейност в списъка с компании и в новините."},
+        {"heading": "Участия и акционерни регистри", "content": "В „Още → Студиа“ избери „Моят портфейл“ и отвори студиото, за да видиш регистъра и рисковия му статут. При сделка регистрираните акции сменят собственика си по текущия курс. Акциите на основателя са запазени. Продадените от теб акции се връщат в свободно обращение. Получаваш 99% от котираната стойност, закръглени надолу до стотни."},
+        {"heading": "Спиране на търговията, отписване и неплатежоспособност", "content": "В играта търговията с акции на студио с ИИ се спира, ако цената при приключване е най-много 5 ¥ през две поредни тримесечия. Трето такова приключване води до отписване от борсата. Студиото може да продължи дейността си. Акциите стават непублични и се изплащат по последния курс, когато касата в края на тримесечието покрива целия регистър. След три поредни тримесечия с отрицателна каса студиото продава търгуемите си участия. Ако паричното покритие на замразените участия не стига за остатъчния недостиг, студиото затваря и акционерите не получават нищо."},
+        {"heading": "Стратегии на съперниците", "content": "Жанровете, премиерните дати и деловите решения на съперниците се различават. Виж конкурентите в „Още → Студиа“, а наличните конкурентни действия — в „Още → Съперничество“."},
+        {"heading": "Привличане на служители", "content": "Конкурентите могат да предложат работа на твои служители. Получилият предложение може да го представи при преговори за заплата. Можеш и ти да платиш, за да привлечеш чужд служител. Шансът зависи от неговата удовлетвореност и твоята репутация. Привличането на кадри влошава отношенията между студиата."},
+        {"heading": "Влияние на конкуренцията", "content": "Близките по време премиери могат да повлияят на пазарния резултат. При планиране и издаване сравнявай игрите на съперниците, тенденциите и възможните премиерни дати."},
+        {"heading": "Пазарни новини", "content": "Избери лентата с новини на студиото за по-стари заглавия. В „Съобщения на студиото“ вдясно са събитията, които изискват решение или потвърждение. Избери запис, за да го отвориш. С напредването на времето срокът за избор може да изтече."}
+      ]
+    },
+    "fan_community_system": {
+      "title": "Фенове и общност",
+      "sections": [
+        {"heading": "Две групи фенове", "content": "Феновете се делят на обикновени и заклети. Успехът на издадената игра влияе върху нарастването на аудиторията, а феновете могат да повишат премиерните продажби на следващото заглавие."},
+        {"heading": "Привличане и загуба на фенове", "content": "При премиера броят на новите фенове зависи от качеството и пазарния резултат. Общият брой продължава да се променя и през следващите месеци."},
+        {"heading": "Сила на марката и бонус за преданост", "content": "При изпълнение на условията за заклети фенове може да се задейства бонус за преданост, който увеличава премиерните продажби. Силата на марката се следи отделно и идва от собствената оценка и продажби на играта."},
+        {"heading": "Връзка с общността", "content": "Общността създава публикации и медийни новини. Следи съобщенията на студиото за оперативни проблеми и дейности, които изискват внимание."},
+        {"heading": "Петиции от феновете", "content": "Понякога феновете отправят искане за игра. Издай проект, който изпълнява условията на петицията, за да получиш наградата."}
+      ]
+    },
+    "office_room_system": {
+      "title": "Офисни площи и обзавеждане",
+      "sections": [
+        {"heading": "Покупка на парцел", "content": "Избери офисните парцели на работния плот, за да разшириш площта за обзавеждане. Мебелите се местят заедно със студиото. Едно работно място побира един служител. Постави бюра в режим на строеж преди наемане. Месечните наеми за петте парцела са 1 500 ¥, 5 000 ¥, 15 000 ¥, 40 000 ¥ и 120 000 ¥."},
+        {"heading": "Обзавеждане на офиса", "content": "Отвори режима на строеж долу вляво. Разгледай всички мебели и украси или избери категория. Щракни върху празна клетка, за да купиш и поставиш предмета. Влачи с десния бутон за завъртане на камерата, използвай колелцето за приближаване и WASD за преместване на изгледа. Работно място може да се постави на всяка свободна клетка. Заетите бюра също могат да се местят и въртят. Времето спира при строеж. Завърши строежа или натисни Esc, за да възстановиш предишната настройка на часовника."},
+        {"heading": "Мебели и украса", "content": "Функционалните мебели могат да подобрят удовлетвореността, възстановяването от умора, програмирането, графиката, звука, проектирането, ефективността на проучванията с ИИ или вдъхновението. Всеки ефект е ограничен до 20 точки. Украсата включва растения, осветление, килими, изложбени предмети и мебели за съхранение."},
+        {"heading": "Преместване и продажба", "content": "Избери „Подреждане“ и посочи обзаведена клетка. Щракни върху празна клетка за безплатно преместване, натисни R за завъртане или използвай десния бутон за копиране, завъртане и изтриване. Копието се заплаща при поставяне. Изтриването връща половината цена, а за заето бюро е нужно резервно място. Жълт удивителен знак отбелязва бюрата с поне три съседни бюра в осемте околни клетки. Седящите там губят допълнително 3 точки удовлетвореност месечно, с изключение на основателя."}
+      ]
+    },
+    "sprint_system": {
+      "title": "Разработка на спринтове",
+      "sections": [
+        {"heading": "Еднократен избор на посока", "content": "По време на разработката проектът получава най-много една покана за избор на посока. Планирането на спринт е една от възможностите. Друго събитие за избор на посока може да заеме мястото му."},
+        {"heading": "Планиране на спринта", "content": "Отвори съобщението за спринта, избери „Планирай спринт“, отбележи задачите и потвърди. Бюджетът в точки зависи от уменията по програмиране и графика и от мащаба на проекта. Сборът от цените на избраните задачи трябва да се побира в бюджета."},
+        {"heading": "Резултати от спринта", "content": "При потвърждение избраните задачи се отчитат веднага. Те влияят на напредъка, качеството на модулите и броя грешки и добавят три месеца към отчетеното време на проекта. Всяка задача се брои веднъж."},
+        {"heading": "Задачи и разпределение на ресурси", "content": "Включването и изключването на задачи променя цената в точки на текущия план. Разпределението на ресурси от началото на проекта влияе на напредъка по модули с течение на времето. Можеш да го видиш в подробностите за проекта."}
+      ]
+    },
+    "card_system": {
+      "title": "Карти",
+      "sections": [
+        {"heading": "Как действат картите", "content": "Картите са предмети за еднократна употреба от безплатните слотове или магазина. Проектните карти действат върху игри в разработка. Изследователската карта подготвя отстъпка в жетони за следващия опит за проучване с ИИ."},
+        {"heading": "Рядкост на картите", "content": "Има 4 степени на рядкост. Обикновените карти имат сива рамка, редките — синя, епичните — лилава, а легендарните — златна. По-редките карти са по-силни и се намират по-трудно. Може да се купи до 1 легендарна карта на тримесечие."},
+        {"heading": "Видове ефекти", "content": "Проектните карти ускоряват разработката, повишават показатели, намаляват техническия дълг или възстановяват силите на екипа. „Прочит на документацията“ намалява цената на изследването в жетони с 5%, епичната карта „Технологичен пробив“ — с 40%, а легендарната „Технологична отстъпка“ — със 100%. При всяка отстъпка плащаш поне един жетон на избрания асистент."},
+        {"heading": "Безплатни карти", "content": "В началото получаваш 3 безплатни карти. В началото на всяка година старите се изчистват и се теглят 3 нови. Ефектите им са основни, но са безплатни и удобни за ранните проекти. Има места за 3 безплатни карти."},
+        {"heading": "Купуване на карти", "content": "В магазина се плаща с пари или вдъхновение. На всеки 3 месеца на случаен принцип се зареждат 4–6 обикновени, 2–4 редки, 1–2 епични и с 30% шанс 1 легендарна карта. Купените карти имат отделни слотове с капацитет 5. Лимитът за покупка е 1 легендарна карта на тримесечие."},
+        {"heading": "Използване на карти", "content": "Избери проектна карта от чекмеджето и посочи игра в разработка. Потвърди изследователска карта, за да подготвиш една отстъпка. Следващият опит, който струва жетони, я изразходва независимо от резултата."},
+        {"heading": "Стратегия с карти", "content": "Дай предимство на картите, които решават текущото затруднение. Използвай безплатните карти преди годишното обновяване и провери свободните слотове и цените преди покупка."}
+      ]
+    },
+    "stock_system": {
+      "title": "Борса и първично публично предлагане",
+      "sections": [
+        {"heading": "Управление на борсовата регистрация", "content": "С пакета „Търговски терминал“ отвори „Финанси → Фондова борса“, избери „Борса за студиа“ от падащото меню и отвори „Управление на емитента“. До същата страница води „Още → Студиа → Листване и акционери“. В „Критерии за допускане и надзор“ виж изискванията за оперативна история, печеливши месеци, налични средства и дълг."},
+        {"heading": "Емисионна цена, разходи и разреждане на дяловете", "content": "Сравни трите размера на емисията преди кандидатстване. Прегледът показва цена на акция, брутно набрани средства, разходи, нетни постъпления и бъдещ дял на основателя. Оценката отчита нормализираните продажби, печалбата и касата, намалена с дълга. По-голямата емисия, по-малкият брой признати печеливши месеци или по-високият дълг увеличават отстъпката. Предварителната такса за одит се задържа и при оттегляне или неуспех. За новите заявления цената и броят акции се фиксират при одобрение. Предлагането пропада, ако при приключване справедливата стойност е под емисионната цена."},
+        {"heading": "Пазарна дълбочина и средна цена на изпълнение", "content": "Борсата изпълнява поръчките според наличните акции на всяко ценово ниво. Слабата търговия или широкият дневен диапазон могат да увеличат разликата между цените купува и продава. Голяма поръчка може да мине през няколко нива. Преди подаване виж дълбочината, а след сделката сравни средната цена, таксите и блокираните средства в разписката."},
+        {"heading": "Спот сделки и неизпълнени поръчки", "content": "Пазарната спот поръчка изчерпва наличното количество и отменя остатъка. Лимитираната се изпълнява по лимита или на по-добра цена. Остатъкът остава отворен и блокира пари или продаваеми акции. Отмени го в „Портфейл и поръчки“, за да освободиш остатъка. Купени днес спот акции може да се продават от следващия търговски ден."},
+        {"heading": "Дивиденти, обратно изкупуване и последващи емисии", "content": "В решенията за капитала виж текущите лимити, а в тримесечните отчети — печалбата. Всеки отговарящ на условията печеливш отчет позволява един дивидент. Обратно изкупените публични акции се обезсилват, като поне 20% трябва да останат публична собственост. Допускат се най-много две последващи емисии и делът на основателя трябва да остане поне 60%. Въведи количество, за да видиш паричния разход или нетните постъпления и промяната в дяловете."},
+        {"heading": "Маржин сделки, къси продажби и частни придобивания", "content": "Маржин сделката изисква достатъчна дълбочина за цялата поръчка. Постъпленията от продажбата на финансирана позиция първо погасяват дълга. Парите от къса продажба остават блокирани, а таксата за заемане се начислява ежедневно. Недостатъчното обезпечение може да доведе до принудително закриване. В „Придобиване на частни компании“ предложи цена за целеви дял. Оферта в процес на проверка изисква потвърждение в срока за приключване, за да се преведат парите."},
+        {"heading": "Продължаващо листване и оздравителни мерки", "content": "Проблеми с обслужването на дълга или две поредни слаби или неотчетени тримесечия водят до предупреждение и замразяват дивидентите, обратното изкупуване и новите емисии. Две поредни неуспешни месечни проверки на дълга или три поредни неуспешни тримесечия спират търговията. Следващата проверка е посочена в „Критерии за допускане и надзор“. Месечната проверка отменя ограниченията, когато проблемите с дълга са отстранени и поредните неуспешни тримесечия са по-малко от две."},
+        {"heading": "Отписване и повторно листване", "content": "След оздравителния период нова месечна проверка може да отпише студиото, ако предупреждението е продължило 45 дни и има три поредни неуспешни месечни проверки на дълга или четири поредни неуспешни тримесечия. Акционерният регистър се запазва. След 365 дни за повторно допускане са нужни поне шест признати печеливши месеца след отписването в рамките на последната година, както и останалите входни условия. Търговията се възобновява по новата оценка със съществуващия брой акции и дялове, без набиране на средства."}
+      ]
+    },
+    "localization_system": {
+      "title": "Локализация и езици",
+      "sections": [
+        {"heading": "Поддържани езици", "content": "Интерфейсът поддържа опростен китайски и английски. Избери език в настройките. Автоматичният режим проверява първо езика на играта в Steam, след това системния език."},
+        {"heading": "Езикови пакети за модификации", "content": "Модификациите могат да предоставят преводи като двойки ключ–стойност във файловете zh.json и en.json в директорията си locale. Записите се добавят в речника на съответния език."},
+        {"heading": "Езици на допълнителното съдържание", "content": "DLC може да съдържа dlc_zh.json и dlc_en.json до dlc.json. Имената и описанията се четат според текущия език на играта. При липса на превод се използват стандартните стойности от манифеста."},
+        {"heading": "Имена на модификации на различни езици", "content": "Постави mod_zh.json и mod_en.json до mod.json за превод на показваното име. Играта първо чете mod_{lang}.json и при нужда използва полетата name и description в mod.json."}
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Тестване и осигуряване на качеството",
+      "sections": [
+        {"heading": "Провеждане на теста", "content": "При подготовката за издаване стартирай проверката на качеството, за да получиш отчет. Първият тест проверява извадка от наличните грешки и поправя половината от намерените, закръглено надолу. Запазеният отчет може да се отвори отново."},
+        {"heading": "Управление на грешките", "content": "По време на разработката се натрупват грешки. Подготви издаването чрез работа по стабилността, доизпипване, рефакториране и тестване. Останалите грешки влияят на оценката при издаване."},
+        {"heading": "Разбивка на качеството", "content": "Отчетът показва звезди и проценти за графика, геймплей, звук, сюжет, стабилност и ИИ/дизайн. Оценката при издаване се изчислява отделно в момента на премиерата."}
+      ]
+    },
+    "mod_support_system": {
+      "title": "Поддръжка на модификации",
+      "sections": [
+        {"heading": "Видове модификации", "content": "Модификацията може да съдържа данни, скриптове и преводи. В манифеста си тя описва как да бъде заредена."},
+        {"heading": "Инсталиране на модификации", "content": "Постави всяка локална модификация в собствена подпапка на mods с манифест mod.json. Когато Steam работи, играта открива и инсталираните абонаменти от Workshop. Прегледай ги в управлението на модификации."},
+        {"heading": "Програмен интерфейс ModBridge", "content": "Скриптовите модификации получават обект ModBridge в OnLoad(gm, bridge) и използват методите bridge.* за достъп до игровия API. Поддържат се управление на пари, вдъхновение, технологии и служители, известия в интерфейса, регистриране на клавиши и собствени миниигри и комуникация между модификации. Имената на методите следват snake_case."},
+        {"heading": "Проверка на сигурността", "content": "Съдържанието на модификациите се проверява преди зареждане. Прегледай предупрежденията за риск в екрана за управление и провери източника, преди да включиш скриптове или програмни библиотеки."},
+        {"heading": "Обмен на съобщения между модификации", "content": "Модификациите общуват чрез ModCommAPI. Използвай register_endpoint за регистриране на крайна точка, send_message за съобщение до определена модификация и broadcast_message за излъчване до всички. В имената на крайните точки не се прави разлика между главни и малки букви. Поддържат се както делегати на C#, така и обекти Callable на GDScript."}
+      ]
+    }
+  }
+}

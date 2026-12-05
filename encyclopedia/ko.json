@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "롤플레이",
+      "description": "플레이어는 전투, 대화 및 탐험을 통해 경쟁하는 소설 세계의 캐릭터 역할을 가정합니다. 문자 성장, 깊은 스토리텔링 및 세계 침수에 중점을 둡니다.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "판타지와 신화는 강한 일치입니다. 기술 나무와 분지 Narrative 강화 gameplay 또는 이야기."
+    },
+    {
+      "id": "ACT",
+      "name": "액션",
+      "description": "플레이어 반사, 손 눈 조정 및 기술 강화를 강조합니다. 실시간 전투, 플랫폼 및 빠른 패딩 대화형 게임 플레이를 제공합니다.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptic 및 Cyberpunk 쌍 잘. 물리 게임 플레이는 gameplay 개선을위한 옵션입니다."
+    },
+    {
+      "id": "AVG",
+      "name": "어드벤처",
+      "description": "탐험, 퍼즐 해결 및 narrative에 초점을 맞추고 있습니다. 플레이어는 캐릭터와 환경과 상호 작용하여 이야기를 전합니다.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "로맨스와 미스터리는 강한 일치입니다. 브랜딩을 고려하여 이야기를 개선합니다."
+    },
+    {
+      "id": "SLG",
+      "name": "전략성",
+      "description": "플레이어는 목표 달성을 위해 전술 계획, 자원 관리 및 전략 결정화를 사용합니다. 빠른 반사를 통해 이 sight를 강조합니다.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "전쟁과 역사는 강한 일치입니다. Sci-Fi와 계획할 때 현재 시장 동향을 검사하십시오."
+    },
+    {
+      "id": "FPS",
+      "name": "퍼스트-퍼슨 슈터",
+      "description": "정밀 목표, 빠른 반사 및 전술 팀웍에 초점을 맞춘 최초의 원근법 전투. 아드레날린과 균형 침수.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "전쟁, 현대 및 Cyberpunk 쌍 잘. 공간 오디오는 오디오를 시작 증가합니다."
+    },
+    {
+      "id": "RAC",
+      "name": "레이싱",
+      "description": "트랙 또는 개방 도로, 순항 속도 및 정밀도에 선수 경주 차량. 사용자 정의, 편류 및 mechanics를 밀어 포함.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "레이싱 장르를 연구 먼저. 현대와 Cyberpunk 비교, 다음 예산에 맞게 구성 요소를 선택합니다."
+    },
+    {
+      "id": "SIM",
+      "name": "시뮬레이션",
+      "description": "실제 또는 소설 시스템을 시뮬레이션하고 플레이어가 관리, 빌드 또는 특정 역할 경험하도록 하자. 인증 및 세부 사항은 키입니다.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "현대는 강한 경기입니다. 팀이 일정에 완료 할 수있는 이내에 프로젝트 규모를 유지하십시오."
+    },
+    {
+      "id": "SPO",
+      "name": "스포츠",
+      "description": "운동 경쟁을 시뮬레이션합니다. 플레이어는 전술 전략과 기계 기술을 결합하여 선수 또는 팀을 제어합니다.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "스포츠와 함께 현대적이고 학교 쌍. 구성품을 선택하기 전에 현재 시장 동향을 검사하십시오."
+    },
+    {
+      "id": "MUS",
+      "name": "음악",
+      "description": "플레이어는 음악, 엠파싱 타이밍 및 뮤지컬 감상과 리듬 작업 수행. 노트 차트와 트랙 생성 포함.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "음악 장르를 연구하여 선정합니다. 오디오 기술은 새로운 프로젝트에 오디오를 시작하게 합니다."
+    },
+    {
+      "id": "FTG",
+      "name": "격투",
+      "description": "Player는 combos, 블록 및 카운터를 사용하여 가까운 쿼터 전투에 참여합니다. 수요 정밀 입력 및 일치 지식.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Ninja와 같은 테마의 호환성을 비교하십시오. 온라인 구성 요소를 선택하고 프로젝트를 맞게 별도로 호스팅하십시오."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "두 팀이 비대칭 맵에 경쟁하고, 팀웍과 전략을 통해 적의 기초를 파괴하는 독특한 능력으로 영웅을 제어합니다.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA 연구는 온라인 V1를 요구합니다. 따로따로 온라인 성분 및 회사 호스팅을 선택하십시오."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "수천 명의 플레이어가 지속 가능한 가상 세계, 탐험, 배틀링 및 사회화에 협력합니다. 대규모 및 지속 가능성은이 장르를 정의합니다.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO 연구는 온라인 V2를 요구합니다. 제목을 호스팅할 때, 서버 용량과 비용을 보고하십시오."
+    },
+    {
+      "id": "RTS",
+      "name": "실시간 전략",
+      "description": "플레이어는 리소스를 수집하고, 기지를 구축하고, 훈련 군대와 실시간 명령 전투. 매크로 관리 및 마이크로 제어 모두 필수적입니다.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "전쟁과 과학-Fi는 유용한 일치입니다. RTS 연구는 AI Behavior 나무 V1를 요구합니다."
+    },
+    {
+      "id": "HOR",
+      "name": "호러오",
+      "description": "긴장, 읽음 및 심리적 및 비강성을 통해 두려움을 만듭니다. 흉터와 불압 대기권은 일반적인 도구입니다.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Horror는 호러 장르에 대한 탁월한 일치입니다. 테마와 장르는 각각 자신의 연구 잠금 해제가 있습니다."
+    },
+    {
+      "id": "SAN",
+      "name": "샌드박스",
+      "description": "무료 가상 세계를 탐험하고, 창조하고, 수정할 수 있는 플레이어를 제공합니다. 고정된 경로는 플레이어가 자신의 목표를 정의합니다.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Sandbox 연구는 기억 관리 V2를 요구합니다. 성분을 선택할 때 복잡성을 보십시오."
+    },
+    {
+      "id": "ROG",
+      "name": "로그라이크",
+      "description": "permadeath, procedural 발생 및 회전 기반 / 실시간 전투에 의해 문자화. 각 실행은 독특하고, 퇴적 재생 가능.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Roguelike 연구는 Pathfinding를 요구합니다. Procedural Generation 성분은 안정성 비용에 gameplay를 개량합니다."
+    },
+    {
+      "id": "VNA",
+      "name": "비주얼 노벨",
+      "description": "문자 초상화, CG 배경 및 음악과 함께 텍스트 구동 스토리텔링. 플레이어 선택은 이야기와 분지에 영향을 미칩니다.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "로맨스와 학교는 강한 일치입니다. 이야기 구성 요소는 시작된 이야기를 품질을 향상시킬 수 있습니다."
+    },
+    {
+      "id": "PZL",
+      "name": "퍼즐",
+      "description": "플레이어는 논리, 패턴 인식 및 공간 소각을 사용하여 도전을 해결합니다. 간단한 뇌 티저에서 복잡한 기계 퍼즐에 이르기까지.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Comedy와 Modern pair well. 시장 동향을 확인 한 다음 필요한 속성을 개선하기 위해 구성 요소를 사용합니다."
+    },
+    {
+      "id": "PTY",
+      "name": "파티 게임",
+      "description": "미니 게임 컬렉션과 멀티플레이어 즐겁고, 모임에 딱. 재미있게 배우고, 즐거운 사회 분위기.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "코미디와 학교는 강한 경기입니다. 작은 프로젝트는 일정 및 비용 관리를 유지하면서 수요를 테스트 할 수 있습니다."
+    },
+    {
+      "id": "TOW",
+      "name": "타워 방어",
+      "description": "플레이어는 목표를 달성하는 데 고정 된 길을 따라 방어 타워를 구축합니다. 전략적 배치 및 업그레이드 선택 문제.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "전쟁과 판타지는 강한 경기입니다. 팀이 처리 할 수있는 것에 대한 구성 요소 복잡성을 무게합니다."
+    },
+    {
+      "id": "SUR",
+      "name": "생존",
+      "description": "플레이어는 자원, 쉼터를 구축하고 위험이 가혹한 환경에서 살아남을 수 있습니다. 자원 관리 및 위기 대응은 핵심입니다.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-Apocalyptic은 강한 일치입니다. 현재 시장 동향에 대한 Deep Sea와 같은 대안을 비교하십시오."
+    },
+    {
+      "id": "CIN",
+      "name": "인터랙티브 영화",
+      "description": "플레이어 선택이 이야기를 모양 시네마 예술 경험. 고품질의 프리젠 테이션, 영화, 음악은 핵심 매력입니다.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Mystery와 Modern과 비교합니다. Visual 및 story 구성 요소는 각 시작 속성을 향상시킵니다."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "판타지",
+      "description": "마법, 칼, 용, 엘프 및 다우브의 세계. 무제한 상상력과 가장 보편적으로 호소 테마.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "SF",
+      "description": "미래 기술, 외계인 문명, AI 및 공간 탐험. 사회에 대한 기술의 확산 영향 탐구.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "현대",
+      "description": "현대 현실 세계에서 설정. 시뮬레이션 및 스포츠 게임에 매우 적합합니다.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "역사",
+      "description": "고대 문명에서 현대 전쟁에 이르기까지 실제 역사 시대를 설정하십시오. 역사적으로 정확한 세계는 독특한 교육 침수를 제공합니다.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "포스트 아포칼립스",
+      "description": "문명 붕괴 후 폐지. 생존자는 파괴, 불타,하지만 희망에 투쟁.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "사이버펑크",
+      "description": "첨단 기술, 저감의 dystopian 미래. 네온 lit 도시, 사이버 적성 향상, 해커 문화 및 메가 코칭 규칙.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "스팀펑크",
+      "description": "드라이버가 개발한 빅토리아 시대 세계. 기어, 황동, 고글, 항공선 - 복고풍과 SF의 로맨틱 융합. 현재 쌍이 없다면 80% 호환성에 도달합니다. 프로젝트 계획할 때 정확한 값을 비교하십시오.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "호러오",
+      "description": "슈퍼 자연 현상, 몬스터 및 심리적 공포를 특징으로하는 두려움 중심의 테마. 스릴과 긴장을 봅니다.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "코미디",
+      "description": "재미 시나리오, 배설 된 문자 및 복강 대화와 함께 유머하고 경쾌. 즐거운 게임 경험.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "연애",
+      "description": "낭만주의 관계에 집중. 상호 작용을 통해 문자와 결합 플레이어. 달콤한 마음과 감정적 인 경험.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "전쟁",
+      "description": "고대 전쟁에서 현대 전쟁에 군사 충돌. 전술, 전략, 그리고 패트로니즘 간.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "미스터리",
+      "description": "퍼즐, 형사 조사 및 심리적 게임에 중심. 플레이어는 충돌을 수집하고 진실을 감수합니다.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "학원물",
+      "description": "학교 생활에서 설정, 친구, 클럽 활동, 및 학업 도전. 따뜻한 휴식과 일상의 분위기.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "신화",
+      "description": "세계 신화와 전설을 기반으로 한—고드, 영웅, 몬스터, 그리고 서사시 이야기. 깊은 문화 유산은 웅장한 판타지 세계에 맞습니다.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "서부극",
+      "description": "미국 와일드 웨스트 코우보이스, 리볼버, 붕티 사냥꾼 및 사막 마을에 설정. 견고한 국경을 넘어. 현재 80 %의 호환성에 도달하지 않습니다. 프로젝트 계획 할 때 정확한 값을 비교하십시오.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "우주",
+      "description": "외부 공간에 설정-공간 여행, 외계인 문명, 우주국 및 전술 전쟁. 무한한 알 수없는 탐험의 로맨스.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "닌자",
+      "description": "일본 닌자 문화에 중심의, 아시카르, 슈리켄, 그리고 카나스. 신비하고 우아한 동양 무술.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "해적",
+      "description": "피라시의 황금 시대에 설정 - 사이링, plundering, 보물, 그리고 럼. 비난 하이 바다 모험.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "빅토리아 시대",
+      "description": "19th 세기 빅토리아 시대의 산업 혁명, 엄격한 사회 외투 및 고딕 미학에서 설정. 우아함은 어둠을 충족합니다. 쌍이 없습니다 현재 80 % 호환성에 도달하지 않습니다. 프로젝트 계획 할 때 정확한 값을 비교하십시오.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "딥 시",
+      "description": "깊은 바다 생물, 배설물 및 압력 위험에 설정. 공포증의 탐사 탐험.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "던전",
+      "description": "Labyrinthine 지하 단지 괴물, 함정, 보물 및 알 수없는 위험으로 채워집니다. 고전적인 subterranean 모험.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "직장",
+      "description": "현대 오피스 생활에서 설정-사무실 정치, 프로젝트 관리, 및 경력 개발. 현실적인 직장 생태계 시뮬레이션.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "저장 시스템",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "기본 저장 및 불러오기",
+      "effect": "브랜딩 및 오토세이브 구성품을 잠금 해제합니다. 또한 온라인 V1 및 유전 스토리에 필요한 것입니다."
+    },
+    {
+      "id": "memory_v1",
+      "name": "기억 Mgmt V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Basic Memory 관리",
+      "effect": "10 포인트를 새로운 게임 프로젝트의 시작 안정성에 추가합니다."
+    },
+    {
+      "id": "memory_v2",
+      "name": "기억 Mgmt V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "고급 메모리 스케줄링",
+      "effect": "안정성 시작을 위해 15 포인트를 추가합니다. 또한 Sandbox 장르 및 멀티 스레드에 필요한."
+    },
+    {
+      "id": "physics_v1",
+      "name": "물리 엔진 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "엄밀한 몸 충돌",
+      "effect": "물리학 엔진 V2를 위한 준비."
+    },
+    {
+      "id": "physics_v2",
+      "name": "물리 엔진 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "피복/fluid 가장",
+      "effect": "기술 mastery를 위해 자물쇠로 열리고 격상될 수 있습니다."
+    },
+    {
+      "id": "multithread",
+      "name": "멀티스레딩",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "멀티 코어 CPU 활용",
+      "effect": "0.8의 새로운 게임 프로젝트의 추정된 개발 시간을 다룹니다. 또한 기계 학습 AI에 필요한."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D 렌더링 V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "화소 예술 (start로)",
+      "effect": "시작에서 사용 하 고 2D 렌더링 V2에 대 한 필요."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D 렌더링 V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "HD 문자 렌더링",
+      "effect": "15 포인트를 추가하여 시각을 시작으로 합니다. 또한 2D 렌더링 V3 및 3D 연출 V1에 필요한 경우도 있습니다."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D 렌더링 V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Skeletal 애니메이션",
+      "effect": "10 포인트를 추가하여 시각 및 멀티플릿을 시작으로 0.75로 예상된 개발 시간을 추가합니다."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D 렌더링 V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/입술 효력",
+      "effect": "15 포인트를 추가하여 시각 및 멀티플릿을 시작으로 0.7로 예상된 개발 시간을 추가합니다."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D 렌더링 V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "궁극적인 손으로 그리는",
+      "effect": "20 포인트를 추가하여 시각 및 멀티플릿을 시작으로 0.5로 예상된 개발 시간을 추가합니다."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D 렌더링 V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "낮은 폴리 / unlit 3D",
+      "effect": "10 포인트를 추가하여 시각적으로 시작하며 동적 조명 및 물리 게임플레이와 같은 구성 요소를 잠금 해제합니다."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D 렌더링 V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "표준/라스터드",
+      "effect": "시각을 시작하려면 15 포인트를 추가하고 파괴적인 환경 구성 요소를 잠금 해제합니다."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D 렌더링 V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/글로벌 조명",
+      "effect": "시각을 시작하려면 20 포인트를 추가하고 Ray Tracing 구성 요소를 잠금 해제합니다."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D 렌더링 V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "실시간 경로 추적",
+      "effect": "25 포인트를 추가하여 시각을 시작하세요."
+    },
+    {
+      "id": "daynight",
+      "name": "일/밤 주기",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "일/밤 주기",
+      "effect": "기술 mastery를 위해 자물쇠로 열리고 격상될 수 있습니다."
+    },
+    {
+      "id": "volumetric",
+      "name": "Volumetric 클라우드",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "체적 엽",
+      "effect": "기술 mastery를 위해 자물쇠로 열리고 격상될 수 있습니다."
+    },
+    {
+      "id": "audio_v1",
+      "name": "사운드 라이브러리 V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "기본 음향 효과",
+      "effect": "사운드 라이브러리 V2에 대한 문의."
+    },
+    {
+      "id": "audio_v2",
+      "name": "사운드 라이브러리 V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "현실적인 음향 효과",
+      "effect": "20 포인트를 추가하여 오디오를 시작으로 동적 음악에 대한 연구를 잠금 해제합니다."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "반응형 배경 음악",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "원활한 전투/경쟁 음악",
+      "effect": "15 포인트를 추가하여 오디오를 시작하세요."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D 공간 오디오",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D 위치 오디오",
+      "effect": "모든 장르에서 오디오를 시작하려면 10 포인트를 추가합니다."
+    },
+    {
+      "id": "net_v1",
+      "name": "네트워킹 V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P 2인",
+      "effect": "네트워크 품질을 시작하려면 15 포인트를 추가하고 멀티플레이어, 리더보드, Co-op 및 Cloud Saves와 같은 구성 요소를 잠금 해제합니다."
+    },
+    {
+      "id": "net_v2",
+      "name": "네트워킹 V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "클라이언트-서버 방식 32인 대전",
+      "effect": "네트워크 품질을 시작하려면 20 포인트를 추가하고 라이브 Ops 구성 요소를 잠금 해제하고 MMO 장르에 필요합니다."
+    },
+    {
+      "id": "net_v3",
+      "name": "네트워킹 V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000-플레이어",
+      "effect": "네트워크 품질을 시작하는 25 포인트를 추가합니다. 호스팅은 프로젝트의 온라인 서비스 설정과 스튜디오 서버에 따라 다릅니다."
+    },
+    {
+      "id": "frame_sync",
+      "name": "프레임 동기화",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "프레임 동기화",
+      "effect": "기술 mastery를 위해 자물쇠로 열리고 격상될 수 있습니다."
+    },
+    {
+      "id": "cloud_save",
+      "name": "클라우드 저장",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Cloud save/load(사용자 지정)",
+      "effect": "기술 마스터리를 위해 잠금 해제 및 업그레이드 할 수 있습니다. 같은 이름과 프로젝트 구성 요소는 온라인 V1를 통해 잠금 해제됩니다."
+    },
+    {
+      "id": "ai_v1",
+      "name": "AI 비비어 트리 V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "기본 순찰 / attack",
+      "effect": "Procedural 오디오 구성 요소를 잠금 해제하고 AI Behavior 트리 V2 및 RTS 장르에 필요한 것입니다."
+    },
+    {
+      "id": "ai_v2",
+      "name": "AI 비비어 트리 V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "복합 결정 AI",
+      "effect": "AI를 시작하려면 20 포인트를 추가하고 Procedural Generation 및 AI Dialogue와 같은 구성 요소를 잠금 해제하십시오."
+    },
+    {
+      "id": "pathfinding",
+      "name": "경로 탐색",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "자동 경로를 정의",
+      "effect": "Roguelike 장르에 대한 연구 준비."
+    },
+    {
+      "id": "ml_ai",
+      "name": "기계 학습 AI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC는 플레이어 습관을 배웁니다.",
+      "effect": "AI를 시작하는 30 포인트를 추가합니다. AI Behavior Trees V2 및 멀티 스레드 모두 요구하십시오."
+    },
+    {
+      "id": "gen_story",
+      "name": "Procedural 스토리",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "자동 생성 측 퀘스트",
+      "effect": "gameplay를 시작하는 15 포인트를 추가합니다."
+    },
+    {
+      "id": "cross_v1",
+      "name": "크로스 플랫폼 V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC로 콘솔 포트",
+      "effect": "게임 프로젝트를 시작할 때 콘솔 플랫폼을 잠금 해제합니다."
+    },
+    {
+      "id": "cross_v2",
+      "name": "크로스 플랫폼 V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "풀 플랫폼 sync",
+      "effect": "모바일 및 모든 플랫폼은 새로운 게임 프로젝트에 대한 잠금을 해제하고 콘솔에 대한 포트링 요구 사항을 충족합니다."
+    },
+    {
+      "id": "hardware_design",
+      "name": "콘솔 하드웨어 디자인",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "게임기 하드웨어 설계",
+      "effect": "스튜디오의 자체 콘솔 프로젝트에 대한 연구 준비."
+    },
+    {
+      "id": "console_os",
+      "name": "게임기 운영 체제",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "콘솔 운영 시스템",
+      "effect": "개발자 SDK에 대한 연구 준비."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "제3자 SDK",
+      "effect": "기술 mastery를 위해 자물쇠로 열리고 격상될 수 있습니다."
+    },
+    {
+      "id": "genre_rac",
+      "name": "레이싱 게임",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "레이싱 게임",
+      "effect": "레이싱 유형의 잠금 해제"
+    },
+    {
+      "id": "genre_sim",
+      "name": "시뮬레이션",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "가장 좋은 게임",
+      "effect": "Simulation 유형의 잠금 해제"
+    },
+    {
+      "id": "genre_spo",
+      "name": "스포츠 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "스포츠 게임",
+      "effect": "스포츠 유형의 잠금 해제"
+    },
+    {
+      "id": "genre_mus",
+      "name": "음악 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "음악 게임 잠금 해제",
+      "effect": "음악 유형의 잠금 해제"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "격투 게임",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "게임 잠금 해제",
+      "effect": "잠금 해제"
+    },
+    {
+      "id": "genre_moba",
+      "name": "MOBA 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "MOBA를 자물쇠로 여십시오",
+      "effect": "MOBA 유형 잠금 해제"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "MMO 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "MMO를 자물쇠로 여십시오",
+      "effect": "MMO 유형 잠금 해제"
+    },
+    {
+      "id": "genre_rts",
+      "name": "RTS 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "RTS를 자물쇠로 여십시오",
+      "effect": "RTS 유형 잠금 해제"
+    },
+    {
+      "id": "genre_hor",
+      "name": "공포 게임",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "공포 게임",
+      "effect": "Horror 유형 잠금 해제"
+    },
+    {
+      "id": "genre_san",
+      "name": "샌드박스 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Sandbox 게임 잠금 해제",
+      "effect": "Sandbox 유형 잠금 해제"
+    },
+    {
+      "id": "genre_rog",
+      "name": "로그라이크 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Roguelike를 잠금 해제",
+      "effect": "Roguelike 유형의 잠금 해제"
+    },
+    {
+      "id": "genre_vis",
+      "name": "비주얼 노벨 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "영상을 잠금 해제",
+      "effect": "Visual Novel 유형 잠금 해제"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "퍼즐 장르",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "퍼즐 게임 잠금 해제",
+      "effect": "비밀번호"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "사이버펑크 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "사이버펑크를 해제",
+      "effect": "사이버펑크 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_steam",
+      "name": "스팀펑크 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "스팀펑크를 잠금 해제",
+      "effect": "Steampunk 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_horror",
+      "name": "호러 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "의붓 구멍",
+      "effect": "Horror 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "코미디 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "혜성",
+      "effect": "Comedy 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_romance",
+      "name": "로맨스 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "잠금 해제",
+      "effect": "로맨스 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_war",
+      "name": "전쟁의 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "전쟁을 잠금 해제",
+      "effect": "전쟁 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Mystery 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "mystery를 잠금 해제",
+      "effect": "Mystery 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_school",
+      "name": "학교 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "학교의 잠금",
+      "effect": "학교 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_myth",
+      "name": "Mythology 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "mythology를 잠금 해제",
+      "effect": "Mythology 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_western",
+      "name": "서구",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "을 잠금 해제",
+      "effect": "Western 테마를 잠금 해제"
+    },
+    {
+      "id": "theme_space",
+      "name": "우주 테마",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "공간 잠금",
+      "effect": "Space 테마를 잠금 해제"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "개발 흐름",
+      "sections": [
+        {
+          "heading": "프로젝트 시작",
+          "content": "개발 프로젝트에 프로젝트를 시작하고 장르, 테마, 플랫폼 및 규모를 선택하십시오. 40%의 밑에 호환성은 견적을 종결합니다. 90 % 이상의 페어링 또는 릴리스 점수 보너스를 얻는다."
+        },
+        {
+          "heading": "계획 단계",
+          "content": "가격 및 구성 요소를 설정 한 다음 유휴 팀을 할당합니다. 구성 요소는 자신의 효과와 연구 요구 사항을 가지고 있습니다. 또한 시간과 비용에 영향을줍니다."
+        },
+        {
+          "heading": "개발 단계",
+          "content": "팀은 게임 시간 패스로 6 개의 모듈을 전합니다. 프로젝트 계획 중에는 시각적, 오디오 및 게임 플레이 슬라이더를 결합한 100%로 설정하십시오. 스튜디오 타임 컨트롤은 관리 창이 열리면서 사용할 수 있습니다."
+        },
+        {
+          "heading": "폴란드 단계",
+          "content": "개발은 진행이 완료되면 광택으로 이동합니다. 추가 폴란드어는 프로젝트 시간을 추가합니다. 더 품질을 개선하거나 릴리스로 이동할 것인지 결정하는 프로젝트 상태를 사용합니다."
+        },
+        {
+          "heading": "시험 단계",
+          "content": "릴리스 준비보기에서 QA를 실행하여 버그 발견 및 수정 및 품질의 고장을 볼 수 있습니다. 보고서를 다시 열 수 있습니다. QA는 해결되지 않은 버그로 실행할 수 있습니다."
+        },
+        {
+          "heading": "마케팅 스프린트",
+          "content": "프리 릴리즈 캠페인을 시작하면 Studio Messages에서 월간 활동을 선택하십시오. 광고 및 컨벤션 비용 돈을 지불하십시오. 데모 또는 devlog는 무료입니다. 선택이없는 달은 시간 전으로 건너 뛰지 않습니다."
+        },
+        {
+          "heading": "출시 및 운영",
+          "content": "출시는 월별 긴 소매 판매에 의해 첫 달 판매로 정착. 주목해야 하는 릴리스 및 운영 이벤트 오른쪽에 스튜디오 메시지에서 나타납니다. 그것의 세부 사항 또는 선택을 열 줄을 선택 합니다. Streamer 버그 사건과 심각한 버그 위기 프로젝트 당 하나의 트리거를 공유, 그래서 제목은 그들 중 가장 하나에 얻을 수 있습니다."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "직원 시스템",
+      "sections": [
+        {
+          "heading": "기술 시스템",
+          "content": "직원은 프로그래밍, 아트, 음향, 네트워크, AI, 기획의 여섯 가지 기술을 갖고 있으며 각 기술은 0~10레벨입니다. 가장 높은 기술로 직종이 정해집니다. 최고 레벨인 기술이 여럿이면 직원 상세 화면에서 직종을 선택할 수 있습니다."
+        },
+        {
+          "heading": "직원 트라츠",
+          "content": "후보 프로필은 직원의 특성을 보여줍니다. 그와 비교하여 기술, 효율성 및 월급."
+        },
+        {
+          "heading": "촉감 & 피로",
+          "content": "직원은 매달 피로가 쌓이고 야근하면 더 빨리 지칩니다. 피로가 높으면 효율과 만족도가 떨어집니다. 창업자 만족도는 100%로 고정됩니다. 직원은 피로가 80에 이르거나 만족도가 30 미만이거나 실력에 비해 급여가 낮으면 월말에 인상을 요구할 수 있습니다. 희망 월급을 수락하거나 월 인상액을 직접 제시하세요. 직원은 제안을 보고 남을지 결정합니다."
+        },
+        {
+          "heading": "정신 건강 & 번 아웃",
+          "content": ", 불순물은 정신 건강에 따라 온화하고, 가혹한 위기 단계로 분류됩니다. 휴식 시간을 허용하고 위기 결정을위한 시계."
+        },
+        {
+          "heading": "우정 & 라이벌리",
+          "content": "사람들은 함께 일해서 관계를 건설합니다. 팀 구성을 할 때 팀 화학, 기술 및 현재 할당을 고려하십시오."
+        },
+        {
+          "heading": "인재 Draw & Hiring",
+          "content": "‘팀’ 또는 ‘직원’에서 직원 뽑기를 여세요. 1회는 ¥5,000, 10회는 ¥50,000입니다. 공개 연출은 건너뛸 수 있고 후보마다 채용하거나 넘길 수 있습니다. R／SR／SSR／UR의 기본 확률은 80.99%／15%／4%／0.01%입니다. 후보를 넘기면 이후 SSR과 UR 확률만 올라갑니다. 행운 수치는 최대 200회까지 누적되며 채용하면 초기화됩니다. 10회 뽑기는 시작 시점의 행운 수치를 사용합니다. 각 자리에서 별도로 0.002% 확률로 0호가 등장하며 채용하면 도전 과제를 달성합니다. 채용하려면 빈 근무 좌석이 있어야 합니다."
+        },
+        {
+          "heading": "교육 및 성장",
+          "content": "직원은 근속 1년마다 최고 레벨 미만인 기술 하나가 무작위로 오릅니다. 전문 기술과 지정한 육성 분야가 오를 가능성이 더 큽니다. 직원 메뉴의 외부 교육은 1인당 ¥30,000이며 직원은 한 달간 개발에서 빠집니다. 피로는 10 낮아지고 만족도는 5 오릅니다. 복귀할 때 50% 확률로 최고 레벨 미만인 기술 하나가 오릅니다. 레벨이 오른 직원의 급여 인상 요구를 거절하면 만족도가 10 낮아집니다."
+        },
+        {
+          "heading": "팀 빌딩 & 화학",
+          "content": "팀 관리의 구성원과 선임을 관리하고, 그 후 idle 팀을 프로젝트로 할당합니다. Skills, chemistry 및 직원 가용성은 모두 출력에 영향을 줍니다."
+        },
+        {
+          "heading": "직원 꿈 & 충실",
+          "content": "직원 프로필 트랙 꿈과 충성도. 직원 유지, 시계 만족, 피로, 급여 및 시각 메시지."
+        },
+        {
+          "heading": "포치 및 의향",
+          "content": "직원은 경쟁 업체에서 시달링 혜택을받을 수 있습니다. 오퍼가 발생하면 직원은 급여 검토에 가져 왔습니다. 월급을 회의하십시오. Poached 직원은 경쟁 스튜디오에서 끝날 수 있으며, 당신을 위해 일합니다."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "경제 시스템",
+      "sections": [
+        {
+          "heading": "Revenue 소스",
+          "content": "Income은 게임 및 소프트웨어 판매, 계약, 출판 주식 및 엔진 및 음성 은행 라이센스를 포함합니다. 서버는 또한 호스팅 수익을 벌 수 있습니다. 일단 사업 소득이 이정표를 도달하면 현재 저장에 소프트웨어, 음성 은행, 증권 또는 복권 잠금 해제 할 수있는 회사 자금으로 스튜디오 팩을 구입하십시오."
+        },
+        {
+          "heading": "비용 지출",
+          "content": "주요 지출은 직원 급여(가장 큰 월 고정비), 사무실 임대료, 마케팅비, 연구개발비, 외주비, 플랫폼 라이선스료, 대출 이자입니다."
+        },
+        {
+          "heading": "현금 흐름과 장부",
+          "content": "경영 화면의 현금 흐름 요약 아래에서 ‘장부 열기’를 선택하세요. 입출금에는 차입, 원금 상환, 지분 거래도 포함됩니다. 지급 기한이 된 청구 내역에서 결제 후 가용 현금과 지난달의 순영업현금흐름을 확인하고 거래 내역에서 각 수입과 지출을 볼 수 있습니다."
+        },
+        {
+          "heading": "지급 기한과 관찰 기간",
+          "content": "월말에는 급여, 임대료, 엔진 유지비, 만기가 된 대출 상환금 순으로 지급합니다. 현금이 부족하면 미지급 잔액은 이월됩니다. 미납 상태로 월말 결산을 세 번 연속 맞으면 경영에 실패합니다. 세 번째 결산 전에 기한이 된 금액을 모두 갚으면 관찰 기간이 끝납니다."
+        },
+        {
+          "heading": "대출 및 상환 기한이 된 원금",
+          "content": "장부에서 지급 기한이 된 청구 내역의 대출 항목을 열면 대출 한도를 볼 수 있습니다. 한도는 보유 현금, 최근 매출, 평판, 상장 여부에 따라 정해집니다. 가장 오래된 회차부터 이자를 먼저 내고 원금을 갚습니다. 남은 원금에는 이미 상환 기한이 된 원금도 포함됩니다. 조기 완납액은 남은 원금과 기한이 지난 미납 이자의 합계입니다."
+        },
+        {
+          "heading": "경제주기",
+          "content": "Genre 및 Theme Trend는 릴리스 환경을 시간을 초과합니다. 주식 거래소에는 자체 견적이 있습니다. 시장 보고서와 거래 화면을 각각의 추세에 확인하십시오."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "시장 시스템",
+      "sections": [
+        {
+          "heading": "게임 득점",
+          "content": "출시 평점은 그래픽, 재미, 음향, 스토리, 네트워크 품질과 안정성을 바탕으로 산정하며, 버그, 조합 적합도, 홍보, 가격에 따라 조정됩니다. 기준가보다 싸게 팔면 평점이 오르지만, 원래 점수가 100점에 가까울수록 오르는 폭은 작습니다. 기준가보다 비싸게 팔면 가격 반영 전 평점의 최대 58%까지 깎입니다. 백과사전의 테마 항목은 적합도 80% 이상인 조합을 추천하며, 실제 출시 평점에 가산점이 붙는 기준은 90%입니다."
+        },
+        {
+          "heading": "게임 판매 및 영수증",
+          "content": "작품의 판매 정산 화면에서 출시 당시 예상 이용자 수와 월별 실판매량 또는 다운로드 수를 비교할 수 있습니다. 플랫폼, 평점, 이용자 취향, 홍보와 가격이 수요에 영향을 줍니다. 유료 게임의 총매출은 실판매량에 판매가를 곱한 금액입니다. 무료 게임은 다운로드 수와 광고 강도에 따라 광고·게임 내 구매 매출이 정해집니다. 플랫폼과 수익을 나눈 뒤 스튜디오 몫이 입금됩니다."
+        },
+        {
+          "heading": "경쟁 및 경쟁 판을 실행",
+          "content": "같은 장르의 최근 출시는 월간 주문에 경쟁합니다. 판매뿐만 아니라 플랫폼 청중 오버랩에 따라 경쟁하는 동일한 시리즈의 판. 포트 및 레마스는 원래 타이틀의 도달을 그릴. 항구는 얼마나 많은 고객 이전 버전이 아직 도달 할 수 있는지에 달려 있습니다. 문은 가장 구매자를 끌고 판 그림을 식별합니다."
+        },
+        {
+          "heading": "시장 동향",
+          "content": "플레이어 선호도는 시간이 지남에 따라 변경됩니다. 특정 장르 / 테마는 판매 보너스와 트렌드를 입력합니다. 동향을 위한 시장 보고서를보십시오."
+        },
+        {
+          "heading": "팬 & 상표",
+          "content": "출시는 팬베이스의 크기에 영향을 미칩니다. 이는 향후 타이틀에 판매 기여할 수 있습니다. 각 제목의 IP 브랜드 파워는 자체 판매 및 등급을 기반으로합니다."
+        },
+        {
+          "heading": "소프트웨어 고객 및 갱신",
+          "content": "소프트웨어 스튜디오의 카탈로그 제목에 대한 영업 및 유지 보수. 타이틀은 매일 고객을 얻습니다. 동일한 범주, 플랫폼 및 지역에있는 다른 소프트웨어는 트래픽을 경쟁하고 계절과 리뷰는 수요에 영향을 미칩니다. 주문 및 환불을 구입하십시오. 가입 청구서와 각 성공적인 30-day 갱신. 광고는 활성 사용자에 따라 달라지며 인앱 구매는 전환에 달려 있습니다."
+        },
+        {
+          "heading": "소프트웨어 receivables 및 제품 이익",
+          "content": "스튜디오는 각 타이틀의 재조합금으로 수집되며, 현금에서 서비스 비용을 지불합니다. 유료 서비스는 과다한 유지됩니다. 영수증과 청구를 재구성하기 위해 환불, 채널 수수료, 발행인 주식 및 보증 또는 후원을 위한 계정. 제품 수익 공제 서비스 비용 및 자료 지급. 스튜디오 오버헤드는 별도로 회계됩니다."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "기술 시스템",
+      "sections": [
+        {
+          "heading": "기술 지점",
+          "content": "기술 나무는 6 주요 지점을 가지고 있습니다 : ProgramBase, Render2D, Render3D의 오디오, 네트워크, AI. 플러스 3 특수 지점 : 플랫폼, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "첫 번째 잠금 해제",
+          "content": "개발 또는 더 많은에서 AI 연구 데스크를 엽니 다. 지원 연구, 보조를 선택하고 기술을 선택하십시오. 첫 번째 잠금 해제는 모든 필수품을 요구합니다. Attempts는 즉시 해결하고 실패에 조수의 토큰을 소비합니다. 팀은 같은 시간에 다른 프로젝트에 작업을 할 수 있습니다."
+        },
+        {
+          "heading": "캡슐과 조수",
+          "content": "각 캡슐은 ¥3,000. 불꽃, 프리즘 및 에코 각각 자신의 토큰의 12를 생산할 수있는 32 % 기회를 가지고 있습니다. 향상 돌과 업그레이드 팩은 각각 2 % 기회가 있습니다. 돌은 하나의 시도를 보장하고 여전히 토큰을 필요로합니다. 업그레이드 팩은 레벨에 따라 선택된 조수를 높이며 5를 수평하게합니다. 특수 수준은 확률에 영향을 미칩니다."
+        },
+        {
+          "heading": "효과 및 보너스",
+          "content": "일부 기술은 새로운 게임의 시작 속성 또는 짧은 견적을 향상시킵니다. 다른 사람은 구성 요소, 장르, 테마 또는 플랫폼을 잠금 해제합니다. 백과 사전 기술 수준은 어려움을 설명합니다. 연구 데스크는 별도의 마스터리를 표시합니다."
+        },
+        {
+          "heading": "기술 마스터리",
+          "content": "기술 보조금 마스터리 레벨 1를 잠금 해제. 마스터리를 올리는 데 다시 연구, 최대 수준 5. 2에서 각 레벨을 상향에 추가 0.5 % 게임 개발 속도. 레벨 5 기술은 2 %에 기여하고 결합 된 마스터리 보너스는 20 %로 캡핑됩니다."
+        },
+        {
+          "heading": "구급차의 적재",
+          "content": "이전의 연구팀은 사용할 수 있습니다. 레거시 진행은 그 기술에 대한 첫 번째 토큰 비용을 할인하고 시도가 해결 될 때 소모됩니다."
+        },
+        {
+          "heading": "연구 전략",
+          "content": "프로젝트의 우선 순위를 시작하면 계획하고 있습니다. 토큰은 캡슐에서 와서 보조당 별도로 저장됩니다. 적절한 특기 또는 충분한 토큰으로 조수 비용과 확률을 비교하십시오."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "창업 시스템",
+      "sections": [
+        {
+          "heading": "창업자 만들기",
+          "content": "게임 시작에서 6 기술 (프로그램, 예술, 오디오, 네트워크, AI, 비즈니스)의 할당 지점을 통해 Founder를 만들 수 있습니다. 각각 1~10를 장착하여 기본 배포를 위한 8 포인트를 제공합니다. Skill 할당은 초기 개발 기능과 연구 방향을 결정합니다."
+        },
+        {
+          "heading": "설립자 Traits",
+          "content": "Visionary는 점수 캡을 올리고 있습니다. 기술적인 연구 효율을 향상시키고 토큰 비용을 낮출 수 있습니다. 비즈니스는 현금을 시작으로, Indie는 팬 성장이 증가하며, Risk Taker는 높은 잔액과 균형 잡힌 투자를 촉진합니다."
+        },
+        {
+          "heading": "창업자 성장",
+          "content": "창업자이기도 한 스튜디오 로스터의 워크스테이션도 있습니다. 시작된 전문 기술은 이 멤버들의 초기 기능을 결정합니다."
+        },
+        {
+          "heading": "설립자 Legacy",
+          "content": "성공의 이정표에서 스튜디오에 대한 승계 아카이브를 선택합니다. 선택 화면은 각 옵션이 무엇인지 설명합니다."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "프로젝트 디자인",
+      "sections": [
+        {
+          "heading": "프로젝트 디자인",
+          "content": "프로젝트 시작시 장르, 테마, 플랫폼, 규모 및 가격을 설정합니다. 게임 플레이, 시각 및 오디오를 형성하기 위해 구성 요소를 사용합니다."
+        },
+        {
+          "heading": "호환성 & 시장",
+          "content": "호환성, 시장 동향 및 쌍의 소설은 성능에 영향을 줄 수 있습니다. 수요를 따르거나 새로운 페어링을 시도 할 것인지 결정할 때 테마와 장르를 비교하십시오."
+        },
+        {
+          "heading": "디자인 조합",
+          "content": "구성 요소 효과 계획 중 표시됩니다. 프로젝트에 가장 중요한 속성의 초점 개발 시간."
+        },
+        {
+          "heading": "디자인 잠금 해제",
+          "content": "AI Research Desk의 장르, 테마 및 구성 요소가 사전 요구 사항을 잠금 해제 한 다음 새로운 프로젝트를 구성하기 위해 개발로 돌아갑니다."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "게임 구성 요소 시스템",
+      "sections": [
+        {
+          "heading": "구성 요소 조립",
+          "content": "Equip gameplay, 시각, 오디오, 이야기, 온라인 또는 안정성 구성 요소 프로젝트 계획. 사용 가능한 목록은 완료된 연구에 달려 있습니다."
+        },
+        {
+          "heading": "의향효과",
+          "content": "구성 요소는 일부 속성과 다른 사람을 높일 수 있습니다. 멀티 플레이어, 예를 들어, 안정성 비용에서 네트워크 품질 및 게임 플레이를 향상시킵니다. 표시된 거래 오프와 비교하십시오."
+        },
+        {
+          "heading": "Synergy 효과",
+          "content": "Shared Components 태그는 gameplay를 시작하는 데 추가하는 synergy를 만듭니다. 계획 중에 미리보기를 확인하십시오."
+        },
+        {
+          "heading": "기업부설연구소",
+          "content": "더 많은 구성 요소는 일반적으로 복잡성을 추가합니다. 견적, 성능 및 버그를보고 팀이 처리 할 수있는 일에 걸릴 수 있습니다."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "기술 Debt 체계",
+      "sections": [
+        {
+          "heading": "Tech Debt는 무엇입니까?",
+          "content": "기술 부채는 프로젝트와 엔진에 정비 부담을 나타냅니다. 전반적인 부채는 30를 통해 건강한 이고 30, 60 및 80의 위 더 높은 위험 계층으로 이동합니다. 개별 프로젝트는 또한 자신의 채무에 의해 영향을받습니다."
+        },
+        {
+          "heading": "996 크런치 모드",
+          "content": "프로젝트 상태보기는 996를 획득할 때 자격이 있습니다. 크라우드 펀딩은 채무 및 피로 위험 비용에 대한 단기 푸시를 제공합니다."
+        },
+        {
+          "heading": "1개의 프로젝트에 부채 감소",
+          "content": "개발 프로젝트에 프로젝트를 열고 위험 관리 아래를 찾으십시오. 20 부채 이상에서 채무를 반입하고 일정을 연장하십시오. 활성 프로젝트의 코드 Cleanup (−5) 또는 Deep Refactor (-20)도 재생할 수 있습니다."
+        },
+        {
+          "heading": "스튜디오 전체 재공장",
+          "content": "책상 오른쪽 상단에 기술 부채를 선택하거나 개발중인 테크 부채 관리를 엽니 다. 100에서 위험 정상. 수수료는 활성 프로젝트, 릴리스 된 제목 및 엔진의 실제 지점 당 ¥1,000입니다. 수수료는 모든 채무와 충돌 효과 즉시 그리고 캐쉬북에 나타납니다."
+        },
+        {
+          "heading": "딜락 위기",
+          "content": "Accumulated 부채는 개발 느린, 버그를 추가하고 부채 위기를 유발할 수 있습니다. 프로젝트 상태보기에서 경고를 확인하십시오."
+        },
+        {
+          "heading": "Sequel Debt Inheritance의 장점",
+          "content": "sequel 계획할 때, 일정, 품질 및 기술 부담에 각 전략의 효과를 비교합니다. 과거 작업은 준비 시간을 절약 할 수 있으며 앞으로 유지 보수 작업을 수행 할 수 있습니다."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "포스트리스 운영",
+      "sections": [
+        {
+          "heading": "게시물-관련 내용 유형",
+          "content": "덧붙여진 게임을 선택하여 대상 패치, 콘텐츠 업데이트, 스킨 DLC, 확장, 레마스터, 포트, 스퀴틀 또는 모드 도구를 계획할 수 있습니다."
+        },
+        {
+          "heading": "콘텐츠 기획 전략",
+          "content": "각 추가에는 자체 요구 사항이 있습니다. 패치는 버그 수정에 유용합니다. 확장은 최소 등급을 요구합니다. 예상된 시간, 비용 및 효과와 같은 후속 화면."
+        },
+        {
+          "heading": "Sequel 기계",
+          "content": "Sequels는 등급과 판매 임계값을 충족하기 위해 원래를 요구하고 IP 브랜드 전력에서 혜택을받을 수 있습니다. 전략을 선택할 때 상속 품질, 시간 및 비용을 비교하십시오."
+        },
+        {
+          "heading": "롱 돛 판매",
+          "content": "출시 및 그 후 달은 별도로 정착. 수명주기 곡선은 판매 창의 맞은편에 수요를 할당합니다. 입, 시즌, 프로모션, 장르 라이벌과 경쟁 판의 말씀은 매월 주문에 영향을 미칩니다. 따라서 판매는 반송 될 수 있습니다. 결제 후 수요가 향후 주문에 영향을 미치는 이벤트. 이어 영수증은 책 금액을 유지합니다."
+        },
+        {
+          "heading": "서버 및 온라인 서비스",
+          "content": "서버가 없는 새로운 스튜디오 시작. 게임 계획할 때 온라인 서비스를 선택하십시오. → Servers 아래에서 호스팅 용량을 구매하거나 업그레이드하십시오. 해당 화면에서 판매하는 타이틀에 대해 호스팅을 변경할 수 있습니다. 출시 판매 혜택은 신뢰성과 예비 용량에 따라 다릅니다. 호스팅은 예비 용량을 사용하여 선택적 임계인과 함께 수수료와 수익을 월화합니다. DDoS는 여전히 판매중인 제목에만 발생할 수 있습니다. 이벤트가 저장을위한 발생률을 사용합니다."
+        },
+        {
+          "heading": "기록 수집 및 휴일 영화",
+          "content": "→ 기록 상점 비용에 둥근 ¥10,000,000. 선수와 AI 라이벌은 각각 독립적으로 끌고 복제가 가능합니다. 라이벌의 결과는 컬렉션을 변경하지 않습니다. 두 트랙 모두 녹음 모음에서 메뉴 음악으로 선택 될 수 있습니다. 휴가 영화를 재생하기 위해 설정 완료하십시오."
+        },
+        {
+          "heading": "엔딩 모음",
+          "content": "종료의 상태를 만나면 더 많은 → Ending 앨범에서 영화를 재생합니다. 관련 업적은 재생이 시작될 때 기록됩니다. 보기 종료는 재생 될 수 있으며 스튜디오가 작동을 유지할 수 있습니다."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "엔진 사업 시스템",
+      "sections": [
+        {
+          "heading": "엔진 개발",
+          "content": "기술 AI 연구 데스크에서 잠금 해제. 개발의 유휴 팀을 할당하거나 엔진을 업그레이드, 다음 게임을 계획 할 때 완료 엔진을 선택."
+        },
+        {
+          "heading": "사업 모델 선택",
+          "content": "엔진을 유지하거나 오픈 소스, 바이아웃, 구독 또는 로열티를 선택하십시오. 비즈니스 전망은 라이센스 수와 수익을 보여줍니다. 오픈 소스는 엔진 평판을 높일 수 있습니다."
+        },
+        {
+          "heading": "시장 점유율",
+          "content": "엔진 보기는 공유, 명성, 면허 및 수입을 보여줍니다. 그(것)들을 사용하여 엔진 사업을 추적하십시오."
+        },
+        {
+          "heading": "엔진 Perk 체계",
+          "content": "통합 기술은 엔진 기능을 결정합니다. 능력과 위치는 그것의 perks를 결정합니다. 프로젝트를 선택하기 전에 엔진의 perks를 확인하십시오."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Competitor 체계",
+      "sections": [
+        {
+          "heading": "AI 스튜디오",
+          "content": "Rival studios 시작, 개발 및 자체 게임을 출시. 회사 목록과 뉴스를 사용하여 프로젝트와 비즈니스 활동을 따르십시오."
+        },
+        {
+          "heading": "Studio 보유 및 공유 등록",
+          "content": "→ Studios에서 내 보유를 선택하고 등록 및 위험 상태를 검사하는 스튜디오의 세부 사항을 열 수 있습니다. 현재 인용 된 주식을 거래하십시오. Founder 주식은 예약됩니다. 공개 플로트로 수익을 올리고 견적 된 값의 99 %를 지불하면 센트로 돌립니다."
+        },
+        {
+          "heading": "AI 스튜디오 서스펜션, delisting 및 용해",
+          "content": "이 시뮬레이션에서 ¥5 또는 두 개의 연속 쿼터에 대한 아래 공유를 공유하는 AI 스튜디오가 중단됩니다. 이러한 가까운 델리스트는 운영 할 수 있습니다. 공유는 개인이되고 마지막 견적을 한 번 쿼터 엔드 현금 전체 등록을 포함합니다. 3 개의 부정적인 현금 닫힘 후 스튜디오는 tradable Holds를 판매합니다. 현금 백업 냉동 보유자가 나머지 부족을 커버하지 않으면 0 주주와 공유를 받게됩니다."
+        },
+        {
+          "heading": "경쟁자 전략",
+          "content": "라이벌 장르, 타이밍 및 비즈니스 결정은 다를 수 있습니다. 더 많은 → 스튜디오에서 경쟁적인 작업을 확인하고 → 라이벌리 아래에서 라이벌을 확인하십시오."
+        },
+        {
+          "heading": "직원 포칭",
+          "content": "경쟁자는 직원을 포착 할 수 있습니다. 외부 제안이있는 직원은 지불 검토에서 당신을 가져올 수 있습니다. 또한 대상 만족과 명성에 영향을받는 성공률과 비용을위한 적극적인 시추 경쟁 업체 직원을 사용할 수 있습니다. 포치 손상 스튜디오 관계."
+        },
+        {
+          "heading": "시장 경쟁 효과",
+          "content": "출시 주위에 경쟁은 시장 성능에 영향을 미칠 수 있습니다. 라이벌 릴리스, 시장 동향 및 타이밍을보고 계획하거나 게임을 해제하십시오."
+        },
+        {
+          "heading": "시장 뉴스 피드",
+          "content": "스튜디오 뉴스 바를 선택하여 이전 헤드 라인을 볼 수 있습니다. 오른쪽의 스튜디오 메시지는 결정 또는 인정이 필요한 이벤트가 포함되어 있습니다. 그것을 열려면 항목을 선택하십시오. 시간 감지 선택은 시간이 지나면 만료 될 수 있습니다."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "팬 & 공동체 체계",
+      "sections": [
+        {
+          "heading": "2 타이어 팬 시스템",
+          "content": "팬은 캐주얼하고 다이하드 그룹으로 나뉩니다. 출시 성능은 팬 성장에 영향을 미칩니다, 팬들은 새로운 타이틀의 출시 판매에 기여할 수 있습니다."
+        },
+        {
+          "heading": "팬 성장 & 감촉",
+          "content": "팬은 질과 시장 성과에 달려 있습니다. 팬 합계는 또한 나중에 달에서 변화합니다."
+        },
+        {
+          "heading": "상표 힘 & 믿음 보너스",
+          "content": "다이하드 팬 요구 사항을 충족하는 것은 발사에 믿음 판매 보너스를 방아쇠 할 수 있습니다. IP 브랜드 파워는 별도로 추적되며 타이틀의 자신의 등급 및 판매에 적용됩니다."
+        },
+        {
+          "heading": "커뮤니티 인터랙션",
+          "content": "커뮤니티 시스템은 게시물과 미디어 업데이트를 생성합니다. 관심있는 작업 문제 및 활동을위한 Studio Messages를보십시오."
+        },
+        {
+          "heading": "팬 쁘띠",
+          "content": "팬은 때때로 제목을 요청합니다. 청원의 조건을 충족하는 프로젝트를 릴리스하여 보상을받습니다."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "사무실 도트 및 건물",
+      "sections": [
+        {
+          "heading": "팟 구매",
+          "content": "책상에 사무실을 사용하여 바닥 면적을 확장합니다. 가구는 스튜디오로 이동합니다. 각 직원 워크 스테이션 좌석 한 직원. 새로운 고용 등록하기 전에 빌드 모드에서 데스크를 배치하십시오. 5 월 임대료는 ¥1,500, ¥5,000, ¥15,000, ¥40,000 의 은 ¥120,000."
+        },
+        {
+          "heading": "사무실을 가구",
+          "content": "왼쪽 하단에 빌드 모드를 엽니다. 카테고리별로 모든 필터 가구와 장식을 찾아서 빈 타일을 구입하고 배치하십시오. 궤도에 오른쪽 드래그, 스크롤 확대 및 WASD를 팬으로 사용합니다. 어떤 빈 타일에서 워크 스테이션을 배치하십시오. 점령 된 책상이 이동하고 회전 될 수 있습니다. 건물 동안 비즈니스 시계 일시 정지. 마감 건물 또는 프레스 에스크로 이전 시계 설정을 복원합니다."
+        },
+        {
+          "heading": "가구와 장식",
+          "content": "기능성 가구는 만족, 피로 회복, 프로그래밍, 예술, 오디오, 디자인, AI 연구 효율 또는 영감 향상. 각 효과에는 20 포인트 캡이 있습니다. Décor에는 식물, 램프 및 러그, 디스플레이 조각 및 저장이 포함됩니다."
+        },
+        {
+          "heading": "이동 및 판매",
+          "content": "은밀한 장식을 선택. 무료 아이템을 이동하려면 빈 타일을 클릭, R을 회전 또는 복사, 로트 및 삭제를 위해 오른쪽 클릭. 배치 할 때 경찰 비용 돈. 환불 반 가격과 점유 책상이 필요합니다. 주변 8 개의 타일에서 적어도 세 이웃이있는 노란색 표 플래그 데스크. 그들의 점유는 잃어버린 3 월별 추가 만족도, 창시자를 제외하고."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprint 개발 시스템",
+      "sections": [
+        {
+          "heading": "1개의 방향 선택",
+          "content": "프로젝트는 개발 중 가장 많은 요청에 적용됩니다. 스프린트 계획은 가능한 한 이벤트이며, 다른 방향 이벤트는 그 기회를 가질 수 있습니다."
+        },
+        {
+          "heading": "Sprint 계획",
+          "content": "Studio Messages의 스프린트 항목을 열고, 플랜 스프린팅을 선택하고 작업을 선택하고 확인하십시오. 예산은 프로그래밍 및 예술 기술 및 프로젝트 규모에 따라 다릅니다. 선택한 작업의 결합 된 비용은 예산에 맞게해야합니다."
+        },
+        {
+          "heading": "Sprint 결과",
+          "content": "확인은 즉시 선택한 작업을 해결합니다. 진행 상황을 분석하고 모듈 품질 및 버그 수와 프로젝트의 기록 된 시간에 3 개월을 추가합니다. 각 작업은 한 번 계산됩니다."
+        },
+        {
+          "heading": "작업 및 자원 할당",
+          "content": "Toggling 작업은 현재 계획의 포인트 비용을 변경합니다. 자원은 계획 중에 설정된 시간을 시간 이상으로 계산합니다. 프로젝트 세부 사항에 검토 할 수 있습니다."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "카드 시스템",
+      "sections": [
+        {
+          "heading": "카드는 무엇인가요?",
+          "content": "카드는 무료 슬롯 또는 카드 상점에서 단일 사용 항목입니다. 프로젝트 카드 개발 게임에 영향을줍니다. 연구 카드 다음 AI 연구 시도를위한 토큰 할인을 준비합니다."
+        },
+        {
+          "heading": "카드 Rarity",
+          "content": "카드는 4 강렬에 옵니다: 일반적인 (회색 국경), 희토류 (파란 국경), Epic (자외 국경) 및 전설적인 (금 경계). 더 높은 강렬 카드에는 강한 효력이 있고 그러나 얻는 더 열심히 있습니다. 전설적인 카드는 분기에 의하여 1 구입으로 제한됩니다."
+        },
+        {
+          "heading": "카드 효과 유형",
+          "content": "프로젝트 카드는 개발, 부스트 속성을 사전에 제공 할 수 있으며 기술 부채를 줄이고 팀 에너지를 회복합니다. 읽기 문서는 5%의 연구 토큰 비용을 절감하고 40 % 및 Tech Down by 100%에 의해 기술 획기적인 기술로 인한 기술 부족. 모든 계층은 선택한 보조에 속하는 최소 1 개의 토큰을 차지합니다."
+        },
+        {
+          "heading": "무료 카드 받기",
+          "content": "3 무료 카드는 게임 시작에 부여됩니다. 무료 카드 슬롯은 매년 초기에 새로 고침되어 있으며 3 새로운 것은 그려집니다. 무료 카드에는 기본 효과가 있지만 비용이 없습니다. 초기 프로젝트에 이상적입니다. 무료 슬롯 용량은 3 카드입니다."
+        },
+        {
+          "heading": "구매 카드",
+          "content": "카드 숍은 카드를 구입하는 돈이나 영감을 보낼 수 있습니다. 재고는 모든 것을 상쾌합니다 3 달, 무작위로 공동 생성 (4~6), 희토류 (2~4), 에픽 (1~2), 전설 (30% 기회 1) 카드. 구매된 카드는 유료 슬롯으로 이동 (최대 5). 전설 카드 구입은 한정 1 분기"
+        },
+        {
+          "heading": "카드 사용",
+          "content": "서랍에 프로젝트 카드를 선택하고 개발중인 게임을 선택하십시오. 단일 할인을 준비하기 위해 연구 카드를 확인하십시오. 다음 유료 토큰 시도는 결과가 나옵니다."
+        },
+        {
+          "heading": "카드 전략",
+          "content": "현재 Bottleneck을 주소하는 카드 우선. 매년 새로 고침하기 전에 무료 카드를 사용하고, 저장 및 가격을 구입하기 전에 사용하십시오."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "주식 시장 & IPO 체계",
+      "sections": [
+        {
+          "heading": "목록 관리",
+          "content": "트레이딩 데스크 팩을 통해, 오픈 비즈니스 → 주식 거래소를 열고 드롭다운에서 스튜디오 재고 시장을 선택하고 Issuer 지배력을 선택하십시오. 더 많은 → 스튜디오 → 목록 및 주주는 동일한 페이지를 엽니다. 운영 기록, 수익성있는 달, 현금 및 채무가 필요한 경우 Eligibility & 감독을 확인하십시오."
+        },
+        {
+          "heading": "IPO 가격, 비용 및 희석",
+          "content": "신청 전에 세 가지 발행 규모별로 주당 가격, 총 조달액, 발행 비용, 순입금액과 발행 후 창업자 지분율을 비교하세요. 가치는 경상 매출, 이익과 현금을 반영한 뒤 부채를 차감해 산정합니다. 발행 규모가 클수록, 조건을 충족한 흑자 월이 적을수록, 부채가 많을수록 할인 폭이 커집니다. 신청 시 납부한 감사 비용은 철회하거나 발행에 실패해도 돌려받을 수 없습니다. 승인 시 가격과 주식 수가 확정되며 결제 시점의 공정 가치가 발행가보다 낮으면 발행에 실패합니다."
+        },
+        {
+          "heading": "시장 심도 및 평균 채우 가격",
+          "content": "거래소는 각 가격 수준에서 사용할 수있는 주식에 대해 주문 채우기. 낮은 거래 활동 또는 넓은 일일 범위는 스프레드를 넓힐 수 있습니다. 큰 순서는 여러 가격을 도달할 수 있습니다. 배치하기 전에 깊이 확인한 다음 영수증에 평균 채우기 가격, 수수료 및 예약 된 자금 비교."
+        },
+        {
+          "heading": "거래 및 채우기 주문",
+          "content": "스폿 시장 주문은 유효 깊이를 가지고 나머지를 취소합니다. 제한 순서는 한계에 채우거나 더 나은 남아있는 유지 보수, 현금 또는 판매 가능한 주식을 보존합니다. 포트폴리오 및 주문에서 균형을 해제하십시오. 스폿 주식은 오늘 다음 거래 일에 판매 될 것입니다."
+        },
+        {
+          "heading": "배당, 사서 및 후반 문제",
+          "content": "현재 수당과 분기별 보고서를 볼 수 있는 개방형 자본 결정. 각 수익률 보고서는 1개의 배당을 지원합니다. 구매 수익은 대중 주식을 은퇴하고 최소 20%의 소유권을 남겨야 합니다. 최대 두 개의 후속 문제들은 최소한 60% 설립자와 함께 허용됩니다. 현금 비용이나 순이 진행될 수 있도록 수량을 입력하고 소유권에 대한 효과도 확인할 수 있습니다."
+        },
+        {
+          "heading": "Margin, 짧은 판매 및 개인 취득",
+          "content": "Margin 거래는 전체 주문에 충분한 깊이가 필요합니다. Margin 판매는 부채를 먼저 지불합니다. 짧은 판매는 매일 잠겨 빌려주는 수수료로 유지됩니다. 충분한 범위는 유동성을 유발할 수 있습니다. 개인 인수에서 대상 지분을 인용하십시오. 검토 하에 제공은 닫힌 창 내에서 현금으로 송금하십시오."
+        },
+        {
+          "heading": "목록 및 재약",
+          "content": "부채 또는 2 연속 약하거나 누락 된 분기는 경고를 유발하고 배당, 사서 및 새로운 문제를 동결합니다. 두 가지 월별 리뷰 또는 3 개의 실패 1/4s의 중단 거래. Eligibility & 감독은 다음 검토 일 보여줍니다. 매달 검토는 2 개의 연속 분기보다 제한 한 번 부채 명확하고 몇 가지를 들어갔습니다."
+        },
+        {
+          "heading": "플레이어 delisting 및 재 목록",
+          "content": "재약 후, 더 월간 검토는 일단 경고가 지속 된 45 일과 3 연속 월 채무 리뷰 또는 4 연속 분기 실패를 할 수 있습니다. 공유 레지스터는 살아남을 수 있습니다. 365 일 후에, 자격은 적어도 6 자격을 갖춘 포스트 - 토론 개월뿐만 아니라 다른 항목 조건. 무역은 기존의 주식 조사와 소유권을 가진 다시 열림에 이력서를 제기, 제로 현금을 올리고."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "현지화 및 다국어",
+      "sections": [
+        {
+          "heading": "언어 지원",
+          "content": "인터페이스는 중국어 간체와 영어를 지원합니다. 설정에서 언어를 선택하십시오. 자동 모드는 Steam 게임 언어가 먼저 확인한 다음 시스템 로컬입니다."
+        },
+        {
+          "heading": "모드 언어 팩",
+          "content": "mods는 로컬 디렉토리에 zh.json 및 en.json 키값 번역을 제공 할 수 있습니다. 해당 언어 사전으로 통합되어 있습니다."
+        },
+        {
+          "heading": "DLC 다 언어",
+          "content": "DLC는 dlc_zh.json와 dlc_en.json를 dlc.json에 제공 할 수 있습니다. 로컬 이름과 설명은 현재 게임 언어를 따라 표시되며, 미미스트로 돌아가는 기본으로 표시됩니다."
+        },
+        {
+          "heading": "Mod Display Name 다 언어",
+          "content": "모드 디스플레이 이름도 멀티 언어를 지원. mod_zh.json와 mod_en.json를 따라 mod.json를 배치하십시오. 이 게임은 mod_{lang}.json을 처음 읽고 mod.json의 이름을 / 데비게이션으로 떨어졌습니다."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA 테스트 및 품질 보증",
+      "sections": [
+        {
+          "heading": "시험 과정",
+          "content": "릴리스 준비 중에 QA를 실행하여 보고서를 생성하십시오. 첫 번째 실행 샘플 현재 버그와 발견 된 사람들의 절반을 수정하고, 아래로 돌았습니다. 나중에 저장된 보고서를 다시 열 수 있습니다."
+        },
+        {
+          "heading": "버그 관리",
+          "content": "개발 중에 축적된 버그. 안정성 작업, 광택, 재발견 및 QA를 사용하여 릴리스를 준비합니다. Remaining 버그는 출시 등급에 영향을 미칩니다."
+        },
+        {
+          "heading": "품질 Breakdown",
+          "content": "QA 보고서는 시각, 게임 플레이, 오디오, 이야기, 안정성 및 AI/design의 별과 비율을 보여줍니다. 릴리스 등급은 출시에 별도로 계산됩니다."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Mod 지원 시스템",
+      "sections": [
+        {
+          "heading": "Mod 유형",
+          "content": "mod는 data, scripts 및 localization을 포함하며, 그 로딩 정보를 선언합니다."
+        },
+        {
+          "heading": "Mod 설치",
+          "content": "mod.json가 나타날 mods의 각 로컬 모드를 배치합니다. Steam이 활성화되면, 설치된 워크샵 구독도 발견됩니다. Mod Management에서 확인해보세요."
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "스크립트 mods는 OnLoad(gm, bridge)의 ModBridge 객체를 수신하고 Bridge.* 메소드를 통해 게임 API에 액세스합니다. 사용 가능한 API에는 다음이 포함됩니다: 돈 관리, 영감, 기술 운영, 직원 운영, UI 알림, 키 등록, 사용자 정의 미니게임 및 인터mod 통신. 모든 방법 뱀_case를 사용합니다."
+        },
+        {
+          "heading": "Mod 보안 검사",
+          "content": "mod content is scanned before loading. 스크립트나 어셈블리를 활성화하기 전에 위험 통지에 대한 Mod Management Screen을 확인하십시오."
+        },
+        {
+          "heading": "Inter-Mod 커뮤니케이션",
+          "content": "modCommAPI를 통해 통신할 수 있습니다. register_endpoint를 사용하여 통신 엔드포인트를 등록하고, send_message는 특정 모드를 메시지하며, 모든 mods로 방송하는 Broadcast_messages를 사용합니다. Endpoint 이름은 case-insensitive입니다. C# delegates와 GDScript Callables 모두 지원합니다."
+        }
+      ]
+    }
+  }
+}

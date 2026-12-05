@@ -1,0 +1,591 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Rollspel",
+      "description": "Spelaren tar rollen som en figur i en fiktiv värld och för berättelsen framåt genom strider, samtal och utforskning. Rollpersonernas utveckling, berättelsens djup och känslan av att leva i världen står i centrum.",
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Fantasy och mytologi passar särskilt bra. Färdighetsträd förbättrar spelbarheten och förgrenade berättelser stärker handlingen."
+    },
+    {
+      "id": "ACT",
+      "name": "Action",
+      "description": "Snabba strider, hopp och undanmanövrer i realtid sätter spelarens reflexer, precision och koordination på prov.",
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Postapokalyps och cyberpunk passar bra. Fysikbaserad spelmekanik kan göra spelet roligare."
+    },
+    {
+      "id": "AVG",
+      "name": "Äventyr",
+      "description": "Spelaren utforskar miljöer, pratar med karaktärer, samlar föremål och löser gåtor för att driva berättelsen framåt.",
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Romantik och mysterium passar särskilt bra. En förgrenad berättelse kan ge handlingen mer djup."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategi",
+      "description": "Spelaren når sina mål genom att hushålla med resurser och fatta taktiska beslut. Överblick och långsiktig planering väger tyngre än snabba reflexer.",
+      "compatible_themes": ["WAR", "HIS", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Krig och historia passar särskilt bra. Jämför även science fiction och kontrollera efterfrågan när du planerar spelet."
+    },
+    {
+      "id": "FPS",
+      "name": "Skjutspel i förstaperson",
+      "description": "Spelaren ser striden genom rollfigurens ögon. Träffsäkert skytte, snabba reaktioner och taktiskt samarbete ger både inlevelse och högt tempo.",
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Krig, nutid och cyberpunk passar bra. Rumsligt ljud höjer ljudvärdet från start."
+    },
+    {
+      "id": "RAC",
+      "name": "Racing",
+      "description": "Spelaren tävlar med fordon på banor eller öppna vägar där fart och precision avgör. Trimning, sladdar och tillfälliga fartökningar hör till genren.",
+      "compatible_themes": ["MOD", "CYP"],
+      "base_score_bonus": 0,
+      "tips": "Forska först fram racinggenren. Jämför nutid med cyberpunk och välj sedan komponenter efter budgeten."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulering",
+      "description": "Verkliga eller påhittade system simuleras så att spelaren kan bygga, förvalta eller prova på en särskild roll. Trovärdighet och detaljer är viktiga.",
+      "compatible_themes": ["MOD", "WOR"],
+      "base_score_bonus": 0,
+      "tips": "Nutid passar särskilt bra. Välj en projektstorlek som laget hinner med."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Spelaren styr en idrottare eller ett lag i tävlingar där skickligt utförande och taktik samverkar.",
+      "compatible_themes": ["MOD", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Nutid och skola passar bra för sportspel. Se över marknadstrenderna innan du väljer komponenter."
+    },
+    {
+      "id": "MUS",
+      "name": "Musik",
+      "description": "Spelaren följer musiken och måste träffa rätt i takten. Det kan handla om att spela efter ett notmönster eller skapa egna musikspår.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Forska fram musikgenren för att kunna välja den. Ljudteknik höjer nya projekts ljudvärde från start."
+    },
+    {
+      "id": "FTG",
+      "name": "Fightingspel",
+      "description": "I närstrider kedjar spelaren ihop attacker, blockerar och kontrar. Det kräver exakta knapptryckningar och kunskap om motståndarens rörelser.",
+      "compatible_themes": ["NIN", "FAN", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Jämför hur väl exempelvis ninjor passar. Välj nätkomponenter och serverdrift var för sig efter projektets behov."
+    },
+    {
+      "id": "MOBA",
+      "name": "Lagbaserad stridsarena (MOBA)",
+      "description": "Två lag möts på en symmetrisk karta. Spelarna styr hjältar med olika förmågor och samarbetar för att förstöra motståndarens bas.",
+      "compatible_themes": ["FAN", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "MOBA kräver Nätspel V1. Nätkomponenter och drift på studions server ställs in separat."
+    },
+    {
+      "id": "MMO",
+      "name": "Massivt onlinespel (MMO)",
+      "description": "Tusentals spelare utforskar, slåss och umgås i samma virtuella värld. Världen är stor och lever vidare mellan speltillfällena.",
+      "compatible_themes": ["FAN", "SCI", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "MMO kräver Nätspel V2. Håll koll på kapacitet och kostnader om studion driver spelets servrar."
+    },
+    {
+      "id": "RTS",
+      "name": "Realtidsstrategi",
+      "description": "Spelaren samlar resurser, bygger baser, tränar arméer och leder strider i realtid. Både övergripande planering och styrning av enskilda enheter är viktiga.",
+      "compatible_themes": ["WAR", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Krig och science fiction passar bra. Realtidsstrategi kräver Beteendeträd för AI V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Skräck",
+      "description": "Övernaturliga hot, plötsliga överraskningar och tryckande stämning bygger upp oro. Skräcken kan vara såväl psykologisk som fysisk.",
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Skräcktemat passar utmärkt till skräckspel. Genren och temat låses upp genom var sin forskning."
+    },
+    {
+      "id": "SAN",
+      "name": "Sandlåda",
+      "description": "Spelaren får utforska, skapa och förändra en virtuell värld med stor frihet och sätta upp egna mål.",
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
+      "base_score_bonus": 0,
+      "tips": "Sandlådegenren kräver Minneshantering V2. Håll ett öga på komplexiteten när du väljer komponenter."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Permanent död, processgenererade banor och strider i turordning eller realtid gör att varje omgång blir annorlunda och lockar till omspel.",
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Roguelike kräver Vägfinnande. Processgenerering förbättrar spelbarheten men sänker stabiliteten."
+    },
+    {
+      "id": "VNA",
+      "name": "Visuell roman",
+      "description": "Text, karaktärsporträtt, illustrerade bakgrunder och musik bär upp berättelsen. Spelarens val avgör vilken väg handlingen tar och hur den slutar.",
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Romantik och skola passar särskilt bra. Berättelsekomponenter kan höja handlingens utgångsvärde."
+    },
+    {
+      "id": "PZL",
+      "name": "Pussel",
+      "description": "Spelaren använder logik, mönsterigenkänning och rumsuppfattning för att lösa allt från små tankenötter till invecklade mekaniska pussel.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedi och nutid passar bra. Kontrollera marknadstrenderna och välj sedan komponenter som stärker önskade egenskaper."
+    },
+    {
+      "id": "PTY",
+      "name": "Sällskapsspel",
+      "description": "Lättlärda minispel för flera deltagare skapar en glad och social stämning när vänner eller familj samlas.",
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedi och skola passar särskilt bra. Med ett litet projekt kan du testa efterfrågan och hålla tid och kostnader under kontroll."
+    },
+    {
+      "id": "TOW",
+      "name": "Tornförsvar",
+      "description": "Spelaren bygger försvarstorn längs en bestämd väg för att hindra fienden från att nå målet. Tornens typ, placering och uppgraderingar avgör hur väl försvaret håller.",
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
+      "base_score_bonus": 0,
+      "tips": "Krig och fantasy passar särskilt bra. Väg komponenternas komplexitet mot vad laget klarar av."
+    },
+    {
+      "id": "SUR",
+      "name": "Överlevnad",
+      "description": "Spelaren samlar resurser, bygger skydd och möter faror i en hård miljö. Att hushålla med förråden och hantera kriser är centralt.",
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Postapokalyps passar särskilt bra. Jämför även andra teman, som djuphavet, med dagens marknadstrender."
+    },
+    {
+      "id": "CIN",
+      "name": "Interaktiv film",
+      "description": "Spelarens val styr en filmiskt berättad historia. Skådespel, kameraarbete och musik är avgörande för upplevelsen.",
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Jämför mysterium och nutid. Grafik- och berättelsekomponenter höjer respektive utgångsvärde."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasy",
+      "description": "Magi, svärd, drakar, alver och dvärgar fyller en värld där fantasin får fritt spelrum. Temat tilltalar en bred publik.",
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
+    },
+    {
+      "id": "SCI",
+      "name": "Science fiction",
+      "description": "Framtidsteknik, främmande civilisationer, artificiell intelligens och rymdfärder ger utrymme att utforska hur tekniken förändrar samhället.",
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
+    },
+    {
+      "id": "MOD",
+      "name": "Nutid",
+      "description": "En samtida, välbekant vardag gör det lätt att leva sig in i exempelvis simulatorer och sportspel.",
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "HIS",
+      "name": "Historia",
+      "description": "Verkliga epoker, från antika civilisationer till moderna krig. Noggrant återskapade miljöer kan både lära spelaren något och väcka det förflutna till liv.",
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
+    },
+    {
+      "id": "APO",
+      "name": "Postapokalyps",
+      "description": "Efter civilisationens sammanbrott kämpar de överlevande bland ruinerna. Ödemarken är grym och ödslig, men hoppet lever.",
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "Avancerad teknik möter hårda livsvillkor i en dystopisk framtid. Neonupplysta städer, cybernetiska implantat och hackarkultur står i skuggan av mäktiga storföretag.",
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Kugghjul, mässing, skyddsglasögon och luftskepp präglar en alternativ viktoriansk tid driven av ångkraft. För närvarande når ingen kombination 80 % samstämmighet. Jämför värdena när du planerar projektet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Skräck",
+      "description": "Övernaturliga fenomen, monster och psykologisk skräck skapar rädsla, spänning och obehag.",
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
+    },
+    {
+      "id": "COM",
+      "name": "Komedi",
+      "description": "Komiska situationer, överdrivna figurer och absurda repliker ger en lättsam och munter spelupplevelse.",
+      "compatible_genres": ["PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantik",
+      "description": "Kärleksrelationer står i centrum. Spelaren lär känna karaktärerna och kommer dem närmare i en varm och ömsint berättelse.",
+      "compatible_genres": ["VNA", "CIN", "AVG"]
+    },
+    {
+      "id": "WAR",
+      "name": "Krig",
+      "description": "Militära konflikter från antika slag till modern krigföring förenar taktik, strategi och fosterlandskänsla.",
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
+    },
+    {
+      "id": "MYS",
+      "name": "Mysterium",
+      "description": "Gåtor, detektivarbete och psykologiska kraftmätningar driver handlingen. Spelaren samlar ledtrådar och drar slutsatser för att hitta sanningen.",
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
+    },
+    {
+      "id": "SCH",
+      "name": "Skola",
+      "description": "Vänskap, föreningsliv och studiernas utmaningar ger en varm och avspänd skildring av ungdomens vardag.",
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
+    },
+    {
+      "id": "MYT",
+      "name": "Mytologi",
+      "description": "Gudar, hjältar, odjur och episka berättelser ur världens myter och sägner förenar kulturarv med storslagna fantasivärldar.",
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
+    },
+    {
+      "id": "WES",
+      "name": "Vilda västern",
+      "description": "Cowboyer, revolvrar, prisjägare och ökenstäder skildrar den amerikanska gränsbygdens hårda men fria liv. Ingen kombination når för närvarande 80 % samstämmighet. Jämför värdena när du planerar projektet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Rymden",
+      "description": "Resor mellan stjärnorna, främmande civilisationer, rymdstationer och galaktiska krig fångar lockelsen i att utforska det okända.",
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninjor",
+      "description": "Den japanska ninjatraditionen med smygande, lönnmord, kaststjärnor och katanasvärd skildrar en hemlighetsfull och elegant stridskonst.",
+      "compatible_genres": ["ACT", "FTG"]
+    },
+    {
+      "id": "PIR",
+      "name": "Pirater",
+      "description": "Under sjöröveriets guldålder i Karibien väntar seglatser, plundring, skatter och rom. Ett fritt äventyr på öppet hav.",
+      "compatible_genres": ["ACT", "SUR"]
+    },
+    {
+      "id": "VIC",
+      "name": "Viktoriansk tid",
+      "description": "I det viktorianska samhället under det 19:e århundradet möter industriell omvälvning strikt etikett och gotisk estetik. Elegans samsas med mörker. Ingen kombination når för närvarande 80 % samstämmighet. Jämför värdena när du planerar projektet.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Djuphavet",
+      "description": "Märkliga havsdjur, skeppsvrak och farligt vattentryck väntar vid en klaustrofobisk färd ned i djupet.",
+      "compatible_genres": ["SUR"]
+    },
+    {
+      "id": "DUN",
+      "name": "Fängelsehålor",
+      "description": "Labyrinter under jord döljer monster, fällor, skatter och okända faror. En klassisk miljö för underjordiska äventyr.",
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
+    },
+    {
+      "id": "WOR",
+      "name": "Arbetsliv",
+      "description": "Kontorspolitik, projektledning och karriärval ger en verklighetsnära skildring av vardagen på en modern arbetsplats.",
+      "compatible_genres": ["SIM"]
+    }
+  ],
+  "tech_tree": [
+    {"id":"save_system","name":"Sparsystem","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Spara och läsa in spel","effect":"Låser upp förgrenade berättelser och automatiskt sparande. Krävs också för Nätspel V1 och Genererade berättelser."},
+    {"id":"memory_v1","name":"Minneshantering V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Grundläggande minneshantering","effect":"Nya spelprojekt får 10 extra stabilitetspoäng från start."},
+    {"id":"memory_v2","name":"Minneshantering V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Avancerad minnesfördelning","effect":"Ger 15 extra stabilitetspoäng från start. Krävs också för sandlådegenren och Flertrådning."},
+    {"id":"physics_v1","name":"Fysikmotor V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Kollisionsdetektering för stela kroppar","effect":"Krävs för Fysikmotor V2."},
+    {"id":"physics_v2","name":"Fysikmotor V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Simulering av tyg och vätskor","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad."},
+    {"id":"multithread","name":"Flertrådning","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Utnyttja flera processorkärnor","effect":"Multiplicerar den beräknade utvecklingstiden för nya spel med 0,8. Krävs också för Maskininlärning för AI."},
+    {"id":"2d_v1","name":"2D-rendering V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Pixelgrafik från start","effect":"Tillgänglig från början. Krävs för 2D-rendering V2."},
+    {"id":"2d_v2","name":"2D-rendering V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Högupplösta karaktärsbilder","effect":"Ger 15 extra grafikpoäng från start. Krävs för 2D-rendering V3 och 3D-rendering V1."},
+    {"id":"2d_v3","name":"2D-rendering V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Skelettanimation","effect":"Ger 10 extra grafikpoäng från start och multiplicerar den beräknade utvecklingstiden med 0,75."},
+    {"id":"2d_v4","name":"2D-rendering V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K och partikeleffekter","effect":"Ger 15 extra grafikpoäng från start och multiplicerar den beräknade utvecklingstiden med 0,7."},
+    {"id":"2d_v5","name":"2D-rendering V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Avancerad handmålad grafik","effect":"Ger 20 extra grafikpoäng från start och multiplicerar den beräknade utvecklingstiden med 0,5."},
+    {"id":"3d_v1","name":"3D-rendering V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Lågpolygongrafik i 3D utan ljussättning","effect":"Ger 10 extra grafikpoäng från start och låser bland annat upp dynamisk belysning och fysikbaserad spelmekanik."},
+    {"id":"3d_v2","name":"3D-rendering V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Standardrendering med rastrering","effect":"Ger 15 extra grafikpoäng från start och låser upp förstörbara miljöer."},
+    {"id":"3d_v3","name":"3D-rendering V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"Fysikbaserad rendering och global belysning","effect":"Ger 20 extra grafikpoäng från start och låser upp strålspårning."},
+    {"id":"3d_v4","name":"3D-rendering V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Realtidsrendering med banspårning","effect":"Ger 25 extra grafikpoäng från start."},
+    {"id":"daynight","name":"Dygnscykel","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Växling mellan dag och natt","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad."},
+    {"id":"volumetric","name":"Volymetriska moln och dimma","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Rendering av volymetrisk dimma","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad."},
+    {"id":"audio_v1","name":"Ljudbibliotek V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Grundläggande ljudeffekter","effect":"Krävs för Ljudbibliotek V2."},
+    {"id":"audio_v2","name":"Ljudbibliotek V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Verklighetstrogna ljudeffekter","effect":"Ger 20 extra ljudpoäng från start och öppnar för forskning om dynamisk musik."},
+    {"id":"dynamic_music","name":"Dynamisk musik","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Musik som växlar sömlöst mellan strid och utforskning","effect":"Ger 15 extra ljudpoäng från start."},
+    {"id":"spatial_audio","name":"Rumsligt ljud i 3D","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Positionsbaserat 3D-ljud","effect":"Ger 10 extra ljudpoäng från start i alla genrer."},
+    {"id":"net_v1","name":"Nätspel V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Direktanslutning mellan två spelare (P2P)","effect":"Ger 15 extra nätverkspoäng från start och låser bland annat upp flerspelarläge, topplistor, samarbetsläge och molnsparande."},
+    {"id":"net_v2","name":"Nätspel V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Klient/server-spel för 32 spelare","effect":"Ger 20 extra nätverkspoäng från start och låser upp löpande onlinedrift. Krävs för MMO-genren."},
+    {"id":"net_v3","name":"Nätspel V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO med 1 000 spelare på samma server","effect":"Ger 25 extra nätverkspoäng från start. Driften beror på projektets inställning för onlinetjänster och studions server."},
+    {"id":"frame_sync","name":"Bildrutesynkronisering","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Synkronisering mellan bildrutor","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad."},
+    {"id":"cloud_save","name":"Molnsparande","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Spara och läsa in spel i molnet","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad. Projektkomponenten med samma namn låses upp med Nätspel V1."},
+    {"id":"ai_v1","name":"Beteendeträd för AI V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Enkel patrullering och attack","effect":"Låser upp processgenererat ljud. Krävs för Beteendeträd för AI V2 och realtidsstrategi."},
+    {"id":"ai_v2","name":"Beteendeträd för AI V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"AI för komplexa beslut","effect":"Ger 20 extra AI-poäng från start och låser bland annat upp processgenerering och AI-dialog."},
+    {"id":"pathfinding","name":"Vägfinnande","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Automatisk beräkning av vägar","effect":"Krävs för att forska fram roguelikegenren."},
+    {"id":"ml_ai","name":"Maskininlärning för AI","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"Datorstyrda figurer lär sig spelarens vanor","effect":"Ger 30 extra AI-poäng från start. Kräver både Beteendeträd för AI V2 och Flertrådning."},
+    {"id":"gen_story","name":"Genererade berättelser","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Automatisk generering av sidouppdrag","effect":"Ger 15 extra spelbarhetspoäng från start."},
+    {"id":"cross_v1","name":"Plattformsportning V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"Portning från PC till konsol","effect":"Låser upp konsol som plattform när du startar ett spelprojekt."},
+    {"id":"cross_v2","name":"Plattformsportning V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Samordning mellan alla plattformar","effect":"Låser upp mobil och alternativet Alla plattformar för nya spel. Uppfyller även portningskravet för konsol."},
+    {"id":"hardware_design","name":"Konstruktion av konsolhårdvara","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Hårdvarudesign för konsoler","effect":"Krävs för att starta studions eget konsolprojekt under Utveckling."},
+    {"id":"console_os","name":"Operativsystem för konsoler","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Konsolens systemprogramvara","effect":"Krävs för att forska fram utvecklingspaketet SDK."},
+    {"id":"sdk","name":"Utvecklingspaket (SDK)","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"Utvecklingsverktyg för tredje part","effect":"Lås upp tekniken och forska vidare för att höja din behärskningsgrad."},
+    {"id":"genre_rac","name":"Spelgenre – racing","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Utveckla spel i genren racing","effect":"Låser upp spelgenren racing."},
+    {"id":"genre_sim","name":"Spelgenre – simulering","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Utveckla spel i genren simulering","effect":"Låser upp spelgenren simulering."},
+    {"id":"genre_spo","name":"Spelgenre – sport","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Utveckla spel i genren sport","effect":"Låser upp spelgenren sport."},
+    {"id":"genre_mus","name":"Spelgenre – musik","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Utveckla spel i genren musik","effect":"Låser upp spelgenren musik."},
+    {"id":"genre_ftg","name":"Spelgenre – fightingspel","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Utveckla spel i genren fightingspel","effect":"Låser upp spelgenren fightingspel."},
+    {"id":"genre_moba","name":"Spelgenre – MOBA","branch":"GenreUnlock","level":1,"required_months":25,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Utveckla spel i genren MOBA","effect":"Låser upp spelgenren MOBA."},
+    {"id":"genre_mmo","name":"Spelgenre – MMO","branch":"GenreUnlock","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Utveckla spel i genren MMO","effect":"Låser upp spelgenren MMO."},
+    {"id":"genre_rts","name":"Spelgenre – realtidsstrategi","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Utveckla spel i genren realtidsstrategi","effect":"Låser upp spelgenren realtidsstrategi."},
+    {"id":"genre_hor","name":"Spelgenre – skräck","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Utveckla spel i genren skräck","effect":"Låser upp spelgenren skräck."},
+    {"id":"genre_san","name":"Spelgenre – sandlåda","branch":"GenreUnlock","level":1,"required_months":20,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"AI","secondary_skill_level":2,"description":"Utveckla spel i genren sandlåda","effect":"Låser upp spelgenren sandlåda."},
+    {"id":"genre_rog","name":"Spelgenre – roguelike","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"pathfinding","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Utveckla spel i genren roguelike","effect":"Låser upp spelgenren roguelike."},
+    {"id":"genre_vis","name":"Spelgenre – visuell roman","branch":"GenreUnlock","level":1,"required_months":5,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Utveckla spel i genren visuell roman","effect":"Låser upp spelgenren visuell roman."},
+    {"id":"genre_pzl","name":"Spelgenre – pussel","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Utveckla spel i genren pussel","effect":"Låser upp spelgenren pussel."},
+    {"id":"theme_cyber","name":"Tema – cyberpunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Skapa spel på temat cyberpunk","effect":"Låser upp temat cyberpunk."},
+    {"id":"theme_steam","name":"Tema – steampunk","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Skapa spel på temat steampunk","effect":"Låser upp temat steampunk."},
+    {"id":"theme_horror","name":"Tema – skräck","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Skapa spel på temat skräck","effect":"Låser upp temat skräck."},
+    {"id":"theme_comedy","name":"Tema – komedi","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Skapa spel på temat komedi","effect":"Låser upp temat komedi."},
+    {"id":"theme_romance","name":"Tema – romantik","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Skapa spel på temat romantik","effect":"Låser upp temat romantik."},
+    {"id":"theme_war","name":"Tema – krig","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":2,"description":"Skapa spel på temat krig","effect":"Låser upp temat krig."},
+    {"id":"theme_mystery","name":"Tema – mysterium","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Skapa spel på temat mysterium","effect":"Låser upp temat mysterium."},
+    {"id":"theme_school","name":"Tema – skola","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Skapa spel på temat skola","effect":"Låser upp temat skola."},
+    {"id":"theme_myth","name":"Tema – mytologi","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"description":"Skapa spel på temat mytologi","effect":"Låser upp temat mytologi."},
+    {"id":"theme_western","name":"Tema – vilda västern","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Skapa spel på temat vilda västern","effect":"Låser upp temat vilda västern."},
+    {"id":"theme_space","name":"Tema – rymden","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Skapa spel på temat rymden","effect":"Låser upp temat rymden."}
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Utvecklingsprocessen",
+      "sections": [
+        {"heading": "Starta ett projekt", "content": "Starta projektet under Utveckling och välj genre, tema, plattform och storlek. Under 40 % samstämmighet ökar den beräknade tiden. Från 90 % får spelet en betygsbonus vid lanseringen."},
+        {"heading": "Planering", "content": "Sätt pris, välj komponenter och tilldela projektet ett ledigt lag. Varje komponent har egna effekter och forskningskrav. Storleken påverkar både tid och kostnad."},
+        {"heading": "Utveckling", "content": "Laget arbetar med sex moduler allteftersom speltiden går. Fördela sammanlagt 100 % mellan reglagen för grafik, ljud och spelbarhet när du planerar. Studions tidsreglage går att använda även med ett administrationsfönster öppet."},
+        {"heading": "Finslipning", "content": "När utvecklingen är klar börjar finslipningen. Ytterligare finslipning tar mer tid. Se över projektets status och avgör om du vill höja kvaliteten mer eller förbereda lanseringen."},
+        {"heading": "Testning", "content": "Kör kvalitetstestet inför lanseringen för att se vilka fel som hittades och åtgärdades och hur kvaliteten fördelar sig. Rapporten kan öppnas igen. Testet går att köra även om fel återstår."},
+        {"heading": "Slutspurt i marknadsföringen", "content": "Om du startar en kampanj före lanseringen väljer du varje månads aktivitet i studions meddelanden. Reklam och mässor kostar pengar. En demo eller utvecklardagbok är gratis. Månader då du inte väljer något hoppas över när tiden går."},
+        {"heading": "Lansering och drift", "content": "Först avräknas lanseringsmånadens försäljning, sedan försäljningen månad för månad. Händelser som kräver åtgärd visas i studions meddelanden till höger. Välj en rad för att se detaljer eller svarsalternativ. En bugg under en direktsändning och en allvarlig buggkris delar samma händelsetillfälle. Högst en av dem kan inträffa per projekt."}
+      ]
+    },
+    "employee_system": {
+      "title": "Personal",
+      "sections": [
+        {"heading": "Färdigheter", "content": "Anställda har sex färdigheter på skalan 0–10: programmering, grafik, ljud, nätverk, AI och speldesign. Den högsta avgör yrkesrollen. Vid delad förstaplats kan du välja roll i personalprofilen."},
+        {"heading": "Egenskaper", "content": "Kandidatens profil visar personliga egenskaper. Väg in dem tillsammans med färdigheter, effektivitet och månadslön."},
+        {"heading": "Trivsel och trötthet", "content": "Tröttheten ökar varje månad och övertid påskyndar ökningen. Hög trötthet sänker effektivitet och trivsel. Grundarens trivsel ligger alltid på 100 %. Vid månadsskiftet kan anställda begära löneförhöjning om tröttheten når 80, trivseln går under 30 eller lönen är låg i förhållande till kompetensen. Godta lönekravet eller föreslå en egen månatlig höjning. Den anställde svarar när du lämnar budet."},
+        {"heading": "Psykisk hälsa och utmattning", "content": "Långvarig press tär på den psykiska hälsan. Utmattning delas efter hälsoläget in i lindrig, måttlig, svår och akut. Ge personalen tid för vila och håll utkik efter kriser som kräver beslut."},
+        {"heading": "Vänskap och rivalitet", "content": "De som arbetar ihop utvecklar relationer. Ta hänsyn till samspelet, färdigheterna och det aktuella uppdraget när du sätter samman laget."},
+        {"heading": "Kandidatdragning och anställning", "content": "Öppna kandidatdragningen under Team eller Personal. En dragning kostar 5 000 ¥ och tio kostar 50 000 ¥. Du kan hoppa över presentationen och sedan skriva kontrakt med eller tacka nej till varje kandidat. Grundchanserna för R/SR/SSR/UR är 80,99 %/15 %/4 %/0,01 %. Varje nej höjer chansen för SSR och UR i senare dragningar. Turen når taket efter 200 nej och nollställs vid anställning. En hel omgång använder turen vid starten. Varje plats har dessutom en oberoende chans på 0,002 % att ge Zero. Anställ Zero för att få prestationen. En ledig arbetsplats krävs."},
+        {"heading": "Utbildning och utveckling", "content": "För varje helt anställningsår höjs en färdighet under 10. Specialiteten och den valda träningsinriktningen har större chans. En utbildning kostar 30 000 ¥ och tar medarbetaren ur produktion i en månad. Tröttheten minskar med 10 och trivseln ökar med 5. Vid återkomsten är chansen 50 % att en slumpvis färdighet under 10 höjs ett steg. Den som höjer en färdighet begär löneförhöjning. Ett nej kostar 10 trivselpoäng."},
+        {"heading": "Lagbygge och samspel", "content": "Välj medlemmar och lagledare i laghanteringen och tilldela lediga lag projekt. Färdigheter, samspel och tillgänglig personal påverkar resultatet."},
+        {"heading": "Drömmar och lojalitet", "content": "Personalprofilen visar drömmar och lojalitet. Följ trivsel, trötthet, lön och meddelanden om värvningsförsök om du vill behålla personalen."},
+        {"heading": "Värvning och personalavgångar", "content": "Konkurrenter kan försöka värva dina anställda. När erbjudandet ska avgöras tar den anställde upp det i ett lönesamtal. Erbjud minst den begärda månadslönen för att behålla personen. Den som värvas kan sedan arbeta för en konkurrent."}
+      ]
+    },
+    "economy_system": {
+      "title": "Ekonomi",
+      "sections": [
+        {"heading": "Intäktskällor", "content": "Intäkterna kommer från spel- och programförsäljning, uppdrag, förlagsandelar och licenser för motorer och röstbanker. En server gör det också möjligt att sälja serverdrift. När rörelseintäkterna når en milstolpe kan du köpa ett studiopaket med företagets pengar och låsa upp programvara, röstbanker, värdepapper eller lotteri i den aktuella sparfilen."},
+        {"heading": "Utgifter", "content": "Personallönerna är den största månadsutgiften. Därtill kommer lokalhyra, marknadsföring, forskning, externa uppdrag, plattformslicenser och låneräntor."},
+        {"heading": "Kassaflöde och huvudbok", "content": "Välj Öppna huvudboken under kassaflödesöversikten i affärscentret. In- och utbetalningarna omfattar även lån, amorteringar och aktieaffärer. Under Förfallna räkningar ser du hur mycket som återstår efter räkningarna och kassaflödet från driften vid det senaste månadsbokslutet. Under In- och utbetalningar kan du se varje transaktion."},
+        {"heading": "Förfallna betalningar och bevakning", "content": "Vid månadsbokslutet betalas först löner, sedan hyra, motorunderhåll och förfallna lånebetalningar. Vid delbetalning förs resten vidare. Varje bokslut med obetalda räkningar räknas som en betalningsförsummelse. Tre i följd avslutar spelet. Betala förfallna räkningar före tredje bokslutet för att reglera skulden och avsluta bevakningen."},
+        {"heading": "Lån och förfallet kapitalbelopp", "content": "Under Förfallna räkningar → Lån i huvudboken visas kreditgränsen. Den beror på kassa, senaste intäkter, anseende och börsnotering. Den äldsta delbetalningen regleras först, med räntan före kapitalet. Den utestående låneskulden omfattar också förfallna kapitalbelopp. Vid förtidslösen tillkommer fakturerad obetald ränta."},
+        {"heading": "Konjunktur", "content": "Trender för genrer och teman förändrar lanseringsläget över tid. Börsen har egna kurser. Följ spelmarknaden i marknadsrapporterna och värdepapperen på handelssidorna."}
+      ]
+    },
+    "market_system": {
+      "title": "Marknaden",
+      "sections": [
+        {"heading": "Spelbetyg", "content": "Lanseringsbetyget utgår från grafik, spelbarhet, ljud, handling, nätverk och stabilitet. Sedan vägs bland annat buggar, samstämmighet, publicitet och pris in. Under referenspriset förbättras omdömet, men utrymmet för bonus krymper nära 100. Över referenspriset kan upp till 58 % av betyget före prisjusteringen dras av. Temasidorna listar kombinationer från 80 % samstämmighet. Betygsbonusen vid lansering börjar vid 90 %."},
+        {"heading": "Försäljning och utbetalningar", "content": "Öppna spelets försäljningsrapport för att jämföra den beräknade lanseringspubliken med faktiska månatliga köp eller nedladdningar. Plattform, betyg, publikens smak, marknadsföring och pris påverkar efterfrågan. Betalspel ger bruttointäkt per exemplar. Gratisspel ger reklam- eller köpintäkter per nedladdning utifrån reklamnivån. Studion får sin andel enligt plattformens villkor."},
+        {"heading": "Konkurrens mellan spel och utgåvor", "content": "Nya spel i samma genre tävlar om månadens beställningar. Andra utgåvor i samma serie som ännu säljs konkurrerar i den mån plattformarnas publik överlappar. Portningar och nyutgåvor utgår från originalets räckvidd. För portningar spelar det även roll hur många köpare tidigare utgåvor ännu inte har nått. Rapporten visar vilken utgåva som drar till sig flest av köparna."},
+        {"heading": "Marknadstrender", "content": "Spelarnas smak förändras. Genrer och teman kan bli trendiga och få en försäljningsbonus. Följ utvecklingen i marknadsrapporterna."},
+        {"heading": "Fans och varumärken", "content": "En lansering påverkar antalet fans, som i sin tur kan köpa framtida spel. Varje spels varumärkesstyrka bygger på dess egen försäljning och dess betyg."},
+        {"heading": "Programkunder och förnyelser", "content": "Öppna Försäljning och underhåll för en produkt i programstudions katalog. Nya kunder tillkommer dagligen. Program i samma kategori, på samma plattform och i samma region konkurrerar om besökarna. Säsong och omdömen påverkar efterfrågan. Engångsköp bokförs som beställningar och återbetalningar. Abonnemang debiteras vid tecknande och vid varje lyckad förnyelse efter 30 dagar. Reklamintäkter beror på aktiva användare och köp i appen på hur många som faktiskt handlar."},
+        {"heading": "Programfordringar och produktresultat", "content": "Vid månadsbokslutet tar studion emot varje produkts fordringar och betalar sedan servicekostnader ur kassan. Obetalda kostnader kvarstår som förfallna. Vid avstämning av fakturering och inbetalningar ska återbetalningar, kanalavgifter, förlagsandelar, garantier och sponsring räknas med. Produktresultatet tar även hänsyn till servicekostnader och betalt material. Studions gemensamma omkostnader redovisas separat."}
+      ]
+    },
+    "tech_system": {
+      "title": "Teknik och forskning",
+      "sections": [
+        {"heading": "Teknikgrenar", "content": "Teknikträdet har 6 huvudgrenar: programmeringsgrunder (ProgramBase), 2D-rendering (Render2D), 3D-rendering (Render3D), ljud (Audio), nätverk (Network) och AI. Dessutom finns 3 specialgrenar för plattformar (Platform), genrer (GenreUnlock) och teman (ThemeUnlock)."},
+        {"heading": "Första upplåsningen", "content": "Öppna ”Arbetsbord för AI-forskning” via Utveckling eller Mer. Aktivera forskningen och välj assistent och teknik. Alla förkunskapskrav måste vara uppfyllda första gången. Försöket avgörs direkt och förbrukar assistentens polletter även om det misslyckas. Lagen kan samtidigt arbeta med andra projekt."},
+        {"heading": "Kapslar och assistenter", "content": "En kapsel kostar 3 000 ¥. För var och en av assistenterna Gnista, Prisma och Eko är chansen 32 % att få 12 av assistentens egna polletter. Förstärkningsstenar och uppgraderingspaket har vardera 2 % chans. En sten garanterar att ett försök lyckas, men polletterna behövs ändå. Ett paket höjer en vald assistent en nivå, som högst till nivå 5. Nivå och specialitet påverkar chansen att lyckas."},
+        {"heading": "Effekter och bonusar", "content": "Vissa tekniker höjer nya spels utgångsvärden eller kortar den beräknade tiden. Andra låser upp komponenter, genrer, teman eller plattformar. Nivån i uppslagsverket anger svårighetsgrad. Hur väl studion behärskar tekniken visas separat på forskningssidan."},
+        {"heading": "Behärskningsgrad", "content": "När en teknik låses upp får den behärskningsgrad 1. Fortsätt forska på den för att nå upp till nivå 5. Varje ny nivå från och med 2 höjer spelutvecklingens hastighet med 0,5 %. En teknik på nivå 5 ger 2 %. Den sammanlagda bonusen kan bli högst 20 %."},
+        {"heading": "Äldre sparfiler", "content": "Lag som forskade i en äldre sparfil blir lediga. Tidigare framsteg ger rabatt på pollettkostnaden för första försöket med tekniken. Rabatten förbrukas när försöket avgörs."},
+        {"heading": "Forskningsstrategi", "content": "Börja med de förkunskaper nästa projekt kräver. Polletter kommer ur kapslar och lagras separat för varje assistent. Jämför kostnad och sannolikhet för assistenter som har rätt specialitet eller tillräckligt många polletter."}
+      ]
+    },
+    "founder_system": {
+      "title": "Grundaren",
+      "sections": [
+        {"heading": "Skapa en grundare", "content": "Vid spelstart fördelar du 8 poäng utöver grundvärdena på 6 färdigheter: programmering, grafik, ljud, nätverk, AI och affärsverksamhet. Varje färdighet ligger mellan 1 och 10. Fördelningen avgör vad studion kan utveckla från början och vilken forskning som ligger närmast till hands."},
+        {"heading": "Grundarens egenskaper", "content": "Visionär höjer betygstaket. Tekniker effektiviserar forskningen och kan sänka pollettkostnaderna. Affärssinne ger mer startkapital, Indieutvecklare snabbare tillväxt av fans och Risktagare bättre odds i riskfyllda situationer. Allsidig höjer grundarens egna färdigheter vid starten."},
+        {"heading": "Grundarens utveckling", "content": "Grundaren ingår i personalstyrkan och behöver en arbetsplats. De ursprungliga yrkesfärdigheterna avgör vad grundaren kan bidra med i början."},
+        {"heading": "Generationsskifte", "content": "Vid studions milstolpar för generationsskifte väljer du vilken sorts efterträdare som tar över. Effekten av varje alternativ visas när du väljer."}
+      ]
+    },
+    "design_canvas": {
+      "title": "Projektdesign",
+      "sections": [
+        {"heading": "Utforma ett projekt", "content": "Välj genre, tema, plattform, storlek och pris när projektet startas. Ge spelet dess spelmekanik, bild och ljud genom valet av komponenter."},
+        {"heading": "Samstämmighet och marknad", "content": "Hur väl genre och tema passar ihop, rådande trender och hur ny kombinationen är kan påverka utfallet. Jämför genrer och teman innan du väljer att följa efterfrågan eller prova något nytt."},
+        {"heading": "Kombinera komponenter", "content": "Komponenternas effekter visas under planeringen. Lägg utvecklingstiden på de egenskaper som är viktigast för just det här spelet."},
+        {"heading": "Lås upp fler designval", "content": "Forska fram genrer, teman och de tekniker komponenterna kräver under ”Arbetsbord för AI-forskning”. Gå sedan tillbaka till Utveckling för att ställa in projektet."}
+      ]
+    },
+    "components_system": {
+      "title": "Spelkomponenter",
+      "sections": [
+        {"heading": "Välja komponenter", "content": "Under planeringen väljer du komponenter för spelmekanik, grafik, ljud, handling, nätspel och stabilitet. Listan beror på vad studion har forskat fram."},
+        {"heading": "Effekter på egenskaper", "content": "En komponent kan höja en egenskap och sänka en annan. Flerspelarläget ger exempelvis bättre nätverk och spelbarhet men lägre stabilitet. Jämför effekterna i planeringen."},
+        {"heading": "Samverkan", "content": "Komponenter med gemensamma taggar ger en samverkansbonus till spelbarheten från start. Bonusen visas i förhandsvyn när du planerar."},
+        {"heading": "Hantera komplexitet", "content": "Fler komponenter ökar oftast komplexiteten. Följ tidsuppskattning, prestanda och buggar och anpassa valet till lagets förmåga."}
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Teknisk skuld",
+      "sections": [
+        {"heading": "Vad är teknisk skuld?", "content": "Teknisk skuld är det underhållsarbete som samlas i projekt och motorer. Den totala risken är låg till och med 30. Den stiger stegvis över 30, 60 och 80. Varje projekt påverkas dessutom av sin egen skuld."},
+        {"heading": "996-övertid", "content": "När villkoren är uppfyllda kan du välja 996-övertid i projektstatusen. Arbetet går snabbare på kort sikt men risken för trötthet och teknisk skuld ökar."},
+        {"heading": "Minska skulden i ett projekt", "content": "Öppna ett pågående projekt och välj Riskhantering. Vid minst 20 skuldpoäng kan en omstrukturering halvera skulden och förlänga tidsplanen. Korten Kodstädning (−5) och Grundlig omstrukturering (−20) kan spelas på aktiva projekt."},
+        {"heading": "Beställ en omstrukturering av hela studion", "content": "Välj Teknisk skuld uppe till höger på skrivbordet eller öppna Hantera teknisk skuld under Utveckling. Riskmätaren går till 100. Priset är 1 000 ¥ per faktisk skuldpoäng i aktiva projekt, utgivna spel och motorer. Uppdraget tar omedelbart bort alla skulder och följder av krascher. Avgiften bokförs i huvudboken under In- och utbetalningar."},
+        {"heading": "Skuldkris", "content": "Växande skuld kan sakta ned utvecklingen, skapa buggar och utlösa skuldkriser. Håll uppsikt över varningarna i projektstatusen."},
+        {"heading": "Skuld i uppföljare", "content": "Jämför hur strategierna för en uppföljare påverkar tid, kvalitet och teknisk belastning. Att återanvända tidigare arbete sparar förberedelsetid men kan föra med sig gammalt underhållsarbete."}
+      ]
+    },
+    "post_release_system": {
+      "title": "Efter lanseringen",
+      "sections": [
+        {"heading": "Innehåll efter lanseringen", "content": "Välj ett utgivet spel under Utveckling för att planera buggfixar, innehållsuppdateringar, kosmetiska DLC, expansioner, nyutgåvor, portningar, uppföljare eller moddverktyg. Utbudet beror på vilka villkor spelet uppfyller."},
+        {"heading": "Planera nytt innehåll", "content": "Varje tillägg har egna krav. Uppdateringar kan åtgärda fel, medan expansioner kräver ett visst lägsta betyg. Jämför tidsåtgång, kostnad och effekt på sidan för fortsättningsprojekt."},
+        {"heading": "Uppföljare", "content": "Originalet måste nå kraven på betyg och försäljning för att få en uppföljare. Uppföljaren kan dra nytta av originalets varumärke. Jämför hur mycket kvalitet som följer med samt tid och kostnad för varje strategi."},
+        {"heading": "Försäljning över tid", "content": "Lanseringsmånaden och senare månader avräknas var för sig. En livscykelkurva fördelar efterfrågan över försäljningsperioden. Ryktesspridning, säsong, kampanjer, genrekonkurrens och andra utgåvor påverkar sedan månadens order. Försäljningen kan alltså vända uppåt igen. Händelser efter avräkningen påverkar framtida order. Redan bokförda intäkter behåller sitt belopp."},
+        {"heading": "Servrar och onlinetjänster", "content": "En ny studio saknar server. Välj onlinetjänster när du planerar spelet och köp eller uppgradera kapacitet under Mer → Servrar. Där kan du också ändra driften för spel som fortfarande säljs. Försäljningsbonusen vid lanseringen beror på tillförlitlighet och ledig kapacitet. Driftens intäkter och avgifter avräknas månadsvis. Överskott kan hyras ut. En DDoS-attack kan bara drabba ett spel som studion driver på server och ännu säljer. När händelsen hanterats är den förbrukad för sparfilen."},
+        {"heading": "Skivsamling och semesterfilm", "content": "En omgång under Mer → Skivbutik kostar 10 000 000 ¥. Du och AI-motståndaren drar var sin skiva oberoende av varandra. Dubbletter förekommer och motståndarens dragning påverkar inte din samling. Båda låtarna kan väljas som menymusik i Skivsamlingen. Samla hela uppsättningen för att se semesterfilmen."},
+        {"heading": "Slutalbum", "content": "Uppfyll villkoren för ett slut och spela sedan filmen under Mer → Slutalbum. Prestationen registreras när filmen börjar. Du kan se om tidigare slut och fortsätta driva studion."}
+      ]
+    },
+    "engine_business_system": {
+      "title": "Spelmotorer som affärsverksamhet",
+      "sections": [
+        {"heading": "Utveckla motorer", "content": "Tekniker låses upp under ”Arbetsbord för AI-forskning”. Ge ett ledigt lag i Utveckling uppdraget att bygga eller förbättra en motor. Välj sedan en färdig motor när du planerar ett spel."},
+        {"heading": "Välja affärsmodell", "content": "Behåll spelmotorn för internt bruk eller välj öppen källkod, engångsköp, prenumeration eller royalty. Ekonomisidan visar antalet licenser och hur mycket de har gett i intäkter. Öppen källkod kan förbättra motorns anseende."},
+        {"heading": "Marknadsandel", "content": "Motorsidan visar marknadsandel, anseende, antal licenser och intäkter. Följ dem för att se hur motorverksamheten utvecklas."},
+        {"heading": "Motorfördelar", "content": "De inbyggda teknikerna avgör vad motorn klarar. Det och motorns inriktning avgör dess särskilda fördelar. Läs listan innan du väljer motor till ett projekt."}
+      ]
+    },
+    "competitor_system": {
+      "title": "Konkurrenter",
+      "sections": [
+        {"heading": "AI-studior", "content": "Konkurrenterna startar, utvecklar och ger ut egna spel. I företagslistan och nyheterna kan du följa deras projekt och affärer."},
+        {"heading": "Aktieinnehav och aktieböcker", "content": "Välj Mina innehav under Mer → Studior och öppna en studios detaljer för att se aktiebok och riskläge. Affärer flyttar registrerade aktier till aktuell kurs. Grundarens aktier är reserverade. Aktier du säljer går tillbaka till den fria marknaden. Du får 99 % av kursvärdet, avrundat nedåt till två decimaler."},
+        {"heading": "Handelsstopp, avnotering och insolvens för AI-studior", "content": "Om en AI-studios aktie stänger på högst 5 ¥ två kvartal i följd stoppas handeln. Ett tredje sådant kvartal leder till avnotering. Studion kan fortsätta driften. Aktierna blir onoterade och löses in till sista kursen när kassan vid kvartalsslutet räcker till alla registrerade aktier. Efter tre kvartal i följd med negativ kassa säljer studion sina omsättningsbara innehav. Om kontanttäckningen bakom frysta innehav inte täcker återstående underskott stängs studion och aktieägarna får ingenting."},
+        {"heading": "Konkurrenternas strategier", "content": "Rivalernas genrer, lanseringstidpunkter och affärsbeslut varierar. Se konkurrenterna under Mer → Studior och möjliga konkurrensåtgärder under Mer → Rivalitet."},
+        {"heading": "Värva personal", "content": "Konkurrenter kan försöka värva dina anställda. Den som får ett erbjudande kan ta upp det i ett lönesamtal. Du kan också betala för att värva konkurrentens personal. Chansen beror på personens trivsel och din studios anseende. Värvningar försämrar relationen mellan studiorna."},
+        {"heading": "Konkurrens vid lansering", "content": "Andra spel som ges ut samtidigt kan påverka försäljningen. Väg in rivalernas lanseringar, marknadstrender och möjliga datum när du planerar och ger ut ett spel."},
+        {"heading": "Marknadsnyheter", "content": "Välj studions nyhetsrad för att läsa tidigare rubriker. Studions meddelanden till höger visar händelser som kräver beslut eller bekräftelse. Välj en post för att öppna den. Tidsbundna val kan löpa ut när tiden går."}
+      ]
+    },
+    "fan_community_system": {
+      "title": "Fans och gemenskap",
+      "sections": [
+        {"heading": "Två slags fans", "content": "Det finns både tillfälliga fans och hängivna fans. Hur en utgivning går påverkar tillväxten, och fans kan bidra till nästa spels lanseringsförsäljning."},
+        {"heading": "Tillväxt och bortfall", "content": "Antalet nya fans vid lanseringen beror på spelets kvalitet och marknadsresultat. Antalet fans förändras även under senare månader."},
+        {"heading": "Varumärkesstyrka och lojalitetsbonus", "content": "Om kraven på hängivna fans uppfylls kan deras tro på studion ge en försäljningsbonus vid lansering. Varumärkesstyrkan beräknas separat utifrån det enskilda spelets betyg och försäljning."},
+        {"heading": "Kontakt med spelarna", "content": "Gemenskapen skapar inlägg och medieuppdateringar. I studions meddelanden hittar du driftproblem och aktiviteter som behöver åtgärdas."},
+        {"heading": "Önskemål från fans", "content": "Ibland ber fansen om ett visst spel. Ge ut ett projekt som uppfyller önskemålet för att få belöningen."}
+      ]
+    },
+    "office_room_system": {
+      "title": "Kontorslokaler och inredning",
+      "sections": [
+        {"heading": "Köpa större lokaler", "content": "Välj Kontorstomter på skrivbordet för att utöka golvytan. Möblerna följer med vid flytten. Varje arbetsstation rymmer en anställd. Placera ut skrivbord i byggläget innan du skriver på nya kontrakt. Månadshyrorna för de fem lokalerna är 1 500 ¥, 5 000 ¥, 15 000 ¥, 40 000 ¥ och 120 000 ¥."},
+        {"heading": "Inreda kontoret", "content": "Öppna byggläget nere till vänster. Välj bland alla möbler och dekorationer eller filtrera efter kategori. Klicka på en tom ruta för att köpa och placera föremålet. Dra med höger musknapp för att rotera kameran, rulla för att zooma och använd WASD för att panorera. Arbetsstationer kan stå på valfri tom ruta. Även upptagna stationer kan flyttas och vridas. Tiden står stilla när du bygger. Välj Slutför bygget eller tryck Esc för att återställa den tidigare hastigheten."},
+        {"heading": "Möbler och dekorationer", "content": "Funktionella möbler kan förbättra trivsel, återhämtning, programmering, grafik, ljud, speldesign, AI-forskning eller inspiration. Varje effekt har ett tak på 20 poäng. Dekorationerna omfattar växter, lampor, mattor, prydnadsföremål och förvaring."},
+        {"heading": "Flytta och sälja", "content": "Välj Ordna och markera en möblerad ruta. Klicka på en tom ruta för att flytta gratis, tryck R för att vrida eller högerklicka för att kopiera, vrida eller ta bort. En kopia kostar pengar när den placeras. Borttagning ger halva priset tillbaka. Ett upptaget skrivbord kräver en ledig ersättningsplats. Ett gult utropstecken markerar skrivbord med minst tre andra skrivbord på de åtta omgivande rutorna. De som sitter där tappar 3 extra trivselpoäng per månad, med undantag för grundaren."}
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprintutveckling",
+      "sections": [
+        {"heading": "Ett vägval per projekt", "content": "Varje spelprojekt får högst en fråga om inriktningen under utvecklingen. Sprintplanering är ett möjligt vägval. En annan händelse kan ta det tillfället i anspråk."},
+        {"heading": "Planera sprinten", "content": "Öppna sprinthändelsen i studions meddelanden, välj Planera sprint, markera uppgifter och bekräfta. Poängbudgeten beror på lagets programmerings- och grafikfärdigheter samt projektets storlek. Uppgifternas sammanlagda kostnad måste rymmas i budgeten."},
+        {"heading": "Sprintresultat", "content": "När du bekräftar avgörs uppgifterna direkt. De påverkar framsteg, modulkvalitet och antal buggar. Tre månader läggs till projektets bokförda tid. Varje uppgift räknas en gång."},
+        {"heading": "Uppgifter och resurser", "content": "Att markera eller avmarkera uppgifter ändrar planens poängkostnad. Resursfördelningen från projektstarten styr hur modulerna utvecklas över tid. Den visas i projektdetaljerna."}
+      ]
+    },
+    "card_system": {
+      "title": "Spelkort",
+      "sections": [
+        {"heading": "Så fungerar kort", "content": "Kort är engångsföremål som fås i gratisplatserna eller köps i kortbutiken. Projektkort används på spel under utveckling. Forskningskort förbereder en pollettrabatt för nästa AI-forskningsförsök."},
+        {"heading": "Sällsynthet", "content": "Korten har 4 sällsynthetsgrader: vanliga med grå kant, sällsynta med blå, episka med lila och legendariska med guldkant. Sällsyntare kort har kraftigare effekter men är svårare att få. Högst 1 legendariskt kort får köpas per kvartal."},
+        {"heading": "Korteffekter", "content": "Projektkort kan föra utvecklingen framåt, höja egenskaper, minska teknisk skuld eller återställa lagets energi. Kortet Läs dokumentationen sänker pollettkostnaden med 5 %, Teknikgenombrott med 40 % och den legendariska Teknikrabatten med 100 %. Även efter rabatt kostar försöket minst en av den valda assistentens polletter."},
+        {"heading": "Gratiskort", "content": "Du får 3 gratiskort vid spelstarten. I början av varje år tas gamla gratiskort bort och 3 nya dras. De har enkla effekter och passar bra i tidiga projekt. Det finns plats för 3 gratiskort."},
+        {"heading": "Köpa kort", "content": "Betala med pengar eller inspiration i kortbutiken. Var 3:e månad slumpas ett nytt lager fram med 4–6 vanliga, 2–4 sällsynta och 1–2 episka kort samt 30 % chans till 1 legendariskt. Köpta kort har egna platser för högst 5 kort. Högst 1 legendariskt kort får köpas per kvartal."},
+        {"heading": "Spela ett kort", "content": "Välj ett projektkort i kortlådan och sedan ett spel under utveckling. Bekräfta ett forskningskort för att förbereda en enda rabatt. Nästa försök som kostar polletter förbrukar rabatten oavsett utfall."},
+        {"heading": "Kortstrategi", "content": "Välj först kort som löser projektets aktuella flaskhals. Använd gratiskorten före årsskiftet och kontrollera lediga platser och priser innan du handlar."}
+      ]
+    },
+    "stock_system": {
+      "title": "Börsen och börsintroduktion",
+      "sections": [
+        {"heading": "Hantera studions notering", "content": "Med paketet Handelsbord kan du öppna Ekonomi → Börs, välja Studiobörsen i rullistan och sedan Bolagsstyrning. Mer → Studior → Notering och aktieägare leder till samma sida. Under Villkor och tillsyn visas kraven på verksamhetshistorik, lönsamma månader, kassa och skuld."},
+        {"heading": "Teckningskurs, kostnader och utspädning", "content": "Jämför tre emissionsstorlekar före ansökan. Varje förhandsvisning visar pris per aktie, bruttolikvid, kostnader, nettolikvid och grundarens andel efter emissionen. Värderingen utgår från normaliserad omsättning, vinst och kassa minus skulder. En större emission, färre godkända vinstmånader eller högre skuld ökar rabatten. Revisionsavgiften betalas i förskott och behålls även om ansökan dras tillbaka eller misslyckas. Pris och antal låses när en ny ansökan godkänns. Om det skäliga värdet vid avräkning understiger teckningskursen faller erbjudandet."},
+        {"heading": "Orderdjup och genomsnittlig avslutskurs", "content": "Börsen matchar order mot de aktier som finns på varje prisnivå. Låg aktivitet eller stora kursrörelser under dagen kan öka skillnaden mellan köp- och säljkurs. En stor order kan gå till avslut på flera nivåer. Kontrollera orderdjupet före affären och jämför sedan snittkurs, avgifter och reserverat belopp på avräkningsnotan."},
+        {"heading": "Avistahandel och restorder", "content": "En marknadsorder i avistahandeln tar tillgänglig volym och annullerar resten. En limitorder går till avslut vid angiven kurs eller bättre. Återstoden ligger kvar med kontanter eller säljbara aktier reserverade. Dra tillbaka ordern under Portfölj och order för att frigöra saldot. Aktier köpta i dag kan säljas nästa handelsdag."},
+        {"heading": "Utdelning, återköp och nyemission", "content": "Se aktuella gränser under Kapitalbeslut och vinsten i Kvartalsrapporter. Varje godkänd vinstrapport medger en utdelning. Återköpta publika aktier makuleras och minst 20 % av aktierna måste förbli i allmän ägo. Högst två ytterligare emissioner tillåts och grundaren måste behålla minst 60 %. Ange antal för att se kostnad eller nettolikvid och hur ägandet ändras."},
+        {"heading": "Belåning, blankning och privata förvärv", "content": "Kreditorder kräver tillräckligt djup för hela affären. Likvid från försäljning av belånade innehav går först till att betala skulden. Blankningslikviden spärras och låneavgifter löper dagligen. Otillräcklig säkerhet kan leda till tvångsförsäljning. Under Privata företagsförvärv anger du vilken andel du vill köpa. Ett bud som granskas måste bekräftas inom avslutsfristen för att pengarna ska föras över."},
+        {"heading": "Fortsatt notering och åtgärder", "content": "Skuldproblem eller två kvartal i följd med svaga eller uteblivna rapporter utlöser en varning och stoppar utdelningar, återköp och emissioner. Två underkända månadsprövningar av skulden i följd eller tre underkända kvartal i följd stoppar handeln. Nästa prövningsdag visas under Villkor och tillsyn. Vid månadsprövningen hävs begränsningarna när skuldproblemen upphört och färre än två kvartal i rad är underkända."},
+        {"heading": "Avnotering och återinträde", "content": "Efter åtgärdsperioden kan en ny månadsprövning leda till avnotering om varningen varat i 45 dagar och antingen tre månadsprövningar av skulden eller fyra kvartal i följd har underkänts. Aktieboken består. Efter 365 dagar krävs minst sex godkända vinstmånader efter avnoteringen under det senaste året samt övriga inträdesvillkor. Handeln återupptas till den nya värderingen med befintligt antal aktier och oförändrade ägarandelar. Inget nytt kapital tas in."}
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalisering och språk",
+      "sections": [
+        {"heading": "Gränssnittets språk", "content": "Gränssnittet stöder förenklad kinesiska och engelska. Välj språk i Inställningar. Automatiskt läge kontrollerar först spelets språk i Steam och sedan systemets språkinställning."},
+        {"heading": "Språkpaket för moddar", "content": "En modd kan lägga översättningar som nycklar och värden i zh.json och en.json i sin locale-katalog. Posterna läggs till i respektive språks ordlista."},
+        {"heading": "Språk för DLC", "content": "Ett DLC kan innehålla dlc_zh.json och dlc_en.json bredvid dlc.json. Namn och beskrivningar hämtas för aktuellt spelspråk. Saknas en översättning används manifestets standardvärde."},
+        {"heading": "Moddnamn på flera språk", "content": "Lägg mod_zh.json och mod_en.json i samma mapp som mod.json för att översätta moddnamnet. Spelet läser först mod_{lang}.json och hämtar i andra hand fälten name och description från mod.json."}
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Testning och kvalitetssäkring",
+      "sections": [
+        {"heading": "Testförlopp", "content": "Kör kvalitetstestet under lanseringsförberedelserna för att skapa en rapport. Vid första körningen undersöks ett urval av befintliga fel. Hälften av de hittade felen åtgärdas, avrundat nedåt. Den sparade rapporten kan öppnas igen."},
+        {"heading": "Hantera buggar", "content": "Fel ansamlas under utvecklingen. Arbeta med stabilitet, finslipning, omstrukturering och testning inför lanseringen. Återstående buggar påverkar lanseringsbetyget."},
+        {"heading": "Kvalitet per område", "content": "Testrapporten visar stjärnor och procent för grafik, spelbarhet, ljud, handling, stabilitet och AI/design. Lanseringsbetyget räknas ut separat när spelet släpps."}
+      ]
+    },
+    "mod_support_system": {
+      "title": "Stöd för moddar",
+      "sections": [
+        {"heading": "Typer av moddar", "content": "En modd kan innehålla data, skript och översättningar. Manifestet anger hur den ska läsas in."},
+        {"heading": "Installera moddar", "content": "Lägg varje lokal modd i en egen undermapp i mods med manifestet mod.json. När Steam är aktivt hittas även installerade moddar som du prenumererar på i Workshop. Se dem i moddhanteraren."},
+        {"heading": "Gränssnittet ModBridge", "content": "Skriptmoddar tar emot ett ModBridge-objekt i OnLoad(gm, bridge) och använder metoderna i bridge.* för att anropa spelets API. De kan bland annat hantera pengar, inspiration, teknik och personal, visa aviseringar, registrera tangenter och egna minispel samt kommunicera med andra moddar. Alla metodnamn följer snake_case."},
+        {"heading": "Säkerhetskontroll av moddar", "content": "Moddinnehållet granskas före inläsning. Läs riskmeddelandena i moddhanteraren och kontrollera källan innan du aktiverar skript eller programbibliotek."},
+        {"heading": "Kommunikation mellan moddar", "content": "Moddar kommunicerar genom ModCommAPI. Registrera en ändpunkt med register_endpoint, skicka till en viss modd med send_message och till alla med broadcast_message. Ändpunkternas namn skiljer inte på stora och små bokstäver. Både C#-delegater och GDScript Callable stöds."}
+      ]
+    }
+  }
+}

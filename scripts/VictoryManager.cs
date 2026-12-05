@@ -7,8 +7,10 @@ using System.Text.Json;
 
 internal sealed record EndingDefinition(string Id, bool Hidden = false)
 {
-    internal string Title => Loc.Tr($"ending.{Id}.title");
-    internal string Description => Loc.Tr($"ending.{Id}.desc");
+    private string FranchiseText(string field) => VictoryManager.IsFranchiseEnding(Id)
+        ? DlcText.AchievementField(DlcManager.Loaded.FirstOrDefault(pack => pack.Id == GameManager.FranchiseSlot), Id, field) : null;
+    internal string Title => FranchiseText("name") ?? Loc.Tr($"ending.{Id}.title");
+    internal string Description => FranchiseText("description") ?? Loc.Tr($"ending.{Id}.desc");
     internal string Scene => Loc.Tr($"ending.{Id}.scene");
 }
 
@@ -82,7 +84,7 @@ public partial class VictoryManager : Node
     private void Offer(string id, string detail = "")
     {
         if (!_progress.Ready.TryAdd(id, detail) || !EndingAlbum.Unlock(id, detail)) return;
-        _game.ShowToast(Loc.Tr("ending.ready"), Loc.Tr($"ending.{id}.title"), new Color("378a81"));
+        _game.ShowToast(Loc.Tr("ending.ready"), new EndingDefinition(id).Title, new Color("378a81"));
     }
 
     internal void OfferExpansionEnding(string id, string detail) => Offer(id, detail);

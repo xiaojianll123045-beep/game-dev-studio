@@ -97,7 +97,7 @@ public partial class UiLifecycleSmoke : Node
             foreach (var titleButton in thanks.GetChildren().OfType<Button>())
             {
                 titleButton.GrabFocus();
-                if (!titleButton.HasFocus() || titleButton.GetThemeColor("font_focus_color") != WorkspaceUi.Ink)
+                if (!titleButton.HasFocus() || titleButton.GetThemeColor("font_focus_color") != Colors.White)
                     throw new Exception("Thanks title button lost contrast under keyboard focus");
             }
             thanks.GetChildren().OfType<Button>().First(b => b.Text == "×").EmitSignal(BaseButton.SignalName.Pressed);
@@ -134,6 +134,8 @@ public partial class UiLifecycleSmoke : Node
                 Press(Button(GetTree().CurrentScene, "Play"));
                 await Frames(8);
                 var game = (GameManager)GetTree().CurrentScene;
+                for (int frame = 0; frame < 180 && StudioCareerBoot.Active(GetTree()); frame++) await Frames(1);
+                Check(!StudioCareerBoot.Active(GetTree()), "Career startup overlay did not release input");
                 var tutorial = game.GetNode<TutorialManager>("TutorialManager");
                 var desk = game.UiLayer.GetNode<Control>("StudioDesk");
                 Check(!tutorial.Active && game.FindChild("TutorialOffer", true, false) == null,

@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "meow-meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow, meow meow meow, meow, meow meow. meow meow meow meow, meow meow, meow meow meow.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "ACT",
+      "name": "meow",
+      "description": "meow meow meow, meow-meow meow, meow meow. meow meow-meow meow, meow, meow meow-meow meow meow.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow-meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "AVG",
+      "name": "meow",
+      "description": "meow meow meow, meow-meow, meow meow. meow meow meow meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow meow meow meow meow."
+    },
+    {
+      "id": "SLG",
+      "name": "meow",
+      "description": "meow meow meow meow, meow meow, meow meow meow-meow meow meow meow. meow meow meow meow meow.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow-meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "FPS",
+      "name": "meow-meow meow",
+      "description": "meow-meow meow meow meow meow meow meow, meow meow, meow meow meow. meow meow meow meow.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow, meow meow meow meow meow. meow meow meow meow meow."
+    },
+    {
+      "id": "RAC",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow meow, meow meow meow meow. meow meow, meow, meow meow meow.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow. meow meow meow meow, meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "SIM",
+      "name": "meow",
+      "description": "meow meow meow meow meow, meow meow meow, meow, meow meow meow meow. meow meow meow meow meow.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "SPO",
+      "name": "meow",
+      "description": "meow meow meow. meow meow meow meow meow, meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "MUS",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow, meow meow meow meow meow. meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "FTG",
+      "name": "meow",
+      "description": "meow meow meow meow-meow meow meow meow, meow, meow meow. meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "MOBA",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow V1. meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "MMO",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow meow meow, meow, meow, meow meow. meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow V2. meow meow meow meow, meow meow meow meow meow."
+    },
+    {
+      "id": "RTS",
+      "name": "meow-meow meow",
+      "description": "meow meow meow, meow meow, meow meow, meow meow meow meow meow-meow. meow meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow-meow meow meow meow. meow meow meow meow meow meow V1."
+    },
+    {
+      "id": "HOR",
+      "name": "meow",
+      "description": "meow meow, meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "SAN",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow, meow, meow meow. meow meow meow—meow meow meow meow meow.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow V2. meow meow meow meow meow."
+    },
+    {
+      "id": "ROG",
+      "name": "meow",
+      "description": "meow meow meow, meow meow, meow meow-meow/meow-meow meow. meow meow meow meow, meow meow.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "VNA",
+      "name": "meow meow",
+      "description": "meow-meow meow meow meow meow, meow meow, meow meow. meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "PZL",
+      "name": "meow",
+      "description": "meow meow meow meow meow, meow meow, meow meow meow. meow meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "PTY",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow-meow, meow meow meow. meow meow meow, meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "TOW",
+      "name": "meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "SUR",
+      "name": "meow",
+      "description": "meow meow meow, meow meow, meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow-meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "CIN",
+      "name": "meow meow",
+      "description": "meow meow meow meow meow meow meow meow meow. meow-meow meow, meow, meow meow meow meow meow meow.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "meow",
+      "description": "meow meow meow meow, meow, meow, meow, meow meow. meow meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "meow-meow",
+      "description": "meow meow, meow meow, meow, meow meow meow. meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "meow",
+      "description": "meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "meow-meow",
+      "description": "meow meow meow meow meow. meow meow meow meow—meow, meow, meow meow.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "meow",
+      "description": "meow-meow, meow-meow meow meow. meow-meow meow, meow meow, meow meow, meow meow meow.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "meow",
+      "description": "meow meow-meow meow meow meow meow. meow, meow, meow, meow meow—meow meow meow meow meow meow meow-meow. meow meow meow meow 80% meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "meow",
+      "description": "meow-meow meow meow meow meow, meow, meow meow meow. meow meow meow meow.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "meow",
+      "description": "meow meow meow, meow meow meow, meow meow, meow meow meow. meow meow meow meow.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "meow",
+      "description": "meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow meow. meow, meow, meow meow meow.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "meow",
+      "description": "meow meow meow, meow meow, meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "meow",
+      "description": "meow meow meow meow—meow, meow, meow meow, meow meow meow. meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow—meow, meow, meow, meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow—meow, meow, meow meow, meow meow meow. meow meow meow. meow meow meow meow 80% meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "meow",
+      "description": "meow meow meow meow—meow meow, meow meow, meow meow, meow meow meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "meow",
+      "description": "meow meow meow meow meow—meow, meow, meow, meow meow. meow meow meow meow meow meow.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow meow—meow, meow, meow, meow meow. meow meow-meow meow.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "meow",
+      "description": "meow meow 19 meow meow meow—meow meow, meow meow meow, meow meow meow. meow meow meow. meow meow meow meow 80% meow. meow meow meow meow meow meow meow.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "meow meow",
+      "description": "meow meow meow meow meow—meow meow meow, meow, meow meow meow. meow meow meow.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "meow",
+      "description": "meow meow meow meow meow meow, meow, meow, meow meow meow. meow meow meow.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "meow",
+      "description": "meow meow meow meow meow—meow meow, meow meow, meow meow meow. meow meow meow meow.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "meow meow",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "meow meow/meow",
+      "effect": "meow meow meow meow meow meow meow. meow meow meow meow V1 meow meow meow."
+    },
+    {
+      "id": "memory_v1",
+      "name": "meow meow V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow 10 meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "memory_v2",
+      "name": "meow meow V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow 15 meow meow meow meow. meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "physics_v1",
+      "name": "meow meow V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow meow meow meow V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "meow meow V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "meow/meow meow",
+      "effect": "meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "multithread",
+      "name": "meow",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "meow-meow meow meow",
+      "effect": "meow meow meow meow meow meow meow meow meow 0.8. meow meow meow meow meow meow."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D meow V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "meow meow (meow meow)",
+      "effect": "meow meow meow meow meow meow meow 2D meow V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D meow V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow 15 meow meow meow meow. meow meow meow 2D meow V3 meow 3D meow V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D meow V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow 10 meow meow meow meow meow meow meow meow meow meow 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D meow V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/meow meow",
+      "effect": "meow 15 meow meow meow meow meow meow meow meow meow meow 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D meow V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "meow meow-meow",
+      "effect": "meow 20 meow meow meow meow meow meow meow meow meow meow 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D meow V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "meow-meow/meow 3D",
+      "effect": "meow 10 meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D meow V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "meow/meow",
+      "effect": "meow 15 meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D meow V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "meow/meow meow",
+      "effect": "meow 20 meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D meow V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "meow-meow meow meow",
+      "effect": "meow 25 meow meow meow meow."
+    },
+    {
+      "id": "daynight",
+      "name": "meow/meow meow",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow/meow meow",
+      "effect": "meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "volumetric",
+      "name": "meow meow",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "meow meow",
+      "effect": "meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "audio_v1",
+      "name": "meow meow V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow meow V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "meow meow V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow 20 meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "meow meow",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow/meow meow",
+      "effect": "meow 15 meow meow meow meow."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D meow meow",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D meow meow",
+      "effect": "meow 10 meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "net_v1",
+      "name": "meow V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P meow-meow",
+      "effect": "meow 15 meow meow meow meow meow meow meow meow meow meow meow, meow, meow-meow meow meow meow."
+    },
+    {
+      "id": "net_v2",
+      "name": "meow V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow/meow 32-meow",
+      "effect": "meow 20 meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "net_v3",
+      "name": "meow V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "meow 1000-meow",
+      "effect": "meow 25 meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "frame_sync",
+      "name": "meow meow",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "meow meow",
+      "effect": "meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "cloud_save",
+      "name": "meow meow",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow/meow",
+      "effect": "meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "meow meow meow V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow meow/meow",
+      "effect": "meow meow meow meow meow meow meow meow meow meow meow meow V2 meow meow meow meow."
+    },
+    {
+      "id": "ai_v2",
+      "name": "meow meow meow V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "meow meow meow",
+      "effect": "meow 20 meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "pathfinding",
+      "name": "meow",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow meow meow meow."
+    },
+    {
+      "id": "ml_ai",
+      "name": "meow meow meow",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "meow meow meow meow",
+      "effect": "meow 30 meow meow meow meow. meow meow meow meow meow V2 meow meow."
+    },
+    {
+      "id": "gen_story",
+      "name": "meow meow",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "meow-meow meow meow",
+      "effect": "meow 15 meow meow meow meow."
+    },
+    {
+      "id": "cross_v1",
+      "name": "meow-meow V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "meow meow meow meow",
+      "effect": "meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "cross_v2",
+      "name": "meow-meow V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "hardware_design",
+      "name": "meow meow meow",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "meow meow",
+      "effect": "meow meow meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "console_os",
+      "name": "meow meow",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "meow meow meow",
+      "effect": "meow meow meow meow meow meow."
+    },
+    {
+      "id": "sdk",
+      "name": "meow",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "meow-meow meow",
+      "effect": "meow meow meow meow meow meow meow meow."
+    },
+    {
+      "id": "genre_rac",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_sim",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_spo",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_mus",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_moba",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_rts",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_hor",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_san",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_rog",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "genre_vis",
+      "name": "meow meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow meow"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "meow meow",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_steam",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_horror",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_romance",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_war",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_school",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_myth",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_western",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    },
+    {
+      "id": "theme_space",
+      "name": "meow meow",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "meow meow",
+      "effect": "meow meow meow"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow, meow, meow meow meow. meow meow 40% meow meow meow. meow meow 90% meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow, meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow meow meow, meow meow meow, meow meow meow meow meow meow meow 100%. meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow-meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow-meow meow, meow meow meow meow-meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow 0 meow 10: meow, meow, meow, meow, meow meow meow. meow meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow. meow meow meow meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow; meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow 100%. meow meow-meow, meow meow meow meow meow meow meow meow meow meow 80, meow meow meow 30, meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow",
+          "content": "meow meow meow meow meow. meow meow meow meow meow, meow, meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow ¥5,000 meow meow meow ¥50,000. meow meow meow meow meow meow, meow meow meow meow meow meow meow. meow R/SR/SSR/UR meow meow 80.99%/15%/4%/0.01%. meow meow SSR meow UR meow meow meow meow, meow meow meow meow 200 meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow 0.002% meow meow Zero. meow Zero meow meow meow. meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow meow meow 10, meow meow meow meow meow meow meow meow meow. meow meow meow ¥30,000 meow meow meow meow meow meow meow meow meow. meow meow 10 meow meow meow 5 meow. meow meow meow meow 50% meow meow meow meow meow meow meow meow meow meow 10. meow meow meow meow meow meow meow. meow meow 10 meow."
+        },
+        {
+          "heading": "meow meow & meow",
+          "content": "meow meow meow meow meow meow meow, meow meow meow meow meow meow. meow, meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow",
+          "content": "meow meow meow meow meow meow. meow meow meow, meow meow, meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow, meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow, meow meow meow."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow, meow, meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow, meow meow, meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow",
+          "content": "meow meow: meow meow (meow meow meow), meow meow, meow, meow meow, meow, meow meow meow, meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow-meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow meow",
+          "content": "meow meow meow, meow meow meow meow, meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow meow → meow meow meow meow meow meow meow meow meow. meow meow meow meow, meow meow, meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow, meow, meow, meow, meow meow meow meow, meow meow meow meow meow meow, meow, meow meow meow. meow meow meow meow meow meow meow, meow meow meow meow meow meow meow 100. meow meow meow meow meow meow meow 58% meow meow meow meow meow. meow meow meow meow meow 80% meow meow meow. meow meow meow meow meow meow meow 90%."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow, meow, meow meow, meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow. meow meow/meow meow meow meow meow meow meow. meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow & meow meow meow meow meow meow meow meow. meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow meow 30-meow meow. meow meow meow meow meow, meow meow-meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow, meow meow meow, meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow 6 meow meow: ProgramBase, Render2D, Render3D, Audio, Network, AI. meow 3 meow meow: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow. meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow ¥3,000. meow, meow meow meow meow meow meow 32% meow meow meow 12 meow meow meow meow. meow meow meow meow meow meow meow meow 2% meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow, meow meow meow 5. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow. meow meow meow, meow, meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow 1. meow meow meow meow meow meow, meow meow meow 5. meow meow meow 2 meow meow 0.5% meow meow meow meow. meow meow 5 meow meow 2%, meow meow meow meow meow meow meow meow 20%."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow, meow meow meow meow meow meow meow meow 6 meow (meow, meow, meow, meow, meow, meow), meow meow 1~10 meow 8 meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow, meow meow meow meow, meow meow meow meow-meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow, meow, meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow."
+        },
+        {
+          "heading": "meow & meow",
+          "content": "meow, meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow, meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "meow meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow, meow, meow, meow, meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow, meow meow, meow meow meow meow meow meow meow meow meow. meow meow meow meow-meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow. meow meow meow, meow meow meow, meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "meow meow meow",
+      "sections": [
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow 30 meow meow meow meow meow meow meow 30, 60 meow 80. meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "996 meow meow",
+          "content": "meow meow meow meow meow 996 meow meow meow. meow meow meow meow-meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow 20 meow meow meow, meow meow meow meow meow meow meow meow. meow meow meow meow meow meow (−5) meow meow meow (−20) meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow-meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow. meow meow meow meow 100. meow meow meow ¥1,000 meow meow meow meow meow meow, meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow, meow meow meow meow meow meow meow meow meow, meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "meow-meow meow",
+      "sections": [
+        {
+          "heading": "meow-meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow, meow meow, meow meow, meow, meow, meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow-meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow, meow meow meow meow meow meow-meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow-meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow, meow, meow, meow meow meow meow meow meow meow meow meow meow, meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow → meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow meow",
+          "content": "meow meow meow meow → meow meow meow ¥10,000,000. meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow, meow meow meow meow meow meow → meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "meow meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow-meow meow meow meow meow, meow, meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow, meow, meow meow meow. meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow → meow, meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow. meow meow meow meow meow meow meow meow meow meow 99% meow meow meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow, meow meow meow",
+          "content": "meow meow meow, meow meow meow meow meow meow meow ¥5 meow meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow-meow meow meow meow meow meow. meow meow meow meow meow, meow meow meow meow meow. meow meow-meow meow meow meow meow meow meow meow, meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow, meow meow meow meow meow meow. meow meow meow meow → meow meow meow meow meow meow meow → meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow. meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow, meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow-meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "meow & meow meow",
+      "sections": [
+        {
+          "heading": "meow-meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow & meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "meow meow & meow",
+      "sections": [
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow ¥1,500, ¥5,000, ¥15,000, ¥40,000 meow ¥120,000."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow. meow-meow meow meow, meow meow meow, meow meow WASD meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow Esc meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow, meow meow, meow, meow, meow, meow, meow meow meow meow meow. meow meow meow meow 20-meow meow. meow meow meow, meow meow meow, meow meow, meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow, meow R meow meow meow, meow meow-meow meow meow, meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow 3 meow meow meow meow, meow meow meow meow."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "meow meow meow",
+      "sections": [
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow, meow meow meow, meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow."
+        },
+        {
+          "heading": "meow & meow meow",
+          "content": "meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "meow meow",
+      "sections": [
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow-meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow 4 meow: meow (meow meow), meow (meow meow), meow (meow meow), meow meow (meow meow). meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow 1 meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow, meow meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow meow 5%, meow meow meow 40% meow meow meow meow 100%. meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "3 meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow—meow meow meow meow meow 3 meow meow meow meow. meow meow meow meow meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow 3 meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow 3 meow, meow meow meow (4~6), meow (2~4), meow (1~2), meow meow (30% meow meow 1) meow. meow meow meow meow meow meow (meow 5). meow meow meow meow meow meow 1 meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow meow meow, meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "meow meow & meow meow",
+      "sections": [
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow, meow meow → meow meow, meow meow meow meow meow meow meow meow meow meow meow. meow → meow → meow & meow meow meow meow meow. meow meow & meow meow meow meow meow, meow meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow meow, meow meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow meow meow meow, meow meow, meow, meow meow meow meow meow meow meow. meow meow meow meow, meow meow meow meow meow. meow meow meow, meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow, meow meow meow meow meow meow, meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow meow meow. meow meow meow meow & meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow, meow meow meow-meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow 20% meow meow. meow meow meow meow-meow meow meow meow, meow meow meow 60% meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow, meow meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow. meow-meow meow meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow, meow meow meow meow. meow meow meow meow meow, meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow meow. meow meow meow meow meow meow meow meow meow meow. meow & meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow",
+          "content": "meow meow, meow meow meow meow meow meow meow meow meow meow meow meow meow 45 meow meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow. meow 365 meow, meow meow meow meow meow meow meow-meow meow meow meow meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow, meow meow meow."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "meow & meow-meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow. meow meow meow meow meow. meow meow meow meow meow meow meow meow, meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow zh.json meow en.json meow-meow meow meow meow meow meow. meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow-meow",
+          "content": "meow meow meow dlc_zh.json meow dlc_en.json meow dlc.json. meow meow meow meow meow meow meow meow meow, meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow meow meow-meow",
+          "content": "meow meow meow meow meow meow-meow. meow mod_zh.json meow mod_en.json meow mod.json. meow meow meow mod_{lang}.json meow, meow meow meow name/description meow mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "meow meow & meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow, meow meow. meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow. meow meow meow, meow, meow meow meow meow meow meow meow. meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow, meow, meow, meow, meow meow meow/meow. meow meow meow meow meow meow meow meow."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "meow meow meow",
+      "sections": [
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow, meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow meow",
+          "content": "meow meow meow meow meow meow meow meow meow mods meow meow mod.json meow. meow meow meow meow, meow meow meow meow meow meow. meow meow meow meow meow."
+        },
+        {
+          "heading": "ModBridge meow",
+          "content": "meow meow meow meow ModBridge meow meow OnLoad(gm, bridge) meow meow meow meow meow meow bridge.* meow. meow meow meow: meow meow, meow, meow meow, meow meow, meow meow, meow meow, meow meow, meow meow-meow meow. meow meow meow snake_case meow."
+        },
+        {
+          "heading": "meow meow meow",
+          "content": "meow meow meow meow meow meow. meow meow meow meow meow meow meow meow meow meow meow meow meow."
+        },
+        {
+          "heading": "meow-meow meow",
+          "content": "meow meow meow meow ModCommAPI. meow register_endpoint meow meow meow meow, send_message meow meow meow meow meow, meow broadcast_message meow meow meow meow meow. meow meow meow meow-meow. meow meow C# meow meow GDScript Callable."
+        }
+      ]
+    }
+  }
+}

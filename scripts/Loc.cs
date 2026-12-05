@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Godot;
 
 /// <summary>
@@ -9,6 +10,47 @@ using Godot;
 /// </summary>
 public static class Loc
 {
+    // Indices are stored in settings and exposed to mods. Append new languages at the end.
+    private sealed record Language(string Code, string Label, string Steam, string GodotLocale = null);
+    private static readonly Language[] Languages = {
+        new("zh", "简体中文", "schinese", "zh_CN"),
+        new("en", "English", "english"),
+        new("ru", "Русский", "russian"),
+        new("zh_TW", "繁體中文", "tchinese"),
+        new("es_ES", "Español (España)", "spanish"),
+        // Godot 4.7 strips numeric regions. Keep es_419 for files/mods and use a Latin American engine locale.
+        new("es_419", "Español (Latinoamérica)", "latam", "es_MX"),
+        new("pt_PT", "Português (Portugal)", "portuguese"),
+        new("pt_BR", "Português (Brasil)", "brazilian"),
+        new("ko", "한국어", "koreana"),
+        new("tr", "Türkçe", "turkish"),
+        new("ja", "日本語", "japanese"),
+        new("de", "Deutsch", "german"),
+        new("fr", "Français", "french"),
+        new("pl", "Polski", "polish"),
+        new("it", "Italiano", "italian"),
+        new("uk", "Українська", "ukrainian"),
+        new("nl", "Nederlands", "dutch"),
+        new("cs", "Čeština", "czech"),
+        new("el", "Ελληνικά", "greek"),
+        new("hu", "Magyar", "hungarian"),
+        new("ro", "Română", "romanian"),
+        new("ar", "العربية", "arabic"),
+        new("lzh", "繁體中文（文言文）", null, "zh_TW"),
+        new("meow", "Meow", null, "en"),
+        new("da", "Dansk", "danish"),
+        new("bg", "Български", "bulgarian"),
+        new("id", "Bahasa Indonesia", "indonesian"),
+        new("nb", "Norsk bokmål", "norwegian"),
+        new("th", "ไทย", "thai"),
+        new("sv", "Svenska", "swedish"),
+        new("fi", "Suomi", "finnish"),
+        new("vi", "Tiếng Việt", "vietnamese"),
+        new("ms", "Bahasa Melayu", "malay")
+    };
+    public static readonly string[] LangNames = Languages.Select(language => language.Code).ToArray();
+    public static readonly string[] LangLabels = Languages.Select(language => language.Label).ToArray();
+
     private static int _currentLang;
     public static int CurrentLang
     {
@@ -16,101 +58,118 @@ public static class Loc
         set
         {
             _currentLang = ResolveLanguage(value, SteamManager.GameLanguage, OS.GetLocale());
-            TranslationServer.SetLocale(_currentLang == 0 ? "zh_CN" : "en");
+            var language = Languages[_currentLang];
+            TranslationServer.SetLocale(language.GodotLocale ?? language.Code);
+            if (Engine.GetMainLoop() is SceneTree tree && tree.Root is Window window)
+                window.SetLayoutDirection(Window.LayoutDirection.ApplicationLocale);
         }
     }
-    /// <summary>所有支持的语言代码</summary>
-    public static readonly string[] LangNames = { "zh", "en" };
-    /// <summary>各语言显示名称</summary>
-    public static readonly string[] LangLabels = { "简体中文", "English" };
     /// <summary>当前语言是否为 RTL</summary>
-    public static bool IsRTL => false;
+    public static bool IsRTL => CurrentLangCode == "ar";
 
     // Explicit resource paths work in both the editor and an exported PCK.
     private static readonly string[] LocaleSections = { "", "tutorial/", "tutorial/earnings_map/", "tutorial/manual/", "development/", "simulation/", "interface/", "modui/" };
     private static readonly Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
+    private static readonly Dictionary<string, string>[] InlineTexts = new Dictionary<string, string>[Languages.Length];
+
+    private static readonly Dictionary<string, string> ChineseModFallback = new();
+
     public static void Init()
     {
-        for (int i = 0; i < LangNames.Length; i++)
+        ChineseModFallback.Clear();
+        for (int i = 0; i < Languages.Length; i++)
         {
-            _dicts[i] = new Dictionary<string, string>();
+            string code = Languages[i].Code;
+            _dicts[i] = new();
             foreach (string section in LocaleSections)
-            {
-                string path = $"res://locales/{section}{LangNames[i]}.json";
-                if (!Godot.FileAccess.FileExists(path)) continue;
-                using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-                if (file == null)
-                {
-                    GD.PushError($"Cannot open {path}: {Godot.FileAccess.GetOpenError()}");
-                    continue;
-                }
-                try
-                {
-                    using var document = System.Text.Json.JsonDocument.Parse(file.GetAsText());
-                    if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
-                    {
-                        GD.PushError($"Expected a translation dictionary in {path}");
-                        continue;
-                    }
-                    foreach (var entry in document.RootElement.EnumerateObject())
-                    {
-                        _dicts[i][entry.Name] = entry.Value.ValueKind == System.Text.Json.JsonValueKind.String
-                            ? entry.Value.GetString() : entry.Value.GetRawText();
-                    }
-                }
-                catch (System.Text.Json.JsonException error)
-                {
-                    GD.PushError($"Invalid translations in {path}: {error.Message}");
-                }
-            }
+                LoadDictionary($"res://locales/{section}{code}.json", _dicts[i]);
+            if (i < 2) continue;
+            InlineTexts[i] = new();
+            LoadDictionary($"res://locales/inline_{code}.json", InlineTexts[i]);
         }
-
         CurrentLang = GlobalSettings.Language;
+    }
+
+    private static void LoadDictionary(string path, Dictionary<string, string> target)
+    {
+        if (!FileAccess.FileExists(path)) return;
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        if (file == null) { GD.PushError($"Cannot open {path}: {FileAccess.GetOpenError()}"); return; }
+        try
+        {
+            using var document = JsonDocument.Parse(file.GetAsText());
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                GD.PushError($"Expected a translation dictionary in {path}");
+                return;
+            }
+            foreach (var entry in document.RootElement.EnumerateObject())
+                target[entry.Name] = entry.Value.ValueKind == JsonValueKind.String
+                    ? entry.Value.GetString() : entry.Value.GetRawText();
+        }
+        catch (JsonException error) { GD.PushError($"Invalid translations in {path}: {error.Message}"); }
     }
 
     internal static int ResolveLanguage(int preference, string steamLanguage, string systemLocale)
     {
-        if (preference is 0 or 1) return preference;
-        return steamLanguage?.Trim().ToLowerInvariant() switch
+        if (IsSupported(preference)) return preference;
+        int steam = Array.FindIndex(Languages, language => language.Steam != null && language.Steam.Equals(steamLanguage?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (steam >= 0) return steam;
+
+        string tag = (systemLocale ?? "").Trim().Split('.', '@')[0].Replace('-', '_').ToLowerInvariant();
+        string[] parts = tag.Split('_');
+        string qualifier = parts.ElementAtOrDefault(1);
+        string region = qualifier?.Length == 4 ? parts.ElementAtOrDefault(2) : qualifier;
+        string code = parts[0] switch
         {
-            "schinese" => 0,
-            "english" => 1,
-            _ => systemLocale?.StartsWith("zh", StringComparison.OrdinalIgnoreCase) == true ? 0 : 1
+            "zh" when qualifier is "hant" or "cht" => "zh_TW",
+            "zh" when qualifier is "hans" or "chs" => "zh",
+            "zh" when region is "tw" or "hk" or "mo" => "zh_TW",
+            "es" when region is "419" or "ar" or "bo" or "br" or "bz" or "cl" or "co" or "cr" or "cu" or "do" or "ec" or "gt" or "hn" or "mx" or "ni" or "pa" or "pe" or "pr" or "py" or "sv" or "us" or "uy" or "ve" => "es_419",
+            "no" => "nb",
+            "in" => "id",
+            "es" => "es_ES",
+            "pt" => region == "br" ? "pt_BR" : "pt_PT",
+            _ => parts[0]
         };
+        int index = Array.IndexOf(LangNames, code);
+        return index >= 0 ? index : 1;
     }
 
-    public static string[] PreferenceLabels => new[] { LangLabels[0], LangLabels[1],
-        CurrentLang == 0 ? "跟随 Steam / 系统" : "Automatic (Steam / System)" };
-    public static int PreferenceIndex => GlobalSettings.Language is 0 or 1 ? GlobalSettings.Language : 2;
+    internal static bool IsSupported(int language) => language >= 0 && language < Languages.Length;
+    internal static bool ChineseNamePools => CurrentLangCode is "zh" or "zh_TW" or "lzh";
+
+    internal static string FormatPersonName(string given, string family) => CurrentLangCode switch
+    {
+        "zh" or "zh_TW" or "lzh" or "ja" or "ko" => family + given,
+        "vi" or "hu" => family + " " + given,
+        _ => given + " " + family
+    };
+    internal static bool Russian => CurrentLang == 2;
+    public static string[] PreferenceLabels => LangLabels.Append(UiText("跟随 Steam / 系统", "Automatic (Steam / System)")).ToArray();
+    internal static string LanguageSearchNames(int index) => Languages[index].Steam ?? Languages[index].Code;
+    public static int PreferenceIndex => IsSupported(GlobalSettings.Language) ? GlobalSettings.Language : LangNames.Length;
 
     public static void SelectPreference(int index)
     {
-        GlobalSettings.Language = index is 0 or 1 ? index : -1;
+        GlobalSettings.Language = IsSupported(index) ? index : -1;
         CurrentLang = GlobalSettings.Language;
     }
+
+    // Source literals are keyed separately from mod-overridable game IDs. Never translate player input.
+    internal static string Inline(string english) => Inline(CurrentLang, english);
+    internal static string Inline(int language, string english) => english != null && IsSupported(language) &&
+        InlineTexts[language] is { } texts && texts.TryGetValue(english, out var value) ? value : english;
+    internal static string UiText(string chinese, string english) => CurrentLang == 0 ? chinese : Inline(english);
+    internal static string InlineFormat(FormattableString text) => string.Format(Inline(text.Format), text.GetArguments());
 
     public static string Tr(string key) => TrForLanguage(CurrentLang, key);
 
     internal static string TrForLanguage(int language, string key)
     {
-        var dict = GetDict(language);
-        if (dict != null && dict.TryGetValue(key, out string val))
-            return val;
-        // fallback to English (index 1) for non-English languages
-        if (language != 1)
-        {
-            var enDict = GetDict(1);
-            if (enDict != null && enDict.TryGetValue(key, out string en))
-                return en;
-        }
-        // fallback to Chinese
-        if (language != 0)
-        {
-            var zhDict = GetDict(0);
-            if (zhDict != null && zhDict.TryGetValue(key, out string zh))
-                return zh;
-        }
-        return key;
+        if (GetDict(language) is { } local && local.TryGetValue(key, out var value)) return value;
+        if (GetDict(1) is { } english && english.TryGetValue(key, out var source)) return Inline(language, source);
+        return ChineseModFallback.GetValueOrDefault(key, key);
     }
 
     private static Dictionary<string, string> GetDict(int idx)
@@ -148,34 +207,36 @@ public static class Loc
     {
         if (string.IsNullOrEmpty(raw)) return Array.Empty<string>();
         // 将阿拉伯语逗号替换为 ASCII 逗号
-        raw = raw.Replace('،', ',');
-        return raw.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                  .Select(s => s.Trim()).ToArray();
+        return raw.Split(new[] { ',', '،', '，', '、' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     }
 
     public static string[] ParseModNames()
     {
         string raw = Tr("dev.mod_names");
-        if (!string.IsNullOrWhiteSpace(raw) && raw.TrimStart().StartsWith("["))
+        if (!string.IsNullOrWhiteSpace(raw))
         {
-            try
+            if (raw.TrimStart().StartsWith("["))
             {
-                var names = System.Text.Json.JsonSerializer.Deserialize<string[]>(raw);
-                if (names is { Length: >= 6 } && names.All(name => !string.IsNullOrWhiteSpace(name))) return names;
+                try
+                {
+                    var names = JsonSerializer.Deserialize<string[]>(raw);
+                    if (names is { Length: >= 6 } && names.All(name => !string.IsNullOrWhiteSpace(name))) return names;
+                }
+                catch (JsonException) { /* A mod may supply the legacy comma-separated form. */ }
             }
-            catch (System.Text.Json.JsonException) { /* A mod may supply the legacy comma-separated form. */ }
             var legacy = SplitLocaleList(raw.Trim().Trim('[', ']')).Select(name => name.Trim('"')).ToArray();
             if (legacy.Length >= 6) return legacy;
         }
         return CurrentLang == 0 ? new[] { "玩法", "视觉", "音频", "文案", "稳定", "线上" }
-            : new[] { "Gameplay", "Visuals", "Audio", "Story", "Stability", "Online" };
+            : Russian ? new[] { "Игровой процесс", "Графика", "Звук", "Сюжет", "Стабильность", "Сетевые функции" }
+            : new[] { "Gameplay", "Visuals", "Audio", "Story", "Stability", "Online" }.Select(Inline).ToArray();
     }
 
     /// <summary>当前语言代码</summary>
-    public static string CurrentLangCode => CurrentLang >= 0 && CurrentLang < LangNames.Length ? LangNames[CurrentLang] : "en";
+    public static string CurrentLangCode => Languages[CurrentLang].Code;
 
     /// <summary>当前语言显示名称</summary>
-    public static string CurrentLangLabel => CurrentLang >= 0 && CurrentLang < LangLabels.Length ? LangLabels[CurrentLang] : "English";
+    public static string CurrentLangLabel => Languages[CurrentLang].Label;
 
     /// <summary>检查指定键是否存在</summary>
     public static bool HasKey(string key)
@@ -183,14 +244,20 @@ public static class Loc
         var dict = GetDict(CurrentLang);
         if (dict != null && dict.ContainsKey(key)) return true;
         if (CurrentLang != 1) { var enDict = GetDict(1); if (enDict != null && enDict.ContainsKey(key)) return true; }
-        if (CurrentLang != 0) { var zhDict = GetDict(0); if (zhDict != null && zhDict.ContainsKey(key)) return true; }
-        return false;
+        return ChineseModFallback.ContainsKey(key);
     }
 
     // ═══════════════════════ Mod 支持 ═══════════════════════
 
     /// <summary>外部 Mod 合并语言数据（覆盖或新增键）</summary>
     public static void MergeDictionary(string langCode, Dictionary<string, string> entries)
+    {
+        MergeBuiltInDictionary(langCode, entries);
+        if (langCode == "zh")
+            foreach (var entry in entries) ChineseModFallback[entry.Key] = entry.Value;
+    }
+
+    internal static void MergeBuiltInDictionary(string langCode, Dictionary<string, string> entries)
     {
         int idx = System.Array.IndexOf(LangNames, langCode);
         if (idx < 0) return;

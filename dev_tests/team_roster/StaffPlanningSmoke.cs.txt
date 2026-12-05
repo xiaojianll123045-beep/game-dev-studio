@@ -1,0 +1,259 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+
+public partial class StaffPlanningSmoke : Node
+{
+    private GameManager game;
+    private TeamManager Teams => Services.TeamManager;
+    private EmployeeManager Staff => Services.EmployeeManager;
+    private GameDevManager Dev => Services.GameDevManager;
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    private int passed, failed;
+
+    private void Check(bool condition, string message)
+    {
+        if (condition) passed++; else failed++;
+        GD.Print($"STAFF {(condition ? "PASS" : "FAIL")} {message}");
+    }
+    private async Task Frames(int n = 2)
+    {
+        for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+    private object Call(string method, params object[] args) => typeof(GameManager)
+        .GetMethod(method, Private, args.Select(a => a.GetType()).ToArray()).Invoke(game, args);
+    private static T Named<T>(Node parent, string name) where T : Node => (T)parent.FindChild(name, true, false);
+    private static void Pick(OptionButton picker, int id)
+    {
+        int index = picker.GetItemIndex(id);
+        if (index < 0 || picker.IsItemDisabled(index)) throw new Exception($"Cannot select {id} in {picker.Name}");
+        picker.Select(index);
+        picker.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+    }
+    private static void Press(Button button)
+    {
+        if (button.Disabled || !button.IsVisibleInTree()) throw new Exception($"Button unavailable: {button.Text}");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+    private (GameDevPopup Window, Panel Panel) Open(GameProject project)
+    {
+        var window = new GameDevPopup(game);
+        window.ShowProjectStatus(project);
+        return (window, (Panel)typeof(GameDevPopup).GetField("_panel", Private).GetValue(window));
+    }
+    private async Task CapturePlanner(Panel panel, OptionButton picker, string fileName)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        await Frames(12);
+        var card = picker.GetParent<Control>();
+        panel.GetChildren().OfType<ScrollContainer>().Single().EnsureControlVisible(card);
+        await Frames();
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = GetViewport().GetTexture().GetImage();
+        var path = Path.Combine(OS.GetEnvironment("STAFF_EVIDENCE"), fileName);
+        if (image.SavePng(path) != Error.Ok) throw new IOException(path);
+    }
+    private GameProject Project(string name) => Dev.CreateProject(name, GameGenre.SIM, GameTheme.Modern,
+        Platform.PC, 12, MarketingStrategy.Normal, 0);
+    private Employee Hire(string name, int planning, int program)
+    {
+        var employee = new Employee { Name = name };
+        employee.PlanningLevel = planning;
+        employee.SetSkill(SkillType.Program, program);
+        employee.ChooseCareer(planning > 0 ? SkillType.Planning : SkillType.Program);
+        if (!Staff.HireEmployee(employee)) throw new Exception("Hire failed: " + name);
+        return employee;
+    }
+    private string Save(string name)
+    {
+        string path = "user://" + name + ".json";
+        if (!(bool)Call("SaveGame", path)) throw new Exception("Save failed: " + path);
+        GD.Print("STAFF SAVE " + ProjectSettings.GlobalizePath(path));
+        return path;
+    }
+    private void Load(string path)
+    {
+        if (!(bool)Call("LoadGame", path)) throw new Exception("Load failed: " + path);
+    }
+    private static JsonElement SavedPlan(string path, string title)
+    {
+        using var json = JsonDocument.Parse(File.ReadAllText(ProjectSettings.GlobalizePath(path)));
+        return json.RootElement.GetProperty("projects").EnumerateArray().Single(row => row.GetProperty("name").GetString() == title)
+            .GetProperty("continuation").GetProperty("StagePlan").Clone();
+    }
+    private void EmployeeMenu(Employee employee, long action)
+    {
+        Call("ShowEmployeeContextMenu", employee);
+        var menu = game.UiLayer.GetNode<PopupMenu>("_ctxMenu");
+        menu.EmitSignal(PopupMenu.SignalName.IdPressed, action);
+    }
+    private async Task Exercise()
+    {
+        game.ResMgr.Money = 10_000_000;
+        var rooms = Services.RoomManager;
+        for (int y = 0; rooms.FreeWorkstations < 2 && y < rooms.GridSize.Y; y++)
+            for (int x = 0; rooms.FreeWorkstations < 2 && x < rooms.GridSize.X; x++)
+                if (rooms.FurnitureAt(new(x,y)) == null) rooms.PlaceFurniture(OfficeFurniture.WorkstationId, new(x,y), 0);
+        var target = Teams.Teams.Single();
+        var lead = Hire("Rook", 7, 7);
+        var deputy = Hire("Finch", 0, 6);
+        var source = Teams.CreateTeam("Delta", new() { lead, deputy }, lead);
+        var concept = Project("Concept");
+        if (!Dev.StartDevelopment(concept, source)) throw new Exception("Cannot start concept");
+        Check(source.Captain == lead && source.Planner == lead && concept.StagePlan.PlannerId == lead.Id, "initial team captain and planner booked on concept");
+        game.ShowTeamEmployeeDetail(source);
+        var detail = Named<Panel>(game.UiLayer, "TeamEmployees");
+        var teamPicker = Named<OptionButton>(detail, "TeamPlanner");
+        game.ShowEmployeeTalent(lead);
+        var profile = Named<Panel>(game.UiLayer, "EmployeeTalentWindow");
+        Pick(Named<OptionButton>(profile, "CareerDirection"), (int)SkillType.Program);
+        Press(Named<Button>(profile, "ApplyCareerDirection"));
+        Check(lead.Profession == SkillType.Program && lead.PlanningLevel == 7 && lead.IsCaptain && teamPicker.GetSelectedId() == lead.Id && concept.StagePlan.PlannerId == lead.Id, "career switch retains experience and appointed roles");
+        var (window, panel) = Open(concept);
+        Press(panel.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("stage_plan.reassign")));
+        var picker = Named<OptionButton>(panel, "StagePlanner");
+        var assign = Named<Button>(panel, "AssignStagePlan");
+        Pick(picker, lead.Id);
+        Check(concept.StagePlan.CandidateId == lead.Id && concept.StagePlan.PlannerId == 0 && !assign.Disabled, "tentative choice is not a booking");
+        lead.OnVacation = true;
+        await Frames(35);
+        Check(picker.GetSelectedId() == lead.Id && assign.Disabled, "vacation keeps disabled tentative choice");
+        lead.OnVacation = false;
+        await Frames(35);
+        Check(picker.GetSelectedId() == lead.Id && !assign.Disabled, "return restores confirmation for same choice");
+        window.Close(); await Frames();
+        int id = lead.Id, successor = deputy.Id;
+        var valid = Save("valid-choice");
+        Load(valid);
+        lead = Staff.Employees.Single(e => e.Id == id);
+        deputy = Staff.Employees.Single(e => e.Id == successor);
+        source = Teams.TeamOf(lead); target = Teams.Teams.Single(t => t != source);
+        concept = Dev.Projects.Single(p => p.Name == "Concept");
+        Check(source.CurrentProject == concept && lead.Profession == SkillType.Program && source.Captain == lead && source.Planner == lead && concept.StagePlan.CandidateId == id, "valid career, roles and pending choice survive full load");
+        game.CloseAll(); await Frames();
+        game.ShowTeamEmployeeDetail(source);
+        detail = Named<Panel>(game.UiLayer, "TeamEmployees");
+        teamPicker = Named<OptionButton>(detail, "TeamPlanner");
+        EmployeeMenu(lead, 2);
+        game.UiLayer.GetNode<PopupMenu>("_assignMenu").EmitSignal(PopupMenu.SignalName.IdPressed, (long)Teams.Teams.IndexOf(target) + 1);
+        Check(source.Captain == deputy && deputy.IsCaptain && !lead.IsCaptain && source.Planner == null && Teams.TeamOf(lead) == target, "transfer updates captain succession and old team planner");
+        Check(teamPicker.GetSelectedId() == 0 && teamPicker.GetItemIndex(id) == -1 && target.Planner == lead, "team UI drops transferred planner and destination fills vacancy");
+        Check(concept.StagePlan.CandidateId == 0, $"closed concept drops transferred candidate immediately (actual {concept.StagePlan.CandidateId})");
+        var moved = Save("after-transfer");
+        Check(SavedPlan(moved, "Concept").GetProperty("CandidateId").GetInt32() == 0, "transfer save clears concept candidate on disk");
+        Load(moved);
+        lead = Staff.Employees.Single(e => e.Id == id);
+        concept = Dev.Projects.Single(p => p.Name == "Concept");
+        Check(Teams.Teams.Single(t => t.Name == "Delta").Captain.Id == successor && Teams.TeamOf(lead).Planner == lead, "transfer role changes survive full load");
+        Check(concept.StagePlan.CandidateId == 0, $"concept candidate after reload (actual {concept.StagePlan.CandidateId})");
+        game.CloseAll(); await Frames();
+        (window, panel) = Open(concept);
+        picker = Named<OptionButton>(panel, "StagePlanner"); assign = Named<Button>(panel, "AssignStagePlan");
+        Check(picker.GetSelectedId() == 0 && picker.GetItemIndex(id) == -1 && assign.Disabled, "reopened concept picker omits former team member and awaits choice");
+        await CapturePlanner(panel, picker, "transfer-picker.png");
+        window.Close(); await Frames();
+
+        var pending = Project("Market draft"); pending.Phase = DevPhase.Developing;
+        pending.StagePlan = new ProjectStagePlan { Target = PlanTarget.Marketing };
+        var booked = Project("Market work"); booked.Phase = DevPhase.Developing;
+        booked.StagePlan = new ProjectStagePlan { Target = PlanTarget.Marketing };
+        (window, panel) = Open(pending);
+        Pick(Named<OptionButton>(panel, "StagePlanner"), id); window.Close(); await Frames();
+        (window, panel) = Open(booked);
+        Pick(Named<OptionButton>(panel, "StagePlanner"), id); Press(Named<Button>(panel, "AssignStagePlan"));
+        Dev.AdvanceStagePlanningDay(); int work = booked.StagePlan.WorkDone;
+        Check(work > 0 && booked.StagePlan.PlannerId == id && pending.StagePlan.CandidateId == id, "working planner and independent tentative choice before dismissal");
+        window.Close(); await Frames();
+        EmployeeMenu(lead, 5);
+        Check(Staff.Employees.All(e => e.Id != id) && Staff.Departures.Last().Id == id && Teams.Teams.All(t => t.Planner != lead), "dismissal removes payroll and team appointment, records history");
+        Check(pending.StagePlan.CandidateId == 0, $"closed marketing draft drops dismissed candidate (actual {pending.StagePlan.CandidateId})");
+        Check(booked.StagePlan.PlannerId == 0 && booked.StagePlan.WorkDone == work, $"dismissed planner released with accrued work (actual {booked.StagePlan.PlannerId}, work {booked.StagePlan.WorkDone})");
+        var fired = Save("after-dismissal");
+        Check(SavedPlan(fired, pending.Name).GetProperty("CandidateId").GetInt32() == 0 && SavedPlan(fired, booked.Name).GetProperty("PlannerId").GetInt32() == 0, "dismissal save clears both references on disk");
+        Load(fired);
+        pending = Dev.Projects.Single(p => p.Name == "Market draft"); booked = Dev.Projects.Single(p => p.Name == "Market work");
+        Check(pending.StagePlan.CandidateId == 0 && booked.StagePlan.PlannerId == 0 && booked.StagePlan.WorkDone == work, "dismissal reload preserves work and vacant positions");
+        (window, panel) = Open(booked);
+        picker = Named<OptionButton>(panel, "StagePlanner"); assign = Named<Button>(panel, "AssignStagePlan");
+        Check(picker.IsVisibleInTree() && picker.GetSelectedId() == 0 && picker.GetItemIndex(id) == -1 && assign.Disabled, "reopened marketing work accepts a replacement before next business day");
+        await CapturePlanner(panel, picker, "dismissal-picker.png");
+        window.Close(); await Frames();
+
+        // Older builds persisted exactly these IDs while the project windows were closed.
+        var old = JsonNode.Parse(File.ReadAllText(ProjectSettings.GlobalizePath(fired)));
+        foreach (var row in old["projects"].AsArray().Concat(old["teams"].AsArray().Select(t => t["project"]).Where(p => p != null)))
+        {
+            var plan = row["continuation"]["StagePlan"];
+            switch ((string)row["name"])
+            {
+                case "Concept": plan["CandidateId"] = Staff.Employees.Single(e => e.IsFounder).Id; break;
+                case "Market draft": plan["CandidateId"] = id; break;
+                case "Market work": plan["PlannerId"] = id; break;
+            }
+        }
+        const string legacy = "user://legacy-stale.json";
+        File.WriteAllText(ProjectSettings.GlobalizePath(legacy), old.ToJsonString());
+        Load(legacy);
+        Check(Dev.Projects.Single(p => p.Name == "Concept").StagePlan.CandidateId == 0, "old save clears still-employed out-of-team concept candidate");
+        Check(Dev.Projects.Single(p => p.Name == "Market draft").StagePlan.CandidateId == 0 &&
+            Dev.Projects.Single(p => p.Name == "Market work").StagePlan.PlannerId == 0 &&
+            Dev.Projects.Single(p => p.Name == "Market work").StagePlan.WorkDone == work, "old save clears dismissed candidate and planner without losing work");
+        var repaired = Save("legacy-resaved");
+        Check(SavedPlan(repaired, "Concept").GetProperty("CandidateId").GetInt32() == 0 &&
+            SavedPlan(repaired, "Market draft").GetProperty("CandidateId").GetInt32() == 0 &&
+            SavedPlan(repaired, "Market work").GetProperty("PlannerId").GetInt32() == 0, "old save writes back repaired IDs");
+
+        // Both actions happen before Godot advances the frame. Neither load may leave a repair for the other.
+        Load(legacy);
+        Load(valid);
+        var current = Dev.Projects.Single(p => p.Name == "Concept");
+        var currentLead = Staff.Employees.Single(e => e.Id == id);
+        var currentTeam = Teams.TeamOf(currentLead);
+        Check(current.StagePlan.CandidateId == id && currentTeam.Captain == currentLead && currentTeam.Planner == currentLead,
+            "two loads in one frame preserve the second slot's valid team and candidate immediately");
+        await Frames(3);
+        Check(current.StagePlan.CandidateId == id && currentTeam.CurrentProject == current,
+            "valid second slot still intact after frames advance");
+        Load(valid);
+        Load(legacy);
+        Check(Dev.Projects.Single(p => p.Name == "Concept").StagePlan.CandidateId == 0 &&
+            Dev.Projects.Single(p => p.Name == "Market work").StagePlan.PlannerId == 0,
+            "reverse same-frame loads repair the last slot synchronously");
+
+        const string invalid = "user://invalid-roster.json";
+        File.WriteAllText(ProjectSettings.GlobalizePath(invalid), "{\"meta\":{\"Month\":0},\"teams\":false}");
+        current = Dev.Projects.Single(p => p.Name == "Concept");
+        currentTeam = Teams.Teams.Single(t => t.CurrentProject == current);
+        // A deliberately invalid in-memory choice detects a repair wrongly triggered by a rejected load.
+        current.StagePlan.CandidateId = 99999;
+        Check(!(bool)Call("LoadGame", invalid) && current.StagePlan.CandidateId == 99999 && currentTeam.Captain.Id == successor,
+            "rejected save keeps the current roster and performs no immediate repair");
+        await Frames(3);
+        Check(Dev.Projects.Contains(current) && Teams.Teams.Contains(currentTeam) && current.StagePlan.CandidateId == 99999 && currentTeam.Captain.Id == successor,
+            "rejected save schedules no later change to the current roster");
+    }
+    public override async void _Ready()
+    {
+        try
+        {
+            string output = OS.GetEnvironment("STAFF_EVIDENCE");
+            if (string.IsNullOrEmpty(output) || !Path.GetFullPath(OS.GetUserDataDir()).StartsWith(Path.GetFullPath(output) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Isolated user profile required: " + OS.GetUserDataDir());
+            GlobalSettings.EnsureLoaded(); GlobalSettings.Language = 0; GlobalSettings.CustomSavePath = "";
+            GlobalSettings.NewGame = GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = GlobalSettings.MusicEnabled = GlobalSettings.SoundEnabled = false;
+            game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>(); game.Founder.HasCreated = true;
+            await Frames(); GetTree().Root.AddChild(game); game.Paused = true;
+            await Frames(); game.CloseAll(); await Exercise();
+            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>()) { player.Stop(); player.Stream = null; }
+            await Task.Delay(350); game.QueueFree(); await Frames(20);
+            GD.Print($"STAFF SUMMARY passed={passed} failed={failed}"); GetTree().Quit(failed == 0 ? 0 : 1);
+        }
+        catch (Exception error) { GD.PrintErr("STAFF FATAL " + error); GetTree().Quit(2); }
+    }
+}

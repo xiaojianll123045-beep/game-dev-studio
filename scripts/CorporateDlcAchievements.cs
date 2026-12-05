@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using Godot;
 
 public partial class AchievementManager
@@ -16,28 +15,12 @@ public partial class AchievementManager
     {
         var dlc = DlcManager.Loaded.FirstOrDefault(entry => entry.Id == GameManager.CorporateDlcId && entry.LoadedScript != null);
         if (dlc == null || !DlcManager.IsDlcEnabled(dlc.Id)) return;
-        using var file = FileAccess.Open(dlc.Folder.PathJoin("achievements.json"), FileAccess.ModeFlags.Read);
-        if (file == null) return;
-        try
+        foreach (string id in CorporateAchievementIds)
         {
-            using var catalog = JsonDocument.Parse(file.GetAsText());
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            string language = Loc.CurrentLangCode;
-            foreach (var entry in catalog.RootElement.EnumerateArray())
-            {
-                string id = entry.GetProperty("id").GetString();
-                if (!CorporateAchievementIds.Contains(id) || !seen.Add(id)) continue;
-                var text = entry.GetProperty(language);
-                AllAchievements.Add(new Achievement
-                {
-                    Id = id, Name = text.GetProperty("name").GetString(), Desc = text.GetProperty("description").GetString(),
-                    Category = Loc.Tr("ach.cat_corporate")
-                });
-            }
-        }
-        catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException)
-        {
-            GD.PushWarning($"[Company governance] Could not read achievement catalogue: {error.Message}");
+            string name = DlcText.AchievementField(dlc, id, "name");
+            if (name == null) continue;
+            AllAchievements.Add(new Achievement { Id = id, Name = name,
+                Desc = DlcText.AchievementField(dlc, id, "description") ?? "", Category = Loc.Tr("ach.cat_corporate") });
         }
     }
 

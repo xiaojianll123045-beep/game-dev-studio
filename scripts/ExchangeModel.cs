@@ -1,8 +1,66 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
-internal readonly record struct ExchangeText(string Zh, string En);
+internal readonly record struct ExchangeText(string Zh, string En)
+{
+    // The save contains only the original bilingual text. Live receipts retain their arguments.
+    internal ExchangeReceipt Receipt { get; init; }
+    internal string JournalDay { get; init; }
+
+    public bool Equals(ExchangeText other) => Zh == other.Zh && En == other.En;
+    public override int GetHashCode() => HashCode.Combine(Zh, En);
+}
+
+internal abstract record ExchangeReceipt
+{
+    internal abstract string Format(Func<string, string> term, Func<FormattableString, string> format);
+
+    // A loaded journal supplies already formatted numbers. Passing them through the same templates
+    // as the live numeric values preserves the recorded amounts, including their original separators.
+    internal sealed record Risk(string Code, string Action, object Filled, object Quantity, string Average, object Fee, bool Cancelled) : ExchangeReceipt
+    {
+        internal override string Format(Func<string, string> term, Func<FormattableString, string> format) =>
+            format($"{Code} {term(Action)} · {Filled}/{Quantity} shares · avg {Average} · fee ¥{Fee:N0}") +
+            (Cancelled ? term(" · remainder cancelled") : "");
+    }
+
+    internal sealed record Spot(object Id, string Code, bool Buy, object Filled, object Quantity, string Status,
+        string Average, object Fee, object Cash, object Held) : ExchangeReceipt
+    {
+        internal override string Format(Func<string, string> term, Func<FormattableString, string> format)
+        {
+            string held = Buy ? format($"¥{Held:N0} held") : format($"{Held:N0} shares held");
+            return format($"#{Id} {Code} {term(Buy ? "Buy" : "Sell")} · {Filled}/{Quantity} shares executed, {term(Status)}.\nAvg {Average} · fee ¥{Fee:N0} · cash {term(Buy ? "out" : "in")} ¥{Cash:N0} · {held}");
+        }
+    }
+
+    private const string JournalDay = @"\A(?<day>D[0-9]+  )";
+    private static readonly Regex RiskRow = new(JournalDay +
+        @"(?<code>\w+) (?<action>Margin buy|Margin sale|Short sale|Cover) · (?<filled>\d+)/(?<qty>\d+) shares · " +
+        @"avg (?<avg>[^·\r\n]+) · fee ¥(?<fee>[^·\r\n]+?)(?<cancel> · remainder cancelled)?\z");
+    private static readonly Regex SpotRow = new(JournalDay +
+        @"#(?<id>\d+) (?<code>\w+) (?<side>Buy|Sell) · (?<filled>\d+)/(?<qty>\d+) shares executed, " +
+        @"(?<status>filled|remainder resting|remainder cancelled)\.\nAvg (?<avg>[^·\r\n]+) · fee ¥(?<fee>[^·\r\n]+) · " +
+        @"cash (?:out|in) ¥(?<cash>[^·\r\n]+) · (?:¥(?<held>[^·\r\n]+) held|(?<held>[^·\r\n]+) shares held)\z");
+
+    internal static ExchangeReceipt FromJournal(string row, out string day)
+    {
+        day = "";
+        if (row?.StartsWith('D') != true) return null;
+        var m = SpotRow.Match(row);
+        if (!m.Success) m = RiskRow.Match(row);
+        if (!m.Success) return null;
+        string Part(string name) => m.Groups[name].Value;
+        day = Part("day");
+        if (m.Groups["id"].Success)
+            return new Spot(Part("id"), Part("code"), Part("side") == "Buy", Part("filled"), Part("qty"),
+                Part("status"), Part("avg"), Part("fee"), Part("cash"), Part("held"));
+        return new Risk(Part("code"), Part("action"), Part("filled"), Part("qty"), Part("avg"), Part("fee"), m.Groups["cancel"].Success);
+    }
+}
+
 internal readonly record struct ExchangeLevel(int Price, int Shares);
 internal sealed record ExchangeStory(int Day, int Sector, int Issuer, int Bps, int Sessions, ExchangeText Headline);
 internal interface IExchangeWallet
@@ -189,10 +247,18 @@ internal sealed partial class ExchangeModel
         }
         return fills;
     }
-    internal void Log(string zh, string en)
+    private ExchangeText LogReceipt(string zh, ExchangeReceipt receipt)
+    {
+        var text = new ExchangeText(zh, receipt.Format(term => term, template => template.ToString())) { Receipt = receipt };
+        Log(text);
+        return text;
+    }
+    internal void Log(string zh, string en) => Log(new ExchangeText(zh, en));
+    private void Log(ExchangeText text)
     {
         if (S.Log.Count == 512) S.Log.RemoveAt(0);
-        S.Log.Add(new ExchangeText($"D{Day}  {zh}", $"D{Day}  {en}"));
+        string day = $"D{Day}  ";
+        S.Log.Add(text with { Zh = day + text.Zh, En = day + text.En, JournalDay = day });
     }
     internal void Advance(int to, int studioBps = 0)
     {

@@ -1,0 +1,591 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Rollespil",
+      "description": "Spilleren indtager rollen som en eller flere figurer i en opdigtet verden. Gennem kamp, samtaler og udforskning udvikler figurerne sig, og spilleren lever sig ind i verdenen og dens fortælling.",
+      "compatible_themes": ["FAN", "MYT", "DUN", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Fantasy og mytologi passer godt til genren. Færdighedstræer styrker spiloplevelsen, og en forgrenet fortælling giver en bedre historie."
+    },
+    {
+      "id": "ACT",
+      "name": "Action",
+      "description": "Spilleren skal reagere hurtigt og koordinere øjne og hænder for at kæmpe, hoppe og undvige i realtid. Tempoet og kravet til præcis styring præger genren.",
+      "compatible_themes": ["APO", "NIN", "FAN", "CYP", "DUN", "SCI", "MYT", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Postapokalypse og cyberpunk passer godt. Komponenten fysikbaseret spil kan gøre spiloplevelsen bedre."
+    },
+    {
+      "id": "AVG",
+      "name": "Eventyr",
+      "description": "Spilleren udforsker omgivelserne, taler med figurer, samler genstande og løser gåder for at bringe historien videre.",
+      "compatible_themes": ["FAN", "LOV", "MYS", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Romantik og mysterier passer godt. En forgrenet fortælling kan styrke historien."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategi",
+      "description": "Spilleren når sine mål ved at forvalte ressourcer, planlægge taktisk og træffe strategiske valg. Overblik og evnen til at tænke flere træk frem tæller mere end hurtige reflekser.",
+      "compatible_themes": ["WAR", "HIS", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Krig og historie passer godt. Sammenlign også med science fiction, og se på markedstendenserne ved projektstart."
+    },
+    {
+      "id": "FPS",
+      "name": "Førstepersonsskydespil",
+      "description": "Spilleren ser kampen gennem figurens øjne. Præcision, hurtige reflekser og taktisk samarbejde giver både indlevelse og intense ildkampe.",
+      "compatible_themes": ["WAR", "MOD", "CYP", "SCI", "APO", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Krig, nutid og cyberpunk passer godt. Rumlig lyd øger lydkvaliteten fra start."
+    },
+    {
+      "id": "RAC",
+      "name": "Racerspil",
+      "description": "Spilleren kører om kap på baner eller åbne veje, hvor både fart og præcision tæller. Køretøjerne kan tilpasses, og spilleren kan drifte og sætte ekstra fart på.",
+      "compatible_themes": ["MOD", "CYP"],
+      "base_score_bonus": 0,
+      "tips": "Lås først racerspil op gennem forskning. Sammenlign nutid med cyberpunk, og vælg komponenter, der passer til budgettet."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulation",
+      "description": "Spilleren bygger, styrer eller prøver en bestemt rolle i en simulering af et virkeligt eller opdigtet system. Troværdighed og sans for detaljer er afgørende.",
+      "compatible_themes": ["MOD", "WOR"],
+      "base_score_bonus": 0,
+      "tips": "Nutid passer godt. Vælg en projektstørrelse, som holdet kan nå at færdiggøre til tiden."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Spilleren styrer en atlet eller et hold i en sportskonkurrence. Præcis styring skal kombineres med de rette taktiske valg.",
+      "compatible_themes": ["MOD", "SCH"],
+      "base_score_bonus": 0,
+      "tips": "Nutid og skoleliv passer godt til sport. Undersøg markedstendenserne, før du vælger komponenter."
+    },
+    {
+      "id": "MUS",
+      "name": "Musik",
+      "description": "Spilleren handler i takt med musikken. Rytmesans og lytteglæde er i centrum, hvad enten man følger et nodemønster eller skaber egne musikspor.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Forsk i musikgenren for at kunne vælge den. Lydteknologi forbedrer lydkvaliteten fra start i nye projekter."
+    },
+    {
+      "id": "FTG",
+      "name": "Kampspil",
+      "description": "Spilleren møder modstandere i nærkamp og skal kæde angreb sammen, blokere og slå kontra. Det kræver præcis styring og kendskab til modstandernes styrker og svagheder.",
+      "compatible_themes": ["NIN", "FAN", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Sammenlign, hvor godt temaer som ninja passer. Vælg netkomponenter og serverdrift hver for sig efter projektets behov."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "To hold mødes på et symmetrisk kort. Hver spiller styrer en helt med særlige evner, og holdet må samarbejde taktisk for at ødelægge modstanderens base.",
+      "compatible_themes": ["FAN", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Forskning i MOBA kræver netspil V1. Netkomponenter og drift på firmaets servere vælges hver for sig."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Tusindvis af spillere udforsker, kæmper og omgås hinanden i samme virtuelle verden. Verdenen er stor og lever videre mellem spilsessionerne.",
+      "compatible_themes": ["FAN", "SCI", "SPA"],
+      "base_score_bonus": 0,
+      "tips": "Forskning i MMO kræver netspil V2. Hold øje med kapacitet og udgifter, når firmaet driver spillets servere."
+    },
+    {
+      "id": "RTS",
+      "name": "Realtidsstrategi",
+      "description": "Spilleren samler ressourcer, bygger baser, træner hære og leder slag i realtid. Det kræver både overblik over økonomien og præcis styring af enkelte enheder.",
+      "compatible_themes": ["WAR", "SCI", "HIS"],
+      "base_score_bonus": 0,
+      "tips": "Krig og science fiction passer godt. Forskning i RTS kræver AI-adfærdstræer V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Gys",
+      "description": "Spillet skaber spænding, uro og frygt med både psykologiske og fysiske virkemidler. Pludselige chok og en trykkende stemning er typiske greb.",
+      "compatible_themes": ["HOR", "MYS", "APO"],
+      "base_score_bonus": 0,
+      "tips": "Gys passer særligt godt som tema til denne genre. Temaet og genren låses op gennem hver sin forskning."
+    },
+    {
+      "id": "SAN",
+      "name": "Sandkasse",
+      "description": "Spilleren kan frit udforske, bygge og ændre en virtuel verden. Der er ingen fast rute, og spilleren sætter sine egne mål.",
+      "compatible_themes": ["MOD", "SPA", "SCI", "FAN"],
+      "base_score_bonus": 0,
+      "tips": "Forskning i sandkassespil kræver hukommelsesstyring V2. Hold øje med kompleksiteten, når du vælger komponenter."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Permanent død, proceduregenererede baner og turbaserede kampe eller kampe i realtid kendetegner genren. Hvert forsøg er forskelligt og indbyder til endnu en runde.",
+      "compatible_themes": ["FAN", "DUN", "SCI", "HOR", "MYT"],
+      "base_score_bonus": 0,
+      "tips": "Forskning i roguelike kræver rutefinding. Komponenten proceduregenerering gør spiloplevelsen bedre på bekostning af stabiliteten."
+    },
+    {
+      "id": "VNA",
+      "name": "Visuel roman",
+      "description": "Fortællingen formidles gennem tekst, figurportrætter, CG-baggrunde og musik. Spillerens valg afgør, hvilke veje historien tager, og hvordan den ender.",
+      "compatible_themes": ["LOV", "SCH", "MYS"],
+      "base_score_bonus": 0,
+      "tips": "Romantik og skoleliv passer godt. Fortællingskomponenter kan forbedre historiens kvalitet fra start."
+    },
+    {
+      "id": "PZL",
+      "name": "Gådespil",
+      "description": "Spilleren bruger logik, mønstergenkendelse og rumlig sans til at løse alt fra små hovedbrud til indviklede mekaniske gåder.",
+      "compatible_themes": ["COM", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedie og nutid passer godt. Se på markedstendenserne, og vælg derefter komponenter, der styrker de ønskede egenskaber."
+    },
+    {
+      "id": "PTY",
+      "name": "Selskabsspil",
+      "description": "En samling lette småspil, som flere kan spille sammen. Den muntre stemning og de enkle regler gør genren velegnet til en aften med venner eller familie.",
+      "compatible_themes": ["COM", "SCH", "MOD"],
+      "base_score_bonus": 0,
+      "tips": "Komedie og skoleliv passer godt. Et lille projekt kan afprøve efterspørgslen med en overskuelig tidsplan og et begrænset budget."
+    },
+    {
+      "id": "TOW",
+      "name": "Tårnforsvar",
+      "description": "Spilleren placerer forsvarstårne langs en fast rute for at standse fjenderne, før de når målet. Valg af tårntype, placering og opgraderinger afgør, hvor godt forsvaret holder.",
+      "compatible_themes": ["WAR", "FAN", "SCI", "APO", "HIS", "DUN"],
+      "base_score_bonus": 0,
+      "tips": "Krig og fantasy passer godt. Vurder komponenternes kompleksitet i forhold til holdets evner."
+    },
+    {
+      "id": "SUR",
+      "name": "Overlevelse",
+      "description": "Spilleren samler ressourcer, bygger ly og overvinder farer i barske omgivelser. Det gælder om at forvalte forsyningerne og kunne reagere i en krise.",
+      "compatible_themes": ["APO", "DEE", "HOR", "SPA", "DUN", "PIR"],
+      "base_score_bonus": 0,
+      "tips": "Postapokalypse passer godt. Sammenlign med andre temaer som dybhavet, og tag højde for markedstendenserne."
+    },
+    {
+      "id": "CIN",
+      "name": "Interaktiv film",
+      "description": "Spilleren former en filmisk fortælling gennem afgørende valg. Iscenesættelse, kameraføring og musik af høj kvalitet bærer oplevelsen.",
+      "compatible_themes": ["MYS", "MOD", "LOV", "CYP", "HOR", "SCI"],
+      "base_score_bonus": 0,
+      "tips": "Sammenlign mysterier og nutid. Billed- og fortællingskomponenter løfter hver deres egenskab fra start."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasy",
+      "description": "Sværd og trolddom, drager, elvere og dværge befolker disse verdener. Kun fantasien sætter grænser, og temaet appellerer til et bredt publikum.",
+      "compatible_genres": ["RPG", "MMO", "ROG", "AVG", "MOBA", "TOW", "ACT", "FTG", "SAN"]
+    },
+    {
+      "id": "SCI",
+      "name": "Science fiction",
+      "description": "Fremtidens teknologi, fremmede civilisationer, AI og rumfart danner rammen om fortællinger, der udforsker, hvordan teknologiske fremskridt forandrer samfundet.",
+      "compatible_genres": ["FPS", "RTS", "RPG", "MMO", "SAN", "ROG", "TOW", "ACT", "MOBA", "CIN"]
+    },
+    {
+      "id": "MOD",
+      "name": "Nutid",
+      "description": "Handlingen foregår i den verden, vi kender fra hverdagen. De genkendelige rammer gør det let at leve sig ind i simulations- og sportsspil.",
+      "compatible_genres": ["FPS", "RAC", "SPO", "SAN", "SIM", "CIN", "PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "HIS",
+      "name": "Historie",
+      "description": "Virkelige epoker danner rammen, fra oldtidens civilisationer til nyere tids krige. En nøje genskabt periode giver spilleren indblik i historien og en verden at leve sig ind i.",
+      "compatible_genres": ["SLG", "RPG", "RTS", "TOW"]
+    },
+    {
+      "id": "APO",
+      "name": "Postapokalypse",
+      "description": "Efter civilisationens sammenbrud kæmper de overlevende for livet blandt ruinerne. Ødemarken er gold og grusom, men der findes stadig håb.",
+      "compatible_genres": ["SUR", "ACT", "FPS", "HOR", "TOW"]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "I en dystopisk fremtid står højteknologi side om side med fattigdom. Under storbyens neonlys hersker megakoncernerne blandt hackere og mennesker med kybernetiske implantater.",
+      "compatible_genres": ["FPS", "ACT", "RAC", "CIN"]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "En alternativ victoriatid drives af damp. Tandhjul, messingrør, beskyttelsesbriller og luftskibe forener gammeldags romantik med science fiction. Ingen kombination når i øjeblikket op på 80 % kompatibilitet. Sammenlign de præcise værdier ved projektstart.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Gys",
+      "description": "Overnaturlige fænomener, monstre og psykologisk rædsel spiller på frygten. Temaet søger at give spilleren spænding og kuldegysninger.",
+      "compatible_genres": ["HOR", "SUR", "CIN", "ROG"]
+    },
+    {
+      "id": "COM",
+      "name": "Komedie",
+      "description": "Komiske situationer, overdrevne figurer og absurde replikker giver en let og munter spiloplevelse.",
+      "compatible_genres": ["PTY", "MUS", "PZL"]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantik",
+      "description": "Kærlighedsforhold driver fortællingen. Gennem samvær kommer spilleren tættere på figurerne og oplever ømme og hjertevarme øjeblikke.",
+      "compatible_genres": ["VNA", "CIN", "AVG"]
+    },
+    {
+      "id": "WAR",
+      "name": "Krig",
+      "description": "Militære konflikter fra oldtidens slag til moderne krigsførelse danner rammen. Taktik, strategi og fædrelandskærlighed griber ind i hinanden.",
+      "compatible_genres": ["SLG", "FPS", "RTS", "TOW"]
+    },
+    {
+      "id": "MYS",
+      "name": "Mysterier",
+      "description": "Gåder, detektivarbejde og psykologiske magtspil er i centrum. Spilleren samler spor og slutter sig frem til sandheden.",
+      "compatible_genres": ["CIN", "HOR", "AVG", "VNA"]
+    },
+    {
+      "id": "SCH",
+      "name": "Skoleliv",
+      "description": "Ungdom, venskaber, klubaktiviteter og faglige udfordringer præger livet på skolen. Hverdagen har en varm og afslappet stemning.",
+      "compatible_genres": ["PTY", "VNA", "AVG", "SPO"]
+    },
+    {
+      "id": "MYT",
+      "name": "Mytologi",
+      "description": "Guder, helte, monstre og episke fortællinger hentes fra myter og sagn over hele verden. Kulturarven giver de storslåede fantasiverdener dybde.",
+      "compatible_genres": ["RPG", "ACT", "FTG", "ROG"]
+    },
+    {
+      "id": "WES",
+      "name": "Det vilde vesten",
+      "description": "Cowboyer, revolvere, dusørjægere og ørkenbyer præger fortællingerne om det amerikanske vesten. Livet på grænsen til vildmarken er barskt og frit. Ingen kombination når i øjeblikket op på 80 % kompatibilitet. Sammenlign de præcise værdier ved projektstart.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Rummet",
+      "description": "Rejser mellem stjernerne, fremmede civilisationer, rumstationer og galaktiske krige fylder universet. Udsigten til at opdage det ukendte lokker i det grænseløse rum.",
+      "compatible_genres": ["SAN", "SUR", "SLG", "FPS", "MMO"]
+    },
+    {
+      "id": "NIN",
+      "name": "Ninja",
+      "description": "Japansk ninjakultur danner rammen om snigen, snigmord, kastestjerner og katanaer. Kampkunsten forener mystik og elegance.",
+      "compatible_genres": ["ACT", "FTG"]
+    },
+    {
+      "id": "PIR",
+      "name": "Pirater",
+      "description": "I de caribiske sørøveres storhedstid venter sejladser, plyndringer, skatte og rom. Eventyret på åbent hav byder på frihed uden tøjler.",
+      "compatible_genres": ["ACT", "SUR"]
+    },
+    {
+      "id": "VIC",
+      "name": "Victoriatiden",
+      "description": "Industrialisering, strenge omgangsformer og gotisk æstetik præger det 19. århundredes victoriatid. Bag elegancen lurer mørket. Ingen kombination når i øjeblikket op på 80 % kompatibilitet. Sammenlign de præcise værdier ved projektstart.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Dybhavet",
+      "description": "Blandt sære dybhavsdyr og skibsvrag truer det enorme vandtryk. Nedstigningen i det ukendte dyb er en klaustrofobisk oplevelse.",
+      "compatible_genres": ["SUR"]
+    },
+    {
+      "id": "DUN",
+      "name": "Underjordiske labyrinter",
+      "description": "Under jorden snor gange og kamre sig som en labyrint. Monstre, fælder, skatte og ukendte farer venter i dette klassiske eventyrmiljø.",
+      "compatible_genres": ["ROG", "RPG", "ACT", "SUR", "TOW"]
+    },
+    {
+      "id": "WOR",
+      "name": "Arbejdsliv",
+      "description": "Kontorpolitik, projektledelse og karriereudvikling former hverdagen på det moderne kontor. Temaet lader spilleren simulere samspillet på en arbejdsplads.",
+      "compatible_genres": ["SIM"]
+    }
+  ],
+  "tech_tree": [
+    {"id":"save_system","name":"Gemmesystem","branch":"ProgramBase","level":0,"required_months":5,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Grundlæggende lagring og indlæsning af spil.","effect":"Låser op for komponenterne forgrenet fortælling og automatisk lagring. Kræves også til netspil V1 og proceduregenereret fortælling."},
+    {"id":"memory_v1","name":"Hukommelsesstyring V1","branch":"ProgramBase","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"description":"Grundlæggende styring af hukommelsen.","effect":"Giver nye spilprojekter 10 ekstra stabilitetspoint fra start."},
+    {"id":"memory_v2","name":"Hukommelsesstyring V2","branch":"ProgramBase","level":2,"required_months":20,"prerequisites":"memory_v1","primary_skill":"Program","primary_skill_level":2,"description":"Avanceret fordeling af hukommelsen.","effect":"Giver 15 ekstra stabilitetspoint fra start. Kræves også til sandkassegenren og flertrådskørsel."},
+    {"id":"physics_v1","name":"Fysikmotor V1","branch":"ProgramBase","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Registrerer sammenstød mellem stive legemer.","effect":"Kræves til fysikmotor V2."},
+    {"id":"physics_v2","name":"Fysikmotor V2","branch":"ProgramBase","level":2,"required_months":40,"prerequisites":"physics_v1","primary_skill":"Program","primary_skill_level":3,"description":"Simulerer stof og væsker.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet."},
+    {"id":"multithread","name":"Flertrådskørsel","branch":"ProgramBase","level":1,"required_months":25,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"description":"Udnytter flere CPU-kerner.","effect":"Ganger den forventede udviklingstid for nye spilprojekter med 0,8. Kræves også til AI med maskinlæring."},
+    {"id":"2d_v1","name":"2D-gengivelse V1","branch":"Render2D","level":1,"required_months":0,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Pixelgrafik (tilgængelig fra start).","effect":"Tilgængelig fra start og påkrævet til 2D-gengivelse V2."},
+    {"id":"2d_v2","name":"2D-gengivelse V2","branch":"Render2D","level":2,"required_months":8,"prerequisites":"2d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Gengiver figurportrætter i HD.","effect":"Giver 15 ekstra grafikpoint fra start. Kræves også til 2D-gengivelse V3 og 3D-gengivelse V1."},
+    {"id":"2d_v3","name":"2D-gengivelse V3","branch":"Render2D","level":3,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Art","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Animation med digitale skeletter.","effect":"Giver 10 ekstra grafikpoint fra start og ganger den forventede udviklingstid med 0,75."},
+    {"id":"2d_v4","name":"2D-gengivelse V4","branch":"Render2D","level":4,"required_months":45,"prerequisites":"2d_v3","primary_skill":"Art","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"4K og partikeleffekter.","effect":"Giver 15 ekstra grafikpoint fra start og ganger den forventede udviklingstid med 0,7."},
+    {"id":"2d_v5","name":"2D-gengivelse V5","branch":"Render2D","level":5,"required_months":100,"prerequisites":"2d_v4","primary_skill":"Art","primary_skill_level":5,"secondary_skill":"Program","secondary_skill_level":3,"description":"Gengiver håndmalet grafik i højeste kvalitet.","effect":"Giver 20 ekstra grafikpoint fra start og ganger den forventede udviklingstid med 0,5."},
+    {"id":"3d_v1","name":"3D-gengivelse V1","branch":"Render3D","level":1,"required_months":20,"prerequisites":"2d_v2","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":2,"description":"Enkle 3D-modeller med få polygoner og uden lyssætning.","effect":"Giver 10 ekstra grafikpoint fra start og låser op for komponenter som dynamisk lys og fysikbaseret spil."},
+    {"id":"3d_v2","name":"3D-gengivelse V2","branch":"Render3D","level":2,"required_months":50,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"Art","secondary_skill_level":3,"description":"Almindelig gengivelse med rasterisering.","effect":"Giver 15 ekstra grafikpoint fra start og låser op for komponenten ødelæggelige omgivelser."},
+    {"id":"3d_v3","name":"3D-gengivelse V3","branch":"Render3D","level":3,"required_months":120,"prerequisites":"3d_v2","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Art","secondary_skill_level":4,"description":"PBR og global belysning.","effect":"Giver 20 ekstra grafikpoint fra start og låser op for komponenten strålesporing."},
+    {"id":"3d_v4","name":"3D-gengivelse V4","branch":"Render3D","level":4,"required_months":240,"prerequisites":"3d_v3","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":5,"description":"Stisporing i realtid.","effect":"Giver 25 ekstra grafikpoint fra start."},
+    {"id":"daynight","name":"Døgncyklus","branch":"Render3D","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Skifter mellem dag og nat.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet."},
+    {"id":"volumetric","name":"Volumetriske skyer og tåge","branch":"Render3D","level":1,"required_months":25,"prerequisites":"3d_v2","primary_skill":"Art","primary_skill_level":3,"description":"Gengiver tåge med dybde og rumfang.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet."},
+    {"id":"audio_v1","name":"Lydeffektbibliotek V1","branch":"Audio","level":1,"required_months":4,"prerequisites":"","primary_skill":"Audio","primary_skill_level":1,"description":"Grundlæggende lydeffekter.","effect":"Kræves til lydeffektbibliotek V2."},
+    {"id":"audio_v2","name":"Lydeffektbibliotek V2","branch":"Audio","level":2,"required_months":12,"prerequisites":"audio_v1","primary_skill":"Audio","primary_skill_level":2,"description":"Realistiske lydeffekter.","effect":"Giver 20 ekstra lydpoint fra start og åbner for forskning i dynamisk musik."},
+    {"id":"dynamic_music","name":"Dynamisk musik","branch":"Audio","level":1,"required_months":18,"prerequisites":"audio_v2","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":1,"description":"Lader musikken skifte sømløst mellem kamp og udforskning.","effect":"Giver 15 ekstra lydpoint fra start."},
+    {"id":"spatial_audio","name":"Rumlig 3D-lyd","branch":"Audio","level":1,"required_months":22,"prerequisites":"3d_v1","primary_skill":"Audio","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"Placerer lyde i 3D-rummet.","effect":"Giver 10 ekstra lydpoint fra start i alle genrer."},
+    {"id":"net_v1","name":"Netspil V1","branch":"Network","level":1,"required_months":25,"prerequisites":"save_system","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"P2P-forbindelse mellem to spillere.","effect":"Giver 15 ekstra netværkspoint fra start og låser bl.a. op for flerspiller, ranglister, samarbejdsspil og lagring i skyen."},
+    {"id":"net_v2","name":"Netspil V2","branch":"Network","level":2,"required_months":60,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":2,"description":"C/S-kampe med 32 spillere.","effect":"Giver 20 ekstra netværkspoint fra start, låser op for løbende onlinedrift og kræves til MMO-genren."},
+    {"id":"net_v3","name":"Netspil V3","branch":"Network","level":3,"required_months":150,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":4,"description":"MMO med 1000 spillere på samme server.","effect":"Giver 25 ekstra netværkspoint fra start. Serverdriften afhænger af projektets indstilling for onlinetjenester og studiets server."},
+    {"id":"frame_sync","name":"Genopkobling og billedsynkronisering","branch":"Network","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":3,"description":"Synkroniserer billedrammer mellem spillere.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet."},
+    {"id":"cloud_save","name":"Lagring i skyen","branch":"Network","level":1,"required_months":15,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Gemmer og indlæser spil i skyen.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet. Projektkomponenten af samme navn låses op via netspil V1."},
+    {"id":"ai_v1","name":"AI-adfærdstræer V1","branch":"AI","level":1,"required_months":30,"prerequisites":"","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Enkel patruljering og enkle angreb.","effect":"Låser op for proceduredrevet lyd. Kræves til AI-adfærdstræer V2 og RTS-genren."},
+    {"id":"ai_v2","name":"AI-adfærdstræer V2","branch":"AI","level":2,"required_months":70,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":3,"secondary_skill":"Program","secondary_skill_level":3,"description":"AI til komplekse beslutninger.","effect":"Giver 20 ekstra AI-point fra start og låser bl.a. op for proceduregenerering og AI-dialog."},
+    {"id":"pathfinding","name":"Rutefinding","branch":"AI","level":1,"required_months":15,"prerequisites":"","primary_skill":"AI","primary_skill_level":1,"secondary_skill":"Program","secondary_skill_level":1,"description":"Finder automatisk en rute.","effect":"Kræves for at forske i roguelike-genren."},
+    {"id":"ml_ai","name":"AI med maskinlæring","branch":"AI","level":1,"required_months":200,"prerequisites":"ai_v2|multithread","primary_skill":"AI","primary_skill_level":5,"secondary_skill":"Network","secondary_skill_level":3,"description":"NPC'er lærer spillerens vaner.","effect":"Giver 30 ekstra AI-point fra start. Kræver både AI-adfærdstræer V2 og flertrådskørsel."},
+    {"id":"gen_story","name":"Proceduregenereret fortælling","branch":"AI","level":1,"required_months":120,"prerequisites":"save_system","primary_skill":"AI","primary_skill_level":4,"secondary_skill":"Program","secondary_skill_level":3,"description":"Genererer automatisk sideopgaver.","effect":"Giver 15 ekstra point til spiloplevelsen fra start."},
+    {"id":"cross_v1","name":"Portering på tværs af platforme V1","branch":"Platform","level":1,"required_months":30,"prerequisites":"","primary_skill":"Program","primary_skill_level":3,"description":"Porterer spil fra PC til konsol.","effect":"Låser op for konsol som platform, når du starter et spilprojekt."},
+    {"id":"cross_v2","name":"Portering på tværs af platforme V2","branch":"Platform","level":2,"required_months":80,"prerequisites":"cross_v1","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":2,"description":"Synkronisering på tværs af alle platforme.","effect":"Låser op for mobil og alle platforme ved projektstart. Opfylder også teknologikravet for portering til konsol."},
+    {"id":"hardware_design","name":"Hardwaredesign til egen konsol","branch":"Platform","level":1,"required_months":200,"prerequisites":"","primary_skill":"Program","primary_skill_level":5,"secondary_skill":"Art","secondary_skill_level":3,"description":"Design af konsolhardware.","effect":"Kræves for at starte studiets eget konsolprojekt under Udvikling."},
+    {"id":"console_os","name":"Styresystem til konsol (OS)","branch":"Platform","level":1,"required_months":100,"prerequisites":"hardware_design","primary_skill":"Program","primary_skill_level":4,"secondary_skill":"Network","secondary_skill_level":3,"description":"Konsollens styresystem.","effect":"Kræves for at forske i udviklingssættet SDK."},
+    {"id":"sdk","name":"SDK","branch":"Platform","level":1,"required_months":80,"prerequisites":"console_os","primary_skill":"Program","primary_skill_level":4,"description":"SDK til tredjepartsudviklere.","effect":"Teknologien kan låses op og opgraderes for at øge mestringsniveauet."},
+    {"id":"genre_rac","name":"Racerspil (spilgenre)","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Åbner for udvikling af racerspil.","effect":"Du kan nu vælge genren Racerspil ved projektstart."},
+    {"id":"genre_sim","name":"Simulation (spilgenre)","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Åbner for udvikling af simulationsspil.","effect":"Du kan nu vælge genren Simulation ved projektstart."},
+    {"id":"genre_spo","name":"Sport (spilgenre)","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Åbner for udvikling af sportsspil.","effect":"Du kan nu vælge genren Sport ved projektstart."},
+    {"id":"genre_mus","name":"Musik (spilgenre)","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Åbner for udvikling af musikspil.","effect":"Du kan nu vælge genren Musik ved projektstart."},
+    {"id":"genre_ftg","name":"Kampspil (spilgenre)","branch":"GenreUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"description":"Åbner for udvikling af kampspil.","effect":"Du kan nu vælge genren Kampspil ved projektstart."},
+    {"id":"genre_moba","name":"MOBA (spilgenre)","branch":"GenreUnlock","level":1,"required_months":25,"prerequisites":"net_v1","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Åbner for udvikling af MOBA-spil.","effect":"Du kan nu vælge genren MOBA ved projektstart."},
+    {"id":"genre_mmo","name":"MMO (spilgenre)","branch":"GenreUnlock","level":1,"required_months":30,"prerequisites":"net_v2","primary_skill":"Network","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Åbner for udvikling af MMO-spil.","effect":"Du kan nu vælge genren MMO ved projektstart."},
+    {"id":"genre_rts","name":"Realtidsstrategi (RTS) (spilgenre)","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"ai_v1","primary_skill":"AI","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Åbner for udvikling af strategispil i realtid (RTS).","effect":"Du kan nu vælge genren Realtidsstrategi (RTS) ved projektstart."},
+    {"id":"genre_hor","name":"Gys (spilgenre)","branch":"GenreUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Åbner for udvikling af gyserspil.","effect":"Du kan nu vælge genren Gys ved projektstart."},
+    {"id":"genre_san","name":"Sandkasse (spilgenre)","branch":"GenreUnlock","level":1,"required_months":20,"prerequisites":"memory_v2","primary_skill":"Program","primary_skill_level":3,"secondary_skill":"AI","secondary_skill_level":2,"description":"Åbner for udvikling af sandkassespil.","effect":"Du kan nu vælge genren Sandkasse ved projektstart."},
+    {"id":"genre_rog","name":"Roguelike (spilgenre)","branch":"GenreUnlock","level":1,"required_months":15,"prerequisites":"pathfinding","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":1,"description":"Åbner for udvikling af roguelike-spil.","effect":"Du kan nu vælge genren Roguelike ved projektstart."},
+    {"id":"genre_vis","name":"Visuel roman (spilgenre)","branch":"GenreUnlock","level":1,"required_months":5,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Åbner for udvikling af visuelle romaner.","effect":"Du kan nu vælge genren Visuel roman ved projektstart."},
+    {"id":"genre_pzl","name":"Gådespil (spilgenre)","branch":"GenreUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Program","primary_skill_level":1,"secondary_skill":"Art","secondary_skill_level":1,"description":"Åbner for udvikling af gådespil.","effect":"Du kan nu vælge genren Gådespil ved projektstart."},
+    {"id":"theme_cyber","name":"Cyberpunk (spiltema)","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Åbner for spil med cyberpunk som tema.","effect":"Du kan nu vælge temaet Cyberpunk ved projektstart."},
+    {"id":"theme_steam","name":"Steampunk (spiltema)","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":1,"description":"Åbner for spil med steampunk som tema.","effect":"Du kan nu vælge temaet Steampunk ved projektstart."},
+    {"id":"theme_horror","name":"Gys (spiltema)","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Audio","primary_skill_level":2,"secondary_skill":"Art","secondary_skill_level":1,"description":"Åbner for spil med gys som tema.","effect":"Du kan nu vælge temaet Gys ved projektstart."},
+    {"id":"theme_comedy","name":"Komedie (spiltema)","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Åbner for spil med komedie som tema.","effect":"Du kan nu vælge temaet Komedie ved projektstart."},
+    {"id":"theme_romance","name":"Romantik (spiltema)","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Åbner for spil med romantik som tema.","effect":"Du kan nu vælge temaet Romantik ved projektstart."},
+    {"id":"theme_war","name":"Krig (spiltema)","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"","primary_skill":"Program","primary_skill_level":2,"secondary_skill":"AI","secondary_skill_level":2,"description":"Åbner for spil med krig som tema.","effect":"Du kan nu vælge temaet Krig ved projektstart."},
+    {"id":"theme_mystery","name":"Mysterier (spiltema)","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Åbner for spil med mysterier som tema.","effect":"Du kan nu vælge temaet Mysterier ved projektstart."},
+    {"id":"theme_school","name":"Skoleliv (spiltema)","branch":"ThemeUnlock","level":1,"required_months":8,"prerequisites":"","primary_skill":"Art","primary_skill_level":1,"description":"Åbner for spil med skoleliv som tema.","effect":"Du kan nu vælge temaet Skoleliv ved projektstart."},
+    {"id":"theme_myth","name":"Mytologi (spiltema)","branch":"ThemeUnlock","level":1,"required_months":12,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"description":"Åbner for spil med mytologi som tema.","effect":"Du kan nu vælge temaet Mytologi ved projektstart."},
+    {"id":"theme_western","name":"Det vilde vesten (spiltema)","branch":"ThemeUnlock","level":1,"required_months":10,"prerequisites":"","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Audio","secondary_skill_level":1,"description":"Åbner for spil med det vilde vesten som tema.","effect":"Du kan nu vælge temaet Det vilde vesten ved projektstart."},
+    {"id":"theme_space","name":"Rummet (spiltema)","branch":"ThemeUnlock","level":1,"required_months":15,"prerequisites":"3d_v1","primary_skill":"Art","primary_skill_level":2,"secondary_skill":"Program","secondary_skill_level":2,"description":"Åbner for spil med rummet som tema.","effect":"Du kan nu vælge temaet Rummet ved projektstart."}
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Udviklingsforløb",
+      "sections": [
+        {"heading": "Projektstart", "content": "Start et projekt under Udvikling, og vælg genre, tema, platform og størrelse. Er kompatibiliteten under 40 %, stiger den forventede udviklingstid. Ved 90 % eller mere får spillet en bonus til bedømmelsen ved udgivelsen."},
+        {"heading": "Planlægning", "content": "Vælg pris og komponenter, og sæt et ledigt hold på opgaven. Hver komponent har sin egen virkning og sine egne forskningskrav. Projektets størrelse påvirker også tidsforbrug og omkostninger."},
+        {"heading": "Udvikling", "content": "Holdet arbejder på seks moduler, mens tiden går i spillet. Under planlægningen skal skyderne for grafik, lyd og spiloplevelse tilsammen stå på 100 %. Du kan stadig styre tiden i studiet, mens administrationsvinduerne er åbne."},
+        {"heading": "Finpudsning", "content": "Når udviklingen er færdig, begynder finpudsningen. Ekstra finpudsning forlænger projektet. Brug projektets status til at afgøre, om du vil forbedre kvaliteten yderligere eller gøre klar til udgivelse."},
+        {"heading": "Test", "content": "Kør QA under forberedelserne til udgivelse for at se, hvilke fejl der er fundet og rettet, og hvordan kvaliteten ligger på hvert område. Rapporten kan åbnes igen. Du kan køre QA, selv om der er uløste fejl."},
+        {"heading": "Markedsføring før udgivelse", "content": "Starter du en kampagne før udgivelsen, kan du hver måned vælge en aktivitet i studiets beskeder. Annoncer og messer koster penge. En demo eller en udviklerdagbog er gratis. Vælger du intet, springes måneden over, når tiden går videre."},
+        {"heading": "Udgivelse og drift", "content": "Ved lanceringen opgøres den første måneds salg. Derefter opgøres det fortsatte salg måned for måned. Hændelser, der kræver din opmærksomhed, vises i studiets beskeder til højre. Vælg en besked for at se detaljer eller handlemuligheder. En fejl under en livestream og en alvorlig fejlkrise deler samme udløsning, så hvert projekt højst kan opleve én af de to hændelser."}
+      ]
+    },
+    "employee_system": {
+      "title": "Medarbejdere",
+      "sections": [
+        {"heading": "Færdigheder", "content": "Hver medarbejder har seks færdigheder på en skala fra 0 til 10. De dækker programmering, grafik, lyd, netværk, AI og planlægning. Den højeste færdighed afgør stillingen. Står flere lige, kan du vælge rollen i medarbejderens profil."},
+        {"heading": "Personlige træk", "content": "Kandidaternes profiler viser deres personlige træk. Sammenlign også færdigheder, effektivitet og månedsløn."},
+        {"heading": "Tilfredshed og træthed", "content": "Trætheden stiger hver måned og hurtigere ved overarbejde. Høj træthed sænker effektiviteten og tilfredsheden. Stifterens tilfredshed er altid 100 %. Ved månedens udgang kan ansatte bede om lønforhøjelse, hvis trætheden når 80, tilfredsheden falder til under 30, eller lønnen ikke længere svarer til deres høje færdigheder. Gå med til den ønskede månedsløn, eller foreslå selv en månedlig forhøjelse. Når du afgiver dit tilbud, svarer medarbejderen, om vedkommende bliver."},
+        {"heading": "Mental sundhed og udbrændthed", "content": "Vedvarende pres skader den mentale sundhed. Afhængigt af helbredstilstanden kan udbrændthed være mild, moderat eller svær eller udvikle sig til en krise. Giv plads til hvile, og hold øje med kriser, der kræver en beslutning."},
+        {"heading": "Venskab og rivalisering", "content": "Medarbejdere opbygger relationer gennem fælles arbejde. Tag hensyn til samspillet på holdet, færdighederne og den aktuelle opgave, når du sammensætter et hold."},
+        {"heading": "Kandidattrækning og ansættelse", "content": "Åbn kandidattrækningen under Hold eller Medarbejdere. Ét træk koster ¥5.000, og ti træk koster ¥50.000. Du kan springe afsløringen over og derefter ansætte eller fravælge hver kandidat. Grundchancerne for R/SR/SSR/UR er henholdsvis 80,99 %, 15 %, 4 % og 0,01 %. Fravalg øger kun chancerne for SSR og UR ved senere træk. Heldet stiger op til 200 fravalg og nulstilles ved ansættelse. Ved ti træk på én gang bruges heldet fra starten af trækningen. Hver plads har desuden en uafhængig chance på 0,002 % for Zero. Ansæt Zero for at få præstationen. Ansættelse kræver en ledig arbejdsstation."},
+        {"heading": "Uddannelse og udvikling", "content": "For hvert hele års ansættelse stiger en tilfældig færdighed under 10. Specialet og det valgte træningsområde har størst chance. Et kursus koster ¥30.000 pr. medarbejder og tager vedkommende ud af produktionen i en måned. Trætheden falder med 10, og tilfredsheden stiger med 5. Ved tilbagekomst er der 50 % chance for ét ekstra niveau i en tilfældig færdighed under 10. Medarbejdere, der stiger i niveau, beder om mere i løn. Et afslag koster 10 tilfredshedspoint."},
+        {"heading": "Holdsammensætning og samarbejde", "content": "Vælg medlemmer og holdledere under holdstyring, og tildel ledige hold til projekter. Færdigheder, samarbejde og antallet af tilgængelige medarbejdere påvirker holdets produktion."},
+        {"heading": "Drømme og loyalitet", "content": "Medarbejderprofilen viser drømme og loyalitet. Vil du fastholde medarbejdere, så følg med i tilfredshed, træthed, løn og beskeder om jobtilbud fra konkurrenter."},
+        {"heading": "Jobtilbud og afgang", "content": "Konkurrenter kan tilbyde dine medarbejdere job. Når svarfristen nærmer sig, tager medarbejderen tilbuddet med til en lønsamtale. Tilbyd mindst den månedsløn, vedkommende kan acceptere, for at beholde dem. En medarbejder, der skifter til en konkurrent, kan ende med at konkurrere mod dit studie."}
+      ]
+    },
+    "economy_system": {
+      "title": "Økonomi",
+      "sections": [
+        {"heading": "Indtægtskilder", "content": "Firmaet tjener på spil- og softwaresalg, kontraktarbejde, andele af udgivelsesindtægter og licenser til spilmotorer og stemmebanker. Med en server kan du også sælge hosting. Når driftsindtægten når en milepæl, kan du købe en studiepakke for firmaets penge og låse op for softwarestudiet, stemmelaboratoriet, værdipapirer eller lotteriet i det aktuelle gemte spil."},
+        {"heading": "Udgifter", "content": "De vigtigste udgifter er løn, som er den største månedlige post, husleje, markedsføring, forskning, eksterne leverandører, platformslicenser og lånerenter."},
+        {"heading": "Pengestrøm og regnskab", "content": "Vælg Åbn regnskabet under oversigten over pengestrømme i forretningscentret. Ind- og udbetalingerne omfatter også lån, afdrag og aktiehandel. Under Forfaldne regninger ser du, hvor meget der er tilbage, når regningerne er betalt, samt pengestrømmen fra driften ved sidste månedsafslutning. Under Ind- og udbetalinger kan du se hver enkelt postering."},
+        {"heading": "Forfaldne regninger og misligholdelse", "content": "Ved månedsafslutningen betales først løn, dernæst husleje, motorvedligeholdelse og forfaldne låneydelser. Ved delvis betaling står resten fortsat som forfalden. Hver månedsafslutning med ubetalte regninger tæller som én misligholdelse. Tre i træk afslutter spillet. Brug Betal forfaldne regninger til at indfri restbeløbet og afslutte observationsperioden inden tredje månedsafslutning."},
+        {"heading": "Lån og forfalden hovedstol", "content": "Åbn Forfaldne regninger → Lån i regnskabet for at se kreditgrænsen. Den afhænger af kontantbeholdning, seneste indtægter, omdømme og børsstatus. Betalinger dækker den ældste ydelse først, med renter før afdrag. Den udestående hovedstol omfatter også forfaldne afdrag. Ved førtidig indfrielse lægges forfaldne, ubetalte renter til restgælden."},
+        {"heading": "Økonomiske udsving", "content": "Genrers og temaers popularitet ændrer vilkårene for udgivelser over tid. Børsen har sine egne kurser. Følg udviklingen på spilmarkedet i markedsrapporterne og på børsen i handelsvinduet."}
+      ]
+    },
+    "market_system": {
+      "title": "Spilmarkedet",
+      "sections": [
+        {"heading": "Spillets bedømmelse", "content": "Udgangspunktet er grafik, spiloplevelse, lyd, historie, netværkskvalitet og stabilitet. Bedømmelsen justeres derefter for bl.a. fejl, kompatibilitet, omtale og pris. En pris under referenceprisen giver bedre anmeldelser, men jo tættere karakteren er på 100, desto mindre plads er der til en bonus. En højere pris kan koste op til 58 % af karakteren før prisjusteringen. Temaartiklerne viser kombinationer med mindst 80 % kompatibilitet. Karakterbonussen ved udgivelse begynder ved 90 %."},
+        {"heading": "Salg og udbetalinger", "content": "Åbn spillets salgsopgørelse for at sammenligne det anslåede publikum ved udgivelsen med månedens faktiske salg eller downloads. Platform, anmeldelser, publikums præferencer, markedsføring og pris påvirker efterspørgslen. For betalingsspil er bruttoomsætningen prisen gange antal solgte eksemplarer. Gratisspil tjener på annoncer eller køb i spillet pr. download afhængigt af reklametrykket. Studiet får sin aftalte andel fra platformen."},
+        {"heading": "Konkurrence mellem udgivelser og udgaver", "content": "Nylige udgivelser i samme genre konkurrerer om månedens ordrer. Udgaver i samme serie, der stadig sælges, konkurrerer også, når platformenes publikum overlapper. Porteringer og moderniserede genudgivelser bygger på originalens rækkevidde. For en portering har det også betydning, hvor mange kunder de tidligere udgaver endnu ikke har nået. Salgsopgørelsen viser den udgave, der trækker flest købere væk."},
+        {"heading": "Markedstendenser", "content": "Spillernes præferencer ændrer sig med tiden. Genrer og temaer kan få en popularitetsbølge, der giver en salgsbonus. Følg udviklingen i markedsrapporterne."},
+        {"heading": "Fans og varemærke", "content": "Udgivelser påvirker fanskarens størrelse, og fans kan bidrage til salget af kommende spil. Hvert spils IP-værdi som varemærke afhænger af spillets egne salgstal og bedømmelse."},
+        {"heading": "Softwarekunder og fornyelser", "content": "Åbn Salg og vedligeholdelse for en titel i softwarestudiets katalog. Titler får nye kunder dagligt. Anden software i samme kategori, på samme platform og i samme region konkurrerer om trafikken. Sæson og anmeldelser påvirker også efterspørgslen. Ved engangskøb registreres ordrer og refusioner. Abonnementer opkræves ved tegning og ved hver vellykket fornyelse efter 30 dage. Annonceindtægter afhænger af aktive brugere, og køb i appen afhænger af, hvor mange der vælger at købe."},
+        {"heading": "Tilgodehavender og produktresultat for software", "content": "Ved månedens udgang modtager studiet betaling for hver titels tilgodehavender og betaler derefter serviceomkostninger af kontantbeholdningen. Ubetalte serviceomkostninger bliver stående som forfaldne. Medregn refusioner, kanalgebyrer, udgiverandele og eventuelle garantier eller sponsorater, når du afstemmer opkrævninger med indbetalinger. I produktresultatet fratrækkes også serviceomkostninger og betalte materialer. Studiets fællesudgifter opgøres særskilt."}
+      ]
+    },
+    "tech_system": {
+      "title": "Teknologi og forskning",
+      "sections": [
+        {"heading": "Teknologigrene", "content": "Teknologitræet har 6 hovedgrene for programmering (ProgramBase), todimensional grafik (Render2D), tredimensional grafik (Render3D), lyd (Audio), netværk (Network) og AI. De 3 særlige grene er platforme (Platform), genrer (GenreUnlock) og temaer (ThemeUnlock)."},
+        {"heading": "Første oplåsning", "content": "Åbn »Arbejdsbord til AI-forskning« under Udvikling eller Mere. Slå forskning til, vælg en assistent, og vælg en teknologi. Første gang skal alle forudsætninger være opfyldt. Forsøget afgøres straks og koster assistentens poletter, selv hvis det mislykkes. Holdene kan arbejde på andre projekter imens."},
+        {"heading": "Kapsler og assistenter", "content": "En kapsel koster ¥3.000. Gnist, Prisme og Ekko har hver 32 % chance for at give 12 af deres egne poletter. Chancen for at få en forstærkningssten eller en opgraderingspakke er 2 % for hver af de to belønninger. En sten sikrer ét vellykket forsøg, som stadig koster poletter. En opgraderingspakke hæver en valgt assistent ét niveau, op til niveau 5. Niveau og speciale påvirker chancen for succes."},
+        {"heading": "Virkninger og bonusser", "content": "Nogle teknologier forbedrer nye spils startegenskaber eller forkorter den forventede udviklingstid. Andre låser op for komponenter, genrer, temaer eller platforme. Niveauet i teknologiartiklen angiver sværhedsgraden. Mestringsniveauet vises særskilt på forskningsbordet."},
+        {"heading": "Teknologimestring", "content": "Når du låser en teknologi op, får den mestringsniveau 1. Forsk i den igen for at øge mestringen op til niveau 5. Fra niveau 2 øger hvert niveau spiludviklingshastigheden med 0,5 %. En teknologi på niveau 5 bidrager med 2 %, og den samlede mestringsbonus kan højst blive 20 %."},
+        {"heading": "Indlæsning af ældre spil", "content": "Hold, der var i gang med forskning i et ældre gemt spil, bliver ledige. Tidligere fremskridt giver rabat på prisen i poletter for det første forsøg med den pågældende teknologi. Rabatten er brugt, når forsøget afgøres."},
+        {"heading": "Forskningsstrategi", "content": "Begynd med de teknologier, dit planlagte projekt kræver. Tokens kommer fra kapsler og opbevares særskilt for hver assistent. Sammenlign pris og chance for succes hos assistenter med et passende speciale eller tilstrækkeligt mange poletter."}
+      ]
+    },
+    "founder_system": {
+      "title": "Studiets stifter",
+      "sections": [
+        {"heading": "Opret en stifter", "content": "Ved spilstart fordeler du point på stifterens 6 færdigheder i programmering, grafik, lyd, netværk, AI og forretningsdrift. Hver færdighed går fra 1 til 10, og du har 8 point ud over grundværdierne. Fordelingen bestemmer dine udviklingsevner fra start og retningen for din forskning."},
+        {"heading": "Stifterens træk", "content": "Den visionære hæver karakterloftet. Teknikeren gør forskningen mere effektiv og kan sænke prisen i poletter. Forretningspersonen giver mere startkapital, og den uafhængige får fanskaren til at vokse hurtigere. Risikotageren forbedrer oddsene ved høj risiko, og den alsidige styrker stifterens færdigheder som medarbejder fra start."},
+        {"heading": "Stifterens udvikling", "content": "Stifteren optager også en arbejdsstation på studiets medarbejderliste. De faglige færdigheder ved spilstart afgør, hvad denne medarbejder kan fra begyndelsen."},
+        {"heading": "Generationsskifte", "content": "Når studiet når en milepæl for generationsskifte, vælger du en profil for efterfølgeren. Valgskærmen forklarer, hvad de enkelte muligheder betyder for driften."}
+      ]
+    },
+    "design_canvas": {
+      "title": "Projektdesign",
+      "sections": [
+        {"heading": "Projektets udformning", "content": "Vælg genre, tema, platform, størrelse og pris ved projektstart. Brug komponenterne til at forme spiloplevelsen, grafikken og lyden."},
+        {"heading": "Kompatibilitet og marked", "content": "Kompatibilitet, markedstendenser og kombinationens nyhedsværdi kan påvirke spillets resultat. Sammenlign temaer og genrer, og beslut, om du vil følge efterspørgslen eller prøve en ny kombination."},
+        {"heading": "Kombination af designvalg", "content": "Du kan se komponenternes virkninger under planlægningen. Brug udviklingstiden på de egenskaber, der betyder mest for projektet."},
+        {"heading": "Flere designmuligheder", "content": "Lås op for genrer, temaer og de teknologier, komponenterne kræver, under »Arbejdsbord til AI-forskning«. Gå derefter tilbage til Udvikling for at sammensætte det nye projekt."}
+      ]
+    },
+    "components_system": {
+      "title": "Spilkomponenter",
+      "sections": [
+        {"heading": "Valg af komponenter", "content": "Under planlægningen kan du tilføje komponenter til spiloplevelse, grafik, lyd, historie, netspil eller stabilitet. Udvalget afhænger af de teknologier, du har forsket i."},
+        {"heading": "Virkning på egenskaber", "content": "En komponent kan hæve nogle egenskaber og sænke andre. Flerspiller øger for eksempel netværkskvaliteten og forbedrer spiloplevelsen på bekostning af stabiliteten. Afvej virkningerne, som de vises på skærmen."},
+        {"heading": "Samspil mellem komponenter", "content": "Komponenter med fælles mærkater giver en samspilsbonus til spiloplevelsen fra start. Du kan se bonussen på forhånd under planlægningen."},
+        {"heading": "Styring af kompleksitet", "content": "Flere komponenter gør normalt projektet mere komplekst. Hold øje med forventet udviklingstid, ydelse og fejl, og vælg en arbejdsbyrde, holdet kan klare."}
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Teknisk gæld",
+      "sections": [
+        {"heading": "Hvad er teknisk gæld?", "content": "Teknisk gæld er den vedligeholdelsesbyrde, projekter og spilmotorer har opbygget. En samlet gæld på op til og med 30 regnes som sund. Risikoen stiger et trin, hver gang gælden overstiger 30, 60 eller 80. Det enkelte projekt påvirkes også af sin egen gæld."},
+        {"heading": "996-overarbejde", "content": "Projektets statusside tilbyder 996-overarbejde, når betingelserne er opfyldt. Overarbejde sætter fart på projektet på kort sigt, men øger risikoen for teknisk gæld og træthed."},
+        {"heading": "Nedbring gælden i et enkelt projekt", "content": "Åbn et igangværende projekt, og se under Risikostyring. Fra 20 gældspoint kan en lokal refaktorering halvere gælden og forlænge tidsplanen. Du kan også spille kortene Kodeoprydning (−5) eller Gennemgribende refaktorering (−20) på et aktivt projekt."},
+        {"heading": "Bestil refaktorering af hele studiet", "content": "Vælg Teknisk gæld øverst til højre på arbejdsbordet, eller åbn Håndtering af teknisk gæld under Udvikling. Den viste risiko går op til 100. Prisen er ¥1.000 pr. faktisk gældspoint på tværs af aktive projekter, udgivne spil og motorer. Opgaven fjerner straks al gæld og alle eftervirkninger af nedbrud. Udgiften bogføres i regnskabet under Ind- og udbetalinger."},
+        {"heading": "Gældskrise", "content": "Ophobet gæld kan forsinke udviklingen, give flere fejl og udløse gældskriser. Hold øje med advarslerne på projektets statusside."},
+        {"heading": "Gæld fra forgængeren", "content": "Når du planlægger en efterfølger, så sammenlign strategiernes virkning på tidsplan, kvalitet og teknisk gæld. Genbrug af tidligere arbejde kan forkorte forberedelserne, men også føre udestående vedligeholdelse med over i det nye projekt."}
+      ]
+    },
+    "post_release_system": {
+      "title": "Drift efter udgivelsen",
+      "sections": [
+        {"heading": "Indhold efter udgivelsen", "content": "Vælg et udgivet spil under Udvikling. Når betingelserne er opfyldt, kan du planlægge fejlrettelser, indholdsopdateringer, kosmetisk DLC, udvidelser, moderniserede genudgivelser, porteringer, efterfølgere eller modværktøjer."},
+        {"heading": "Planlægning af ekstraindhold", "content": "Hver tilføjelse har sine egne krav. En rettelsesopdatering egner sig til fejlrettelser, mens en udvidelse kræver en vis minimumskarakter. Sammenlign forventet tidsforbrug, pris og virkning på siden for opfølgende indhold."},
+        {"heading": "Efterfølgere", "content": "Originalen skal have nået bestemte tærskler for bedømmelse og salg, før du kan lave en efterfølger. Efterfølgeren kan drage fordel af originalens IP-værdi. Sammenlign nedarvet kvalitet, tidsforbrug og omkostninger, når du vælger strategi."},
+        {"heading": "Salg efter lanceringsmåneden", "content": "Salget opgøres særskilt for lanceringsmåneden og hver efterfølgende måned. En livscykluskurve fordeler efterspørgslen over salgsperioden. Omtale blandt spillere, sæson, kampagner, genrekonkurrenter og andre udgaver påvirker derefter månedens ordrer, så salget kan stige igen. Hændelser, der ændrer efterspørgslen efter opgørelsen, påvirker fremtidige ordrer. Tidligere indbetalinger beholder deres bogførte beløb."},
+        {"heading": "Servere og onlinetjenester", "content": "Et nyt studie starter uden server. Vælg Onlinetjenester ved projektstart. Køb eller opgrader serverkapacitet under Mere → Servere. Her kan du også ændre serverdriften for spil, der stadig sælges. Salgsbonussen ved lancering afhænger af pålidelighed og ledig kapacitet. Udgifter og indtægter opgøres månedligt, og overskydende kapacitet kan lejes ud. En DDoS-hændelse kan kun ramme et spil, der stadig sælges og er tilknyttet en server. Når hændelsen er håndteret, kan den ikke gentages i det gemte spil."},
+        {"heading": "Pladesamling og feriefilm", "content": "En runde i Mere → Pladebutik koster ¥10.000.000. Du og din AI-rival trækker hver en plade uafhængigt af hinanden. Gengangere er mulige, og rivalens resultat ændrer ikke din samling. Begge numre kan vælges som menumusik i Pladesamling. Fuldfør samlingen for at se feriefilmen (CG)."},
+        {"heading": "Album med slutninger", "content": "Opfyld betingelserne for en slutning, og afspil derefter filmen under Mere → Album med slutninger. Præstationen registreres, når afspilningen begynder. Du kan gense slutningsfilmene (CG) og fortsætte med at drive studiet."}
+      ]
+    },
+    "engine_business_system": {
+      "title": "Forretning med spilmotorer",
+      "sections": [
+        {"heading": "Motorudvikling", "content": "Lås teknologier op under »Arbejdsbord til AI-forskning«. Sæt et ledigt hold til at bygge eller opgradere en motor under Udvikling, og vælg en færdig motor, når du planlægger et spil."},
+        {"heading": "Valg af forretningsmodel", "content": "Behold spilmotoren til eget brug, eller vælg åben kildekode, frikøb, abonnement eller royalty. Forretningsoversigten viser antal licenser og indtægter. Åben kildekode kan styrke motorens omdømme."},
+        {"heading": "Markedsandel", "content": "Motoroversigten viser markedsandel, omdømme, antal licenser og indtjening. Her kan du følge udviklingen i motorforretningen."},
+        {"heading": "Motorens særlige egenskaber", "content": "De integrerede teknologier afgør, hvad motoren kan. Disse evner og motorens profil afgør tilsammen dens særlige egenskaber. Gennemgå egenskaberne, før du vælger motor til et projekt."}
+      ]
+    },
+    "competitor_system": {
+      "title": "Konkurrenter",
+      "sections": [
+        {"heading": "AI-studier", "content": "Rivaliserende studier planlægger, udvikler og udgiver deres egne spil. Følg deres projekter og forretningsaktiviteter i firmalisten og nyhederne."},
+        {"heading": "Aktiebeholdninger og ejerbøger", "content": "Vælg Min beholdning under Mere → Studier, og åbn et studies detaljer for at se ejerbog og risikostatus. Handler overfører registrerede aktier til den aktuelle kurs. Stifteraktier er reserveret. Solgte aktier føres tilbage til den frit omsættelige beholdning, og du modtager 99 % af kursværdien afrundet nedad til to decimaler."},
+        {"heading": "Handelsstop, afnotering og insolvens for AI-studier", "content": "I spillet standses handelen i et AI-studies aktier, hvis kursen lukker på ¥5 eller derunder to kvartaler i træk. Et tredje tilsvarende kvartal medfører afnotering. Studiet kan fortsætte driften. Aktierne bliver unoterede og indløses til seneste kurs, når kontantbeholdningen ved kvartalets udgang kan dække hele ejerbogen. Efter tre kvartalsafslutninger i træk med negativ kassebeholdning sælger studiet sine omsættelige aktier. Hvis kontantdækningen bag spærrede beholdninger ikke rækker til det resterende underskud, lukker studiet, og aktionærerne får intet."},
+        {"heading": "Konkurrenternes strategier", "content": "Rivalerne varierer deres genrer, udgivelsestidspunkter og forretningsbeslutninger. Se konkurrenterne under Mere → Studier og mulige konkurrencehandlinger under Mere → Rivalisering."},
+        {"heading": "Rekruttering fra rivaler", "content": "Konkurrenter kan forsøge at hverve dine ansatte. En medarbejder med et tilbud udefra kan tage det med til en lønsamtale. Du kan også betale for selv at forsøge at hverve rivalernes ansatte. Chancen for succes afhænger af medarbejderens tilfredshed og dit omdømme. Forsøget skader forholdet mellem studierne."},
+        {"heading": "Markedskonkurrence", "content": "Konkurrence omkring lanceringen kan påvirke spillets resultater. Sammenlign rivalernes udgivelser, markedstendenser og mulige lanceringstidspunkter, når du planlægger eller udgiver et spil."},
+        {"heading": "Markedsnyheder", "content": "Vælg studiets nyhedslinje for at se tidligere overskrifter. Studiets beskeder til højre viser hændelser, der kræver en beslutning eller bekræftelse. Vælg en besked for at åbne den. Tidsbegrænsede valg kan udløbe, mens tiden går."}
+      ]
+    },
+    "fan_community_system": {
+      "title": "Fans og fællesskab",
+      "sections": [
+        {"heading": "To slags fans", "content": "Fanskaren består af løst tilknyttede fans og kernefans. Udgivelsernes resultater påvirker tilvæksten, og fans kan bidrage til salget ved næste lancering."},
+        {"heading": "Tilgang og frafald", "content": "Tilgangen af fans ved udgivelsen afhænger af spillets kvalitet og salgsresultater. Antallet af fans kan også ændre sig i de efterfølgende måneder."},
+        {"heading": "Varemærkestyrke og loyalitetsbonus", "content": "Når kravene til kernefans er opfyldt, kan deres opbakning udløse en salgsbonus ved lancering. Spillets IP-værdi som varemærke beregnes særskilt ud fra dets egen bedømmelse og dets salgstal."},
+        {"heading": "Kontakt med fællesskabet", "content": "Fællesskabet genererer opslag og medienyt. Følg også studiets beskeder om driftsproblemer og aktiviteter, der kræver din opmærksomhed."},
+        {"heading": "Ønsker fra fans", "content": "Af og til efterspørger fans et spil. Udgiv et projekt, som opfylder ønskets betingelser, for at få belønningen."}
+      ]
+    },
+    "office_room_system": {
+      "title": "Kontorgrunde og indretning",
+      "sections": [
+        {"heading": "Køb en grund", "content": "Vælg Kontorgrunde på arbejdsbordet for at få mere gulvplads. Møblerne flytter med studiet. Hver arbejdsstation har plads til én medarbejder. Tilføj skriveborde i byggetilstand, før du ansætter flere. Den månedlige husleje for de fem grunde er henholdsvis ¥1.500, ¥5.000, ¥15.000, ¥40.000 og ¥120.000."},
+        {"heading": "Indret kontoret", "content": "Åbn byggetilstand nederst til venstre. Se hele udvalget, eller filtrer møbler og pynt efter kategori. Klik på et tomt felt for at købe og placere det valgte møbel. Hold højre museknap nede og træk for at dreje udsynet, rul for at zoome, og brug WASD til at panorere. En arbejdsstation kan stå på ethvert tomt felt. Borde i brug kan flyttes og drejes. Tiden står stille, mens du bygger. Vælg Afslut byggeri, eller tryk Esc for at gendanne den forrige tidsindstilling."},
+        {"heading": "Møbler og pynt", "content": "Funktionsmøbler kan øge tilfredsheden, fremskynde restitution eller styrke programmering, grafik, lyd, design, effektiviteten af AI-forskning eller inspiration. Hver virkning har et loft på 20 point. Pynten omfatter planter, lamper, tæpper, udstillingsgenstande og opbevaring."},
+        {"heading": "Flytning og salg", "content": "Vælg Arranger møbler og derefter et møbleret felt. Klik på et tomt felt for at flytte møblet gratis, tryk R for at dreje det, eller højreklik for at kopiere, dreje eller slette. Kopier koster penge ved placering. Sletning giver halvdelen af prisen tilbage. Hvis bordet er i brug, skal der være en ledig plads til medarbejderen. Et gult udråbstegn markerer borde med mindst tre andre arbejdsstationer på de otte omkringliggende felter. Her mister alle undtagen stifteren yderligere 3 tilfredshedspoint pr. måned."}
+      ]
+    },
+    "sprint_system": {
+      "title": "Udvikling i sprint",
+      "sections": [
+        {"heading": "Ét valg af retning", "content": "Et projekt kan højst blive bedt om at vælge retning én gang under udviklingen. Sprintplanlægning er én af flere mulige hændelser. En anden retningsbeslutning kan optage pladsen først."},
+        {"heading": "Sprintplanlægning", "content": "Åbn sprintbeskeden i studiets beskeder, vælg Planlæg sprint, vælg opgaver, og bekræft. Pointbudgettet afhænger af holdets færdigheder i programmering og grafik samt projektets størrelse. Opgavernes samlede pris skal holde sig inden for budgettet."},
+        {"heading": "Sprintresultat", "content": "Når du bekræfter, afgøres de valgte opgaver straks. De påvirker fremdrift, modulkvalitet og antal fejl, og der lægges tre måneder til projektets registrerede tid. Hver opgave tæller én gang."},
+        {"heading": "Opgaver og ressourcefordeling", "content": "Til- og fravalg af opgaver ændrer pointprisen for denne sprintplan. Ressourcefordelingen fra projektplanlægningen påvirker modulernes fremdrift over tid. Du kan se fordelingen i projektdetaljerne."}
+      ]
+    },
+    "card_system": {
+      "title": "Kort",
+      "sections": [
+        {"heading": "Sådan virker kort", "content": "Kort er engangsgenstande fra gratispladserne eller kortbutikken. Projektkort påvirker spil under udvikling. Forskningskort gør en rabat klar på prisen i poletter for næste AI-forskningsforsøg."},
+        {"heading": "Kortenes sjældenhed", "content": "Der er 4 grader af sjældenhed. Almindelige kort har grå kant, sjældne blå, episke lilla og legendariske guldkant. Jo sjældnere et kort er, desto stærkere virker det, og desto sværere er det at få fat på. Du kan højst købe 1 legendarisk kort pr. kvartal."},
+        {"heading": "Kortenes virkninger", "content": "Projektkort kan fremme udviklingen, styrke egenskaber, nedbringe teknisk gæld eller give holdet energi tilbage. Læs dokumentationen sænker prisen i poletter for forskning med 5 %, det episke Teknologigennembrud med 40 % og det legendariske Teknologigennembrud med 100 %. Selv med rabat skal du altid betale mindst én af den valgte assistents egne poletter."},
+        {"heading": "Gratis kort", "content": "Ved spilstart får du 3 gratis kort. I begyndelsen af hvert år tømmes gratispladserne, og du trækker 3 nye kort. Gratis kort har enkle virkninger og koster ingenting, så de er gode til tidlige projekter. Der er plads til 3 gratis kort."},
+        {"heading": "Køb af kort", "content": "I kortbutikken kan du betale med penge eller inspiration. Hver 3. måned får butikken tilfældigt 4–6 almindelige, 2–4 sjældne og 1–2 episke kort samt 30 % chance for 1 legendarisk kort. Købte kort opbevares på særskilte pladser med plads til højst 5. Du kan højst købe 1 legendarisk kort pr. kvartal."},
+        {"heading": "Brug af kort", "content": "Vælg et projektkort i kortskuffen og derefter et spil under udvikling. Bekræft et forskningskort for at gøre én rabat klar. Det næste forsøg, der koster poletter, bruger rabatten, uanset om det lykkes."},
+        {"heading": "Kortstrategi", "content": "Vælg først kort, der løser den aktuelle flaskehals. Brug gratis kort inden den årlige udskiftning, og tjek ledig plads og priser, før du køber flere."}
+      ]
+    },
+    "stock_system": {
+      "title": "Aktiemarked og børsintroduktion (IPO)",
+      "sections": [
+        {"heading": "Administrer studiets børsnotering", "content": "Med pakken Handelsplads kan du åbne Drift → Børs, vælge Aktiemarked for spilstudier i rullemenuen og derefter vælge Udstederstyring. Mere → Studier → Børsnotering og aktionærer åbner samme side. Under Adgangskrav og tilsyn kan du se kravene til driftshistorik, måneder med overskud, kontantbeholdning og gæld."},
+        {"heading": "IPO-pris, omkostninger og udvanding", "content": "Sammenlign de tre udbudsstørrelser før ansøgning. Forhåndsvisningen viser pris pr. aktie, bruttoprovenu, omkostninger, nettoprovenu og stifterens ejerandel efter udbuddet. Værdiansættelsen bygger på normaliseret omsætning, indtjening og kontantbeholdning med fradrag for gæld. Et større udbud, færre kvalificerende overskudsmåneder eller højere gæld giver større rabat. Revisionsgebyret betales på forhånd og beholdes, hvis ansøgningen trækkes tilbage eller udbuddet mislykkes. For nye ansøgninger låses pris og antal ved godkendelse. Er dagsværdien ved afregning lavere end udbudsprisen, mislykkes udbuddet."},
+        {"heading": "Markedsdybde og gennemsnitlig handelskurs", "content": "Børsen udfører ordrer ud fra antal tilgængelige aktier på hvert kursniveau. Lav handelsaktivitet eller store kursudsving i løbet af dagen kan øge spændet mellem købs- og salgskurs. En stor ordre kan blive udført til flere kurser. Se markedsdybden før ordren, og tjek bagefter gennemsnitskurs, gebyrer og reserverede midler på afregningen."},
+        {"heading": "Spothandler og åbne ordrer", "content": "En markedsordre i spotmarkedet udnytter den tilgængelige dybde og annullerer resten. En limitordre udføres til grænsekursen eller bedre. Resten bliver stående med kontanter eller salgbare aktier reserveret. Annuller ordren under Portefølje og ordrer for at frigive resten. Spotaktier købt i dag kan sælges fra næste handelsdag."},
+        {"heading": "Udbytte, tilbagekøb og efterfølgende emissioner", "content": "Åbn Kapitalbeslutninger for at se de aktuelle rammer, og tjek indtjeningen i kvartalsrapporterne. Hver kvalificerende rapport med overskud giver mulighed for ét udbytte. Tilbagekøb annullerer de købte aktier, og mindst 20 % skal forblive i fri omsætning. Der kan gennemføres op til to efterfølgende emissioner, hvor stifteren skal beholde mindst 60 %. Indtast et antal for at se kontantudgift eller nettoprovenu og den nye ejerfordeling."},
+        {"heading": "Kredithandel, shortsalg og private opkøb", "content": "Ved handel på kredit skal der være dybde nok til hele ordren. Provenuet ved salg af kreditfinansierede aktier dækker først gælden. Ved shortsalg forbliver provenuet spærret, og lånegebyrer tilskrives dagligt. Utilstrækkelig sikkerhed kan udløse tvangslukning. Under Private opkøb kan du byde på en ønsket ejerandel. Skal buddet undersøges nærmere, skal du bekræfte efter undersøgelsen og inden fristens udløb, før pengene overføres."},
+        {"heading": "Krav til fortsat notering og genopretning", "content": "Betalingsproblemer eller to kvartaler i træk med utilstrækkelige resultater eller manglende rapportering udløser en advarsel og spærrer udbytte, tilbagekøb og nye emissioner. To underkendte månedlige gældstjek i træk eller tre underkendte kvartaler i træk fører til handelsstop. Under Adgangskrav og tilsyn ses næste kontroldato. Den månedlige kontrol ophæver begrænsningerne, når betalingsproblemerne er løst, og færre end to kvartaler i træk er underkendt."},
+        {"heading": "Afnotering og ny notering af dit studie", "content": "Efter genopretningsperioden kan en ny månedlig kontrol føre til afnotering, når advarslen har varet i 45 dage, og enten tre månedlige gældstjek i træk eller fire kvartaler i træk er underkendt. Ejerbogen bevares. Efter 365 dage kræver ny notering mindst seks kvalificerende overskudsmåneder efter afnoteringen inden for det seneste år samt opfyldelse af de øvrige adgangskrav. Handelen genoptages til den nye værdiansættelse med samme aktieantal og ejerandele. Studiet modtager ingen ny kapital."}
+      ]
+    },
+    "localization_system": {
+      "title": "Oversættelse og sprogvalg",
+      "sections": [
+        {"heading": "Understøttede sprog", "content": "Brugerfladen findes på forenklet kinesisk og engelsk. Vælg sprog i indstillingerne. Med automatisk valg bruges først spilsproget fra Steam og dernæst systemets sprogindstilling."},
+        {"heading": "Sprogpakker til mods", "content": "Et mod kan lægge oversættelser som nøgle-værdi-par i zh.json og en.json i sin locale-mappe. Teksterne flettes ind i ordbogen for det tilsvarende sprog."},
+        {"heading": "Flere sprog i DLC", "content": "En DLC kan indeholde dlc_zh.json og dlc_en.json i samme mappe som dlc.json. Navne og beskrivelser hentes på det aktuelle spilsprog. Mangler en oversættelse, bruges manifestets standardværdi."},
+        {"heading": "Modnavne på flere sprog", "content": "Et mods viste navn kan også oversættes. Læg mod_zh.json og mod_en.json i samme mappe som mod.json. Spillet læser først mod_{lang}.json og bruger ellers felterne name/description fra mod.json."}
+      ]
+    },
+    "qa_testing_system": {
+      "title": "Test og kvalitetssikring (QA)",
+      "sections": [
+        {"heading": "Testforløb", "content": "Kør QA under forberedelserne til udgivelse for at få en rapport. Første kørsel tager en stikprøve blandt de aktuelle fejl og retter halvdelen af de fundne fejl, rundet ned. Du kan åbne den gemte rapport igen senere."},
+        {"heading": "Fejlhåndtering", "content": "Der ophobes fejl under udviklingen. Brug stabilitetsarbejde, finpudsning, refaktorering og QA til at gøre klar til udgivelse. De tilbageværende fejl påvirker bedømmelsen ved udgivelsen."},
+        {"heading": "Kvalitet på de enkelte områder", "content": "QA-rapporten viser stjerner og procenter for grafik, spiloplevelse, lyd, historie, stabilitet og AI/design. Bedømmelsen ved udgivelsen beregnes særskilt, når spillet lanceres."}
+      ]
+    },
+    "mod_support_system": {
+      "title": "Understøttelse af mods",
+      "sections": [
+        {"heading": "Typer af mods", "content": "Et mod kan indeholde data, scripts og oversættelser. Et manifest angiver, hvordan det skal indlæses."},
+        {"heading": "Installation af mods", "content": "Læg hvert lokalt mod i sin egen undermappe under mods med manifestet mod.json. Når Steam er aktivt, finder spillet også installerede Workshop-abonnementer. Se dem under administration af mods."},
+        {"heading": "API til ModBridge", "content": "Scriptbaserede mods modtager et ModBridge-objekt i OnLoad(gm, bridge) og tilgår spillets API via metoderne bridge.*. De kan bl.a. håndtere penge, inspiration, teknologi og medarbejdere, vise UI-beskeder, registrere taster og egne minispil samt kommunikere med andre mods. Alle metoder bruger navne i snake_case."},
+        {"heading": "Sikkerhedstjek af mods", "content": "Spillet scanner modindhold før indlæsning. Se efter risikomeddelelser i modadministrationen, og kontroller kilden, før du aktiverer scripts eller assemblies."},
+        {"heading": "Kommunikation mellem mods", "content": "Mods kan kommunikere via ModCommAPI. Brug register_endpoint til at registrere et endepunkt, send_message til at sende en besked til et bestemt mod og broadcast_message til at sende til alle mods. Der skelnes ikke mellem store og små bogstaver i endepunkternes navne. Både C#-delegater og GDScript Callable understøttes."}
+      ]
+    }
+  }
+}

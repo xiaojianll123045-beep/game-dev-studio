@@ -20,6 +20,8 @@ public class LoanSystem
     /// <summary>月供</summary>
     public float MonthlyPayment { get; set; }
 
+    internal bool ReducingBalance { get; private set; }
+
     /// <summary>逾期月数（不还月供累计）</summary>
     public int OverdueMonths { get; set; }
 
@@ -52,11 +54,8 @@ public class LoanSystem
 
     private float BaseCalcInterestRate(float loanAmount, float maxLoan)
     {
-        float ratio = loanAmount / maxLoan;
-        if (ratio < 0.25f) return 0.005f;   // 小额 0.5%
-        if (ratio < 0.50f) return 0.008f;   // 中额 0.8%
-        if (ratio < 0.75f) return 0.012f;   // 大额 1.2%
-        return 0.02f;                        // 顶额 2%
+        float utilization = Math.Clamp(loanAmount / Math.Max(1, maxLoan), 0, 1);
+        return .005f + .015f * utilization * utilization;
     }
 
     /// <summary>申请贷款</summary>
@@ -68,7 +67,8 @@ public class LoanSystem
         Principal = amount;
         InterestRate = CalcInterestRate(amount, maxLoan);
         RemainingMonths = 12;
-        MonthlyPayment = amount * (1f + InterestRate * RemainingMonths) / RemainingMonths;
+        ReducingBalance = true;
+        MonthlyPayment = Principal / RemainingMonths + Principal * InterestRate;
         OverdueMonths = 0;
         return true;
     }
@@ -85,7 +85,8 @@ public class LoanSystem
         int future = RemainingMonths - _due.Count;
         if (!HasActiveLoan || future <= 0) return;
         float capital = Math.Max(0, Principal - _due.Sum(row => row.Capital)) / future;
-        _due.Add(new(capital, Math.Max(0, MonthlyPayment - capital)));
+        float interest = ReducingBalance ? Principal * InterestRate : Math.Max(0, MonthlyPayment - capital);
+        _due.Add(new(capital, interest));
     }
 
     // Oldest installment first, interest before capital within the installment.
@@ -108,6 +109,7 @@ public class LoanSystem
         else _due[0] = new(bill.Capital - capital, Math.Max(0, bill.Interest - payment));
         if (_due.Count == 0) OverdueMonths = 0;
         if (RemainingMonths == 0) PayOff();
+        else if (ReducingBalance) MonthlyPayment = _due.Count > 0 ? FirstDue : Principal / RemainingMonths + Principal * InterestRate;
     }
 
     public float GetEarlyPayoff() => Principal + DueInterest;
@@ -132,6 +134,7 @@ public class LoanSystem
 
     internal void RestoreInstallments(JsonElement loan)
     {
+        ReducingBalance = loan.TryGetProperty("reducingBalance", out var mode) && mode.ValueKind == JsonValueKind.True;
         if (loan.TryGetProperty("installments", out var block))
         {
             var rows = block.Deserialize<List<Installment>>();
@@ -152,6 +155,7 @@ public class LoanSystem
             ["rate"] = InterestRate,
             ["months"] = RemainingMonths,
             ["payment"] = MonthlyPayment,
+            ["reducingBalance"] = ReducingBalance,
             ["installments"] = JsonSerializer.SerializeToElement(_due),
             ["overdue"] = OverdueMonths
         };

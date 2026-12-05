@@ -112,7 +112,7 @@ int   ModAPI.GetMonthInYear();
 int   ModAPI.GetTotalMonths();
 bool  ModAPI.IsPaused();
 void  ModAPI.SetPaused(bool v);
-void  ModAPI.SetSpeed(int s); // 1-8
+void  ModAPI.SetSpeed(float multiplier); // 0.1、0.25、0.5 或整数 1–8
 ```
 
 ---

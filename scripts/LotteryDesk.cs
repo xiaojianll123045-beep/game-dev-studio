@@ -25,7 +25,7 @@ public partial class GameManager
         station.Advance(BusinessDay);
         long prize = station.LargestDrawPrizeSince(previous);
         if (prize > 0) ShowToast(BusinessText("彩票开奖", "Lottery results"),
-            BusinessText($"本次最高单票奖金 ¥{prize:N0}，可到兑奖点领取。", $"Largest winning ticket: ¥{prize:N0}. Visit the claim counter."), DeskTeal);
+            BusinessText($"本次最高单票奖金 ¥{prize:N0}，可到兑奖点领取。", Loc.InlineFormat($"Largest winning ticket: ¥{prize:N0}. Visit the claim counter.")), DeskTeal);
     }
     private string LotterySave() => Lottery.SaveJson();
     private static void ValidateLottery(string json) => LotteryStation.ParseJson(json, null, LotteryStartYear, null);
@@ -42,7 +42,7 @@ public partial class GameManager
     private string LotteryDate(int day)
     {
         var origin = new DateOnly(Lottery.StartYear, 1, 1);
-        if (day < 1 || day - 1 > DateOnly.MaxValue.DayNumber - origin.DayNumber) return BusinessText($"第 {day} 天", $"Day {day}");
+        if (day < 1 || day - 1 > DateOnly.MaxValue.DayNumber - origin.DayNumber) return BusinessText($"第 {day} 天", Loc.InlineFormat($"Day {day}"));
         return origin.AddDays(day - 1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     }
     private string LotteryIssue(Kind k, int issue, int drawDay) => k != Kind.LOTTO ? issue.ToString() :
@@ -54,7 +54,7 @@ public partial class GameManager
     private static string LotteryFeedback(LotteryStation.Result r)
     {
         string en = r.code switch {
-            LotteryStation.Code.OK when r.claimedCount > 0 => $"Claimed {r.claimedCount} ticket(s) for ¥{r.payout:N0}.",
+            LotteryStation.Code.OK when r.claimedCount > 0 => Loc.InlineFormat($"Claimed {r.claimedCount} ticket(s) for ¥{r.payout:N0}."),
             LotteryStation.Code.OK => "Done.", LotteryStation.Code.UNAVAILABLE => "Sales are closed for this issue.",
             LotteryStation.Code.INVALID_NUMBERS => "Check the count and range of your numbers.", LotteryStation.Code.INVALID_CELL => "Invalid cell.",
             LotteryStation.Code.NOT_FOUND => "Ticket or order not found.", LotteryStation.Code.WRONG_KIND => "This ticket does not support that action.",
@@ -63,7 +63,7 @@ public partial class GameManager
             LotteryStation.Code.EXPIRED => "The claim period has ended.", LotteryStation.Code.WALLET_REJECTED => "The studio account declined the transaction.",
             LotteryStation.Code.TICKET_LIMIT => "Ticket binder is full.", _ => "Enter a quantity from 1 to 100." };
         string text = BusinessText(r.message, en);
-        if (r.revealedPrize > 0) text += BusinessText($"  新揭晓最高奖金 ¥{r.revealedPrize:N0}", $"  Largest new prize: ¥{r.revealedPrize:N0}");
+        if (r.revealedPrize > 0) text += BusinessText($"  新揭晓最高奖金 ¥{r.revealedPrize:N0}", Loc.InlineFormat($"  Largest new prize: ¥{r.revealedPrize:N0}"));
         return text;
     }
     private static HFlowContainer LotteryRow(VBoxContainer page)
@@ -159,7 +159,7 @@ public partial class GameManager
         }
         long price = LotteryStation.Price(kind);
         Button buy = null, bulk = null;
-        buy = BusinessButton(p, $"购买一张 · ¥{price}", $"Buy one · ¥{price}", () => {
+        buy = BusinessButton(p, $"购买一张 · ¥{price}", Loc.InlineFormat($"Buy one · ¥{price}"), () => {
             var r = kind switch { Kind.SCRATCH => Lottery.BuyScratch(), Kind.DRAW => Lottery.BuyDraw(LotteryParsePicks(front.Text)),
                 Kind.DIGIT => Lottery.BuyDigit(front.Text.Trim().Select(c => c - '0').ToArray()),
                 _ => Lottery.BuyLotto(LotteryParsePicks(front.Text), LotteryParsePicks(back.Text)) };
@@ -181,18 +181,18 @@ public partial class GameManager
                 Kind.DIGIT => (Lottery.DigitAvailable(), Lottery.NextDigitDay(), Lottery.NextDigitIssue(), Lottery.LatestDigitDraw(), LotteryStation.DIGIT_YEAR),
                 Kind.LOTTO => (Lottery.LottoAvailable(), Lottery.NextLottoDay(), Lottery.NextLottoIssue(), Lottery.LatestLottoDraw(), LotteryStation.LOTTO_YEAR),
                 _ => (Lottery.ScratchAvailable(), 0, 0, (LotteryStation.Draw)null, LotteryStation.SCRATCH_YEAR) };
-            schedule.Text = !open ? BusinessText($"{year} 年起售", $"Sales open in {year}") : kind == Kind.SCRATCH ?
+            schedule.Text = !open ? BusinessText($"{year} 年起售", Loc.InlineFormat($"Sales open in {year}")) : kind == Kind.SCRATCH ?
                 BusinessText("兑奖期至购票后第 90 天（含）。", "Claim through the 90th day after purchase.") :
-                BusinessText($"每 7 天开奖。下期 {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}", $"Weekly draw. Next issue {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}");
+                BusinessText($"每 7 天开奖。下期 {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}", Loc.InlineFormat($"Weekly draw. Next issue {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}"));
             if (latest != null) schedule.Text += "\n" + BusinessText("最近开奖", "Last draw") + $"  {LotteryDate(latest.day)}   {LotteryNumbers(kind, latest.Numbers(), latest.BackNumbers())}";
             buy.Disabled = !open || _res.Money < price;
             bool valid = int.TryParse(quantity.Text, out int count) && count is >= 1 and <= LotteryStation.MAX_BULK_TICKETS;
             bulk.Disabled = !open || !valid || _res.Money < count * price;
-            bulk.Text = valid ? BusinessText($"确认购买 {count} 张 · ¥{count * price:N0}", $"Buy {count} tickets · ¥{count * price:N0}") : BusinessText("请输入 1–100 张", "Enter 1–100 tickets");
+            bulk.Text = valid ? BusinessText($"确认购买 {count} 张 · ¥{count * price:N0}", Loc.InlineFormat($"Buy {count} tickets · ¥{count * price:N0}")) : BusinessText("请输入 1–100 张", "Enter 1–100 tickets");
             if (kind == Kind.LOTTO) stats.Text = LotteryTotals(Lottery.LottoStatistics());
             else if (kind == Kind.SCRATCH) {
                 var s = Lottery.GetScratchStatistics();
-                stats.Text = BusinessText($"共购 {s.purchased} 张 · 刮完 {s.finished} · 中奖 {s.won}", $"Bought {s.purchased} · Revealed {s.finished} · Winners {s.won}") + "\n" +
+                stats.Text = BusinessText($"共购 {s.purchased} 张 · 刮完 {s.finished} · 中奖 {s.won}", Loc.InlineFormat($"Bought {s.purchased} · Revealed {s.finished} · Winners {s.won}")) + "\n" +
                     string.Join("   ", Enumerable.Range(1,6).Select(i => $"{LotterySymbol(i)} {s.SymbolCount(i)}")) + "\n" + LotteryMoney(s.Spent(),s.received,s.claimable) + LotteryIncomplete(s.complete);
             } else stats.Visible = false;
         }

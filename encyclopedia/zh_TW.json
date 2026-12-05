@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "角色扮演",
+      "description": "玩家扮演一個或多個角色，在虛構世界中透過戰鬥、對話和探索推進劇情。注重角色成長、故事深度和世界觀沉浸感。",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "奇幻和神話是高契合搭配。技能樹與分支劇情可分別強化趣味或劇情。"
+    },
+    {
+      "id": "ACT",
+      "name": "動作",
+      "description": "強調玩家操作技巧、反應速度和手眼協調。包含戰鬥、跳躍、躲避等即時互動，節奏快、爽感強。",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "末日與賽博朋克契合度較高。可以用物理玩法元件強化趣味。"
+    },
+    {
+      "id": "AVG",
+      "name": "冒險",
+      "description": "側重探索、解謎和敘事，玩家在豐富的場景中與角色互動、收集物品、解決謎題來推進故事。",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戀愛和懸疑都是高契合選項。可選分支劇情元件強化敘事。"
+    },
+    {
+      "id": "SLG",
+      "name": "策略",
+      "description": "玩家透過運籌帷幄、資源管理和戰術決策來達成目標。思考重於操作，強調大局觀和長遠規劃。",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戰爭和歷史很契合。立案時也可比較科幻的契合度和當期市場熱度。"
+    },
+    {
+      "id": "FPS",
+      "name": "第一人稱射擊",
+      "description": "以第一人稱視角進行射擊戰鬥，強調精準瞄準、快速反應和戰術配合。沉浸感和爽快感並重。",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戰爭、現代和賽博朋克契合度高。空間音效增加初始音訊屬性。"
+    },
+    {
+      "id": "RAC",
+      "name": "競速",
+      "description": "玩家駕駛車輛在賽道或開放式道路中競速，追求速度和操作極限。包含改裝、漂移、氮氣加速等機制。",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "先研發賽車遊戲類型。比較現代和賽博朋克，再按專案預算選元件。"
+    },
+    {
+      "id": "SIM",
+      "name": "模擬",
+      "description": "模擬現實或虛構系統的執行，讓玩家管理、建造或體驗特定角色/場景。真實性和細節是關鍵。",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "現代是高契合搭配。留意專案規模和團隊能否按期完成。"
+    },
+    {
+      "id": "SPO",
+      "name": "體育",
+      "description": "模擬各類體育競賽項目，玩家控制運動員或球隊進行比賽。強調操作技巧和戰術策略的結合。",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "現代和校園都適合體育。搭配元件前可以先比較當前市場熱度。"
+    },
+    {
+      "id": "MUS",
+      "name": "音樂",
+      "description": "玩家跟隨音樂節奏進行操作，強調節奏感和音樂欣賞。包含譜面演奏、音軌創作等玩法。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "研發音樂遊戲類型後即可選擇。音訊技術能提升新專案的初始音訊屬性。"
+    },
+    {
+      "id": "FTG",
+      "name": "格鬥",
+      "description": "玩家控制角色進行一對一或多對多的近距離戰鬥，透過連招、格擋和反擊擊敗對手。操作精度要求極高。",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "比較忍者等主題的契合度。連線元件和伺服器託管可按專案需要單獨選擇。"
+    },
+    {
+      "id": "MOBA",
+      "name": "多人線上競技",
+      "description": "兩隊玩家在對稱地圖上即時對戰，透過控制英雄角色、團隊配合和策略營運摧毀對方基地。",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA 類型的研發前置是網路連線 V1。連線元件與公司伺服器獨立配置。"
+    },
+    {
+      "id": "MMO",
+      "name": "大型多人線上",
+      "description": "成千上萬玩家同時在同一個虛擬世界中互動、探索、戰鬥和社交。巨大的世界規模和永續性是其核心。",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO 類型的研發前置是網路連線 V2。需要託管時，留意伺服器容量和費用。"
+    },
+    {
+      "id": "RTS",
+      "name": "即時戰略",
+      "description": "玩家在即時戰場上採集資源、建造基地、訓練軍隊並指揮作戰。宏觀營運與微觀操作缺一不可。",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戰爭和科幻是常用搭配。即時戰略類型的研發前置是 AI 行為樹 V1。"
+    },
+    {
+      "id": "HOR",
+      "name": "恐怖",
+      "description": "營造緊張、不安和恐懼的氛圍，讓玩家在心理或生理上感受恐怖體驗。跳躍驚嚇和心理壓迫是常用手法。",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "恐怖主題與同名類型高度契合，二者在研發中分別解鎖。"
+    },
+    {
+      "id": "SAN",
+      "name": "沙盒",
+      "description": "提供給玩家高度自由的虛擬世界，允許自由探索、創造和改變環境。沒有固定路徑，玩家自訂目標。",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "沙盒類型的研發前置是記憶體管理 V2。選擇元件時留意複雜度。"
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "以永久死亡、程式生成關卡和回合制/即時戰鬥為特徵。每次遊戲的體驗都不同，強調重複可玩性。",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Roguelike 類型的研發前置是尋路演算法。程式生成元件可提高趣味，但會降低穩定性。"
+    },
+    {
+      "id": "VNA",
+      "name": "視覺小說",
+      "description": "以文字敘事為主，配合角色立繪、背景CG和音樂來講述故事。玩家的選擇會影響劇情走向和結局。",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戀愛和校園是高契合搭配。劇情類元件有助於提高初始劇情屬性。"
+    },
+    {
+      "id": "PZL",
+      "name": "解謎",
+      "description": "玩家透過邏輯推理、模式識別和空間思維解決各類謎題。從小型腦力挑戰到大型機關解密。",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喜劇和現代相性好。可按市場熱度選擇，再用元件補足需要的屬性。"
+    },
+    {
+      "id": "PTY",
+      "name": "派對",
+      "description": "多人同樂的遊戲類型，包含豐富的小遊戲合集，適合朋友或家人聚會時共同遊玩。上手簡單、氛圍歡樂。",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喜劇和校園是高契合搭配。可用小規模專案試水，控制預計工期和成本。"
+    },
+    {
+      "id": "TOW",
+      "name": "塔防",
+      "description": "玩家在固定路線上建造防禦塔來阻止敵人到達終點。需要策略性地選擇塔的類型和位置來應對不同敵人。",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "戰爭和奇幻是高契合搭配。規劃時同時考慮元件複雜度和當前團隊能力。"
+    },
+    {
+      "id": "SUR",
+      "name": "生存",
+      "description": "玩家在惡劣環境中收集資源、建造庇護所、對抗危險來維持生存。資源管理和危機應對是核心。",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "末日主題是高契合選項。也可比較深海等主題，再按當前市場決定。"
+    },
+    {
+      "id": "CIN",
+      "name": "互動電影",
+      "description": "電影化的敘事體驗，玩家透過關鍵選擇影響故事走向。高品質的演出、鏡頭語言和音樂是核心賣點。",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "可比較懸疑和現代的契合度。畫面和劇情元件可以強化相應的初始屬性。"
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "奇幻",
+      "description": "以魔法、劍與魔法、龍、精靈、矮人等經典奇幻元素為背景的世界。無限想象力，受眾最廣的主題之一。",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "科幻",
+      "description": "以未來科技、外星文明、人工智慧、太空探索等為核心。探索科技發展對人類社會的深遠影響。",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "現代",
+      "description": "以當代現實世界為背景，貼近日常生活。適用於各類模擬和體育遊戲，代入感強。",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "歷史",
+      "description": "以真實歷史時期為背景，從古代文明到近代戰爭。考據嚴謹的歷史還原能帶給玩家獨特的教育和沉浸體驗。",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "末日",
+      "description": "文明毀滅後的廢土世界，倖存者在廢墟中掙扎求生。荒涼、殘酷但也充滿希望。",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "賽博朋克",
+      "description": "高科技低生活的反烏托邦未來。霓虹燈下的黑暗都市、義體改造、駭客文化與巨型企業的統治。",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "蒸汽朋克",
+      "description": "以蒸汽動力為核心的架空維多利亞時代。齒輪、銅管、護目鏡和飛艇，復古與科幻的浪漫結合。 該主題目前沒有達到 80% 契合度的搭配，可以在立案時對比具體數值。",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "恐怖",
+      "description": "以恐懼為核心體驗的主題，包含超自然現象、怪物、心理恐怖等元素。追求刺激和緊張感。",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "喜劇",
+      "description": "以幽默詼諧為核心，包含搞笑情節、誇張角色和無厘頭對白。輕鬆愉快的遊戲體驗。",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "戀愛",
+      "description": "以浪漫關係為核心，玩家透過互動培養與角色的感情。甜蜜、溫馨的情感體驗。",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "戰爭",
+      "description": "以軍事衝突為核心，涵蓋古代戰爭到現代戰役。戰術、策略和愛國主義情懷交織。",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "懸疑",
+      "description": "以謎團、偵探調查和心理博弈為核心。玩家透過收集線索、推理分析揭開真相。",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "校園",
+      "description": "以學校生活為背景，包含青春、友情、社團活動和學業挑戰。輕鬆溫馨的日常氛圍。",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "神話",
+      "description": "以世界各地神話傳說為基礎，神祇、英雄、怪物和史詩故事。深厚的文化底蘊和壯麗的幻想世界。",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "西部",
+      "description": "以美國西部拓荒時代為背景，牛仔、左輪手槍、賞金獵人和荒漠小鎮。粗獷自由的浪漫主義。 該主題目前沒有達到 80% 契合度的搭配，可以在立案時對比具體數值。",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "太空",
+      "description": "以宇宙空間為舞臺，星際旅行、外星文明、太空站和星系戰爭。無垠的浩瀚和探索未知的浪漫。",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "忍者",
+      "description": "以日本忍者文化為核心，潛行、暗殺、手裡劍和武士刀。神秘而優雅的東方武藝。",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "海盜",
+      "description": "以加勒比海盜黃金時代為背景，航海、劫掠、寶藏和朗姆酒。自由不羈的海上冒險。",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "維多利亞",
+      "description": "以19世紀維多利亞時代為背景，工業革命、嚴謹社會禮儀和哥特式美學。優雅與陰暗並存。 該主題目前沒有達到 80% 契合度的搭配，可以在立案時對比具體數值。",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "深海",
+      "description": "以深海世界為舞臺，神秘的海底生物、沉船遺蹟和水壓危機。未知而壓抑的深淵探險。",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "地牢",
+      "description": "以迷宮般的地下城為核心，怪物、陷阱、寶藏和未知的危險。經典的地下探險體驗。",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "職場",
+      "description": "以現代職場生活為背景，辦公室政治、專案管理和職業發展。真實的職場生態模擬。",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "存檔機制",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "基礎存檔/讀檔",
+      "effect": "解鎖分支劇情和自動存檔元件，也是網路連線 V1 和生成式劇情的前置。"
+    },
+    {
+      "id": "memory_v1",
+      "name": "記憶體管理 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "基礎記憶體管理",
+      "effect": "新遊戲專案初始穩定性 +10 點。"
+    },
+    {
+      "id": "memory_v2",
+      "name": "記憶體管理 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "高階記憶體排程",
+      "effect": "新遊戲專案初始穩定性 +15 點，也是沙盒類型和多執行緒最佳化的前置。"
+    },
+    {
+      "id": "physics_v1",
+      "name": "物理引擎 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "剛體碰撞檢測",
+      "effect": "物理引擎 V2 的前置技術。"
+    },
+    {
+      "id": "physics_v2",
+      "name": "物理引擎 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "布料/流體模擬",
+      "effect": "可作為技術解鎖和熟練度升級的目標。"
+    },
+    {
+      "id": "multithread",
+      "name": "多執行緒最佳化",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "多核CPU利用",
+      "effect": "新遊戲專案的預計工期乘以 0.8，也是機器學習 AI 的前置之一。"
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D渲染 V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "畫素風格（開局自帶）",
+      "effect": "開局自帶，是 2D 渲染 V2 的前置技術。"
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D渲染 V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "高畫質立繪渲染",
+      "effect": "新遊戲專案初始畫面 +15 點，也是 2D 渲染 V3 和 3D 渲染 V1 的前置。"
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D渲染 V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "骨骼動畫系統",
+      "effect": "新遊戲專案初始畫面 +10 點，預計工期乘以 0.75。"
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D渲染 V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/粒子特效",
+      "effect": "新遊戲專案初始畫面 +15 點，預計工期乘以 0.7。"
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D渲染 V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "極致手繪模擬",
+      "effect": "新遊戲專案初始畫面 +20 點，預計工期乘以 0.5。"
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D渲染 V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "低模/無光照3D",
+      "effect": "新遊戲專案初始畫面 +10 點，並解鎖動態光照、物理玩法等元件。"
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D渲染 V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "標準/光柵化",
+      "effect": "新遊戲專案初始畫面 +15 點，並解鎖可破壞場景元件。"
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D渲染 V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/全域性光照",
+      "effect": "新遊戲專案初始畫面 +20 點，並解鎖光線追蹤元件。"
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D渲染 V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "即時路徑追蹤",
+      "effect": "新遊戲專案初始畫面 +25 點。"
+    },
+    {
+      "id": "daynight",
+      "name": "晝夜更替",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "晝夜迴圈系統",
+      "effect": "可作為技術解鎖和熟練度升級的目標。"
+    },
+    {
+      "id": "volumetric",
+      "name": "體積雲/霧",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "體積霧渲染",
+      "effect": "可作為技術解鎖和熟練度升級的目標。"
+    },
+    {
+      "id": "audio_v1",
+      "name": "音效庫 V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "基礎音效",
+      "effect": "音效庫 V2 的前置技術。"
+    },
+    {
+      "id": "audio_v2",
+      "name": "音效庫 V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "擬真音效",
+      "effect": "新遊戲專案初始音訊 +20 點，並解鎖動態配樂的研發。"
+    },
+    {
+      "id": "dynamic_music",
+      "name": "動態配樂",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "戰鬥/探索無縫配樂",
+      "effect": "新遊戲專案初始音訊 +15 點。"
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D空間音效",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D定位音效",
+      "effect": "新遊戲專案初始音訊 +10 點，適用於所有類型。"
+    },
+    {
+      "id": "net_v1",
+      "name": "網路連線 V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P雙人連線",
+      "effect": "新遊戲專案初始網路 +15 點，並解鎖多人連線、排行榜、合作模式和雲存檔等元件。"
+    },
+    {
+      "id": "net_v2",
+      "name": "網路連線 V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "C/S 32人對戰",
+      "effect": "新遊戲專案初始網路 +20 點，解鎖線上營運元件，也是 MMO 類型的前置。"
+    },
+    {
+      "id": "net_v3",
+      "name": "網路連線 V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO千人同服",
+      "effect": "新遊戲專案初始網路 +25 點。實際託管取決於專案線上服務開關與公司的伺服器。"
+    },
+    {
+      "id": "frame_sync",
+      "name": "斷線重連/幀同步",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "幀同步系統",
+      "effect": "可作為技術解鎖和熟練度升級的目標。"
+    },
+    {
+      "id": "cloud_save",
+      "name": "雲存檔",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "雲端存檔",
+      "effect": "可作為技術解鎖和熟練度升級的目標。專案中的同名元件由網路連線 V1 解鎖。"
+    },
+    {
+      "id": "ai_v1",
+      "name": "AI行為樹 V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "基礎巡邏/攻擊",
+      "effect": "解鎖程式化音效元件，也是 AI 行為樹 V2 和即時戰略類型的前置。"
+    },
+    {
+      "id": "ai_v2",
+      "name": "AI行為樹 V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "複雜決策AI",
+      "effect": "新遊戲專案初始 AI 屬性 +20 點，並解鎖程式生成和 AI 對話等元件。"
+    },
+    {
+      "id": "pathfinding",
+      "name": "尋路演算法",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "自動尋路",
+      "effect": "Roguelike 類型的研發前置。"
+    },
+    {
+      "id": "ml_ai",
+      "name": "機器學習AI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC學習翫家習慣",
+      "effect": "新遊戲專案初始 AI 屬性 +30 點。研發前須同時解鎖 AI 行為樹 V2 和多執行緒最佳化。"
+    },
+    {
+      "id": "gen_story",
+      "name": "生成式劇情",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "自動生成支線",
+      "effect": "新遊戲專案初始趣味 +15 點。"
+    },
+    {
+      "id": "cross_v1",
+      "name": "跨平台移植 V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC→主機移植",
+      "effect": "解鎖遊戲立案時的主機平台選項。"
+    },
+    {
+      "id": "cross_v2",
+      "name": "跨平台移植 V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "全平台同步",
+      "effect": "解鎖遊戲立案時的移動端和全平台選項，也滿足主機平台的移植技術條件。"
+    },
+    {
+      "id": "hardware_design",
+      "name": "自有主機硬體設計",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "主機硬體設計",
+      "effect": "開發選單中自有主機專案的技術前置。"
+    },
+    {
+      "id": "console_os",
+      "name": "主機作業系統",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "主機系統",
+      "effect": "開發套件 SDK 的研發前置。"
+    },
+    {
+      "id": "sdk",
+      "name": "開發套件SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "第三方SDK",
+      "effect": "可作為技術解鎖和熟練度升級的目標。"
+    },
+    {
+      "id": "genre_rac",
+      "name": "賽車遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "解鎖賽車遊戲",
+      "effect": "解鎖賽車類型"
+    },
+    {
+      "id": "genre_sim",
+      "name": "模擬遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "解鎖模擬遊戲",
+      "effect": "解鎖模擬類型"
+    },
+    {
+      "id": "genre_spo",
+      "name": "體育遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "解鎖體育遊戲",
+      "effect": "解鎖體育類型"
+    },
+    {
+      "id": "genre_mus",
+      "name": "音樂遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "解鎖音樂遊戲",
+      "effect": "解鎖音樂類型"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "格鬥遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "解鎖格鬥遊戲",
+      "effect": "解鎖格鬥類型"
+    },
+    {
+      "id": "genre_moba",
+      "name": "MOBA遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "解鎖MOBA",
+      "effect": "解鎖多人線上類型"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "MMO遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "解鎖MMO",
+      "effect": "解鎖大型MMO類型"
+    },
+    {
+      "id": "genre_rts",
+      "name": "RTS遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "解鎖即時戰略",
+      "effect": "解鎖即時戰略類型"
+    },
+    {
+      "id": "genre_hor",
+      "name": "恐怖遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "解鎖恐怖遊戲",
+      "effect": "解鎖恐怖類型"
+    },
+    {
+      "id": "genre_san",
+      "name": "沙盒遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "解鎖沙盒遊戲",
+      "effect": "解鎖沙盒類型"
+    },
+    {
+      "id": "genre_rog",
+      "name": "Roguelike類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "解鎖Roguelike",
+      "effect": "解鎖Roguelike類型"
+    },
+    {
+      "id": "genre_vis",
+      "name": "視覺小說類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "解鎖視覺小說",
+      "effect": "解鎖視覺小說類型"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "解謎遊戲類型",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "解鎖解謎遊戲",
+      "effect": "解鎖解謎類型"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "賽博朋克主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "解鎖賽博朋克",
+      "effect": "解鎖賽博朋克主題"
+    },
+    {
+      "id": "theme_steam",
+      "name": "蒸汽朋克主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "解鎖蒸汽朋克",
+      "effect": "解鎖蒸汽朋克主題"
+    },
+    {
+      "id": "theme_horror",
+      "name": "恐怖主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "解鎖恐怖主題",
+      "effect": "解鎖恐怖主題"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "喜劇主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "解鎖喜劇主題",
+      "effect": "解鎖喜劇主題"
+    },
+    {
+      "id": "theme_romance",
+      "name": "戀愛主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "解鎖戀愛主題",
+      "effect": "解鎖戀愛主題"
+    },
+    {
+      "id": "theme_war",
+      "name": "戰爭主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "解鎖戰爭主題",
+      "effect": "解鎖戰爭主題"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "懸疑主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "解鎖懸疑主題",
+      "effect": "解鎖懸疑主題"
+    },
+    {
+      "id": "theme_school",
+      "name": "校園主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "解鎖校園主題",
+      "effect": "解鎖校園主題"
+    },
+    {
+      "id": "theme_myth",
+      "name": "神話主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "解鎖神話主題",
+      "effect": "解鎖神話主題"
+    },
+    {
+      "id": "theme_western",
+      "name": "西部主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "解鎖西部主題",
+      "effect": "解鎖西部主題"
+    },
+    {
+      "id": "theme_space",
+      "name": "太空主題",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "解鎖太空主題",
+      "effect": "解鎖太空主題"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "開發流程",
+      "sections": [
+        {
+          "heading": "專案立案",
+          "content": "在「開發」立案，選擇類型、主題、平台和專案規模。契合度低於 40% 會增加預計工期。達到 90% 的搭配有發售評分加成。"
+        },
+        {
+          "heading": "規劃階段",
+          "content": "設定定價與專案元件，選一支空閒團隊開工。元件有技術前置和各自的屬性效果，規模也會影響工期和成本。"
+        },
+        {
+          "heading": "開發階段",
+          "content": "團隊隨遊戲時間推進六個模組。立案時可分別拖動畫面、音效和玩法滑塊，三項合計 100% 即可立案。工作室的時間控制欄可以在開啟管理視窗時繼續使用。"
+        },
+        {
+          "heading": "打磨階段",
+          "content": "開發完成後進入打磨階段。額外打磨會增加專案用時。可根據專案狀態，決定繼續改善品質或轉入發售準備。"
+        },
+        {
+          "heading": "測試階段",
+          "content": "在發售準備頁可執行 QA，檢視發現和修復的缺陷以及各項品質。報告可以反覆檢視，執行 QA 不要求先清空全部缺陷。"
+        },
+        {
+          "heading": "宣傳行銷衝刺",
+          "content": "選擇進入發售前的宣傳行銷階段後，按月在工作室訊息中選擇活動。廣告和展會收費，試玩 Demo 和開發紀錄免費。沒有選擇的月份會隨時間流逝跳過。"
+        },
+        {
+          "heading": "發售與營運",
+          "content": "發售後先結算首月銷量，隨後逐月結算長尾銷量。發售或營運中需要處理的事件會進入右側「工作室訊息」，點條目才開啟詳情或選項。實況主撞 Bug 和嚴重缺陷類事件共享同一次觸發機會，每個專案最多遇到其中一件。"
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "員工系統",
+      "sections": [
+        {
+          "heading": "技能體系",
+          "content": "員工有程式設計、美術、音訊、網路、AI 和企劃六項技能，每項 0–10 級。最高技能決定職位，多項並列時可以在員工資料中選擇轉職。"
+        },
+        {
+          "heading": "員工特質",
+          "content": "候選人檔案會顯示員工特質。比較特質時，也留意技能、效率和月工資。"
+        },
+        {
+          "heading": "滿意度與疲勞",
+          "content": "員工每月產生疲勞，加班會加速疲勞積累。疲勞過高會降低效率和滿意度。創辦人滿意度固定為100%。受僱員工疲勞達到80、滿意度低於30，或高技能與待遇不匹配時，會在月結提出加薪。可以按期望月薪全額答應，也可以自定每月加薪金額。提交報價後，員工會告訴你去留決定。"
+        },
+        {
+          "heading": "心理健康與倦怠",
+          "content": "長期高壓會損害心理健康。倦怠按心理健康劃分為輕度、中度、重度和危機等階段。保留休息時間，留意危機處理訊息。"
+        },
+        {
+          "heading": "友誼與競爭",
+          "content": "一起工作的員工會積累關係。編組時可結合團隊默契、技能和當前任務安排成員。"
+        },
+        {
+          "heading": "員工抽卡與入職",
+          "content": "在「團隊」或「員工」開啟員工抽卡。單抽 ¥5,000，十連 ¥50,000，可跳過揭曉動畫，再逐個錄用或放棄。基礎 R／SR／SSR／UR 機率為 80.99%／15%／4%／0.01%。放棄只提高後續抽取的 SSR 和 UR 機率，幸運值最多累計 200 次，成功錄用後歸零。十連使用開抽時的幸運值。每個位置另有獨立 0.002% 機率出現零號，錄用才解鎖對應成就。錄用需要空座位。"
+        },
+        {
+          "heading": "培訓與成長",
+          "content": "員工每任職滿一年隨機提升一項未滿級技能，專精和指定的培養方向更容易成長。員工選單中的外出培訓每人 ¥30,000，員工暫離開發一個月，疲勞降低 10、滿意度提高 5。 返崗時有 50% 機率隨機提升一項未滿級技能；升級員工會要求漲薪，拒絕會降低 10 點滿意度。"
+        },
+        {
+          "heading": "團隊組建與化學值",
+          "content": "在團隊管理裡安排成員和隊長，將空閒團隊分配給專案。團隊產出會受到技能、默契以及當前能上崗的人手影響。"
+        },
+        {
+          "heading": "員工夢想與忠誠度",
+          "content": "員工資料會記錄夢想與忠誠度。留人時重點檢視滿意度、疲勞、工資以及挖角訊息。"
+        },
+        {
+          "heading": "被挖角與流失",
+          "content": "員工可能收到競爭對手的挖角offer。面臨去留決定時，員工會直接與你談薪。達到可接受的月薪即可留人。被挖走的員工可能成為對手公司的一員，在戰場上與你為敵。"
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "經濟系統",
+      "sections": [
+        {
+          "heading": "收入來源",
+          "content": "主要收入包括遊戲和軟體銷售、外包合約、發行分成、引擎及音源庫授權。取得伺服器也可經營託管。經營收入達到門檻後，可用公司資金購買「經營禮包」，在當前存檔解鎖軟體工作室、聲音實驗室、證券或彩票。"
+        },
+        {
+          "heading": "成本支出",
+          "content": "主要支出包括：員工工資（每月最大開銷）、辦公室租金、宣傳行銷費用、科技研發費用、外包費用、平台授權費、貸款利息。"
+        },
+        {
+          "heading": "現金流與帳本",
+          "content": "經營中心的現金流摘要下點「開啟帳本」。流入和流出包括借款、還本及股權交易。在「到期應付款」看扣除到期款後的可用現金和上月經營淨現金流，在流水中查詢每筆收支。"
+        },
+        {
+          "heading": "到期款與觀察期",
+          "content": "月結依次償付工資、房租、引擎維護和已到期的貸款月供。現金只夠付一部分時，餘額結轉。月結仍有欠款會累計一次違約，連續三次觸發經營失敗。在第三次月結前，可用「償付到期款」清償餘額、解除觀察。"
+        },
+        {
+          "heading": "貸款與到期本金",
+          "content": "在帳本的「到期應付款 → 貸款」檢視額度。額度取決於現金、近期營收、聲譽和上市狀態。還款先清最早的月供，每期先付息再還本。貸款本金餘額已包含到期本金；提前結清金額為剩餘本金加到期未付利息。"
+        },
+        {
+          "heading": "經濟週期",
+          "content": "不同月份的類型與主題市場熱度會改變發售環境。證券交易所另有行情，經營時分別看市場報告和交易頁。"
+        }
+      ]
+    },
+    "market_system": {
+      "title": "市場系統",
+      "sections": [
+        {
+          "heading": "遊戲評分",
+          "content": "發售評分以畫面、趣味、音訊、劇情、網路和穩定性為基礎，再應用缺陷、契合度、宣傳、定價等修正。低於參考價會提高媒體評分，品質越接近滿分，加分空間越小。高於參考價會降低評分，最多扣定價前評分的 58%。百科主題頁列出契合度至少 80% 的推薦搭配。實際評分加成從 90% 起。"
+        },
+        {
+          "heading": "遊戲銷量與到款",
+          "content": "在作品的「銷售結算」看發售受眾估計和每月實際售出份數或下載量。平台、評分、玩家偏好、宣傳行銷及定價影響受眾。付費遊戲用實際份數乘售價計算毛收入，免費遊戲按下載量和廣告強度計算廣告或遊戲內購買毛收入。工作室按平台分潤到款。"
+        },
+        {
+          "heading": "同檔期與版本分流",
+          "content": "近期發售的同類型競品會分走本月訂單，同系列仍在售的版本還會按平台受眾重疊程度分流。移植和重製的受眾上限參考原作，移植還取決於已有版本尚未覆蓋的受眾。銷售結算列出分流影響最大的版本。"
+        },
+        {
+          "heading": "市場趨勢",
+          "content": "遊戲市場和玩家偏好會隨時間變化。某些類型/主題會進入流行期獲得銷量加成。可透過市場報告觀察趨勢。"
+        },
+        {
+          "heading": "粉絲與品牌",
+          "content": "新作發售會影響粉絲規模。粉絲能為後續遊戲帶來銷量，單作的 IP 品牌力由該作銷量和評分計算。"
+        },
+        {
+          "heading": "軟體獲客與續訂",
+          "content": "在軟體工作台的作品庫開啟「銷售與維護」。產品按日獲客，同類型、同平台、同地區的其他軟體會分走流量，季節和評價也會影響訂單。買斷看訂單和退款；訂閱在首次購買及每 30 天成功續訂時收費。廣告收入取決於活躍使用者，遊戲內購買取決於購買轉化。"
+        },
+        {
+          "heading": "軟體應收與產品損益",
+          "content": "月結先收各作品的應收款，再從公司現金支付服務成本，未付部分列為逾期。核對流水時計入退款、通路費、發行分成及保底或贊助。產品損益還扣除服務成本和已付物料，公司公共開支另計。"
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "科技系統",
+      "sections": [
+        {
+          "heading": "科技分支",
+          "content": "科技樹分為六大分支：程式基礎(ProgramBase)、2D渲染(Render2D)、3D渲染(Render3D)、音訊(Audio)、網路(Network)、AI。另有平台(Platform)、類型解鎖(GenreUnlock)、主題解鎖(ThemeUnlock)三個特殊分支。"
+        },
+        {
+          "heading": "首次研發",
+          "content": "從「開發」或「更多」進入 AI 研發工作台，開啟研發後選擇助手與技術。首次研發需要滿足全部前置。每次嘗試立即結算，成功時解鎖或升級，失敗也消耗該助手的詞元。團隊可同時做其他專案。"
+        },
+        {
+          "heading": "扭蛋與助手",
+          "content": "每次扭蛋 ¥3,000。星火、稜鏡和回聲各有 32% 機率獲得對應的 12 個詞元。強化石和升級包各佔 2%。強化石保證一次嘗試成功，仍需支付詞元。升級包給指定助手升一級，最高 5 級。等級和專長會影響成功率。"
+        },
+        {
+          "heading": "效果加成",
+          "content": "部分技術提高新遊戲專案的初始屬性或縮短預計工期，另一些解鎖元件、類型、主題或發行平台。科技百科的等級表示技術難度，熟練度在研發工作台中單獨顯示。"
+        },
+        {
+          "heading": "科技精研",
+          "content": "已解鎖的科技為精研 1 級，可繼續研發至 5 級。從 2 級起，每升一級，遊戲開發速度提高 0.5%。一項科技升到 5 級可貢獻 2%，所有科技的精研加成合計最高 20%。"
+        },
+        {
+          "heading": "舊存檔",
+          "content": "舊檔裡仍在做研發的團隊會恢復空閒。舊進度可抵扣該技術首次嘗試的詞元費用，第一次結算後用掉。"
+        },
+        {
+          "heading": "研發策略",
+          "content": "先研發當前專案計畫需要的前置技術。詞元各助手獨立庫存，扭蛋是來源。可以選專長匹配或庫存充足的助手，在工作台比較費用與成功率。"
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "創辦人系統",
+      "sections": [
+        {
+          "heading": "建立創辦人",
+          "content": "遊戲開始時，你需要建立你的創辦人(Founder)。在6項技能(程式、美術、音訊、網路、AI、營運)上分配初始點數，每項1~10，總點數為8+各項基礎值。技能分配決定了你的初始開發能力和研發方向。"
+        },
+        {
+          "heading": "創辦人特質",
+          "content": "遠見者提高評分上限。技術宅提高研發效率，可降低詞元費用。商人增加開局資金，獨立魂加快粉絲增長，賭徒改善高風險事件成功率，均衡提高開局員工角色的技能。"
+        },
+        {
+          "heading": "創辦人成長",
+          "content": "創辦人在工作室人才名冊中也佔有座位，開局的專業技能決定了這名成員的初始能力。"
+        },
+        {
+          "heading": "創辦人傳承",
+          "content": "公司經營達到傳承年份後，可以為工作室選擇一種繼任方向。不同方向帶來的經營影響可在選擇介面檢視。"
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "專案設計",
+      "sections": [
+        {
+          "heading": "立案設計",
+          "content": "立案時先確定類型、主題、平台、規模和定價。用元件具體塑造作品的玩法、畫面和聲音。"
+        },
+        {
+          "heading": "契合度與市場",
+          "content": "契合度、市場風口以及是否嘗試新的組合會影響作品表現。立案時比較主題與類型，決定是迎合風口還是開拓新組合。"
+        },
+        {
+          "heading": "決策組合",
+          "content": "元件效果可在立案時檢視。可把有限的開發時間集中在對目標作品最重要的屬性上。"
+        },
+        {
+          "heading": "設計解鎖",
+          "content": "在 AI 研發工作台解鎖新的類型、主題和元件前置技術，再回到開發介面配置新專案。"
+        }
+      ]
+    },
+    "components_system": {
+      "title": "遊戲元件系統",
+      "sections": [
+        {
+          "heading": "元件裝配",
+          "content": "立案時可裝配玩法、畫面、聲音、劇情、連線和穩定性等元件。元件列表會依據已研究的科技解鎖。"
+        },
+        {
+          "heading": "屬性影響",
+          "content": "元件可以提高某些屬性，也可能降低其他屬性。例如多人連線增加網路和趣味，但降低穩定性。按介面標出的效果取捨。"
+        },
+        {
+          "heading": "協同效應",
+          "content": "所選元件共享標籤時，聯動加成會計入初始趣味。可以在立案時檢視聯動。"
+        },
+        {
+          "heading": "複雜度管理",
+          "content": "元件越多，需要處理的複雜度通常越高。留意預計工期、效能和缺陷，按團隊能力取捨。"
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "技術債務系統",
+      "sections": [
+        {
+          "heading": "什麼是技術債務",
+          "content": "技術債務反映專案和引擎積累的維護負擔。整體債務 30 以下或等於 30 為健康，超過 30、60、80 後進入更高風險等級。單個專案也會受到自身債務影響。"
+        },
+        {
+          "heading": "996加班模式",
+          "content": "專案狀態頁會在條件滿足時提供 996 加班。加班可換取短期推進，同時要承擔技術債和疲勞帶來的風險。"
+        },
+        {
+          "heading": "只清理一個專案",
+          "content": "開啟開發中的專案，在「風險管控」裡檢視技術債。達到 20 點後可用「局部重構」將債務減半，代價是延長工期。手中有「程式碼清理」或「深度重構」卡時，也可以對開發中專案使用，分別減少 5 點或 20 點。"
+        },
+        {
+          "heading": "委託全工作室重構",
+          "content": "點工作台右上角的「技術債」，或開啟「開發」中的「技術債管理」。風險最高顯示 100，報價按全部開發中專案、已發售專案和引擎的實際欠額計算，每點 ¥1,000。委託後立即清零，解除崩潰後遺症，費用記入帳本。"
+        },
+        {
+          "heading": "債務危機",
+          "content": "債務累積會拖慢開發、帶來額外缺陷，並可能觸發債務危機。留意專案狀態頁的風險提示。"
+        },
+        {
+          "heading": "續作負債繼承",
+          "content": "製作續作時，可比較不同策略對工期、品質和技術負擔的影響。使用舊作積累能縮短開發準備，也需要處理遺留問題。"
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "發售後營運系統",
+      "sections": [
+        {
+          "heading": "發售後內容類型",
+          "content": "在開發選單選擇已發售遊戲，按條件製作修復補丁、內容更新、皮膚 DLC、資料片、重製、移植、續作或 Mod 工具。"
+        },
+        {
+          "heading": "內容規劃策略",
+          "content": "不同內容有不同門檻。補丁適合修復缺陷，資料片有評分要求。進入後續內容頁可比較預計工期、成本和效果。"
+        },
+        {
+          "heading": "續作機制",
+          "content": "續作需要原作達到評分和銷量門檻，可利用原作 IP 的品牌力。選擇策略時留意繼承品質、工期和成本。"
+        },
+        {
+          "heading": "長尾銷售",
+          "content": "發售月和後續各月分別結算。長尾按生命週期曲線分配受眾，再按當月口碑、檔期、推廣、同類型競品及版本分流修正。銷量可以回升。發售後改變需求的事件會影響之後的訂單，已到帳收入保留原記錄。"
+        },
+        {
+          "heading": "伺服器與線上服務",
+          "content": "新開局沒有伺服器。立案時可勾選「連線服務」，在「更多 → 伺服器」購買或升級裝置後即可託管。在伺服器頁也可調整仍在售遊戲的託管狀態。發售時的銷量加成取決於伺服器可靠性和空餘容量。託管按月結算收入與費用，可用富餘容量承接外部租戶。DDoS 只會發生在有伺服器託管且仍在售的遊戲上。該事件處理完畢後，當前存檔不會再次觸發。"
+        },
+        {
+          "heading": "唱片收藏與旅行 CG",
+          "content": "在「更多 → 唱片店」用 ¥10,000,000 抽一輪。玩家和 AI 對手各獨立抽一張，可能重複。對手的結果不影響你的收藏。兩首曲子均可在主選單「唱片收藏」選作音樂，集齊可播放旅行 CG。"
+        },
+        {
+          "heading": "結局圖鑑",
+          "content": "滿足條件後，在「更多 → 結局圖鑑」主動觀看相應 CG，開始放映時記錄對應成就。看過的結局可重播，結局達成後還可以繼續經營。"
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "引擎商業化系統",
+      "sections": [
+        {
+          "heading": "引擎研發",
+          "content": "AI 工作台負責解鎖技術。可在開發選單另行安排空閒團隊打造或迭代引擎，並在立案時選用已完成的引擎。"
+        },
+        {
+          "heading": "商業模式選擇",
+          "content": "引擎可以保持自用或選擇開放原始碼、買斷、訂閱、分成。經營頁顯示授權數量和收入。開放原始碼可以提高引擎聲譽。"
+        },
+        {
+          "heading": "市場佔有率",
+          "content": "引擎頁列出市場佔有率、口碑、授權數和收入，可用它們衡量引擎業務表現。"
+        },
+        {
+          "heading": "引擎Perk系統",
+          "content": "引擎根據整合技術形成能力，能力與定位共同決定引擎特性。檢查具體引擎的特性列表，再為專案選型。"
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "競爭對手系統",
+      "sections": [
+        {
+          "heading": "AI工作室",
+          "content": "競爭工作室會獨立立案、開發和發售遊戲。公司列表和新聞能幫助你追蹤它們的專案與經營動態。"
+        },
+        {
+          "heading": "公司持股與股東名冊",
+          "content": "在「更多 → 公司」選「我的持股」，開啟公司詳情檢視股東名冊和風險狀態。交易按公司當時報價轉移名冊中的股份，創辦人持股不可買進。賣出回到公眾持股，實收報價金額的 99%，向下取整到分。"
+        },
+        {
+          "heading": "AI 公司停牌、下市與破產",
+          "content": "遊戲內，AI 上市公司季末股價連續兩季不高於 ¥5 會停牌，第三季仍低則下市。工作室可繼續經營，持股轉為非上市股份，季末現金足夠兌付整份名冊時才按末價到帳。連續三季現金為負會先變現可交易持股，若凍結持股的現金支援也不足以覆蓋缺口，則停業，股東清償為零。"
+        },
+        {
+          "heading": "對手策略",
+          "content": "對手的題材、發售時間和經營決策會變化。可在「更多 → 公司」看對手，在「更多 → 商戰」檢視可用的競爭操作。"
+        },
+        {
+          "heading": "員工挖角",
+          "content": "對手公司可能會向你公司的員工發出挖角offer。員工收到外部報價後，會在決定去留前找你談薪。你也可以主動挖角對手公司的員工，但挖角需要消耗資金，且成功率受對方員工滿意度和你的公司聲譽影響。挖角會降低與對手公司的關係。"
+        },
+        {
+          "heading": "市場競爭影響",
+          "content": "同檔期的競爭會影響市場表現。立案和發售時可比較競爭對手、市場熱度和可選的檔期。"
+        },
+        {
+          "heading": "市場新聞動態",
+          "content": "點選工作室新聞欄可翻閱新聞。需要選擇或確認的經營事件在右側「工作室訊息」中，選擇條目才開啟。繼續推進時間會讓有時限的選擇過期。"
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "粉絲與社群系統",
+      "sections": [
+        {
+          "heading": "雙軌粉絲體系",
+          "content": "粉絲分為路人粉和核心粉。作品表現會影響粉絲增長，新作發售時可獲得粉絲帶來的銷量加成。"
+        },
+        {
+          "heading": "粉絲積累與流失",
+          "content": "發售時粉絲變化取決於作品品質和市場表現，粉絲數量也會在後續月份變化。"
+        },
+        {
+          "heading": "品牌力與忠實信徒",
+          "content": "核心粉達到條件時可觸發信仰加成，增加發售銷量。IP 品牌力單獨計算，採用該作品的評分與銷量。"
+        },
+        {
+          "heading": "社群互動",
+          "content": "社群系統會生成帖子和媒體動態。營運中的問題和活動可另外關注工作室訊息。"
+        },
+        {
+          "heading": "粉絲請願",
+          "content": "粉絲有時會發出作品請求。發售符合請願條件的專案，可以拿到相應獎勵。"
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "辦公地塊與建造",
+      "sections": [
+        {
+          "heading": "購買地皮",
+          "content": "在工作台選擇「購買地皮」可擴大裝修面積，付款後原有佈置會隨工作室一起搬遷。每套員工座位可供一人入座，簽約前可在建造模式添置。五種地塊的基礎月租依次為 ¥1,500、¥5,000、¥15,000、¥40,000、¥120,000。"
+        },
+        {
+          "heading": "佈置辦公室",
+          "content": "點選左下角「建造模式」，從「全部」目錄挑選傢俱或裝飾，也可按用途篩選，再點地面網格購買並擺放。右鍵拖動環視，滾輪縮放，WASD 平移。座位可擺在任意空格，使用中的座位也能搬移和旋轉。佈置時經營時間暫停，點選「完成建造」或按 Esc 即可回到原先的時間狀態。"
+        },
+        {
+          "heading": "功能與裝飾",
+          "content": "功能傢俱可改善滿意度、疲勞恢復、程式設計、美術、音訊、企劃、AI 研究效率或靈感。每種效果最多生效 20 點。純裝飾可在園藝、燈具地毯、陳列擺件和門廳收納中挑選。"
+        },
+        {
+          "heading": "搬移與回收",
+          "content": "點「整理傢俱」再點已擺放的物品。點選空格可以免費搬移，按 R 可轉向，也可右鍵傢俱複製、旋轉或刪除。複製在落地時付費，刪除按半價回收；刪除在用座位時員工會轉到空位。周圍八格有三張或更多其他座位時，這張桌子的普通員工每月額外減少 3 點滿意度。建造模式用黃色歎號標出擁擠座位。"
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprint敏捷開發系統",
+      "sections": [
+        {
+          "heading": "一次性方向選擇",
+          "content": "開發中的專案最多收到一次方向選擇。衝刺規劃是可能的方向事件之一，可能由其他方向事件先佔用這次機會。"
+        },
+        {
+          "heading": "Sprint規劃",
+          "content": "在右側「工作室訊息」開啟衝刺條目，點「安排衝刺」，選擇任務後確認。點數預算由團隊的程式設計、美術技能和專案規模決定，已選任務的總成本必須在預算內。"
+        },
+        {
+          "heading": "衝刺結算",
+          "content": "確認後立即結算所選任務，影響專案進度、模組品質和缺陷數，並計入三個月的專案用時。每項任務只算一次。"
+        },
+        {
+          "heading": "任務與資源分配",
+          "content": "切換任務只改變本次計畫的點數開銷。立案時設定的資源分配會影響各模組的開發進度，可在專案詳情中檢視。"
+        }
+      ]
+    },
+    "card_system": {
+      "title": "卡牌系統",
+      "sections": [
+        {
+          "heading": "什麼是卡牌",
+          "content": "卡牌是一次性道具，可從免費卡槽或卡牌商店獲得。專案卡用於開發中的遊戲。研發卡用於預設下一次 AI 研發的詞元折扣。"
+        },
+        {
+          "heading": "卡牌稀有度",
+          "content": "卡牌分為4種稀有度：普通(Common，灰色邊框)、稀有(Rare，藍色邊框)、史詩(Epic，紫色邊框)、傳說(Legendary，金色邊框)。稀有度越高的卡牌效果越強，但獲取難度也越大。傳說卡牌每季度限購1張。"
+        },
+        {
+          "heading": "卡牌效果類型",
+          "content": "專案卡可推進開發進度、提升屬性、減少技術債務或恢復團隊精力。三張研發卡保留各自的減免比例：閱讀文件為 5%，史詩技術突破為 40%，傳說技術突破為 100%。任何一檔都至少要支付當前助手的 1 個專屬詞元。"
+        },
+        {
+          "heading": "獲取免費卡牌",
+          "content": "遊戲開始時自動獲得3張免費卡牌。每年年初免費卡牌槽會重新整理，清空舊卡並補充3張新卡。免費卡牌效果基礎但無需成本，適合早期專案使用。免費卡槽上限為3張。"
+        },
+        {
+          "heading": "購買卡牌",
+          "content": "在卡牌商店(Card Shop)可以花費資金或靈感購買卡牌。商店每3個月重新整理一次庫存，隨機生成普通(4~6張)、稀有(2~4張)、史詩(1~2張)和傳說(30%機率出現1張)卡牌。已購買的卡牌存入付費卡槽，上限為5張。購買傳說卡牌每季度限1張。"
+        },
+        {
+          "heading": "使用卡牌",
+          "content": "從卡牌抽屜選定專案卡並指定開發中的遊戲。研發卡需確認，之後只保留一項待用折扣。下一次實際消耗詞元的嘗試會用掉它，成功和失敗都算。"
+        },
+        {
+          "heading": "卡牌策略",
+          "content": "優先選擇能解決當前瓶頸的卡牌。每年重新整理前可先使用免費卡，購買時留意倉位和價格。"
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "股票與IPO系統",
+      "sections": [
+        {
+          "heading": "在哪裡管理玩家上市",
+          "content": "有交易席位時，從「經營中心 → 證券交易所」的下拉選單選「遊戲公司股市」，再點「發行人治理」。也可從「更多 → 公司 → 上市與股東事務」進入同一頁。在「准入與持續上市規則」核對經營記錄、盈利月份、現金和債務門檻。"
+        },
+        {
+          "heading": "IPO 定價、費用與稀釋",
+          "content": "提交前比較三檔發行規模的每股報價、總募資、發行費用、到帳額和創辦人持股比例。估值計入經常性營收、利潤及現金並扣除債務。發行越大、達標盈利月份越少或債務越高，折價越大。申請先付審計費，撤回或失敗均不退。新申請通過審核後鎖定價格和股數，結算估值低於發行價則發行失敗。"
+        },
+        {
+          "heading": "盤口與成交均價",
+          "content": "交易所按各價位可用股數逐檔成交。成交量偏低或日內波動較大時，買賣價差會擴大。大單可能跨越多個價位，下單前看盤口，成交後核對實際均價、費用及凍結金額。"
+        },
+        {
+          "heading": "現貨與餘單",
+          "content": "市價現貨單吃完可用盤口後撤銷餘量。限價單只在指定價格或更優價格成交，餘量掛單，凍結相應現金或可賣股數。在「投資組合與委託」撤單可解凍餘量。當日買進的現貨要等下一個交易日才可賣出。"
+        },
+        {
+          "heading": "分紅、買回與增發",
+          "content": "在「發行與股東決策」看當日額度，到「季度財報」核對利潤。每份盈利季報最多分紅一次。買回的公眾股會註銷，須保留至少 20% 公眾持股。增發最多兩次，須保留至少 60% 創辦人持股。輸入數量可先看支出或淨募資以及持股變化。"
+        },
+        {
+          "heading": "證券帳戶與控股收購",
+          "content": "融資買賣需要足夠盤口整筆成交。賣出融資倉先償債；借券賣出的款項凍結，借券費按日累計。擔保不足可能觸發強平。「控股收購」可按目標持股提交私人股權報價，需盡職調查的報價要在盡職調查結束後、報價失效前確認交割，屆時才劃款。"
+        },
+        {
+          "heading": "持續上市與停牌整改",
+          "content": "償債風險或連續兩季經營、披露未達標會觸發警示，凍結分紅、買回和增發。連續兩次每月償債複核未通過或連續三季未達標會停牌整改。在「准入與持續上市規則」看下次複核日。償債風險消除且連續未達標少於兩季時，每月複核可解除限制。"
+        },
+        {
+          "heading": "玩家下市與重新掛牌",
+          "content": "整改後再次每月複核，若警示已滿 45 天，再看兩項記錄：連續三次每月償債複核未通過，或連續四季未達標，任一項達到即終止掛牌。下市保留原股本。滿 365 天，且近十二月內有至少六個下市後達標盈利月份，方可連同其他准入條件申請重新掛牌。恢復交易時按當時估值定價，股數和持股比例沿用原名冊，募資為零。"
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "本地化與多語言系統",
+      "sections": [
+        {
+          "heading": "多語言支援",
+          "content": "可在設定中選擇繁體中文、簡體中文、英文等介面語言。自動模式優先使用 Steam 提供的遊戲語言，再按系統語言選擇。"
+        },
+        {
+          "heading": "Mod語言包",
+          "content": "Mod 的鍵值翻譯放在自己的 locale 目錄。繁體中文使用 zh_TW.json，簡體中文使用 zh.json，英文使用 en.json。翻譯會合併到對應語言的字典中。"
+        },
+        {
+          "heading": "DLC多語言",
+          "content": "DLC 的繁體中文名稱和介紹放在 dlc.json 旁的 dlc_zh_TW.json。使用繁體中文時，缺少的欄位會依序從 dlc_zh.json、dlc_en.json、dlc.json 補上。"
+        },
+        {
+          "heading": "Mod顯示名稱多語言",
+          "content": "Mod 的繁體中文名稱和介紹放在 mod.json 旁的 mod_zh_TW.json。遊戲先讀取當前語言的 mod_{lang}.json，缺少的 name 或 description 欄位會依序從 mod_en.json、mod.json 補上。"
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA測試與品質保障系統",
+      "sections": [
+        {
+          "heading": "測試流程",
+          "content": "在發售準備階段執行 QA，可得到一份測試報告。首次執行時抽查當前缺陷並修復查出數量的一半，之後可以重讀已有報告。"
+        },
+        {
+          "heading": "BUG管理",
+          "content": "開發過程中會積累缺陷。可結合穩定性、打磨、重構和 QA 安排發售準備。遺留缺陷影響發售評分。"
+        },
+        {
+          "heading": "品質分項",
+          "content": "QA 報告分別列出畫面、趣味、音訊、劇情、穩定性和 AI／設計的星級與百分比。發行評分在發售時另行計算。"
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Mod支援系統",
+      "sections": [
+        {
+          "heading": "Mod類型",
+          "content": "Mod 可以包含資料、指令碼和本地化內容，並透過清單宣告載入資訊。"
+        },
+        {
+          "heading": "Mod安裝",
+          "content": "本地 Mod 放在 mods 目錄的獨立子資料夾，附 mod.json。Steam 啟動時也會識別已訂閱且已安裝的工作坊專案，可在 Mod 管理頁檢視。"
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "指令碼Mod在OnLoad(gm, bridge)中接收ModBridge物件，透過bridge.*方法訪問遊戲API。可用的API包括：資金管理、靈感管理、科技操作、員工操作、介面通知、按鍵註冊、自訂小遊戲註冊、Mod間通訊等。所有方法採用snake_case命名。"
+        },
+        {
+          "heading": "Mod安全掃描",
+          "content": "載入前會掃描 Mod 內容，風險提示可在管理頁檢查。啟用指令碼或程式集前請確認來源。"
+        },
+        {
+          "heading": "Mod間通訊",
+          "content": "Mod可以透過ModCommAPI進行通訊。使用register_endpoint註冊通訊端點，send_message向指定Mod傳送訊息，broadcast_message向所有Mod廣播。端點名稱大小寫不敏感。通訊API支援C#委託和GDScript Callable兩種模式。"
+        }
+      ]
+    }
+  }
+}

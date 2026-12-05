@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "تقمص الأدوار",
+      "description": "يفترض اللاعبون أدوار الشخصيات في عالم خيالي ، يتقدمون من خلال القتال والحوار والاستكشاف. يركز على نمو الشخصية ، ورواية القصص العميقة ، والانغماس في العالم.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الخيال والأساطير هي مباريات قوية. الأشجار المهارة والسرد المتفرع تعزيز اللعب أو القصة."
+    },
+    {
+      "id": "ACT",
+      "name": "حركة",
+      "description": "يؤكد ردود الفعل لاعب، والتنسيق بين اليد والعين، والمهارة. يتميز بالقتال في الوقت الحقيقي ، والمنصة ، واللعب التفاعلي السريع.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "زوجان من (سيبربانك) و(سايبربانك) الفيزياء اللعب هو خيار لتحسين اللعب."
+    },
+    {
+      "id": "AVG",
+      "name": "مغامرة",
+      "description": "يركز على الاستكشاف وحل الألغاز والسرد. يتفاعل اللاعبون مع الشخصيات والبيئات لتعزيز القصة.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الرومانسية والغموض هي مباريات قوية. النظر في تقسيم السرد لتحسين القصة."
+    },
+    {
+      "id": "SLG",
+      "name": "استراتيجية",
+      "description": "يستخدم اللاعبون التخطيط التكتيكي وإدارة الموارد واتخاذ القرارات الاستراتيجية لتحقيق الأهداف. يشدد على التبصر على ردود الفعل السريعة.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الحرب والتاريخ هي مباريات قوية. مقارنة الخيال العلمي والتحقق من اتجاهات السوق الحالية عند التخطيط."
+    },
+    {
+      "id": "FPS",
+      "name": "تصويب من منظور الشخص الأول",
+      "description": "يركز القتال منظور الشخص الأول على الدقة تهدف، ردود الفعل السريعة، والعمل الجماعي التكتيكي. يوازن الانغماس مع الأدرينالين.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الحرب، والزوجين الحديث وسايبربانك جيد. الصوت المكاني يزيد من بدء الصوت."
+    },
+    {
+      "id": "RAC",
+      "name": "سباق",
+      "description": "اللاعبين سباق المركبات على المسارات أو الطرق المفتوحة، والسعي السرعة والدقة. يتضمن التخصيص ، الانجراف ، وتعزيز الميكانيكا.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "البحث عن نوع السباق أولاً. مقارنةً بالحديث و(سيبربانك)، ثمّ اختيار المكونات لتناسب الميزانية."
+    },
+    {
+      "id": "SIM",
+      "name": "محاكاة",
+      "description": "يحاكي أنظمة حقيقية أو خيالية ، مما يسمح للاعبين بإدارة أو بناء أو تجربة أدوار محددة. الأصالة والتفاصيل هي المفتاح.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الحديث هو مباراة قوية. الحفاظ على نطاق المشروع ضمن ما يمكن للفريق الانتهاء في الموعد المحدد."
+    },
+    {
+      "id": "SPO",
+      "name": "رياضة",
+      "description": "محاكاة المسابقات الرياضية. يتحكم اللاعبون في الرياضيين أو الفرق ، ويجمعون بين المهارة الميكانيكية والاستراتيجية التكتيكية.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الحديثة والمدرسة زوج جيد مع الرياضة. تحقق من اتجاهات السوق الحالية قبل اختيار المكونات."
+    },
+    {
+      "id": "MUS",
+      "name": "الموسيقى",
+      "description": "يقوم اللاعبون بأداء الإجراءات في إيقاع مع الموسيقى ، مع التركيز على التوقيت والتقدير الموسيقي. يتضمن مخططات الملاحظات وإنشاء المسار.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ابحث عن نوع الموسيقى لاختياره. تعمل تقنيات الصوت على تحسين بدء تشغيل الصوت في المشاريع الجديدة."
+    },
+    {
+      "id": "FTG",
+      "name": "قتال",
+      "description": "ينخرط اللاعبون في قتال قريب باستخدام المجموعات والكتل والعدادات. يتطلب مدخلات دقيقة ومعرفة التطابق.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "قارن توافق الموضوعات مثل النينجا. اختر المكونات عبر الإنترنت واستضافها بشكل منفصل لتناسب المشروع."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "يتنافس فريقان على خريطة متماثلة ، يتحكمان في الأبطال بقدرات فريدة لتدمير قاعدة العدو من خلال العمل الجماعي والاستراتيجية.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "يتطلب البحث MOBA على الانترنت V1. اختر المكونات عبر الإنترنت واستضافة الشركة بشكل منفصل."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "الآلاف من اللاعبين يتعايشون في عالم افتراضي مستمر ، ويستكشفون ويقاتلون ويجتمعون. على نطاق واسع والمثابرة تحديد هذا النوع.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "يتطلب البحث MMO V2 على الانترنت. عند استضافة عنوان ، شاهد سعة الخادم وتكاليفه."
+    },
+    {
+      "id": "RTS",
+      "name": "استراتيجية في الزمن الحقيقي",
+      "description": "يجمع اللاعبون الموارد ويبنون القواعد ويدربون الجيوش ويقودون المعارك في الوقت الفعلي. الإدارة الكلية والتحكم الجزئي كلاهما ضروري.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "يلائم هذا النوع موضوعا الحرب والخيال العلمي. يتطلب بحث RTS شجرة سلوك الذكاء الاصطناعي V1."
+    },
+    {
+      "id": "HOR",
+      "name": "رعب",
+      "description": "يخلق التوتر والفزع والخوف من خلال الوسائل النفسية والحشوية. الخوف من القفز والأجواء القمعية هي أدوات شائعة.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الرعب هو مباراة ممتازة لنوع الرعب. الموضوع والنوع كل لديهم فتح البحوث الخاصة بهم."
+    },
+    {
+      "id": "SAN",
+      "name": "عالم مفتوح للبناء والتجريب",
+      "description": "يوفر للاعبين عالمًا افتراضيًا مجانيًا للغاية لاستكشافه وإنشاءه وتعديله. لا يوجد مسار ثابت - يحدد اللاعبون أهدافهم الخاصة.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "البحث في صندوق الرمال يتطلب إدارة الذاكرة2. راقب التعقيد عند اختيار المكونات."
+    },
+    {
+      "id": "ROG",
+      "name": "روغلايك",
+      "description": "تصنف من قبل النشء، والجيل الإجرائي، والمقاتلة القائمة على أساس التقلب/الوقت الحقيقي. كل جولة فريدة من نوعها ، مع التركيز على إمكانية إعادة التشغيل.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "البحث مثل (روجي) يتطلب تقصّي الطريق يقوم مكون الجيل الإجرائي بتحسين طريقة اللعب بتكلفة استقرار."
+    },
+    {
+      "id": "VNA",
+      "name": "رواية مرئية",
+      "description": "قصّة مُوجّهة بالنصّ مع صور شخصية، خلفيات (سي جي) والموسيقى. تؤثر اختيارات اللاعبين على فروع القصة والنهايات.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الرومانسية والمدرسة هي مباريات قوية. يمكن لمكونات القصة تحسين جودة قصة البدء."
+    },
+    {
+      "id": "PZL",
+      "name": "ألغاز",
+      "description": "يحل اللاعبون التحديات باستخدام المنطق والتعرف على الأنماط والتفكير المكاني. من دعابات الدماغ البسيطة إلى الألغاز الميكانيكية المعقدة.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الكوميديا والحداثة زوج جيد. تحقق من اتجاهات السوق ، ثم استخدم المكونات لتحسين السمات التي تحتاجها."
+    },
+    {
+      "id": "PTY",
+      "name": "ألعاب جماعية للحفلات",
+      "description": "متعة متعددة اللاعبين مع مجموعة من الألعاب المصغرة ، مثالية للتجمعات. سهلة التعلم ، مع جو مرح واجتماعي.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الكوميديا والمدرسة هي مباريات قوية. يمكن أن يساعدك مشروع صغير في اختبار الطلب مع الحفاظ على الجدول الزمني والتكاليف قابلة للإدارة."
+    },
+    {
+      "id": "TOW",
+      "name": "دفاع بالأبراج",
+      "description": "يبني اللاعبون أبراجًا دفاعية على طول مسار ثابت لمنع الأعداء من الوصول إلى هدفهم. التنسيب الاستراتيجي ورفع مستوى الخيارات يهم.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "الحرب والخيال هي مباريات قوية. وزن تعقيد المكونات مقابل ما يمكن لفريقك التعامل معه."
+    },
+    {
+      "id": "SUR",
+      "name": "بقاء",
+      "description": "يجمع اللاعبون الموارد ويبنون الملاجئ ويواجهون الأخطار للبقاء في بيئة قاسية. يعتمد هذا النوع على إدارة الموارد والتعامل مع الأزمات.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "ما بعد المروع هو مباراة قوية. مقارنة البدائل مثل أعماق البحار مع اتجاهات السوق الحالية."
+    },
+    {
+      "id": "CIN",
+      "name": "فيلم تفاعلي",
+      "description": "تجارب سردية سينمائية حيث تشكل اختيارات اللاعب القصة. العرض التقديمي عالي الجودة ، والتصوير السينمائي ، والموسيقى هي النداء الأساسي.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "قارن بين الغموض والحديث. المكونات البصرية والقصة تحسين سمات البداية الخاصة بهم."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "فانتازيا",
+      "description": "عالم من السحر والسيوف والتنانين والأقزام. خيال غير محدود والموضوع الأكثر جاذبية عالميا.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "خيال علمي",
+      "description": "تكنولوجيا المستقبل، الحضارات الغريبة، AI، واستكشاف الفضاء. يستكشف تأثير التكنولوجيا العميق على المجتمع.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "معاصر",
+      "description": "في العالم الواقعي المعاصر. ذات صلة عالية للمحاكاة والألعاب الرياضية.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "تاريخي",
+      "description": "تقع في فترات تاريخية حقيقية ، من الحضارات القديمة إلى الحروب الحديثة. تقدم عوالم دقيقة تاريخيا غمر تعليمي فريد من نوعه.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "ما بعد الكارثة",
+      "description": "أرض قاحلة بعد انهيار الحضارة الناجون يناضلون في الخراب - ضعيف ، قاسي ، لكنه متفائل.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "سايبربانك",
+      "description": "التكنولوجيا العالية، والحياة المنخفضة مستقبل بائس. مدن مضاءة بالنيون ، تحسينات سيبرنيتية ، ثقافة القراصنة ، وقاعدة الشركات الكبرى.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "ستيم بانك",
+      "description": "عالم من العصر الفيكتوري مدعوم بالبخار. التروس والنحاس والنظارة والسفن الهوائية - اندماج رومانسي بين الرجعية والخيال العلمي. لا الاقتران يصل حاليا 80% التوافق. قارن القيم الدقيقة عند التخطيط لمشروع.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "رعب",
+      "description": "موضوع يحركها الخوف يضم الظواهر الخارقة للطبيعة، وحوش، والإرهاب النفسي. يبحث عن الإثارة والتوتر.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "كوميديا",
+      "description": "مضحكة وفاتنة ، مع سيناريوهات مضحكة ، شخصيات مبالغ فيها ، وحوار سخيف. تجربة الألعاب البهجة.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "رومانسية",
+      "description": "تركز على العلاقات الرومانسية. اللاعبين السندات مع الشخصيات من خلال التفاعل. تجارب عاطفية حلوة ودافئة.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "حرب",
+      "description": "صراع عسكري من المعارك القديمة إلى الحروب الحديثة. التكتيكات والاستراتيجية والوطنية تتشابك.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "غموض",
+      "description": "تتمحور حول الألغاز والتحقيقات المباحث، والألعاب النفسية. اللاعبين جمع القرائن واستنتاج الحقيقة.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "الحياة المدرسية",
+      "description": "مجموعة في الحياة المدرسية - الشباب والصداقة وأنشطة النادي والتحديات الأكاديمية. جو يومي دافئ ومريح.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "أساطير",
+      "description": "استنادا إلى الأساطير والأساطير العالمية - الآلهة والأبطال والوحوش والحكايات الملحمية. التراث الثقافي العميق يلتقي عوالم الخيال الكبرى.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "الغرب الأمريكي",
+      "description": "تدور الأحداث في الغرب الأمريكي القديم، بين رعاة البقر وصائدي الجوائز والمسدسات والبلدات الصحراوية. يعكس الموضوع سحر الحياة على الحدود. لا يبلغ توافق أي اقتران حاليا 80%. قارن النسب الدقيقة عند تخطيط المشروع.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "الفضاء",
+      "description": "تقع في الفضاء الخارجي - السفر إلى الفضاء ، والحضارات الغريبة ، والمحطات الفضائية ، وحرب المجرة. الرومانسية في استكشاف المجهول اللامحدود",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "نينجا",
+      "description": "تركزت على ثقافة النينجا اليابانية - التخفي والاغتيال والشوركين والكاتانا. فنون القتال الشرقية الغامضة والأنيقة.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "قراصنة",
+      "description": "تقع في العصر الذهبي للقرصنة - الإبحار والنهب والكنز والرم. مغامرة غير مقيدة في أعالي البحار.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "العصر الفيكتوري",
+      "description": "تقع في 19 القرن العصر الفيكتوري - الثورة الصناعية ، آداب اجتماعية صارمة ، والجماليات القوطية. الأناقة تقابل الظلام لا الاقتران يصل حاليا 80% التوافق. قارن القيم الدقيقة عند التخطيط لمشروع.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "أعماق البحار",
+      "description": "تقع في أعماق المحيطات - مخلوقات بحرية غامضة ، حطام السفن ، ومخاطر الضغط. التنقيب عن الهاوية",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "دهاليز",
+      "description": "متاهة المجمعات تحت الأرض مليئة الوحوش والفخاخ والكنز، ومخاطر غير معروفة. مغامرة كلاسيكية تحت الأرض",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "بيئة العمل",
+      "description": "تعيين في الحياة المكتبية الحديثة - السياسة المكتبية، وإدارة المشاريع، والتطوير الوظيفي. محاكاة واقعية للنظام البيئي في مكان العمل.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "نظام حفظ اللعبة",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "الأساسية حفظ / تحميل",
+      "effect": "يفتح مكونات السرد المتفرعة والحفظ التلقائي. مطلوب أيضًا لـ V1 عبر الإنترنت والقصة التوليدية."
+    },
+    {
+      "id": "memory_v1",
+      "name": "إدارة الذاكرة V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "إدارة الذاكرة الأساسية",
+      "effect": "يضيف 10 نقاط إلى استقرار بدء مشروع لعبة جديد."
+    },
+    {
+      "id": "memory_v2",
+      "name": "إدارة الذاكرة V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "جدولة الذاكرة المتقدمة",
+      "effect": "يضيف 15 نقطة لبدء الاستقرار. مطلوب أيضاً لـ \"ساندبوكس\" و \"التخيط المتعدد\"."
+    },
+    {
+      "id": "physics_v1",
+      "name": "محرك الفيزياء V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "تصادم الجسم الصلب",
+      "effect": "محرك الفيزياء V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "محرك الفيزياء V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "محاكاة القماش / السوائل",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا."
+    },
+    {
+      "id": "multithread",
+      "name": "المعالجة متعددة الخيوط",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "استخدام متعدد النواة CPU",
+      "effect": "يضاعف وقت تطوير مشروع لعبة جديد بمقدار 0.8. مطلوب أيضا لآلة التعلم AI."
+    },
+    {
+      "id": "2d_v1",
+      "name": "تصيير ثنائي الأبعاد V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "فن البكسل (ابدأ ب)",
+      "effect": "متوفر في البداية ومطلوب ل 2D تقديم V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "تصيير ثنائي الأبعاد V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "HD تجسيد الحرف",
+      "effect": "يضيف 15 نقطة لبدء المرئيات. مطلوب أيضا لتقديم 2D V3 و 3D تقديم V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "تصيير ثنائي الأبعاد V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "الرسوم المتحركة الهيكلية",
+      "effect": "يضيف 10 نقاط لبدء المرئيات ويضاعف وقت التطوير المقدر بنسبة 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "تصيير ثنائي الأبعاد V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K / آثار الجسيمات",
+      "effect": "يضيف 15 نقطة لبدء الصور ويضاعف وقت التطوير المقدر بنسبة 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "تصيير ثنائي الأبعاد V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "رسمت باليد في نهاية المطاف",
+      "effect": "يضيف 20 نقطة لبدء الصور ويضاعف وقت التطوير المقدر بمقدار 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "تصيير ثلاثي الأبعاد V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "منخفضة بولي / غير مضاءة 3D",
+      "effect": "يضيف 10 نقاط لبدء المرئيات ويفتح مكونات مثل الإضاءة الديناميكية والفيزياء اللعب."
+    },
+    {
+      "id": "3d_v2",
+      "name": "تصيير ثلاثي الأبعاد V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "المعيار/التعقيم",
+      "effect": "يضيف 15 نقطة لبدء المرئيات ويفتح مكون البيئات القابلة للتدمير."
+    },
+    {
+      "id": "3d_v3",
+      "name": "تصيير ثلاثي الأبعاد V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR / الإضاءة العالمية",
+      "effect": "يضيف 20 نقطة لبدء المرئيات ويفتح مكون تتبع راي."
+    },
+    {
+      "id": "3d_v4",
+      "name": "تصيير ثلاثي الأبعاد V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "تتبع المسار في الوقت الحقيقي",
+      "effect": "يضيف 25 نقطة لبدء المرئيات."
+    },
+    {
+      "id": "daynight",
+      "name": "دورة الليل والنهار",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "دورة الليل والنهار",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا."
+    },
+    {
+      "id": "volumetric",
+      "name": "سحب حجمية",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "الضباب الحجمي",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا."
+    },
+    {
+      "id": "audio_v1",
+      "name": "مكتبة الصوت V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "المؤثرات الصوتية الأساسية",
+      "effect": "متطلبات مكتبة الصوت V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "مكتبة الصوت V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "مؤثرات صوتية واقعية",
+      "effect": "يضيف 20 نقطة لبدء الصوت ويفتح البحث عن الموسيقى الديناميكية."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "موسيقى ديناميكية",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "سلس مكافحة / استكشاف الموسيقى",
+      "effect": "يضيف 15 نقطة لبدء الصوت."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "صوت مكاني ثلاثي الأبعاد",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D الصوت الموضعي",
+      "effect": "يضيف 10 نقاط لبدء الصوت عبر جميع الأنواع."
+    },
+    {
+      "id": "net_v1",
+      "name": "شبكات V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "لاعبان باتصال مباشر",
+      "effect": "يضاف 15 نقطة إلى بدء نوعية الشبكة وفتح عناصر مثل تعدد الملاعبين، واللوحات القيادية، وصناديق الإنقاذ المشتركة والمزدوجة."
+    },
+    {
+      "id": "net_v2",
+      "name": "شبكات V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "C / S 32 لاعب",
+      "effect": "يضاف 20 نقطة إلى بدء نوعية الشبكة، ويفتح عنصر العمليات الحية، وهو مطلوب بالنسبة لعام MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "شبكات V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000 لاعب",
+      "effect": "يضيف 25 نقطة لبدء جودة الشبكة. تعتمد الاستضافة على إعداد الخدمات عبر الإنترنت للمشروع وخادم الاستوديو."
+    },
+    {
+      "id": "frame_sync",
+      "name": "مزامنة الإطارات",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "تزامن الإطار",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا."
+    },
+    {
+      "id": "cloud_save",
+      "name": "حفظ سحابي",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "سحابة حفظ / تحميل",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا. مكوّن المشروع الذي يحمل نفس الاسم يفتح من خلال الإنترنت الخامس1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "شجرة سلوك الذكاء الاصطناعي V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "الدوريات/الهجمات الأساسية",
+      "effect": "يفتح مكوّن الصوت الإجرائي، وهو شرط لبحث شجرة سلوك الذكاء الاصطناعي V2 ونوع RTS."
+    },
+    {
+      "id": "ai_v2",
+      "name": "شجرة سلوك الذكاء الاصطناعي V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "قرار معقد AI",
+      "effect": "يضاف 20 نقطة إلى بدء العمل بالمبادرة وفتح عناصر مثل الجيل الإجرائي والحوار بين منظمة العفو الدولية."
+    },
+    {
+      "id": "pathfinding",
+      "name": "إيجاد المسارات",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "البحث التلقائي عن المسار",
+      "effect": "(أبحاث ضرورية لـ (روجي جينر"
+    },
+    {
+      "id": "ml_ai",
+      "name": "ذكاء اصطناعي بالتعلم الآلي",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC يتعلم عادات اللاعب",
+      "effect": "يضيف 30 نقطة لبدء AI. يتطلب شجرة سلوك الذكاء الاصطناعي V2 والمعالجة متعددة الخيوط معا."
+    },
+    {
+      "id": "gen_story",
+      "name": "قصة مولّدة إجرائيا",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "توليدات السيارات أسئلة جانبية",
+      "effect": "يضيف 15 نقطة لبدء اللعب."
+    },
+    {
+      "id": "cross_v1",
+      "name": "دعم منصات متعددة V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC إلى منفذ وحدة التحكم",
+      "effect": "يفتح منصة كونسول عند بدء مشروع لعبة."
+    },
+    {
+      "id": "cross_v2",
+      "name": "دعم منصات متعددة V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "مزامنة المنصة الكاملة",
+      "effect": ":: فتح منابر متنقلة لجميع المشاريع الجديدة للمباراة، كما أنها تفي بمتطلبات النقل إلى كونسول."
+    },
+    {
+      "id": "hardware_design",
+      "name": "تصميم أجهزة الألعاب",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "تصميم الأجهزة",
+      "effect": "شرط أساسي للبحث عن مشروع وحدة التحكم الخاصة بالاستوديو في التطوير."
+    },
+    {
+      "id": "console_os",
+      "name": "نظام تشغيل جهاز الألعاب",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "وحدة التحكم نظام التشغيل",
+      "effect": "متطلبات البحث للمطور SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "SDK طرف ثالث",
+      "effect": "يمكن أن تكون مقفلة وترقية لإتقان التكنولوجيا."
+    },
+    {
+      "id": "genre_rac",
+      "name": "نوع اللعبة: سباق",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «سباق».",
+      "effect": "يتيح اختيار «سباق» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_sim",
+      "name": "نوع اللعبة: محاكاة",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «محاكاة».",
+      "effect": "يتيح اختيار «محاكاة» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_spo",
+      "name": "نوع اللعبة: رياضة",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «رياضة».",
+      "effect": "يتيح اختيار «رياضة» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_mus",
+      "name": "نوع اللعبة: الموسيقى",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «الموسيقى».",
+      "effect": "يتيح اختيار «الموسيقى» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "نوع اللعبة: قتال",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "يفتح نوع الألعاب «قتال».",
+      "effect": "يتيح اختيار «قتال» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_moba",
+      "name": "نوع اللعبة: MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "يفتح نوع الألعاب «MOBA».",
+      "effect": "يتيح اختيار «MOBA» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "نوع اللعبة: MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "يفتح نوع الألعاب «MMO».",
+      "effect": "يتيح اختيار «MMO» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_rts",
+      "name": "نوع اللعبة: RTS",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «RTS».",
+      "effect": "يتيح اختيار «RTS» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_hor",
+      "name": "نوع اللعبة: رعب",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «رعب».",
+      "effect": "يتيح اختيار «رعب» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_san",
+      "name": "نوع اللعبة: عالم مفتوح للبناء والتجريب",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "يفتح نوع الألعاب «عالم مفتوح للبناء والتجريب».",
+      "effect": "يتيح اختيار «عالم مفتوح للبناء والتجريب» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_rog",
+      "name": "نوع اللعبة: روغلايك",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «روغلايك».",
+      "effect": "يتيح اختيار «روغلايك» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_vis",
+      "name": "نوع اللعبة: رواية مرئية",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «رواية مرئية».",
+      "effect": "يتيح اختيار «رواية مرئية» عند إنشاء لعبة."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "نوع اللعبة: ألغاز",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "يفتح نوع الألعاب «ألغاز».",
+      "effect": "يتيح اختيار «ألغاز» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "موضوع اللعبة: سايبربانك",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «سايبربانك».",
+      "effect": "يتيح اختيار «سايبربانك» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_steam",
+      "name": "موضوع اللعبة: ستيم بانك",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «ستيم بانك».",
+      "effect": "يتيح اختيار «ستيم بانك» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_horror",
+      "name": "موضوع اللعبة: رعب",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «رعب».",
+      "effect": "يتيح اختيار «رعب» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "موضوع اللعبة: كوميديا",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «كوميديا».",
+      "effect": "يتيح اختيار «كوميديا» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_romance",
+      "name": "موضوع اللعبة: رومانسية",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «رومانسية».",
+      "effect": "يتيح اختيار «رومانسية» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_war",
+      "name": "موضوع اللعبة: حرب",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "يفتح موضوع الألعاب «حرب».",
+      "effect": "يتيح اختيار «حرب» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "موضوع اللعبة: غموض",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «غموض».",
+      "effect": "يتيح اختيار «غموض» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_school",
+      "name": "موضوع اللعبة: الحياة المدرسية",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «الحياة المدرسية».",
+      "effect": "يتيح اختيار «الحياة المدرسية» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_myth",
+      "name": "موضوع اللعبة: أساطير",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "يفتح موضوع الألعاب «أساطير».",
+      "effect": "يتيح اختيار «أساطير» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_western",
+      "name": "موضوع اللعبة: الغرب الأمريكي",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "يفتح موضوع الألعاب «الغرب الأمريكي».",
+      "effect": "يتيح اختيار «الغرب الأمريكي» عند إنشاء لعبة."
+    },
+    {
+      "id": "theme_space",
+      "name": "موضوع اللعبة: الفضاء",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "يفتح موضوع الألعاب «الفضاء».",
+      "effect": "يتيح اختيار «الفضاء» عند إنشاء لعبة."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "تدفق التنمية",
+      "sections": [
+        {
+          "heading": "بدء المشروع",
+          "content": "أنشئ مشروعا في قسم التطوير واختر النوع والموضوع والمنصة والحجم. إذا قلّ التوافق عن 40% زادت مدة التطوير المقدّرة، وإذا بلغ 90% أو أكثر حصلت اللعبة على مكافأة في التقييم عند صدورها."
+        },
+        {
+          "heading": "مرحلة التخطيط",
+          "content": "تعيين التسعير والمكونات، ثم تعيين فريق الخمول. المكونات لها تأثيراتها الخاصة ومتطلبات البحث. يؤثر الحجم أيضًا على الوقت والتكلفة."
+        },
+        {
+          "heading": "مرحلة التطوير",
+          "content": "تقدم الفرق ست وحدات مع مرور الوقت اللعبة. أثناء تخطيط المشروع ، قم بتعيين الصور المرئية والصوتية ومتزلجات اللعب إلى 100% مجتمعة. تظل عناصر التحكم في وقت الاستوديو متاحة أثناء فتح نوافذ الإدارة."
+        },
+        {
+          "heading": "المرحلة البولندية",
+          "content": "ينتقل التطور إلى البولندية عندما يكتمل التقدم. البولندية اضافية يضيف وقت المشروع. استخدم حالة المشروع لتقرر ما إذا كنت تريد تحسين الجودة بشكل أكبر أو التحرك نحو الإصدار."
+        },
+        {
+          "heading": "مرحلة الاختبار",
+          "content": "شغّل فحص الجودة من صفحة الاستعداد للإصدار للاطلاع على الأخطاء المكتشفة والمصلحة وتفاصيل جودة اللعبة. يمكنك فتح التقرير مجددا. يتاح الفحص حتى عند وجود أخطاء معلقة."
+        },
+        {
+          "heading": "التسويق سبرينت",
+          "content": "إذا بدأت حملة ما قبل الإصدار، فاختر نشاطًا شهريًا من \"رسائل الاستوديو\". الإعلان والإتفاقيات تُكلّفُ المالَ. يتم تخطي أشهر مع عدم وجود خيار مع تقدم الوقت."
+        },
+        {
+          "heading": "الإصدار والعمليات",
+          "content": "وينهي الإطلاق مبيعات الشهر الأول، تليها مبيعات شهرية طويلة الذيل. أحداث الإصدار والعمليات التي تحتاج إلى الاهتمام تظهر في رسائل الاستوديو على اليمين حدد صفًا لفتح تفاصيله أو خياراته. حوادث حشرات متهورة وأزمات حشرات خطيرة تتقاسم محفزاً واحداً لكل مشروع، لذا يمكن لقب أن يحصل على معظمها."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "نظام الموظفين",
+      "sections": [
+        {
+          "heading": "نظام المهارات",
+          "content": "ويتراوح معدل مهارات الموظفين بين 0 و 10: البرمجة، والفنون، والسمعية، والتواصل، والإناث والتخطيط. أعلى المهارات تحدد وظيفتهم. عندما ترتبط المهارات ، اختر دورًا في ملف تعريف الموظف."
+        },
+        {
+          "heading": "سمات الموظف",
+          "content": "ملامح المرشحين تظهر سمات الموظفين. قارنها مع المهارات والكفاءة والراتب الشهري."
+        },
+        {
+          "heading": "الرضا والإرهاق",
+          "content": "يتراكم الموظفون التعب كل شهر ؛ العمل الإضافي يسرع تراكم التعب. التعب العالي يقلل من الكفاءة والرضا. يبقى رضا المؤسس عند 100%. في نهاية الشهر ، قد يطلب الموظفون المعينون زيادة إذا وصل التعب إلى 80 ، أو انخفض الرضا عن 30 ، أو تجاوزت المهارات العالية رواتبهم. الموافقة على الراتب المطلوب أو تقديم زيادة شهرية خاصة بك. يستجيب الموظف عند تقديم عرضك."
+        },
+        {
+          "heading": "الصحة النفسية والاحتراق الوظيفي",
+          "content": "الضغط المستمر يضر بالصحة العقلية. يتم تصنيف الإرهاق إلى مراحل خفيفة ومعتدلة وحادة وأزمة وفقًا للصحة العقلية. امنح الوقت للراحة وراقب قرارات الأزمات."
+        },
+        {
+          "heading": "الصداقة والتنافس",
+          "content": "يبني الناس العلاقات من خلال العمل معًا. النظر في كيمياء الفريق والمهارات والمهمة الحالية عند تنظيم فريق."
+        },
+        {
+          "heading": "سحب المواهب والتوظيف",
+          "content": "فتح المواهب رسم في فريق أو الموظفين. تكاليف سحب واحدة ¥5,000 وعشرة تكاليف ¥50,000. تخطي الكشف إذا كنت ترغب في ذلك، ثم التوقيع أو تمرير على كل مرشح. فرص الفئات R/SR/SSR/UR الأساسية هي 80.99%/15%/4%/0.01%. تمرير يثير SSR و UR خلاف على السحوبات في المستقبل, مع الحظ توج في 200 يمر وإعادة تعيين من قبل استئجار ناجحة. دفعة يستخدم الحظ في بداية السحب. كل فتحة لديها أيضا فرصة مستقلة 0.002% من Zero. قم بتسجيل Zero للإنجاز. يتطلب التوظيف محطة عمل مجانية."
+        },
+        {
+          "heading": "التدريب والنمو",
+          "content": "كل ذكرى عمل ترفع مهارة واحدة أقل من 10 ، مع احتمالات أفضل للتركيز على التخصص والتدريب. ويكلف تدريب الموظفين ¥ 30,000، ويخرج الموظف من الإنتاج لمدة شهر. فإنه يخفف من التعب 10 ويضيف 5 الارتياح. الموظفين العائدين لديهم فرصة 50% للحصول على مستوى واحد في مهارة عشوائية أقل من 10. الموظفون الذين يتحسنون يطلبون زيادة. انخفاض التكاليف 10 الارتياح."
+        },
+        {
+          "heading": "بناء الفريق والكيمياء",
+          "content": "إدارة الأعضاء والقباطنة في إدارة الفريق، ثم تعيين فرق خاملة للمشاريع. المهارات والكيمياء وتوافر الموظفين كلها تؤثر على الناتج."
+        },
+        {
+          "heading": "أحلام الموظفين والولاء",
+          "content": "تتبع ملفات تعريف الموظفين الأحلام والولاء. عند الاحتفاظ بالموظفين ، شاهد الرضا والتعب والدفع ورسائل الصيد غير المشروع."
+        },
+        {
+          "heading": "الصيد الجائر والاستنزاف",
+          "content": "قد يتلقى الموظفون عروض الصيد غير المشروع من المنافسين. عندما يحين موعد تقديم العرض ، يقوم الموظف بإحضاره إلى مراجعة الأجور. الحد الأدنى من الراتب الشهري يحتفظ بها. قد ينتهي الأمر بالموظفين المسلوقين في استوديوهات منافسة ، يعملون ضدك."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "نظام الاقتصاد",
+      "sections": [
+        {
+          "heading": "مصادر الإيرادات",
+          "content": "يشمل الدخل مبيعات الألعاب والبرامج والعقود وأسهم النشر وترخيص بنك المحرك والصوت. يتيح لك الخادم أيضًا كسب إيرادات الاستضافة. وبمجرد أن تصل إيرادات الأعمال التجارية إلى مرحلة بارزة، تشتري كومة استوديو مع أموال الشركة لفتح البرامجيات أو البنوك الصوتية أو الأوراق المالية أو اليانصيب في الخزنة الحالية."
+        },
+        {
+          "heading": "النفقات",
+          "content": "التكاليف الرئيسية: رواتب الموظفين (أكبر تكلفة شهرية) ، إيجار المكاتب ، التسويق ، البحوث التقنية ، الاستعانة بمصادر خارجية ، رسوم ترخيص المنصة ، فائدة القرض."
+        },
+        {
+          "heading": "التدفق النقدي ودفتر الأستاذ",
+          "content": "اختر دفتر الأستاذ المفتوح أسفل ملخص التدفق النقدي على مكتب الأعمال. وتشمل النقدية الداخلة والخارجة الاقتراض، وسداد أصل الدين، وتداول الأسهم. تظهر الفواتير المستحقة النقدية المتاحة بعد الفواتير والتدفق النقدي التشغيلي في الإغلاق الأخير. ويورد دفتر النقدية قائمة بالمعاملات الفردية."
+        },
+        {
+          "heading": "الفواتير المستحقة وفترة التقصير",
+          "content": "في كل إغلاق، تدفع النقدية الرواتب أولا، ثم الإيجار، وصيانة المحرك وفواتير أقساط القرض. دفعة جزئية يترك الرصيد المستحق. كل إغلاق مع الفواتير غير المدفوعة تعتبر بمثابة الافتراضي. ثلاث مرات متتالية تنتهي اللعبة. استخدام فواتير الدفع بسبب مسح الرصيد ونهاية الملاحظة قبل الإغلاق الثالث."
+        },
+        {
+          "heading": "القروض وأصل الدين المستحق",
+          "content": "الفواتير المفتوحة المستحقة → القروض في دفتر الأستاذ لمعرفة حد الائتمان الخاصة بك. ذلك يعتمد على النقدية، والإيرادات الأخيرة، والسمعة وحالة الإدراج. تذهب المدفوعات إلى أقدم قسط أولاً وتغطي فوائدها قبل رأس المال. المدير المتميز يشمل المدير المستحق بالفعل وتضيف المردود المبكر فائدة غير مدفوعة إلى المبلغ الأصلي المتبقي."
+        },
+        {
+          "heading": "الدورات الاقتصادية",
+          "content": "تغير اتجاهات النوع والموضوع بيئة الإصدار بمرور الوقت. البورصة لديها أسعارها الخاصة. تحقق من تقارير السوق وشاشات التداول لمعرفة اتجاهاتها."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "نظام السوق",
+      "sections": [
+        {
+          "heading": "لعبة تسجيل",
+          "content": "يبدأ تسجيل الإصدار مع الصور ، واللعب ، والصوت ، والقصة ، وجودة الشبكة والاستقرار ، ثم يطبق عوامل مثل الأخطاء والتوافق والدعاية والتسعير. التسعير أقل من السعر المرجعي يحسن الاستعراضات، مع مساحة أقل للحصول على مكافأة بالقرب من 100. التسعير أعلاه يمكن طرح ما يصل إلى 58% من المراجعة قبل التسعير. تسرد مقالات السمات الاقترانات بنسبة توافق 80% أو أعلى. يبدأ تعديل النتيجة الإيجابية عند 90%."
+        },
+        {
+          "heading": "مبيعات اللعبة والإيصالات",
+          "content": "افتح بيان مبيعات العنوان لمقارنة جمهور الإصدار المقدر مع النسخ الشهرية الفعلية المباعة أو التنزيلات. منصة, استعراض, تناسب الجمهور, التسويق والتسعير تؤثر على الطلب. العناوين المدفوعة تكسب المبيعات الإجمالية لكل نسخة. تكسب العناوين المجانية إيرادات الإعلانات أو الشراء لكل تنزيل بناءً على كثافة الإعلان. يحصل الاستوديو على حصة المنصة."
+        },
+        {
+          "heading": "إطلاق المنافسة والطبعات المتنافسة",
+          "content": "الإصدارات الأخيرة في نفس النوع تتنافس على أوامر شهرية. كما تتنافس الإصدارات من نفس السلسلة التي لا تزال معروضة للبيع وفقًا لتداخل جمهور المنصة. وتستفيد الموانئ والمعادن من الوصول إلى العنوان الأصلي، ويتوقف الميناء على عدد الزبائن الذين لم تصل إليهم بعد الطبعات السابقة. يحدد البيان الطبعة التي تسحب معظم المشترين."
+        },
+        {
+          "heading": "اتجاهات السوق",
+          "content": "تتغير تفضيلات اللاعبين بمرور الوقت. بعض الأنواع / المواضيع تدخل فترات تتجه مع مكافآت المبيعات. مشاهدة تقارير السوق للاتجاهات."
+        },
+        {
+          "heading": "المعجبين والعلامة التجارية",
+          "content": "تؤثر الإصدارات على حجم قاعدة المعجبين الخاصة بك ، والتي يمكن أن تسهم في مبيعات العناوين المستقبلية. تعتمد قوة العلامة التجارية IP لكل عنوان على مبيعاتها وتصنيفها."
+        },
+        {
+          "heading": "عملاء البرمجيات والتجديدات",
+          "content": "فتح المبيعات والصيانة لعنوان الكتالوج في استوديو البرمجيات. العناوين كسب العملاء يوميا. تتنافس البرامج الأخرى في نفس الفئة والمنصة والمنطقة على حركة المرور ، وتؤثر الموسمية والمراجعات على الطلب. أوامر شراء سجل والمبالغ المستردة. فاتورة الاشتراك عند الاشتراك وكل تجديد ناجح لمدة 30 يومًا. تعتمد الإعلانات على المستخدمين النشطين ، وتعتمد عمليات الشراء داخل التطبيق على التحويلات."
+        },
+        {
+          "heading": "مستحقات البرمجيات وأرباح المنتجات",
+          "content": "في شهر إغلاق الاستوديو يجمع المستحقات كل عنوان، ثم يدفع تكاليف الخدمة من النقدية المتاحة. ولا تزال تكاليف الخدمات غير المدفوعة متأخرة. للتوفيق بين الفواتير والإيصالات ، وحساب المبالغ المستردة ، ورسوم القناة ، وأسهم الناشر وأي ضمان أو رعاية. يقتطع ربح المنتج تكاليف الخدمة والمواد المدفوعة. يتم حساب النفقات العامة للاستوديو بشكل منفصل."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "نظام التكنولوجيا",
+      "sections": [
+        {
+          "heading": "الفروع التقنية",
+          "content": "لشجرة التقنيات 6 فروع رئيسية: ProgramBase وRender2D وRender3D وAudio وNetwork وAI. وهناك 3 فروع خاصة: Platform وGenreUnlock وThemeUnlock."
+        },
+        {
+          "heading": "فتح الأولى",
+          "content": "افتح مكتب أبحاث الذكاء الاصطناعي من «تطوير» أو «المزيد». فعّل البحث واختر مساعدا وتقنية. يتطلب فتح التقنية للمرة الأولى استيفاء جميع متطلباتها السابقة. تظهر نتيجة المحاولة فورا وتُستهلك رموز المساعد حتى عند الفشل. تستطيع الفرق متابعة مشاريع أخرى في الوقت نفسه."
+        },
+        {
+          "heading": "كبسولات ومساعدين",
+          "content": "كل كبسولة تكلف ¥ 3,000 (سبارك) و(بريزم) و(إيكو) لديهم فرصة قدرها 32% ليحصلوا على 12 مِن مُلكهم. أحجار التعزيز وحزم الترقية لكل منها فرصة 2%. يضمن الحجر محاولة واحدة ولا يزال يتطلب الرموز المميزة. حزمة ترقية يرفع مساعد واحد المختار من قبل مستوى، تصل إلى مستوى 5. المستوى والتخصص يؤثران على احتمالات النجاح."
+        },
+        {
+          "heading": "التأثيرات والمكافآت",
+          "content": "تعمل بعض التقنيات على تحسين سمات البدء أو تقصير التقديرات للألعاب الجديدة. الآخرين فتح المكونات والأنواع والموضوعات أو المنصات. يصف مستوى تكنولوجيا الموسوعة الصعوبة. يعرض مكتب البحث الإتقان بشكل منفصل."
+        },
+        {
+          "heading": "إتقان التكنولوجيا",
+          "content": "فتح منح التكنولوجيا إتقان المستوى 1. قم بالبحث مرة أخرى لرفع مستوى الإتقان ، حتى المستوى 5. يضيف كل مستوى من 2 فصاعدًا 0.5% إلى سرعة تطوير اللعبة. تساهم تقنية المستوى 5 بنسبة 2% ، ويتم تحديد مكافأة الإتقان المجمعة بنسبة 20%."
+        },
+        {
+          "heading": "تحميل حفظ أقدم",
+          "content": "تصبح الفرق التي تبحث في عمليات الحفظ القديمة متاحة. يقلل التقدم في الإرث من تكلفة الرمز المميز الأولى لهذه التكنولوجيا ويتم استهلاكها عند حل المحاولة."
+        },
+        {
+          "heading": "استراتيجية البحث",
+          "content": "ابدأ بالشروط الأساسية للمشروع الذي تخطط له. الرموز تأتي من كبسولات ويتم تخزينها بشكل منفصل لكل مساعد. قارن التكلفة والاحتمالات لمساعد مع التخصص الصحيح أو الرموز الكافية."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "نظام المؤسس",
+      "sections": [
+        {
+          "heading": "إنشاء مؤسس",
+          "content": "في بداية اللعبة، تخلق مؤسسك من خلال تخصيص نقاط عبر 6 مهارة (البرنامج، الفن، أوديو، الشبكة، AI، الأعمال التجارية)، كل منها يتراوح بين 1 و 10 مع 8 نقطة لتوزيعها خارج القواعد. يحدد تخصيص المهارات قدرات التطوير الأولية واتجاه البحث."
+        },
+        {
+          "heading": "سمات المؤسس",
+          "content": "الرؤية ترفع سقف النتيجة. التقنية يحسن كفاءة البحث ويمكن أن تخفض تكاليف رمزية. الأعمال ترفع بدء النقدية، إيندي يزيد من نمو المعجبين، المخاطر المغامر يحسن احتمالات عالية المخاطر والتوازن يعزز مهارات مؤسس البداية الموظف."
+        },
+        {
+          "heading": "مؤسس النمو",
+          "content": "يشغل المؤسس أيضًا محطة عمل في قائمة الاستوديو. تحدد المهارات المهنية الأولية القدرات الأولية لهذا العضو."
+        },
+        {
+          "heading": "مؤسس ليجاسي",
+          "content": "في مراحل الخلافة ، اختر نموذجًا أصليًا لاحقًا للاستوديو. توضح شاشة الاختيار ما يفعله كل خيار."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "تصميم المشروع",
+      "sections": [
+        {
+          "heading": "تصميم المشروع",
+          "content": "قم بتعيين النوع والموضوع والمنصة والحجم والتسعير عند بدء المشروع. استخدم المكونات لتشكيل طريقة اللعب والصور والصوت."
+        },
+        {
+          "heading": "التوافق والسوق",
+          "content": "يمكن أن يؤثر التوافق واتجاهات السوق وحداثة الإقران على الأداء. قارن بين الموضوعات والأنواع عند اتخاذ قرار بشأن متابعة الطلب أو تجربة الاقتران الجديد."
+        },
+        {
+          "heading": "تركيبات التصميم",
+          "content": "يتم عرض تأثيرات المكونات أثناء التخطيط. ركز وقت التطوير على السمات الأكثر أهمية للمشروع."
+        },
+        {
+          "heading": "تصميم يفتح",
+          "content": "افتح الأنواع والموضوعات والمتطلبات الأساسية للمكونات في مكتب الأبحاث AI ، ثم ارجع إلى التطوير لتكوين المشروع الجديد."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "نظام مكونات اللعبة",
+      "sections": [
+        {
+          "heading": "مكون الجمعية",
+          "content": "تجهيز اللعب، البصرية، السمعية، قصة، على الانترنت أو مكونات الاستقرار عند التخطيط لمشروع. القائمة المتاحة تعتمد على البحوث المنجزة."
+        },
+        {
+          "heading": "تأثيرات السمة",
+          "content": "يمكن للمكونات أن ترفع بعض السمات وتخفض أخرى. فعلى سبيل المثال، يؤدي تعدد الملاعبين إلى تحسين نوعية الشبكة ولعب اللعب بتكلفة الاستقرار. قارن المقايضات المعروضة."
+        },
+        {
+          "heading": "تأثيرات التآزر",
+          "content": "علامات المكونات المشتركة تخلق التآزر الذي يضيف إلى بدء اللعب. تحقق من المعاينة أثناء التخطيط."
+        },
+        {
+          "heading": "إدارة التعقيد",
+          "content": "المزيد من المكونات عموما إضافة التعقيد. شاهد التقدير والأداء والأخطاء ، وخذ ما يمكن للفريق التعامل معه."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "نظام الديون التقنية",
+      "sections": [
+        {
+          "heading": "ما هو الدين التكنولوجي",
+          "content": "الدين الفني يمثل عبء الصيانة على المشاريع والمحركات. الدين العام هو صحي من خلال 30 وينتقل إلى مستويات أعلى من المخاطر فوق 30 و 60 و 80. كما تتأثر المشاريع الفردية بديونها الخاصة."
+        },
+        {
+          "heading": "996 وضع أزمة",
+          "content": "يتيح عرض حالة المشروع تفعيل نظام العمل المكثّف 996 عند استيفاء شروطه. يسرّع هذا النظام العمل مؤقتا، لكنه يزيد مخاطر الدين التقني والإرهاق."
+        },
+        {
+          "heading": "تخفيض الديون على مشروع واحد",
+          "content": "افتح مشروعًا قيد التطوير وانظر تحت مراقبة المخاطر. في 20 الديون أو أكثر، وإعادة هيكلة نصف ديونها وتمديد الجدول الزمني. ويمكنك أيضاً أن تلعب دور التنظيف الرمزي (−5) أو المفاعل العميق (−20) في مشروع نشط."
+        },
+        {
+          "heading": "لجنة إعادة هيكلة على نطاق الاستوديو",
+          "content": "حدد ديون التكنولوجيا في أعلى يمين المكتب ، أو افتح إدارة ديون التكنولوجيا في التطوير. خطر الخروج في 100. وتبلغ الرسوم ¥ 1,000 للنقطة الفعلية في جميع المشاريع النشطة، والألقاب والمحركات المفرج عنها. تقوم اللجنة بتصفية جميع الديون وآثار الانهيار على الفور وتظهر في دفتر النقدية."
+        },
+        {
+          "heading": "أزمة الديون",
+          "content": "ويمكن للديون المتراكمة أن تبطئ التنمية، وتضيف أخطاء وتثير أزمات الديون. تحقق من التحذيرات في عرض حالة المشروع."
+        },
+        {
+          "heading": "إرث الديون",
+          "content": "عند التخطيط لتكملة، قارن آثار كل استراتيجية على الجدول الزمني والجودة والعبء التقني. يمكن إعادة استخدام العمل الماضي توفير وقت التحضير أثناء تنفيذ أعمال الصيانة إلى الأمام."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "عمليات ما بعد الإصدار",
+      "sections": [
+        {
+          "heading": "أنواع المحتوى ما بعد الإصدار",
+          "content": "اختر لعبة منشورة في قسم التطوير للتخطيط لما تتيحه من رقع أو تحديثات محتوى أو مظاهر إضافية أو توسعات أو نسخ محسّنة أو نقل إلى منصات أخرى أو أجزاء لاحقة أو أدوات تعديل."
+        },
+        {
+          "heading": "استراتيجية تخطيط المحتوى",
+          "content": "لكل محتوى إضافي شروط خاصة. تُستخدم الرقع لإصلاح الأخطاء، بينما تتطلب التوسعات حدا أدنى للتقييم. قارن المدة والتكلفة والأثر المتوقع في شاشة أعمال ما بعد الإصدار."
+        },
+        {
+          "heading": "آليات الأجزاء اللاحقة",
+          "content": "وتقتضي المصفوفات من الأصل الوفاء بعتبات التصنيف والمبيعات، ويمكنها الاستفادة من قوتها التجارية البالغ عددها IP. مقارنة الجودة الموروثة والوقت والتكلفة عند اختيار استراتيجية."
+        },
+        {
+          "heading": "مبيعات طويلة الذيل",
+          "content": "إطلاق والأشهر اللاحقة تسوية بشكل منفصل. يوزع منحنى دورة الحياة الطلب عبر نافذة المبيعات. كلمة الفم والموسم والترقيات والمنافسين النوع والطبعات المتنافسة ثم تؤثر على أوامر كل شهر، لذلك المبيعات يمكن أن تنتعش. الأحداث التي تغير الطلب بعد التسوية تؤثر على الطلبات المستقبلية. تحتفظ الإيصالات السابقة بمبالغها المحجوزة."
+        },
+        {
+          "heading": "الخوادم والخدمات عبر الإنترنت",
+          "content": "تبدأ الاستوديوهات الجديدة بدون خادم. اختر الخدمات عبر الإنترنت عند التخطيط للعبة. شراء أو ترقية سعة الاستضافة تحت المزيد → الخوادم. يمكنك أيضًا تغيير استضافة العناوين التي لا تزال معروضة للبيع من هذه الشاشة. تعتمد فوائد إطلاق المبيعات على الموثوقية والقدرة الاحتياطية. :: القيام شهرياً باستضافة رسوم التسوية والإيرادات، مع استخدام المستأجرين الاختياريين للقدرات الاحتياطية، ولا يمكن أن يحدث ذلك إلا للحصول على عنوان مستضيف لا يزال قيد البيع. حل هذا الحدث يستخدم حدوثه للحفظ."
+        },
+        {
+          "heading": "جمع سجل & عطلة السينمائي",
+          "content": "جولة في المزيد → تكاليف محلات التسجيل ¥10,000,000. اللاعب و AI منافس كل التعادل بشكل مستقل والنسخ ممكنة. نتيجة المنافس لا تغير مجموعتك. يمكن اختيار كلا المسارين كموسيقى قائمة في مجموعة التسجيلات أكمل المجموعة لتشغيل فيلم العطلة."
+        },
+        {
+          "heading": "إنهاء الألبوم",
+          "content": "تلبية شروط النهاية ، ثم تشغيل فيلمها من أكثر → إنهاء الألبوم. يتم تسجيل الإنجاز المرتبط عند بدء التشغيل. يمكن إعادة عرض النهايات المشاهدة ويمكن للاستوديو الاستمرار في العمل."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "نظام أعمال المحرك",
+      "sections": [
+        {
+          "heading": "تطوير المحرك",
+          "content": "تقنيات فتح في مكتب البحوث AI. قم بتعيين فريق خامل في التطوير لبناء أو ترقية محرك ، ثم حدد محركًا نهائيًا عند التخطيط للعبة."
+        },
+        {
+          "heading": "اختيار نموذج العمل",
+          "content": "احتفظ بمحرك داخلي أو اختر المصدر المفتوح أو الشراء أو الاشتراك أو الإتاوات. عرض الأعمال يظهر عدد التراخيص والإيرادات. المصدر المفتوح يمكن أن يرفع سمعة المحرك."
+        },
+        {
+          "heading": "الحصة السوقية",
+          "content": "تظهر طريقة عرض المحرك المشاركة والسمعة والتراخيص والأرباح. استخدمها لتتبع أعمال المحرك."
+        },
+        {
+          "heading": "نظام بيرك المحرك",
+          "content": "التقنيات المتكاملة تحدد قدرات المحرك. القدرات وتحديد المواقع تحديد الامتيازات لها. تحقق من امتيازات المحرك قبل اختياره لمشروع."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "نظام المنافس",
+      "sections": [
+        {
+          "heading": "AI استوديوهات",
+          "content": "استوديوهات ريفية تبدأ وتطوّر وتطلق ألعابهم الخاصة استخدام قائمة الشركة والأخبار لمتابعة مشاريعهم ونشاطهم التجاري."
+        },
+        {
+          "heading": "حيازات الاستوديو وسجلات الأسهم",
+          "content": "تحت المزيد → استوديوهات، حدد مقتنياتي وفتح تفاصيل الاستوديو لفحص سجلها وحالة المخاطر. الصفقات نقل الأسهم المسجلة في الاقتباس الحالي. يتم حجز أسهم المؤسس. الأسهم التي تبيعها تعود إلى العوامة العامة وتدفع 99% من القيمة المعروضة، مقربة إلى سنتات."
+        },
+        {
+          "heading": "AI تعليق الاستوديو والشطب والإعسار",
+          "content": "في هذا المحاكاة، استوديو AI الذي يقترب أسهمه ¥5 أو أقل من ربعين متتاليين معلّق وثالث من هؤلاء المدللين المقربين الاستديو يمكن أن يستمر في العمل. تصبح أسهمها خاصة وتدفع في الاقتباس الأخير مرة واحدة النقدية نهاية الربع تغطي السجل بأكمله. بعد ثلاثة إغلاقات نقدية سلبية، يبيع الاستوديو حيازات قابلة للتداول. وإذا لم تتمكن الحيازات المجمدة المدعومة بالنقد من تغطية العجز المتبقي، فإنها تغلق ويحصل المساهمون على صفر."
+        },
+        {
+          "heading": "استراتيجيات المنافسين",
+          "content": "تختلف الأنواع المتنافسة وتوقيت الإصدار وقرارات العمل. التحقق من المنافسين تحت المزيد → الاستوديوهات والإجراءات التنافسية المتاحة تحت المزيد → التنافس."
+        },
+        {
+          "heading": "الصيد غير المشروع للموظفين",
+          "content": "قد يصطاد المنافسون موظفيك. يمكن للموظف الذي لديه عرض خارجي إحضاره إليك في مراجعة الأجور. يمكنك أيضًا صيد الموظفين المنافسين بشكل استباقي مقابل تكلفة ، مع تأثر معدل النجاح بالرضا المستهدف وسمعتك. الصيد الجائر يضر بعلاقات الاستوديو."
+        },
+        {
+          "heading": "آثار المنافسة في السوق",
+          "content": "المنافسة حول الإطلاق يمكن أن تؤثر على أداء السوق. انظر إلى الإصدارات المنافسة واتجاهات السوق والتوقيت عند التخطيط أو إطلاق لعبة."
+        },
+        {
+          "heading": "أخبار السوق",
+          "content": "حدد شريط أخبار الاستوديو لمشاهدة العناوين السابقة. رسائل استديو على اليمين تتضمن أحداثاً تحتاج إلى قرار أو اعتراف اختر مدخلاً لفتحه. يمكن أن تنتهي الخيارات الحساسة للوقت مع تقدم الوقت."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "نظام المعجبين والمجتمع",
+      "sections": [
+        {
+          "heading": "نظام مروحة ثنائي المستوى",
+          "content": "يتم تقسيم المشجعين إلى مجموعات عارضة ومتشددة. يؤثر أداء الإصدار على نمو المعجبين ، ويمكن للمعجبين المساهمة في مبيعات إطلاق عنوان جديد."
+        },
+        {
+          "heading": "نمو المروحة والاستنزاف",
+          "content": "تعتمد مكاسب المعجبين عند الإصدار على الجودة وأداء السوق. كما تتغير أعداد المعجبين في الأشهر اللاحقة."
+        },
+        {
+          "heading": "العلامة التجارية السلطة والإيمان مكافأة",
+          "content": "تلبية احتياجات المعجبين الديهارد يمكن أن تُحدث مكافأة مبيعات فيث عند الإطلاق. IP وتتم تتبع الطاقة التجارية بصورة منفصلة وتأتي من تقدير وبيع لقب ما."
+        },
+        {
+          "heading": "التفاعل المجتمعي",
+          "content": "يقوم النظام المجتمعي بإنشاء المشاركات وتحديثات الوسائط. مشاهدة رسائل الاستوديو للقضايا التشغيلية والأنشطة التي تحتاج إلى الاهتمام."
+        },
+        {
+          "heading": "التماسات المعجبين",
+          "content": "المشجعين في بعض الأحيان يطلبون العناوين. إطلاق مشروع يلبي شروط العريضة لكسب مكافأتها."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "قطع أراضي المكاتب والبناء",
+      "sections": [
+        {
+          "heading": "شراء قطعة أرض",
+          "content": "استخدام مؤامرة المكتب على المكتب لتوسيع المساحة الأرضية. الأثاث يتحرك مع الاستوديو. ويشغل كل موظف مقعد واحد. مكاتب في مكان البناء قبل التوقيع على تعيينات جديدة أما الإيجارات الشهرية الخمسة فهي ¥ 1,500 و ¥ 5,000 و ¥ 15,000 و ¥ 40,000 و ¥ 120,000."
+        },
+        {
+          "heading": "تأثيث المكتب",
+          "content": "طريقة البناء المفتوحة في اليسار السفلي. تصفح الكل أو قم بتصفية الأثاث والديكور حسب الفئة ، ثم انقر فوق بلاط فارغ لشرائه ووضعه. اسحب يمينًا إلى المدار ، وانتقل إلى التكبير ، واستخدم WASD لعموم. ضع محطة عمل على أي بلاط فارغ. يمكن نقل المكاتب المحتلة وتناوبها. ساعة العمل تتوقف أثناء البناء. الانتهاء من بناء أو اضغط على Esc لاستعادة إعداد الساعة السابق."
+        },
+        {
+          "heading": "الأثاث والديكور",
+          "content": "الأثاث الوظيفي يحسن الارتياح، والتعب الانتعاش، والبرمجة، والفن، والصوت، والتصميم، AI كفاءة البحث أو الإلهام. كل تأثير له غطاء من 20 نقطة. يشمل الديكور النباتات والمصابيح والسجاد وقطع العرض والتخزين."
+        },
+        {
+          "heading": "الانتقال والبيع",
+          "content": "اختيار ترتيب واختيار البلاط مفروشة. اضغطي بلاطة فارغة لتحريك البند مجاناً، اضغطي على (آر) لتناوبه، أو لعق الحق للنسخ والروتيت وحذفه. النسخ تكلف المال عند وضعها. يتطلب حذف المبالغ المستردة بنصف السعر ومكتب مشغول احتياطيًا. مكاتب علامات التعجب الصفراء مع ثلاثة جيران على الأقل في البلاط الثمانية المحيطة. يفقد شاغلوها 3 رضا إضافي شهريًا ، باستثناء المؤسس."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "نظام دفعات التطوير المكثف",
+      "sections": [
+        {
+          "heading": "اختيار اتجاه واحد",
+          "content": "يحصل المشروع على طلب واحد على الأكثر للتوجيه أثناء التطوير. التخطيط السريع هو حدث واحد محتمل، وقد يأخذ حدث اتجاه مختلف هذه الفرصة."
+        },
+        {
+          "heading": "تخطيط سبرينت",
+          "content": "افتحي البصمة في رسائل الاستوديو، واختاري مخطط الخطة، ثم اختيار المهام والتأكيد. تعتمد الميزانية على مهارات البرمجة والفن وحجم المشروع. يجب أن تتناسب التكلفة الإجمالية للمهام المختارة مع الميزانية."
+        },
+        {
+          "heading": "نتائج سبرينت",
+          "content": "يقوم التأكيد بحل المهام المحددة على الفور. وهو يؤثر على التقدم وجودة الوحدة وعدد الأخطاء ويضيف ثلاثة أشهر إلى الوقت المسجل للمشروع. كل مهمة تحسب مرة واحدة."
+        },
+        {
+          "heading": "تخصيص المهام والموارد",
+          "content": "يؤدي تبديل المهام إلى تغيير تكلفة نقطة الخطة الحالية. يؤثر تقسيم الموارد الذي قمت بتعيينه أثناء التخطيط على تقدم الوحدة مع مرور الوقت. يمكنك مراجعتها في تفاصيل المشروع."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "نظام البطاقة",
+      "sections": [
+        {
+          "heading": "ما هي البطاقات",
+          "content": "البطاقات هي عناصر ذات استخدام واحد من ماكينات القمار المجانية أو متجر البطاقات. بطاقات المشروع تؤثر على الألعاب في التنمية. بطاقات البحث إعداد خصم رمزي لمحاولة البحث القادمة AI."
+        },
+        {
+          "heading": "الرعوية",
+          "content": "البطاقات تأتي في 4 ندرة: المشتركة (الحدود الرمادية) ، نادرة (الحدود الزرقاء) ، ملحمة (الحدود الأرجواني) ، والأسطورية (الحدود الذهبية). بطاقات نادرة أعلى لها تأثيرات أقوى ولكن من الصعب الحصول عليها. تقتصر البطاقات الأسطورية على 1 عملية شراء في كل ربع سنة."
+        },
+        {
+          "heading": "أنواع تأثير البطاقة",
+          "content": "يمكن لبطاقات المشروع تعزيز التطوير ، وتعزيز السمات ، والحد من ديون التكنولوجيا أو استعادة طاقة الفريق. تقلل مستندات القراءة من تكاليف الرموز البحثية بنسبة 5% ، واختراق التكنولوجيا بنسبة 40% ، وتقنيًا بنسبة 100%. يكلف كل مستوى رمزًا واحدًا على الأقل ينتمي إلى المساعد المختار."
+        },
+        {
+          "heading": "الحصول على بطاقات مجانية",
+          "content": "يتم منح 3 بطاقات مجانية في بداية اللعبة. يتم تحديث فتحات البطاقات المجانية في بداية كل عام - يتم مسح البطاقات القديمة ويتم سحب 3 بطاقات جديدة. البطاقات المجانية لها تأثيرات أساسية ولكنها لا تكلف شيئًا ، مما يجعلها مثالية للمشاريع المبكرة. سعة الفتحة المجانية هي 3 بطاقات."
+        },
+        {
+          "heading": "شراء بطاقات",
+          "content": "يتيح لك متجر البطاقات إنفاق المال أو الإلهام لشراء البطاقات. يتجدد المخزون كل 3 أشهر ببطاقات عشوائية: عادية (4~6)، نادرة (2~4)، ملحمية (1~2)، وأسطورية (احتمال 30% لبطاقة عددها 1). البطاقات المشتراة تذهب إلى فتحات مدفوعة (بحد أقصى 5). تقتصر عمليات شراء البطاقات الأسطورية على 1 في كل ربع سنة."
+        },
+        {
+          "heading": "باستخدام البطاقات",
+          "content": "اختر بطاقة مشروع في الدرج واختر لعبة قيد التطوير. تأكيد بطاقة بحث لإعداد خصم واحد. محاولة الرمزية المدفوعة التالية تستهلكها على أي من النتائج."
+        },
+        {
+          "heading": "استراتيجية البطاقة",
+          "content": "إعطاء الأولوية للبطاقات التي تعالج عنق الزجاجة الحالي. استخدم البطاقات المجانية قبل التحديث السنوي، وتحقق من التخزين والأسعار قبل الشراء."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "سوق الأسهم ونظام الاكتتاب العام",
+      "sections": [
+        {
+          "heading": "أين تدير قائمتك",
+          "content": "مع حزمة مكتب التداول ، افتح الأعمال → البورصة، حدد ستوديو سوق الأوراق المالية من القائمة المنسدلة واختيار حوكمة المصدر. المزيد → الاستوديوهات → القائمة والمساهمين يفتح نفس الصفحة. التحقق من الأهلية والإشراف على تاريخ التشغيل والأشهر المربحة والنقد والديون المطلوبة."
+        },
+        {
+          "heading": "تسعير الاكتتاب العام والتكاليف والتخفيف",
+          "content": "قارن بين ثلاثة أحجام قبل التقديم. تعرض كل معاينة سعر السهم والعائدات الإجمالية والتكاليف وصافي النقد وحصة المؤسس الناتجة. يستخدم التقييم المبيعات العادية والأرباح والنقد أقل من الديون. إصدار أكبر ، عدد أقل من أشهر مربحة مؤهلة أو ديون أعلى يوسع الخصم. يتم الاحتفاظ برسوم المراجعة الأولية عند الانسحاب أو الفشل. إيداعات جديدة قفل السعر والكمية على الموافقة. يفشل العرض إذا انخفضت القيمة العادلة عن سعر العرض عند التسوية."
+        },
+        {
+          "heading": "عمق السوق ومتوسط سعر التعبئة",
+          "content": "يقوم التبادل بملء الأوامر مقابل الأسهم المتاحة في كل مستوى سعر. انخفاض نشاط التداول أو مجموعة واسعة خلال اليوم يمكن أن يوسع انتشار. قد يصل أمر كبير عدة أسعار. تحقق من العمق قبل وضعه ، ثم قارن متوسط سعر التعبئة والرسوم والأموال المحجوزة على الإيصال."
+        },
+        {
+          "heading": "الصفقات الفورية والأوامر غير المكتملة",
+          "content": "يأخذ أمر السوق الفوري العمق المتاح ويلغي الباقي. يملأ أمر الحد عند حده أو أفضل ويترك الباقي مفتوحًا ، ويحتفظ بالنقد أو الأسهم القابلة للبيع. قم بإلغائه تحت محفظة وأوامر لتحرير الرصيد. الأسهم الفورية التي تم شراؤها اليوم تصبح قابلة للبيع في يوم التداول التالي."
+        },
+        {
+          "heading": "توزيعات الأرباح وعمليات إعادة الشراء وقضايا المتابعة",
+          "content": "قرارات رأس المال المفتوح لرؤية البدلات الحالية والتقارير الفصلية للتحقق من الأرباح. كل تقرير مربح مؤهل يدعم أرباح واحدة. تقوم عمليات إعادة الشراء بسحب الأسهم العامة ويجب أن تترك ملكية عامة بنسبة 20% على الأقل. يُسمح بما يصل إلى مسألتي متابعة ، مع ملكية مؤسس 60% على الأقل. أدخل كمية لمعاينة التكلفة النقدية أو صافي العائدات والتأثير على الملكية."
+        },
+        {
+          "heading": "الهامش والمبيعات القصيرة وعمليات الاستحواذ الخاصة",
+          "content": "تتطلب صفقات الهامش عمقا كافيا للطلب الكامل. عائدات بيع الهامش تسدد الديون أولا. تبقى عائدات البيع القصير مغلقة وتتراكم رسوم الاقتراض يوميا. ويمكن أن يؤدي عدم كفاية التغطية إلى التصفية. في عمليات الاستحواذ الخاصة ، اقتبس حصة مستهدفة. للحصول على عرض قيد المراجعة، تأكد من خلال نافذة الإغلاق لتحويل الأموال النقدية."
+        },
+        {
+          "heading": "مواصلة الإدراج والمعالجة",
+          "content": "ويؤدي ضائقة الديون أو ربعين متتاليين ضعيفين أو مفقودين إلى إطلاق تحذير وتجميد أرباح الأسهم وعمليات إعادة الشراء والقضايا الجديدة. اثنين من الاستعراضات الشهرية المتعثرة أو ثلاثة أرباع فاشلة تعليق التداول. تظهر الأهلية والإشراف في يوم المراجعة التالي. وترفع المراجعة الشهرية القيود بمجرد تسوية أزمة الديون وفشل أقل من ربعين متتاليين."
+        },
+        {
+          "heading": "رفع اسم اللاعب وإعادة إدراجه",
+          "content": "بعد المعالجة ، يمكن للمراجعة الشهرية الأخرى إلغاء الاستوديو بمجرد أن يستمر التحذير 45 يومًا وفشلت إما ثلاثة مراجعات شهرية متتالية للديون أو أربعة أرباع متتالية. سجل الأسهم على قيد الحياة. بعد 365 يومًا ، تتطلب الأهلية ما لا يقل عن ستة أشهر مؤهلة بعد الشطب في السنة اللاحقة بالإضافة إلى شروط الدخول الأخرى. يستأنف التداول عند إعادة فتح التقييم مع عدد الأسهم الحالية والملكية، ورفع صفر النقدية."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "التعريب ومتعدد اللغات",
+      "sections": [
+        {
+          "heading": "دعم اللغة",
+          "content": "تدعم الواجهة الصينية المبسطة والإنجليزية. اختر لغة في الإعدادات. يتحقق الوضع التلقائي من لغة لعبة Steam أولاً ، ثم موقع النظام."
+        },
+        {
+          "heading": "حزم اللغة وزارة الدفاع",
+          "content": "يمكن للموردين أن يقدموا zh.json و en.json ترجمة ذات قيمة رئيسية في دليلهم المحلي يتم دمج الإدخالات في قاموس اللغة المقابلة."
+        },
+        {
+          "heading": "DLC متعدد اللغات",
+          "content": "DLC يمكن أن توفر dlc_zh.json و dlc_en.json جنبا إلى جنب مع dlc.json. تتبع الأسماء والأوصاف المترجمة لغة اللعبة الحالية ، مع الرجوع إلى الإعدادات الافتراضية الواضحة."
+        },
+        {
+          "heading": "وزارة الدفاع اسم العرض متعدد اللغات",
+          "content": "أسماء العرض وزارة الدفاع أيضا دعم متعدد اللغات. مكان mod_zh.json و mod_en.json جنبا إلى جنب مع mod.json. تقرأ اللعبة mod_ {lang} .json أولاً ، وتعود إلى الاسم / الوصف في mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA اختبار وضمان الجودة",
+      "sections": [
+        {
+          "heading": "عملية الاختبار",
+          "content": "شغّل فحص الجودة أثناء الاستعداد للإصدار لإنشاء تقرير. في المرة الأولى يأخذ الفحص عينة من الأخطاء ويصلح نصف ما اكتشفه، بالتقريب إلى العدد الصحيح الأصغر. يمكنك العودة إلى التقرير المحفوظ لاحقا."
+        },
+        {
+          "heading": "إدارة علة",
+          "content": "تتراكم الأخطاء البرمجية أثناء التطوير. حسّن الاستقرار واصقل اللعبة وأعد هيكلة الكود وشغّل فحص الجودة استعدادا للإصدار. تؤثر الأخطاء المتبقية في تقييم اللعبة عند الإطلاق."
+        },
+        {
+          "heading": "انهيار الجودة",
+          "content": "يسرد تقرير QA النجوم والنسب المئوية للرسومات ، واللعب ، والصوت ، والقصة ، والاستقرار و AI / التصميم. يتم حساب تصنيف الإصدار بشكل منفصل عند الإطلاق."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "نظام دعم وزارة الدفاع",
+      "sections": [
+        {
+          "heading": "أنواع وزارة الدفاع",
+          "content": "يمكن أن تحتوي وزارة الدفاع على البيانات والنصوص والتوطين وتعلن معلومات التحميل الخاصة بها في بيان."
+        },
+        {
+          "heading": "تركيب وزارة الدفاع",
+          "content": "ضع كل تعديل محلي في مجلد فرعي خاص به تحت التعديلات مع بيان mod.json. عندما يكون Steam نشطًا ، يتم أيضًا اكتشاف اشتراكات ورشة العمل المثبتة. تحقق منها في إدارة Mod."
+        },
+        {
+          "heading": "واجهة برمجة ModBridge",
+          "content": "تتلقى تعديلات السكربت كائنا من نوع ModBridge في OnLoad(gm, bridge)، وتصل إلى واجهة اللعبة عبر أساليب bridge.*. وتشمل واجهات برمجة التطبيقات المتاحة: إدارة الأموال، والإلهام، وعمليات التكنولوجيا، وعمليات الموظفين، UI الإخطارات، تسجيل المفتاح، الألعاب المصغرة المخصصة، والاتصالات بين مود. كل الطرق تستخدم التسميات الأفاعي"
+        },
+        {
+          "heading": "وزارة الدفاع الأمن المسح الضوئي",
+          "content": "يتم فحص محتوى وزارة الدفاع قبل التحميل. تحقق من شاشة إدارة وزارة الدفاع لإشعارات المخاطر قبل تمكين البرامج النصية أو التجميعات."
+        },
+        {
+          "heading": "الاتصال بين وسائط الإعلام",
+          "content": "تستطيع التعديلات التواصل عبر ModCommAPI. استخدم register_endpoint لتسجيل نقاط اتصال، وsend_message لمراسلة تعديل محدّد، وbroadcast_message للبث إلى جميع التعديلات. أسماء نقاط النهاية غير حساسة لحالة الأحرف. يدعم مفوّضات C# وكائنات Callable في GDScript."
+        }
+      ]
+    }
+  }
+}

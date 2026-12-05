@@ -113,7 +113,7 @@ public partial class GameManager
             void Update()
             {
                 var stage = VoiceStages[current.Stage];
-                status.Text = $"{current.Name}   ·   {BusinessText(stage.Zh, stage.En)}   ·   {current.Work * 100 / current.Required}%   ·   " + BusinessText($"品质 {current.Quality}", $"Quality {current.Quality}");
+                status.Text = $"{current.Name}   ·   {BusinessText(stage.Zh, stage.En)}   ·   {current.Work * 100 / current.Required}%   ·   " + BusinessText($"品质 {current.Quality}", Loc.InlineFormat($"Quality {current.Quality}"));
                 if (current.Stage == 3) status.Text += BusinessText("\n发行次日起，有授权订单的当天到账。", "\nStarting the day after release, license orders pay on the day of sale.");
                 mode.Disabled = current.Stage == 3;
                 publish.Disabled = current.Stage != 3;
@@ -131,7 +131,7 @@ public partial class GameManager
                 int reviews = (release.Licenses + 4) / 5;
                 string ratings = reviews == 0 ? "" : $"   ·   ★{(10 + (release.Quality * 40 + 50) / 100) / 10f:F1} ({reviews})";
                 entry.Text = $"{release.Name}   ·   " + BusinessText($"授权 {release.Licenses} 份，每份 ¥{release.Price:N0}，累计到账 ¥{release.Revenue:N0}",
-                    $"{release.Licenses} licenses at ¥{release.Price:N0}, received to date ¥{release.Revenue:N0}") + ratings;
+                    Loc.InlineFormat($"{release.Licenses} licenses at ¥{release.Price:N0}, received to date ¥{release.Revenue:N0}")) + ratings;
                 if (reviews > 0)
                     entry.Text += "\n“" + (release.Quality >= 80 ? BusinessText("咬字清楚，长音和换气都很自然。", "Clear diction and natural sustained notes.") : release.Quality >= 60 ? BusinessText("适合做歌曲小样，调校起来不费劲。", "Easy to tune for a song demo.") : BusinessText("音色有辨识度，但部分字音需要手动修正。", "A distinctive voice, though some syllables need adjusting.")) + "”";
             }
@@ -219,7 +219,7 @@ public partial class GameManager
             int cost = VoiceArtists[p.Artist].Fee + VoiceTiers[p.Tier].Cost;
             string error = Block(p);
             preview.Text = BusinessText($"制作费与签约费共 ¥{cost:N0}   ·   {p.PhaseDays.Sum()} 天   ·   预计品质 {p.Quality}",
-                $"Total cost ¥{cost:N0}   ·   {p.PhaseDays.Sum()} days   ·   Estimated quality {p.Quality}") + (error.Length == 0 ? "" : "\n" + error);
+                Loc.InlineFormat($"Total cost ¥{cost:N0}   ·   {p.PhaseDays.Sum()} days   ·   Estimated quality {p.Quality}")) + (error.Length == 0 ? "" : "\n" + error);
             start.Disabled = error.Length != 0;
         }
         foreach (var selector in effort.Concat(lead).Append(artist).Append(tier)) selector.ItemSelected += _ => Refresh();

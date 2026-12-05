@@ -267,6 +267,9 @@ public partial class GameProject
 /// </summary>
 public partial class GameDevManager : Node
 {
+    internal static float ComponentTimePenalty(int count) =>
+        Math.Max(0, count - 3) * 0.10f + Math.Max(0, count - 6) * 0.05f;
+
     // ── 跳票延期系统 ──
     /// <summary>玩家信任度 0~100，影响预售和首周销量</summary>
     public float PlayerTrust { get; set; } = 50f;
@@ -1051,8 +1054,7 @@ public partial class GameDevManager : Node
             int compCount = componentIds.Count;
             if (compCount > 3)
             {
-                float extra = (compCount - 3) * 0.10f; // 第4个起每个+10%
-                if (compCount > 6) extra += (compCount - 6) * 0.05f; // 第7个起再加5%
+                float extra = ComponentTimePenalty(compCount);
                 proj.ComponentDevPenalty = extra;
                 proj.EstimatedMonths *= (1 + extra);
                 proj.DevLog.Add(Loc.TrF("development.log.complexity", extra*100, compCount));
@@ -1809,7 +1811,7 @@ public partial class GameDevManager : Node
     }
 
     // The workbench and programmatic releases use the same checks and settle a project only once.
-    internal string TryLaunchProject(GameProject proj, Team team = null)
+    internal string TryLaunchProject(GameProject proj, Team team = null, Action onReviewClosed = null)
     {
         var reason = ReleaseBlockReason(proj);
         if (reason != null) return reason;
@@ -1829,7 +1831,7 @@ public partial class GameDevManager : Node
             else if (!IsMarketEdition(proj)) DeliverAddon(proj, team);
             else
             {
-                SettleRelease(proj, team);
+                SettleRelease(proj, team, onReviewClosed);
                 if (!proj.IsReleased) return "release.mod_cancelled";
             }
             return null;
@@ -1882,7 +1884,7 @@ public partial class GameDevManager : Node
         ) * (wScaleBase + proj.Scale * wScale);
     }
 
-    private void SettleRelease(GameProject proj, Team team)
+    private void SettleRelease(GameProject proj, Team team, Action onReviewClosed)
     {
         ModAPI.FireHooks(ModAPI.GameHook.BeforeGameRelease);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeGameRelease)) return;
@@ -2105,7 +2107,7 @@ public partial class GameDevManager : Node
         var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
         int noveltyFanBoost = proj.PostRelease is PostReleaseType.Port or PostReleaseType.Remaster ? 0 : GetNoveltyFanBoost(proj.Genre, proj.Theme);
         if (proj.DelayCount > 0 || proj.ExpectedScore > 0) UpdateTrustAfterRelease(proj, proj.FinalScore);
-        OpenGameMarket(proj, noveltyFanBoost, fanMgr, trendMgr, referencePrice);
+        noveltyFanBoost = OpenGameMarket(proj, noveltyFanBoost, fanMgr, trendMgr, referencePrice);
         // 11. 粉丝增长
         fanMgr?.OnGameReleased(proj);
 
@@ -2177,12 +2179,35 @@ public partial class GameDevManager : Node
         _gm.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem")?.InitGameMetrics(proj);
         if (proj.PostRelease == PostReleaseType.Remaster) Services.AchievementManager?.OnRemasterReleased(this);
         _gm.Endings?.NoteOwnLaunch(proj);
-        ShowReviewPage(proj, selfCompMsg, scoreBeforePricing, priceAdjustment);
+        ShowReviewPage(proj, selfCompMsg, scoreBeforePricing, priceAdjustment, onReviewClosed);
         Services.AchievementManager.OnGameReleased(proj);
     }
 
+    internal static int[] MediaReviewScores(GameProject project)
+    {
+        int published = project.ReleaseReviewScore;
+        double fun = project.EffectiveGameplayScore, visuals = project.GraphicsScore, sound = project.AudioScore;
+        double story = project.StoryScore, stability = project.StabilityScore;
+        double general = (fun + visuals + sound + story + stability) / 5;
+        double[] focus = { fun, visuals, (sound + visuals) / 2, (story + fun) / 2, stability,
+            project.OnlineServices ? project.NetworkScore : general, general, (sound + story) / 2, fun, general };
+        var rng = new Random(Guid.TryParse(project.DesktopId, out var id) ? id.GetHashCode() : 0);
+        var opinions = focus.Select(quality => .35 * quality + 12 * rng.NextDouble()).ToArray();
+        double mean = opinions.Average();
+        // Keep the relative differences between outlets, including near 0 and 100.
+        double spread = Math.Min(1, Math.Min(published / Math.Max(1, mean - opinions.Min()),
+            (GameProject.MaxScore - published) / Math.Max(1, opinions.Max() - mean)));
+        var targets = opinions.Select(x => Math.Clamp(published + (x - mean) * spread, 0, GameProject.MaxScore)).ToArray();
+        var scores = targets.Select(x => (int)Math.Floor(x)).ToArray();
+        // Largest-remainder rounding keeps the visible integer scores consistent with the published average.
+        int remaining = published * scores.Length - scores.Sum();
+        foreach (int i in Enumerable.Range(0, scores.Length).OrderByDescending(i => targets[i] - scores[i]).Take(remaining))
+            scores[i]++;
+        return scores;
+    }
+
     // ══════════════════ 媒体评分页面（动画增强版） ══════════════════
-    private void ShowReviewPage(GameProject proj, string selfCompMsg, int scoreBeforePricing, int priceAdjustment)
+    private void ShowReviewPage(GameProject proj, string selfCompMsg, int scoreBeforePricing, int priceAdjustment, Action onReviewClosed)
     {
         int score = proj.ReleaseReviewScore;
         var vp = _gm.GetViewport().GetVisibleRect().Size;
@@ -2193,6 +2218,7 @@ public partial class GameDevManager : Node
         var overlay = new ColorRect { Name = "ReleaseReviewOverlay", Color = new Color(0, 0, 0, 0.35f), MouseFilter = Control.MouseFilterEnum.Stop };
         overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _gm.UiLayer.AddChild(overlay);
+        if (onReviewClosed != null) overlay.TreeExited += onReviewClosed;
 
         var panel = new Panel { Name = "ReleaseReview", Position = new((vp.X - pw) / 2, (vp.Y - ph) / 2), Size = new(pw, ph) };
         panel.MouseFilter = Control.MouseFilterEnum.Stop;
@@ -2229,9 +2255,11 @@ public partial class GameDevManager : Node
         salesLabel.AddThemeColorOverride("font_color", new Color(0.5f, 0.55f, 0.6f));
         panel.AddChild(salesLabel);
 
+        Label selfLine = null;
         if (!string.IsNullOrEmpty(selfCompMsg))
         {
-            var selfLine = new Label { Text = selfCompMsg.Replace("\n", " ").Trim(), Position = new(S(20), S(96)), Size = new(pw - S(40), S(24)) };
+            selfLine = new Label { Text = selfCompMsg.Replace("\n", " ").Trim(), Position = new(S(20), S(96)), Size = new(pw - S(40), S(24)) };
+            selfLine.Hide();
             selfLine.AddThemeFontSizeOverride("font_size", 11);
             selfLine.AddThemeColorOverride("font_color", new Color(0.5f, 0.6f, 0.7f));
             selfLine.AutowrapMode = TextServer.AutowrapMode.Word;
@@ -2244,6 +2272,7 @@ public partial class GameDevManager : Node
             scoreReveal.Text = Loc.TrF("dev.score_final", score, grade);
             scoreReveal.AddThemeColorOverride("font_color", gradeColor);
 
+            selfLine?.Show();
             salesLabel.Text = launchTotals;
             salesLabel.AddThemeColorOverride("font_color", WorkspaceUi.Ink);
         }
@@ -2256,19 +2285,20 @@ public partial class GameDevManager : Node
 
         // ── 10家媒体评测逐条飞入 ──
         var mediaNames = System.Linq.Enumerable.Range(1, 10).Select(index => Loc.Tr($"review.outlet_{index}")).ToArray();
-        var rng = new Random(proj.Name.GetHashCode());
+        var outletScores = MediaReviewScores(proj);
         var scroll = new ScrollContainer { Name = "MediaReviewList", Position = new(S(16), S(144)), Size = new(pw - S(32), S(298)),
             MouseDefaultCursorShape = Control.CursorShape.PointingHand, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var details = new VBoxContainer { Name = "ReleaseDetails", Visible = false };
         var profile = AudienceProfile();
-        list.AddChild(WorkspaceUi.Text(Loc.TrF("social.studio_rating", profile.Rating, profile.Titles), 13, WorkspaceUi.Ink));
+        details.AddChild(WorkspaceUi.Text(Loc.TrF("social.studio_rating", profile.Rating, profile.Titles), 13, WorkspaceUi.Ink));
         if (priceAdjustment != 0)
         {
             var pricing = WorkspaceUi.Text(Loc.TrF("review.price_adjustment", scoreBeforePricing, proj.Market.BaseReferencePrice, priceAdjustment), 13, WorkspaceUi.Ink);
             pricing.Name = "ReviewPriceAdjustment";
-            list.AddChild(pricing);
+            details.AddChild(pricing);
         }
-        GameSalesReport.AddTo(list, proj, _gm);
+        GameSalesReport.AddTo(details, proj, _gm);
         scroll.AddChild(list);
         panel.AddChild(scroll);
         var simulated = WorkspaceUi.Text(Loc.Tr("review.fictional"), 12, WorkspaceUi.Muted);
@@ -2281,19 +2311,20 @@ public partial class GameDevManager : Node
             var feedback = new Label { Text = PlaytestText.Result(decision), CustomMinimumSize = new(pw - S(60), 0),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart };
             feedback.AddThemeColorOverride("font_color", Theme.AccentDark);
-            list.AddChild(feedback);
+            details.AddChild(feedback);
         }
 
         var mediaRows = new List<Control>(mediaNames.Length);
         var mediaAnimation = panel.CreateTween().SetParallel();
         for (int i = 0; i < mediaNames.Length; i++)
         {
-            float bias = -(float)(rng.NextDouble() * 25);
-            float mediaScore = Mathf.Clamp(score + bias, 5, 98);
+            int mediaScore = outletScores[i];
 
             // ── 每家媒体基于实际评分(mediaScore)给出与分数一致的评语 ──
             int band = mediaScore >= 85 ? 0 : mediaScore >= 70 ? 1 : mediaScore >= 50 ? 2 : 3;
-            string comment = PlaytestText.Get($"media.{i}.{band}");
+            string comment = i == 5 && !proj.OnlineServices
+                ? Loc.Tr(band switch { 0 => "dev.review_90_1", 1 => "dev.review_78_0", 2 => "dev.review_60_2", _ => "dev.review_40_1" })
+                : PlaytestText.Get($"media.{i}.{band}");
 
             var row = new VBoxContainer { CustomMinimumSize = new(0, S(42)), Modulate = new Color(1, 1, 1, 0),
                 MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -2310,7 +2341,8 @@ public partial class GameDevManager : Node
             topRow.AddChild(scoreLabel);
             row.AddChild(topRow);
 
-            var commentLabel = new Label { Text = $"  \"{comment}\"", CustomMinimumSize = new(0, S(18)) };
+            var commentLabel = new Label { Text = $"  \"{comment}\"", CustomMinimumSize = new(0, S(18)),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart };
             commentLabel.AddThemeFontSizeOverride("font_size", 11);
             commentLabel.AddThemeColorOverride("font_color", WorkspaceUi.Muted);
             row.AddChild(commentLabel);
@@ -2322,10 +2354,13 @@ public partial class GameDevManager : Node
             mediaAnimation.TweenProperty(row, "modulate:a", 1f, 0.3f).SetDelay(delay);
         }
 
+        list.AddChild(details);
+
         var footerSize = new Vector2(S(144), S(36));
         var footerPosition = new Vector2((pw - footerSize.X) / 2, ph - S(44));
         var closeBtn = new Button { Name = "CloseReleaseReview", Text = Loc.Tr("ui.got_it"),
             Position = footerPosition, Size = footerSize, Visible = false };
+        WorkspaceUi.ButtonStyle(closeBtn, primary: true);
         closeBtn.AddThemeFontSizeOverride("font_size", 15);
         closeBtn.Pressed += overlay.QueueFree;
         UiEscape.Bind(overlay, overlay.QueueFree);
@@ -2333,6 +2368,7 @@ public partial class GameDevManager : Node
 
         var skipBtn = new Button { Name = "SkipReviewAnimation", Text = Loc.Tr("dev.skip_review_animation"),
             Position = footerPosition, Size = footerSize, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        WorkspaceUi.ButtonStyle(skipBtn);
         skipBtn.AddThemeFontSizeOverride("font_size", 15);
         panel.AddChild(skipBtn);
 
@@ -2341,6 +2377,7 @@ public partial class GameDevManager : Node
             RevealScoreAndSales();
             scoreReveal.Scale = Vector2.One;
             foreach (var row in mediaRows) row.Modulate = Colors.White;
+            details.Show();
             scroll.MouseDefaultCursorShape = Control.CursorShape.Arrow;
             bool transferFocus = skipBtn.HasFocus();
             skipBtn.Hide();
@@ -2587,6 +2624,7 @@ public partial class GameDevManager : Node
             Phase = DevPhase.Planning,
             Scale = scaleBase,
             EstimatedMonths = months,
+            OnlineServices = baseProj.OnlineServices && type is PostReleaseType.Port or PostReleaseType.Remaster,
             AdIntensity = baseProj.AdIntensity,
             PriceModel = baseProj.PriceModel == PriceModel.Free
                 ? PriceModel.Free : (type == PostReleaseType.SkinDLC ? PriceModel.BuyToPlay : baseProj.PriceModel),
@@ -2750,7 +2788,10 @@ public partial class GameDevManager : Node
                 var fanMgr = Services.FanManager;
                 float totalFans = fanMgr?.TotalFans ?? 1000;
                 float buyRate = Mathf.Clamp(baseProj.FanSatisfaction * 0.25f, 0.05f, 0.6f);
-                long skinRevenue = (long)(totalFans * buyRate * proj.SuggestedPrice * 0.2f);
+                double fairAddonPrice = Math.Max(5, (baseProj.Market?.BaseReferencePrice is > 0
+                    ? baseProj.Market.BaseReferencePrice : FairPrice(baseProj, baseProj.ReleaseReviewScore)) * .2);
+                double buyers = Math.Min(totalFans, baseProj.Sales) * buyRate * Math.Min(1, PaidPriceConversion(proj.SuggestedPrice, fairAddonPrice));
+                long skinRevenue = (long)(Math.Floor(buyers) * proj.SuggestedPrice * .2);
                 _res.EarnMoney(skinRevenue, "skin_dlc", baseProj.Name);
                 baseProj.FanSatisfaction = Mathf.Clamp(baseProj.FanSatisfaction - 0.03f, 0.2f, 2f);
                 _gm.ShowToast(Loc.Tr("development.post.skin_release"), Loc.TrF("development.post.skin_sales", baseProj.Name, buyRate*100, skinRevenue), new Color(0.8f, 0.5f, 0.9f));

@@ -8,7 +8,7 @@ public partial class GameManager
 
     internal static int CandidateScore(Employee employee) => employee.Skills.Values.Sum(skill => skill.Level);
 
-    internal static string TalentT(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    internal static string TalentT(string zh, string en) => Loc.UiText(zh, en);
 
     internal static string TalentRosterName(Employee employee) => TalentRosterName(employee, true);
 
@@ -91,7 +91,7 @@ public partial class GameManager
         decimal ssrStep = EmployeeManager.TalentRankPercent(3, 1) - EmployeeManager.TalentRankPercent(3, 0);
         decimal urStep = EmployeeManager.TalentRankPercent(4, 1) - EmployeeManager.TalentRankPercent(4, 0);
         Line(page, TalentT($"每放弃一人，SSR 增加 {ssrStep:0.#####} 个百分点，UR 增加 {urStep:0.#####} 个百分点。最多积累 {EmployeeManager.MaxTalentLuck} 次，签约一人后归零。",
-             $"Each pass adds {ssrStep:0.#####} percentage points to SSR and {urStep:0.#####} to UR, up to {EmployeeManager.MaxTalentLuck} passes. Signing a candidate resets luck."), 14, DeskMuted);
+             Loc.InlineFormat($"Each pass adds {ssrStep:0.#####} percentage points to SSR and {urStep:0.#####} to UR, up to {EmployeeManager.MaxTalentLuck} passes. Signing a candidate resets luck.")), 14, DeskMuted);
         Line(page, TalentT("零号每抽独立出现", "Zero has an independent chance on every draw") + $"  {100m / EmployeeManager.ZeroTalentDenominator:0.###}%  (1/{EmployeeManager.ZeroTalentDenominator:N0})", 14, DeskTeal);
         Line(page, TalentT("月薪", "Monthly salary") + "   ¥10,000 – ¥25,000", 14, DeskMuted);
         AddPayBadge(page, Loc.Tr("recruit.pay_odds"), false);
@@ -108,11 +108,11 @@ public partial class GameManager
             host.AddChild(b);
             return b;
         }
-        var draw = ActionButton(actionRow, "DrawTalent", TalentT($"单抽  ·  ¥{price:N0}", $"Draw one  ·  ¥{price:N0}"), DeskTeal, 150);
-        var ten = ActionButton(actionRow, "DrawTenTalent", TalentT($"十连抽  ·  ¥{10 * price:N0}", $"Draw ten  ·  ¥{10 * price:N0}"), new Color("805829"), 160);
+        var draw = ActionButton(actionRow, "DrawTalent", TalentT($"单抽  ·  ¥{price:N0}", Loc.InlineFormat($"Draw one  ·  ¥{price:N0}")), DeskTeal, 150);
+        var ten = ActionButton(actionRow, "DrawTenTalent", TalentT($"十连抽  ·  ¥{10 * price:N0}", Loc.InlineFormat($"Draw ten  ·  ¥{10 * price:N0}")), new Color("805829"), 160);
         int bulkCount = EmployeeManager.BulkTalentDrawCount;
         var bulk = ActionButton(actionRow, "DrawBulkTalent", TalentT($"{bulkCount} 连抽  ·  ¥{bulkCount * price:N0}",
-            $"Draw {bulkCount:N0}  ·  ¥{bulkCount * price:N0}"), new Color("805829"), 196);
+            Loc.InlineFormat($"Draw {bulkCount:N0}  ·  ¥{bulkCount * price:N0}")), new Color("805829"), 196);
         bulk.TooltipText = TalentT("抽取后按评分排序，可以分页查看或一键拒绝。", "Review candidates by score, one page at a time, or reject the entire remaining batch.");
         var buildSeat = ActionButton(actionRow, "BuildWorkstation", TalentT("去摆工位", "Place a workstation"), DeskTeal, 148);
         buildSeat.Pressed += OpenOfficeBuilder;
@@ -147,8 +147,8 @@ public partial class GameManager
             buildSeat.Visible = free == 0 && !playing;
             int luck = _empMgr.TalentLuck;
             balance.Text = TalentT($"公司资金  ¥{_res.Money:N0}     空工位  {free}/{_roomMgr.TotalCapacity}",
-                $"Studio funds  ¥{_res.Money:N0}     Open seats  {free}/{_roomMgr.TotalCapacity}");
-            odds.Text = TalentT($"下次抽取 · 运气 {luck}/{EmployeeManager.MaxTalentLuck}", $"Next draw · Luck {luck}/{EmployeeManager.MaxTalentLuck}") + "\n" + string.Join("    ",
+                Loc.InlineFormat($"Studio funds  ¥{_res.Money:N0}     Open seats  {free}/{_roomMgr.TotalCapacity}"));
+            odds.Text = TalentT($"下次抽取 · 运气 {luck}/{EmployeeManager.MaxTalentLuck}", Loc.InlineFormat($"Next draw · Luck {luck}/{EmployeeManager.MaxTalentLuck}")) + "\n" + string.Join("    ",
                 Enumerable.Range(1,4).Select(i => $"{Employee.TalentRankCode(i)}  {EmployeeManager.TalentRankPercent(i,luck):0.#####}%"));
             draw.Disabled = playing || _empMgr.TalentAvailability(1) != EmployeeManager.DrawStatus.Ready;
             ten.Disabled = playing || _empMgr.TalentAvailability(10) != EmployeeManager.DrawStatus.Ready;
@@ -156,7 +156,7 @@ public partial class GameManager
             decisionActions.Visible = !playing && _empMgr.PendingTalent.Count > 0;
             if (decisionFeedback.Length > 0) notice.Text = decisionFeedback;
             else if (playing) notice.Text = TalentT("正在揭晓候选人。关闭后可回来处理。", "Revealing candidates. You can return to review them.");
-            else if (_empMgr.PendingTalent.Count > 0) notice.Text = TalentT($"待决定 {_empMgr.PendingTalent.Count} 人", $"Pending decisions: {_empMgr.PendingTalent.Count}");
+            else if (_empMgr.PendingTalent.Count > 0) notice.Text = TalentT($"待决定 {_empMgr.PendingTalent.Count} 人", Loc.InlineFormat($"Pending decisions: {_empMgr.PendingTalent.Count}"));
             else if (_res.Money < price) notice.Text = TalentT("公司资金不足。", "Insufficient company funds.");
             else notice.Text = "";
             if (free == 0 && !playing)
@@ -186,12 +186,12 @@ public partial class GameManager
                 parent.AddChild(card);
                 var body = new VBoxContainer(); card.AddChild(body);
                 Line(body, TalentRosterName(employee, false), 18, employee.IsZeroTalent ? DeskGold : DeskPaper);
-                var rating = Line(body, TalentT($"评分 {score}", $"Score {score}"), 14, DeskMint);
+                var rating = Line(body, TalentT($"评分 {score}", Loc.InlineFormat($"Score {score}")), 14, DeskMint);
                 rating.Name = "CandidateScore";
                 rating.TooltipText = TalentT("评分等于该候选人的技能等级总和。", "Score is the sum of this candidate's skill levels.");
                 Line(body, CareerAgeLine(employee, GameMonth), 14, DeskMint);
                 Line(body, $"{employee.JobTitle}   ·   {GetEmployeeTraitName(employee)}", 15, DeskPaper);
-                Line(body, TalentT($"月薪 ¥{employee.Salary:N0}", $"Monthly salary ¥{employee.Salary:N0}"), 14, DeskMint);
+                Line(body, TalentT($"月薪 ¥{employee.Salary:N0}", Loc.InlineFormat($"Monthly salary ¥{employee.Salary:N0}")), 14, DeskMint);
                 if (employee.MatchedPayRank > 0) AddPayBadge(body, Employee.MatchedPayLabel(employee.MatchedPayRank), true);
                 SkillTiles(body, employee, dark: true);
                 var buttons = new HFlowContainer(); body.AddChild(buttons);
@@ -204,13 +204,13 @@ public partial class GameManager
                     if (status == EmployeeManager.DrawStatus.Ready)
                     {
                         RefreshRosterWindows();
-                        ShowDecisions(TalentT($"已签约 {employee.DisplayName} · 运气归零", $"Signed {employee.DisplayName} · luck reset"));
+                        ShowDecisions(TalentT($"已签约 {employee.DisplayName} · 运气归零", Loc.InlineFormat($"Signed {employee.DisplayName} · luck reset")));
                     }
                     else ShowDecisions(status == EmployeeManager.DrawStatus.Full ? Loc.Tr("office.seats_full") : TalentT("签约未完成。", "Signing did not complete."));
                 };
                 var pass = ActionButton(buttons, "PassCandidate", TalentT("放弃候选人", "Pass candidate"), DeskSlate, 122);
                 pass.Pressed += () => {
-                    if (Active() && !playing && _empMgr.PassCandidate(employee)) ShowDecisions(TalentT($"已放弃 {employee.DisplayName} · 运气 {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}", $"Passed on {employee.DisplayName} · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}"));
+                    if (Active() && !playing && _empMgr.PassCandidate(employee)) ShowDecisions(TalentT($"已放弃 {employee.DisplayName} · 运气 {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}", Loc.InlineFormat($"Passed on {employee.DisplayName} · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}")));
                 };
             }
             Refresh();
@@ -244,7 +244,7 @@ public partial class GameManager
             int count = _empMgr.PassAllCandidates();
             if (count == 0) return;
             ShowDecisions(TalentT($"已拒绝 {count:N0} 位候选人 · 运气 {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}",
-                $"Rejected {count:N0} candidates · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}"));
+                Loc.InlineFormat($"Rejected {count:N0} candidates · luck {_empMgr.TalentLuck}/{EmployeeManager.MaxTalentLuck}")));
         };
         previous.Pressed += () => { if (Active() && !playing) { pageIndex--; ShowDecisions(); } };
         next.Pressed += () => { if (Active() && !playing) { pageIndex++; ShowDecisions(); } };

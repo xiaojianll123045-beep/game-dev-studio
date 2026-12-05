@@ -19,24 +19,27 @@ public partial class GameManager
         label.AddThemeFontSizeOverride("font_size",19);
         label.AddThemeColorOverride("font_color",DeskTeal);
     }
-    private static HBoxContainer SoftwareRow(VBoxContainer page,string zh,string en)
+    private static HBoxContainer SoftwareRow(VBoxContainer page,string zh,string en,string suffix="")
     {
         var row = new HBoxContainer { Name = "SoftwareField" };
         row.AddThemeConstantOverride("separation", 12);
         page.AddChild(row);
-        var caption = new Label { Text=BusinessText(zh,en), SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,
+        var caption = new Label { Text=BusinessText(zh,en)+suffix, SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,
             AutowrapMode=TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
         Theme.ApplyLabel(caption, 14, DeskInk);
         row.AddChild(caption);
         return row;
     }
-    private static OptionButton SoftwarePick(VBoxContainer page,string zh,string en,(string zh,string en)[] options,int selected,Action<int> change)
+    private static OptionButton SoftwarePick(VBoxContainer page,string zh,string en,(string zh,string en)[] options,int selected,Action<int> change) =>
+        SoftwarePick(page, zh, en, options.Select(SoftwareName).ToArray(), selected, change);
+
+    private static OptionButton SoftwarePick(VBoxContainer page, string zh, string en, string[] options, int selected, Action<int> change)
     {
         var pick = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, FitToLongestItem = false,
             ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         StyleBusinessPicker(pick);
         SoftwareRow(page,zh,en).AddChild(pick);
-        foreach (var text in options) pick.AddItem(SoftwareName(text));
+        foreach (var text in options) pick.AddItem(text);
         pick.Select(selected);
         pick.TooltipText = pick.GetItemText(selected);
         pick.ItemSelected += index =>
@@ -46,11 +49,11 @@ public partial class GameManager
         };
         return pick;
     }
-    private static SpinBox SoftwareNumber(VBoxContainer page,string zh,string en,int min,int max,int value,Action<int> change)
+    private static SpinBox SoftwareNumber(VBoxContainer page,string zh,string en,int min,int max,int value,Action<int> change,string suffix="")
     {
         var box = new SpinBox {MinValue=min,MaxValue=max,Step=1,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
         StyleBusinessNumber(box);
-        SoftwareRow(page,zh,en).AddChild(box);
+        SoftwareRow(page,zh,en,suffix).AddChild(box);
         box.ValueChanged += n => change((int)n);
         return box;
     }
@@ -88,7 +91,11 @@ public partial class GameManager
         if (!EnterStudioPack("software")) return;
         var page = BusinessPage("规划新软件","Plan new software");
         RegisterLesson(page, "software_plan", "page.software_plan");
-        var p = _software.Draft ??= new SoftwareProject {Name=BusinessText($"软件 {_software.Library.Count+1}",$"Application {_software.Library.Count+1}")};
+        var available = SoftwareLeadRoster().OrderByDescending(e => e.IsFounder).ToArray();
+        var p = _software.Draft ??= new SoftwareProject {
+            Name = BusinessText($"软件 {_software.Library.Count+1}", Loc.InlineFormat($"Application {_software.Library.Count+1}")),
+            Leads = Enumerable.Repeat(available.FirstOrDefault()?.Id ?? 1, 3).ToArray()
+        };
         p.Year = SoftwareYear;
         Action refresh = () => {};
         var title = new LineEdit {Text=p.Name,MaxLength=64,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
@@ -118,24 +125,22 @@ public partial class GameManager
         for (int i=0;i<4;i++)
         {
             int index=i;
-            SoftwareNumber(page,SoftwareAxes[i].zh+" %",SoftwareAxes[i].en+" %",0,100,p.Allocation[i],n => {p.Allocation[index]=n; refresh();});
+            SoftwareNumber(page,SoftwareAxes[i].zh,SoftwareAxes[i].en,0,100,p.Allocation[i],n => {p.Allocation[index]=n; refresh();}," %");
         }
         SoftwareHeading(page,"阶段安排","Stage assignments");
-        var workers = SoftwareAvailableStaff().ToList();
-        // Store lead IDs, not row indices. A returning draft may name someone now unavailable.
-        var leadIds = workers.Select(e => e.Id).Prepend(1).Concat(p.Leads).Distinct().ToArray();
+        // Preserve unavailable leads from an existing draft without offering them for new assignments.
+        var leadIds = available.Select(e => e.Id).Concat(p.Leads).Distinct().ToArray();
         var leads = leadIds.Select((id, index) => {
-            if (id == 1) return ("创始人", "Founder");
-            if (index <= workers.Count) return (workers[index-1].DisplayName, workers[index-1].DisplayName);
-            string name = _empMgr.Employees.FirstOrDefault(e => e.Id == id)?.DisplayName ?? $"#{id}";
-            return ($"{name}（不可用）", $"{name} (unavailable)");
+            string name = id == 1 ? BusinessText("创始人", "Founder") :
+                _empMgr.Employees.FirstOrDefault(e => e.Id == id)?.DisplayName ?? $"#{id}";
+            return index < available.Length ? name : Loc.TrF("career.unavailable", name);
         }).ToArray();
         for (int i=0;i<3;i++)
         {
             int stage=i;
             var lead = SoftwarePick(page,SoftwareStages[i].zh+" · 主开发",SoftwareStages[i].en+" · Lead",leads,
                 Array.IndexOf(leadIds,p.Leads[stage]),n => {p.Leads[stage]=leadIds[n]; refresh();});
-            for (int n=workers.Count+1; n<leadIds.Length; n++) lead.SetItemDisabled(n,true);
+            for (int n=available.Length; n<leadIds.Length; n++) lead.SetItemDisabled(n,true);
             SoftwarePick(page,"阶段精力","Stage effort",new[]{("轻量","Light"),("标准","Standard"),("重点","Intensive")},p.Effort[stage]-1,n => {p.Effort[stage]=n+1; refresh();});
         }
         var estimate = BusinessLabel(page,"","");
@@ -146,20 +151,20 @@ public partial class GameManager
             start.Disabled=block.Length>0;
             int days=SoftwareDaysLeft(p), total=p.Allocation.Sum();
             string weights=string.Join(" / ",Enumerable.Range(0,4).Select(i=>SoftwareMarket.Weights[p.Genre,i]));
-            fit.Text=BusinessText($"类型评分权重（程序 / 美术 / 独创性 / 音频） {weights}。当前已分配 {total}%。",$"Category weights (programming / art / originality / audio)  {weights}. Allocated {total}%.");
+            fit.Text=BusinessText($"类型评分权重（程序 / 美术 / 独创性 / 音频） {weights}。当前已分配 {total}%。",Loc.InlineFormat($"Category weights (programming / art / originality / audio)  {weights}. Allocated {total}%."));
             long audience=SoftwareMarket.Audience(p,SoftwareYear);
-            estimate.Text=SoftwareEtaText(days)+BusinessText($" · 潜在受众 {audience:N0} 人",$" · Addressable audience {audience:N0}")+(block.Length==0 ? "" : "\n"+block);
+            estimate.Text=SoftwareEtaText(days)+BusinessText($" · 潜在受众 {audience:N0} 人",Loc.InlineFormat($" · Addressable audience {audience:N0}"))+(block.Length==0 ? "" : "\n"+block);
         };
         refresh(); BusinessDaily(refresh);
     }
-    private static string SoftwareEtaText(int days) => days<0 ? BusinessText("等待可用工时","Waiting for available staff") : BusinessText($"预计剩余 {days} 天",$"{days} days remaining");
+    private static string SoftwareEtaText(int days) => days<0 ? BusinessText("等待可用工时","Waiting for available staff") : BusinessText($"预计剩余 {days} 天",Loc.InlineFormat($"{days} days remaining"));
     private string SoftwareProgressText(SoftwareProject p)
     {
         if (p.LaunchDay > 0) return BusinessText($"{p.Name} · 原定第 {p.LaunchDay} 天上线，也可立即发行。",
-            $"{p.Name} · Scheduled for day {p.LaunchDay}. You can publish now.");
+            Loc.InlineFormat($"{p.Name} · Scheduled for day {p.LaunchDay}. You can publish now."));
         string phase = p.Progress == 100 ? BusinessText("开发完成","Development complete") : SoftwareName(SoftwareStages[p.Stage]);
         double displayedProgress = p.Progress >= 100 ? 100 : Math.Min(p.Progress, 99.9);
-        return $"{p.Name}  ·  {phase}  ·  {displayedProgress:F1}%\n"+BusinessText($"基础品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个",$"Base quality {p.Quality:F1} · {p.Bugs} defects") + " · " + SoftwareEtaText(SoftwareDaysLeft(p));
+        return $"{p.Name}  ·  {phase}  ·  {displayedProgress:F1}%\n"+BusinessText($"基础品质 {p.Quality:F1} · 缺陷 {p.Bugs} 个",Loc.InlineFormat($"Base quality {p.Quality:F1} · {p.Bugs} defects")) + " · " + SoftwareEtaText(SoftwareDaysLeft(p));
     }
     private void ShowSoftwareProduction(SoftwareProject p)
     {
@@ -169,7 +174,7 @@ public partial class GameManager
         var status=BusinessLabel(page,"","");
         if (p.LaunchDay>0)
         {
-            void Review() => status.Text = _software.Current==p ? SoftwareProgressText(p) : BusinessText($"《{p.Name}》已上线。",$"{p.Name} is live.");
+            void Review() => status.Text = _software.Current==p ? SoftwareProgressText(p) : BusinessText($"《{p.Name}》已上线。",Loc.InlineFormat($"{p.Name} is live."));
             var publish = BusinessButton(page, "发行设置", "Release settings", () => ShowSoftwareLaunch(p));
             void RefreshScheduledRelease()
             {

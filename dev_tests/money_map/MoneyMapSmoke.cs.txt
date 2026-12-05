@@ -125,9 +125,12 @@ public partial class MoneyMapSmoke : Node
 
         const string title = "Paper Boat / 纸船";
         var live = game.GetNode<LiveOpsSystem>("LiveOpsSystem");
+        var release = new GameProject { Name = title, IsReleased = true, PriceModel = PriceModel.Free };
+        Services.GameDevManager.CompletedProjects.Add(release);
         live.GameMetrics.Add(title, new LiveOpsMetrics { DAU = 100, ARPU = 100, OpCost = 0 });
         live.MonthlyUpdate();
         live.GameMetrics.Remove(title);
+        Services.GameDevManager.CompletedProjects.Remove(release);
         res.SpendMoney(200, "liveops", title);
         res.EarnMoney(700, "game_sales"); // A legacy record without a title.
         await Frames(45);

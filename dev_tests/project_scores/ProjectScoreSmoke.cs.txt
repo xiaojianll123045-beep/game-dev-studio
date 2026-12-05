@@ -81,6 +81,19 @@ public partial class ProjectScoreSmoke : Node
             crew = Services.TeamManager.CreateTeam("Score crew", new() { engineer });
             crew.ProdSlider = 1;
 
+            var pressBuild = new GameProject { GameplayScore = 85, StoryScore = 70, GraphicsScore = 20,
+                AudioScore = 55, StabilityScore = 50, NetworkScore = 100 };
+            foreach (bool online in new[] { false, true })
+            {
+                pressBuild.OnlineServices = online;
+                for (int published = 0; published <= 100; published++)
+                {
+                    pressBuild.PublishedReviewScore = published;
+                    var ratings = GameDevManager.MediaReviewScores(pressBuild);
+                    Check(ratings.Length == 10 && ratings.All(n => n is >= 0 and <= 100) && ratings.Sum() == 10 * published,
+                        $"outlet ratings disagree with {published} (online={online})");
+                }
+            }
             var shortGame = Create("Short", 1);
             var normal = Create("Normal", 12);
             var longGame = Create("Long", 60);

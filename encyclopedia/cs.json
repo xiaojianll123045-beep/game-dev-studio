@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "RPG",
+      "description": "Hráči přebírají role postav ve fiktivním světě, postupující prostřednictvím boje, dialogu a průzkumu. Zaměřuje se na růst postavy, hluboké vyprávění příběhů a ponoření do světa.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Fantazie a mytologie jsou silné zápasy. Skill Trees a Branching Narrative posilují hratelnost nebo příběh."
+    },
+    {
+      "id": "ACT",
+      "name": "Akční",
+      "description": "Zdůrazňuje hráčské reflexy, koordinaci rukou a očí a dovednosti. Obsahuje souboj v reálném čase, platformu a rychlou interaktivní hru.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-apokalyptický a Cyberpunkový pár dobře. Fyzika Gameplay je možnost pro zlepšení hratelnosti."
+    },
+    {
+      "id": "AVG",
+      "name": "Adventura",
+      "description": "Zaměřuje se na průzkum, řešení hlavolamů a vyprávění. Hráči interagují s postavami a prostředími, aby postoupili do příběhu.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romance a Mystery jsou silné zápasy. Zvažte Branching Narrative pro zlepšení příběhu."
+    },
+    {
+      "id": "SLG",
+      "name": "Strategie",
+      "description": "Hráči používají taktické plánování, řízení zdrojů a strategické rozhodování k dosažení cílů. Zdůrazňuje předvídavost nad rychlými reflexy.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Válka a historie jsou silné zápasy. Porovnejte sci-fi a zkontrolujte aktuální trendy na trhu při plánování."
+    },
+    {
+      "id": "FPS",
+      "name": "Střílečka",
+      "description": "Boj z pohledu první osoby zaměřený na přesné zaměřování, rychlé reflexy a taktickou týmovou práci. Vyrovnává ponoření s adrenalinem.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "War, Modern a Cyberpunk pár dobře. Prostorový zvuk zvyšuje počáteční zvuk."
+    },
+    {
+      "id": "RAC",
+      "name": "Závody",
+      "description": "Hráči závodit vozidla na tratích nebo otevřených silnicích, sledují rychlost a přesnost. Zahrnuje přizpůsobení, driftování a zvýšení mechaniky.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Nejprve si prozkoumejte žánr Racing. Porovnejte Modern a Cyberpunk, pak vyberte komponenty, které vyhovují rozpočtu."
+    },
+    {
+      "id": "SIM",
+      "name": "Simulace",
+      "description": "Simuluje skutečné nebo fiktivní systémy a umožňuje hráčům spravovat, vytvářet nebo zažívat konkrétní role. Autenticita a detail jsou klíčové.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Moderní je silný zápas. Udržujte měřítko projektu v rámci toho, co tým může dokončit podle plánu."
+    },
+    {
+      "id": "SPO",
+      "name": "Sportovní",
+      "description": "Simuluje atletické soutěže. Hráči ovládají sportovce nebo týmy, kombinující mechanické dovednosti s taktickou strategií.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Moderní a školní pár dobře se sportem. Zkontrolujte aktuální trendy na trhu před výběrem komponentů."
+    },
+    {
+      "id": "MUS",
+      "name": "Hudba",
+      "description": "Hráči provádějí akce v rytmu s hudbou, zdůrazňují načasování a hudební ocenění. Zahrnuje notové grafy a vytváření stop.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Zkoumejte hudební žánr a vyberte jej. Audio technologie zlepšují spouštění zvuku na nových projektech."
+    },
+    {
+      "id": "FTG",
+      "name": "Bojová",
+      "description": "Hráči se zapojují do boje zblízka pomocí komba, bloky a čítače. Vyžaduje přesné vstupy a znalosti matchup.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Porovnejte kompatibilitu témat, jako je Ninja. Vyberte si on-line komponenty a hosting samostatně, aby vyhovovaly projektu."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Dva týmy soupeří na symetrické mapě, ovládají hrdiny s jedinečnými schopnostmi zničit nepřátelskou základnu prostřednictvím týmové práce a strategie.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MOBA výzkum vyžaduje Online V1. Vyberte si online komponenty a firemní hosting samostatně."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Tisíce hráčů koexistují v perzistentním virtuálním světě, prozkoumávají, bojují a socializují. Masivní rozsah a vytrvalost definují tento žánr.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "MMO výzkum vyžaduje Online V2. Při hostování titulu sledujte kapacitu serveru a náklady."
+    },
+    {
+      "id": "RTS",
+      "name": "Strategie v reálném čase",
+      "description": "Hráči shromažďují zdroje, staví základny, trénují armády a velí bitvy v reálném čase. Makro řízení a mikrokontrola jsou zásadní.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Válka a sci-fi jsou užitečné shody. Výzkum RTS vyžaduje AI Behavior Trees V1."
+    },
+    {
+      "id": "HOR",
+      "name": "Horor",
+      "description": "Vytváří napětí, strach a strach prostřednictvím psychologických a viscerálních prostředků. Skákat děsy a represivní atmosféry jsou běžné nástroje.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Horror je vynikající zápas pro žánr hororu. Téma a žánr mají každý svůj vlastní výzkum odemknout."
+    },
+    {
+      "id": "SAN",
+      "name": "Sandbox",
+      "description": "Poskytuje hráčům vysoce svobodný virtuální svět, který může zkoumat, vytvářet a upravovat. Žádná pevná cesta – hráči si definují své vlastní cíle.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Sandbox výzkum vyžaduje Memory Management V2. Sledujte složitost při výběru komponent."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Vyznačuje se permadeathem, procedurální generací a turn-based / real-time bojem. Každý běh je jedinečný, s důrazem na opakovatelnost.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Roguelike výzkum vyžaduje Pathfinding. Komponenta Procedural Generation zlepšuje hratelnost za cenu stability."
+    },
+    {
+      "id": "VNA",
+      "name": "Vizuální román",
+      "description": "Textově řízené vyprávění s portréty postav, pozadím CG a hudbou. Volby hráčů ovlivňují větve a konce příběhu.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Romantika a škola jsou silné zápasy. Komponenty příběhu mohou zlepšit kvalitu počátečního příběhu."
+    },
+    {
+      "id": "PZL",
+      "name": "Logická",
+      "description": "Hráči řeší problémy pomocí logiky, rozpoznávání vzorů a prostorového uvažování. Od jednoduchých hlavolamů až po složité mechanické hádanky.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komedie a moderní pár dobře. Zkontrolujte trendy na trhu a pak použijte komponenty ke zlepšení atributů, které potřebujete."
+    },
+    {
+      "id": "PTY",
+      "name": "Párty hra",
+      "description": "Multiplayer zábava s kolekcí mini-her, ideální pro setkání. Snadno se učí, s veselou a společenskou atmosférou.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komedie a škola jsou silné zápasy. Malý projekt vám může pomoci otestovat poptávku a zároveň udržet harmonogram a náklady zvládnutelné."
+    },
+    {
+      "id": "TOW",
+      "name": "Obrana věží",
+      "description": "Hráči staví obranné věže podél pevné cesty, aby zabránili nepřátelům dosáhnout svého cíle. Důležité je strategické umístění a možnosti upgradu.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Válka a fantazie jsou silné zápasy. Zvažte složitost komponent proti tomu, co váš tým zvládne."
+    },
+    {
+      "id": "SUR",
+      "name": "Boj o přežití",
+      "description": "Hráči shromažďují zdroje, staví přístřešky a bojují proti nebezpečím, aby přežili v drsném prostředí. Řízení zdrojů a reakce na krize jsou klíčové.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Post-apokalyptika je silný zápas. Porovnejte alternativy, jako je Deep Sea, s aktuálními trendy na trhu."
+    },
+    {
+      "id": "CIN",
+      "name": "Interaktivní film",
+      "description": "Filmové narativní zážitky, ve kterých hráč volby formují příběh. Kvalitní prezentace, kinematografie a hudba jsou hlavní výzvou.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Porovnávat záhadné a moderní. Vizuální a příběhové komponenty vylepšují své výchozí atributy."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasy",
+      "description": "Svět magie, mečů, draků, elfů a trpaslíků. Neomezená představivost a nejvíce univerzálně atraktivní téma.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Sci-fi",
+      "description": "Budoucí technologie, mimozemské civilizace, umělá inteligence a průzkum vesmíru. Zkoumá hluboký dopad technologií na společnost.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Současnost",
+      "description": "Děj se odehrává v současném reálném světě. Vysoce relatable pro simulace a sportovní hry.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Historie",
+      "description": "Děj se odehrává v historických obdobích, od starověkých civilizací až po moderní války. Historicky přesné světy nabízejí jedinečné vzdělávací ponoření.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Postapokalypsa",
+      "description": "Pustina po kolapsu civilizace. Přeživší bojují v troskách – nevýrazní, krutí a přesto nadějní.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Kyberpunk",
+      "description": "High-tech, nízkoživotní dystopická budoucnost. Neon-lit města, kybernetická vylepšení, hackerská kultura a megakorporační pravidlo.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Svět viktoriánské éry poháněný párou. Ozubená kola, mosaz, brýle a vzducholoď – romantické spojení retro a sci-fi. Žádné párování v současné době dosahuje 80% kompatibility. Porovnejte přesné hodnoty při plánování projektu.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horor",
+      "description": "Fear-driven téma představovat nadpřirozené jevy, monstra, a psychologický teror. Hledá vzrušení a napětí.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Komedie",
+      "description": "Vtipné a veselé, s vtipnými scénáři, přehnané postavy a absurdní dialog.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantika",
+      "description": "Soustředí se na romantické vztahy. Hráči se spojují s postavami prostřednictvím interakce. Sladké a povzbudivé emocionální zážitky.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Válka",
+      "description": "Vojenský konflikt od starověkých bitev až po moderní válku. Taktika, strategie a vlastenectví se prolínají.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Záhada",
+      "description": "Zaměřuje se na hádanky, detektivní vyšetřování a psychologické hry. Hráči shromažďují stopy a vyvozují pravdu.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Škola",
+      "description": "Zasazený do školního života – mládí, přátelství, klubové aktivity a akademické výzvy. Vřelá a relaxační každodenní atmosféra.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mytologie",
+      "description": "Založeno na globálních mýtech a legendách - bohy, hrdiny, monstra a epické příběhy. Hluboké kulturní dědictví se setkává s velkolepými fantasy světy.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Western",
+      "description": "Děj se odehrává na americkém divokém západě – kovbojové, revolvery, lovci odměn a pouštní města. Silný hraniční romantismus. Žádné párování v současné době dosahuje 80% kompatibility. Porovnejte přesné hodnoty při plánování projektu.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Vesmír",
+      "description": "Děj se odehrává ve vesmíru – cestování vesmírem, mimozemské civilizace, vesmírné stanice a galaktické války. Romantika objevování nekonečného neznáma.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Nindžové",
+      "description": "Zaměřuje se na japonskou ninja kulturu – krádež, atentát, šuriken a katany. Tajemná a elegantní východní bojová umění.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Piráti",
+      "description": "Děj se odehrává ve zlatém věku pirátství – plachetnice, drancování, poklady a rum. Neomezené dobrodružství na volném moři.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Viktoriánská éra",
+      "description": "Děj se odehrává ve viktoriánské éře 19. století – průmyslová revoluce, přísná společenská etiketa a gotická estetika. Elegance potkává temnotu. Žádné párování v současné době dosahuje 80% kompatibility. Porovnejte přesné hodnoty při plánování projektu.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Hluboké moře",
+      "description": "Děj se odehrává v hlubokém oceánu – tajemná mořská stvoření, ztroskotání lodí a nebezpečí tlaku. Claustrofobní průzkum propasti.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Podzemí",
+      "description": "Labyrinthin podzemní komplexy plné monster, pastí, pokladů a neznámých nebezpečí. Klasické podzemní dobrodružství.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Pracoviště",
+      "description": "Zasazený do moderního kancelářského života - kancelářská politika, projektový management a kariérní rozvoj. Realistická simulace ekosystému pracoviště.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Systém ukládání",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Základní uložit/načíst",
+      "effect": "Odemkne větvení Narrative a Autosave komponenty. Také potřebné pro Online V1 a Generative Story."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Paměť Mgmt V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Základní správa paměti",
+      "effect": "Přidá 10 bodů do počáteční stability nového herního projektu."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Paměť Mgmt V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Pokročilé plánování paměti",
+      "effect": "Přidá 15 bodů do počáteční stability. Vyžaduje se také pro žánr Sandbox a Multithreading."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Fyzikální motor V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Pevná kolize těla",
+      "effect": "Předpoklad pro fyzikální motor V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Fyzikální motor V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Simulace tkaniny/tekutiny",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství."
+    },
+    {
+      "id": "multithread",
+      "name": "Vícevláknové zpracování",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Využití vícejádrového procesoru",
+      "effect": "Vynásobí odhadovaný čas vývoje nového herního projektu o 0,8. Je také nutné pro strojové učení AI."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D vykreslování V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixel art (začít s)",
+      "effect": "K dispozici na začátku a vyžadováno pro 2D Rendering V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D vykreslování V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Vykreslování znaků HD",
+      "effect": "Přidá 15 bodů k počátečním vizuálům. Vyžaduje se také pro 2D Rendering V3 a 3D Rendering V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D vykreslování V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Skeletová animace",
+      "effect": "Přidá 10 bodů k počátečním vizuálům a násobí odhadovaný čas vývoje o 0,75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D vykreslování V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/částicové efekty",
+      "effect": "Přidá 15 bodů k počátečním vizuálům a násobí odhadovaný čas vývoje o 0,7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D vykreslování V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Ultimate ručně malované",
+      "effect": "Přidá 20 bodů k počátečním vizuálům a násobí odhadovanou dobu vývoje o 0,5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D vykreslování V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "3D modely s malým počtem polygonů bez osvětlení",
+      "effect": "Přidá 10 bodů do úvodních vizuálů a odemkne komponenty, jako je dynamické osvětlení a fyzika hry."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D vykreslování V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Standardní / rastrové vykreslování",
+      "effect": "Přidá 15 bodů k úvodním vizuálům a odemkne komponentu Zničitelné prostředí."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D vykreslování V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR/globální osvětlení",
+      "effect": "Přidá 20 bodů do počátečních vizuálů a odemkne komponentu Ray Tracing."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D vykreslování V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Sledování světelných cest v reálném čase",
+      "effect": "Přidá 25 bodů k počátečním vizuálům."
+    },
+    {
+      "id": "daynight",
+      "name": "Denní/noční cyklus",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Denní/noční cyklus",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství."
+    },
+    {
+      "id": "volumetric",
+      "name": "Objemová oblaka",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Objemová mlha",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Zvuková knihovna V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Základní zvukové efekty",
+      "effect": "Předpokladem pro Sound Library V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Zvuková knihovna V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Realistické zvukové efekty",
+      "effect": "Přidá 20 bodů ke spuštění zvuku a odemkne výzkum dynamické hudby."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Dynamická hudba",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Seamless combat/exploration music",
+      "effect": "Přidá 15 bodů ke spuštění zvuku."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D prostorový zvuk",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D polohový zvuk",
+      "effect": "Přidá 10 bodů ke spuštění zvuku napříč všemi žánry."
+    },
+    {
+      "id": "net_v1",
+      "name": "Sítě V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P pro dva hráče",
+      "effect": "Přidá 15 bodů ke spuštění sítě kvality a odemyká komponenty, jako jsou Multiplayer, Leaderboards, Co- op a Cloud Saves."
+    },
+    {
+      "id": "net_v2",
+      "name": "Sítě V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Klient/server pro 32 hráčů",
+      "effect": "Přidá 20 bodů do výchozí kvality sítě, odemkne komponentu Live Ops a je vyžadován pro žánr MMO."
+    },
+    {
+      "id": "net_v3",
+      "name": "Sítě V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO pro 1000 hráčů",
+      "effect": "Přidá 25 bodů k počáteční kvalitě sítě. Hosting závisí na nastavení online služeb projektu a serveru studia."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Synchronizace rámů",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Synchronizace rámů",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Cloud Uložit",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Cloud Save/load",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství. Komponenta projektu se stejným názvem se odemkne přes Online V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "Strom chování AI V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Základní hlídka/útok",
+      "effect": "Odemkne procesní audio komponentu a je vyžadován pro AI Behavior Trees V2 a RTS žánr."
+    },
+    {
+      "id": "ai_v2",
+      "name": "Strom chování AI V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Komplexní rozhodnutí AI",
+      "effect": "Přidá 20 bodů ke spuštění AI a odemkne komponenty, jako je Procesní generace a Dialogue AI."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Hledání cesty",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Automatické hledání cesty",
+      "effect": "Výzkumný předpoklad pro žánr Roguelike."
+    },
+    {
+      "id": "ml_ai",
+      "name": "Strojové učení AI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "NPC se učí návyky hráčů",
+      "effect": "Přidá 30 bodů ke spuštění AI. Vyžaduje AI Behavior Trees V2 i Multithreading."
+    },
+    {
+      "id": "gen_story",
+      "name": "Procesní příběh",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Autogeneruje vedlejší úkoly",
+      "effect": "Přidá 15 bodů k zahájení hry."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Podpora více platforem V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC do konzolového portu",
+      "effect": "Odemkne platformu konzoly při spuštění herního projektu."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Podpora více platforem V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Plná platforma synchronizace",
+      "effect": "Odemkne mobilní a všechny platformy pro nové herní projekty a také splňuje požadavky na portování konzole."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Návrh hardwaru konzoly",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Návrh hardwaru",
+      "effect": "Výzkumný předpoklad pro vlastní konzolový projekt studia ve vývoji."
+    },
+    {
+      "id": "console_os",
+      "name": "Konzole OS",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Operační systém konzoly",
+      "effect": "Předpoklad výzkumu pro Developer SDK."
+    },
+    {
+      "id": "sdk",
+      "name": "SDK",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "SDK třetích stran",
+      "effect": "Lze odemknout a upgradovat pro technické mistrovství."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Závodní žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Odemknout závodní hry",
+      "effect": "Odemkne závodní typ"
+    },
+    {
+      "id": "genre_sim",
+      "name": "Simulace Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Odemknout simulační hry",
+      "effect": "Odemkne typ simulace"
+    },
+    {
+      "id": "genre_spo",
+      "name": "Sportovní žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Odemknout sportovní hry",
+      "effect": "Odemyká sportovní typ"
+    },
+    {
+      "id": "genre_mus",
+      "name": "Hudební žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Odemknout hudební hry",
+      "effect": "Odemkne hudební typ"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Bojový žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Odemknout bojové hry",
+      "effect": "Odemkne Typ boje"
+    },
+    {
+      "id": "genre_moba",
+      "name": "MOBA Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Odemknout MOBA",
+      "effect": "Odemkne typ MOBA"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "MMO Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Odemknout MMO",
+      "effect": "Odemkne typ MMO"
+    },
+    {
+      "id": "genre_rts",
+      "name": "RTS Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Odemknout RTS",
+      "effect": "Odemkne typ RTS"
+    },
+    {
+      "id": "genre_hor",
+      "name": "Horor Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Odemknout hororové hry",
+      "effect": "Odemkne typ hororu"
+    },
+    {
+      "id": "genre_san",
+      "name": "Sandbox Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Odemknout sandbox hry",
+      "effect": "Odemkne typ Sandbox"
+    },
+    {
+      "id": "genre_rog",
+      "name": "Roguelike Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Odemknout Roguelike",
+      "effect": "Odemkne typ Roguelike"
+    },
+    {
+      "id": "genre_vis",
+      "name": "Visual Novel Generator",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Odhalte vizuální romány",
+      "effect": "Odemkne typ Visual Novel"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Puzzle Žánr",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Odemknout puzzle hry",
+      "effect": "Odemkne typ puzzle"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Cyberpunk téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Odemknout kyberpunk",
+      "effect": "Odemkne téma Cyberpunk"
+    },
+    {
+      "id": "theme_steam",
+      "name": "Steampunk téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Odemknout steampunk",
+      "effect": "Odemkne Steampunk téma"
+    },
+    {
+      "id": "theme_horror",
+      "name": "Hororové téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Odemknout horor",
+      "effect": "Odemkne Horror téma"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Komediální téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Odemknout komedii",
+      "effect": "Odemkne komediální téma"
+    },
+    {
+      "id": "theme_romance",
+      "name": "Romantický motiv",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Odemknout romantiku",
+      "effect": "Odemkne romantiku téma"
+    },
+    {
+      "id": "theme_war",
+      "name": "Válečné téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Odemknout válku",
+      "effect": "Odemkne War téma"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Téma záhad",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Odhalte záhadu",
+      "effect": "Odemkne Mystery téma"
+    },
+    {
+      "id": "theme_school",
+      "name": "Školní téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Odemknout školu",
+      "effect": "Odemkne školní téma"
+    },
+    {
+      "id": "theme_myth",
+      "name": "Mytologie téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Odhalte mytologii",
+      "effect": "Odemkne téma mytologie"
+    },
+    {
+      "id": "theme_western",
+      "name": "Westernové téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Odemknout western",
+      "effect": "Odemkne západní téma"
+    },
+    {
+      "id": "theme_space",
+      "name": "Vesmírné téma",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Odemknout prostor",
+      "effect": "Odemkne prostor téma"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Vývojový tok",
+      "sections": [
+        {
+          "heading": "Zahájení projektu",
+          "content": "Spusťte projekt ve vývoji a vyberte jeho žánr, téma, platformu a měřítko. Slučitelnost pod 40 % prodlužuje odhad. Párování na 90% nebo vyšší získat bonus k release skóre."
+        },
+        {
+          "heading": "Plánovací fáze",
+          "content": "Nastavte ceny a komponenty a přiřaďte nečinný tým. Komponenty mají své vlastní účinky a požadavky na výzkum. Škála také ovlivňuje čas a náklady."
+        },
+        {
+          "heading": "Vývojová fáze",
+          "content": "Týmy předávají šest modulů, jak čas běží. Během plánování projektu nastavte vizuální, zvukové a herní jezdce na kombinovaných 100 %. Ovládací prvky času studia zůstávají k dispozici, zatímco okna pro správu jsou otevřená."
+        },
+        {
+          "heading": "Fáze ladění",
+          "content": "Po dokončení vývoje přechází hra do fáze ladění. Další ladění prodlužuje projekt. Podle stavu projektu se rozhodněte, zda dál zlepšovat kvalitu, nebo připravit vydání."
+        },
+        {
+          "heading": "Zkušební fáze",
+          "content": "Spusťte QA z pohledu přípravy vydání, abyste viděli nalezené a opravené chyby a rozpad kvality. Můžete zprávu znovu otevřít. QA může běžet s nevyřešenými chybami."
+        },
+        {
+          "heading": "Marketingový sprint",
+          "content": "Pokud spustíte kampaň před vydáním, vyberte měsíční aktivitu z aplikace Studio Zprávy. Reklama a konvence stojí peníze. Demo nebo devlog je zdarma. Měsíce, které nemají na výběr, jsou vynechány s postupem času."
+        },
+        {
+          "heading": "Uvolnění a operace",
+          "content": "Uvedení na trh se vypořádává za první měsíc, následovaný měsíčními long-tailovými prodeji. Uvolnění a operace události, které vyžadují pozornost, se zobrazí ve Studio Zprávy na pravé straně. Výběrem řádku otevřete jeho podrobnosti nebo volby. Streamer bug incidenty a vážné chyby krize sdílejí jeden spouštěč na projekt, takže titul může získat maximálně jeden z nich."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Zaměstnanecký systém",
+      "sections": [
+        {
+          "heading": "Systém dovedností",
+          "content": "Zaměstnanci mají šest dovedností hodnocených od 0 do 10: programování, umění, audio, networking, AI a plánování. Jejich nejvyšší schopnost určuje jejich práci. Když se dovednosti spojí, vyberte si roli v profilu zaměstnance."
+        },
+        {
+          "heading": "Zaměstnanecké rysy",
+          "content": "Profily kandidátů ukazují zaměstnanecké rysy. Porovnejte je s dovednostmi, výkonností a měsíčním platem."
+        },
+        {
+          "heading": "Spokojenost a únava",
+          "content": "Zaměstnanci hromadí únavu každý měsíc; přesčasy urychlují nahromadění únavy. Vysoká únava snižuje efektivitu a spokojenost. Spokojenost zakladatelů zůstává na 100%. Na konci měsíce mohou najatí zaměstnanci požádat o zvýšení platu, pokud únava dosáhne 80, spokojenost klesne pod 30, nebo vysoké dovednosti zvýší jejich plat. Souhlasit s požadovaným platem nebo nabídnout měsíční zvýšení své vlastní. Zaměstnanec odpoví, když předložíte svou nabídku."
+        },
+        {
+          "heading": "Duševní zdraví a vyhoření",
+          "content": "Trvalý tlak poškozuje duševní zdraví. Vyhoření je klasifikováno do mírných, středně těžkých, těžkých a krizových stádií podle duševního zdraví. Dopřejte si čas na odpočinek a pozor na krizová rozhodnutí."
+        },
+        {
+          "heading": "Přátelství a rivalita",
+          "content": "Lidé vytvářejí vztahy tím, že spolupracují. Zvažte týmovou chemii, dovednosti a aktuální zadání při organizaci týmu."
+        },
+        {
+          "heading": "Losování talentů a nábor",
+          "content": "Open Talent draw v týmu nebo zaměstnanci. Jedno losování stojí ¥5,000 a deset stojí ¥50,000. Přeskočte odhalení, pokud chcete, pak podepište nebo předejte každého kandidáta. Základní kurzy R/SR/SSR/UR jsou 80,99%/15%/4%/0.01%. Předávání zvyšuje o SSR a UR kurzy na budoucí čerpá, se štěstím omezena na 200 přihrávky a reset úspěšnou nájmem. Dávka používá štěstí na začátku losování. Každý slot má také nezávislou 0,002% šanci na nulu. Podepište nulu za úspěch. Pronájem vyžaduje bezplatnou pracovní stanici."
+        },
+        {
+          "heading": "Školení a růst",
+          "content": "Každé výročí práce zvyšuje jednu dovednost pod 10, s lepšími kurzy na specializaci a školení zaměření. Zaškolení zaměstnanců stojí ¥30,000 a bere zaměstnance z výroby na měsíc. Zbavuje 10 únavy a přidává 5 spokojenosti. Vracející se pracovníci mají 50% šanci získat jednu úroveň v náhodné dovednosti pod 10. Zaměstnanci, kteří se zlepšují, žádají o zvýšení platu. Snižování stojí 10 spokojenosti."
+        },
+        {
+          "heading": "Tvorba týmů a týmová souhra",
+          "content": "Spravujte členy a kapitány v Team Managementu, pak přiřaďte nečinné týmy projektům. Dovednosti, chemie a dostupnost personálu ovlivňují výkon."
+        },
+        {
+          "heading": "Zaměstnanecké sny a loajalita",
+          "content": "Profily zaměstnanců sledují sny a věrnost. Při udržení zaměstnanců sledujte spokojenost, únavu, plat a pytláctví zprávy."
+        },
+        {
+          "heading": "Pytláctví a opotřebování",
+          "content": "Zaměstnanci mohou dostávat nabídky od konkurentů. Když přijde nabídka splatná, zaměstnanec ji přivede k výplatní kontrole. Splnění minimální měsíční mzdy je udrží. Poachovaní zaměstnanci mohou skončit v konkurenčních studiích a pracovat proti vám."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Ekonomický systém",
+      "sections": [
+        {
+          "heading": "Zdroje příjmů",
+          "content": "Výnosy zahrnují prodej her a software, smlouvy, publikační akcie a licence motoru a hlasové banky. Server také umožňuje získat hostingové příjmy. Jakmile obchodní příjem dosáhne milníku, koupit Studio Pack s firemními fondy odemknout software, hlasové banky, cenné papíry nebo loterie v současné úspoře."
+        },
+        {
+          "heading": "Výdaje",
+          "content": "Hlavní náklady: platy zaměstnanců (největší měsíční náklady), pronájem kanceláří, marketing, technologický výzkum, outsourcing, licenční poplatky platforem, úroky z půjček."
+        },
+        {
+          "heading": "Cash flow a hlavní kniha",
+          "content": "Pod souhrnem peněžních toků na pracovním stole vyberte Otevřít hlavní knihu. Cash in and out zahrnují půjčky, splátky jistiny a akciové obchody. Splatné účty ukazují hotovost k dispozici po vyúčtování a provozní cash flow na poslední zavření. V pokladně jsou uvedeny jednotlivé transakce."
+        },
+        {
+          "heading": "Splatné faktury a výchozí období",
+          "content": "Při každém uzavření platí hotovost výplaty nejprve, pak nájem, údržba motoru a splátky účtované půjčky. Částečná platba zanechává zůstatek splatnosti. Každé uzavření s nezaplacenými účty se počítá jako výchozí. Tři po sobě jdoucí defaulty končí hru. Použijte Pay účty kvůli vymazání zůstatku a konečné pozorování před třetím uzavřením."
+        },
+        {
+          "heading": "Úvěry a splatnost jistiny",
+          "content": "Otevřené účty → Půjčky v hlavní knize vidět svůj úvěrový limit. Záleží na hotovosti, nedávných příjmech, pověsti a stavu výpisu. Platby jdou do nejstarší splátky jako první a pokryjí její úrok před jistinou. Výjimečná jistina zahrnuje jistinu již splatnou. Předčasná výplata přidává zbývající jistině nezaplacené úroky."
+        },
+        {
+          "heading": "Ekonomické cykly",
+          "content": "Žánr a téma trendy mění prostředí vydání v průběhu času. Burza má své vlastní kotace. Zkontrolujte tržní zprávy a obchodní obrazovky pro jejich příslušné trendy."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Tržní systém",
+      "sections": [
+        {
+          "heading": "Hra Scoring",
+          "content": "Skóre verze začíná s vizuály, hry, audio, příběh, kvalita sítě a stabilita, pak se použije faktory, jako jsou chyby, kompatibilita, publicita a ceny. Ceny pod referenční cenou zlepšují hodnocení, s menším prostorem pro bonus v blízkosti 100. Ceny nad ní mohou odečíst až 58% recenze před stanovením ceny. Téma články seznam párování s 80% kompatibilitou nebo vyšší. Pozitivní nastavení skóre uvolnění začíná na 90%."
+        },
+        {
+          "heading": "Prodeje her a účtenky",
+          "content": "Otevřete prodejní výpis titulu a porovnejte jeho odhadované publika s aktuálními měsíčními prodanými nebo staženými kopiemi. Platforma, recenze, publikum fit, marketing a ceny ovlivňují poptávku. Zaplacené tituly vydělávají hrubé tržby za jednu kopii. Volné tituly vydělávají reklamu nebo nákup příjmů za stažení na základě intenzity reklamy. Studio získává svůj podíl na platformě."
+        },
+        {
+          "heading": "Zahájení soutěže a soutěžních edicí",
+          "content": "Nedávné verze ve stejném žánru soutěží o měsíční objednávky. Edice stejné série stále v prodeji také soutěžit podle platformy publikum překrývají. Přístavy a remistry čerpat na dosah původního titulu. Port závisí na tom, kolik zákazníků dříve vydání ještě dosáhnout. Toto prohlášení identifikuje vydání, které odvádí nejvíce kupujících."
+        },
+        {
+          "heading": "Tržní trendy",
+          "content": "Předvolby hráčů se v průběhu času mění. Některé žánry/témy vstupují do trendových období s prodejními bonusy. Podívejte se na tržní zprávy o trendech."
+        },
+        {
+          "heading": "Fanoušci a značka",
+          "content": "Release ovlivňují velikost vaší fanouškovské základny, což může přispět k prodeji budoucích titulů. Síla IP značky každého titulu je založena na jeho vlastním prodeji a hodnocení."
+        },
+        {
+          "heading": "Softwaroví zákazníci a obnova",
+          "content": "Otevřít Prodej a údržba pro název katalogu v softwarovém studiu. Tituly získávají zákazníky každý den. Ostatní software ve stejné kategorii, platformě a regionu soutěží o dopravu a sezónnost a recenze ovlivňují poptávku. Výkupy zaznamenávají objednávky a náhrady. Předplatné při registraci a každé úspěšné 30denní prodloužení. Reklamy závisí na aktivních uživatelích a nákupy v aplikacích závisí na konverzích."
+        },
+        {
+          "heading": "Softwarové pohledávky a zisk z produktu",
+          "content": "Na konci měsíce studio sbírá pohledávky každého titulu, pak hradí náklady na služby z dostupné hotovosti. Neplacené náklady na služby zůstávají po splatnosti. Pro sladění faktur s příjmy, účtujte náhrady, poplatky za kanály, akcie vydavatelů a jakékoli záruky nebo sponzorství. Zisk z produktu odečítá náklady na služby a zaplacené materiály. Studio režijní náklady se účtují zvlášť."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Systém technologií",
+      "sections": [
+        {
+          "heading": "Tech pobočky",
+          "content": "Tech strom má 6 hlavních větví: ProgramBase, Render2D, Render3D, Audio, Network, AI. Plus 3 speciální větve: Platforma, ŽánrUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "První odemknutí",
+          "content": "Otevřete AI Research Desk z vývoje nebo více. Povolit výzkum, vybrat asistenta a vybrat technologii. První odemknutí vyžaduje všechny předpoklady. Pokusy se okamžitě vyřešit a utratit žetony asistenta i na selhání. Týmy mohou pracovat na jiných projektech současně."
+        },
+        {
+          "heading": "Kapsle a asistenti",
+          "content": "Každá tobolka stojí ¥3,000. Spark, Prism a Echo mají 32% šanci získat 12 vlastních žetonů. Vylepšení kameny a Upgrade balíčky mají 2% šanci. Kámen garantuje jeden pokus a stále vyžaduje žetony. Upgrade pack zvyšuje jednoho vybraného asistenta o úroveň, až na úroveň 5. Úroveň a specializace ovlivňují šance na úspěch."
+        },
+        {
+          "heading": "Efekty a bonusy",
+          "content": "Některé technologie zlepšují počáteční atributy nebo zkracují odhady nových her. Jiní odemknou komponenty, žánry, témata nebo platformy. Technologická úroveň encyklopedie popisuje obtížnost. Výzkumný stůl zobrazuje zvládnutí samostatně."
+        },
+        {
+          "heading": "Tech mistrovství",
+          "content": "Odemknutí tech grantů úrovně mistrovství 1. Zkoumejte to znovu, abyste zvýšili mistrovství až na úroveň 5. Každá úroveň od2 dále přidává0.5% k rychlosti vývoje hry. Úroveň5 tech přispívá2%, a kombinovaný bonus zvládnutí je omezen na20%."
+        },
+        {
+          "heading": "Načítání staršího uložení",
+          "content": "Týmy zkoumající starší uložení jsou k dispozici. Legacy progress slevuje první tokenové náklady na tuto technologii a je spotřebována, když se pokus vyřeší."
+        },
+        {
+          "heading": "Výzkumná strategie",
+          "content": "Začněte s předpoklady pro projekt, který plánujete. Žetony pocházejí z kapslí a jsou uloženy odděleně pro jednoho asistenta. Porovnejte náklady a kurzy pro asistenta se správnou specializací nebo dostatkem žetonů."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Zakladatel systému",
+      "sections": [
+        {
+          "heading": "Vytvoření zakladatele",
+          "content": "Na začátku hry vytvoříte Zakladatele tak, že přidělíte body napříč 6 dovednostmi (Program, Art, Audio, Network, AI, Business), každý od 1 ~ 10 s 8 body k distribuci mimo základny. Alokace dovedností určuje vaše počáteční vývojové schopnosti a směr výzkumu."
+        },
+        {
+          "heading": "Zakladatel Trasy",
+          "content": "Visionary zvyšuje skóre. Technická podpora zvyšuje efektivitu výzkumu a může snížit náklady na tokeny. Podnikání zvyšuje počáteční hotovost, Indie zvyšuje růst fanoušků, Risk Taker zlepšuje vysoké rizikové kurzy a Vyvážená zvyšuje dovednosti začínajícího zakladatele zaměstnance."
+        },
+        {
+          "heading": "Zakladatel Růstu",
+          "content": "Zakladatel také zabírá pracovní stanici na soupisce studia. Počáteční odborné dovednosti určují počáteční schopnosti tohoto člena."
+        },
+        {
+          "heading": "Zakladatel dědictví",
+          "content": "U milníků nástupnictví vyberte nástupce archetyp studia. Obrazovka výběru vysvětluje, co každá možnost dělá."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Projektový design",
+      "sections": [
+        {
+          "heading": "Projektový design",
+          "content": "Nastavte žánr, téma, platformu, měřítko a cenu při zahájení projektu. Pomocí komponent utvářet jeho hratelnost, vizuály a zvuk."
+        },
+        {
+          "heading": "Kompatibilita a trh",
+          "content": "Kompatibilita, tržní trendy a novost párování mohou ovlivnit výkon. Porovnejte témata a žánry při rozhodování, zda sledovat poptávku nebo vyzkoušet nové párování."
+        },
+        {
+          "heading": "Designové kombinace",
+          "content": "Efekty komponent jsou zobrazeny během plánování. Zaměřte dobu vývoje na atributy, které jsou pro projekt nejdůležitější."
+        },
+        {
+          "heading": "Design odemyká",
+          "content": "Odemknout žánry, témata a komponenty předpoklady v AI Research Desk, pak se vrátit do vývoje pro konfiguraci nového projektu."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "Systém herních komponent",
+      "sections": [
+        {
+          "heading": "Sestava komponent",
+          "content": "Vybavte herní, vizuální, zvukové, příběhové, online nebo stabilitní komponenty při plánování projektu. Dostupný seznam závisí na dokončeném výzkumu."
+        },
+        {
+          "heading": "Atributové efekty",
+          "content": "Komponenty mohou zvýšit některé atributy a snížit jiné. Multiplayer například zlepšuje kvalitu sítě a hratelnost za cenu stability. Porovnejte zobrazené kompromisy."
+        },
+        {
+          "heading": "Synergické efekty",
+          "content": "Sdílené značky komponent vytvářejí synergii, která přispívá k zahájení hry. Zkontrolujte náhled při plánování."
+        },
+        {
+          "heading": "Řízení složitosti",
+          "content": "Více komponent obecně zvyšuje složitost. Podívejte se na odhad, výkon a chyby, a vzít na to, co tým zvládne."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Systém technického dluhu",
+      "sections": [
+        {
+          "heading": "Co je technologický dluh",
+          "content": "Technický dluh představuje zátěž na údržbu projektů a motorů. Celkový dluh je zdravý do 30 let a pohybuje se do vyšších úrovní rizika nad 30, 60 a 80. Jednotlivé projekty jsou také ovlivněny vlastním dluhem."
+        },
+        {
+          "heading": "Přesčasy v režimu 996",
+          "content": "Zobrazení stavu projektu nabízí 996 tíseň, pokud je způsobilá. Crunch poskytuje krátkodobý tlak na náklady dluhových a únavových rizik."
+        },
+        {
+          "heading": "Snížení dluhu na jeden projekt",
+          "content": "Otevřete projekt ve vývoji a podívejte se pod kontrolu rizik. Při 20 nebo více dluhů refaktoruje polovinu dluhu a prodlužuje harmonogram. Můžete také hrát Code Cleanup (−5) nebo Deep Refactor (−20) na aktivním projektu."
+        },
+        {
+          "heading": "Komise refaktor celého studia",
+          "content": "Vyberte Tech dluh v pravém horním rohu stolu, nebo otevřete Tech dluh management ve vývoji. Riziko je na 100. Poplatek činí 1 000 ¥ za skutečný bod u aktivních projektů, vydaných titulů a motorů. Komise okamžitě vymaže všechny dluhové a krachové efekty a objeví se v pokladně."
+        },
+        {
+          "heading": "dluhová krize",
+          "content": "Akumulovaný dluh může zpomalit vývoj, přidávat chyby a vyvolat dluhové krize. Zkontrolujte upozornění v zobrazení stavu projektu."
+        },
+        {
+          "heading": "Dluhové dědictví",
+          "content": "Při plánování pokračování srovnejte účinky každé strategie na harmonogram, kvalitu a technickou zátěž. Opětovné použití minulé práce může ušetřit čas přípravy při provádění údržby."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Provoz po vydání",
+      "sections": [
+        {
+          "heading": "Post-Release Typy obsahu",
+          "content": "Vyberte uvolněnou hru ve vývoji pro plánování vhodných záplat, aktualizace obsahu, kůže DLC, expanze, remistery, porty, pokračování nebo mod nástroje."
+        },
+        {
+          "heading": "Plánování obsahu",
+          "content": "Každý doplněk má své vlastní požadavky. Záplaty jsou užitečné pro opravu chyb, zatímco rozšíření vyžadují minimální hodnocení. Porovnejte odhadovaný čas, náklady a vliv na kontrolní obrazovce."
+        },
+        {
+          "heading": "Mechanismy pokračování",
+          "content": "Pokračování vyžadují originál, aby splňoval ratingové a prodejní prahové hodnoty, a mohou těžit z jeho IP značky sílu. Porovnejte zděděnou kvalitu, čas a náklady při výběru strategie."
+        },
+        {
+          "heading": "Dlouhodobý prodej",
+          "content": "Spuštění a pozdější měsíce se usadí samostatně. Křivka životního cyklu rozděluje poptávku napříč prodejním oknem. Slovo ústí, sezóna, povýšení, žánrové soupeře a konkurenční vydání pak ovlivňují objednávky každého měsíce, takže prodeje mohou odrazit. Události, které mění poptávku po vypořádání, ovlivňují budoucí objednávky. Dřívější příjmy si uchovávají rezervované částky."
+        },
+        {
+          "heading": "Servery a online služby",
+          "content": "Nová studia začínají bez serveru. Při plánování hry si vyberte online služby. Buy or upgrade hosting capacity under Další → Servery. Můžete také změnit hosting pro tituly, které jsou stále v prodeji z této obrazovky. Výhody prodeje závisí na spolehlivosti a volné kapacitě. Hosting vyrovnává poplatky a příjmy měsíčně, s volitelnými nájemníky pomocí volné kapacity. DDoS může dojít pouze pro hostitelský titul stále ve prodeji. Řešení této události využívá její výskyt pro uložení."
+        },
+        {
+          "heading": "Record Collection & Holiday Film",
+          "content": "A round at Další → Record Shop stojí 10 000 000 ¥. Hráč a AI soupeř každý losuje nezávisle a duplikáty jsou možné. Výsledek soupeře nemění vaši sbírku. Obě skladby mohou být vybrány jako hudba menu v Record Collection. Dokončete sadu pro přehrávání vánočního filmu."
+        },
+        {
+          "heading": "Ukončení alba",
+          "content": "Seznamte se s podmínkami konce, pak přehrajte jeho film z Více → Ukončení alba. Při spuštění přehrávání se zaznamená přidružený úspěch. Prohlédnuté konce lze přehrát a studio může pokračovat v provozu."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Obchod s enginy",
+      "sections": [
+        {
+          "heading": "Vývoj motorů",
+          "content": "Technologie se odemykají v AI Research Desk. Přiřaďte nečinnému týmu ve vývoji, aby sestavil nebo vylepšil motor a při plánování hry vyberte hotový motor."
+        },
+        {
+          "heading": "Výběr obchodního modelu",
+          "content": "Mějte motor v domě nebo si vyberte open source, buyout, předplatné nebo licenční poplatky. Obchodní pohled ukazuje počty licencí a příjmy. Open source může zvýšit pověst motoru."
+        },
+        {
+          "heading": "Podíl na trhu",
+          "content": "Pohled motoru zobrazuje podíl, pověst, licence a příjmy. Použij je ke sledování podnikání s motory."
+        },
+        {
+          "heading": "Systém Perk motoru",
+          "content": "Integrované technologie určují schopnosti motoru. Schopnosti a umístění určují jeho výhody. Zkontrolujte výhody motoru před výběrem pro projekt."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Systém konkurence",
+      "sections": [
+        {
+          "heading": "Studia řízená AI",
+          "content": "Rival studia začínají, vyvíjejí a vydávají své vlastní hry. Použijte seznam firem a novinky sledovat jejich projekty a obchodní aktivity."
+        },
+        {
+          "heading": "Podíly studií a registry akcionářů",
+          "content": "Under More → Studia, vyberte možnost Moje vlastnictví a otevřete podrobnosti studia, abyste mohli zkontrolovat jeho registr a stav rizika. Obchody převádějí registrované akcie podle aktuální nabídky. Akcie zakladatelů jsou vyhrazeny. Akcie, které prodáváte, se vrátí do veřejného plováku a zaplatí 99% kótované hodnoty, zaokrouhlené dolů na centy."
+        },
+        {
+          "heading": "AI studio pozastavení, vyřazení ze seznamu a insolvence",
+          "content": "V této simulaci je pozastaveno studio AI, jehož akcie se uzavírají na ¥5 nebo nižší po dobu dvou po sobě jdoucích čtvrtin. Studio může pokračovat v provozu. Její akcie se stávají soukromými a vyplácejí při poslední cenové nabídce, jakmile čtvrtletní hotovost pokrývá celý registr. Po třech negativních uzavření hotovosti studio prodává obchodovatelné akcie. Pokud zmrazené podniky kryté hotovostí nemohou pokrýt zbývající schodek, uzavře se a akcionáři obdrží nulu."
+        },
+        {
+          "heading": "Strategie konkurence",
+          "content": "Rival žánry, načasování vydání a obchodní rozhodnutí se liší. Check competiers under Další → Studios and a available competitive actions v rámci Více → Rivalita."
+        },
+        {
+          "heading": "Zaměstnanecké pytláctví",
+          "content": "Soutěžící mohou své zaměstnance pohltit. Zaměstnanec s externí nabídkou vám ji může přinést v přehledu odměn. Můžete také aktivně sázet konkurenty zaměstnance za cenu, s úspěšností ovlivněn dosažením cíle a svou pověst. Pytláctví poškozuje vztahy ve studiu."
+        },
+        {
+          "heading": "Účinky na hospodářskou soutěž",
+          "content": "Konkurence kolem uvedení na trh může ovlivnit výkonnost trhu. Podívejte se na konkurenční verze, tržní trendy a načasování při plánování nebo vydání hry."
+        },
+        {
+          "heading": "Přehled zpráv z trhu",
+          "content": "Chcete-li zobrazit dřívější titulky, vyberte panel novinek ve studiu. Studio Zprávy na pravé straně obsahují události, které vyžadují rozhodnutí nebo potvrzení. Vyberte položku, kterou chcete otevřít. Časově citlivé volby mohou vypršet s postupem času."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Fanoušci a komunita",
+      "sections": [
+        {
+          "heading": "Dvě skupiny fanoušků",
+          "content": "Fanoušci jsou rozděleni do náhodných a tvrdých skupin. Release performance ovlivňuje růst fanoušků a fanoušci mohou přispět k prodeji nového titulu."
+        },
+        {
+          "heading": "Příliv a odliv fanoušků",
+          "content": "Počet nových fanoušků při vydání závisí na kvalitě hry a jejím úspěchu na trhu. Počet fanoušků se mění i v dalších měsících."
+        },
+        {
+          "heading": "Síla značky a bonus za věrnost",
+          "content": "Dostatek věrných fanoušků může při vydání zvýšit prodeje díky bonusu za oddanost. Síla značky série se počítá zvlášť podle hodnocení a prodejů daného titulu."
+        },
+        {
+          "heading": "Interakce komunity",
+          "content": "Komunitní systém generuje příspěvky a aktualizace médií. Podívejte se na Studio Zprávy pro provozní problémy a činnosti, které vyžadují pozornost."
+        },
+        {
+          "heading": "Fan petice",
+          "content": "Fanoušci někdy požadují tituly. Uvolněte projekt, který splňuje podmínky petice, abyste získali její odměnu."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Kancelářské pozemky a budovy",
+      "sections": [
+        {
+          "heading": "Koupě pozemku",
+          "content": "Pomocí ploch Office na stole můžete rozšířit podlahovou plochu. Nábytek se pohybuje se studiem. Každá pracovní stanice má jednoho zaměstnance. Umístěte stoly v režimu Build před podpisem nových zaměstnanců. Pět měsíčních nájmů je ¥1,500, ¥5,000, ¥15,000, ¥40,000 a ¥120,000."
+        },
+        {
+          "heading": "Vybavení kanceláře",
+          "content": "Otevřete režim sestavení v levém dolním rohu. Procházet Všechny nebo filtrovat nábytek a dekor podle kategorie, pak klikněte na prázdnou dlaždici koupit a umístit ji. Přetáhněte doprava na oběžnou dráhu, posuňte se pro přiblížení a použijte WASD k posouvání. Umístěte pracovní stanici na prázdnou dlaždici. Okupované stoly lze přemístit a otáčet. Pracovní hodiny se při stavbě zastaví. Dokončete budovu nebo stisknutím klávesy Esc obnovíte předchozí nastavení hodin."
+        },
+        {
+          "heading": "Nábytek a dekorace",
+          "content": "Funkční nábytek zlepšuje spokojenost, obnovu únavy, programování, umění, audio, design, účinnost výzkumu AI nebo inspiraci. Každý efekt má 20bodovou čepici. Décor zahrnuje rostliny, lampy a koberce, zobrazovací kusy a skladování."
+        },
+        {
+          "heading": "Stěhování a prodej",
+          "content": "Vyberte Uspořádat a vyberte zařízenou dlaždici. Kliknutím na prázdnou dlaždici přesuňte položku zdarma, stisknutím klávesy R ji otočte nebo pravým tlačítkem myši klikněte na Kopírovat, Otočit a Odstranit. Kopie stojí peníze, když jsou umístěny. Odstranění náhrady polovinu ceny a obsazený stůl potřebuje náhradní. Žlutá vykřičník vlajky stoly s nejméně třemi sousedy v okolí osm dlaždic. Jejich obyvatelé ztrácejí 3 další uspokojení za měsíc, s výjimkou zakladatele."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Vývoj ve sprintech",
+      "sections": [
+        {
+          "heading": "Volba směru",
+          "content": "Projekt dostane maximálně jednu žádost o směr během vývoje. Plánování sprintu je jednou z možných událostí, a jiný směr události může využít této příležitosti."
+        },
+        {
+          "heading": "Plánování sprintu",
+          "content": "Otevřete položku sprintu ve Studiu Zprávy, zvolte Plán sprintu, pak vyberte úkoly a potvrďte. Rozpočet závisí na programovacích a uměleckých dovednostech a rozsahu projektu. Kombinované náklady na vybrané úkoly musí odpovídat rozpočtu."
+        },
+        {
+          "heading": "Výsledky sprintu",
+          "content": "Potvrzení okamžitě vyřeší vybrané úkoly. Ovlivňuje pokrok, kvalitu modulů a počet chyb a přidává tři měsíce k zaznamenanému času projektu. Každý úkol se počítá jednou."
+        },
+        {
+          "heading": "Úkoly a přidělení zdrojů",
+          "content": "Přepínání úkolů mění bodové náklady aktuálního plánu. Rozdělení prostředků, které jste nastavili během plánování, ovlivňuje průběh modulu v průběhu času. Můžete si to prohlédnout v detailech projektu."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Systém karet",
+      "sections": [
+        {
+          "heading": "Co jsou karty",
+          "content": "Karty jsou předměty na jedno použití z volných slotů nebo Card Shopu. Projektové karty ovlivňují hry ve vývoji. Výzkumné karty připravují tokenovou slevu pro další pokus o výzkum AI."
+        },
+        {
+          "heading": "Vzácnost karet",
+          "content": "Karty se dodávají ve 4 raritách: Běžné (šedé okraje), Rare (modré okraje), Epic (fialové okraje) a Legendární (zlaté okraje). Vyšší rarita karty mají silnější účinky, ale je těžší získat. Legendární karty jsou omezeny na 1 nákup za čtvrtletí."
+        },
+        {
+          "heading": "Typy karetních efektů",
+          "content": "Projektové karty mohou urychlit vývoj, zvýšit atributy, snížit technologický dluh nebo obnovit týmovou energii. Read Documentation snižuje náklady na tokeny o 5%, Tech Breakthrough o 40% a Tech Down o 100%. Každá úroveň stojí alespoň jeden žeton patřící vybranému asistentovi."
+        },
+        {
+          "heading": "Získání bezplatných karet",
+          "content": "3 volné karty jsou poskytovány na začátku hry. Bezplatné sloty pro karty se obnovují na začátku každého roku - staré karty jsou vymazány a 3 nové jsou vylosovány. Karty zdarma mají základní efekty, ale nic nestojí, což je ideální pro rané projekty. Volná kapacita slotu je 3 karty."
+        },
+        {
+          "heading": "Nákup karet",
+          "content": "Card Shop vám umožní utrácet peníze nebo inspiraci na nákup karet. Inventura obnovuje každých 3 měsíců, náhodně generuje Common (4 ~ 6), Vzácné (2 ~ 4), Epic (1 ~ 2) a Legendární (30% šance na 1) karet. Zakoupené karty jdou do placených slotů (max 5). Legendární nákupy karet jsou omezeny na 1 kvartál."
+        },
+        {
+          "heading": "Použití karet",
+          "content": "Vyberte projektovou kartu v zásuvce a vyberte hru ve vývoji. Potvrďte výzkumnou kartu pro přípravu jedné slevy. Další placený pokus o token spotřebovává buď na výsledek."
+        },
+        {
+          "heading": "Karta strategie",
+          "content": "Upřednostněte karty, které řeší aktuální problém. Před ročním obnovováním používejte bezplatné karty a před nákupem si zkontrolujte skladování a ceny."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Akciový trh a IPO systém",
+      "sections": [
+        {
+          "heading": "Kde spravovat svůj profil",
+          "content": "Se sadou Trading desk pack otevřete Business → Burza cenných papírů, z rozevíracího seznamu vyberte akciový trh Studio a zvolte Správa emitenta. Další → Studia → Listing & Akcionáři otevírají stejnou stránku. Zkontrolujte způsobilost a dohled nad provozní historií, ziskové měsíce, hotovost a dluh potřebné."
+        },
+        {
+          "heading": "Ceny IPO, náklady a ředění",
+          "content": "Porovnejte tři velikosti vydání před podáním. Každý náhled zobrazuje cenu za akcii, hrubý výnos, náklady, čistou hotovost a výsledný podíl zakladatele. Ocenění využívá normalizovaný prodej, zisk a hotovost méně dluhu. Větší problém, méně kvalifikovaných ziskových měsíců nebo vyšší dluh rozšiřuje slevu. Předběžný poplatek za audit se ponechává při odstoupení nebo neúspěchu. Nové podání uzamykají cenu a množství na schválení. Nabídka selže, pokud reálná hodnota klesne pod nabídkovou cenu při vypořádání."
+        },
+        {
+          "heading": "Hloubka trhu a průměrná cena výplně",
+          "content": "Výměna vyplňuje příkazy vůči akciím, které jsou k dispozici na každé cenové úrovni. Nízká obchodní aktivita nebo široký vnitrodenní rozsah může rozšířit spread. Velká objednávka může dosáhnout několika cen. Zkontrolujte hloubku před umístěním, pak porovnat průměrnou cenu výplně, poplatky a rezervované prostředky na účtence."
+        },
+        {
+          "heading": "Spotové obchody a nevyplněné objednávky",
+          "content": "Spot trh objednávky bere k dispozici hloubku a zruší zbytek. Limitní objednávka vyplní na svém limitu nebo lépe a nechává zbytek otevřený, rezervování hotovosti nebo prodejní akcie. Zrušte jej v části Portfolio & Orders a uvolněte zůstatek. Spotové akcie nakoupené dnes jsou prodejné následující obchodní den."
+        },
+        {
+          "heading": "Dividendy, zpětné odkupy a následné otázky",
+          "content": "Open Capital rozhodnutí vidět aktuální povolenky a čtvrtletní zprávy ke kontrole příjmů. Každá výnosná zpráva podporuje jednu dividendu. Zpětné odkupy odcházejí do důchodu veřejné akcie a musí zanechat nejméně 20% veřejného vlastnictví. Jsou povoleny až dvě navazující otázky, přičemž alespoň 60% vlastní zakladatel. Zadejte množství pro náhled peněžních nákladů nebo čistých výnosů a vlivu na vlastnictví."
+        },
+        {
+          "heading": "Marže, krátké prodeje a soukromé akvizice",
+          "content": "Maržové obchody vyžadují dostatečnou hloubku pro celou objednávku. Výnosy z prodeje marží splácejí dluh jako první. Krátkodobé výnosy zůstávají zamčené a půjčují si poplatky denně. Nedostatečné krytí může vyvolat likvidaci. V soukromých akvizicích citujte cílový podíl. U přezkoumávané nabídky potvrďte v jejím závěrečném okně převod hotovosti."
+        },
+        {
+          "heading": "Pokračující výpis a sanace",
+          "content": "Dluhové tísně nebo dvě po sobě jdoucí slabé nebo chybějící čtvrtiny vyvolávají varování a zmrazují dividendy, odkup a nové problémy. Dvě tísněná měsíční hodnocení nebo tři neúspěšné čtvrtletí pozastavují obchodování. Způsobilost a dohled ukazuje následující den přezkoumání. Měsíční přezkum zruší omezení, jakmile dluhová tíseň vyprší a méně než dvě po sobě jdoucí čtvrtletí selhala."
+        },
+        {
+          "heading": "Delisting a relisting hráče",
+          "content": "Po sanaci může studio vyvrátit další měsíční přezkum, jakmile varování trvá 45 dnů a buď tři po sobě jdoucí měsíční přezkumy dluhu nebo čtyři po sobě jdoucích čtvrtletí selhaly. Registr akcií přežívá. Po 365 dnech vyžaduje způsobilost nejméně šest kvalifikovaných post- delistujících měsíců v průběhu sledovacího roku a dalších podmínek pro vstup. Obchodování pokračuje při znovuotevření ocenění se stávajícími počty akcií a vlastnictví, čímž se zvyšuje nulová hotovost."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalizace & Multi-jazyk",
+      "sections": [
+        {
+          "heading": "Jazyková podpora",
+          "content": "Rozhraní podporuje zjednodušenou čínštinu a angličtinu. Vyberte jazyk v Nastavení. Automatický režim nejprve zkontroluje jazyk hry Steam a poté národní prostředí systému."
+        },
+        {
+          "heading": "Jazykové balíčky modů",
+          "content": "Mody mohou poskytovat zh.json a en.json překlady klíčové hodnoty v adresáři locale. Položky se slučují do příslušného jazykového slovníku."
+        },
+        {
+          "heading": "Vícejazyčná podpora DLC",
+          "content": "DLC může poskytnout dlc_zh.json a dlc_en.json vedle dlc.json. Lokalizovaná jména a popisy se řídí aktuálním herním jazykem, se zpětnou platností do manifestních výchozích hodnot."
+        },
+        {
+          "heading": "Mod Display Name Multi-jazyk",
+          "content": "Mod zobrazované názvy také podporují více jazyků. Umístěte mod_zh.json a mod_en.json vedle mod.json. Hra nejprve čte mod_{lang}.json, padá zpět na jméno/popis v mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA testování a zajištění kvality",
+      "sections": [
+        {
+          "heading": "Zkušební proces",
+          "content": "Spusťte QA během přípravy na vydání a vytvořte zprávu. První běh vzorky aktuální chyby a opravy poloviny z těch nalezených, zaokrouhlené dolů. Uložené hlášení můžete znovu otevřít později."
+        },
+        {
+          "heading": "Správa chyb",
+          "content": "Během vývoje se hromadí chyby. Použijte stabilitu práce, leštit, refactoring a QA připravit se na vydání. Zbývající chyby ovlivňují hodnocení vydání."
+        },
+        {
+          "heading": "Rozdělení kvality",
+          "content": "Zpráva QA uvádí hvězdy a procenta pro vizuály, hratelnost, zvuk, příběh, stabilitu a AI/design. Hodnocení vydání se počítá samostatně při startu."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Podpora modů",
+      "sections": [
+        {
+          "heading": "Typy modů",
+          "content": "Mod může obsahovat data, skripty a lokalizaci a deklaruje informace o načítání v manifestu."
+        },
+        {
+          "heading": "Instalace modů",
+          "content": "Umístěte každý lokální mod do své podsložky pod mods s mod.json manifestem. Když je služba Steam aktivní, objeví se také nainstalované předplatné Workshopu. Zkontrolujte je v Mod Managementu."
+        },
+        {
+          "heading": "Rozhraní ModBridge API",
+          "content": "Skriptové mody obdrží objekt ModBridge v OnLoad (gm, bridge) a přístup k hernímu API přes metody bridge.*. Dostupné API patří: správa peněz, inspirace, technické operace, zaměstnance operace, UI oznámení, klíčová registrace, vlastní minigames, a inter- mod komunikace. Všechny metody používají snake_case pojmenování."
+        },
+        {
+          "heading": "Bezpečnostní kontrola modů",
+          "content": "Obsah modu je před načtením naskenován. Než povolíte skripty nebo sestavy, zkontrolujte obrazovku Správa modů pro upozornění na rizika."
+        },
+        {
+          "heading": "Intermod komunikace",
+          "content": "Mody mohou komunikovat přes ModCommAPI. Použijte registr _ endpoints pro registraci koncových bodů komunikace, odeslat _ message na konkrétní modu a vysílat _ message k vysílání do všech modů. Jména koncových bodů jsou malá a velká písmena. Podporuje jak C# delegáty, tak GDScript Callables."
+        }
+      ]
+    }
+  }
+}

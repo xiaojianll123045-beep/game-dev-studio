@@ -10,9 +10,9 @@ public partial class GameManager
     private const int LotteryPageSize = 10;
     private static string LotteryMoney(long spent, long received, long claimable) => BusinessText(
         $"购票 ¥{spent:N0}  ·  已兑 ¥{received:N0}  ·  净损益 ¥{received-spent:N0}  ·  待兑 ¥{claimable:N0}",
-        $"Spent ¥{spent:N0}  ·  Collected ¥{received:N0}  ·  Net ¥{received-spent:N0}  ·  Unclaimed ¥{claimable:N0}");
+        Loc.InlineFormat($"Spent ¥{spent:N0}  ·  Collected ¥{received:N0}  ·  Net ¥{received-spent:N0}  ·  Unclaimed ¥{claimable:N0}"));
     private static string LotteryIncomplete(bool complete) => complete ? "" : "\n" + BusinessText("旧档的部分归档明细缺失。", "Some archived records are missing from this legacy save.");
-    private static string LotteryTotals(LotteryStation.Statistics s) => BusinessText($"累计购票 {s.purchased:N0} 张", $"Tickets bought: {s.purchased:N0}") + "\n" + LotteryMoney(s.spent,s.received,s.claimable) + LotteryIncomplete(s.complete);
+    private static string LotteryTotals(LotteryStation.Statistics s) => BusinessText($"累计购票 {s.purchased:N0} 张", Loc.InlineFormat($"Tickets bought: {s.purchased:N0}")) + "\n" + LotteryMoney(s.spent,s.received,s.claimable) + LotteryIncomplete(s.complete);
     private static void LotteryEmpty(VBoxContainer box)
     {
         foreach (Node child in box.GetChildren()) { box.RemoveChild(child); child.QueueFree(); }
@@ -102,7 +102,7 @@ public partial class GameManager
                 count = orderCount;
                 var page = Lottery.BatchPage(kind, winners, pager.Offset(count), LotteryPageSize, sorted);
                 foreach (var b in page) {
-                    string caption = $"#{b.id}  {LotteryName(b.kind)} × {b.quantity}   ·   " + BusinessText($"待兑 ¥{b.claimable:N0} / 总奖金 ¥{b.totalPrize:N0}", $"Unclaimed ¥{b.claimable:N0} / prizes ¥{b.totalPrize:N0}");
+                    string caption = $"#{b.id}  {LotteryName(b.kind)} × {b.quantity}   ·   " + BusinessText($"待兑 ¥{b.claimable:N0} / 总奖金 ¥{b.totalPrize:N0}", Loc.InlineFormat($"Unclaimed ¥{b.claimable:N0} / prizes ¥{b.totalPrize:N0}"));
                     BusinessButton(rows, caption, caption, () => LotteryOrder(b.id,Back,winners,sorted));
                 }
             } else {
@@ -144,9 +144,9 @@ public partial class GameManager
             var b = Lottery.GetBatch(id);
             if (b == null) { back(); return; }
             summary.Text = $"{LotteryName(b.kind)} × {b.quantity:N0}   ·   {LotteryDate(b.purchaseDay)}" +
-                (b.issue > 0 ? BusinessText($"   第 {LotteryIssue(b.kind,b.issue,b.drawDay)} 期 · {LotteryDate(b.drawDay)} 开奖", $"   Issue {LotteryIssue(b.kind,b.issue,b.drawDay)} · Draw {LotteryDate(b.drawDay)}") : "") + "\n" +
+                (b.issue > 0 ? BusinessText($"   第 {LotteryIssue(b.kind,b.issue,b.drawDay)} 期 · {LotteryDate(b.drawDay)} 开奖", Loc.InlineFormat($"   Issue {LotteryIssue(b.kind,b.issue,b.drawDay)} · Draw {LotteryDate(b.drawDay)}")) : "") + "\n" +
                 BusinessText($"待刮 {b.covered} · 待开奖 {b.pending} · 未中 {b.lost} · 待兑 {b.winning} · 已兑 {b.claimed} · 过期 {b.expired}",
-                    $"Covered {b.covered} · Pending {b.pending} · Lost {b.lost} · Unclaimed {b.winning} · Claimed {b.claimed} · Expired {b.expired}") + "\n" +
+                    Loc.InlineFormat($"Covered {b.covered} · Pending {b.pending} · Lost {b.lost} · Unclaimed {b.winning} · Claimed {b.claimed} · Expired {b.expired}")) + "\n" +
                 LotteryMoney(b.spent,b.received,b.claimable) + "\n" + BusinessText("兑奖截止 ","Claim through ") + LotteryDate(b.claimUntilDay);
             scratch.Visible = b.covered > 0; claim.Visible = b.winning > 0; clear.Visible = Lottery.CanClearBatch(id);
             int offset = pager.Offset(winners ? b.winning : b.quantity);
@@ -168,10 +168,10 @@ public partial class GameManager
             BusinessLabel(p,"中国体育彩票 · 超级大乐透","Sports Lottery · Super Lotto").AddThemeFontSizeOverride("font_size",20);
         }
         BusinessLabel(p,$"{LotteryName(ticket.kind)}   ·   票价 ¥{LotteryStation.Price(ticket.kind)}   ·   购票 {LotteryDate(ticket.purchaseDay)}",
-            $"{LotteryName(ticket.kind)}   ·   Price ¥{LotteryStation.Price(ticket.kind)}   ·   Purchased {LotteryDate(ticket.purchaseDay)}");
+            Loc.InlineFormat($"{LotteryName(ticket.kind)}   ·   Price ¥{LotteryStation.Price(ticket.kind)}   ·   Purchased {LotteryDate(ticket.purchaseDay)}"));
         if (ticket.issue > 0) {
             string issue = LotteryIssue(ticket.kind,ticket.issue,ticket.drawDay);
-            BusinessLabel(p,$"第 {issue} 期   ·   开奖 {LotteryDate(ticket.drawDay)}",$"Issue {issue}   ·   Draw {LotteryDate(ticket.drawDay)}");
+            BusinessLabel(p,$"第 {issue} 期   ·   开奖 {LotteryDate(ticket.drawDay)}",Loc.InlineFormat($"Issue {issue}   ·   Draw {LotteryDate(ticket.drawDay)}"));
             string picks = LotteryNumbers(ticket.kind,ticket.Numbers(), ticket.BackNumbers());
             BusinessLabel(p, (sports ? "前区 + 后区  " : "我的号码  ") + picks, (sports ? "Front + back  " : "My numbers  ") + picks);
         }
@@ -193,8 +193,8 @@ public partial class GameManager
             var text = LotteryStatus(t.status) + $"    ¥{t.prize:N0}   ·   " + BusinessText("兑奖截止 ", "Claim through ") + LotteryDate(t.claimUntilDay);
             if (t.matches >= 0) {
                 text += "\n" + BusinessText("开奖号码  ","Winning numbers  ") + LotteryNumbers(t.kind,t.WinningNumbers(),t.WinningBackNumbers());
-                text += sports ? BusinessText($"   ·   命中 {t.frontMatches}+{t.backMatches}",$"   ·   Matches {t.frontMatches}+{t.backMatches}") : BusinessText($"   ·   命中 {t.matches}",$"   ·   Matches {t.matches}");
-                if (t.prizeTier != 0) text += BusinessText($"   ·   {t.prizeTier} 等奖",$"   ·   Tier {t.prizeTier}");
+                text += sports ? BusinessText($"   ·   命中 {t.frontMatches}+{t.backMatches}",Loc.InlineFormat($"   ·   Matches {t.frontMatches}+{t.backMatches}")) : BusinessText($"   ·   命中 {t.matches}",Loc.InlineFormat($"   ·   Matches {t.matches}"));
+                if (t.prizeTier != 0) text += BusinessText($"   ·   {t.prizeTier} 等奖",Loc.InlineFormat($"   ·   Tier {t.prizeTier}"));
             }
             if (cells.Count > 0) {
                 var symbols = t.ScratchCells();

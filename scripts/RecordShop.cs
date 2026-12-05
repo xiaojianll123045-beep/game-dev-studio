@@ -35,7 +35,7 @@ public partial class GameManager
         bool Active() => GodotObject.IsInstanceValid(panel) && !panel.IsQueuedForDeletion() && IsTopManagementPanel(panel);
         string Receipt(string id, bool fresh) => RecordCollection.Title(id) + (fresh ? BusinessText(" · 新唱片", " · New") : BusinessText(" · 重复", " · Duplicate"));
         void Refresh() {
-            account.Text = BusinessText($"公司资金 ¥{_res.Money:N0}    ·    唱片 {RecordCollection.Count}/{RecordCollection.TrackIds.Length}    ·    对手 {_rivalRecords.Count}/{RecordCollection.TrackIds.Length}", $"Company ¥{_res.Money:N0}    ·    Collection {RecordCollection.Count}/{RecordCollection.TrackIds.Length}    ·    Rival {_rivalRecords.Count}/{RecordCollection.TrackIds.Length}");
+            account.Text = BusinessText($"公司资金 ¥{_res.Money:N0}    ·    唱片 {RecordCollection.Count}/{RecordCollection.TrackIds.Length}    ·    对手 {_rivalRecords.Count}/{RecordCollection.TrackIds.Length}", Loc.InlineFormat($"Company ¥{_res.Money:N0}    ·    Collection {RecordCollection.Count}/{RecordCollection.TrackIds.Length}    ·    Rival {_rivalRecords.Count}/{RecordCollection.TrackIds.Length}"));
             buy.Text = confirm ? BusinessText("确认支付 ¥10,000,000", "Confirm payment of ¥10,000,000") : BusinessText("抽唱片 · ¥10,000,000", "Draw a record · ¥10,000,000");
             buy.Disabled = _res.Money < RecordDrawPrice || revealing;
             cancel.Visible = confirm;

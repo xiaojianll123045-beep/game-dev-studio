@@ -4,7 +4,7 @@ using Godot;
 
 public partial class ServerManager
 {
-    private static string Text(string zh, string en) => Loc.CurrentLang == 0 ? zh : en;
+    private static string Text(string zh, string en) => Loc.UiText(zh, en);
 
     public void ShowPanel() => ShowPanelAt(0);
 
@@ -38,19 +38,19 @@ public partial class ServerManager
         int demand = CurrentDemand;
         string tier = ServerData.GetTierName(CurrentTier);
         bool available = ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem);
-        Line(Text($"{tier}　自研需求 {demand:N0} / 容量 {TotalCapacity:N0}", $"{tier}   Studio demand {demand:N0} / capacity {TotalCapacity:N0}"), true);
+        Line(Text($"{tier}　自研需求 {demand:N0} / 容量 {TotalCapacity:N0}", Loc.InlineFormat($"{tier}   Studio demand {demand:N0} / capacity {TotalCapacity:N0}")), true);
         if (!available) { Line(Loc.Tr("server.disabled_by_mod")); return; }
         var q = ServerData.Quote(CurrentTier, demand, TakeTenants);
         Line(Text($"预计月收支　自研 ¥{q.GameRevenue:N0} + 外租 ¥{q.TenantRevenue:N0} − 月费 ¥{q.Fee:N0} = 净额 ¥{q.Net:N0}",
-            $"Monthly forecast   Studio ¥{q.GameRevenue:N0} + tenants ¥{q.TenantRevenue:N0} − fee ¥{q.Fee:N0} = net ¥{q.Net:N0}"));
+            Loc.InlineFormat($"Monthly forecast   Studio ¥{q.GameRevenue:N0} + tenants ¥{q.TenantRevenue:N0} − fee ¥{q.Fee:N0} = net ¥{q.Net:N0}")));
         if (!HasNoServer) Line(Text($"预计成功连接　自研 {q.Served:N0} · 外租 {q.TenantServed:N0}。月末先付月费，余额不足则当期停服。",
-            $"Expected connections   Studio {q.Served:N0} · tenants {q.TenantServed:N0}. The fee is due at close. Insufficient cash pauses hosting for the month."));
+            Loc.InlineFormat($"Expected connections   Studio {q.Served:N0} · tenants {q.TenantServed:N0}. The fee is due at close. Insufficient cash pauses hosting for the month.")));
         if (LastReceipt is { } r)
         {
             int net = r.GameRevenue + r.TenantRevenue - r.Fee;
             Line(r.Paid ? Text($"第 {r.Month} 期实收　自研 ¥{r.GameRevenue:N0} · 外租 ¥{r.TenantRevenue:N0} · 实付 ¥{r.Fee:N0} · 净额 ¥{net:N0}",
-                $"Close {r.Month} actual   Studio ¥{r.GameRevenue:N0} · tenants ¥{r.TenantRevenue:N0} · fee paid ¥{r.Fee:N0} · net ¥{net:N0}")
-                : Text($"第 {r.Month} 期停服：月费不足，实际收支 ¥0。下月自动重试。", $"Close {r.Month}: insufficient cash for the fee. Actual net ¥0. Retries next month."));
+                Loc.InlineFormat($"Close {r.Month} actual   Studio ¥{r.GameRevenue:N0} · tenants ¥{r.TenantRevenue:N0} · fee paid ¥{r.Fee:N0} · net ¥{net:N0}"))
+                : Text($"第 {r.Month} 期停服：月费不足，实际收支 ¥0。下月自动重试。", Loc.InlineFormat($"Close {r.Month}: insufficient cash for the fee. Actual net ¥0. Retries next month.")));
         }
         else Line(Text("尚无服务器结算记录。", "No hosting receipt yet."));
         if (CurrentTier.CanUpgrade())
@@ -60,12 +60,12 @@ public partial class ServerManager
             var price = ServerData.Data[next].PurchaseCost;
             string name = ServerData.GetTierName(next);
             Line(Text($"{name}　容量 {ServerData.Data[next].Capacity:N0} · 月费 ¥{n.Fee:N0} · 当前需求下月净额 ¥{n.Net:N0}",
-                $"{name}   Capacity {ServerData.Data[next].Capacity:N0} · fee ¥{n.Fee:N0} · net at current demand ¥{n.Net:N0}"));
-            Action("BuyServer", Text($"购买{name}　¥{price:N0}", $"Buy {name}   ¥{price:N0}"), () => { if (UpgradeServer()) Refresh(); });
+                Loc.InlineFormat($"{name}   Capacity {ServerData.Data[next].Capacity:N0} · fee ¥{n.Fee:N0} · net at current demand ¥{n.Net:N0}")));
+            Action("BuyServer", Text($"购买{name}　¥{price:N0}", Loc.InlineFormat($"Buy {name}   ¥{price:N0}")), () => { if (UpgradeServer()) Refresh(); });
         }
         Line(Text("空闲容量出租", "Spare capacity"), true);
         Line(Text($"自研游戏优先，每个成功连接 ¥2/月。可用余量每月最多承接 {ServerData.TenantOrder:N0} 个外部连接，成功连接 ¥1/月。可靠性 {Reliability:P1}。",
-            $"Studio games have priority and earn ¥2 per successful connection per month. Rent up to {ServerData.TenantOrder:N0} spare seats at ¥1 each. Reliability {Reliability:P1}."));
+            Loc.InlineFormat($"Studio games have priority and earn ¥2 per successful connection per month. Rent up to {ServerData.TenantOrder:N0} spare seats at ¥1 each. Reliability {Reliability:P1}.")));
         string unlockHosting = HasNoServer ? Loc.TrF("server.unlock_hosting", ServerData.GetTierName(ServerTier.Basic),
             ServerData.Data[ServerTier.Basic].PurchaseCost) : null;
         Action("Tenants", TakeTenants ? Text("停止接租", "Stop taking tenants") : Text("接入外部租户", "Accept tenants"), () => { TakeTenants = !TakeTenants; Refresh(); }, unlockHosting);
@@ -83,7 +83,7 @@ public partial class ServerManager
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = Control.MouseFilterEnum.Pass };
             Theme.ApplyLabel(title, 15, Theme.TextTitle);
             page.AddChild(title);
-            Line(Text($"{model} · 销量 {game.Sales:N0} · 需求 {load:N0}", $"{model} · {game.Sales:N0} copies · demand {load:N0}"));
+            Line(Text($"{model} · 销量 {game.Sales:N0} · 需求 {load:N0}", Loc.InlineFormat($"{model} · {game.Sales:N0} copies · demand {load:N0}")));
             bool enable = !game.OnlineServices;
             Action("Game" + i, enable ? Text("开启联网服务", "Enable online services") : Text("关闭联网服务", "Disable online services"),
                 () => { if (SetOnline(game, enable)) Refresh(); }, enable ? unlockHosting : null);

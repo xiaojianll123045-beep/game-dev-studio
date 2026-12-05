@@ -3,6 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
+public partial class GameManager
+{
+    internal void RenewForecast(string topic)
+    {
+        WindInsurances.RemoveAll(w => w.GenreOrTheme == topic);
+        WindInsurances.Add(new WindInsurance { GenreOrTheme = topic, MonthsLeft = 12, SalesBonus = .05f });
+    }
+
+    internal IEnumerable<float> ForecastBonuses(GameProject project) => WindInsurances
+        .Where(w => w.MonthsLeft > 0 && (w.GenreOrTheme == project.Genre.ToString() || w.GenreOrTheme == project.Theme.ToString()))
+        .GroupBy(w => w.GenreOrTheme).Select(topic => topic.Max(w => w.SalesBonus));
+}
+
 /// <summary>
 /// 行业浪潮管理器 — 每隔3~5年市场偏好发生剧变，迫使玩家适应新环境
 /// </summary>

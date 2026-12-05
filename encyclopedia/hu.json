@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "Szerepjáték",
+      "description": "A játékosok egy kitalált világban a karakterek szerepét töltik be, a harc, a párbeszéd és a felfedezés útján. Fókuszok a karakter növekedés, mély történet, és a világ elmerülés.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A fantázia és a mitológia erős mérkőzés. Skill Trees és Branching Narratív erősíti játék vagy történet."
+    },
+    {
+      "id": "ACT",
+      "name": "Akció",
+      "description": "Kiemeli a játékos reflexeit, a kéz-szem koordinációját és ügyességét. Jellemzők real-time harc, platforming, és gyors tempó interaktív játék.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Apokaliptikus és Cyberpunk páros. Fizika Gameplay egy lehetőség javítása játék."
+    },
+    {
+      "id": "AVG",
+      "name": "Kaland",
+      "description": "Fókuszok feltárás, rejtvény-megoldás, és narratíva. A játékosok kölcsönhatásba lépnek a karakterekkel és a környezetekkel, hogy előbbre vigyék a történetet.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A romantika és a rejtély erős egyezés. Tekintsd Branching Narratívnak, hogy javíts a sztorin."
+    },
+    {
+      "id": "SLG",
+      "name": "Stratégia",
+      "description": "A játékosok taktikai tervezést, erőforrás-gazdálkodást és stratégiai döntéshozatalt használnak a célok eléréséhez. Kiemeli a gyors reflexek előrelátását.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A háború és a történelem erős mérkőzés. Hasonlítsa össze a Sci- Fi-t, és ellenőrizze a jelenlegi piaci trendeket a tervezés során."
+    },
+    {
+      "id": "FPS",
+      "name": "Belső nézetű lövöldözős",
+      "description": "Első-személy perspektíva harc összpontosított precíziós cél, gyors reflexek, és taktikai csapatmunka. Az egyensúlyok elmerülnek az adrenalinnal.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Háború, Modern és Kiberpunk pár jól. Térbeli Audio növeli a kezdő audiót."
+    },
+    {
+      "id": "RAC",
+      "name": "Versenyjáték",
+      "description": "Játékosok versenyeznek a járművekkel a pályán vagy a nyílt utakon, haladva a sebesség és a pontosság felé. Magában foglalja a testreszabást, sodródást és a mechanikát.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Először a Racing műfajt kutassuk át. Hasonlítsa össze a Modern és a Cyberpunk, majd válassza ki a komponenseket, hogy megfeleljen a költségvetés."
+    },
+    {
+      "id": "SIM",
+      "name": "Szimuláció",
+      "description": "Szimulálja a valós vagy fiktív rendszereket, lehetővé téve a játékosok számára, hogy speciális szerepeket kezeljenek, építsenek, vagy tapasztaljanak. A hitelesség és a részletek kulcsfontosságúak.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A modern erős mérkőzés. Tartsa a projekt skáláját azon belül, amit a csapat be tud fejezni a menetrend szerint."
+    },
+    {
+      "id": "SPO",
+      "name": "Sport",
+      "description": "Szimulálja a sportversenyeket. A játékosok irányítják a sportolókat vagy csapatokat, ötvözve a mechanikai készségeket a taktikai stratégiával.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A Modern és Iskola jól párosul a Sports-szal. Az összetevők kiválasztása előtt ellenőrizze a jelenlegi piaci tendenciákat."
+    },
+    {
+      "id": "MUS",
+      "name": "Zene",
+      "description": "A játékosok a zenével ritmusosan, az időzítést és a zenei megbecsülést hangsúlyozva cselekszenek. Magában foglalja a jegyzetek grafikonjait és a pálya létrehozása.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A kiválasztásához előbb kutasd ki a zenei játékok műfaját. Az audió technológiák javítják az új projektekkel kapcsolatos kezdeti audiót."
+    },
+    {
+      "id": "FTG",
+      "name": "Verekedős játék",
+      "description": "A játékosok közelharcban vesznek részt, kombókkal, blokkokkal és számlálókkal. Pontossági inputokat és matching ismereteket igényel.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hasonlítsa össze az olyan témák összeegyeztethetőségét, mint a Ninja. Válassza ki az online komponensek és hosting külön, hogy megfeleljen a projekt."
+    },
+    {
+      "id": "MOBA",
+      "name": "MOBA",
+      "description": "Két csapat versenyez egy szimmetrikus térképen, irányító hősök egyedülálló képességekkel, hogy elpusztítsa az ellenséges bázis csapatmunka és stratégia.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A MOBA kutatás online V1-et igényel. Válassza ki az online komponensek és a cég tárhely külön."
+    },
+    {
+      "id": "MMO",
+      "name": "MMO",
+      "description": "Több ezer játékos él együtt egy kitartó virtuális világban, felfedezve, harcolva és szocializálódva. A hatalmas méret és a kitartás határozza meg ezt a műfajt.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Az MMO kutatás online V2-t igényel. Amikor egy címet tárol, nézze meg a szerver kapacitását és költségeit."
+    },
+    {
+      "id": "RTS",
+      "name": "Valós idejű stratégia",
+      "description": "A játékosok erőforrásokat gyűjtenek, bázisokat építenek, hadsereget képeznek, és csatákat irányítanak valós időben. A makro-menedzsment és a mikro-ellenőrzés egyaránt alapvető fontosságú.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A háború és a sci-fi jól illik ehhez a műfajhoz. A valós idejű stratégia kutatásához az MI-viselkedésfa V1 szükséges."
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Feszültséget, félelmet és félelmet kelt pszichológiai és zsigeri eszközökkel. Az ugrófélések és az elnyomó atmoszférák közös eszközök.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A horror kiváló ellenfél a Horror műfajnak. A témának és a műfajnak megvan a saját kutatása."
+    },
+    {
+      "id": "SAN",
+      "name": "Homokozó",
+      "description": "A játékosok számára egy nagyon szabad virtuális világ, hogy vizsgálja, hozzon létre, és módosítsa. Nincs fix út - a játékosok határozzák meg a saját céljait.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Homokdoboz kutatás megköveteli Memória kezelése V2. A komponensek kiválasztásakor figyeljük a komplexitást."
+    },
+    {
+      "id": "ROG",
+      "name": "Roguelike",
+      "description": "Végleges halál, eljárással generált pályák és körökre osztott vagy valós idejű harc jellemzi. Minden nekifutás más, ezért érdemes újrajátszani.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A Roguelike-kutatáshoz Pathseating kell. Az Eljárási Generáció komponens stabilizálási költséggel javítja a játékjátékot."
+    },
+    {
+      "id": "VNA",
+      "name": "Vizuális regény",
+      "description": "Hangulatvezérelt történetmesélés karakterportrékkal, CG háttérrel és zenével. A játékosok választásai befolyásolják a történet ágait és végeit.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A romantika és az iskola erős mérkőzés. Story komponensek javíthatja a kezdő történet minőségét."
+    },
+    {
+      "id": "PZL",
+      "name": "Logikai játék",
+      "description": "A játékosok logika, minta felismerés és térbeli érvelés segítségével oldják meg a kihívásokat. Az egyszerű agyturkászoktól a komplex mechanikus rejtvényekig.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Komédia és modern páros. Ellenőrizze a piaci trendeket, majd használja az összetevőket, hogy javítsa az attribútumok van szüksége."
+    },
+    {
+      "id": "PTY",
+      "name": "Partijáték",
+      "description": "Multiplayer szórakoztató egy gyűjteménye mini- játékok, tökéletes összejövetelek. Könnyű megtanulni, vidám és szociális hangulattal.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A vígjáték és az iskola erős mérkőzés. Egy kis projekt segítségével tesztelheti a keresletet, miközben az ütemterv és a költségek kezelhetők."
+    },
+    {
+      "id": "TOW",
+      "name": "Toronyvédelem",
+      "description": "A játékosok védelmi tornyokat építenek egy rögzített úton, hogy megakadályozzák az ellenséget a céljuk elérésében. A stratégiai elhelyezés és a lehetőségek fejlesztése számít.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "A háború és a fantázia erős mérkőzés. Mérje ki a komponens összetettségét, hogy mit tud kezelni a csapata."
+    },
+    {
+      "id": "SUR",
+      "name": "Túlélőjáték",
+      "description": "A játékosok erőforrásokat gyűjtenek, menedéket építenek, és keményen küzdenek a túlélésért. Az erőforrás-gazdálkodás és a válságreagálás alapvető fontosságú.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Az Apokaliptikus után erős a mérkőzés. Hasonlítsa össze az alternatívákat, például a Deep Sea-t a jelenlegi piaci tendenciákkal."
+    },
+    {
+      "id": "CIN",
+      "name": "Interaktív film",
+      "description": "Filmtörténeti narratív élmények, ahol a játékos választásai alakítják a történetet. A kiváló minőségű prezentáció, a filmművészet és a zene a legvonzóbb.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "Hasonlítsa össze a Rejtély és Modern. A vizuális és történeti komponensek javítják a megfelelő kiindulási tulajdonságaikat."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "Fantasy",
+      "description": "Varázslatok, kardok, sárkányok, manók és törpék világa. Korlátlan képzelőerő és a legvonzóbb téma.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "Sci-fi",
+      "description": "Jövőbeli technológia, idegen civilizációk, MI, és űrkutatás. Feltárja a technológia mély hatását a társadalomra.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "Modern kor",
+      "description": "A kortárs való világban. Rendkívül relatívak a szimulációhoz és a sport játékokhoz.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "Történelmi",
+      "description": "Igazi történelmi időszakokban, az ősi civilizációktól a modern háborúkig. A történelmileg pontos világok egyedülálló oktatási merülést kínálnak.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "Posztapokaliptikus",
+      "description": "Egy pusztaság a civilizáció összeomlása után. A túlélők romokban küzdenek - sivár, kegyetlen, mégis reményteli.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "Cyberpunk",
+      "description": "Magas technológiájú, alacsony életű disztópiás jövő. Új megvilágítású városok, kibernetikus fejlesztések, hacker kultúra és megacorporáció szabály.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "Steampunk",
+      "description": "Egy viktoriánus korszak, amit a gőz hajt. Fogaskerekek, sárgaréz, szemüvegek és léghajók - a retro és scifi romantikus fúziója. Nincs párosítás jelenleg eléri a 80% -os kompatibilitást. Hasonlítsa össze a pontos értékeket, amikor egy projektet tervez.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "Horror",
+      "description": "Félelmetes téma természetfeletti jelenségekkel, szörnyekkel és pszichológiai terrorral. Izgalmasnak és feszültnek tűnik.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "Vígjáték",
+      "description": "Humoros és könnyed, vicces forgatókönyvekkel, túlzó karakterekkel és abszurd párbeszéddel. Vidám játékélményt.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "Romantika",
+      "description": "Romantikus kapcsolatokra összpontosítva. A játékosok kölcsönhatásba lépnek a karakterekkel. Édes és szívmelengető érzelmi élmények.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "Háború",
+      "description": "Katonai konfliktus az ősi csatáktól a modern hadviselésig. Taktika, stratégia és hazafiasság összefonódás.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "Rejtély",
+      "description": "A rejtvényekre, nyomozásokra és pszichológiai játékokra koncentrálva. A játékosok bizonyítékokat gyűjtenek, és levonják az igazságot.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "Iskolai élet",
+      "description": "Az iskolai élet - ifjúság, barátság, klubtevékenységek és tudományos kihívások. A meleg és pihentető napi atmoszféra.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "Mitológia",
+      "description": "A globális mítoszok és legendák alapján: istenek, hősök, szörnyek és epikus mesék. Mély kulturális örökség találkozik nagy fantázia világokkal.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "Western",
+      "description": "Az amerikai vadnyugaton - cowboyok, revolverek, fejvadászok és sivatagi városok. Roppant romantikus határvidék. Nincs párosítás jelenleg eléri a 80% -os kompatibilitást. Hasonlítsa össze a pontos értékeket, amikor egy projektet tervez.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "Világűr",
+      "description": "Beállítva az űrbe - űrutazás, idegen civilizációk, űrállomások és galaktikus hadviselés. A végtelen ismeretlen felfedezésének romantikája.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "Nindzsa",
+      "description": "Középen a japán nindzsa kultúra - lopakodás, merénylet, shuriken, és katanas. Rejtélyes és elegáns keleti harcművészetek.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "Kalózok",
+      "description": "A kalózkodás aranykorában járunk. Vitorlázás, fosztogatás, kincsek és rum várnak a nyílt tengeren.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "Viktoriánus kor",
+      "description": "A 19. századi viktoriánus korszak - Ipari forradalom, szigorú társadalmi etikett és gótikus esztétika. Az elegancia találkozik a sötétséggel. Nincs párosítás jelenleg eléri a 80% -os kompatibilitást. Hasonlítsa össze a pontos értékeket, amikor egy projektet tervez.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "Mélytenger",
+      "description": "A mély óceánban... titokzatos tengeri lények, hajóroncsok és nyomásveszély. Klausztrofóbiás mélység feltárása.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "Kazamata",
+      "description": "Labirintus földalatti komplexumok tele szörnyekkel, csapdákkal, kincsekkel és ismeretlen veszélyekkel. Klasszikus földalatti kaland.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "Munkahely",
+      "description": "Modern irodai élet - irodapolitika, projektmenedzsment és karrierfejlesztés. Realista munkahelyi ökoszisztéma-szimuláció.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "Mentési rendszer",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Mentés és betöltés",
+      "effect": "Feloldja az elágazó történet és az automatikus mentés komponenseit. A Hálózatkezelés V1 és az eljárásalapú történet előfeltétele is."
+    },
+    {
+      "id": "memory_v1",
+      "name": "Memóriakezelés V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "Alapszintű memóriakezelés",
+      "effect": "10 ponttal növeli az új játék kezdeti stabilitását."
+    },
+    {
+      "id": "memory_v2",
+      "name": "Memóriakezelés V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Fejlett memóriaütemezés",
+      "effect": "15 ponttal növeli a kezdeti stabilitást. A homokozó műfajhoz és a többszálú feldolgozáshoz is szükséges."
+    },
+    {
+      "id": "physics_v1",
+      "name": "Fizikai motor V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Merev testek ütközése",
+      "effect": "A Fizikai motor V2 előfeltétele."
+    },
+    {
+      "id": "physics_v2",
+      "name": "Fizikai motor V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Ruhák és folyadékok szimulációja",
+      "effect": "Feloldható és továbbfejleszthető a technológiai jártasság növeléséhez."
+    },
+    {
+      "id": "multithread",
+      "name": "Többszálú feldolgozás",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "Többmagos CPU kihasználása",
+      "effect": "Az új játék becsült fejlesztési idejét 0,8-cal szorozza. A gépi tanulásos MI előfeltétele is."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D-megjelenítés V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Pixelgrafika (kezdettől elérhető)",
+      "effect": "Kezdettől elérhető, és a 2D-megjelenítés V2 előfeltétele."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D-megjelenítés V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Karakterek megjelenítése HD-ben",
+      "effect": "15 ponttal növeli a kezdeti látványértéket. A 2D-megjelenítés V3 és a 3D-megjelenítés V1 előfeltétele."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D-megjelenítés V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Csontvázanimáció",
+      "effect": "10 ponttal növeli a kezdeti látványértéket, a becsült fejlesztési időt pedig 0,75-tel szorozza."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D-megjelenítés V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K és részecskeeffektek",
+      "effect": "15 ponttal növeli a kezdeti látványértéket, a becsült fejlesztési időt pedig 0,7-tel szorozza."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D-megjelenítés V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Részletgazdag, kézzel festett grafika",
+      "effect": "20 ponttal növeli a kezdeti látványértéket, a becsült fejlesztési időt pedig 0,5-tel szorozza."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D-megjelenítés V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "Egyszerű, megvilágítás nélküli 3D-modellek",
+      "effect": "10 ponttal növeli a kezdeti látványértéket. Többek között a dinamikus világítást és a fizikaalapú játékmenetet oldja fel."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D-megjelenítés V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Hagyományos raszterizálás",
+      "effect": "15 ponttal növeli a kezdeti látványértéket, és feloldja a rombolható környezetet."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D-megjelenítés V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "PBR és globális megvilágítás",
+      "effect": "20 ponttal növeli a kezdeti látványértéket, és feloldja a sugárkövetést."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D-megjelenítés V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "Valós idejű fényút-követés",
+      "effect": "25 ponttal növeli a kezdeti látványértéket."
+    },
+    {
+      "id": "daynight",
+      "name": "Nappalok és éjszakák váltakozása",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Nappalok és éjszakák váltakozása",
+      "effect": "Feloldható és továbbfejleszthető a technológiai jártasság növeléséhez."
+    },
+    {
+      "id": "volumetric",
+      "name": "Térfogati felhők",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "Térfogati köd",
+      "effect": "Feloldható és továbbfejleszthető a technológiai jártasság növeléséhez."
+    },
+    {
+      "id": "audio_v1",
+      "name": "Hangkönyvtár V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "Alapvető hangeffektek",
+      "effect": "A Hangkönyvtár V2 előfeltétele."
+    },
+    {
+      "id": "audio_v2",
+      "name": "Hangkönyvtár V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "Élethű hangeffektek",
+      "effect": "20 ponttal növeli a kezdeti hangértéket, és lehetővé teszi a dinamikus zene kutatását."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "Dinamikus zene",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Folyamatos zenei átmenet harc és felfedezés között",
+      "effect": "15 ponttal növeli a kezdeti hangértéket."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D térhangzás",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Helyzetfüggő 3D-s hang",
+      "effect": "Minden műfajban 10 ponttal növeli a kezdeti hangértéket."
+    },
+    {
+      "id": "net_v1",
+      "name": "Hálózatkezelés V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Kétszemélyes P2P-játék",
+      "effect": "15 ponttal növeli a kezdeti hálózati minőséget. Elérhetővé válik többek között a többjátékos mód, a ranglista, a kooperatív játék és a felhőalapú mentés."
+    },
+    {
+      "id": "net_v2",
+      "name": "Hálózatkezelés V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Kliens–szerver játék 32 játékossal",
+      "effect": "20 ponttal növeli a kezdeti hálózati minőséget, és feloldja az élő üzemeltetést. Az MMO műfaj előfeltétele."
+    },
+    {
+      "id": "net_v3",
+      "name": "Hálózatkezelés V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "MMO 1000 játékossal",
+      "effect": "25 ponttal növeli a kezdeti hálózati minőséget. A hosztolást a projekt online szolgáltatásainak beállítása és a stúdió szervere határozza meg."
+    },
+    {
+      "id": "frame_sync",
+      "name": "Képkocka-szinkronizálás",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "Képkockák szinkronizálása",
+      "effect": "Feloldható és továbbfejleszthető a technológiai jártasság növeléséhez."
+    },
+    {
+      "id": "cloud_save",
+      "name": "Felhőalapú mentés",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Mentés és betöltés a felhőből",
+      "effect": "Feloldható és fejleszthető a technológiai jártasság növeléséhez. Az azonos nevű projektkomponenst a Hálózatkezelés V1 oldja fel."
+    },
+    {
+      "id": "ai_v1",
+      "name": "MI-viselkedésfa V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Egyszerű járőrözés és támadás",
+      "effect": "Feloldja az eljárásalapú hang komponenst. A MI-viselkedésfa V2 és a valós idejű stratégia előfeltétele."
+    },
+    {
+      "id": "ai_v2",
+      "name": "MI-viselkedésfa V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Összetett döntéshozó MI",
+      "effect": "20 ponttal növeli a kezdeti MI-értéket. Feloldja többek között az eljárásalapú generálást és az MI-párbeszédet."
+    },
+    {
+      "id": "pathfinding",
+      "name": "Útvonalkeresés",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Automatikus útvonalkeresés",
+      "effect": "A roguelike műfaj kutatási előfeltétele."
+    },
+    {
+      "id": "ml_ai",
+      "name": "Gépi tanulásos MI",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Az NPC megtanulja a játékos szokásait",
+      "effect": "30 ponttal növeli a kezdeti MI-értéket. A MI-viselkedésfa V2 és a többszálú feldolgozás egyaránt szükséges hozzá."
+    },
+    {
+      "id": "gen_story",
+      "name": "Eljárásalapú történet",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "Mellékküldetések automatikus generálása",
+      "effect": "15 ponttal növeli a kezdeti játékmenetértéket."
+    },
+    {
+      "id": "cross_v1",
+      "name": "Többplatformos támogatás V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "PC-s játékok átírása konzolra",
+      "effect": "Új játék indításakor választhatóvá teszi a konzolt mint platformot."
+    },
+    {
+      "id": "cross_v2",
+      "name": "Többplatformos támogatás V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "Teljes platformközi szinkronizálás",
+      "effect": "Új projektekhez feloldja a mobil és az összes platform opciókat, és teljesíti a konzolos átiratok technológiai követelményét is."
+    },
+    {
+      "id": "hardware_design",
+      "name": "Konzolhardver tervezése",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "Hardvertervezés",
+      "effect": "A Fejlesztés menüben indítható saját konzolprojekt kutatási előfeltétele."
+    },
+    {
+      "id": "console_os",
+      "name": "Konzol operációs rendszere",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "Konzol operációs rendszere",
+      "effect": "A fejlesztői készlet kutatási előfeltétele."
+    },
+    {
+      "id": "sdk",
+      "name": "Fejlesztői készlet (SDK)",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "Fejlesztői készlet külső stúdióknak",
+      "effect": "Feloldható és továbbfejleszthető a technológiai jártasság növeléséhez."
+    },
+    {
+      "id": "genre_rac",
+      "name": "Műfaj: Versenyjáték",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Versenyjáték.",
+      "effect": "Új játék indításakor választható: Versenyjáték."
+    },
+    {
+      "id": "genre_sim",
+      "name": "Műfaj: Szimuláció",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Szimuláció.",
+      "effect": "Új játék indításakor választható: Szimuláció."
+    },
+    {
+      "id": "genre_spo",
+      "name": "Műfaj: Sport",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Sport.",
+      "effect": "Új játék indításakor választható: Sport."
+    },
+    {
+      "id": "genre_mus",
+      "name": "Műfaj: Zene",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Zene.",
+      "effect": "Új játék indításakor választható: Zene."
+    },
+    {
+      "id": "genre_ftg",
+      "name": "Műfaj: Verekedős játék",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: Verekedős játék.",
+      "effect": "Új játék indításakor választható: Verekedős játék."
+    },
+    {
+      "id": "genre_moba",
+      "name": "Műfaj: MOBA",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: MOBA.",
+      "effect": "Új játék indításakor választható: MOBA."
+    },
+    {
+      "id": "genre_mmo",
+      "name": "Műfaj: MMO",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: MMO.",
+      "effect": "Új játék indításakor választható: MMO."
+    },
+    {
+      "id": "genre_rts",
+      "name": "Műfaj: Valós idejű stratégia",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Valós idejű stratégia.",
+      "effect": "Új játék indításakor választható: Valós idejű stratégia."
+    },
+    {
+      "id": "genre_hor",
+      "name": "Műfaj: Horror",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Horror.",
+      "effect": "Új játék indításakor választható: Horror."
+    },
+    {
+      "id": "genre_san",
+      "name": "Műfaj: Homokozó",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: Homokozó.",
+      "effect": "Új játék indításakor választható: Homokozó."
+    },
+    {
+      "id": "genre_rog",
+      "name": "Műfaj: Roguelike",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Roguelike.",
+      "effect": "Új játék indításakor választható: Roguelike."
+    },
+    {
+      "id": "genre_vis",
+      "name": "Műfaj: Vizuális regény",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Vizuális regény.",
+      "effect": "Új játék indításakor választható: Vizuális regény."
+    },
+    {
+      "id": "genre_pzl",
+      "name": "Műfaj: Logikai játék",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Logikai játék.",
+      "effect": "Új játék indításakor választható: Logikai játék."
+    },
+    {
+      "id": "theme_cyber",
+      "name": "Téma: Cyberpunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Cyberpunk.",
+      "effect": "Új játék indításakor választható: Cyberpunk."
+    },
+    {
+      "id": "theme_steam",
+      "name": "Téma: Steampunk",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Steampunk.",
+      "effect": "Új játék indításakor választható: Steampunk."
+    },
+    {
+      "id": "theme_horror",
+      "name": "Téma: Horror",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Horror.",
+      "effect": "Új játék indításakor választható: Horror."
+    },
+    {
+      "id": "theme_comedy",
+      "name": "Téma: Vígjáték",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Vígjáték.",
+      "effect": "Új játék indításakor választható: Vígjáték."
+    },
+    {
+      "id": "theme_romance",
+      "name": "Téma: Romantika",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Romantika.",
+      "effect": "Új játék indításakor választható: Romantika."
+    },
+    {
+      "id": "theme_war",
+      "name": "Téma: Háború",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: Háború.",
+      "effect": "Új játék indításakor választható: Háború."
+    },
+    {
+      "id": "theme_mystery",
+      "name": "Téma: Rejtély",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Rejtély.",
+      "effect": "Új játék indításakor választható: Rejtély."
+    },
+    {
+      "id": "theme_school",
+      "name": "Téma: Iskolai élet",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Iskolai élet.",
+      "effect": "Új játék indításakor választható: Iskolai élet."
+    },
+    {
+      "id": "theme_myth",
+      "name": "Téma: Mitológia",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: Mitológia.",
+      "effect": "Új játék indításakor választható: Mitológia."
+    },
+    {
+      "id": "theme_western",
+      "name": "Téma: Western",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "Feloldja ezt a választható lehetőséget: Western.",
+      "effect": "Új játék indításakor választható: Western."
+    },
+    {
+      "id": "theme_space",
+      "name": "Téma: Világűr",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "Feloldja ezt a választható lehetőséget: Világűr.",
+      "effect": "Új játék indításakor választható: Világűr."
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "Fejlődési áramlás",
+      "sections": [
+        {
+          "heading": "A projekt megindítása",
+          "content": "Projekt indítása a fejlesztésben, és válassza ki műfaját, témáját, platformját és skáláját. A 40% alatti összeegyeztethetőség meghosszabbítja a becslést. A legalább 90% -os körutazások jutalmat kapnak."
+        },
+        {
+          "heading": "Tervezési szakasz",
+          "content": "Állítsa be az árképzést és a komponenseket, majd jelöljön ki egy tétlen csapatot. Az alkatrészeknek saját hatásuk és kutatási követelményeik vannak. A skála az időt és a költségeket is befolyásolja."
+        },
+        {
+          "heading": "Fejlesztési szakasz",
+          "content": "A csapatok hat modult haladnak előre, ahogy a játék eltelik. A projekt tervezése során állítsuk a vizuális, audio és játék csúszkák egy kombinált 100%. A stúdióidő-szabályozók nyitva maradnak, amíg a kezelőablakok nyitva vannak."
+        },
+        {
+          "heading": "Lengyel szakasz",
+          "content": "A fejlődés akkor válik fényessé, amikor a fejlődés befejeződik. Az extra polírozás növeli a projekt idejét. Használja a projekt állapotát, hogy eldöntse, hogy javítsa a minőséget tovább, vagy mozog felé kiadás."
+        },
+        {
+          "heading": "Vizsgálati fázis",
+          "content": "Futtatás QA a kiadás előkészítési nézet, hogy a hibákat talált és rögzített, és a minőség összeomlása. Újra megnyithatja a jelentést. A QA megoldatlan bogarakkal is futhat."
+        },
+        {
+          "heading": "Marketingsprint",
+          "content": "Ha elindít egy előzetes megjelenési kampányt, válasszon havi tevékenységet a Studio Messages-ből. A reklám és a konvenciók pénzbe kerülnek. A demó vagy a Deflog ingyen van. Hónapokig nem lesz más választás, mint az idő múlása."
+        },
+        {
+          "heading": "& Megjelenítés és üzemeltetés",
+          "content": "A kilövés az első havi eladásokat, majd a havi hosszú-farok eladásokat rendezi. Release és operációs események, amelyek figyelmet igényelnek jelenik meg a Studio Üzenetek a jobb oldalon. Válasszon ki egy sort, hogy megnyissa annak részleteit vagy választásait. A streamer-hiba és a súlyos poloska-krízis projektenként egy kiváltó tényező, így a cím legfeljebb egyet kaphat."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "Munkavállalói rendszer",
+      "sections": [
+        {
+          "heading": "Skill rendszer",
+          "content": "Az alkalmazottak hat készséget értékelnek 0-tól 10-ig: programozás, művészet, audió, hálózatépítés, AI és tervezés. A legjobb képességük határozza meg a munkájukat. Amikor a készségek megkötődnek, válassz egy szerepet az alkalmazottak profiljában."
+        },
+        {
+          "heading": "Munkavállalói tulajdonságok",
+          "content": "A jelöltprofilok munkavállalói vonásokat mutatnak. Hasonlítsa össze őket a készségek, hatékonyság és havi fizetés mellett."
+        },
+        {
+          "heading": "Elégedettség és fáradtság",
+          "content": "Az alkalmazottak minden hónapban kimerültséget halmoznak fel; a túlóra felgyorsítja a fáradtságot. A nagy fáradtság csökkenti a hatékonyságot és az elégedettséget. Az alapítók elégedettsége 100%. A hónap végén, bérelt személyzet kérhet emelést, ha a fáradtság eléri a 80, elégedettség csökken 30, vagy a magas szakértelem növeli a fizetését. Egyezzen bele a kért fizetésbe, vagy ajánljon fel havi fizetésemelést. Az alkalmazott válaszol, ha ajánlatot tesz."
+        },
+        {
+          "heading": "Mentális egészség és kiégés",
+          "content": "A tartós nyomás árt a mentális egészségnek. A kiégés enyhe, mérsékelt, súlyos és válságos szakaszokba van besorolva a mentális egészség szerint. Hagyjunk időt pihenni, és figyeljük a válságdöntéseket."
+        },
+        {
+          "heading": "Barátság és rivalizálás",
+          "content": "Az emberek úgy építenek kapcsolatokat, hogy együtt dolgoznak. Fontolja meg a csapat kémiáját, képességeit és a jelenlegi feladatot, amikor megszervezi a csapatot."
+        },
+        {
+          "heading": "Tehetségrajz és bérlés",
+          "content": "A Csapat vagy a Munkatársak menüben nyisd meg a tehetségsorsolást. Egy húzás ¥5,000, tíz húzás ¥50,000. A bemutatót átugorhatod, majd a jelölteket egyenként szerződtetheted vagy elengedheted. Az R/SR/SSR/UR alapesélyei rendre 80,99%/15%/4%/0,01%. Az elutasítás növeli a következő húzások SSR- és UR-esélyét. A szerencse legfeljebb 200 elutasításig nő, és szerződtetéskor visszaáll. Kötegelt húzásnál a kezdéskor érvényes szerencse számít. Minden egyes húzásnál ettől függetlenül 0,002% eséllyel Zerót kapod. A teljesítményhez szerződtesd Zerót. A felvételhez szabad munkaállomás szükséges."
+        },
+        {
+          "heading": "Képzés és növekedés",
+          "content": "Minden munkaévforduló egy készséget 10 alatt nevel fel, nagyobb eséllyel a specialitásra és a képzésre összpontosítva. A személyzet képzése ¥ 30,000-be kerül, és a dolgozót egy hónapra leveszi a termelésről. 10 fáradtságot enyhít, és 5 elégedettséget ad. A visszatérő személyzetnek 50% esélye van arra, hogy egy szintet nyerjen egy 10 alatti véletlenszerű képességgel. A jobb munkavállalók fizetésemelést kérnek. A visszaesés 10 elégedettség."
+        },
+        {
+          "heading": "Csapatépítés és összhang",
+          "content": "A Team Management tagjainak és kapitányainak kezelése, majd alaptalan csapatok kijelölése a projektekhez. A készségek, a kémia és a személyzet rendelkezésre állása mind hatással van a teljesítményre."
+        },
+        {
+          "heading": "Munkavállalói álmok és hűség",
+          "content": "A dolgozói profilok nyomon követik az álmokat és a hűséget. A személyzet megtartásakor figyelje az elégedettséget, a fáradtságot, a fizetést és az orvvadászatot."
+        },
+        {
+          "heading": "Orsózás és attrakció",
+          "content": "A munkavállalók orvvadászati ajánlatokat kaphatnak a versenytársaktól. Ha egy ajánlat esedékessé válik, az alkalmazott elhozza a fizetés felülvizsgálatához. A havi minimálbér teljesítése megtartja őket. Lehet, hogy az elbocsátott alkalmazottak a versenytársi stúdiókban végzik, és maguk ellen dolgoznak."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "Gazdasági rendszer",
+      "sections": [
+        {
+          "heading": "Bevételek forrásai",
+          "content": "A bevétel magában foglalja a játék- és szoftverértékesítéseket, szerződéseket, kiadói részvényeket, valamint a motor és hangbank engedélyezését. A szerver lehetővé teszi, hogy a tárhely bevételét is megkapja. Amint az üzleti jövedelem eléri a mérföldkövet, vásárolni egy Studio Pack a vállalati alapok kinyit szoftver, hangbankok, értékpapírok vagy lottó a jelenlegi mentés."
+        },
+        {
+          "heading": "Költségek",
+          "content": "Fő költségek: munkavállalói bérek (legnagyobb havi költség), irodai bérleti díj, marketing, tech kutatás, kiszervezés, platform engedélyezési díjak, hitelkamatok."
+        },
+        {
+          "heading": "Pénzforgalom és a főkönyv",
+          "content": "Válassza ki az Open főkönyvet a cash- flow összefoglaló alatt a Business pult. A be- és kiáramlások között szerepel a hitelfelvétel, a fő törlesztés és a részvényügyletek. Az esedékes számlák a számlák után rendelkezésre álló készpénzt és az utolsó záráskor lebonyolított pénzforgalmat mutatják. A pénztár felsorolja az egyes tranzakciókat."
+        },
+        {
+          "heading": "Az esedékessé váló számlák és az alapértelmezett időszak",
+          "content": "Minden záráskor a készpénz fizet először, majd a bérleti díj, a motor fenntartása és a számlázott hitel részletei. A részleges kifizetés elhagyja az egyenleget esedékes. Minden lezárt, kifizetetlen számla alapértelmezésnek számít. Három egymást követő hiba véget vet a játéknak. Használja a Pay számlák miatt tiszta az egyensúly és a záró megfigyelés előtt a harmadik zárás."
+        },
+        {
+          "heading": "Hitelek és esedékes tőkerészesedés",
+          "content": "A számlák megnyitása esedékes @ title: group → Hiteleket a főkönyvben, hogy lásd a hitelkereted. A pénz, a friss bevétel, a hírnév és a tőzsdei állapot függvénye. A kifizetések először a legrégebbi részletre vonatkoznak, és a főkötelezett előtt fedezik a kamatokat. A fennmaradó főkötelezett tartalmazza a már esedékes főkötelezettet. A korai kifizetés a fennmaradó tőkére is kifizeti a kifizetetlen kamatot."
+        },
+        {
+          "heading": "Gazdasági ciklusok",
+          "content": "Műfaj és téma trendek változnak a felszabadítási környezet idővel. A tőzsdének megvannak a saját idézetei. A piaci jelentések és kereskedési képernyők ellenőrzése a vonatkozó tendenciák tekintetében."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "Piaci rendszer",
+      "sections": [
+        {
+          "heading": "Játékok pontozása",
+          "content": "Release pontozás kezdődik a vizuálisok, játék, audio, történet, hálózati minőség és stabilitás, majd alkalmazza tényezők, mint például a hibák, kompatibilitás, nyilvánosság és árképzés. A referenciaár alatti árképzés javítja a véleményeket, kevesebb hely van 100-hoz közeli bónuszra. A fenti árképzés a felülvizsgálat akár 58% -át is levonhatja az árazás előtt. A témájú cikkek 80% -os vagy magasabb kompatibilitást jelölnek. A pozitív felszabadulási pontszám-módosítás 90% -on kezdődik."
+        },
+        {
+          "heading": "Játék eladások és bevételek",
+          "content": "Megnyitja a cím értékesítési nyilatkozatot, hogy hasonlítsa össze a becsült kiadás közönség a tényleges havi eladott példányok vagy letöltések. A platform, a vélemények, a közönség alkalmassága, a marketing és az árképzés befolyásolja a keresletet. A fizetett címek egy példányban bruttó eladásokat keresnek. Ingyenes címek keresni hirdetés vagy beszerzési bevétel egy letöltés alapján ad intenzitás. A stúdió megkapja a platform részét."
+        },
+        {
+          "heading": "Versenyek indítása és konkurens kiadások",
+          "content": "A legújabb kiadások ugyanabban a műfajban versenyeznek a havi megrendelések. Az azonos sorozat még mindig eladó editions is versenyeznek a platform közönségének átfedése szerint. A kikötők és a pihenők az eredeti cím alapján rajzolnak. A kikötő attól függ, hogy hány vásárló korábbi kiadásai még el kell érni. A nyilatkozat azonosítja a kiadás húzza el a legtöbb vásárló."
+        },
+        {
+          "heading": "Piaci tendenciák",
+          "content": "A játékosok preferenciái idővel változnak. Egyes műfajok / témák az értékesítési bónuszokkal a divatos időszakokban jelennek meg. Figyelje a piaci jelentéseket a tendenciákról."
+        },
+        {
+          "heading": "Rajongók és márkanevek",
+          "content": "A szabadalmak hatással vannak a rajongói bázis méretére, ami hozzájárulhat az eladásokhoz a jövőbeli címekhez. Minden cím IP márkaereje saját értékesítésén és minősítésén alapul."
+        },
+        {
+          "heading": "Szoftvervásárlók és megújítások",
+          "content": "Open Sales & karbantartás katalógus cím a Software Studio. A címek naponta vásárolnak. Más szoftver ugyanabban a kategóriában, platform és régió versenyez a forgalom, és szezonalitás és felülvizsgálatok befolyásolják a keresletet. Megveszi a rendeléseket és a visszatérítéseket. Feliratkozási számla a bejelentkezéskor és minden sikeres 30 napos megújítás. A hirdetések az aktív felhasználóktól függnek, az in-app vásárlások pedig a konvertálástól."
+        },
+        {
+          "heading": "Szoftverkövetelések és terméknyereség",
+          "content": "A hónap végén a stúdió összegyűjti az egyes címek követeléseit, majd a szolgáltatás költségeit a rendelkezésre álló készpénzből fizeti. A ki nem fizetett szolgáltatási költségek továbbra is késedelmesek. A számlák és a bevételek egyeztetése, a visszatérítések elszámolása, csatornadíjak, kiadói részvények és bármilyen garancia vagy szponzorálás. A termék nyeresége a szolgáltatási költségeket és a kifizetett anyagokat vonja le. A stúdiót külön kell elszámolni."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "Technológiai rendszer",
+      "sections": [
+        {
+          "heading": "Technológiai ágak",
+          "content": "A technológiafa 6 fő ágának azonosítói: ProgramBase, Render2D, Render3D, Audio, Network, AI. A 3 különleges ág azonosítója: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "Első nyitás",
+          "content": "Az MI-kutatópultot a Fejlesztés vagy a Továbbiak menüből nyithatod meg. Kapcsold be a kutatást, válassz asszisztenst és technológiát. Az első feloldáshoz minden előfeltételnek teljesülnie kell. A kísérlet eredményét azonnal látod, és sikertelenség esetén is elfogynak a felhasznált zsetonok. A csapatok közben más projekteken dolgozhatnak."
+        },
+        {
+          "heading": "kapszula és asszisztens",
+          "content": "Minden egyes kapszula költsége ¥3,000. A Spark, Prism és Echo 32% -os esélyük van arra, hogy 12 saját zsetonjukat adják. Fejlemények és frissítő csomagok mind van egy 2% esélye. Egy kő egy kísérletet garantál, és még mindig zsetonokat igényel. A frissítő csomag felemel egy kiválasztott asszisztenst egy szinten, egészen az 5. szintig. A szint és a specialitás befolyásolja a siker esélyeit."
+        },
+        {
+          "heading": "Hatások és bónuszok",
+          "content": "Egyes technológiák javítják a kezdő attribútumok vagy lerövidítik becslések az új játékok. Mások az alkatrészeket, műfajokat, témákat vagy platformokat nyitják meg. Az enciklopédia technológiai szintje a nehézséget írja le. A kutatóláda külön-külön mutatja a mesterséget."
+        },
+        {
+          "heading": "Tech machery",
+          "content": "Technikai ösztöndíjak felszabadítása 1. Vizsgáljuk meg újra, hogy növeljük az uralmat, egészen az 5. szintig. Minden szint 2 további megjegyzések 0.5% a játék fejlesztési sebességéhez. Az 5. szintű technológia 2% -os hozzájárulást jelent, és a kombinált mesteri bónusz felső határa 20%."
+        },
+        {
+          "heading": "Egy régebbi mentés betöltése",
+          "content": "A régebbi megtakarításokkal foglalkozó csapatok elérhetővé válnak. Legacy haladás csökkenti az első jelképes költség a technológia, és elfogyasztják, amikor a kísérlet megszűnik."
+        },
+        {
+          "heading": "Kutatási stratégia",
+          "content": "Kezdje a projekt előfeltételeivel, amit tervez. A tojások kapszulákból származnak, és asszisztensenként külön tárolják őket. Hasonlítsa össze a költségeket és az esélyeket egy asszisztens a megfelelő specialitás vagy elég zseton."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "Alapító rendszer",
+      "sections": [
+        {
+          "heading": "Alapító létrehozása",
+          "content": "A játék elején az alapító 6 készsége között osztasz el pontokat: programozás, grafika, hang, hálózat, MI és üzlet. A szintek 1–10 között lehetnek. Az alapértékeken felül 8 pontot oszthatsz szét. Ezzel meghatározod a kezdeti fejlesztési lehetőségeket és a kutatás irányát."
+        },
+        {
+          "heading": "Alapító tulajdonságok",
+          "content": "A vizionárius emeli a pontszámot. A technikai fejlődés javítja a kutatási hatékonyságot, és csökkentheti a jelképes költségeket. Az üzlet növeli a kezdő készpénz, Indie növeli a ventilátor növekedés, Kockázat Taker javítja a magas kockázatú esélyeket, és kiegyensúlyozott növeli a kezdő alapító munkavállaló képességeit."
+        },
+        {
+          "heading": "Alapító növekedés",
+          "content": "Az alapító egy munkaállomást is foglal a stúdiónévsorban. A kezdő szakmai készségek határozzák meg a tag kezdeti képességeit."
+        },
+        {
+          "heading": "Alapító Legacy",
+          "content": "Az egymást követő mérföldkövek, válasszon egy utódot archetípust a stúdió. A kiválasztás képernyője elmagyarázza, hogy mit tesz minden egyes opció."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "Projekttervezés",
+      "sections": [
+        {
+          "heading": "Projekttervezés",
+          "content": "A projekt indításakor állítsa be a műfajt, témát, platformot, skálát és árképzést. A komponensek alakítják a játék, vizuálisok és audio."
+        },
+        {
+          "heading": "Összeegyeztethetőség és piac",
+          "content": "Az összeegyeztethetőség, a piaci trendek és a párosítás újdonsága befolyásolhatja a teljesítményt. Hasonlítsuk össze a témákat és műfajokat, amikor eldöntjük, hogy követjük-e a keresletet, vagy kipróbálunk egy új párosítást."
+        },
+        {
+          "heading": "Tervezési kombinációk",
+          "content": "A komponens hatásai a tervezés során láthatók. A fejlesztési idő a projekt szempontjából legfontosabb tulajdonságokra összpontosítson."
+        },
+        {
+          "heading": "Tervezési naplók",
+          "content": "Az MI-kutatópultnál oldhatod fel a műfajokat, témákat és a játékelemek előfeltételeit. Ezután térj vissza a Fejlesztéshez az új projekt beállításához."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "A játék alkotóelemei rendszere",
+      "sections": [
+        {
+          "heading": "Komponens szerelvény",
+          "content": "Equip játék, vizuális, audio, történet, online vagy stabilitás komponensek tervezése során egy projekt. A rendelkezésre álló lista a befejezett kutatástól függ."
+        },
+        {
+          "heading": "Attribútum hatások",
+          "content": "A komponensek emelhetnek néhány attribútumot, és csökkenthetnek másokat. A multiplayer például stabilitási költséggel javítja a hálózati minőséget és a játékot. Hasonlítsa össze a megjelenített kereskedelmi-off."
+        },
+        {
+          "heading": "Szinergia hatások",
+          "content": "A megosztott komponens-címkék szinergiát hoznak létre, ami hozzájárul a játék megkezdéséhez. Ellenőrizzék az előnézetet tervezés közben."
+        },
+        {
+          "heading": "Komplexitáskezelés",
+          "content": "Több komponens általában növeli a komplexitást. Nézd meg a becslést, teljesítményt és hibákat, és vedd fel, amit a csapat tud kezelni."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "Tech Adóssági Rendszer",
+      "sections": [
+        {
+          "heading": "Mi a Tech Adósság",
+          "content": "A technikai adósság a projektekre és motorokra nehezedő fenntartási terhet jelenti. A teljes adósság 30 éven át egészséges, és 30, 60 és 80 feletti kockázati szintekre emelkedik. Az egyes projekteket saját adósságuk is érinti."
+        },
+        {
+          "heading": "996 Crunch mód",
+          "content": "A projekt státusz nézet 996 Crunch, ha jogosult. A Crunch rövid távú nyomást jelent az adósság és a fáradtság kockázataira."
+        },
+        {
+          "heading": "Egy projekt adósságának csökkentése",
+          "content": "Projekt megnyitása a fejlesztés terén, és a kockázatkezelés alatt. A 20 vagy annál is több adósságnál az adósság felére csökken, és meghosszabbítja az ütemtervet. A Kód Tisztítás (-5) vagy Deep Refactor (-20) játékot is játszhatja egy aktív projekten."
+        },
+        {
+          "heading": "A Bizottság a studiosi-wide refactor",
+          "content": "Válassza ki a Tech adósságát az asztal jobb felső sarkában, vagy nyitott Tech adósságkezelést a fejlesztésben. A kockázat max. 100. A díj: ¥1,000 az aktív projektek, a kiadott címek és motorok közötti tényleges pontonként. A jutalék azonnal törli az adósság- és összeomlási hatásokat, és megjelenik a pénztárkönyvben."
+        },
+        {
+          "heading": "Adósság-válság",
+          "content": "A felhalmozott adósság lelassíthatja a fejlődést, további hibákat okozhat, és adósságválságot válthat ki. Ellenőrizze a figyelmeztetéseket a projekt státusz nézetben."
+        },
+        {
+          "heading": "Szakasz adósságállomány-felhalmozás",
+          "content": "A folytatás megtervezésekor hasonlítsuk össze az egyes stratégiáknak a menetrendre, a minőségre és a műszaki teherre gyakorolt hatásait. A múltbeli munka újrafelhasználása időt takaríthat meg az előremutató karbantartási munkálatok során."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "Postrelease operations",
+      "sections": [
+        {
+          "heading": "A kiadás utáni tartalomtípusok",
+          "content": "Válassza ki a felszabadított játék a Development, hogy tervezze támogatható foltok, tartalom frissítések, bőr DLC, bővítmények, relaxátorok, kikötők, folytatások vagy mod eszközök."
+        },
+        {
+          "heading": "Tartalomtervezési stratégia",
+          "content": "Minden kiegészítésnek megvannak a maga elvárásai. A foltok hasznosak a hibák rögzítéséhez, míg a bővítések minimális minősítést igényelnek. Hasonlítsa össze a becsült időt, költséget és hatást a követő képernyőn."
+        },
+        {
+          "heading": "Szekrény-mechanika",
+          "content": "A szekvenciák megkövetelik az eredetitől, hogy megfeleljen a minősítési és értékesítési küszöbértékeknek, és hasznot húzhatnak az IP márka erejéből. Hasonlítsa össze az örökölt minőség, idő és költség kiválasztásakor a stratégia."
+        },
+        {
+          "heading": "Hosszú- Tail Sales",
+          "content": "Indítás és a későbbi hónapok külön-külön rendeződnek. Az életciklus görbe a keresletet az értékesítési ablakon keresztül osztja meg. Szóbeszéd, szezon, promóciók, műfaji riválisok és versenykiadások, majd minden hónap megrendeléseit befolyásolják, így az eladások visszaállhatnak. Azok az események, amelyek a kiegyenlítés után megváltoztatják a keresletet, befolyásolják a jövőbeli megbízásokat. A korábbi bevételek megtartják a könyvelést."
+        },
+        {
+          "heading": "Szolgáltatások és online szolgáltatások",
+          "content": "Az új stúdiók szerver nélkül kezdődnek. Válassza ki az online szolgáltatásokat a játék tervezése során. Vásárlás vagy frissítés hosting kapacitás alatt More → Szerverek. Azt is megváltoztathatja hosting címek még eladó a képernyőn. Az értékesítési előnyök a megbízhatóságtól és a szabad kapacitástól függenek. A vendéglátó havonta rendezi a díjakat és a bevételeket, a szabad kapacitást használó opcionális bérlőkkel. A DDoS csak akkor fordulhat elő, ha a cím még mindig eladó. Ennek az eseménynek a megoldása felhasználja annak bekövetkezését a mentéshez."
+        },
+        {
+          "heading": "Lemezgyűjtemény és vakációs film",
+          "content": "Egy kör a More-nál → Nyilvántartási költségek ¥10,000,000. A játékos és AI rivális minden döntetlen és másolatok lehetséges. A rivális eredménye nem változtatja meg a gyűjteményét. Mindkét szám kiválasztható menü zene a Record Collection. Töltse ki a szettet, hogy játsszon az ünnepi film."
+        },
+        {
+          "heading": "A befejező album",
+          "content": "Megfelel egy befejezés feltételeit, majd játszani a film More → Véget ér az Album. Az ehhez kapcsolódó eredményt a lejátszás kezdetekor rögzítjük. A megtekintett befejezések újra lejátszhatók, és a stúdió továbbra is működhet."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "Motor Business System",
+      "sections": [
+        {
+          "heading": "Motor fejlesztése",
+          "content": "A technológiákat az MI-kutatópultnál oldhatod fel. A Fejlesztésben jelölj ki egy szabad csapatot motorépítésre vagy -frissítésre, majd a játék tervezésekor válaszd a kész motort."
+        },
+        {
+          "heading": "Üzleti modell kiválasztása",
+          "content": "Tartsd meg a motort saját használatra, vagy válassz nyílt forráskódot, jogeladást, előfizetést vagy jogdíjat. Az üzleti nézet mutatja a licencek számát és a bevételt. A nyílt forráskód növelheti a motor hírnevét."
+        },
+        {
+          "heading": "Piaci részesedés",
+          "content": "A motornézetben a részvények, a hírnév, az engedélyek és a bevételek szerepelnek. Használd őket, hogy lenyomozd a motorüzletet."
+        },
+        {
+          "heading": "Motor Perk System",
+          "content": "Az integrált technológiák határozzák meg a motor képességeit. A képességek és a helymeghatározás határozzák meg az előnyeit. Ellenőrizd a motor előnyeit, mielőtt kiválasztod egy projekthez."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "Versenyrendszer",
+      "sections": [
+        {
+          "heading": "MI-stúdiók",
+          "content": "Rival stúdiók indul, fejleszti és kiadja a saját játékok. Használja a céglistát és a híreket, hogy kövesse a projektek és az üzleti tevékenység."
+        },
+        {
+          "heading": "Stúdiós gazdaságok és részvénynyilvántartások",
+          "content": "Tovább → Stúdió, válassza ki a birtokom, és nyissa meg a stúdió adatait, hogy ellenőrizze a nyilvántartás és a kockázati státusz. Kereskedelmi átruházás bejegyzett részvények a jelenlegi idézet. Alapító részvények vannak fenntartva. A részvények, amiket eladsz, visszajutnak a közpénzbe, és a jegyzett érték 99% -át fizetik, centekre kerekítve."
+        },
+        {
+          "heading": "Az MI stúdió felfüggesztése, törlése és fizetésképtelensége",
+          "content": "Ebben a szimulációban, egy AI stúdióban, aminek a részvényei közel vannak ¥5 vagy az alatt két egymást követő negyedévben fel kell függeszteni. A harmadik ilyen közeli eltünteti. A stúdió továbbra is működhet. Részvényei zártkörűek lesznek, és az utolsó idézet után kifizetik, amint a negyedvégi készpénz az egész nyilvántartást lefedi. Három negatív készpénzzárás után a stúdió értékesíthető részvényeket ad el. Ha a készpénzalapú fagyasztott állomány nem tudja fedezni a fennmaradó hiányt, bezárul, és a részvényesek nullát kapnak."
+        },
+        {
+          "heading": "Versenystratégiák",
+          "content": "A riválisok eltérő műfajokat, megjelenési időpontokat és üzleti stratégiákat választanak. A stúdiókat a Továbbiak → Stúdiók alatt nézheted meg. A versenytársakkal kapcsolatos műveletek a Továbbiak → Versengés alatt érhetők el."
+        },
+        {
+          "heading": "Munkavállalói orvvadászat",
+          "content": "A versenyzők meglophatják az alkalmazottait. Egy külső ajánlattal rendelkező alkalmazott elhozhatja neked egy fizetős kritikában. Ön is proaktív kaszás versenytárs alkalmazottak a költségek, a siker aránya befolyásolja a cél elégedettség és a hírnév. Kártérítési stúdió kapcsolatai."
+        },
+        {
+          "heading": "Piaci verseny hatásai",
+          "content": "A bevezetés körüli verseny befolyásolhatja a piaci teljesítményt. Nézd meg a rivális közleményeket, a piaci trendeket és az időzítést, amikor egy játékot terveznek vagy kiadnak."
+        },
+        {
+          "heading": "Piaci hírcsatorna",
+          "content": "Válassza ki a stúdió híreit bár, hogy a korábbi főcímek. A jobb oldali Stúdió üzenetek olyan eseményeket tartalmaznak, amelyek döntésre vagy elismerésre szorulnak. Válasszon ki egy bejegyzést a megnyitásához. Az időérzékeny döntések az idő előrehaladtával lejárhatnak."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "Rajongói és közösségi rendszer",
+      "sections": [
+        {
+          "heading": "Kétszintes ventilátor rendszer",
+          "content": "A rajongók alkalmi és diétás csoportokra oszlanak. Release teljesítmény befolyásolja a ventilátor növekedés, és a rajongók hozzájárulhatnak egy új cím bevezetési eladások."
+        },
+        {
+          "heading": "Új és távozó rajongók",
+          "content": "A kibocsátáskor jelentkező rajongói nyereség a minőségtől és a piaci teljesítménytől függ. A rajongók száma szintén változik a későbbi hónapokban."
+        },
+        {
+          "heading": "Márkaerő és hűségbónusz",
+          "content": "Teljesítése a diedohard ventilátor követelmények kiválthatja Faith értékesítési bónusz indításakor. Az IP márka teljesítménye külön nyomon követhető, és egy cím saját minősítéséből és értékesítéséből származik."
+        },
+        {
+          "heading": "Közösségi kölcsönhatás",
+          "content": "A közösségi rendszer állásokat és médiafrissítéseket generál. A Stúdió üzenetei az operatív kérdésekben és tevékenységekben, amelyek figyelmet igényelnek."
+        },
+        {
+          "heading": "Fan Petíciók",
+          "content": "A rajongók néha címeket kérnek. Olyan projektet szabadíts fel, amely megfelel a petíció feltételeinek, hogy elnyerje jutalmát."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "Irodai tervrajzok és építmények",
+      "sections": [
+        {
+          "heading": "Egy telek vásárlása",
+          "content": "Használjon irodai telkek az asztalon, hogy bővítse a padló területén. A bútor mozog a stúdióval. Minden személyzeti munkaállomás egy alkalmazottat foglalkoztat. Helyezze az asztalokat Build módban, mielőtt aláírja az új bérlők. Az öt havi bérleti díj ¥1,500, ¥5,000, ¥15,000, ¥40,000 és ¥120,000."
+        },
+        {
+          "heading": "Az iroda berendezése",
+          "content": "Nyissa meg a Build módot az alsó bal oldalon. Böngésszen minden vagy szűrő bútorok és dekoráció kategóriánként, majd kattintson egy üres csempe vásárolni és elhelyezni. Jobbra-húzza az orbitális pályára, görgessen a zoomoláshoz, és használja a WASD-t a pan beállításához. Minden üres csempére állítson egy munkaállomást. A megszállt asztalokat lehet mozgatni és forgatni. Az üzleti óra szünetel az építkezés közben. Befejezni épület vagy nyomja meg Esc visszaállítani az előző óra beállítás."
+        },
+        {
+          "heading": "Bútor és dekoráció",
+          "content": "A funkcionális bútorok javítják az elégedettséget, a fáradtság helyreállítását, a programozást, a művészetet, az audiót, a tervezést, a mesterséges intelligenciát, a kutatási hatékonyságot vagy az inspirációt. Minden hatás 20 pontos kupakkal rendelkezik. A Décor magában foglalja a növényeket, lámpákat és szőnyegeket, a kijelzőket és a tárolást."
+        },
+        {
+          "heading": "Mozgatás és értékesítés",
+          "content": "Válassza ki a Rendezés, és válassza ki a bútorozott csempe. Kattintson egy üres csempe mozgatni a tételt ingyen, nyomja meg az R forgatni, vagy jobb kattintás másolás, Forgatás és Törlés. A másolatok pénzbe kerülnek, ha elhelyezik. A félár és a lefoglalt íróasztal törléséhez pótlékra van szükség. A sárga felkiáltójel zászlók asztal legalább három szomszéd a környező nyolc csempe. Lakóik havi 3 extra elégedettséget veszítenek, kivéve az alapítót."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "Sprintalapú fejlesztés",
+      "sections": [
+        {
+          "heading": "Egyetlen irány választható",
+          "content": "A projekt a fejlesztés során legfeljebb egy irányításra irányuló kérést kap. A sprint-tervezés egy lehetséges esemény, és egy másik irányesemény is igénybe veheti ezt a lehetőséget."
+        },
+        {
+          "heading": "Sprinttervezés",
+          "content": "Nyissa meg a sprint bejegyzést a Studio Messages, válassza a Plan sprint, majd válassza ki a feladatokat, és erősítse meg. A költségvetés a programozástól, a művészeti készségektől és a projektek nagyságrendjétől függ. A kiválasztott feladatok összesített költségének illeszkednie kell a költségvetéshez."
+        },
+        {
+          "heading": "Sprint Eredmények",
+          "content": "A megerősítés azonnal megoldja a kiválasztott feladatokat. Hatással van a fejlődésre, a modulminőségre és a hibaszámokra, és három hónapot ad a projekt rögzített idejéhez. Minden feladat csak egyszer számít."
+        },
+        {
+          "heading": "Feladatok és forráselosztás",
+          "content": "A feladatok átkapcsolása megváltoztatja a jelenlegi terv pontos költségét. Az erőforrás megosztottság, amit a tervezés során beállítottál, idővel hatással van a modulok fejlődésére. Ezt a projekt részleteiben is megtekintheti."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "Kártyarendszer",
+      "sections": [
+        {
+          "heading": "Mire valók a kártyák?",
+          "content": "Kártyák egyfelhasználós tételek ingyenes rések vagy a Card Shop. A projektkártyák hatással vannak a játékokra a fejlesztés során. A kutatási kártyák a következő AI kutatási kísérlethez egy jelképes kedvezményt készítenek."
+        },
+        {
+          "heading": "Kártya ritkaság",
+          "content": "Kártyák jönnek 4 ritkaság: közös (szürke határ), ritka (kék határ), epikus (lila határ), és legendás (arany határ). A magasabb ritkasági kártyáknak erősebb hatásuk van, de nehezen szerezhetők be. Legendás kártyák korlátozottak 1 vásárlás negyedévenként."
+        },
+        {
+          "heading": "Kártyatípusok",
+          "content": "A projektkártyák fejlesztéssel, attribútumokkal, a technológiai adósság csökkentésével vagy a csapatenergia helyreállításával járhatnak. A Read Documentation 5% -kal, a Tech Breakthrough 40% -kal és a Tech Down 100% -kal csökkenti a kutatási jelképes költségeket. Minden szintnek legalább egy zsetonja van, ami a kiválasztott asszisztensé."
+        },
+        {
+          "heading": "Ingyenes kártyák megszerzése",
+          "content": "3 ingyenes kártyát adnak a játék elején. Ingyenes kártya rések frissülés elején minden évben - régi kártyák törölve, és 3 új. A szabad kártyáknak alapvető hatásuk van, de nem kerülnek semmibe, így ideálisak a korai projektekhez. Ingyenes slot kapacitás 3 kártya."
+        },
+        {
+          "heading": "Kártyák vásárlása",
+          "content": "A Kártyabolt segítségével pénzt vagy ihletet költhet kártyavásárlásra. A leltár 3 havonta frissül, véletlenszerűen generálja a Common (4 ~ 6), ritka (2 ~ 4), epikus (1 ~ 2) és legendás (30% -os esély 1) kártyákat. Vásárolt kártyák megy a fizetett rések (max 5). A legális kártyavásárlások negyedévenként 1-re korlátozódnak."
+        },
+        {
+          "heading": "Kártyák használata",
+          "content": "Válasszon egy projektkártyát a fiókban, és válasszon egy fejlesztési játékot. Erősítse meg a kutatási kártya elkészítéséhez egyetlen kedvezmény. A következő fizetett jelképes kísérlet mindkét végeredményre vonatkozik."
+        },
+        {
+          "heading": "Kártyastratégia",
+          "content": "Prioritási kártyák, amelyek a jelenlegi szűk keresztmetszettel foglalkoznak. Használjon ingyenes kártyákat az éves frissülés előtt, és ellenőrizze a tárolás és az árak vásárlás előtt."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "Értékpapírpiaci és IPO-rendszer",
+      "sections": [
+        {
+          "heading": "Hol lehet kezelni a listát?",
+          "content": "A Trading asztali csomag, nyitott üzlet → Értéktőzsde, válassza ki a Stúdió tőzsdét a süllyedés és válassza Issuer irányítást. Továbbiak → Stúdiók → A listás & részvényesek ugyanazt az oldalt nyitják meg. Ellenőrizzék a jogosultságot és a felügyeletet a működési előzmények, a nyereséges hónapok, a készpénz és az adósság szükséges."
+        },
+        {
+          "heading": "Az IPO árazása, költségei és felhígulása",
+          "content": "Hasonlíts össze három méretűt a bejelentés előtt. Minden előnézetben szerepel az egy részvényre jutó ár, a bruttó bevétel, a költségek, a nettó készpénz és az alapító ebből eredő részesedése. Az értékelés normalizált értékesítést, bevételt és készpénz nélküli adósságot használ. Egy nagyobb kibocsátás, kevesebb minősített nyereséges hónap vagy magasabb adósság növeli a kedvezményt. Az előzetes ellenőrzési díjat visszavonáskor vagy mulasztáskor megtartják. Az új szűrők zárolják az árat és a mennyiséget a jóváhagyáskor. Az ajánlat meghiúsul, ha a valós érték az eladási ár alá csökken a kiegyenlítéskor."
+        },
+        {
+          "heading": "Piaci mélység és átlagos feltöltési ár",
+          "content": "A tőzsde az egyes árszinteken rendelkezésre álló részvényekhez rendeléseket tölt ki. Alacsony kereskedési tevékenység vagy széles napközbeni tartomány szélesítheti a terjedést. Egy nagy megrendelés több árat is elérhet. Ellenőrizzék a mélységet, mielőtt elhelyezik, majd hasonlítsák össze az átlagos kitöltési ár, díjak és a fenntartott pénzeszközök a nyugtán."
+        },
+        {
+          "heading": "Spot kereskedés és feltöltés nélküli megbízások",
+          "content": "Az azonnali piaci megbízás a könyvben elérhető mennyiségig teljesül, a maradékot a rendszer törli. A limitáras megbízás a limitáron vagy annál kedvezőbb áron teljesül. A maradék nyitva marad, a fedezetéül szolgáló pénzt vagy eladható részvényeket a rendszer lefoglalja. A Portfólió és megbízások alatt a megbízás törlésével szabadíthatod fel a fedezetet. A ma megvett részvényeket a következő kereskedési naptól adhatod el."
+        },
+        {
+          "heading": "Osztalékok, visszavásárlások és a kérdések nyomon követése",
+          "content": "Nyílt tőkebevonási döntések a jelenlegi kibocsátási egységek és negyedéves jelentések ellenőrzésére, a bevételek ellenőrzésére. Minden támogatható nyereséges jelentés egy osztalékot támogat. A visszavásárlások visszavonják az állami részvényeket, és legalább 20% -os állami tulajdonjogot kell hagyni. Legfeljebb két kérdés lehetséges, legalább 60% -os alapítási tulajdonjoggal. Adjon meg egy mennyiséget a készpénzköltség vagy a nettó bevétel, valamint a tulajdonra gyakorolt hatás megtekintéséhez."
+        },
+        {
+          "heading": "Piaci részesedés, short értékesítés és magánfelvásárlások",
+          "content": "A margin kereskedés elég mélységet igényel a teljes rendeléshez. Az eladásból származó bevétel először az adósságot fizeti ki. Short- eladás bevétel marad zárt és kölcsönözni díjak naponta. Az elégtelen fedezet felszámolást eredményezhet. Privát felvásárlásoknál, idézz egy célpontot. A felülvizsgálat alatt álló ajánlatért a zárási időszak alatt erősítse meg a készpénz átutalását."
+        },
+        {
+          "heading": "A jegyzékbe vétel folytatása és a helyreállítás",
+          "content": "Az adóssághiány vagy két egymást követő gyenge vagy hiányzó negyedév figyelmeztető jelzést ad, és befagyasztja az osztalékot, a visszavásárlást és az új kérdéseket. Két problémás havi felülvizsgálat vagy három sikertelen negyedév felfüggeszti a kereskedést. A támogathatóság és felügyelet a következő felülvizsgálati napon jelenik meg. A havi felülvizsgálat feloldja a korlátozásokat, miután az adósságok megszűntek, és kevesebb, mint két egymást követő negyedév ment tönkre."
+        },
+        {
+          "heading": "Játékos delisztálása és kiszorítása",
+          "content": "A helyreállítást követően egy további havi felülvizsgálat törölheti a stúdiót, miután a figyelmeztetés 45 napig tartott, és vagy három egymást követő havi adósságértékelés, vagy négy egymást követő negyedév sikertelen volt. A részvénynyilvántartás túléli. A jogosultsághoz 365 nap elteltével legalább hat, a kijelölést követő hónapnak kell eleget tennie az érintett évben, valamint a többi belépési feltételnek. A kereskedés folytatódik az újraindítás értékelésekor, a meglévő részvényszámokkal és tulajdonosi értékkel, nulla készpénzzel."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "Lokalizáció és többnyelvű",
+      "sections": [
+        {
+          "heading": "Nyelvi támogatás",
+          "content": "Az interfész támogatja az Egyszerűsített kínai és angol. Válasszon egy nyelvet a Beállítások mezőben. Automatikus mód ellenőrzi a Steam játék nyelvét először, majd a rendszer lokál."
+        },
+        {
+          "heading": "Mod nyelvi csomagok",
+          "content": "A modok a nyelvi mappájukban lévő zh.json és en.json fájlokban adhatják meg a fordításokat kulcs-érték párokként. A bejegyzések a megfelelő nyelv szótárába kerülnek."
+        },
+        {
+          "heading": "DLC Többnyelvű",
+          "content": "DLC a dlc_zh.json és dlc_en.json mellett dlc.json. A lokalizált nevek és leírások követik az aktuális játéknyelvet, és visszaesnek az alapértelmezésbe."
+        },
+        {
+          "heading": "Mod Display Név Multi- nyelv",
+          "content": "Mod kijelző nevek is támogatja a többnyelvű. mod_zh.json és mod_en.json a mod.json mellett. A játék először mod _ {lang} .json-t olvas, majd a mod.json-ben visszaesik a névhez / leíráshoz."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "QA tesztelés és minőségbiztosítás",
+      "sections": [
+        {
+          "heading": "Vizsgálati eljárás",
+          "content": "Futtasd le a QA-t a kiadás előkészítése során, hogy készíts egy jelentést. Az első futtatás minták jelenlegi hibák és javít felét a talált, lefelé kerekítve. Később újra megnyithatja a mentett jelentést."
+        },
+        {
+          "heading": "Hibakezelés",
+          "content": "A bogarak felhalmozódnak a fejlesztés során. Használjuk a stabilitási munkát, a fényezést, a fényvisszaverést és a QA-t, hogy felkészüljünk a kibocsátásra. A fennmaradó hibák befolyásolják a kiadás minősítését."
+        },
+        {
+          "heading": "Minőségi bontás",
+          "content": "A QA jelentés csillagokat és százalékokat sorol fel a vizuálisokhoz, játékhoz, audióhoz, történethez, stabilitáshoz és AI / design-hoz. A kibocsátás minősítését a kilövéskor külön számítják ki."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "Modtámogatási rendszer",
+      "sections": [
+        {
+          "heading": "Modtípusok",
+          "content": "A mod tartalmazhat adatokat, szkripteket és fordításokat. A betöltéséhez szükséges információkat a jegyzékfájlja tartalmazza."
+        },
+        {
+          "heading": "Modok telepítése",
+          "content": "Minden helyi modot a mods mappán belül külön almappába tegyél, a mod.json jegyzékfájljával együtt. Ha fut a Steam, a játék a Steamen előfizetett és telepített Workshop-modokat is megtalálja. A modkezelőben ellenőrizheted őket."
+        },
+        {
+          "heading": "ModBridge API",
+          "content": "A szkriptmodok az OnLoad(gm, bridge) hívásban kapnak egy ModBridge objektumot. A játék API-ját a bridge.* metódusokon keresztül érik el. Ezekkel kezelhetők a pénzügyek, az ihlet, a technológiák, a munkatársak, a felületi értesítések, a billentyűregisztráció, a saját minijátékok és a modok közti kommunikáció. Minden metódusnév snake_case alakú."
+        },
+        {
+          "heading": "Modok biztonsági ellenőrzése",
+          "content": "A játék betöltés előtt átvizsgálja a modokat. Mielőtt engedélyeznél egy szkriptet vagy programkönyvtárat, nézd meg a kockázati jelzéseket a modkezelőben."
+        },
+        {
+          "heading": "Modok közötti kommunikáció",
+          "content": "A modok a ModCommAPI segítségével kommunikálhatnak. A register_endpoint végpontot regisztrál, a send_message egy adott modnak küld üzenetet, a broadcast_message pedig az összes modnak. A végpontneveknél a kis- és nagybetű nem különbözik. C# delegáltak és GDScript Callables egyaránt használhatók."
+        }
+      ]
+    }
+  }
+}
