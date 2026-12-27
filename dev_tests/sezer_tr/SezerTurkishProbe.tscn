@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_tests/sezer_tr/SezerTurkishProbe.cs" id="1"]
+
+[node name="TurkishQaScene" type="Node"]
+
+[node name="TurkishProbe" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("1")

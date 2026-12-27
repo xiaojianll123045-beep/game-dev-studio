@@ -20,17 +20,20 @@ public partial class SprintSmoke : Node
         {
             GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = false;
-            GlobalSettings.AutoSaveEnabled = false;
+            GlobalSettings.AutoSaveEnabled = GlobalSettings.WindowGuidesEnabled = false;
             var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
             gm.Founder.HasCreated = true;
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GetTree().Root.AddChild(gm);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            gm.GetNode<TutorialManager>("TutorialManager").SkipAll();
+            gm.FindChildren("FounderStart", "Button", true, false).OfType<Button>().FirstOrDefault()?.EmitSignal(BaseButton.SignalName.Pressed);
+            gm.CloseAll();
             gm.Paused = true;
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
             var sprint = gm.GetNode<SprintSystem>("SprintSystem");
             var dev = Services.GameDevManager;
-            var team = new Team { Task = TeamTask.DevelopGame };
+            var team = new Team { Task = TeamTask.DevelopGame, Members = new() { new Employee() } };
             Services.TeamManager.Teams.Add(team);
             GameProject Fresh() => team.CurrentProject = new GameProject { Name = "Sprint", Phase = DevPhase.Developing };
             const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance;

@@ -21,22 +21,42 @@ public partial class PlaytestSmoke : Node
         string slot = Path.Combine(Path.GetTempPath(), $"playtest-{Guid.NewGuid():N}.json");
         try
         {
+            GlobalSettings.EnsureLoaded();
             GlobalSettings.TutorialCompleted = true;
+            GlobalSettings.WindowGuidesEnabled = GlobalSettings.ReportPopupsEnabled = false;
             GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = false;
             GlobalSettings.AutoSaveEnabled = false;
             var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
             gm.Founder.HasCreated = true;
+            gm.Paused = true;
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GetTree().Root.AddChild(gm);
+            gm.GetNode<TutorialManager>("TutorialManager").LoadProgress(-1, completed: true);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var dev = Services.GameDevManager;
             var res = Services.ResourceManager;
             var teams = Services.TeamManager.Teams;
             Services.AchievementManager.Unlocked.UnionWith(Services.AchievementManager.AllAchievements.Select(a => a.Id));
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
-            gm.Paused = true;
-            gm.GameMonth = 10;
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var build = typeof(GameManager).GetMethod("BuildSaveJson", flags);
+            var load = typeof(GameManager).GetMethod("LoadGame", flags, new[] { typeof(string) });
+            void Load(JsonObject doc)
+            {
+                File.WriteAllText(slot, doc.ToJsonString());
+                Check((bool)load.Invoke(gm, new object[] { slot }), "fixture save did not load");
+            }
+            // The monitor's month-end test advances October into the November launch window.
+            gm.GameMonth = 9;
+            gm.MonthProgress = 0;
+            // This older scenario needs online services and mobile ports at its original month indices.
+            var legacyStudio = JsonNode.Parse((string)build.Invoke(gm, null)).AsObject();
+            legacyStudio["meta"].AsObject().Remove("CampaignStartYear");
+            legacyStudio.Remove("industryCampaign");
+            legacyStudio.Remove("business");
+            Load(legacyStudio);
+            Check(!gm.HasIndustryCampaign && gm.EraOnline && gm.EraPlatform(Platform.Mobile), "legacy studio capabilities missing");
             // Exercise the same wizard entry the workbench opens, in both locales.
             for (int lang = 0; lang <= 1; lang++)
             {
@@ -80,7 +100,7 @@ public partial class PlaytestSmoke : Node
                 create.EmitSignal(BaseButton.SignalName.Pressed);
                 Check(create.Disabled && count == dev.Projects.Count && res.Money == 10000 && res.Cashbook.Count == entries,
                     "broke wizard created a project, took money, or logged a rejected charge");
-                int payment = lang == 0 ? 0 : 5000;
+                int payment = lang == 0 ? 0 : 1000;
                 budget.Text = payment.ToString(); budget.EmitSignal(LineEdit.SignalName.TextChanged, budget.Text);
                 name.Text = lang == 1 ? "  Paper Harbour  " : "";
                 string expectedName = lang == 1 ? "Paper Harbour" : name.PlaceholderText;
@@ -111,25 +131,42 @@ public partial class PlaytestSmoke : Node
                 }
                 ButtonNamed(Loc.Tr("dev.assign_dev")).EmitSignal(BaseButton.SignalName.Pressed);
                 var assigned = teams.Single(t => t.CurrentProject == project);
-                Check(project.Phase == DevPhase.Developing, "new project not assigned");
-                var clock = gm.GetNode<Button>("StudioOverlay/Clock/ToggleTime");
-                Check(gm.Paused == (lang == 1), $"progress page ignored the clock state before planning: lang={lang} paused={gm.Paused} isModal={gm.IsAnyModalOpen}");
+                Check(assigned.Task == TeamTask.DevelopGame && project is { Phase: DevPhase.ConceptPlanning, StagePlan.Target: PlanTarget.Concept },
+                    "team assignment did not open concept planning");
+                var plan = project.StagePlan;
+                if (plan.PlannerId > 0) ButtonNamed(Loc.Tr("stage_plan.reassign")).EmitSignal(BaseButton.SignalName.Pressed);
+                var picker = (OptionButton)panel.FindChild("StagePlanner", true, false);
+                int candidate = Enumerable.Range(1, picker.ItemCount - 1).FirstOrDefault(i => !picker.IsItemDisabled(i));
+                Check(candidate > 0, "no eligible concept planner in the crew");
+                picker.Select(candidate);
+                picker.EmitSignal(OptionButton.SignalName.ItemSelected, candidate);
+                var confirm = (Button)panel.FindChild("AssignStagePlan", true, false);
+                Check(plan.PlannerId == 0 && !confirm.Disabled && project.DevProgress == 0,
+                    "concept planning progressed before confirming a planner");
+                confirm.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(assigned.Members.Any(member => member.Id == plan.PlannerId), "concept planning did not book a crew member");
+                var clock = gm.UiLayer.GetNode<Button>("DesktopTaskbar/Clock/ToggleTime");
+                Check(gm.Paused == (lang == 1), $"progress page ignored the clock state during concept planning: lang={lang} paused={gm.Paused} isModal={gm.IsAnyModalOpen}");
                 if (gm.Paused) clock.EmitSignal(BaseButton.SignalName.Pressed);
-                gm.MonthProgress = 0;
+                int planningStartDay = gm.SettledBusinessDays;
+                float beforeTick = gm.MonthProgress;
                 gm._Process(1);
-                Check(!gm.Paused && gm.MonthProgress > 0, "remaining on the progress page froze the calendar");
+                Check(!gm.Paused && gm.MonthProgress > beforeTick, "remaining on the progress page froze the calendar");
                 clock.EmitSignal(BaseButton.SignalName.Pressed);
                 float frozen = gm.MonthProgress;
                 gm._Process(1);
                 Check(gm.Paused && gm.MonthProgress == frozen, "pause in the monitor did not stop time");
                 clock.EmitSignal(BaseButton.SignalName.Pressed);
-                var blockingPanel = new Panel();
-                gm.PushPanel(blockingPanel);
+                gm.Call("TogglePauseMenu");
                 clock.EmitSignal(BaseButton.SignalName.Pressed);
-                Check(gm.Paused, "global pause button ignored a stacked page");
-                gm.Call("PopTopPanel");
-                Check(gm.Paused, "dismissing a decision changed the player’s clock");
-                clock.EmitSignal(BaseButton.SignalName.Pressed);
+                Check(gm.Paused, "clock button bypassed the pause menu");
+                gm.Call("ClosePauseMenu");
+                Check(!gm.Paused, "closing the pause menu changed the player's clock preference");
+                for (int tick = 0; tick < 14 && project.Phase == DevPhase.ConceptPlanning; tick++)
+                    gm._Process(1);
+                Check(project.Phase == DevPhase.Developing && project.StagePlan == null && project.ConceptFunBonus > 0 &&
+                    project.ConceptApprovedDay > planningStartDay && assigned.CurrentProject == project,
+                    "completed concept planning did not start development with the assigned crew");
                 if (lang == 0)
                 {
                     // Continue a settled sprint so the next month runs ordinary production.
@@ -142,8 +179,8 @@ public partial class PlaytestSmoke : Node
                     Check(gm.GameMonth == month + 1 && project.DevProgress > 0 && panel.IsInsideTree(),
                         "an open monitor did not advance production at month-end");
                     panel.GetNode<Godot.Timer>("ProjectStatusRefresh").EmitSignal(Godot.Timer.SignalName.Timeout);
-                    int businessDay = gm.GameMonth * 30 + (int)(gm.MonthProgress * 30) + 1;
-                    Check(gm.GetNode<Panel>("StudioOverlay/Clock").GetChildren().OfType<Label>().Any(l => l.Text == $"第 {businessDay} 天"),
+                    var date = gm.UiLayer.GetNode<Label>("DesktopTaskbar/Clock/StudioClockDate");
+                    Check(date.Text == $"{gm.CalendarYearAt(gm.GameMonth):0000}/{gm.MonthInYear:00}/01",
                         "monitor failed to refresh the date at month-end");
                 }
                 assigned.CurrentProject = null; assigned.Task = TeamTask.None;
@@ -192,12 +229,8 @@ public partial class PlaytestSmoke : Node
             Loc.SetLang(0);
             Check(dev.GetQAReport(c).Contains("QA 报告") && PlaytestText.Get("Rework") == "定向返工", "Chinese report and decision labels");
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var build = typeof(GameManager).GetMethod("BuildSaveJson", flags);
-            var load = typeof(GameManager).GetMethod("LoadGame", flags, new[] { typeof(string) });
             var data = JsonNode.Parse((string)build.Invoke(gm, null)).AsObject();
             Check(data["modData"]?["core.playtest.v1"] != null, "main save omitted the extension");
-            void Load(JsonObject doc) { File.WriteAllText(slot, doc.ToJsonString()); load.Invoke(gm, new object[] { slot }); }
             Load(data);
             a = dev.Projects[0]; b = dev.Projects[1]; c = dev.Projects[2];
             Check(a.Playtest?.Choice == PlaytestChoice.Trim && b.Playtest?.Choice == PlaytestChoice.Rework && c.Playtest?.Choice == PlaytestChoice.Keep, "same-name receipts crossed");
@@ -217,7 +250,6 @@ public partial class PlaytestSmoke : Node
             Check(teams.Last().CurrentProject == dev.Projects[0], "legacy team split from project list");
             // Ship a full game and then its actual port in the same holiday window. Verify the
             // cash ledger, previews and platform reservations through a real save/load round trip.
-            gm.GameMonth = 10;
             var large = new GameProject { Name = "Launch balance", Genre = GameGenre.SIM, Platform = Platform.PC,
                 Theme = GameTheme.Modern, Scale = 1, DevelopmentCost = 500000, SuggestedPrice = 40,
                 GameplayScore = 80, GraphicsScore = 80, AudioScore = 80, StabilityScore = 80,
@@ -231,10 +263,8 @@ public partial class PlaytestSmoke : Node
             dev.ReleaseGameDirect(large);
             Check(large.IsReleased && large.Sales > 0 && large.Revenue == large.Sales * 28f,
                 "launch timing / actual unit count not reflected in original receipts");
-            var research = Services.TechManager.ResearchedTech;
-            research["cross_v1"] = research["cross_v2"] = false;
             Check(dev.NextPortPlatform(large) == null, "port offered on original or locked platform");
-            research["cross_v1"] = true;
+            Check(Services.TechManager.UnlockModTechnology("cross_v1"), "console research fixture");
             long quote = GameDevManager.GetPostReleaseCost(PostReleaseType.Port, large);
             res.Money = quote - 1;
             Check(dev.CreatePostReleaseContent(large, PostReleaseType.Port) == null && res.Money == quote - 1, "failed port billed");
@@ -254,8 +284,7 @@ public partial class PlaytestSmoke : Node
             Check(port.IsReleased && port.Sales > 0 && port.Sales <= large.Sales * 0.55 &&
                 port.Revenue == (float)Math.Round(port.Sales * (double)port.SuggestedPrice * .65, MidpointRounding.AwayFromZero), "port audience or sales ledger wrong");
             Check(dev.NextPortPlatform(port) == null, "recursive port offered");
-            research = Services.TechManager.ResearchedTech;
-            research["cross_v2"] = true;
+            Check(Services.TechManager.UnlockModTechnology("cross_v2"), "mobile research fixture");
             Check(dev.NextPortPlatform(large) == Platform.Mobile, "second distinct platform unavailable");
             Check(GameDevManager.GetPostReleaseCost(PostReleaseType.Port, new GameProject { Scale = 1 }) > 0,
                 "legacy port with no cost history was free");

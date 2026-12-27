@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://dev_tests/r2_u05/U05Window.cs" id="1"]
+[node name="U05Window" type="Node"]
+script = ExtResource("1")

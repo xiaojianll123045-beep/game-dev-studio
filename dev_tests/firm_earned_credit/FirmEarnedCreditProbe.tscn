@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_tests/firm_earned_credit/FirmEarnedCreditProbe.cs" id="1"]
+
+[node name="FirmEarnedCreditProbe" type="Node"]
+script = ExtResource("1")

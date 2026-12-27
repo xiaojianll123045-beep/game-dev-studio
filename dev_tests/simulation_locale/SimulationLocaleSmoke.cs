@@ -32,6 +32,9 @@ public partial class SimulationLocaleSmoke : Node
             gm.Paused = true;
             gm.GetNode<SoundManager>("SoundManager").StopBgm();
             var story = gm.GetNode<StoryEvents>("StoryEvents");
+            foreach (string tech in new[] { "network.fixed_broadband", "media.Digital", "commerce.digital_payments" })
+                if (!gm.WorldTechnology.IsAvailable(tech))
+                    gm.WorldTechnology.Record(new(tech, null, WorldTechEvidenceKind.Snapshot, "simulation_locale", 0, "simulation-locale/" + tech));
             var ip = new IPUniverse("moon", GameName);
             ip.AddGame(GameName, 85, "ACT", "Fantasy", false);
             var sprint = new SprintSystemEx();
@@ -51,8 +54,8 @@ public partial class SimulationLocaleSmoke : Node
                     foreach (var entry in dict) Check(Loc.Tr(entry.Key) == entry.Value, "lookup: " + entry.Key);
                     Native(ip.WorldDescription);
                     Check(ip.Genres.SetEquals(new[] { "ACT" }) && ip.Themes.SetEquals(new[] { "Fantasy" }) && ip.Name == GameName, "localized IP data keys");
-                    var market = new MarketTrend { BoostedThemes = new() { GameTheme.SciFi }, PenalizedThemes = new() { GameTheme.Mystery } };
-                    string detail = market.AffectedMarkets();
+                    var market = new MarketTrend("trend.cyberpunk") { BoostedThemes = new() { GameTheme.SciFi }, PenalizedThemes = new() { GameTheme.Mystery } };
+                    string detail = market.SpawnNotice().Message();
                     Native(detail);
                     Check(detail.Contains(GameTheme.SciFi.Name()) && detail.Contains(GameTheme.Mystery.Name()), "theme trend lost its tags");
                     var conflict = sprint.GetConflicts(new() { "core_combat", "tech_perf" }).Single();
@@ -60,17 +63,16 @@ public partial class SimulationLocaleSmoke : Node
                     Native(conflict.Item3);
                     Native(new MarketHypeCycle { Popularity = .9f }.PopularityLabel);
                     var project = new GameProject { Name = GameName, FinalScore = 88, LaunchBugEventTriggered = true, Sales = 60000, BugCount = 45, Genre = GameGenre.ACT, Theme = GameTheme.Fantasy };
-                    var pool = new List<(string id, string title, string desc, Action a, Action b, Action c, string optA, string optB, string optC)>();
                     story.SetTriggeredEvents(new());
-                    typeof(StoryEvents).GetMethod("ReleaseEvents_GeneratePool", Private).Invoke(story, new object[] { pool, project, Services.GameDevManager });
-                    foreach (var entry in pool.Where(e => e.title != null))
+                    var pool = story.BuildReleasePool(project, Services.GameDevManager);
+                    foreach (var entry in pool.Where(e => e.Title != null))
                     {
-                        Native(entry.title);
-                        Native(entry.desc);
-                        Check(!entry.desc.Contains("{proj.") && !entry.desc.Contains("{0}"), entry.id + " placeholder");
+                        Native(entry.Title);
+                        Native(entry.Description);
+                        Check(!entry.Description.Contains("{proj.") && !entry.Description.Contains("{0}"), entry.Id + " placeholder");
                     }
                     var initial = new[] { "server_crash", "review_war", "day1_patch", "piracy", "goty_nom", "refund_wave", "streamer", "port_req", "modding", "dlc_plan", "engine_backlash", "crunch_protest" };
-                    void OfferOnly(string id) => story.SetTriggeredEvents(pool.Select(e => e.id).Concat(initial).Where(s => s != id).ToList());
+                    void OfferOnly(string id) => story.SetTriggeredEvents(pool.Select(e => e.Id).Concat(initial).Where(s => s != id).ToList());
                     void ChooseRelease(string id, string titleKey, string descKey, string optionPrefix, string logKey, int choice)
                     {
                         OfferOnly(id);

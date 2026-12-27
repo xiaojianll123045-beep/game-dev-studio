@@ -67,9 +67,8 @@ internal static class MarketWitness
             throw new Exception("Expected an unpromoted low-scoring million seller and a 100-million-copy title");
         foreach (string id in new[] { "easter_regardless", "easter_crocodile_tears", "easter_free_game", "ten_million", "challenge_no_marketing", "easter_god_like", "score_95" })
             if (!ach.Unlocked.Contains(id)) throw new Exception("Expected earned achievement " + id);
-        game.Endings.CheckMilestones();
-        var hitEnding = VictoryManager.Endings.Single(ending => ending.Id == "ending_100m_copies");
-        if (!game.Endings.Ready(hitEnding)) throw new Exception("100 million copies did not offer the ending");
+        if (!game.HasStudioClock || game.GetTree().Paused || game.GetTree().GetFirstNodeInGroup("studio_ending_screening") != null)
+            throw new Exception("A 100-million-copy title stopped the career or started an old screening");
     }
 }
 #endif

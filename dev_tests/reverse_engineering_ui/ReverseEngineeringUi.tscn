@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_tests/reverse_engineering_ui/ReverseEngineeringUi.cs" id="1"]
+
+[node name="ReverseEngineeringUi" type="Node"]
+script = ExtResource("1")

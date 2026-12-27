@@ -21,6 +21,24 @@ public partial class GameSalesSmoke : Node
     {
         try
         {
+            Near(GameDevManager.PaidDiscoveryShare(60, 0), .14, "new studio paid discovery floor");
+            Near(GameDevManager.PaidDiscoveryShare(100, 1_000_000), .30 + .70 * 1_000_000 / 1_020_000, "perfect-review discovery ceiling unchanged");
+            Near(GameDevManager.PaidDiscoveryShare(70, 1_000_000) - (.04 + .26 * Math.Pow(5d / 35, 2) + .70 * 1_000_000 / 1_020_000),
+                0, "cold-start generosity fades out for established studios", .002);
+            Near(GameManager.ApprovedGamePhysicalShare(.25, true, false), 1, "approved physical fallback");
+            Near(GameManager.ApprovedGamePhysicalShare(.25, false, true), 0, "approved digital fallback");
+            Near(GameManager.ApprovedGamePhysicalShare(.25, true, true), .25, "two approved routes preserve mix");
+            var balanceRetry = new RegionalMarketOffer("retry", 1, 27, 44, 0, 70, 70, 70, 1) { Reach = .00003 };
+            var balanceRival = balanceRetry with { Id = "rival", Reach = .99 };
+            var balanceWait = new RegionalMarketWaitState { LastMonth = 1, Stockout = 100 };
+            var balanceRetried = RegionalMarket.SettleGame("NA", 2003, 2, MarketBuyer.CorePlayer, 0, [balanceRetry, balanceRival], balanceWait, balanceRetry.Id);
+            Near(balanceRetried.Orders[balanceRetry.Id].Units, 85, "game stockout retries without second discovery cut");
+            Near(balanceRetried.Orders[balanceRival.Id].Units, 0, "game stockout cannot be sold to rivals by another ledger");
+            balanceWait = new() { LastMonth = 1, Stockout = 100 };
+            var balanceClosed = RegionalMarket.SettleGame("NA", 2003, 2, MarketBuyer.CorePlayer, 0,
+                [balanceRetry with { Reach = 0 }, balanceRival], balanceWait, balanceRetry.Id);
+            Near(balanceClosed.Orders[balanceRetry.Id].Units, 0, "retry cannot bypass listing access");
+            Near(balanceWait.Stockout, 85, "unavailable retries remain waiting with decay");
             GlobalSettings.TutorialCompleted = GlobalSettings.NewGame = true;
             GlobalSettings.LoadGame = GlobalSettings.AutoSaveEnabled = false;
             var gm = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameManager>();
@@ -73,7 +91,7 @@ public partial class GameSalesSmoke : Node
             {
                 const string path = "user://sales-smoke.json";
                 using (var f = FileAccess.Open(path, FileAccess.ModeFlags.Write)) f.StoreString(save.ToJsonString());
-                Check((bool)Call("LoadGame", path), "actual slot load failed");
+                Check((bool)Call("LoadGame", path, false), "actual slot load failed");
             }
             void VerifyReceipt(GameProject p)
             {
@@ -91,7 +109,7 @@ public partial class GameSalesSmoke : Node
             }
             // Fixed reviews isolate investment/price/platform effects from the stochastic press score.
             var quoteMethod = typeof(GameDevManager).GetMethod("LaunchAudience", flags);
-            GameSalesAccount Quote(GameProject p) => (GameSalesAccount)quoteMethod.Invoke(dev, new object[] { p, 0, null, null, GameDevManager.FairPrice(p, p.ReleaseReviewScore) });
+            GameSalesAccount Quote(GameProject p) => (GameSalesAccount)quoteMethod.Invoke(dev, new object[] { p, 0, null, null, GameDevManager.FairPrice(p, p.ReleaseReviewScore), null, null });
             int scenarios = 0, profitable = 0, lossMaking = 0;
             foreach (int quality in new[] { 55, 75, 95 })
             foreach (int price in new[] { 25, 45, 65 })
@@ -138,8 +156,8 @@ public partial class GameSalesSmoke : Node
             dev.CompletedProjects.Clear();
             dev.InvalidateAudienceProfile();
             GD.Print("SALES CASE gradual market growth, fixed recommendation, separate cumulative studio and title reviews");
-            var tech = Services.TechManager.ResearchedTech;
-            tech["cross_v1"] = tech["cross_v2"] = true;
+            Check(Services.TechManager.UnlockModTechnology("cross_v1") &&
+                Services.TechManager.UnlockModTechnology("cross_v2"), "platform research fixture");
             var original = new GameProject { Name = "Sales QA", Genre = GameGenre.SIM, Theme = GameTheme.Modern, Platform = Platform.PC,
                 Scale = 1, DevelopmentCost = 500000, SuggestedPrice = 45, EstimatedMonths = 12, GenreThemeCompatibility = .8f,
                 GameplayScore = 82, StabilityScore = 85, GraphicsScore = 80, StoryScore = 70, AudioScore = 75, NetworkScore = 60,
@@ -414,7 +432,7 @@ public partial class GameSalesSmoke : Node
             GameSalesAccount EstimateLaunch(float score)
             {
                 concept.PublishedReviewScore = (int)MathF.Round(score);
-                return (GameSalesAccount)launch.Invoke(dev, new object[] { concept, 0, null, null, 20d });
+                return (GameSalesAccount)launch.Invoke(dev, new object[] { concept, 0, null, null, 20d, null, null });
             }
             var seniorLaunch = EstimateLaunch(reviewWithSenior);
             float seniorFun = concept.EffectiveGameplayScore;
@@ -523,9 +541,9 @@ public partial class GameSalesSmoke : Node
             var breakdown = debt.GetBreakdown();
             Check(breakdown.Active == 32.5 && breakdown.Released == 70 && breakdown.Engines == 18 && breakdown.Risk == 100,
                 "same-title projects, engine iteration and dual-listed release must survive reload and count exactly once");
-            Near(breakdown.Fee, 120500, "quote must include debt above the risk cap");
+            Near(debt.QuoteCleanup().Fee, 120500, "quote must include debt above the risk cap");
             cash.Money = 120499;
-            Check(!debt.TryCommissionCleanup(breakdown.Fee) && cash.Money == 120499 && debt.GetBreakdown() == breakdown, "underfunded order mutated debt or cash");
+            Check(!debt.TryCommissionCleanup(debt.QuoteCleanup().Fee) && cash.Money == 120499 && debt.GetBreakdown() == breakdown, "underfunded order mutated debt or cash");
             cash.Money = 200000;
             debt.HasCrashed = true;
             debt.CrashRecoveryMonths = 2;
@@ -537,77 +555,120 @@ public partial class GameSalesSmoke : Node
                 var debtButton = gm.UiLayer.FindChildren("DeskTechDebt", "Button", true, false).OfType<Button>().Last();
                 debtButton.EmitSignal(BaseButton.SignalName.Pressed);
                 var cleanup = gm.UiLayer.FindChildren("CommissionDebtCleanup", "Button", true, false).OfType<Button>().Last();
-                Check(!cleanup.Disabled && cleanup.Text == Loc.TrF("debt.order", breakdown.Fee) && !cleanup.Text.Contains("debt.order"), "localized desk quote");
+                Check(!cleanup.Disabled && cleanup.Text == Loc.TrF("debt.order", debt.QuoteCleanup().Fee) && !cleanup.Text.Contains("debt.order"), "localized desk quote");
                 if (language == 0) continue;
                 active.TechDebt += 1;
                 cleanup.EmitSignal(BaseButton.SignalName.Pressed);
                 Check(cash.Money == 200000 && active.TechDebt == 33.5f && cleanup.Text == Loc.TrF("debt.order", 121500), "stale button must requote before charging");
                 cleanup.EmitSignal(BaseButton.SignalName.Pressed);
-                Check(cleanup.Disabled && debt.ComputeTotalDebt() == 0 && cash.Money == 78500 && !debt.HasCrashed && debt.CrashRecoveryMonths == 0,
-                    "studio cleanup must clear the complete balance and end crash recovery");
+                Check(!cleanup.Disabled && Math.Abs(debt.ComputeTotalDebt() - 12.15) < .001 && cash.Money == 78500 && !debt.HasCrashed && debt.CrashRecoveryMonths == 0,
+                    "studio cleanup must retain 10% of real debt and end crash recovery");
                 Check(crew.Task == TeamTask.DevelopGame && crew.CurrentProject == active, "cleanup lost the interrupted assignment");
-                cleanup.EmitSignal(BaseButton.SignalName.Pressed);
-                Check(cash.Money == 78500 && cash.Cashbook.Count(e => e.Category == "debt_cleanup" && e.Amount == -121500) == 1,
-                    "cleanup must book one charge across repeated clicks");
+                Check(cleanup.Text == Loc.TrF("debt.order", 24300) &&
+                    cash.Cashbook.Count(e => e.Category == "debt_cleanup" && e.Amount == -121500) == 1,
+                    "cleared ordinary debt must offer a separate residual cleanup");
             }
             Load(Save());
-            Check(debt.GetBreakdown().Total == 0 && cash.Money == 78500 && cash.Cashbook.Any(e => e.Category == "debt_cleanup"),
+            Check(Math.Abs(debt.GetBreakdown().RepairBalance - 12.15) < .001 && debt.QuoteCleanup().Fee == 24300 && cash.Money == 78500 && cash.Cashbook.Any(e => e.Category == "debt_cleanup"),
                 "cleared debt, cash and ledger must survive save/load");
+            active = dev.Projects.Last();
+            Check(!debt.TryCommissionCleanup(0), "A stale zero quote cannot clean the bug-fix balance");
+            active.BugCount = 3;
+            active.FixBugs(20);
+            Near(debt.GetBreakdown().RepairBalance, 11.4, "Only the three actual fixes pay down protected debt");
+            active.FixBugs(20);
+            Near(debt.GetBreakdown().RepairBalance, 11.4, "Zero remaining bugs give no repair credit");
+            gm.Engines[0].TechDebt += 240;
+            Check(debt.TryCommissionCleanup(240000) == false, "New engine debt above risk cap needs full funding");
+            cash.Money += 240000;
+            Check(debt.TryCommissionCleanup(240000), "New engine work is eligible despite existing repair debt");
+            Near(debt.GetBreakdown().RepairBalance, 19.9, "New residual is capped per account");
+            active.BugCount = 200;
+            active.FixBugs(200);
+            Near(debt.GetBreakdown().Total, 0, "Project fixes also retire historical and engine debt");
+            engineTech.IterationDebt.Restore(143.64f, 143.64f);
+            cash.Money = 180_000_000;
+            debt.HasCrashed = true;
+            debt.CrashRecoveryMonths = 1;
+            Call("MonthEndPhase_DebtCrashRecovery");
+            Load(Save());
+            active = dev.Projects.Last();
+            crew = Services.TeamManager.Teams.Single(t => t.CurrentProject == active);
+            debt.MonthlyTick();
+            debt.CheckThresholds();
+            Check(debt.HasCrashed && debt.CrashRecoveryMonths == 0 && crew.Task == TeamTask.DevelopGame,
+                "High debt must not restart a completed recovery period");
+            var emergency = debt.QuoteCleanup();
+            Check(emergency.Deep && emergency.Fee == 287280 && emergency.CanCommission, "Historic protected debt must be purchasable");
+            cash.Money = emergency.Fee - 1;
+            Check(!debt.TryCommissionCleanup(emergency) && debt.GetBreakdown().Risk == 100, "Underfunded deep cleanup mutated debt");
+            cash.Money = 180_000_000;
+            var desk = gm.UiLayer.FindChildren("DeskTechDebt", "Button", true, false).OfType<Button>().Last();
+            desk.EmitSignal(BaseButton.SignalName.Pressed);
+            var deepButton = gm.UiLayer.FindChildren("CommissionDebtCleanup", "Button", true, false).OfType<Button>().Last();
+            Check(!deepButton.Disabled && deepButton.Text == Loc.TrF("debt.order", 287280), "Historic debt cleanup quote is unavailable from the desk");
+            deepButton.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(deepButton.Disabled && !debt.HasCrashed && debt.GetBreakdown().Total == 0 &&
+                cash.Cashbook.Count(e => e.Category == "debt_cleanup" && e.Amount == -287280) == 1 && !debt.TryCommissionCleanup(emergency),
+                "Historic debt must clear atomically once");
             GD.Print("SALES CASE studio cleanup from localized desk button, uncapped quote, crash crew recovery and save/load");
             GlobalSettings.ReportPopupsEnabled = true;
-            gm.Paused = false;
-            gm.ShowImportantEvent("Departure A", "Left", Colors.Orange);
-            gm.ShowImportantEvent("Departure B", "Left", Colors.Orange);
-            Check(gm.Paused, "important events must pause immediately");
-            Panel EventDetail() => gm.UiLayer.GetChildren().OfType<Panel>().Last(w => w.Name.ToString().StartsWith("StudioEventDetail") && !w.IsQueuedForDeletion());
-            foreach (string title in new[] { "Departure A", "Departure B" })
-            {
-                Call("RefreshStudioInboxBadge");
-                var detail = EventDetail();
-                Check(detail.GetMeta("desk_page_title").AsString() == title, "urgent FIFO popup");
-                gm.SetStudioClockPaused(false);
-                Check(gm.Paused, "clock resumed behind urgent event");
-                detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("ui.got_it")).EmitSignal(BaseButton.SignalName.Pressed);
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            }
+            gm.CloseAll();
             gm.SetStudioClockPaused(false);
-            Check(!gm.Paused, "clock did not unlock after all urgent notices were read");
-            gm.Paused = true;
-            gm.ShowPopup("Expiry report", "Expires", Colors.White);
-            gm.QueueStudioEvent("timeless", () => true, "Still actionable", "Decision", Colors.White, GameManager.StudioOption("Choose", () => {}));
-            var inboxSave = Save();
-            Check(inboxSave["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report"), "recent report missing from save");
-            gm.GameMonth += 2;
-            Call("RefreshStudioInboxBadge");
-            Call("RenderStudioMessages");
-            var inbox = gm.UiLayer.GetNode("StudioDesk/StudioMessages");
-            var entries = inbox.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
-            Check(!Save()["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report") &&
-                !entries.Any(b => b.Text.Contains("Expiry report")), "expired report remained in the inbox");
-            entries.Single(b => b.Text == "◆  Still actionable").EmitSignal(BaseButton.SignalName.Pressed);
-            EventDetail().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "Choose")
-                .EmitSignal(BaseButton.SignalName.Pressed);
-            Call("RenderStudioMessages");
-            Check(!inbox.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => b.Text.Contains("Still actionable")),
-                "old decision was not resolved from the inbox");
-            GD.Print("SALES CASE urgent popup queue pauses clock, resolved notices leave immediately, reports expire");
+            Check(!gm.Paused, "event clock precondition failed");
+            Panel EventDetail() => gm.UiLayer.GetChildren().OfType<Panel>().Last(w => w.Name.ToString().StartsWith("StudioEventDetail") && !w.IsQueuedForDeletion());
             gm.ShowImportantEvent("Mute routine reports", "Report", Colors.Orange);
+            Check(!gm.Paused, "no-option important notification held the clock before presentation");
             Call("RefreshStudioInboxBadge");
+            Check(EventDetail().GetMeta("desk_page_title").AsString() == "Mute routine reports" && !gm.Paused,
+                "visible informational popup held the clock");
             var mute = (Button)EventDetail().FindChild("MuteReportPopups", true, false);
             Check(mute != null, "informational popup lacks mute control");
             mute.EmitSignal(BaseButton.SignalName.Pressed);
             gm.ShowImportantEvent("Muted report", "Still in the inbox", Colors.Orange);
             Call("RefreshStudioInboxBadge");
             Call("RenderStudioMessages");
-            gm.SetStudioClockPaused(false);
+            var inbox = gm.UiLayer.GetNode("StudioDesk/StudioMessages");
             Check(!GlobalSettings.ReportPopupsEnabled && !gm.Paused && gm.UiLayer.FindChildren("StudioEventDetail", "", true, false)
                 .All(n => n.IsQueuedForDeletion()), "muted information opened automatically or blocked the clock");
             inbox.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text.Contains("Muted report"))
                 .EmitSignal(BaseButton.SignalName.Pressed);
-            Check(EventDetail().GetMeta("desk_page_title").AsString() == "Muted report", "muted information is missing from the inbox");
+            Check(EventDetail().GetMeta("desk_page_title").AsString() == "Muted report" && !gm.Paused,
+                "muted information is missing from the inbox or held the clock when opened");
             EventDetail().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("ui.got_it"))
                 .EmitSignal(BaseButton.SignalName.Pressed);
-            GD.Print("SALES CASE reports can be muted while required salary decisions still open");
+
+            var answered = new System.Collections.Generic.List<string>();
+            foreach (string title in new[] { "Decision A", "Decision B" })
+                gm.ShowImportantEvent(title, "Required", Colors.Orange, GameManager.StudioOption("Choose", () => answered.Add(title)));
+            Check(gm.Paused, "important decisions must hold the running clock immediately");
+            foreach (string title in new[] { "Decision A", "Decision B" })
+            {
+                Call("RefreshStudioInboxBadge");
+                var detail = EventDetail();
+                Check(detail.GetMeta("desk_page_title").AsString() == title && gm.Paused, "urgent decision was not presented/held in FIFO order");
+                detail.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "Choose").EmitSignal(BaseButton.SignalName.Pressed);
+            }
+            Check(answered.SequenceEqual(new[] { "Decision A", "Decision B" }) && !gm.Paused,
+                "answering the required choices did not restore playback automatically");
+            gm.SetStudioClockPaused(true);
+            gm.ShowImportantEvent("Expiry report", "Expires", Colors.White);
+            gm.QueueStudioEvent("timeless", () => true, "Still actionable", "Decision", Colors.White, GameManager.StudioOption("Choose", () => {}));
+            var inboxSave = Save();
+            Check(inboxSave["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report"), "recent report missing from save");
+            gm.GameMonth += GameManager.ReportLifetimeMonths;
+            Call("ExpireStudioEvents");
+            Call("RenderStudioMessages");
+            var entries = inbox.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => !b.IsQueuedForDeletion()).ToArray();
+            Check(!Save()["studioInbox"].AsArray().Any(e => (string)e["Title"] == "Expiry report") &&
+                !entries.Any(b => b.Text.Contains("Expiry report")), "expired report remained in the inbox");
+            entries.Single(b => b.Text == "◆  Still actionable").EmitSignal(BaseButton.SignalName.Pressed);
+            EventDetail().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "Choose")
+                .EmitSignal(BaseButton.SignalName.Pressed);
+            Call("RenderStudioMessages");
+            Check(!inbox.FindChildren("*", "Button", true, false).OfType<Button>().Any(b => !b.IsQueuedForDeletion() && b.Text.Contains("Still actionable")),
+                "old decision was not resolved from the inbox");
+            GD.Print("SALES CASE report popup does not hold clock, mute retains inbox, urgent decisions restore play, reports expire");
             var employees = Services.EmployeeManager;
             var leaver = employees.Employees.FirstOrDefault(e => e.CanLeaveVoluntarily);
             if (leaver == null) { leaver = employees.GenerateRecruit(); employees.Employees.Add(leaver); }
@@ -618,46 +679,51 @@ public partial class GameSalesSmoke : Node
             var founder = employees.Employees.Single(e => e.IsFounder);
             founder.Satisfaction = 0;
             Check(founder.Satisfaction == 100 && !gm.OfferStaffRetention(founder), "Founder requested a raise or lost morale");
-            Call("ProcessEmployeeSatisfaction");
+            Check(gm.OfferStaffRetention(leaver), "Could not queue a routine salary review");
             var quoted = leaver.PendingRaise;
             Check(quoted != null && quoted.Reasons.HasFlag(PayReason.Skill | PayReason.Fatigue | PayReason.Morale) &&
-                quoted.Target >= 30000 && quoted.Minimum > 8000 && gm.Paused && employees.Employees.Contains(leaver), "Monthly pay review triggers or formula");
+                quoted.Target >= quoted.Minimum && quoted.Minimum > 8000 && !gm.Paused && employees.Employees.Contains(leaver),
+                "Routine salary review lost its terms or held the clock");
             var retaining = Save();
             retaining["employees"].AsArray().Single(row => (int)row["id"] == 1)["satisfaction"] = 0;
+            void OpenSalaryGroup()
+            {
+                Call("RenderStudioMessages");
+                string title = Loc.Tr("evt.salary_title");
+                inbox.FindChildren("*", "Button", true, false).OfType<Button>()
+                    .Single(b => b.Text == "·  " + title).EmitSignal(BaseButton.SignalName.Pressed);
+                Check(EventDetail().GetMeta("desk_page_title").AsString() == title && !gm.Paused,
+                    "Routine salary group did not open from the inbox without holding the clock");
+            }
             void RestoreReview()
             {
-                Load(retaining); Call("RefreshStudioInboxBadge");
+                Load(retaining);
                 leaver = employees.Employees.Single(e => e.Id == leaverId);
-                Check(employees.Employees.Single(e => e.IsFounder).Satisfaction == 100 && leaver.PendingRaise == quoted && gm.Paused,
+                Check(employees.Employees.Single(e => e.IsFounder).Satisfaction == 100 && leaver.PendingRaise == quoted,
                     "Legacy morale or pending salary terms changed on load");
+                gm.SetStudioClockPaused(false);
+                OpenSalaryGroup();
             }
             Button Answer(string key) => EventDetail().FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr(key));
-            void EnterAmount(string text)
+            LineEdit RaiseInput() => (LineEdit)EventDetail().FindChild("SalaryRaiseAmount", true, false);
+            Button CounterButton() => RaiseInput().GetParent().GetChildren().OfType<Button>().Single(b => b.Text == Loc.Tr("pay_request.submit"));
+            void EnterAmount(int salary)
             {
-                var field = (LineEdit)EventDetail().FindChild("SalaryRaiseAmount", true, false);
-                field.Text = text; field.EmitSignal(LineEdit.SignalName.TextChanged, text); Call("RefreshStudioInboxBadge");
+                var field = RaiseInput();
+                field.Text = salary.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
             }
-            RestoreReview();
-            Check(EventDetail().GetMeta("desk_page_title").AsString() == Loc.TrF("pay_request.title", Loc.DisplayName(leaver.Name)), "Salary request did not open directly");
             int originalLanguage = Loc.CurrentLang;
             foreach (int language in new[] { 0, 1 })
             {
                 Loc.CurrentLang = language;
                 RestoreReview();
-                var detail = EventDetail();
-                var total = (Label)detail.FindChild("SalaryOfferedPay", true, false);
-                string[] OtherLabels() => detail.FindChildren("*", "Label", true, false).OfType<Label>()
-                    .Where(label => label != total).Select(label => label.Text).ToArray();
-                var originalLabels = OtherLabels();
-                Check(originalLabels.Contains(Loc.Tr("pay_request.target")) && !originalLabels.Any(label => label.Contains($"{quoted.Minimum:N0}")),
-                    "Salary sheet exposes the hidden minimum or lacks the requested pay");
-                var neutral = total.GetThemeColor("font_color");
-                foreach (var raise in new[] { 0, (int)(quoted.Minimum - quoted.Current) })
+                foreach (var pay in new[] { (int)quoted.Current, (int)quoted.Minimum })
                 {
-                    EnterAmount(raise.ToString());
-                    Check(total.Text == Loc.TrF("pay_request.offer_total", quoted.Current + raise) && total.GetThemeColor("font_color") == neutral &&
-                        OtherLabels().SequenceEqual(originalLabels) && !Answer("pay_request.submit").Disabled && employees.Employees.Contains(leaver),
-                        "A valid offer exposed a retention prediction or changed state before submission");
+                    EnterAmount(pay);
+                    Check(EventDetail().FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr(quoted.Reaction(pay))) &&
+                        !CounterButton().Disabled && leaver.PendingRaise == quoted && leaver.Salary == quoted.Current,
+                        "The localized quote reaction changed the salary before submission");
                 }
             }
             Loc.CurrentLang = originalLanguage;
@@ -666,22 +732,72 @@ public partial class GameSalesSmoke : Node
             var agree = Answer("pay_request.agree");
             agree.EmitSignal(BaseButton.SignalName.Pressed); agree.EmitSignal(BaseButton.SignalName.Pressed);
             Check(leaver.Salary == quoted.Target && cash.Money == 0 && leaver.PendingRaise == null &&
-                !gm.OfferStaffRetention(leaver) && leaver.NextPayReviewMonth == gm.GameMonth + 6, "Full raise did not set recurring pay exactly once");
+                !gm.OfferStaffRetention(leaver) && leaver.NextPayReviewMonth == gm.GameMonth + 1, "Full raise did not set recurring pay exactly once");
             var savedRaise = Save(); Load(savedRaise);
-            Check(employees.Employees.Single(e => e.Id == leaverId).Salary == quoted.Target && employees.Employees.Single(e => e.Id == leaverId).NextPayReviewMonth > gm.GameMonth,
-                "Payroll or review cooldown did not persist");
-            RestoreReview(); EnterAmount("-500");
-            Check(Answer("pay_request.submit").Disabled && employees.Employees.Contains(leaver), "Invalid input committed a departure");
-            EnterAmount(((int)(quoted.Minimum - quoted.Current)).ToString());
-            Answer("pay_request.submit").EmitSignal(BaseButton.SignalName.Pressed);
+            leaver = employees.Employees.Single(e => e.Id == leaverId);
+            Check(leaver.Salary == quoted.Target && leaver.NextPayReviewMonth > gm.GameMonth, "Payroll or review cooldown did not persist");
+            int proposed = leaver.LastPayProposalMonth;
+            foreach (var member in employees.Employees) member.Satisfaction = 100;
+            Employee RecruitForReview(float satisfaction)
+            {
+                var recruit = employees.GenerateRecruit();
+                recruit.Satisfaction = satisfaction;
+                employees.Employees.Add(recruit);
+                return recruit;
+            }
+            var story = gm.GetNode<StoryEvents>("StoryEvents");
+            leaver.Satisfaction = 10;
+            var signer = RecruitForReview(10);
+            var colleague = RecruitForReview(90);
+            Check(story.TryQueueGroupRaise() == null && signer.LastPayProposalMonth < 0,
+                "A cooling employee cannot fill the second signature or start a colleague's cooldown");
+            var cosigner = RecruitForReview(10);
+            Check(story.TryQueueGroupRaise() != null && signer.LastPayProposalMonth == proposed && cosigner.LastPayProposalMonth == proposed &&
+                story.TryQueueGroupRaise() == null && !gm.OfferStaffRetention(signer) && colleague.PendingRaise == null,
+                "The petition must queue salary reviews only for the eligible signers");
+            gm.SetStudioClockPaused(false);
+            OpenSalaryGroup();
+            float beforePetition = cash.Money;
+            float signerTarget = signer.PendingRaise.Target, cosignerTarget = cosigner.PendingRaise.Target;
+            var approve = Answer("staff.approve_all");
+            approve.EmitSignal(BaseButton.SignalName.Pressed); approve.EmitSignal(BaseButton.SignalName.Pressed);
+            Check(signer.Salary == signerTarget && cosigner.Salary == cosignerTarget && signer.PendingRaise == null && cosigner.PendingRaise == null &&
+                colleague.Satisfaction == 90 && cash.Money == beforePetition, "Group approval must settle recurring pay only for the signers");
+            GD.Print("SALES CASE group raise creates grouped recurring salary reviews and settles once");
+            gm.GameMonth = proposed + 1;
+            var later = RecruitForReview(10);
+            Check(gm.OfferStaffRetention(later), "Another employee can start a separately dated review");
+            var staggered = Save(); Load(staggered);
+            signer = employees.Employees.Single(e => e.Id == signer.Id);
+            later = employees.Employees.Single(e => e.Id == later.Id);
+            Check(signer.CanProposeRaise(gm.GameMonth) && later.NextPayReviewMonth == proposed + 2 && !later.CanProposeRaise(gm.GameMonth),
+                "Staggered employees did not keep their separately dated eligibility on load");
+            Load(savedRaise);
+            leaver = employees.Employees.Single(e => e.Id == leaverId);
+            leaver.TrainingPaySkill = SkillType.Audio;
+            gm.RequestTrainingRaise(leaver);
+            Check(!gm.OfferStaffRetention(leaver, PayReason.Rival, "Rival", leaver.Salary * 2) && leaver.PendingRaise == null,
+                "Training and poaching must respect the same cooldown");
+            gm.GameMonth = proposed + 1;
+            gm.RequestTrainingRaise(leaver);
+            Check(leaver.PendingRaise?.Reasons.HasFlag(PayReason.Training) == true && leaver.LastPayProposalMonth == gm.GameMonth &&
+                !gm.OfferStaffRetention(leaver), "Training generates a single quote when the cooldown expires");
+            var oldRaise = savedRaise.DeepClone().AsObject();
+            var oldStaff = oldRaise["employees"].AsArray().Single(row => (int)row["id"] == leaverId).AsObject();
+            oldStaff.Remove("lastPayProposalMonth"); oldStaff["nextPayReview"] = proposed + 6;
+            Load(oldRaise);
+            Check(employees.Employees.Single(e => e.Id == leaverId).NextPayReviewMonth == proposed + 1, "Old six-month review migrates to current cooldown");
+            RestoreReview(); EnterAmount(-500);
+            Check(CounterButton().Disabled && employees.Employees.Contains(leaver), "Invalid input committed a departure");
+            EnterAmount((int)quoted.Minimum);
+            CounterButton().EmitSignal(BaseButton.SignalName.Pressed);
             Check(leaver.Salary == quoted.Minimum && employees.Employees.Contains(leaver), "Minimum counteroffer should retain staff");
-            GlobalSettings.ReportPopupsEnabled = true;
-            RestoreReview(); EnterAmount("0");
-            Answer("pay_request.submit").EmitSignal(BaseButton.SignalName.Pressed);
-            Call("RefreshStudioInboxBadge");
-            Check(!employees.Employees.Any(e => e.Id == leaverId) && gm.Paused && EventDetail().GetMeta("desk_page_title").AsString() == Loc.Tr("evt.resign_gone"),
-                "Rejected counteroffer did not produce an actual departure and notification");
-            GD.Print("SALES CASE salary triggers, direct popup, founder morale, save/load, full raise, custom offer and resignation");
+            RestoreReview(); EnterAmount((int)quoted.Current);
+            float departureIntent = leaver.DepartureIntent;
+            CounterButton().EmitSignal(BaseButton.SignalName.Pressed);
+            Check(employees.Employees.Contains(leaver) && leaver.PendingRaise == null && leaver.DepartureIntent > departureIntent && !gm.Paused,
+                "Rejected routine counteroffer should increase departure intent without pausing or immediately removing staff");
+            GD.Print("SALES CASE salary inbox, founder morale, save/load, full raise, counteroffers and departure intent");
             gm.CloseAll();
             gm.GetNode<TutorialManager>("TutorialManager").PageGuidesEnabled = false;
             Call("QueueFanPetition", GameGenre.MMO, GameTheme.Cyberpunk);
@@ -720,6 +836,7 @@ public partial class GameSalesSmoke : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Call("ShowStudioSocial", petition);
             social = gm.UiLayer.GetNode<DragPanel>("StudioSocialDesk");
+            Check(social.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == Loc.Tr("social.petition_terms")), "Petition must explain outcomes before choices");
             social.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == Loc.Tr("social.petition_back"))
                 .EmitSignal(BaseButton.SignalName.Pressed);
             Check(petition.Petition == PetitionState.Backed && petition.Replies.Any(r => r.Kind == SocialReplyKind.BackPetition), "backing a petition failed to post a public response");
@@ -735,6 +852,14 @@ public partial class GameSalesSmoke : Node
             gm.CheckFanPetitionReward(matching);
             Check(matching.Sales == 1400 && Save()["studioSocial"].AsArray().Any(post =>
                 (Guid)post["Id"] == petition.Id && (int)post["Petition"] == (int)PetitionState.Fulfilled), "loaded petitions must award and record fulfillment exactly once");
+            Load(socialSave);
+            int diehards = Services.FanManager.DiehardFans;
+            float trust = dev.PlayerTrust;
+            gm.GameMonth = petition.Deadline + 1;
+            matching.Sales = 1000;
+            gm.CheckFanPetitionReward(matching);
+            Check(matching.Sales == 1000 && Services.FanManager.DiehardFans == diehards && dev.PlayerTrust == trust,
+                "Expired backed petition must neither reward nor penalize");
             var preFeedSave = socialSave.DeepClone().AsObject();
             preFeedSave.Remove("studioSocial");
             Load(preFeedSave);

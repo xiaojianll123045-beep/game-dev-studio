@@ -36,7 +36,7 @@ public partial class ReleaseSmoke : Node
                     OriginalReleaseMonth = month, PostRelease = type, IsReleased = true, Phase = DevPhase.Released };
                 p.BeginReleaseTracking(); dev.Projects.Add(p); dev.CompletedProjects.Add(p); return p;
             }
-            void Reset() { ach.Unlocked.Clear(); ach.NewUnlocks.Clear(); dev.Projects.Clear(); dev.CompletedProjects.Clear(); tech.ResearchedTech.Clear(); }
+            void Reset() { ach.Unlocked.Clear(); ach.NewUnlocks.Clear(); dev.Projects.Clear(); dev.CompletedProjects.Clear(); }
             void Has(string id, bool expected = true) => Check(ach.Unlocked.Contains(id) == expected, id + " expected " + expected);
             void Replay()
             {
@@ -104,7 +104,9 @@ public partial class ReleaseSmoke : Node
             cheap.MonthsOnMarket=17; ach.OnReleaseSalesChanged(cheap); Has("easter_god_like",false); cheap.ReleaseEvidence.MarketMonths=18; ach.OnReleaseSalesChanged(cheap); Has("easter_god_like");
             Reset(); for(int i=0;i<9;i++) Ship(60,119); Replay(); Has("ten_games",false); Ship(60,120); Replay(); Has("ten_games"); Has("challenge_10in10",false);
             Ship(60,119); gm.GameMonth=240; Replay(); Has("challenge_10in10"); while(dev.Projects.Count < 49) Ship(); Replay(); Has("fifty_games",false); Ship(); Replay(); Has("fifty_games");
-            Reset(); tech.ResearchedTech["genre_hor"]=true; tech.ResearchedTech["genre_vis"]=false; tech.ResearchedTech["genre_etc"]=true;
+            Reset();
+            gm.WorldTechnology.Record(new("genre_hor", GameManager.PlayerTechCompany, WorldTechEvidenceKind.Actual,
+                "player_research", gm.GameMonth, "fixture/genre_hor"));
             foreach (var genre in GameInitialUnlocks.StartGenres) Ship().Genre=genre;
             Ship().Genre=GameGenre.FTG; Replay(); Has("challenge_all_genres",false); Ship().Genre=GameGenre.HOR; Replay(); Has("challenge_all_genres");
             Reset(); Ship(39); Ship(40); Ship(39); Ship(39); Replay(); Has("easter_tanking",false); Ship(100,0,PostReleaseType.Port); Ship(39); Ship(95); Replay(); Has("easter_tanking");

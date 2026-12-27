@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev_tests/world_tech_cooperation/WorldTechCooperationSmoke.cs" id="1"]
+
+[node name="WorldTechCooperationSmoke" type="Node"]
+script = ExtResource("1")
