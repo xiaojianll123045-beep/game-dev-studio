@@ -563,7 +563,7 @@
     "localization_system": {
       "title": "Oversættelse og sprogvalg",
       "sections": [
-        {"heading": "Understøttede sprog", "content": "Brugerfladen findes på forenklet kinesisk og engelsk. Vælg sprog i indstillingerne. Med automatisk valg bruges først spilsproget fra Steam og dernæst systemets sprogindstilling."},
+        {"heading": "Understøttede sprog", "content": "Brugerfladen findes på 35 sprog. Vælg sprog i indstillingerne. Med automatisk valg bruges først spilsproget fra Steam og dernæst systemets sprogindstilling."},
         {"heading": "Sprogpakker til mods", "content": "Et mod kan lægge oversættelser som nøgle-værdi-par i zh.json og en.json i sin locale-mappe. Teksterne flettes ind i ordbogen for det tilsvarende sprog."},
         {"heading": "Flere sprog i DLC", "content": "En DLC kan indeholde dlc_zh.json og dlc_en.json i samme mappe som dlc.json. Navne og beskrivelser hentes på det aktuelle spilsprog. Mangler en oversættelse, bruges manifestets standardværdi."},
         {"heading": "Modnavne på flere sprog", "content": "Et mods viste navn kan også oversættes. Læg mod_zh.json og mod_en.json i samme mappe som mod.json. Spillet læser først mod_{lang}.json og bruger ellers felterne name/description fra mod.json."}

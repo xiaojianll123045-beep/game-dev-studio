@@ -1,0 +1,15 @@
+{
+  "FrontierThreshold": 100, "MinResearchers": 4, "ProofTarget": 100,
+  "PilotSetup": 90000, "PilotMonth": 18000, "ValidationSetup": 240000,
+  "ValidationMonth": 55000, "InitialYield": 5, "CommercialYield": 60,
+  "RivalBenchmarkYear": 2030, "WarningMonths": 9, "SecondRaceMonths": 60,
+  "LegendBeforeYear": 2025, "RecoveryMonths": 24, "LossOfLicensesMonth": 84,
+  "RouteSigma": 0.35, "ReviewNarrowing": 0.25,
+  "Routes": {
+    "photonics": {"Wall":"silicon", "Hardware":true, "SetupFactor":1.65, "BurnFactor":0.90, "Learning":1.25, "Royalty":9},
+    "carbon": {"Wall":"silicon", "Hardware":true, "SetupFactor":0.85, "BurnFactor":1.35, "Learning":0.88, "Royalty":12},
+    "pim": {"Wall":"memory", "Hardware":true, "SetupFactor":1.15, "BurnFactor":1.10, "Learning":1.05, "Royalty":11},
+    "verified": {"Wall":"compiler", "Hardware":false, "SetupFactor":1.10, "BurnFactor":1.00, "Learning":1.00, "Royalty":8},
+    "neural": {"Wall":"graphics", "Hardware":false, "SetupFactor":1.00, "BurnFactor":1.20, "Learning":0.95, "Royalty":10}
+  }
+}

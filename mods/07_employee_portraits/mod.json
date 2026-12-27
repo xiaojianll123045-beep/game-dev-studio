@@ -1,0 +1,9 @@
+{
+  "type": "data",
+  "name": "工位机器人",
+  "min_game_version": "1.0.0beta1",
+  "employee_portraits": {
+    "default": "portraits/desk_robot.png",
+    "founder": "portraits/robot_founder.png"
+  }
+}

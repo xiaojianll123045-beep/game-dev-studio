@@ -1,0 +1,22 @@
+{
+  "equipment": {
+    "HistoryWeight": 0.30,
+    "BaseLeadQuarters": 6,
+    "CustomsMonthsAtBlock": 6,
+    "ReferenceRisk": 0.12,
+    "BlockRisk": 0.60,
+    "ValueQuarters": 20,
+    "QuarterDiscount": 0.02,
+    "ModeWeights": [1.0, 0.72, 0.92],
+    "NeutralRiskAppetite": 0.5,
+    "AppetiteFloor": 0.5,
+    "ScarcityWeight": 0.45,
+    "MaxReserveMultiple": 3,
+    "Regions": {
+      "NA": {"blocks_advanced_tool_quota": false, "litho_quota_bid_priority": 1.0},
+      "EU": {"blocks_advanced_tool_quota": false, "litho_quota_bid_priority": 0.95},
+      "EA": {"blocks_advanced_tool_quota": false, "litho_quota_bid_priority": 0.60},
+      "EM": {"blocks_advanced_tool_quota": false, "litho_quota_bid_priority": 0.70}
+    }
+  }
+}

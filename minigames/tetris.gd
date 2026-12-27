@@ -26,7 +26,7 @@ var score_label: Label
 var lines_label: Label
 var level_label: Label
 var next_label: Label
-var pause_overlay: ColorRect = null
+var pause_overlay: ColorRect
 
 const HORIZONTAL_KEYS := {KEY_A: -1, KEY_LEFT: -1, KEY_D: 1, KEY_RIGHT: 1}
 var held_horizontal_keys: Array[int] = []
@@ -39,7 +39,7 @@ var das_initial = true
 var pieces = {
 	I = {blocks = [Vector2(0,1),Vector2(1,1),Vector2(2,1),Vector2(3,1)], color = Color(0,1,1)},
 	O = {blocks = [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(1,1)], color = Color(1,1,0)},
-	T = {blocks = [Vector2(0,0),Vector2(1,0),Vector2(2,0),Vector2(1,1)], color = Color(0.5,0,0.5)},
+	T = {blocks = [Vector2(1,0),Vector2(0,1),Vector2(1,1),Vector2(2,1)], color = Color(0.5,0,0.5)},
 	S = {blocks = [Vector2(1,0),Vector2(2,0),Vector2(0,1),Vector2(1,1)], color = Color(0,1,0)},
 	Z = {blocks = [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(2,1)], color = Color(1,0,0)},
 	J = {blocks = [Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(2,1)], color = Color(0,0,1)},
@@ -60,7 +60,6 @@ func start_game():
 	score = 0; lines = 0; level = 1; started = true; paused = false
 	drop_interval = 0.5; drop_timer = 0.0
 	current_piece = null; next_piece = null
-	pause_overlay = null
 	piece_bag.clear()
 	_clear_horizontal_input()
 	_build_ui()
@@ -81,8 +80,7 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	grid_container = _playfield(panel, Vector2(20, 10), Vector2(COLS * CELL, ROWS * CELL))
-	grid_container.mouse_filter = Control.MOUSE_FILTER_PASS
+	grid_container = _playfield(panel, Vector2(20, 10), Vector2(COLS * CELL, ROWS * CELL), true)
 
 	preview_cells.clear()
 	for r in range(ROWS):
@@ -92,6 +90,7 @@ func _build_ui():
 			cr.color = Color(0.15, 0.15, 0.18)
 			cr.size = Vector2(CELL - 1, CELL - 1)
 			cr.position = Vector2(c * CELL, r * CELL)
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			grid_container.add_child(cr)
 			preview_cells[r].append(cr)
 
@@ -149,6 +148,24 @@ func _build_ui():
 	controls.position = Vector2(ox, 248)
 	controls.size = Vector2(140, 100)
 	panel.add_child(controls)
+
+	pause_overlay = ColorRect.new()
+	pause_overlay.color = Color(0, 0, 0, 0.6)
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pause_overlay.hide()
+	panel.add_child(pause_overlay)
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var pause_label := Label.new()
+	pause_label.text = _text("暂停\n按 P 继续", "Paused\nPress P to resume")
+	pause_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pause_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_label.add_theme_font_size_override("font_size", 24)
+	pause_overlay.add_child(pause_label)
+	pause_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_label.offset_left = 12
+	pause_label.offset_right = -12
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
@@ -213,10 +230,12 @@ func _random_piece():
 	var piece = pieces[kind]
 	return {kind = kind, blocks = piece.blocks.duplicate(), color = piece.color}
 
-func _rotate_blocks(blocks):
-	var rotated = []
-	for b in blocks:
-		rotated.append(Vector2(-b.y, b.x))
+func _rotate_blocks(blocks, kind: String):
+	var pivot := Vector2(1.5, 1.5) if kind == "I" else Vector2.ONE
+	var rotated: Array[Vector2] = []
+	for block: Vector2 in blocks:
+		var offset := block - pivot
+		rotated.append(pivot + Vector2(-offset.y, offset.x))
 	return rotated
 
 func _collides(blocks, pos):
@@ -230,14 +249,14 @@ func _collides(blocks, pos):
 	return false
 
 func _lock_piece():
+	if current_piece.blocks.any(func(block: Vector2) -> bool: return piece_pos.y + block.y < 0):
+		game_over = true
+		_draw_grid()
+		_show_game_over()
+		return
 	for b in current_piece.blocks:
 		var bx = int(piece_pos.x + b.x)
 		var by = int(piece_pos.y + b.y)
-		if by < 0:
-			game_over = true
-			_draw_grid()
-			_show_game_over()
-			return
 		if by < ROWS and bx >= 0 and bx < COLS:
 			grid[by][bx] = current_piece.color
 	_clear_lines()
@@ -277,7 +296,7 @@ func _move(dx, dy):
 
 func _rotate():
 	if current_piece.kind == "O": return
-	var rotated = _rotate_blocks(current_piece.blocks)
+	var rotated = _rotate_blocks(current_piece.blocks, current_piece.kind)
 	if not _collides(rotated, piece_pos):
 		current_piece.blocks = rotated
 		_sfx("turn")
@@ -343,9 +362,12 @@ func _horizontal_input(event: InputEventKey):
 			_move(direction, 0)
 
 func _input(ev):
+	if ev is InputEventKey and _button_has_accept_input(ev):
+		return
 	if game_over:
 		if ev is InputEventKey and ev.pressed and not ev.echo and (ev.keycode == KEY_ENTER or ev.keycode == KEY_R):
 			start_game()
+			get_viewport().set_input_as_handled()
 		return
 	if not started or game_over: return
 	if ev is InputEventKey and HORIZONTAL_KEYS.has(ev.keycode):
@@ -361,25 +383,7 @@ func _input(ev):
 			KEY_P:
 				paused = not paused
 				_clear_horizontal_input()
-				if paused:
-					var pw = panel.size.x; var ph = panel.size.y
-					pause_overlay = ColorRect.new()
-					pause_overlay.color = Color(0, 0, 0, 0.6)
-					pause_overlay.size = Vector2(pw, ph)
-					pause_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					panel.add_child(pause_overlay)
-					var lbl = Label.new()
-					lbl.text = _text("暂停\n按 P 继续", "Paused\nPress P to resume")
-					lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-					lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-					lbl.add_theme_font_size_override("font_size", 24)
-					lbl.add_theme_color_override("font_color", Color(1, 1, 1))
-					lbl.size = Vector2(pw, ph)
-					pause_overlay.add_child(lbl)
-				else:
-					if pause_overlay != null:
-						pause_overlay.queue_free()
-						pause_overlay = null
+				pause_overlay.visible = paused
 	elif ev is InputEventMouseButton and ev.pressed and not paused and panel.get_global_rect().has_point(ev.position):
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_rotate()

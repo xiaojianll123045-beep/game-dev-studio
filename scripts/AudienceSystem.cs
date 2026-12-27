@@ -71,7 +71,7 @@ public partial class AudienceSystem : Node
             AudienceFaction.SocialPlayers => proj.NetworkScore * 0.4f + proj.EffectiveGameplayScore * 0.1f - baseScore * 0.3f,
             _ => 0
         };
-        return Mathf.Clamp(baseScore + modifier * 0.5f, 10, 100);
+        return Mathf.Clamp(baseScore + modifier * 0.5f + IndustryPlaytestLegacy.FactionAdjustment(proj, faction), 10, 100);
     }
 
     /// <summary>每月更新受众状态</summary>

@@ -1,0 +1,55 @@
+Company Name Word Lists
+
+Joyful 1.3.1 (MIT)
+https://github.com/KayleeWilliams/joyful
+Release: https://www.npmjs.com/package/joyful/v/1.3.1
+Source: https://github.com/KayleeWilliams/joyful/tree/072c4154f5ebb9b8131c0d99809d4d456526dfb2/src/lib
+License: https://github.com/KayleeWilliams/joyful/blob/072c4154f5ebb9b8131c0d99809d4d456526dfb2/LICENSE.md
+
+The English word lists use selected Joyful adjectives, colors, nature, space,
+science, animals, architecture, art, music and transportation entries.
+
+friendly-words 1.3.1 (MIT)
+https://github.com/glitchdotcom/friendly-words
+Release: https://www.npmjs.com/package/friendly-words/v/1.3.1
+Source: https://github.com/glitchdotcom/friendly-words/tree/a96eaffec5b75b89ab1e0f30eeaccbe71e59da35/words
+License: https://github.com/glitchdotcom/friendly-words/blob/a96eaffec5b75b89ab1e0f30eeaccbe71e59da35/LICENSE.md
+
+Joyful is based on friendly-words. The English word lists also include gleaming,
+lilac, sepia, oriole and swallow directly from friendly-words.
+
+Joyful 1.3.1 license
+
+Copyright (c) 2024 — Present Hayden Bleasel
+
+Copyright (c) 2026 — Present Kaylee Williams
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+friendly-words 1.3.1 license
+
+MIT License
+
+Copyright (c) 2018 Glitch
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

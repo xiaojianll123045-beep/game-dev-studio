@@ -1,0 +1,22 @@
+{
+  "supporter.visuals.title": "Оздоблення для тих, хто підтримав гру",
+  "supporter.visuals.note": "Усі предмети лише декоративні й не впливають на ігровий процес.",
+  "supporter.display.title": "Місця для пам’ятних експонатів",
+  "supporter.display.garage": "Експонат у гаражі",
+  "supporter.display.campus": "Експонат у кампусі",
+  "supporter.display.show_trophy": "Показати золотий кубок першопрохідця розробки ігор",
+  "supporter.display.show_crt": "Показати вітрину з ретромонітором і геймпадом",
+  "supporter.display.show_coffee": "Показати кавомашину для тих, хто підтримав гру",
+  "supporter.decor.trophy": "Золотий кубок першопрохідця розробки ігор",
+  "supporter.decor.crt_display": "Вітрина з кінескопним ретромонітором і класичним геймпадом",
+  "supporter.decor.coffee_machine": "Кавомашина для тих, хто підтримав гру",
+  "supporter.founder.outfit": "3D-вбрання засновника",
+  "supporter.founder.plaid": "Картата сорочка програміста",
+  "supporter.founder.gold_suit": "Костюм із золотими сонцезахисними окулярами",
+  "supporter.company.plaque": "Почесна табличка компанії",
+  "supporter.company.show_plaque": "Показати почесну табличку компанії",
+  "supporter.badge.label": "З нами від початку",
+  "supporter.badge.show": "Показати відзнаку «З нами від початку»",
+  "supporter.thanks.menu": "Дякуємо, що підтримуєте незалежних розробників!",
+  "supporter.thanks.credits": "Особлива подяка всім, хто від початку підтримував нас і допомагав розвивати гру «Магнат ігрової індустрії»."
+}

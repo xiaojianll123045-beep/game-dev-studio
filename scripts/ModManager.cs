@@ -81,6 +81,7 @@ public static class ModManager
             ModStatus.Remove(obsolete.ModId);
         }
         _installed = installed;
+        DlcText.ForgetPackageLocales();
         LoadedMods.Clear();
         var paths = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -106,7 +107,7 @@ public static class ModManager
                 if (!name.StartsWith(".", StringComparison.Ordinal)) Add(root + name);
         }
 
-        string exeDir = System.IO.Path.GetDirectoryName(OS.GetExecutablePath()).Replace('\\', '/');
+        string exeDir = LooseData.InstallRoot.Replace('\\', '/');
         ScanLocal(exeDir + "/mods/");
         ScanLocal(ModsRoot);
         foreach (var item in installed) Add(item.Folder, item.ModId);
@@ -120,16 +121,21 @@ public static class ModManager
     public static void SetEnabled(ModManifest m, bool enabled)
     {
         if (enabled) EnabledMods.Add(m.Id);
-        else EnabledMods.Remove(m.Id);
+        else
+        {
+            EnabledMods.Remove(m.Id);
+            ModVisualRegistry.WithdrawCommunityFolder(m.Folder);
+        }
         SaveEnabledConfig();
     }
 
     /// <summary>应用所有已启用的 Mod（在游戏启动时调用）</summary>
     public static void ApplyAll(GameManager gm)
     {
+        IndustryScenarioMods.Reset();
         LoadErrors.Clear();
         ModStatus.Clear();
-        EmployeeModelMods.Clear();
+        EmployeePortraitMods.Clear();
 
         var enabled = LoadedMods.Where(m => IsEnabled(m)).ToList();
 
@@ -181,7 +187,7 @@ public static class ModManager
                 continue;
             }
             var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
-            if (scan.RiskLevel >= ModRiskLevel.Medium && !ConfirmedRiskyMods.Contains(mod.Id))
+            if (RequiresApproval(mod, scan) && !HasContentApproval(mod))
             {
                 ModStatus[mod.Id] = Unconfirmed;
                 DlcManager.Log("Mod", Loc.TrF("modui.load.unconfirmed_log", mod.Name));
@@ -190,7 +196,7 @@ public static class ModManager
 
             ApplyMod(mod, gm);
             if (ModStatus.TryGetValue(mod.Id, out string status) && status.StartsWith("FAIL:", StringComparison.Ordinal)) continue;
-            if (mod.IsData || mod.HasScripts) EmployeeModelMods.Apply(mod);
+            if (mod.IsData || mod.HasScripts) EmployeePortraitMods.Apply(mod);
             ModStatus[mod.Id] = "OK";
             DlcManager.Log("Mod", Loc.TrF("modui.load.loaded_log", mod.Name, mod.TypeLabel));
             foreach (var err in LoadErrors.FindAll(e => e.Contains($"[{mod.Name}]")))
@@ -207,13 +213,21 @@ public static class ModManager
         Init();
         var enabled = LoadedMods.Where(IsEnabled).ToArray();
         var ids = enabled.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal);
-        return enabled.Where(mod => mod.MultiplayerEntry != null && FileAccess.FileExists(mod.MultiplayerEntry)
-            && !NeedsRiskConfirm(mod) && CompareVersion(mod.MinGameVersion, GameVersion) <= 0
-            && mod.Dependencies.All(ids.Contains) && !mod.Conflicts.Any(ids.Contains));
+        var available = new HashSet<string>(StringComparer.Ordinal);
+        var entries = new List<ModManifest>();
+        foreach (var mod in LoadSequence(enabled, reportCycles: false))
+        {
+            if (!mod.Dependencies.All(available.Contains) || mod.Conflicts.Any(ids.Contains)
+                || CompareVersion(mod.MinGameVersion, GameVersion) > 0 || NeedsRiskConfirm(mod)) continue;
+            available.Add(mod.Id);
+            if (mod.MultiplayerEntry is string entry && FileAccess.FileExists(entry)) entries.Add(mod);
+        }
+        return entries;
     }
 
     private static int CompareVersion(string a, string b)
     {
+        if (DlcManager.CompareGameVersions(a, b) is int comparison) return comparison;
         var partsA = a.Split('.');
         var partsB = b.Split('.');
         int maxLen = Math.Max(partsA.Length, partsB.Length);
@@ -227,7 +241,7 @@ public static class ModManager
     }
 
     // User priority breaks ties between ready mods. A hard dependency always loads first.
-    internal static List<ModManifest> LoadSequence(IEnumerable<ModManifest> mods)
+    internal static List<ModManifest> LoadSequence(IEnumerable<ModManifest> mods, bool reportCycles = true)
     {
         var pending = mods.OrderBy(m => UseCustomLoadOrder ? GetLoadOrder(m.Id) : 0).ToList();
         var waiting = pending.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
@@ -239,6 +253,7 @@ public static class ModManager
             var next = ready.FirstOrDefault(m => !m.OptionalDependencies.Any(waiting.Contains)) ?? ready.FirstOrDefault();
             if (next == null)
             {
+                if (!reportCycles) break;
                 foreach (var mod in pending)
                 {
                     string message = Loc.TrF("modui.load.cycle", mod.Name);
@@ -256,11 +271,13 @@ public static class ModManager
 
     internal static void EndGameplaySession()
     {
+        IndustryScenarioMods.Reset();
+        foreach (var entry in ActiveScriptMods.OfType<Node>()) ModVisualRegistry.Withdraw(entry);
         ActiveScriptMods.Clear();
         ModAPI.EndSession();
         ModMethodOverride.Clear();
         ModAssetOverride.Clear();
-        EmployeeModelMods.Clear();
+        EmployeePortraitMods.Clear();
         TraitModDB.Clear();
         GameComponentDB.ClearModComponents();
         TechTreeData.RestoreAfterMods();
@@ -276,6 +293,7 @@ public static class ModManager
     /// <summary>应用单个 Mod</summary>
     public static void ApplyMod(ModManifest mod, GameManager gm)
     {
+        if ((mod.IsData || mod.HasScripts) && !IndustryScenarioMods.Apply(mod)) return;
         if (mod.IsLanguage || mod.IsData || mod.HasScripts)
         {
             ModSandbox.RegisterMod(mod.Id, mod.Name);
@@ -301,6 +319,7 @@ public static class ModManager
         {
             if (!EnabledMods.Contains(mod.Id)) continue;
             var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
+            if (!RequiresApproval(mod, scan) || HasContentApproval(mod)) continue;
             if (scan.RiskLevel >= ModRiskLevel.Medium)
                 risky.Add((mod, scan));
             else if (mod.HasScripts)
@@ -330,13 +349,14 @@ public static class ModManager
     {
         if (idx >= safeMods.Count) return;
         var mod = safeMods[idx];
+        var revision = ContentRevision(mod);
         gm.ShowChoicePopup(
             $"📋 {Loc.Tr("mod_risk.final_title_safe")}: {mod.Name}",
             Loc.Tr("mod_risk.final_msg_safe"),
             Loc.Tr("mod_risk.continue"),
             Loc.Tr("mod_risk.cancel"),
-            () => ShowNextSafeConfirm(gm, safeMods, idx + 1),
-            () => { EnabledMods.Remove(mod.Id); ShowNextSafeConfirm(gm, safeMods, idx + 1); },
+            () => { ConfirmContent(mod, revision); ShowNextSafeConfirm(gm, safeMods, idx + 1); },
+            () => { SetEnabled(mod, false); ShowNextSafeConfirm(gm, safeMods, idx + 1); },
             new Color(0.8f, 0.9f, 0.8f)
         );
     }
@@ -408,7 +428,7 @@ public static class ModManager
                 Loc.Tr("mod_risk.timed_msg"),
                 Loc.Tr("mod_risk.timed_ready"),
                 Loc.Tr("mod_risk.cancel"),
-                () => { ConfirmedRiskyMods.Add(mod.Id); onConfirm(); },
+                onConfirm,
                 () => { },
                 new Color(1f, 0.4f, 0.3f)
             );
@@ -420,6 +440,7 @@ public static class ModManager
     {
         if (idx >= queue.Count) { onAllDone?.Invoke(); return; }
         var (mod, scan) = queue[idx];
+        var revision = ContentRevision(mod);
 
         int riskTypes = (scan.Patterns.Count > 0 ? 1 : 0) + (scan.DllFiles.Count > 0 ? 1 : 0) + (scan.ScriptFiles.Count > 0 ? 1 : 0);
         string summary;
@@ -469,8 +490,11 @@ public static class ModManager
             Loc.Tr("mod_risk.confirm_risk"),
             Loc.Tr("mod_risk.reject"),
             Loc.Tr("mod_risk.open_folder"),
-            () => ShowFinalConfirm(gm, mod, scan, () => ShowNextScanWarning(gm, queue, idx + 1, onAllDone)),
-            () => { EnabledMods.Remove(mod.Id); ShowNextScanWarning(gm, queue, idx + 1, onAllDone); },
+            () => ShowFinalConfirm(gm, mod, scan, () => {
+                ConfirmContent(mod, revision);
+                ShowNextScanWarning(gm, queue, idx + 1, onAllDone);
+            }),
+            () => { SetEnabled(mod, false); ShowNextScanWarning(gm, queue, idx + 1, onAllDone); },
             () => OpenModFolder(mod.Folder),
             scan.RiskLevel switch
             {
@@ -542,13 +566,31 @@ public static class ModManager
 
     // ── 脚本 Mod ──
 
-    /// <summary>脚本 Mod 是否已被用户确认风险</summary>
+    /// <summary>IDs whose reviewed content matched during this session (for diagnostics).</summary>
     public static HashSet<string> ConfirmedRiskyMods { get; } = new();
 
-    /// <summary>是否需要显示风险确认</summary>
+    private static string ApprovalStore => ProjectSettings.GlobalizePath("user://mod_approvals");
+    private static bool RequiresApproval(ModManifest mod, ScanResult scan) => mod.HasScripts || scan.RiskLevel >= ModRiskLevel.Medium;
+    internal static string ContentRevision(ModManifest mod) => ModContentApproval.Revision(ProjectSettings.GlobalizePath(mod.Folder));
+
+    internal static bool ConfirmContent(ModManifest mod, string expectedRevision)
+    {
+        if (!LoadedMods.Contains(mod) || !ModContentApproval.Remember(ApprovalStore, mod.Id,
+                ProjectSettings.GlobalizePath(mod.Folder), expectedRevision)) return false;
+        ConfirmedRiskyMods.Add(mod.Id);
+        return true;
+    }
+
+    private static bool HasContentApproval(ModManifest mod)
+    {
+        bool approved = ModContentApproval.Matches(ApprovalStore, mod.Id, ContentRevision(mod));
+        if (approved) ConfirmedRiskyMods.Add(mod.Id);
+        else ConfirmedRiskyMods.Remove(mod.Id);
+        return approved;
+    }
+
     public static bool NeedsRiskConfirm(ModManifest mod) =>
-        !ConfirmedRiskyMods.Contains(mod.Id) && (mod.HasScripts ||
-            ModSecurityScanner.ScanMod(mod.Folder, mod.Id).RiskLevel >= ModRiskLevel.Medium);
+        (mod.HasScripts || ModSecurityScanner.ScanMod(mod.Folder, mod.Id).RiskLevel >= ModRiskLevel.Medium) && !HasContentApproval(mod);
 
     /// <summary>活跃的脚本 Mod 对象（持久化引用，避免 GC）</summary>
     public static List<GodotObject> ActiveScriptMods { get; } = new();
@@ -573,11 +615,9 @@ public static class ModManager
                     try
                     {
                         GD.Print($"[Mod] loading script: {path}");
-                        // Steam updates reuse the install path while a previous scene can
-                        // still hold its script. Load this game's installed revision.
-                        var script = mod.Id.StartsWith(WorkshopInstall.IdPrefix, StringComparison.Ordinal)
-                            ? ResourceLoader.Load<GDScript>(path, cacheMode: ResourceLoader.CacheMode.IgnoreDeep)
-                            : GD.Load<GDScript>(path);
+                        // Local edits and Workshop updates can replace a script at the same path.
+                        // Read the installed revision for this scene.
+                        var script = ResourceLoader.Load<GDScript>(path, cacheMode: ResourceLoader.CacheMode.IgnoreDeep);
                         if (script != null)
                         {
                             GD.Print($"[Mod] script loaded OK");
@@ -586,7 +626,13 @@ public static class ModManager
                             obj.SetScript(script);
                             gm.AddChild(obj);
                             var bridge = gm.GetNodeOrNull<ModBridge>("ModBridge");
-                            try { obj.Call("OnLoad", gm, bridge); } catch { }
+                            var owner = ModVisualRegistry.Track(obj, mod.Folder);
+                            try { if (obj.HasMethod("OnLoad")) ModVisualRegistry.Invoke(owner, new Callable(obj, "OnLoad"), gm, bridge); }
+                            catch (Exception ex)
+                            {
+                                ModVisualRegistry.Withdraw(obj);
+                                GD.PushWarning($"[Mod] {mod.Id} OnLoad failed: {ex.Message}");
+                            }
                             ActiveScriptMods.Add(obj);
                             GD.Print($"[Mod] script mod active: {mod.Name}/{file}");
                         }

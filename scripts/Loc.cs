@@ -37,7 +37,7 @@ public static class Loc
         new("ro", "Română", "romanian"),
         new("ar", "العربية", "arabic"),
         new("lzh", "繁體中文（文言文）", null, "zh_TW"),
-        new("meow", "Meow", null, "en"),
+        new("meow", "Meow (English)", null, "en"),
         new("da", "Dansk", "danish"),
         new("bg", "Български", "bulgarian"),
         new("id", "Bahasa Indonesia", "indonesian"),
@@ -46,7 +46,9 @@ public static class Loc
         new("sv", "Svenska", "swedish"),
         new("fi", "Suomi", "finnish"),
         new("vi", "Tiếng Việt", "vietnamese"),
-        new("ms", "Bahasa Melayu", "malay")
+        new("ms", "Bahasa Melayu", "malay"),
+        new("meow_zh", "猫语（中文简体）", null, "zh_CN"),
+        new("meow_ja", "猫語（日本語）", null, "ja")
     };
     public static readonly string[] LangNames = Languages.Select(language => language.Code).ToArray();
     public static readonly string[] LangLabels = Languages.Select(language => language.Label).ToArray();
@@ -61,33 +63,85 @@ public static class Loc
             var language = Languages[_currentLang];
             TranslationServer.SetLocale(language.GodotLocale ?? language.Code);
             if (Engine.GetMainLoop() is SceneTree tree && tree.Root is Window window)
+            {
                 window.SetLayoutDirection(Window.LayoutDirection.ApplicationLocale);
+                UiTheme.RefreshLanguage(window);
+                if (HasKey("menu.title")) window.Title = Tr("menu.title");
+            }
         }
     }
     /// <summary>当前语言是否为 RTL</summary>
     public static bool IsRTL => CurrentLangCode == "ar";
+    /// <summary>Source-string languages keep the authored Chinese trigger/lore text.</summary>
+    internal static bool IsChineseVariant => CurrentLangCode is "zh" or "zh_TW" or "lzh" or "meow_zh";
 
     // Explicit resource paths work in both the editor and an exported PCK.
-    private static readonly string[] LocaleSections = { "", "tutorial/", "tutorial/earnings_map/", "tutorial/manual/", "development/", "simulation/", "interface/", "modui/" };
+    private static readonly string[] LocaleSections = { "", "tutorial/", "tutorial/earnings_map/", "tutorial/manual/", "development/", "story_release/", "simulation/", "interface/", "interface/facilities/", "climate/", "climate/equipment/", "office_computers/", "opening/", "campus_construction/", "campus_presets/", "workplace/", "company_insurance/", "server_operations/", "research_portfolio/", "world_economy/", "world_map/", "world_technology/", "economy_finance/", "dm_units/", "modui/", "industry/", "achievements/", "tech_history/", "newgame_ui/", "recruitment/", "talent_levels/", "talent_hr/", "automation/", "software_line/", "monthly_inbox/", "newgame_workflow/", "research_network/", "industry_model/", "global_industry/", "market_research/", "brand_names/", "ui_dynamic/" };
     private static readonly Dictionary<string, string>[] _dicts = new Dictionary<string, string>[LangNames.Length];
     private static readonly Dictionary<string, string>[] InlineTexts = new Dictionary<string, string>[Languages.Length];
 
     private static readonly Dictionary<string, string> ChineseModFallback = new();
 
+    // Only load boot strings here. Full Init resolves automatic language again after Steam connects.
+    internal static void InitBoot()
+    {
+        int language = ResolveLanguage(GlobalSettings.Language, null, OS.GetLocale());
+        void LoadInterface(int index) => LoadDictionary($"res://locales/interface/{Languages[index].Code}.json", _dicts[index] ??= new());
+        LoadInterface(1);
+        if (language != 1) LoadInterface(language);
+        CurrentLang = language;
+    }
+
     public static void Init()
     {
+        PrepareLegacyLayouts();
         ChineseModFallback.Clear();
-        for (int i = 0; i < Languages.Length; i++)
-        {
-            string code = Languages[i].Code;
-            _dicts[i] = new();
-            foreach (string section in LocaleSections)
-                LoadDictionary($"res://locales/{section}{code}.json", _dicts[i]);
-            if (i < 2) continue;
-            InlineTexts[i] = new();
-            LoadDictionary($"res://locales/inline_{code}.json", InlineTexts[i]);
-        }
+        System.Array.Clear(_dicts);
+        System.Array.Clear(InlineTexts);
+        System.Array.Clear(LocaleReady);
+        _catalogActive = true;
+        EnsureLocale(1);
+        EnsureLocale(ResolveLanguage(GlobalSettings.Language, SteamManager.GameLanguage, OS.GetLocale()));
+        GameManager.RegisterCompetitorBoardChronicle();
         CurrentLang = GlobalSettings.Language;
+    }
+
+    private static readonly bool[] LocaleReady = new bool[Languages.Length];
+    private static bool _catalogActive;
+    internal static bool CatalogReady => _catalogActive;
+
+    // Resolve short interface labels once per language, not on each hover.
+    internal static IEnumerable<(string English, string Local)> InterfaceLabels()
+    {
+        if (CurrentLang < 2 || GetDict(1) is not { } source || GetDict(CurrentLang) is not { } local) yield break;
+        foreach (var (key, label) in source)
+            if (label.Length is >= 2 and <= 64 && !label.Contains('{') && local.TryGetValue(key, out var value)
+                && value.Length is >= 2 and <= 80 && value != label)
+                yield return (label, value);
+    }
+
+    private static bool EnsureLocale(int i)
+    {
+        if (!_catalogActive || System.Threading.Volatile.Read(ref LocaleReady[i])) return true;
+        lock (LocaleReady)
+        {
+            if (LocaleReady[i]) return true;
+            string code = Languages[i].Code;
+            var entries = new Dictionary<string, string>();
+            foreach (string section in LocaleSections)
+                LoadDictionary($"res://locales/{section}{code}.json", entries);
+            // Preserve menu, DLC and mod overrides registered before this language was requested.
+            if (_dicts[i] is { } overrides)
+                foreach (var pair in overrides) entries[pair.Key] = pair.Value;
+            _dicts[i] = entries;
+            if (i >= 2)
+            {
+                InlineTexts[i] = new();
+                LoadDictionary($"res://locales/inline_{code}.json", InlineTexts[i]);
+            }
+            System.Threading.Volatile.Write(ref LocaleReady[i], true);
+        }
+        return true;
     }
 
     private static void LoadDictionary(string path, Dictionary<string, string> target)
@@ -137,11 +191,11 @@ public static class Loc
     }
 
     internal static bool IsSupported(int language) => language >= 0 && language < Languages.Length;
-    internal static bool ChineseNamePools => CurrentLangCode is "zh" or "zh_TW" or "lzh";
+    internal static bool ChineseNamePools => CurrentLangCode is "zh" or "zh_TW" or "lzh" or "meow_zh";
 
     internal static string FormatPersonName(string given, string family) => CurrentLangCode switch
     {
-        "zh" or "zh_TW" or "lzh" or "ja" or "ko" => family + given,
+        "zh" or "zh_TW" or "lzh" or "meow_zh" or "meow_ja" or "ja" or "ko" => family + given,
         "vi" or "hu" => family + " " + given,
         _ => given + " " + family
     };
@@ -159,8 +213,35 @@ public static class Loc
     // Source literals are keyed separately from mod-overridable game IDs. Never translate player input.
     internal static string Inline(string english) => Inline(CurrentLang, english);
     internal static string Inline(int language, string english) => english != null && IsSupported(language) &&
-        InlineTexts[language] is { } texts && texts.TryGetValue(english, out var value) ? value : english;
-    internal static string UiText(string chinese, string english) => CurrentLang == 0 ? chinese : Inline(english);
+        EnsureLocale(language) && InlineTexts[language] is { } texts && texts.TryGetValue(english, out var value) ? value : english;
+    // Inline source pairs have no shared localization key. Remember literal pairs for old title-keyed layouts only.
+    private static readonly Dictionary<string, (string Zh, string En)> LegacyInlineTitles = new();
+    internal static string UiText(string chinese, string english)
+    {
+        string text = CurrentLang == 0 ? chinese : Inline(english);
+        if (_legacyLayoutsPending && text != null) LegacyInlineTitles[text] = (chinese, english);
+        return text;
+    }
+    private static bool _legacyLayoutsPending;
+    internal static void PrepareLegacyLayouts()
+    {
+        LegacyInlineTitles.Clear();
+        _legacyLayoutsPending = DragPanel.WindowLayouts.Keys.Any(key => key.StartsWith("page/"));
+    }
+    internal static IEnumerable<string> LegacyPageTitles(string title)
+    {
+        yield return title;
+        if (LegacyInlineTitles.TryGetValue(title, out var pair))
+        {
+            yield return pair.Zh;
+            for (int i = 1; i < Languages.Length; i++) yield return Inline(i, pair.En);
+        }
+        string prefix = title.StartsWith("👤 ") ? "👤 " : "";
+        string value = title.Substring(prefix.Length);
+        if (GetDict(CurrentLang) is not { } dict) yield break;
+        foreach (var item in dict.Where(entry => entry.Value == value))
+            for (int i = 0; i < Languages.Length; i++) yield return prefix + TrForLanguage(i, item.Key);
+    }
     internal static string InlineFormat(FormattableString text) => string.Format(Inline(text.Format), text.GetArguments());
 
     public static string Tr(string key) => TrForLanguage(CurrentLang, key);
@@ -174,7 +255,7 @@ public static class Loc
 
     private static Dictionary<string, string> GetDict(int idx)
     {
-        if (idx >= 0 && idx < _dicts.Length && _dicts[idx] != null) return _dicts[idx];
+        if (idx >= 0 && idx < _dicts.Length && EnsureLocale(idx) && _dicts[idx] != null) return _dicts[idx];
         return null;
     }
 

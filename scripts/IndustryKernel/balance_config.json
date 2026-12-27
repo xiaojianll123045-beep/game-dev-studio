@@ -1,0 +1,17 @@
+{
+  "AssetLifeYears": [15, 8, 7, 12, 3],
+  "PerformanceWeights": [1.65, 0.55, 0.8, 0.3], "ValueWeights": [0.4, 1.45, 1.1, 0.45],
+  "Temperature": [0.75, 0.9], "CatalogWeights": [1.0, 0.6, 0.25],
+  "FirstHazard": [0.018, 0.013, 0.023], "ReplaceHazard": [0.09, 0.075, 0.12],
+  "CrossSubstitution": [0, 0.05, 0, 0.05, 0, 0, 0, 0, 0],
+  "EligibleAge": 48, "EndOfLifeAge": 96, "TailAge": 60, "TailSurvival": 0.94,
+  "Compatibility": [0.45, 0.42, 0.2], "DebtExponent": 1.2, "UserWeight": 0.035, "ReferenceUsers": 10000,
+  "BandwidthCost": 1.25, "SupportCost": 0.025, "TrustCost": 0.01, "ServiceExponent": 0.95, "SupportWage": 3500,
+  "NoticeMonths": 12, "NoticeDiscount": 0.35, "EolPenalty": 6, "EnterprisePenalty": 1,
+  "TopUpStart": 0.72, "TopUpDecay": 0.18, "ShiftFriction": 0.18,
+  "RdGamma": 0.6, "RdLambda": 1.1, "RdScale": 0.001,
+  "ProfitMultiple": 11, "RecurringMultiple": 6, "LossSalesMultiple": 1, "AssetFloor": 0.35,
+  "EbitdaFloor": 1000000, "RevenueFloorRatio": 0.02, "BaseRate": 0.045, "MaxRate": 0.28,
+  "LeverageCap": 20, "LeverageExponent": 1.8, "AssetCredit": 0.5, "EbitdaCredit": 3, "MinCoverage": 1.2,
+  "BaseChurn": 0.003, "ChurnWeights": [0.28, 0.35, 0.16], "SwitchThreshold": 0.25
+}

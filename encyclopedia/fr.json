@@ -1597,7 +1597,7 @@
         },
         {
           "heading": "Stratégie de planification du contenu",
-          "content": "Chaque add-on a ses propres exigences. Les patchs sont utiles pour corriger les bogues, tandis que les extensions nécessitent une note minimale. Comparez le temps, le coût et l’effet estimés sur l’écran de suivi."
+          "content": "Chaque contenu additionnel a ses propres exigences. Les correctifs servent à résoudre les bogues, tandis que les extensions nécessitent une note minimale. Comparez le temps, le coût et l’effet estimés sur l’écran de suivi."
         },
         {
           "heading": "Mécanique du Sequel",
@@ -1671,7 +1671,7 @@
         },
         {
           "heading": "Flux d’informations sur le marché",
-          "content": "Sélectionnez la barre d’information du studio pour voir les titres précédents. Studio Messages sur la droite contient des événements qui nécessitent une décision ou une reconnaissance. Sélectionnez une entrée pour l’ouvrir. Les choix en fonction du temps peuvent expirer au fur et à mesure que le temps avance."
+          "content": "Sélectionnez la barre d’information du studio pour voir les titres précédents. messages du studio sur la droite contient des événements qui nécessitent une décision ou une reconnaissance. Sélectionnez une entrée pour l’ouvrir. Les choix en fonction du temps peuvent expirer au fur et à mesure que le temps avance."
         }
       ]
     },
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Types d’effets de la carte",
-          "content": "Les cartes de projet peuvent faire progresser le développement, stimuler les attributs, réduire la dette technologique ou restaurer l’énergie de l’équipe. Lire Documentation réduit les coûts de jeton de recherche de 5%, Tech Breakthrough de 40% et Tech Down de 100%. Chaque niveau coûte au moins un jeton appartenant à l’assistant sélectionné."
+          "content": "Les cartes de projet peuvent faire progresser le développement, stimuler les attributs, réduire la dette technologique ou restaurer l’énergie de l’équipe. Lire Documentation réduit les coûts de jeton de recherche de 5%, Percée technologique de 40% et Panne technique de 100%. Chaque niveau coûte au moins un jeton appartenant à l’assistant sélectionné."
         },
         {
           "heading": "L’obtention de cartes gratuites",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Appui linguistique",
-          "content": "L’interface prend en charge le chinois simplifié et l’anglais. Choisissez une langue dans Paramètres. Le mode automatique vérifie d’abord la langue de jeu Steam, puis la localisation du système."
+          "content": "L’interface est disponible en 35 langues. Choisissez une langue dans les paramètres. Le mode automatique vérifie d’abord la langue du jeu dans Steam, puis la langue du système."
         },
         {
           "heading": "Packs de langues mod",

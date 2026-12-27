@@ -1,0 +1,477 @@
+{
+  "finishedGoodsStoragePerUnitMonth": 0.12,
+  "f13LineBuildMonths": 4,
+  "f13NodeInstallMonths": 3,
+  "f13StockoutReturn": 0.5,
+  "f13ComponentScarcity": 0.45,
+  "f13ComponentContractMonths": 3,
+  "f13ComponentReservationFee": 2,
+  "f13LegacyComponentOpening": 240,
+  "f13DealerStandardCommission": 0.15,
+  "f13DealerImmediateCommission": 0.24,
+  "f13DealerStandardOverdue": 0.04,
+  "f13DealerEmergingOverdue": 0.09,
+  "f13DealerOverstockRisk": 0.06,
+  "f13DealerDefaultShare": 0.25,
+  "f13WarrantyMonths": 12,
+  "f13WarrantyBaseFailure": 0.012,
+  "f13WarrantyQualityWeight": 0.45,
+  "f13WarrantyRepairShare": 0.55,
+  "f13ServiceHandling": 3,
+  "f13DefectChance": 0.012,
+  "f13DefectSafetyShare": 0.3,
+  "f13RecallSetup": 1200,
+  "f13RecallMinimumCapacity": 80,
+  "f13DefectBatchLookback": 2,
+  "f13OnlinePatchReach": 0.9,
+  "f13OfflinePatchReach": 0.35,
+  "f13RecallChipShare": 0.45,
+  "f13MicrocodeSetup": 2000,
+  "f13MicrocodeHandlingShare": 0.1,
+  "f13MicrocodePerformance": 0.85,
+  "f13SubsidyCashShare": 0.15,
+  "f13SubsidyPaybackMonths": 24,
+  "f13PeripheralAttach": 0.2,
+  "f13PeripheralReplacement": 0.015,
+  "nodeNm": [
+    350,
+    250,
+    130,
+    90,
+    65,
+    45,
+    28,
+    14,
+    7,
+    5,
+    3
+  ],
+  "maskNre": [
+    600000,
+    1000000,
+    2000000,
+    3000000,
+    5000000,
+    8000000,
+    15000000,
+    40000000,
+    120000000,
+    250000000,
+    500000000
+  ],
+  "diameterInches": [
+    6,
+    8,
+    12,
+    12
+  ],
+  "waferCost": [
+    1200,
+    1850,
+    3100,
+    3100
+  ],
+  "packageRatio": [
+    0.11,
+    0.11,
+    0.11,
+    0.27
+  ],
+  "capex": [
+    0,
+    85000,
+    360000,
+    200000
+  ],
+  "depreciationMonths": [
+    180,
+    96,
+    96,
+    84
+  ],
+  "edgeMm": 3,
+  "reticleMm2": 858,
+  "assemblyYield": 0.96,
+  "decodeTax": [
+    0.02,
+    0.05,
+    0.08,
+    0.12,
+    0.15,
+    0.18
+  ],
+  "frequency": [
+    0.8,
+    1,
+    1.25
+  ],
+  "overclockLoss": 0.27,
+  "coreArea": 32,
+  "cacheArea": 28,
+  "generationGrowth": 1.72,
+  "nodeShrink": 0.68,
+  "asicArea": 0.72,
+  "dInitial": 1.2,
+  "dMin": 0.05,
+  "dMax": 6,
+  "referenceStarts": 10000,
+  "learnExponent": 0.3,
+  "riskMultiplier": 2.6,
+  "riskMonths": 6,
+  "normalLeadMonths": 10,
+  "flagshipShare": 0.7,
+  "cutVariableCost": 52,
+  "cutRetailPrice": 61,
+  "cutPerformanceFactor": 0.7,
+  "minimumBlendedSiliconShare": 0.25,
+  "foundryMargin": [
+    0.15,
+    0.15,
+    0.2,
+    0.25,
+    0.32,
+    0.4,
+    0.55,
+    0.7,
+    0.8
+  ],
+  "foundryPdkPenalty": 1.18,
+  "foundryLearningRatio": 0.8,
+  "baseUtilization": 0.7,
+  "bidReserve": 22000,
+  "equipmentLeadMonths": 18,
+  "contractLeadMonths": 12,
+  "contractMonths": 12,
+  "contractUnits": 60,
+  "contractDeposit": 0.2,
+  "unusedCharge": 0.75,
+  "kernelFloor": [
+    0.02,
+    0.1,
+    0.22
+  ],
+  "opsPerByte": 40,
+  "ramBaseMb": 0.0625,
+  "dramBaseGb": 0.5,
+  "bandwidthGrowth": 1.4,
+  "storageMb": [
+    4,
+    2,
+    45,
+    550,
+    550
+  ],
+  "osResearchCost": 3500,
+  "abiInterval": 60,
+  "maskArchitectureRisk": 0.06,
+  "maskEdaRisk": 0.23,
+  "maskVerificationRisk": 0.15,
+  "maskRiskMin": 0.05,
+  "maskRiskMax": 0.85,
+  "respinMetalShare": 0.65,
+  "metalNreRatio": 0.15,
+  "revisionMultiplier": 0.15,
+  "osNodes": [
+    {
+      "id": "Timer",
+      "prereq": "None",
+      "cap": "Timer",
+      "name": "Cooperative multitasking",
+      "zh": "协作调度 · 程序轮流让出处理器"
+    },
+    {
+      "id": "Preempt",
+      "prereq": "Timer",
+      "cap": "Dma",
+      "name": "Preemptive kernel",
+      "zh": "抢占内核 · 中断隔离卡死的任务"
+    },
+    {
+      "id": "Paging",
+      "prereq": "Preempt",
+      "cap": "Mmu",
+      "name": "Virtual memory paging",
+      "zh": "虚拟内存 · 外存换页与进程保护"
+    },
+    {
+      "id": "Wide",
+      "prereq": "Paging",
+      "cap": "Wide",
+      "name": "64-bit addressing",
+      "zh": "64 位寻址 · 移除单进程 4 GB 上限"
+    },
+    {
+      "id": "Hal",
+      "prereq": "Preempt",
+      "cap": "Bus",
+      "name": "Hardware abstraction layer",
+      "zh": "HAL · 换芯保留驱动接口"
+    },
+    {
+      "id": "Graphics",
+      "prereq": "Hal",
+      "cap": "Shader",
+      "name": "Unified graphics API",
+      "zh": "统一图形 API · 减少图形驱动适配"
+    },
+    {
+      "id": "Smp",
+      "prereq": "Preempt",
+      "cap": "Coherent",
+      "name": "Symmetric multiprocessing",
+      "zh": "SMP · 调度多颗一致性核心"
+    },
+    {
+      "id": "Sandbox",
+      "prereq": "Preempt",
+      "cap": "Translation",
+      "name": "Compatibility sandbox",
+      "zh": "兼容沙箱 · 动态翻译旧程序"
+    },
+    {
+      "id": "Ring",
+      "prereq": "Preempt",
+      "cap": "Ring",
+      "name": "Kernel security isolation",
+      "zh": "特权环 · 隔离危险访问"
+    },
+    {
+      "id": "Virtual",
+      "prereq": "Ring",
+      "cap": "Virtual",
+      "name": "Hardware virtualization",
+      "zh": "虚拟化 · 隔离多个客户机"
+    }
+  ],
+  "monthlyAttachDivisor": 18,
+  "oemFee": 5,
+  "serviceAttachFee": 1.8,
+  "oemMaturity": 0.45,
+  "fabContractMonths": 12,
+  "designWinUnits": 90,
+  "researchMonths": 2,
+  "leakRate": 0.02,
+  "leakCap": 0.06,
+  "maskNodeByTier": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    10
+  ],
+  "operatingSystem": {
+    "compilerMaturity": 35,
+    "releaseCost": 4800,
+    "guiCost": 3200,
+    "certificationCost": 2400,
+    "supportMonths": 24,
+    "supportPerMonth": 115,
+    "oemFee": 7.5,
+    "serviceFee": 0.32,
+    "licensedAdoption": 0.14,
+    "openAdoption": 0.48,
+    "monthlyRetention": 0.985,
+    "sdkAdoption": 0.25,
+    "regulatoryRate": 0.024,
+    "reviewThreshold": 0.7,
+    "reviewMonths": 12,
+    "breakRetention": 0.88,
+    "breakBrandLoss": 0.035,
+    "abiDepthLimit": 12,
+    "shimRecovery": 0.002,
+    "layersPerDelay": 3,
+    "apiOpenPort": 0.86,
+    "apiClosedPort": 1.12,
+    "driverBugRate": 1.2,
+    "artCostFactor": 0.82,
+    "cadDesignFactor": 0.92,
+    "mediaPromotionFactor": 0.8,
+    "modelArtFactor": 0.92,
+    "enterpriseAdoption": 0.1,
+    "projectAdoption": 0.1,
+    "studioScopeLoad": 0.5,
+    "studioFeatureLoad": 0.12,
+    "studioAiLoad": 0.01,
+    "gameOpsPerByte": 40,
+    "gameStreamPerStorage": 0.18,
+    "gameVideoShare": 0.35,
+    "studioGenreIds": [
+      "office",
+      "db",
+      "browser",
+      "art"
+    ],
+    "workloads": {
+      "office": [
+        3,
+        8,
+        0.08,
+        0,
+        0.8,
+        38
+      ],
+      "db": [
+        10,
+        64,
+        0.45,
+        0,
+        12,
+        22
+      ],
+      "erp": [
+        7,
+        32,
+        0.18,
+        0,
+        5,
+        38
+      ],
+      "eda": [
+        40,
+        256,
+        1.1,
+        0.2,
+        5,
+        34
+      ],
+      "art": [
+        25,
+        128,
+        0.5,
+        1.8,
+        8,
+        32
+      ],
+      "cad": [
+        32,
+        96,
+        0.7,
+        1.3,
+        4,
+        36
+      ],
+      "browser": [
+        8,
+        48,
+        0.2,
+        0.12,
+        2,
+        36
+      ],
+      "social": [
+        5,
+        32,
+        0.12,
+        0.05,
+        1,
+        40
+      ],
+      "video": [
+        26,
+        96,
+        0.6,
+        1.4,
+        18,
+        32
+      ],
+      "security": [
+        10,
+        24,
+        0.3,
+        0,
+        18,
+        30
+      ],
+      "virt": [
+        36,
+        256,
+        1.4,
+        0,
+        8,
+        28
+      ],
+      "container": [
+        28,
+        192,
+        1.1,
+        0,
+        12,
+        28
+      ],
+      "model": [
+        210,
+        8192,
+        12,
+        28,
+        32,
+        12
+      ]
+    },
+    "shimCpu": 0.009,
+    "shimRamFraction": 0.006,
+    "projectValidationCredit": 1,
+    "features": {
+      "Timer": {
+        "months": 2,
+        "cpu": 0.004,
+        "ramMb": 0.125
+      },
+      "Preempt": {
+        "months": 2,
+        "cpu": 0.012,
+        "ramMb": 0.5
+      },
+      "Paging": {
+        "months": 3,
+        "cpu": 0.013,
+        "ramMb": 1
+      },
+      "Wide": {
+        "months": 4,
+        "cpu": 0.008,
+        "ramMb": 2
+      },
+      "Hal": {
+        "months": 2,
+        "cpu": 0.007,
+        "ramMb": 0.5
+      },
+      "Graphics": {
+        "months": 3,
+        "cpu": 0.012,
+        "ramMb": 2
+      },
+      "Smp": {
+        "months": 3,
+        "cpu": 0.025,
+        "ramMb": 4
+      },
+      "Sandbox": {
+        "months": 4,
+        "cpu": 0.018,
+        "ramMb": 4
+      },
+      "Ring": {
+        "months": 3,
+        "cpu": 0.009,
+        "ramMb": 1
+      },
+      "Virtual": {
+        "months": 4,
+        "cpu": 0.022,
+        "ramMb": 4
+      }
+    }
+  },
+  "f14ChipWholesaleMarkup": 1.35,
+  "f14ChipContractPriceShare": 0.9,
+  "f14AiChipBatchWafers": 1,
+  "f14ChipSupplyWeight": 0.45,
+  "f14ChipLeadPenalty": 0.08,
+  "b08CutWholesaleShare": 0.65,
+  "b08FoundryReferenceGoodPerWafer": 100,
+  "b08ChipShortfallCreditShare": 0.05
+}

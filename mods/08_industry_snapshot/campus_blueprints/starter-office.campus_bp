@@ -1,0 +1,7 @@
+{
+  "schema_version": "2.3.3", "scope": "SINGLE_ROOM",
+  "blueprint_uuid": "65abedc134154d62876d635c164d470f", "author_name": "Uncle Wang Studio",
+  "bounding_box_m": [6, 4.2, 6], "estimated_capex_usd": 432,
+  "Rooms": [{"Use":"Office", "X":6, "Z":0, "Width":6, "Depth":6, "Units":7, "Door":true}],
+  "Interior": {"Props":[], "Walls":[], "MovedFurniture":[], "Facade":"era"}
+}

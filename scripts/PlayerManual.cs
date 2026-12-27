@@ -19,7 +19,8 @@ public partial class GameManager
         ManualTopic Topic(string id, string destination, Action open)
         {
             string key = "manual." + id + ".";
-            return new(id, Loc.Tr(key + "title"), Loc.Tr(key + "purpose"), Loc.Tr(key + "steps").Split('\n'),
+            string[] steps = id == "first_game" ? TutorialProjectSteps : Loc.Tr(key + "steps").Split('\n');
+            return new(id, Loc.Tr(key + "title"), Loc.Tr(key + "purpose"), steps,
                 Loc.Tr(key + "note"), Loc.TrF("manual.open", Loc.Tr(destination)), open);
         }
         yield return Topic("staff", "desk.nav_employees", ShowAllEmployeesPanel);

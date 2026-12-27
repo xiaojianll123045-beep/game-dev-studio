@@ -1,0 +1,15 @@
+{
+  "workoutReceiptFactor": 0.85,
+  "fundJobsPerLocalJob": 0.10,
+  "fundAnnualPayrollYearsPerJob": 2,
+  "equityAnnualPoolBase": [2000000, 12000000, 45000000],
+  "ventureResearchRevenueShare": 0.05,
+  "ventureResearchTermMonths": 36,
+  "ventureCreditFactor": 1.10,
+  "privateEquityListingMonths": 48,
+  "privateEquityDebtToValue": 0.50,
+  "privateEquityReviewDays": 21,
+  "rivalBankReceiptFactor": 0.85,
+  "rivalBankRateStress": 0.03,
+  "rivalBankForecastMonths": 3
+}

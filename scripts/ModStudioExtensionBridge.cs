@@ -7,7 +7,8 @@ using Rows = Godot.Collections.Array<Godot.Collections.Dictionary>;
 
 public partial class ModBridge
 {
-    internal static bool ExtensionCallbackAlive(Callable callback) => callback.Target is {} target && GodotObject.IsInstanceValid(target);
+    internal static bool ExtensionCallbackAlive(Callable callback) => callback.Target is { } target &&
+        GodotObject.IsInstanceValid(target) && (target is not Node node || !node.IsQueuedForDeletion());
     private readonly Dictionary<(string Surface, string Id), Callable> _extensionPanels = new();
     private readonly Dictionary<string, Callable> _extensionRestore = new();
     public int dlc_api_version() => DlcManager.ApiVersion;
@@ -32,6 +33,7 @@ public partial class ModBridge
         ExtensionCallbackAlive(title) && RegisterDesktopApp(id, zh, en, open, () => ExtensionCallbackAlive(title) ? title.Call().AsString() : null);
     private bool RegisterDesktopApp(string id, string zh, string en, Callable open, Func<string> title)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || id.Length > 96 ||
             !StudioFiles.ValidName(zh) || !StudioFiles.ValidName(en) || !ExtensionCallbackAlive(open)) return false;
         _gm.RegisterExtensionApp(id, zh, en, open, title);
@@ -39,6 +41,7 @@ public partial class ModBridge
     }
     public bool studio_register_panel(string id, string surface, Callable render)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || !ExtensionCallbackAlive(render) ||
             surface is not ("more" or "project" or "sales" or "calendar")) return false;
         _extensionPanels[(surface, id)] = render;
@@ -46,6 +49,7 @@ public partial class ModBridge
     }
     public bool studio_on_restore(string id, Callable restore)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || !ExtensionCallbackAlive(restore)) return false;
         _extensionRestore[id] = restore;
         return true;
@@ -60,23 +64,26 @@ public partial class ModBridge
         foreach (var entry in _extensionPanels.Where(e => e.Key.Surface == surface).ToArray())
             if (ExtensionCallbackAlive(entry.Value)) entry.Value.Call(root, MarketProject(project));
     }
-    public VBoxContainer studio_open_panel(string title) => studio_session_ready() ? _gm.OpenExtensionPanel(title) : null;
+    public VBoxContainer studio_open_panel(string title) => !DecisionReadOnly && studio_session_ready() ? _gm.OpenExtensionPanel(title) : null;
     public bool studio_page_tutorial(Control page, string id, string title, string instructions)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || !IsInstanceValid(page) || !_gm.IsAncestorOf(page) || string.IsNullOrWhiteSpace(id) ||
             string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(instructions)) return false;
         _gm.RegisterPageTutorial(page, "extension/" + id, title, instructions);
         return true;
     }
-    public bool studio_close_panel(Control content) => studio_session_ready() && _gm.CloseExtensionPanel(content);
+    public bool studio_close_panel(Control content) => DecisionReadOnly ? false : (studio_session_ready() && _gm.CloseExtensionPanel(content));
     public bool studio_queue_notice(string id, string title, string text, string action, Callable pending, Callable resolve, bool important)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || !ExtensionCallbackAlive(pending) || !ExtensionCallbackAlive(resolve)) return false;
         _gm.QueueExtensionNotice(id, title, text, action, pending, resolve, important);
         return true;
     }
     public bool studio_claim_profile_event(string id)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || string.IsNullOrWhiteSpace(id) || id.Length > 96) return false;
         const string file = "user://extension_profile.cfg";
         var config = new ConfigFile();
@@ -88,13 +95,14 @@ public partial class ModBridge
         return DirAccess.RenameAbsolute(ProjectSettings.GlobalizePath(temp), ProjectSettings.GlobalizePath(file)) == Error.Ok;
     }
     public bool studio_spend(float amount, string category, string detail, string reason) =>
-        studio_session_ready() && float.IsFinite(amount) && amount > 0 &&
-        _res?.SpendMoney(amount, category, detail, reason) == true;
+        DecisionReadOnly ? false : (studio_session_ready() && float.IsFinite(amount) && amount > 0 &&
+        _res?.SpendMoney(amount, category, detail, reason) == true);
     public Rows studio_games(bool released) => !studio_session_ready() || _dev == null ? new() :
         new Rows((released ? _dev.CompletedProjects : _dev.Projects).Where(p => p.IsReleased == released).Select(MarketProject));
     public Rows studio_rival_releases() => studio_session_ready() ? _gm.ExtensionRivalReleases() : new();
     public bool studio_set_launch_price(string id, double expected, double price)
     {
+        if (DecisionReadOnly) return false;
         if (!studio_session_ready() || _dev == null || !ProductPricing.Valid(price)) return false;
         var project = _dev.Projects.FirstOrDefault(p => p.PlatformCatalogId == id);
         if (project == null || project.IsReleased || !GameDevManager.IsMarketEdition(project) ||
@@ -105,14 +113,14 @@ public partial class ModBridge
     }
     public Rows studio_rival_calendar() => studio_session_ready() ? _gm.ExtensionRivalCalendar() : new();
     public double studio_quote_sales_advance(string id) => studio_session_ready() ? _gm.QuoteExtensionSalesAdvance(id) : 0;
-    public bool studio_advance_sales(string id, double expected) => studio_session_ready() && _gm.AdvanceExtensionSales(id, expected);
+    public bool studio_advance_sales(string id, double expected) => DecisionReadOnly ? false : (studio_session_ready() && _gm.AdvanceExtensionSales(id, expected));
     public double studio_sales_pending(string id) => studio_session_ready() ? _gm.ExtensionPendingTotal(id) : 0;
     internal static Dict MarketProject(GameProject p) => p == null ? new() : new()
     {
         ["id"] = p.PlatformCatalogId, ["name"] = p.Name ?? "", ["genre"] = p.Genre.ToString(),
         ["theme"] = p.Theme.ToString(), ["platform"] = p.Platform.ToString(), ["price"] = p.SuggestedPrice,
         ["month"] = p.OriginalReleaseMonth, ["released"] = p.IsReleased, ["score"] = p.ReleaseReviewScore,
-        ["cost"] = p.DevelopmentCost, ["marketing_budget"] = p.MarketingBudget, ["paid"] = p.PriceModel == PriceModel.BuyToPlay,
+        ["cost"] = p.DevelopmentCost, ["marketing_budget"] = p.PlannedMarketingBudget, ["paid"] = p.PriceModel == PriceModel.BuyToPlay,
         ["price_min"] = ProductPricing.Min, ["price_max"] = ProductPricing.Max, ["sales"] = p.Sales, ["cash_received"] = p.Revenue,
         ["age"] = p.MonthsOnMarket, ["progress"] = p.DevProgress, ["phase"] = p.Phase.ToString(),
         ["market_title"] = GameDevManager.IsMarketEdition(p), ["preview"] = p.Playtest != null, ["cover_art"] = p.GraphicsScore, ["marketing_hype"] = p.MarketingHype
@@ -182,7 +190,7 @@ public partial class GameManager
         return rows;
     }
 
-    private sealed record PendingGamePayout(string Project, string Title, int Due, float Amount);
+    internal sealed record PendingGamePayout(string Project, string Title, int Due, float Amount);
     private List<PendingGamePayout> _pendingGamePayouts = new();
     internal double ExtensionOperatingCost() => _res?.Cashbook.Where(e => e.Amount < 0 &&
         _calendar.MonthOf(e.Day) == Math.Max(0, GameMonth - 1) && e.Category is "salary" or "rent").Sum(e => (double)-e.Amount) ?? 0;
@@ -202,10 +210,10 @@ public partial class GameManager
         {
             float proceeds = AdvanceValue(payout.Amount);
             if (proceeds <= 0) continue;
+            var project = _devMgr.CompletedProjects.FirstOrDefault(p => p.PlatformCatalogId == payout.Project);
+            OpenIndustrySalesCash(project);
             _pendingGamePayouts.Remove(payout);
-            if (_devMgr.CompletedProjects.FirstOrDefault(p => p.PlatformCatalogId == payout.Project) is {} project)
-                project.Revenue += proceeds;
-            _res.EarnMoney(proceeds, "game_sales", payout.Title, "winter_cash.advance");
+            PostIndustryGameCash(project, payout.Title, proceeds, "winter_cash.advance", payout.Amount - proceeds);
         }
         return true;
     }
@@ -213,9 +221,8 @@ public partial class GameManager
     {
         foreach (var payout in _pendingGamePayouts.Where(p => p.Due <= GameMonth).ToArray())
         {
-            if (_devMgr.CompletedProjects.FirstOrDefault(p => p.PlatformCatalogId == payout.Project) is {} project)
-                project.Revenue += payout.Amount;
-            _res.EarnMoney(payout.Amount, "game_sales", payout.Title);
+            var project = _devMgr.CompletedProjects.FirstOrDefault(p => p.PlatformCatalogId == payout.Project);
+            PostIndustryGameCash(project, payout.Title, payout.Amount);
             _pendingGamePayouts.Remove(payout);
         }
     }

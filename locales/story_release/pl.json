@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Lokalna gazeta chce przygotować reportaż",
+  "story.release.local_newspaper.desc": "Lokalna gazeta chce napisać o grze „{0}”. Dziennikarz prosi o rozmowę z zespołem i egzemplarz do recenzji.",
+  "story.release.local_newspaper.optA": "Udziel wywiadu (przyszły popyt +{0:P0})",
+  "story.release.local_newspaper.logA": "Lokalna gazeta opublikowała reportaż. Przyszły popyt wzrósł o {0:P0}.",
+  "story.release.local_newspaper.logB": "Uprzejmie odmówiliśmy udzielenia wywiadu.",
+  "story.release.player_letters.title": "Listy od graczy",
+  "story.release.player_letters.desc": "Gracze przysłali uwagi o grze „{0}” i odręcznie opisali napotkane problemy.",
+  "story.release.player_letters.optA": "Odpisz i popraw błędy (maks. {0} poprawek, oddani fani +{1})",
+  "story.release.player_letters.logA": "Odpisaliśmy graczom i zajęliśmy się zgłoszeniami. Naprawiliśmy do {0} błędów i zyskaliśmy {1} oddanych fanów.",
+  "story.release.player_letters.logB": "Zarchiwizowaliśmy listy bez odpowiedzi.",
+  "story.release.retail_reorder.title": "Sklep zamawia kolejną partię",
+  "story.release.retail_reorder.desc": "W lokalnym sklepie kończy się gra „{0}”. Sklep chce zamówić następną partię po cenie hurtowej.",
+  "story.release.retail_reorder.optA": "Przyjmij dodatkowe zamówienie ({0:N0} egz.)",
+  "story.release.retail_reorder.logA": "Lokalny sklep kupił {0:N0} egzemplarzy po cenie hurtowej.",
+  "story.release.retail_reorder.logB": "Uprzejmie odrzuciliśmy dodatkowe zamówienie sklepu.",
+  "story.release.industry_bulletin.title": "Rekomendacja w biuletynie branżowym",
+  "story.release.industry_bulletin.desc": "Biuletyn branżowy chce polecić czytelnikom grę „{0}” i wymienić nazwę studia w wydaniu drukowanym.",
+  "story.release.industry_bulletin.optA": "Przekaż materiały (reputacja wydawcy +{0:0.##} pkt)",
+  "story.release.industry_bulletin.logA": "Biuletyn opublikował rekomendację. Reputacja wydawcy wzrosła o maks. {0:0.##} pkt.",
+  "story.release.industry_bulletin.logB": "Uprzejmie odrzuciliśmy zaproszenie biuletynu."
+}

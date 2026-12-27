@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "avventuroso", "alabastro", "ambra", "affabile", "autentico", "azzurro", "equilibrato", "beato", "chiaro", "brillante",
+    "calmo", "premuroso", "carminio", "verde celadon", "ceruleo", "incantevole", "lieto", "sorridente", "sicuro", "rame",
+    "coraggioso", "creativo", "cremisi", "ciano", "delizioso", "fidato", "diligente", "sognante", "desideroso", "serio",
+    "euforico", "energico", "coinvolgente", "squisito", "festoso", "amichevole", "generoso", "mite", "genuino", "luccicante",
+    "splendente", "aggraziato", "cortese", "grato", "armonioso", "onesto", "fiducioso", "fantasioso", "indaco", "innovativo",
+    "ispiratore", "accogliente", "avorio", "gioioso", "giubilante", "acuto", "gentile", "lilla", "vivace", "leale",
+    "lucido", "luminoso", "malva", "dolce", "gioviale", "consapevole", "modesto", "nobile", "ocra", "ottimista",
+    "paziente", "pacifico", "giocoso", "piacevole", "radioso", "rinfrescante", "rilassato", "affidabile", "resiliente", "bruno rossiccio",
+    "zafferano", "seppia", "sereno", "argento", "sincero", "soffice", "scintillante", "brioso", "stabile", "verde anatra",
+    "tenace", "attento", "tranquillo", "positivo", "incoraggiante", "verderame", "versatile", "vibrante", "saggio", "arguto"
+  ],
+  "themes": {
+    "nature": [
+      "ghianda", "ontano", "bambù", "basalto", "betulla", "fiore", "felce aquilina", "ruscello", "cascata", "cedro",
+      "camomilla", "trifoglio", "corallo", "cala", "torrente", "cipresso", "dalia", "alba", "rugiada", "duna",
+      "olmo", "felce", "lucciola", "fiordo", "foresta", "ghiacciaio", "radura", "boschetto", "laguna", "prato",
+      "foschia", "muschio", "quercia", "frutteto", "ciottolo", "prateria", "fiume", "peccio", "salice", "bosco"
+    ],
+    "space": [
+      "apertura", "apogeo", "asterismo", "asteroide", "atmosfera", "asse", "bolide", "capsula", "celeste", "cefeide",
+      "ammasso", "cometa", "costellazione", "cosmico", "cratere", "equinozio", "esopianeta", "galattico", "gravità", "interstellare",
+      "librazione", "anno luce", "lunare", "magnetar", "nadir", "nebulosa", "orbita", "parsec", "perigeo", "perielio",
+      "fotone", "plasma", "pulsar", "quasar", "satellite", "solstizio", "spettro", "luce stellare", "stellare", "zenit"
+    ],
+    "technology": [
+      "lega", "ampiezza", "atomo", "taratura", "catodo", "circuito", "coefficiente", "conduttività", "diffusione", "dipolo",
+      "elettrodo", "elettrone", "elemento", "filamento", "fissione", "formula", "frequenza", "fusione", "gradiente", "induzione",
+      "inerzia", "isolamento", "ione", "reticolo", "lente", "magnete", "metallurgia", "molecola", "quantità di moto", "ottica",
+      "oscillazione", "polimero", "prisma", "rifrazione", "risonanza", "semiconduttore", "sintesi", "trasmettitore", "voltaggio", "lunghezza d’onda"
+    ],
+    "animal": [
+      "albatro", "antilope", "armadillo", "bisonte", "bombo", "farfalla", "capibara", "caribù", "tamia", "delfino",
+      "colomba", "echidna", "falco", "fringuello", "fenicottero", "volpe", "gazzella", "airone", "colibrì", "koala",
+      "coccinella", "lince", "suricato", "narvalo", "picchio muratore", "ocelot", "oriolo", "lontra", "gufo", "pangolino",
+      "pinguino", "ornitorinco", "piviere", "pulcinella di mare", "quokka", "cavalluccio marino", "rondine", "girino", "tucano", "vombato"
+    ],
+    "architecture": [
+      "nicchia", "annesso", "arco", "epistilio", "archivolto", "varco ad arco", "atrio", "balcone", "balaustro", "trave",
+      "campanile", "disegno tecnico", "contrafforte", "pensilina", "sbalzo", "finestra a battente", "chiostro", "colonnato", "cornice", "cortile",
+      "cupolino", "cupola", "abbaino", "gronda", "facciata", "fastigio", "timpano", "chiave di volta", "lanterna", "architrave",
+      "mezzanino", "obelisco", "padiglione", "frontone", "portico", "travetto", "rotonda", "lucernario", "terrazza", "graticcio"
+    ],
+    "art": [
+      "acrilico", "aerografo", "anfora", "applicazione", "arabesco", "artigiano", "assemblaggio", "atelier", "batik", "pennellata",
+      "calligrafia", "cammeo", "tela", "ceramica", "carboncino", "scalpello", "smalto alveolato", "collage", "contorno", "pastello a cera",
+      "diorama", "dittico", "cavalletto", "smalto", "acquaforte", "filigrana", "foglio", "doratura", "guazzo", "inchiostro",
+      "incisione in cavo", "fornace", "litografia", "mosaico", "origami", "pigmento", "stencil", "tassellatura", "acquerello", "xilografia"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "arpeggio", "fagotto", "cadenza", "capriccio", "violoncello", "campane tubolari",
+      "accordo", "clarinetto", "coda", "concerto", "contrappunto", "crescendo", "duetto", "studio", "fanfara", "corona",
+      "flauto", "fuga", "glissando", "armonici", "interludio", "legato", "liuto", "mandolino", "melodia", "minuetto",
+      "notturno", "oboe", "ottava", "ostinato", "ouverture", "pizzicato", "rondò", "sonata", "timbro", "vibrato"
+    ],
+    "transport": [
+      "aereo di linea", "chiatta", "biplano", "carro coperto", "cavo", "carro di coda", "canoa", "carovana", "carico", "catamarano",
+      "clipper", "cabina di pilotaggio", "battello di servizio", "dirigibile", "traghetto", "idrovolante a galleggianti", "mercantile", "fusoliera", "galeone", "aliante",
+      "gondola", "autogiro", "hangar", "casa galleggiante", "hovercraft", "aliscafo", "rompighiaccio", "kayak", "locomotiva", "treno magnetico",
+      "monorotaia", "ormeggio", "stabilizzatore laterale", "pontone", "automotrice", "funivia", "barca a vela", "idrovolante", "piroscafo", "veliero d’altura"
+    ]
+  }
+}

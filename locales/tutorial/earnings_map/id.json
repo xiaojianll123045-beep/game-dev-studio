@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Buka buku kas",
   "tut.money_map.records.title": "Koleksi rekaman",
   "tut.money_map.records.flow": "Buka toko rekaman di Lainnya → Konfirmasi ¥10,000,000 untuk satu putaran → Lihat kedua hasil undian",
-  "tut.money_map.records.cash": "Studio membayar sekali per putaran. Kamu dan pesaing AI masing-masing mengundi satu rekaman. Hanya lagu baru dari undianmu yang masuk koleksi musik menu. Kumpulkan keduanya lalu tonton akhir perjalanan di Album akhir cerita pada menu utama.",
+  "tut.money_map.records.cash": "Kas studio dipotong satu kali per putaran. Kamu dan pesaing AI masing-masing mengambil satu rekaman secara acak. Hanya lagu baru yang kamu dapatkan sendiri yang masuk ke koleksi musik menu utama.",
   "tut.money_map.records.risk": "Kamu bisa mendapat duplikat. Untuk mendapat penghasilan dari audio, pilih Lisensikan bank suara di Pendapatan dari pekerjaan.",
   "tut.money_map.records.open": "Buka toko rekaman",
   "tut.money_map.lottery.title": "Beli tiket dan klaim hadiah",

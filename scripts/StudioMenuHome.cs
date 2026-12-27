@@ -2,271 +2,370 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-/// <summary>The title screen. Only emits existing menu actions; saves and settings belong to MenuManager.</summary>
 public partial class StudioMenuHome : Control
 {
-	internal static readonly Color Paper = new("f4efe3"), Ink = new("1d3441"), Teal = new("21675f");
-	internal static readonly Color Line = new("bcbcaf"), Amber = new("dda34c");
-	private readonly List<Button> _tools = new();
-	private StudioMenuWorkbench _art;
-	private VBoxContainer _actions;
-	private HBoxContainer _saveActions;
-	private Label _masthead, _version, _title;
-	private Button _newGame, _resume, _load;
-	private Rect2 _body;
-	private float _headerRule, _footerRule;
-	private Button _lastAction;
+    internal static Color Paper => UiTheme.Color("paper");
+    internal static Color Ink => UiTheme.Color("ink");
+    internal static Color Teal => UiTheme.Color("accent");
+    internal static Color Line => UiTheme.Color("rule");
+    internal static Color Amber => UiTheme.Color("warning_bg");
+    private readonly List<Button> _icons = new();
+    private Control _surface, _slideLayer;
+    private Tween _slide;
+#if DEBUG
+    internal bool EntryPlaying => _slide != null;
+#endif
+    private int _entryFrame;
+    private float _entryOffset;
+    private ScrollContainer _scroll;
+    private TextureRect _mark;
+    private Panel _banner;
+    private VBoxContainer _visualSide;
+    private Button _company;
+    internal static readonly Color Canvas = new("faf7ef"), Forest = new("20594f"), Deep = new("19333c"), Mint = new("e0ede1"), Gold = new("dba544");
+    private MenuButton _start;
+    private Button _play, _resume, _folder, _settings, _last;
+    private Label _title, _indexTitle, _clock, _gesture;
+    
+    private Label _actionTitle;
+    private static float M(string key) => StudioMenuWorkbench.Metric(key);
+    private long _minute = -1;
+    internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, About, Exit, Gamepad, Console, Multiplayer, Feature }
+    internal static StyleBoxFlat Box(Color fill, Color edge, int border = 1) => global::Theme.Panel(fill, edge, 4, border);
 
-	internal enum Glyph { Play, Resume, Folder, Settings, Mods, Dlc, Records, Endings, About, Exit, Gamepad, Console, Multiplayer }
+    internal void Build(Action newGame, Action resume, Action refreshSaveActions, Action folder, Action settings, Action mods, Action dlc,
+        Action records, Action about, Action quit, Action minigames, Action multiplayer, Action featured, Action<string> company)
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        _scroll = new ScrollContainer { Name = "DesktopScroll", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        AddChild(_scroll);
+        _scroll.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _scroll.OffsetBottom = -48;
+        _surface = new Control { Name = "DesktopIcons", MouseFilter = MouseFilterEnum.Pass, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _scroll.AddChild(_surface);
+        _slideLayer = new Control { Name = "MenuColumn", MouseFilter = MouseFilterEnum.Ignore };
+        _surface.AddChild(_slideLayer);
+        _slideLayer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _banner = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        _banner.AddThemeStyleboxOverride("panel", global::Theme.Panel(new Color("faf7eff5"), new Color("ded9cb"), 16, 1));
+        _slideLayer.AddChild(_banner);
+        _mark = new TextureRect { Texture = GD.Load<Texture2D>("res://assets/boot/studio_mark.png"), MouseFilter = MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
+        AddChild(_mark);
+        MoveChild(_mark, 0);
+        _mark.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
+        _mark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _actionTitle = WorkspaceUi.Title(Loc.Tr("home.start"));
+        _slideLayer.AddChild(_actionTitle);
+        _title = WorkspaceUi.Title(Loc.Tr("menu.title"));
+        _slideLayer.AddChild(_title);
+        _indexTitle = WorkspaceUi.Title(Loc.Tr("home.tools_collections"));
+        _slideLayer.AddChild(_indexTitle);
+        foreach (var label in new[] { _title, _actionTitle, _indexTitle })
+        {
+            label.AddThemeColorOverride("font_color", Deep);
+            label.VerticalAlignment = VerticalAlignment.Center;
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        }
 
-	internal void Build(Action newGame, Action resume, Action load, Action settings, Action mods,
-		Action dlc, Action records, Action endings, Action about, Action quit, Action minigames, Action multiplayer, Action rebirth)
-	{
-		MouseFilter = MouseFilterEnum.Ignore;
-		_art = new StudioMenuWorkbench { Name = "Workbench", MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
-		AddChild(_art);
-		_masthead = TextLabel(Loc.Tr("menu.subtitle"), 16, Ink);
-		_masthead.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		_version = TextLabel("v" + ProjectSettings.GetSetting("application/config/version").AsString(), 14, Teal);
-		_version.HorizontalAlignment = HorizontalAlignment.Right;
-		_actions = new VBoxContainer { Name = "GameActions", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
-		_actions.AddThemeConstantOverride("separation", 12);
-		AddChild(_actions);
-		_title = TextLabel(Loc.Tr("menu.title"), 62, Ink, _actions);
-		_title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		_title.AddThemeConstantOverride("line_spacing", -5);
-		_title.AddThemeFontOverride("font", new SystemFont {
-			FontNames = new[] { "DM Serif Text", "Georgia", "Noto Serif CJK SC", "STSong", "SimSun", "serif" },
-			FontWeight = 700
-		});
-		var rule = new Control { CustomMinimumSize = new(0, 10), MouseFilter = MouseFilterEnum.Ignore };
-		_actions.AddChild(rule);
-		rule.AddChild(new ColorRect { Size = new(38, 3), Position = new(0, 3), Color = Amber, MouseFilter = MouseFilterEnum.Ignore });
-		BuildFeaturedAchievement();
-		_resume = ActionButton(Loc.Tr("menu.continue"), Glyph.Resume, resume, primary: true);
-		_saveActions = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		_saveActions.AddThemeConstantOverride("separation", 10);
-		_actions.AddChild(_saveActions);
-		_newGame = ActionButton(Loc.Tr("menu.new_game"), Glyph.Play, newGame);
-		_load = ActionButton(Loc.Tr("menu.load_game"), Glyph.Folder, load);
-		if (rebirth != null)
-		{
-			var restart = ActionButton(Loc.Tr("legacy.rebirth_menu"), Glyph.Play, rebirth);
-			restart.Name = "Rebirth";
-			restart.TooltipText = Loc.Tr("legacy.rebirth_help");
-			restart.CustomMinimumSize = new(0, 42);
-			restart.Reparent(_actions, keepGlobalTransform: false);
-		}
-		_tools.Add(ActionButton(Loc.Tr("multiplayer.title"), Glyph.Multiplayer, multiplayer, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("menu.settings"), Glyph.Settings, settings, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("mod.title"), Glyph.Mods, mods, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("menu.dlc"), Glyph.Dlc, dlc, utility: true));
-		if (minigames != null) _tools.Add(ActionButton(Loc.Tr("menu.minigames"), Glyph.Gamepad, minigames, utility: true));
-		_tools.Add(ActionButton(RecordAlbumMenu.MenuTitle, Glyph.Records, records, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("ending.album"), Glyph.Endings, endings, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("modui.console.menu"), Glyph.Console, ModConsole.Toggle, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("menu.about"), Glyph.About, about, utility: true));
-		_tools.Add(ActionButton(Loc.Tr("menu.exit"), Glyph.Exit, quit, utility: true));
-		Resized += Arrange;
-		// Localized title wrapping updates container minima after the first layout pass.
-		_actions.MinimumSizeChanged += Arrange;
-		Arrange();
-	}
+        var bar = new PanelContainer { Name = "Taskbar" };
+        var strip = Box(Canvas, new Color("d7ddd2"));
+        strip.ContentMarginLeft = strip.ContentMarginRight = 14;
+        strip.ContentMarginTop = strip.ContentMarginBottom = 2;
+        bar.AddThemeStyleboxOverride("panel", strip);
+        AddChild(bar);
+        bar.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        bar.OffsetTop = -48;
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 14);
+        bar.AddChild(line);
+        _start = new MenuButton { Name = "Start", Text = Loc.Tr("home.start"), Flat = false, FocusMode = FocusModeEnum.All };
+        WorkspaceUi.ButtonStyle(_start);
+        UiIcons.ForButton(_start, "home", _start.Text);
+        UiIcons.Ink(_start, Ink);
+        _start.AddThemeColorOverride("icon_normal_color", Ink);
+        line.AddChild(_start);
+        _gesture = WorkspaceUi.Text(Loc.Tr("home.gesture"), 13, WorkspaceUi.Muted);
+        _gesture.AutowrapMode = TextServer.AutowrapMode.Off;
+        _gesture.ClipText = true;
+        _gesture.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        line.AddChild(_gesture);
+        var version = WorkspaceUi.Text("v" + ProjectSettings.GetSetting("application/config/version").AsString(), 13, WorkspaceUi.Muted);
+        version.TextDirection = TextDirection.Ltr;
+        version.AutowrapMode = TextServer.AutowrapMode.Off;
+        line.AddChild(version);
+        _clock = WorkspaceUi.Text("", 13);
+        _clock.Name = "SystemClock";
+        _clock.AutowrapMode = TextServer.AutowrapMode.Off;
+        _clock.HorizontalAlignment = HorizontalAlignment.Right;
+        _clock.TextDirection = TextDirection.Ltr;
+        _clock.AddThemeConstantOverride("line_spacing", -3);
+        line.AddChild(_clock);
+        _start.GetPopup().AboutToPopup += () => refreshSaveActions();
+        _start.GetPopup().IdPressed += id => _icons[(int)id].EmitSignal(BaseButton.SignalName.Pressed);
 
-	private void BuildFeaturedAchievement()
-	{
-		var card = new PanelContainer { Name = "FeaturedAchievement", MouseFilter = MouseFilterEnum.Ignore };
-		var frame = Box(Ink, Ink, 0);
-		frame.BorderWidthLeft = 4;
-		frame.BorderColor = Amber;
-		frame.ContentMarginLeft = 15;
-		frame.ContentMarginRight = 12;
-		frame.ContentMarginTop = frame.ContentMarginBottom = 8;
-		card.AddThemeStyleboxOverride("panel", frame);
-		_actions.AddChild(card);
-		var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		lines.AddThemeConstantOverride("separation", 1);
-		card.AddChild(lines);
-		TextLabel(Loc.Tr("ach.talent_zero_feature"), 13, Amber, lines).AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		TextLabel(Loc.Tr("ach.talent_zero"), 22, Paper, lines).AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		var desc = TextLabel(Loc.Tr("ach.talent_zero_desc"), 14, Paper, lines);
-		desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-	}
+        _play = Shortcut(Loc.Tr("menu.new_game"), Glyph.Play, newGame, primary: true);
+        _resume = Shortcut(Loc.Tr("menu.continue"), Glyph.Resume, resume);
+        _folder = Shortcut(Loc.Tr("home.saves"), Glyph.Folder, folder);
+        _settings = Shortcut(Loc.Tr("menu.settings"), Glyph.Settings, settings);
+        Shortcut(Loc.Tr("multiplayer.title"), Glyph.Multiplayer, multiplayer);
+        Shortcut(Loc.Tr("menu.dlc"), Glyph.Dlc, dlc);
+        Shortcut(Loc.Tr("mod.title"), Glyph.Mods, mods);
+        if (minigames != null) Shortcut(Loc.Tr("menu.minigames"), Glyph.Gamepad, minigames);
+        Shortcut(RecordAlbumMenu.MenuTitle, Glyph.Records, records);
+        Shortcut(Loc.Tr("ach.talent_zero_feature"), Glyph.Feature, featured);
+        Shortcut(Loc.Tr("modui.console.menu"), Glyph.Console, ModConsole.Toggle);
+        Shortcut(Loc.Tr("menu.about"), Glyph.About, about);
+        Shortcut(Loc.Tr("menu.exit"), Glyph.Exit, quit);
+        _company = WorkspaceUi.ActionButton("", () =>
+        {
+            if (!_company.Visible) return;
+            _last = _company;
+            company(_company.Text);
+        });
+        _company.Name = "CompanyProfile";
+        _company.ClipText = true;
+        _company.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _company.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        _company.Hide();
+        _slideLayer.AddChild(_company);
 
-	internal void SetSaveAvailable(bool canContinue, bool hasFiles)
-	{
-		_resume.Disabled = !canContinue;
-		_load.Disabled = !hasFiles;
-		_resume.FocusMode = canContinue ? FocusModeEnum.All : FocusModeEnum.None;
-		_load.FocusMode = hasFiles ? FocusModeEnum.All : FocusModeEnum.None;
-	}
+        _visualSide = WorkspaceUi.Stack(UiTheme.Metric("gap_tight"));
+        _visualSide.MouseFilter = MouseFilterEnum.Ignore;
+        _surface.AddChild(_visualSide);
+        var corner = StudioVisualPresentation.Mount(_visualSide, "menu_corner");
+        var thanks = StudioVisualPresentation.Mount(_visualSide, "menu_thanks");
+        void ReflowVisualCorner() => Callable.From(() =>
+        {
+            if (IsInsideTree() && !IsQueuedForDeletion()) Arrange();
+        }).CallDeferred();
+        _visualSide.MinimumSizeChanged += ReflowVisualCorner;
+        corner.VisibilityChanged += ReflowVisualCorner;
+        thanks.VisibilityChanged += ReflowVisualCorner;
+        _surface.Resized += Arrange;
+        _scroll.Resized += Arrange;
+        var window = GetWindow();
+        window.SizeChanged += Arrange;
+        TreeExiting += () => window.SizeChanged -= Arrange;
+        Arrange();
+        _Process(0);
+    }
 
-	internal void RestoreFocus() => (_lastAction is { Disabled: false } ? _lastAction : _resume.Disabled ? _newGame : _resume).GrabFocus();
+    internal void SetSaveAvailable(bool enabled, string reason)
+    {
+        _resume.Disabled = !enabled;
+        _resume.TooltipText = enabled ? _resume.Text : _resume.Text + "\n" + reason;
+        _resume.AccessibilityDescription = reason ?? "";
+        var caption = _resume.GetNode<Label>("ShortcutCaption");
+        caption.AddThemeColorOverride("font_color", enabled ? Ink : WorkspaceUi.Muted);
+        int index = _icons.IndexOf(_resume);
+        var popup = _start.GetPopup();
+        popup.SetItemDisabled(index, !enabled);
+        popup.SetItemTooltip(index, reason ?? "");
+    }
 
-	private Label TextLabel(string text, int size, Color color, Control parent = null)
-	{
-		var label = new Label { Text = text, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
-		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
-		(parent ?? this).AddChild(label);
-		return label;
-	}
+    internal void SetCompany(string name)
+    {
+        bool show = !string.IsNullOrWhiteSpace(name);
+        bool changed = _company.Visible != show;
+        _company.Text = _company.TooltipText = _company.AccessibilityName = name ?? "";
+        _company.Visible = show;
+        if (changed) Arrange();
+    }
 
-	internal static StyleBoxFlat Box(Color fill, Color edge, int border = 1)
-	{
-		var style = new StyleBoxFlat { BgColor = fill, BorderColor = edge };
-		style.SetBorderWidthAll(border);
-		style.SetCornerRadiusAll(4);
-		return style;
-	}
+    internal void RestoreFocus() => (_last is { Disabled: false, Visible: true } ? _last : _play).GrabFocus();
 
-	private Button ActionButton(string text, Glyph glyph, Action callback, bool primary = false, bool utility = false)
-	{
-		var button = new Button { Name = glyph.ToString(), Text = text, Alignment = HorizontalAlignment.Left,
-			MouseDefaultCursorShape = CursorShape.PointingHand, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-		if (!utility) button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		var textColor = primary ? Paper : Ink;
-		button.AddThemeFontSizeOverride("font_size", primary ? 22 : utility ? 16 : 18);
-		button.AddThemeColorOverride("font_color", textColor);
-		button.AddThemeColorOverride("font_focus_color", textColor);
-		button.AddThemeColorOverride("font_hover_color", textColor);
-		button.AddThemeColorOverride("font_pressed_color", textColor);
-		button.AddThemeColorOverride("font_disabled_color", new Color("72786f"));
-		void State(string state, Color fill, Color border, int width = 1)
-		{
-			var style = Box(fill, border, width);
-			int leading = utility ? 38 : 48, trailing = primary ? 46 : 10;
-			style.ContentMarginLeft = Loc.IsRTL ? trailing : leading;
-			style.ContentMarginRight = Loc.IsRTL ? leading : trailing;
-			button.AddThemeStyleboxOverride(state, style);
-		}
-		State("normal", primary ? Teal : utility ? Colors.Transparent : new Color("fbf7ed"), primary ? Teal : Line, utility ? 0 : 1);
-		State("hover", primary ? new Color("28796c") : new Color("e2e9dc"), Teal);
-		State("pressed", primary ? Ink : new Color("c6d9cb"), Ink);
-		State("disabled", new Color("e9e6dc"), new Color("cdcdc0"));
-		var focus = Box(Colors.Transparent, new Color("a76c22"), 2);
-		focus.SetExpandMarginAll(2);
-		button.AddThemeStyleboxOverride("focus", focus);
-		button.Pressed += () => { _lastAction = button; callback(); };
-		button.CustomMinimumSize = new(0, primary ? 64 : utility ? 42 : 52);
-		button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		Control parent = utility ? this : primary ? _actions : _saveActions;
-		parent.AddChild(button);
-		var icon = new Symbol { Kind = glyph, Tint = primary ? Paper : Teal, MouseFilter = MouseFilterEnum.Ignore };
-		button.AddChild(icon);
-		icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
-		icon.OffsetLeft = utility ? 10 : 16; icon.OffsetRight = icon.OffsetLeft + 20;
-		icon.OffsetTop = -10; icon.OffsetBottom = 10;
-		if (primary)
-		{
-			var arrow = new Label { Text = Loc.IsRTL ? "←" : "→", TextDirection = TextDirection.Ltr, MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
-			arrow.AddThemeFontSizeOverride("font_size", 23);
-			arrow.AddThemeColorOverride("font_color", Paper);
-			button.AddChild(arrow);
-			arrow.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
-			arrow.OffsetLeft = -40; arrow.OffsetRight = -10;
-		}
-		return button;
-	}
+    public override void _Process(double delta)
+    {
+        if (_slide != null)
+        {
+            // Keep the initial pose until the renderer has presented the menu.
+            // Window focus can arrive after _Ready on a cold executable launch.
+            if (GetWindow().HasFocus())
+            {
+                if (Engine.GetFramesDrawn() != _entryFrame)
+                    _slide.CustomStep(Math.Min(delta, 1.0 / 30.0));
+            }
+        }
+        var now = DateTime.Now;
+        long minute = now.Ticks / TimeSpan.TicksPerMinute;
+        if (_clock == null || minute == _minute) return;
+        _minute = minute;
+        _clock.Text = now.ToString("HH:mm\nyyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    }
 
-	private void Place(Control control, float x, float y, float w, float h)
-	{
-		control.Size = new(Mathf.Round(w), Mathf.Round(h));
-		control.Position = new(Mathf.Round(IsLayoutRtl() ? Size.X - x - control.Size.X : x), Mathf.Round(y));
-	}
+    internal void PlayEntry(bool returning = false)
+    {
+        FinishEntry();
+        if (DisplayServer.GetName() == "headless") return;
+        _entryFrame = Engine.GetFramesDrawn();
+        SetEntryOffset(1f);
+        _slide = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        _slide.Pause(); // Advance only with bounded presentation steps, not loading time.
+        _slide.TweenMethod(Callable.From<float>(SetEntryOffset), 1f, 0f, returning ? .36 : .18);
+        _slide.Finished += () => { _slide = null; SetEntryOffset(0f); };
+    }
 
-	private void Arrange()
-	{
-		if (_title == null || Size.X <= 0 || Size.Y <= 0) return;
-		float pad = Mathf.Clamp(Size.X * .047f, 24, 76);
-		float width = Mathf.Min(Size.X - 2 * pad, 1480);
-		float x = (Size.X - width) / 2, right = x + width;
-		_headerRule = Mathf.Clamp(Size.Y * .11f, 60, 90);
-		bool stacked = Size.Y > Size.X;
-		// Measure localized labels, including the optional minigame button, before reserving footer space.
-		var toolRects = new List<Rect2>();
-		float cursor = 0, row = 0;
-		foreach (var button in _tools)
-		{
-			float w = Mathf.Ceil(button.GetThemeFont("font").GetStringSize(button.Text, fontSize: 16).X) + 52;
-			if (cursor > 0 && cursor + w > width) { cursor = 0; row += 44; }
-			toolRects.Add(new Rect2(cursor, row, w, 42));
-			cursor += w + 8;
-		}
-		_footerRule = Size.Y - 82 - row;
-		_body = new(x, _headerRule, width, _footerRule - _headerRule);
-		Place(_masthead, x + 44, 0, width - 140, _headerRule);
-		Place(_version, right - 90, 0, 90, _headerRule);
-		float gap = Mathf.Clamp(width * .05f, 22, 82);
-		float actionWidth = stacked ? width : Mathf.Min(490, width * .402f);
-		float artX = stacked ? x : x + actionWidth + gap;
-		float artTop = _headerRule + 24;
-		float artHeight = stacked ? _body.Size.Y * .48f : _body.Size.Y - 48;
-		Place(_art, artX, artTop, right - artX, artHeight);
+    private void FinishEntry()
+    {
+        _slide?.Kill();
+        _slide = null;
+        SetEntryOffset(0f);
+    }
 
-		int fs = (int)Mathf.Clamp(actionWidth * (Loc.CurrentLang == 0 ? .14f : .112f), 38, 70);
-		// Prefer a natural word or hyphen break over splitting a long compound at an arbitrary glyph.
-		var font = _title.GetThemeFont("font");
-		float widest = font.GetMultilineStringSize(_title.Text, HorizontalAlignment.Left, actionWidth, fs, -1,
-			TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Mandatory).X;
-		if (widest > actionWidth) fs = Mathf.Max(Mathf.RoundToInt(fs * .85f), Mathf.FloorToInt(fs * actionWidth / widest));
-		if (_title.GetThemeFontSize("font_size") != fs) _title.AddThemeFontSizeOverride("font_size", fs);
-		float actionTop = stacked ? artTop + artHeight : _headerRule;
-		Place(_actions, x, actionTop, actionWidth, _footerRule - actionTop);
+    private void SetEntryOffset(float fraction)
+    {
+        _entryOffset = fraction;
+        _slideLayer.Position = new Vector2(-(_banner.GetRect().End.X + 2f) * fraction, 0f);
+    }
 
-		for (int i = 0; i < _tools.Count; i++)
-		{
-			var rect = toolRects[i];
-			float left = i == _tools.Count - 1 ? right - rect.Size.X : x + rect.Position.X;
-			Place(_tools[i], left, _footerRule + 16 + rect.Position.Y, rect.Size.X, rect.Size.Y);
-		}
-		QueueRedraw();
-	}
+    private Button Shortcut(string text, Glyph glyph, Action open, bool primary = false)
+    {
+        var button = new Button { Name = glyph.ToString(), Text = text, TooltipText = text, AccessibilityName = text,
+            ClipText = true, ClipContents = true, FocusMode = FocusModeEnum.All };
+        WorkspaceUi.ButtonStyle(button, primary);
+        global::Theme.ApplyButtonTextColor(button, Colors.Transparent);
+        button.AddThemeColorOverride("font_disabled_color", Colors.Transparent);
+        button.AddThemeColorOverride("font_outline_color", Colors.Transparent);
+        int index = _icons.Count;
+        bool directory = index >= 4;
+        StyleBoxFlat Tile(Color fill, Color edge, int border = 1) => global::Theme.Panel(fill, edge, 10, border);
+        button.AddThemeStyleboxOverride("normal", Tile(primary ? Forest : directory ? Canvas : Colors.White, primary ? Forest : directory ? Canvas : new Color("d4dbd1")));
+        button.AddThemeStyleboxOverride("hover", Tile(primary ? new Color("307467") : Mint, Forest));
+        var pressed = Tile(primary ? Deep : new Color("c5dbcc"), Deep, 2);
+        button.AddThemeStyleboxOverride("pressed", pressed);
+        button.AddThemeStyleboxOverride("hover_pressed", pressed);
+        button.AddThemeStyleboxOverride("disabled", Tile(new Color("ebece5"), new Color("d9ddd4")));
+        button.AddThemeStyleboxOverride("focus", Tile(Colors.Transparent, Gold, 3));
+        int fontSize = (int)M(primary ? "featureSize" : directory ? "bodySize" : "supportSize");
+        var caption = WorkspaceUi.Text(text, fontSize, primary ? Paper : Ink);
+        if (!directory) caption.AddThemeFontOverride("font", UiTheme.Heading);
+        caption.Name = "ShortcutCaption";
+        caption.VerticalAlignment = VerticalAlignment.Center;
+        caption.MaxLinesVisible = -1;
+        caption.ClipText = true;
+        caption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        caption.MouseFilter = MouseFilterEnum.Ignore;
+        button.AddChild(caption);
+        caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        string symbol = glyph switch {
+            Glyph.Play or Glyph.Resume => "play", Glyph.Folder => "folder", Glyph.Settings or Glyph.Mods => "tools",
+            Glyph.Dlc => "project", Glyph.Records => "library", Glyph.Gamepad => "game",
+            Glyph.Multiplayer => "people", Glyph.About => "text", Glyph.Console => "dev",
+            Glyph.Feature => "market", _ => "close"
+        };
+        var icon = new TextureRect { Texture = UiIcons.Get(symbol, primary ? Colors.White : Forest, 40),
+            MouseFilter = MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
+        button.AddChild(icon);
+        icon.AnchorTop = icon.AnchorBottom = .5f;
+        icon.OffsetTop = -10; icon.OffsetBottom = 10;
+        icon.AnchorLeft = icon.AnchorRight = IsLayoutRtl() ? 1 : 0;
+        icon.OffsetLeft = IsLayoutRtl() ? -34 : 14; icon.OffsetRight = IsLayoutRtl() ? -14 : 34;
+        caption.OffsetLeft = IsLayoutRtl() ? 12 : 44;
+        caption.OffsetRight = IsLayoutRtl() ? -44 : -12;
+        // BaseButton handles release, drag cancellation, focus and ui_accept.
+        // Ignore the second press of an OS double-click even if its interval is long.
+        button.GuiInput += ev => {
+            if (ev is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true })
+                button.AcceptEvent();
+        };
+        ulong nextActivation = 0;
+        button.Pressed += () => {
+            ulong now = Time.GetTicksMsec();
+            if (button.Disabled || now < nextActivation) return;
+            nextActivation = now + 301;
+            _last = button;
+            open();
+        };
+        _start.GetPopup().AddItem(text, _icons.Count);
+        _icons.Add(button);
+        _slideLayer.AddChild(button);
+        return button;
+    }
 
-	public override void _Draw()
-	{
-		DrawRect(new Rect2(Vector2.Zero, Size), Paper);
-		if (_title == null) return;
-		float x = _body.Position.X, end = _body.End.X;
-		DrawLine(new(x, _headerRule), new(end, _headerRule), Ink, 2);
-		DrawLine(new(x, _footerRule), new(end, _footerRule), Line, 1);
-		// A stack of game cartridges, used as the small masthead mark.
-		if (IsLayoutRtl()) x = end - 31;
-		float y = _headerRule / 2;
-		Vector2[] tile = { new(x, y - 6), new(x + 15, y - 15), new(x + 31, y - 6), new(x + 15, y + 3) };
-		DrawColoredPolygon(tile, Teal);
-		for (int i = 1; i <= 2; i++)
-			DrawPolyline(new[] { new Vector2(x, y - 5 + i * 5), new(x + 15, y + 4 + i * 5), new(x + 31, y - 5 + i * 5) }, i == 1 ? Ink : Teal, 2.5f, true);
-	}
+    private void Arrange()
+    {
+        if (_settings == null || _surface.Size.X < 1) return;
+        float width = _surface.Size.X;
+        float margin = width < M("compactWidth") ? M("compactMargin") : Mathf.Max(M("margin"), (width - M("pageWidth")) / 2);
+        float page = Mathf.Max(1, width - 2 * margin);
+        float physical = GetWindow().Size.X;
+        float readability = Mathf.Clamp(1280f / Mathf.Max(1, physical), 1, 1.55f);
+        void Place(Control control, float x, float y, float w, float h)
+        {
+            control.Position = new(IsLayoutRtl() ? width - margin - x - w : margin + x, y);
+            control.Size = new(Mathf.Max(1, w), h);
+        }
+        float y = M("top"), gap = M("columnGap"), pad = M("inset");
+        page = Mathf.Min(page, 430);
+        margin = Mathf.Min(margin, 44);
+        y = 24;
+        float titleWidth = page - 2 * pad;
+        _title.AddThemeFontSizeOverride("font_size", (int)M("compactTitleSize"));
+        Place(_title, pad, y + pad, titleWidth, 1);
+        y += pad + _title.GetCombinedMinimumSize().Y + 20;
+        float cardWidth = page;
+        margin += pad;
+        page -= 2 * pad;
+        void Heading(Label heading)
+        {
+            heading.AddThemeFontSizeOverride("font_size", (int)M("sectionSize"));
+            Place(heading, 0, y, page, M("sectionLabelHeight"));
+            y += heading.Size.Y + gap;
+        }
+        void Grid(int first, int end, int columns, float height)
+        {
+            height *= readability;
+            float cell = (page - (columns - 1) * gap) / columns;
+            for (int row = first; row < end; row += columns)
+            {
+                float rowHeight = height;
+                int limit = Mathf.Min(row + columns, end);
+                for (int i = row; i < limit; i++)
+                {
+                    var caption = _icons[i].GetNode<Label>("ShortcutCaption");
+                    int size = Mathf.RoundToInt(M(i == 0 ? "featureSize" : i < 4 ? "supportSize" : "bodySize") * readability);
+                    caption.AddThemeFontSizeOverride("font_size", size);
+                    float textWidth = Mathf.Max(1, cell - 56);
+                    _icons[i].Size = new(cell, height);
+                    float measured = caption.GetThemeFont("font").GetMultilineStringSize(caption.Text,
+                        HorizontalAlignment.Left, textWidth, size, brkFlags: TextServer.LineBreakFlag.Mandatory |
+                        TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive).Y;
+                    float lineHeight = caption.GetLineHeight() + caption.GetThemeConstant("line_spacing");
+                    rowHeight = Mathf.Max(rowHeight, Mathf.Max(Mathf.Ceil(measured * 1.25f), caption.GetLineCount() * lineHeight) + 12);
+                }
+                for (int i = row; i < limit; i++) Place(_icons[i], (i - row) * (cell + gap), y, cell, rowHeight);
+                y += rowHeight + gap;
+            }
+        }
+        _actionTitle.Hide();
+        if (_company.Visible)
+        {
+            Place(_company, 0, y, page, 34);
+            y += _company.Size.Y + gap;
+        }
+        Grid(0, 4, page >= 290 ? 2 : 1, 52);
+        y += gap;
+        Heading(_indexTitle);
+        Grid(4, _icons.Count, page >= 290 ? 2 : 1, 40);
+        margin -= pad;
+        Place(_banner, 0, 24, cardWidth, y + pad - 24);
+        float contentBottom = y + pad;
+        if (_visualSide.GetCombinedMinimumSize().Y > 0)
+        {
+            // Reserve the clear corner opposite the menu; use normal scroll flow on narrow screens.
+            float remaining = width - 2 * margin - cardWidth - gap;
+            bool beside = remaining >= 224;
+            float w = beside ? Mathf.Min(remaining, 280) : cardWidth;
+            float cornerY = beside ? 24 : contentBottom + gap;
+            float x = beside ? width - 2 * margin - w : 0;
+            Place(_visualSide, x, cornerY, w, 0);
+            contentBottom = Mathf.Max(contentBottom, cornerY + _visualSide.Size.Y + pad);
+        }
+        _surface.CustomMinimumSize = new(0, contentBottom);
+        SetEntryOffset(_entryOffset);
+    }
 
-	private partial class Symbol : Control
-	{
-		public Glyph Kind;
-		public Color Tint;
-		public override void _Draw()
-		{
-			var color = GetParent<Button>().Disabled ? new Color("80877f") : Tint;
-			void Stroke(params Vector2[] points) => DrawPolyline(points, color, 1.7f, true);
-			void Ring(float x, float y, float r) => DrawArc(new(x,y), r, 0, Mathf.Tau, 24, color, 1.6f, true);
-			switch (Kind)
-			{
-				case Glyph.Play: DrawColoredPolygon(new Vector2[] { new(4,2), new(18,10), new(4,18) }, color); break;
-				case Glyph.Resume: Stroke(new(2,9), new(2,4), new(7,4)); DrawArc(new(10,11), 7, -2.6f, 2.6f, 26, color, 1.7f, true); Stroke(new(10,7), new(10,11), new(13,13)); break;
-				case Glyph.Folder: Stroke(new(2,6), new(2,3), new(8,3), new(10,6), new(18,6), new(18,16), new(2,16), new(2,6), new(18,6)); break;
-				case Glyph.Settings: for (int i = 0; i < 3; i++) { int h = 4 + i*6, knob = i == 1 ? 13 : 7; Stroke(new(2,h), new(knob-2,h)); Stroke(new(knob+2,h), new(18,h)); Ring(knob,h,2); } break;
-				case Glyph.Mods: Stroke(new(2,6),new(10,2),new(18,6),new(10,10),new(2,6),new(2,14),new(10,18),new(18,14),new(18,6)); Stroke(new(10,10),new(10,18)); break;
-				case Glyph.Dlc: Stroke(new(2,7),new(10,3),new(18,7),new(10,11),new(2,7)); Stroke(new(2,11),new(10,15),new(18,11)); Stroke(new(2,15),new(10,19),new(18,15)); break;
-				case Glyph.Records: Ring(10,10,8); Ring(10,10,2); DrawArc(new(10,10), 5, -2.9f, -1.5f, 8, color, 1.5f, true); break;
-                case Glyph.Endings:
-                    Stroke(new(2,5), new(18,5), new(18,16), new(2,16), new(2,5));
-                    DrawColoredPolygon(new Vector2[] { new(8,7), new(14,10.5f), new(8,14) }, color);
-                    break;
-				case Glyph.About: Ring(10,10,8); Stroke(new(10,9),new(10,15)); DrawCircle(new(10,6),1,color); break;
-				case Glyph.Exit: Stroke(new(9,3),new(3,3),new(3,17),new(9,17)); Stroke(new(8,10),new(18,10),new(14,6)); Stroke(new(18,10),new(14,14)); break;
-				case Glyph.Multiplayer: Ring(5,5,2); Ring(15,5,2); Ring(10,15,2); Stroke(new(6,8),new(9,12)); Stroke(new(14,8),new(11,12)); Stroke(new(8,5),new(12,5)); break;
-				case Glyph.Console: Stroke(new(2,3),new(18,3),new(18,17),new(2,17),new(2,3)); Stroke(new(5,7),new(8,10),new(5,13)); Stroke(new(10,13),new(15,13)); break;
-				case Glyph.Gamepad: Stroke(new(3,6),new(17,6),new(19,15),new(16,16),new(13,13),new(7,13),new(4,16),new(1,15),new(3,6)); Stroke(new(4,9),new(8,9)); DrawCircle(new(14,9),1,color); break;
-			}
-		}
-	}
+    public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, Size), Canvas);
 }

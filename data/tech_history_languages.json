@@ -1,0 +1,177 @@
+{
+  "source": "lang-os/设计.md §1.1、§6.1；tech-history/数据草案.md §1；numeric/数值稿.md §3.1",
+  "newTargetAssembler": {
+    "minPersonYears": 0.1,
+    "maxPersonYears": 2,
+    "personYearBand": "A/B"
+  },
+  "languages": [
+    {
+      "id": "ASM",
+      "nameKey": "tech_history.language.asm",
+      "firstYear": 1960,
+      "historicalYear": null,
+      "orientation": "system",
+      "personYearBand": null,
+      "minPersonYears": null,
+      "maxPersonYears": null,
+      "personYears": null
+    },
+    {
+      "id": "FORTRAN",
+      "nameKey": "r2.b06.language.fortran",
+      "firstYear": 1957,
+      "historicalYear": 1957,
+      "orientation": "business",
+      "personYearBand": "C",
+      "minPersonYears": 12,
+      "maxPersonYears": 30,
+      "personYears": 21,
+      "b06OpeningTitle": true
+    },
+    {
+      "id": "COBOL",
+      "nameKey": "r2.b06.language.cobol",
+      "firstYear": 1960,
+      "historicalYear": 1959,
+      "orientation": "business",
+      "personYearBand": "C",
+      "minPersonYears": 10,
+      "maxPersonYears": 30,
+      "personYears": 20,
+      "b06OpeningTitle": true
+    },
+    {
+      "id": "BASIC",
+      "nameKey": "tech_history.language.basic",
+      "firstYear": 1964,
+      "historicalYear": 1964,
+      "orientation": "teaching",
+      "personYearBand": "B",
+      "minPersonYears": 1,
+      "maxPersonYears": 5,
+      "personYears": 3
+    },
+    {
+      "id": "PASCAL",
+      "nameKey": "tech_history.language.pascal",
+      "firstYear": 1970,
+      "historicalYear": 1970,
+      "orientation": "teaching",
+      "personYearBand": "B",
+      "minPersonYears": 2,
+      "maxPersonYears": 8,
+      "personYears": 5
+    },
+    {
+      "id": "C",
+      "nameKey": "tech_history.language.c",
+      "firstYear": 1972,
+      "historicalYear": 1972,
+      "orientation": "system",
+      "personYearBand": "B",
+      "minPersonYears": 2,
+      "maxPersonYears": 8,
+      "personYears": 5
+    },
+    {
+      "id": "CPP",
+      "nameKey": "tech_history.language.cpp",
+      "firstYear": 1985,
+      "historicalYear": 1985,
+      "orientation": "object_oriented",
+      "personYearBand": "C",
+      "minPersonYears": 10,
+      "maxPersonYears": 35,
+      "personYears": 22
+    },
+    {
+      "id": "OBJC",
+      "nameKey": "tech_history.language.objc",
+      "firstYear": 1988,
+      "historicalYear": null,
+      "orientation": "object_oriented",
+      "personYearBand": "B",
+      "minPersonYears": 3,
+      "maxPersonYears": 9,
+      "personYears": 6
+    },
+    {
+      "id": "PYTHON",
+      "nameKey": "tech_history.language.python",
+      "firstYear": 1991,
+      "historicalYear": 1991,
+      "orientation": "scripting",
+      "personYearBand": "B",
+      "minPersonYears": 2,
+      "maxPersonYears": 8,
+      "personYears": 5
+    },
+    {
+      "id": "LUA",
+      "nameKey": "tech_history.language.lua",
+      "firstYear": 1993,
+      "historicalYear": 1993,
+      "orientation": "scripting",
+      "personYearBand": "B",
+      "minPersonYears": 1,
+      "maxPersonYears": 5,
+      "personYears": 3
+    },
+    {
+      "id": "JS",
+      "nameKey": "tech_history.language.js",
+      "firstYear": 1995,
+      "historicalYear": 1995,
+      "orientation": "scripting",
+      "personYearBand": "B",
+      "minPersonYears": 2,
+      "maxPersonYears": 8,
+      "personYears": 5
+    },
+    {
+      "id": "JAVA",
+      "nameKey": "tech_history.language.java",
+      "firstYear": 1996,
+      "historicalYear": 1995,
+      "orientation": "object_oriented",
+      "personYearBand": "C",
+      "minPersonYears": 15,
+      "maxPersonYears": 60,
+      "personYears": 37
+    },
+    {
+      "id": "CS",
+      "nameKey": "tech_history.language.cs",
+      "firstYear": 2002,
+      "historicalYear": 2000,
+      "orientation": "object_oriented",
+      "personYearBand": "C",
+      "minPersonYears": 20,
+      "maxPersonYears": 90,
+      "personYears": 55
+    },
+    {
+      "id": "SWIFT",
+      "nameKey": "tech_history.language.swift",
+      "firstYear": 2014,
+      "historicalYear": 2014,
+      "orientation": "memory_safety",
+      "personYearBand": "C",
+      "minPersonYears": 20,
+      "maxPersonYears": 90,
+      "personYears": 55
+    },
+    {
+      "id": "KOTLIN",
+      "nameKey": "tech_history.language.kotlin",
+      "firstYear": 2016,
+      "historicalYear": 2011,
+      "orientation": "object_oriented",
+      "personYearBand": "C",
+      "minPersonYears": 10,
+      "maxPersonYears": 45,
+      "personYears": 27
+    }
+  ]
+}

@@ -20,7 +20,7 @@ public class ModManifest
     public string IconPath { get; set; } = "";
     public string Folder { get; set; }      // 实际路径
 
-    internal Dictionary<string, string> EmployeeModels { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<string, string> EmployeePortraits { get; } = new(StringComparer.Ordinal);
 
     internal string TypeLabel => Type switch
     {
@@ -67,9 +67,9 @@ public class ModManifest
             if (r.TryGetProperty("conflicts", out var confs))
                 foreach (var c in confs.EnumerateArray()) m.Conflicts.Add(c.GetString());
 
-            if (r.TryGetProperty("employee_models", out var models) && models.ValueKind == JsonValueKind.Object)
-                foreach (var slot in models.EnumerateObject())
-                    if (slot.Value.ValueKind == JsonValueKind.String) m.EmployeeModels[slot.Name] = slot.Value.GetString();
+            if (r.TryGetProperty("employee_portraits", out var portraits) && portraits.ValueKind == JsonValueKind.Object)
+                foreach (var slot in portraits.EnumerateObject())
+                    if (slot.Value.ValueKind == JsonValueKind.String) m.EmployeePortraits[slot.Name] = slot.Value.GetString();
 
             (m.Name, m.Description) = ReadDisplayText(folderPath, "mod", id);
             return m;

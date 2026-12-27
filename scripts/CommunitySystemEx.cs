@@ -24,33 +24,36 @@ public partial class CommunitySystemEx : Node
     // ── 社区帖子 ──
     private void GeneratePosts()
     {
-        if (new Random().Next(100) > 40) return;
+        if (IndustryReplay.For("community").Next(100) > 40) return;
 
-        var recentProj = Services.GameDevManager.CompletedProjects.LastOrDefault();
+        var recentProj = CommunityTitle();
         if (recentProj == null) return;
 
-        string[] templates = recentProj.FinalScore switch
+        var templates = (recentProj.FinalScore switch
         {
             >= 85 => new[] {
                 Loc.TrF("sim.community.best", recentProj.Name),
-                Loc.TrF("sim.community.second_run", recentProj.Name),
                 Loc.TrF("sim.community.genre_theme", recentProj.Name, recentProj.Genre.Name(), recentProj.Theme.Name()) },
             >= 60 => new[] {
                 Loc.TrF("sim.community.decent", recentProj.Name),
                 Loc.TrF("sim.community.worth_it", recentProj.Name),
                 Loc.TrF("sim.community.underrated", recentProj.Name) },
             _ => new[] {
-                Loc.TrF("sim.community.letdown", recentProj.Name),
-                Loc.TrF("sim.community.buggy", recentProj.Name),
-                Loc.TrF("sim.community.refund", recentProj.Name) }
-        };
+                Loc.TrF("sim.community.letdown", recentProj.Name) }
+        }).ToList();
+        if (recentProj.FinalScore >= 85 && recentProj.Genre is GameGenre.ACT or GameGenre.RPG or GameGenre.AVG)
+            templates.Add(Loc.TrF("sim.community.second_run", recentProj.Name));
+        if (recentProj.FinalScore < 60 && recentProj.BugCount > 0) templates.Add(Loc.TrF("sim.community.buggy", recentProj.Name));
+        if (recentProj.FinalScore < 60 && recentProj.PriceModel == PriceModel.BuyToPlay && recentProj.Market != null)
+            templates.Add(Loc.TrF("sim.community.refund", recentProj.Name));
 
         Feed.Add(new CommunityPost
         {
             AuthorName = GetRandomName(),
-            Platform = new[] { Loc.Tr("sim.community.tieba"), "Reddit", Loc.Tr("sim.community.steam_reviews"), Loc.Tr("sim.community.bilibili"), "Discord" }[new Random().Next(5)],
-            Content = templates[new Random().Next(templates.Length)],
-            Upvotes = new Random().Next(10, 5000),
+            Platform = _gm.StoryEventChannelMature("store") && _gm.StoryEventStoreTrade(recentProj)
+                ? Loc.Tr("sim.community.steam_reviews") : Loc.Tr("popup.fan_title"),
+            Content = templates[IndustryReplay.For("community").Next(templates.Count)],
+            Upvotes = IndustryReplay.For("community").Next(10, 5000),
             PostType = recentProj.FinalScore >= 70 ? "praise" : "complaint",
             RelatedGame = recentProj.Name
         });
@@ -58,25 +61,39 @@ public partial class CommunitySystemEx : Node
         if (Feed.Count > 100) Feed.RemoveRange(0, Feed.Count - 100);
     }
 
+    private GameProject CommunityTitle() => _gm.StoryEventSocialReady
+        ? Services.GameDevManager.CompletedProjects.LastOrDefault(project => GameManager.StoryEventPaidAudience(project) &&
+            _gm.GameMonth - project.OriginalReleaseMonth >= 1 && project.MonthsOnMarket <= project.SalesLifetimeMonths)
+        : null;
+
     private string GetRandomName()
     {
         string[] names = { Loc.Tr("sim.community.user_enthusiast"), Loc.Tr("sim.community.user_night_shift"), Loc.Tr("sim.community.user_indie"), Loc.Tr("sim.community.user_graphics"), Loc.Tr("sim.community.user_story"), Loc.Tr("sim.community.user_collector"), Loc.Tr("sim.community.user_veteran") };
-        return names[new Random().Next(names.Length)];
+        return names[IndustryReplay.For("community").Next(names.Length)];
     }
 
     // ── 赛季系统 ──
     public void StartSeason(string gameName, SeasonDefinition def)
     {
+        def.GameName = gameName;
         def.IsActive = true;
-        Seasons.Add(def);
+        RegisterSeason(def);
         _gm.ShowToast("🎮", Loc.TrF("sim.community.season_start", gameName, def.SeasonNumber), Colors.Cyan);
     }
+
+    internal void RegisterSeason(SeasonDefinition season)
+    {
+        if (!Seasons.Contains(season)) Seasons.Add(season);
+    }
+
+    internal void ResetManagedSeasons() => Seasons.RemoveAll(s => s.F18Managed);
 
     private void ProcessSeasons()
     {
         for (int i = Seasons.Count - 1; i >= 0; i--)
         {
             var s = Seasons[i];
+            if (!s.IsActive || s.F18Managed) continue;
             s.ActiveMonths++;
             if (s.ActiveMonths >= s.DurationMonths)
             {
@@ -90,8 +107,8 @@ public partial class CommunitySystemEx : Node
     private void ProcessCommunityToxicity()
     {
         CommunityToxicity = Mathf.Max(0, CommunityToxicity - 1f);
-        var recentProj = Services.GameDevManager.CompletedProjects.LastOrDefault();
-        if (recentProj != null && recentProj.FinalScore < 50)
+        var recentProj = CommunityTitle();
+        if (recentProj is { FinalScore: < 50, BugCount: > 0 })
             CommunityToxicity = Mathf.Min(100, CommunityToxicity + 3f);
     }
 
@@ -104,7 +121,7 @@ public partial class CommunitySystemEx : Node
         var outlets = Enumerable.Range(1, 5).Select(index => Loc.Tr($"review.outlet_{index}"));
         foreach (var outlet in outlets)
         {
-            float score = Mathf.Clamp(proj.FinalScore + new Random().Next(-10, 10), 20, 100);
+            float score = Mathf.Clamp(proj.FinalScore + IndustryReplay.For("community").Next(-10, 10), 20, 100);
             PendingReviews.Add(new MediaReview
             {
                 OutletName = outlet,

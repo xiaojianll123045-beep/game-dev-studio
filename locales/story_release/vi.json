@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Bài phóng sự trên báo địa phương",
+  "story.release.local_newspaper.desc": "Một tờ báo địa phương muốn viết bài phóng sự về {0}. Phóng viên xin phỏng vấn đội ngũ phát triển và muốn nhận một bản game để viết bài đánh giá.",
+  "story.release.local_newspaper.optA": "Nhận lời phỏng vấn (nhu cầu sau này +{0:P0})",
+  "story.release.local_newspaper.logA": "Tờ báo địa phương đã đăng bài phóng sự. Nhu cầu sau này tăng {0:P0}.",
+  "story.release.local_newspaper.logB": "Chúng ta đã từ chối lời mời phỏng vấn của tờ báo.",
+  "story.release.player_letters.title": "Thư của người chơi",
+  "story.release.player_letters.desc": "Một số người chơi đã gửi thư qua đường bưu điện để chia sẻ cảm nhận về {0}. Họ còn viết tay mô tả những vấn đề gặp phải khi chơi.",
+  "story.release.player_letters.optA": "Viết thư hồi âm và sửa lỗi (sửa tối đa {0} lỗi, fan trung thành +{1})",
+  "story.release.player_letters.logA": "Chúng ta đã hồi âm qua đường bưu điện và xử lý các vấn đề được phản ánh. Đã sửa tối đa {0} lỗi và có thêm {1} fan trung thành.",
+  "story.release.player_letters.logB": "Chúng ta đã lưu lại các lá thư mà không hồi âm.",
+  "story.release.retail_reorder.title": "Cửa hàng muốn đặt thêm hàng",
+  "story.release.retail_reorder.desc": "Một cửa hàng địa phương sắp bán hết các bản game {0} và muốn đặt thêm một lô với giá sỉ.",
+  "story.release.retail_reorder.optA": "Nhận đơn hàng ({0:N0} bản)",
+  "story.release.retail_reorder.logA": "Một cửa hàng địa phương đã mua một lô gồm {0:N0} bản game với giá sỉ.",
+  "story.release.retail_reorder.logB": "Chúng ta đã từ chối đơn đặt hàng bổ sung của cửa hàng.",
+  "story.release.industry_bulletin.title": "Lời giới thiệu trên bản tin trong ngành",
+  "story.release.industry_bulletin.desc": "Một bản tin trong ngành muốn giới thiệu {0} đến độc giả và ghi tên studio của bạn trong bản in.",
+  "story.release.industry_bulletin.optA": "Gửi tư liệu để đăng (uy tín phát hành +{0:0.##} điểm)",
+  "story.release.industry_bulletin.logA": "Bản tin đã đăng lời giới thiệu. Uy tín phát hành tăng tối đa {0:0.##} điểm.",
+  "story.release.industry_bulletin.logB": "Chúng ta đã từ chối lời mời của ban biên tập bản tin."
+}

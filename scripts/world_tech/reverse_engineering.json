@@ -1,0 +1,11 @@
+{
+  "teardownFee": 3500,
+  "quarterMonths": 3,
+  "teardownMinimumQuarters": 8,
+  "teardownQuarterVariants": 5,
+  "softwareGrade": 0.8,
+  "restoreFeePerMissingShare": 7000,
+  "restoreMonthsPerMissingShare": 30,
+  "rivalPayrollReserveMonths": 3,
+  "rivalSoftwareTechScore": 2
+}

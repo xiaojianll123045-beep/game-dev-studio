@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "Maceracı", "Ak Alçıtaşı", "Kehribar", "Cana Yakın", "Sahici", "Gök Mavisi", "Dengeli", "Mesut", "Aydınlık", "Parlak",
+    "Sakin", "İlgili", "Karmin", "Seladon Yeşili", "Gökçe Mavi", "Büyüleyici", "Neşeli", "Şen", "Kendinden Emin", "Bakır",
+    "Cesur", "Yaratıcı", "Koyu Kızıl", "Camgöbeği", "Keyifli", "Güven Veren", "Çalışkan", "Hayalperest", "İstekli", "Ciddi",
+    "Sevinç Dolu", "Enerjik", "İlgi Çekici", "Zarif", "Şenlikli", "Dost Canlısı", "Cömert", "Yumuşak Huylu", "Hakiki", "Işıldayan",
+    "Işık Saçan", "Latif", "Nazik", "Minnettar", "Uyumlu", "Dürüst", "Umutlu", "Hayal Gücü Yüksek", "Çivit", "Yenilikçi",
+    "İlham Verici", "Davetkâr", "Fildişi", "Sevinçli", "Coşkun", "Hevesli", "İyi Yürekli", "Leylak", "Canlı", "Sadık",
+    "Duru", "Işıklı", "Soluk Mor", "Yumuşak Tonlu", "Şen Şakrak", "Özenli", "Alçakgönüllü", "Asil", "Aşı Sarısı", "İyimser",
+    "Sabırlı", "Huzurlu", "Oyuncu", "Hoş", "Işıl Işıl", "Ferahlatıcı", "Rahat", "Güvenilir", "Dayanıklı", "Kızıl Kahve",
+    "Safran", "Sepya", "Dingin", "Gümüş", "Samimi", "Yumuşak", "Pırıltılı", "Ateşli", "İstikrarlı", "Petrol Mavisi",
+    "Azimli", "Düşünceli", "Sükûnetli", "Pozitif", "Moral Veren", "Bakır Yeşili", "Çok Yönlü", "Capcanlı", "Bilge", "Nükteli"
+  ],
+  "themes": {
+    "nature": [
+      "Meşe Palamudu", "Kızılağaç", "Bambu", "Bazalt", "Huş", "Çiçek", "Kartal Eğreltisi", "Derecik", "Çağlayan", "Sedir",
+      "Papatya", "Yonca", "Mercan", "Koy", "Dere", "Selvi", "Yıldız Çiçeği", "Şafak", "Çiy", "Kumul",
+      "Karaağaç", "Eğrelti", "Ateşböceği", "Fiyort", "Orman", "Buzul", "Orman Açıklığı", "Koru", "Lagün", "Çayır",
+      "Sis", "Karayosunu", "Meşe", "Meyve Bahçesi", "Çakıl", "Preri", "Nehir", "Ladin", "Söğüt", "Ormanlık"
+    ],
+    "space": [
+      "Açıklık", "Yeröte", "Yıldız Deseni", "Asteroit", "Atmosfer", "Eksen", "Ateş Topu", "Kapsül", "Göksel", "Sefeid",
+      "Yıldız Kümesi", "Kuyrukluyıldız", "Takımyıldız", "Kozmik", "Krater", "Ekinoks", "Ötegezegen", "Galaktik", "Kütleçekimi", "Yıldızlararası",
+      "Ay Salınımı", "Işık Yılı", "Aysal", "Magnetar", "Ayakucu", "Bulutsu", "Yörünge", "Parsek", "Yerberi", "Günberi",
+      "Foton", "Plazma", "Atarca", "Kuasar", "Uydu", "Gündönümü", "Tayf", "Yıldız Işığı", "Yıldızsal", "Başucu"
+    ],
+    "technology": [
+      "Alaşım", "Genlik", "Atom", "Kalibrasyon", "Katot", "Devre", "Katsayı", "İletkenlik", "Difüzyon", "Dipol",
+      "Elektrot", "Elektron", "Element", "Filaman", "Fisyon", "Formül", "Frekans", "Füzyon", "Gradyan", "İndüksiyon",
+      "Eylemsizlik", "Yalıtım", "İyon", "Kristal Örgü", "Mercek", "Mıknatıs", "Metalürji", "Molekül", "Momentum", "Optik",
+      "Salınım", "Polimer", "Prizma", "Kırılma", "Rezonans", "Yarı İletken", "Sentez", "Verici", "Gerilim", "Dalga Boyu"
+    ],
+    "animal": [
+      "Albatros", "Antilop", "Armadillo", "Bizon", "Bombus", "Kelebek", "Kapibara", "Ren Geyiği", "Çizgili Sincap", "Yunus",
+      "Güvercin", "Ekidne", "Doğan", "İspinoz", "Flamingo", "Tilki", "Ceylan", "Balıkçıl", "Sinek Kuşu", "Koala",
+      "Uğurböceği", "Vaşak", "Mirket", "Denizgergedanı", "Sıvacı Kuşu", "Oselot", "Sarıasma", "Su Samuru", "Baykuş", "Pangolin",
+      "Penguen", "Ornitorenk", "Yağmurcunu", "Deniz Papağanı", "Kuokka", "Denizatı", "Kırlangıç", "İribaş", "Tukan", "Vombat"
+    ],
+    "architecture": [
+      "Niş", "Ek Bina", "Kemer", "Arşitrav", "Arşivolt", "Kemerli Geçit", "Atriyum", "Balkon", "Korkuluk Dikmesi", "Kiriş",
+      "Çan Kulesi", "Ozalit", "Payanda", "Sundurma", "Konsol", "Pencere Kanadı", "Manastır Revakı", "Sütun Dizisi", "Korniş", "Avlu",
+      "Kubbecik", "Kubbe", "Çatı Çıkma Penceresi", "Saçak", "Cephe", "Tepe Süsü", "Alın Duvarı", "Kilit Taşı", "Fener", "Lento",
+      "Asma Kat", "Dikilitaş", "Pavyon", "Alınlık", "Revak", "Çatı Merteği", "Rotonda", "Çatı Penceresi", "Teras", "Bitki Kafesi"
+    ],
+    "art": [
+      "Akrilik", "Havalı Fırça", "Amfora", "Aplike", "Arabesk", "Zanaatkâr", "Asamblaj", "Atölye", "Batik", "Fırça Darbesi",
+      "Kaligrafi", "Kameo", "Tuval", "Seramik", "Füzen", "Keski", "Tel Bölmeli Mine", "Kolaj", "Kontur", "Mum Boyası",
+      "Diyorama", "Diptik", "Şövale", "Mine", "Asitle Gravür", "Telkari", "Varak", "Yaldız", "Guaj", "Mürekkep",
+      "Çukur Baskı", "Fırın", "Taş Baskı", "Mozaik", "Origami", "Pigment", "Şablon", "Geometrik Döşeme", "Suluboya", "Ahşap Baskı"
+    ],
+    "music": [
+      "Adajyo", "Allegro", "Andante", "Arya", "Arpej", "Fagot", "Kadans", "Kapriçyo", "Viyolonsel", "Çanlar",
+      "Akor", "Klarnet", "Koda", "Konçerto", "Kontrpuan", "Kreşendo", "Düet", "Etüt", "Fanfara", "Fermata",
+      "Flüt", "Füg", "Glissando", "Armonikler", "Ara Müzik", "Legato", "Lavta", "Mandolin", "Melodi", "Menüet",
+      "Noktürn", "Obua", "Oktav", "Ostinato", "Uvertür", "Pizzikato", "Rondo", "Sonat", "Tını", "Vibrato"
+    ],
+    "transport": [
+      "Yolcu Uçağı", "Mavna", "Çift Kanatlı Uçak", "Kapalı Yük Vagonu", "Kablo", "Fren Vagonu", "Kano", "Kervan", "Yük", "Katamaran",
+      "Kliper", "Kokpit", "Filika", "Hava Gemisi", "Feribot", "Şamandıralı Uçak", "Yük Gemisi", "Uçak Gövdesi", "Kalyon", "Planör",
+      "Gondol", "Jirokopter", "Hangar", "Yüzen Ev", "Hoverkraft", "Hidrofoil", "Buzkıran", "Kayak", "Lokomotif", "Maglev",
+      "Monoray", "Demirleme Yeri", "Denge Şamandırası", "Duba", "Motorlu Vagon", "Teleferik", "Yelkenli", "Deniz Uçağı", "Buharlı Gemi", "Büyük Yelkenli"
+    ]
+  }
+}

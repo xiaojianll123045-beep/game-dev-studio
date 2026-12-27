@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DefineConstants>$(DefineConstants);GAME_LOOSE_DATA</DefineConstants>
     <RootNamespace>游戏开发商</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
@@ -10,7 +11,13 @@
     <Using Include="Godot.FileAccess" Alias="FileAccess" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="build\**\*.cs" />
+    <Compile Remove="dev_tests\**\work\**;dev_tests\**\project\**" />
+    <Compile Remove="dev_tests\dm_consumer\**\*.cs" />
+    <Compile Remove="dev_tests\**\*.cs" Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'ExportRelease'" />
     <Compile Remove="_tools\**" />
+    <Compile Remove="agent\**" />
+    <Compile Remove="agent_logs\**" />
     <Compile Remove="scripts\PatchDev\**" />
     <Compile Remove="scripts\AddDK\**" />
     <Compile Remove="scripts\FixLocTool\**" />
@@ -35,4 +42,11 @@
     <Content Include="SteamLibs\steam_api64.dll" TargetPath="steam_api64.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="SteamLibs\Steamworks.NET-LICENSE.txt" TargetPath="Steamworks.NET-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="BuildDmNative" BeforeTargets="CoreCompile"
+          Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64')"
+          Inputs="native/DmAllocation.cpp;native/SaveScan.cpp;$(MSBuildProjectFullPath)" Outputs="$(TargetDir)DmAllocation.dll;$(TargetDir)DmAllocationAvx2.dll">
+    <MakeDir Directories="$(TargetDir)" />
+    <Exec Command="g++ -m64 -O2 -std=c++17 -ffp-contract=off -Wall -Wextra -shared -static-libgcc -static-libstdc++ native/DmAllocation.cpp native/SaveScan.cpp -o &quot;$(TargetDir)DmAllocation.dll&quot;" />
+    <Exec Command="g++ -m64 -O2 -mavx2 -std=c++17 -ffp-contract=off -Wall -Wextra -shared -static-libgcc -static-libstdc++ native/DmAllocation.cpp native/SaveScan.cpp -o &quot;$(TargetDir)DmAllocationAvx2.dll&quot;" />
+  </Target>
 </Project>

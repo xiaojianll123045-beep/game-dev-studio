@@ -1,0 +1,15 @@
+{
+  "garage.contract.title": "Smooth scrolling commission",
+  "garage.contract.description": "Build a reusable scrolling routine within one month. Receive 50% upfront and the balance on delivery.",
+  "garage.contract.unlock": "Permanent unlock: {0}",
+  "garage.contract.delivery_terms": "Guaranteed payment on delivery: ¥{0:N0}",
+  "garage.contract.accepted": "Your team has taken the commission. The cash and algorithm arrive together on delivery.",
+  "garage.contract.delivered": "Received ¥{0:N0} and unlocked {1} for future projects.",
+  "garage.module.name": "Graphics scrolling algorithm",
+  "garage.module.detail": "Stream the screen as the camera moves. Uses one unit each of compute and storage and improves gameplay and graphics.",
+  "garage.history.scrolling": "The studio earned the right to reuse its graphics scrolling algorithm.",
+  "garage.publisher.trust_reward": "Successful delivery builds publisher trust for your own games.",
+  "garage.publisher.available": "Publisher trust: {0}. Your next project can take ¥{2:N0} in launch promotion for a {1}% publisher share.",
+  "garage.publisher.option": "Take the publisher's launch promotion deal",
+  "garage.publisher.terms": "Adds ¥{0:N0} of launch promotion without drawing from studio cash. The publisher receives {1}% of game proceeds after store fees. Better trust reduces the share on future deals."
+}

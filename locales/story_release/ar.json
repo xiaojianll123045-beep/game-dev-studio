@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "صحيفة محلية تريد إعداد تقرير خاص",
+  "story.release.local_newspaper.desc": "تريد الصحيفة المحلية تغطية «{0}». يطلب الصحفي مقابلة الفريق ونسخة من اللعبة لمراجعتها.",
+  "story.release.local_newspaper.optA": "اقبل المقابلة (الطلب مستقبلا +{0:P0})",
+  "story.release.local_newspaper.logA": "نشرت الصحيفة المحلية تقريرها، فزاد الطلب مستقبلا بنسبة {0:P0}.",
+  "story.release.local_newspaper.logB": "اعتذرنا للصحيفة عن إجراء المقابلة.",
+  "story.release.player_letters.title": "رسائل من اللاعبين",
+  "story.release.player_letters.desc": "أرسل بعض اللاعبين آراءهم حول «{0}»، وأرفقوا ملاحظات بخط اليد عن المشكلات التي واجهوها.",
+  "story.release.player_letters.optA": "رد على الرسائل وأصلح المشكلات (إصلاح حتى {0} خلل، معجبون أوفياء +{1})",
+  "story.release.player_letters.logA": "رددنا على الرسائل وعالجنا المشكلات التي أبلغ عنها اللاعبون. أصلحنا ما يصل إلى {0} خلل وكسبنا {1} من المعجبين الأوفياء.",
+  "story.release.player_letters.logB": "أرشفنا الرسائل من دون الرد عليها.",
+  "story.release.retail_reorder.title": "طلبية إضافية من متجر تجزئة",
+  "story.release.retail_reorder.desc": "أوشكت نسخ «{0}» على النفاد في متجر محلي. يريد المتجر طلب دفعة أخرى بسعر الجملة.",
+  "story.release.retail_reorder.optA": "اقبل الطلبية الإضافية ({0:N0} نسخة)",
+  "story.release.retail_reorder.logA": "اشترى المتجر المحلي {0:N0} نسخة من اللعبة بسعر الجملة.",
+  "story.release.retail_reorder.logB": "اعتذرنا للمتجر عن قبول الطلبية الإضافية.",
+  "story.release.industry_bulletin.title": "توصية من نشرة القطاع",
+  "story.release.industry_bulletin.desc": "تعتزم نشرة متخصصة التوصية بـ«{0}» لقرائها وذكر اسم الاستوديو في نسختها المطبوعة.",
+  "story.release.industry_bulletin.optA": "أرسل مواد النشر (سمعة الناشر +{0:0.##} نقطة)",
+  "story.release.industry_bulletin.logA": "نشرت النشرة المتخصصة توصيتها، فارتفعت سمعة الناشر بما يصل إلى {0:0.##} نقطة.",
+  "story.release.industry_bulletin.logB": "اعتذرنا عن قبول دعوة النشرة المتخصصة."
+}

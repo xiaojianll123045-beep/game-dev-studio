@@ -1,0 +1,154 @@
+{
+  "ClearHeightLayers": {
+    "StructureM": {
+      "slab": 0.20,
+      "garage": 0.25,
+      "podium": 0.30,
+      "tower": 0.25,
+      "atrium_void": 0.20,
+      "terrace": 0.20
+    },
+    "CeilingM": {
+      "exposed": 0,
+      "suspended": 0.15,
+      "acoustic": 0.20
+    }
+  },
+  "MinimumLandArea": 100,
+  "ManagedComputerMonthlyBudget": 5000,
+  "AnnualLandTaxRate": 0.01,
+  "SalvageRate": 0.25,
+  "DemolitionFeeRate": 0.1,
+  "BasementMonthsPerLevel": 1,
+  "StructureAreaPerMonth": 750,
+  "StructureFactorPerExtraFloor": 0.025,
+  "FitoutAreaPerMonth": 600,
+  "AnnualVacantLandRentRate": 0.045,
+  "HighVacancyThreshold": 0.2,
+  "HighVacancyMeanMonths": 6,
+  "Zones": {},
+  "ZoneLimits": {
+    "rural": {
+      "MaxHeight": 12,
+      "FloorAreaRatio": 0.65,
+      "MortgageLimit": 0.45
+    },
+    "town": {
+      "MaxHeight": 24,
+      "FloorAreaRatio": 1.5,
+      "MortgageLimit": 0.5
+    },
+    "suburb": {
+      "MaxHeight": 48,
+      "FloorAreaRatio": 4,
+      "MortgageLimit": 0.55
+    },
+    "urban": {
+      "MaxHeight": 160,
+      "FloorAreaRatio": 12,
+      "MortgageLimit": 0.65
+    },
+    "tech_park": {
+      "MaxHeight": 100,
+      "FloorAreaRatio": 8,
+      "MortgageLimit": 0.6
+    }
+  },
+  "ClearHeight": {
+    "open_studio": 2.7,
+    "quiet_code": 2.7,
+    "private_office": 2.7,
+    "double_office": 2.7,
+    "reception": 2.7,
+    "mailroom": 2.7,
+    "program": 2.7,
+    "art": 2.7,
+    "animation": 2.7,
+    "design": 2.7,
+    "war_room": 2.7,
+    "boardroom": 2.7,
+    "large_meeting": 2.7,
+    "medium_meeting": 2.7,
+    "small_meeting": 2.7,
+    "recording": 2.7,
+    "mixing": 2.7,
+    "mocap_stage": 2.7,
+    "scope_lab": 2.7,
+    "eda_suite": 2.7,
+    "thermal_chamber": 2.7,
+    "materials_pilot": 2.7,
+    "prototype": 2.7,
+    "test_lab": 2.7,
+    "server": 2.7,
+    "network_room": 2.7,
+    "pantry": 2.4,
+    "canteen": 2.4,
+    "coffee_bar": 2.4,
+    "lounge": 2.4,
+    "nap": 2.4,
+    "nursing": 2.4,
+    "medical": 2.4,
+    "shower": 2.4,
+    "gym": 2.4,
+    "games": 2.4,
+    "library": 2.4,
+    "daycare": 2.4,
+    "smoking": 2.4,
+    "quiet_room": 2.4,
+    "courtyard": 2.4,
+    "roof_platform": 2.4,
+    "basketball": 2.4,
+    "shuttle_stop": 2.4,
+    "green": 2.4,
+    "monument": 2.4,
+    "heritage": 2.4,
+    "archive": 2.1,
+    "store": 2.1,
+    "printing": 2.1,
+    "repair": 2.1,
+    "security": 2.1,
+    "waste": 2.1,
+    "loading": 2.1,
+    "parking": 2.1,
+    "underground_parking": 2.1,
+    "bike": 2.1,
+    "power": 2.1,
+    "plant": 2.1,
+    "ups_room": 2.1,
+    "corridor": 2.1,
+    "garage_desk": 2.7,
+    "legal_wing": 2.7,
+    "review_board": 2.7,
+    "atrium": 2.7,
+    "central_green": 2.4
+  },
+  "IncidentSites": {
+    "rural": {
+      "Factor": 0.8,
+      "Source": "待查"
+    },
+    "town": {
+      "Factor": 0.95,
+      "Source": "待查"
+    },
+    "suburb": {
+      "Factor": 1.1,
+      "Source": "待查"
+    },
+    "urban": {
+      "Factor": 1.3,
+      "Source": "待查"
+    },
+    "tech_park": {
+      "Factor": 0.75,
+      "Source": "待查"
+    }
+  },
+  "SecurityRetentionPerUnit": 0.45,
+  "GuardRetention": 0.55,
+  "FireProtectionRetentionPerUnit": 0.85,
+  "FireDensityReference": 0.2,
+  "TheftValueReference": 2,
+  "FireAgeWeight": 1,
+  "AccelerationPremiumRate": 0.1
+}

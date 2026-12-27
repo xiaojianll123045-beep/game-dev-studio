@@ -1,0 +1,22 @@
+{
+  "PlatformSpeed": 1.5,
+  "PlatformFatigue": 15,
+  "KeepStaffSatisfaction": 10,
+  "LayoffReputationLoss": 0.15,
+  "RetroFastMonths": 0.70,
+  "RetroPolishedMonths": 1.20,
+  "RetroPolishedScore": 15,
+  "RetroBaselineSales": 1.50,
+  "RetroFastSales": 1.40,
+  "RetroPolishedSales": 1.80,
+  "AiBaselineSpeed": 1.30,
+  "AiAdoptionSpeed": 1.50,
+  "AiTrialSpeed": 1.15,
+  "AiAdoptionDebt": 1.20,
+  "AiUnmanagedDebt": 2.00,
+  "PiracyDrmCost": 50000,
+  "PiracyCommunityFanGrowth": 1.50,
+  "IndieMarketSales": 1.60,
+  "IndieDeliverySpeed": 1.20,
+  "IndieMaximumScale": 0.35
+}

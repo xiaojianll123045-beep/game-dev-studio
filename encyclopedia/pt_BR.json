@@ -2,7 +2,7 @@
   "genre_guide": [
     {
       "id": "RPG",
-      "name": "Role-Playing",
+      "name": "Jogo de interpretação de papéis",
       "description": "Os jogadores assumem o papel de personagens em um mundo fictício, avançando através do combate, diálogo e exploração, focam no crescimento do personagem, na narrativa profunda e imersão mundial.",
       "compatible_themes": [
         "FAN",
@@ -160,7 +160,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "A pesquisa RTS requer AI Behavior Trees V1."
+      "tips": "Guerra e ficção científica combinam com esse gênero. A pesquisa de RTS exige Árvores de comportamento de IA V1."
     },
     {
       "id": "HOR",
@@ -185,7 +185,7 @@
         "FAN"
       ],
       "base_score_bonus": 0,
-      "tips": "Pesquisa em caixa de areia requer gerenciamento de memória V2."
+      "tips": "Pesquisar o gênero Criação livre exige Gerenciamento de memória V2. Observe a complexidade ao escolher os componentes."
     },
     {
       "id": "ROG",
@@ -450,7 +450,7 @@
     {
       "id": "WES",
       "name": "Ocidental",
-      "description": "Set in the American Wild West, cowboys, revólveres, caçadores de recompensas e cidades desertas, romantismo fronteiriço rugoso, nenhum emparelhamento atinge atualmente a compatibilidade 80%.",
+      "description": "Ambientado no Velho Oeste americano, com caubóis, revólveres, caçadores de recompensas e cidades do deserto. Evoca o romantismo de uma fronteira hostil. Nenhuma combinação atinge atualmente 80% de compatibilidade. Compare os valores exatos ao planejar um projeto.",
       "compatible_genres": []
     },
     {
@@ -553,7 +553,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 2,
       "description": "Programação avançada de memória",
-      "effect": "Acrescenta 15 para começar a estabilidade, também necessária para o gênero Sandbox e Multithreading."
+      "effect": "Adiciona 15 pontos à estabilidade inicial. Também é necessário para o gênero Criação livre e para o processamento em múltiplas threads."
     },
     {
       "id": "physics_v1",
@@ -593,7 +593,7 @@
     },
     {
       "id": "2d_v1",
-      "name": "2D Rendering V1",
+      "name": "Renderização 2D V1",
       "branch": "Render2D",
       "level": 1,
       "required_months": 0,
@@ -605,7 +605,7 @@
     },
     {
       "id": "2d_v2",
-      "name": "2D Rendering V2",
+      "name": "Renderização 2D V2",
       "branch": "Render2D",
       "level": 2,
       "required_months": 8,
@@ -619,7 +619,7 @@
     },
     {
       "id": "2d_v3",
-      "name": "2D Rendering V3",
+      "name": "Renderização 2D V3",
       "branch": "Render2D",
       "level": 3,
       "required_months": 20,
@@ -633,7 +633,7 @@
     },
     {
       "id": "2d_v4",
-      "name": "2D Rendering V4",
+      "name": "Renderização 2D V4",
       "branch": "Render2D",
       "level": 4,
       "required_months": 45,
@@ -647,7 +647,7 @@
     },
     {
       "id": "2d_v5",
-      "name": "2D Rendering V5",
+      "name": "Renderização 2D V5",
       "branch": "Render2D",
       "level": 5,
       "required_months": 100,
@@ -661,7 +661,7 @@
     },
     {
       "id": "3d_v1",
-      "name": "3D Rendering V1",
+      "name": "Renderização 3D V1",
       "branch": "Render3D",
       "level": 1,
       "required_months": 20,
@@ -675,7 +675,7 @@
     },
     {
       "id": "3d_v2",
-      "name": "3D Rendering V2",
+      "name": "Renderização 3D V2",
       "branch": "Render3D",
       "level": 2,
       "required_months": 50,
@@ -689,7 +689,7 @@
     },
     {
       "id": "3d_v3",
-      "name": "3D Rendering V3",
+      "name": "Renderização 3D V3",
       "branch": "Render3D",
       "level": 3,
       "required_months": 120,
@@ -703,7 +703,7 @@
     },
     {
       "id": "3d_v4",
-      "name": "3D Rendering V4",
+      "name": "Renderização 3D V4",
       "branch": "Render3D",
       "level": 4,
       "required_months": 240,
@@ -858,7 +858,7 @@
       "primary_skill_level": 2,
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
-      "description": "Cloud save/load",
+      "description": "Salvar e carregar na nuvem",
       "effect": "O componente do projeto com o mesmo nome é desbloqueado através da V1 online."
     },
     {
@@ -873,7 +873,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 2,
       "description": "Patrulha básica/ataque",
-      "effect": "Desbloqueia o componente de áudio processual e é necessário para AI Behavior Trees V2 e o gênero RTS."
+      "effect": "Desbloqueia o componente de áudio procedural. É necessário para Árvores de comportamento de IA V2 e para o gênero RTS."
     },
     {
       "id": "ai_v2",
@@ -915,7 +915,7 @@
       "secondary_skill": "Network",
       "secondary_skill_level": 3,
       "description": "NPC aprende os hábitos dos jogadores.",
-      "effect": "30 aponta para o início do AI, requer AI Behavior Trees V2 e Multithreading."
+      "effect": "Adiciona 30 pontos à IA inicial. Requer Árvores de comportamento de IA V2 e processamento em múltiplas threads."
     },
     {
       "id": "gen_story",
@@ -1348,11 +1348,11 @@
         },
         {
           "heading": "Sprint de Marketing",
-          "content": "Se você iniciar uma campanha pré-lançamento, escolha uma atividade mensal do Studio Messages, publicidade e convenções custam dinheiro, uma demonstração ou devlog é grátis, meses sem escolha são ignorados com o avanço do tempo."
+          "content": "Se você iniciar uma campanha antes do lançamento, escolha uma atividade mensal nas mensagens do estúdio. Publicidade e convenções custam dinheiro. Uma versão de demonstração ou um diário de desenvolvimento não custa nada. Se você não escolher uma atividade, o mês passa sem promoção."
         },
         {
           "heading": "Lançar e Operações",
-          "content": "O lançamento resolve as vendas do primeiro mês, seguido de vendas mensais de cauda longa, eventos de lançamento e operações que precisam de atenção aparecem no Studio Messages à direita, selecione uma linha para abrir seus detalhes ou escolhas, incidentes de bugs e crises graves de bugs compartilham um gatilho por projeto, então um título pode ter no máximo um deles."
+          "content": "O lançamento contabiliza as vendas do primeiro mês. As vendas seguintes são contabilizadas mês a mês. Os eventos de lançamento e operação que exigem atenção aparecem nas mensagens do estúdio, à direita. Selecione uma linha para ver os detalhes ou as opções. Um erro durante uma transmissão e uma crise grave de erros compartilham o mesmo gatilho, então só um deles pode ocorrer por projeto."
         }
       ]
     },
@@ -1567,7 +1567,7 @@
           "content": "Dívida técnica representa o fardo de manutenção em projetos e motores. 30 E se move para níveis de risco mais altos acima 30, 60 e 80Projetos individuais também são afetados por sua própria dívida."
         },
         {
-          "heading": "996 Crunch Mode",
+          "heading": "Modo de horas extras 996",
           "content": "A visão do estado do projeto oferece uma crise de 996 quando elegível."
         },
         {
@@ -1626,7 +1626,7 @@
       "sections": [
         {
           "heading": "Desenvolvimento de motores.",
-          "content": "Tecnologias desbloqueiam no AI Research Desk, atribuam uma equipe ociosa em Desenvolvimento para construir ou atualizar um motor e selecionar um motor acabado quando planejar um jogo."
+          "content": "As tecnologias são desbloqueadas na «Central de pesquisa em IA». Em Desenvolvimento, atribua uma equipe livre para criar ou atualizar um motor. Ao planejar um jogo, selecione um motor concluído."
         },
         {
           "heading": "Seleção de Modelos de Negócios",
@@ -1646,7 +1646,7 @@
       "title": "Sistema de Competidores",
       "sections": [
         {
-          "heading": "AI Studios",
+          "heading": "Estúdios controlados pela IA",
           "content": "Estúdios rivais começam, desenvolvem e lançam seus próprios jogos, usam a lista da empresa e notícias para seguir seus projetos e atividades de negócios."
         },
         {
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Suporte de linguagem",
-          "content": "A interface suporta chinês simplificado e inglês, escolha um idioma em configurações, o modo automático verifica a linguagem do jogo Steam primeiro, depois o local do sistema."
+          "content": "A interface está disponível em 35 idiomas. Escolha um idioma nas configurações. O modo automático verifica primeiro o idioma do jogo no Steam e depois o idioma do sistema."
         },
         {
           "heading": "Pacotes de idioma para mods",

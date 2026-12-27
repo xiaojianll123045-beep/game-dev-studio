@@ -1,0 +1,32 @@
+{
+  "DefaultEnforcementYear": 1998,
+  "EnforcementYears": { "NA": 1969, "EU": 1962, "EA": 1977, "AU": 1974, "EM": 1998 },
+  "BundleCoverage": 0.5,
+  "CleanMonths": 3,
+  "AdvancedEquipmentYear": 1987,
+  "EquipmentSourceControls": [
+    { "From": 1987, "Source": "NA", "Destination": "EM", "MinimumTier": 3, "PermitMonths": 3, "PermitCost": 10000, "Denied": false },
+    { "From": 1996, "Source": "EU", "Destination": "EM", "MinimumTier": 3, "PermitMonths": 2, "PermitCost": 8000, "Denied": false },
+    { "From": 2022, "Source": "NA", "Destination": "EA", "MinimumTier": 3, "PermitMonths": 4, "PermitCost": 15000, "Denied": true },
+    { "From": 2023, "Source": "EU", "Destination": "EA", "MinimumTier": 3, "PermitMonths": 4, "PermitCost": 15000, "Denied": true }
+  ],
+  "SafetyMarkets": {
+    "NA": { "From": 1982, "CostScale": 1.0, "ReviewMonths": 1 },
+    "EU": { "From": 1996, "CostScale": 1.2, "ReviewMonths": 2 },
+    "EA": { "From": 1983, "CostScale": 0.9, "ReviewMonths": 1 },
+    "AU": { "From": 1997, "CostScale": 0.85, "ReviewMonths": 1 },
+    "EM": { "From": 2000, "CostScale": 0.7, "ReviewMonths": 1 }
+  },
+  "SafetyCategories": {
+    "Home": { "Cost": 4200, "Months": 1 }, "Handheld": { "Cost": 5500, "Months": 1 },
+    "Desktop": { "Cost": 4700, "Months": 1 }, "Touch": { "Cost": 9000, "Months": 2 },
+    "Arcade": { "Cost": 5800, "Months": 1 }, "Peripheral": { "Cost": 2200, "Months": 0 }
+  },
+  "SafetyReuseCostFactor": 0.35,
+  "ContractClaimMinimum": 20000,
+  "LaborClaimMinimum": 1000,
+  "ClaimFilingRate": 0.04,
+  "SettlementRate": 0.65,
+  "ClaimMonths": 3,
+  "ClaimFilingWindow": 12
+}

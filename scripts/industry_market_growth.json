@@ -1,0 +1,9 @@
+{
+  "TargetScale": 100,
+  "TargetYears": 50,
+  "CeilingScale": 120,
+  "OrganicCapacity": 0.65,
+  "SpendPerMarket": 100000,
+  "FollowersPerMarket": 20000,
+  "RivalMonthlyUnitsPerWorker": 80
+}

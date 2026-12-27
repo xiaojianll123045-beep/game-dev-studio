@@ -56,14 +56,70 @@ public partial class TeamManager : Node
         }
     }
 
+    private Team _startingTeam;
+
     internal void InitStartingTeam()
     {
-        var all = new List<Employee>(_empMgr.Employees);
-        var captain = all.FirstOrDefault(e => e.Id == 1) ?? all.FirstOrDefault(e => e.CanMentor);
-        CreateTeam(Loc.Tr("team.initial"), all, captain);
+        if (Teams.Count != 0 || _empMgr.Employees.Find(employee => employee.IsFounder) is not { } founder) return;
+        _startingTeam = CreateTeam(Loc.Tr("team.initial"), _empMgr.Employees, founder);
+    }
+
+    internal void CompleteStartingTeamRoles()
+    {
+        var team = _startingTeam;
+        _startingTeam = null;
+        if (team == null || !Teams.Contains(team) || team.Members.Find(employee => employee.IsFounder) is not { } founder)
+            return;
+        if (team.Captain == null && founder.CanMentor) SetCaptain(team, founder);
+        if (team.Planner == null && founder.PlanningLevel > 0) SetPlanner(team, founder);
+    }
+
+    internal static string BusyTeamStatus(Team team) => team.Task switch
+    {
+        TeamTask.DevelopGame when team.CurrentProject is { } project => Loc.TrF("dev.team_dev", project.Name),
+        TeamTask.ResearchTech => Loc.Tr("dev.team_research"),
+        TeamTask.Refactor => Loc.Tr("dev.team_refactor"),
+        TeamTask.DevelopEngine => Loc.Tr("dev.team_dev_engine"),
+        TeamTask.Outsource => Loc.Tr("dev.team_outsource"),
+        _ => Loc.Tr("dev.team_busy")
+    };
+
+    internal Team PickDefaultTeam(string workKind, AutomationState automation, System.Func<Team, bool> isEligible)
+    {
+        var ids = automation?.GetDefaultTeamIds(workKind);
+        if (ids == null) return null;
+        foreach (string id in ids)
+        {
+            var team = Teams.Find(candidate => candidate.DesktopId == id);
+            if (team != null && isEligible(team)) return team;
+        }
+        return null;
+    }
+
+    internal IEnumerable<Team> OrderByDefaultTeams(string workKind, AutomationState automation, IEnumerable<Team> candidates,
+        System.Func<Team, bool> isEligible = null)
+    {
+        var ids = automation?.GetDefaultTeamIds(workKind);
+        if (ids == null || ids.Count == 0) return candidates;
+        var priorities = new Dictionary<string, int>(System.StringComparer.Ordinal);
+        for (int index = 0; index < ids.Count; index++) priorities.Add(ids[index], index);
+        var active = Teams.ToHashSet();
+        // OrderBy is stable. Ineligible and unconfigured teams keep their relative positions.
+        return candidates.OrderBy(team => team?.DesktopId is { } id && priorities.TryGetValue(id, out int index) &&
+            active.Contains(team) && (isEligible == null || isEligible(team)) ? index : int.MaxValue);
     }
 
     internal Team TeamOf(Employee employee) => Teams.Find(team => team.Members.Contains(employee));
+
+    internal bool SetCaptain(Team team, Employee employee)
+    {
+        if (!Teams.Contains(team) || employee == null || !team.Members.Contains(employee) || !_empMgr.Employees.Contains(employee))
+            return false;
+        if (team.Captain != null) team.Captain.IsCaptain = false;
+        team.Captain = employee;
+        employee.IsCaptain = true;
+        return true;
+    }
 
     internal bool SetPlanner(Team team, Employee employee)
     {
@@ -82,9 +138,9 @@ public partial class TeamManager : Node
 
     internal bool IsOnTeamVacation(Employee employee) => TeamOf(employee)?.OnTeamVacation == true;
 
-    internal void ScheduleAutoVacations()
+    internal void ScheduleAutoVacations(int fatigueThreshold = 85)
     {
-        foreach (var team in Teams) team.ScheduleAutoVacation();
+        foreach (var team in Teams) team.ScheduleAutoVacation(fatigueThreshold);
     }
 
     internal void FinishTeamVacationDay()
@@ -156,6 +212,7 @@ public partial class TeamManager : Node
         }
         team.UpdateChemistry();
         Teams.Add(team);
+        _gm.RefreshWorkplaceRoster();
         return team;
     }
 
@@ -164,6 +221,8 @@ public partial class TeamManager : Node
     /// </summary>
     public void DisbandTeam(Team team)
     {
+        if (team == null || !Teams.Contains(team)) return;
+        SettleContractOnTeamDisband(team);
         if (team.Captain != null)
             team.Captain.IsCaptain = false;
         foreach (var e in team.Members)
@@ -174,12 +233,23 @@ public partial class TeamManager : Node
         if (team.CurrentProject?.StagePlan?.Target == PlanTarget.Concept)
             ReconcilePlanningRoster(team.CurrentProject, null);
         team.CurrentProject = null;
+        if (team.CurrentContract is { DeliveryTask: { } delivery })
+        {
+            if (team.CurrentContract.Value.DepositPaid is float paid && paid > 0)
+                _gm.CancelPrepaidContract(team.CurrentContract.Value.Name, paid, F06Development.Rules.ContractCancellationTrustLoss);
+            _gm.F17RefundDelivery(delivery);
+            _gm.OutsourceTaskPool.Remove(delivery);
+            delivery.AssignedTeam = null;
+        }
+        team.CurrentContract = null;
+        team.OutsourceMonthsRemaining = 0;
         team.Task = TeamTask.None;
         team.Captain = null;
         team.Planner = null;
         team.Members.Clear();
         team.Chemistry.Clear(); // 拆散归零
         Teams.Remove(team);
+        _gm.RefreshWorkplaceRoster();
     }
 
     /// <summary>
@@ -193,7 +263,8 @@ public partial class TeamManager : Node
         team.Members.Add(emp);
         if (team.Planner == null && emp.PlanningLevel > 0) team.Planner = emp;
         emp.TeamName = team.Name;
-        team.Chemistry.Clear(); // 新成员加入，默契清零
+        _gm.RefreshWorkplaceRoster();
+        RecordAutomationManualAssignment(team, emp);
         return true;
     }
 
@@ -211,13 +282,15 @@ public partial class TeamManager : Node
             ReconcilePlanningRoster(team.CurrentProject, team.Members);
         if (team.Captain == emp)
         {
-            team.Captain = team.Members.FirstOrDefault(m => m.CanMentor);
-            if (team.Captain != null) team.Captain.IsCaptain = true;
+            team.Captain = null;
+            if (team.Members.Find(m => m.CanMentor) is { } successor)
+                SetCaptain(team, successor);
         }
         if (team.Members.Count == 0)
             DisbandTeam(team);
         else
-            team.Chemistry.Clear();
+            team.PreserveRemainingChemistry();
+        _gm.RefreshWorkplaceRoster();
     }
 
     /// <summary>
@@ -256,7 +329,7 @@ public partial class TeamManager : Node
     public void RefreshContracts()
     {
         AvailableContracts.Clear();
-        var rng = new RandomNumberGenerator();
+        using var rng = IndustryReplay.GodotStream("contracts");
         int count = rng.RandiRange(2, 5);
 
         for (int i = 0; i < count; i++)
@@ -289,12 +362,24 @@ public partial class TeamManager : Node
 
     private string GenerateContractName()
     {
-        string[] names = {
-            Loc.Tr("outsource.mobile_ui"), Loc.Tr("outsource.web_port"), Loc.Tr("outsource.indie_audio"), Loc.Tr("outsource.aaa_model"),
-            Loc.Tr("outsource.server_arch"), Loc.Tr("outsource.ai_path"), Loc.Tr("outsource.particle_fx"), Loc.Tr("outsource.ost_license"),
-            Loc.Tr("outsource.localization"), Loc.Tr("outsource.anticheat"), Loc.Tr("outsource.vr_demo"), Loc.Tr("outsource.metaverse")
-        };
-        return names[new RandomNumberGenerator().RandiRange(0, names.Length - 1)];
+        bool vr = _gm.WorldTechnology.IsAvailable("3d_v3");
+        bool metaverse = vr && _gm.EraOnline && _gm.WorldTechnology.IsAvailable("virt");
+        if (_gm.HasIndustryCampaign && !_gm.EraPlatform(Platform.Mobile))
+        {
+            var skills = new[] { SkillType.Program, SkillType.Art, SkillType.Audio, SkillType.AI };
+            using var rng = IndustryReplay.GodotStream("contract-names");
+            if (!vr)
+                return Loc.Tr($"workui.contract.{skills[rng.RandiRange(0, skills.Length - 1)]}.{rng.RandiRange(0, 2)}");
+            int genericCount = skills.Length * 3;
+            int choice = rng.RandiRange(0, genericCount + (metaverse ? 1 : 0));
+            return Loc.Tr(choice < genericCount ? $"workui.contract.{skills[choice / 3]}.{choice % 3}" :
+                choice == genericCount ? "outsource.vr_demo" : "outsource.metaverse");
+        }
+        List<string> names = ["outsource.mobile_ui", "outsource.web_port", "outsource.indie_audio", "outsource.aaa_model",
+            "outsource.server_arch", "outsource.ai_path", "outsource.particle_fx", "outsource.ost_license", "outsource.localization", "outsource.anticheat"];
+        if (vr) names.Add("outsource.vr_demo");
+        if (metaverse) names.Add("outsource.metaverse");
+        return Loc.Tr(names[IndustryReplay.For("contract-names").Next(names.Count)]);
     }
 
     /// <summary>
@@ -311,6 +396,13 @@ public partial class TeamManager : Node
     internal bool CanTakeContract(Team team, SkillType skill, int level) => team != null && Teams.Contains(team) &&
         team.Task == TeamTask.None && team.CurrentContract == null && team.CurrentProject == null &&
         team.Members.Count > 0 && team.GetTotalSkillLevel(skill) >= level;
+
+    // Keep tutorials, automatic reassignment and ordinary contracts idle-only.
+    internal bool CanShareContract(Team team, OutsourceTask task) => _gm.ProducerAvailable &&
+        team is { Task: TeamTask.DevelopGame, CurrentContract: null, OnTeamVacation: false,
+            CurrentProject: { IsReleased: false, Phase: DevPhase.Developing, StagePlan: null } } &&
+        Teams.Contains(team) && !_gm.IndustryTeamOnAuditContract(team) && !_gm.IndustryProjectWorkBlocked &&
+        team.Members.Count > 0 && team.GetTotalSkillLevel(task.RequiredSkill) >= task.RequiredLevel;
 
     internal float StartPrepaidContract(Team team, OutsourceContract contract)
     {

@@ -1,0 +1,7 @@
+{
+  "B04NewReviewRate": 0.075,
+  "B04MonthlyReviewRate": 0.003,
+  "B04ChannelHorizon": 12,
+  "B04ChannelEntryMargin": 1.25,
+  "B04ToolchainWeight": 0.5
+}

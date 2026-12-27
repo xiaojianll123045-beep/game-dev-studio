@@ -88,14 +88,15 @@ public class CreditRating
 // ==================== 赛季系统 ====================
 public class SeasonDefinition
 {
-    public string GameName;
-    public int SeasonNumber;
-    public string ThemeKey;
-    public int DurationMonths;
-    public float InvestAmount;
-    public float ContentQuality;
-    public bool IsActive;
-    public int ActiveMonths;
+    public bool F18Managed { get; set; }
+    public string GameName { get; set; }
+    public int SeasonNumber { get; set; }
+    public string ThemeKey { get; set; }
+    public int DurationMonths { get; set; }
+    public float InvestAmount { get; set; }
+    public float ContentQuality { get; set; }
+    public bool IsActive { get; set; }
+    public int ActiveMonths { get; set; }
 }
 
 // ==================== 社区帖子 ====================

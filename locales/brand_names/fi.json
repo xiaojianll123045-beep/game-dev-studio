@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Yritysnimien sanalistat",
+  "about.brand_licenses": "Lähteet ja lisenssien täydelliset tekstit",
+  "about.brand_unavailable": "Paikallista tekijätietotiedostoa ei voitu lukea.",
+  "brand.translated": "Käännetty nimi",
+  "brand.original": "Alkuperäinen nimi",
+  "brand.translation_first": "Käännetty · Alkuperäinen",
+  "brand.original_first": "Alkuperäinen · Käännetty",
+  "brand.search": "Hae alkuperäisellä tai käännetyllä nimellä",
+  "brand.display": "Yritysnimien näyttäminen"
+}

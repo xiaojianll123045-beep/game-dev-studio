@@ -1,0 +1,23 @@
+{
+  "AccidentReturnDays": 720,
+  "MitigationGraceDays": 7,
+  "MitigationDailyRate": 0.01,
+  "MitigationMaxDays": 20,
+  "MedicalCharge": 2400,
+  "FloodReturnMonths": 480,
+  "MedicalReferenceYear": 1960,
+  "MedicalReferenceRegion": "NA",
+  "SafeguardGraceMonths": 3,
+  "AutomaticClaimLookbackDays": 30,
+  "MinimumLocationExposure": 10000,
+  "LocationHazardWeight": 0.25,
+  "MaximumPolicyAmount": 1000000000000,
+  "Regions": {
+    "NA": { "AccidentReturnDays": 720, "AccidentSource": "待查：拥挤办公室的游戏校准间隔；五地区缺少同口径工伤数据。", "FloodReturnMonths": 960, "FloodSource": "Rentschler et al. (2022), Fig. 2 and supplement, USA and Canada. https://doi.org/10.1038/s41467-022-30727-4" },
+    "EU": { "AccidentReturnDays": 760, "AccidentSource": "待查：拥挤办公室的游戏校准间隔；五地区缺少同口径工伤数据。", "FloodReturnMonths": 690, "FloodSource": "Rentschler et al. (2022), Fig. 2, Europe and Central Asia. https://doi.org/10.1038/s41467-022-30727-4" },
+    "EA": { "AccidentReturnDays": 690, "AccidentSource": "待查：拥挤办公室的游戏校准间隔；五地区缺少同口径工伤数据。", "FloodReturnMonths": 395, "FloodSource": "Rentschler et al. (2022), Fig. 2, East Asia and Pacific, 28% exposed. https://doi.org/10.1038/s41467-022-30727-4" },
+    "EM": { "AccidentReturnDays": 650, "AccidentSource": "待查：拥挤办公室的游戏校准间隔；五地区缺少同口径工伤数据。", "FloodReturnMonths": 365, "FloodSource": "Rentschler et al. (2022), Fig. 2, South Asia (India proxy), 30.4% exposed. https://doi.org/10.1038/s41467-022-30727-4" },
+    "AU": { "AccidentReturnDays": 790, "AccidentSource": "待查：拥挤办公室的游戏校准间隔；五地区缺少同口径工伤数据。", "FloodReturnMonths": 1200, "FloodSource": "Rentschler et al. (2022), Fig. 2 and supplementary table 1, Australia proxy. https://doi.org/10.1038/s41467-022-30727-4" }
+  },
+  "Calibration": "Flood months are game event intervals, calibrated as 480 months times global exposure (23%) divided by the rounded exposure proxy, with a 1200-month ceiling. They are not hydrological return periods. Comparable office-only workplace accident data are unavailable for these five aggregate regions. Regional workplace intervals are provisional scenario parameters around the 720-day baseline. Medical debits use regional historical labor and price indices."
+}

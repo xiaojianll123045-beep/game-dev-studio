@@ -12,6 +12,7 @@ public static class AchievementCard
     /// <summary>检查并触发成就卡片</summary>
     public static void Check(GameManager gm)
     {
+        if (!gm.OpeningAchievementsAllowed || gm.CommandAchievementsBlocked || !ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem)) return;
         var devMgr = gm.GetNode<GameDevManager>("GameDevManager");
         var res = gm.GetNode<ResourceManager>("ResourceManager");
         int year = gm.GameYear;
@@ -104,7 +105,7 @@ public static class AchievementCard
         gm.ShowToast(Loc.Tr("ach.unlock_title"), cardText, new Color(0.9f, 0.7f, 0.2f));
 
         // 实际截图保存到 user://screenshots/
-        SaveCardImage(title, message, data, quote, year, gm.Founder?.CompanyName ?? "");
+        if (!gm.IndustryHeadless) gm.PublishAfterMonth(() => SaveCardImage(title, message, data, quote, year, gm.Founder?.CompanyName ?? ""));
     }
 
     private static void SaveCardImage(string title, string message, string data, string quote, int year, string companyName)

@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "企业名称词库",
+  "about.brand_licenses": "来源与完整许可",
+  "about.brand_unavailable": "无法读取本地署名文件。",
+  "brand.translated": "译名",
+  "brand.original": "原名",
+  "brand.translation_first": "译名 · 原名",
+  "brand.original_first": "原名 · 译名",
+  "brand.search": "搜索原名或译名",
+  "brand.display": "企业名称显示"
+}

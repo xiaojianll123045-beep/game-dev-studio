@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Un periódico local quiere publicar un reportaje",
+  "story.release.local_newspaper.desc": "Un periódico local quiere publicar un reportaje sobre «{0}». Pide una entrevista con el equipo y una copia para analizar el juego.",
+  "story.release.local_newspaper.optA": "Aceptar la entrevista (demanda futura +{0:P0})",
+  "story.release.local_newspaper.logA": "El periódico local publicó el reportaje y la demanda futura aumentó un {0:P0}.",
+  "story.release.local_newspaper.logB": "Declinamos la entrevista con el periódico.",
+  "story.release.player_letters.title": "Cartas de jugadores",
+  "story.release.player_letters.desc": "Varios jugadores nos escribieron para compartir sus impresiones sobre «{0}» y anotaron a mano los problemas que encontraron.",
+  "story.release.player_letters.optA": "Responder y corregir los problemas (hasta {0} errores corregidos y +{1} fans incondicionales)",
+  "story.release.player_letters.logA": "Respondimos a las cartas y atendimos los problemas: corregimos hasta {0} errores y ganamos {1} fans incondicionales.",
+  "story.release.player_letters.logB": "Archivamos las cartas sin responder.",
+  "story.release.retail_reorder.title": "Pedido adicional de una tienda",
+  "story.release.retail_reorder.desc": "A una tienda local le quedan pocas copias de «{0}» y quiere comprar otro lote a precio mayorista.",
+  "story.release.retail_reorder.optA": "Aceptar el pedido adicional ({0:N0} copias)",
+  "story.release.retail_reorder.logA": "Una tienda local compró {0:N0} copias del juego a precio mayorista.",
+  "story.release.retail_reorder.logB": "Declinamos el pedido adicional de la tienda.",
+  "story.release.industry_bulletin.title": "Recomendación en un boletín del sector",
+  "story.release.industry_bulletin.desc": "Un boletín del sector quiere recomendar «{0}» a sus lectores e incluir el nombre del estudio en la edición impresa.",
+  "story.release.industry_bulletin.optA": "Enviar material para publicar (reputación editorial +{0:0.##} puntos)",
+  "story.release.industry_bulletin.logA": "El boletín del sector publicó la recomendación y la reputación editorial subió hasta {0:0.##} puntos.",
+  "story.release.industry_bulletin.logB": "Declinamos la invitación del boletín."
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using Godot;
 
 /// <summary>
@@ -20,6 +21,14 @@ public enum ServerTier
 /// </summary>
 public static class ServerData
 {
+    internal sealed record OperationsBalance(decimal UsageFeePerConnection, int ResaleInitialPercent,
+        int ResaleFloorPercent, int ResaleDepreciationMonths, int[] OperatingScales, int OperatingBaseCost,
+        int OperatingProjectScaleCost, float OperatingDefaultArpu, int DdosProtectionOperatingCost, int EmergencyPatchActionCost, int FreeUpdateActionCost);
+
+    private static readonly Lazy<OperationsBalance> BuiltInBalance = new(() =>
+        JsonSerializer.Deserialize<OperationsBalance>(FileAccess.GetFileAsString("res://scripts/world_economy/server_operations.json")));
+    internal static OperationsBalance Balance => BuiltInBalance.Value;
+
     public class ServerInfo
     {
         public string Name;
@@ -101,6 +110,16 @@ public static class ServerData
         };
     }
 
+    internal static ServerTier PreviousTier(ServerTier current) => current > ServerTier.None ? current - 1 : ServerTier.None;
+
+    internal static int RecoveryValue(ServerTier current, ServerTier target, int monthsOwned)
+    {
+        var rules = Balance;
+        decimal lifeUsed = Math.Clamp(monthsOwned, 0, rules.ResaleDepreciationMonths) / (decimal)rules.ResaleDepreciationMonths;
+        decimal recoveryPercent = rules.ResaleInitialPercent - lifeUsed * (rules.ResaleInitialPercent - rules.ResaleFloorPercent);
+        return (int)((Data[current].PurchaseCost - Data[target].PurchaseCost) * recoveryPercent / 100);
+    }
+
     /// <summary>返回当前档位的本地化名称</summary>
     public static string GetTierName(ServerTier tier) => tier switch
     {
@@ -120,53 +139,63 @@ public static class ServerData
     public static ServerInfo NextInfo(this ServerTier t) => Data[NextTier(t)];
 
     internal const int TenantOrder = 2000;
-    internal const int FeePerConnection = 2;
 
     internal static bool IsGame(GameProject game) => game != null && game.PostRelease is
-        PostReleaseType.None or PostReleaseType.Sequel or PostReleaseType.Remaster or PostReleaseType.Port;
+        PostReleaseType.None or PostReleaseType.Sequel or PostReleaseType.Remaster or PostReleaseType.Port or PostReleaseType.GameOfTheYear;
+
+    internal static bool HostingRequested(GameProject game) => IsGame(game) && game.OnlineServices && !game.F18HostingPaused;
 
     internal static bool OnSale(GameProject game, int month) => IsGame(game) && game.IsReleased &&
         game.OriginalReleaseMonth <= month && game.MonthsOnMarket < game.SalesLifetimeMonths;
 
-    internal static int TitleDemand(GameProject game, int month)
+    internal static int TitleDemand(GameProject game, int month, bool closing = false, bool assumeEnabled = false)
     {
-        if (!GameplayInterceptors.Listening("hosting.title_demand")) return BaseTitleDemand(game, month);
-        return (int)GameplayInterceptors.Number("hosting.title_demand", new() { ["game"] = game?.Name ?? "", ["month"] = month },
-            () => BaseTitleDemand(game, month), 0, 2000000000);
+        if (!(assumeEnabled ? IsGame(game) && game.OnlineServices : HostingRequested(game))) return 0;
+        int retail = !GameplayInterceptors.Listening("hosting.title_demand") ? BaseTitleDemand(game, month, closing) : (int)GameplayInterceptors.Number("hosting.title_demand", new() { ["game"] = game?.Name ?? "", ["month"] = month },
+            () => BaseTitleDemand(game, month, closing), 0, 2000000000);
+        return Services.GameManager?.IndustryServiceLifeDemand(game, month, retail) ?? retail;
     }
 
-    private static int BaseTitleDemand(GameProject game, int month)
+    private static int BaseTitleDemand(GameProject game, int month, bool closing)
     {
-        if (!OnSale(game, month) || !game.OnlineServices) return 0;
+        // Retail sales advance before hosting charges. The last retail period still had players.
+        bool finalPeriod = closing && game.IsReleased && game.OriginalReleaseMonth <= month &&
+            game.MonthsOnMarket == game.SalesLifetimeMonths && game.Market?.LastMonth == month + 1;
+        if (!OnSale(game, month) && !finalPeriod) return 0;
         // Continued sales and catalogue extensions keep older titles serviceable at a lower concurrency rate.
         int year = (int)Math.Clamp(((long)month - game.OriginalReleaseMonth) / 12, 0, 3);
-        return ComputeDemand(game.Sales, 1f / (1 << year));
+        return game.Sales > 0 ? Math.Max(1, ComputeDemand(game.Sales, 1f / (1 << year))) : 0;
     }
 
-    internal static int ComputeDemand(IEnumerable<GameProject> catalogue, int month)
+    internal static int ComputeDemand(IEnumerable<GameProject> catalogue, int month, bool closing = false)
     {
         long total = 0;
-        foreach (var game in catalogue) total += TitleDemand(game, month);
+        foreach (var game in catalogue) total += TitleDemand(game, month, closing);
         return (int)Math.Min(total, int.MaxValue);
     }
 
     public static int ComputeDemand(int totalActiveSales, float onlineRatio) =>
         (int)(Math.Max(0, totalActiveSales) * 0.15 * Math.Clamp(onlineRatio, 0f, 1f));
 
-    internal readonly record struct HostingQuote(int Served, int TenantServed, int Fee)
+    internal readonly record struct HostingQuote(int Served, int TenantServed, int BaseFee, int UsageFee)
     {
-        public int GameRevenue => Served * FeePerConnection;
+        public int Fee => BaseFee + UsageFee;
+        public int GameRevenue => 0;
         public int TenantRevenue => TenantServed;
         public int Revenue => GameRevenue + TenantRevenue;
         public int Net => Revenue - Fee;
     }
 
-    internal static HostingQuote Quote(ServerTier tier, int demand, bool takeTenants = false)
+    internal static HostingQuote Quote(ServerTier tier, int demand, bool takeTenants = false, int? capacity = null)
     {
         var plan = Data[tier];
-        int own = Math.Clamp(demand, 0, plan.Capacity);
-        int external = takeTenants ? Math.Min(TenantOrder, plan.Capacity - own) : 0;
+        int available = Math.Clamp(capacity ?? plan.Capacity, 0, plan.Capacity);
+        int own = Math.Clamp(demand, 0, available);
+        int external = takeTenants ? Math.Min(TenantOrder, available - own) : 0;
         int Served(int count) => (int)(count * (decimal)plan.Reliability);
-        return new(Served(own), Served(external), plan.MonthlyCost);
+        int served = Served(own);
+        int tenantServed = Served(external);
+        int usageFee = (int)Math.Ceiling((served + tenantServed) * Balance.UsageFeePerConnection);
+        return new(served, tenantServed, plan.MonthlyCost, usageFee);
     }
 }

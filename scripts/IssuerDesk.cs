@@ -19,21 +19,30 @@ public partial class GameManager
         $"新发 {q.Issued:N0} 股 × ¥{q.Cents/100m:N2}   总募资 ¥{q.Gross:N0}\n发行费用（{q.FeePercent}%）¥{q.Costs:N0}   到账 ¥{q.Net:N0}\n发行后 {q.Total:N0} 股   创始人 {q.BeforePct:F1}% → {q.AfterPct:F1}%",
         Loc.InlineFormat($"{q.Issued:N0} new shares × ¥{q.Cents/100m:N2}   Gross ¥{q.Gross:N0}\nIssue costs ({q.FeePercent}%) ¥{q.Costs:N0}   Net proceeds ¥{q.Net:N0}\n{q.Total:N0} shares after issue   Founder {q.BeforePct:F1}% → {q.AfterPct:F1}%"));
 
-    private string IssuerFilingText(IssuerFinancials f, IssuerBook.Size size)
+    private string IssuerFilingText(IssuerFinancials f, IssuerBook.Size size, decimal publicPercent)
     {
         long audit = _issuer.Terms?.Audit ?? IssuerFee;
         string auditText = _issuer.Pending == Application.None ? BusinessText($"申请时支付审计费 ¥{audit:N0}，撤回或失败均不退。",
             Loc.InlineFormat($"Audit fee ¥{audit:N0} due on filing, retained on withdrawal or failure.")) : BusinessText($"已支付审计费 ¥{audit:N0}。", Loc.InlineFormat($"Audit fee of ¥{audit:N0} already paid."));
+        if (_issuer.Delisted > 0 && IssuerPublicShares <= 0)
+            return BusinessText("重新挂牌要求原股本中有可流通的公众股。当前公众持股为零，无法申请。",
+                "Relisting requires publicly held shares that can resume trading. The current public float is zero.");
         if (_issuer.Delisted > 0) return BusinessText($"退市满 365 天，且退市后近十二月至少 6 个月盈利达标，方可申请。按原股本 {IssuerShares:N0} 股恢复交易。零增发、零募资，创始人持股比例不变。复牌价按结算时估值确定。",
             Loc.InlineFormat($"Apply after 365 days and six qualifying post-delisting months in the trailing year. Resume trading on {IssuerShares:N0} existing shares. Zero issuance or proceeds. Founder ownership stays fixed. The reopening price uses fair value at settlement.")) + "\n" + auditText;
-        var q = IssuerIpoQuote(f, size);
+        var q = IssuerIpoQuote(f, size, publicPercent);
         string pricing;
         if (_issuer.Terms?.Legacy == true)
             pricing = BusinessText("原申请沿用限额现金估值和 10% 折让条款，以招股价为上限，估值下跌可调低成交价。", "Legacy valuation caps eligible cash and uses a 10% discount and an offer ceiling. A lower fair value can reduce the settlement price.");
         else if (_issuer.Pending == Application.Offering)
             pricing = BusinessText("发行价与股数已锁定。结算时若估值低于发行价，招股失败。", "Price and size are locked. The offer fails if fair value falls below the offer price at settlement.");
-        else pricing = BusinessText($"预计定价 · 折让 {IssuerDiscount(f, size)}%。发行规模越大、盈利月份越少或债务越高，折让越大。审核通过时定价。",
-            Loc.InlineFormat($"Indicative price · {IssuerDiscount(f, size)}% discount. Larger issues, fewer profitable months and higher debt widen the discount. Price locks on approval."));
+        else {
+            decimal? percentage = _issuer.Terms == null ? publicPercent : _issuer.Terms.PublicPercent;
+            var discountSize = percentage == null ? _issuer.Terms?.Size ?? size : percentage <= 100m / 6 ? IssuerBook.Size.Compact :
+                percentage >= 100m / 3 ? IssuerBook.Size.Broad : IssuerBook.Size.Standard;
+            int discount = IssuerDiscount(f, discountSize, IssuerDebt);
+            pricing = BusinessText($"预计定价 · 折让 {discount}%。发行规模越大、盈利月份越少或债务越高，折让越大。审核通过时定价。",
+                Loc.InlineFormat($"Indicative price · {discount}% discount. Larger issues, fewer profitable months and higher debt widen the discount. Price locks on approval."));
+        }
         return pricing + "\n" + BusinessText($"发行前估值 ¥{IssuerFair(f)/100m:N2}/股（经常性营收、利润、现金，扣除债务）", Loc.InlineFormat($"Pre-money value ¥{IssuerFair(f)/100m:N2}/share from normalized sales, earnings and cash, less debt")) + "\n" +
             IssuerPlacementText(q) + "\n" + auditText + " " + BusinessText($"含审计费的全程现金增量 ¥{q.Net-audit:N0}。", Loc.InlineFormat($"Cash raised after audit ¥{q.Net-audit:N0}."));
     }
@@ -45,8 +54,8 @@ public partial class GameManager
         string review = _devMgr.IsListed ? BusinessText($"月度复核 · 第 {nextReview} 天\n偿债风险连续 {_issuer.DistressedMonths} 月，季度经营或披露连续 {_issuer.LossQuarters} 季未达标。",
             Loc.InlineFormat($"Monthly review · day {nextReview}\nConsecutive distressed months {_issuer.DistressedMonths}. Weak or missing quarters {_issuer.LossQuarters}.")) : BusinessText("挂牌后的持续上市规则", "Continuing requirements once listed");
         return review + "\n" + BusinessText(
-            $"现金为负，或现金低于 ¥{min/2:N0} 且债务超过 ¥{min:N0}，或净债务超过 ¥{netDebtLimit:N0}，触发偿债风险。季报缺失、季度经常性亏损或营收低于 ¥{IssuerTarget(IssuerYear,IssuerRevenueTargets)/32:N0}，该季未达标。\n警示 · 出现偿债风险或连续 2 季未达标，冻结分红、回购和增发。\n整改 · 连续 2 次月度偿债复核或连续 3 季未达标，暂停交易。\n退市 · 整改后再次复核，连续 3 次月度偿债复核或连续 4 季未达标，且警示已满 45 天。\n恢复 · 月度复核时偿债风险消除且连续未达标少于 2 季，即可解除限制。",
-            Loc.InlineFormat($"Debt distress follows negative cash, cash below ¥{min/2:N0} with debt above ¥{min:N0}, or net debt above ¥{netDebtLimit:N0}. A missing report, normalized quarterly loss or revenue below ¥{IssuerTarget(IssuerYear,IssuerRevenueTargets)/32:N0} fails a quarter.\nWarning · Debt distress or 2 failed quarters freezes dividends, buybacks and issues.\nRemediation · 2 distressed monthly reviews or 3 failed quarters suspends trading.\nDelisting · A further review finds 3 distressed months or 4 failed quarters after at least 45 days on warning.\nRecovery · Restrictions lift at monthly review once debt distress clears and the failed-quarter streak is below 2."));
+            $"现金为负，或现金低于 ¥{min/2:N0} 且债务超过 ¥{min:N0}，或净债务超过 ¥{netDebtLimit:N0}，触发偿债风险。季报缺失、季度经常性亏损或营收低于 ¥{IssuerTarget(IssuerYear,IssuerRevenueTargets)/32:N0}，该季未达标。\n警示 · 出现偿债风险或连续 2 季未达标，冻结增发。\n整改 · 连续 2 次月度偿债复核或连续 3 季未达标，暂停交易。\n退市 · 整改后再次复核，连续 3 次月度偿债复核或连续 4 季未达标，且警示已满 45 天。\n恢复 · 月度复核时偿债风险消除且连续未达标少于 2 季，即可解除限制。",
+            Loc.InlineFormat($"Debt distress follows negative cash, cash below ¥{min/2:N0} with debt above ¥{min:N0}, or net debt above ¥{netDebtLimit:N0}. A missing report, normalized quarterly loss or revenue below ¥{IssuerTarget(IssuerYear,IssuerRevenueTargets)/32:N0} fails a quarter.\nWarning · Debt distress or 2 failed quarters freezes follow-on issuance.\nRemediation · 2 distressed monthly reviews or 3 failed quarters suspends trading.\nDelisting · A further review finds 3 distressed months or 4 failed quarters after at least 45 days on warning.\nRecovery · Restrictions lift at monthly review once debt distress clears and the failed-quarter streak is below 2."));
     }
     private void ShowIssuerDesk()
     {
@@ -69,11 +78,28 @@ public partial class GameManager
         var decisions = sections[0];
         var filing = new VBoxContainer(); decisions.AddChild(filing);
         var size = _issuer.Terms?.Size ?? IssuerBook.Size.Standard;
-        var picker = XSelect(filing,new[]{BusinessText("小规模发行 · 约 17% 公众股","Compact issue · about 17% public"),
-            BusinessText("标准发行 · 约 25% 公众股","Standard issue · about 25% public"), BusinessText("大规模发行 · 约 33% 公众股","Broad issue · about 33% public")}, (int)size,
-            index => { size=(IssuerBook.Size)index; refresh(); });
+        var picker = new SpinBox { MinValue = .1, MaxValue = 99.9, Step = .1, Value = (double)(_issuer.Terms?.PublicPercent ?? 25),
+            Suffix = "%", TooltipText = BusinessText("公众股", "Public float") };
+        picker.ValueChanged += _ => refresh();
+        filing.AddChild(picker);
+        var covenantControls = new HBoxContainer();
+        filing.AddChild(covenantControls);
+        var minimumRigor = new OptionButton();
+        minimumRigor.AddItem(BusinessText("低", "Low"));
+        minimumRigor.AddItem(BusinessText("中", "Medium"));
+        minimumRigor.AddItem(BusinessText("高", "High"));
+        minimumRigor.Select(_issuer.Terms?.Covenant?.MinimumRigor ?? 1);
+        var explorationCap = new SpinBox { MinValue = 0, MaxValue = 30, Step = .1,
+            Value = (_issuer.Terms?.Covenant?.ExplorationCap ?? EmpireExploration.BoardCap) * 100, Suffix = "%" };
+        covenantControls.AddChild(WorkspaceUi.Text(BusinessText("交付纪律", "Execution rigor")));
+        covenantControls.AddChild(minimumRigor);
+        covenantControls.AddChild(WorkspaceUi.Text(BusinessText("探索配额", "Exploration quota")));
+        covenantControls.AddChild(explorationCap);
         var terms = BusinessLabel(filing,"", "");
-        var apply = BusinessButton(filing,"","", () => { bool ok = IssuerApply(out var e,size); Finish(ok,e); });
+        IssuerCovenant DraftCovenant() => new(minimumRigor.Selected, explorationCap.Value / 100);
+        minimumRigor.ItemSelected += _ => refresh?.Invoke();
+        explorationCap.ValueChanged += _ => refresh?.Invoke();
+        var apply = BusinessButton(filing,"","", () => { bool ok = IssuerApply(out var e,size,(decimal)picker.Value,DraftCovenant()); Finish(ok,e); });
         var cancel = BusinessButton(filing,"撤回申请（审计费不退）","Withdraw application (forfeit audit fee)", () => { bool ok = IssuerCancel(out var e); Finish(ok,e); });
         var actions = new VBoxContainer(); decisions.AddChild(actions);
         var instructions = BusinessLabel(actions,"", "");
@@ -123,33 +149,38 @@ public partial class GameManager
             filing.Visible=!listed; actions.Visible=listed;
             if (!listed) {
                 picker.Visible=_issuer.Delisted==0 && !pending;
+                covenantControls.Visible=picker.Visible;
                 apply.Visible=!pending; cancel.Visible=pending;
                 var unmet=requirements.FirstOrDefault(r=>!r.Met);
-                bool viable=_issuer.Delisted>0 || IssuerIpoQuote(f,size).Net>IssuerFee;
-                terms.Text=IssuerFilingText(f,size);
+                bool viable=_issuer.Delisted>0 || IssuerIpoQuote(f,size,(decimal)picker.Value).Net>IssuerFee;
+                terms.Text=IssuerFilingText(f,size,(decimal)picker.Value);
                 if (!pending) {
                     terms.Text += "\n"+BusinessText("审核 35 天，再公示 14 天。撤回后等 30 天，失败后等 90 天。","Review takes 35 days, then 14 days of notice. Withdrawal starts a 30-day cooldown, failure 90 days.");
                     if (_issuer.Retry>BusinessDay) terms.Text+="\n"+BusinessText($"最早申请日 · 第 {_issuer.Retry} 天",Loc.InlineFormat($"Earliest application · day {_issuer.Retry}"));
                     if (unmet!=null) terms.Text+="\n"+BusinessText($"待达标 · {unmet.Zh}（当前 {unmet.Current:N0}，要求 {(unmet.Maximum?"≤":"≥")} {unmet.Target:N0}）",Loc.InlineFormat($"Pending · {unmet.En} ({unmet.Current:N0}, needs {(unmet.Maximum?"≤":"≥")} {unmet.Target:N0})"));
                     else if (!viable) terms.Text+="\n"+BusinessText("预计到账不足以覆盖审计费。","Estimated proceeds do not cover the audit fee.");
                 }
-                apply.Disabled=unmet!=null || !viable;
+                var draft = DraftCovenant();
+                if (_issuer.Delisted == 0 && _issuer.Pending == IssuerBook.Application.None)
+                    terms.Text += "\n" + InvestorResponse(draft);
+                covenantControls.Visible = _issuer.Delisted == 0 && _issuer.Pending == IssuerBook.Application.None;
+                apply.Disabled=unmet!=null || !viable || _issuer.Delisted == 0 && InvestorCounterproposal(draft) != draft;
                 apply.Text=_issuer.Delisted>0 ? BusinessText("支付审计费并申请重新挂牌","Pay audit fee and apply for relisting") : BusinessText("支付审计费并申请 IPO","Pay audit fee and file for IPO");
             }
+            if (CapitalControlled) summary.Text += "\n" + CapitalControlText();
             rules.Text = (listed ? "" : string.Join("\n",requirements.Select(r=>(r.Met?"✓ ":"○ ")+BusinessText(r.Zh,r.En)+$"   {r.Current:N0} / "+(r.Maximum?"≤ ":"≥ ")+r.Target.ToString("N0")))+"\n\n") + IssuerSupervisionText(f);
-            if (listed) instructions.Text = caps.Hold.Length > 0 ? caps.Hold :
-                BusinessText("分红每份盈利季报一次。回购保留 20% 公众股，增发保留 60% 创始人持股。", "One dividend per profitable report. Buybacks retain 20% public float. Issues retain 60% founder ownership.");
+            if (listed) instructions.Text = Loc.TrF("issuer.payout_basis", caps.DistributableProfit, caps.SolvencyCash);
             foreach (var e in entries) {
                 long max=e.Action switch { IssuerAction.Dividend=>caps.Dividend, IssuerAction.Buyback=>caps.Buyback, _=>caps.Refinance };
                 bool valid=long.TryParse(e.Input.Text,out long n) && n>0 && n<=max;
                 if (valid && e.Action == IssuerAction.Refinance) valid = IssuerFollowOn((int)n,caps.IssuePrice).Net > 0;
                 e.Submit.Disabled=!valid;
                 e.Quote.Text=e.Action switch {
-                    IssuerAction.Dividend=>BusinessText($"本季可分红 ¥{max:N0}",Loc.InlineFormat($"Dividend allowance ¥{max:N0}")),
-                    IssuerAction.Buyback=>BusinessText($"可回购 {max:N0} 股 · 含 3% 溢价",Loc.InlineFormat($"Buyback limit {max:N0} shares · 3% premium")),
-                    _=>BusinessText($"可增发 {max:N0} 股 · 每股 ¥{caps.IssuePrice/100m:N2} · 已用 {_issuer.Refinancings}/2 次",Loc.InlineFormat($"Issue limit {max:N0} shares · ¥{caps.IssuePrice/100m:N2} each · {_issuer.Refinancings}/2 issues used")) };
-                string reason = e.Action switch { IssuerAction.Dividend => caps.DividendReason, IssuerAction.Buyback => caps.BuybackReason, _ => caps.IssueReason };
-                if (max == 0 && reason.Length > 0) e.Quote.Text += "\n" + reason;
+                    IssuerAction.Dividend=>Loc.TrF("issuer.dividend_limit", max),
+                    IssuerAction.Buyback=>Loc.TrF("issuer.buyback_limit", max),
+                    _=>Loc.TrF("issuer.issue_limit", max, caps.IssuePrice / 100m) };
+                if (e.Action == IssuerAction.Refinance)
+                    e.Quote.Text += "\n" + (caps.IssueReason.Length > 0 ? caps.IssueReason : Loc.Tr("issuer.issue_basis"));
                 if (valid) e.Quote.Text += "\n"+(e.Action switch {
                     IssuerAction.Refinance=>IssuerPlacementText(IssuerFollowOn((int)n,caps.IssuePrice)),
                     IssuerAction.Buyback=>BusinessText($"支出 ¥{IssuerBuybackCost((int)n):N0}，注销后创始人 {100m*IssuerFounderShares/(IssuerShares-n):F1}%",Loc.InlineFormat($"Cash cost ¥{IssuerBuybackCost((int)n):N0}, founder after retirement {100m*IssuerFounderShares/(IssuerShares-n):F1}%")),

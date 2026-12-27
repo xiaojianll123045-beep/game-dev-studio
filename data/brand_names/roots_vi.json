@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "ưa mạo hiểm", "thạch cao trắng", "hổ phách", "dễ mến", "đích thực", "xanh thiên thanh", "cân bằng", "hạnh phúc", "sáng rỡ", "rực sáng",
+    "bình tĩnh", "quan tâm", "đỏ carmin", "xanh men ngọc", "xanh lam trời", "duyên dáng", "hân hoan", "tươi vui", "tự tin", "đồng đỏ",
+    "can đảm", "sáng tạo", "đỏ thắm", "xanh lơ", "thú vị", "chỗ dựa", "cần mẫn", "mộng mơ", "háo hức", "thiết tha",
+    "hớn hở", "tràn năng lượng", "cuốn hút", "tinh xảo", "rộn ràng", "thân thiện", "hào phóng", "dịu dàng", "chân thật", "bóng loáng",
+    "sáng hồng", "thanh thoát", "nhã nhặn", "biết ơn", "hài hòa", "thật thà", "đầy hy vọng", "giàu óc tưởng tượng", "chàm", "đổi mới",
+    "truyền cảm hứng", "mời gọi", "trắng ngà", "vui sướng", "hân hoan vỡ òa", "hăng hái", "tử tế", "tím tử đinh hương", "sôi nổi", "trung thành",
+    "sáng suốt", "tỏa sáng", "tím hoa cẩm quỳ", "êm dịu", "vui tươi", "tỉnh thức", "khiêm tốn", "cao quý", "vàng đất", "lạc quan",
+    "kiên nhẫn", "yên bình", "tinh nghịch", "dễ chịu", "rạng ngời", "sảng khoái", "thư thái", "đáng tin", "dẻo dai", "nâu đỏ",
+    "vàng nghệ tây", "nâu sepia", "an nhiên", "bạc", "chân thành", "mềm mại", "lấp lánh", "hăng say", "vững vàng", "xanh cổ vịt",
+    "bền chí", "chu đáo", "tĩnh lặng", "phấn chấn", "khích lệ", "xanh gỉ đồng", "đa năng", "đầy sức sống", "thông thái", "hóm hỉnh"
+  ],
+  "themes": {
+    "nature": [
+      "quả sồi", "cây tống quán sủi", "tre", "đá bazan", "bạch dương", "hoa nở", "dương xỉ diều hâu", "suối nhỏ", "thác tầng", "tuyết tùng",
+      "cúc la mã", "cỏ ba lá", "san hô", "vịnh nhỏ", "lạch", "bách", "thược dược", "bình minh", "sương đọng", "cồn cát",
+      "du", "dương xỉ", "đom đóm", "vịnh băng hà", "rừng rậm", "sông băng", "trảng rừng", "khóm cây", "đầm phá", "đồng cỏ",
+      "sương mù", "rêu", "sồi", "vườn quả", "sỏi", "thảo nguyên", "sông", "vân sam", "liễu", "rừng thưa"
+    ],
+    "space": [
+      "khẩu độ", "viễn điểm", "nhóm sao", "tiểu hành tinh", "khí quyển", "trục", "sao băng sáng", "khoang vũ trụ", "thiên thể", "sao cepheid",
+      "cụm sao", "sao chổi", "chòm sao", "vũ trụ", "hố va chạm", "phân điểm", "ngoại hành tinh", "thiên hà", "trọng lực", "liên sao",
+      "bình động", "năm ánh sáng", "nguyệt", "sao từ", "thiên để", "tinh vân", "quỹ đạo", "parsec", "cận điểm", "cận nhật",
+      "photon", "plasma", "sao xung", "chuẩn tinh", "vệ tinh", "chí điểm", "quang phổ", "ánh sao", "tinh tú", "thiên đỉnh"
+    ],
+    "technology": [
+      "hợp kim", "biên độ", "nguyên tử", "hiệu chuẩn", "catốt", "mạch điện", "hệ số", "độ dẫn", "khuếch tán", "lưỡng cực",
+      "điện cực", "electron", "nguyên tố", "sợi đốt", "phân hạch", "công thức", "tần số", "hợp hạch", "gradien", "cảm ứng",
+      "quán tính", "cách điện", "ion", "mạng tinh thể", "thấu kính", "nam châm", "luyện kim", "phân tử", "động lượng", "quang học",
+      "dao động", "polyme", "lăng kính", "khúc xạ", "cộng hưởng", "bán dẫn", "tổng hợp", "máy phát", "điện áp", "bước sóng"
+    ],
+    "animal": [
+      "hải âu lớn", "linh dương", "tatu", "bò bison", "ong nghệ", "bướm", "chuột lang nước", "tuần lộc", "sóc sọc", "cá heo",
+      "bồ câu", "thú lông nhím", "chim cắt", "sẻ thông", "hồng hạc", "cáo", "linh dương gazen", "diệc", "chim ruồi", "gấu túi",
+      "bọ rùa", "linh miêu", "chồn meerkat", "kỳ lân biển", "chim trèo cây", "mèo gấm châu mỹ", "vàng anh", "rái cá", "cú mèo", "tê tê",
+      "chim cánh cụt", "thú mỏ vịt", "chim choi choi", "chim puffin", "chuột túi quokka", "cá ngựa", "chim én", "nòng nọc", "chim toucan", "gấu túi wombat"
+    ],
+    "architecture": [
+      "hốc tường", "nhà phụ", "vòm", "dầm trán", "gờ vòm", "lối vòm", "thông tầng", "ban công", "trụ lan can", "dầm",
+      "tháp chuông", "bản vẽ kỹ thuật", "trụ chống", "mái che", "dầm công xôn", "cửa sổ mở quay", "hành lang tu viện", "hàng cột", "gờ chóp", "sân trong",
+      "mái vòm nhỏ", "mái vòm", "cửa sổ nhô mái", "diềm mái", "mặt tiền", "đỉnh trang trí", "đầu hồi", "đá khóa vòm", "đèn lồng", "lanh tô",
+      "tầng lửng", "tháp nhọn", "đình nghỉ", "trán tường", "hiên cột", "rui mái", "sảnh tròn", "ô lấy sáng mái", "sân thềm", "giàn mắt cáo"
+    ],
+    "art": [
+      "acrylic", "bút phun màu", "vò hai quai", "đắp vải", "hoa văn ả rập", "nghệ nhân", "nghệ thuật lắp ghép", "xưởng họa", "batik", "nét cọ",
+      "thư pháp", "phù điêu nổi", "toan vẽ", "gốm", "than vẽ", "đục", "men ô ngăn", "tranh cắt dán", "đường viền", "bút sáp",
+      "tiểu cảnh", "tranh đôi", "giá vẽ", "men", "khắc axit", "đan sợi kim", "tờ gấp", "dát vàng", "màu bột gouache", "mực",
+      "in lõm", "lò nung", "in thạch bản", "tranh ghép mảnh", "gấp giấy", "sắc tố", "khuôn tô", "lát hình", "màu nước", "khắc gỗ"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "hợp âm rải", "kèn pha gốt", "kết nhịp", "capriccio", "đàn cello", "chuông gió",
+      "hợp âm", "kèn clarinet", "coda", "concerto", "đối âm", "tăng dần âm lượng", "song tấu", "khúc luyện", "kèn chào", "ngân dài",
+      "sáo", "fugue", "lướt âm", "họa âm", "khúc xen", "liền tiếng", "đàn luýt", "đàn mandolin", "giai điệu", "menuet",
+      "dạ khúc", "kèn ô boa", "quãng tám", "mô típ lặp", "khúc dạo đầu", "gảy dây", "rondo", "sonata", "âm sắc", "rung âm"
+    ],
+    "transport": [
+      "máy bay chở khách", "sà lan", "máy bay hai tầng cánh", "toa kín", "cáp", "toa cuối tàu", "xuồng mái chèo", "đoàn xe", "hàng vận chuyển", "thuyền hai thân",
+      "tàu clipper", "buồng lái", "xuồng nhỏ", "khí cầu có lái", "phà", "máy bay phao", "tàu chở hàng", "thân máy bay", "tàu galleon", "tàu lượn",
+      "thuyền gondola", "máy bay cánh quay", "nhà chứa máy bay", "nhà thuyền", "tàu đệm khí", "tàu cánh ngầm", "tàu phá băng", "thuyền kayak", "đầu máy", "tàu đệm từ",
+      "tàu một ray", "neo buộc", "phao cân bằng", "phao nổi", "toa tự hành", "cáp treo", "thuyền buồm", "thủy phi cơ", "tàu hơi nước", "tàu buồm chở hàng"
+    ]
+  }
+}

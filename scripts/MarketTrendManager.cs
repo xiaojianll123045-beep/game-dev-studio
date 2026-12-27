@@ -5,6 +5,17 @@ using Godot;
 
 public partial class GameManager
 {
+    internal IEnumerable<(GameGenre Genre, GameTheme Theme, bool OpenWorld, bool Online, int Month)> TrendMarketWorks()
+    {
+        bool Recent(int month) => GameMonth - month is >= 1 and <= 24;
+        var live = SwanPlayerGames().Where(p => Recent(p.OriginalReleaseMonth)).Select(p =>
+                (p.Genre, p.Theme, BlackSwanManager.IsOpenWorld(p), p.OnlineServices && (_serverMgr?.ClosedConnections(p) ?? 0) > 0, p.OriginalReleaseMonth))
+            .Concat(SwanRivalGames().Where(g => Recent(g.ReleaseMonth)).Select(g =>
+                (g.Genre, g.Theme, g.MarketSales?.OpenWorld == true, g.MarketSales?.F18Operations?.Active > 0, g.ReleaseMonth)));
+        return HasIndustryCampaign ? live.Concat(Population.LegacyHistory.Values.SelectMany(c => c.Works)
+            .Where(w => w.Sales > 0 && Recent(w.Month)).Select(w => (w.Genre, w.Theme, w.OpenWorld, false, w.Month))) : live;
+    }
+
     internal void RenewForecast(string topic)
     {
         WindInsurances.RemoveAll(w => w.GenreOrTheme == topic);
@@ -52,7 +63,7 @@ public partial class MarketTrendManager : Node
     {
         _gm = GetNode<GameManager>("..");
         if (GlobalSettings.NewGame)
-            MonthsUntilNextTrend = 36 + new Random().Next(24); // 3~5年后第一波
+            MonthsUntilNextTrend = 36 + IndustryReplay.For("market-trends").Next(24); // 3~5年后第一波
     }
 
     /// <summary>每月调用</summary>
@@ -85,14 +96,18 @@ public partial class MarketTrendManager : Node
 
     private void SpawnNewTrend()
     {
-        var rng = new Random();
+        var rng = IndustryReplay.For("market-trends");
         var trend = PickTrend(rng);
+        if (trend == null)
+        {
+            MonthsUntilNextTrend = 1;
+            return;
+        }
         ActiveTrends.Add(trend);
-        TrendHistory.Add(Loc.TrF("trend.history_fmt", _gm.GameYear, _gm.MonthInYear, trend.Description));
+        TrendHistory.Add(Loc.TrF("trend.history_fmt", _gm.CalendarYearAt(_gm.GameMonth), _gm.MonthInYear, trend.Description));
         MonthsUntilNextTrend = 24 + rng.Next(24);
 
-        _gm.ShowPopup(Loc.Tr("trend.popup_title"), $"{trend.Name}\n{trend.Description}\n\n{trend.AffectedMarkets()}",
-            new Color(0.2f, 0.6f, 1f));
+        _gm.ShowReplayNotice(trend.SpawnNotice(), new Color(0.2f, 0.6f, 1f));
     }
 
     private MarketTrend PickTrend(Random rng)
@@ -100,60 +115,48 @@ public partial class MarketTrendManager : Node
         var all = new MarketTrend[]
         {
             // ── 类型浪潮 ──
-            new()
+            new("trend.openworld")
             {
-                Name = Loc.Tr("trend.openworld"),
-                Description = Loc.Tr("trend.openworld_desc"),
                 BoostedGenres = new() { GameGenre.RPG, GameGenre.ACT, GameGenre.SAN, GameGenre.SUR },
                 PenalizedGenres = new() { GameGenre.AVG, GameGenre.FTG, GameGenre.PZL },
                 ScoreBonus = 10f,
                 SalesBonus = 0.25f,
                 RemainingMonths = 18 + rng.Next(12)
             },
-            new()
+            new("trend.roguelike")
             {
-                Name = Loc.Tr("trend.roguelike"),
-                Description = Loc.Tr("trend.roguelike_desc"),
                 BoostedGenres = new() { GameGenre.ROG, GameGenre.ACT, GameGenre.SLG, GameGenre.FPS },
                 PenalizedGenres = new() { GameGenre.SIM, GameGenre.MUS, GameGenre.VIS },
                 ScoreBonus = 8f,
                 SalesBonus = 0.30f,
                 RemainingMonths = 12 + rng.Next(12)
             },
-            new()
+            new("trend.casual")
             {
-                Name = Loc.Tr("trend.casual"),
-                Description = Loc.Tr("trend.casual_desc"),
                 BoostedGenres = new() { GameGenre.PZL, GameGenre.SIM, GameGenre.MUS, GameGenre.ETC },
                 PenalizedGenres = new() { GameGenre.HOR, GameGenre.FPS, GameGenre.MMO },
                 ScoreBonus = 5f,
                 SalesBonus = 0.20f,
                 RemainingMonths = 12 + rng.Next(18)
             },
-            new()
+            new("trend.hardcore")
             {
-                Name = Loc.Tr("trend.hardcore"),
-                Description = Loc.Tr("trend.hardcore_desc"),
                 BoostedGenres = new() { GameGenre.SLG, GameGenre.FTG, GameGenre.FPS, GameGenre.RTS },
                 PenalizedGenres = new() { GameGenre.VIS, GameGenre.MUS, GameGenre.ETC },
                 ScoreBonus = 7f,
                 SalesBonus = 0.15f,
                 RemainingMonths = 12 + rng.Next(12)
             },
-            new()
+            new("trend.online")
             {
-                Name = Loc.Tr("trend.online"),
-                Description = Loc.Tr("trend.online_desc"),
                 BoostedGenres = new() { GameGenre.MOBA, GameGenre.MMO, GameGenre.FPS, GameGenre.RTS },
                 PenalizedGenres = new() { GameGenre.AVG, GameGenre.VIS, GameGenre.HOR },
                 ScoreBonus = 6f,
                 SalesBonus = 0.35f,
                 RemainingMonths = 12 + rng.Next(18)
             },
-            new()
+            new("trend.narrative")
             {
-                Name = Loc.Tr("trend.narrative"),
-                Description = Loc.Tr("trend.narrative_desc"),
                 BoostedGenres = new() { GameGenre.AVG, GameGenre.VIS, GameGenre.RPG },
                 PenalizedGenres = new() { GameGenre.RAC, GameGenre.SPO, GameGenre.FTG },
                 ScoreBonus = 12f,
@@ -161,40 +164,32 @@ public partial class MarketTrendManager : Node
                 RemainingMonths = 15 + rng.Next(12)
             },
             // ── 主题浪潮 ──
-            new()
+            new("trend.cyberpunk")
             {
-                Name = Loc.Tr("trend.cyberpunk"),
-                Description = Loc.Tr("trend.cyberpunk_desc"),
                 BoostedThemes = new() { GameTheme.Cyberpunk, GameTheme.SciFi, GameTheme.PostApoc },
                 PenalizedThemes = new() { GameTheme.Historical, GameTheme.Western },
                 ScoreBonus = 8f,
                 SalesBonus = 0.40f,
                 RemainingMonths = 12 + rng.Next(12)
             },
-            new()
+            new("trend.retro")
             {
-                Name = Loc.Tr("trend.retro"),
-                Description = Loc.Tr("trend.retro_desc"),
                 BoostedThemes = new() { GameTheme.Historical, GameTheme.Western, GameTheme.Myth },
                 PenalizedThemes = new() { GameTheme.Cyberpunk, GameTheme.Space },
                 ScoreBonus = 6f,
                 SalesBonus = 0.22f,
                 RemainingMonths = 12 + rng.Next(18)
             },
-            new()
+            new("trend.romance")
             {
-                Name = Loc.Tr("trend.romance"),
-                Description = Loc.Tr("trend.romance_desc"),
                 BoostedThemes = new() { GameTheme.Romance, GameTheme.School, GameTheme.Comedy },
                 PenalizedThemes = new() { GameTheme.War, GameTheme.Horror },
                 ScoreBonus = 5f,
                 SalesBonus = 0.30f,
                 RemainingMonths = 10 + rng.Next(14)
             },
-            new()
+            new("trend.horror")
             {
-                Name = Loc.Tr("trend.horror"),
-                Description = Loc.Tr("trend.horror_desc"),
                 BoostedThemes = new() { GameTheme.Horror, GameTheme.Mystery, GameTheme.PostApoc },
                 PenalizedThemes = new() { GameTheme.Comedy, GameTheme.Romance, GameTheme.School },
                 ScoreBonus = 10f,
@@ -203,7 +198,19 @@ public partial class MarketTrendManager : Node
             },
         };
 
-        return all[rng.Next(all.Length)];
+        var observed = _gm.TrendMarketWorks().ToArray();
+        var genres = _gm.EraGenres().ToHashSet();
+        var eligible = all.Where(trend => !ActiveTrends.Any(active => active.NoticeKey == trend.NoticeKey || active.Name == trend.Name) &&
+            observed.Count(w => genres.Contains(w.Genre) &&
+                (trend.BoostedGenres.Contains(w.Genre) || trend.BoostedThemes.Contains(w.Theme))) >= 2 && (trend.NoticeKey switch
+            {
+                "trend.openworld" => observed.Any(w => w.OpenWorld && trend.BoostedGenres.Contains(w.Genre)),
+                "trend.roguelike" => genres.Contains(GameGenre.ROG) && observed.Any(w => w.Genre == GameGenre.ROG),
+                "trend.online" => _gm.EraOnline && observed.Where(w => w.Online).Select(w => w.Month).Distinct().Take(2).Count() == 2,
+                "trend.retro" => _gm.HasRetailGenerationTurnover,
+                _ => true
+            })).ToArray();
+        return eligible.Length == 0 ? null : eligible[rng.Next(eligible.Length)];
     }
 
     /// <summary>计算某个类型×主题在浪潮中的分数加成</summary>
@@ -237,20 +244,21 @@ public partial class MarketTrendManager : Node
     /// <summary>每月更新市场风口周期</summary>
     private void UpdateHypeCycles()
     {
-        var rng = new Random();
+        var rng = IndustryReplay.For("market-trends");
         _hypeCycleCounter++;
 
         // 每6~12个月随机产生一个新风口
         if (_hypeCycleCounter % (6 + rng.Next(6)) == 0)
         {
+            var observed = _gm.TrendMarketWorks().ToArray();
             bool isGenre = rng.Next(2) == 0;
             if (isGenre)
             {
-                var genres = Enum.GetValues<GameGenre>();
-                var g = genres[rng.Next(genres.Length)];
-                // 避免同时有两个同类型风口
-                if (!HypeCycles.Any(h => h.Genre == g))
+                var genres = _gm.EraGenres().Where(g => observed.Any(w => w.Genre == g) &&
+                    !HypeCycles.Any(h => h.Genre == g)).ToArray();
+                if (genres.Length > 0)
                 {
+                    var g = genres[rng.Next(genres.Length)];
                     HypeCycles.Add(new MarketHypeCycle
                     {
                         Genre = g,
@@ -263,10 +271,10 @@ public partial class MarketTrendManager : Node
             }
             else
             {
-                var themes = Enum.GetValues<GameTheme>();
-                var t = themes[rng.Next(themes.Length)];
-                if (!HypeCycles.Any(h => h.Theme == t))
+                var themes = observed.Select(w => w.Theme).Distinct().Order().Where(t => !HypeCycles.Any(h => h.Theme == t)).ToArray();
+                if (themes.Length > 0)
                 {
+                    var t = themes[rng.Next(themes.Length)];
                     HypeCycles.Add(new MarketHypeCycle
                     {
                         Theme = t,
@@ -286,14 +294,9 @@ public partial class MarketTrendManager : Node
             h.MonthsLeft--;
             h.PhaseMonths--;
 
-            // 正弦波模拟：先升后降
-            if (h.PhaseMonths > 0)
+            h.Popularity = NextPopularity(h.Popularity, h.Velocity, h.PhaseMonths);
+            if (h.PhaseMonths <= 0)
             {
-                h.Popularity = Mathf.Clamp(h.Popularity + h.Velocity, 0.05f, 0.95f);
-            }
-            else
-            {
-                h.Popularity = Mathf.Clamp(h.Popularity - h.Velocity * 0.7f, 0.05f, 0.95f);
                 // 可能重新升温
                 if (rng.NextDouble() < 0.08f)
                 {
@@ -307,7 +310,10 @@ public partial class MarketTrendManager : Node
         }
     }
 
-    /// <summary>市场预测：模拟未来N个月热度变化</summary>
+    private static float NextPopularity(float value, float velocity, int phase) =>
+        Mathf.Clamp(phase > 0 ? value + velocity : value - velocity * 0.7f, 0.05f, 0.95f);
+
+    /// <summary>以本月为起点，按现有阶段推演，不假设随机复燃。风口结束后回到中性。</summary>
     public Dictionary<string, List<MarketPredictionEntry>> PredictHypes(int monthsAhead)
     {
         var result = new Dictionary<string, List<MarketPredictionEntry>>();
@@ -319,29 +325,17 @@ public partial class MarketTrendManager : Node
             var entries = new List<MarketPredictionEntry>();
 
             float simPop = h.Popularity;
-            float simVel = h.Velocity;
-            int simPhase = h.PhaseMonths;
-
+            bool ended = false;
             for (int m = 0; m <= monthsAhead; m++)
             {
-                string dir;
-                if (simPhase > 0)
+                float previous = simPop;
+                if (m > 0 && !ended)
                 {
-                    simPop = Mathf.Clamp(simPop + simVel, 0.05f, 0.95f);
-                    dir = "↑";
-                    simPhase--;
+                    simPop = NextPopularity(simPop, h.Velocity, h.PhaseMonths - m);
+                    ended = m >= h.MonthsLeft || simPop < 0.08f;
+                    if (ended) simPop = 0.5f;
                 }
-                else
-                {
-                    simPop = Mathf.Clamp(simPop - simVel * 0.7f, 0.05f, 0.95f);
-                    dir = simPop < h.Popularity * 0.5f ? "↓" : "→";
-                    // 随机重新升温
-                    if (new Random().NextDouble() < 0.06f)
-                    {
-                        simPhase = 2 + new Random().Next(4);
-                        simVel = 0.03f + (float)new Random().NextDouble() * 0.04f;
-                    }
-                }
+                string dir = ended || simPop == previous ? "→" : simPop > previous ? "↑" : "↓";
                 entries.Add(new MarketPredictionEntry
                 {
                     MonthOffset = m,
@@ -361,6 +355,15 @@ public partial class MarketTrendManager : Node
 /// </summary>
 public class MarketTrend
 {
+    public MarketTrend() { }
+    internal MarketTrend(string key)
+    {
+        _noticeKey = key;
+        Name = Loc.Tr(key);
+        Description = Loc.Tr(key + "_desc");
+    }
+    private readonly string _noticeKey;
+    internal string NoticeKey => _noticeKey;
     public string Name { get; set; }
     public string Description { get; set; }
     public List<GameGenre> BoostedGenres { get; set; } = new();
@@ -371,13 +374,9 @@ public class MarketTrend
     public float SalesBonus { get; set; }      // 销量加成倍率
     public int RemainingMonths { get; set; }
 
-    internal string AffectedMarkets()
-    {
-        string separator = Loc.CurrentLang == 0 ? "、" : ", ";
-        var boosts = BoostedGenres.Select(g => g.Name()).Concat(BoostedThemes.Select(t => t.Name()));
-        var penalties = PenalizedGenres.Select(g => g.Name()).Concat(PenalizedThemes.Select(t => t.Name()));
-        return Loc.TrF("sim.market.trend_effects", string.Join(separator, boosts), string.Join(separator, penalties));
-    }
+    internal IndustryReplayNotice SpawnNotice() => new("trend.popup_title", _noticeKey,
+        Boosts: BoostedGenres.Select(g => "genre." + g).Concat(BoostedThemes.Select(t => "theme." + t)).ToArray(),
+        Penalties: PenalizedGenres.Select(g => "genre." + g).Concat(PenalizedThemes.Select(t => "theme." + t)).ToArray());
 }
 
 /// <summary>

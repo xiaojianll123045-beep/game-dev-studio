@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "喵-喵",
+      "description": "喵喵喵喵喵喵喵喵喵喵, 喵喵喵, 喵, 喵喵. 喵喵喵喵, 喵喵, 喵喵喵.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "ACT",
+      "name": "喵",
+      "description": "喵喵喵, 喵-喵喵, 喵喵. 喵喵-喵喵, 喵, 喵喵-喵喵喵.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵-喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "AVG",
+      "name": "喵",
+      "description": "喵喵喵, 喵-喵, 喵喵. 喵喵喵喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵喵喵喵喵."
+    },
+    {
+      "id": "SLG",
+      "name": "喵",
+      "description": "喵喵喵喵, 喵喵, 喵喵喵-喵喵喵喵. 喵喵喵喵喵.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵-喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "FPS",
+      "name": "喵-喵喵",
+      "description": "喵-喵喵喵喵喵喵喵, 喵喵, 喵喵喵. 喵喵喵喵.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵, 喵喵喵喵喵. 喵喵喵喵喵."
+    },
+    {
+      "id": "RAC",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵喵, 喵喵喵喵. 喵喵, 喵, 喵喵喵.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "SIM",
+      "name": "喵",
+      "description": "喵喵喵喵喵, 喵喵喵, 喵, 喵喵喵喵. 喵喵喵喵喵.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "SPO",
+      "name": "喵",
+      "description": "喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "MUS",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵, 喵喵喵喵喵. 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "FTG",
+      "name": "喵",
+      "description": "喵喵喵喵-喵喵喵喵, 喵, 喵喵. 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "MOBA",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵 V1. 喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "MMO",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵喵喵, 喵, 喵, 喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵 V2. 喵喵喵喵, 喵喵喵喵喵."
+    },
+    {
+      "id": "RTS",
+      "name": "喵-喵喵",
+      "description": "喵喵喵, 喵喵, 喵喵, 喵喵喵喵喵-喵. 喵喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵-喵喵喵喵. 喵喵喵喵喵喵 V1."
+    },
+    {
+      "id": "HOR",
+      "name": "喵",
+      "description": "喵喵, 喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "SAN",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵喵喵喵, 喵, 喵喵. 喵喵喵—喵喵喵喵喵.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵 V2. 喵喵喵喵喵."
+    },
+    {
+      "id": "ROG",
+      "name": "喵",
+      "description": "喵喵喵, 喵喵, 喵喵-喵/喵-喵喵. 喵喵喵喵, 喵喵.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "VNA",
+      "name": "喵喵",
+      "description": "喵-喵喵喵喵喵, 喵喵, 喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "PZL",
+      "name": "喵",
+      "description": "喵喵喵喵喵, 喵喵, 喵喵喵. 喵喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "PTY",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵-喵, 喵喵喵. 喵喵喵, 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "TOW",
+      "name": "喵喵",
+      "description": "喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "SUR",
+      "name": "喵",
+      "description": "喵喵喵, 喵喵, 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵-喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "CIN",
+      "name": "喵喵",
+      "description": "喵喵喵喵喵喵喵喵喵. 喵-喵喵, 喵, 喵喵喵喵喵喵.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "喵",
+      "description": "喵喵喵喵, 喵, 喵, 喵, 喵喵. 喵喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "喵-喵",
+      "description": "喵喵, 喵喵, 喵, 喵喵喵. 喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "喵",
+      "description": "喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "喵-喵",
+      "description": "喵喵喵喵喵. 喵喵喵喵—喵, 喵, 喵喵.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "喵",
+      "description": "喵-喵, 喵-喵喵喵. 喵-喵喵, 喵喵, 喵喵, 喵喵喵.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "喵",
+      "description": "喵喵-喵喵喵喵喵. 喵, 喵, 喵, 喵喵—喵喵喵喵喵喵喵-喵. 喵喵喵喵 80% 喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "喵",
+      "description": "喵-喵喵喵喵喵, 喵, 喵喵喵. 喵喵喵喵.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "喵",
+      "description": "喵喵喵, 喵喵喵, 喵喵, 喵喵喵. 喵喵喵喵.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "喵",
+      "description": "喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵喵. 喵, 喵, 喵喵喵.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "喵",
+      "description": "喵喵喵, 喵喵, 喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "喵",
+      "description": "喵喵喵喵—喵, 喵, 喵喵, 喵喵喵. 喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵—喵, 喵, 喵, 喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵—喵, 喵, 喵喵, 喵喵喵. 喵喵喵. 喵喵喵喵 80% 喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "喵",
+      "description": "喵喵喵喵—喵喵, 喵喵, 喵喵, 喵喵喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "喵",
+      "description": "喵喵喵喵喵—喵, 喵, 喵, 喵喵. 喵喵喵喵喵喵.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵喵—喵, 喵, 喵, 喵喵. 喵喵-喵喵.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "喵",
+      "description": "喵喵 19 喵喵喵—喵喵, 喵喵喵, 喵喵喵. 喵喵喵. 喵喵喵喵 80% 喵. 喵喵喵喵喵喵喵.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "喵喵",
+      "description": "喵喵喵喵喵—喵喵喵, 喵, 喵喵喵. 喵喵喵.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "喵",
+      "description": "喵喵喵喵喵喵, 喵, 喵, 喵喵喵. 喵喵喵.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "喵",
+      "description": "喵喵喵喵喵—喵喵, 喵喵, 喵喵喵. 喵喵喵喵.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "喵喵",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "喵喵/喵",
+      "effect": "喵喵喵喵喵喵喵. 喵喵喵喵 V1 喵喵喵."
+    },
+    {
+      "id": "memory_v1",
+      "name": "喵喵 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵 10 喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "memory_v2",
+      "name": "喵喵 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵 15 喵喵喵喵. 喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "physics_v1",
+      "name": "喵喵 V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵喵喵喵 V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "喵喵 V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "喵/喵喵",
+      "effect": "喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "multithread",
+      "name": "喵",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "喵-喵喵喵",
+      "effect": "喵喵喵喵喵喵喵喵喵 0.8. 喵喵喵喵喵喵."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D 喵 V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "喵喵 (喵喵)",
+      "effect": "喵喵喵喵喵喵喵 2D 喵 V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D 喵 V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵 15 喵喵喵喵. 喵喵喵 2D 喵 V3 喵 3D 喵 V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D 喵 V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵 10 喵喵喵喵喵喵喵喵喵喵 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D 喵 V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/喵喵",
+      "effect": "喵 15 喵喵喵喵喵喵喵喵喵喵 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D 喵 V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "喵喵-喵",
+      "effect": "喵 20 喵喵喵喵喵喵喵喵喵喵 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D 喵 V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "喵-喵/喵 3D",
+      "effect": "喵 10 喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D 喵 V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "喵/喵",
+      "effect": "喵 15 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D 喵 V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "喵/喵喵",
+      "effect": "喵 20 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D 喵 V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "喵-喵喵喵",
+      "effect": "喵 25 喵喵喵喵."
+    },
+    {
+      "id": "daynight",
+      "name": "喵/喵喵",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵/喵喵",
+      "effect": "喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "volumetric",
+      "name": "喵喵",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "喵喵",
+      "effect": "喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "audio_v1",
+      "name": "喵喵 V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵喵 V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "喵喵 V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵 20 喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "喵喵",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵/喵喵",
+      "effect": "喵 15 喵喵喵喵."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D 喵喵",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D 喵喵",
+      "effect": "喵 10 喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "net_v1",
+      "name": "喵 V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P 喵-喵",
+      "effect": "喵 15 喵喵喵喵喵喵喵喵喵喵喵, 喵, 喵-喵喵喵喵."
+    },
+    {
+      "id": "net_v2",
+      "name": "喵 V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵/喵 32-喵",
+      "effect": "喵 20 喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "net_v3",
+      "name": "喵 V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "喵 1000-喵",
+      "effect": "喵 25 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "frame_sync",
+      "name": "喵喵",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "喵喵",
+      "effect": "喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "cloud_save",
+      "name": "喵喵",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵/喵",
+      "effect": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵 V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "喵喵喵 V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵喵/喵",
+      "effect": "喵喵喵喵喵喵喵喵喵喵喵喵 V2 喵喵喵喵."
+    },
+    {
+      "id": "ai_v2",
+      "name": "喵喵喵 V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "喵喵喵",
+      "effect": "喵 20 喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "pathfinding",
+      "name": "喵",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵喵喵喵."
+    },
+    {
+      "id": "ml_ai",
+      "name": "喵喵喵",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "喵喵喵喵",
+      "effect": "喵 30 喵喵喵喵. 喵喵喵喵喵 V2 喵喵."
+    },
+    {
+      "id": "gen_story",
+      "name": "喵喵",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "喵-喵喵喵",
+      "effect": "喵 15 喵喵喵喵."
+    },
+    {
+      "id": "cross_v1",
+      "name": "喵-喵 V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "喵喵喵喵",
+      "effect": "喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "cross_v2",
+      "name": "喵-喵 V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "hardware_design",
+      "name": "喵喵喵",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "喵喵",
+      "effect": "喵喵喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "console_os",
+      "name": "喵喵",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "喵喵喵",
+      "effect": "喵喵喵喵喵喵."
+    },
+    {
+      "id": "sdk",
+      "name": "喵",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "喵-喵喵",
+      "effect": "喵喵喵喵喵喵喵喵."
+    },
+    {
+      "id": "genre_rac",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_sim",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_spo",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_mus",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_moba",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_rts",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_hor",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_san",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_rog",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "genre_vis",
+      "name": "喵喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵喵"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "喵喵",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_steam",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_horror",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_romance",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_war",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_school",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_myth",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_western",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    },
+    {
+      "id": "theme_space",
+      "name": "喵喵",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "喵喵",
+      "effect": "喵喵喵"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵, 喵, 喵喵喵. 喵喵 40% 喵喵喵. 喵喵 90% 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵, 喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵喵喵, 喵喵喵, 喵喵喵喵喵喵喵 100%. 喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵-喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵-喵喵, 喵喵喵喵-喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵 0 喵 10: 喵, 喵, 喵, 喵, 喵喵喵. 喵喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵; 喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵 100%. 喵喵-喵, 喵喵喵喵喵喵喵喵喵喵 80, 喵喵喵 30, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵",
+          "content": "喵喵喵喵喵. 喵喵喵喵喵, 喵, 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵 ¥5,000 喵喵喵 ¥50,000. 喵喵喵喵喵喵, 喵喵喵喵喵喵喵. 喵 R/SR/SSR/UR 喵喵 80.99%/15%/4%/0.01%. 喵喵 SSR 喵 UR 喵喵喵喵, 喵喵喵喵 200 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵 0.002% 喵喵 Zero. 喵 Zero 喵喵喵. 喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵喵喵 10, 喵喵喵喵喵喵喵喵喵. 喵喵喵 ¥30,000 喵喵喵喵喵喵喵喵喵. 喵喵 10 喵喵喵 5 喵. 喵喵喵喵 50% 喵喵喵喵喵喵喵喵喵喵 10. 喵喵喵喵喵喵喵. 喵喵 10 喵."
+        },
+        {
+          "heading": "喵喵 & 喵",
+          "content": "喵喵喵喵喵喵喵, 喵喵喵喵喵喵. 喵, 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵, 喵喵, 喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵, 喵喵喵."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵, 喵, 喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵, 喵喵, 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵",
+          "content": "喵喵: 喵喵 (喵喵喵), 喵喵, 喵, 喵喵, 喵, 喵喵喵, 喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵-喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵喵",
+          "content": "喵喵喵, 喵喵喵喵, 喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵喵 → 喵喵喵喵喵喵喵喵喵. 喵喵喵喵, 喵喵, 喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵, 喵, 喵, 喵, 喵喵喵喵, 喵喵喵喵喵喵, 喵, 喵喵喵. 喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵 100. 喵喵喵喵喵喵喵 58% 喵喵喵喵喵. 喵喵喵喵喵 80% 喵喵喵. 喵喵喵喵喵喵喵 90%."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵, 喵, 喵喵, 喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵. 喵喵/喵喵喵喵喵喵喵. 喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵 & 喵喵喵喵喵喵喵喵. 喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵喵 30-喵喵. 喵喵喵喵喵, 喵喵-喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵, 喵喵喵, 喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵 6 喵喵: ProgramBase, Render2D, Render3D, Audio, Network, AI. 喵 3 喵喵: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵. 喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵 ¥3,000. 喵, 喵喵喵喵喵喵 32% 喵喵喵 12 喵喵喵喵. 喵喵喵喵喵喵喵喵 2% 喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵, 喵喵喵 5. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵, 喵, 喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵 1. 喵喵喵喵喵喵, 喵喵喵 5. 喵喵喵 2 喵喵 0.5% 喵喵喵喵. 喵喵 5 喵喵 2%, 喵喵喵喵喵喵喵喵 20%."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵, 喵喵喵喵喵喵喵喵 6 喵 (喵, 喵, 喵, 喵, 喵, 喵), 喵喵 1~10 喵 8 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵, 喵喵喵喵-喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵, 喵, 喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵",
+          "content": "喵, 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵, 喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "喵喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵, 喵, 喵, 喵, 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵, 喵喵, 喵喵喵喵喵喵喵喵喵. 喵喵喵喵-喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵. 喵喵喵, 喵喵喵, 喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "喵喵喵",
+      "sections": [
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵 30 喵喵喵喵喵喵喵 30, 60 喵 80. 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "996 喵喵",
+          "content": "喵喵喵喵喵 996 喵喵喵. 喵喵喵喵-喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵 20 喵喵喵, 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵 (−5) 喵喵喵 (−20) 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵-喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵 100. 喵喵喵 ¥1,000 喵喵喵喵喵喵, 喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵, 喵喵喵喵喵喵喵喵喵, 喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "喵-喵喵",
+      "sections": [
+        {
+          "heading": "喵-喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵, 喵喵, 喵喵, 喵, 喵, 喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵-喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵喵喵-喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵-喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵, 喵, 喵, 喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵 → 喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵喵",
+          "content": "喵喵喵喵 → 喵喵喵 ¥10,000,000. 喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵, 喵喵喵喵喵喵 → 喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "喵喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵-喵喵喵喵喵, 喵, 喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵, 喵, 喵喵喵. 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵 → 喵, 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵 99% 喵喵喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵, 喵喵喵",
+          "content": "喵喵喵, 喵喵喵喵喵喵喵 ¥5 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵-喵喵喵喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵. 喵喵-喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵, 喵喵喵喵喵喵. 喵喵喵喵 → 喵喵喵喵喵喵喵 → 喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵-喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "喵 & 喵喵",
+      "sections": [
+        {
+          "heading": "喵-喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵 & 喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "喵喵 & 喵",
+      "sections": [
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵 ¥1,500, ¥5,000, ¥15,000, ¥40,000 喵 ¥120,000."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵. 喵-喵喵喵, 喵喵喵, 喵喵 WASD 喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵 Esc 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵, 喵喵, 喵, 喵, 喵, 喵, 喵喵喵喵喵. 喵喵喵喵 20-喵喵. 喵喵喵, 喵喵喵, 喵喵, 喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵, 喵 R 喵喵喵, 喵喵-喵喵喵, 喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵 3 喵喵喵喵, 喵喵喵喵."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "喵喵喵",
+      "sections": [
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵, 喵喵喵, 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵."
+        },
+        {
+          "heading": "喵 & 喵喵",
+          "content": "喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "喵喵",
+      "sections": [
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵-喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵 4 喵: 喵 (喵喵), 喵 (喵喵), 喵 (喵喵), 喵喵 (喵喵). 喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵 1 喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵, 喵喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵 5%, 喵喵喵 40% 喵喵喵喵 100%. 喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "3 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵—喵喵喵喵喵 3 喵喵喵喵. 喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵 3 喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵 3 喵, 喵喵喵 (4~6), 喵 (2~4), 喵 (1~2), 喵喵 (30% 喵喵 1) 喵. 喵喵喵喵喵喵 (喵 5). 喵喵喵喵喵喵 1 喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵, 喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "喵喵 & 喵喵",
+      "sections": [
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵, 喵喵 → 喵喵, 喵喵喵喵喵喵喵喵喵喵喵. 喵 → 喵 → 喵 & 喵喵喵喵喵. 喵喵 & 喵喵喵喵喵, 喵喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵, 喵喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵喵喵喵, 喵喵, 喵, 喵喵喵喵喵喵喵. 喵喵喵喵, 喵喵喵喵喵. 喵喵喵, 喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵喵, 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵. 喵喵喵喵 & 喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵, 喵喵喵-喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵 20% 喵喵. 喵喵喵喵-喵喵喵喵, 喵喵喵 60% 喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵, 喵喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵. 喵-喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵, 喵喵喵喵. 喵喵喵喵喵, 喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵. 喵 & 喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵",
+          "content": "喵喵, 喵喵喵喵喵喵喵喵喵喵喵喵喵 45 喵喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵. 喵 365 喵, 喵喵喵喵喵喵喵-喵喵喵喵喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵喵."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "喵 & 喵-喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵. 喵喵喵喵喵. 喵喵喵喵喵喵喵喵, 喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵 zh.json 喵 en.json 喵-喵喵喵喵喵喵. 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵-喵",
+          "content": "喵喵喵 dlc_zh.json 喵 dlc_en.json 喵 dlc.json. 喵喵喵喵喵喵喵喵喵, 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵喵喵-喵",
+          "content": "喵喵喵喵喵喵-喵. 喵 mod_zh.json 喵 mod_en.json 喵 mod.json. 喵喵喵 mod_{lang}.json 喵, 喵喵喵 name/description 喵 mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "喵喵 & 喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵, 喵喵. 喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵. 喵喵喵, 喵, 喵喵喵喵喵喵喵. 喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵, 喵, 喵, 喵, 喵喵喵/喵. 喵喵喵喵喵喵喵喵."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "喵喵喵",
+      "sections": [
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵, 喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵喵",
+          "content": "喵喵喵喵喵喵喵喵喵 mods 喵喵 mod.json 喵. 喵喵喵喵, 喵喵喵喵喵喵. 喵喵喵喵喵."
+        },
+        {
+          "heading": "ModBridge 喵",
+          "content": "喵喵喵喵 ModBridge 喵喵 OnLoad(gm, bridge) 喵喵喵喵喵喵 bridge.* 喵. 喵喵喵: 喵喵, 喵, 喵喵, 喵喵, 喵喵, 喵喵, 喵喵, 喵喵-喵喵. 喵喵喵 snake_case 喵."
+        },
+        {
+          "heading": "喵喵喵",
+          "content": "喵喵喵喵喵喵. 喵喵喵喵喵喵喵喵喵喵喵喵喵."
+        },
+        {
+          "heading": "喵-喵喵",
+          "content": "喵喵喵喵 ModCommAPI. 喵 register_endpoint 喵喵喵喵, send_message 喵喵喵喵喵, 喵 broadcast_message 喵喵喵喵喵. 喵喵喵喵-喵. 喵喵 C# 喵喵 GDScript Callable."
+        }
+      ]
+    }
+  }
+}

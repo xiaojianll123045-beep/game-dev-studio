@@ -30,8 +30,6 @@ var _drag_start: Vector2 = Vector2()
 var _drag_cell_r: int = -1
 var _drag_cell_c: int = -1
 var grid_container: Control
-var _init_pw: float = 0
-var _init_ph: float = 0
 var _init_cs: int = 32
 var title_label: Label
 var diff_row: HBoxContainer
@@ -43,15 +41,14 @@ var touch_context = preload("res://scripts/TouchContextInput.cs").new()
 func start():
 	add_child(touch_context)
 	StartGame()
-	var t = Timer.new()
-	t.wait_time = 0.5; t.one_shot = false
-	t.timeout.connect(func(): 
-		if started and not game_over and not won:
-			timer += 0.5
-			timer_label.text = "⏱ " + str(int(timer))
-	)
-	add_child(t)
-	if is_inside_tree(): t.start()
+
+func _process(delta: float):
+	if not started or game_over or won:
+		return
+	var previous_second := int(timer)
+	timer += delta
+	if int(timer) != previous_second:
+		timer_label.text = "⏱ " + str(int(timer))
 
 func StartGame():
 	StartNew(9, 9, 10)
@@ -122,8 +119,8 @@ func StartNew(nr: int, nc: int, nm: int):
 
 	diff_row = HBoxContainer.new()
 	diff_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	diff_row.position = Vector2(pw/2 - 140, 44)
-	diff_row.size = Vector2(280, 24)
+	diff_row.position = Vector2(16, 76)
+	diff_row.size = Vector2(pw - 32, 24)
 
 	for diff in [[_text("初级 9×9", "Easy 9×9"), 9, 9, 10], [_text("中级 16×16", "Medium 16×16"), 16, 16, 40], [_text("高级 30×16", "Expert 30×16"), 16, 30, 99]]:
 		var btn = Button.new()
@@ -148,7 +145,7 @@ func StartNew(nr: int, nc: int, nm: int):
 	frame_ready.emit(panel, close_x_btn)
 
 	# 雷区容器（裁剪超出部分，保持固定尺寸）
-	_init_pw = pw; _init_ph = ph; _init_cs = cell_size
+	_init_cs = cell_size
 	grid_container = _playfield(panel, Vector2(offset_x, offset_y), Vector2(cols * _init_cs, rows * _init_cs))
 	grid_container.mouse_filter = Control.MOUSE_FILTER_PASS
 
@@ -197,7 +194,7 @@ func StartNew(nr: int, nc: int, nm: int):
 	mode_btn.flat = true
 	mode_btn.add_theme_font_size_override("font_size", 12)
 	mode_btn.add_theme_color_override("font_color", Color(0.2, 0.3, 0.6))
-	mode_btn.position = Vector2(pw/2 - 48, 75)
+	mode_btn.position = Vector2(pw/2 - 48, 44)
 	mode_btn.size = Vector2(96, 26)
 	mode_btn.pressed.connect(self._ToggleMode)
 	panel.add_child(mode_btn)
@@ -247,14 +244,9 @@ func _ZoomOut():
 	_RefreshLayout()
 
 func _RefreshLayout():
-	if _init_pw <= 0: return
+	if not is_instance_valid(grid_container): return
 	_pan_x = clampf(_pan_x, minf(0.0, cols * (_init_cs - cell_size)), 0.0)
 	_pan_y = clampf(_pan_y, minf(0.0, rows * (_init_cs - cell_size)), 0.0)
-	# 面板和 UI 固定不动
-	panel.offset_left = -_init_pw/2; panel.offset_top = -_init_ph/2
-	panel.offset_right = _init_pw/2; panel.offset_bottom = _init_ph/2
-	# 裁剪容器固定初始尺寸，超出部分自动隐藏
-	grid_container.size = Vector2(cols * _init_cs, rows * _init_cs)
 	for r in range(rows):
 		for c in range(cols):
 			var cr = cells[r][c]
@@ -267,9 +259,6 @@ func _RefreshLayout():
 				if ch is Label:
 					ch.size = cr.size
 					ch.add_theme_font_size_override("font_size", clamp(cell_size - 12, 8, 22))
-	if bottom_bar != null:
-		bottom_bar.position = Vector2(offset_x, offset_y + rows * _init_cs + 6)
-		bottom_bar.size = Vector2(cols * _init_cs, 32)
 
 
 func _on_square_pointer(square: Control, ev: InputEvent):
@@ -458,5 +447,5 @@ func _CheckWin():
 		_result_message(_text("清雷成功！用时 ", "Board cleared in ") + str(int(timer)) + _text(" 秒", "s"), Color(0.2, 0.7, 0.3))
 		for r in range(rows):
 			for c in range(cols):
-				if flagged[r][c] and board[r][c] != -1:
+				if board[r][c] == -1 and not flagged[r][c]:
 					_ToggleFlag(r, c)

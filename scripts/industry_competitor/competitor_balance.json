@@ -1,0 +1,624 @@
+{
+  "schema": 1,
+  "limits": {
+    "fullCompaniesIncludingPlayer": 16,
+    "specialists": 28,
+    "alumniCompanies": 3,
+    "regions": 4,
+    "strategicPhases": 3
+  },
+  "intelligence": {
+    "QuarterMonths": 3,
+    "DisclosureDelay": 6,
+    "GameReleaseDelay": 1,
+    "GameThemeAccuracy": 0.9,
+    "PrivateCashBand": 0.3,
+    "ListedCashBand": 0.015,
+    "SalesBand": 0.15,
+    "ExpoBand": 0.15,
+    "TeardownBand": 0.1,
+    "PoachBand": 0.05,
+    "PatentDelayMin": 6,
+    "PatentDelayMax": 9,
+    "PatentAccuracy": 0.8,
+    "ExpoLeadMin": 6,
+    "ExpoLeadMax": 12,
+    "ExpoInterval": 12,
+    "ReverseDelay": 6,
+    "PrivatePrior": 1000000,
+    "SalesCashMultiple": 1.5,
+    "DistressCash": 150000,
+    "MaxPromiseLead": 18,
+    "GraceMonths": 6,
+    "PerformanceShortfall": 0.15,
+    "OwnWait": 0.65,
+    "RivalWait": 0.3,
+    "CredibilityAfterMiss": 0.35,
+    "BrandLoss": 0.18,
+    "ClaimPremium": 1.25
+  },
+  "manufacturing": {
+    "EwmaWeight": 0.38,
+    "Optimism": 0.55,
+    "ForecastNoise": 0.08,
+    "DealerCoverMonths": 1.5,
+    "DealerTermMonths": 2,
+    "ClearanceCoverMonths": 3,
+    "ClearanceFactor": 0.88,
+    "ClearanceFloorShare": 0.5,
+    "ContractBoomThreshold": 0.12
+  },
+  "diplomacy": {
+    "trustDelivery": 0.04,
+    "trustBreach": 0.36,
+    "voteTrust": 0.45,
+    "voteInstalled": 0.2,
+    "threatShare": 0.7,
+    "threatGrowth": 2.5,
+    "dominance": 0.7,
+    "threatThreshold": 0.52,
+    "poolQuarterCost": 12000,
+    "poolQuarters": 16,
+    "poolResearchShare": 0.2,
+    "complaintCost": 6000,
+    "complaintPressure": 0.12,
+    "marginFloor": 0.4,
+    "marginPain": 1.0,
+    "shortagePain": 0.8,
+    "breachPain": 0.8,
+    "coolPain": 0.18,
+    "substitutionThreshold": 1,
+    "researchQuartersMin": 12,
+    "researchQuartersMax": 20,
+    "researchQuarterCost": 9500,
+    "madThreshold": 0.15,
+    "suitThreshold": 5000,
+    "filingCost": 6500,
+    "burnQuarter": 10500,
+    "crossLicenseLoss": 0.85,
+    "damagesShare": 0.22,
+    "bondShare": 1.25,
+    "winBase": 0.55,
+    "winSlope": 0.5,
+    "winMin": 0.12,
+    "winMax": 0.94,
+    "suitQuarters": 4,
+    "licenseMonths": 24,
+    "exclusiveMonths": 12,
+    "exclusiveRisk": 0.35,
+    "timedWeight": 0.6,
+    "supplyMonths": 12,
+    "stableDiscount": 0.2,
+    "reliefLockIn": 0.75,
+    "settlementShare": 0.65,
+    "freezeSalesLoss": 0.4
+  },
+  "population": {
+    "openingWorldWeight": 0.6,
+    "openingHomeWeight": 1.0,
+    "rankLimit": 12,
+    "rankYears": 3,
+    "spinChance": 0.65,
+    "spinMinQuarters": 2,
+    "spinMaxQuarters": 4,
+    "inheritMin": 0.4,
+    "inheritMax": 0.6,
+    "parentHostility": 0.8,
+    "ventureQuarters": 8,
+    "ventureMargin": 0.45,
+    "ventureMaxBirths": 2,
+    "seedCash": 262144,
+    "founders": 4,
+    "explorationQuota": 0.30,
+    "openingDevelopers": [
+      520,
+      390,
+      460,
+      210,
+      30
+    ],
+    "usersPerDeveloper": 1800,
+    "regionalAdjustment": 0.12,
+    "imitationShare": 0.3,
+    "piracyResponse": 0.35,
+    "talentMonths": 18,
+    "reservePerWorker": 12000,
+    "minorityShares": 25,
+    "interestCoverage": 1.2,
+    "distressQuarters": 2
+  },
+  "governance": {
+    "SpeciesDna": {
+      "PERF_HARDWARE_JUNKIE": [
+        0.78,
+        0.88,
+        0.53,
+        0.42,
+        0.29,
+        0.58
+      ],
+      "BLUE_OCEAN_TOYMASTER": [
+        0.29,
+        0.43,
+        0.34,
+        0.58,
+        0.63,
+        0.33
+      ],
+      "ECOSYSTEM_HEGEMON": [
+        0.6,
+        0.18,
+        0.76,
+        0.68,
+        0.91,
+        0.8
+      ],
+      "IDM_SILICON_TITAN": [
+        0.61,
+        0.96,
+        0.53,
+        0.65,
+        0.81,
+        0.51
+      ],
+      "PURE_FOUNDRY_GIANT": [
+        0.48,
+        0.96,
+        0.34,
+        0.21,
+        0.74,
+        0.27
+      ],
+      "FAST_FOLLOWER_CLONER": [
+        0.3,
+        0.54,
+        0.93,
+        0.21,
+        0.74,
+        0.36
+      ],
+      "PURE_IP_NPE": [
+        0.71,
+        0.12,
+        0.43,
+        0.95,
+        0.36,
+        0.7
+      ]
+    },
+    "MoveFeatures": {
+      "fab": [
+        0.4,
+        1,
+        -0.1,
+        -0.1,
+        0.2,
+        -0.1
+      ],
+      "flagship": [
+        0.6,
+        -0.65,
+        0.15,
+        0.1,
+        -0.1,
+        0.2
+      ],
+      "sdk": [
+        -0.2,
+        -0.8,
+        0.15,
+        -0.5,
+        1,
+        0.1
+      ],
+      "slim": [
+        -0.6,
+        0.3,
+        0.85,
+        0.0,
+        0.6,
+        -0.1
+      ],
+      "generation": [
+        0.9,
+        1,
+        0.12,
+        0.1,
+        -0.6,
+        -0.1
+      ],
+      "research": [
+        1,
+        0.65,
+        -0.2,
+        0.35,
+        -0.4,
+        0.05
+      ],
+      "copy": [
+        -0.25,
+        -0.6,
+        0.7,
+        -0.35,
+        0.6,
+        0.12
+      ],
+      "discount": [
+        0.3,
+        -0.1,
+        1,
+        -0.25,
+        0.1,
+        0.0
+      ],
+      "launcher": [
+        0.55,
+        -0.8,
+        0.35,
+        0.85,
+        -0.55,
+        0.35
+      ],
+      "acquire": [
+        0.75,
+        0.1,
+        -0.1,
+        0.4,
+        0.05,
+        1
+      ],
+      "lease": [
+        -0.75,
+        0.24,
+        0.25,
+        0.05,
+        0.16,
+        -0.2
+      ],
+      "sellrights": [
+        -0.55,
+        -0.25,
+        0.25,
+        0.65,
+        -0.2,
+        -0.4
+      ]
+    },
+    "ModeHorizon": [
+      20,
+      8,
+      14
+    ],
+    "ModeCliffWeight": [
+      0,
+      12,
+      1
+    ],
+    "ModeFriction": [
+      0.12,
+      0.42,
+      0.78
+    ],
+    "QuarterDiscount": 0.023,
+    "TemperatureMin": 0.05,
+    "TemperatureMax": 0.35,
+    "DnaVariation": 0.55,
+    "LegacyUtilityScale": 0.45,
+    "CashRiskWeight": 2.8,
+    "DnaWeight": 1.25,
+    "QuarterlyChannelMigration": 0.105,
+    "PhysicalCliff": 0.65,
+    "CliffThreshold": 0.15,
+    "DigitalMargin": 0.32,
+    "RetireYearsMin": 30,
+    "RetireYearsMax": 35,
+    "StartAgeMin": 29,
+    "StartAgeMax": 36,
+    "CapDrawdown": 0.5,
+    "CapQuarters": 6,
+    "LaunchReviewQuarters": 2,
+    "LaunchFailureShare": 0.12,
+    "PrototypeGate": 0.49,
+    "OverrideOdds": [
+      0.15,
+      0.8,
+      0.35
+    ],
+    "RebootProgressMin": 0.3,
+    "RebootProgressMax": 0.6,
+    "AggressiveHardware": 0.62,
+    "EcoHardware": 0.45,
+    "RiskTapeout": 0.65,
+    "FabMaturityPenalty": 0.23,
+    "ArchDefectRate": 0.06,
+    "EdaPenalty": 0.15,
+    "MinDefect": 0.05,
+    "MaxDefect": 0.85,
+    "PilotCostShare": 0.22,
+    "ExperimentalYield": 0.05,
+    "DualStaff": 10000,
+    "DualCashMultiple": 5,
+    "WallNames": [
+      "silicon",
+      "memory",
+      "compiler",
+      "graphics"
+    ],
+    "GivenNames": [
+      "Robin",
+      "Morgan",
+      "Alex",
+      "Mika",
+      "Jun",
+      "Andrea",
+      "Sam",
+      "Rin",
+      "Avery",
+      "Noor",
+      "Dana",
+      "Kai"
+    ],
+    "FamilyNames": [
+      "Chen",
+      "Mori",
+      "Park",
+      "Patel",
+      "Okada",
+      "Reed",
+      "Diaz",
+      "Lin",
+      "Khan",
+      "Roy",
+      "Bauer",
+      "Kim"
+    ]
+  },
+  "liquidation": {
+    "denials": 2,
+    "auctionMonths": 2,
+    "clearancePrice": 0.45,
+    "shockMonths": 3,
+    "shockCap": 0.25,
+    "usedLifeMonths": 48,
+    "d0Penalty": 0.15,
+    "bidIncrement": 0.05,
+    "ipPerCopy": 2,
+    "platformPerUser": 1,
+    "divisionKnowledge": 12000,
+    "divisionDelivery": 4000,
+    "techDebtCost": 35000
+  },
+  "equipment": {
+    "HistoryWeight": 0.3,
+    "BaseLeadQuarters": 6,
+    "CustomsMonthsAtBlock": 6,
+    "ReferenceRisk": 0.12,
+    "BlockRisk": 0.6,
+    "ValueQuarters": 20,
+    "QuarterDiscount": 0.02,
+    "ModeWeights": [
+      1.0,
+      0.72,
+      0.92
+    ],
+    "NeutralRiskAppetite": 0.5,
+    "AppetiteFloor": 0.5,
+    "ScarcityWeight": 0.45,
+    "MaxReserveMultiple": 3,
+    "Regions": {
+      "NA": {
+        "blocks_advanced_tool_quota": false,
+        "litho_quota_bid_priority": 1.0
+      },
+      "EU": {
+        "blocks_advanced_tool_quota": false,
+        "litho_quota_bid_priority": 0.95
+      },
+      "EA": {
+        "blocks_advanced_tool_quota": false,
+        "litho_quota_bid_priority": 0.6
+      },
+      "AU": {
+        "blocks_advanced_tool_quota": false,
+        "litho_quota_bid_priority": 0.6
+      },
+      "EM": {
+        "blocks_advanced_tool_quota": false,
+        "litho_quota_bid_priority": 0.7
+      }
+    }
+  },
+  "policy": {
+    "TopK": 3,
+    "CashFloor": 50000,
+    "CashPerEmployee": 8000,
+    "MaxWalletShare": 0.6,
+    "CycleMonths": 54,
+    "LeadRatio": 1.35,
+    "WallSlope": 0.025,
+    "SafeMargin": 0.2,
+    "WarPriceRatio": 0.7,
+    "Dominance": 0.7,
+    "CommissionLimit": 0.3,
+    "RecoveryMonths": 6,
+    "FeedbackWeight": 0.25,
+    "PressureWeight": 2.5,
+    "AssetPremium": 0.35,
+    "MaxWatts": 10,
+    "StoreTaxProfit": 1000000,
+    "CloudDemandUsers": 10000,
+    "CloudDemandShare": 0.01,
+    "Actions": [
+      {
+        "Move": "fab",
+        "Months": 6,
+        "Cost": 125000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 1.25,
+          "BLUE_OCEAN_TOYMASTER": 0.1,
+          "ECOSYSTEM_HEGEMON": 0.1,
+          "IDM_SILICON_TITAN": 1.35,
+          "PURE_FOUNDRY_GIANT": 1.4,
+          "FAST_FOLLOWER_CLONER": 0.0,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "flagship",
+        "Months": 6,
+        "Cost": 65000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.2,
+          "BLUE_OCEAN_TOYMASTER": 1.35,
+          "ECOSYSTEM_HEGEMON": 0.5,
+          "IDM_SILICON_TITAN": 0,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.0,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "sdk",
+        "Months": 3,
+        "Cost": 65000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.2,
+          "BLUE_OCEAN_TOYMASTER": 0.3,
+          "ECOSYSTEM_HEGEMON": 1.35,
+          "IDM_SILICON_TITAN": 1.15,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.15,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "slim",
+        "Months": 3,
+        "Cost": 22000,
+        "PriceFloor": 109,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.15,
+          "BLUE_OCEAN_TOYMASTER": 0.55,
+          "ECOSYSTEM_HEGEMON": 0.1,
+          "IDM_SILICON_TITAN": 0.15,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 1.1,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "generation",
+        "Months": 12,
+        "Cost": 180000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 1.0,
+          "BLUE_OCEAN_TOYMASTER": 0.45,
+          "ECOSYSTEM_HEGEMON": 0.75,
+          "IDM_SILICON_TITAN": 0.95,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.0,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "research",
+        "Months": 12,
+        "Cost": 275000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 1.1,
+          "BLUE_OCEAN_TOYMASTER": 0.15,
+          "ECOSYSTEM_HEGEMON": 0.85,
+          "IDM_SILICON_TITAN": 1.05,
+          "PURE_FOUNDRY_GIANT": 1.2,
+          "FAST_FOLLOWER_CLONER": 0.0,
+          "PURE_IP_NPE": 0.6
+        }
+      },
+      {
+        "Move": "copy",
+        "Months": 3,
+        "Cost": 18000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.1,
+          "BLUE_OCEAN_TOYMASTER": 0.25,
+          "ECOSYSTEM_HEGEMON": 0.55,
+          "IDM_SILICON_TITAN": 0,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 1.2,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "discount",
+        "Months": 1,
+        "Cost": 6000,
+        "PriceFloor": 149,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.1,
+          "BLUE_OCEAN_TOYMASTER": 0.65,
+          "ECOSYSTEM_HEGEMON": 0.2,
+          "IDM_SILICON_TITAN": 0.1,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.9,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "launcher",
+        "Months": 6,
+        "Cost": 65000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.15,
+          "BLUE_OCEAN_TOYMASTER": 0.35,
+          "ECOSYSTEM_HEGEMON": 1.05,
+          "IDM_SILICON_TITAN": 0,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.35,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "acquire",
+        "Months": 3,
+        "Cost": 0,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.55,
+          "BLUE_OCEAN_TOYMASTER": 0.4,
+          "ECOSYSTEM_HEGEMON": 1.15,
+          "IDM_SILICON_TITAN": 0.55,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 0.25,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "lease",
+        "Months": 1,
+        "Cost": 24000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 1.1,
+          "BLUE_OCEAN_TOYMASTER": 0.0,
+          "ECOSYSTEM_HEGEMON": 0.0,
+          "IDM_SILICON_TITAN": 1.1,
+          "PURE_FOUNDRY_GIANT": 1.25,
+          "FAST_FOLLOWER_CLONER": 0.0,
+          "PURE_IP_NPE": 0
+        }
+      },
+      {
+        "Move": "sellrights",
+        "Months": 1,
+        "Cost": 35000,
+        "Bias": {
+          "PERF_HARDWARE_JUNKIE": 0.0,
+          "BLUE_OCEAN_TOYMASTER": 1.0,
+          "ECOSYSTEM_HEGEMON": 1.0,
+          "IDM_SILICON_TITAN": 0,
+          "PURE_FOUNDRY_GIANT": 0,
+          "FAST_FOLLOWER_CLONER": 1.0,
+          "PURE_IP_NPE": 0
+        }
+      }
+    ]
+  }
+}

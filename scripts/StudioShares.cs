@@ -39,7 +39,16 @@ internal static class StudioShares
         if (history.Count > 36) history.RemoveRange(0, history.Count - 36);
     }
 
-    internal static float SaleProceeds(int quantity, float price) => (float)(Math.Floor(quantity * (double)price * 0.99 * 100) / 100);
+    internal static float SaleProceeds(int quantity, float price)
+    {
+        double quotedCents = Math.Round((double)price * 100);
+        // Recover exact cent quotes from their float representation. Simulation quotes
+        // that carry finer precision still round down only after the full sale.
+        double netCents = (float)(quotedCents / 100) == price
+            ? quantity * quotedCents * 99 / 100
+            : quantity * (double)price * 99;
+        return (float)(Math.Floor(netCents) / 100);
+    }
 
     internal static void Transfer(AIStudio issuer, string seller, string buyer, int quantity)
     {
@@ -60,6 +69,7 @@ public partial class CompetitorAI
             issuer.Shareholders.GetValueOrDefault(seller) < quantity) return false;
 
         bool selling = seller == StudioShares.Player;
+        if (!selling && _gm?.IndustryShareControlBlockReason(issuer, quantity) != null) return false;
         string buyer = selling ? StudioShares.Public : StudioShares.Player;
         if ((long)issuer.Shareholders.GetValueOrDefault(buyer) + quantity > issuer.SharesOutstanding) return false;
         float amount = selling ? StudioShares.SaleProceeds(quantity, quotedPrice) : quantity * quotedPrice;
@@ -76,11 +86,13 @@ public partial class CompetitorAI
         if (selling) _res.EarnMoney(amount, "stock", issuer.Name, "cashbook.tx.share_sale");
         else if (Studios.FirstOrDefault(s => s.Name == seller) is { } counterparty)
         {
-            counterparty.Money += amount;
+            counterparty.PostCash(amount, StudioCashKind.EquityTrade, issuer.Name);
             int left = issuer.Shareholders.GetValueOrDefault(seller);
             if (left == 0) counterparty.Portfolio.Remove(issuer.Name);
             else counterparty.Portfolio[issuer.Name] = left;
         }
+        else _gm.CreditRegionalShareholder(seller,amount);
+        _gm?.ReconcileIndustryShareControl(issuer);
         CompanyMarketChanged?.Invoke();
         return true;
     }

@@ -1,0 +1,31 @@
+{
+  "UpgradeMonths": 6,
+  "UpgradeMonthlyRate": 0.32,
+  "UpgradePriceFraction": 0.5,
+  "PreinstallMaxMonths": 36,
+  "PreinstallAiFeeFraction": 0.4,
+  "PreinstallAiMinimumFraction": 0.15,
+  "InstitutionalFirstYear": 1960,
+  "InstitutionalAdoption": 0.1,
+  "FormatRetention": 0.8,
+  "FormatLeadMargin": 0.05,
+  "ReplacementMonths": 54,
+  "ImporterWorkDays": 15,
+  "ImporterToolsCost": 250,
+  "DefaultSystemPermission": 1,
+  "OpenSourcePermission": 3,
+  "HistoricalPermissions": {
+    "cartridge": 0,
+    "console_runtime": 0,
+    "console_system": 0,
+    "time_sharing": 2,
+    "bare_metal": 2,
+    "single_task": 2,
+    "rom_runtime": 2,
+    "linux_kernel": 3,
+    "darwin_xnu": 1
+  },
+  "PreinstallAiTerm": 12,
+  "PreinstallAiMinimumShipments": 100,
+  "MajorDemandRecovery": 0.35
+}

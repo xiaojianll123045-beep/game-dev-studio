@@ -7,9 +7,12 @@ public partial class GameManager
 {
     private const int SocialPageSize = 12;
 
+    private string StudioSocialTitle => Loc.Tr(HasIndustryCampaign && !WorldTechnology.IsAvailable("social") ? "industry.archive.title" : "social.title");
+
     private void ShowStudioSocial(StudioSocialPost selected = null)
     {
-        var window = MakeWorkspaceWindow(Loc.Tr("social.title"), new(820, 620), new(440, 320));
+        string title = StudioSocialTitle;
+        var window = MakeWorkspaceWindow(title, new(820, 620), new(440, 320));
         window.Name = "StudioSocialDesk";
         var scroll = AddScroll(window);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -23,23 +26,55 @@ public partial class GameManager
         var market = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
         stats.AddChild(studioRating);
         stats.AddChild(market);
+        var body = WorkspaceUi.Stack();
+        content.AddChild(body);
         var feed = WorkspaceUi.Stack();
-        content.AddChild(feed);
-        string[] filterKeys = { "all", "petition", "rival", "studio" };
+        var composer = WorkspaceUi.Stack();
+        body.AddChild(feed);
+        body.AddChild(composer);
+        composer.Hide();
+        string[] filterKeys = { "social.filter.all", "social.filter.petition", "social.filter.rival", "social.filter.studio", "industry.archive.title" };
         int filter = 0, pageIndex = 0, renderedRevision = -1, renderedMonth = -1;
+        int renderedLanguage = -1;
         int lastFeedScroll = 0;
-        var drafts = new Dictionary<Guid, string>();
+        StudioSocialPost composing = null;
+        Action localizeComposer = null;
 
         void SetScroll(int value) => scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, value);
 
-        void Render()
+        void Render(bool resetComposer = false)
         {
             renderedRevision = _socialRevision;
             renderedMonth = GameMonth;
+            bool languageChanged = renderedLanguage != Loc.CurrentLang;
+            renderedLanguage = Loc.CurrentLang;
+            string nextTitle = StudioSocialTitle;
+            if (nextTitle != title)
+            {
+                title = nextTitle;
+                window.SetWorkspaceTitle(title);
+            }
             var profile = _devMgr.AudienceProfile();
             studioRating.Text = Loc.TrF("social.studio_rating", profile.Rating, profile.Titles);
-            market.Text = Loc.TrF("social.market_stats", StudioAudience.MarketIntent(GameMonth), profile.PurchaseIntent,
-                StudioAudience.MarketPrice(GameMonth) * profile.PricePremium, SocialReachAt(GameMonth));
+            var era = MarketPeriodAt(GameMonth);
+            double organic = era is { } period ? period.Reachable(period.Rules.OrganicCapacity) : StudioAudience.MarketIntent(GameMonth);
+            market.Text = Loc.TrF("social.market_stats", organic, profile.PurchaseIntent,
+                MarketPriceAt(GameMonth) * profile.PricePremium, SocialReachAt(GameMonth));
+            if (era.HasValue) market.Text += $"\n{Loc.Tr("fin.market_pred")} · {StudioCalendar.NewStartYear} ×1 → {IndustryYear} ×{era.Value.Potential:F2}";
+            // Keep the same reply input through live updates so focus and IME composition survive.
+            var replyTo = !_gameOver && selected is { CanReply: true } && _socialPosts.Contains(selected) ? selected : null;
+            if (resetComposer || replyTo != composing)
+            {
+                composing = replyTo;
+                localizeComposer = null;
+                WorkspaceUi.Clear(composer);
+                composer.Visible = replyTo != null;
+                if (replyTo != null) localizeComposer = BuildSocialComposer(composer, replyTo, () => {
+                    Render(resetComposer: true);
+                    SetScroll(int.MaxValue);
+                });
+            }
+            else if (languageChanged) localizeComposer?.Invoke();
             WorkspaceUi.Clear(feed);
             if (selected != null)
             {
@@ -50,10 +85,10 @@ public partial class GameManager
                     Render();
                     SetScroll(lastFeedScroll);
                 }));
-                RenderSocialThread(feed, selected, drafts, showReply => {
+                RenderSocialThread(feed, selected, () => {
                     int previousScroll = scroll.ScrollVertical;
                     Render();
-                    SetScroll(showReply ? int.MaxValue : previousScroll);
+                    SetScroll(previousScroll);
                 });
                 return;
             }
@@ -63,7 +98,7 @@ public partial class GameManager
             for (int index = 0; index < filterKeys.Length; index++)
             {
                 int choice = index;
-                filters.AddChild(WorkspaceUi.ActionButton(Loc.Tr($"social.filter.{filterKeys[index]}"), () => {
+                filters.AddChild(WorkspaceUi.ActionButton(Loc.Tr(filterKeys[index]), () => {
                     if (filter == choice) return;
                     filter = choice;
                     pageIndex = 0;
@@ -74,8 +109,9 @@ public partial class GameManager
             var posts = _socialPosts.AsEnumerable().Reverse().Where(post => filter switch
             {
                 1 => post.Kind == SocialPostKind.Petition,
-                2 => post.Kind is SocialPostKind.RivalTaunt or SocialPostKind.PressCampaign,
-                3 => post.Kind is SocialPostKind.Release or SocialPostKind.PressCampaign,
+                2 => post.Kind is SocialPostKind.RivalTaunt or SocialPostKind.PressCampaign or SocialPostKind.RivalInfluence,
+                3 => post.Kind is SocialPostKind.Release or SocialPostKind.PressCampaign || PlayerInfluenceSource(post.Influence) != null,
+                4 => post.Kind is SocialPostKind.RivalInfluence or SocialPostKind.GenreRecognition or SocialPostKind.ShortcutCommunity,
                 _ => true
             }).ToArray();
             if (posts.Length == 0)
@@ -118,8 +154,8 @@ public partial class GameManager
         var timer = new Timer { WaitTime = .4, Autostart = true };
         window.AddChild(timer);
         timer.Timeout += () => {
-            if (renderedRevision == _socialRevision && renderedMonth == GameMonth) return;
-            if (WorkspaceUi.HasPendingButtonPress(feed) || window.GetViewport().GuiGetFocusOwner() is LineEdit input && feed.IsAncestorOf(input)) return;
+            if (renderedRevision == _socialRevision && renderedMonth == GameMonth && renderedLanguage == Loc.CurrentLang) return;
+            if (WorkspaceUi.HasPendingButtonPress(body)) return;
             int position = scroll.ScrollVertical;
             Render();
             SetScroll(position);
@@ -131,16 +167,27 @@ public partial class GameManager
         bool controversy = post.Kind is SocialPostKind.RivalTaunt or SocialPostKind.PressCampaign;
         var card = WorkspaceUi.Card(content, rail: controversy ? WorkspaceUi.Warn : DeskTeal);
         string kind = Loc.Tr($"social.kind.{post.Kind}");
-        card.AddChild(WorkspaceUi.Text(Loc.TrF("social.post_meta", kind, SocialDate(post.Month, post.Day)), 12, WorkspaceUi.Muted));
-        card.AddChild(WorkspaceUi.Text(post.Kind == SocialPostKind.Petition ? Loc.Tr("social.fan_community") : post.Author, 17));
+        string date = post.Influence is { } entry ? InfluenceDate(entry.Month) : SocialDate(post.Month, post.Day);
+        card.AddChild(WorkspaceUi.Text(Loc.TrF("social.post_meta", kind, date), 12, WorkspaceUi.Muted));
+        string author = post.Kind switch
+        {
+            SocialPostKind.Petition or SocialPostKind.ShortcutCommunity => Loc.Tr("social.fan_community"),
+            SocialPostKind.GenreRecognition => Loc.Tr("industry.social.editor"),
+            _ => post.Author
+        };
+        card.AddChild(WorkspaceUi.Text(author, 17));
         string body = post.Kind switch
         {
             SocialPostKind.Release => Loc.TrF("social.release", post.Subject, post.Score),
             SocialPostKind.Petition => Loc.TrF("social.petition", post.Genre.Name(), post.Theme.Name()),
             SocialPostKind.RivalTaunt => Loc.TrF("social.taunt", post.Subject),
+            SocialPostKind.RivalInfluence => Loc.TrF("industry.social.release", post.Influence.Adopter.Title, post.Influence.Source.Title),
+            SocialPostKind.GenreRecognition => InfluenceRecognition(post.Influence),
+            SocialPostKind.ShortcutCommunity => Loc.TrF(post.Community.TextKey, post.Subject, post.Community.Participants),
             _ => Loc.TrF(post.CampaignSucceeded ? "social.press_success" : "social.press_backlash", post.Subject)
         };
         card.AddChild(WorkspaceUi.Text(body, 15));
+        if (post.Kind == SocialPostKind.RivalInfluence) AddInfluenceDetails(card, post.Influence);
         if (post.Kind == SocialPostKind.Petition)
         {
             string status = Loc.Tr(post.Petition is PetitionState.Declined or PetitionState.Fulfilled || post.AcceptsProject(GameMonth)
@@ -150,12 +197,19 @@ public partial class GameManager
         return card;
     }
 
-    private void RenderSocialThread(VBoxContainer content, StudioSocialPost post, IDictionary<Guid, string> drafts, Action<bool> refresh)
+    private void RenderSocialThread(VBoxContainer content, StudioSocialPost post, Action refresh)
     {
         var card = SocialPostCard(content, post);
+        if (post.Kind == SocialPostKind.GenreRecognition) AddInfluenceWitnesses(card, post.Influence);
+        string workId = post.Community?.WorkId ?? PlayerInfluenceSource(post.Influence)?.WorkId;
+        if (workId != null && FindProduct("game:" + workId) != null)
+        {
+            var actions = WorkspaceUi.Actions();
+            card.AddChild(actions);
+            actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr("industry.open_archive"), () => OpenProduct("game:" + workId)));
+        }
         if (post.AcceptsProject(GameMonth))
         {
-            card.AddChild(WorkspaceUi.Text(Loc.TrF("social.petition_deadline", post.Deadline / 12 + 1, post.Deadline % 12 + 1), 13));
             BuildFanPetitionRequirements(content, post);
             if (post.Petition == PetitionState.Open)
             {
@@ -163,10 +217,13 @@ public partial class GameManager
                 content.AddChild(choices);
                 foreach (var (key, choice) in new[] { ("social.petition_back", PetitionState.Backed), ("social.petition_decline", PetitionState.Declined) })
                     choices.AddChild(WorkspaceUi.ActionButton(Loc.Tr(key), () => {
-                        if (RespondToPetition(post, choice)) refresh(false);
+                        if (RespondToPetition(post, choice)) refresh();
                     }, primary: choice == PetitionState.Backed));
             }
         }
+
+        if (post.Kind == SocialPostKind.Petition && !post.AcceptsProject(GameMonth))
+            card.AddChild(WorkspaceUi.Text(Loc.Tr("social.petition_terms"), 13, WorkspaceUi.Muted));
 
         WorkspaceUi.Heading(content, Loc.TrF("social.thread_count", post.Replies.Count));
         foreach (var reply in post.Replies)
@@ -182,18 +239,20 @@ public partial class GameManager
             string text = reply.Kind == SocialReplyKind.Player ? reply.Text : Loc.TrF($"social.reply.{reply.Kind}", reply.Text ?? "");
             entry.AddChild(WorkspaceUi.Text(text, 14));
         }
+    }
 
-        if (_gameOver || !_socialPosts.Contains(post) || !post.CanReply) return;
+    private Action BuildSocialComposer(VBoxContainer content, StudioSocialPost post, Action refresh)
+    {
         var composer = WorkspaceUi.Card(content);
         var input = new LineEdit { Name = "SocialReplyInput", PlaceholderText = Loc.Tr("social.reply_placeholder"), MaxLength = SocialReplyLength,
-            Text = drafts.TryGetValue(post.Id, out var draft) ? draft : "" };
+            Text = _socialDrafts.GetValueOrDefault(post.Id, "") };
         StyleBusinessInput(input);
         composer.AddChild(input);
         void Send()
         {
             if (!TryReplyToSocialPost(post, input.Text)) return;
-            drafts.Remove(post.Id);
-            refresh(true);
+            _socialDrafts.Remove(post.Id);
+            refresh();
         }
         var actions = WorkspaceUi.Actions();
         composer.AddChild(actions);
@@ -201,9 +260,17 @@ public partial class GameManager
         send.Name = "SocialSendReply";
         send.Disabled = string.IsNullOrWhiteSpace(input.Text);
         actions.AddChild(send);
-        input.TextChanged += value => { drafts[post.Id] = value; send.Disabled = string.IsNullOrWhiteSpace(value); };
+        input.TextChanged += value => {
+            if (string.IsNullOrWhiteSpace(value)) _socialDrafts.Remove(post.Id);
+            else _socialDrafts[post.Id] = value;
+            send.Disabled = string.IsNullOrWhiteSpace(value);
+        };
         input.TextSubmitted += _ => Send();
+        return () => {
+            input.PlaceholderText = Loc.Tr("social.reply_placeholder");
+            send.Text = Loc.Tr("social.publish_reply");
+        };
     }
 
-    private static string SocialDate(int month, int day) => Loc.TrF("social.date", month / 12 + 1, month % 12 + 1, day);
+    private string SocialDate(int month, int day) => Loc.TrF("social.date", CalendarYearAt(month), month % 12 + 1, day);
 }

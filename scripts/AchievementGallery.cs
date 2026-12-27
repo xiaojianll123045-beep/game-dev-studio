@@ -6,8 +6,10 @@ using System.Linq;
 public partial class UISystemEx
 {
     private DragPanel _achievementWindow;
-    private static readonly Color AchievementGold = new("9b5b19"), AchievementPurple = new("69548a");
+    private static readonly Color AchievementGold = new("9b5b19");
 
+    // Integration contract: AchievementManager supplies only the account-level
+    // HashSet<string> Unlocked. V2.3.1 metadata comes exclusively from the new catalog.
     public void ShowAchievementGallery()
     {
         if (IsInstanceValid(_achievementWindow) && !_achievementWindow.IsQueuedForDeletion())
@@ -16,7 +18,10 @@ public partial class UISystemEx
             return;
         }
         var manager = Services.AchievementManager;
-        var window = _gm.MakeWorkspaceWindow(Loc.Tr("workui.ach.title"), new(880, 570), new(460, 355));
+        if (manager == null) return;
+        var definitions = AchievementV231Catalog.All.Append(IronmanCareerAward.Definition).ToArray();
+        var categories = AchievementV231Catalog.Categories;
+        var window = _gm.MakeWorkspaceWindow(Loc.Tr("workui.ach.title"), new(880, 650), new(460, 420));
         _gm.RegisterLesson(window, "achievements", "page.achievements");
         _achievementWindow = window;
         window.TreeExiting += () => { if (_achievementWindow == window) _achievementWindow = null; };
@@ -24,6 +29,9 @@ public partial class UISystemEx
         var overview = WorkspaceUi.Card(body, WorkspaceUi.Soft);
         var completion = WorkspaceUi.Text("", 22);
         overview.AddChild(completion);
+        var openingRestriction = WorkspaceUi.Text("", 14, WorkspaceUi.Muted);
+        openingRestriction.Name = "OpeningAchievementRestriction";
+        overview.AddChild(openingRestriction);
         var progress = WorkspaceUi.Progress(0);
         overview.AddChild(progress);
 
@@ -34,13 +42,10 @@ public partial class UISystemEx
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClearButtonEnabled = true };
         GameManager.StyleBusinessInput(search);
         filters.AddChild(search);
-        var categories = manager.AllAchievements.Select(achievement => achievement.Category).Distinct().ToArray();
         var category = new OptionButton { Name = "AchievementCategory", FitToLongestItem = false,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         GameManager.StyleBusinessPicker(category);
-        category.CustomMinimumSize = new(145, category.CustomMinimumSize.Y);
-        category.AddItem(Loc.Tr("workui.ach.categories"));
-        foreach (string item in categories) category.AddItem(item);
+        category.CustomMinimumSize = new(190, category.CustomMinimumSize.Y);
         filters.AddChild(category);
 
         var states = WorkspaceUi.Actions();
@@ -62,31 +67,53 @@ public partial class UISystemEx
         scroll.Resized += Reflow;
         Reflow();
 
-        var unlocked = new HashSet<string>();
+        int displayedLanguage = -1;
+        void RefreshCategories()
+        {
+            int selected = category.Selected;
+            category.Clear();
+            category.AddItem(Loc.Tr("workui.ach.categories"));
+            foreach (var item in categories)
+            {
+                category.AddItem(item.DisplayName);
+                category.SetItemMetadata(category.ItemCount - 1, (int)item.Category);
+            }
+            category.Selected = selected >= 0 && selected <= categories.Count ? selected : 0;
+            displayedLanguage = Loc.CurrentLang;
+        }
+
+        var unlocked = new HashSet<string>(StringComparer.Ordinal);
         void Render(bool keepScroll = false)
         {
             int offset = keepScroll ? scroll.ScrollVertical : 0;
+            if (displayedLanguage != Loc.CurrentLang) RefreshCategories();
             unlocked.Clear();
             unlocked.UnionWith(manager.Unlocked);
-            int total = manager.AllAchievements.Count;
-            int earned = manager.AllAchievements.Count(achievement => unlocked.Contains(achievement.Id));
+            int total = definitions.Length;
+            int earned = definitions.Count(achievement => unlocked.Contains(achievement.Id));
             completion.Text = Loc.TrF("workui.ach.progress", earned, total);
+            openingRestriction.Visible = !_gm.OpeningAchievementsAllowed;
+            if (openingRestriction.Visible) openingRestriction.Text = Loc.Tr("opening.achievements_disabled");
             progress.Value = total == 0 ? 0 : 100.0 * earned / total;
+            for (int i = 0; i < labels.Length; i++)
+                states.GetChild<Button>(i).Text = Loc.Tr(labels[i]);
             for (int i = 0; i < labels.Length; i++) WorkspaceUi.ButtonStyle(states.GetChild<Button>(i), primary: i == state);
             WorkspaceUi.Clear(grid);
             string query = search.Text.Trim();
             int matching = 0;
-            foreach (var achievement in manager.AllAchievements.OrderByDescending(achievement => unlocked.Contains(achievement.Id)))
+            foreach (var achievement in definitions.OrderByDescending(achievement => unlocked.Contains(achievement.Id))
+                         .ThenBy(achievement => achievement.BitIndex))
             {
                 bool isEarned = unlocked.Contains(achievement.Id);
                 if (state == 1 && !isEarned || state == 2 && isEarned) continue;
-                if (category.Selected > 0 && achievement.Category != categories[category.Selected - 1]) continue;
-                bool secret = !isEarned && achievement.Rarity >= 2 && achievement.Id != "talent_zero";
-                string title = secret ? Loc.Tr("workui.ach.secret") : achievement.Name;
-                string description = secret ? Loc.Tr("workui.ach.secret_hint") : achievement.Desc ?? "";
+                if (category.Selected > 0 && (int)achievement.Category != category.GetItemMetadata(category.Selected).AsInt32()) continue;
+                bool secret = !isEarned && achievement.IsHidden;
+                string title = secret ? Loc.Tr("workui.ach.secret") : achievement.Title;
+                string description = secret ? Loc.Tr("workui.ach.secret_hint") : achievement.Description;
                 if (query.Length > 0 && !title.Contains(query, StringComparison.OrdinalIgnoreCase) &&
                     !description.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
-                AddAchievementCard(grid, achievement, title, description, isEarned);
+                var categoryDefinition = categories[(int)achievement.Category];
+                AddAchievementCard(grid, achievement, categoryDefinition, title, description, isEarned);
                 matching++;
             }
             caption.Text = matching == 0 ? Loc.Tr("workui.ach.empty") : Loc.TrF("workui.ach.results", matching);
@@ -100,39 +127,27 @@ public partial class UISystemEx
         }
         search.TextChanged += _ => Render();
         category.ItemSelected += _ => Render();
+        RefreshCategories();
         Render();
         var timer = new Timer { WaitTime = .4, Autostart = true };
-        timer.Timeout += () => { if (!unlocked.SetEquals(manager.Unlocked)) Render(keepScroll: true); };
+        timer.Timeout += () =>
+        {
+            if (displayedLanguage != Loc.CurrentLang || !unlocked.SetEquals(manager.Unlocked)) Render(keepScroll: true);
+        };
         window.AddChild(timer);
     }
 
-    private static void AddAchievementCard(Container grid, Achievement achievement, string title, string description, bool earned)
+    private static void AddAchievementCard(Container grid, AchievementV231Definition achievement,
+        AchievementV231CategoryDefinition category, string title, string description, bool earned)
     {
-        Color accent = !earned ? WorkspaceUi.Muted : achievement.Rarity switch
-        {
-            3 => AchievementGold,
-            1 => AchievementPurple,
-            _ => WorkspaceUi.Accent
-        };
+        Color accent = earned ? AchievementGold : WorkspaceUi.Muted;
         var card = WorkspaceUi.Card(grid, fill: earned ? WorkspaceUi.Paper : new Color("eeeee6"), rail: accent);
-        card.AddChild(WorkspaceUi.Text($"{achievement.Category}   ·   {Loc.Tr(earned ? "workui.ach.earned" : "workui.ach.locked")}", 12, accent));
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 10);
-        card.AddChild(row);
-        string directory = VictoryManager.IsFranchiseEnding(achievement.Id) ? GameManager.FranchiseSlot :
-            Array.IndexOf(AchievementManager.FoundryAchievementIds, achievement.Id) >= 0 ? GameManager.FoundrySlot : null;
-        if (directory != null)
-        {
-            string resource = $"res://assets/icons/{directory}/{achievement.Id}{(earned ? "" : "_locked")}.png";
-            if (ResourceLoader.Exists(resource))
-            {
-                row.AddChild(new TextureRect { Texture = GD.Load<Texture2D>(resource), CustomMinimumSize = new(46, 46),
-                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered });
-            }
-        }
-        var copy = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        row.AddChild(copy);
-        copy.AddChild(WorkspaceUi.Text(title, 17));
-        copy.AddChild(WorkspaceUi.Text(description, 13, WorkspaceUi.Muted));
+        card.AddChild(WorkspaceUi.Text(
+            $"{category.DisplayName}   ·   {Loc.Tr(earned ? "workui.ach.earned" : "workui.ach.locked")}", 12, accent));
+        card.AddChild(WorkspaceUi.Text(title, 17));
+        if (!string.IsNullOrEmpty(description)) card.AddChild(WorkspaceUi.Text(description, 13, WorkspaceUi.Muted));
+        if ((earned || !achievement.IsHidden) && !string.IsNullOrEmpty(achievement.Lore))
+            card.AddChild(WorkspaceUi.Text($"\"{achievement.Lore}\"", 12, WorkspaceUi.Muted));
+        card.TooltipText = achievement.Id;
     }
 }

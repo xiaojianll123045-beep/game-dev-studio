@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 /// <summary>工作室DNA——专业化路线系统</summary>
 public partial class StudioDNA : Node
@@ -27,38 +28,37 @@ public partial class StudioDNA : Node
     }
 
     /// <summary>项目完成后更新DNA</summary>
-    public void OnProjectCompleted(GameProject proj)
+    public void OnProjectCompleted(GameProject proj) => CreditRelease(proj, proj.FinalScore, notify: true);
+
+    private void CreditRelease(GameProject proj, float score, bool notify)
     {
         // 更新专精度
         if (!GenreProficiency.ContainsKey(proj.Genre))
             GenreProficiency[proj.Genre] = 0;
-        GenreProficiency[proj.Genre] = Mathf.Min(100, GenreProficiency[proj.Genre] + 10 + (proj.FinalScore >= 80 ? 5 : 0));
+        GenreProficiency[proj.Genre] = Mathf.Min(100, GenreProficiency[proj.Genre] + 10 + (score >= 80 ? 5 : 0));
 
         if (!ThemeProficiency.ContainsKey(proj.Theme))
             ThemeProficiency[proj.Theme] = 0;
-        ThemeProficiency[proj.Theme] = Mathf.Min(100, ThemeProficiency[proj.Theme] + 8 + (proj.FinalScore >= 80 ? 4 : 0));
+        ThemeProficiency[proj.Theme] = Mathf.Min(100, ThemeProficiency[proj.Theme] + 8 + (score >= 80 ? 4 : 0));
 
         // 记录类型历史
         _recentGenres.Add(proj.Genre);
         if (_recentGenres.Count > 3) _recentGenres.RemoveAt(0);
 
         // 检测连续性（连续同类型→标签升级）
-        CheckContinuity(proj);
+        CheckContinuity(proj, notify);
 
         // 生成工作室标签
         UpdateStudioLabel();
     }
 
-    private void CheckContinuity(GameProject proj)
+    private void CheckContinuity(GameProject proj, bool notify)
     {
         if (_recentGenres.Count >= 2 && _recentGenres.All(g => g == proj.Genre))
         {
             string tag = $"expert_{proj.Genre.ToString().ToLower()}";
-            if (!UnlockedTags.Contains(tag))
-            {
-                UnlockedTags.Add(tag);
+            if (UnlockedTags.Add(tag) && notify)
                 _gm.ShowToast("🏷️", Loc.TrF("dna.unlock_tag", Loc.Tr($"genre.{proj.Genre}")), new Color(0.7f, 0.5f, 0.2f));
-            }
         }
     }
 
@@ -116,6 +116,40 @@ public partial class StudioDNA : Node
         UnlockedTags.Clear();
         _recentGenres.Clear();
         StudioLabel = "";
+    }
+
+    private sealed record SpecializationSave(Dictionary<string, float> Proficiency, GameGenre[] RecentGenres, string[] Tags);
+
+    internal string SaveState() => JsonSerializer.Serialize(new SpecializationSave(SerializeProficiency(),
+        _recentGenres.ToArray(), UnlockedTags.ToArray()));
+
+    private static SpecializationSave ReadSave(JsonElement root)
+    {
+        if (!root.TryGetProperty("studioSpecialization", out var element)) return null;
+        var state = element.Deserialize<SpecializationSave>();
+        if (state?.Proficiency == null || state.RecentGenres == null || state.Tags == null || state.RecentGenres.Length > 3 ||
+            state.Proficiency.Values.Any(value => !float.IsFinite(value) || value < 0 || value > 100) ||
+            state.RecentGenres.Any(genre => !Enum.IsDefined(genre)) || state.Tags.Any(string.IsNullOrWhiteSpace))
+            throw new JsonException("Invalid studio specialization");
+        return state;
+    }
+
+    internal static void ValidateSave(JsonElement root) => ReadSave(root);
+
+    internal void RestoreState(JsonElement root, IEnumerable<GameProject> completed)
+    {
+        var state = ReadSave(root);
+        ResetForNewGame();
+        if (state == null)
+        {
+            foreach (var release in completed.Where(project => project.IsReleased && GameDevManager.IsMarketEdition(project)))
+                CreditRelease(release, release.ReleaseReviewScore, notify: false);
+            return;
+        }
+        DeserializeProficiency(state.Proficiency);
+        _recentGenres.AddRange(state.RecentGenres);
+        UnlockedTags.UnionWith(state.Tags);
+        UpdateStudioLabel();
     }
 
     public Dictionary<string, float> SerializeProficiency()

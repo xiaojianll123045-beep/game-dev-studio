@@ -42,7 +42,7 @@
     },
     {
       "id": "RAC",
-      "name": "Racing",
+      "name": "Racingspel",
       "description": "Spelaren tävlar med fordon på banor eller öppna vägar där fart och precision avgör. Trimning, sladdar och tillfälliga fartökningar hör till genren.",
       "compatible_themes": ["MOD", "CYP"],
       "base_score_bonus": 0,
@@ -563,7 +563,7 @@
     "localization_system": {
       "title": "Lokalisering och språk",
       "sections": [
-        {"heading": "Gränssnittets språk", "content": "Gränssnittet stöder förenklad kinesiska och engelska. Välj språk i Inställningar. Automatiskt läge kontrollerar först spelets språk i Steam och sedan systemets språkinställning."},
+        {"heading": "Gränssnittets språk", "content": "Gränssnittet finns på 35 språk. Välj språk i inställningarna. Automatiskt läge kontrollerar först spelets språk i Steam och sedan systemets språkinställning."},
         {"heading": "Språkpaket för moddar", "content": "En modd kan lägga översättningar som nycklar och värden i zh.json och en.json i sin locale-katalog. Posterna läggs till i respektive språks ordlista."},
         {"heading": "Språk för DLC", "content": "Ett DLC kan innehålla dlc_zh.json och dlc_en.json bredvid dlc.json. Namn och beskrivningar hämtas för aktuellt spelspråk. Saknas en översättning används manifestets standardvärde."},
         {"heading": "Moddnamn på flera språk", "content": "Lägg mod_zh.json och mod_en.json i samma mapp som mod.json för att översätta moddnamnet. Spelet läser först mod_{lang}.json och hämtar i andra hand fälten name och description från mod.json."}

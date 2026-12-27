@@ -43,10 +43,10 @@ internal sealed class ReleaseCatalogue
         if (remaining > 0) parent.AddChild(WorkspaceUi.ActionButton(Loc.TrF("development.post.more", remaining), click));
     }
 
-    internal static string ReleaseInfo(GameProject project)
+    internal static string ReleaseInfo(GameProject project, GameManager game)
     {
         int month = project.OriginalReleaseMonth;
-        return $"{project.Platform.Name()} · {Loc.TrF("date.year_month_fmt", month / 12 + 1, month % 12 + 1)}";
+        return $"{project.Platform.Name()} · {Loc.TrF("date.year_month_fmt", game.CalendarYearAt(month), month % 12 + 1)}";
     }
 
     internal static Label Title(GameProject project, int size)
@@ -54,7 +54,8 @@ internal sealed class ReleaseCatalogue
         var label = WorkspaceUi.Text(GameTitles.DisplayName(project), size);
         label.AutowrapMode = TextServer.AutowrapMode.Off;
         label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        label.TooltipText = label.Text;
+        // Preserve the full title of legacy editions that exceed today's name limit.
+        label.TooltipText = GameTitles.LimitName(project.Name) != project.Name ? project.Name : label.Text;
         label.MouseFilter = Control.MouseFilterEnum.Pass;
         return label;
     }

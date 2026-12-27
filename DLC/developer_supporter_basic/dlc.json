@@ -1,0 +1,14 @@
+{
+  "id": "developer_supporter_basic",
+  "name": "Developer Supporter Pack",
+  "description": "Commemorative displays, two founder outfits, a company plaque, a supporter badge, and special thanks.",
+  "version": "1.0.0",
+  "min_game_version": "1.0.0beta1",
+  "api_version": 1,
+  "required_interfaces": [
+    "visual_cosmetics_v1"
+  ],
+  "entry_script": "scripts/entry.gd",
+  "visual_only": true,
+  "cosmetic_sku": "developer_supporter_basic"
+}

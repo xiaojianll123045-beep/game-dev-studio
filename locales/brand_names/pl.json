@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Listy słów do nazw firm",
+  "about.brand_licenses": "Źródła i pełne teksty licencji",
+  "about.brand_unavailable": "Nie udało się odczytać lokalnego pliku z informacjami o autorach.",
+  "brand.translated": "Nazwa tłumaczona",
+  "brand.original": "Nazwa oryginalna",
+  "brand.translation_first": "Tłumaczenie · Oryginał",
+  "brand.original_first": "Oryginał · Tłumaczenie",
+  "brand.search": "Szukaj po nazwie oryginalnej lub tłumaczonej",
+  "brand.display": "Wyświetlanie nazw firm"
+}

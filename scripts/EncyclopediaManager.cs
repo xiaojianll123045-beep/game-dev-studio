@@ -6,7 +6,11 @@ using System.Text.Json;
 
 public partial class EncyclopediaManager : Node
 {
-    private Dictionary<string, EncyclopediaData> _cache = new();
+    // Shared with hover hints, which can appear before a game scene is open.
+    private static string _language;
+    private static bool _fullCatalog;
+    private static EncyclopediaData _current;
+    internal static int Revision { get; private set; }
 
     private static readonly string[] Branches = {
         "ProgramBase", "Render2D", "Render3D", "Audio", "Network", "AI",
@@ -20,40 +24,66 @@ public partial class EncyclopediaManager : Node
 
     public override void _Ready()
     {
-        LoadData(Loc.CurrentLangCode);
+        GetData();
     }
 
     public void Reload()
     {
-        _cache.Remove(Loc.CurrentLangCode);
-        LoadData(Loc.CurrentLangCode);
+        _current = null;
+        GetData();
     }
 
-    private void LoadData(string lang)
+    private static EncyclopediaData LoadData(string lang)
     {
-        if (_cache.ContainsKey(lang)) return;
         string path = $"res://encyclopedia/{lang}.json";
         if (!Godot.FileAccess.FileExists(path))
         {
             path = "res://encyclopedia/en.json";
-            if (!Godot.FileAccess.FileExists(path)) return;
+            if (!Godot.FileAccess.FileExists(path)) return new();
         }
         using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-        string raw = f.GetAsText();
-        var data = JsonSerializer.Deserialize<EncyclopediaData>(raw);
-        if (data?.mechanics != null)
+        if (f == null) return new();
+        try
+        {
+            var data = JsonSerializer.Deserialize<EncyclopediaData>(f.GetAsText()) ?? new();
             data.mechanics.DeserializeItems();
-        if (data != null)
-            _cache[lang] = data;
+            return data;
+        }
+        catch (JsonException error)
+        {
+            GD.PushError($"{path}: {error.Message}");
+            return lang != "en" ? LoadData("en") : new();
+        }
     }
 
-    private EncyclopediaData GetData()
+    internal static EncyclopediaData GetData()
     {
         string code = Loc.CurrentLangCode;
-        if (!_cache.ContainsKey(code))
-            LoadData(code);
-        return _cache.GetValueOrDefault(code);
+        if (_current != null && _language == code && _fullCatalog == Loc.CatalogReady) return _current;
+        var data = LoadData(code);
+        TermEntries.Append(data.mechanics.Items);
+        _current = data;
+        _fullCatalog = Loc.CatalogReady;
+        _language = code;
+        Revision++;
+        return data;
     }
+
+    // The guide predates the current project wizard IDs. Resolve by ID, not list position.
+    internal static string GenreLabel(string id) => Loc.Tr("genre." + (id switch
+    {
+        "VNA" => "VIS", "PTY" => "ETC", "CIN" => "MOV", _ => id
+    }));
+
+    internal static string ThemeLabel(string id) => Loc.Tr("theme." + (id switch
+    {
+        "FAN" => "Fantasy", "SCI" => "SciFi", "MOD" => "Modern", "HIS" => "Historical",
+        "APO" => "PostApoc", "CYP" => "Cyberpunk", "STE" => "Steampunk", "HOR" => "Horror",
+        "COM" => "Comedy", "LOV" => "Romance", "WAR" => "War", "MYS" => "Mystery",
+        "SCH" => "School", "MYT" => "Myth", "WES" => "Western", "SPA" => "Space",
+        "NIN" => "Ninja", "PIR" => "Pirate", "VIC" => "Victorian", "DEE" => "DeepSea",
+        "DUN" => "Dungeon", "WOR" => "Workplace", _ => id
+    }));
 
     public GenreInfo GetGenreInfo(string id)
     {
@@ -121,21 +151,23 @@ public partial class EncyclopediaManager : Node
         if (string.IsNullOrWhiteSpace(query)) return results;
         var data = GetData();
         if (data == null) return results;
-        var comp = StringComparison.OrdinalIgnoreCase;
+        query = query.Trim();
+        bool Matches(string text) => text?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
 
         foreach (var g in data.genre_guide)
         {
-            if (g.id.Contains(query, comp) || g.name.Contains(query, comp))
+            if (Matches(g.id) || Matches(g.name) || Matches(g.description) || Matches(g.tips) ||
+                (g.id != "FPS" && Matches(GenreLabel(g.id))))
                 results.Add(("genre", g.id, g.name));
         }
         foreach (var t in data.theme_guide)
         {
-            if (t.id.Contains(query, comp) || t.name.Contains(query, comp))
+            if (Matches(t.id) || Matches(t.name) || Matches(t.description) || Matches(ThemeLabel(t.id)))
                 results.Add(("theme", t.id, t.name));
         }
         foreach (var t in data.tech_tree)
         {
-            if (t.id.Contains(query, comp) || t.name.Contains(query, comp))
+            if (Matches(t.id) || Matches(t.name) || Matches(t.description) || Matches(t.effect))
                 results.Add(("tech", t.id, t.name));
         }
         // Search mechanics sections
@@ -144,8 +176,16 @@ public partial class EncyclopediaManager : Node
         {
             string catId = kv.Key;
             var cat = kv.Value;
+            if (cat.Aliases != null)
+            {
+                // Exact aliases rank like exact titles in the reference window.
+                var exact = cat.Aliases.FirstOrDefault(a => a.Equals(query, StringComparison.OrdinalIgnoreCase));
+                if (exact != null || Matches(cat.title) || cat.Aliases.Any(Matches) || cat.sections.Any(s => Matches(s.content)))
+                    results.Add(("mechanics", catId, exact ?? cat.title));
+                continue;
+            }
             // Match category title
-            if (catId.Contains(query, comp) || cat.title.Contains(query, comp))
+            if (Matches(catId) || Matches(cat.title))
             {
                 results.Add(("mechanics", catId, cat.title));
                 continue;
@@ -153,7 +193,7 @@ public partial class EncyclopediaManager : Node
             // Match section headings/content
             foreach (var sec in cat.sections)
             {
-                if (sec.heading.Contains(query, comp) || sec.content.Contains(query, comp))
+                if (Matches(sec.heading) || Matches(sec.content))
                 {
                     results.Add(("mechanics", catId, $"{cat.title} > {sec.heading}"));
                     break;
@@ -226,6 +266,8 @@ public class MechanicsData
 
 public class MechanicsCategory
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal string[] Aliases { get; init; }
     public string title { get; set; }
     public List<MechanicsSection> sections { get; set; } = new();
 }

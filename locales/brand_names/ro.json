@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Liste de cuvinte pentru nume de companii",
+  "about.brand_licenses": "Surse și textele integrale ale licențelor",
+  "about.brand_unavailable": "Fișierul local cu mențiunile de atribuire nu a putut fi citit.",
+  "brand.translated": "Nume tradus",
+  "brand.original": "Nume original",
+  "brand.translation_first": "Tradus · Original",
+  "brand.original_first": "Original · Tradus",
+  "brand.search": "Caută după numele original sau tradus",
+  "brand.display": "Afișarea numelor companiilor"
+}

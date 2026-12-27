@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Company name word lists",
+  "about.brand_licenses": "Sources and full licenses",
+  "about.brand_unavailable": "The local credits file could not be read.",
+  "brand.translated": "Translated name",
+  "brand.original": "Original name",
+  "brand.translation_first": "Translated · Original",
+  "brand.original_first": "Original · Translated",
+  "brand.search": "Search original or translated name",
+  "brand.display": "Company name display"
+}

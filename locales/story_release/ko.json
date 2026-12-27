@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "지역 신문의 특집 제안",
+  "story.release.local_newspaper.desc": "지역 신문이 《{0}》 특집 기사를 준비하고 있습니다. 기자가 팀 인터뷰와 리뷰용 사본을 요청했습니다.",
+  "story.release.local_newspaper.optA": "인터뷰 수락(향후 수요 +{0:P0})",
+  "story.release.local_newspaper.logA": "지역 신문에 특집 기사가 실려 향후 수요가 {0:P0} 증가했습니다.",
+  "story.release.local_newspaper.logB": "지역 신문의 인터뷰 요청을 정중히 거절했습니다.",
+  "story.release.player_letters.title": "플레이어의 편지",
+  "story.release.player_letters.desc": "몇몇 플레이어가 《{0}》에 대한 의견을 편지로 보냈습니다. 플레이 중 겪은 문제도 손글씨로 적혀 있습니다.",
+  "story.release.player_letters.optA": "답장하고 문제 수정(버그 최대 {0}개 수정, 열성 팬 +{1})",
+  "story.release.player_letters.logA": "답장을 보내고 보고된 문제를 처리했습니다. 버그를 최대 {0}개 수정했고 열성 팬이 {1}명 늘었습니다.",
+  "story.release.player_letters.logB": "답장하지 않고 편지를 보관했습니다.",
+  "story.release.retail_reorder.title": "소매점의 추가 주문",
+  "story.release.retail_reorder.desc": "지역 소매점에서 《{0}》 재고가 거의 소진되었습니다. 소매점은 도매가로 추가 주문을 원합니다.",
+  "story.release.retail_reorder.optA": "추가 주문 수락({0:N0}개)",
+  "story.release.retail_reorder.logA": "지역 소매점이 게임 {0:N0}개를 도매가로 구매했습니다.",
+  "story.release.retail_reorder.logB": "소매점의 추가 주문을 정중히 거절했습니다.",
+  "story.release.industry_bulletin.title": "업계 소식지 추천",
+  "story.release.industry_bulletin.desc": "업계 소식지가 독자에게 《{0}》을(를) 추천하고 인쇄판에 스튜디오 이름을 싣고 싶어 합니다.",
+  "story.release.industry_bulletin.optA": "게재 자료 제공(퍼블리셔 평판 +{0:0.##}점)",
+  "story.release.industry_bulletin.logA": "업계 소식지에 추천이 실려 퍼블리셔 평판이 최대 {0:0.##}점 올랐습니다.",
+  "story.release.industry_bulletin.logB": "업계 소식지의 제안을 정중히 거절했습니다."
+}

@@ -7,18 +7,20 @@ using Rows = Godot.Collections.Array<Godot.Collections.Dictionary>;
 public partial class GameManager
 {
     internal const string CorporateDlcId = "company_governance";
-    private Node CorporateDlc => GetNodeOrNull<Node>("DLC_" + CorporateDlcId);
-    private bool HasCorporateDlc => CorporateDlc is { } dlc && dlc.HasMethod("open_desk") &&
+    private const long MaxCorporateTransfer = 100_000_000;
+    private Node CorporateDlc => DlcManager.IsDlcEnabled(CorporateDlcId) &&
+        GetNodeOrNull<Node>("DLC_" + CorporateDlcId) is { } dlc && !dlc.IsQueuedForDeletion() ? dlc : null;
+    internal bool HasCorporateDlc => CorporateDlc is { } dlc && dlc.HasMethod("open_desk") &&
         dlc.Get("model").AsGodotObject() != null;
 
     private void CallCorporateDlc(string method, params Variant[] args)
     {
         var dlc = CorporateDlc;
-        if (dlc?.HasMethod(method) == true) dlc.Call(method, args);
+        if (HasCorporateDlc && dlc.HasMethod(method)) dlc.Call(method, args);
     }
 
     internal bool IsCorporateSession => HasStudioClock && HasCorporateDlc;
-    internal long CorporateCashAvailable => (long)Math.Clamp(Math.Floor((double)_res.Money - StudioDue), 0, 100_000_000);
+    internal long CorporateCashAvailable => (long)Math.Clamp(Math.Floor((double)_res.Money - StudioDue), 0, MaxCorporateTransfer);
     internal Rows CorporateEmployees() => new(_empMgr.Employees.Select(employee => new Map {
         ["display_name"] = employee.DisplayName, ["matched_pay_rank"] = employee.MatchedPayRank,
         ["id"] = employee.Id, ["name"] = employee.Name
@@ -46,7 +48,7 @@ public partial class GameManager
             title, text, DeskSlate, StudioOption(BusinessText("打开集团管理", "Open group management"),
                 () => { if (IsCorporateSession) open.Call(); }));
 
-    private bool ControlsCorporateStudio(AIStudio studio)
+    internal bool ControlsCorporateStudio(AIStudio studio)
     {
         if (!studio.IsOperating) return false;
         return studio.Shareholders.Count > 0 ? studio.PlayerShares > studio.SharesOutstanding / 2
@@ -74,8 +76,9 @@ public partial class GameManager
         {
             case "technical":
                 var debt = _debtMgr.GetBreakdown();
-                if (debt.Total >= 25 || _debtMgr.HasCrashed)
-                    return new() { ["cost"] = (long)Math.Ceiling(debt.Fee), ["subject"] = "" };
+                var cleanup = _debtMgr.QuoteCleanup();
+                if (cleanup.CanCommission && (cleanup.Deep || debt.Eligible >= 25 || _debtMgr.HasCrashed))
+                    return new() { ["cost"] = cleanup.Fee, ["subject"] = "" };
                 break;
             case "quality":
                 var project = CorporateQaProject();
@@ -106,8 +109,9 @@ public partial class GameManager
         if (job == "technical")
         {
             var debt = _debtMgr.GetBreakdown();
-            return (debt.Total >= 25 || _debtMgr.HasCrashed) && debt.Fee <= cap && debt.Fee <= CorporateCashAvailable &&
-                _debtMgr.TryCommissionCleanup(debt.Fee);
+            var cleanup = _debtMgr.QuoteCleanup();
+            return cleanup.CanCommission && (cleanup.Deep || debt.Eligible >= 25 || _debtMgr.HasCrashed) &&
+                cleanup.Fee <= cap && cleanup.Fee <= CorporateCashAvailable && _debtMgr.TryCommissionCleanup(cleanup);
         }
         if (job == "quality" && CorporateQaProject() is { } project)
             return !string.IsNullOrEmpty(_devMgr.RunQATest(project));
@@ -126,9 +130,34 @@ public partial class GameManager
         return false;
     }
 
+    internal long QuoteCorporateDividend(long limit)
+    {
+        if (!IsCorporateSession || limit <= 0 || !float.IsFinite(_res.Money)) return 0;
+        float balance = _res.Money;
+        double ceiling = (double)balance + Math.Min(limit, MaxCorporateTransfer);
+        float target = (float)ceiling;
+        if (target > ceiling) target = MathF.BitDecrement(target);
+        double credited = (double)target - balance;
+        if (credited < 1) return 0;
+        long amount = (long)credited;
+        if (credited == amount) return (double)(balance + amount) - balance == amount ? amount : 0;
+
+        // A fractional balance needs the same fractional part after the credit. Find
+        // the largest whole-yuan payment before the balance loses that precision.
+        long low = 0;
+        long high = amount;
+        while (low < high)
+        {
+            long trial = low + (high - low + 1) / 2;
+            if ((double)(balance + trial) - balance == trial) low = trial;
+            else high = trial - 1;
+        }
+        return low;
+    }
+
     internal long MoveCorporateCash(long amount, string company, string kind)
     {
-        if (!IsCorporateSession || amount is < 1 or > 100_000_000) return 0;
+        if (!IsCorporateSession || amount is < 1 or > MaxCorporateTransfer) return 0;
         if (kind == "fund")
         {
             var studio = _competitor.Studios.Find(studio => studio.Name == company && ControlsCorporateStudio(studio));
@@ -136,7 +165,7 @@ public partial class GameManager
             float receiverBalance = studio.Money + amount;
             if (!float.IsFinite(receiverBalance) || (double)receiverBalance - studio.Money != amount) return 0;
             long actual = MoveCorporateCash(amount, company, "invest");
-            if (actual == amount) studio.Money = receiverBalance;
+            if (actual == amount) studio.PostCash(amount,StudioCashKind.Grant,"player-investment");
             return actual;
         }
         var before = _res.Money;
@@ -155,14 +184,15 @@ public partial class GameManager
 public partial class ModBridge
 {
     public bool corporate_ready() => _gm?.IsCorporateSession == true;
+    public bool corporate_can_incorporate() => _gm is { IsCorporateSession: true } && (!_gm.HasIndustryCampaign || _gm.IndustryGroupActive);
     public long corporate_cash_available() => _gm.CorporateCashAvailable;
     public Rows corporate_employees() => _gm.CorporateEmployees();
     public Rows corporate_holdings() => _gm.CorporateHoldings();
-    public VBoxContainer corporate_open(string title) => _gm.OpenCorporateDlcDesk(title);
-    public void corporate_market(bool issuer) => _gm.OpenCorporateMarket(issuer);
+    public VBoxContainer corporate_open(string title) => DecisionReadOnly ? null : (_gm.OpenCorporateDlcDesk(title));
+    public void corporate_market(bool issuer) { if (!DecisionReadOnly) _gm.OpenCorporateMarket(issuer); }
     public Map corporate_quote(string job) => _gm.QuoteCorporateWork(job);
-    public bool corporate_execute(string job, long cap) => _gm.ExecuteCorporateWork(job, cap);
-    public long corporate_transfer(long amount, string company, string kind) => _gm.MoveCorporateCash(amount, company, kind);
-    public void corporate_notice(string key, string title, string text, Callable pending, Callable open) =>
-        _gm.QueueCorporateNotice(key, title, text, pending, open);
+    public bool corporate_execute(string job, long cap) => DecisionReadOnly ? false : (_gm.ExecuteCorporateWork(job, cap));
+    public long corporate_dividend_payable(long limit) => _gm.QuoteCorporateDividend(limit);
+    public long corporate_transfer(long amount, string company, string kind) => DecisionReadOnly ? 0 : (_gm.MoveCorporateCash(amount, company, kind));
+    public void corporate_notice(string key, string title, string text, Callable pending, Callable open) { if (!DecisionReadOnly) _gm.QueueCorporateNotice(key, title, text, pending, open); }
 }

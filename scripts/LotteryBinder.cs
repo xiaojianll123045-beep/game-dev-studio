@@ -46,8 +46,8 @@ public partial class GameManager
         var launch = BusinessButton(box, zh, en, null);
         var choices = LotteryRow(box); choices.Visible = false;
         launch.Pressed += () => { launch.Visible = false; choices.Visible = true; };
-        LotteryChoice(choices, "确认", "Confirm", action);
-        LotteryChoice(choices, "取消", "Cancel", () => { choices.Visible = false; launch.Visible = true; });
+        LotteryChoice(choices, Loc.Tr("ui.confirm"), action);
+        LotteryChoice(choices, Loc.Tr("ui.cancel"), () => { choices.Visible = false; launch.Visible = true; });
     }
     private void LotteryHistogram(VBoxContainer p, Func<SortedDictionary<long,long>> get)
     {
@@ -64,7 +64,12 @@ public partial class GameManager
     {
         if (!EnterStudioPack("lottery")) return;
         var p = LotteryPage(redemption ? "兑奖点" : "我的票", redemption ? "Claim counter" : "My tickets");
-        RegisterLesson(p, redemption ? "lottery_claim" : "lottery_binder", "money.lottery");
+        string topic = redemption ? "lottery_claim" : "lottery_binder";
+        if (PlayPageGuides.HasExpandedText)
+            RegisterPageTutorial(p, topic, redemption ? BusinessText("兑奖点", "Claim counter") : BusinessText("我的票", "My tickets"),
+                redemption ? PlayPageGuides.LotteryClaim : PlayPageGuides.LotteryBinder);
+        else
+            RegisterLesson(p, topic, "money.lottery");
         bool winners = redemption || onlyWins;
         Action refresh = null;
         var totals = BusinessLabel(p, "", "");
@@ -126,10 +131,14 @@ public partial class GameManager
     private void LotteryOrder(long id, Action back, bool winners = false, bool sorted = false, int initial = 0)
     {
         var p = LotteryPage($"批次 #{id}",$"Order #{id}");
-        RegisterLesson(p, "lottery_order", "money.lottery"); BusinessButton(p,"返回","Back",back);
+        if (PlayPageGuides.HasExpandedText)
+            RegisterPageTutorial(p, "lottery_order", BusinessText("批次详情", "Lottery order"), PlayPageGuides.LotteryOrder);
+        else
+            RegisterLesson(p, "lottery_order", "money.lottery");
+        BusinessButton(p,"返回","Back",back);
         var summary = BusinessLabel(p,"", ""); var note = BusinessLabel(p,"", ""); note.Visible = false;
         Action refresh = null;
-        void Act(LotteryStation.Result r) { note.Text = LotteryFeedback(r); note.Visible = true; refresh(); }
+        void Act(LotteryStation.Result r) { NotifyScratchPrize(r, batch: true); note.Text = LotteryFeedback(r); note.Visible = true; refresh(); }
         var scratch = BusinessButton(p,"揭晓整批","Reveal order", () => Act(Lottery.ScratchBatch(id)));
         var claim = BusinessButton(p,"整批兑奖","Claim order", () => Act(Lottery.ClaimBatch(id)));
         var clear = new VBoxContainer(); p.AddChild(clear);
@@ -158,7 +167,12 @@ public partial class GameManager
     {
         var ticket = Lottery.GetTicket(id); if (ticket == null) { back(); return; }
         var p = LotteryPage($"票券 #{id}",$"Ticket #{id}");
-        RegisterLesson(p, "lottery_ticket", "money.lottery"); BusinessButton(p,"返回","Back",back);
+        if (PlayPageGuides.HasExpandedText)
+            RegisterPageTutorial(p, "lottery_ticket", BusinessText("票券详情", "Lottery ticket"),
+                ticket.kind == Kind.SCRATCH ? PlayPageGuides.LotteryScratchTicket : PlayPageGuides.LotteryDrawTicket);
+        else
+            RegisterLesson(p, "lottery_ticket", "money.lottery");
+        BusinessButton(p,"返回","Back",back);
         bool sports = ticket.kind == Kind.LOTTO;
         if (sports) {
             var paper = new PanelContainer(); var style = new StyleBoxFlat { BgColor = new Color("fff6e4"), BorderColor = new Color("aa8e62"),
@@ -177,7 +191,7 @@ public partial class GameManager
         }
         var result = BusinessLabel(p,"", ""); var note = BusinessLabel(p,"", ""); note.Visible = false;
         Action refresh = null;
-        void Act(LotteryStation.Result r) { note.Text = LotteryFeedback(r); note.Visible = true; refresh(); }
+        void Act(LotteryStation.Result r) { NotifyScratchPrize(r); note.Text = LotteryFeedback(r); note.Visible = true; refresh(); }
         var cells = new List<Button>(); Button reveal = null;
         if (ticket.kind == Kind.SCRATCH) {
             var grid = new GridContainer { Columns = 3 }; p.AddChild(grid);

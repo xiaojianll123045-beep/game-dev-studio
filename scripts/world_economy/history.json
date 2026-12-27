@@ -1,0 +1,126 @@
+[
+  {
+    "Fact": {
+      "Id": "oil_shock_1973",
+      "Effective": "1973-10-17",
+      "Origin": "EM",
+      "Impulse": 0.75,
+      "Channel": "EnergySupply",
+      "DurationMonths": 6
+    },
+    "Exposure": {
+      "NA": 0.8,
+      "EU": 0.85,
+      "EA": 1,
+      "EM": 0.55,
+      "AU": 0.3
+    },
+    "Source": "https://history.state.gov/historicaldocuments/frus1969-76v25/d200",
+    "DurationSource": "https://history.state.gov/milestones/1969-1976/oil-embargo",
+    "WarningDate": "1973-08-10",
+    "WarningSource": "https://history.state.gov/historicaldocuments/frus1969-76v36/d191"
+  },
+  {
+    "Fact": {
+      "Id": "oil_shock_1978",
+      "Effective": "1978-12-26",
+      "Origin": "EM",
+      "Impulse": 0.7,
+      "Channel": "EnergySupply",
+      "DurationMonths": 12
+    },
+    "Exposure": {
+      "NA": 0.7,
+      "EU": 0.8,
+      "EA": 1,
+      "EM": 0.55,
+      "AU": 0.5
+    },
+    "Source": "https://www.gao.gov/assets/emd-79-97.pdf#page=14",
+    "DurationSource": "https://www.gao.gov/assets/emd-79-97.pdf",
+    "WarningDate": "1978-10-20",
+    "WarningSource": "https://www.gao.gov/assets/emd-79-97.pdf#page=14"
+  },
+  {
+    "Fact": {
+      "Id": "asian_financial_crisis_1997",
+      "Effective": "1997-07-02",
+      "Origin": "EM",
+      "Impulse": 0.45,
+      "Channel": "Credit",
+      "DurationMonths": 18
+    },
+    "Exposure": {
+      "NA": 0.2,
+      "EU": 0.15,
+      "EA": 0.5,
+      "EM": 1,
+      "AU": 0.35
+    },
+    "Source": "https://www.imf.org/en/news/articles/2015/09/29/18/03/nb9712",
+    "DurationSource": "https://www.imf.org/external/np/exr/ib/2000/062300.htm",
+    "WarningDate": "1997-05-14",
+    "WarningSource": "https://www.imf.org/external/pubs/ft/survey/pdf/092898.pdf#page=9"
+  },
+  {
+    "Fact": {
+      "Id": "global_financial_crisis_2008",
+      "Effective": "2008-09-15",
+      "Origin": "NA",
+      "Impulse": 0.65,
+      "Channel": "Credit",
+      "DurationMonths": 10
+    },
+    "Exposure": {
+      "NA": 1,
+      "EU": 0.9,
+      "EA": 0.55,
+      "EM": 0.65,
+      "AU": 0.45
+    },
+    "Source": "https://www.sec.gov/Archives/edgar/data/806085/000110465908059632/a08-22764_48k.htm",
+    "DurationSource": "https://www.nber.org/news/business-cycle-dating-committee-announcement-september-20-2010",
+    "WarningDate": "2008-07-13",
+    "WarningSource": "https://www.federalreserve.gov/newsevents/pressreleases/other20080713a.htm"
+  },
+  {
+    "Fact": {
+      "Id": "covid_19_pandemic_2020",
+      "Effective": "2020-03-11",
+      "Origin": "EA",
+      "Impulse": 0.7,
+      "Channel": "OnsiteDemand",
+      "DurationMonths": 39
+    },
+    "Exposure": {
+      "NA": 0.9,
+      "EU": 1,
+      "EA": 0.7,
+      "EM": 0.65,
+      "AU": 0.75
+    },
+    "Source": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020",
+    "DurationSource": "https://www.who.int/news/item/05-05-2023-statement-on-the-fifteenth-meeting-of-the-international-health-regulations-(2005)-emergency-committee-regarding-the-coronavirus-disease-(covid-19)-pandemic",
+    "WarningDate": "2020-01-30",
+    "WarningSource": "https://www.who.int/news/item/30-01-2020-statement-on-the-second-meeting-of-the-international-health-regulations-(2005)-emergency-committee-regarding-the-outbreak-of-novel-coronavirus-(2019-ncov)"
+  },
+  {
+    "Fact": {
+      "Id": "import_surcharge_1971",
+      "Effective": "1971-08-16",
+      "Origin": "NA",
+      "Impulse": 0.1,
+      "Channel": "TradeAccess",
+      "DurationMonths": 5
+    },
+    "Exposure": {
+      "NA": 1,
+      "EU": 0.75,
+      "EA": 0.8,
+      "EM": 0.2,
+      "AU": 0.2
+    },
+    "Source": "https://www.presidency.ucsb.edu/documents/address-the-nation-outlining-new-economic-policy-the-challenge-peace",
+    "DurationSource": "https://www.federalreservehistory.org/essays/gold-convertibility-ends"
+  }
+]

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 internal sealed record WorkshopInstall(ulong PublishedId, string Folder, uint UpdatedAt)
 {
@@ -22,12 +23,15 @@ internal static class WorkshopSubscriptions
     private const double PollIntervalSeconds = 5;
     private static bool _running;
     private static double _elapsed;
+    private static long _generation, _probeGeneration;
+    private static Task<List<WorkshopInstall>> _probe;
 
     // Called on the Godot main thread by the owner of SteamAPI's lifetime.
     internal static void OnSteamInitialized()
     {
         if (_running || !SteamManager.Initialized) return;
         _running = true;
+        _generation++;
         _elapsed = 0;
         ModManager.UpdateWorkshop(ReadInstalled());
     }
@@ -35,20 +39,43 @@ internal static class WorkshopSubscriptions
     internal static void Tick(double delta)
     {
         if (!_running) return;
-        _elapsed += delta;
-        if (_elapsed < PollIntervalSeconds) return;
+        _elapsed = Math.Min(PollIntervalSeconds, _elapsed + delta);
+        if (_probe is { IsCompleted: true } completed)
+        {
+            _probe = null;
+            try
+            {
+                var installed = completed.GetAwaiter().GetResult(); // Already complete; never wait on disk here.
+                if (_probeGeneration == _generation) ModManager.UpdateWorkshop(installed);
+            }
+            catch (Exception ex) { GD.PushWarning($"[Workshop] Cannot check manifests: {ex.Message}"); }
+        }
+        if (!_running || _probe != null || _elapsed < PollIntervalSeconds) return;
         _elapsed = 0;
-        ModManager.UpdateWorkshop(ReadInstalled());
+        var candidates = ReadCandidates();
+        if (candidates.Count == 0) { ModManager.UpdateWorkshop(candidates); return; }
+        _probeGeneration = _generation;
+        _probe = Task.Run(() => FilterManifests(candidates));
     }
 
     internal static void OnSteamShutdown()
     {
         _running = false;
+        _generation++; // Leave an in-flight task owned until it finishes; never publish its old result.
         _elapsed = 0;
         ModManager.UpdateWorkshop(new());
     }
 
-    internal static List<WorkshopInstall> ReadInstalled()
+    // Boot discovery must be ready before enabled mods are applied. Periodic polling never calls this.
+    internal static List<WorkshopInstall> ReadInstalled() => FilterManifests(ReadCandidates());
+
+    private static List<WorkshopInstall> FilterManifests(List<WorkshopInstall> candidates)
+    {
+        candidates.RemoveAll(static item => !File.Exists(Path.Combine(item.Folder, "mod.json")));
+        return candidates;
+    }
+
+    private static List<WorkshopInstall> ReadCandidates()
     {
         var installed = new List<WorkshopInstall>();
         if (!_running || !SteamManager.Initialized) return installed;
@@ -65,7 +92,6 @@ internal static class WorkshopSubscriptions
                 if ((state & Ready) != Ready || (state & Unavailable) != 0) continue;
                 if (!SteamUGC.GetItemInstallInfo(id, out _, out string folder, 32768, out uint updatedAt)) continue;
                 if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder)) continue;
-                if (!File.Exists(Path.Combine(folder, "mod.json"))) continue;
                 folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)).Replace('\\', '/');
                 installed.Add(new WorkshopInstall(id.m_PublishedFileId, folder, updatedAt));
             }

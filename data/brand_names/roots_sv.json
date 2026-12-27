@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "äventyrlig", "alabaster", "bärnsten", "älskvärd", "autentisk", "azurblå", "balanserad", "salig", "ljus", "briljant",
+    "lugn", "omsorgsfull", "karminröd", "seladongrön", "himmelsblå", "charmig", "glad", "munter", "självsäker", "koppar",
+    "modig", "kreativ", "karmosinröd", "cyan", "förtjusande", "pålitlig", "flitig", "drömsk", "ivrig", "innerlig",
+    "upprymd", "energisk", "engagerande", "utsökt", "festlig", "gemytlig", "generös", "varsam", "genuin", "glänsande",
+    "glödande", "graciös", "hövisk", "tacksam", "harmonisk", "ärlig", "hoppfull", "fantasifull", "indigo", "nyskapande",
+    "inspirerande", "inbjudande", "elfenben", "glädjefull", "jublande", "entusiastisk", "vänlig", "syrenlila", "livlig", "trogen",
+    "klar", "lysande", "malvalila", "mild", "uppsluppen", "medveten", "blygsam", "ädel", "ockra", "optimistisk",
+    "tålmodig", "fridfull", "lekfull", "behaglig", "strålande", "uppfriskande", "avslappnad", "tillförlitlig", "motståndskraftig", "rostbrun",
+    "saffran", "sepia", "stillsam", "silver", "uppriktig", "mjuk", "gnistrande", "eldig", "stabil", "blågrön",
+    "uthållig", "omtänksam", "rofylld", "pigg", "upplyftande", "ärggrön", "mångsidig", "sprudlande", "vis", "kvick"
+  ],
+  "themes": {
+    "nature": [
+      "ekollon", "al", "bambu", "basalt", "björk", "blomma", "örnbräken", "bäck", "vattenfall", "ceder",
+      "kamomill", "klöver", "korall", "vik", "småbäck", "cypress", "dahlia", "gryning", "dagg", "sanddyn",
+      "alm", "ormbunke", "eldfluga", "fjord", "skog", "glaciär", "glänta", "lund", "lagun", "äng",
+      "dis", "mossa", "ek", "fruktlund", "småsten", "prärie", "flod", "gran", "pil", "skogsmark"
+    ],
+    "space": [
+      "apertur", "apogeum", "asterism", "asteroid", "atmosfär", "axel", "bolid", "kapsel", "himmelsk", "cefeid",
+      "stjärnhop", "komet", "stjärnbild", "kosmisk", "krater", "dagjämning", "exoplanet", "galaktisk", "gravitation", "interstellär",
+      "libration", "ljusår", "lunär", "magnetar", "nadir", "nebulosa", "omloppsbana", "parsec", "perigeum", "perihelium",
+      "foton", "plasma", "pulsar", "kvasar", "satellit", "solstånd", "spektrum", "stjärnljus", "stellär", "zenit"
+    ],
+    "technology": [
+      "legering", "amplitud", "atom", "kalibrering", "katod", "krets", "koefficient", "ledningsförmåga", "diffusion", "dipol",
+      "elektrod", "elektron", "grundämne", "glödtråd", "fission", "formel", "frekvens", "fusion", "gradient", "induktion",
+      "tröghet", "isolering", "jon", "gitter", "lins", "magnet", "metallurgi", "molekyl", "rörelsemängd", "optik",
+      "svängning", "polymer", "prisma", "ljusbrytning", "resonans", "halvledare", "syntes", "sändare", "spänning", "våglängd"
+    ],
+    "animal": [
+      "albatross", "antilop", "bältdjur", "bison", "humla", "fjäril", "kapybara", "karibu", "jordekorre", "delfin",
+      "duva", "myrpiggsvin", "falk", "fink", "flamingo", "räv", "gasell", "häger", "kolibri", "koala",
+      "nyckelpiga", "lodjur", "surikat", "narval", "nötväcka", "ocelot", "gylling", "utter", "uggla", "myrkott",
+      "pingvin", "näbbdjur", "pipare", "lunnefågel", "quokka", "sjöhäst", "svala", "grodyngel", "tukan", "vombat"
+    ],
+    "architecture": [
+      "alkov", "annex", "valvbåge", "arkitrav", "arkivolt", "valvöppning", "atrium", "balkong", "baluster", "balk",
+      "klocktorn", "byggnadsritning", "strävpelare", "skärmtak", "konsolbalk", "fönsterbåge", "korsgång", "kolonnad", "gesims", "gårdsplan",
+      "takkupol", "kupol", "takkupa", "takfot", "fasad", "krönprydnad", "gavel", "slutsten", "taklanternin", "överliggare",
+      "entresol", "obelisk", "paviljong", "fronton", "portik", "taksparre", "rotunda", "takfönster", "terrass", "spaljé"
+    ],
+    "art": [
+      "akryl", "färgspruta", "amfora", "applikation", "arabesk", "konsthantverkare", "assemblage", "ateljé", "batik", "penseldrag",
+      "kalligrafi", "kamé", "målarduk", "keramik", "teckningskol", "mejsel", "cellemalj", "kollage", "kontur", "krita",
+      "diorama", "diptyk", "staffli", "emalj", "etsning", "filigran", "folio", "förgyllning", "gouache", "tusch",
+      "djuptryck", "brännugn", "litografi", "mosaik", "origami", "pigment", "schablon", "tessellering", "akvarell", "träsnitt"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "arpeggio", "fagott", "kadens", "capriccio", "cello", "klockspel",
+      "ackord", "klarinett", "coda", "konsert", "kontrapunkt", "crescendo", "duett", "etyd", "fanfar", "fermat",
+      "flöjt", "fuga", "glissando", "övertoner", "mellanspel", "legato", "luta", "mandolin", "melodi", "minuett",
+      "nocturne", "oboe", "oktav", "ostinato", "uvertyr", "pizzicato", "rondo", "sonat", "klangfärg", "vibrato"
+    ],
+    "transport": [
+      "passagerarplan", "pråm", "biplan", "godsfinka", "kabel", "konduktörsvagn", "kanot", "husvagn", "last", "katamaran",
+      "klipper", "förarkabin", "jolle", "luftskepp", "färja", "flottörplan", "lastfartyg", "flygkropp", "galjon", "segelflygplan",
+      "gondol", "gyroplan", "hangar", "husbåt", "svävare", "bärplansbåt", "isbrytare", "kajak", "lok", "magnettåg",
+      "monorail", "förtöjning", "utriggare", "ponton", "motorvagn", "linbana", "segelbåt", "sjöflygplan", "ångbåt", "vindjammer"
+    ]
+  }
+}

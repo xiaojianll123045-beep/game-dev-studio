@@ -1,0 +1,8 @@
+{
+  "default": { "Months": 12, "MonthlyReplacement": 0.40 },
+  "NA": { "Months": 12, "MonthlyReplacement": 0.40 },
+  "EU": { "Months": 12, "MonthlyReplacement": 0.50 },
+  "EA": { "Months": 12, "MonthlyReplacement": 0.30 },
+  "EM": { "Months": 12, "MonthlyReplacement": 0.40 },
+  "AU": { "Months": 12, "MonthlyReplacement": 0.40 }
+}

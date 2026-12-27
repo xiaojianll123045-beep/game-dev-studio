@@ -52,9 +52,19 @@ public sealed class GameplayInterceptors
         }
         return false;
     }
+    internal void RemoveOwnedBy(Node owner)
+    {
+        foreach (var (point, hooks) in _hooks.ToArray())
+        {
+            var remaining = hooks.Where(h => h.Callback.Target != owner).ToArray();
+            if (remaining.Length == 0) _hooks.Remove(point);
+            else if (remaining.Length != hooks.Length) _hooks[point] = remaining;
+        }
+    }
     internal static bool Listening(string point) => Active != null && Active._hooks.ContainsKey(point) && !Active._running.Contains(point);
     private static Variant Invoke(Hook hook, string point, Dict args, Variant value)
     {
+        if (hook.Callback.Target is Node node && node.IsQueuedForDeletion()) return default;
         try { return hook.Callback.Call(point, args.Duplicate(true), value); }
         catch (Exception error) { GD.PrintErr($"[Mod] {point} hook {hook.Token}: {error.Message}"); return default; }
     }

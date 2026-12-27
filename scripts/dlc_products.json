@@ -1,0 +1,18 @@
+{
+  "products": [
+    {
+      "id": "developer_supporter_basic",
+      "AppId": 5797520,
+      "tier": "basic",
+      "grants": []
+    },
+    {
+      "id": "developer_supporter_deluxe",
+      "AppId": 5797540,
+      "tier": "deluxe",
+      "grants": [
+        "developer_supporter_basic"
+      ]
+    }
+  ]
+}

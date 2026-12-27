@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Wortlisten für Unternehmensnamen",
+  "about.brand_licenses": "Quellen und vollständige Lizenztexte",
+  "about.brand_unavailable": "Die lokale Datei mit den Quellenangaben konnte nicht gelesen werden.",
+  "brand.translated": "Übersetzter Name",
+  "brand.original": "Originalname",
+  "brand.translation_first": "Übersetzung · Original",
+  "brand.original_first": "Original · Übersetzung",
+  "brand.search": "Nach Originalname oder übersetztem Namen suchen",
+  "brand.display": "Anzeige von Unternehmensnamen"
+}

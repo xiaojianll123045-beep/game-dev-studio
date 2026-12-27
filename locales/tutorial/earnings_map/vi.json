@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Mở sổ thu chi",
   "tut.money_map.records.title": "Sưu tầm đĩa nhạc",
   "tut.money_map.records.flow": "Mở cửa hàng đĩa trong mục Thêm → Xác nhận ¥10,000,000 cho lượt chơi → Xem kết quả hai bên",
-  "tut.money_map.records.cash": "Studio trả một lần mỗi lượt. Bạn và đối thủ AI mỗi bên rút một đĩa. Chỉ bài mới do bạn rút mới vào bộ sưu tập nhạc trình đơn. Thu thập đủ hai bài rồi xem kết thúc du hành trong bộ sưu tập kết thúc ở trình đơn chính.",
+  "tut.money_map.records.cash": "Tiền mặt của studio chỉ bị trừ một lần mỗi lượt. Bạn và đối thủ AI mỗi bên rút một đĩa nhạc. Chỉ những bài mới do chính bạn rút được mới vào bộ sưu tập nhạc ở trình đơn chính.",
   "tut.money_map.records.risk": "Có thể rút trùng đĩa. Để kiếm tiền từ âm thanh, chọn Cấp phép ngân hàng giọng hát trong mục Kiếm tiền từ công việc.",
   "tut.money_map.records.open": "Mở cửa hàng đĩa nhạc",
   "tut.money_map.lottery.title": "Mua vé và lĩnh thưởng",

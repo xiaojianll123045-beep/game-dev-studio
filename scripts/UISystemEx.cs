@@ -68,11 +68,11 @@ public partial class UISystemEx : Node
         var rightTitle = WorkspaceUi.Text("", 23);
         article.AddChild(rightTitle);
         article.AddChild(new HSeparator());
-        var font = new SystemFont { FontNames = new[] { "Microsoft YaHei UI", "Noto Sans CJK SC", "PingFang SC", "sans-serif" }, FontWeight = 400 };
+        var font = UiTheme.Body;
         var rightContent = new RichTextLabel { Name = "EncyclopediaArticle", BbcodeEnabled = true, ScrollActive = true,
             SelectionEnabled = true, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         rightContent.AddThemeFontOverride("normal_font", font);
-        rightContent.AddThemeFontOverride("bold_font", font);
+        rightContent.AddThemeFontOverride("bold_font", UiTheme.Current.GetFont("bold_font", "RichTextLabel"));
         rightContent.AddThemeFontSizeOverride("normal_font_size", 16);
         rightContent.AddThemeFontSizeOverride("bold_font_size", 17);
         rightContent.AddThemeConstantOverride("line_separation", 7);
@@ -97,7 +97,7 @@ public partial class UISystemEx : Node
         panel.Resized += Reflow;
         Reflow();
 
-        var categories = new[] { "manual", "mechanics", "genre", "theme", "tech" };
+        var categories = new[] { "manual", "mechanics", "genre", "theme", "tech", "talent_credit" };
         string category = "manual";
         var tabs = new Dictionary<string, Button>();
         var lastRead = new Dictionary<string, string>();
@@ -142,6 +142,15 @@ public partial class UISystemEx : Node
                 case "theme": ShowThemeDetail(entry.id); break;
                 case "tech": ShowTechDetail(entry.id); break;
                 case "mechanics": ShowMechanicsDetail(entry.id); break;
+                case "talent_credit":
+                    var credit = _gm.TalentCareerCredits().FirstOrDefault(c => c.Id == entry.id);
+                    if (credit != null) {
+                        breadcrumb.Text = Loc.Tr("encyclopedia.talent_credit");
+                        rightTitle.Text = encyclopedia.GetTechInfo(credit.Names[0])?.name ?? credit.Names[0];
+                        rightContent.Clear();
+                        rightContent.AddText(Loc.TrF("talent_hr.leader_credit", credit.Names[1]));
+                    }
+                    break;
             }
             rightContent.ScrollToLine(0);
         }
@@ -157,7 +166,7 @@ public partial class UISystemEx : Node
             {
                 query = query.Trim();
                 var results = encyclopedia.Search(query).Concat(manual.Values.Where(topic => topic.Matches(query))
-                    .Select(topic => (type: "manual", id: topic.Id, name: topic.Title))).OrderBy(result =>
+                    .Select(topic => (type: "manual", id: topic.Id, name: topic.Title))).Concat(CreditEntries(query)).OrderBy(result =>
                     result.id.Equals(query, StringComparison.OrdinalIgnoreCase) || result.name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :
                     result.name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 : 2);
                 foreach (var result in results)
@@ -175,6 +184,7 @@ public partial class UISystemEx : Node
                         entries.AddRange(encyclopedia.GetAllTech().OrderBy(item => encyclopedia.GetBranchName(item.branch)).ThenBy(item => item.level)
                             .Select(item => (category, item.id, $"{item.name} · {encyclopedia.GetBranchName(item.branch)}")));
                         break;
+                    case "talent_credit": entries.AddRange(CreditEntries().Select(item => (item.type, item.id, item.name))); break;
                     case "mechanics":
                         if (encyclopedia.GetMechanics()?.Items is { } mechanics)
                             entries.AddRange(mechanics.Select(item => (category, item.Key, item.Value.title)));
@@ -205,6 +215,11 @@ public partial class UISystemEx : Node
             leftList.EnsureCurrentIsVisible();
             OpenEntry(selection);
         }
+
+        IEnumerable<(string type, string id, string name)> CreditEntries(string query = "") => _gm.TalentCareerCredits()
+            .Reverse().Select(credit => (credit.Id, Name: (encyclopedia.GetTechInfo(credit.Names[0])?.name ?? credit.Names[0]) + " · " + credit.Names[1]))
+            .Where(entry => entry.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Select(entry => ("talent_credit", entry.Id, entry.Name));
 
         searchBox.TextChanged += Populate;
         searchBox.TextSubmitted += _ =>
@@ -269,10 +284,15 @@ public partial class UISystemEx : Node
                     .Select(id => encyclopedia.GetTechInfo(id)?.name ?? id);
                 text += "[color=#176b5e][b]" + Loc.Tr("encyclopedia.prereq") + "[/b][/color] " + string.Join(separator, names) + "\n";
             }
-            text += "\n[color=#176b5e][b]" + GameManager.AiResearchLabel + "[/b][/color]\n" + Loc.Tr("encyclopedia.ai_research_help") + "\n";
+            text += "\n[color=#176b5e][b]" + GameManager.TeamResearchLabel + "[/b][/color]\n" + Loc.Tr("research_portfolio.heading") + "\n";
             text += "\n[color=#176b5e][b]" + Loc.Tr("encyclopedia.desc") + "[/b][/color]\n" + info.description + "\n\n";
             text += "[color=#176b5e][b]" + Loc.Tr("encyclopedia.effect") + "[/b][/color]\n" + info.effect;
             rightContent.Text = text;
+            foreach (var credit in _gm.TalentTechnologyCredits(techId))
+            {
+                rightContent.Newline();
+                rightContent.AddText(Loc.TrF("talent_hr.leader_credit", credit.Names[1]));
+            }
         }
 
         void ShowMechanicsDetail(string mechId)

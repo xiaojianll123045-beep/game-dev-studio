@@ -1,0 +1,53 @@
+{
+  "air_conditioning": {
+    "NativeCatalog": "scripts/campus_climate/thermal_equipment.json",
+    "NativeGroup": "cool",
+    "Tiers": [
+      { "Model": "window_ac", "Tech": "climate.window_ac" },
+      { "Model": "split_ac", "Tech": "climate.split_ac" },
+      { "Model": "vrf", "Tech": "climate.vrf" }
+    ]
+  },
+  "heating": {
+    "NativeCatalog": "scripts/campus_climate/thermal_equipment.json",
+    "NativeGroup": "heat",
+    "Tiers": [
+      { "Model": "electric_heater", "Tech": "climate.electric_heater" },
+      { "Model": "gas_boiler", "Tech": "climate.gas_boiler" },
+      { "Model": "air_pump", "Tech": "climate.air_pump" }
+    ]
+  },
+  "computers": {
+    "NativeCatalog": "scripts/world_tech/office_computers.json",
+    "NativeGroup": "Models",
+    "Tiers": [
+      { "Model": "kit", "Tech": "computer.kit" },
+      { "Model": "business", "Tech": "computer.business" },
+      { "Model": "tower", "Tech": "computer.tower" }
+    ]
+  },
+  "network": {
+    "Items": ["network", "pbx", "build_rack"],
+    "Tiers": [
+      { "Tech": "" },
+      { "Tech": "net_v2" },
+      { "Tech": "net_v3" }
+    ]
+  },
+  "lighting": {
+    "Items": ["incandescent", "fluorescent", "cfl", "led"],
+    "Tiers": [
+      { "Tech": "" },
+      { "Tech": "industry.wall.integration" },
+      { "Tech": "display.household_hd" }
+    ]
+  },
+  "security": {
+    "Items": ["lock", "alarm", "camera", "access", "safe", "guard"],
+    "Tiers": [
+      { "Tech": "" },
+      { "Tech": "security" },
+      { "Tech": "os.Sandbox" }
+    ]
+  }
+}

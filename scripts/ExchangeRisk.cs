@@ -6,8 +6,13 @@ internal sealed class ExchangeLoan { public int Shares; public long Collateral; 
 internal sealed partial class ExchangeModel
 {
     internal long Interest => Up(S.InterestUnits, 10000);
+    internal double AnnualBorrowCost => 365d * S.Principal * 3 / 10000 +
+        S.Shorts.Sum(p => Gross(p.Value.Shares, Mark(p.Key)) * (double)BorrowRate(p.Key) / 10000);
     internal long Debt => S.Principal + Interest;
     internal long LongValue => S.Long.Sum(p => Gross(p.Value.Shares, Mark(p.Key)));
+    internal long ShortMarketLiability => S.Shorts.Sum(p => Gross(p.Value.Shares, Mark(p.Key)));
+    internal long PortfolioAssets => Assets + S.Spot.Sum(p => Gross(p.Value.Shares, Mark(p.Key))) +
+        S.Orders.Sum(o => o.Escrow) + S.Shorts.Values.Sum(loan => loan.Collateral);
     internal long Assets => S.MarginCash + LongValue;
     private void PayDebt(long payment)
     {
@@ -29,7 +34,7 @@ internal sealed partial class ExchangeModel
         }
         else
         {
-            if (Debt != 0 || S.MarginCash < amount) return new("转出须清偿全部负债且余额充足。", "Clear all debt and check available cash before withdrawing.");
+            if (amount > WithdrawableMargin) return new("转出金额超出可用现金或担保余量。", "Withdrawal exceeds available cash or collateral headroom.");
             S.MarginCash -= amount; Wallet.Credit(amount, "cashbook.exchange.margin_withdrawal");
         }
         Reassess(); Log($"融资账户{(deposit ? "转入" : "转出")} ¥{amount}", $"Margin {(deposit ? "deposit" : "withdrawal")} ¥{amount}");
@@ -44,7 +49,7 @@ internal sealed partial class ExchangeModel
     internal ExchangeText MarginTrade(int id, bool buy, int qty, int leverage = 200)
     {
         if (!Open || !Tradable(id)) return ErrorSession;
-        if (!ValidSize(qty)) return ErrorSize;
+        if (!ValidTicket(id,qty)) return TicketError(id);
         var h = S.Long.GetValueOrDefault(id);
         if (!buy && qty > (h?.Shares ?? 0) - (h?.Today ?? 0)) return ErrorHold;
         var fills = Preview(id, buy, qty); if (fills.Sum(l => l.Shares) != qty) return ErrorBook;
@@ -99,7 +104,7 @@ internal sealed partial class ExchangeModel
     internal ExchangeText ShortTrade(int id, bool cover, int qty, int limit)
     {
         if (!Open || !Tradable(id)) return ErrorSession;
-        if (!ValidSize(qty)) return ErrorSize;
+        if (!ValidTicket(id,qty)) return TicketError(id);
         if (!ValidLimit(id, limit)) return ErrorLimit;
         var loan = S.Shorts.GetValueOrDefault(id);
         if (cover && qty > (loan?.Shares ?? 0)) return new("还券股数超过借券持仓。", "Cover exceeds borrowed shares.");
@@ -170,7 +175,7 @@ internal sealed partial class ExchangeModel
         {
             if (S.CallDay == 0 || S.CallDay >= Day) break;
             var h = S.Long[id];
-            var fills = Preview(id, false, Math.Min(MaxOrder, h.Shares - h.Today));
+            var fills = Preview(id, false, Math.Min(TicketLimit(id), h.Shares - h.Today));
             int n = fills.Sum(l => l.Shares); if (n == 0) continue;
             foreach (var fill in fills) RecordExecution(id, false, fill);
             RemovePosition(S.Long, id, n); MarginProceeds(NetSale(FillGross(fills))); Reassess();
@@ -181,7 +186,7 @@ internal sealed partial class ExchangeModel
             long value = Gross(loan.Shares, Mark(id));
             if (loan.Collateral * 100 < value * 130) loan.Liquidating = true;
             if (!loan.Liquidating) continue;
-            var fills = Preview(id, true, Math.Min(MaxOrder, loan.Shares)); int n = fills.Sum(l => l.Shares);
+            var fills = Preview(id, true, Math.Min(TicketLimit(id), loan.Shares)); int n = fills.Sum(l => l.Shares);
             if (n == 0) continue;
             foreach (var fill in fills) RecordExecution(id, true, fill);
             long gross = FillGross(fills); CloseShort(id, n, gross + Fee(true, gross), ShortClose.Forced);

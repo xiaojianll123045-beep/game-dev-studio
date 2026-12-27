@@ -1,0 +1,1872 @@
+{
+  "CampusLighting": {
+    "Watts": { "incandescent": 60, "fluorescent": 36, "cfl": 15, "led": 9 },
+    "HoursPerDay": 9,
+    "DaylightWeight": 0.25,
+    "AreaPerFixture": 6
+  },
+  "CampusComfortMorale": {
+    "CampusBonus": 2,
+    "RoomLightWeight": 3,
+    "NeutralLight": 0.5
+  },
+  "CampusAirQuality": {
+    "RoomHeight": 3,
+    "InfiltrationAch": 0.35,
+    "WindowAch": 2,
+    "ExhaustM3h": 90,
+    "RecoveryM3h": 180,
+    "FilterCleanAirM3h": 105,
+    "OutdoorM3hPerPerson": 30,
+    "MaxDailySickChance": 0.002
+  },
+  "ClearHeightLayers": {
+    "StructureM": {
+      "slab": 0.20,
+      "garage": 0.25,
+      "podium": 0.30,
+      "tower": 0.25,
+      "atrium_void": 0.20,
+      "terrace": 0.20
+    },
+    "CeilingM": {
+      "exposed": 0,
+      "suspended": 0.15,
+      "acoustic": 0.20
+    }
+  },
+  "Sites": {
+    "rural": 0.6,
+    "town": 0.85,
+    "suburb": 1,
+    "urban": 1.65,
+    "tech_park": 1.4
+  },
+  "Items": {
+    "timber": {
+      "Zh": "木构",
+      "Price": 1,
+      "Monthly": 0,
+      "Thermal": 0.8,
+      "Light": 0,
+      "Network": 0
+    },
+    "brick": {
+      "Zh": "砖墙",
+      "Price": 1.2,
+      "Monthly": 0,
+      "Thermal": 0.72,
+      "Light": 0,
+      "Network": 0
+    },
+    "block": {
+      "Zh": "砌块",
+      "Price": 1.1,
+      "Monthly": 0,
+      "Thermal": 0.76,
+      "Light": 0,
+      "Network": 0
+    },
+    "stone": {
+      "Zh": "石材",
+      "Price": 1.45,
+      "Monthly": 0,
+      "Thermal": 0.68,
+      "Light": 0,
+      "Network": 0
+    },
+    "curtain": {
+      "Zh": "玻璃幕墙",
+      "Price": 1.6,
+      "Monthly": 0,
+      "Thermal": 1.25,
+      "Light": 0,
+      "Network": 0
+    },
+    "precast": {
+      "Zh": "预制板",
+      "Price": 1.15,
+      "Monthly": 0,
+      "Thermal": 0.65,
+      "Light": 0,
+      "Network": 0
+    },
+    "single": {
+      "Zh": "单层玻璃",
+      "Price": 0.1,
+      "Monthly": 0,
+      "Thermal": 1,
+      "Light": 0,
+      "Network": 0
+    },
+    "double": {
+      "Zh": "双层玻璃",
+      "Price": 0.2,
+      "Monthly": 0,
+      "Thermal": 0.65,
+      "Light": 0,
+      "Network": 0
+    },
+    "triple": {
+      "Zh": "三层玻璃",
+      "Price": 0.32,
+      "Monthly": 0,
+      "Thermal": 0.45,
+      "Light": 0,
+      "Network": 0
+    },
+    "casement": {
+      "Zh": "平窗",
+      "Price": 0.1,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0.4,
+      "Network": 0
+    },
+    "full_height": {
+      "Zh": "落地窗",
+      "Price": 0.22,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0.7,
+      "Network": 0
+    },
+    "window_wall": {
+      "Zh": "幕墙窗",
+      "Price": 0.32,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0.9,
+      "Network": 0
+    },
+    "flat": {
+      "Zh": "平顶",
+      "Price": 0.15,
+      "Monthly": 0,
+      "Thermal": 1,
+      "Light": 0,
+      "Network": 0
+    },
+    "pitched": {
+      "Zh": "坡顶",
+      "Price": 0.23,
+      "Monthly": 0,
+      "Thermal": 0.92,
+      "Light": 0,
+      "Network": 0
+    },
+    "skylight": {
+      "Zh": "天窗",
+      "Price": 0.3,
+      "Monthly": 0,
+      "Thermal": 1.12,
+      "Light": 0.2,
+      "Network": 0
+    },
+    "green_roof": {
+      "Zh": "绿色屋顶",
+      "Price": 0.4,
+      "Monthly": 0,
+      "Thermal": 0.72,
+      "Light": 0,
+      "Network": 0
+    },
+    "pv": {
+      "Zh": "光伏屋顶",
+      "Price": 0.55,
+      "Monthly": 0,
+      "Thermal": 0.9,
+      "Light": 0,
+      "Network": 0
+    },
+    "slab": {
+      "Zh": "普通楼层",
+      "Price": 1,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "garage": {
+      "Zh": "地下车库",
+      "Price": 1.35,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "podium": {
+      "Zh": "裙楼",
+      "Price": 1.12,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "tower": {
+      "Zh": "塔楼",
+      "Price": 1.25,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "atrium_void": {
+      "Zh": "中庭挑空",
+      "Price": 1.1,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "terrace": {
+      "Zh": "屋顶花园",
+      "Price": 1.18,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "concrete": {
+      "Zh": "水泥",
+      "Price": 0.02,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "tile": {
+      "Zh": "瓷砖",
+      "Price": 0.07,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "timber_floor": {
+      "Zh": "木地板",
+      "Price": 0.09,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "carpet": {
+      "Zh": "地毯",
+      "Price": 0.08,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "exposed": {
+      "Zh": "裸顶",
+      "Price": 0,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "suspended": {
+      "Zh": "吊顶",
+      "Price": 0.05,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "acoustic": {
+      "Zh": "吸音吊顶",
+      "Price": 0.08,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "single_door": {
+      "Zh": "单开门",
+      "Price": 1,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "double_door": {
+      "Zh": "双开门",
+      "Price": 1.5,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "glass_door": {
+      "Zh": "玻璃门",
+      "Price": 1.6,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "sliding": {
+      "Zh": "推拉门",
+      "Price": 1.8,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "revolving": {
+      "Zh": "旋转门",
+      "Price": 3,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "fire_door": {
+      "Zh": "防火门",
+      "Price": 2,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "straight": {
+      "Zh": "直跑楼梯",
+      "Price": 3,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "switchback": {
+      "Zh": "折返楼梯",
+      "Price": 3.5,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "spiral": {
+      "Zh": "旋转楼梯",
+      "Price": 4,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "fire_stair": {
+      "Zh": "室外消防梯",
+      "Price": 4,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "ramp": {
+      "Zh": "坡道",
+      "Price": 3,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "skybridge": {
+      "Zh": "连廊",
+      "Price": 6,
+      "Monthly": 0,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "P1": {
+      "Zh": "客梯 P1",
+      "Price": 5,
+      "Monthly": 0.4,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "P2": {
+      "Zh": "客梯 P2",
+      "Price": 8,
+      "Monthly": 0.64,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "P3": {
+      "Zh": "客梯 P3",
+      "Price": 14,
+      "Monthly": 1.12,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "P4": {
+      "Zh": "客梯 P4",
+      "Price": 24,
+      "Monthly": 1.92,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "P5": {
+      "Zh": "客梯 P5",
+      "Price": 38,
+      "Monthly": 3.04,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "G1": {
+      "Zh": "货梯 G1",
+      "Price": 7,
+      "Monthly": 0.56,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "G2": {
+      "Zh": "货梯 G2",
+      "Price": 11,
+      "Monthly": 0.88,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "G3": {
+      "Zh": "货梯 G3",
+      "Price": 17,
+      "Monthly": 1.36,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "O1": {
+      "Zh": "观光梯 O1",
+      "Price": 7,
+      "Monthly": 0.56,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "O2": {
+      "Zh": "观光梯 O2",
+      "Price": 11,
+      "Monthly": 0.88,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "O3": {
+      "Zh": "观光梯 O3",
+      "Price": 17,
+      "Monthly": 1.36,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "E1": {
+      "Zh": "自动扶梯 E1",
+      "Price": 8,
+      "Monthly": 0.64,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "extinguisher": {
+      "Zh": "灭火器",
+      "Price": 1,
+      "Monthly": 0.01,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "detector": {
+      "Zh": "烟感",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "sprinkler": {
+      "Zh": "喷淋",
+      "Price": 3,
+      "Monthly": 0.04,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "alarm_panel": {
+      "Zh": "火灾报警主机",
+      "Price": 5,
+      "Monthly": 0.05,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "exit_sign": {
+      "Zh": "应急出口指示",
+      "Price": 1,
+      "Monthly": 0.01,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "fire_lane": {
+      "Zh": "消防通道",
+      "Price": 2,
+      "Monthly": 0.03,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "lock": {
+      "Zh": "门锁",
+      "Price": 1,
+      "Monthly": 0.01,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "alarm": {
+      "Zh": "报警器",
+      "Price": 2,
+      "Monthly": 0.03,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "camera": {
+      "Zh": "摄像头",
+      "Price": 3,
+      "Monthly": 0.05,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "access": {
+      "Zh": "门禁",
+      "Price": 3,
+      "Monthly": 0.04,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "safe": {
+      "Zh": "保险柜",
+      "Price": 4,
+      "Monthly": 0.01,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "guard": {
+      "Zh": "保安",
+      "Price": 0,
+      "Monthly": 12,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "ups": {
+      "Zh": "不间断电源",
+      "Price": 5,
+      "Monthly": 0.12,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "generator": {
+      "Zh": "备用发电机",
+      "Price": 8,
+      "Monthly": 0.18,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "network": {
+      "Zh": "网络交换机",
+      "Price": 3,
+      "Monthly": 0.08,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 1
+    },
+    "water": {
+      "Zh": "给排水",
+      "Price": 1,
+      "Monthly": 0.05,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "exhaust": {
+      "Zh": "排风扇",
+      "Price": 2,
+      "Monthly": 0.1,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "recovery": {
+      "Zh": "热回收新风",
+      "Price": 5,
+      "Monthly": 0.14,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "filter": {
+      "Zh": "空气过滤",
+      "Price": 3,
+      "Monthly": 0.1,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "incandescent": {
+      "Zh": "白炽灯",
+      "Price": 1,
+      "Monthly": 0.16,
+      "Thermal": 0,
+      "Light": 0.5,
+      "Network": 0
+    },
+    "fluorescent": {
+      "Zh": "荧光灯",
+      "Price": 1.5,
+      "Monthly": 0.09,
+      "Thermal": 0,
+      "Light": 0.75,
+      "Network": 0
+    },
+    "cfl": {
+      "Zh": "节能灯",
+      "Price": 2,
+      "Monthly": 0.07,
+      "Thermal": 0,
+      "Light": 0.8,
+      "Network": 0
+    },
+    "led": {
+      "Zh": "LED",
+      "Price": 3,
+      "Monthly": 0.04,
+      "Thermal": 0,
+      "Light": 1,
+      "Network": 0
+    },
+    "desk": {
+      "Zh": "办公桌",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "chair": {
+      "Zh": "办公椅",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "meeting_table": {
+      "Zh": "会议桌",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "cabinet": {
+      "Zh": "文件柜",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "bookshelf": {
+      "Zh": "书架",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "whiteboard": {
+      "Zh": "白板",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "corkboard": {
+      "Zh": "软木板",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "projector": {
+      "Zh": "投影仪",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "tv": {
+      "Zh": "电视机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "printer": {
+      "Zh": "打印机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "copier": {
+      "Zh": "复印机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "fax": {
+      "Zh": "传真机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "phone": {
+      "Zh": "座机电话",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "pbx": {
+      "Zh": "程控交换机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "water_cooler": {
+      "Zh": "饮水机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "coffee_machine": {
+      "Zh": "咖啡机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "microwave": {
+      "Zh": "微波炉",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "fridge": {
+      "Zh": "冰箱",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "vending": {
+      "Zh": "自动售货机",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "parts_cabinet": {
+      "Zh": "电子元件柜",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "debug_terminal": {
+      "Zh": "调试终端",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "build_rack": {
+      "Zh": "构建服务器机架",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "pen_display": {
+      "Zh": "数位屏",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "microphone": {
+      "Zh": "话筒",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "monitors": {
+      "Zh": "监听音箱",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "synth": {
+      "Zh": "合成器",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "devkit": {
+      "Zh": "游戏主机开发套件",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "debugkit": {
+      "Zh": "调试套件",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "mobile_board": {
+      "Zh": "可移动白板",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "locker": {
+      "Zh": "储物柜",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    },
+    "coat_rack": {
+      "Zh": "衣帽架",
+      "Price": 1,
+      "Monthly": 0.02,
+      "Thermal": 0,
+      "Light": 0,
+      "Network": 0
+    }
+  },
+  "Rooms": {
+    "open_studio": {
+      "Zh": "开放办公区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "quiet_code": {
+      "Zh": "安静办公区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "private_office": {
+      "Zh": "独立办公室",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 1,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "double_office": {
+      "Zh": "双人办公室",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 2,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "reception": {
+      "Zh": "接待处",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "mailroom": {
+      "Zh": "收发室",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "program": {
+      "Zh": "程序区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "art": {
+      "Zh": "美术区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "animation": {
+      "Zh": "动画区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "design": {
+      "Zh": "策划区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "war_room": {
+      "Zh": "项目作战室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 12,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "boardroom": {
+      "Zh": "董事会会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 16,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "large_meeting": {
+      "Zh": "大会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 30,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "medium_meeting": {
+      "Zh": "中会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 12,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "small_meeting": {
+      "Zh": "小会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 4,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "recording": {
+      "Zh": "录音棚",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "mixing": {
+      "Zh": "混音室",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "mocap_stage": {
+      "Zh": "动作捕捉棚",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "scope_lab": {
+      "Zh": "硬件实验室",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "eda_suite": {
+      "Zh": "EDA工作站室",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "thermal_chamber": {
+      "Zh": "恒温测试间",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "materials_pilot": {
+      "Zh": "材料试制间",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "prototype": {
+      "Zh": "样机车间",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "test_lab": {
+      "Zh": "测试机房",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "server": {
+      "Zh": "服务器机房",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "network_room": {
+      "Zh": "网络设备间",
+      "Use": "Lab",
+      "Minimum": 12,
+      "Limit": 4,
+      "Price": 2,
+      "Monthly": 0.16,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "pantry": {
+      "Zh": "茶水间",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "canteen": {
+      "Zh": "食堂",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "coffee_bar": {
+      "Zh": "咖啡吧",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "lounge": {
+      "Zh": "休息室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "nap": {
+      "Zh": "午睡室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "nursing": {
+      "Zh": "母婴室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "medical": {
+      "Zh": "医务室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "shower": {
+      "Zh": "淋浴更衣室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "gym": {
+      "Zh": "健身房",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "games": {
+      "Zh": "游戏室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "library": {
+      "Zh": "图书角",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "daycare": {
+      "Zh": "托儿所",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "smoking": {
+      "Zh": "吸烟区",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "quiet_room": {
+      "Zh": "多功能安静室",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "courtyard": {
+      "Zh": "庭院",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "roof_platform": {
+      "Zh": "屋顶平台",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "basketball": {
+      "Zh": "篮球场",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "shuttle_stop": {
+      "Zh": "班车停靠点",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "green": {
+      "Zh": "绿地",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": false
+    },
+    "monument": {
+      "Zh": "地标雕塑",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": false
+    },
+    "heritage": {
+      "Zh": "创始人车库纪念展馆",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": true
+    },
+    "archive": {
+      "Zh": "档案室",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "store": {
+      "Zh": "储物间",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "printing": {
+      "Zh": "打印复印室",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "repair": {
+      "Zh": "维修间",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "security": {
+      "Zh": "保安室",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "waste": {
+      "Zh": "垃圾房",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "loading": {
+      "Zh": "卸货区",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "parking": {
+      "Zh": "地面停车场",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "underground_parking": {
+      "Zh": "地下车库",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "bike": {
+      "Zh": "自行车棚",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "power": {
+      "Zh": "配电房",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "plant": {
+      "Zh": "锅炉或空调机房",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "ups_room": {
+      "Zh": "不间断电源间",
+      "Use": "Service",
+      "Minimum": 3,
+      "Limit": 0,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "corridor": {
+      "Zh": "走廊",
+      "Use": "Passage",
+      "Minimum": 1,
+      "Limit": 0,
+      "Price": 0.45,
+      "Monthly": 0.03,
+      "Effect": 0.2,
+      "Staffed": false
+    },
+    "garage_desk": {
+      "Zh": "开放办公区",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "legal_wing": {
+      "Zh": "独立办公室",
+      "Use": "Office",
+      "Minimum": 5,
+      "Limit": 1,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.2,
+      "Staffed": true
+    },
+    "review_board": {
+      "Zh": "董事会会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 16,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "atrium": {
+      "Zh": "中会议室",
+      "Use": "Collaboration",
+      "Minimum": 6,
+      "Limit": 12,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 0.7,
+      "Staffed": true
+    },
+    "central_green": {
+      "Zh": "绿地",
+      "Use": "Amenity",
+      "Minimum": 3,
+      "Limit": 8,
+      "Price": 1,
+      "Monthly": 0.09,
+      "Effect": 1,
+      "Staffed": false
+    }
+  },
+  "Lifts": [
+    {
+      "id": "P1",
+      "maxStops": 4,
+      "maxTravelM": 14,
+      "speedMps": 0.75,
+      "ratedKg": 900,
+      "persons": 12,
+      "shaftM": [
+        2.4,
+        2.4
+      ],
+      "pitM": 1.2,
+      "overheadM": 4.2,
+      "priceUnits": 5
+    },
+    {
+      "id": "P2",
+      "maxStops": 10,
+      "maxTravelM": 40,
+      "speedMps": 1.75,
+      "ratedKg": 1200,
+      "persons": 16,
+      "shaftM": [
+        2.6,
+        2.6
+      ],
+      "pitM": 1.6,
+      "overheadM": 4.6,
+      "priceUnits": 8
+    },
+    {
+      "id": "P3",
+      "maxStops": 24,
+      "maxTravelM": 90,
+      "speedMps": 2.5,
+      "ratedKg": 1500,
+      "persons": 20,
+      "shaftM": [
+        2.8,
+        2.8
+      ],
+      "pitM": 2.1,
+      "overheadM": 5.3,
+      "priceUnits": 14
+    },
+    {
+      "id": "P4",
+      "maxStops": 45,
+      "maxTravelM": 180,
+      "speedMps": 4,
+      "ratedKg": 1800,
+      "persons": 24,
+      "shaftM": [
+        3.2,
+        3.2
+      ],
+      "pitM": 3,
+      "overheadM": 6.6,
+      "priceUnits": 24
+    },
+    {
+      "id": "P5",
+      "maxStops": 80,
+      "maxTravelM": 350,
+      "speedMps": 6,
+      "ratedKg": 1950,
+      "persons": 26,
+      "shaftM": [
+        3.6,
+        3.6
+      ],
+      "pitM": 4,
+      "overheadM": 8,
+      "priceUnits": 38
+    },
+    {
+      "id": "G1",
+      "maxStops": 4,
+      "maxTravelM": 14,
+      "speedMps": 0.5,
+      "ratedKg": 1600,
+      "persons": 0,
+      "shaftM": [
+        2.8,
+        3
+      ],
+      "pitM": 1.3,
+      "overheadM": 4.4,
+      "priceUnits": 7
+    },
+    {
+      "id": "G2",
+      "maxStops": 9,
+      "maxTravelM": 32,
+      "speedMps": 0.75,
+      "ratedKg": 2500,
+      "persons": 0,
+      "shaftM": [
+        3.1,
+        3.7
+      ],
+      "pitM": 1.6,
+      "overheadM": 4.8,
+      "priceUnits": 11
+    },
+    {
+      "id": "G3",
+      "maxStops": 12,
+      "maxTravelM": 40,
+      "speedMps": 1,
+      "ratedKg": 5000,
+      "persons": 0,
+      "shaftM": [
+        4,
+        4.8
+      ],
+      "pitM": 2.2,
+      "overheadM": 5.4,
+      "priceUnits": 17
+    },
+    {
+      "id": "O1",
+      "maxStops": 4,
+      "maxTravelM": 14,
+      "speedMps": 1,
+      "ratedKg": 1000,
+      "persons": 13,
+      "shaftM": [
+        2.6,
+        2.6
+      ],
+      "pitM": 1.4,
+      "overheadM": 4.5,
+      "priceUnits": 7
+    },
+    {
+      "id": "O2",
+      "maxStops": 10,
+      "maxTravelM": 36,
+      "speedMps": 1.75,
+      "ratedKg": 1350,
+      "persons": 18,
+      "shaftM": [
+        2.9,
+        2.9
+      ],
+      "pitM": 1.7,
+      "overheadM": 4.8,
+      "priceUnits": 11
+    },
+    {
+      "id": "O3",
+      "maxStops": 16,
+      "maxTravelM": 60,
+      "speedMps": 2.5,
+      "ratedKg": 1575,
+      "persons": 21,
+      "shaftM": [
+        3.2,
+        3.2
+      ],
+      "pitM": 2.1,
+      "overheadM": 5.6,
+      "priceUnits": 17
+    },
+    {
+      "id": "E1",
+      "maxStops": 2,
+      "minRiseM": 3,
+      "maxRiseM": 6,
+      "speedMps": 0.5,
+      "personsPerHour": 3000,
+      "oneWay": true,
+      "angleDeg": 30,
+      "stepWidthM": 1,
+      "shaftWidthM": 1.7,
+      "riseToHorizontal": 1.732,
+      "extraLengthM": 5,
+      "priceUnits": 8
+    }
+  ],
+  "Fire": [
+    {
+      "Year": 0,
+      "Sites": [
+        "*"
+      ],
+      "Needs": [
+        "extinguisher",
+        "fire_lane"
+      ]
+    },
+    {
+      "Year": 1975,
+      "Sites": [
+        "urban",
+        "tech_park"
+      ],
+      "Needs": [
+        "alarm_panel",
+        "exit_sign"
+      ]
+    },
+    {
+      "Year": 1985,
+      "Sites": [
+        "*"
+      ],
+      "Needs": [
+        "detector",
+        "exit_sign"
+      ]
+    },
+    {
+      "Year": 2000,
+      "Sites": [
+        "urban",
+        "tech_park"
+      ],
+      "Needs": [
+        "sprinkler",
+        "fire_door"
+      ]
+    }
+  ],
+  "Fine": 180,
+  "Grace": 3,
+  "TheftRisk": 0.012,
+  "FireRisk": 0.002,
+  "IncidentSites": {
+    "rural": {
+      "Factor": 0.8,
+      "Source": "待查"
+    },
+    "town": {
+      "Factor": 0.95,
+      "Source": "待查"
+    },
+    "suburb": {
+      "Factor": 1.1,
+      "Source": "待查"
+    },
+    "urban": {
+      "Factor": 1.3,
+      "Source": "待查"
+    },
+    "tech_park": {
+      "Factor": 0.75,
+      "Source": "待查"
+    }
+  },
+  "LossFraction": 0.12,
+  "Mortgage": 0.5,
+  "StageMonths": [
+    1,
+    2,
+    1
+  ],
+  "Sources": [
+    "https://www.otis.com/our-company/history",
+    "https://www.otis.com/en/company/w/this-day-in-otis-history",
+    "https://www.otis.com/documents/256045/25651090/Folder%20Showroom%20Otis%20MKTNE-061%20web.pdf/eee3da97-049f-08c9-124d-add90f6d5d00?t=1657288547586#page=5",
+    "https://www.otis.com/our-company/history",
+    "https://sg.mitsubishielectric.com/en/about/local/history/",
+    "https://www.otis.com/our-company/history",
+    "https://library.ltmuseum.co.uk/portal/Default/en-GB/RecordView/Index/45",
+    "https://assets.kone.com/adobe/assets/urn%3Aaaid%3Aaem%3A56cc26d6-e43a-4b1f-93d7-e45b75d22383/renditions/original/as/SF3115%20MonoSpace%20300%20DX%20Brochure.pdf#page=9",
+    "https://assets.otiscreate.otis.com/iaastorage/ProductDirectory/Translation/Brochure/CL_1/P_20/Gen2_Brochure_EN.pdf#page=11",
+    "https://assets.kone.com/adobe/assets/urn%3Aaaid%3Aaem%3Abb097c0a-d1ad-46ac-a2a3-304e9ff77880/renditions/original/as/KONE%20MonoSpace%20700%20DX%20Rear%20Config%20-%20v123%20-%20SF2984_tcm25-115251.pdf#page=1",
+    "https://assets.kone.com/adobe/assets/urn%3Aaaid%3Aaem%3A334c0236-0061-4cff-8ec6-d6930306fba0/renditions/original/as/KONE%20MiniSpace%20DX%20Configurations%20and%20Dimensions_tcm25-115423.pdf#page=1",
+    "https://au.schindler.com/en/elevators/passenger/schindler-7000.html",
+    "https://largeprojects.schindler.com/content/dam/website/lpg/docs/schindler-7000-elevator-brochure.pdf/_jcr_content/renditions/original./schindler-7000-elevator-brochure.pdf#page=4",
+    "https://distributors.kone.com/en/new-buildings/lift-elevator/kone-transys-dx/",
+    "https://www.kone.se/Images/KONE_TranSys_DX_Visual_Options-factsheet_soisof_222-WEB_tcm27-86413.pdf#page=1",
+    "https://assets.kone.com/adobe/assets/urn%3Aaaid%3Aaem%3A334c0236-0061-4cff-8ec6-d6930306fba0/renditions/original/as/KONE%20MiniSpace%20DX%20Configurations%20and%20Dimensions_tcm25-115423.pdf#page=1",
+    "https://www.kone.com/en/Images/9013_KONE_reference_book_2010_lr_tcm17-72837.pdf#page=42",
+    "https://www.kone.com/global/en/newsroom/references/bloomberg.html",
+    "https://distributors.kone.com/en/Images/KONE_Materials_and_Accessories-brochure%20NBS_SOC_232-WEB_tcm90-98201.pdf#page=5",
+    "https://www.schindler.com/content/dam/website/us/docs/escalators/schindler-9300/schindler-9300-escalator-brochure.pdf/_jcr_content/renditions/original./schindler-9300-escalator-brochure.pdf#page=23",
+    "https://www.schindler.com/content/dam/website/us/docs/escalators/schindler-9300/schindler-9300-escalator-brochure.pdf/_jcr_content/renditions/original./schindler-9300-escalator-brochure.pdf#page=26"
+  ],
+  "Tiers": [
+    {
+      "Name": "standard",
+      "Factor": 1,
+      "Tech": ""
+    },
+    {
+      "Name": "improved",
+      "Factor": 1.4,
+      "Tech": "eda"
+    },
+    {
+      "Name": "advanced",
+      "Factor": 2,
+      "Tech": "industry.wall.geometry"
+    }
+  ]
+}

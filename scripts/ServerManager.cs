@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Godot;
@@ -14,19 +15,29 @@ public partial class ServerManager : Node
     private GameDevManager _dev;
     private ServerTier _tier;
     private int _lastClose;
+    private int _acquiredMonth;
     public ServerTier CurrentTier
     {
         get => _tier;
-        set => _tier = ServerData.Data.ContainsKey(value) ? value : ServerTier.None;
+        set
+        {
+            var tier = ServerData.Data.ContainsKey(value) ? value : ServerTier.None;
+            if (_tier == tier) return;
+            _tier = tier;
+            _acquiredMonth = _gm?.GameMonth ?? 0;
+        }
     }
     public bool TakeTenants { get; private set; }
-    internal sealed record Receipt(int Month, int GameRevenue, int TenantRevenue, int Fee, bool Paid);
+    internal sealed record Receipt(int Month, int GameRevenue, int TenantRevenue, long Fee, bool Paid,
+        int? BaseFee = null, int? UsageFee = null, int Served = 0, int TenantServed = 0);
+    internal readonly record struct TierReductionQuote(ServerTier CurrentTier, ServerTier TargetTier, int Capacity, int Recovery);
+    internal readonly record struct OnlineBatchResult(int Changed, int Unchanged, int Ineligible);
     internal Receipt LastReceipt { get; private set; }
     /// <summary>服务器总容量（并发）</summary>
-    public int TotalCapacity => ServerData.Data[CurrentTier].Capacity;
+    public int TotalCapacity => CapacityForTier(CurrentTier);
 
     /// <summary>月费</summary>
-    public int MonthlyCost => ServerData.Data[CurrentTier].MonthlyCost;
+    public int MonthlyCost => ForecastHosting().Fee;
 
     /// <summary>可靠性</summary>
     public float Reliability => ServerData.Data[CurrentTier].Reliability;
@@ -50,7 +61,7 @@ public partial class ServerManager : Node
     /// <summary>购买/升级服务器</summary>
     public bool UpgradeServer()
     {
-        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem) || !CurrentTier.CanUpgrade()) return false;
+        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem) || !CanUpgradeHosting) return false;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeServerUpgrade);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeServerUpgrade)) return false;
         var next = CurrentTier.NextInfo();
@@ -69,8 +80,31 @@ public partial class ServerManager : Node
         return true;
     }
 
-    public bool CanHost(GameProject game) => !HasNoServer && ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem) &&
-        ServerData.IsGame(game) && game.OnlineServices;
+    internal TierReductionQuote? QuoteTierReduction(ServerTier target)
+    {
+        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem) || HasNoServer ||
+            (target != ServerTier.None && target != ServerData.PreviousTier(CurrentTier))) return null;
+        return new(CurrentTier, target, CapacityForTier(target),
+            ServerData.RecoveryValue(CurrentTier, target, _gm.GameMonth - _acquiredMonth));
+    }
+
+    internal bool DowngradeServer() => CurrentTier > ServerTier.Basic && ReduceTier(ServerData.PreviousTier(CurrentTier));
+
+    internal bool RetireServer() => ReduceTier(ServerTier.None);
+
+    private bool ReduceTier(ServerTier target)
+    {
+        if (QuoteTierReduction(target) is not { } quote) return false;
+        if (target == ServerTier.None) _gm.ObserveServiceLifeReleases();
+        _tier = target;
+        if (HasNoServer) TakeTenants = false;
+        _res.EarnMoney(quote.Recovery, "corporate_recovery", null, "cashbook.tx.server");
+        _gm.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem")?.RecheckHosting();
+        return true;
+    }
+
+    public bool CanHost(GameProject game) => FundedCapacity > 0 && ServerData.HostingRequested(game) &&
+        !_gm.IndustryServiceLifeGameEnded(game.DesktopId);
 
     internal bool WouldOverload(GameProject game)
     {
@@ -90,25 +124,44 @@ public partial class ServerManager : Node
         return 0.20f * Reliability * Math.Min(1f, spare / reservation);
     }
 
+    internal bool CanSetOnline(GameProject game, bool enabled) => _dev.CompletedProjects.Contains(game) && CanChangeHosting(game, enabled);
+
+    private bool CanChangeHosting(GameProject game, bool enabled)
+    {
+        if (!ServerData.IsGame(game) || !game.IsReleased || game.OriginalReleaseMonth > _gm.GameMonth) return false;
+        bool serviceable = ServerData.OnSale(game, _gm.GameMonth) || _gm.HasContinuingHosting(game.DesktopId);
+        if (!enabled) return serviceable || ServerData.HostingRequested(game);
+        return game.OnlineServices && serviceable && FundedCapacity > 0 &&
+            !_gm.IndustryServiceLifeGameEnded(game.DesktopId) && !_gm.IsTechHostingStopped(game.DesktopId);
+    }
+
     internal bool SetOnline(GameProject game, bool enabled)
     {
-        if (!_dev.CompletedProjects.Contains(game) || !ServerData.OnSale(game, _gm.GameMonth) ||
-            (enabled && (HasNoServer || !ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem)))) return false;
-        game.OnlineServices = enabled;
-        // Very old slots kept separate objects in Projects and CompletedProjects. Match only an unambiguous release.
-        if (!_dev.Projects.Contains(game))
-        {
-            bool Matches(GameProject p) => p.IsReleased && p.Name == game.Name && p.OriginalReleaseMonth == game.OriginalReleaseMonth &&
-                p.Platform == game.Platform && p.Genre == game.Genre && p.Theme == game.Theme && p.PostRelease == game.PostRelease;
-            var copies = _dev.Projects.Where(Matches).Take(2).ToList();
-            if (copies.Count == 1 && _dev.CompletedProjects.Count(Matches) == 1)
-            {
-                copies[0].OnlineServices = enabled;
-                _dev.CompletedProjects[_dev.CompletedProjects.IndexOf(game)] = copies[0];
-            }
-        }
-        _gm.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem")?.RecheckHosting();
+        if (!CanSetOnline(game, enabled)) return false;
+        if (ServerData.HostingRequested(game) == enabled) return true;
+        if (!enabled) _gm.ObserveServiceLifeReleases();
+        game.F18HostingPaused = !enabled;
+        _gm.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem")?.RecheckHosting(enabled ? new HashSet<GameProject> { game } : null);
         return true;
+    }
+
+    internal OnlineBatchResult SetOnlineBatch(IEnumerable<GameProject> games, bool enabled)
+    {
+        var selection = new HashSet<GameProject>(games, ReferenceEqualityComparer.Instance);
+        var catalogue = new HashSet<GameProject>(_dev.CompletedProjects, ReferenceEqualityComparer.Instance);
+        var newlyHosted = enabled ? new HashSet<GameProject>(ReferenceEqualityComparer.Instance) : null;
+        int changed = 0, unchanged = 0, ineligible = 0;
+        if (!enabled) _gm.ObserveServiceLifeReleases();
+        foreach (var game in selection)
+        {
+            if (!catalogue.Contains(game) || !CanChangeHosting(game, enabled)) { ineligible++; continue; }
+            if (ServerData.HostingRequested(game) == enabled) { unchanged++; continue; }
+            game.F18HostingPaused = !enabled;
+            newlyHosted?.Add(game);
+            changed++;
+        }
+        if (changed > 0) _gm.GetNodeOrNull<LiveOpsSystem>("LiveOpsSystem")?.RecheckHosting(newlyHosted);
+        return new(changed, unchanged, ineligible);
     }
 
     public void MonthlyTick()
@@ -116,32 +169,70 @@ public partial class ServerManager : Node
         int close = _gm.GameMonth;
         if (close <= _lastClose) return;
         _lastClose = close;
-        if (HasNoServer || !ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem)) return;
-        var quote = ServerData.Quote(CurrentTier, ServerData.ComputeDemand(_dev.CompletedProjects, close - 1), TakeTenants);
-        bool paid = _res.SpendMoney(quote.Fee, "server");
-        LastReceipt = paid ? new(close, quote.GameRevenue, quote.TenantRevenue, quote.Fee, true) : new(close, 0, 0, 0, false);
-        if (paid && quote.Revenue > 0) _res.EarnMoney(quote.Revenue, "server_hosting");
+        _closingHosting.Clear();
+        _closingCommerceCapacity = 0;
+        if (!ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem)) return;
+        var requests = _dev.CompletedProjects.ToDictionary(game => game,
+            game => ServerData.TitleDemand(game, close - 1, closing: true));
+        long total = requests.Values.Sum(n => (long)n);
+        int demand = (int)Math.Min(int.MaxValue, total);
+        var quote = HostingQuote(CurrentTier, demand);
+        long due = FixF18Rules.AccrueServerDebt(F18Arrears, quote.Fee);
+        if (due == 0 && HasNoServer) return;
+        bool paid = _res.PostExactCorporateCash(-due, "server");
+        F18Arrears = paid ? 0 : FixF18Rules.AccrueServerDebt(F18Arrears, F18Arrears == 0 ? quote.Fee : quote.BaseFee);
+        LastReceipt = paid ? new(close, 0, quote.TenantRevenue, due, true, quote.BaseFee, quote.UsageFee, quote.Served, quote.TenantServed)
+            : new(close, 0, 0, 0, false, 0, 0);
+        if (!paid) return;
+        long cumulative = 0;
+        int distributed = 0;
+        foreach (var (game, seats) in requests)
+        {
+            if (seats == 0) continue;
+            cumulative += seats;
+            int allocation = FixF18Rules.Share(cumulative, total, quote.Served);
+            _closingHosting[game] = allocation - distributed;
+            distributed = allocation;
+        }
+        _closingCommerceCapacity = RemainingCommerceCapacity(demand);
+        if (quote.TenantRevenue > 0) _res.EarnMoney(quote.TenantRevenue, "server_hosting", null, null, enjoinableShare: 1);
     }
 
-    internal string SerializeState() => JsonSerializer.Serialize(new { Tier = (int)CurrentTier, TakeTenants, LastReceipt });
+    internal string SerializeState() => JsonSerializer.Serialize(new { Tier = (int)CurrentTier, TakeTenants, AcquiredMonth = _acquiredMonth, LastReceipt, F18Arrears });
+
+    internal static (ServerTier Tier, bool TakeTenants, Receipt LastReceipt, int? AcquiredMonth) ReadSave(JsonElement root)
+    {
+        if (!root.TryGetProperty("server", out var block) || block.ValueKind != JsonValueKind.Object) return default;
+        if (!block.TryGetProperty("Tier", out var tier) || tier.ValueKind != JsonValueKind.Number ||
+            !tier.TryGetInt32(out int raw) || !ServerData.Data.ContainsKey((ServerTier)raw)) return default;
+        bool takeTenants = raw != (int)ServerTier.None && block.TryGetProperty("TakeTenants", out var rent) && rent.ValueKind == JsonValueKind.True;
+        var receipt = block.TryGetProperty("LastReceipt", out var data) && data.ValueKind == JsonValueKind.Object
+            ? data.Deserialize<Receipt>() : null;
+        int? acquired = block.TryGetProperty("AcquiredMonth", out var month) && month.ValueKind == JsonValueKind.Number &&
+            month.TryGetInt32(out int purchased) && purchased >= 0 ? purchased : null;
+        return ((ServerTier)raw, takeTenants, receipt, acquired);
+    }
 
     internal void RestoreState(JsonElement root)
     {
         // The global save contains the calendar after closing that month. A load never replays hosting cash.
-        CurrentTier = ServerTier.None;
-        TakeTenants = false;
-        LastReceipt = null;
+        var saved = ReadSave(root);
+        (_tier, TakeTenants, LastReceipt) = (saved.Tier, saved.TakeTenants, saved.LastReceipt);
+        _acquiredMonth = Math.Min(saved.AcquiredMonth ?? _gm.GameMonth, _gm.GameMonth);
         _lastClose = _gm.GameMonth;
-        if (!root.TryGetProperty("server", out var block) || block.ValueKind != JsonValueKind.Object) return;
-        if (block.TryGetProperty("Tier", out var tier) && tier.ValueKind == JsonValueKind.Number && tier.TryGetInt32(out var raw))
-            CurrentTier = (ServerTier)raw;
-        if (HasNoServer) return;
-        TakeTenants = block.TryGetProperty("TakeTenants", out var rent) && rent.ValueKind == JsonValueKind.True;
-        if (block.TryGetProperty("LastReceipt", out var receipt) && receipt.ValueKind == JsonValueKind.Object)
-            LastReceipt = receipt.Deserialize<Receipt>();
+        _closingHosting.Clear();
+        _closingCommerceCapacity = 0;
+        F18Arrears = root.TryGetProperty("server", out var server) && server.ValueKind == JsonValueKind.Object &&
+            server.TryGetProperty(nameof(F18Arrears), out var arrears) && arrears.ValueKind == JsonValueKind.Number && arrears.TryGetInt64(out long amount) && amount >= 0
+            ? Math.Min(amount, long.MaxValue - int.MaxValue) : LastReceipt is { Paid: false } ? ServerData.Data[_tier].MonthlyCost : 0;
     }
 
     public string GetOverloadHint() => HasNoServer ? Loc.Tr("server.no_capacity") : IsOverloaded
         ? Loc.TrF("server.overload", CurrentDemand - TotalCapacity)
         : Loc.TrF("server.capacity_ok", 100f * CurrentDemand / TotalCapacity);
+}
+
+public partial class GameManager
+{
+    internal bool HasContinuingHosting(string id) => ServiceContract("game", id) is { Ended: < 0, Remaining: > 0 };
 }

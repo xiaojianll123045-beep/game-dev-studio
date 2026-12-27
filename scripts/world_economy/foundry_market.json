@@ -1,0 +1,106 @@
+{
+  "MinMonths": 6,
+  "MaxMonths": 12,
+  "MaximumLineExpansions": 3,
+  "LineExpansionPriceFactor": 0.30,
+  "Logistics": {
+    "CrossBorderFreight": 0.02,
+    "LongHaulFreight": 0.04,
+    "PriorityFreightMultiplier": 1.75,
+    "SystemFreightMultiplier": 1.5,
+    "FrontierCapacityShare": 0.45,
+    "PortMaskShare": 0.05,
+    "PortLeadMonths": 2
+  },
+  "Offers": [
+    {
+      "Id": "na",
+      "Region": "NA",
+      "BenchmarkYear": 1960,
+      "RequiredTech": null,
+      "PriceFactor": 1,
+      "MonthlyUnits": 60,
+      "LeadMonths": 4,
+      "MaxProcess": 2,
+      "FrontierLag": 0
+    },
+    {
+      "Id": "eu",
+      "Region": "EU",
+      "BenchmarkYear": 1960,
+      "RequiredTech": null,
+      "PriceFactor": 1.12,
+      "MonthlyUnits": 50,
+      "LeadMonths": 4,
+      "MaxProcess": 2,
+      "FrontierLag": 1
+    },
+    {
+      "Id": "ea",
+      "Region": "EA",
+      "BenchmarkYear": 1987,
+      "RequiredTech": "fab.wafer_6in",
+      "PriceFactor": 0.9,
+      "MonthlyUnits": 140,
+      "LeadMonths": 3,
+      "MaxProcess": 3,
+      "FrontierLag": 0
+    },
+    {
+      "Id": "na",
+      "Region": "NA",
+      "BenchmarkYear": 1990,
+      "RequiredTech": "fab.wafer_8in",
+      "PriceFactor": 1.1,
+      "MonthlyUnits": 100,
+      "LeadMonths": 3,
+      "MaxProcess": 4,
+      "FrontierLag": 0
+    },
+    {
+      "Id": "eu",
+      "Region": "EU",
+      "BenchmarkYear": 1990,
+      "RequiredTech": "fab.wafer_8in",
+      "PriceFactor": 1.16,
+      "MonthlyUnits": 85,
+      "LeadMonths": 3,
+      "MaxProcess": 3,
+      "FrontierLag": 1
+    },
+    {
+      "Id": "ea",
+      "Region": "EA",
+      "BenchmarkYear": 2000,
+      "RequiredTech": "fab.wafer_12in",
+      "PriceFactor": 0.88,
+      "MonthlyUnits": 260,
+      "LeadMonths": 2,
+      "MaxProcess": 8,
+      "FrontierLag": 0
+    },
+    {
+      "Id": "na",
+      "Region": "NA",
+      "BenchmarkYear": 2000,
+      "RequiredTech": "fab.wafer_12in",
+      "PriceFactor": 1.18,
+      "MonthlyUnits": 190,
+      "LeadMonths": 2,
+      "MaxProcess": 8,
+      "FrontierLag": 0
+    },
+    {
+      "Id": "eu",
+      "Region": "EU",
+      "BenchmarkYear": 2000,
+      "RequiredTech": "fab.wafer_12in",
+      "PriceFactor": 1.24,
+      "MonthlyUnits": 170,
+      "LeadMonths": 2,
+      "MaxProcess": 7,
+      "FrontierLag": 1
+    }
+  ],
+  "Source": "https://www.tsmc.com/english/aboutTSMC/company_profile"
+}

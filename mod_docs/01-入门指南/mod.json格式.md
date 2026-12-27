@@ -16,7 +16,7 @@
 | `dependencies` | Array | 否 | 依赖的模组 ID 列表 |
 | `optional_dependencies` | Array | 否 | 可选依赖的模组 ID 列表 |
 | `conflicts` | Array | 否 | 冲突的模组 ID 列表 |
-| `employee_models` | Object | 否 | 员工模型槽位到 Mod 内模型文件的映射，支持 `.fbx`、`.glb` 和 `.gltf` |
+| `employee_portraits` | Object | 否 | 将员工和创始人槽位映射到 Mod 内的 PNG 贴图 |
 
 > **注意：** 以下字段代码当前**忽略**：
 > `entry_point`、`hooks`、`tags`、`screenshots`、`license`、`repository`、`compatibility`
@@ -73,38 +73,24 @@
 }
 ```
 
-## 员工模型替换
+## 员工 2D 贴图
 
-将[机械手套示例](../07-示例/employee_models)整个文件夹复制到游戏程序旁的 `mods/`，在主菜单启用后进入存档。默认让每位办公室员工戴上左手机械手套，创始人也适用。模型直接读取 `.fbx`、`.glb` 和 `.gltf` 原文件。外部贴图和 `.bin` 文件应按模型中记录的相对路径一起分发。更改文件后，返回主菜单再进入存档。
-
-只换左手时，`mod.json` 可直接使用下面的配置。换右手使用 `HandR`，两只手也可以分别指定文件。
+将发行包中的 `mod_docs/examples/07_employee_portraits`整个文件夹复制到游戏程序旁的 `mods/`，在主菜单启用后打开存档。在员工名单、员工详情和已占用的工位上可以看到机器人。首发之夜合影也使用同一张贴图。
 
 ```json
 {
   "type": "data",
-  "min_game_version": "0.3.1",
-  "employee_models": { "HandL": "models/glove.fbx" }
+  "min_game_version": "1.0.0beta1",
+  "employee_portraits": {
+    "default": "portraits/desk_robot.png",
+    "founder": "portraits/robot_founder.png"
+  }
 }
 ```
 
-要试用示例内的坐姿机器人，把 `employee_models` 改成下面的对象。`Full` 单独使用即可替换整身。此例还在机器人的左腕上叠加了手套。
+数据和脚本 Mod 均可在 `mod.json` 声明这两个可选槽位。`default` 用于全员，创始人优先使用 `founder`。同一槽位按 Mod 加载顺序取最后一张有效图；无有效覆盖时使用已启用支持包的轮换服装。停用或改图后，从主菜单重新进入存档。
 
-```json
-{
-  "Full": "models/desk_robot.glb",
-  "HandL": "models/glove.fbx"
-}
-```
-
-| 槽位（区分大小写） | 原点与用途 |
-| --- | --- |
-| `Full` | 椅面中心为原点，按米制作，+Y 朝上，+Z 面向键盘。按就坐姿势导出。可以使用任意骨架和材质，名为 `Typing` 的动画会循环播放，静态模型保持导出姿势。员工姓名、点击和经营数据由游戏管理。 |
-| `HandL`、`HandR` | 分别对接负 X 和正 X 侧的腕部。原版静止打字姿态下，手部文件局部 −Y 指向指尖，+Z 指向手背。游戏保留关节与打字动作。原版和支持包服装共用同一套部件尺寸。 |
-| `Head`、`FootL`、`FootR` | 原点分别对齐头部中心或对应脚部节点。头部一并替换头发和面部表情，可在新资源内自带五官。 |
-
-自制整身模型如需继续挂接部件，请把对应部分拆成独立的同名 3D 节点（例如 `HandL`），将该部分可见几何放在节点自身或其子树内。蒙皮模型也可以挂在同名骨骼附件下。单一蒙皮网格里只有骨骼名时，游戏无法自动分割手部多边形。整身建模可参考随附的 `desk_robot.glb`。
-
-路径相对于 `mod.json` 所在目录，使用 `/`。数据和脚本 Mod 都可以声明此字段。按 Mod 实际生效顺序处理，每个成功加载的 `Full` 都会重建基底并清除更早的部件覆盖，然后应用本 Mod 指定的部件。后加载的有效同槽部件优先。文件读取失败时保留该槽之前的有效外观，日志记录文件名。整身模型缺少指定挂点时跳过该部件。
+每张 PNG 最大 512 × 512 像素、2 MiB，支持透明背景。路径相对于 `mod.json`，目录和文件名可用字母、数字、空格、点、下划线和短横线。使用普通文件及目录，避免隐藏路径、上级目录、绝对路径和符号链接。文件无效时该槽位保留上一个有效值，加载日志会注明 Mod 和槽位。
 
 ## 模组类型
 

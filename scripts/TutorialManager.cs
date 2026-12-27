@@ -7,16 +7,18 @@ using System.Linq;
 public partial class TutorialManager : Node
 {
     // Chapter IDs are stored in saves. Keep presentation order separate.
-    internal enum Chapter { Resources, Plan, Team, Develop, Release, Finance, Speed, Pause }
-    internal static readonly Chapter[] Walkthrough = { Chapter.Resources, Chapter.Speed, Chapter.Pause, Chapter.Plan,
+    internal enum Chapter { Resources, Plan, Team, Develop, Release, Finance, Speed, Pause, Contract }
+    internal static readonly Chapter[] Walkthrough = { Chapter.Resources, Chapter.Speed, Chapter.Pause, Chapter.Contract, Chapter.Plan,
         Chapter.Team, Chapter.Develop, Chapter.Release, Chapter.Finance };
     internal static string KeyFor(Chapter chapter) => chapter.ToString().ToLowerInvariant();
     internal string ChapterHeading => Loc.TrF("tut.chapter", Array.IndexOf(Walkthrough, Current) + 1,
-        Walkthrough.Length, Loc.Tr($"tut.{KeyFor(Current)}.title"));
+        Walkthrough.Length, _game.TutorialChapterText(Current, "title"));
     private GameManager _game;
     public bool TutorialCompleted { get; private set; }
+    internal bool FirstContractDelivered { get; private set; }
     public int CurrentStepIndex { get; private set; } = -1;
-    internal bool Active => CurrentStepIndex >= 0 && !TutorialCompleted;
+    internal bool Suspended { get; private set; }
+    internal bool Active => CurrentStepIndex >= 0 && !TutorialCompleted && !Suspended;
     internal Chapter Current => (Chapter)CurrentStepIndex;
     internal int DisplayStep => Active ? CurrentStepIndex : -1;
 
@@ -30,23 +32,41 @@ public partial class TutorialManager : Node
 
     public void StartTutorial()
     {
-        if (!TutorialCompleted && !Active) SetChapter(Chapter.Resources);
+        if (!TutorialCompleted && CurrentStepIndex < 0) SetChapter(Chapter.Resources);
     }
 
     public void ResetTutorial()
     {
         TutorialCompleted = false;
-        SeenPages.Clear();
+        // Replaying the instructions must preserve this company’s delivery history and page preferences.
+        Suspended = false;
         SetChapter(Chapter.Resources);
+    }
+
+    internal void Suspend()
+    {
+        if (!Active) return;
+        Suspended = true;
+        _game.MarkHUDDirty();
+    }
+
+    internal void Resume()
+    {
+        if (!Suspended) return;
+        Suspended = false;
+        RecheckCondition();
+        _game.MarkHUDDirty();
     }
 
     public void SkipAll()
     {
+        _game.SetIndustryRescueMode(false);
         CompleteTutorial();
     }
 
     internal void CompleteTutorial()
     {
+        Suspended = false;
         TutorialCompleted = true;
         CurrentStepIndex = -1;
         _game.MarkHUDDirty();
@@ -54,9 +74,27 @@ public partial class TutorialManager : Node
 
     public void LoadProgress(int stepIndex, bool completed)
     {
+        // Preserve the chapter reached by saves made before the contract lesson existed.
+        bool pastIntro = (Chapter)stepIndex is Chapter.Plan or Chapter.Team or Chapter.Develop or Chapter.Release or Chapter.Finance;
+        RestoreProgress(stepIndex, completed, pastIntro);
+    }
+
+    internal void RestoreProgress(int stepIndex, bool completed, bool firstContractDelivered, bool suspended = false)
+    {
+        FirstContractDelivered = firstContractDelivered;
         TutorialCompleted = completed;
-        CurrentStepIndex = !TutorialCompleted && stepIndex >= 0 && stepIndex < Walkthrough.Length ? stepIndex : -1;
+        CurrentStepIndex = !TutorialCompleted && Array.IndexOf(Walkthrough, (Chapter)stepIndex) >= 0 ? stepIndex : -1;
+        Suspended = suspended && CurrentStepIndex >= 0;
         _game.MarkHUDDirty();
+    }
+
+    internal void NextLesson()
+    {
+        if (!Active) return;
+        if (Current is Chapter.Resources or Chapter.Speed or Chapter.Pause) { FinishIntroStep(Current); return; }
+        int next = Array.IndexOf(Walkthrough, Current) + 1;
+        if (next == Walkthrough.Length) CompleteTutorial();
+        else SetChapter(Walkthrough[next]);
     }
 
     internal void FinishIntroStep(Chapter step)
@@ -73,10 +111,21 @@ public partial class TutorialManager : Node
     internal void RecheckCondition()
     {
         if (!Active || Current is Chapter.Resources or Chapter.Speed or Chapter.Pause) return;
-        var next = _game.ReadTutorialBusinessChapter();
-        // The playtest can send a build back into development before its release date.
-        if (Current == Chapter.Release && next == Chapter.Develop) return;
-        SetChapter(next);
+        var business = _game.ReadTutorialBusinessChapter();
+        // Reading ahead does not sign contracts or create projects. Do not snap back on HUD refresh.
+        if (Array.IndexOf(Walkthrough, business) > Array.IndexOf(Walkthrough, Current)) SetChapter(business);
+    }
+
+    internal void RecordContractDelivery()
+    {
+        if (FirstContractDelivered) return;
+        FirstContractDelivered = true;
+        if (Active && Current == Chapter.Contract)
+        {
+            SeenPages.Add("contracts");
+            _game.CloseFirstContractWindows();
+        }
+        RecheckCondition();
     }
 
     public void NotifyAction(string action)
@@ -89,10 +138,11 @@ public partial class TutorialManager : Node
     {
         if (CurrentStepIndex == (int)chapter) return;
         CurrentStepIndex = (int)chapter;
+        if (chapter == Chapter.Contract) _game.EnsureTutorialContractOffer();
         _game.MarkHUDDirty();
     }
 
-    public List<GameGenre> GetAvailableGenres() => Enum.GetValues<GameGenre>().ToList();
+    public List<GameGenre> GetAvailableGenres() => _game.EraGenres().ToList();
     public List<GameTheme> GetAvailableThemes() => Enum.GetValues<GameTheme>().ToList();
     public bool CanResearchTech => true;
     public bool CanCommercializeEngine => true;

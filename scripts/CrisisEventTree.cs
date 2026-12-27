@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,7 +20,7 @@ public class CrisisNode
     public int ChainStep;               // 链步数
 
     // Each operand is a project metric or an invariant numeric literal. Invalid clauses fail closed.
-    public bool Evaluate(GameProject proj)
+    public bool Evaluate(GameProject proj, GameManager economy = null)
     {
         if (proj == null || string.IsNullOrWhiteSpace(TriggerCondition)) return false;
         foreach (var clause in TriggerCondition.Split("&&", StringSplitOptions.TrimEntries))
@@ -28,8 +28,8 @@ public class CrisisNode
             int split = clause.AsSpan().IndexOfAny('<', '>', '=');
             if (split <= 0) return false;
             int length = split + 1 < clause.Length && clause[split + 1] == '=' ? 2 : 1;
-            float left = Operand(proj, clause[..split].Trim());
-            float right = Operand(proj, clause[(split + length)..].Trim());
+            float left = Operand(proj,economy, clause[..split].Trim());
+            float right = Operand(proj,economy, clause[(split + length)..].Trim());
             if (!float.IsFinite(left) || !float.IsFinite(right)) return false;
             bool matches = clause.Substring(split, length) switch
             {
@@ -45,8 +45,10 @@ public class CrisisNode
         return true;
     }
 
-    private static float Operand(GameProject proj, string text) => text switch
+    private static float Operand(GameProject proj, GameManager economy, string text) => text switch
     {
+        "economic_recession" => economy?.HasEconomicRecession==true ? 1 : 0,
+        "economic_confidence" => economy==null ? float.NaN : (float)economy.HomeEconomicConfidence,
         "bug" => proj.BugCount,
         "scale" => proj.Scale,
         "debt" => proj.TechDebt,
@@ -88,7 +90,7 @@ public partial class CrisisEventTree : Node
     private GameManager _gm;
     private GameDevManager _devMgr;
     private ResourceManager _res;
-    private Random _rng = new();
+    private Random _rng => IndustryReplay.For("crisis-events");
 
     // 已触发的链ID + 步数
     private Dictionary<string, int> _chainProgress = new();
@@ -290,27 +292,44 @@ public partial class CrisisEventTree : Node
     public void CheckEvents(GameProject proj, Team team)
     {
         if (proj == null) return;
+        CheckProjectEvents(proj, team, GetCrisisPool());
+        ProcessDueEvents();
+    }
 
-        var pool = GetCrisisPool();
+    internal void CheckReleasedServerEvents()
+    {
+        const string outage = "server_crash_1";
+        if (!_gm.ClosedNetworkAvailable || Services.ServerManager?.IsOverloaded != true) return;
+        var serverEvents = GetCrisisPool().FindAll(crisis => crisis.Id == outage);
+        foreach (var project in _devMgr.CompletedProjects)
+        {
+            CheckProjectEvents(project, null, serverEvents);
+            if (_triggeredEvents.Contains(CrisisKey(outage, project))) break;
+        }
+    }
+
+    private void CheckProjectEvents(GameProject proj, Team team, List<CrisisNode> pool)
+    {
 
         // 过滤出可触发的事件
         var candidates = pool.Where(c =>
         {
-            if (_triggeredEvents.Contains(c.Id) || _pendingEvents.Any(item => item.crisis.Id == c.Id) || !HostingAllows(c, proj)) return false;
+            if (_triggeredEvents.Contains(CrisisKey(c.Id, proj)) || _pendingEvents.Any(item => item.crisis.Id == c.Id && item.proj == proj) || !CanAffectProject(c, proj)) return false;
             // 没有父事件 or 父事件已触发且在正确步数
             if (!string.IsNullOrEmpty(c.ParentEventId))
             {
                 var parentId = pool.Find(p => p.Id == c.ParentEventId);
-                if (parentId == null || !_triggeredEvents.Contains(parentId.Id)) return false;
+                if (parentId == null || !_triggeredEvents.Contains(CrisisKey(parentId.Id, proj))) return false;
                 // Explicit branches are scheduled only by the selected parent option, for that same project.
                 if (parentId.Options.Any(option => option.NextEventId == c.Id)) return false;
-                if (_chainProgress.ContainsKey(c.ChainId) && _chainProgress[c.ChainId] >= c.ChainStep) return false;
+                if (_chainProgress.GetValueOrDefault(CrisisKey(c.ChainId, proj)) >= c.ChainStep) return false;
             }
 
             // 含有 sales 效果的事件需要项目已发售
             if (c.Options.Any(o => o.Effects.ContainsKey("sales")) && !proj.IsReleased) return false;
 
-            return c.Evaluate(proj) && _rng.NextDouble() < c.TriggerProbability;
+            float chance = c.Id == "feature_creep_1" ? CreativeProjectLeads.CreepChance(proj, team, c.TriggerProbability) : c.TriggerProbability;
+            return c.Evaluate(proj,_gm) && _rng.NextDouble() < chance;
         }).ToList();
 
         foreach (var crisis in candidates)
@@ -325,23 +344,37 @@ public partial class CrisisEventTree : Node
                 TriggerEvent(crisis, proj, team);
             }
         }
+    }
 
-        // 检查待触发事件
+    internal void ProcessDueEvents()
+    {
         for (int i = _pendingEvents.Count - 1; i >= 0; i--)
         {
-            if (_pendingEvents[i].triggerMonth <= _gm.GameMonth)
-            {
-                TriggerEvent(_pendingEvents[i].crisis, _pendingEvents[i].proj, team);
-                _pendingEvents.RemoveAt(i);
-            }
+            var (crisis, project, dueMonth) = _pendingEvents[i];
+            if (dueMonth > _gm.GameMonth || crisis.Id == "publisher_backlash" &&
+                (!project.IsReleased && _devMgr.Projects.Contains(project) || project.IsReleased && project.OriginalReleaseMonth == _gm.GameMonth)) continue;
+            _pendingEvents.RemoveAt(i);
+            if (crisis.Evaluate(project, _gm)) TriggerEvent(crisis, project, null);
+        }
+
+        // Expire choices in simulation, not just in the inbox or save projection.
+        // A later return to an eligible phase must not revive an expired choice.
+        foreach (string key in _pendingChoices.Where(entry =>
+            !IsChoiceApplicable(entry.Value.crisis, entry.Value.project)).Select(entry => entry.Key).ToArray())
+        {
+            _pendingChoices.Remove(key);
+            _gm.RemoveStudioEvent($"crisis:{key}");
         }
     }
+
+    private bool IsChoiceApplicable(CrisisNode crisis, GameProject project) =>
+        (_devMgr.Projects.Contains(project) || _devMgr.CompletedProjects.Contains(project)) && CanAffectProject(crisis, project);
 
     private HashSet<string> _triggeredEvents = new();
     private readonly List<(CrisisNode crisis, GameProject proj, int triggerMonth)> _pendingEvents = new();
     private readonly Dictionary<string, (CrisisNode crisis, GameProject project)> _pendingChoices = new();
 
-    private sealed record SavedCrisis(string Id, int ProjectIndex, bool Completed, int? DueMonth);
+    private sealed record SavedCrisis(string Id, int ProjectIndex, bool Completed, int? DueMonth, string ProjectId = null);
     private sealed record SaveState(string[] Triggered, Dictionary<string, int> ChainProgress, SavedCrisis[] Pending);
 
     internal string SerializeState()
@@ -349,21 +382,30 @@ public partial class CrisisEventTree : Node
         var pending = new List<SavedCrisis>();
         void Add(CrisisNode crisis, GameProject project, int? dueMonth)
         {
-            if (!HostingAllows(crisis, project)) return;
+            if (!CanAffectProject(crisis, project, scheduling: dueMonth.HasValue)) return;
             int completedIndex = _devMgr.CompletedProjects.IndexOf(project);
             int index = completedIndex >= 0 ? completedIndex : _devMgr.Projects.IndexOf(project);
-            if (index >= 0) pending.Add(new(crisis.Id, index, completedIndex >= 0, dueMonth));
+            if (index >= 0) pending.Add(new(crisis.Id, index, completedIndex >= 0, dueMonth, project.DesktopId));
         }
         foreach (var (crisis, project, dueMonth) in _pendingEvents) Add(crisis, project, dueMonth);
         foreach (var (crisis, project) in _pendingChoices.Values) Add(crisis, project, null);
         return JsonSerializer.Serialize(new SaveState(_triggeredEvents.ToArray(), _chainProgress, pending.ToArray()));
     }
 
+    private static SaveState ReadSave(JsonElement root)
+    {
+        var state = root.TryGetProperty("crisisEvents", out var data) ? data.Deserialize<SaveState>() : null;
+        if (state?.Pending?.Any(item => item == null) == true) throw new JsonException("Invalid pending crisis");
+        return state;
+    }
+
+    internal static void ValidateSave(JsonElement root) => ReadSave(root);
+
     internal void RestoreState(JsonElement save)
     {
+        var state = ReadSave(save);
         _pendingChoices.Clear();
         _pendingEvents.Clear();
-        var state = save.TryGetProperty("crisisEvents", out var data) ? data.Deserialize<SaveState>() : null;
         _triggeredEvents = new(state?.Triggered ?? Array.Empty<string>());
         _chainProgress = state?.ChainProgress ?? new();
         if (state?.Pending == null || state.Pending.Length == 0) return;
@@ -372,26 +414,54 @@ public partial class CrisisEventTree : Node
         foreach (var saved in state.Pending)
         {
             var projects = saved.Completed ? _devMgr.CompletedProjects : _devMgr.Projects;
-            if (saved.ProjectIndex < 0 || saved.ProjectIndex >= projects.Count) continue;
             var crisis = definitions.Find(node => node.Id == saved.Id);
-            var project = projects[saved.ProjectIndex];
-            if (crisis == null || !HostingAllows(crisis, project)) continue;
+            var project = saved.ProjectId == null
+                ? saved.ProjectIndex >= 0 && saved.ProjectIndex < projects.Count ? projects[saved.ProjectIndex] : null
+                : _devMgr.CompletedProjects.Concat(_devMgr.Projects).FirstOrDefault(candidate => candidate.DesktopId == saved.ProjectId);
+            if (crisis == null || project == null || !CanAffectProject(crisis, project, scheduling: saved.DueMonth.HasValue)) continue;
             if (saved.DueMonth is int month) _pendingEvents.Add((crisis, project, month));
-            else ShowCrisisDialog(crisis, project, null);
+            else
+            {
+                _triggeredEvents.Add(CrisisKey(crisis.Id, project));
+                ShowCrisisDialog(crisis, project, null);
+            }
         }
     }
 
-    private bool HostingAllows(CrisisNode crisis, GameProject proj) =>
-        crisis.ChainId != "server_crash" ||
-        (_devMgr.CompletedProjects.Contains(proj) && Services.ServerManager?.WouldOverload(proj) == true);
+    private static string CrisisKey(string id, GameProject project) => $"{project.DesktopId}/{id}";
+
+    private bool CanAffectProject(CrisisNode crisis, GameProject project, bool scheduling = false)
+    {
+        bool development = !project.IsReleased && _devMgr.Projects.Contains(project) && project.MonthsSpent >= 2 &&
+            project.Phase is DevPhase.Developing or DevPhase.Polishing;
+        bool hosted = project.IsReleased && _gm.ClosedNetworkAvailable && _gm.GameMonth > project.OriginalReleaseMonth &&
+            GameManager.StoryEventPaidAudience(project) && Services.ServerManager?.CanHost(project) == true;
+        return crisis.Id switch
+        {
+            "feature_creep_1" => development && project.Phase == DevPhase.Developing,
+            "feature_creep_2" or "feature_creep_3" => development && project.TechDebt > 0,
+            "debt_warning" => development,
+            "debt_collapse" => development && (scheduling || project.TechDebt > 50),
+            "debt_meltdown" => development && (scheduling || project.TechDebt >= 70),
+            "server_crash_1" => hosted && Services.ServerManager?.WouldOverload(project) == true &&
+                _gm.GetNodeOrNull<StoryEvents>("StoryEvents")?.HasCampaignEvent(StoryEvents.ReleaseEventKey(project, "server_crash")) != true,
+            "server_chaos_1" => hosted && (scheduling || Services.ServerManager?.WouldOverload(project) == true),
+            "server_debt_collapse" => hosted && (scheduling || project.TechDebt >= 15),
+            "publisher_intervention" => development && project.MonthsSpent >= 3 && _gm.StoryPublisherTermsAvailable(project),
+            "publisher_backlash" => scheduling && !project.IsReleased ? _devMgr.Projects.Contains(project) : hosted &&
+                _gm.StoryEventSocialReady && project.Market != null &&
+                GameReleasePricing.PlanAt(project, project.Market, _gm.GameMonth) is { Model: PriceModel.Free, MonetizationIntensity: > 0 },
+            _ => true
+        };
+    }
 
     private void TriggerEvent(CrisisNode crisis, GameProject proj, Team team)
     {
-        if (!HostingAllows(crisis, proj) || !_triggeredEvents.Add(crisis.Id)) return;
+        if (!CanAffectProject(crisis, proj) || !_triggeredEvents.Add(CrisisKey(crisis.Id, proj))) return;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeCrisisTrigger);
         if (!string.IsNullOrEmpty(crisis.ChainId))
         {
-            _chainProgress[crisis.ChainId] = crisis.ChainStep;
+            _chainProgress[CrisisKey(crisis.ChainId, proj)] = crisis.ChainStep;
         }
 
         // 弹出决策界面
@@ -401,32 +471,61 @@ public partial class CrisisEventTree : Node
     private void ShowCrisisDialog(CrisisNode crisis, GameProject proj, Team team)
     {
         string chain = string.IsNullOrEmpty(crisis.ChainId) ? "" : $" [{Loc.Tr("crisis.chain")} {crisis.ChainStep}/3]";
-        if (!_pendingChoices.TryAdd(crisis.Id, (crisis, proj))) return;
-        bool IsPending() => _pendingChoices.ContainsKey(crisis.Id) && HostingAllows(crisis, proj) &&
-            (_devMgr.Projects.Contains(proj) || _devMgr.CompletedProjects.Contains(proj));
-        var options = crisis.Options.Select((option, index) => new GameManager.StudioEventOption(
-            $"{Loc.Tr(option.LabelKey)} · {Loc.Tr(option.ResultDescKey)}", () =>
-            {
-                if (!IsPending() || !_pendingChoices.Remove(crisis.Id)) return false;
-                ApplyCrisisChoice(crisis, index, proj, team);
-                return true;
-            })).ToArray();
-        _gm.AddStudioEvent($"crisis:{crisis.Id}", IsPending, Loc.Tr(crisis.TitleKey),
+        if (!_pendingChoices.TryAdd(CrisisKey(crisis.Id, proj), (crisis, proj))) return;
+        bool IsPending() => _pendingChoices.ContainsKey(CrisisKey(crisis.Id, proj)) && IsChoiceApplicable(crisis, proj);
+        var options = crisis.Options.Select((option, index) =>
+        {
+            float cost = ChoiceCost(option, proj, _gm.CrisisFallbackBudget());
+            var impact = new EventResourceText.Balance(cost > 0 ? -cost : option.Effects.GetValueOrDefault("money"), 0, 0, ChoiceTrustChange(option));
+            string preview = impact.ChangesSince(default);
+            return new GameManager.StudioEventOption(
+                $"{Loc.Tr(option.LabelKey)} · {Loc.Tr(option.ResultDescKey)}",
+                () => IsPending() && ApplyCrisisChoice(crisis, index, proj, cost),
+                cost > 0 ? () => _res.Money >= cost : null,
+                preview.Length > 0 ? preview : null);
+        }).Append(new GameManager.StudioEventOption(Loc.Tr("devpol.bugfix_b"),
+            () => IsPending() && _pendingChoices.Remove(CrisisKey(crisis.Id, proj)))).ToArray();
+        _gm.AddStudioEvent($"crisis:{CrisisKey(crisis.Id, proj)}", IsPending, Loc.Tr(crisis.TitleKey),
             Loc.Tr(crisis.DescKey) + chain, Theme.Danger, options, crisis.ChainStep >= 3);
     }
 
-    private void ApplyCrisisChoice(CrisisNode crisis, int optionIdx, GameProject proj, Team team)
+    internal static float ChoiceCost(CrisisOption option, GameProject project, double companyBudget = 0)
     {
-        if (!HostingAllows(crisis, proj)) return;
+        float baseCost = Math.Max(0f, -option.Effects.GetValueOrDefault("money"));
+        if (baseCost == 0) return 0;
+        var rules = StoryEventBalance.Config;
+        double share = rules.CrisisCostShares.GetValueOrDefault(option.LabelKey, baseCost / rules.CrisisReferenceBudget);
+        double budget = project is { DevelopmentCost: > 0 } ? project.DevelopmentCost : Math.Max(0, companyBudget);
+        return (float)Math.Max(1, Math.Round(budget * share));
+    }
+
+    private float ChoiceTrustChange(CrisisOption option) =>
+        _gm.AdjustStudioTrustDelta(_devMgr, option.TrustChange + option.Effects.GetValueOrDefault("trust"));
+
+    private bool ApplyCrisisChoice(CrisisNode crisis, int optionIdx, GameProject proj, float cost)
+    {
+        if (!CanAffectProject(crisis, proj)) return false;
         var opt = crisis.Options[optionIdx];
-        if (opt == null) return;
+        if (opt == null) return false;
+        if (cost > 0 && !_res.SpendMoney(cost, "crisis", proj?.Name)) return false;
+        if (crisis.Id == "publisher_intervention" && opt.NextEventId == "publisher_backlash" &&
+            !_gm.SettleStoryPublisherAdvance(proj)) return false;
+        if (crisis.Id == "publisher_backlash")
+        {
+            var change = GameReleasePriceChange.SetMonetization(opt.LabelKey == "crisis.publisher_revert" ? 0 : 1);
+            var preview = GameReleasePricing.Preview(proj, change, _gm.GameMonth);
+            if (preview != null) GameReleasePricing.Apply(proj, preview, _gm.GameMonth);
+        }
+        _pendingChoices.Remove(CrisisKey(crisis.Id, proj));
         var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
 
+        float trustChange = ChoiceTrustChange(opt);
+        float progressChange = 0;
         foreach (var kv in opt.Effects)
         {
             switch (kv.Key)
             {
-                case "money": _res?.EarnMoney((long)kv.Value, "crisis"); break;
+                case "money" when kv.Value > 0 && crisis.Id != "publisher_backlash": _res.EarnMoney(kv.Value, "crisis", proj?.Name); break;
                 case "sales":
                     if (proj != null)
                     {
@@ -434,23 +533,35 @@ public partial class CrisisEventTree : Node
                         Services.AchievementManager?.OnReleaseSalesChanged(proj);
                     }
                     break;
-                case "bug": if (proj != null) proj.BugCount = Mathf.Max(0, proj.BugCount + (int)kv.Value); break;
-                case "debt": if (proj != null) proj.TechDebt = Mathf.Clamp(proj.TechDebt + kv.Value, 0, 100); break;
+                case "bug" when proj != null:
+                    int change = (int)kv.Value;
+                    if (change < 0) proj.FixBugs((int)Math.Min(-(long)change, int.MaxValue));
+                    else proj.BugCount = (int)Math.Clamp((long)proj.BugCount + change, 0, int.MaxValue);
+                    break;
+                case "debt": proj?.ApplyCappedDebtChange(kv.Value); break;
                 case "gameplay": proj?.AdjustGameplay(kv.Value); break;
                 case "graphics": if (proj != null) proj.GraphicsScore = Mathf.Clamp(proj.GraphicsScore + kv.Value, 0, 100); break;
                 case "audio": if (proj != null) proj.AudioScore = Mathf.Clamp(proj.AudioScore + kv.Value, 0, 100); break;
                 case "story": if (proj != null) proj.StoryScore = Mathf.Clamp(proj.StoryScore + kv.Value, 0, 100); break;
                 case "stability": if (proj != null) proj.StabilityScore = Mathf.Clamp(proj.StabilityScore + kv.Value, 0, 100); break;
                 case "network": if (proj != null) proj.NetworkScore = Mathf.Clamp(proj.NetworkScore + kv.Value, 0, 100); break;
-                case "progress": if (proj != null) proj.DevProgress = Mathf.Clamp(proj.DevProgress + kv.Value / 100f, 0, 1); break;
-                case "trust": if (devMgr != null) devMgr.PlayerTrust = Mathf.Clamp(devMgr.PlayerTrust + kv.Value, 0, 100); break;
+                case "progress": progressChange = kv.Value / 100f; break;
             }
         }
+
+        if (trustChange != 0 && devMgr != null)
+            devMgr.PlayerTrust = Mathf.Clamp(devMgr.PlayerTrust + trustChange, 0, 100);
 
         if (opt.ReputationChange != 0 && devMgr != null)
             devMgr.PublisherReputation = Mathf.Clamp(devMgr.PublisherReputation + opt.ReputationChange / 100f, 0, 1);
 
         proj?.DevLog.Add(Loc.TrF("crisis.choice_log", Loc.Tr(crisis.TitleKey), Loc.Tr(opt.LabelKey)));
+        if (proj.IsReleased && progressChange != 0)
+            proj.Sales = (int)Math.Clamp(proj.Sales * (1d + progressChange), 0, int.MaxValue);
+        else if (progressChange > 0)
+            _devMgr.CreditProductionProgress(proj, progressChange);
+        else if (progressChange < 0)
+            proj.DevProgress = Mathf.Max(0, proj.DevProgress + progressChange);
         ModAPI.FireHooks(ModAPI.GameHook.AfterCrisisChoice);
 
         // 触发下一事件
@@ -458,11 +569,13 @@ public partial class CrisisEventTree : Node
         {
             var pool = GetCrisisPool();
             var next = pool.Find(c => c.Id == opt.NextEventId);
-            if (next != null && !_triggeredEvents.Contains(next.Id) && !_pendingEvents.Any(pending => pending.crisis.Id == next.Id))
+            if (next != null && CanAffectProject(next, proj, scheduling: true) && !_triggeredEvents.Contains(CrisisKey(next.Id, proj)) &&
+                !_pendingEvents.Any(pending => pending.crisis.Id == next.Id && pending.proj == proj))
             {
                 _pendingEvents.Add((next, proj, _gm.GameMonth + next.DelayMonths));
             }
         }
+        return true;
     }
 
     public List<string> GetTriggeredEvents() => _triggeredEvents.ToList();

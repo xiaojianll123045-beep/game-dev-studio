@@ -28,11 +28,13 @@ public partial class GameManager
         if (book.Version == 1) {
             if (book.Pending != Application.None) {
                 int filed = Math.Max(1, book.PhaseEnd - (book.Pending == Application.Review ? 35 : 49));
-                long audit = IssuerTarget(IssuerEpoch + _calendar.MonthOf(filed) / 12, IssuerLiquidityTargets) / 20;
+                long audit = IssuerTarget(CalendarYearAt(_calendar.MonthOf(filed)), IssuerLiquidityTargets) / 20;
                 book.Terms = new(IssuerBook.Size.Standard, Math.Max(1, IssuerShares), audit, true);
             }
             book.Version = 2;
         }
+        if ((long)book.ControlShares + book.FounderShares + IssuerPrivateOutsideShares > IssuerShares)
+            throw new JsonException("Invalid controlling shareholder position");
         _issuer = book;
         IssuerReconcile();
     }
@@ -42,7 +44,7 @@ public partial class GameManager
         // StockMarket is restored first. Also recognize external listings (e.g. founder succession).
         if (_issuer.FirstListed == 0 && (_devMgr.IsListed || _devMgr.IPOProceeds > 0)) {
             _issuer.FirstListed = _issuer.LastFinancing = BusinessDay;
-            _issuer.FounderShares = Math.Max(1,(int)((IssuerShares*3L+2)/4));
+            _issuer.FounderShares = Math.Max(1, (int)(((IssuerShares - (long)IssuerPrivateOutsideShares) * 3 + 2) / 4));
             _issuer.Through = BusinessDay;
             _issuer.Terms = null;
             _issuer.Pending = Application.None;
@@ -50,6 +52,12 @@ public partial class GameManager
             IssuerNotice("已接管原上市股本与行情。", "Existing share register and quote adopted.");
         }
         if (_issuer.FirstListed == 0) return;
+        if (_devMgr.IsListed && IssuerPublicShares <= 0) {
+            _devMgr.IsListed = false;
+            _devMgr.SharePrice = 0;
+            _companyListNeedRebuild = true;
+            IssuerNotice("公众持股为零，已恢复退市状态。", "The public float is zero. The company has been returned to delisted status.");
+        }
         if (!_devMgr.IsListed && _issuer.Delisted == 0) {
             _issuer.Delisted = BusinessDay;
             _issuer.WarningSince = _issuer.CureSince = 0;
@@ -62,22 +70,47 @@ public partial class GameManager
             _issuer.PhaseEnd = _issuer.OfferCents = 0;
         }
     }
-    private bool IssuerApply(out string message, IssuerBook.Size size = IssuerBook.Size.Standard)
+    private static readonly Lazy<double[]> InvestorExplorationLimits = new(() =>
+        JsonSerializer.Deserialize<double[]>(FileAccess.GetFileAsString("res://scripts/world_economy/issuer_covenants.json")));
+
+    private static IssuerCovenant InvestorCounterproposal(IssuerCovenant draft)
+    {
+        if (draft is not { Valid: true }) return null;
+        double limit = InvestorExplorationLimits.Value[draft.MinimumRigor];
+        return draft.ExplorationCap > limit ? draft with { ExplorationCap = limit } : draft;
+    }
+    private static string InvestorResponse(IssuerCovenant draft)
+    {
+        var response = InvestorCounterproposal(draft);
+        if (response == null) return "";
+        return response == draft ? Loc.Tr("world_economy.issuer.accepted") :
+            Loc.TrF("world_economy.issuer.counter", response.ExplorationCap);
+    }
+
+    private bool IssuerApply(out string message, IssuerBook.Size size = IssuerBook.Size.Standard, decimal? publicPercent = null, IssuerCovenant covenant = null)
     {
         IssuerReconcile();
-        if (_issuer.Delisted > 0) size = IssuerBook.Size.Standard;
-        if (!Enum.IsDefined(size) || _devMgr.IsListed || _issuer.Pending != Application.None || IssuerShares <= 0 || (_issuer.FirstListed == 0 && IssuerIssueSize(IssuerShares, size) <= 0))
+        if (_issuer.Delisted > 0) { size = IssuerBook.Size.Standard; publicPercent = null; covenant = null; }
+        if (covenant is { Valid: false } || !Enum.IsDefined(size) || _devMgr.IsListed || _issuer.Pending != Application.None || IssuerShares <= 0 || (_issuer.FirstListed == 0 && IssuerIssueSize(IssuerShares, size, publicPercent) <= 0))
             return IssuerFail("当前无法申请上市。","The company cannot apply at this time.",out message);
+        if (covenant != null && InvestorCounterproposal(covenant) != covenant) {
+            message = InvestorResponse(covenant);
+            return false;
+        }
         var f = IssuerReadLedger();
         var unmet = IssuerRequirements(f).FirstOrDefault(r=>!r.Met);
         if (unmet != null) return IssuerFail(unmet.Zh+"未达标。", unmet.En+" requirement not met.",out message);
+        if (HasIndustryCampaign && !PlayerCompanyListingReady(size, publicPercent)) {
+            message = Loc.Tr("industry.company_finance.listing_requirements");
+            return false;
+        }
         long fee = IssuerFee;
-        if (_issuer.FirstListed == 0 && IssuerIpoQuote(f, size).Net <= fee)
+        if (_issuer.FirstListed == 0 && IssuerIpoQuote(f, size, publicPercent).Net <= fee)
             return IssuerFail("预计到账不足以覆盖审计费。", "Estimated proceeds do not cover the audit fee.", out message);
         if (!_res.SpendMoney(fee, "buy_stock", null, "cashbook.tx.listing_audit")) return IssuerFail("现金不足以支付审计费。","Insufficient cash for the audit fee.",out message);
-        _issuer.Terms = new(size, IssuerShares, fee, false);
+        _issuer.Terms = new(size, IssuerShares, fee, false, publicPercent, covenant);
         _issuer.Pending = Application.Review;
-        _issuer.PhaseEnd = BusinessDay+35;
+        _issuer.PhaseEnd = BusinessDay + F22ReviewDays(0);
         _issuer.Retry = 0;
         _issuer.Through = BusinessDay;
         IssuerNotice($"申请进入审核，已支付审计费 ¥{fee:N0}。", $"Application under review. Audit fee paid: ¥{fee:N0}.");
@@ -108,12 +141,17 @@ public partial class GameManager
             IssuerEndApplication(90, "申请时的股本已变动，须重新定价。", "The share register changed. A new filing is required.");
             return;
         }
+        if (HasIndustryCampaign && (!PlayerCompanyListingReady(terms.Size, terms.PublicPercent) || terms.Audit <= 0)) {
+            string unmet = Loc.Tr("industry.company_finance.listing_requirements");
+            IssuerEndApplication(90, unmet, unmet);
+            return;
+        }
         int fair = IssuerFair(f);
-        var quote = IssuerIpoQuote(f, terms.Size);
+        var quote = IssuerIpoQuote(f, terms.Size, terms.PublicPercent);
         if (_issuer.Pending == Application.Review) {
             _issuer.OfferCents = first ? quote.Cents : fair;
             _issuer.Pending = Application.Offering;
-            _issuer.PhaseEnd = BusinessDay + 14;
+            _issuer.PhaseEnd = BusinessDay + IssueOfferDays;
             if (first) IssuerNotice($"招股开始。{quote.Issued:N0} 股，每股 ¥{quote.Cents/100m:N2}，预计到账 ¥{quote.Net:N0}。",
                 $"Offering opened for {quote.Issued:N0} shares at ¥{quote.Cents/100m:N2}. Estimated net ¥{quote.Net:N0}.");
             else IssuerNotice("重新挂牌进入公示期。使用原股本，募资为零。", "Relisting notice period opened. Existing shares only, zero proceeds.");
@@ -128,7 +166,8 @@ public partial class GameManager
         int initial = first ? quote.Cents : fair;
         if (first) {
             if (quote.Issued <= 0 || quote.Net <= 0) { IssuerEndApplication(90,"发行规模不足。","Offering too small to settle."); return; }
-            _issuer.FounderShares = IssuerShares;
+            _issuer.Charter = terms.Covenant;
+            _issuer.FounderShares = IssuerFounderShares;
             _issuer.FirstListed = _issuer.LastFinancing = BusinessDay;
             _devMgr.SharesOutstanding = quote.Total;
             _devMgr.IPOProceeds = quote.Net;
@@ -141,6 +180,7 @@ public partial class GameManager
         _issuer.PhaseEnd = _issuer.OfferCents = _issuer.Retry = _issuer.Delisted = 0;
         _issuer.WarningSince = _issuer.CureSince = _issuer.LossQuarters = _issuer.DistressedMonths = 0;
         _devMgr.IsListed = true;
+        if (HasIndustryCampaign) TickGovernanceBoard();
         _devMgr.ExpectedProfit = f.Sum(m=>m.Profit,0,3);
         IssuerClose(initial,initial,initial,initial);
         _companyListNeedRebuild = true;
@@ -148,6 +188,7 @@ public partial class GameManager
     }
     private void IssuerAdvanceDay()
     {
+        AdvanceStudioOfferings();
         IssuerReconcile();
         if (_issuer.Through >= BusinessDay) return;
         _issuer.Through = BusinessDay;
@@ -174,7 +215,7 @@ public partial class GameManager
     private void IssuerPublish(IssuerFinancials f)
     {
         long revenue = f.Sum(m=>m.Revenue,0,3), profit = f.Sum(m=>m.Profit,0,3);
-        int period = IssuerMonth-1, year = IssuerEpoch+period/12, quarter = period%12/3+1;
+        int period = IssuerMonth-1, year = CalendarYearAt(period), quarter = period%12/3+1;
         var r = new IssuerBook.Report(BusinessDay,year,quarter,revenue,profit,IssuerCash,IssuerDebt,
             f.Has(3,3) ? IssuerGrowth(profit,f.Sum(m=>m.Profit,3,3)) : null,
             f.Has(12,3) ? IssuerGrowth(profit,f.Sum(m=>m.Profit,12,3)) : null);
@@ -290,7 +331,8 @@ public partial class GameManager
                 IssuerNotice($"回购并注销 {quantity:N0} 股，支出 ¥{cost:N0}。",$"Bought back and retired {quantity:N0} shares for ¥{cost:N0}.");
             } else {
                 _devMgr.SharePrice=IssuerClampPrice(IssuerPrice-Math.Floor(quantity*100d/IssuerShares+0.5))/100f;
-                _issuer.DividendReport=_issuer.Reports[0].Day;
+                _issuer.DividendReport=_issuer.Reports.FirstOrDefault()?.Day ?? 0;
+                CreditTalentDividends(quantity);
                 long publicAmount=(long)((decimal)quantity*IssuerPublicShares/IssuerShares);
                 IssuerNotice($"现金分红 ¥{quantity:N0}，其中公众股东 ¥{publicAmount:N0}。",$"Distributed ¥{quantity:N0}, including ¥{publicAmount:N0} to public shareholders.");
             }

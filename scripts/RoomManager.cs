@@ -1,24 +1,32 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 public partial class RoomManager : Node
 {
     public HouseTier CurrentTier { get; set; } = HouseTier.Garage;
+    public bool InStarterGarage { get; internal set; }
+    /// <summary>True once the starter garage expansion has been purchased; retained for visual migration.</summary>
+    public bool StudioExpansionPurchased { get; internal set; }
+    private static CampusRules Rules => GameManager.OfficeSpaceRules;
+    public int StarterGarageArea => Rules.StarterWidth * Rules.StarterDepth;
+    public int StarterGarageCapacity => System.Math.Min(Rules.StarterGridColumns * Rules.StarterGridRows, StarterGarageArea / Rules.SeatArea);
+    public int StudioExpansionArea => Rules.FloorWidth * Rules.FloorDepth;
+    public int StudioExpansionCapacity => StudioRoom.BuildGridSize(HouseTier.SmallOffice).X * StudioRoom.BuildGridSize(HouseTier.SmallOffice).Y;
+    public float StudioExpansionPrice => (float)GameManager.CompanyCampusPreset(HouseTier.SmallOffice).FitoutCost;
+    internal HouseTier? ActiveCampusPreset { get; set; }
+    private bool _movingToPreset;
+    public bool TryPurchaseStudioExpansion() => InStarterGarage && MoveToBiggerHouse();
     public HashSet<BonusRoom> PurchasedBonusRooms { get; private set; } = new();
 
     private float _baseMonthlyRent;
     public float TotalMonthlyRent => RentWithTalent(_baseMonthlyRent);
     internal float RentWithTalent(float rent) => rent * (1f - (_gm?.LegacyTalents.RentDiscount ?? 0f));
 
-    private Node3D _building;
     private GameManager _gm;
     private ResourceManager _res;
     private EmployeeManager _empMgr;
-    private StudioRoom _house;
-
-    private List<EmployeeCharacter> _characters = new();
-
     public override void _Ready()
     {
         _gm = GetNode<GameManager>("..");
@@ -28,90 +36,139 @@ public partial class RoomManager : Node
 
     public void InitStartingHouse()
     {
-        SupplyDesks(2);
-        BuildHouse(CurrentTier);
-    }
-
-    private void BuildHouse(HouseTier tier)
-    {
-        // 直接从场景树获取 Building（避免 _Ready 时序问题）
-        _building = _gm.BuildingNode;
-        if (_building == null) { GD.PrintErr("RoomManager: BuildingNode is null!"); return; }
-
-        // 清除旧房子
-        if (_house != null)
+        foreach (var desk in Rules.StarterDeskLayout)
         {
-            _house.QueueFree();
-            _house = null;
+            var cell = new Vector2I(desk.X, desk.Y);
+            if (!CanPlaceWorkstationAt(cell)) continue;
+            RegisterItem(OfficeFurniture.Find(OfficeFurniture.WorkstationId), cell, desk.Facing, starterWallDesk: true);
         }
-
-        _house = new StudioRoom();
-        _building.AddChild(_house);
-        _house.Position = Vector3.Zero;
-        _house.Setup(tier);
-        RebuildFurniture();
-        SpawnEmployees();
-        UpdateTotalRent();
-        _gm.AdjustCameraToHouse(HouseData.Data[tier].Size);
+        RefreshOffice();
     }
 
-    /// <summary>
-    /// 花钱搬家到更大的房子
-    /// </summary>
-    public bool MoveToBiggerHouse()
+    private void RefreshOffice()
     {
-        if (!HouseData.CanUpgrade(CurrentTier)) return false;
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeOfficeUpgrade);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeOfficeUpgrade)) return false;
-        var nextTier = HouseData.NextTier(CurrentTier);
-        var info = HouseData.Data[nextTier];
+        AssignDesks();
+        UpdateTotalRent();
+        RefreshGarageSafety();
+        LayoutChanged?.Invoke();
+    }
 
-        if (!_res.SpendMoney(info.MoveCost, "office_move")) return false;
+    /// <summary>Move the studio into the next same-region campus preset.</summary>
+    public bool MoveToBiggerHouse() => MoveToBiggerHouse(HouseData.NextTier(CurrentTier));
 
-        CurrentTier = nextTier;
-        BuildHouse(CurrentTier);
-        _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("office_upgraded");
-        ModAPI.FireHooks(ModAPI.GameHook.AfterOfficeUpgrade);
-        return true;
+    internal bool CanAffordCampusPreset(HouseTier preset)
+    {
+        decimal price = GameManager.CompanyCampusPreset(preset).FitoutCost;
+        return _res.AvailableForBank(price) >= price;
+    }
+
+    internal float CampusPresetRent(HouseTier preset) =>
+        RentWithTalent((float)GameManager.CompanyCampusPreset(preset).MonthlyRent + BonusRoomRent(RentedStudios));
+
+    internal bool MoveToBiggerHouse(HouseTier preset)
+    {
+        var source = CurrentTier;
+        if (_movingToPreset || _gm.ModDecisionReadOnly || !HouseData.CanUpgrade(source) || HouseData.NextTier(source) != preset)
+            return false;
+
+        _movingToPreset = true;
+        try
+        {
+            ModAPI.FireHooks(ModAPI.GameHook.BeforeOfficeUpgrade);
+            if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeOfficeUpgrade) || CurrentTier != source) return false;
+
+            // The Studio campus and its seat/device keys are stable. Transplant local placements at identical coordinates.
+            var bounds = new Rect2I(Vector2I.Zero, StudioRoom.BuildGridSize(preset));
+            if (_furniture.Values.Concat(_floorCoverings.Values).Any(item => !bounds.Encloses(item.Footprint))) return false;
+            decimal price = GameManager.CompanyCampusPreset(preset).FitoutCost;
+            if (!_res.PostExactCorporateCash(-price, "office_move")) return false;
+            _res.RentExpense += (float)price;
+
+            StudioExpansionPurchased |= InStarterGarage;
+            InStarterGarage = false;
+            CurrentTier = preset;
+            ActiveCampusPreset = preset;
+            _lastOfficeEdit = null;
+            RefreshOffice();
+            _gm.GetNodeOrNull<TutorialManager>("TutorialManager")?.NotifyAction("office_upgraded");
+            ModAPI.FireHooks(ModAPI.GameHook.AfterOfficeUpgrade);
+            return true;
+        }
+        finally { _movingToPreset = false; }
+    }
+
+    internal static HouseTier? ReadCampusPreset(JsonElement room)
+    {
+        if (room.ValueKind != JsonValueKind.Object || !room.TryGetProperty("CampusPreset", out var marker)) return null;
+        if (marker.ValueKind != JsonValueKind.Number || !marker.TryGetInt32(out int tier) ||
+            !HouseData.Data.ContainsKey((HouseTier)tier) || !ReadInt(room, "Tier", out int current) || current != tier ||
+            !room.TryGetProperty("StarterGarage", out var garage) || garage.ValueKind != JsonValueKind.False ||
+            !ReadInt(room, "WorkstationLayout", out int layout) || layout != 2 ||
+            !ReadInt(room, "NextDesk", out int lastDesk) || lastDesk < 0 ||
+            !room.TryGetProperty("Furniture", out var furniture) || furniture.ValueKind != JsonValueKind.Array)
+            throw new JsonException("Invalid Studio campus preset state.");
+
+        var bounds = new Rect2I(Vector2I.Zero, StudioRoom.BuildGridSize((HouseTier)tier));
+        var seats = new HashSet<int>();
+        var solid = new HashSet<Vector2I>();
+        var floor = new HashSet<Vector2I>();
+        foreach (var entry in furniture.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object || !entry.TryGetProperty("Id", out var id) || id.ValueKind != JsonValueKind.String ||
+                PlacedItem(id.GetString()) is not { } item || !ReadInt(entry, "X", out int x) || !ReadInt(entry, "Y", out int y) ||
+                !ReadInt(entry, "Facing", out int facing) || facing is < 0 or > 3 || !ReadInt(entry, "Seat", out int seat) ||
+                (item.Id == OfficeFurniture.WorkstationId ? seat <= 0 || seat > lastDesk || !seats.Add(seat) : seat != 0))
+                throw new JsonException("Invalid Studio campus preset furniture or seat ID.");
+
+            var size = OfficeFurniture.Size(item.Id);
+            if (!ReadInt(entry, "Width", out int width) || (width != 1 && width != size.X) ||
+                !ReadInt(entry, "Height", out int height) || (height != 1 && height != size.Y) ||
+                !bounds.HasPoint(new(x, y)))
+                throw new JsonException("Invalid Studio campus preset furniture size or position.");
+            var placement = new OfficePlacement(item.Id, x, y, facing) { Width = width, Height = height };
+            var footprint = placement.Footprint;
+            if (!bounds.Encloses(footprint)) throw new JsonException("Studio campus preset furniture is outside its layout.");
+            var cells = placement.OnFloor ? floor : solid;
+            for (int column = x; column < footprint.End.X; column++)
+                for (int row = y; row < footprint.End.Y; row++)
+                    if (!cells.Add(new(column, row))) throw new JsonException("Overlapping Studio campus preset furniture.");
+        }
+        return (HouseTier)tier;
     }
 
     /// <summary>
     /// 购买额外房间
     /// </summary>
-    public bool BuyBonusRoom(BonusRoom type)
-    {
-        if (PurchasedBonusRooms.Contains(type)) return false;
-        ModAPI.FireHooks(ModAPI.GameHook.BeforeOfficeUpgrade);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeOfficeUpgrade)) return false;
-        var info = BonusRoomData.Data[type];
-        if (!_res.SpendMoney(info.Cost, "office_room")) return false;
+    public bool BuyBonusRoom(BonusRoom type) => _gm?.BuyFirstAvailableStudio(type) == true;
 
-        PurchasedBonusRooms.Add(type);
-        UpdateTotalRent();
-        ModAPI.FireHooks(ModAPI.GameHook.AfterOfficeUpgrade);
-        return true;
-    }
+    internal static float BaseOfficeRent(HouseTier tier, IEnumerable<BonusRoom> rooms = null) =>
+        HouseData.Data[tier].MonthlyRent + BonusRoomRent(rooms);
+
+    private static float BonusRoomRent(IEnumerable<BonusRoom> rooms) => rooms?.Sum(r => BonusRoomData.Data[r].MonthlyRent) ?? 0;
 
     public void UpdateTotalRent()
     {
-        _baseMonthlyRent = HouseData.Data[CurrentTier].MonthlyRent
-            + PurchasedBonusRooms.Sum(r => BonusRoomData.Data[r].MonthlyRent);
+        _baseMonthlyRent = ActiveCampusPreset is { } preset
+            ? (float)GameManager.CompanyCampusPreset(preset).MonthlyRent + BonusRoomRent(RentedStudios)
+            : BaseOfficeRent(CurrentTier, RentedStudios);
     }
+
+    private void RefreshGarageSafety()
+    {
+        bool fire = HasOfficeFurniture(OfficeFurniture.FireExtinguisherId);
+        bool access = HasOfficeFurniture(OfficeFurniture.AccessControlId);
+        if (fire || access || _reportedGarageSafety) _gm?.UpdateInsuranceSite("studio", "", fire, access, false);
+        _reportedGarageSafety = fire || access;
+    }
+    private bool _reportedGarageSafety;
 
     public void PayMonthlyRent()
     {
         _gm.BillStudioRent(TotalMonthlyRent);
     }
 
-    public float GetBonusForSkill(SkillType skillType)
-    {
-        float bonus = 0;
-        if (PurchasedBonusRooms.Contains(BonusRoom.ArtStudio) && skillType == SkillType.Art)
-            bonus += 0.15f;
-        if (PurchasedBonusRooms.Contains(BonusRoom.AudioLab) && skillType == SkillType.Audio)
-            bonus += 0.15f;
-        return bonus;
-    }
+    // A context-free query cannot prove that an employee occupies a studio.
+    public float GetBonusForSkill(SkillType skillType) => 0;
 
     public float GetResearchSpeedBonus()
     {
@@ -122,12 +179,12 @@ public partial class RoomManager : Node
 
     private float BaseGetResearchSpeedBonus()
     {
-        return PurchasedBonusRooms.Contains(BonusRoom.ServerRoom) ? 0.1f : 0;
+        return 0;
     }
 
     public float GetChemistryBonus()
     {
-        return PurchasedBonusRooms.Contains(BonusRoom.MeetingRoom) ? 0.1f : 0;
+        return 0;
     }
 
     public float GetFatigueRecoveryBonus()
@@ -139,79 +196,23 @@ public partial class RoomManager : Node
 
     private float BaseGetFatigueRecoveryBonus()
     {
-        return PurchasedBonusRooms.Contains(BonusRoom.Lounge) ? 0.2f : 0;
+        return 0;
     }
 
-    /// <summary>读档后重建房屋+角色</summary>
+    /// <summary>读档后恢复工位及场地费用</summary>
     public void ReplayHouse(HouseTier tier)
     {
-        _building = _gm.BuildingNode;
-        if (_building == null) { GD.PrintErr("ReplayHouse: BuildingNode null!"); return; }
-
         if (_legacyDesks)
         {
             int previousCapacity = HouseData.Data[tier].Capacity + PurchasedBonusRooms.Sum(r => BonusRoomData.Data[r].Capacity);
             SupplyDesks(System.Math.Max(previousCapacity, _empMgr.Employees.Count));
             _legacyDesks = false;
         }
-        // 清除旧子节点
-        foreach (var c in _building.GetChildren()) c.QueueFree();
-        _house = new StudioRoom();
-        _building.AddChild(_house);
-        _house.Setup(tier);
-        RebuildFurniture();
-        UpdateTotalRent();
-        _gm.AdjustCameraToHouse(HouseData.Data[tier].Size);
-        RefreshEmployees();
+        _inheritingComputerDesks=false;
+        RefreshOffice();
     }
 
-    // ==================== 员工角色生成 ====================
-
-    /// <summary>建房后刷新所有员工角色</summary>
-    public void SpawnEmployees()
-    {
-        if (_house == null || _empMgr == null || _building == null) return;
-
-        // 清除旧角色
-        foreach (var ch in _characters)
-            if (IsInstanceValid(ch)) { ch.Hide(); ch.QueueFree(); }
-        _characters.Clear();
-
-        var desks = AssignDesks();
-        var employees = _empMgr.Employees;
-        for (int i = 0; i < employees.Count; i++)
-        {
-            if (!desks.TryGetValue(employees[i].Id, out var desk)) continue;
-            var ch = new EmployeeCharacter();
-            ch.Build(employees[i], i, OfficeFurnitureModels.WorkstationKeyboardWidth);
-            PoseEmployee(ch, desk);
-            ch.Scale = Vector3.One * EmployeeCharacter.OfficeScale;
-            _building.AddChild(ch);
-            _characters.Add(ch);
-        }
-        RefreshNameplates();
-    }
-
-    private void PoseEmployee(EmployeeCharacter character, OfficePlacement desk)
-    {
-        _nameplatesDirty = true;
-        float angle = desk.Facing * Mathf.Pi / 2;
-        character.Position = CellCenter(new(desk.X, desk.Y)) + OfficeFurnitureModels.SeatOffset.Rotated(Vector3.Up, angle);
-        character.Rotation = new Vector3(0, angle + Mathf.Pi, 0);
-    }
-
-    internal void RefreshNameplates()
-    {
-        _nameplatesDirty = true;
-        var font = _gm.UiLayer?.GetThemeDefaultFont();
-        foreach (var character in _characters)
-        {
-            var employee = character.Employee;
-            if (employee.IsFounder && _gm.Founder?.HasCreated != true) continue;
-            string name = employee.IsFounder ? _gm.Founder.Name : employee.Name;
-            character.ShowNameplate(Loc.DisplayName(name), font);
-        }
-    }
+    internal void RefreshNameplates() => LayoutChanged?.Invoke();
 
     private bool _rosterRefreshPending;
     internal void ScheduleRosterRefresh()
@@ -220,13 +221,14 @@ public partial class RoomManager : Node
         _rosterRefreshPending = true;
         Callable.From(() => {
             _rosterRefreshPending = false;
-            SpawnEmployees();
+            RefreshEmployees();
         }).CallDeferred();
     }
 
-    /// <summary>招聘/解雇后刷新角色</summary>
+    /// <summary>招聘/解雇后更新工位分配</summary>
     public void RefreshEmployees()
     {
-        SpawnEmployees();
+        AssignDesks();
+        LayoutChanged?.Invoke();
     }
 }

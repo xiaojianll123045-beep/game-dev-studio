@@ -1,0 +1,14 @@
+{
+  "researchTeam": 2,
+  "graceMonths": 12,
+  "productTeam": 2,
+  "productManMonths": 24,
+  "jointProductLeadShare": 0.6,
+  "commissionSponsorShare": 0.8,
+  "exclusiveMonths": 12,
+  "productCashRisk": 0.15,
+  "assignmentPriceShare": 0.25,
+  "portWorkShare": 0.33,
+  "derivativeLicenseShare": 0.20,
+  "derivativePlanningAge": 24
+}

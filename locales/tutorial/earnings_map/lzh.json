@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "開帳簿",
   "tut.money_map.records.title": "入唱片行典藏樂曲",
   "tut.money_map.records.flow": "由「更多」入唱片行 → 確認每輪 ¥10,000,000 → 閱雙方所得唱片",
-  "tut.money_map.records.cash": "每輪自公司現金扣款一次，君與 AI 各抽一張。惟親抽之新曲得入主選單曲庫。親自集齊兩曲後，可於主選單「結局圖鑑」觀旅行結局。",
+  "tut.money_map.records.cash": "每輪但支坊帑一次。君與機智對手各抽唱片一枚，惟君親抽之新曲得入主選單曲庫。",
   "tut.money_map.records.risk": "唱片或有重出。欲以音聲取利，可於「經營收入」擇「製聲庫取授權金」。",
   "tut.money_map.records.open": "開唱片行",
   "tut.money_map.lottery.title": "購券與兌獎",

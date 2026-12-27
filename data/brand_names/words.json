@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "adventurous", "alabaster", "amber", "amiable", "authentic", "azure", "balanced", "blissful", "bright", "brilliant",
+    "calm", "caring", "carmine", "celadon", "cerulean", "charming", "cheerful", "cheery", "confident", "copper",
+    "courageous", "creative", "crimson", "cyan", "delightful", "dependable", "diligent", "dreamy", "eager", "earnest",
+    "elated", "energetic", "engaging", "exquisite", "festive", "friendly", "generous", "gentle", "genuine", "gleaming",
+    "glowing", "graceful", "gracious", "grateful", "harmonious", "honest", "hopeful", "imaginative", "indigo", "innovative",
+    "inspiring", "inviting", "ivory", "joyful", "jubilant", "keen", "kind", "lilac", "lively", "loyal",
+    "lucid", "luminous", "mauve", "mellow", "merry", "mindful", "modest", "noble", "ochre", "optimistic",
+    "patient", "peaceful", "playful", "pleasant", "radiant", "refreshing", "relaxed", "reliable", "resilient", "russet",
+    "saffron", "sepia", "serene", "silver", "sincere", "soft", "sparkling", "spirited", "stable", "teal",
+    "tenacious", "thoughtful", "tranquil", "upbeat", "uplifting", "verdigris", "versatile", "vibrant", "wise", "witty"
+  ],
+  "themes": {
+    "nature": [
+      "acorn", "alder", "bamboo", "basalt", "birch", "blossom", "bracken", "brook", "cascade", "cedar",
+      "chamomile", "clover", "coral", "cove", "creek", "cypress", "dahlia", "dawn", "dew", "dune",
+      "elm", "fern", "firefly", "fjord", "forest", "glacier", "glade", "grove", "lagoon", "meadow",
+      "mist", "moss", "oak", "orchard", "pebble", "prairie", "river", "spruce", "willow", "woodland"
+    ],
+    "space": [
+      "aperture", "apogee", "asterism", "asteroid", "atmosphere", "axis", "bolide", "capsule", "celestial", "cepheid",
+      "cluster", "comet", "constellation", "cosmic", "crater", "equinox", "exoplanet", "galactic", "gravity", "interstellar",
+      "libration", "lightyear", "lunar", "magnetar", "nadir", "nebula", "orbit", "parsec", "perigee", "perihelion",
+      "photon", "plasma", "pulsar", "quasar", "satellite", "solstice", "spectrum", "starlight", "stellar", "zenith"
+    ],
+    "technology": [
+      "alloy", "amplitude", "atom", "calibration", "cathode", "circuit", "coefficient", "conductivity", "diffusion", "dipole",
+      "electrode", "electron", "element", "filament", "fission", "formula", "frequency", "fusion", "gradient", "induction",
+      "inertia", "insulation", "ion", "lattice", "lens", "magnet", "metallurgy", "molecule", "momentum", "optics",
+      "oscillation", "polymer", "prism", "refraction", "resonance", "semiconductor", "synthesis", "transmitter", "voltage", "wavelength"
+    ],
+    "animal": [
+      "albatross", "antelope", "armadillo", "bison", "bumblebee", "butterfly", "capybara", "caribou", "chipmunk", "dolphin",
+      "dove", "echidna", "falcon", "finch", "flamingo", "fox", "gazelle", "heron", "hummingbird", "koala",
+      "ladybug", "lynx", "meerkat", "narwhal", "nuthatch", "ocelot", "oriole", "otter", "owl", "pangolin",
+      "penguin", "platypus", "plover", "puffin", "quokka", "seahorse", "swallow", "tadpole", "toucan", "wombat"
+    ],
+    "architecture": [
+      "alcove", "annex", "arch", "architrave", "archivolt", "archway", "atrium", "balcony", "baluster", "beam",
+      "belfry", "blueprint", "buttress", "canopy", "cantilever", "casement", "cloister", "colonnade", "cornice", "courtyard",
+      "cupola", "dome", "dormer", "eaves", "facade", "finial", "gable", "keystone", "lantern", "lintel",
+      "mezzanine", "obelisk", "pavilion", "pediment", "portico", "rafter", "rotunda", "skylight", "terrace", "trellis"
+    ],
+    "art": [
+      "acrylic", "airbrush", "amphora", "applique", "arabesque", "artisan", "assemblage", "atelier", "batik", "brushstroke",
+      "calligraphy", "cameo", "canvas", "ceramics", "charcoal", "chisel", "cloisonne", "collage", "contour", "crayon",
+      "diorama", "diptych", "easel", "enamel", "etching", "filigree", "folio", "gilding", "gouache", "ink",
+      "intaglio", "kiln", "lithography", "mosaic", "origami", "pigment", "stencil", "tessellation", "watercolor", "woodcut"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "arpeggio", "bassoon", "cadence", "capriccio", "cello", "chimes",
+      "chord", "clarinet", "coda", "concerto", "counterpoint", "crescendo", "duet", "etude", "fanfare", "fermata",
+      "flute", "fugue", "glissando", "harmonics", "interlude", "legato", "lute", "mandolin", "melody", "minuet",
+      "nocturne", "oboe", "octave", "ostinato", "overture", "pizzicato", "rondo", "sonata", "timbre", "vibrato"
+    ],
+    "transport": [
+      "airliner", "barge", "biplane", "boxcar", "cable", "caboose", "canoe", "caravan", "cargo", "catamaran",
+      "clipper", "cockpit", "dinghy", "dirigible", "ferry", "floatplane", "freighter", "fuselage", "galleon", "glider",
+      "gondola", "gyrocopter", "hangar", "houseboat", "hovercraft", "hydrofoil", "icebreaker", "kayak", "locomotive", "maglev",
+      "monorail", "mooring", "outrigger", "pontoon", "railcar", "ropeway", "sailboat", "seaplane", "steamboat", "windjammer"
+    ]
+  }
+}

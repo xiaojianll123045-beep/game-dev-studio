@@ -31,6 +31,7 @@ public class ScanResult
     public List<string> DllFiles = new();
     public List<string> ScriptFiles = new();
     public bool HasGDScript;
+    internal bool HasLinkedEntry;
     public int GDScriptCount;
 }
 
@@ -66,7 +67,7 @@ public static class ModSecurityScanner
         if (!Godot.DirAccess.DirExistsAbsolute(folderPath))
             return result;
 
-        var dir = Godot.DirAccess.Open(folderPath);
+        using var dir = Godot.DirAccess.Open(folderPath);
         if (dir == null) return result;
 
         ScanDirectory(dir, folderPath, result, "");
@@ -87,9 +88,14 @@ public static class ModSecurityScanner
 
             string fullPath = subPath.Length > 0 ? $"{subPath}/{f}" : f;
 
+            if (dir.IsLink(f))
+            {
+                result.HasLinkedEntry = true;
+                continue;
+            }
             if (dir.CurrentIsDir())
             {
-                var subDir = Godot.DirAccess.Open($"{basePath}/{fullPath}");
+                using var subDir = Godot.DirAccess.Open($"{basePath}/{fullPath}");
                 if (subDir != null)
                     ScanDirectory(subDir, basePath, result, fullPath);
                 continue;
@@ -162,7 +168,7 @@ public static class ModSecurityScanner
             result.RiskLevel = ModRiskLevel.Critical;
         else if (hasCriticalPattern)
             result.RiskLevel = ModRiskLevel.High;
-        else if (hasFileOp)
+        else if (hasFileOp || result.HasLinkedEntry)
             result.RiskLevel = ModRiskLevel.Medium;
         else if (hasAnyPattern || result.HasGDScript)
             result.RiskLevel = ModRiskLevel.Low;

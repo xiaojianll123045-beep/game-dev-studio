@@ -7,70 +7,53 @@ public partial class GameManager
 {
     private StudioFiles _files;
     private bool _desktopLoaded;
-    private Button _officeHint;
-    private Control _desktopShell, _wallpaper, _officeCaption;
+    private Control _desktopShell, _wallpaper;
     private Panel _desktopBar;
-    private DragPanel _officeFrame;
-    private SubViewport _officeView;
-    private Camera3D _officeMirror;
+
     private StudioFileGrid _iconGrid;
     private HBoxContainer _runningApps;
-    private Label _desktopCash;
+    private readonly Dictionary<ulong, Button> _taskButtons = new();
+    private Control _taskbarReturnFocus;
+    private HoverHintText _desktopCash;
+    private int _cashHintLanguage = -1;
     private string _desktopSelection;
     private string[] _clipboardFiles = Array.Empty<string>();
     private bool _tasksDirty = true;
     private long _displayedCash = long.MinValue;
+    private (int Fans, int Core, float? Score, int Language, int Staff, int Seats, string Company)? _displayedCompanyStatus;
     private Button _inboxButton;
-    private int _inboxCount = -1;
+    private (int Total, int Red, int Language) _inboxCount = (-1, -1, -1);
+    private ulong _desktopInboxRefreshAt;
+    private DragPanel _desktopInboxWindow;
+    private Action _refreshDesktopInbox;
     private bool _clipboardCut;
-    private readonly Dictionary<string, Texture2D> _fileTextures = new();
     private sealed record DeskApp(string Id, string Zh, string En, string Icon, string Group, Action Open, Func<bool> Available = null)
     {
         internal Func<string> LocalizedTitle { get; init; }
         internal string DisplayName => LocalizedTitle?.Invoke() ?? T(Zh, En);
     }
     private Dictionary<string, DeskApp> _deskApps;
-    private static readonly string[] FileSymbols =
-    {
-        "folder",
-        "text",
-        "office",
-        "dev",
-        "project",
-        "library",
-        "bank",
-        "people",
-        "pc",
-        "trash",
-        "disk",
-        "locked",
-        "market",
-        "tools",
-        "game",
-        "social"
-    };
     private static bool Alive(Node n) => IsInstanceValid(n) && !n.IsQueuedForDeletion();
-    private bool OfficeTakesInput => _files == null || _files.OfficeVisible && (!_files.CompactOffice || Alive(_officeFrame) && _officeFrame.GetGlobalRect().HasPoint(GetViewport().GetMousePosition()));
+
 
     private static string T(string zh, string en) => BusinessText(zh, en);
     private string FileName(string id)
     {
         var item = _files.Get(id);
-        if (item?.EnglishName != null && item.Target?.StartsWith("app:extension/", StringComparison.Ordinal) == true &&
-            _extensionApps.TryGetValue(item.Target[4..], out var app) && item.EnglishName == app.En && app.LocalizedTitle != null)
+        if (item?.EnglishName != null && item.Target?.StartsWith("app:", StringComparison.Ordinal) == true &&
+            _deskApps.TryGetValue(item.Target[4..], out var app) && (item.EnglishName == app.En || (app.Id == "research" && item.EnglishName == "AI research")) && app.LocalizedTitle != null)
             return app.DisplayName;
         return _files.Name(id, Loc.CurrentLang == 0) ?? id;
     }
-    private Texture2D FileIcon(string symbol)
+    private static readonly Dictionary<string, Texture2D> LockedFileIcons = new();
+    private static Texture2D FileIcon(string symbol, bool locked = false)
     {
-        if (_fileTextures.TryGetValue(symbol, out var image))
-            return image;
-        int i = Math.Max(0, Array.IndexOf(FileSymbols, symbol));
-        return _fileTextures[symbol] = new AtlasTexture
-        {
-            Atlas = GD.Load<Texture2D>("res://assets/icons/studio-desktop.svg"),
-            Region = new(i % 8 * 48, i / 8 * 48, 48, 48)
-        };
+        var icon = StudioExplorerView.Icon(symbol);
+        if (!locked || DisplayServer.GetName() == "headless") return icon;
+        if (LockedFileIcons.TryGetValue(symbol, out var grey)) return grey;
+        using var image = icon.GetImage();
+        image.Convert(Image.Format.La8);
+        return LockedFileIcons[symbol] = ImageTexture.CreateFromImage(image);
     }
 
     private readonly Dictionary<string, DeskApp> _extensionApps = new();
@@ -107,7 +90,7 @@ public partial class GameManager
     {
         var apps = new DeskApp[]
         {
-            new("office", "工作室现场", "Studio office", "office", "desktop", () => PresentOffice(true)),
+            new("office", "工作室现场", "Studio office", "office", "desktop", () => PresentOffice(true), () => !HasIndustryCampaign),
             new("dev", "产品开发", "Product development", "dev", "desktop", () => OnTabClick(0)),
             new("work", "项目操作", "Active projects", "project", "desktop", () => OnTabClick(1)),
             new("bank", "银行", "Bank", "bank", "desktop", OpenStudioCredit, () => ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem)),
@@ -115,21 +98,27 @@ public partial class GameManager
             new("staff", "员工管理", "Employees", "people", "desktop", () => OnTabClick(4)),
             new("tasks", "工作室待办", "Studio tasks", "project", "desktop", ShowStudioTasks),
             new("business", "经营中心", "Business center", "market", "market", ShowBusinessHub),
+            new("market_advisor", "市场顾问", "Market advisor", "market", "market", ShowDesktopMarketAdvisor),
+            new DeskApp("market_research", "市场调研", "Market research", "market", "market", ShowDmResearch, () => HasIndustryCampaign)
+                { LocalizedTitle = () => DmText("title") },
             new("market", "证券交易所", "Stock exchange", "market", "market", ShowExchangeDesk),
             new("contracts", "外包合同", "Contracts", "text", "market", ShowContractsPanel),
             new("finance", "财务报表", "Financial reports", "bank", "market", ShowFinancePanel),
             new("server", "服务器", "Servers", "disk", "market", ShowServerPanel),
             new("company", "公司管理", "Company", "office", "market", ShowCompanyPanel),
-            new("social", "社交平台", "Social feed", "social", "market", () => ShowStudioSocial()),
+            new DeskApp("social", "社交平台", "Social feed", "social", "market", () => ShowStudioSocial())
+                { LocalizedTitle = () => StudioSocialTitle },
             new("attack", "商战", "Business rivalry", "market", "market", () => ShowAttackPanel()),
             new("software", "软件工作台", "Software studio", "pc", "market", ShowSoftwareDesk),
             new("voice", "声库制作", "Voice banks", "tools", "market", ShowVoiceDesk),
             new("lottery", "彩票销售站", "Lottery counter", "market", "market", ShowLotteryDesk),
             new("packs", "经营礼包", "Studio packs", "tools", "market", ShowBusinessPacks),
             new("earnings", "赚钱方式", "Ways to earn", "market", "tools", OpenTutorialEarningsMap),
-            new("research", "AI 研发", "AI research", "dev", "tools", ShowAiResearchDesk),
+            new DeskApp("research", "研发", "Research", "dev", "tools", ShowTeamResearchDesk)
+                { LocalizedTitle = () => TeamResearchLabel },
             new("talent", "天赋树", "Talent tree", "people", "tools", ShowTalentTree),
-            new("room", "办公室地块", "Office plots", "office", "tools", ShowRoomPanel),
+            new DeskApp("room", "办公室地块", "Office plots", "office", "tools", ShowRoomPanel)
+                { LocalizedTitle = () => HasIndustryCampaign ? Loc.Tr("industry.desktop.capacity") : Loc.Tr("desk.nav_room") },
             new("build", "建造模式", "Build mode", "tools", "tools", () =>
             {
                 PresentOffice(true);
@@ -140,7 +129,8 @@ public partial class GameManager
             new("guide", "百科", "Encyclopedia", "library", "tools", () => _uiSysEx.ShowEncyclopedia()),
             new("arcade", "小游戏", "Arcade", "game", "tools", () => OnTabClick(10)),
             new("records", "唱片店", "Record shop", "disk", "tools", ShowRecordShop),
-            new("endings", "结局", "Endings", "library", "tools", ShowEndingAlbum),
+            new DeskApp("industry", "产业编年史", "Industry chronicle", "library", "tools", () => ShowIndustryDesk(), () => HasIndustryCampaign) { LocalizedTitle = () => Loc.Tr("industry.title") },
+            new DeskApp("world_directory", "世界榜单", "World Rankings", "market", "market", ToggleWorldDirectoryDesk) { LocalizedTitle = () => DirectoryLabel("world_dir.title") },
             new("more", "更多与扩展", "More & extensions", "tools", "tools", ShowMorePanel),
             new("group", "集团管理", "Group management", "bank", "tools", () => CallCorporateDlc("open_desk"), () => IsCorporateSession),
             new("foundry", "造机时代", "Console Foundry", "dev", "tools", OpenFoundryFromMore, () => FoundryAvailable || DlcManager.IsDlcEnabled(FoundrySlot)),
@@ -150,27 +140,8 @@ public partial class GameManager
         _deskApps = apps.ToDictionary(a => a.Id);
     }
 
-    private void BuildStudioDesktop()
+    private void InitializeDesktopFiles()
     {
-        foreach (var old in new Control[]
-        {
-            _desktopShell,
-            _desktopBar
-        })
-            if (Alive(old))
-            {
-                old.Hide();
-                old.QueueFree();
-            }
-
-        _explorer = null;
-        _clipboardFiles = Array.Empty<string>();
-        _desktopSelection = _fileSelection = null;
-        _desktopPicked.Clear();
-        _explorerPicked.Clear();
-        _tasksDirty = true;
-        _displayedCash = long.MinValue;
-        _inboxCount = -1;
         RegisterDesktopApps();
         if (_files == null)
         {
@@ -187,29 +158,62 @@ public partial class GameManager
                 item.EnglishName = en;
             }
 
-            Seed("desktop", "link", "工作室现场", "Studio office", "app:office");
-            Seed("desktop", "link", "已有项目", "Released projects", "projects");
+            if (!HasIndustryCampaign) Seed("desktop", "link", "工作室现场", "Studio office", "app:office");
+            Seed("desktop", "link", "已有项目", "Released projects", "projects", HasIndustryCampaign ? "garage-projects" : null);
             foreach (var a in _deskApps.Values.Where(a => a.Group == "desktop" && a.Id != "office"))
                 Seed("desktop", "link", a.Zh, a.En, "app:" + a.Id);
             Seed("desktop", "folder", "经营与市场", "Business & markets", null, "desk-market");
             Seed("desktop", "folder", "工作室工具", "Studio tools", null, "desk-tools");
             foreach (var a in _deskApps.Values.Where(a => a.Group != "desktop"))
-                Seed("desk-" + a.Group, "link", a.Zh, a.En, "app:" + a.Id);
-            Seed("desktop", "link", "此电脑", "This PC", "pc");
-            Seed("desktop", "link", "我的文档", "Documents", "documents");
-            Seed("desktop", "link", "回收站", "Recycle Bin", "trash");
+                Seed(HasIndustryCampaign && a.Id is ("contracts" or "industry") ? "desktop" : "desk-" + a.Group,
+                    "link", a.Zh, a.En, "app:" + a.Id);
+            Seed("desktop", "link", "此电脑", "This PC", "pc", HasIndustryCampaign ? "garage-pc" : null);
+            Seed("desktop", "link", "我的文档", "Documents", "documents", HasIndustryCampaign ? "garage-documents" : null);
+            Seed("desktop", "link", "回收站", "Recycle Bin", "trash", HasIndustryCampaign ? "garage-trash" : null);
         }
 
+        SyncDivisionDesktopApps(rebuild: true);
         _files.OpenSessionLogs(Loc.TrF("modui.log.started", ModManager.GameVersion) + " · " + Loc.Tr(_desktopLoaded ? "menu.continue" : "menu.new_game"));
         foreach (var app in _extensionApps.Values)
         {
             _deskApps[app.Id] = app;
             InstallAppLink(app);
         }
+    }
+
+    private void BuildStudioDesktop()
+    {
+        foreach (var old in new Control[]
+        {
+            _desktopShell,
+            _desktopBar
+        })
+            if (IsInstanceValid(old))
+            {
+                old.Hide();
+                old.GetParent()?.RemoveChild(old);
+                old.QueueFree();
+            }
+
+        ResetCampusPresentation();
+        _explorer = null;
+        _clipboardFiles = Array.Empty<string>();
+        _desktopSelection = _fileSelection = null;
+        _desktopPicked.Clear();
+        _explorerPicked.Clear();
+        _taskButtons.Clear();
+        _taskbarReturnFocus = null;
+        _tasksDirty = true;
+        _displayedCash = long.MinValue;
+        _displayedCompanyStatus = null;
+        _inboxCount = (-1, -1, -1);
+        _desktopInboxRefreshAt = 0;
+        _lastGarageProgress = null;
+        InitializeDesktopFiles();
 
         _desktopShell = new Control
         {
-            Name = "StudioDesktop",
+            Name = "CompanyScene",
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
         _uiLayer.AddChild(_desktopShell);
@@ -217,41 +221,41 @@ public partial class GameManager
         _desktopShell.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _wallpaper = new Control
         {
-            Name = "Wallpaper",
+            Name = "CompanyWorld",
             ClipContents = true
         };
         _desktopShell.AddChild(_wallpaper);
         _wallpaper.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var art = new TextureRect
+        if (HasIndustryCampaign)
         {
-            Texture = GD.Load<Texture2D>("res://assets/endings/holiday_studio_view.png"),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _wallpaper.AddChild(art);
-        art.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var shade = new ColorRect
+            var paper = new IndustryDesktopBackdrop { Name = "EngineeringWallpaper", MouseFilter = Control.MouseFilterEnum.Ignore };
+            _wallpaper.AddChild(paper);
+            paper.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        }
+        else
         {
-            Color = new Color("142e4069"),
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _wallpaper.AddChild(shade);
-        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var scroll = new ScrollContainer
-        {
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled
-        };
-        _wallpaper.AddChild(scroll);
-        scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        scroll.OffsetLeft = 14;
-        scroll.OffsetTop = 16;
-        scroll.OffsetBottom = -46;
+            var art = new TextureRect
+            {
+                Texture = GD.Load<Texture2D>("res://assets/endings/holiday_studio_view.png"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+                MouseFilter = Control.MouseFilterEnum.Ignore
+            };
+            _wallpaper.AddChild(art);
+            art.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            var shade = new ColorRect
+            {
+                Color = new Color("142e4069"),
+                MouseFilter = Control.MouseFilterEnum.Ignore
+            };
+            _wallpaper.AddChild(shade);
+            shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        }
+        var scroll = new ScrollContainer {Name="CompanyCommands", FollowFocus=true, HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         _iconGrid = new StudioFileGrid
         {
-            Name = "DesktopIcons",
+            Name = "CompanyCommandList",
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill
         };
@@ -264,47 +268,67 @@ public partial class GameManager
         {
             if (e is InputEventMouseButton { Pressed: true } m)
             {
+                if (m.ButtonIndex==MouseButton.Left && Alive(_campusView) && _campusView.PickLandmark(_campusView.GetLocalMousePosition())) return;
                 _iconGrid.GrabFocus();
                 PickTile(true, null, false, false, false);
                 if (m.ButtonIndex == MouseButton.Right)
                     FileMenu(null, StudioFiles.Desktop, true);
             }
         };
-        scroll.Resized += () =>
+        scroll.Resized += LayoutDesktopIcons;
+        if (HasIndustryCampaign)
         {
-            if (Alive(_iconGrid))
-                LayoutDesktopIcons();
-        };
-        _officeHint = WorkspaceUi.ActionButton(T("双击「工作室现场」开始教程  ↗", "Double-click Studio office to start the tutorial  ↗"), () => PresentOffice(true), true);
-        _wallpaper.AddChild(_officeHint);
-        _officeHint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
-        var hint = _officeHint;
-        float hintWidth = Math.Max(350, DeskTextWidth(hint, hint.Text) + hint.GetThemeStylebox("normal").GetMinimumSize().X + 2);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        hint.GrowVertical = Control.GrowDirection.Begin;
-        void FitOfficeHint()
-        {
-            hint.OffsetLeft = -15 - Math.Min(hintWidth, _wallpaper.Size.X - 30);
-            scroll.OffsetBottom = hint.Visible ? -63 - hint.Size.Y : -46;
+            _files.OfficeVisible = _files.OfficeOpen = false;
+            InstallIndustryDisplayFilter();
         }
-        _wallpaper.Resized += FitOfficeHint;
-        hint.Resized += FitOfficeHint;
-        hint.VisibilityChanged += FitOfficeHint;
-        _officeHint.OffsetRight = -15;
-        _officeHint.OffsetTop = -95;
-        _officeHint.OffsetBottom = -55;
-        FitOfficeHint();
-        BuildOfficeFrame();
+        else _files.OfficeVisible = true;
+        BuildIndustryDesktopBoard(scroll);
+        if (HasIndustryCampaign) BuildCampusControls(scroll);
         BuildDesktopBar();
+        BuildCompanyDock(scroll);
         RenderDesktopIcons();
         ApplyDesktopView();
+        if (Loc.IsRTL) ShowFirstDesktopIcon();
     }
 
-    private string Target(string id) => _files.Kind(id) == "link" ? _files.Get(id).Target : id;
-    private bool VisibleFile(string id) => Target(id) is not { } key || !key.StartsWith("app:") || _deskApps.TryGetValue(key[4..], out var app) && (app.Available?.Invoke() ?? true);
+    private string Target(string id) => _files.Get(id) is { Kind: "link" } link ? link.Target : id;
+    private string DisplayTarget(string id)
+    {
+        // Older shortcuts can point to another shortcut. Bound the walk for damaged saves.
+        for (int hops = 0; _files.Get(id) is { Kind: "link" } link; hops++)
+        {
+            if (hops >= _files.Items.Count) return null;
+            id = link.Target;
+        }
+        return id;
+    }
+
+    private bool AppDisclosed(DeskApp app) => EraDisclosesApp(app.Id) && (app.Available?.Invoke() ?? true);
+
+    private readonly record struct AppTechnology(bool Locked, string Title, string Detail);
+    private AppTechnology FileTechnology(string id)
+    {
+        if (DisplayTarget(id) is not string key || !key.StartsWith("app:", StringComparison.Ordinal)) return default;
+        string appId = key[4..];
+        string tech = RequiredAppTech(appId);
+        // The same shortcut opens the release archive before social technology exists.
+        if (HasIndustryCampaign && appId == "social" && WorldTechnology.IsAvailable("social")) tech = "social";
+        if (tech == null) return default;
+        var definition = WorldTechCatalog.BuiltIn.Find(tech);
+        string title = TopologyTitle(definition);
+        if (AvailableAppOrigin(tech) is not { } origin)
+            return new(true, title, TopologyText("requires", title) + " · " + TopologyText("await_result"));
+        return new(false, title, title + " · " + TopologyText("origin", TopologyEvidence(definition, origin, TopologyCompanyNames(out _))));
+    }
+    private bool VisibleFile(string id)
+    {
+        if (HasIndustryCampaign && _files.Parent(id) == "desktop" && !EraShowsApp("files") &&
+            id is "desk-market" or "desk-tools" or "garage-projects" or "garage-pc" or "garage-documents" or "garage-trash") return false;
+        return DisplayTarget(id) is not { } key || !key.StartsWith("app:") || _deskApps.TryGetValue(key[4..], out var app) && AppDisclosed(app);
+    }
     private string Symbol(string id)
     {
-        string key = Target(id) ?? "";
+        string key = DisplayTarget(id) ?? "";
         if (key.StartsWith("app:") && _deskApps.TryGetValue(key[4..], out var app))
             return app.Icon;
         if (key.StartsWith("team:"))
@@ -326,26 +350,30 @@ public partial class GameManager
         };
     }
 
-    private StudioFileTile MakeTile(string id, string name, string symbol, Action open, Action menu, bool dark)
+    private StudioFileTile MakeTile(string id, string name, string symbol, Action open, Action<Vector2> menu, bool dark)
     {
+        var tech = FileTechnology(id);
         var tile = new StudioFileTile
         {
             FileId = id,
             Text = name,
-            Icon = FileIcon(symbol),
-            TooltipText = name,
+            Icon = FileIcon(symbol, tech.Locked),
+            TooltipText = tech.Detail == null ? name : name + "\n" + tech.Detail,
+            AccessibilityName = name,
+            AccessibilityDescription = tech.Detail ?? "",
             VerticalIconAlignment = VerticalAlignment.Top,
             IconAlignment = HorizontalAlignment.Center,
-            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            Alignment = HorizontalAlignment.Center,
             ClipText = true,
+            ClipContents = true,
             OpenItem = open,
             SelectItem = (ctrl, shift, keep) => PickTile(dark, id, ctrl, shift, keep),
             DragSelection = key => SelectedFiles(dark, key),
             DragPreview = FileDragPreview,
             Context = menu
         };
+        bool onBoard = dark && HasIndustryCampaign;
+        var captionText = tech.Locked ? name + "\n" + tech.Title : name;
+        int captionSize = onBoard ? UiTheme.Size("body") : 13;
         tile.AddThemeConstantOverride("icon_max_width", 40);
         tile.AddThemeFontSizeOverride("font_size", 13);
         StyleBoxFlat TileStyle(Color fill, Color? border = null)
@@ -354,81 +382,109 @@ public partial class GameManager
             style.SetContentMarginAll(1);
             return style;
         }
-        tile.IdleStyle = TileStyle(Colors.Transparent);
-        tile.HoverStyle = TileStyle(dark ? new Color("376379db") : WorkspaceUi.Soft);
-        tile.SelectedStyle = TileStyle(dark ? new Color("376379ef") : DeskMint, dark ? DeskGold : DeskTeal);
+        tile.IdleStyle = onBoard ? TileStyle(WorkspaceUi.Soft, UiTheme.Color("rule")) : TileStyle(Colors.Transparent);
+        tile.HoverStyle = TileStyle(onBoard ? UiTheme.Color("hover") : dark ? new Color("376379db") : WorkspaceUi.Soft);
+        tile.SelectedStyle = onBoard ? TileStyle(UiTheme.Color("pressed"), WorkspaceUi.Accent)
+            : TileStyle(dark ? new Color("376379ef") : DeskMint, dark ? DeskGold : DeskTeal);
         tile.AddThemeStyleboxOverride("normal", tile.IdleStyle);
         tile.AddThemeStyleboxOverride("hover", tile.HoverStyle);
         tile.AddThemeStyleboxOverride("pressed", tile.SelectedStyle);
         tile.AddThemeStyleboxOverride("hover_pressed", tile.SelectedStyle);
-        var focus = TileStyle(Colors.Transparent, dark ? DeskGold : DeskTeal);
+        var focus = TileStyle(Colors.Transparent, onBoard ? WorkspaceUi.Accent : dark ? DeskGold : DeskTeal);
         focus.DrawCenter = false;
         tile.AddThemeStyleboxOverride("focus", focus);
-        Theme.ApplyButtonTextColor(tile, dark ? Colors.White : DeskInk);
-        if (dark)
+        Theme.ApplyButtonTextColor(tile, Colors.Transparent);
+        tile.AddThemeColorOverride("font_disabled_color", Colors.Transparent);
+        tile.AddThemeColorOverride("font_outline_color", Colors.Transparent);
+
+        Color ink = onBoard ? WorkspaceUi.Ink : dark ? Colors.White : DeskInk;
+        if (tech.Locked) ink = onBoard ? WorkspaceUi.Muted : dark ? new Color("d2d2d2") : DeskMuted;
+        var caption = WorkspaceUi.Text(captionText, captionSize, ink);
+        caption.Name = "FileCaption";
+        caption.MouseFilter = Control.MouseFilterEnum.Ignore;
+        caption.HorizontalAlignment = HorizontalAlignment.Center;
+        if (!onBoard)
         {
-            tile.AddThemeConstantOverride("outline_size", 3);
-            tile.AddThemeColorOverride("font_outline_color", new Color("203947"));
+            caption.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            caption.MaxLinesVisible = 2;
+        }
+        caption.AddThemeConstantOverride("line_spacing", -3);
+        caption.ClipText = !onBoard;
+        if (dark && !onBoard)
+        {
+            caption.AddThemeConstantOverride("outline_size", 3);
+            caption.AddThemeColorOverride("font_outline_color", new Color("203947"));
         }
 
+        tile.AddChild(caption);
+        caption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        caption.OffsetLeft = 3;
+        caption.OffsetTop = onBoard ? 43 : 46;
+        caption.OffsetRight = -3;
+        caption.OffsetBottom = -2;
         return tile;
     }
 
-    private int DesktopRows => Math.Max(1, (int)(_iconGrid.GetParent<Control>().Size.Y - 2) / 88);
+    private int _desktopRowHeight = 88;
+    private int DesktopRows => Math.Max(1, (int)(_iconGrid.GetParent<Control>().Size.Y - 2) / _desktopRowHeight);
 
-    private int DesktopIndex(Vector2 pos) => Math.Max(0, (int)pos.X / 108) * DesktopRows + Math.Clamp((int)pos.Y / 88, 0, DesktopRows - 1);
+    private int DesktopIndex(Vector2 pos)
+    {
+        float logicalX = Loc.IsRTL ? _iconGrid.Size.X - pos.X : pos.X;
+        return Math.Max(0, (int)logicalX / 108) * DesktopRows + Math.Clamp((int)pos.Y / _desktopRowHeight, 0, DesktopRows - 1);
+    }
     private void RenderDesktopIcons()
     {
         _desktopPicked.IntersectWith(_files.Children("desktop"));
         WorkspaceUi.Clear(_iconGrid);
-        foreach (string id in _files.Children("desktop").Where(VisibleFile))
+        foreach (string id in _files.Children("desktop"))
         {
-            var tile = MakeTile(id, FileName(id), Symbol(id), () => OpenFile(id), () => FileMenu(id, "desktop", true), true);
+            if (RenderDivisionInstallProgress(id) || !VisibleFile(id)) continue;
+            var tile = MakeTile(id, FileName(id), Symbol(id), () => { SetCompanyPane(0); OpenFile(id); }, point => FileMenuAt(id, "desktop", point, true), true);
+            tile.OpenOnSingleClick = true;
             tile.Name = "DeskIcon_" + id;
+            tile.IconAlignment=HorizontalAlignment.Left;tile.VerticalIconAlignment=VerticalAlignment.Center;tile.AddThemeConstantOverride("icon_max_width",24);
+            var caption=tile.GetNode<Label>("FileCaption");caption.HorizontalAlignment=HorizontalAlignment.Left;caption.VerticalAlignment=VerticalAlignment.Center;caption.OffsetTop=0;caption.OffsetLeft=38;caption.ClipText=true;caption.MaxLinesVisible=1;
+            caption.AddThemeColorOverride("font_color",WorkspaceUi.Ink);caption.AddThemeConstantOverride("outline_size",0);
+            tile.TooltipText=string.Join(" · ",new[]{T("打开","Open"),FileName(id),FileTechnology(id).Detail}.Where(s=>!string.IsNullOrEmpty(s)));
+            tile.SetMeta("desk_target", DisplayTarget(id) ?? "");
+            tile.MouseEntered+=()=>_dockHint.Text=tile.TooltipText;tile.FocusEntered+=()=>_dockHint.Text=tile.TooltipText;
             string dest = DropTarget(id, "desktop");
             tile.CanDrop = drag => !drag.Ids.Contains(id) && CanDropFiles(drag, dest);
-            tile.Drop = drag => DropFiles(drag, dest, dest == "desktop" ? DesktopIndex(tile.Position) : -1);
+            tile.Drop = drag => DropFiles(drag, dest, dest == "desktop" ? DesktopIndex(tile.GetRect().GetCenter()) : -1);
             PaintTile(tile, _desktopPicked);
             _iconGrid.AddChild(tile);
         }
 
-        LayoutDesktopIcons();
+        LayoutDesktopIcons();RefreshCommandShelf();
+    }
+
+    private void ShowFirstDesktopIcon()
+    {
+        var grid = _iconGrid;
+        Callable.From(() =>
+        {
+            if (Alive(grid) && grid.GetParent() is ScrollContainer scroll && grid.GetChildCount() > 0)
+                scroll.EnsureControlVisible(grid.GetChild<Control>(0));
+        }).CallDeferred();
     }
 
     private void LayoutDesktopIcons()
     {
-        int rows = DesktopRows;
-        var icons = _iconGrid.GetChildren().OfType<StudioFileTile>().ToArray();
-        var reserved = new Dictionary<int, StudioFileTile>();
-        foreach (var icon in icons)
-        {
-            var entry = _files.Get(icon.FileId);
-            if (entry.Column is >= 0 and < 1024 && entry.Row >= 0 && entry.Row < rows)
-                reserved.TryAdd(entry.Column * rows + entry.Row, icon);
+        if (!Alive(_iconGrid) || !Alive(_dockList)) return;
+        float y=0,width=Math.Max(1,_dockList.Size.X-18);
+        foreach(var tile in _iconGrid.GetChildren().OfType<StudioFileTile>()){
+            bool file=!(DisplayTarget(tile.FileId)??"").StartsWith("app:");tile.Visible=file==_dockFiles;
+            if(!tile.Visible)continue;
+            tile.Position=new(0,y);tile.Size=new(width,36);y+=40;
         }
-
-        var placed = reserved.Values.ToHashSet();
-        int available = 0;
-        foreach (var icon in icons.Where(icon => !placed.Contains(icon)))
-        {
-            while (reserved.ContainsKey(available))
-                available++;
-            reserved[available] = icon;
-        }
-
-        foreach (var(slot, tile)in reserved)
-        {
-            tile.Position = new(slot / rows * 108, slot % rows * 88);
-            tile.Size = new(102, 82);
-        }
-
-        _iconGrid.CustomMinimumSize = new((reserved.Count == 0 ? 1 : reserved.Keys.Max() / rows + 1) * 108, 0);
+        _iconGrid.CustomMinimumSize=new(0,y);
     }
 
     private void PlaceDesktopFiles(string[] ids, int first)
     {
         var slots = _iconGrid.GetChildren().OfType<StudioFileTile>().Where(t => !ids.Contains(t.FileId))
-            .ToDictionary(t => t.FileId, t => DesktopIndex(t.Position));
+            .ToDictionary(t => t.FileId, t => DesktopIndex(t.GetRect().GetCenter()));
         var used = slots.Values.ToHashSet();
         for (int i = 0; i < ids.Length; i++) used.Add(first + i);
         int free = 0;
@@ -457,10 +513,10 @@ public partial class GameManager
             Name = "DesktopTaskbar"
         };
         _uiLayer.AddChild(_desktopBar);
-        _uiLayer.MoveChild(_desktopBar, Math.Min(_desk.GetIndex() + 1, _uiLayer.GetChildCount() - 1));
+        _uiLayer.MoveChild(_desktopBar, _desktopShell.GetIndex() + 1);
         _desktopBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
-        _desktopBar.OffsetTop = -40;
-        _desktopBar.AddThemeStyleboxOverride("panel", Theme.Panel(DeskInk));
+        _desktopBar.OffsetTop = -48;
+        _desktopBar.AddThemeStyleboxOverride("panel", Theme.Panel(WorkspaceUi.Paper,new Color("bda788"),6,1));
         var line = new HBoxContainer();
         _desktopBar.AddChild(line);
         line.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -471,20 +527,39 @@ public partial class GameManager
         Button StartButton(string name, Action act)
         {
             var b = WorkspaceUi.ActionButton(name, act);
-            BusinessButtonColors(b, DeskSlate, Colors.White);
+            BusinessButtonColors(b, new Color("eadfc9"), WorkspaceUi.Ink);
             line.AddChild(b);
             return b;
         }
 
-        StartButton(T("开始", "Start"), () => OpenStartMenu());
-        StartButton("⌕", () => OpenStartMenu()).TooltipText = T("搜索应用", "Search apps");
+        _desktopStart = StartButton(T("开始", "Start"), () => OpenStartMenu());
+        _desktopStart.Name = "DesktopStart";
+        _desktopStart.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
+        _shownDesktopBrand = null;
+        UpdateDesktopBrand();
+        var searchApps = StartButton("", () => OpenStartMenu());
+        searchApps.AccessibilityName=T("搜索应用","Search apps");searchApps.TooltipText=Loc.TrF("campus_build.browse_actions",T("工作室工具","Studio tools"));
+        UiIcons.ForButton(searchApps, "search");
+        searchApps.AddThemeColorOverride("icon_normal_color", WorkspaceUi.Ink);
+        var world = StartButton(DirectoryLabel("world_dir.title"), ToggleWorldDirectoryDesk);
+        world.Name = "DesktopWorldDirectory";
+        world.TooltipText = world.Text;
+        var advisor = StartButton(BusinessText("市场顾问", "Market advisor"), ShowDesktopMarketAdvisor);
+        advisor.Name = "DesktopMarketAdvisor";
+        advisor.TooltipText = advisor.Text;
+        BuildStudioClockBar();
+        BusinessButtonColors(_speedOpt,new Color("eadfc9"),WorkspaceUi.Ink);
+        _speedOpt.AddThemeConstantOverride("modulate_arrow", 1);
         // Reserve the longest localized reason so entering a hold never moves the other task buttons.
         float pauseWidth = Math.Max(130, new[] { "hold_guide", "hold_event", "hold_menu", "clock_run", "clock_stop" }
-            .Max(key => DeskTextWidth(_pauseBtn, DeskText(key))) + _pauseBtn.GetThemeStylebox("normal").GetMinimumSize().X + 2);
+            .Select(key => DeskText(key)).Append(Loc.UiText("继续", "Continue")).Append(Loc.UiText("暂停", "Pause"))
+            .Max(text => DeskTextWidth(_pauseBtn, text)) + _pauseBtn.GetThemeStylebox("normal").GetMinimumSize().X + 2);
         float speedWidth = Math.Max(68, _speedOpt.GetCombinedMinimumSize().X);
+        float nextMonthWidth = HasIndustryCampaign ? Math.Max(112,
+            DeskTextWidth(_nextMonthBtn, _nextMonthBtn.Text) + _nextMonthBtn.GetThemeStylebox("normal").GetMinimumSize().X + 4) + 4 : 0;
         var clockSlot = new Control
         {
-            CustomMinimumSize = new(pauseWidth + 4 + speedWidth, 32),
+            CustomMinimumSize = new(nextMonthWidth + pauseWidth + 4 + speedWidth, 32),
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
         line.AddChild(clockSlot);
@@ -492,8 +567,13 @@ public partial class GameManager
         {
             if (!Alive(clockSlot) || !Alive(_clockBar))
                 return;
-            float x = clockSlot.GetGlobalRect().Position.X;
+            float x = (_clockBar.GetGlobalTransform().AffineInverse() * clockSlot.GlobalPosition).X;
             bool rtl = clockSlot.IsLayoutRtl();
+            if (HasIndustryCampaign) {
+                _nextMonthBtn.Size = new(nextMonthWidth - 4, 32);
+                _nextMonthBtn.Position = new(x + (rtl ? pauseWidth + speedWidth + 8 : 0), 4);
+                if (!rtl) x += nextMonthWidth;
+            }
             _pauseBtn.Size = new(pauseWidth, 32);
             _pauseBtn.Position = new(x + (rtl ? speedWidth + 4 : 0), 4);
             _speedOpt.Size = new(speedWidth, 32);
@@ -504,18 +584,27 @@ public partial class GameManager
         Callable.From(PlaceClockControls).CallDeferred();
         var sc = new ScrollContainer
         {
+            Name = "DesktopTasksScroll",
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever
+            HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever,
+            FollowFocus = true
         };
         line.AddChild(sc);
         _runningApps = new HBoxContainer();
         sc.AddChild(_runningApps);
-        _desktopCash = WorkspaceUi.Text("", 14, DeskMint);
+        sc.Resized += RevealDesktopTask;
+        _desktopCash = WorkspaceUi.HintText("", "", 16, WorkspaceUi.Ink);
         _desktopCash.AutowrapMode = TextServer.AutowrapMode.Off;
         _desktopCash.VerticalAlignment = VerticalAlignment.Center;
+        _desktopCash.HorizontalAlignment = HorizontalAlignment.Right;
+        _desktopCash.ClipText = true;
+        _desktopCash.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         line.AddChild(_desktopCash);
         _inboxButton = StartButton("", OpenDesktopInbox);
+        _inboxButton.Name = "DesktopInboxButton";
+        _inboxButton.ClipText = true;
+        _inboxButton.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _inboxButton.TooltipText = T("工作室消息", "Studio notifications");
         var spacer = new Control
         {
@@ -523,204 +612,154 @@ public partial class GameManager
             CustomMinimumSize = new(StudioClockWidth + 8, 0)
         };
         line.AddChild(spacer);
+        // Only the bar width can compress these slots. Live balances and badges never set the budget.
+        float cashPreferred = DeskTextWidth(_desktopCash, $"¥{-88888888888L:N0}") + 4;
+        float inboxPreferred = DeskTextWidth(_inboxButton, T("消息", "Inbox") + " 888 · !88")
+            + _inboxButton.GetThemeStylebox("normal").GetMinimumSize().X + 4;
+        bool stripQueued = false;
+        void FitStrip()
+        {
+            stripQueued = false;
+            if (!Alive(line) || !line.IsInsideTree() || !WindowLayoutStability.Ready(line, QueueStrip)) return;
+            int gap = line.GetThemeConstant("separation");
+            float budget = _desktopBar.Size.X - 12 - clockSlot.CustomMinimumSize.X - spacer.CustomMinimumSize.X - 4 * gap;
+            float scale = Mathf.Clamp(budget / (cashPreferred + inboxPreferred), 0, 1);
+            float cashWidth = Math.Max(40, Mathf.Floor(cashPreferred * scale));
+            float urgentWidth = DeskTextWidth(_inboxButton, "!8888888888") + _inboxButton.GetThemeStylebox("normal").GetMinimumSize().X + 4;
+            float inboxWidth = Math.Max(urgentWidth, Mathf.Floor(inboxPreferred * scale));
+            if (_desktopCash.CustomMinimumSize.X != cashWidth) _desktopCash.CustomMinimumSize = new(cashWidth, 0);
+            if (_inboxButton.CustomMinimumSize.X != inboxWidth)
+                _inboxButton.CustomMinimumSize = new(inboxWidth, _inboxButton.CustomMinimumSize.Y);
+
+            float available = budget - cashWidth - inboxWidth;
+            bool Fits(Button button, float required) => available >= required + (button.Visible ? 0 : 16);
+            float start = _desktopStart.GetCombinedMinimumSize().X + gap;
+            float worldWidth = world.GetCombinedMinimumSize().X + gap;
+            bool showStart = Fits(_desktopStart, start);
+            bool showWorld = showStart && Fits(world, start + worldWidth + 96);
+            float advisorWidth = advisor.GetCombinedMinimumSize().X + gap;
+            bool showAdvisor = showWorld && Fits(advisor, start + worldWidth + advisorWidth + 96);
+            advisor.Visible = showAdvisor;
+            float searchBudget = start + (showWorld ? worldWidth : 0) + (showAdvisor ? advisorWidth : 0) + searchApps.GetCombinedMinimumSize().X + gap + 96;
+            bool showSearch = showStart && Fits(searchApps, searchBudget);
+            if (_desktopStart.Visible != showStart) _desktopStart.Visible = showStart;
+            if (world.Visible != showWorld) world.Visible = showWorld;
+            if (searchApps.Visible != showSearch) searchApps.Visible = showSearch;
+        }
+        void QueueStrip()
+        {
+            if (stripQueued) return;
+            stripQueued = true;
+            Callable.From(FitStrip).CallDeferred();
+        }
+        _desktopBar.Resized += QueueStrip;
+        _desktopStart.MinimumSizeChanged += QueueStrip;
+        world.MinimumSizeChanged += QueueStrip;
+        searchApps.MinimumSizeChanged += QueueStrip;
+        QueueStrip();
+    }
+
+    private void RefreshDesktopInboxCount()
+    {
+        if (!Alive(_inboxButton)) return;
+        _desktopInboxRefreshAt = Time.GetTicksMsec() + 200;
+        int pendingRed = 0, total = _monthlyInbox.TaskCount;
+        foreach (var item in _studioEvents)
+        {
+            if (item.Tone != IndustryAlertTone.Red) total++;
+            else if (IsPendingStudioRed(item)) pendingRed++;
+        }
+        total += pendingRed;
+        int red = pendingRed + _monthlyInbox.CriticalTaskCount;
+        var counts = (total, red, Loc.CurrentLang);
+        if (_inboxCount == counts) return;
+        if (red > 0 && _inboxCount.Red <= 0) StyleIndustryAlertButton(_inboxButton, IndustryAlertTone.Red);
+        else if (red == 0 && _inboxCount.Red > 0) BusinessButtonColors(_inboxButton, new Color("eadfc9"), WorkspaceUi.Ink);
+        _inboxCount = counts;
+        _inboxButton.Text = (red > 0 ? $"!{red} · " : "") + T("消息", "Inbox") + (total > 0 ? $" {total}" : "");
+        string hint = red > 0
+            ? Loc.TrF("interface.inbox.pending_red", red) : Loc.TrF("campus_build.browse_actions",T("工作室消息", "Studio notifications"));
+        _inboxButton.AccessibilityName = _inboxButton.Text;
+        _inboxButton.AccessibilityDescription = hint;
+        _inboxButton.TooltipText = _inboxButton.Text + "\n" + hint;
     }
 
     private void OpenDesktopInbox()
     {
         if (!CanUseDeskWindows)
             return;
+        if (Alive(_desktopInboxWindow))
+        {
+            RaiseManagementPanel(_desktopInboxWindow);
+            return;
+        }
+
         var panel = MakeWorkspaceWindow(T("通知中心", "Notifications"), new(490, 430), new(295, 225));
-        var body = WorkspaceUi.Stack();
-        AddScroll(panel).AddChild(body);
-        void Refresh()
-        {
-            WorkspaceUi.Clear(body);
-            if (_noticeQueue.TryPeek(out var toast))
-            {
-                WorkspaceUi.Heading(body, toast.title, toast.message);
-                var notice = _noticePanel;
-                body.AddChild(WorkspaceUi.ActionButton(T("标为已读", "Mark as read"), () =>
-                {
-                    if (_noticePanel == notice)
-                        AcknowledgeStudioNotice();
-                    Refresh();
-                }));
-            }
-            foreach (var item in _studioEvents.AsEnumerable().Reverse())
-                body.AddChild(WorkspaceUi.ActionButton(item.Title, () => OpenStudioEventDetail(item)));
-            if (_studioEvents.Count == 0 && _noticeQueue.Count == 0)
-                body.AddChild(WorkspaceUi.Text(Loc.Tr("inbox.empty")));
-            body.AddChild(WorkspaceUi.ActionButton(T("行业新闻", "Industry news"), ShowNewsHistoryPanel));
-        }
-        Refresh();
+        panel.Name = "DesktopInbox";
+        _desktopInboxWindow = panel;
+        BuildDesktopInboxContents(panel);
     }
 
-    private void BuildOfficeFrame()
+    private static VBoxContainer MakeDesktopInboxRow(string title, string message, string actionLabel, Action action)
     {
-        _officeFrame = new DragPanel
+        var row = WorkspaceUi.Stack(3);
+        string summary = (title ?? "").Trim();
+        // Some notices use an emoji as their entire title. Include the first line so the list is readable.
+        if (!summary.Any(char.IsLetterOrDigit))
+            summary = (summary + " " + (message ?? "").TrimStart().Split('\n', 2)[0]).Trim();
+        summary = summary.ReplaceLineEndings(" ");
+        var header = new Button { Name = "Summary", ToggleMode = true, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Alignment = Loc.IsRTL ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            TooltipText = summary, AccessibilityName = summary };
+        header.AddThemeFontSizeOverride("font_size", 14);
+        WorkspaceUi.ButtonStyle(header);
+        row.AddChild(header);
+        var content = WorkspaceUi.Card(row);
+        var card = (Control)content.GetParent();
+        card.Name = "Detail";
+        if (EventResourceText.HasAmounts(message))
+            content.AddChild(EventResourceText.Format(message, 14, DeskInk, content.GetThemeDefaultFont()));
+        else
+            content.AddChild(WorkspaceUi.Text(message, 14));
+        content.AddChild(WorkspaceUi.ActionButton(actionLabel, action));
+        void Toggle(bool expanded)
         {
-            Name = "OfficeWindow",
-            ClipContents = true,
-            MinimumWindowSize = new(390, 245),
-            DragZoneHeight = 28
-        };
-        _desktopShell.AddChild(_officeFrame);
-        _officeFrame.AddThemeStyleboxOverride("panel", Theme.Panel(DeskInk, null, 4));
-        var vp = GetViewport().GetVisibleRect().Size;
-        _officeFrame.Size = vp * .74f;
-        _officeFrame.Position = (vp - _officeFrame.Size) * .5f;
-        if (_files.OfficeBounds is { Length: 4 } b && b.All(float.IsFinite))
-        {
-            _officeFrame.Size = new Vector2(b[2], b[3]).Clamp(new(300, 180), vp);
-            _officeFrame.Position = new Vector2(b[0], b[1]).Clamp(Vector2.Zero, (vp - _officeFrame.Size).Max(Vector2.Zero));
+            header.Text = (expanded ? "▾  " : header.IsLayoutRtl() ? "◂  " : "▸  ") + summary;
+            card.Visible = expanded;
         }
-
-        var surface = new Control
-        {
-            Name = "OfficeSceneArea",
-            LayoutDirection = Control.LayoutDirectionEnum.Ltr,
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _officeFrame.AddChild(surface);
-        surface.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        surface.OffsetTop = 28;
-        surface.OffsetBottom = -4;
-        surface.OffsetLeft = 4;
-        surface.OffsetRight = -4;
-        var container = new SubViewportContainer
-        {
-            Stretch = true,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            MouseFilter = Control.MouseFilterEnum.Stop
-        };
-        surface.AddChild(container);
-        _officeView = new SubViewport
-        {
-            PhysicsObjectPicking = true,
-            World3D = GetViewport().World3D,
-            Msaa3D = GetViewport().Msaa3D,
-            RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled
-        };
-        container.AddChild(_officeView);
-        _officeMirror = new Camera3D();
-        _officeView.AddChild(_officeMirror);
-
-        void FitOfficeRenderTarget()
-        {
-            if (!surface.IsVisibleInTree() || surface.Size.X <= 0 || surface.Size.Y <= 0)
-                return;
-            // The canvas uses logical units; the 3D texture needs one texel per displayed pixel.
-            var toPixels = surface.GetViewportTransform() * surface.GetGlobalTransform();
-            var pixels = (surface.Size * toPixels.Scale.Abs()).Round().Max(new Vector2(2, 2));
-            container.Size = pixels;
-            container.Scale = surface.Size / pixels;
-        }
-        surface.Resized += FitOfficeRenderTarget;
-        surface.VisibilityChanged += FitOfficeRenderTarget;
-        var viewport = GetViewport();
-        viewport.SizeChanged += FitOfficeRenderTarget;
-        surface.TreeExiting += () => viewport.SizeChanged -= FitOfficeRenderTarget;
-        FitOfficeRenderTarget();
-        _officeCaption = new Control
-        {
-            Name = "OfficeCaption",
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _desktopShell.AddChild(_officeCaption);
-        _officeCaption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
-        _officeCaption.OffsetBottom = 28;
-        void Controls(Control host, bool compact)
-        {
-            DeskLabel(host, T("工作室现场", "Studio office"), 13, Colors.White, 11, 0, 180, 27);
-            foreach (var (name, hint, off, act) in new (string, string, int, Action)[]
-            {
-                ("OfficeMinimize", T("最小化到桌面", "Minimize to desktop"), -105, () => PresentOffice(false)),
-                (compact ? "OfficeMaximize" : "OfficeRestore", T("最大化 / 还原", "Maximize / restore"), -70, () =>
-                {
-                    _files.CompactOffice = !_files.CompactOffice;
-                    ApplyDesktopView();
-                }),
-                ("OfficeClose", T("关闭现场窗口", "Close office window"), -35, () =>
-                {
-                    _files.OfficeOpen = false;
-                    PresentOffice(false);
-                })
-            })
-            {
-                var btn = DeskButton(host, "", act, 0, 0, 32, 24, DeskSlate, Colors.White);
-                btn.Name = name;
-                btn.AccessibilityName = btn.TooltipText = hint;
-                btn.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-                btn.OffsetLeft = off;
-                btn.OffsetRight = off + 32;
-                btn.OffsetTop = 2;
-                btn.OffsetBottom = 26;
-                btn.Draw += () => DrawOfficeCaptionIcon(btn, name);
-            }
-        }
-
-        var band = new ColorRect
-        {
-            Color = DeskInk,
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        _officeCaption.AddChild(band);
-        band.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        Controls(_officeCaption, false);
-        Controls(_officeFrame, true);
-    }
-
-    private static void DrawOfficeCaptionIcon(Button button, string name)
-    {
-        var center = button.Size * .5f;
-        void Line(float x1, float y1, float x2, float y2) => button.DrawLine(
-            center + new Vector2(x1, y1), center + new Vector2(x2, y2), Colors.White, 1.5f, true);
-        switch (name)
-        {
-            case "OfficeMinimize": Line(-4.5f, 0, 4.5f, 0); break;
-            case "OfficeMaximize": button.DrawRect(new Rect2(center - new Vector2(4, 4), new Vector2(8, 8)), Colors.White, false, 1.5f); break;
-            case "OfficeRestore":
-                button.DrawRect(new Rect2(center + new Vector2(-5, -2), new Vector2(7, 7)), Colors.White, false, 1.5f);
-                Line(-2, -2, -2, -5); Line(-2, -5, 5, -5); Line(5, -5, 5, 2); Line(5, 2, 2, 2);
-                break;
-            case "OfficeClose": Line(-4, -4, 4, 4); Line(4, -4, -4, 4); break;
-        }
+        header.Toggled += Toggle;
+        Toggle(false);
+        return row;
     }
 
     private void PresentOffice(bool show)
     {
         if (!Alive(_desktopShell))
             return;
+        if (HasIndustryCampaign) return;
         if (show)
             _files.OfficeOpen = true;
         _files.OfficeVisible = show;
-        _isRotating = false;
         ApplyDesktopView();
-        if (show && _files.OfficeTutorialPending)
-        {
-            _files.OfficeTutorialPending = false;
-            _officeHint.Hide();
-            StartSpotlight();
-        }
     }
 
     private void ApplyDesktopView()
     {
         if (!Alive(_desktopShell))
             return;
-        _officeHint.Visible = _files.OfficeTutorialPending;
-        bool visible = _files.OfficeVisible, compact = visible && _files.CompactOffice;
-        _wallpaper.Visible = !visible || compact;
-        _officeFrame.Visible = compact;
-        _officeCaption.Visible = visible && !compact;
-        _officeView.RenderTargetUpdateMode = compact ? SubViewport.UpdateMode.WhenParentVisible : SubViewport.UpdateMode.Disabled;
-        _desk.Visible = visible;
+        // Both scenarios use CompanyShelf. Classic saves only toggle the 3D office behind it.
+        _wallpaper.Show();
+        if (!HasIndustryCampaign)
+        {
+            if (_files.OfficeVisible && EnsureStudioViewport())
+            {
+                if (_campusView.PresentedSite == null) PresentClassicStudio();
+                _campusView.Show();
+            }
+            else if (Alive(_campusView)) _campusView.Hide();
+        }
         _desktopBar.Visible = true;
         _desktopShell.Visible = true;
-        _desk.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _desk.Scale = Vector2.One;
-        _desk.OffsetTop = 28;
-        _desk.OffsetBottom = -40;
         _tasksDirty = true;
         UpdateDesktopPresentation();
     }
@@ -729,70 +768,172 @@ public partial class GameManager
     {
         if (!Alive(_desktopShell) || !Alive(_desktopBar) || !_desktopBar.IsVisibleInTree())
             return;
-        if (_files.OfficeVisible && _files.CompactOffice && _camera != null)
-        {
-            _officeMirror.GlobalTransform = _camera.GlobalTransform;
-            _officeMirror.Fov = _camera.Fov;
-            _officeMirror.Projection = _camera.Projection;
-            _officeMirror.Size = _camera.Size;
-            Vector2 space = _officeFrame.Size - new Vector2(8, 32), baseSize = GetViewport().GetVisibleRect().Size;
-            float scale = Math.Min(space.X / baseSize.X, space.Y / baseSize.Y);
-            _desk.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
-            _desk.Size = baseSize;
-            _desk.Scale = Vector2.One * scale;
-            _desk.Position = _officeFrame.Position + new Vector2(4, 28) + (space - baseSize * scale) * .5f;
-            _files.OfficeBounds ??= new float[4];
-            var b = _files.OfficeBounds;
-            b[0] = _officeFrame.Position.X;
-            b[1] = _officeFrame.Position.Y;
-            b[2] = _officeFrame.Size.X;
-            b[3] = _officeFrame.Size.Y;
-        }
+        UpdateIndustryDesktopBoard();
 
         long cash = (long)_res.Money;
-        if (_displayedCash != cash)
+        if (_displayedCash != cash || _cashHintLanguage != Loc.CurrentLang)
         {
             _displayedCash = cash;
+            _cashHintLanguage = Loc.CurrentLang;
+            _desktopCash.SetHint(Loc.TrF("tut.tooltip.cash", $"{cash:N0}"));
             _desktopCash.Text = $"¥{cash:N0}";
+            _desktopCash.AddThemeColorOverride("font_color", cash < 0 ? new Color("923e27") : WorkspaceUi.Ink);
         }
 
-        int notices = _studioEvents.Count + _noticeQueue.Count;
-        if (notices != _inboxCount)
+        UpdateRailStatus();
+        UpdateExecutiveBrief();
+        RefreshStudioProjectCards();
+        int language = Loc.CurrentLang;
+        if (Alive(_companyStatus))
         {
-            _inboxCount = notices;
-            _inboxButton.Text = T("消息", "Inbox") + (notices > 0 ? $" {notices}" : "");
+            var status = (Fans: _fanMgr.TotalFans, Core: _fanMgr.DiehardFans, Score: _devMgr.CompletedProjects.LastOrDefault()?.FinalScore,
+                Language: language, Staff: _empMgr.Employees.Count, Seats: _roomMgr.TotalCapacity, Company: IronmanCompanyCaption);
+            if (_displayedCompanyStatus != status)
+            {
+                _displayedCompanyStatus = status;
+                _companyStatus.Text = status.Company + "   ·   " + Loc.Tr("ui.employees") + "  " + status.Staff;
+                _companyStatus.Size = new(Math.Min(_desktopBar.Size.X * .30f, DeskTextWidth(_companyStatus, _companyStatus.Text) + 32), 34);
+                _companyStatus.SetHint(status.Company + "\n" + Loc.TrF("tut.tooltip.staff", status.Staff, status.Seats) +
+                    "\n" + Loc.TrF("tut.tooltip.fans", status.Fans, status.Core) +
+                    (status.Score is float score ? $"\n★ {score:0.#}  " + Loc.Tr("tut.tooltip.latest_score") : ""));
+            }
         }
+        // Message changes refresh immediately. Poll for validity predicates that depend on other state.
+        if (_inboxCount.Language != language || Time.GetTicksMsec() >= _desktopInboxRefreshAt)
+            RefreshDesktopInboxCount();
 
         if (!_tasksDirty)
             return;
         _tasksDirty = false;
-        WorkspaceUi.Clear(_runningApps);
-        var windows = _openPanels.OfType<DragPanel>().Where(Alive).Reverse().ToArray();
-        void Task(string text, Action act, bool active)
+        RefreshDesktopTasks();
+    }
+
+    private Button ActiveDesktopTask() => Alive(_openPanel) && _openPanel is DragPanel { IsMinimized: false }
+        ? _taskButtons.GetValueOrDefault(_openPanel.GetInstanceId()) : null;
+
+    private void RevealDesktopTask()
+    {
+        var row = _runningApps;
+        var scroll = row.GetParent<ScrollContainer>();
+        // The range updates after the container sorts newly shaped button widths.
+        GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() =>
         {
-            var b = WorkspaceUi.ActionButton(text, () =>
+            if (!Alive(row) || !Alive(scroll)) return;
+            var focused = GetViewport().GuiGetFocusOwner();
+            var target = focused != null && row.IsAncestorOf(focused) ? focused : ActiveDesktopTask();
+            if (Alive(target) && row.IsAncestorOf(target)) scroll.EnsureControlVisible(target);
+        }), (uint)GodotObject.ConnectFlags.OneShot);
+    }
+
+    private void RefreshDesktopTasks()
+    {
+        const ulong office = 0;
+        var windows = _openPanels.OfType<DragPanel>().Where(Alive).Reverse().ToArray();
+        var remaining = _taskButtons.Keys.ToHashSet();
+        // Keep a button in its original slot as its window moves up and down the window stack.
+        void Task(ulong id, string text, Action act, bool active, Action close)
+        {
+            remaining.Remove(id);
+            if (!_taskButtons.TryGetValue(id, out var b))
             {
-                if (CanUseDeskWindows)
-                    act();
-            });
-            b.ClipText = true;
-            b.TooltipText = text;
-            b.CustomMinimumSize = new(96, 30);
+                b = WorkspaceUi.ActionButton(text, () =>
+                {
+                    if (CanUseDeskWindows) act();
+                });
+                b.CustomMinimumSize = new(96, 30);
+                b.GuiInput += input =>
+                {
+                    if (!CanUseDeskWindows) return;
+                    if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Middle })
+                    {
+                        b.AcceptEvent();
+                        close();
+                        return;
+                    }
+                    bool keyboard = UiContextMenu.IsShortcut(input);
+                    if (!keyboard && input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) return;
+                    b.AcceptEvent();
+                    var menu = new PopupMenu();
+                    b.AddChild(menu);
+                    menu.AddItem(b.Text, 0);
+                    menu.AddItem(Loc.Tr("menu.close"), 1);
+                    menu.IdPressed += choice => { if (CanUseDeskWindows) { if (choice == 0) act(); else close(); } };
+                    menu.PopupHide += menu.QueueFree;
+                    UiContextMenu.Open(menu, b, keyboard ? b.GetGlobalTransformWithCanvas() * (b.Size / 2) : b.GetViewport().GetMousePosition(), b);
+                };
+                _runningApps.AddChild(b);
+                if (id == office) _runningApps.MoveChild(b, 0);
+                _taskButtons.Add(id, b);
+            }
+            b.Text = b.TooltipText = b.AccessibilityName = text;
+            b.AutowrapMode = TextServer.AutowrapMode.Off;
             BusinessButtonColors(b, active ? DeskTeal : DeskSlate, Colors.White);
-            _runningApps.AddChild(b);
         }
 
         if (_files.OfficeOpen)
-            Task(T("工作室现场", "Studio office"), () => PresentOffice(!_files.OfficeVisible), _files.OfficeVisible);
+            Task(office, T("工作室现场", "Studio office"), () => PresentOffice(!_files.OfficeVisible), _files.OfficeVisible, () =>
+            {
+                _files.OfficeOpen = false;
+                PresentOffice(false);
+            });
         foreach (var w in windows)
-            Task(w.GetMeta("desk_page_title", w.Name.ToString()).AsString(), () =>
+            Task(w.GetInstanceId(), w.GetMeta("desk_page_title", w.Name.ToString()).AsString(), () =>
             {
                 if (Alive(w))
                 {
                     w.ShowOrRestore();
                     RaiseManagementPanel(w);
                 }
-            }, !w.IsMinimized && w == _openPanel);
+            }, !w.IsMinimized && w == _openPanel, () => { if (Alive(w)) CloseManagementPanel(w); });
+
+        bool removedFocus = false;
+        foreach (ulong id in remaining)
+        {
+            var button = _taskButtons[id];
+            removedFocus |= button.HasFocus();
+            _runningApps.RemoveChild(button);
+            button.QueueFree();
+            _taskButtons.Remove(id);
+        }
+        var buttons = _runningApps.GetChildren().OfType<Button>().ToArray();
+        int right = _runningApps.IsLayoutRtl() ? -1 : 1;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var button = buttons[i];
+            button.FocusNeighborLeft = button.GetPathTo(buttons[(i - right + buttons.Length) % buttons.Length]);
+            button.FocusNeighborRight = button.GetPathTo(buttons[(i + right + buttons.Length) % buttons.Length]);
+        }
+        if (removedFocus) (ActiveDesktopTask() ?? buttons.FirstOrDefault())?.GrabFocus();
+        RevealDesktopTask();
+    }
+
+    private bool HandleTaskbarKey(InputEvent input)
+    {
+        if (input is not InputEventKey { Keycode: Key.F6, Pressed: true, Echo: false,
+                CtrlPressed: false, AltPressed: false, MetaPressed: false, ShiftPressed: false } ||
+            !CanUseDeskWindows || !Alive(_runningApps) || !_runningApps.IsVisibleInTree()) return false;
+
+        var viewport = GetViewport();
+        var focus = viewport.GuiGetFocusOwner();
+        if (UiKeyboard.IsTextInput(focus) || focus is OptionButton picker && picker.GetPopup().Visible) return false;
+        if (focus != null && _runningApps.IsAncestorOf(focus))
+        {
+            var window = _openPanels.FirstOrDefault(w => Alive(w) && w.Visible);
+            if (Alive(_taskbarReturnFocus) && _taskbarReturnFocus.IsVisibleInTree() &&
+                (window == null || window.IsAncestorOf(_taskbarReturnFocus))) _taskbarReturnFocus.GrabFocus();
+            else if (window?.FindChild("WindowClose", owned: false) is Control close) close.GrabFocus();
+            else focus.ReleaseFocus();
+            _taskbarReturnFocus = null;
+        }
+        else
+        {
+            var task = ActiveDesktopTask() ?? _runningApps.GetChildren().OfType<Button>().FirstOrDefault();
+            if (task == null) return false;
+            _taskbarReturnFocus = focus;
+            task.GrabFocus();
+        }
+        viewport.SetInputAsHandled();
+        return true;
     }
 
     private void OpenStartMenu()
@@ -803,25 +944,29 @@ public partial class GameManager
         var body = WorkspaceUi.Body(p);
         var search = new LineEdit
         {
-            PlaceholderText = T("搜索功能，例如：借钱", "Search apps, e.g. loan")
+            PlaceholderText = EraShowsApp("bank") ? T("搜索功能，例如：借钱", "Search apps, e.g. loan") : T("搜索应用", "Search apps")
         };
         StyleBusinessInput(search);
         body.AddChild(search);
         var sc = new ScrollContainer
         {
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
         };
         body.AddChild(sc);
         var list = WorkspaceUi.Stack(3);
+        list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         sc.AddChild(list);
-        void Result(string id, string name, string symbol)
+        void Result(string id, string name, string symbol, string location = null)
         {
             var button = WorkspaceUi.ActionButton(name, () =>
             {
                 CloseManagementPanel(p);
                 OpenFile(id);
             });
-            button.Icon = FileIcon(symbol);
+            if (id == "app:market_advisor") button.Name = "StartMarketAdvisor";
+            var tech = FileTechnology(id);
+            button.Icon = FileIcon(symbol, tech.Locked);
             button.SetDragForwarding(Callable.From<Vector2, Variant>(_ =>
             {
                 button.SetDragPreview(FileDragPreview(button.Icon, 1));
@@ -829,7 +974,15 @@ public partial class GameManager
                 return StudioFileDrag.Shortcut(id);
             }), default, default);
             button.AddThemeConstantOverride("icon_max_width", 22);
-            button.Alignment = HorizontalAlignment.Left;
+            button.Alignment = Loc.IsRTL ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            button.ClipText = true;
+            button.TooltipText = location == null ? name : $"{name}\n{location}";
+            if (tech.Detail != null) button.TooltipText += "\n" + tech.Detail;
+            button.AccessibilityName = name;
+            button.AccessibilityDescription = button.TooltipText;
+            if (location != null) button.Text = $"{name}  ·  {location}";
+            if (tech.Locked) button.Text += " · " + TopologyText("requires", tech.Title);
             list.AddChild(button);
             button.GuiInput += e =>
             {
@@ -851,7 +1004,7 @@ public partial class GameManager
             })
                 if (Match(_files.Name(key, true) + " " + _files.Name(key, false)))
                     Result(key, FileName(key), Symbol(key));
-            foreach (var a in _deskApps.Values.Where(a => a.Available?.Invoke() ?? true))
+            foreach (var a in _deskApps.Values.Where(AppDisclosed))
             {
                 string words = a.DisplayName + " " + a.Zh + " " + a.En + (a.Id == "bank" ? " 贷款 借钱 credit loan borrow" : a.Id == "earnings" ? " 怎么赚钱 make money" : "");
                 if (Match(words))
@@ -860,12 +1013,24 @@ public partial class GameManager
 
             if (search.Text.Trim().Length == 0)
                 return;
-            foreach (var item in _files.Items.Where(e => e.Kind != "link" && !_files.Inside(e.Id, "trash") && Match(FileName(e.Id))))
-                Result(item.Id, FileName(item.Id), Symbol(item.Id));
+            var matches = _files.Items.Where(e => e.Kind != "link" && !_files.Inside(e.Id, "trash") && VisibleFile(e.Id) && Match(FileName(e.Id)))
+                .ToLookup(e => FileName(e.Id), StringComparer.OrdinalIgnoreCase);
+            foreach (var group in matches)
+                foreach (var item in group)
+                    Result(item.Id, group.Key, Symbol(item.Id), group.Count() > 1 ? _files.Path(item.Parent) : null);
             foreach (var product in StudioProducts().Where(p => Match(p.Name)))
                 Result(product.Id, product.Name, Symbol(product.Id));
         }
 
+        if (HasIndustryCampaign)
+        {
+            var toggle = new CheckButton { Text = Loc.Tr("industry.era.full"), ButtonPressed = _files.FullIndustryDesktop };
+            Theme.StyleToggle(toggle);
+            body.AddChild(toggle);
+            toggle.Toggled += enabled => { _files.FullIndustryDesktop = enabled; RefreshGarageDesktop(); };
+        }
+        _refreshGarageSearch += Render;
+        p.TreeExiting += () => _refreshGarageSearch -= Render;
         search.TextChanged += _ => Render();
         Render();
         search.GrabFocus();

@@ -12,7 +12,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "Fantasia e mitologia sono partite forti. Skill Trees e Branching Narrative rafforzano il gameplay o la storia."
+      "tips": "Fantasia e mitologia sono partite forti. Gli alberi delle abilità e la narrazione ramificata rafforzano il gameplay o la storia."
     },
     {
       "id": "ACT",
@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Coppia post-apocalittica e Cyberpunk bene. Physics Gameplay è un'opzione per migliorare il gameplay."
+      "tips": "Coppia post-apocalittica e Cyberpunk bene. Le meccaniche basate sulla fisica è un'opzione per migliorare il gameplay."
     },
     {
       "id": "AVG",
@@ -529,7 +529,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 1,
       "description": "Salva/carica di base",
-      "effect": "Sblocca i componenti Branching Narrative e Autosave. È richiesto anche per Online V1 e Generative Story."
+      "effect": "Sblocca i componenti la narrazione ramificata e Autosave. È richiesto anche per Online V1 e Generative Story."
     },
     {
       "id": "memory_v1",
@@ -671,7 +671,7 @@
       "secondary_skill": "Art",
       "secondary_skill_level": 2,
       "description": "3D a basso poli / non illuminato",
-      "effect": "Aggiunge 10 punti per avviare la visualizzazione e sblocca componenti come Dynamic Lighting e Physics Gameplay."
+      "effect": "Aggiunge 10 punti per avviare la visualizzazione e sblocca componenti come Dynamic Lighting e Le meccaniche basate sulla fisica."
     },
     {
       "id": "3d_v2",
@@ -1348,7 +1348,7 @@
         },
         {
           "heading": "Sprint di marketing",
-          "content": "Se si avvia una campagna pre-release, scegliere un'attività mensile da Studio Messages. Pubblicità e convenzioni costano soldi. Un demo o un devlog è gratuito. I mesi senza scelta sono saltati come anticipazioni di tempo."
+          "content": "Se si avvia una campagna pre-release, scegliere un'attività mensile da messaggi dello studio. Pubblicità e convenzioni costano soldi. Un demo o un devlog è gratuito. I mesi senza scelta sono saltati come anticipazioni di tempo."
         },
         {
           "heading": "Rilasciare & Operazioni",
@@ -1389,7 +1389,7 @@
         },
         {
           "heading": "Affiatamento e intesa della squadra",
-          "content": "Gestisci membri e capitani in Team Management, quindi assegna i team idle a progetti. Competenze, chimica e disponibilità del personale influenzano l'output."
+          "content": "Gestisci membri e responsabili in «Gestione squadre», poi assegna ai progetti le squadre disponibili. Competenze, affiatamento e disponibilità del personale influiscono sul lavoro svolto."
         },
         {
           "heading": "Sogni e fedeltà dei dipendenti",
@@ -1455,7 +1455,7 @@
         },
         {
           "heading": "Clienti e rinnovi software",
-          "content": "Open Sales & Maintenance per un titolo di catalogo in studio Software. I titoli acquisiscono clienti ogni giorno. Altri software nella stessa categoria, piattaforma e regione competono per il traffico, e stagionalità e recensioni influiscono sulla domanda. Acquisti record ordini e rimborsi. Abbonamenti fattura all'iscrizione e ogni successo di rinnovo di 30 giorni. Gli annunci dipendono dagli utenti attivi e gli acquisti in-app dipendono dalle conversioni."
+          "content": "Nello studio software, apri la sezione Vendite e manutenzione per un titolo del catalogo. I titoli acquisiscono clienti ogni giorno. I software della stessa categoria, piattaforma e regione si contendono il pubblico. Stagionalità e recensioni influiscono sulla domanda. Gli acquisti registrano ordini e rimborsi. Gli abbonamenti vengono addebitati all’iscrizione e a ogni rinnovo riuscito dopo 30 giorni. I ricavi pubblicitari dipendono dagli utenti attivi e quelli degli acquisti in-app dal tasso di conversione."
         },
         {
           "heading": "Crediti software e profitto del prodotto",
@@ -1484,7 +1484,7 @@
         },
         {
           "heading": "Padrone tecnico",
-          "content": "Sbloccare un livello di masterizzazione di una tecnologia 1. Ricercalo di nuovo per aumentare la padronanza, fino al livello 5. Ogni livello da 2 in poi aggiunge 0.5% alla velocità di sviluppo del gioco. Un livello 5 tecnologia contribuisce al 2%, e il bonus di mastery combinato è bloccato al 20%."
+          "content": "Sbloccare un livello di masterizzazione di una tecnologia 1. Ricercalo di nuovo per aumentare la padronanza, fino al livello 5. Ogni livello da 2 in poi aggiunge 0.5% alla velocità di sviluppo del gioco. Un livello 5 tecnologia contribuisce al 2%, e il bonus di padronanza combinato è bloccato al 20%."
         },
         {
           "heading": "Caricamento di un salvataggio più vecchio",
@@ -1613,11 +1613,11 @@
         },
         {
           "heading": "Raccolta record e film di vacanza",
-          "content": "Un round a More → Record Shop costa 10.000.000 di ¥. Il giocatore e l'IA rivale ogni disegnare in modo indipendente e duplicati sono possibili. Il risultato del rivale non cambia la vostra collezione. Entrambi i brani possono essere scelti come menu musicale in Record Collection. Completa il set per riprodurre il film di vacanza."
+          "content": "Un round a More → Record Shop costa 10.000.000 di ¥. Il giocatore e l'IA rivale ogni disegnare in modo indipendente e duplicati sono possibili. Il risultato del rivale non cambia la vostra collezione. Entrambi i brani possono essere scelti come menu musicale in Raccolta di dischi. Completa il set per riprodurre il film di vacanza."
         },
         {
           "heading": "Fine album",
-          "content": "Incontra le condizioni di un finale, quindi riproduci il suo film da More → Ending Album. Il risultato associato viene registrato quando la riproduzione inizia. Le finali visualizzate possono essere rielaborate e lo studio può continuare a funzionare."
+          "content": "Incontra le condizioni di un finale, quindi riproduci il suo film da More → Album dei finali. Il risultato associato viene registrato quando la riproduzione inizia. Le finali visualizzate possono essere rielaborate e lo studio può continuare a funzionare."
         }
       ]
     },
@@ -1659,7 +1659,7 @@
         },
         {
           "heading": "Strategie dei concorrenti",
-          "content": "I generi di risalto, i tempi di rilascio e le decisioni aziendali variano. Controllare i rivali sotto More → Studios e le azioni competitive disponibili sotto Più → Rivalry."
+          "content": "I generi di risalto, i tempi di rilascio e le decisioni aziendali variano. Controllare i rivali sotto More → Studios e le azioni competitive disponibili sotto Più → Rivalità."
         },
         {
           "heading": "Dipendenti Poaching",
@@ -1705,7 +1705,7 @@
       "sections": [
         {
           "heading": "Comprare una trama",
-          "content": "Utilizzare appezzamenti di Office sulla scrivania per espandere la zona del pavimento. Mobili si muove con lo studio. Ogni Staff Workstation sedili un dipendente. Posizionare scrivanie in modalità Build prima di firmare nuovi noleggi. I cinque affitti mensili sono ¥1,500, ¥5,000, ¥15.000, ¥40,000 e ¥120.000."
+          "content": "Acquista un lotto per uffici dalla scrivania per ampliare lo spazio disponibile. Gli arredi si spostano con lo studio. Ogni postazione di lavoro ospita una persona. Aggiungi postazioni in modalità costruzione prima di assumere. I cinque affitti mensili sono ¥1.500, ¥5.000, ¥15.000, ¥40.000 e ¥120.000."
         },
         {
           "heading": "Arredamento dell'ufficio",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Tipi di effetti della carta",
-          "content": "Le schede di progetto possono avanzare lo sviluppo, aumentare gli attributi, ridurre il debito tecnico o ripristinare l'energia del team. Leggere Documentazione riduce i costi di token della ricerca del 5%, Tech Breakthrough del 40% e Tech Down del 100%. Ogni livello costa almeno un token appartenente all'assistente selezionato."
+          "content": "Le schede di progetto possono avanzare lo sviluppo, aumentare gli attributi, ridurre il debito tecnico o ripristinare l'energia del team. Leggere Documentazione riduce i costi di token della ricerca del 5%, Svolta tecnologica del 40% e Guasto tecnico del 100%. Ogni livello costa almeno un token appartenente all'assistente selezionato."
         },
         {
           "heading": "Ottenere carte gratuite",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Supporto linguistico",
-          "content": "L'interfaccia supporta il cinese semplificato e l'inglese. Scegli una lingua in Impostazioni. La modalità automatica controlla prima la lingua di gioco Steam, poi il sistema locale."
+          "content": "L’interfaccia è disponibile in 35 lingue. Scegli la lingua nelle impostazioni. La modalità automatica controlla prima la lingua del gioco impostata su Steam, poi quella del sistema."
         },
         {
           "heading": "Pacchetti lingua delle mod",

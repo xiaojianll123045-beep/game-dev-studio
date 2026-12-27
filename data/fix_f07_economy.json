@@ -1,0 +1,42 @@
+{
+  "HistoricalEngines": {
+    "home_framework_1982": { "Model": 1, "Price": 0, "Royalty": 0 },
+    "commercial_native_1998": { "Model": 2, "Price": 500000, "Royalty": 0 },
+    "managed_2005": { "Model": 2, "Price": 100000, "Royalty": 0 },
+    "managed_2010": { "Model": 2, "Price": 100000, "Royalty": 0 },
+    "managed_2011": { "Model": 2, "Price": 100000, "Royalty": 0 },
+    "native_2014": { "Model": 4, "Price": 0, "Royalty": 0.05 },
+    "managed_2019_4": { "Model": 2, "Price": 100000, "Royalty": 0 },
+    "managed_2020_1": { "Model": 2, "Price": 100000, "Royalty": 0 },
+    "native_2020": { "Model": 4, "Price": 0, "Royalty": 0.05 }
+  },
+  "RivalLicense": { "Model": 4, "Price": 0, "Royalty": 0.05 },
+  "HistoricalModules": {
+    "home_framework_1982": ["2d_v1"],
+    "commercial_native_1998": ["2d_v1", "3d_v1", "audio_v1"],
+    "managed_2005": ["2d_v1", "3d_v1", "audio_v1"],
+    "managed_2010": ["2d_v1", "3d_v1", "audio_v1"],
+    "managed_2011": ["2d_v1", "3d_v1", "audio_v1"],
+    "native_2014": ["2d_v2", "3d_v2", "audio_v1", "net_v1"],
+    "managed_2019_4": ["2d_v2", "3d_v2", "audio_v1", "net_v1"],
+    "managed_2020_1": ["2d_v2", "3d_v2", "audio_v1", "net_v1"],
+    "native_2020": ["2d_v2", "3d_v2", "audio_v1", "net_v1"]
+  },
+  "MigrationValidationShare": 0.05,
+  "MigrationChangedModuleShare": 0.03,
+  "SupportNoticeMonths": 12,
+  "EngineDevelopmentCost": 240000,
+  "EngineWorkMonths": 6,
+  "ReferenceStaff": 4,
+  "DisplacementMonths": 12,
+  "ExternalGameLaborShare": 0.12,
+  "ExternalGameQualityBonus": 2,
+  "LocalMiddlewarePriceFactor": 0.95,
+  "MigrationRoyaltyHorizon": 1,
+  "Middleware": [
+    { "Id": "physics", "Systems": ["WIN", "MAC", "LNX"], "FirstYear": 1995, "RequiredTech": "3d_v1", "DevelopmentCost": 70000, "WorkMonths": 4, "Seller": "history/physics", "Capability": "3d", "Price": 35000, "WorkReduction": 0.045 },
+    { "Id": "audio", "Systems": ["ADOS", "DOS", "WIN", "MAC", "LNX"], "FirstYear": 1983, "RequiredTech": "audio_v1", "DevelopmentCost": 40000, "WorkMonths": 3, "Seller": "history/audio", "Capability": "audio", "Price": 20000, "WorkReduction": 0.035 },
+    { "Id": "network", "Systems": ["WIN", "MAC", "LNX"], "FirstYear": 1993, "RequiredTech": "net_v1", "DevelopmentCost": 60000, "WorkMonths": 4, "Seller": "history/network", "Capability": "net", "Price": 30000, "WorkReduction": 0.04 },
+    { "Id": "interface", "Systems": ["ADOS", "DOS", "WIN", "MAC", "LNX"], "FirstYear": 1980, "RequiredTech": "2d_v1", "DevelopmentCost": 30000, "WorkMonths": 2, "Seller": "history/interface", "Capability": "2d", "Price": 15000, "WorkReduction": 0.025 }
+  ]
+}

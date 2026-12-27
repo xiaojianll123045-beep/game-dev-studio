@@ -32,7 +32,7 @@ internal sealed partial class ExchangeModel
     {
         if ((uint)id >= Targets.Length || to is < 0 or > 100) return null;
         var h = Stake(id); int from = h.Percent;
-        if (to == from || to > from && to < 5 || S.Offer?.Target == id) return null;
+        if (to == from || to > from && to < 5 || S.Offers.Any(offer => offer.Target == id)) return null;
         long value = Valuation(id);
         long delta = to < from ? value * (from - to) * 88 / 10000 : -Up(value * (to - from), 100);
         if (to >= 51 && from < 51) delta -= Up(value * 51 * 16, 10000);
@@ -45,17 +45,21 @@ internal sealed partial class ExchangeModel
         if (offer == null) return new("目标股比无效或已有审批。", "Invalid target stake or offer already pending.");
         if (offer.Delta < -Wallet.Available) return ErrorCash;
         if (offer.Review == Day) return SettleStake(offer);
-        if (S.Offer != null) return new("请先处理另一笔待审批报价。", "Resolve the outstanding offer first.");
-        S.Offer = offer;
+        S.Offers.Add(offer);
         return new($"报价锁定，D{offer.Review} 起可交割，尚未划款。", $"Price locked. Close from D{offer.Review}. No cash transferred yet.");
     }
-    internal ExchangeText ConfirmOffer()
+    internal ExchangeText ConfirmOffer(int id = -1)
     {
-        var o = S.Offer;
+        var o = id < 0 ? S.Offers.FirstOrDefault() : S.Offers.Find(offer=>offer.Target==id);
         if (o == null || Day < o.Review || Day > o.Expires) return new("尚未到交割日或报价已失效。", "Offer is under review or has expired.");
         return SettleStake(o);
     }
-    internal ExchangeText CancelOffer() { S.Offer = null; return Done; }
+    internal ExchangeText CancelOffer(int id = -1)
+    {
+        var offer = id < 0 ? S.Offers.FirstOrDefault() : S.Offers.Find(o=>o.Target==id);
+        if (offer != null) S.Offers.Remove(offer);
+        return Done;
+    }
     private ExchangeText SettleStake(ExchangeOffer o)
     {
         if (o.From != Stake(o.Target).Percent) return new("持股已变动。", "Ownership changed.");
@@ -66,7 +70,7 @@ internal sealed partial class ExchangeModel
         if (!S.Stakes.TryGetValue(o.Target, out var h)) S.Stakes[o.Target] = h = new();
         h.Percent = o.To; h.Eligible = Math.Min(h.Eligible, o.To);
         if (o.To < 51) h.Policy = h.NextPolicy = 0;
-        if (S.Offer == o) S.Offer = null;
+        S.Offers.Remove(o);
         Log($"{target.Zh} 持股 {o.To}% · 现金 {o.Delta:+#;-#;0}", $"{target.En} stake {o.To}% · cash {o.Delta:+#;-#;0}");
         return Done;
     }
@@ -77,14 +81,14 @@ internal sealed partial class ExchangeModel
     }
     internal ExchangeText Integrate(int id, Func<bool> installTeam)
     {
-        if (!S.Stakes.TryGetValue(id, out var h) || h.Percent < 51 || h.Integrated || S.Offer?.Target == id) return new("请先控股并完成审批，团队只能整合一次。", "Control and close pending offers first. A team can transfer once.");
+        if (!S.Stakes.TryGetValue(id, out var h) || h.Percent < 51 || h.Integrated || S.Offers.Any(offer => offer.Target == id)) return new("请先控股并完成审批，团队只能整合一次。", "Control and close pending offers first. A team can transfer once.");
         if (!installTeam()) return new("母公司无法接收团队。", "The parent studio could not receive the team.");
         h.Integrated = true;
         Log($"{Targets[id].Zh} 制作组已并入母公司。", $"{Targets[id].En} team transferred to the studio."); return Done;
     }
     private void AdvanceHoldings()
     {
-        if (S.Offer is { } pending && Day > pending.Expires) S.Offer = null;
+        S.Offers.RemoveAll(offer => Day > offer.Expires);
         int month = Calendar.MonthOf(Day);
         if (Day != Calendar.Start(month) + 1) return;
         foreach (var (id, h) in S.Stakes)

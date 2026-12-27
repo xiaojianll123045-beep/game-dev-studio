@@ -1,0 +1,45 @@
+{
+  "Zoning": {
+    "MapMinX": -4096,
+    "MapMaxX": 4096,
+    "MapMinZ": -4096,
+    "MapMaxZ": 4096,
+    "Bands": [
+      { "Location": "rural", "MinX": -4096, "MaxX": -384, "MaxHeight": 11, "MortgageLimit": 0.55 },
+      { "Location": "town", "MinX": -384, "MaxX": -128, "MaxHeight": 24, "MortgageLimit": 0.65 },
+      { "Location": "urban", "MinX": -128, "MaxX": 384, "MaxHeight": 280, "MortgageLimit": 0.80 },
+      { "Location": "tech_park", "MinX": 384, "MaxX": 896, "MaxHeight": 160, "MortgageLimit": 0.75 },
+      { "Location": "suburb", "MinX": 896, "MaxX": 4096, "MaxHeight": 48, "MortgageLimit": 0.70 }
+    ],
+    "Source": "Fictional planning map. District approach based on NYC Department of City Planning Zoning Resolution, Articles II and III. Height limits are game district choices. LTV caps are game discounts below US Interagency Guidelines for Real Estate Lending Policies supervisory commercial limits."
+  },
+  "Lifts": {
+    "P1": { "Technology": "lift.low_rise", "PitDepthM": 1.4, "TopClearanceM": 3.6 },
+    "P2": { "Technology": "lift.gearless", "PitDepthM": 1.65, "TopClearanceM": 4.0 },
+    "P3": { "Technology": "lift.gearless", "PitDepthM": 2.0, "TopClearanceM": 4.5 },
+    "P4": { "Technology": "lift.high_speed", "PitDepthM": 3.3, "TopClearanceM": 5.5 },
+    "P5": { "Technology": "lift.high_speed", "PitDepthM": 4.2, "TopClearanceM": 6.6 },
+    "G1": { "Technology": "lift.freight", "PitDepthM": 1.4, "TopClearanceM": 3.9 },
+    "G2": { "Technology": "lift.freight", "PitDepthM": 1.6, "TopClearanceM": 4.3 },
+    "G3": { "Technology": "lift.freight", "PitDepthM": 2.0, "TopClearanceM": 4.8 },
+    "O1": { "Technology": "lift.observation", "PitDepthM": 1.45, "TopClearanceM": 3.8 },
+    "O2": { "Technology": "lift.observation", "PitDepthM": 1.7, "TopClearanceM": 4.2 },
+    "O3": { "Technology": "lift.observation", "PitDepthM": 2.0, "TopClearanceM": 4.6 }
+  },
+  "Traffic": {
+    "PeakSeconds": 300,
+    "PeakArrivalShare": 0.12,
+    "PassengerMassKg": 75,
+    "LoadingShare": 0.8,
+    "StopSeconds": 7.0,
+    "TransferSecondsPerPassenger": 1.0,
+    "LongWaitSeconds": 30,
+    "MonthlyLossAtDoubleThreshold": 3
+  },
+  "LiftSources": [
+    "ISO 8100-32:2020, Planning and selection of passenger lifts. Five-minute up-peak assessment; the office targets and service times in this file are model inputs.",
+    "CIBSE Guide D: Transportation systems in buildings, up-peak round trip and handling capacity. This game assumes a uniform five-minute arrival pulse and adds a backlog estimate to half the dispatch interval.",
+    "KONE MonoSpace DX, KONE TranSys DX and Mitsubishi Electric NEXWAY planning data inform the order of magnitude of pits and overhead by speed and application. The named game models use synthesized dimensions and do not represent any real certified installation.",
+    "Monthly satisfaction scaling is a game parameter aligned with existing office crowding loss. Technology keys refer to the world technology catalogue."
+  ]
+}

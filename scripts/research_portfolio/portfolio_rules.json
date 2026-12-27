@@ -1,0 +1,27 @@
+{
+  "CalibrationStatus": "isolated-test-values-pending-review",
+  "LegacyMappingStatus": "direct-domain-projection-pending-review",
+  "DomainIds": [
+    "processor_architecture", "process_technology", "semiconductor_manufacturing_equipment",
+    "packaging_and_integration", "memory_and_storage", "display_and_graphics", "audio",
+    "wired_networking", "wireless_networking", "battery_and_power", "cooling", "input_devices",
+    "compilers_and_development_tools", "operating_systems", "artificial_intelligence",
+    "software_engineering_methods", "security", "cloud_and_virtualization", "game_genres_and_themes"
+  ],
+  "AbilityWeights": { "Skill": [1,5], "Lab": [1,5], "Computer": [1,5], "Trait": [1,5], "Region": [1,5] },
+  "Curves": {
+    "Skill": [{ "Input": [0,1], "Output": [0,1] }, { "Input": [1,1], "Output": [1,1] }],
+    "Lab": [{ "Input": [0,1], "Output": [0,1] }, { "Input": [1,1], "Output": [1,1] }],
+    "Computer": [{ "Input": [0,1], "Output": [0,1] }, { "Input": [1,1], "Output": [1,1] }],
+    "Trait": [{ "Input": [0,1], "Output": [0,1] }, { "Input": [1,1], "Output": [1,1] }],
+    "Region": [{ "Input": [0,1], "Output": [0,1] }, { "Input": [1,1], "Output": [1,1] }]
+  },
+  "ReferenceHours": [160,1],
+  "DiminishingCoefficient": [1,2],
+  "LegacyBaseShare": [1,5],
+  "LegacyColumns": [
+    { "Bucket": "architecture", "Domains": [{ "DomainId": "processor_architecture", "Share": [1,1] }] },
+    { "Bucket": "process", "Domains": [{ "DomainId": "process_technology", "Share": [1,1] }] },
+    { "Bucket": "compiler", "Domains": [{ "DomainId": "compilers_and_development_tools", "Share": [1,1] }] }
+  ]
+}

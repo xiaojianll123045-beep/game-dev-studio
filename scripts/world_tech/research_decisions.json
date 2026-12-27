@@ -1,0 +1,12 @@
+{
+  "softwareBaseManMonths": 8,
+  "softwarePrerequisiteManMonths": 4,
+  "generationValueShare": 0.12,
+  "jointMonths": 6,
+  "jointCostShare": 0.5,
+  "jointCashRiskShare": 0.18,
+  "openAdoptionCashShare": 0.04,
+  "openIntegrationCostShare": 0.1,
+  "rivalRouteTimeDiscount": 0.08,
+  "researchMentorBonus": 0.1
+}

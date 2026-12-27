@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "기업 이름 단어 목록",
+  "about.brand_licenses": "출처 및 라이선스 전문",
+  "about.brand_unavailable": "로컬 출처 표기 파일을 읽을 수 없습니다.",
+  "brand.translated": "번역명",
+  "brand.original": "원래 이름",
+  "brand.translation_first": "번역명 · 원래 이름",
+  "brand.original_first": "원래 이름 · 번역명",
+  "brand.search": "원래 이름 또는 번역명 검색",
+  "brand.display": "기업 이름 표시"
+}

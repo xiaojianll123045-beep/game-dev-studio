@@ -8,6 +8,7 @@ public partial class GameManager
     {
         var page = BusinessPage("经营中心", "Business desk", BusinessSection.Hub);
         AddWindowGuide(page, "business");
+        page.AddChild(WorkspaceUi.ActionButton(Loc.Tr("automation.title"), ShowAutomationDesk));
         var packs = BusinessButton(page, "经营礼包", "Studio packs", ShowBusinessPacks);
         BusinessButtonColors(packs, new Color("6f5135"), Colors.White);
         var grid = new GridContainer { Name = "Departments", Columns = 3 };
@@ -36,6 +37,9 @@ public partial class GameManager
 
         AddBusinessCashSummary(page);
         BusinessButton(page, "打开账本", "Open ledger", ShowFinancePanel);
+        var advisorSummary = BusinessLabel(page, "", "");
+        advisorSummary.Name = "MarketAdvisorSummary";
+        BusinessButton(page, "市场顾问", "Market advisor", ShowMarketAdvisor).Name = "MarketAdvisor";
         var diary = new PanelContainer();
         diary.AddThemeStyleboxOverride("panel", BusinessSurface(new Color("e2eae4"), 16, 11));
         page.AddChild(diary);
@@ -43,8 +47,10 @@ public partial class GameManager
         var calendarTitle = BusinessLabel(calendar, "经营日历", "Business calendar");
         Theme.ApplyLabel(calendarTitle, 17, DeskTeal);
         var dates = BusinessLabel(calendar, "", "");
+        dates.Name = "U07CalendarEvents";
         void Refresh()
         {
+            advisorSummary.Text = MarketAdvisorSummary();
             var project = _software.Current;
             var voice = _voice.Releases.FirstOrDefault(v => v.Published == 0);
             studio.info.Text = project != null ? SoftwareProgressText(project) : voice != null ? $"{voice.Name}   ·   {voice.Work * 100.0 / voice.Required:F0}%" :
@@ -59,26 +65,27 @@ public partial class GameManager
             var tickets = Lottery.GetStatistics(); claimable = tickets.claimable;
             lottery.info.Text = BusinessText($"累计购票 {tickets.purchased:N0} 张\n待兑奖 ¥{claimable:N0}", Loc.InlineFormat($"Tickets bought {tickets.purchased:N0}\nReady to claim ¥{claimable:N0}"));
             lottery.open.Text = claimable > 0 ? BusinessText("领取奖金", "Collect winnings") : BusinessText("去选票", "Browse tickets");
+            var labels = StorebizText.Current;
             void MarkLocked(string id, (Label info, Button open) card)
             {
                 if (HasStudioPack(id)) return;
                 var pack = Array.Find(StudioPacks, entry => entry.Id == id);
-                card.info.Text = BusinessText($"营收门槛 ¥{pack.Revenue:N0}　·　礼包 ¥{pack.Price:N0}", Loc.InlineFormat($"Revenue goal ¥{pack.Revenue:N0}  ·  Pack ¥{pack.Price:N0}"));
-                card.open.Text = BusinessText("查看礼包", "View pack");
+                card.info.Text = $"{labels.RevenueGoal} ¥{pack.Revenue:N0} · {labels.Pack} ¥{pack.Price:N0}";
+                card.open.Text = labels.ViewPack;
             }
             MarkLocked("software", studio);
             MarkLocked("exchange", market);
             MarkLocked("lottery", lottery);
             market.info.Text += "\n" + (HasStudioPack("exchange")
                 ? BusinessText("上市治理：游戏公司股市 → 发行人治理", "Listing: Studio stock market → Issuer governance")
-                : BusinessText("上市治理：更多 → 公司 → 上市与股东事务", "Listing: More → Studios → Listing & shareholders"));
+                : labels.ListingPath);
             int settlement = _calendar.Start(_calendar.MonthOf(BusinessDay) + 1) + 1;
             string dayLine(int day, string zh, string en) => BusinessText($"第 {day} 天    {zh}", Loc.InlineFormat($"Day {day}    {en}"));
             var events = new System.Collections.Generic.List<(int day, string text)> {
-                (settlement, dayLine(settlement, "下月开始，结算软件应收款", "Next month begins and software receipts settle"))
+                (settlement, dayLine(settlement, "下月开始，结算软件应收款", Loc.Inline("Next month begins and software receipts settle")))
             };
-            if (project?.LaunchDay > BusinessDay) events.Add((project.LaunchDay, dayLine(project.LaunchDay, $"《{project.Name}》上线", $"{project.Name} launches")));
-            if (!x.Open) { int next = BusinessDay + 1; while (!ExchangeModel.Weekday(next)) next++; events.Add((next, dayLine(next, "交易所恢复交易", "The stock exchange reopens"))); }
+            if (project?.LaunchDay > BusinessDay) events.Add((project.LaunchDay, dayLine(project.LaunchDay, $"《{project.Name}》上线", Loc.InlineFormat($"{project.Name} launches"))));
+            if (!x.Open) { int next = BusinessDay + 1; while (!ExchangeModel.Weekday(next)) next++; events.Add((next, dayLine(next, "交易所恢复交易", Loc.Inline("The stock exchange reopens")))); }
             dates.Text = string.Join("\n", events.OrderBy(e => e.day).Select(e => e.text));
         }
         Refresh(); BusinessDaily(Refresh);
@@ -92,19 +99,20 @@ public partial class GameManager
         var balances = new GridContainer { Columns = 3 };
         balances.AddThemeConstantOverride("h_separation", 14);
         strip.AddChild(balances);
-        Label Metric(string zh, string en)
+        Label Metric(string caption)
         {
             var column = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             column.AddThemeConstantOverride("separation", 1);
             balances.AddChild(column);
-            Theme.ApplyLabel(BusinessLabel(column, zh, en), 12, DeskMint);
+            Theme.ApplyLabel(BusinessLabel(column, caption), 12, DeskMint);
             var value = BusinessLabel(column, "", "");
             Theme.ApplyLabel(value, 20, DeskPaper);
             return value;
         }
-        var income = Metric("本月现金流入", "Cash in this month");
-        var outflow = Metric("本月现金流出", "Cash out this month");
-        var net = Metric("本月净现金流", "Net cash flow");
+        var labels = StorebizText.Current;
+        var income = Metric(labels.CashIn);
+        var outflow = Metric(labels.CashOut);
+        var net = Metric(BusinessText("本月净现金流", "Net cash flow"));
         void Resize() => balances.Columns = page.Size.X < 560 ? 1 : 3;
         page.Resized += Resize; Resize();
         (float incoming, float outgoing) last = (-1, -1);

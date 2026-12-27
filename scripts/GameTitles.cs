@@ -35,6 +35,8 @@ internal static class GameTitles
     internal static string DisplayName(GameProject project)
     {
         string title = project.Name ?? "";
+        if (project.PostRelease == PostReleaseType.GameOfTheYear && project.BaseProject is {} original)
+            return EditionName(LegacyDisplayName(original), Loc.Tr("industry.catalogue.goty"));
         var stem = project;
         // Only unwrap complete generated names. A custom edition can itself be the stem of later editions.
         while (stem.PostRelease is PostReleaseType.Remaster or PostReleaseType.Port &&
@@ -75,7 +77,7 @@ internal static class GameTitles
     }
 
     private static string EditionSuffix(GameProject edition, int lang) => edition.PostRelease == PostReleaseType.Port
-        ? Loc.FormatForLanguage(lang, "dev.port_suffix", Loc.TrForLanguage(lang, $"plat.{edition.Platform}"))
+        ? Loc.FormatForLanguage(lang, "dev.port_suffix", edition.PlatformTarget?.Name ?? Loc.TrForLanguage(lang, $"plat.{edition.Platform}"))
         : Loc.TrForLanguage(lang, "development.post.remaster");
 
     private readonly record struct Phrase(string Chinese, string English);
@@ -152,11 +154,26 @@ internal static class GameTitles
         };
     }
 
-    internal static string Unique(GameTheme theme, HashSet<string> used)
+    internal static string Unique(GameTheme theme, HashSet<string> used, Random random = null, int? language = null)
     {
-        string title;
-        do { title = LimitName(Generate(theme)); } while (!used.Add(title));
-        return title;
+        const int randomAttempts = 128;
+        string title = "";
+        for (int attempt = 0; attempt < randomAttempts; attempt++)
+        {
+            title = LimitName(Generate(theme, random, language));
+            if (used.Add(title)) return title;
+        }
+
+        // Distinct ASCII suffixes guarantee a free name within one more attempt than the number in use.
+        long maxSerial = (long)used.Count + 1;
+        for (long serial = 1; serial <= maxSerial; serial++)
+        {
+            string suffix = " (" + serial.ToString(CultureInfo.InvariantCulture) + ")";
+            string candidate = LimitName(title, MaxProjectNameLength - suffix.Length) + suffix;
+            if (used.Add(candidate)) return candidate;
+        }
+
+        throw new InvalidOperationException("Could not reserve a unique game title.");
     }
 
     internal static string RepairLegacy(string title, string studio, int? language = null)

@@ -1,0 +1,33 @@
+{
+  "PublicInstructionSets": [
+    { "Id": "isa.openrisc.orbis32.1", "Name": "OpenRISC ORBIS32", "Version": "1.0", "FirstYear": 2001, "B08NativeBackends": { "C": 2019, "CPP": 2019 } },
+    { "Id": "isa.riscv.rv32i.2_1", "Name": "RISC-V RV32I", "Version": "2.1", "FirstYear": 2019, "B08NativeBackends": { "C": 2019, "CPP": 2019 } },
+    { "Id": "isa.riscv.rv64i.2_1", "Name": "RISC-V RV64I", "Version": "2.1", "FirstYear": 2019, "B08NativeBackends": { "C": 2019, "CPP": 2019 } }
+  ],
+  "FailureBase": 0.05,
+  "FailurePerComplexity": 0.08,
+  "LogicShare": 0.6,
+  "MaximumEdaReduction": 0.45,
+  "MaximumFormalReduction": 0.8,
+  "SecondMaskMultiplier": 0.6,
+  "LaterMaskMultiplier": 0.35,
+  "LicensedEdaMaturity": 0.65,
+  "LicensedEdaCoverage": 0.35,
+  "IsaUpfrontShare": 0.20,
+  "CoreUpfrontShare": 0.35,
+  "CoreWorkShare": 0.35,
+  "IsaRoyalty": 2,
+  "CoreRoyalty": 5,
+  "UpfrontOnlyPremium": 1.6,
+  "PersonYearPrice": 60000,
+  "ServiceRoundPrice": 50000,
+  "ServiceRoundsPerMonth": 4,
+  "MaxUsefulValidationRounds": 5,
+  "FabMaxProcess": [0, 2, 5, 8],
+  "FabWafersPerMonth": [0, 4, 10, 20],
+  "SupplierRiskWeight": 0.5,
+  "SupplierIsaMismatchWeight": 0.45,
+  "SupplierLeadWeight": 0.15,
+  "SupplierCostWeight": 1.0,
+  "SupplierThermalWeight": 1.0
+}

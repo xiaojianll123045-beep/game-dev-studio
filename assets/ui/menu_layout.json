@@ -1,0 +1,21 @@
+{
+  "pageWidth": 1080,
+  "margin": 40,
+  "compactMargin": 18,
+  "compactWidth": 680,
+  "spreadWidth": 820,
+  "top": 28,
+  "columnGap": 12,
+  "inset": 22,
+  "mastheadSize": 54,
+  "compactTitleSize": 34,
+  "sectionGap": 22,
+  "sectionSize": 20,
+  "sectionLabelHeight": 30,
+  "actionHeight": 74,
+  "rowHeight": 54,
+  "directoryColumnWidth": 230,
+  "featureSize": 21,
+  "supportSize": 20,
+  "bodySize": 16
+}

@@ -1,0 +1,113 @@
+{
+  "Milestones": [
+    {
+      "Id": "audience",
+      "Year": 5,
+      "Sales": 10000,
+      "Cash": 0,
+      "CasualFans": 1000,
+      "DiehardFans": 0
+    },
+    {
+      "Id": "established",
+      "Year": 10,
+      "Sales": 100000,
+      "Employees": 10,
+      "Cash": 0,
+      "CasualFans": 5000,
+      "DiehardFans": 200
+    },
+    {
+      "Id": "breakout",
+      "Year": 15,
+      "Sales": 1000000,
+      "Employees": 25,
+      "Cash": 0,
+      "CasualFans": 20000,
+      "DiehardFans": 0
+    },
+    {
+      "Id": "major",
+      "Year": 20,
+      "Sales": 5000000,
+      "MarketCap": 25000000,
+      "Employees": 50,
+      "Cash": 500000,
+      "CasualFans": 0,
+      "DiehardFans": 0
+    },
+    {
+      "Id": "leader",
+      "Year": 25,
+      "Sales": 20000000,
+      "MarketCap": 100000000,
+      "Employees": 100,
+      "Cash": 1000000,
+      "CasualFans": 0,
+      "DiehardFans": 0
+    }
+  ],
+  "FanMeetings": [
+    {
+      "Size": "small",
+      "Cost": 10000,
+      "Conversion": 0.03,
+      "Cooldown": 3
+    },
+    {
+      "Size": "medium",
+      "Cost": 50000,
+      "Conversion": 0.1,
+      "Cooldown": 12
+    },
+    {
+      "Size": "large",
+      "Cost": 150000,
+      "Conversion": 0.18,
+      "Cooldown": 18
+    }
+  ],
+  "CrisisCostShares": {
+    "crisis.server_emergency": 0.05,
+    "crisis.server_refactor": 0.1,
+    "crisis.server_overhaul": 0.2,
+    "crisis.publisher_reject": 0.05,
+    "crisis.publisher_revert": 0.1
+  },
+  "Trust": {
+    "InactiveMonths": 24,
+    "MonthlyDecay": 0.5,
+    "RecoveryCooldown": 6,
+    "RecoveryGain": 1,
+    "PresaleMultiplier": 0.8,
+    "ProtectionMonths": 6,
+    "ProtectedLossMultiplier": 0,
+    "RecoveryDays": 1
+  },
+  "CrisisReferenceBudget": 1000000,
+  "ReleaseResponse": {
+    "PoliticianPublicFans": 100,
+    "FormerEmployeePublicFans": 50,
+    "CloneLetterCost": 20000,
+    "CloneLetterSales": 1.05,
+    "StoryWorkdays": 1,
+    "StoryEventFatigue": 5,
+    "PrankFans": 300,
+    "FanArtCasual": 500,
+    "FanArtDiehard": 100,
+    "BurnoutLeaveDays": 5,
+    "BurnoutBonus": 20000,
+    "DeclinedCasualFans": 10,
+    "RemixLicenseFee": 10000
+  },
+  "Eternal": {
+    "MinMonths": 360,
+    "ProfitMonths": 3
+  },
+  "Succession": {
+    "ReviewCeiling": 15,
+    "ExperimentalCeiling": 10,
+    "ResearchSpeed": 2,
+    "StaffEfficiency": 1.2
+  }
+}

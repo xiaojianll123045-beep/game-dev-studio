@@ -12,7 +12,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "Fantasie en Mythologie zijn sterke overeenkomsten. Skill Trees en Branching Narrative versterken gameplay of verhaal."
+      "tips": "Fantasie en Mythologie zijn sterke overeenkomsten. Vaardigheidsbomen en vertakkend verhaal versterken gameplay of verhaal."
     },
     {
       "id": "ACT",
@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Post-Apocalyptische en Cyberpunk paar goed. Fysica Gameplay is een optie voor het verbeteren van gameplay."
+      "tips": "Post-Apocalyptische en Cyberpunk paar goed. Natuurkundige spelmechanieken is een optie voor het verbeteren van gameplay."
     },
     {
       "id": "AVG",
@@ -153,7 +153,7 @@
     {
       "id": "RTS",
       "name": "Realtime strategie",
-      "description": "Spelers verzamelen middelen, bouwen bases, train legers, en bevelen gevechten in real-time. Macromanagement en microcontrole zijn beide essentieel.",
+      "description": "Spelers verzamelen grondstoffen, bouwen bases, trainen legers en voeren gevechten in realtime. Zowel overzicht over je economie als de aansturing van afzonderlijke eenheden is belangrijk.",
       "compatible_themes": [
         "WAR",
         "SCI",
@@ -264,7 +264,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Post-Apocalyptic is een sterke match. Vergelijk alternatieven zoals Deep Sea met de huidige markttrends."
+      "tips": "Postapocalyps past goed bij dit genre. Vergelijk alternatieven zoals Diepzee met de huidige markttrends."
     },
     {
       "id": "CIN",
@@ -1352,7 +1352,7 @@
         },
         {
           "heading": "Vrijgave van & bewerkingen",
-          "content": "De lancering regelt eerste maand verkoop, gevolgd door maandelijkse lange-tail verkopen. Loslaten en operaties gebeurtenissen die aandacht nodig zijn verschijnen in Studio Berichten aan de rechterkant. Selecteer een rij om de details of keuzes te openen. Streamer bug incidenten en ernstige bug crises delen een trigger per project, zodat een titel kan krijgen op de meeste van hen."
+          "content": "Bij de release wordt de verkoop van de eerste maand afgerekend. Daarna volgen maandelijkse verkopen op de lange termijn. Gebeurtenissen rond releases en bedrijfsvoering die aandacht vragen, verschijnen rechts bij de studioberichten. Selecteer een regel voor details of keuzes. Per titel kan hoogstens één van deze gebeurtenissen optreden: een bugincident bij een streamer of een ernstige bugcrisis."
         }
       ]
     },
@@ -1381,7 +1381,7 @@
         },
         {
           "heading": "Talent tekenen & huren",
-          "content": "Open Talent trekken in Team of Medewerkers. Een trekking kost ¥5,000 en tien kosten ¥50,000. Sla de onthulling over als u wilt, dan ondertekenen of doorgeven op elke kandidaat. Basis R/ SR / SSR / UR kansen zijn 80.99% / 15% / 4% / 0.01%. Passing verhoogt SSR en UR kansen op toekomstige trekt, met een maximum van 200 passen en reset door een succesvolle huur. Een batch maakt gebruik van geluk bij het begin van de trekking. Elke slot heeft ook een onafhankelijke 0.002% kans op Zero. Teken Zero voor de prestatie. Voor inhuren is een gratis werkplek nodig."
+          "content": "Open de talenttrekking via Team of Medewerkers. Eén trekking kost ¥5.000 en tien trekkingen kosten ¥50.000. Sla de onthulling desgewenst over en neem elke kandidaat aan of wijs die af. De basiskansen voor R/SR/SSR/UR zijn 80,99%/15%/4%/0,01%. Afwijzen verhoogt de kans op SSR en UR bij volgende trekkingen. Deze bonus telt tot 200 afwijzingen en vervalt zodra je iemand aanneemt. Een reeks trekkingen gebruikt de bonus die bij aanvang geldt. Iedere trekking heeft daarnaast onafhankelijk 0,002% kans op Zero. Neem Zero aan voor de prestatie. Je hebt een vrije werkplek nodig om iemand aan te nemen."
         },
         {
           "heading": "Opleiding en groei",
@@ -1389,7 +1389,7 @@
         },
         {
           "heading": "Teambouw & Scheikunde",
-          "content": "Beheer leden en captains in Team Management, en wijs vervolgens ploegen aan projecten toe. Vaardigheden, chemie en beschikbaarheid van personeel hebben allemaal invloed op de output."
+          "content": "Beheer teamleden en teamleiders in Teambeheer en wijs teams toe aan projecten. Vaardigheden, samenwerking en beschikbaarheid hebben invloed op hun prestaties."
         },
         {
           "heading": "Dromen en loyaliteit van medewerkers",
@@ -1439,7 +1439,7 @@
         },
         {
           "heading": "Spelverkoop en -ontvangsten",
-          "content": "Open een titel \"Sales statement om de geschatte release publiek te vergelijken met werkelijke maandelijkse kopieën verkocht of downloads. Platform, reviews, publiek fit, marketing en prijzen beïnvloeden de vraag. Betaalde titels verdienen bruto omzet per exemplaar. Gratis titels verdienen advertentie of aankoop inkomsten per download op basis van ad intensiteit. De studio ontvangt haar platform aandeel."
+          "content": "Open een titel \"Verkoopafrekening om de geschatte release publiek te vergelijken met werkelijke maandelijkse kopieën verkocht of downloads. Platform, reviews, publiek fit, marketing en prijzen beïnvloeden de vraag. Betaalde titels verdienen bruto omzet per exemplaar. Gratis titels verdienen advertentie of aankoop inkomsten per download op basis van ad intensiteit. De studio ontvangt haar platform aandeel."
         },
         {
           "heading": "Start concurrentie en concurrerende edities",
@@ -1455,7 +1455,7 @@
         },
         {
           "heading": "Software-klanten en -vernieuwingen",
-          "content": "Open Sales & onderhoud voor een catalogustitel in Software studio. Titels krijgen dagelijks klanten. Andere software in dezelfde categorie, platform en regio strijdt voor verkeer, en seizoensgebondenheid en reviews beïnvloeden de vraag. Uitkopen registreren orders en terugbetalingen. Abonnementen factuur bij aanmelding en elke succesvolle 30 -dag vernieuwing. Ads zijn afhankelijk van actieve gebruikers, en in-app aankopen zijn afhankelijk van conversies."
+          "content": "Open ‘Verkoop en onderhoud’ voor een titel in de catalogus van de softwarestudio. Titels krijgen dagelijks nieuwe klanten. Software van dezelfde categorie, op hetzelfde platform en in dezelfde regio trekt dezelfde bezoekers. Seizoenen en recensies beïnvloeden de vraag. Bij afkoop worden bestellingen en terugbetalingen bijgehouden. Abonnementen worden bij aanmelding en bij elke geslaagde verlenging na 30 dagen afgerekend. Advertentie-inkomsten hangen af van actieve gebruikers en inkomsten uit aankopen in de app van hoeveel gebruikers iets kopen."
         },
         {
           "heading": "Softwarevorderingen en productwinst",
@@ -1472,7 +1472,7 @@
         },
         {
           "heading": "Eerste ontgrendeling",
-          "content": "Open de AI Research Desk from Development or More. Schakel onderzoek in, kies een assistent en selecteer een technologie. De eerste ontgrendeling vereist alle voorwaarden. Pogingen te lossen onmiddellijk en besteden de assistant Teams kunnen tegelijkertijd aan andere projecten werken."
+          "content": "Open het AI-onderzoekslab via ‘Ontwikkeling’ of ‘Meer’. Schakel onderzoek in, kies een assistent en selecteer een technologie. Voor de eerste ontgrendeling moet je aan alle voorwaarden voldoen. Je ziet direct het resultaat van een poging en verbruikt ook bij een mislukking tokens van de assistent. Teams kunnen tegelijk aan andere projecten werken."
         },
         {
           "heading": "Capsules en assistenten",
@@ -1484,7 +1484,7 @@
         },
         {
           "heading": "Techmasterie",
-          "content": "Ontgrendelen van een tech verleent mastery niveau 1. Onderzoek het opnieuw om meesterschap te verhogen, tot niveau 5. Elk niveau van 2 opwaarts voegt 0.5% aan spel ontwikkeling snelheid. Een niveau 5 tech draagt 2%, en de gecombineerde mastery bonus is begrensd op 20%."
+          "content": "Ontgrendelen van een tech verleent beheersing niveau 1. Onderzoek het opnieuw om meesterschap te verhogen, tot niveau 5. Elk niveau van 2 opwaarts voegt 0.5% aan spel ontwikkeling snelheid. Een niveau 5 tech draagt 2%, en de gecombineerde beheersing bonus is begrensd op 20%."
         },
         {
           "heading": "Een oudere opslag laden",
@@ -1534,7 +1534,7 @@
         },
         {
           "heading": "Ontgrendelen van ontwerp",
-          "content": "Ontgrendel genres, thema's en componentvoorwaarden in de AI Research Desk, keer dan terug naar Development om het nieuwe project te configureren."
+          "content": "Ontgrendel genres, thema's en componentvoorwaarden in de AI-onderzoek, keer dan terug naar Development om het nieuwe project te configureren."
         }
       ]
     },
@@ -1576,7 +1576,7 @@
         },
         {
           "heading": "Commissie een studio-brede refactor",
-          "content": "Selecteer Tech schuld aan de rechterkant van de balie, of open Tech debt management in Development. Het risico is maximaal 100. De vergoeding is ¥1,000 per punt in actieve projecten, vrijgegeven titels en engines. De commissie ruimt alle schulden en crash effecten onmiddellijk en verschijnt in het kasboek."
+          "content": "Kies rechtsboven op het bureaublad ‘Technische schuld’ of open het beheer van technische schuld via ‘Ontwikkeling’. Het risico is maximaal 100. Je betaalt ¥1.000 per daadwerkelijk punt aan technische schuld voor lopende projecten, uitgebrachte titels en game-engines. De uitbestede opdracht werkt de hele schuld en de gevolgen van crashes direct weg. De kosten verschijnen in het kasboek."
         },
         {
           "heading": "Schuldencrisis",
@@ -1612,8 +1612,8 @@
           "content": "Nieuwe studio's beginnen zonder server. Kies Online Services bij het plannen van een spel. Koop of upgrade hostingcapaciteit onder Meer → Servers. U kunt ook wijzigen hosting voor titels nog steeds in de verkoop vanaf dat scherm. De voordelen van de lancering zijn afhankelijk van betrouwbaarheid en reservecapaciteit. Hosting regelt de vergoedingen en inkomsten maandelijks, met optionele huurders met behulp van reservecapaciteit. DDoS kan alleen optreden voor een gehoste titel nog steeds in de verkoop. Het oplossen van die gebeurtenis maakt gebruik van het voorkomen ervan voor de opslag."
         },
         {
-          "heading": "Platenverzameling & Holiday Film",
-          "content": "Een ronde bij More → Platenwinkel kost ¥10,000,000. De speler en AI rivaal elk trekken onafhankelijk en duplicaten zijn mogelijk. De rivaal resultaat verandert uw collectie niet. Beide nummers kunnen worden gekozen als menumuziek in Record Collection. Voltooi de set om de vakantiefilm te spelen."
+          "heading": "Platenverzameling & Feestdagenfilm",
+          "content": "Een ronde bij More → Platenwinkel kost ¥10,000,000. De speler en AI rivaal elk trekken onafhankelijk en duplicaten zijn mogelijk. De rivaal resultaat verandert uw collectie niet. Beide nummers kunnen worden gekozen als menumuziek in Platenverzameling. Voltooi de set om de vakantiefilm te spelen."
         },
         {
           "heading": "Album beëindigen",
@@ -1626,7 +1626,7 @@
       "sections": [
         {
           "heading": "Ontwikkeling van de engine",
-          "content": "Technologieën ontgrendelen bij de AI Research Desk. Stel een inactief team in Ontwikkeling voor het bouwen of upgraden van een engine, selecteer vervolgens een voltooide engine bij de planning van een spel."
+          "content": "Technologieën ontgrendelen bij de AI-onderzoek. Stel een inactief team in Ontwikkeling voor het bouwen of upgraden van een engine, selecteer vervolgens een voltooide engine bij de planning van een spel."
         },
         {
           "heading": "Bedrijfsmodelselectie",
@@ -1688,7 +1688,7 @@
         },
         {
           "heading": "Merkwaarde en vertrouwensbonus",
-          "content": "Voldoen aan de diehard fan eisen kan leiden tot een Faith sales bonus bij de lancering. IP merk power wordt apart bijgehouden en komt uit een titel. eigen rating en verkoop."
+          "content": "Als je aan de verwachtingen van trouwe fans voldoet, kun je bij de release een verkoopbonus van die fans krijgen. De kracht van een merk wordt apart bijgehouden en hangt af van de beoordeling en verkoopcijfers van de titel zelf."
         },
         {
           "heading": "Communautaire interactie",
@@ -1705,11 +1705,11 @@
       "sections": [
         {
           "heading": "Een perceel kopen",
-          "content": "Gebruik Office percelen op het bureau om het vloeroppervlak uit te breiden. Meubilair beweegt met de studio. Elke Staff Workstation plaatst één werknemer. Plaats bureaus in Build-modus voordat u nieuwe huren. De vijf maandelijkse huur bedraagt ¥1,500, ¥5,000, ¥15,000, ¥40,000 en ¥120,000."
+          "content": "Gebruik ‘Kantoorpercelen’ op het bureaublad om de vloeroppervlakte uit te breiden. Meubels verhuizen mee met de studio. Elke werkplek biedt plaats aan één medewerker. Plaats werkplekken in de bouwmodus voordat je iemand aanneemt. De vijf maandhuren bedragen ¥1.500, ¥5.000, ¥15.000, ¥40.000 en ¥120.000."
         },
         {
           "heading": "Inrichting van het kantoor",
-          "content": "Open Build-modus linksonder. Blader door alles of filter meubels en decoratie per categorie, klik vervolgens op een lege tegel om het te kopen en plaatsen. Rechts-sleep naar baan, scroll naar zoom en gebruik WASD om te paneren. Plaats een werkstation op lege tegels. Bezette bureaus kunnen worden verplaatst en gedraaid. De zakelijke klok pauzeert tijdens het bouwen. Eindig bouwen of druk op Esc om de vorige klokinstelling te herstellen."
+          "content": "Open linksonder de bouwmodus. Bekijk alle artikelen of filter meubels en decoratie op categorie. Klik vervolgens op een vrij vak om iets te kopen en te plaatsen. Sleep met de rechtermuisknop ingedrukt om de camera te draaien, scrol om te zoomen en verschuif het beeld met WASD. Je kunt op elk vrij vak een werkplek plaatsen. Ook bezette bureaus kun je verplaatsen en draaien. Tijdens het bouwen staat de tijd stil. Rond het bouwen af of druk op Esc om de vorige tijdinstelling te herstellen."
         },
         {
           "heading": "Meubilair en inrichting",
@@ -1726,7 +1726,7 @@
       "sections": [
         {
           "heading": "Eén richtingskeuze",
-          "content": "Een project krijgt hoogstens één verzoek om richting tijdens de ontwikkeling. Sprint planning is een mogelijk evenement, en een andere richting gebeurtenis kan van die gelegenheid gebruik maken."
+          "content": "Tijdens de ontwikkeling kan een project hoogstens één keer om richting vragen. Sprintplanning is één mogelijkheid. Een andere gebeurtenis rond de projectrichting kan die plaats innemen."
         },
         {
           "heading": "Sprintplanning",
@@ -1747,7 +1747,7 @@
       "sections": [
         {
           "heading": "Wat zijn kaarten",
-          "content": "Kaarten zijn items voor eenmalig gebruik uit gratis slots of de Card Shop. Projectkaarten beïnvloeden games in ontwikkeling. Onderzoekskaarten bereiden een token korting voor de volgende AI onderzoek poging."
+          "content": "Kaarten zijn eenmalig te gebruiken. Je krijgt ze via gratis trekkingen of koopt ze in de kaartenwinkel. Projectkaarten werken op games in ontwikkeling. Onderzoekskaarten verlagen het aantal benodigde tokens voor de volgende AI-onderzoekspoging."
         },
         {
           "heading": "Kaart Rarity",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Kaarteffecttypes",
-          "content": "Projectkaarten kunnen de ontwikkeling bevorderen, attributen stimuleren, techschuld verminderen of teamenergie herstellen. Lees Documentatie vermindert de kosten van onderzoek token door 5%, Tech Doorbraak door 40% en Tech Down door 100%. Elk niveau kost ten minste één token van de geselecteerde assistent."
+          "content": "Projectkaarten kunnen de ontwikkeling bevorderen, attributen stimuleren, techschuld verminderen of teamenergie herstellen. Lees Documentatie vermindert de kosten van onderzoek token door 5%, Tech Doorbraak door 40% en Technische storing door 100%. Elk niveau kost ten minste één token van de geselecteerde assistent."
         },
         {
           "heading": "Gratis kaarten ophalen",
@@ -1799,7 +1799,7 @@
           "content": "Open Kapitaalbeslissingen om de huidige emissierechten en kwartaalverslagen te zien om de inkomsten te controleren. Elk in aanmerking komend winstgevend rapport ondersteunt één dividend. De overnames houden de publieke aandelen in rust en moeten ten minste 20% overheidseigendom achterlaten. Er zijn maximaal twee vervolgproblemen toegestaan, met ten minste 60% eigenaar van de oprichter. Voer een hoeveelheid in om de contante kosten of netto opbrengsten en het effect op de eigendom te bekijken."
         },
         {
-          "heading": "Marge, short sales en private overnames",
+          "heading": "Handel op marge, shortposities en particuliere overnames",
           "content": "Marge trades vereisen voldoende diepte voor de volledige bestelling. Marge sale opbrengsten betalen eerst schuld af. De opbrengst van de korte verkoop blijft gesloten en de kosten van de lening komen dagelijks op. Onvoldoende dekking kan leiden tot liquidatie. In Private overnames, citeer een doel belang. Voor een bod dat wordt beoordeeld, bevestig binnen het sluiten venster om contant geld over te maken."
         },
         {
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Taalondersteuning",
-          "content": "De interface ondersteunt Vereenvoudigd Chinees en Engels. Kies een taal in Instellingen. De automatische modus controleert eerst de taal van het Steam-spel en vervolgens de systeemlocatie."
+          "content": "De interface is beschikbaar in 35 talen. Kies een taal in de instellingen. In de automatische modus wordt eerst de ingestelde speltaal in Steam gecontroleerd en daarna de systeemtaal."
         },
         {
           "heading": "Mod Taalpakketten",

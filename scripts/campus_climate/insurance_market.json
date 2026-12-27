@@ -1,0 +1,9 @@
+[
+  {
+    "Id": "insurer.harbor.commercial",
+    "Translation": "harbor_insurer",
+    "AnnualRateFactor": 0.86,
+    "UnprotectedFireFactor": 0.65,
+    "UnprotectedTheftFactor": 0.7
+  }
+]

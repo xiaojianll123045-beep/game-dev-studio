@@ -11,10 +11,12 @@ public partial class GameManager
     internal const string FranchiseSlot = "franchise_legacy";
     private Node _franchise;
 
-    internal bool FranchiseAvailable => _franchise != null && GodotObject.IsInstanceValid(_franchise) && !_franchise.IsQueuedForDeletion();
+    internal bool FranchiseAvailable => DlcManager.IsDlcEnabled(FranchiseSlot) &&
+        _franchise != null && GodotObject.IsInstanceValid(_franchise) && !_franchise.IsQueuedForDeletion();
     internal bool MountFranchise(Node entry)
     {
-        if (FranchiseAvailable || entry == null || entry != GetNodeOrNull<Node>("DLC_" + FranchiseSlot)) return false;
+        if (!DlcManager.IsDlcEnabled(FranchiseSlot) || FranchiseAvailable || entry == null ||
+            entry != GetNodeOrNull<Node>("DLC_" + FranchiseSlot)) return false;
         _franchise = entry;
         return true;
     }
@@ -45,8 +47,12 @@ public partial class GameManager
         tabs.SetTabTitle(ProjectFranchiseTab, Loc.Tr("franchise.title"));
         tabs.TabChanged += index =>
         {
-            if (index == ProjectFranchiseTab && FranchiseAvailable) _franchise.Call("open_desk");
-            else if (index == 0) RegisterLesson(scroll, "projects", "manual.production");
+            if (index == ProjectFranchiseTab)
+            {
+                RegisterProjectFranchiseGuide(window);
+                if (FranchiseAvailable) _franchise.Call("open_desk");
+            }
+            else if (index == 0) RegisterLesson(window, "projects", "manual.production");
         };
         return scroll;
     }
@@ -90,13 +96,98 @@ public partial class GameManager
         return double.IsFinite(factor) ? Math.Clamp(factor, .72, 1.55) : 1;
     }
 
+    private string _indexedFranchiseSlot;
+    private readonly HashSet<string> _franchiseWorks = new(StringComparer.Ordinal);
+    private bool _franchiseIndexUnreadable;
+
+    // The DLC owns the contracts. Read its saved terms even when the package is absent.
+    private readonly Dictionary<string, double> _franchiseGamesBlockedUntil = new(StringComparer.Ordinal);
+
+    private static double GameRightsBlockedUntil(JsonElement series)
+    {
+        double until = -1;
+        if (!series.TryGetProperty("deals", out var deals)) return until;
+        // The DLC checks a new game as worldwide and exclusive, so every region overlaps.
+        foreach (var deal in deals.EnumerateArray())
+        {
+            if (deal.GetProperty("kind").GetString() != "games" ||
+                deal.GetProperty("phase").GetString() is "returned" or "cancelled") continue;
+            switch (deal.GetProperty("mode").GetString())
+            {
+                case "sale": return double.PositiveInfinity;
+                case "license":
+                case "joint":
+                    until = Math.Max(until, deal.GetProperty("expiry").GetDouble());
+                    break;
+            }
+        }
+        return until;
+    }
+
+    private void IndexFranchiseRights()
+    {
+        var slot = ScriptSlot.GetValueOrDefault(FranchiseSlot, "");
+        if (slot == _indexedFranchiseSlot) return;
+        _indexedFranchiseSlot = slot;
+        _franchiseWorks.Clear();
+        _franchiseGamesBlockedUntil.Clear();
+        _franchiseIndexUnreadable = false;
+        if (string.IsNullOrEmpty(slot)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(slot);
+            foreach (var series in doc.RootElement.GetProperty("series").EnumerateArray())
+            {
+                double until = GameRightsBlockedUntil(series);
+                foreach (var work in series.GetProperty("works").EnumerateArray())
+                {
+                    string id = work.GetProperty("id").GetString() ?? throw new JsonException("Missing franchise work ID");
+                    _franchiseWorks.Add(id);
+                    if (until >= 0 && id.StartsWith("hq/", StringComparison.Ordinal)) _franchiseGamesBlockedUntil[id[3..]] = until;
+                }
+            }
+        }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
+        { _franchiseIndexUnreadable = true; }
+    }
+
+    private bool FranchiseHoldsWork(string catalogId)
+    {
+        IndexFranchiseRights();
+        return _franchiseIndexUnreadable || _franchiseWorks.Contains("hq/" + catalogId);
+    }
+
+    private HashSet<string> RestrictedFranchiseFamilies()
+    {
+        IndexFranchiseRights();
+        if (_franchiseGamesBlockedUntil.Count == 0) return null;
+        return CatalogueWorks().Where(p => _franchiseGamesBlockedUntil.TryGetValue(p.PlatformCatalogId, out var until) && GameMonth < until)
+            .Select(CatalogueFamily).ToHashSet(StringComparer.Ordinal);
+    }
+
+    internal IEnumerable<GameProject> FranchiseGameSources(IEnumerable<GameProject> sources)
+    {
+        var restricted = RestrictedFranchiseFamilies();
+        return restricted == null ? sources : sources.Where(p => !restricted.Contains(CatalogueFamily(p)));
+    }
+
+    internal bool HasFranchiseGameRights(GameProject source, string ipName = null)
+    {
+        if (source == null) return true;
+        var restricted = RestrictedFranchiseFamilies();
+        if (restricted == null) return true;
+        return !restricted.Contains(CatalogueFamily(source));
+    }
+
     internal Rows FranchiseCatalog()
     {
         var rows = new Rows();
         if (!FranchiseAvailable || !HasStudioClock) return rows;
+        var licensed = CatalogueWorks().Where(p => p.CatalogueLicenses?.Any(Outstanding) == true).Select(CatalogueFamily).ToHashSet();
         foreach (var project in _devMgr.CompletedProjects.Concat(_devMgr.Projects).DistinctBy(project => project.PlatformCatalogId))
         {
-            if (!GameDevManager.IsMarketEdition(project) || project.PostRelease == PostReleaseType.Port || string.IsNullOrWhiteSpace(project.Name)) continue;
+            if (!GameDevManager.IsMarketEdition(project) || project.PostRelease is PostReleaseType.Port or PostReleaseType.GameOfTheYear || string.IsNullOrWhiteSpace(project.Name)) continue;
+            if (licensed.Count > 0 && licensed.Contains(CatalogueFamily(project))) continue;
             rows.Add(new Map { ["id"] = "hq/" + project.PlatformCatalogId, ["title"] = GameTitles.DisplayName(project), ["source"] = "",
                 ["ready"] = project.IsReleased, ["month"] = project.OriginalReleaseMonth, ["score"] = project.ReleaseReviewScore,
                 ["genre"] = (int)project.Genre, ["sales"] = project.Sales, ["revenue"] = (long)project.Revenue,
@@ -132,26 +223,23 @@ public partial class GameManager
         QueueStudioEvent($"franchise:{seriesId}:{dealId}:{valid}",
             () => FranchiseAvailable && _franchise.Call("pending_decision", seriesId, dealId, stock).AsBool(),
             Loc.Tr("franchise.title"), Loc.TrF(stock ? "franchise.task_goods" : "franchise.task_review", series), DeskTeal,
-            StudioOption(Loc.Tr("franchise.task"), () =>
+            OpenPending(() =>
             {
                 if (OpenFranchiseDesk() != null) _franchise.Call("open_production", seriesId);
-            }));
+            }, Loc.Tr("franchise.task")));
     }
 
-    internal void OfferFranchiseEnding(string id, string detail)
-    {
-        if (FranchiseAvailable && VictoryManager.IsFranchiseEnding(id)) Endings.OfferExpansionEnding(id, detail);
-    }
 }
 
 public partial class ModBridge
 {
-    public bool franchise_mount(Node entry) => _gm?.MountFranchise(entry) == true;
-    public VBoxContainer franchise_open() => _gm?.OpenFranchiseDesk();
+    public bool franchise_mount(Node entry) => DecisionReadOnly ? false : (_gm?.MountFranchise(entry) == true);
+    public VBoxContainer franchise_open() => DecisionReadOnly ? null : (_gm?.OpenFranchiseDesk());
     public int franchise_month() => _gm?.GameMonth ?? 0;
     public long franchise_cash() => _gm?.CorporateCashAvailable ?? 0;
     public Rows franchise_catalog() => _gm?.FranchiseCatalog() ?? new();
-    public bool franchise_commit(string expected, string next, long income, long expense) => _gm?.CommitFranchise(expected, next, income, expense) == true;
-    public void franchise_notify(string seriesId, string dealId, string title, bool stock) => _gm?.NotifyFranchise(seriesId, dealId, title, stock);
-    public void franchise_ending(string id, string detail) => _gm?.OfferFranchiseEnding(id, detail);
+    public bool franchise_commit(string expected, string next, long income, long expense) => DecisionReadOnly ? false : (_gm?.CommitFranchise(expected, next, income, expense) == true);
+    public void franchise_notify(string seriesId, string dealId, string title, bool stock) { if (!DecisionReadOnly) _gm?.NotifyFranchise(seriesId, dealId, title, stock); }
+    // Retained for already-published DLC scripts; the host no longer offers these routes.
+    public void franchise_ending(string id, string detail) { }
 }

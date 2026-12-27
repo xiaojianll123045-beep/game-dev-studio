@@ -1,0 +1,20 @@
+{
+  "Difficulty": [
+    { "TitleRollMonths": 6, "TitleChance": 20, "MinProductionMonths": 3, "MaxProductionMonths": 14, "PromotionAge": 0, "Discount": 0, "PriceReviewAge": 0, "SalesLossRatio": 0, "FreeAge": 0, "GenerationAgeRatio": 1.25, "GenerationLeadRatio": 0, "ReserveRatio": 1.00, "BoardTemperatureRatio": 1.40 },
+    { "TitleRollMonths": 5, "TitleChance": 25, "MinProductionMonths": 4, "MaxProductionMonths": 12, "PromotionAge": 15, "Discount": 0.15, "PriceReviewAge": 20, "SalesLossRatio": 0.20, "FreeAge": 0, "GenerationAgeRatio": 1.15, "GenerationLeadRatio": 0, "ReserveRatio": 1.00, "BoardTemperatureRatio": 1.15 },
+    { "TitleRollMonths": 4, "TitleChance": 25, "MinProductionMonths": 5, "MaxProductionMonths": 12, "PromotionAge": 12, "Discount": 0.25, "PriceReviewAge": 18, "SalesLossRatio": 0.25, "FreeAge": 24, "GenerationAgeRatio": 1.00, "GenerationLeadRatio": 1.00, "ReserveRatio": 1.00, "BoardTemperatureRatio": 1.00 },
+    { "TitleRollMonths": 3, "TitleChance": 25, "MinProductionMonths": 5, "MaxProductionMonths": 10, "PromotionAge": 10, "Discount": 0.30, "PriceReviewAge": 15, "SalesLossRatio": 0.30, "FreeAge": 22, "GenerationAgeRatio": 0.90, "GenerationLeadRatio": 0.95, "ReserveRatio": 1.25, "BoardTemperatureRatio": 0.70 },
+    { "TitleRollMonths": 3, "TitleChance": 30, "MinProductionMonths": 4, "MaxProductionMonths": 9, "PromotionAge": 8, "Discount": 0.35, "PriceReviewAge": 12, "SalesLossRatio": 0.35, "FreeAge": 20, "GenerationAgeRatio": 0.80, "GenerationLeadRatio": 0.90, "ReserveRatio": 1.50, "BoardTemperatureRatio": 0.35 }
+  ],
+  "GameTeamSize": 3,
+  "QualityWorkShare": 0.20,
+  "QualityBugFixesPerPersonMonth": 6,
+  "SoftwareUpgradeInterval": 24,
+  "SoftwareSubscriptionMonths": 6,
+  "SoftwareScopeReach": 0.40,
+  "SoftwareTrustReach": 0.15,
+  "SoftwareCaptureShare": 0.12,
+  "B05FreeAccountValue": 3,
+  "SoftwareUpgradePriceRatio": 0.50,
+  "HistoricalTimeSharingTarget": { "Id": "history/PDP", "Kind": 3, "AddressBits": 18, "RamBytes": 65536, "HasMmu": false }
+}

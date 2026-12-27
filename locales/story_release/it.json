@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Un servizio sul giornale locale",
+  "story.release.local_newspaper.desc": "Il giornale locale vuole parlare di «{0}». Il giornalista chiede di intervistare la squadra e di ricevere una copia da recensire.",
+  "story.release.local_newspaper.optA": "Accetta l’intervista (domanda futura +{0:P0})",
+  "story.release.local_newspaper.logA": "Il giornale locale ha pubblicato il servizio. La domanda futura aumenta del {0:P0}.",
+  "story.release.local_newspaper.logB": "Abbiamo declinato l’intervista.",
+  "story.release.player_letters.title": "Lettere dei giocatori",
+  "story.release.player_letters.desc": "Alcuni giocatori ci hanno scritto per «{0}», allegando appunti a mano sui problemi riscontrati.",
+  "story.release.player_letters.optA": "Rispondi e correggi (fino a {0} bug risolti, fan fedeli +{1})",
+  "story.release.player_letters.logA": "Abbiamo risposto e affrontato i problemi segnalati: fino a {0} bug risolti e {1} nuovi fan fedeli.",
+  "story.release.player_letters.logB": "Abbiamo archiviato le lettere senza rispondere.",
+  "story.release.retail_reorder.title": "Un negozio chiede altre copie",
+  "story.release.retail_reorder.desc": "Un negozio locale ha quasi esaurito le copie di «{0}» e vuole ordinarne un altro lotto al prezzo all’ingrosso.",
+  "story.release.retail_reorder.optA": "Evadi l’ordine ({0:N0} copie)",
+  "story.release.retail_reorder.logA": "Un rivenditore locale ha acquistato {0:N0} copie al prezzo all’ingrosso.",
+  "story.release.retail_reorder.logB": "Abbiamo declinato l’ordine aggiuntivo del rivenditore.",
+  "story.release.industry_bulletin.title": "Una raccomandazione sulla stampa di settore",
+  "story.release.industry_bulletin.desc": "Un bollettino di settore vuole raccomandare «{0}» ai lettori e menzionare lo studio nell’edizione cartacea.",
+  "story.release.industry_bulletin.optA": "Fornisci il materiale (reputazione come editore +{0:0.##} punti)",
+  "story.release.industry_bulletin.logA": "Il bollettino ha pubblicato la raccomandazione. La reputazione come editore è salita fino a {0:0.##} punti.",
+  "story.release.industry_bulletin.logB": "Abbiamo declinato l’invito del bollettino di settore."
+}

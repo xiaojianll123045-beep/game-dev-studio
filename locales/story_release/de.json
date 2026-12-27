@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Die Lokalzeitung plant einen Artikel",
+  "story.release.local_newspaper.desc": "Die Lokalzeitung möchte über „{0}“ berichten. Sie bittet um ein Interview mit dem Team und ein Rezensionsexemplar.",
+  "story.release.local_newspaper.optA": "Interview geben (künftige Nachfrage +{0:P0})",
+  "story.release.local_newspaper.logA": "Die Lokalzeitung hat den Artikel veröffentlicht. Die künftige Nachfrage ist um {0:P0} gestiegen.",
+  "story.release.local_newspaper.logB": "Wir haben die Interviewanfrage der Zeitung höflich abgelehnt.",
+  "story.release.player_letters.title": "Briefe von Spielern",
+  "story.release.player_letters.desc": "Einige Spieler haben uns ihre Meinung zu „{0}“ und handschriftliche Hinweise zu Problemen geschickt.",
+  "story.release.player_letters.optA": "Antworten und Fehler beheben (bis zu {0} Fehler, treue Fans +{1})",
+  "story.release.player_letters.logA": "Wir haben geantwortet und die gemeldeten Probleme bearbeitet. Bis zu {0} Fehler wurden behoben und {1} treue Fans gewonnen.",
+  "story.release.player_letters.logB": "Wir haben die Briefe abgelegt, ohne zu antworten.",
+  "story.release.retail_reorder.title": "Ein Händler bestellt nach",
+  "story.release.retail_reorder.desc": "Ein Händler vor Ort hat fast alle Exemplare von „{0}“ verkauft und möchte zum Großhandelspreis nachbestellen.",
+  "story.release.retail_reorder.optA": "Nachbestellung annehmen ({0:N0} Exemplare)",
+  "story.release.retail_reorder.logA": "Ein Händler vor Ort hat {0:N0} Exemplare zum Großhandelspreis gekauft.",
+  "story.release.retail_reorder.logB": "Wir haben die Nachbestellung höflich abgelehnt.",
+  "story.release.industry_bulletin.title": "Empfehlung in einem Branchenblatt",
+  "story.release.industry_bulletin.desc": "Ein Branchenblatt möchte „{0}“ empfehlen und den Studionamen in der Druckausgabe nennen.",
+  "story.release.industry_bulletin.optA": "Material bereitstellen (Ansehen als Publisher +{0:0.##} Punkte)",
+  "story.release.industry_bulletin.logA": "Das Branchenblatt hat die Empfehlung gedruckt. Das Ansehen als Publisher ist um bis zu {0:0.##} Punkte gestiegen.",
+  "story.release.industry_bulletin.logB": "Wir haben die Einladung des Branchenblatts höflich abgelehnt."
+}

@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "aventureiro", "alabastro", "âmbar", "amável", "autêntico", "azul-celeste", "equilibrado", "ditoso", "claro", "brilhante",
+    "calmo", "cuidadoso", "carmim", "celadão", "cerúleo", "encantador", "alegre", "jovial", "confiante", "cobre",
+    "corajoso", "criativo", "carmesim", "ciano", "deleitoso", "de confiança", "diligente", "sonhador", "ávido", "empenhado",
+    "eufórico", "enérgico", "cativante", "requintado", "festivo", "amistoso", "generoso", "gentil", "genuíno", "reluzente",
+    "fulgente", "gracioso", "cordial", "grato", "harmonioso", "honesto", "esperançoso", "imaginativo", "índigo", "inovador",
+    "inspirador", "acolhedor", "marfim", "contente", "jubilante", "entusiasta", "bondoso", "lilás", "vivaz", "leal",
+    "lúcido", "luminoso", "malva", "brando", "folgazão", "consciente", "modesto", "nobre", "ocre", "otimista",
+    "paciente", "pacífico", "brincalhão", "agradável", "radiante", "refrescante", "descontraído", "fiável", "resiliente", "castanho-avermelhado",
+    "açafrão", "sépia", "sereno", "prata", "sincero", "suave", "cintilante", "fogoso", "estável", "verde-petróleo",
+    "tenaz", "atencioso", "tranquilo", "bem-disposto", "revigorante", "azinhavre", "versátil", "vibrante", "sábio", "espirituoso"
+  ],
+  "themes": {
+    "nature": [
+      "bolota", "amieiro", "bambu", "basalto", "bétula", "flor", "feto-comum", "arroio", "cascata", "cedro",
+      "camomila", "trevo", "coral", "enseada", "ribeiro", "cipreste", "dália", "alvorada", "orvalho", "duna",
+      "ulmeiro", "feto", "pirilampo", "fiorde", "floresta", "glaciar", "clareira", "bosquete", "lagoa", "prado",
+      "névoa", "musgo", "carvalho", "pomar", "seixo", "pradaria", "rio", "pícea", "salgueiro", "bosque"
+    ],
+    "space": [
+      "abertura", "apogeu", "asterismo", "asteroide", "atmosfera", "eixo", "bólide", "cápsula", "celeste", "cefeida",
+      "aglomerado", "cometa", "constelação", "cósmico", "cratera", "equinócio", "exoplaneta", "galáctico", "gravidade", "interestelar",
+      "libração", "ano-luz", "lunar", "magnetar", "nadir", "nebulosa", "órbita", "parsec", "perigeu", "periélio",
+      "fotão", "plasma", "pulsar", "quasar", "satélite", "solstício", "espetro", "luz estelar", "estelar", "zénite"
+    ],
+    "technology": [
+      "liga", "amplitude", "átomo", "calibração", "cátodo", "circuito", "coeficiente", "condutividade", "difusão", "dipolo",
+      "elétrodo", "eletrão", "elemento", "filamento", "fissão", "fórmula", "frequência", "fusão", "gradiente", "indução",
+      "inércia", "isolamento", "ião", "retículo", "lente", "íman", "metalurgia", "molécula", "momento linear", "óptica",
+      "oscilação", "polímero", "prisma", "refração", "ressonância", "semicondutor", "síntese", "transmissor", "tensão", "comprimento de onda"
+    ],
+    "animal": [
+      "albatroz", "antílope", "tatu", "bisonte", "abelhão", "borboleta", "capivara", "caribu", "esquilo-listrado", "golfinho",
+      "pomba", "equidna", "falcão", "tentilhão", "flamingo", "raposa", "gazela", "garça", "colibri", "coala",
+      "joaninha", "lince", "suricata", "narval", "trepadeira-azul", "jaguatirica", "papa-figos", "lontra", "coruja", "pangolim",
+      "pinguim", "ornitorrinco", "borrelho", "papagaio-do-mar", "quoca", "cavalo-marinho", "andorinha", "girino", "tucano", "vombate"
+    ],
+    "architecture": [
+      "alcova", "anexo", "arco", "arquitrave", "arquivolta", "passagem em arco", "átrio", "varanda", "balaústre", "viga",
+      "campanário", "planta", "contraforte", "dossel", "balanço", "janela de abrir", "claustro", "colunata", "cornija", "pátio",
+      "cúpula", "domo", "mansarda", "beiral", "fachada", "florão", "empena", "chave de arco", "lanterna", "lintel",
+      "mezanino", "obelisco", "pavilhão", "frontão", "pórtico", "caibro", "rotunda", "claraboia", "terraço", "treliça"
+    ],
+    "art": [
+      "acrílico", "aerógrafo", "ânfora", "aplique", "arabesco", "artesão", "assemblagem", "ateliê", "batique", "pincelada",
+      "caligrafia", "camafeu", "tela", "cerâmica", "carvão", "cinzel", "cloisonné", "colagem", "contorno", "lápis de cor",
+      "diorama", "díptico", "cavalete", "esmalte", "água-forte", "filigrana", "fólio", "douramento", "guache", "tinta",
+      "talhe-doce", "forno", "litografia", "mosaico", "origami", "pigmento", "estêncil", "tesselação", "aguarela", "xilogravura"
+    ],
+    "music": [
+      "adágio", "allegro", "andante", "ária", "arpejo", "fagote", "cadência", "capricho", "violoncelo", "carrilhão",
+      "acorde", "clarinete", "coda", "concerto", "contraponto", "crescendo", "dueto", "estudo", "fanfarra", "fermata",
+      "flauta", "fuga", "glissando", "harmónicos", "interlúdio", "legato", "alaúde", "bandolim", "melodia", "minueto",
+      "noturno", "oboé", "oitava", "ostinato", "abertura musical", "pizzicato", "rondó", "sonata", "timbre", "vibrato"
+    ],
+    "transport": [
+      "avião de linha", "barcaça", "biplano", "vagão fechado", "cabo", "furgão de cauda", "canoa", "caravana", "carga", "catamarã",
+      "clíper", "cabina de pilotagem", "bote", "dirigível", "barco de travessia", "hidroavião de flutuadores", "cargueiro", "fuselagem", "galeão", "planador",
+      "gôndola", "autogiro", "hangar", "casa flutuante", "aerodeslizador", "hidrofólio", "quebra-gelo", "caiaque", "locomotiva", "maglev",
+      "monocarril", "amarração", "estabilizador lateral", "pontão", "automotora", "teleférico", "veleiro", "hidroavião", "barco a vapor", "veleiro mercante"
+    ]
+  }
+}

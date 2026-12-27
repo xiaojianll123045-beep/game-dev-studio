@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Lokalavisen vil skrive en artikel",
+  "story.release.local_newspaper.desc": "Lokalavisen vil skrive om »{0}«. Journalisten vil interviewe holdet og beder om et anmeldereksemplar.",
+  "story.release.local_newspaper.optA": "Giv interview (fremtidig efterspørgsel +{0:P0})",
+  "story.release.local_newspaper.logA": "Lokalavisen har bragt artiklen. Den fremtidige efterspørgsel steg med {0:P0}.",
+  "story.release.local_newspaper.logB": "Vi takkede høfligt nej til avisens interview.",
+  "story.release.player_letters.title": "Breve fra spillere",
+  "story.release.player_letters.desc": "Nogle spillere har sendt os deres mening om »{0}« med håndskrevne noter om de problemer, de stødte på.",
+  "story.release.player_letters.optA": "Skriv tilbage og ret fejl (op til {0} fejl rettet, trofaste fans +{1})",
+  "story.release.player_letters.logA": "Vi skrev tilbage og gennemgik de indberettede problemer. Op til {0} fejl blev rettet, og vi fik {1} nye trofaste fans.",
+  "story.release.player_letters.logB": "Vi arkiverede brevene uden at svare.",
+  "story.release.retail_reorder.title": "En forhandler vil bestille flere eksemplarer",
+  "story.release.retail_reorder.desc": "En lokal forhandler er ved at løbe tør for »{0}« og vil bestille flere eksemplarer til engrospris.",
+  "story.release.retail_reorder.optA": "Accepter den ekstra ordre ({0:N0} eksemplarer)",
+  "story.release.retail_reorder.logA": "En lokal forhandler købte {0:N0} eksemplarer til engrospris.",
+  "story.release.retail_reorder.logB": "Vi takkede høfligt nej til den ekstra ordre.",
+  "story.release.industry_bulletin.title": "Anbefaling i et brancheblad",
+  "story.release.industry_bulletin.desc": "Et brancheblad vil anbefale »{0}« og nævne studiet i den trykte udgave.",
+  "story.release.industry_bulletin.optA": "Send materiale (udgiveromdømme +{0:0.##} point)",
+  "story.release.industry_bulletin.logA": "Branchebladet bragte anbefalingen. Udgiveromdømmet steg med op til {0:0.##} point.",
+  "story.release.industry_bulletin.logB": "Vi takkede høfligt nej til branchebladets invitation."
+}

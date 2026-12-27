@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "avontuurlijk", "albastwit", "amberkleurig", "beminnelijk", "authentiek", "azuurblauw", "evenwichtig", "gelukzalig", "helder", "briljant",
+    "kalm", "zorgzaam", "karmijnrood", "celadongroen", "hemelsblauw", "charmant", "vrolijk", "opgewekt", "zelfverzekerd", "koperkleurig",
+    "moedig", "creatief", "karmozijnrood", "cyaanblauw", "verrukkelijk", "solide", "ijverig", "dromerig", "gretig", "ernstig",
+    "opgetogen", "energiek", "boeiend", "verfijnd", "feestelijk", "vriendelijk", "gul", "zachtaardig", "echt", "glanzend",
+    "gloeiend", "gracieus", "hoffelijk", "dankbaar", "harmonieus", "eerlijk", "hoopvol", "vindingrijk", "indigoblauw", "innovatief",
+    "inspirerend", "uitnodigend", "ivoorwit", "blij", "jubelend", "enthousiast", "hartelijk", "lilakleurig", "levendig", "loyaal",
+    "lucide", "lichtgevend", "mauve", "mild", "welgemoed", "aandachtig", "bescheiden", "edel", "okerkleurig", "optimistisch",
+    "geduldig", "vredig", "speels", "aangenaam", "stralend", "verfrissend", "ontspannen", "betrouwbaar", "veerkrachtig", "roodbruin",
+    "saffraangeel", "sepiabruin", "sereen", "zilverig", "oprecht", "zacht", "sprankelend", "bezield", "stabiel", "petrolblauw",
+    "vasthoudend", "bedachtzaam", "stil", "positief", "opbeurend", "kopergroen", "veelzijdig", "bruisend", "wijs", "gevat"
+  ],
+  "themes": {
+    "nature": [
+      "Eikeltje", "Els", "Bamboe", "Basalt", "Berk", "Bloesem", "Adelaarsvaren", "Beek", "Cascade", "Ceder",
+      "Kamille", "Klaver", "Koraal", "Inham", "Kreek", "Cipres", "Dahlia", "Dageraad", "Dauw", "Duin",
+      "Iep", "Varen", "Vuurvlieg", "Fjord", "Bos", "Gletsjer", "Open plek", "Bosje", "Lagune", "Weide",
+      "Nevel", "Mos", "Eik", "Boomgaard", "Kiezel", "Prairie", "Rivier", "Spar", "Wilg", "Bosgebied"
+    ],
+    "space": [
+      "Diafragma", "Apogeum", "Asterisme", "Asteroïde", "Atmosfeer", "As", "Bolide", "Capsule", "hemels", "Cepheïde",
+      "Sterrenhoop", "Komeet", "Sterrenbeeld", "kosmisch", "Krater", "Equinox", "Exoplaneet", "galactisch", "Zwaartekracht", "interstellair",
+      "Libratie", "Lichtjaar", "lunair", "Magnetar", "Nadir", "Gasnevel", "Baan", "Parsec", "Perigeum", "Perihelium",
+      "Foton", "Plasma", "Pulsar", "Quasar", "Satelliet", "Zonnewende", "Spectrum", "Sterrenlicht", "stellair", "Zenit"
+    ],
+    "technology": [
+      "Legering", "Amplitude", "Atoom", "Kalibratie", "Kathode", "Stroomkring", "Coëfficiënt", "Geleidbaarheid", "Diffusie", "Dipool",
+      "Elektrode", "Elektron", "Element", "Filament", "Splijting", "Formule", "Frequentie", "Fusie", "Gradiënt", "Inductie",
+      "Traagheid", "Isolatie", "Ion", "Rooster", "Lens", "Magneet", "Metallurgie", "Molecuul", "Impuls", "Optica",
+      "Oscillatie", "Polymeer", "Prisma", "Breking", "Resonantie", "Halfgeleider", "Synthese", "Zender", "Spanning", "Golflengte"
+    ],
+    "animal": [
+      "Albatros", "Antilope", "Gordeldier", "Bizon", "Hommel", "Vlinder", "Capibara", "Kariboe", "Chipmunk", "Dolfijn",
+      "Duif", "Mierenegel", "Valk", "Vink", "Flamingo", "Vos", "Gazelle", "Reiger", "Kolibrie", "Koala",
+      "Lieveheersbeestje", "Lynx", "Stokstaartje", "Narwal", "Boomklever", "Ocelot", "Wielewaal", "Otter", "Uil", "Schubdier",
+      "Pinguïn", "Vogelbekdier", "Plevier", "Papegaaiduiker", "Quokka", "Zeepaardje", "Zwaluw", "Kikkervisje", "Toekan", "Wombat"
+    ],
+    "architecture": [
+      "Alkoof", "Aanbouw", "Boog", "Architraaf", "Archivolt", "Boogdoorgang", "Atrium", "Balkon", "Baluster", "Balk",
+      "Klokkentoren", "Blauwdruk", "Steunbeer", "Baldakijn", "Uitkraging", "Raamvleugel", "Kloostergang", "Colonnade", "Kroonlijst", "Binnenplaats",
+      "Koepeltorentje", "Koepel", "Dakkapel", "Dakrand", "Gevel", "Topornament", "Geveltop", "Sluitsteen", "Lantaarn", "Latei",
+      "Mezzanine", "Obelisk", "Paviljoen", "Fronton", "Portiek", "Dakspar", "Rotonde", "Daklicht", "Terras", "Latwerk"
+    ],
+    "art": [
+      "Acryl", "Airbrush", "Amfoor", "Applicatie", "Arabesk", "Ambachtsman", "Assemblage", "Atelier", "Batik", "Penseelstreek",
+      "Kalligrafie", "Camee", "Canvas", "Keramiek", "Houtskool", "Beitel", "Cloisonné", "Collage", "Contour", "Waskrijt",
+      "Diorama", "Tweeluik", "Schildersezel", "Emaille", "Ets", "Filigraan", "Folio", "Vergulding", "Gouache", "Inkt",
+      "Diepdruk", "Keramiekoven", "Lithografie", "Mozaïek", "Origami", "Pigment", "Sjabloon", "Vlakvulling", "Aquarel", "Houtsnede"
+    ],
+    "music": [
+      "Adagio", "Allegro", "Andante", "Aria", "Arpeggio", "Fagot", "Cadens", "Capriccio", "Cello", "Klokkenspel",
+      "Akkoord", "Klarinet", "Coda", "Concert", "Contrapunt", "Crescendo", "Duet", "Étude", "Fanfare", "Fermate",
+      "Fluit", "Fuga", "Glissando", "Boventonen", "Intermezzo", "Legato", "Luit", "Mandoline", "Melodie", "Menuet",
+      "Nocturne", "Hobo", "Octaaf", "Ostinato", "Ouverture", "Pizzicato", "Rondo", "Sonate", "Klankkleur", "Vibrato"
+    ],
+    "transport": [
+      "Verkeersvliegtuig", "Aak", "Tweedekker", "Gesloten goederenwagen", "Kabel", "Remwagen", "Kano", "Karavaan", "Lading", "Catamaran",
+      "Klipper", "Cockpit", "Bijboot", "Luchtschip", "Veerboot", "Drijvervliegtuig", "Vrachtschip", "Vliegtuigromp", "Galjoen", "Zweefvliegtuig",
+      "Gondel", "Gyrokopter", "Hangar", "Woonboot", "Hovercraft", "Draagvleugelboot", "IJsbreker", "Kajak", "Locomotief", "Magneetzweeftrein",
+      "Monorail", "Ligplaats", "Uitlegger", "Ponton", "Motorrijtuig", "Kabelbaan", "Zeilboot", "Watervliegtuig", "Stoomboot", "Windjammer"
+    ]
+  }
+}

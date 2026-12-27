@@ -135,7 +135,7 @@
   "tut.money_map.bills.open": "Öppna huvudboken",
   "tut.money_map.records.title": "Samla skivor",
   "tut.money_map.records.flow": "Öppna skivbutiken under Mer → Bekräfta omgångens pris på 10 000 000 ¥ → Se båda dragningarna",
-  "tut.money_map.records.cash": "Studion betalar en gång per omgång. Du och AI-rivalen drar varsin skiva. Bara dina egna nya spår läggs till i menymusiken. Samla båda och se reseslutet i huvudmenyns slutalbum.",
+  "tut.money_map.records.cash": "Studion betalar en gång per omgång. Du och din AI-styrda rival drar en skiva var. Bara nya låtar som du själv drar läggs till i huvudmenyns musiksamling.",
   "tut.money_map.records.risk": "Du kan få dubbletter. Välj Licensiera en röstbank under Tjäna pengar på arbete om du vill få intäkter från ljud.",
   "tut.money_map.records.open": "Öppna skivbutiken",
   "tut.money_map.lottery.title": "Köp och lös in lotter",

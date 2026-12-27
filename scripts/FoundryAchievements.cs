@@ -5,11 +5,7 @@ using Godot;
 
 public partial class AchievementManager
 {
-    internal static readonly string[] FoundryAchievementIds =
-    [
-        "ACH_FOUNDRY_STOREFRONT", "ACH_FOUNDRY_FIRST_UNIT", "ACH_FOUNDRY_OWN_FACTORY",
-        "ACH_FOUNDRY_THREE_MARKETS", "ACH_FOUNDRY_ECOSYSTEM", "ACH_FOUNDRY_SECOND_GEN", "ACH_FOUNDRY_PROFIT"
-    ];
+    internal static readonly string[] FoundryAchievementIds = Array.Empty<string>();
 
     private void AddFoundryAchievements()
     {
@@ -24,7 +20,7 @@ public partial class AchievementManager
     internal void AwardFoundryAchievement(string id)
     {
         var definition = AllAchievements.Find(achievement => achievement.Id == id);
-        if (definition != null && TryUnlock(id, true))
+        if (definition != null && !AchievementV231Progress.IsKnown(id) && TryUnlock(id, true))
             _gm.ShowToast(Loc.Tr("ach.unlock_title"), definition.Name, new Color("ab7c2d"));
     }
 }
@@ -33,6 +29,7 @@ public partial class ModBridge
 {
     public void foundry_award(string id)
     {
+        if (DecisionReadOnly) return;
         if (_gm?.FoundryAvailable == true && DlcManager.IsDlcEnabled(GameManager.FoundrySlot) &&
             AchievementManager.FoundryAchievementIds.Contains(id, StringComparer.Ordinal))
             _gm.GetNode<AchievementManager>("AchievementManager").AwardFoundryAchievement(id);

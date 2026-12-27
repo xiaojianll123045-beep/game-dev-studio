@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Abrir o livro de registos",
   "tut.money_map.records.title": "Recolha de registos",
   "tut.money_map.records.flow": "Abre a loja de discos no menu Mais → Confirma o pagamento de ¥10 000 000 pela ronda → Vê os discos sorteados por ambos os lados",
-  "tut.money_map.records.cash": "O estúdio paga uma vez por rodada. Você e seu rival AI cada um desenhar um disco. Apenas suas próprias faixas novas juntar-se a sua coleção de música menu. Colete ambos e assistir o final de viagem no menu principal do álbum Ending.",
+  "tut.money_map.records.cash": "O estúdio só paga uma vez por ronda. Tu tiras um disco e o teu rival controlado pela IA tira outro. Só as faixas novas que tirares entram na coleção de música do menu principal.",
   "tut.money_map.records.risk": "Duplicates são possíveis. Para ganhar a partir de áudio, escolha licença um banco de voz sob Earn do trabalho.",
   "tut.money_map.records.open": "Loja de discos aberta",
   "tut.money_map.lottery.title": "Comprar e reivindicar bilhetes",

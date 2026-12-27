@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+public partial class GameManager
+{
+    private void PlanLegacyDiplomacyOrders()
+    {
+        if (!HasIndustryCampaign || _competitor == null) return;
+        PlanIndustryRivalKnightOrders();
+        bool staggered = KernelPhase != null;
+        if (Industry.DiplomacyOrders?.SignedMonth == GameMonth || !staggered && Industry.DiplomacyDecisionQuarter >= RivalQuarter) return;
+        if (Industry.DiplomacyOrders != null) throw new InvalidOperationException("Unsettled diplomatic decisions");
+        var majors = ActiveDiplomacyMajors();
+        var coalitions = new List<CompetitorCoalitionOrder>();
+        foreach (var actor in Diplomacy.Actors)
+            if ((!staggered || actor.Id % 3 == GameMonth % 3) && ReadDiplomacyCoalition(actor.Id, majors) is {} order)
+                coalitions.Add(order);
+        var suits = new List<CompetitorSuitOrder>();
+        ConsiderDiplomacySuits(suits, staggered);
+        var knight = !staggered || GameMonth % 3 == 0 ? ReadIndustryKnightOrder() : null;
+        Industry.DiplomacyDecisionQuarter = RivalQuarter;
+        var substitutions = ReadDiplomacySubstitutions(staggered);
+        if (coalitions.Count > 0 || suits.Count > 0 || knight != null || substitutions.Length > 0)
+            Industry.DiplomacyOrders = new(GameMonth, coalitions, suits, knight != null) {
+                Bidder = knight == null ? null : Empire.Bidder,
+                BidUntil = knight == null ? -1 : Empire.BidUntil,
+                Knight = knight,
+                Substitutions = substitutions
+            };
+    }
+
+    private CompetitorSubstitutionOrder[] ReadDiplomacySubstitutions(bool staggered)
+    {
+        var diplomacy = Diplomacy;
+        double threshold = DipRule("substitutionThreshold");
+        int low = (int)DipRule("researchQuartersMin"), high = (int)DipRule("researchQuartersMax");
+        List<CompetitorSubstitutionOrder> orders = null;
+        void Plan(int buyer,int supplier,CompetitorSupplySide side) {
+            if (side.Replaced || side.ResearchDue != 0 || side.Pain < threshold || staggered && buyer % 3 != GameMonth % 3 ||
+                !CanExecuteDiplomacyOrder(buyer) || !CanExecuteDiplomacyOrder(supplier) ||
+                diplomacy.Company(buyer) is not {} client || diplomacy.Company(supplier) is not {} vendor) return;
+            int duration = low + RivalDraw(MarketRivals.Seed,RivalQuarter,client.Name+"/substitute/"+vendor.Name,high-low+1);
+            (orders ??= new()).Add(new(buyer,supplier,duration));
+        }
+        foreach (var entry in diplomacy.OrderedPairs) {
+            Plan(entry.Key.Lower,entry.Key.Upper,entry.Value.LowerBuys);
+            Plan(entry.Key.Upper,entry.Key.Lower,entry.Value.UpperBuys);
+        }
+        return orders?.ToArray() ?? Array.Empty<CompetitorSubstitutionOrder>();
+    }
+
+    private void PlanIndustryRivalKnightOrders()
+    {
+        List<CompetitorRivalKnightOrder> orders = null;
+        foreach (var desk in Industry.Competitors.Firms) {
+            if (desk.Project is not { Move: "acquire", Hostile: true, Legacy: false } bid || bid.Due != GameMonth + 1 ||
+                RivalStudio(bid.Target) is not { IsListed: true } target ||
+                !ExecutableCompetitorBid(desk.Name, bid.Target, bid.Bid, true)) continue;
+            var issuer = FindRivalFirm(bid.Target);
+            double principal = Math.Max(40000, (float)RivalDealPrice(issuer, target, true, desk.Name) * .25);
+            if (ReadDipKnight(target.Name, desk.Name, principal, true) is not {} lender ||
+                DipPair(lender.Name, target.Name) is { KnightLoan: > 0 }) continue;
+            (orders ??= new()).Add(new(GameMonth, CompetitorCompanyId(desk.Name), CompetitorCompanyId(target.Name),
+                bid.SignedMonth, bid.Bid, lender.Id, principal));
+        }
+        Industry.RivalKnightOrders = orders;
+    }
+
+    private CompetitorKnightOrder ReadIndustryKnightOrder()
+    {
+        if (!_devMgr.IsListed || Empire.BidUntil < GameMonth || string.IsNullOrEmpty(Empire.Bidder) || HasOutstandingKnightLoan)
+            return null;
+        double principal = Empire.KnightPrincipal(EmpireContext());
+        if (ReadDipKnight(RivalPlayer, Empire.Bidder, principal, true) is not {} knight ||
+            DipPair(knight.Name, RivalPlayer) is { KnightLoan: > 0 }) return null;
+        return new(knight.Id, principal, Empire.BidPrice);
+    }
+
+    private static readonly string DiplomacyProbeMode = Environment.GetEnvironmentVariable("DIPLOMACY_PROBE_MODE");
+    private int comparedDiplomacyPlans, comparedCoalitions, comparedSuits, comparedSubstitutions, comparedPlayerKnights, comparedRivalKnights;
+
+    private void PlanIndustryDiplomacyOrders()
+    {
+        if (DiplomacyProbeMode == "legacy") { PlanLegacyDiplomacyOrders(); return; }
+        if (DiplomacyProbeMode == "focused") AssertDiplomacyOrderParity();
+        else PlanCurrentDiplomacyOrders();
+    }
+
+    private void AssertDiplomacyOrderParity()
+    {
+        var previous = (Industry.DiplomacyOrders, Industry.RivalKnightOrders, Industry.DiplomacyDecisionQuarter);
+        string Before() => System.Text.Json.JsonSerializer.Serialize((Industry.Diplomacy, Empire, GovernanceCash,
+            _competitor.Studios.ConvertAll(s => s.Money)), new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
+        string Queue() => System.Text.Json.JsonSerializer.Serialize(new {
+            Industry.DiplomacyOrders, Industry.RivalKnightOrders, Industry.DiplomacyDecisionQuarter
+        });
+        var initial = Before();
+        PlanLegacyDiplomacyOrders();
+        var expected = Queue();
+        DipCheck(initial == Before(), "legacy planning changed live accounts");
+        (Industry.DiplomacyOrders, Industry.RivalKnightOrders, Industry.DiplomacyDecisionQuarter) = previous;
+        PlanCurrentDiplomacyOrders();
+        DipCheck(Queue() == expected, $"Step 6 diplomacy queues diverged at month {GameMonth}: {expected} / {Queue()}");
+        DipCheck(initial == Before(), "snapshot planning changed live accounts");
+        comparedDiplomacyPlans++;
+        comparedCoalitions += Industry.DiplomacyOrders?.Coalitions.Count ?? 0;
+        comparedSuits += Industry.DiplomacyOrders?.Suits.Count ?? 0;
+        comparedSubstitutions += Industry.DiplomacyOrders?.Substitutions.Length ?? 0;
+        comparedPlayerKnights += Industry.DiplomacyOrders?.Knight == null ? 0 : 1;
+        comparedRivalKnights += Industry.RivalKnightOrders?.Count ?? 0;
+    }
+
+    internal void PrintDiplomacyParityCounts()
+    {
+        DipCheck(comparedCoalitions > 0 && comparedSuits > 0 && comparedSubstitutions > 0 && comparedPlayerKnights > 0 && comparedRivalKnights > 0,
+            "parity exercised all order families");
+        Godot.GD.Print($"DIPLOMACY STEP6_PARITY plans={comparedDiplomacyPlans} coalitions={comparedCoalitions} suits={comparedSuits} substitutions={comparedSubstitutions} playerKnights={comparedPlayerKnights} rivalKnights={comparedRivalKnights}");
+    }
+
+    private void CheckDiplomacyKnightSnapshots(string bidder, string lenderName)
+    {
+        var lenderId = Diplomacy.CompanyId(lenderName);
+        var originalPhase = KernelPhase;
+        var oldOrders = Industry.DiplomacyOrders;
+        var oldRivalOrders = Industry.RivalKnightOrders;
+        var oldQuarter = Industry.DiplomacyDecisionQuarter;
+        var oldMonth = GameMonth;
+        var oldPrice = Empire.BidPrice;
+        var oldUntil = Empire.BidUntil;
+        var issuers = MarketRivals.Firms.FindAll(x => IndependentRival(x) && x.Name != bidder && x.Name != lenderName);
+        IndustryRivalFirm issuer = issuers.Find(x => PopulationCompany(x.Name)?.Divisions.TrueForAll(d => PopulationCanAcquire(bidder,d.Kind)) == true &&
+            x.DivestedLines.Count == 0 && x.EmpireHoldings.Count == 0 && !RivalAtValidation(x));
+        DipCheck(issuer != null, "rival knight fixture needs an eligible target");
+        var target = RivalStudio(issuer.Name);
+        var oldRegister = (target.IsListed, target.SharesOutstanding, target.RawSharePrice, target.Shareholders);
+        var cashBooks = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(new[] {target, RivalStudio(lenderName)}, studio => (studio, opening: studio.Money, book: studio.CashCompany?.CashBook, count: studio.CashCompany?.CashBook?.Vouchers.Count ?? 0)));
+        var desk = Industry.Competitors.Firms.Find(x => x.Name == bidder);
+        DipCheck(desk != null, "rival knight fixture lacks a bidder desk");
+        var oldProject = desk.Project;
+        var oldThreats = new List<(CompetitorSupplySide side, double threat)>();
+        var oldBilateral = System.Text.Json.JsonSerializer.Serialize(Diplomacy);
+        foreach (var peer in Diplomacy.Actors) {
+            if (peer.Name == RivalPlayer || peer.Name == bidder || peer.Name == lenderName || DipPair(peer.Name, bidder) is not {} existing) continue;
+            var side = DipBuyer(peer.Name,bidder,existing);
+            oldThreats.Add((side,side.Threat)); side.Threat = 0;
+        }
+        try {
+            GameMonth += (3 - GameMonth % 3) % 3;
+            Empire.BidUntil = GameMonth + 3;
+            Industry.DiplomacyOrders = null;
+            Industry.DiplomacyDecisionQuarter = -1;
+            target.IsListed = true; target.SharePrice = 5; target.SharesOutstanding = 100;
+            target.Shareholders = new() { [StudioShares.Founder] = 100 };
+            double ask = RivalDealPrice(issuer,target,true,bidder);
+            desk.Project = new("acquire",target.Name,GameMonth,GameMonth + 1,0,0,ask,true);
+            DipCheck(ExecutableCompetitorBid(bidder,target.Name,ask,true), "expected hostile bid is executable");
+            IndexRivalDecisionRoster();
+            KernelPhase = IndustryKernelPhase.Rivals;
+            AssertDiplomacyOrderParity();
+            var player = Industry.DiplomacyOrders?.Knight;
+            var rival = Industry.RivalKnightOrders?.Find(x => x.AcquirerId == Diplomacy.CompanyId(bidder));
+            DipCheck(player?.LenderId == lenderId && rival?.LenderId == lenderId && rival.Principal == Math.Max(40000,(float)ask*.25), "signed rival and player knight");
+            string roundTrip = System.Text.Json.JsonSerializer.Serialize(Industry.RivalKnightOrders);
+            DipCheck(System.Text.Json.JsonSerializer.Serialize(System.Text.Json.JsonSerializer.Deserialize<List<CompetitorRivalKnightOrder>>(roundTrip)) == roundTrip,
+                "rival knight round trip");
+            var lenders = CaptureDiplomacyKnightLenders(target.Name,bidder);
+            var risk = DipBuyer(lenderName,bidder,DipPair(lenderName,bidder));
+            double threatened = risk.Threat;
+            risk.Threat = 0;
+            DipCheck(DecideDiplomacyKnight(lenders,rival.Principal,DipRule("threatThreshold")) == lenderId,"frozen lender quote survived live threat change");
+            risk.Threat = threatened;
+            DipCheck(DecideDiplomacyKnight(new() { new(1200,40000,1,0),new(999,40000,1,0) },40000,.5) == 999,
+                "sparse high IDs and equality tie-break");
+            DipCheck(DecideDiplomacyKnight(new() { new(1200,40000,1,0),new(999,40000,1,1) },40000,.5) == -1,
+                "existing loan on winner does not promote runner-up");
+            double lenderCash = DipBalance(lenderName), targetCash = DipBalance(target.Name);
+            DipCheck(!TryExecuteIndustryRivalKnightOrder(bidder,target.Name,desk.Project),"signed defense cannot fund same month");
+            GameMonth++;
+            DipCheck(TryExecuteIndustryRivalKnightOrder(bidder,target.Name,desk.Project) &&
+                lenderCash - DipBalance(lenderName) == rival.Principal && DipBalance(target.Name) - targetCash == rival.Principal,
+                "signed rival defense debits and credits next month");
+            DipCheck(!TryExecuteIndustryRivalKnightOrder(bidder,target.Name,desk.Project),"signed defense is one-shot");
+            Godot.GD.Print($"DIPLOMACY KNIGHT_SNAPSHOT player={player.LenderId} rival={rival.LenderId} principal={rival.Principal:N0} next_tick=PASS tie=PASS frozen=PASS");
+        } finally {
+            var loan = DipPair(lenderName,target.Name);
+            if (loan is { KnightLoan: > 0 }) {
+                loan.KnightLoan=0; loan.Borrower=""; loan.LoanDue=0;
+            }
+            foreach (var (studio, opening, book, count) in cashBooks) {
+                studio.Money = opening;
+                if (book != null) {
+                    book.Vouchers.RemoveRange(count, book.Vouchers.Count - count);
+                    book.Expected = opening;
+                }
+            }
+            (target.IsListed, target.SharesOutstanding, target.RawSharePrice, target.Shareholders) = oldRegister;
+            foreach (var (side,threat) in oldThreats) side.Threat = threat;
+            desk.Project = oldProject;
+            GameMonth = oldMonth;
+            KernelPhase = originalPhase;
+            Industry.Diplomacy = System.Text.Json.JsonSerializer.Deserialize<CompetitorDiplomacyData>(oldBilateral);
+            Empire.BidPrice = oldPrice; Empire.BidUntil = oldUntil;
+            Industry.DiplomacyOrders = oldOrders; Industry.RivalKnightOrders = oldRivalOrders; Industry.DiplomacyDecisionQuarter = oldQuarter;
+        }
+    }
+}

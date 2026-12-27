@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "De lokale krant wil een artikel schrijven",
+  "story.release.local_newspaper.desc": "De lokale krant wil over ‘{0}’ schrijven. De verslaggever vraagt om een interview met het team en een recensie-exemplaar.",
+  "story.release.local_newspaper.optA": "Interview geven (toekomstige vraag +{0:P0})",
+  "story.release.local_newspaper.logA": "De lokale krant heeft het artikel gepubliceerd. De toekomstige vraag is met {0:P0} gestegen.",
+  "story.release.local_newspaper.logB": "We hebben het interview met de krant beleefd afgeslagen.",
+  "story.release.player_letters.title": "Brieven van spelers",
+  "story.release.player_letters.desc": "Enkele spelers hebben hun mening over ‘{0}’ opgestuurd, met handgeschreven opmerkingen over problemen die ze tegenkwamen.",
+  "story.release.player_letters.optA": "Terugschrijven en fouten verhelpen (maximaal {0} bugs, trouwe fans +{1})",
+  "story.release.player_letters.logA": "We hebben de spelers teruggeschreven en de meldingen afgehandeld. Er zijn maximaal {0} bugs verholpen en {1} trouwe fans bij gekomen.",
+  "story.release.player_letters.logB": "We hebben de brieven opgeborgen zonder te antwoorden.",
+  "story.release.retail_reorder.title": "Een winkel wil bijbestellen",
+  "story.release.retail_reorder.desc": "Een lokale winkel heeft nog maar weinig exemplaren van ‘{0}’ en wil een partij bijkopen tegen groothandelsprijs.",
+  "story.release.retail_reorder.optA": "Nabestelling aannemen ({0:N0} exemplaren)",
+  "story.release.retail_reorder.logA": "Een lokale winkel heeft {0:N0} exemplaren tegen groothandelsprijs gekocht.",
+  "story.release.retail_reorder.logB": "We hebben de nabestelling beleefd afgeslagen.",
+  "story.release.industry_bulletin.title": "Aanbeveling in een vakblad",
+  "story.release.industry_bulletin.desc": "Een vakblad wil ‘{0}’ aanbevelen en de naam van je studio in de gedrukte editie vermelden.",
+  "story.release.industry_bulletin.optA": "Materiaal leveren (uitgeversreputatie +{0:0.##} punten)",
+  "story.release.industry_bulletin.logA": "Het vakblad heeft de aanbeveling gepubliceerd. Je uitgeversreputatie is met maximaal {0:0.##} punten gestegen.",
+  "story.release.industry_bulletin.logB": "We hebben de uitnodiging van het vakblad beleefd afgeslagen."
+}

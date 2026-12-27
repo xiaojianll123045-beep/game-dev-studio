@@ -18,7 +18,7 @@ internal sealed class WorkshopUploadSteam : IDisposable
         return true;
     }
 
-    public void Submit(WorkshopContent content, ulong id, bool publishNew, Action<WorkshopReply> callback)
+    public void Submit(WorkshopContent content, ulong id, WorkshopVisibility? visibility, Action<WorkshopReply> callback)
     {
         _update = SteamUGC.StartItemUpdate(SteamUtils.GetAppID(), new PublishedFileId_t(id));
         Require(_update != UGCUpdateHandle_t.Invalid, nameof(SteamUGC.StartItemUpdate));
@@ -26,7 +26,17 @@ internal sealed class WorkshopUploadSteam : IDisposable
         Require(SteamUGC.SetItemDescription(_update, content.Description), nameof(SteamUGC.SetItemDescription));
         Require(SteamUGC.SetItemContent(_update, content.Folder), nameof(SteamUGC.SetItemContent));
         if (content.Preview != null) Require(SteamUGC.SetItemPreview(_update, content.Preview), nameof(SteamUGC.SetItemPreview));
-        if (publishNew) Require(SteamUGC.SetItemVisibility(_update, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic), nameof(SteamUGC.SetItemVisibility));
+        if (visibility is WorkshopVisibility selected)
+        {
+            var steamVisibility = selected switch
+            {
+                WorkshopVisibility.Private => ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPrivate,
+                WorkshopVisibility.FriendsOnly => ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityFriendsOnly,
+                WorkshopVisibility.Public => ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic,
+                _ => throw new ArgumentOutOfRangeException(nameof(visibility)),
+            };
+            Require(SteamUGC.SetItemVisibility(_update, steamVisibility), nameof(SteamUGC.SetItemVisibility));
+        }
         _submit = CallResult<SubmitItemUpdateResult_t>.Create((r, io) => callback(new(r.m_eResult, io,
             r.m_nPublishedFileId.m_PublishedFileId, r.m_bUserNeedsToAcceptWorkshopLegalAgreement)));
         var call = SteamUGC.SubmitItemUpdate(_update, "");

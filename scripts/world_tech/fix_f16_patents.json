@@ -1,0 +1,8 @@
+{
+  "patentMonths": 240,
+  "filingCostShare": 0.02,
+  "validity": 0.72,
+  "reviewSuccessScale": 0.8,
+  "reviewMonths": 6,
+  "assignmentCostShare": 0.25
+}

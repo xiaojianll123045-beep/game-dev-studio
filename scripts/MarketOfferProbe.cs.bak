@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class GameManager
+{
+    private bool _marketCatalogExerciseDone;
+
+    private static void AssertMarketOfferBits(IReadOnlyList<IndustryHardwareOffer> before, IReadOnlyList<IndustryHardwareOffer> after)
+    {
+        if (before.Count != after.Count) throw new InvalidOperationException("Vendor count differs");
+        long Bits(double value) => BitConverter.DoubleToInt64Bits(value);
+        for (int i = 0; i < before.Count; i++) {
+            var a = before[i]; var b = after[i];
+            if (a.Id != b.Id || Bits(a.Performance) != Bits(b.Performance) || Bits(a.Value) != Bits(b.Value) ||
+                Bits(a.Ecosystem) != Bits(b.Ecosystem) || Bits(a.PriceRatio) != Bits(b.PriceRatio) || Bits(a.Fatigue) != Bits(b.Fatigue) ||
+                Bits(a.ChannelSpend) != Bits(b.ChannelSpend) || Bits(a.Following) != Bits(b.Following) || Bits(a.AnnouncedWait) != Bits(b.AnnouncedWait))
+                throw new InvalidOperationException($"Offer differs at {i}: {a} vs {b}");
+        }
+    }
+
+    private void ExerciseMarketCatalogSources(int offerCount)
+    {
+        if (_marketCatalogExerciseDone || offerCount < 2) return;
+        _marketCatalogExerciseDone = true;
+        var vendors = MarketRivals.Firms.Where(RivalRetailVendor).Take(2).ToArray();
+        var owners = _competitor.OperatingStudios.Where(s => !ControlsCorporateStudio(s)).Take(2).ToArray();
+        var beforeFixture = ReadQuarterlyRivalOffers();
+        var completed = _devMgr.CompletedProjects;
+        int projectCount = completed.Count;
+        int[] studioCounts = owners.Select(s => s.Releases.Count).ToArray();
+        try {
+            for (int i = 0; i < 128; i++) {
+                var f = vendors[i % vendors.Length];
+                int generation = i % 7 == 0 ? f.ModelQuarter - 3 : f.ModelQuarter;
+                var model = new IndustryStudioPlatform(0, f.Name, generation, f.Name, .25, 0, 0, 0, 60, 50);
+                owners[(i / 2) % owners.Length].Releases.Add(new AIStudio.AIGameRelease {
+                    ReleaseMonth = GameMonth - i * 19, Score = 3 + i % 94, Distribution = new(model, false, 0)
+                });
+                var target = new IndustryPlatformTarget(i % 11 == 0 ? 1 : 0, f.Name, generation, f.Name,
+                    Platform.All, null, 0, null, .25, 0, 0, 0, 0, 0, 0);
+                var project = new GameProject { IsReleased = i % 9 != 0, OriginalReleaseMonth = GameMonth - i * 37,
+                    PublishedReviewScore = 5 + i % 90, PostRelease = PostReleaseType.Port, Blueprint = new DesignBlueprint { Target = target } };
+                completed.Add(project);
+                if (i % 3 == 0) completed.Add(project);
+            }
+            var legacy = ReadOriginalQuarterlyRivalOffers().ToArray();
+            AssertMarketOfferBits(legacy, ReadQuarterlyRivalOffers());
+            if (legacy.Zip(beforeFixture).Count(x => x.First.Ecosystem != x.Second.Ecosystem) != 2)
+                throw new InvalidOperationException("Fixture must change exactly two vendors' catalog contributions");
+        } finally {
+            completed.RemoveRange(projectCount, completed.Count-projectCount);
+            for (int i = 0; i < owners.Length; i++) {
+                var releases = owners[i].Releases;
+                releases.RemoveRange(studioCounts[i], releases.Count-studioCounts[i]);
+            }
+        }
+        Godot.GD.Print($"MARKET_CATALOG_SOURCES_PASS month={GameMonth} dualCatalogVendors=2 releasesPerSource=128");
+    }
+}

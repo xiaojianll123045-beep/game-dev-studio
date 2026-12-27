@@ -3,8 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
-internal enum SocialPostKind { Release, Petition, RivalTaunt, PressCampaign }
+internal enum SocialPostKind { Release, Petition, RivalTaunt, PressCampaign, RivalInfluence, GenreRecognition, ShortcutCommunity }
 internal enum PetitionState { Open, Backed, Declined, Fulfilled }
 internal enum SocialReplyKind { Player, Rival, Community, BackPetition, DeclinePetition, FulfillPetition }
 
@@ -16,6 +17,10 @@ internal sealed record StudioSocialPost(Guid Id, SocialPostKind Kind, int Month,
     public List<SocialReply> Replies { get; init; } = new();
     public PetitionState Petition { get; set; }
     public int? FirstReplyMonth { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IndustryInfluenceEvent Influence { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ShortcutCommunityPost Community { get; init; }
 
     internal const int PetitionMonths = 12;
     internal int Deadline => Month + PetitionMonths;
@@ -29,17 +34,27 @@ public partial class GameManager
     internal const int SocialReplyLength = 240, SocialReplyLimit = 8;
     private const int SocialHistoryLimit = 120;
     private readonly List<StudioSocialPost> _socialPosts = new();
+    private readonly Dictionary<Guid, string> _socialDrafts = new();
     private int _socialRevision;
-    private int SocialDay => StudioCalendar.DayIndex(GameMonth, MonthProgress) + 1;
+    private int SocialDay => DayOfMonth;
     private StudioSocialPost ActiveFanPetition => _socialPosts.LastOrDefault(post => post.AcceptsProject(GameMonth));
 
     private StudioSocialPost PublishSocialPost(SocialPostKind kind, string author, string subject = null,
-        int score = 0, GameGenre genre = default, GameTheme theme = default, bool campaignSucceeded = false)
+        int score = 0, GameGenre genre = default, GameTheme theme = default, bool campaignSucceeded = false, IndustryInfluenceEvent influence = null,
+        ShortcutCommunityPost community = null)
     {
-        var post = new StudioSocialPost(Guid.NewGuid(), kind, GameMonth, SocialDay, author, subject, score, genre, theme, campaignSucceeded);
+        var post = new StudioSocialPost(IndustryReplay.Id("social"), kind, GameMonth, SocialDay, author, subject, score, genre, theme, campaignSucceeded)
+            { Influence = influence, Community = community };
         _socialPosts.Add(post);
         if (_socialPosts.Count > SocialHistoryLimit)
-            _socialPosts.RemoveAt(_socialPosts.FindIndex(p => !p.AcceptsProject(GameMonth)));
+        {
+            int expired = _socialPosts.FindIndex(p => !p.AcceptsProject(GameMonth));
+            if (expired >= 0)
+            {
+                _socialDrafts.Remove(_socialPosts[expired].Id);
+                _socialPosts.RemoveAt(expired);
+            }
+        }
         _socialRevision++;
         return post;
     }
@@ -47,9 +62,40 @@ public partial class GameManager
     internal void PublishReleasePost(GameProject project) =>
         PublishSocialPost(SocialPostKind.Release, Founder.CompanyName, project.Name, project.ReleaseReviewScore);
 
+    public override void _ExitTree()
+    {
+        ResetCommandControl();
+        if (GetNodeOrNull<CompetitorAI>("CompetitorAI") is { } rivals)
+            rivals.InfluencePublished -= PublishIndustryInfluence;
+    }
+
+    private int _influenceRevision;
+    private void PublishIndustryInfluence(IndustryInfluenceEvent entry)
+    {
+        bool recognition = entry.Kind == IndustryInfluenceKind.CulturalHistory;
+        if (recognition) RecordIndustryMilestone($"genre:{entry.Origin.WorkId}:{entry.ModuleId}",
+            "industry.history.genre", entry.Origin.Title, entry.Adopter.Title);
+        PublishSocialPost(recognition ? SocialPostKind.GenreRecognition : SocialPostKind.RivalInfluence,
+            recognition ? null : entry.Adopter.StudioName, influence: entry);
+        _influenceRevision++;
+    }
+
+    internal bool CanPublishRivalTaunt(string rival) => GameMonth >= 3 && StoryEventSocialReady &&
+        _competitor.Studios.Any(studio => studio.IsOperating && studio.Name == rival &&
+            studio.Releases.Any(release => release.Sales > 0 && release.ReleaseMonth <= GameMonth &&
+                RivalTauntSharesAudience(studio, release))) &&
+        !_socialPosts.Any(p => p.Kind == SocialPostKind.RivalTaunt && p.Month == GameMonth);
+
+    private bool RivalTauntSharesAudience(AIStudio studio, AIStudio.AIGameRelease release)
+    {
+        var classification = ResolveGameClassification(studio, release);
+        return _devMgr.CompletedProjects.Any(game => StoryEventPaidAudience(game) &&
+            (game.Genre == classification.Genre || game.Theme == classification.Theme));
+    }
+
     internal bool PublishRivalTaunt(string rival)
     {
-        if (_socialPosts.Any(p => p.Kind == SocialPostKind.RivalTaunt && p.Month == GameMonth)) return false;
+        if (!CanPublishRivalTaunt(rival)) return false;
         QueueRivalSocialNotice(PublishSocialPost(SocialPostKind.RivalTaunt, rival, Founder.CompanyName));
         return true;
     }
@@ -124,7 +170,9 @@ public partial class GameManager
     private void RestoreStudioSocial(JsonElement save)
     {
         _socialPosts.Clear();
+        _socialDrafts.Clear();
         _socialRevision++;
+        _influenceRevision++;
         if (!save.TryGetProperty("studioSocial", out var items) || items.ValueKind != JsonValueKind.Array) return;
         var ids = new HashSet<Guid>();
         foreach (var item in items.EnumerateArray().TakeLast(SocialHistoryLimit))
@@ -134,7 +182,17 @@ public partial class GameManager
             catch (JsonException) { continue; }
             if (post == null || post.Id == Guid.Empty || !Enum.IsDefined(post.Kind) || post.Month < 0 || post.Month > GameMonth ||
                 post.Day < 1 || post.Day > 31 || !Enum.IsDefined(post.Petition) || !Enum.IsDefined(post.Genre) || !Enum.IsDefined(post.Theme) ||
-                post.FirstReplyMonth is int first && (first < post.Month || first > GameMonth) || !ids.Add(post.Id)) continue;
+                post.FirstReplyMonth is int first && (first < post.Month || first > GameMonth)) continue;
+            if (post.Kind is SocialPostKind.RivalInfluence or SocialPostKind.GenreRecognition)
+            {
+                if (!IndustryInfluence.ValidEvent(post.Influence) ||
+                    (post.Kind == SocialPostKind.GenreRecognition) != (post.Influence.Kind == IndustryInfluenceKind.CulturalHistory)) continue;
+            }
+            else if (post.Influence != null) continue;
+            if (post.Kind == SocialPostKind.ShortcutCommunity &&
+                (post.Community is not { Participants: > 0 } community || string.IsNullOrWhiteSpace(community.WorkId) ||
+                 string.IsNullOrWhiteSpace(post.Subject))) continue;
+            if (!ids.Add(post.Id)) continue;
             _socialPosts.Add(post with { Replies = (post.Replies ?? new()).Where(reply => reply != null &&
                 Enum.IsDefined(reply.Kind) && reply.Month >= post.Month && reply.Month <= GameMonth && reply.Day is >= 1 and <= 31 &&
                 (reply.Kind != SocialReplyKind.Player || (reply.Text?.Length ?? 0) is > 0 and <= SocialReplyLength)).ToList() });

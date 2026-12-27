@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Abra o livro de registros.",
   "tut.money_map.records.title": "Colete registros",
   "tut.money_map.records.flow": "Abra a loja de discos no menu Mais → Confirme o pagamento de ¥10.000.000 pela rodada → Veja os discos sorteados pelos dois lados",
-  "tut.money_map.records.cash": "O estúdio paga uma vez por rodada, você e seu rival AI desenham um disco cada, só suas próprias faixas novas se juntam à sua coleção de música do menu, recolhem as duas e assistem a viagem terminando no álbum principal do menu Ending.",
+  "tut.money_map.records.cash": "O estúdio paga uma vez por rodada. Você e seu rival controlado pela IA tiram um disco cada. Só as faixas novas que você mesmo tirar entram na coleção de músicas do menu principal.",
   "tut.money_map.records.risk": "Para ganhar com áudio, escolha a licença de um banco de voz sob o comando do trabalho.",
   "tut.money_map.records.open": "Loja de discos aberta",
   "tut.money_map.lottery.title": "Compre e reclame bilhetes.",

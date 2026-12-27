@@ -24,9 +24,8 @@ public partial class GameManager
     private void ExchangeAdvanceDay()
     {
         _exchange ??= ExchangeModel.Load("", new ExchangeWallet(this), Math.Max(1, BusinessDay - 1), _calendar);
-        _exchange.Advance(BusinessDay, ExchangeSentiment());
+        _exchange.Advance(BusinessDay, economicBps: EconomicExchangeBps);
     }
-    private int ExchangeSentiment() => Math.Clamp((int)Math.Round(((_competitor?.MarketSentiment ?? 1f) - 1f) * 500), -100, 100);
     private string ExchangeSave() => Exchange.Save();
     private static void ValidateExchange(string json) => ExchangeModel.Validate(json);
     private void ExchangeLoad(string json)
@@ -76,7 +75,7 @@ public partial class GameManager
     {
         if (!EnterStudioPack("exchange")) return;
         var x = Exchange; var page = BusinessPage("证券交易所", "Stock exchange", BusinessSection.Exchange, _exchangeTab.ToString());
-        RegisterLesson(page, $"exchange_{_exchangeTab}", _exchangeTab switch { 1 => "page.portfolio", 2 => "page.forecast", 3 => "money.margin", 4 => "money.holdings", 5 => "money.companies", _ => "money.trading" });
+        RegisterExchangeGuide(page, _exchangeTab);
         XSelect(page, new[] { BusinessText("行情与交易", "Quotes & trading"), BusinessText("投资组合与委托", "Portfolio & orders"), BusinessText("行业新闻", "Industry news"), BusinessText("融资与融券", "Margin & shorts"), BusinessText("控股收购", "Private acquisitions"), BusinessText("游戏公司股市", "Studio stock market") }, _exchangeTab, index => { _exchangeTab = index; _exchangeNotice = default; ShowExchangeDesk(); });
         if (_exchangeTab != 0 && _exchangeNotice.Zh != null) BusinessLabel(page, XText(_exchangeNotice));
         if (_exchangeTab is 0 or 3) XSelect(page, Enumerable.Range(0, ExchangeModel.Stocks.Length).Select(XName), _exchangeStock, index => { _exchangeStock = index; _exchangeLimit = "0"; _exchangeNotice = default; ShowExchangeDesk(); });
@@ -184,7 +183,7 @@ public partial class GameManager
         UpdateEmpty(); BusinessDaily(UpdateEmpty);
         foreach (var o in x.S.Orders.ToArray())
         {
-            var btn = BusinessButton(page, "撤单", "Cancel", () => XAct(() => x.Cancel(o.Id)));
+            var btn = BusinessButton(page, Loc.Tr("ui.cancel"), () => XAct(() => x.Cancel(o.Id)));
             void Update()
             {
                 btn.Disabled = !x.S.Orders.Contains(o);
@@ -201,7 +200,7 @@ public partial class GameManager
     }
     private void ExchangeNewsPage(VBoxContainer page, ExchangeModel x)
     {
-        XLives(page, () => BusinessText($"今日原股市情绪对游戏板块贡献 {x.S.StudioBps:+#;-#;0} 基点。", Loc.InlineFormat($"Studio market sentiment contributes {x.S.StudioBps:+#;-#;0} bp to the games sector today.")));
+        XLives(page, () => Loc.TrF("world_economy.exchange.sector_input", EconomicExchangeBps(ExchangeCatalog.Stocks[_exchangeStock].Sector)));
         XLives(page, () => string.Join("\n\n", Enumerable.Range(Math.Max(1, x.Day - 6), Math.Min(7, x.Day)).Reverse().SelectMany(d => x.News(d)).Select(n =>
         {
             var (first, last) = ExchangeModel.ImpactWindow(n);

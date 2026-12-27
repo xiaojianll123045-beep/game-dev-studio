@@ -71,7 +71,7 @@ public partial class EconomySystemEx : Node
     // ── 投资系统 ──
     private void ProcessInvestments()
     {
-        var rng = new Random();
+        var rng = IndustryReplay.For("economy");
         foreach (var inv in Investments)
         {
             float change = (float)(rng.NextDouble() - 0.45) * inv.Volatility;
@@ -84,8 +84,8 @@ public partial class EconomySystemEx : Node
     {
         foreach (var venue in Venues)
         {
-            float revenue = venue.MonthlyRevenue * (0.8f + (float)new Random().NextDouble() * 0.4f);
-            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue, "venue");
+            float revenue = venue.MonthlyRevenue * _gm.VenueDemandMultiplier * (0.8f + (float)IndustryReplay.For("economy").NextDouble() * 0.4f);
+            _gm.ResMgr.AddCashDuringPlay(revenue, "venue");
         }
     }
 }

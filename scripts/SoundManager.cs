@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Threading.Tasks;
 
 /// <summary>全局音效管理</summary>
 public partial class SoundManager : Node
@@ -7,11 +9,50 @@ public partial class SoundManager : Node
     private AudioStreamPlayer _hoverPlayer;
     private AudioStreamPlayer _bgmPlayer;
     private AudioStreamPlayer _menuPlayer;
+    private AudioStreamPlayer _activeMusic;
     private AudioStream[] _bgmTracks = new AudioStream[2];
     private int _bgmIndex = 0;
     private AudioStream[] _extensionTracks;
     private Callable _extensionFinished;
     private int _extensionIndex;
+    private static bool _quitting;
+
+    internal static void HandleWindowClose(Node scene, Action closeCareer = null)
+    {
+        var tree = scene.GetTree();
+        var window = tree.Root;
+        bool previous = tree.AutoAcceptQuit;
+        tree.AutoAcceptQuit = false;
+        void Close()
+        {
+            if (closeCareer != null) closeCareer();
+            else QuitWithAudio(scene);
+        }
+        window.CloseRequested += Close;
+        scene.TreeExiting += () =>
+        {
+            window.CloseRequested -= Close;
+            tree.AutoAcceptQuit = previous;
+        };
+    }
+
+    internal static async void QuitWithAudio(Node scene)
+    {
+        if (_quitting) return;
+        if (StudioMultiplayer.Instance?.TryLeaveHostCareer(() => QuitWithAudio(scene)) == true) return;
+        _quitting = true;
+        var tree = scene.GetTree();
+        foreach (var child in scene.FindChildren("*", "AudioStreamPlayer", owned: false))
+        {
+            var player = (AudioStreamPlayer)child;
+            player.Stop();
+            player.Stream = null;
+        }
+        // Godot retires stopped voices on the mixer thread. Let that finish before stopping the audio driver.
+        await Task.Delay(TimeSpan.FromSeconds(Math.Max(.25, AudioServer.GetOutputLatency() * 2)));
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        tree.Quit();
+    }
 
     internal void SetExtensionPlaylist(AudioStream[] tracks, Callable finished)
     {
@@ -83,14 +124,14 @@ public partial class SoundManager : Node
             if (ModBridge.ExtensionCallbackAlive(_extensionFinished)) _extensionFinished.Call();
             _extensionIndex = (_extensionIndex + 1) % _extensionTracks.Length;
             _bgmPlayer.Stream = _extensionTracks[_extensionIndex];
-            _bgmPlayer.Play();
+            RefreshVolume();
             return;
         }
         _bgmIndex = 1 - _bgmIndex;
         if (_bgmTracks[_bgmIndex] != null)
         {
             _bgmPlayer.Stream = _bgmTracks[_bgmIndex];
-            _bgmPlayer.Play();
+            RefreshVolume();
         }
     }
 
@@ -98,7 +139,7 @@ public partial class SoundManager : Node
     {
         var p = new AudioStreamPlayer { Name = $"{name}Player", VolumeDb = 0f };
         AddChild(p);
-        if (loop) p.Finished += () => p.Play();
+        if (loop) p.Finished += RefreshVolume;
 
         var path = $"res://assets/sounds/{file}";
         GD.Print($"SFX: loading {file}...");
@@ -154,25 +195,34 @@ public partial class SoundManager : Node
         _clickPlayer.VolumeDb = GlobalSettings.SoundEnabled ? sv : -80f;
         _hoverPlayer.VolumeDb = GlobalSettings.SoundEnabled ? sv : -80f;
         float mv = GlobalSettings.MusicVolume / 100f * 80f - 80f;
-        _bgmPlayer.VolumeDb = (GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled) ? mv : -80f;
-        _menuPlayer.VolumeDb = (GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled) ? mv : -80f;
+        bool audible = GlobalSettings.MusicEnabled && GlobalSettings.SoundEnabled && GlobalSettings.MusicVolume > 0;
+        _bgmPlayer.VolumeDb = audible ? mv : -80f;
+        _menuPlayer.VolumeDb = audible ? mv : -80f;
+        if (_activeMusic == null) return;
+        if (!audible) _activeMusic.Stop();
+        else if (_activeMusic.Stream != null && !_activeMusic.Playing && _activeMusic.CanProcess()) _activeMusic.Play();
     }
 
     public void PlayGameBgm()
     {
-        RefreshVolume();
         _menuPlayer?.Stop();
-        if (!_bgmPlayer.Playing) _bgmPlayer.Play();
+        _activeMusic = _bgmPlayer;
+        RefreshVolume();
     }
 
     public void PlayMenuBgm()
     {
-        RefreshVolume();
         _bgmPlayer?.Stop();
-        if (!_menuPlayer.Playing) _menuPlayer.Play();
+        _activeMusic = _menuPlayer;
+        RefreshVolume();
     }
 
-    public void StopBgm() { _bgmPlayer?.Stop(); _menuPlayer?.Stop(); }
+    public void StopBgm()
+    {
+        _activeMusic = null;
+        _bgmPlayer?.Stop();
+        _menuPlayer?.Stop();
+    }
     public void PlayClick() { RefreshVolume(); if (GlobalSettings.SoundEnabled) _clickPlayer?.Play(); }
     public void PlayHover() { RefreshVolume(); if (GlobalSettings.SoundEnabled) _hoverPlayer?.Play(); }
 }

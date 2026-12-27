@@ -26,7 +26,7 @@ public partial class IPSystemEx : Node
         {
             float baseSales = ip.FanCount * 0.001f;
             float revenue = baseSales * m.UnitPrice * (1 + (ip.HeatLevel - 1) * 0.1f);
-            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue, "merch_sales", ip.Name);
+            _gm.ResMgr.AddCashDuringPlay(revenue, "merch_sales", ip.Name);
             m.MonthsOnShelf++;
         }
     }
@@ -49,15 +49,17 @@ public partial class IPSystemEx : Node
     // ── 跨媒体改编 ──
     private void ProcessAdaptations(IPUniverse ip)
     {
-        if (ip.HeatLevel < 5 || ip.LastAdaptationMonth > 0 && _gm.GameMonth - ip.LastAdaptationMonth < 24) return;
+        if (ip.HeatLevel < 5 || ip.FanCount <= 100 || ip.LastAdaptationMonth > 0 && _gm.GameMonth - ip.LastAdaptationMonth < 24 ||
+            !Services.GameDevManager.CompletedProjects.Any(game => GameManager.StoryEventPaidAudience(game) &&
+                _gm.GameMonth - game.OriginalReleaseMonth >= 6 && ip.GameTitles.Contains(game.Name))) return;
 
         string[] mediaTypes = { "anime", "manga", "novel" };
         if (ip.HeatLevel >= 8) mediaTypes = new[] { "anime", "manga", "novel", "film", "tv_series" };
 
-        if (new Random().NextDouble() < 0.02f)
+        if (IndustryReplay.For("ip").NextDouble() < 0.02f)
         {
-            var type = mediaTypes[new Random().Next(mediaTypes.Length)];
-            float quality = 40f + ip.HeatLevel * 5f + (float)new Random().NextDouble() * 20f;
+            var type = mediaTypes[IndustryReplay.For("ip").Next(mediaTypes.Length)];
+            float quality = 40f + ip.HeatLevel * 5f + (float)IndustryReplay.For("ip").NextDouble() * 20f;
             float revenue = type switch { "film" => 500000f, "tv_series" => 300000f, "anime" => 100000f, _ => 50000f };
             revenue *= quality / 100f;
 
@@ -73,7 +75,7 @@ public partial class IPSystemEx : Node
             });
 
             ip.FanCount += ip.Adaptations.Last().FanBoost;
-            _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + revenue, "adaptation", ip.Name);
+            _gm.ResMgr.AddCashDuringPlay(revenue, "adaptation", ip.Name);
             ip.LastAdaptationMonth = _gm.GameMonth;
             _gm.ShowToast("🎬", Loc.TrF("sim.ip.hit", ip.Name, Loc.Tr("sim.media." + type), revenue), Colors.Gold);
         }
@@ -88,14 +90,14 @@ public partial class IPSystemEx : Node
             _communityContent[ipName] = new List<string>();
 
         string[] types = { Loc.Tr("sim.ip.fan_art"), Loc.Tr("sim.ip.fan_fiction"), "MMD", Loc.Tr("sim.ip.guide"), Loc.Tr("sim.ip.speedrun") };
-        string content = $"{types[new Random().Next(types.Length)]} - {GetRandomTitle()}";
+        string content = $"{types[IndustryReplay.For("ip").Next(types.Length)]} - {GetRandomTitle()}";
         _communityContent[ipName].Add(content);
     }
 
     private string GetRandomTitle()
     {
         string[] titles = { Loc.Tr("sim.ip.creations"), Loc.Tr("sim.ip.event"), Loc.Tr("sim.ip.poll"), Loc.Tr("sim.ip.showcase") };
-        return titles[new Random().Next(titles.Length)];
+        return titles[IndustryReplay.For("ip").Next(titles.Length)];
     }
 }
 

@@ -1,0 +1,1879 @@
+{
+  "genre_guide": [
+    {
+      "id": "RPG",
+      "name": "にゃ-にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃ, にゃ, にゃにゃ. にゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃ.",
+      "compatible_themes": [
+        "FAN",
+        "MYT",
+        "DUN",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "ACT",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃ-にゃにゃ, にゃにゃ. にゃにゃ-にゃにゃ, にゃ, にゃにゃ-にゃにゃにゃ.",
+      "compatible_themes": [
+        "APO",
+        "NIN",
+        "FAN",
+        "CYP",
+        "DUN",
+        "SCI",
+        "MYT",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃ-にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "AVG",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃ-にゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "FAN",
+        "LOV",
+        "MYS",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "SLG",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃ-にゃにゃにゃにゃ. にゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "WAR",
+        "HIS",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "FPS",
+      "name": "にゃ-にゃにゃ",
+      "description": "にゃ-にゃにゃにゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "WAR",
+        "MOD",
+        "CYP",
+        "SCI",
+        "APO",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "RAC",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃ, にゃ, にゃにゃにゃ.",
+      "compatible_themes": [
+        "MOD",
+        "CYP"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "SIM",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃ, にゃにゃにゃ, にゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "MOD",
+        "WOR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "SPO",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "MOD",
+        "SCH"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "MUS",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "FTG",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ-にゃにゃにゃにゃ, にゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "NIN",
+        "FAN",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "MOBA",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "FAN",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃ V1. にゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "MMO",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ, にゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "FAN",
+        "SCI",
+        "SPA"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃ V2. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "RTS",
+      "name": "にゃ-にゃにゃ",
+      "description": "にゃにゃにゃ, にゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃ-にゃ. にゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "WAR",
+        "SCI",
+        "HIS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃ-にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ V1."
+    },
+    {
+      "id": "HOR",
+      "name": "にゃ",
+      "description": "にゃにゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "HOR",
+        "MYS",
+        "APO"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "SAN",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ, にゃにゃ. にゃにゃにゃ—にゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "MOD",
+        "SPA",
+        "SCI",
+        "FAN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃ V2. にゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "ROG",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃにゃ, にゃにゃ-にゃ/にゃ-にゃにゃ. にゃにゃにゃにゃ, にゃにゃ.",
+      "compatible_themes": [
+        "FAN",
+        "DUN",
+        "SCI",
+        "HOR",
+        "MYT"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "VNA",
+      "name": "にゃにゃ",
+      "description": "にゃ-にゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "LOV",
+        "SCH",
+        "MYS"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "PZL",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "COM",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "PTY",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃ-にゃ, にゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "COM",
+        "SCH",
+        "MOD"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "TOW",
+      "name": "にゃにゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "WAR",
+        "FAN",
+        "SCI",
+        "APO",
+        "HIS",
+        "DUN"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "SUR",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "APO",
+        "DEE",
+        "HOR",
+        "SPA",
+        "DUN",
+        "PIR"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃ-にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "CIN",
+      "name": "にゃにゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ-にゃにゃ, にゃ, にゃにゃにゃにゃにゃにゃ.",
+      "compatible_themes": [
+        "MYS",
+        "MOD",
+        "LOV",
+        "CYP",
+        "HOR",
+        "SCI"
+      ],
+      "base_score_bonus": 0,
+      "tips": "にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    }
+  ],
+  "theme_guide": [
+    {
+      "id": "FAN",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ, にゃ, にゃ, にゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "RPG",
+        "MMO",
+        "ROG",
+        "AVG",
+        "MOBA",
+        "TOW",
+        "ACT",
+        "FTG",
+        "SAN"
+      ]
+    },
+    {
+      "id": "SCI",
+      "name": "にゃ-にゃ",
+      "description": "にゃにゃ, にゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "FPS",
+        "RTS",
+        "RPG",
+        "MMO",
+        "SAN",
+        "ROG",
+        "TOW",
+        "ACT",
+        "MOBA",
+        "CIN"
+      ]
+    },
+    {
+      "id": "MOD",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "FPS",
+        "RAC",
+        "SPO",
+        "SAN",
+        "SIM",
+        "CIN",
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "HIS",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "SLG",
+        "RPG",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "APO",
+      "name": "にゃ-にゃ",
+      "description": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ—にゃ, にゃ, にゃにゃ.",
+      "compatible_genres": [
+        "SUR",
+        "ACT",
+        "FPS",
+        "HOR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "にゃ",
+      "description": "にゃ-にゃ, にゃ-にゃにゃにゃ. にゃ-にゃにゃ, にゃにゃ, にゃにゃ, にゃにゃにゃ.",
+      "compatible_genres": [
+        "FPS",
+        "ACT",
+        "RAC",
+        "CIN"
+      ]
+    },
+    {
+      "id": "STE",
+      "name": "にゃ",
+      "description": "にゃにゃ-にゃにゃにゃにゃにゃ. にゃ, にゃ, にゃ, にゃにゃ—にゃにゃにゃにゃにゃにゃにゃ-にゃ. にゃにゃにゃにゃ 80% にゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": []
+    },
+    {
+      "id": "HOR",
+      "name": "にゃ",
+      "description": "にゃ-にゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "HOR",
+        "SUR",
+        "CIN",
+        "ROG"
+      ]
+    },
+    {
+      "id": "COM",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃにゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "PTY",
+        "MUS",
+        "PZL"
+      ]
+    },
+    {
+      "id": "LOV",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "VNA",
+        "CIN",
+        "AVG"
+      ]
+    },
+    {
+      "id": "WAR",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃ, にゃ, にゃにゃにゃ.",
+      "compatible_genres": [
+        "SLG",
+        "FPS",
+        "RTS",
+        "TOW"
+      ]
+    },
+    {
+      "id": "MYS",
+      "name": "にゃ",
+      "description": "にゃにゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "CIN",
+        "HOR",
+        "AVG",
+        "VNA"
+      ]
+    },
+    {
+      "id": "SCH",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ—にゃ, にゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "PTY",
+        "VNA",
+        "AVG",
+        "SPO"
+      ]
+    },
+    {
+      "id": "MYT",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃ—にゃ, にゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "RPG",
+        "ACT",
+        "FTG",
+        "ROG"
+      ]
+    },
+    {
+      "id": "WES",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃ—にゃ, にゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃ. にゃにゃにゃにゃ 80% にゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": []
+    },
+    {
+      "id": "SPA",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃ—にゃにゃ, にゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "SAN",
+        "SUR",
+        "SLG",
+        "FPS",
+        "MMO"
+      ]
+    },
+    {
+      "id": "NIN",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃ—にゃ, にゃ, にゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "ACT",
+        "FTG"
+      ]
+    },
+    {
+      "id": "PIR",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃにゃ—にゃ, にゃ, にゃ, にゃにゃ. にゃにゃ-にゃにゃ.",
+      "compatible_genres": [
+        "ACT",
+        "SUR"
+      ]
+    },
+    {
+      "id": "VIC",
+      "name": "にゃ",
+      "description": "にゃにゃ 19 にゃにゃにゃ—にゃにゃ, にゃにゃにゃ, にゃにゃにゃ. にゃにゃにゃ. にゃにゃにゃにゃ 80% にゃ. にゃにゃにゃにゃにゃにゃにゃ.",
+      "compatible_genres": []
+    },
+    {
+      "id": "DEE",
+      "name": "にゃにゃ",
+      "description": "にゃにゃにゃにゃにゃ—にゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃ.",
+      "compatible_genres": [
+        "SUR"
+      ]
+    },
+    {
+      "id": "DUN",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃにゃ, にゃ, にゃ, にゃにゃにゃ. にゃにゃにゃ.",
+      "compatible_genres": [
+        "ROG",
+        "RPG",
+        "ACT",
+        "SUR",
+        "TOW"
+      ]
+    },
+    {
+      "id": "WOR",
+      "name": "にゃ",
+      "description": "にゃにゃにゃにゃにゃ—にゃにゃ, にゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃ.",
+      "compatible_genres": [
+        "SIM"
+      ]
+    }
+  ],
+  "tech_tree": [
+    {
+      "id": "save_system",
+      "name": "にゃにゃ",
+      "branch": "ProgramBase",
+      "level": 0,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "にゃにゃ/にゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ V1 にゃにゃにゃ."
+    },
+    {
+      "id": "memory_v1",
+      "name": "にゃにゃ V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃ 10 にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "memory_v2",
+      "name": "にゃにゃ V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 20,
+      "prerequisites": "memory_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "physics_v1",
+      "name": "にゃにゃ V1",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃ V2."
+    },
+    {
+      "id": "physics_v2",
+      "name": "にゃにゃ V2",
+      "branch": "ProgramBase",
+      "level": 2,
+      "required_months": 40,
+      "prerequisites": "physics_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "にゃ/にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "multithread",
+      "name": "にゃ",
+      "branch": "ProgramBase",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "にゃ-にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ 0.8. にゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "2d_v1",
+      "name": "2D にゃ V1",
+      "branch": "Render2D",
+      "level": 1,
+      "required_months": 0,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "にゃにゃ (にゃにゃ)",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃ 2D にゃ V2."
+    },
+    {
+      "id": "2d_v2",
+      "name": "2D にゃ V2",
+      "branch": "Render2D",
+      "level": 2,
+      "required_months": 8,
+      "prerequisites": "2d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃ. にゃにゃにゃ 2D にゃ V3 にゃ 3D にゃ V1."
+    },
+    {
+      "id": "2d_v3",
+      "name": "2D にゃ V3",
+      "branch": "Render2D",
+      "level": 3,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃ 10 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 0.75."
+    },
+    {
+      "id": "2d_v4",
+      "name": "2D にゃ V4",
+      "branch": "Render2D",
+      "level": 4,
+      "required_months": 45,
+      "prerequisites": "2d_v3",
+      "primary_skill": "Art",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "4K/にゃにゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 0.7."
+    },
+    {
+      "id": "2d_v5",
+      "name": "2D にゃ V5",
+      "branch": "Render2D",
+      "level": 5,
+      "required_months": 100,
+      "prerequisites": "2d_v4",
+      "primary_skill": "Art",
+      "primary_skill_level": 5,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "にゃにゃ-にゃ",
+      "effect": "にゃ 20 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 0.5."
+    },
+    {
+      "id": "3d_v1",
+      "name": "3D にゃ V1",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "2d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 2,
+      "description": "にゃ-にゃ/にゃ 3D",
+      "effect": "にゃ 10 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "3d_v2",
+      "name": "3D にゃ V2",
+      "branch": "Render3D",
+      "level": 2,
+      "required_months": 50,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "にゃ/にゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "3d_v3",
+      "name": "3D にゃ V3",
+      "branch": "Render3D",
+      "level": 3,
+      "required_months": 120,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 4,
+      "description": "にゃ/にゃにゃ",
+      "effect": "にゃ 20 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "3d_v4",
+      "name": "3D にゃ V4",
+      "branch": "Render3D",
+      "level": 4,
+      "required_months": 240,
+      "prerequisites": "3d_v3",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 5,
+      "description": "にゃ-にゃにゃにゃ",
+      "effect": "にゃ 25 にゃにゃにゃにゃ."
+    },
+    {
+      "id": "daynight",
+      "name": "にゃ/にゃにゃ",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃ/にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "volumetric",
+      "name": "にゃにゃ",
+      "branch": "Render3D",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "3d_v2",
+      "primary_skill": "Art",
+      "primary_skill_level": 3,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "audio_v1",
+      "name": "にゃにゃ V1",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 4,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃ V2."
+    },
+    {
+      "id": "audio_v2",
+      "name": "にゃにゃ V2",
+      "branch": "Audio",
+      "level": 2,
+      "required_months": 12,
+      "prerequisites": "audio_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃ 20 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "dynamic_music",
+      "name": "にゃにゃ",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 18,
+      "prerequisites": "audio_v2",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ/にゃにゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃ."
+    },
+    {
+      "id": "spatial_audio",
+      "name": "3D にゃにゃ",
+      "branch": "Audio",
+      "level": 1,
+      "required_months": 22,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Audio",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "3D にゃにゃ",
+      "effect": "にゃ 10 にゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "net_v1",
+      "name": "にゃ V1",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "save_system",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "P2P にゃ-にゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ, にゃ-にゃにゃにゃにゃ."
+    },
+    {
+      "id": "net_v2",
+      "name": "にゃ V2",
+      "branch": "Network",
+      "level": 2,
+      "required_months": 60,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃ/にゃ 32-にゃ",
+      "effect": "にゃ 20 にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "net_v3",
+      "name": "にゃ V3",
+      "branch": "Network",
+      "level": 3,
+      "required_months": 150,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 4,
+      "description": "にゃ 1000-にゃ",
+      "effect": "にゃ 25 にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "frame_sync",
+      "name": "にゃにゃ",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 3,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "cloud_save",
+      "name": "にゃにゃ",
+      "branch": "Network",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ/にゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ V1."
+    },
+    {
+      "id": "ai_v1",
+      "name": "にゃにゃにゃ V1",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ/にゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ V2 にゃにゃにゃにゃ."
+    },
+    {
+      "id": "ai_v2",
+      "name": "にゃにゃにゃ V2",
+      "branch": "AI",
+      "level": 2,
+      "required_months": 70,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 3,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃ 20 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "pathfinding",
+      "name": "にゃ",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "AI",
+      "primary_skill_level": 1,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "ml_ai",
+      "name": "にゃにゃにゃ",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "ai_v2|multithread",
+      "primary_skill": "AI",
+      "primary_skill_level": 5,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "にゃにゃにゃにゃ",
+      "effect": "にゃ 30 にゃにゃにゃにゃ. にゃにゃにゃにゃにゃ V2 にゃにゃ."
+    },
+    {
+      "id": "gen_story",
+      "name": "にゃにゃ",
+      "branch": "AI",
+      "level": 1,
+      "required_months": 120,
+      "prerequisites": "save_system",
+      "primary_skill": "AI",
+      "primary_skill_level": 4,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 3,
+      "description": "にゃ-にゃにゃにゃ",
+      "effect": "にゃ 15 にゃにゃにゃにゃ."
+    },
+    {
+      "id": "cross_v1",
+      "name": "にゃ-にゃ V1",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "description": "にゃにゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "cross_v2",
+      "name": "にゃ-にゃ V2",
+      "branch": "Platform",
+      "level": 2,
+      "required_months": 80,
+      "prerequisites": "cross_v1",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "hardware_design",
+      "name": "にゃにゃにゃ",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 200,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 5,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 3,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "console_os",
+      "name": "にゃにゃ",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 100,
+      "prerequisites": "hardware_design",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "secondary_skill": "Network",
+      "secondary_skill_level": 3,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "sdk",
+      "name": "にゃ",
+      "branch": "Platform",
+      "level": 1,
+      "required_months": 80,
+      "prerequisites": "console_os",
+      "primary_skill": "Program",
+      "primary_skill_level": 4,
+      "description": "にゃ-にゃにゃ",
+      "effect": "にゃにゃにゃにゃにゃにゃにゃにゃ."
+    },
+    {
+      "id": "genre_rac",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_sim",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_spo",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_mus",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_ftg",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_moba",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 25,
+      "prerequisites": "net_v1",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_mmo",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 30,
+      "prerequisites": "net_v2",
+      "primary_skill": "Network",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_rts",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "ai_v1",
+      "primary_skill": "AI",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_hor",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_san",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 20,
+      "prerequisites": "memory_v2",
+      "primary_skill": "Program",
+      "primary_skill_level": 3,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_rog",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "pathfinding",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "genre_vis",
+      "name": "にゃにゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 5,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃにゃ"
+    },
+    {
+      "id": "genre_pzl",
+      "name": "にゃにゃ",
+      "branch": "GenreUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 1,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_cyber",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_steam",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_horror",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Audio",
+      "primary_skill_level": 2,
+      "secondary_skill": "Art",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_comedy",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_romance",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_war",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "",
+      "primary_skill": "Program",
+      "primary_skill_level": 2,
+      "secondary_skill": "AI",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_mystery",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_school",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 8,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_myth",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 12,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_western",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 10,
+      "prerequisites": "",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Audio",
+      "secondary_skill_level": 1,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    },
+    {
+      "id": "theme_space",
+      "name": "にゃにゃ",
+      "branch": "ThemeUnlock",
+      "level": 1,
+      "required_months": 15,
+      "prerequisites": "3d_v1",
+      "primary_skill": "Art",
+      "primary_skill_level": 2,
+      "secondary_skill": "Program",
+      "secondary_skill_level": 2,
+      "description": "にゃにゃ",
+      "effect": "にゃにゃにゃ"
+    }
+  ],
+  "mechanics": {
+    "development_flow": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃ 40% にゃにゃにゃ. にゃにゃ 90% にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ 100%. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ-にゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃ-にゃにゃ, にゃにゃにゃにゃ-にゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "employee_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ 0 にゃ 10: にゃ, にゃ, にゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃ; にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ 100%. にゃにゃ-にゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 80, にゃにゃにゃ 30, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ ¥5,000 にゃにゃにゃ ¥50,000. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃ R/SR/SSR/UR にゃにゃ 80.99%/15%/4%/0.01%. にゃにゃ SSR にゃ UR にゃにゃにゃにゃ, にゃにゃにゃにゃ 200 にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ 0.002% にゃにゃ Zero. にゃ Zero にゃにゃにゃ. にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ 10, にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ ¥30,000 にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃ 10 にゃにゃにゃ 5 にゃ. にゃにゃにゃにゃ 50% にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 10. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃ 10 にゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃ, にゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃ."
+        }
+      ]
+    },
+    "economy_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ, にゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ",
+          "content": "にゃにゃ: にゃにゃ (にゃにゃにゃ), にゃにゃ, にゃ, にゃにゃ, にゃ, にゃにゃにゃ, にゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ-にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃ, にゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃにゃ → にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "market_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃ, にゃ, にゃ, にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ 100. にゃにゃにゃにゃにゃにゃにゃ 58% にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ 80% にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ 90%."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ, にゃ, にゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃ/にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃ & にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ 30-にゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃ-にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "tech_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃ 6 にゃにゃ: ProgramBase, Render2D, Render3D, Audio, Network, AI. にゃ 3 にゃにゃ: Platform, GenreUnlock, ThemeUnlock."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃ ¥3,000. にゃ, にゃにゃにゃにゃにゃにゃ 32% にゃにゃにゃ 12 にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ 2% にゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃ 5. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ 1. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃ 5. にゃにゃにゃ 2 にゃにゃ 0.5% にゃにゃにゃにゃ. にゃにゃ 5 にゃにゃ 2%, にゃにゃにゃにゃにゃにゃにゃにゃ 20%."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "founder_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ 6 にゃ (にゃ, にゃ, にゃ, にゃ, にゃ, にゃ), にゃにゃ 1~10 にゃ 8 にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃ, にゃにゃにゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "design_canvas": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃ, にゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃ",
+          "content": "にゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "components_system": {
+      "title": "にゃにゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃ, にゃ, にゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ-にゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "tech_debt_system": {
+      "title": "にゃにゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ 30 にゃにゃにゃにゃにゃにゃにゃ 30, 60 にゃ 80. にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "996 にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ 996 にゃにゃにゃ. にゃにゃにゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ 20 にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ (−5) にゃにゃにゃ (−20) にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ-にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ 100. にゃにゃにゃ ¥1,000 にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "post_release_system": {
+      "title": "にゃ-にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃ-にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃ, にゃ, にゃ, にゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃ-にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ-にゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ-にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ → にゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃにゃ",
+          "content": "にゃにゃにゃにゃ → にゃにゃにゃ ¥10,000,000. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ → にゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "engine_business_system": {
+      "title": "にゃにゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃ-にゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "competitor_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃ → にゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 99% にゃにゃにゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ, にゃにゃにゃ",
+          "content": "にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ ¥5 にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ-にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ → にゃにゃにゃにゃにゃにゃにゃ → にゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃ-にゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "fan_community_system": {
+      "title": "にゃ & にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃ-にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ & にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "office_room_system": {
+      "title": "にゃにゃ & にゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ ¥1,500, ¥5,000, ¥15,000, ¥40,000 にゃ ¥120,000."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ-にゃにゃにゃ, にゃにゃにゃ, にゃにゃ WASD にゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ Esc にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃ, にゃにゃ, にゃ, にゃ, にゃ, にゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ 20-にゃにゃ. にゃにゃにゃ, にゃにゃにゃ, にゃにゃ, にゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ R にゃにゃにゃ, にゃにゃ-にゃにゃにゃ, にゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ 3 にゃにゃにゃにゃ, にゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "sprint_system": {
+      "title": "にゃにゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ & にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "card_system": {
+      "title": "にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃ 4 にゃ: にゃ (にゃにゃ), にゃ (にゃにゃ), にゃ (にゃにゃ), にゃにゃ (にゃにゃ). にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ 1 にゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ 5%, にゃにゃにゃ 40% にゃにゃにゃにゃ 100%. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "3 にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ—にゃにゃにゃにゃにゃ 3 にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ 3 にゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃ 3 にゃ, にゃにゃにゃ (4~6), にゃ (2~4), にゃ (1~2), にゃにゃ (30% にゃにゃ 1) にゃ. にゃにゃにゃにゃにゃにゃ (にゃ 5). にゃにゃにゃにゃにゃにゃ 1 にゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "stock_system": {
+      "title": "にゃにゃ & にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃにゃ → にゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ → にゃ → にゃ & にゃにゃにゃにゃにゃ. にゃにゃ & にゃにゃにゃにゃにゃ, にゃにゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ, にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ, にゃにゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ & にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ, にゃにゃにゃ-にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃ 20% にゃにゃ. にゃにゃにゃにゃ-にゃにゃにゃにゃ, にゃにゃにゃ 60% にゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ, にゃにゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ. にゃ-にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃ & にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ",
+          "content": "にゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ 45 にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃ. にゃ 365 にゃ, にゃにゃにゃにゃにゃにゃにゃ-にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃ."
+        }
+      ]
+    },
+    "localization_system": {
+      "title": "にゃ & にゃ-にゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃ zh.json にゃ en.json にゃ-にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ-にゃ",
+          "content": "にゃにゃにゃ dlc_zh.json にゃ dlc_en.json にゃ dlc.json. にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃにゃにゃ-にゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ-にゃ. にゃ mod_zh.json にゃ mod_en.json にゃ mod.json. にゃにゃにゃ mod_{lang}.json にゃ, にゃにゃにゃ name/description にゃ mod.json."
+        }
+      ]
+    },
+    "qa_testing_system": {
+      "title": "にゃにゃ & にゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃにゃ. にゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃ. にゃにゃにゃ, にゃ, にゃにゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ, にゃ, にゃ, にゃ, にゃにゃにゃ/にゃ. にゃにゃにゃにゃにゃにゃにゃにゃ."
+        }
+      ]
+    },
+    "mod_support_system": {
+      "title": "にゃにゃにゃ",
+      "sections": [
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃにゃにゃにゃ mods にゃにゃ mod.json にゃ. にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "ModBridge にゃ",
+          "content": "にゃにゃにゃにゃ ModBridge にゃにゃ OnLoad(gm, bridge) にゃにゃにゃにゃにゃにゃ bridge.* にゃ. にゃにゃにゃ: にゃにゃ, にゃ, にゃにゃ, にゃにゃ, にゃにゃ, にゃにゃ, にゃにゃ, にゃにゃ-にゃにゃ. にゃにゃにゃ snake_case にゃ."
+        },
+        {
+          "heading": "にゃにゃにゃ",
+          "content": "にゃにゃにゃにゃにゃにゃ. にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ."
+        },
+        {
+          "heading": "にゃ-にゃにゃ",
+          "content": "にゃにゃにゃにゃ ModCommAPI. にゃ register_endpoint にゃにゃにゃにゃ, send_message にゃにゃにゃにゃにゃ, にゃ broadcast_message にゃにゃにゃにゃにゃ. にゃにゃにゃにゃ-にゃ. にゃにゃ C# にゃにゃ GDScript Callable."
+        }
+      ]
+    }
+  }
+}

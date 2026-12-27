@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "dobrodružný", "alabastrový", "jantarový", "přívětivý", "autentický", "azurový", "vyvážený", "blažený", "jasný", "skvostný",
+    "klidný", "pečující", "karmínový", "seladonový", "blankytný", "okouzlující", "veselý", "bodrý", "sebejistý", "měděný",
+    "odvážný", "tvůrčí", "šarlatový", "kyanový", "půvabný", "solidní", "pilný", "zasněný", "dychtivý", "opravdový",
+    "rozjařený", "energický", "poutavý", "vytříbený", "sváteční", "přátelský", "štědrý", "jemný", "nefalšovaný", "lesklý",
+    "žhnoucí", "ladný", "vlídný", "vděčný", "harmonický", "čestný", "plný naděje", "nápaditý", "indigový", "inovativní",
+    "inspirativní", "lákavý", "slonovinový", "radostný", "jásavý", "horlivý", "laskavý", "šeříkový", "živý", "věrný",
+    "srozumitelný", "svítivý", "šedofialový", "tlumený", "rozverný", "všímavý", "skromný", "ušlechtilý", "okrový", "optimistický",
+    "trpělivý", "mírumilovný", "hravý", "příjemný", "zářivý", "osvěžující", "uvolněný", "spolehlivý", "odolný", "rezavohnědý",
+    "šafránový", "sépiový", "vyrovnaný", "stříbrný", "upřímný", "měkký", "jiskřivý", "temperamentní", "stabilní", "petrolejový",
+    "houževnatý", "ohleduplný", "poklidný", "pozitivní", "povznášející", "měděnkový", "všestranný", "výrazný", "moudrý", "vtipný"
+  ],
+  "themes": {
+    "nature": [
+      "žalud", "olše", "bambus", "čedič", "bříza", "květ", "hasivka", "potůček", "kaskáda", "cedr",
+      "heřmánek", "jetel", "korál", "zátoka", "potok", "cypřiš", "jiřina", "úsvit", "rosa", "duna",
+      "jilm", "kapradina", "světluška", "fjord", "les", "ledovec", "mýtina", "háj", "laguna", "louka",
+      "opar", "mech", "dub", "sad", "oblázek", "prérie", "řeka", "smrk", "vrba", "lesnatý kraj"
+    ],
+    "space": [
+      "clona", "apogeum", "asterismus", "planetka", "atmosféra", "osa", "bolid", "kapsle", "nebeský", "cefeida",
+      "hvězdokupa", "kometa", "souhvězdí", "kosmický", "kráter", "rovnodennost", "exoplaneta", "galaktický", "gravitace", "mezihvězdný",
+      "librace", "světelný rok", "měsíční", "magnetar", "nadir", "mlhovina", "orbita", "parsek", "perigeum", "perihelium",
+      "foton", "plazma", "pulzar", "kvazar", "družice", "slunovrat", "spektrum", "svit hvězd", "hvězdný", "zenit"
+    ],
+    "technology": [
+      "slitina", "amplituda", "atom", "kalibrace", "katoda", "obvod", "koeficient", "vodivost", "difuze", "dipól",
+      "elektroda", "elektron", "prvek", "vlákno", "štěpení", "vzorec", "frekvence", "fúze", "gradient", "indukce",
+      "setrvačnost", "izolace", "iont", "mřížka", "čočka", "magnet", "hutnictví", "molekula", "hybnost", "optika",
+      "kmitání", "polymer", "hranol", "lom", "rezonance", "polovodič", "syntéza", "vysílač", "napětí", "vlnová délka"
+    ],
+    "animal": [
+      "albatros", "antilopa", "pásovec", "bizon", "čmelák", "motýl", "kapybara", "karibu", "čipmank", "delfín",
+      "holubice", "ježura", "sokol", "pěnkava", "plameňák", "liška", "gazela", "volavka", "kolibřík", "koala",
+      "beruška", "rys", "surikata", "narval", "brhlík", "ocelot", "žluva", "vydra", "sova", "luskoun",
+      "tučňák", "ptakopysk", "kulík", "papuchalk", "klokan quokka", "mořský koník", "vlaštovka", "pulec", "tukan", "vombat"
+    ],
+    "architecture": [
+      "alkovna", "přístavba", "oblouk", "architráv", "archivolta", "klenutý průchod", "atrium", "balkon", "balustra", "trám",
+      "zvonice", "výkres", "opěrný pilíř", "přístřešek", "konzola", "okenní křídlo", "ambit", "kolonáda", "římsa", "nádvoří",
+      "kupolka", "kopule", "vikýř", "přesah střechy", "fasáda", "fiála", "štít", "svorník", "lucerna", "překlad",
+      "mezzanin", "obelisk", "pavilon", "fronton", "portikus", "krokev", "rotunda", "světlík", "terasa", "treláž"
+    ],
+    "art": [
+      "akryl", "airbrush", "amfora", "aplikace", "arabeska", "řemeslník", "asambláž", "ateliér", "batika", "tah štětce",
+      "kaligrafie", "kamej", "plátno", "keramika", "uhel", "dláto", "přihrádkový smalt", "koláž", "obrys", "voskovka",
+      "dioráma", "diptych", "malířský stojan", "smalt", "lept", "filigrán", "fólio", "zlacení", "kvaš", "tuš",
+      "hlubotisk", "pec", "litografie", "mozaika", "origami", "pigment", "šablona", "dláždění", "akvarel", "dřevořez"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "árie", "arpeggio", "fagot", "kadence", "capriccio", "violoncello", "zvonkohra",
+      "akord", "klarinet", "koda", "koncert", "kontrapunkt", "crescendo", "duet", "etuda", "fanfára", "fermata",
+      "flétna", "fuga", "glissando", "alikvóty", "mezihra", "legato", "loutna", "mandolína", "melodie", "minuet",
+      "nokturno", "hoboj", "oktáva", "ostinato", "předehra", "pizzicato", "rondo", "sonáta", "barva tónu", "vibrato"
+    ],
+    "transport": [
+      "dopravní letoun", "bárka", "dvouplošník", "krytý vůz", "lano", "služební vůz", "kánoe", "karavana", "náklad", "katamarán",
+      "klipr", "kokpit", "člun", "vzducholoď", "trajekt", "plovákový letoun", "nákladní loď", "trup", "galeona", "kluzák",
+      "gondola", "vírník", "hangár", "hausbót", "vznášedlo", "křídlová loď", "ledoborec", "kajak", "lokomotiva", "maglev",
+      "jednokolejka", "kotviště", "vyvažovací plovák", "ponton", "motorový vůz", "lanovka", "plachetnice", "hydroplán", "parník", "velký vícestěžník"
+    ]
+  }
+}

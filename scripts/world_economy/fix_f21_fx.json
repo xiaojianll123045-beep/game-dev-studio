@@ -1,0 +1,8 @@
+{
+  "NA": {"Code":"USD", "ReferenceRate":6.9, "MonthlyCycle":0.065, "Phase":0.2},
+  "EU": {"Code":"EUR", "ReferenceRate":7.5, "MonthlyCycle":0.09, "Phase":1.3},
+  "EA": {"Code":"JPY", "ReferenceRate":0.054, "MonthlyCycle":0.13, "Phase":2.4},
+  "EM": {"Code":"CNY", "ReferenceRate":1, "MonthlyCycle":0, "Phase":0},
+  "AU": {"Code":"AUD", "ReferenceRate":4.8, "MonthlyCycle":0.10, "Phase":3.5},
+  "DEM": {"Code":"DEM", "ReferenceRate":3.83, "MonthlyCycle":0.09, "Phase":1.3}
+}

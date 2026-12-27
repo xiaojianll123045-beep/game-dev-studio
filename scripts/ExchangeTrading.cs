@@ -25,10 +25,10 @@ internal sealed partial class ExchangeModel
     {
         var q = new ExchangeSpotQuote();
         if (!Open || !Tradable(id)) q.Error = ErrorSession;
-        else if (!ValidSize(qty)) q.Error = ErrorSize;
+        else if (!ValidTicket(id,qty)) q.Error = TicketError(id);
         else if (!ValidLimit(id, limit)) q.Error = ErrorLimit;
         else if (!buy && qty > Sellable(id)) q.Error = ErrorHold;
-        else if (buy && (S.Spot.GetValueOrDefault(id)?.Shares ?? 0) + S.Orders.Where(o => o.Buy && o.Issuer == id).Sum(o => o.Remaining) + qty > 5_000_000)
+        else if (buy && (S.Spot.GetValueOrDefault(id)?.Shares ?? 0) + S.Orders.Where(o => o.Buy && o.Issuer == id).Sum(o => (long)o.Remaining) + qty > PositionLimit(id))
             q.Error = new("超过单只持仓上限。", "Position limit exceeded.");
         if (q.Error != default) return q;
 
@@ -40,7 +40,7 @@ internal sealed partial class ExchangeModel
         q.Held = buy ? Reserve(q.Resting, limit, q.Gross) : 0;
         q.Debit = buy ? q.Gross + q.Fee + q.Held : 0;
         if (limit == 0 && q.Filled == 0) q.Error = ErrorBook;
-        else if (q.Resting > 0 && S.Orders.Count >= 64) q.Error = new("在途委托已满。", "Open order limit reached.");
+        else if (q.Resting > 0 && S.Orders.Count >= OpenOrderLimit) q.Error = new("在途委托已满。", "Open order limit reached.");
         else if (q.Debit > Wallet.Available) q.Error = ErrorCash;
         return q;
     }

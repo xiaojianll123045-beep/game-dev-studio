@@ -1,0 +1,1994 @@
+{
+  "Schema": 2,
+  "Year": 2030,
+  "AsOf": "2030-01-01",
+  "Future": true,
+  "Source": "2030 scenario. Hold the cited prior demographic, economic and survey inputs constant. Use existing game values where a comparable observation is unavailable. Technology follows its opening inventory.",
+  "Regions": [
+    {
+      "Id": "NA",
+      "StandardCash": "3472222",
+      "MarketMillions": 299.130831,
+      "LaborIndex": 6.45481124,
+      "PiracyIndex": 0.16,
+      "GridIndex": 13236.394729,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 383501065,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 95.6,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/IT.NET.USER.ZS?date=2025&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "NAC",
+          "Year": 2024,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 33099237425506.2,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 2.12972384862783,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "NAC",
+          "Year": 2024,
+          "Value": 2.6655545188319,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=2024&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 85298.297883893,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "NAC",
+          "Year": 2025,
+          "Value": 13236.3947293386,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 383501065,
+          "Unit": "people",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 33099237425506.2,
+          "Unit": "USD",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 2.12972384862783,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 2.6655545188319,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 85298.297883893,
+          "Unit": "USD/person",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 13236.3947293386,
+          "Unit": "kWh/person",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 78,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "USA",
+          "Year": 2018,
+          "Sources": [
+            "https://www.census.gov/content/dam/Census/library/publications/2021/acs/acs-49.pdf",
+            "https://api.census.gov/data/2018/acs/acs1/groups/B28001.html"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. US households with a desktop or laptop, 2018 ACS B28001. US sample used as a North American proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。2018 ACS 表 B28001 的美国住户台式机或笔记本电脑普及率，以美国样本估算北美。"
+        },
+        "MarketMillions": {
+          "Value": 299.130831,
+          "Unit": "million_people",
+          "Status": "scenario",
+          "Area": "NAC / USA",
+          "Year": 2018,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2025&format=json&source=2",
+            "https://www.census.gov/content/dam/Census/library/publications/2021/acs/acs-49.pdf",
+            "https://api.census.gov/data/2018/acs/acs1/groups/B28001.html"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Estimated people reached = NAC population (2025) × household computer share (USA, 2018) ÷ 1,000,000. US households with a desktop or laptop, 2018 ACS B28001. US sample used as a North American proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。潜在可触达人口（百万人）= NAC 2025 年人口 × USA 2018 年家庭电脑普及率 ÷ 1,000,000。2018 ACS 表 B28001 的美国住户台式机或笔记本电脑普及率，以美国样本估算北美。"
+        },
+        "LaborIndex": {
+          "Value": 6.45481124,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. NAC 2025 Atlas GNI per person (85,298.30 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。NAC 2025 年阿特拉斯法人均 GNI（85,298.30 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.16,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "USA / CAN / PRI",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 13236.394729,
+          "Unit": "index",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Grid indicator = electricity access (2024) as a share × annual kWh per person (2025). It does not measure generation capacity.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。电网指标 = 通电比例（2024 年）× 年人均用电量（2025 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.1337,
+          "Unit": "USD/kWh",
+          "Status": "scenario",
+          "Area": "USA",
+          "Year": 2025,
+          "Sources": [
+            "https://www.eia.gov/electricity/Annual/table.php?t=epa_02_07.html"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. EIA US commercial national average, including taxes. US reference tariff for North America.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。美国 EIA 商业部门含税全国平均价，以美国电价作为北美参照。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.96128259,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "USA",
+          "Year": 2025,
+          "Sources": [
+            "https://www.eia.gov/electricity/Annual/table.php?t=epa_02_07.html",
+            "https://api.worldbank.org/v2/country/CHN/indicator/PA.NUS.FCRF?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Billing rate = 0.1337 USD/kWh × 7.18985 CNY/USD ÷ 1 USD/USD. WDI period-average official exchange rate (2025).",
+          "NoteZh": "2030 情景假设所列的历史输入持平。账本电价 = 0.1337 USD/kWh × 7.18985 人民币/美元 ÷ 1 USD/美元。汇率取 WDI 2025 年官方期间均价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。",
+          "Estimated": true
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同等采购条件下的跨区到货差待查，沿用旧开局额外月数。",
+          "Estimated": true
+        },
+        "FixedBroadband": {
+          "Value": 39.96,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI North America geography. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 北美口径。2030 年情景假设所引观测值持平。"
+        },
+        "FixedTelephone": {
+          "Value": 23.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI North America geography. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 北美口径。2030 年情景假设所引观测值持平。"
+        },
+        "Internet": {
+          "Value": 95.6,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI North America geography. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 北美口径。2030 年情景假设所引观测值持平。"
+        },
+        "MobileCellular": {
+          "Value": 112.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "NAC",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI North America geography. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 北美口径。2030 年情景假设所引观测值持平。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "scenario",
+          "Area": "NA",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario leaves the 2020 opening evidence gap unresolved and retains the game fallback. Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "2030 情景保留 2020 档的证据缺项，继续使用游戏兜底。待查可比商业或办公用地的每平方米土地单价。",
+          "Estimated": true
+        }
+      },
+      "CommercialElectricityCny": 0.96128259
+    },
+    {
+      "Id": "EU",
+      "StandardCash": "3371429",
+      "MarketMillions": 374.931991,
+      "LaborIndex": 3.41011786,
+      "PiracyIndex": 0.26,
+      "GridIndex": 6061.546013,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 451127411,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+        },
+        "ElectricityAccess": {
+          "Area": "EUU",
+          "Year": 2024,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 21243212570163.3,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 1.53795434836212,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 2.46605755272817,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 45063.6336279559,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "EUU",
+          "Year": 2025,
+          "Value": 6061.54601300406,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 451127411,
+          "Unit": "people",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 21243212570163.3,
+          "Unit": "USD",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 1.53795434836212,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 2.46605755272817,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 45063.6336279559,
+          "Unit": "USD/person",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 6061.54601300406,
+          "Unit": "kWh/person",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 83.11,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "EU27_2020",
+          "Year": 2017,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ci_cm_h?lang=EN&freq=A&indic_is=H_COMP&unit=PC_HH&hhtyp=TOTAL&geo=EU27_2020&time=2017"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Eurostat retrospective 2017 observation for EU27 (2020 membership). Households with at least one member aged 16–74.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。Eurostat 回溯汇总的 2017 年数据，采用欧盟 2020 年的 27 国范围，住户至少一名成员年龄为 16–74 岁。"
+        },
+        "MarketMillions": {
+          "Value": 374.931991,
+          "Unit": "million_people",
+          "Status": "scenario",
+          "Area": "EUU / EU27_2020",
+          "Year": 2017,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2025&format=json&source=2",
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ci_cm_h?lang=EN&freq=A&indic_is=H_COMP&unit=PC_HH&hhtyp=TOTAL&geo=EU27_2020&time=2017"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Estimated people reached = EUU population (2025) × household computer share (EU27_2020, 2017) ÷ 1,000,000. Eurostat retrospective 2017 observation for EU27 (2020 membership). Households with at least one member aged 16–74.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。潜在可触达人口（百万人）= EUU 2025 年人口 × EU27_2020 2017 年家庭电脑普及率 ÷ 1,000,000。Eurostat 回溯汇总的 2017 年数据，采用欧盟 2020 年的 27 国范围，住户至少一名成员年龄为 16–74 岁。"
+        },
+        "LaborIndex": {
+          "Value": 3.41011786,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. EUU 2025 Atlas GNI per person (45,063.63 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。EUU 2025 年阿特拉斯法人均 GNI（45,063.63 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.26,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "EU (BSA)",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 6061.546013,
+          "Unit": "index",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2",
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Grid indicator = electricity access (2024) as a share × annual kWh per person (2025). It does not measure generation capacity.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。电网指标 = 通电比例（2024 年）× 年人均用电量（2025 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.3258,
+          "Unit": "EUR/kWh",
+          "Status": "scenario",
+          "Area": "DEU",
+          "Year": 2025,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?lang=EN&geo=DE&currency=EUR&nrg_cons=MWH_LT20&tax=X_VAT"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Eurostat Germany, second half-year, non-households below 20 MWh/year, excluding VAT. Germany is the European reference.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。Eurostat 德国下半年不含增值税电价，适用年用电量低于 20 MWh 的非居民户，以德国电价作为欧洲参照。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 2.64693157,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "DEU",
+          "Year": 2025,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?lang=EN&geo=DE&currency=EUR&nrg_cons=MWH_LT20&tax=X_VAT",
+            "https://api.worldbank.org/v2/country/CHN;EMU/indicator/PA.NUS.FCRF?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Billing rate = 0.3258 EUR/kWh × 7.18985 CNY/USD ÷ 0.884969 EUR/USD. WDI period-average official exchange rate (2025).",
+          "NoteZh": "2030 情景假设所列的历史输入持平。账本电价 = 0.3258 EUR/kWh × 7.18985 人民币/美元 ÷ 0.884969 EUR/美元。汇率取 WDI 2025 年官方期间均价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。",
+          "Estimated": true
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同等采购条件下的跨区到货差待查，沿用旧开局额外月数。",
+          "Estimated": true
+        },
+        "FixedBroadband": {
+          "Value": 38.6802657254509,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2022,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI European Union geography. Latest admissible reading is from 2022. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 欧盟地域口径。截止前最近的可用观测为 2022 年。 2030 年情景假设所引观测值持平。"
+        },
+        "FixedTelephone": {
+          "Value": 35.5228181485512,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2022,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI European Union geography. Latest admissible reading is from 2022. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 欧盟地域口径。截止前最近的可用观测为 2022 年。 2030 年情景假设所引观测值持平。"
+        },
+        "Internet": {
+          "Value": 91.60144399159013,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv",
+            "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?downloadformat=csv",
+            "https://api.worldbank.org/v2/country?region=EUU&format=json&per_page=100",
+            "https://datahelpdesk.worldbank.org/knowledgebase/articles/198549-what-methods-are-used-to-calculate-aggregates-for-g"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI European Union geography. Calculated from all published member rates and same-year populations. The sample uses current WDI membership, including Bermuda in NAC and excluding the UK from EUU. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 欧盟地域口径。按 WDI 现行成员的使用率及同年人口加权，成员人口覆盖完整。NAC 包含百慕大，EUU 不含英国。 截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "MobileCellular": {
+          "Value": 123.687099666304,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "EUU",
+          "Year": 2022,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI European Union geography. Latest admissible reading is from 2022. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 欧盟地域口径。截止前最近的可用观测为 2022 年。 2030 年情景假设所引观测值持平。"
+        },
+        "LandPricePerM2": {
+          "Value": 307.93,
+          "Unit": "EUR/m²",
+          "Status": "scenario",
+          "Area": "DEU",
+          "Year": 2018,
+          "Sources": [
+            "https://bak.de/wp-content/uploads/2013/09/kaufwerte-fuer-bauland2018.pdf"
+          ],
+          "NoteEn": "2030 scenario holds the 2020 opening evidence fixed in its source currency. Germany proxy for Europe. Destatis 2018 area-weighted purchase value for ready-to-build vacant land in German business zones, EUR per square metre of land. The zones include commercial uses beyond offices.",
+          "NoteZh": "2030 情景假设 2020 档有来源的样本按原币种持平。欧洲采用德国代理。德国联邦统计局 2018 年商业区可立即建设空地的面积加权成交单价，单位为欧元每平方米土地。商业区还含办公以外的商业用途。",
+          "Estimated": true
+        }
+      },
+      "CommercialElectricityCny": 2.64693157
+    },
+    {
+      "Id": "EA",
+      "StandardCash": "2133333",
+      "MarketMillions": 79.448177,
+      "LaborIndex": 2.90131772,
+      "PiracyIndex": 0.16,
+      "GridIndex": 7531.219883,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 123366734,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "JPN",
+          "Year": 2024,
+          "Value": 85.54153081,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/IT.NET.USER.ZS?date=2024&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "JPN",
+          "Year": 2024,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 4435162999976.94,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 1.19311288444599,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 3.17253034260247,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 38340,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "JPN",
+          "Year": 2025,
+          "Value": 7531.21988298726,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 123366734,
+          "Unit": "people",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 4435162999976.94,
+          "Unit": "USD",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 1.19311288444599,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 3.17253034260247,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 38340,
+          "Unit": "USD/person",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 7531.21988298726,
+          "Unit": "kWh/person",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 64.4,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040458863"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Japan Cabinet Office survey, personal computer ownership among households of two or more people.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。日本内阁府调查两人及以上住户的个人电脑持有率。"
+        },
+        "MarketMillions": {
+          "Value": 79.448177,
+          "Unit": "million_people",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2025&format=json&source=2",
+            "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040458863"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Estimated people reached = JPN population (2025) × household computer share (JPN, 2025) ÷ 1,000,000. Japan Cabinet Office survey, personal computer ownership among households of two or more people.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。潜在可触达人口（百万人）= JPN 2025 年人口 × JPN 2025 年家庭电脑普及率 ÷ 1,000,000。日本内阁府调查两人及以上住户的个人电脑持有率。"
+        },
+        "LaborIndex": {
+          "Value": 2.90131772,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. JPN 2025 Atlas GNI per person (38,340.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。JPN 2025 年阿特拉斯法人均 GNI（38,340.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.16,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 7531.219883,
+          "Unit": "index",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2",
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Grid indicator = electricity access (2024) as a share × annual kWh per person (2025). It does not measure generation capacity.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。电网指标 = 通电比例（2024 年）× 年人均用电量（2025 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.19,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.19,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。",
+          "Estimated": true
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同等采购条件下的跨区到货差待查，沿用旧开局额外月数。",
+          "Estimated": true
+        },
+        "FixedBroadband": {
+          "Value": 38.6312383711286,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2023,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Japan as the East Asia proxy. Latest admissible reading is from 2023. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以日本为东亚代理。截止前最近的可用观测为 2023 年。 2030 年情景假设所引观测值持平。"
+        },
+        "FixedTelephone": {
+          "Value": 47.7014048948264,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2023,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Japan as the East Asia proxy. Latest admissible reading is from 2023. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定电话订阅数。以日本为东亚代理。截止前最近的可用观测为 2023 年。 2030 年情景假设所引观测值持平。"
+        },
+        "Internet": {
+          "Value": 85.54153081,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Japan as the East Asia proxy. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "互联网使用人数占人口百分比。以日本为东亚代理。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "MobileCellular": {
+          "Value": 178.432441299977,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2023,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Japan as the East Asia proxy. Latest admissible reading is from 2023. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以日本为东亚代理。截止前最近的可用观测为 2023 年。 2030 年情景假设所引观测值持平。"
+        },
+        "LandPricePerM2": {
+          "Value": 556800.0,
+          "Unit": "JPY/m²",
+          "Status": "scenario",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://www.mlit.go.jp/totikensangyo/content/001877185.xlsx",
+            "https://www.mlit.go.jp/totikensangyo/totikensangyo_fr4_000161.html"
+          ],
+          "NoteEn": "2030 scenario holds the 2020 opening evidence fixed in its source currency. Japan proxy for East Asia. MLIT 2019 national mean of surveyed commercial land appraisals per square metre of land. Sites are equally weighted and building value is excluded.",
+          "NoteZh": "2030 情景假设 2020 档有来源的样本按原币种持平。东亚采用日本代理。国土交通省 2019 年全国商业地样点的每平方米土地估价算术平均，剔除建筑物价值。",
+          "Estimated": true
+        }
+      },
+      "CommercialElectricityCny": 0.19
+    },
+    {
+      "Id": "EM",
+      "StandardCash": "8807407",
+      "MarketMillions": 144.922687,
+      "LaborIndex": 0.20885855,
+      "PiracyIndex": 0.56,
+      "GridIndex": 1221.608676,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 1463865525,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 70,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/IT.NET.USER.ZS?date=2025&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "IND",
+          "Year": 2024,
+          "Value": 99.9,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 3956067115771.63,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 7.56666179284244,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 2.39884954182294,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "IND",
+          "Year": 2025,
+          "Value": 2760,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "IND",
+          "Year": 2024,
+          "Value": 1222.83150709045,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2024&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 1463865525,
+          "Unit": "people",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 3956067115771.63,
+          "Unit": "USD",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 7.56666179284244,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 2.39884954182294,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 2760,
+          "Unit": "USD/person",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 99.9,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 1222.83150709045,
+          "Unit": "kWh/person",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 9.9,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2023,
+          "Sources": [
+            "https://www.mospi.gov.in/sites/default/files/publication_reports/CAMS%20Report_October_N.pdf#page=37"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. India CAMS 2022–23 survey, all households. India is the reference economy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。印度 CAMS 2022–23 年调查全体住户，印度是参考经济体。"
+        },
+        "MarketMillions": {
+          "Value": 144.922687,
+          "Unit": "million_people",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2023,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2025&format=json&source=2",
+            "https://www.mospi.gov.in/sites/default/files/publication_reports/CAMS%20Report_October_N.pdf#page=37"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Estimated people reached = IND population (2025) × household computer share (IND, 2023) ÷ 1,000,000. India CAMS 2022–23 survey, all households. India is the reference economy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。潜在可触达人口（百万人）= IND 2025 年人口 × IND 2023 年家庭电脑普及率 ÷ 1,000,000。印度 CAMS 2022–23 年调查全体住户，印度是参考经济体。"
+        },
+        "LaborIndex": {
+          "Value": 0.20885855,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. IND 2025 Atlas GNI per person (2,760.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。IND 2025 年阿特拉斯法人均 GNI（2,760.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.56,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 1221.608676,
+          "Unit": "index",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2",
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Grid indicator = electricity access (2024) as a share × annual kWh per person (2024). It does not measure generation capacity.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。电网指标 = 通电比例（2024 年）× 年人均用电量（2024 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.13,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.13,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。",
+          "Estimated": true
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同等采购条件下的跨区到货差待查，沿用旧开局额外月数。",
+          "Estimated": true
+        },
+        "FixedBroadband": {
+          "Value": 3.15046250037677,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. India as the emerging-market proxy. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以印度为新兴市场代理。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "FixedTelephone": {
+          "Value": 2.70417879573832,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. India as the emerging-market proxy. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定电话订阅数。以印度为新兴市场代理。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "Internet": {
+          "Value": 70.0,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). India as the emerging-market proxy. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "互联网使用人数占人口百分比。以印度为新兴市场代理。2030 年情景假设所引观测值持平。"
+        },
+        "MobileCellular": {
+          "Value": 79.3526921826412,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "IND",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. India as the emerging-market proxy. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以印度为新兴市场代理。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "scenario",
+          "Area": "EM",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario leaves the 2020 opening evidence gap unresolved and retains the game fallback. Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "2030 情景保留 2020 档的证据缺项，继续使用游戏兜底。待查可比商业或办公用地的每平方米土地单价。",
+          "Estimated": true
+        }
+      },
+      "CommercialElectricityCny": 0.13
+    },
+    {
+      "Id": "AU",
+      "StandardCash": "4294666",
+      "MarketMillions": 21.706032,
+      "LaborIndex": 4.85217768,
+      "PiracyIndex": 0.18,
+      "GridIndex": 9794.704656,
+      "ChipCostFactor": 1.18,
+      "ExtraChipMonths": 1,
+      "Hemisphere": "south",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 27614411,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "AUS",
+          "Year": 2024,
+          "Value": 96.13140106,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/IT.NET.USER.ZS?date=2024&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "AUS",
+          "Year": 2024,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 1798518933689.21,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 1.35039785076631,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 2.87403791660173,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 64120,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "AUS",
+          "Year": 2025,
+          "Value": 9794.70465620288,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 27614411,
+          "Unit": "people",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 1798518933689.21,
+          "Unit": "USD",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 1.35039785076631,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 2.87403791660173,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 64120,
+          "Unit": "USD/person",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 9794.70465620288,
+          "Unit": "kWh/person",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 78.604,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://www.abs.gov.au/statistics/industry/technology-and-innovation/household-use-information-technology/2016-17"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Lower bound on household computer access, calculated as 86% of households with home internet × 91.4% of connected households using a desktop or laptop. Offline computers are outside this measure.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。家庭电脑可及率下限，按 86% 家中有网的住户 × 91.4% 联网住户用台式机或笔记本上网计算。离线电脑不计入。"
+        },
+        "MarketMillions": {
+          "Value": 21.706032,
+          "Unit": "million_people",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2025&format=json&source=2",
+            "https://www.abs.gov.au/statistics/industry/technology-and-innovation/household-use-information-technology/2016-17"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Estimated people reached = AUS population (2025) × household computer share (AUS, 2017) ÷ 1,000,000. Lower bound on household computer access, calculated as 86% of households with home internet × 91.4% of connected households using a desktop or laptop. Offline computers are outside this measure.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。潜在可触达人口（百万人）= AUS 2025 年人口 × AUS 2017 年家庭电脑普及率 ÷ 1,000,000。家庭电脑可及率下限，按 86% 家中有网的住户 × 91.4% 联网住户用台式机或笔记本上网计算。离线电脑不计入。"
+        },
+        "LaborIndex": {
+          "Value": 4.85217768,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2025,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2025&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. AUS 2025 Atlas GNI per person (64,120.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。AUS 2025 年阿特拉斯法人均 GNI（64,120.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.18,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 9794.704656,
+          "Unit": "index",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2024&format=json&source=2",
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2025&format=json&source=2"
+          ],
+          "NoteEn": "2030 scenario holds the cited historical inputs constant. Grid indicator = electricity access (2024) as a share × annual kWh per person (2025). It does not measure generation capacity.",
+          "NoteZh": "2030 情景假设所列的历史输入持平。电网指标 = 通电比例（2024 年）× 年人均用电量（2025 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.21,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.21,
+          "Unit": "CNY/kWh",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。开局日前的可比当地商业电价待查，沿用旧游戏账本电价。",
+          "Estimated": true
+        },
+        "ChipCostFactor": {
+          "Value": 1.18,
+          "Unit": "ratio",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2020,
+          "Sources": [
+            "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2020&reporterCode=36&partnerCode=0&cmdCode=8542&flowCode=M"
+          ],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending. Australian import data quantify transport and insurance on one trade flow.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。澳大利亚进口统计仅量化一条贸易流的运输和保险差价。",
+          "Estimated": true
+        },
+        "ExtraChipMonths": {
+          "Value": 1,
+          "Unit": "months",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2026,
+          "Sources": [
+            "https://www.ansto.gov.au/media/9686/download?inline="
+          ],
+          "NoteEn": "2030 scenario assumes the previous game assumption remains unchanged. Previous opening delivery increment retained. Matched shipment lead times are pending. The Australian industry roadmap documents qualitative supply constraints.",
+          "NoteZh": "2030 情景假设沿用旧游戏设定。同等采购条件下的跨区到货差待查，沿用旧开局额外月数。澳大利亚产业路线图记录了供应约束的定性资料。",
+          "Estimated": true
+        },
+        "FixedBroadband": {
+          "Value": 36.4788276060473,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Australia. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。澳大利亚。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "FixedTelephone": {
+          "Value": 22.2848587430823,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Australia. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人固定电话订阅数。澳大利亚。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "Internet": {
+          "Value": 96.13140106,
+          "Unit": "%",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Australia. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "互联网使用人数占人口百分比。澳大利亚。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "MobileCellular": {
+          "Value": 112.581025002429,
+          "Unit": "subscriptions/100 people",
+          "Status": "scenario",
+          "Area": "AUS",
+          "Year": 2024,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Australia. Latest admissible reading is from 2024. 2030 scenario holds the cited reading constant.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。澳大利亚。截止前最近的可用观测为 2024 年。 2030 年情景假设所引观测值持平。"
+        },
+        "LandPricePerM2": {
+          "Value": 1499.000666,
+          "Unit": "AUD/m²",
+          "Status": "scenario",
+          "Area": "AUS / Alexandria, Sydney",
+          "Year": 2015,
+          "Sources": [
+            "https://www.caselaw.nsw.gov.au/decision/5b020631e4b087b8baa89241"
+          ],
+          "NoteEn": "2030 scenario holds the 2020 opening evidence fixed in its source currency. One local Australian proxy. Divide AUD 4,500,000 by 3,002 m² of vacant Enterprise Corridor land at 9 Bowden Street, Alexandria. The court noted that easements reduce site development potential.",
+          "NoteZh": "2030 情景假设 2020 档有来源的样本按原币种持平。澳大利亚采用一宗本地代理。亚历山德里亚 Bowden 街 9 号企业走廊空地成交价 4,500,000 澳元除以地块面积 3,002 平方米。法院指出地役权限制开发潜力。",
+          "Estimated": true
+        }
+      },
+      "CommercialElectricityCny": 0.21
+    }
+  ],
+  "Technology": [
+    "3d_v4",
+    "pathfinding",
+    "open_api",
+    "unified",
+    "rays",
+    "os.Paging",
+    "os.Ring",
+    "browser",
+    "container",
+    "model",
+    "media.Disk",
+    "process.14nm",
+    "process.7nm",
+    "process.5nm",
+    "process.3nm",
+    "device.Desktop"
+  ],
+  "Assets": [
+    {
+      "Id": "room.open_office",
+      "Year": 1939,
+      "Month": null,
+      "Source": "https://scjohnson.com/en/news-stories/official-communications/sc-johnson-architecture https://www.hermanmiller.com/en_us/about/timeline/"
+    },
+    {
+      "Id": "room.recording",
+      "Year": 1931,
+      "Month": null,
+      "Source": "https://www.abbeyroad.com/news/then-now-a-brief-history-of-the-worlds-most-famous-recording-studios-2595?search=movies https://www.abbeyroad.com/studio-two?search=abbey+road+studio"
+    },
+    {
+      "Id": "equipment.copier",
+      "Year": 1960,
+      "Month": 3,
+      "Source": "https://xerox.com/downloads/dl/usa/en/innovation/innovation_storyofxerography.pdf#page=11"
+    },
+    {
+      "Id": "equipment.phone_exchange",
+      "Year": 1965,
+      "Month": null,
+      "Source": "https://ethw.org/Oral-History%3AAmos_Joel_%281992%29"
+    },
+    {
+      "Id": "equipment.fax",
+      "Year": 1966,
+      "Month": null,
+      "Source": "https://bitsavers.computerhistory.org/magazines/Computers_And_Automation/196607.pdf#page=52"
+    },
+    {
+      "Id": "equipment.microwave",
+      "Year": 1967,
+      "Month": null,
+      "Source": "https://www.americanhistory.si.edu/collections/object/nmah_1255639"
+    },
+    {
+      "Id": "equipment.pen_display",
+      "Year": 2001,
+      "Month": null,
+      "Source": "https://community.wacom.com.cn/offer_detail_1236.html https://101.wacom.com/productsupport/cintiq_manual/Cintiq21UX.pdf#page=3"
+    },
+    {
+      "Id": "equipment.microphone",
+      "Year": 1928,
+      "Month": null,
+      "Source": "https://www.neumann.com/en-us/knowledge-base/history-products"
+    },
+    {
+      "Id": "equipment.speaker",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://hub.yamaha.com/brand/b-history/breakthroughs-a-history-of-yamaha-product-announcements-at-namm/"
+    },
+    {
+      "Id": "computer.terminal",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.kit",
+      "Year": 1975,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4 https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+    },
+    {
+      "Id": "computer.home",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3 https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+    },
+    {
+      "Id": "computer.business",
+      "Year": 1979,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/brochures/doc-43729572640df/ https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19 https://www.ibm.com/history/personal-computer https://www.ibm.com/history/mark-dean https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+    },
+    {
+      "Id": "computer.tower",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.integrated",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/digital-logic/12/284/1559 https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+    },
+    {
+      "Id": "computer.graphics",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/computer-graphics-music-and-art/15/217/605 https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+    },
+    {
+      "Id": "computer.luggable",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4"
+    },
+    {
+      "Id": "computer.clamshell",
+      "Year": 1982,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/mobile-computing/18/317/1726 https://computerhistory.org/events/pioneering-laptop-engineering-grid-compass/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.thin",
+      "Year": 1997,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html https://publib.boulder.ibm.com/netcom/html/hdw.htm"
+    },
+    {
+      "Id": "computer.rack",
+      "Year": 2000,
+      "Month": null,
+      "Source": "https://dogemicrosystems.ca/pub/Sun/System_Handbook/Sun_syshbk_V3.4/Systems/Netra_t1_105_shared/documents/netra_t1_105_jtf.pdf#page=5 https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24 https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/"
+    },
+    {
+      "Id": "computer.cpu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.ram",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.board",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.psu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.case",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.keys",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.ram_plus",
+      "Year": 1975,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4 https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+    },
+    {
+      "Id": "computer.cpu_plus",
+      "Year": 1979,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/brochures/doc-43729572640df/ https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19 https://www.ibm.com/history/personal-computer https://www.ibm.com/history/mark-dean https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+    },
+    {
+      "Id": "computer.hdd",
+      "Year": 1956,
+      "Month": null,
+      "Source": "https://www.ibm.com/history/ramac"
+    },
+    {
+      "Id": "computer.pcdisk",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.floppy",
+      "Year": 1971,
+      "Month": null,
+      "Source": "https://www.ibm.com/history/floppy-disk https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.ssd",
+      "Year": 2010,
+      "Month": 7,
+      "Source": "https://www.apple.com/newsroom/2010/07/27Apple-Unveils-New-Mac-Pro-With-Up-to-12-Processing-Cores/"
+    },
+    {
+      "Id": "computer.tape",
+      "Year": 1952,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems https://www.ibm.com/history/magnetic-tape"
+    },
+    {
+      "Id": "computer.backup",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems https://www.ibm.com/history/magnetic-tape"
+    },
+    {
+      "Id": "computer.mono",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/digital-logic/12/284/1559 https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+    },
+    {
+      "Id": "computer.color",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3 https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+    },
+    {
+      "Id": "computer.lcd15",
+      "Year": 2002,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.lcd154",
+      "Year": 2012,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.gpu",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+    },
+    {
+      "Id": "computer.sound",
+      "Year": 1989,
+      "Month": 11,
+      "Source": "https://us.creative.com/soundblaster/ourstory/ https://www.creative.com/corporate/milestones/?year=1986+-+1990"
+    },
+    {
+      "Id": "computer.mouse",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2016/10/102723086-05-01-acc.pdf#page=38 https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://support.apple.com/en-ph/112190"
+    },
+    {
+      "Id": "computer.nic",
+      "Year": 1997,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html https://publib.boulder.ibm.com/netcom/html/hdw.htm https://xeroxalto.computerhistory.org/_cd8_/pup/.eftpspec.bravo%211.html https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+    },
+    {
+      "Id": "computer.modem",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://americanhistory.si.edu/collections/object/nmah_1303193"
+    },
+    {
+      "Id": "computer.optical",
+      "Year": 1986,
+      "Month": null,
+      "Source": "https://www.sony.com/en/SonyInfo/IR/library/ar/1983-E.pdf#page=8 https://www.sony.net/SonyInfo/IR/library/ar/1986-E.pdf#page=16 https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+    },
+    {
+      "Id": "computer.dot",
+      "Year": 1980,
+      "Month": 10,
+      "Source": "https://corporate.epson/en/about/history/milestone-products/1980-10-mx80.html"
+    },
+    {
+      "Id": "computer.ink",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html https://corporate.epson/en/about/history/timeline/index.html"
+    },
+    {
+      "Id": "computer.laser",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.office.xerox.com/latest/W65EG-01U.PDF#page=5 https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html"
+    },
+    {
+      "Id": "computer.scanner",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://hpmuseum.net/display_item.php?hw=295 https://autodiscover.hpmuseum.net/exhibit.php?hwdoc=295"
+    },
+    {
+      "Id": "computer.plotter",
+      "Year": 1982,
+      "Month": null,
+      "Source": "https://ns1.hpmuseum.net/exhibit.php?hwdoc=73 https://www.hpmuseum.net/display_item.php?hw=73"
+    },
+    {
+      "Id": "computer.tablet",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://community.wacom.com/en-us/wacom-celebrates-its-40th-anniversary/"
+    },
+    {
+      "Id": "computer.interface",
+      "Year": 2005,
+      "Month": null,
+      "Source": "https://us.focusrite.com/our-story"
+    },
+    {
+      "Id": "computer.writer",
+      "Year": 1995,
+      "Month": null,
+      "Source": "https://www.loc.gov/preservation/resources/rt/NIST_LC_OpticalDiscLongevity.pdf#page=20 https://www.computerhistory.org/storageengine/consumer-cd-r-drive-priced-below-1000/"
+    },
+    {
+      "Id": "computer.mono9",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    }
+  ],
+  "ServicesOnly": false,
+  "ServiceKey": "software",
+  "ServiceSource": "E.C. Kubie, Recollections of the first software company, https://doi.org/10.1109/85.279238 ; IBM, Fortran https://www.ibm.com/history/fortran ; IBM, Sabre https://www.ibm.com/history/sabre",
+  "ServiceReward": 20000,
+  "ServiceRewardBasisPoints": 400,
+  "ServiceMonths": 1,
+  "RosterScale": 1,
+  "RosterSource": "CompetitorAI.InitStudios; population and employment are fictional scenario simulations; archival company sizes, product lines, ownership: 待查.",
+  "EconomicSource": "WDI last observed annual GDP, growth and CPI by reference economy. §7 shock exposure, starting stock and sector prices: 待查.",
+  "Pending": [
+    "year-area standard capital calibration",
+    "historical firm register",
+    "unmapped catalog items and construction presets",
+    "historical power price, land price and supplier coverage"
+  ]
+}

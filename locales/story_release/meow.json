@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Meow meow meow meow meow meow",
+  "story.release.local_newspaper.desc": "Meow meow meow meow meow meow {0}. Meow meow meow meow meow meow meow meow meow meow meow meow meow.",
+  "story.release.local_newspaper.optA": "Meow meow meow (meow meow +{0:P0})",
+  "story.release.local_newspaper.logA": "Meow meow meow meow meow. Meow meow meow meow {0:P0}, purr.",
+  "story.release.local_newspaper.logB": "Meow meow meow meow meow.",
+  "story.release.player_letters.title": "Meow meow meow",
+  "story.release.player_letters.desc": "Meow meow meow meow meow {0}, meow meow meow meow meow meow meow meow.",
+  "story.release.player_letters.optA": "Meow meow meow meow meow (meow meow {0} meow meow, meow meow +{1})",
+  "story.release.player_letters.logA": "Meow meow meow meow meow meow meow. Meow meow {0} meow meow, meow {1} meow meow meow, purr.",
+  "story.release.player_letters.logB": "Meow meow meow meow meow meow.",
+  "story.release.retail_reorder.title": "Meow meow meow meow meow",
+  "story.release.retail_reorder.desc": "Meow meow meow meow meow meow meow {0} meow meow meow meow meow meow.",
+  "story.release.retail_reorder.optA": "Meow meow meow ({0:N0} meow)",
+  "story.release.retail_reorder.logA": "Meow meow meow meow {0:N0} meow meow meow, purr.",
+  "story.release.retail_reorder.logB": "Meow meow meow meow meow.",
+  "story.release.industry_bulletin.title": "Meow meow meow meow",
+  "story.release.industry_bulletin.desc": "Meow meow meow meow meow meow {0} meow meow meow meow meow meow meow meow.",
+  "story.release.industry_bulletin.optA": "Meow meow meow (meow meow +{0:0.##} meow)",
+  "story.release.industry_bulletin.logA": "Meow meow meow meow meow. Meow meow meow meow meow meow {0:0.##} meow, purr.",
+  "story.release.industry_bulletin.logB": "Meow meow meow meow meow meow meow."
+}

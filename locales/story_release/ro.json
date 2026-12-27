@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Ziarul local vrea să publice un reportaj",
+  "story.release.local_newspaper.desc": "Ziarul local vrea să scrie despre „{0}”. Reporterul cere un interviu cu echipa și un exemplar pentru recenzie.",
+  "story.release.local_newspaper.optA": "Acordă interviul (cerere viitoare +{0:P0})",
+  "story.release.local_newspaper.logA": "Ziarul local a publicat reportajul. Cererea viitoare a crescut cu {0:P0}.",
+  "story.release.local_newspaper.logB": "Am refuzat politicos interviul.",
+  "story.release.player_letters.title": "Scrisori de la jucători",
+  "story.release.player_letters.desc": "Câțiva jucători au trimis impresii despre „{0}” și au notat de mână problemele întâlnite.",
+  "story.release.player_letters.optA": "Răspunde și repară problemele (până la {0} erori, fani devotați +{1})",
+  "story.release.player_letters.logA": "Am răspuns scrisorilor și am analizat problemele semnalate. Am reparat până la {0} erori și am câștigat {1} fani devotați.",
+  "story.release.player_letters.logB": "Am arhivat scrisorile fără să răspundem.",
+  "story.release.retail_reorder.title": "Comandă suplimentară de la un magazin",
+  "story.release.retail_reorder.desc": "Un magazin local aproape și-a epuizat stocul de „{0}” și vrea încă un lot la preț de gros.",
+  "story.release.retail_reorder.optA": "Acceptă comanda suplimentară ({0:N0} exemplare)",
+  "story.release.retail_reorder.logA": "Magazinul local a cumpărat {0:N0} exemplare la preț de gros.",
+  "story.release.retail_reorder.logB": "Am refuzat politicos comanda suplimentară a magazinului.",
+  "story.release.industry_bulletin.title": "Recomandare într-un buletin de specialitate",
+  "story.release.industry_bulletin.desc": "Un buletin de specialitate vrea să le recomande cititorilor „{0}” și să menționeze studioul în ediția tipărită.",
+  "story.release.industry_bulletin.optA": "Trimite materialele (reputația editorului +{0:0.##} puncte)",
+  "story.release.industry_bulletin.logA": "Buletinul a publicat recomandarea. Reputația editorului a crescut cu până la {0:0.##} puncte.",
+  "story.release.industry_bulletin.logB": "Am refuzat politicos invitația buletinului."
+}

@@ -42,6 +42,7 @@ public partial class ModBridge
     }
     public bool reflect_set_cell(string table, int row, int col, Variant value)
     {
+        if (DecisionReadOnly) return false;
         if (GameplayInterceptors.Active != _gameplayHooks || !Tables.TryGetValue(table, out var t) || Indices(t,row,col) is not {} at ||
             !GameplayInterceptors.Numeric(value, out double n) || n < t.Bounds.Min || n > t.Bounds.Max) return false;
         var type = t.Cells.GetType().GetElementType();

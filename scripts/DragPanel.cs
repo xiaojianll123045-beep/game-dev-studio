@@ -25,6 +25,7 @@ public partial class DragPanel : Panel
     public event System.Action Activated;
 
     internal bool UseTaskbar { get; set; }
+    internal Control WorkspaceTaskbar { get; set; }
     private bool _taskbarMinimized;
     private DragPanel _compactCard;
     private bool _compact;
@@ -33,6 +34,25 @@ public partial class DragPanel : Panel
     public event System.Action PresentationChanged;
 
     private float _scale = 1f;
+    // -1 pins to the near edge, +1 to the far edge in the parent's coordinates.
+    private int _dockX, _dockY;
+    private float _deskOpacity = 1;
+    private Tween _openingFade;
+    public bool PresentationSettled => !IsMinimized && (_openingFade == null || !_openingFade.IsRunning());
+
+    internal void CopyDeskPresentation(DragPanel previous)
+    {
+        (_dockX, _dockY, _deskOpacity) = (previous._dockX, previous._dockY, previous._deskOpacity);
+        Modulate = new Color(Modulate, _deskOpacity);
+    }
+
+    internal void FadeIntoDesk()
+    {
+        Modulate = new Color(Modulate, .68f);
+        _openingFade = CreateTween();
+        _openingFade.TweenProperty(this, "modulate:a", _deskOpacity, .16).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+    }
+
     private bool _ready;
 
     public void SetScale(float s) => _scale = s;
@@ -54,6 +74,8 @@ public partial class DragPanel : Panel
         foreach (string color in new[] { "font_color", "font_hover_color", "font_pressed_color" })
             if (close.HasThemeColorOverride(color)) button.AddThemeColorOverride(color, close.GetThemeColor(color));
         button.AddThemeFontSizeOverride("font_size", close.GetThemeFontSize("font_size"));
+        button.AccessibilityName = button.TooltipText;
+        UiIcons.ForButton(button, "minimize");
         var bar = (Control)close.GetParent();
         bar.AddChild(button);
         bar.MoveChild(button, close.GetIndex());
@@ -68,6 +90,19 @@ public partial class DragPanel : Panel
             button.OffsetTop = close.OffsetTop;
             button.OffsetBottom = close.OffsetBottom;
         }
+        // Flat title buttons still use the normal style margins to position their icon.
+        foreach (var action in new[] { button, close })
+        {
+            action.IconAlignment = HorizontalAlignment.Center;
+            foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+            {
+                var box = (StyleBox)action.GetThemeStylebox(state).Duplicate();
+                box.ContentMarginLeft = box.ContentMarginRight = box.ContentMarginTop = box.ContentMarginBottom = 0;
+                action.AddThemeStyleboxOverride(state, box);
+            }
+        }
+        _minimizeAction = button;
+        _closeAction = close;
         button.Pressed += () => Minimize(title, close, backdrop);
         return button;
     }
@@ -77,6 +112,9 @@ public partial class DragPanel : Panel
         var button = new Button { Name = "WindowClose", Text = "×", Flat = true,
             MouseDefaultCursorShape = CursorShape.PointingHand,
             TooltipText = Loc.CurrentLang == 0 ? "关闭" : Loc.Inline("Close") };
+        button.AccessibilityName = button.TooltipText;
+        global::Theme.ApplyButtonTextColor(button, UiTheme.Color("on_accent"));
+        UiIcons.ForButton(button, "close");
         button.Pressed += close;
         AddChild(button);
         button.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
@@ -116,7 +154,7 @@ public partial class DragPanel : Panel
 
         var label = new Label { Name = "WindowTitle", Text = GetMeta("desk_page_title", title).AsString(), MouseFilter = MouseFilterEnum.Ignore,
             VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        label.AddThemeColorOverride("font_color", new Color("f4f2eb"));
+        label.AddThemeColorOverride("font_color", UiTheme.Color("paper"));
         label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(15 * _scale));
         card.AddChild(label);
         label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -185,7 +223,7 @@ public partial class DragPanel : Panel
 
     private static StyleBoxFlat ThemePanel() => new()
     {
-        BgColor = new Color("25383d"), BorderColor = new Color("607a7c"),
+        BgColor = UiTheme.Color("ink"), BorderColor = UiTheme.Color("rule"),
         BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
         CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
         ShadowColor = new Color(0, 0, 0, .24f), ShadowSize = 4
@@ -195,7 +233,7 @@ public partial class DragPanel : Panel
     {
         var button = new Button { Text = icon, Flat = true, TooltipText = tooltip,
             MouseDefaultCursorShape = CursorShape.PointingHand };
-        button.AddThemeColorOverride("font_color", new Color("f4f2eb"));
+        button.AddThemeColorOverride("font_color", UiTheme.Color("paper"));
         button.AddThemeColorOverride("font_hover_color", Colors.White);
         button.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(17 * _scale));
         AddChild(button);
@@ -213,6 +251,7 @@ public partial class DragPanel : Panel
         _ready = true;
         MouseFilter = MouseFilterEnum.Stop;
         GuiInput += OnPanelInput;
+        Callable.From(RestoreLayout).CallDeferred();
         GetViewport().SizeChanged += FitAfterViewportResize;
         if (ClipContents)
         {
@@ -248,6 +287,12 @@ public partial class DragPanel : Panel
 
     private void OnPanelInput(InputEvent @event)
     {
+        if (!_compact && @event is InputEventMouseButton { Pressed: true } title && title.Position.Y <= DragZoneHeight * _scale)
+        {
+            if (title.ButtonIndex == MouseButton.Right) { TitleMenu(title.Position); AcceptEvent(); return; }
+            if (title.ButtonIndex == MouseButton.Left && title.DoubleClick) { ToggleMaximized(); AcceptEvent(); return; }
+        }
+        if (_maximized) return;
         if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
         {
             if (mb.Pressed)
@@ -259,6 +304,7 @@ public partial class DragPanel : Panel
                 _resizeEdge = GetResizeEdge(localPos);
                 if (_resizeEdge != 0)
                 {
+                    _dockX = _dockY = 0;
                     _resizing = true;
                     _dragging = false;
                     _resizeStartSize = Size;
@@ -282,6 +328,20 @@ public partial class DragPanel : Panel
             }
             else
             {
+                if ((_dragging || _resizing) && !WindowLayoutStability.Ready(this)) {
+                    _dragging = _resizing = false;
+                    return;
+                }
+                if (_dragging && UseTaskbar) {
+                    // The release may precede the next process frame after the final mouse motion.
+                    PlaceWithinViewport(GetTransform() * mb.Position - _dragOffset);
+                    var bounds = ParentViewportBounds();
+                    float snap = 14 * _scale;
+                    _dockX = Position.X - bounds.Position.X < snap ? -1 : bounds.End.X - Position.X - Size.X < snap ? 1 : 0;
+                    _dockY = Position.Y - bounds.Position.Y < snap ? -1 : bounds.End.Y - Position.Y - Size.Y < snap ? 1 : 0;
+                    FitToAvailableBounds();
+                }
+                if (_dragging || _resizing) RememberLayout();
                 _dragging = false;
                 _resizing = false;
                 _resizeEdge = 0;
@@ -320,67 +380,128 @@ public partial class DragPanel : Panel
 
     public override void _Process(double delta)
     {
-        var args = ModMethodOverride.Args(("delta", delta));
-        ModMethodOverride.CallVoid("dragpanel_process", args, () =>
+        const string method = "dragpanel_process";
+        if (ModMethodOverride.HasHooks(method))
+            ModMethodOverride.CallVoid(method, ModMethodOverride.Args(("delta", delta)), ProcessWindow);
+        else
+            ProcessWindow();
+    }
+
+    private void ProcessWindow()
+    {
+        if (!_ready) return;
+        if ((_dragging || _resizing) && !WindowLayoutStability.Ready(this))
         {
-            if (!_ready) return;
+            _dragging = _resizing = false;
+            return;
+        }
 
-            var mousePos = _gesturePointer;
+        var mousePos = _gesturePointer;
 
-            if (!_resizing && !_dragging)
+        if (!_resizing && !_dragging)
+        {
+            var localPos = GetLocalMousePosition();
+            float sX = Size.X, sY = Size.Y;
+            bool mouseInside = localPos.X >= 0 && localPos.X <= sX && localPos.Y >= 0 && localPos.Y <= sY;
+            MouseDefaultCursorShape = mouseInside ? GetEdgeCursor(GetResizeEdge(localPos)) : CursorShape.Arrow;
+        }
+
+        if (_dragging)
+        {
+            PlaceWithinViewport(mousePos - _dragOffset);
+        }
+
+        if (_resizing)
+        {
+            var mouseDelta = mousePos - _resizeStartMouse;
+            var newSize = _resizeStartSize;
+            var newPos = _resizeStartPos;
+            var bounds = ParentViewportBounds();
+            var minSize = MinimumWindowSize.Min(bounds.Size);
+            var farEdge = _resizeStartPos + _resizeStartSize;
+
+            if ((_resizeEdge & 2) != 0)
+                newSize.X = Mathf.Clamp(_resizeStartSize.X + mouseDelta.X, minSize.X, Mathf.Max(minSize.X, bounds.End.X - newPos.X));
+            if ((_resizeEdge & 8) != 0)
+                newSize.Y = Mathf.Clamp(_resizeStartSize.Y + mouseDelta.Y, minSize.Y, Mathf.Max(minSize.Y, bounds.End.Y - newPos.Y));
+            if ((_resizeEdge & 1) != 0)
             {
-                var localPos = GetLocalMousePosition();
-                float sX = Size.X, sY = Size.Y;
-                bool mouseInside = localPos.X >= 0 && localPos.X <= sX && localPos.Y >= 0 && localPos.Y <= sY;
-                MouseDefaultCursorShape = mouseInside ? GetEdgeCursor(GetResizeEdge(localPos)) : CursorShape.Arrow;
+                float dx = Mathf.Clamp(mouseDelta.X, bounds.Position.X - _resizeStartPos.X, Mathf.Max(bounds.Position.X - _resizeStartPos.X, farEdge.X - minSize.X - _resizeStartPos.X));
+                newSize.X = _resizeStartSize.X - dx;
+                newPos.X = _resizeStartPos.X + dx;
+            }
+            if ((_resizeEdge & 4) != 0)
+            {
+                float dy = Mathf.Clamp(mouseDelta.Y, bounds.Position.Y - _resizeStartPos.Y, Mathf.Max(bounds.Position.Y - _resizeStartPos.Y, farEdge.Y - minSize.Y - _resizeStartPos.Y));
+                newSize.Y = _resizeStartSize.Y - dy;
+                newPos.Y = _resizeStartPos.Y + dy;
             }
 
-            if (_dragging)
-            {
-                PlaceWithinViewport(mousePos - _dragOffset);
-            }
-
-            if (_resizing)
-            {
-                var mouseDelta = mousePos - _resizeStartMouse;
-                var newSize = _resizeStartSize;
-                var newPos = _resizeStartPos;
-                var bounds = ParentViewportBounds();
-                var minSize = MinimumWindowSize.Min(bounds.Size);
-                var farEdge = _resizeStartPos + _resizeStartSize;
-
-                if ((_resizeEdge & 2) != 0)
-                    newSize.X = Mathf.Clamp(_resizeStartSize.X + mouseDelta.X, minSize.X, Mathf.Max(minSize.X, bounds.End.X - newPos.X));
-                if ((_resizeEdge & 8) != 0)
-                    newSize.Y = Mathf.Clamp(_resizeStartSize.Y + mouseDelta.Y, minSize.Y, Mathf.Max(minSize.Y, bounds.End.Y - newPos.Y));
-                if ((_resizeEdge & 1) != 0)
-                {
-                    float dx = Mathf.Clamp(mouseDelta.X, bounds.Position.X - _resizeStartPos.X, Mathf.Max(bounds.Position.X - _resizeStartPos.X, farEdge.X - minSize.X - _resizeStartPos.X));
-                    newSize.X = _resizeStartSize.X - dx;
-                    newPos.X = _resizeStartPos.X + dx;
-                }
-                if ((_resizeEdge & 4) != 0)
-                {
-                    float dy = Mathf.Clamp(mouseDelta.Y, bounds.Position.Y - _resizeStartPos.Y, Mathf.Max(bounds.Position.Y - _resizeStartPos.Y, farEdge.Y - minSize.Y - _resizeStartPos.Y));
-                    newSize.Y = _resizeStartSize.Y - dy;
-                    newPos.Y = _resizeStartPos.Y + dy;
-                }
-
-                Size = newSize;
-                Position = newPos;
-            }
-        });
+            Size = newSize;
+            Position = newPos;
+        }
     }
 
     // Position and Size belong to the parent, even for a scaled desk or a CanvasLayer.
     private Transform2D ViewportToParent() => GetTransform() * GetGlobalTransformWithCanvas().AffineInverse();
-    private Rect2 ParentViewportBounds() => ViewportToParent() * GetViewport().GetVisibleRect();
+    private Rect2 ParentViewportBounds()
+    {
+        var bounds = GetViewport().GetVisibleRect();
+        if (IsInstanceValid(WorkspaceTaskbar) && WorkspaceTaskbar.IsVisibleInTree())
+        {
+            float barTop = WorkspaceTaskbar.GetGlobalTransformWithCanvas().Origin.Y;
+            bounds.Size = new(bounds.Size.X, Mathf.Clamp(barTop - bounds.Position.Y, 0, bounds.Size.Y));
+        }
+        return ViewportToParent() * bounds;
+    }
+
+    internal void FitInitialContentHeight(float preferredHeight)
+    {
+        if (_compact || _maximized || IsMinimized || _dragging || _resizing) return;
+        var bounds = ParentViewportBounds();
+        if (!bounds.HasArea()) return;
+        float limit = bounds.Size.Y * .86f;
+        float height = Mathf.Min(limit, Mathf.Max(MinimumWindowSize.Y, Mathf.Ceil(preferredHeight)));
+        Size = new(Size.X, height);
+        Position = new(Position.X, bounds.Position.Y + (bounds.Size.Y - Size.Y) * .5f);
+        FitToAvailableBounds();
+    }
+
+    internal void FitToAvailableBounds()
+    {
+        var bounds = ParentViewportBounds();
+        if (!bounds.HasArea()) return;
+        if (_maximized) { Position = bounds.Position; Size = bounds.Size; return; }
+        if (!_compact && Resizable && ClipContents) Size = Size.Min(bounds.Size);
+        var position = Position;
+        if (_dockX != 0) position.X = _dockX < 0 ? bounds.Position.X : bounds.End.X - Size.X;
+        if (_dockY != 0) position.Y = _dockY < 0 ? bounds.Position.Y : bounds.End.Y - Size.Y;
+        PlaceWithinViewport(position);
+    }
+
+    private bool _workspaceFitQueued;
+
+    internal void QueueWorkspaceFit()
+    {
+        if (_workspaceFitQueued || !WindowLayoutStability.Ready(this, QueueWorkspaceFit)) return;
+        _workspaceFitQueued = true;
+        // A size/DPI notification can precede the taskbar's bottom-anchor layout.
+        Callable.From(() =>
+        {
+            _workspaceFitQueued = false;
+            if (!IsInstanceValid(this) || !IsInsideTree() || IsQueuedForDeletion() ||
+                !WindowLayoutStability.Ready(this, QueueWorkspaceFit)) return;
+            _dragging = _resizing = false;
+            FitToAvailableBounds();
+        }).CallDeferred();
+    }
 
     private void FitAfterViewportResize()
     {
+        if (UseTaskbar) { QueueWorkspaceFit(); return; }
+        if (!WindowLayoutStability.Ready(this, FitAfterViewportResize)) return;
         _dragging = _resizing = false;
-        if (!_compact && Resizable && ClipContents) Size = Size.Min(ParentViewportBounds().Size);
-        PlaceWithinViewport(Position);
+        FitToAvailableBounds();
     }
 
     public override void _ExitTree()

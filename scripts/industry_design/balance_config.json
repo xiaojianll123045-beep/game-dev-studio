@@ -1,0 +1,16 @@
+{
+  "DefaultAxis": 25, "FeatureThreshold": 55,
+  "SimulationCompute": 12, "SystemCompute": 5, "AssetStorage": 16,
+  "BaseRamKB": 12, "SimulationRamKB": 66, "AssetRamKB": 24, "ComponentRamKB": 2,
+  "BaseRamLimitKB": 64, "BaseComplexityLimit": 12, "SystemCoverage": 16,
+  "ArtMonths": 4, "ArtBudget": 15000, "PrototypeBaseBudget": 4000,
+  "ResidualBugs": 8, "ResidualDebt": 12, "QualityGain": 10,
+  "Gate": 0.55, "LargeTeam": 150, "LargeTeamGate": 0.65,
+  "PrototypeMinShare": 0.05, "PrototypeMaxShare": 0.12, "SmallCrew": 8, "LargeCrew": 25,
+  "ConfidenceBase": 0.65, "LoadPenalty": 0.18, "ConflictPenalty": 0.26, "ValidationWeight": 0.15,
+  "LeadBonus": 0.06, "SampleNoise": 0.12, "IterationBonus": 0.15,
+  "DelayMin": 3, "DelayMax": 9, "RiskCap": 0.5, "RebootStart": 0.3, "RebootEnd": 0.6,
+  "BurnMin": 0.4, "BurnMax": 0.8, "FatigueLoss": 16, "LoyaltyLoss": 12,
+  "CutScale": 0.5, "CutConfidence": 0.08, "MarketWindow": 36, "FatiguePerTitle": 1.25, "MaxFatigue": 10,
+  "AudienceWeight": 12, "PackedShare": 0.72, "PackingCpu": 2, "PackingDebt": 3, "DiscoveryBonus": 16, "DateTestKB": 32, "TrimLoad": 0.82, "ReworkLoad": 0.90
+}

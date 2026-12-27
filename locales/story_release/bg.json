@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Местен вестник подготвя статия",
+  "story.release.local_newspaper.desc": "Местният вестник иска да пише за „{0}“. Журналистът моли за интервю с екипа и копие от играта за рецензия.",
+  "story.release.local_newspaper.optA": "Дай интервю (бъдещо търсене +{0:P0})",
+  "story.release.local_newspaper.logA": "Местният вестник публикува статията. Бъдещото търсене нарасна с {0:P0}.",
+  "story.release.local_newspaper.logB": "Учтиво отказахме интервюто.",
+  "story.release.player_letters.title": "Писма от играчи",
+  "story.release.player_letters.desc": "Няколко играчи изпратиха мнения за „{0}“ и описаха на ръка проблемите, които са срещнали.",
+  "story.release.player_letters.optA": "Отговори и отстрани проблемите (до {0} дефекта, предани фенове +{1})",
+  "story.release.player_letters.logA": "Отговорихме на писмата и се заехме с описаните проблеми. Отстранени дефекти: до {0}. Нови предани фенове: {1}.",
+  "story.release.player_letters.logB": "Архивирахме писмата без отговор.",
+  "story.release.retail_reorder.title": "Магазин поръчва още една партида",
+  "story.release.retail_reorder.desc": "В местен магазин почти са разпродали „{0}“ и искат още една партида на цена на едро.",
+  "story.release.retail_reorder.optA": "Приеми поръчката ({0:N0} копия)",
+  "story.release.retail_reorder.logA": "Местният магазин купи {0:N0} копия от играта на цена на едро.",
+  "story.release.retail_reorder.logB": "Учтиво отказахме допълнителната поръчка.",
+  "story.release.industry_bulletin.title": "Препоръка в браншов бюлетин",
+  "story.release.industry_bulletin.desc": "Браншов бюлетин иска да препоръча „{0}“ на читателите си и да посочи името на студиото в печатното издание.",
+  "story.release.industry_bulletin.optA": "Предостави материали (издателска репутация +{0:0.##} т.)",
+  "story.release.industry_bulletin.logA": "Бюлетинът публикува препоръката. Издателската репутация се повиши с до {0:0.##} т.",
+  "story.release.industry_bulletin.logB": "Учтиво отклонихме предложението на бюлетина."
+}

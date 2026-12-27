@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Apokaliptikus és Cyberpunk páros. Fizika Gameplay egy lehetőség javítása játék."
+      "tips": "A posztapokaliptikus világ és a cyberpunk jól illik ehhez a műfajhoz. A fizikai alapú mechanikák javíthatják a játékélményt."
     },
     {
       "id": "AVG",
@@ -1348,7 +1348,7 @@
         },
         {
           "heading": "Marketingsprint",
-          "content": "Ha elindít egy előzetes megjelenési kampányt, válasszon havi tevékenységet a Studio Messages-ből. A reklám és a konvenciók pénzbe kerülnek. A demó vagy a Deflog ingyen van. Hónapokig nem lesz más választás, mint az idő múlása."
+          "content": "Ha megjelenés előtti kampányt indít, havonta válasszon tevékenységet a stúdió üzenetei között. A reklám és a kiállítás pénzbe kerül, a demó és a fejlesztői napló ingyenes. Ha nem választ tevékenységet, az adott hónap promóció nélkül telik el."
         },
         {
           "heading": "& Megjelenítés és üzemeltetés",
@@ -1455,7 +1455,7 @@
         },
         {
           "heading": "Szoftvervásárlók és megújítások",
-          "content": "Open Sales & karbantartás katalógus cím a Software Studio. A címek naponta vásárolnak. Más szoftver ugyanabban a kategóriában, platform és régió versenyez a forgalom, és szezonalitás és felülvizsgálatok befolyásolják a keresletet. Megveszi a rendeléseket és a visszatérítéseket. Feliratkozási számla a bejelentkezéskor és minden sikeres 30 napos megújítás. A hirdetések az aktív felhasználóktól függnek, az in-app vásárlások pedig a konvertálástól."
+          "content": "A Szoftverstúdió katalógusában nyisd meg a termék „Értékesítés és karbantartás” oldalát. A termékek naponta szereznek ügyfeleket. Az azonos kategóriában, platformon és régióban elérhető szoftverek versenyeznek a látogatókért. A keresletet a szezonalitás és az értékelések is befolyásolják. Az egyszeri vételáras termékeknél a rendelések és a visszatérítések számítanak. Az előfizetést a regisztrációkor, majd minden sikeres 30 napos megújításkor számlázzuk. A hirdetési bevétel az aktív felhasználóktól, az alkalmazáson belüli vásárlások bevétele a vásárlóvá válók arányától függ."
         },
         {
           "heading": "Szoftverkövetelések és terméknyereség",
@@ -1604,7 +1604,7 @@
           "content": "A szekvenciák megkövetelik az eredetitől, hogy megfeleljen a minősítési és értékesítési küszöbértékeknek, és hasznot húzhatnak az IP márka erejéből. Hasonlítsa össze az örökölt minőség, idő és költség kiválasztásakor a stratégia."
         },
         {
-          "heading": "Hosszú- Tail Sales",
+          "heading": "A megjelenést követő hosszú távú eladások",
           "content": "Indítás és a későbbi hónapok külön-külön rendeződnek. Az életciklus görbe a keresletet az értékesítési ablakon keresztül osztja meg. Szóbeszéd, szezon, promóciók, műfaji riválisok és versenykiadások, majd minden hónap megrendeléseit befolyásolják, így az eladások visszaállhatnak. Azok az események, amelyek a kiegyenlítés után megváltoztatják a keresletet, befolyásolják a jövőbeli megbízásokat. A korábbi bevételek megtartják a könyvelést."
         },
         {
@@ -1613,7 +1613,7 @@
         },
         {
           "heading": "Lemezgyűjtemény és vakációs film",
-          "content": "Egy kör a More-nál → Nyilvántartási költségek ¥10,000,000. A játékos és AI rivális minden döntetlen és másolatok lehetséges. A rivális eredménye nem változtatja meg a gyűjteményét. Mindkét szám kiválasztható menü zene a Record Collection. Töltse ki a szettet, hogy játsszon az ünnepi film."
+          "content": "A Továbbiak menü lemezboltjában egy sorsolás ára ¥10 000 000. Ön és a számítógépes rivális egymástól függetlenül húznak, és ugyanaz a lemez többször is kijöhet. A rivális eredménye nem változtatja meg a gyűjteményét. A lemezgyűjteményből bármelyik zeneszámot beállíthatja a menü zenéjének. Gyűjtse össze az összes lemezt az ünnepi film megtekintéséhez."
         },
         {
           "heading": "A befejező album",
@@ -1622,7 +1622,7 @@
       ]
     },
     "engine_business_system": {
-      "title": "Motor Business System",
+      "title": "Játékmotor-üzletág",
       "sections": [
         {
           "heading": "Motor fejlesztése",
@@ -1730,7 +1730,7 @@
         },
         {
           "heading": "Sprinttervezés",
-          "content": "Nyissa meg a sprint bejegyzést a Studio Messages, válassza a Plan sprint, majd válassza ki a feladatokat, és erősítse meg. A költségvetés a programozástól, a művészeti készségektől és a projektek nagyságrendjétől függ. A kiválasztott feladatok összesített költségének illeszkednie kell a költségvetéshez."
+          "content": "Nyissa meg a sprint eseményét a stúdió üzenetei között, és válassza a tervezést. Jelölje ki a feladatokat, majd erősítse meg a választást. A keretet a programozói és grafikai képességek, valamint a projekt mérete határozza meg. A feladatok összköltsége nem lépheti túl a keretet."
         },
         {
           "heading": "Sprint Eredmények",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Kártyatípusok",
-          "content": "A projektkártyák fejlesztéssel, attribútumokkal, a technológiai adósság csökkentésével vagy a csapatenergia helyreállításával járhatnak. A Read Documentation 5% -kal, a Tech Breakthrough 40% -kal és a Tech Down 100% -kal csökkenti a kutatási jelképes költségeket. Minden szintnek legalább egy zsetonja van, ami a kiválasztott asszisztensé."
+          "content": "A projektkártyák előrevihetik a fejlesztést, javíthatják a tulajdonságokat, csökkenthetik a technikai adósságot vagy visszatölthetik a csapat energiáját. A „Dokumentáció olvasása” 5%-kal, a „Technológiai áttörés” 40%-kal, a „Műszaki hiba” pedig 100%-kal csökkenti a kutatáshoz szükséges zsetonok számát. Minden esetben legalább egy zsetont elhasznál a kiválasztott asszisztenstől."
         },
         {
           "heading": "Ingyenes kártyák megszerzése",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Nyelvi támogatás",
-          "content": "Az interfész támogatja az Egyszerűsített kínai és angol. Válasszon egy nyelvet a Beállítások mezőben. Automatikus mód ellenőrzi a Steam játék nyelvét először, majd a rendszer lokál."
+          "content": "A kezelőfelület 35 nyelven érhető el. A nyelv a Beállításokban választható ki. Automatikus módban a játék először a Steamen beállított játéknyelvet, majd a rendszer nyelvét ellenőrzi."
         },
         {
           "heading": "Mod nyelvi csomagok",

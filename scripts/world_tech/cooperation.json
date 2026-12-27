@@ -1,0 +1,9 @@
+{
+  "portTechnologies": ["cross_v1", "cross_v2"],
+  "memoryTechnologies": ["memory_v1", "memory_v2"],
+  "grantFee": 36000,
+  "grantMonths": 18,
+  "firstReviewMonths": 6,
+  "reviewVariationMonths": 3,
+  "maximumMemoryRatio": 0.85
+}

@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "รายการคำสำหรับชื่อบริษัท",
+  "about.brand_licenses": "แหล่งที่มาและข้อความสัญญาอนุญาตฉบับเต็ม",
+  "about.brand_unavailable": "ไม่สามารถอ่านไฟล์เครดิตในเครื่องได้",
+  "brand.translated": "ชื่อแปล",
+  "brand.original": "ชื่อเดิม",
+  "brand.translation_first": "ชื่อแปล · ชื่อเดิม",
+  "brand.original_first": "ชื่อเดิม · ชื่อแปล",
+  "brand.search": "ค้นหาด้วยชื่อเดิมหรือชื่อแปล",
+  "brand.display": "การแสดงชื่อบริษัท"
+}

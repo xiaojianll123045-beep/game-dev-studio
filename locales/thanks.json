@@ -8,6 +8,18 @@
     {
       "name": "kcl",
       "role": "提供部分想法与宣传"
+    },
+    {
+      "name": "link",
+      "role": "帮助我节省了大量 AI 费用"
+    },
+    {
+      "name": "neko520nya",
+      "role": "协助开发者完成游戏测试"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "帮助宣传和测试"
     }
   ],
   "ru": [
@@ -19,6 +31,18 @@
     {
       "name": "kcl",
       "role": "Идеи и помощь в продвижении игры"
+    },
+    {
+      "name": "link",
+      "role": "Помощь в значительном сокращении расходов на ИИ"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Помощь в тестировании игры"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Помощь в продвижении и тестировании игры"
     }
   ],
   "en": [
@@ -30,6 +54,18 @@
     {
       "name": "kcl",
       "role": "Contributed ideas and helped promote the game"
+    },
+    {
+      "name": "link",
+      "role": "Helped me save substantially on AI costs"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Game testing support"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Helped promote and test the game"
     }
   ],
   "es_ES": [
@@ -41,6 +77,18 @@
     {
       "name": "kcl",
       "role": "Aportación de ideas y apoyo en la promoción del juego"
+    },
+    {
+      "name": "link",
+      "role": "Ayuda para reducir considerablemente mis gastos en IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Apoyo en las pruebas de juego"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ayudó a promocionar el juego y a probarlo"
     }
   ],
   "es_419": [
@@ -52,6 +100,18 @@
     {
       "name": "kcl",
       "role": "Aporte de ideas y apoyo en la difusión del juego"
+    },
+    {
+      "name": "link",
+      "role": "Ayuda para reducir mucho mis gastos de IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Apoyo en las pruebas del juego"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ayudó a difundir el juego y a probarlo"
     }
   ],
   "pt_PT": [
@@ -63,6 +123,18 @@
     {
       "name": "kcl",
       "role": "Contributo com ideias e apoio na divulgação do jogo"
+    },
+    {
+      "name": "link",
+      "role": "Ajudou-me a reduzir bastante os custos com IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Apoio nos testes do jogo"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ajudou a divulgar e a testar o jogo"
     }
   ],
   "pt_BR": [
@@ -74,6 +146,18 @@
     {
       "name": "kcl",
       "role": "Contribuição com ideias e apoio na divulgação do jogo"
+    },
+    {
+      "name": "link",
+      "role": "Me ajudou a reduzir bastante os gastos com IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Apoio nos testes do jogo"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ajudou a divulgar e testar o jogo"
     }
   ],
   "ko": [
@@ -85,6 +169,18 @@
     {
       "name": "kcl",
       "role": "아이디어 제안 및 게임 홍보 지원"
+    },
+    {
+      "name": "link",
+      "role": "AI 비용을 크게 절감할 수 있도록 도움"
+    },
+    {
+      "name": "neko520nya",
+      "role": "게임 테스트 지원"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "게임 홍보 및 테스트 지원"
     }
   ],
   "tr": [
@@ -96,6 +192,18 @@
     {
       "name": "kcl",
       "role": "Fikirleri ve oyunun tanıtımına verdiği destek için"
+    },
+    {
+      "name": "link",
+      "role": "Yapay zekâ giderlerimi önemli ölçüde azaltmama yardımcı oldu"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Oyun testi desteği"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Oyunun tanıtımına ve test edilmesine yardımcı oldu"
     }
   ],
   "ja": [
@@ -107,6 +215,18 @@
     {
       "name": "kcl",
       "role": "アイデアの提供とゲームの宣伝協力"
+    },
+    {
+      "name": "link",
+      "role": "AIの利用費を大幅に節約できるよう協力"
+    },
+    {
+      "name": "neko520nya",
+      "role": "ゲームテスト協力"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "ゲームの宣伝とテストに協力"
     }
   ],
   "de": [
@@ -118,6 +238,18 @@
     {
       "name": "kcl",
       "role": "Ideen und Unterstützung bei der Bewerbung des Spiels"
+    },
+    {
+      "name": "link",
+      "role": "Half mir, meine KI-Kosten erheblich zu senken"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Unterstützung bei Spieletests"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hilfe bei der Bewerbung und beim Testen des Spiels"
     }
   ],
   "zh_TW": [
@@ -129,6 +261,18 @@
     {
       "name": "kcl",
       "role": "提供部分構想並協助宣傳"
+    },
+    {
+      "name": "link",
+      "role": "幫助我節省了大量 AI 費用"
+    },
+    {
+      "name": "neko520nya",
+      "role": "協助開發者完成遊戲測試"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "幫助宣傳和測試"
     }
   ],
   "fr": [
@@ -140,6 +284,18 @@
     {
       "name": "kcl",
       "role": "Idées et soutien à la promotion du jeu"
+    },
+    {
+      "name": "link",
+      "role": "M’a aidé à réduire considérablement mes dépenses en IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Contribution aux tests du jeu"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Aide à la promotion et aux tests du jeu"
     }
   ],
   "pl": [
@@ -151,6 +307,18 @@
     {
       "name": "kcl",
       "role": "Pomysły i pomoc w promocji gry"
+    },
+    {
+      "name": "link",
+      "role": "Pomoc w znacznym obniżeniu kosztów korzystania z AI"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Pomoc w testowaniu gry"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Pomoc w promocji i testowaniu gry"
     }
   ],
   "it": [
@@ -162,6 +330,18 @@
     {
       "name": "kcl",
       "role": "Idee e aiuto nella promozione del gioco"
+    },
+    {
+      "name": "link",
+      "role": "Mi ha aiutato a ridurre notevolmente i costi dell’IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Supporto ai test di gioco"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ha aiutato a promuovere e testare il gioco"
     }
   ],
   "uk": [
@@ -173,6 +353,18 @@
     {
       "name": "kcl",
       "role": "Ідеї та допомога в просуванні гри"
+    },
+    {
+      "name": "link",
+      "role": "Допомога у значному скороченні витрат на ШІ"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Допомога з тестуванням гри"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Допомога з просуванням і тестуванням гри"
     }
   ],
   "hu": [
@@ -184,6 +376,18 @@
     {
       "name": "kcl",
       "role": "Ötletek és segítség a játék népszerűsítésében"
+    },
+    {
+      "name": "link",
+      "role": "Segített jelentősen csökkenteni az MI használatának költségeit"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Közreműködés a játék tesztelésében"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Segítség a játék népszerűsítésében és tesztelésében"
     }
   ],
   "ro": [
@@ -195,6 +399,18 @@
     {
       "name": "kcl",
       "role": "Idei și sprijin în promovarea jocului"
+    },
+    {
+      "name": "link",
+      "role": "M-a ajutat să reduc semnificativ costurile cu IA"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Ajutor la testarea jocului"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Ajutor la promovarea și testarea jocului"
     }
   ],
   "ar": [
@@ -206,6 +422,18 @@
     {
       "name": "kcl",
       "role": "المساهمة بأفكار والمساعدة في الترويج للعبة"
+    },
+    {
+      "name": "link",
+      "role": "ساعدني على خفض تكاليف الذكاء الاصطناعي بشكل كبير"
+    },
+    {
+      "name": "neko520nya",
+      "role": "المساهمة في اختبار اللعبة"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "المساعدة في الترويج للعبة واختبارها"
     }
   ],
   "nl": [
@@ -217,6 +445,18 @@
     {
       "name": "kcl",
       "role": "Ideeën en hulp bij de promotie van het spel"
+    },
+    {
+      "name": "link",
+      "role": "Hielp me aanzienlijk te besparen op AI-kosten"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Hulp bij het testen van de game"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hulp bij de promotie en het testen van de game"
     }
   ],
   "cs": [
@@ -228,6 +468,18 @@
     {
       "name": "kcl",
       "role": "Nápady a pomoc s propagací hry"
+    },
+    {
+      "name": "link",
+      "role": "Pomoc s výrazným snížením nákladů na AI"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Pomoc při testování hry"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Pomoc s propagací a testováním hry"
     }
   ],
   "el": [
@@ -239,6 +491,18 @@
     {
       "name": "kcl",
       "role": "Ιδέες και βοήθεια στην προώθηση του παιχνιδιού"
+    },
+    {
+      "name": "link",
+      "role": "Με βοήθησε να μειώσω σημαντικά τα έξοδα για την ΤΝ"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Συμβολή στις δοκιμές του παιχνιδιού"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Βοήθεια στην προώθηση και τις δοκιμές του παιχνιδιού"
     }
   ],
   "lzh": [
@@ -250,6 +514,18 @@
     {
       "name": "kcl",
       "role": "獻數策，助揚其名。"
+    },
+    {
+      "name": "link",
+      "role": "助吾大省人工智慧之費"
+    },
+    {
+      "name": "neko520nya",
+      "role": "助製作者試戲，畢其驗校之事。"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "助揚戲名，亦助試驗"
     }
   ],
   "meow": [
@@ -261,6 +537,18 @@
     {
       "name": "kcl",
       "role": "meow meow, meow meow"
+    },
+    {
+      "name": "link",
+      "role": "Helped me save a lot on AI costs, meow!"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Helped test the game, meow!"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Meow meow & meow meow!"
     }
   ],
   "da": [
@@ -272,6 +560,18 @@
     {
       "name": "kcl",
       "role": "Idéer og hjælp til at gøre spillet kendt"
+    },
+    {
+      "name": "link",
+      "role": "Hjalp mig med at sænke mine AI-udgifter betydeligt"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Hjælp med at teste spillet"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hjalp med at promovere og teste spillet"
     }
   ],
   "nb": [
@@ -283,6 +583,18 @@
     {
       "name": "kcl",
       "role": "Ideer og hjelp til å gjøre spillet kjent"
+    },
+    {
+      "name": "link",
+      "role": "Hjalp meg med å redusere KI-kostnadene betydelig"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Bidro med testing av spillet"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hjalp til med å promotere og teste spillet"
     }
   ],
   "sv": [
@@ -294,6 +606,18 @@
     {
       "name": "kcl",
       "role": "Idéer och hjälp med att sprida ordet om spelet"
+    },
+    {
+      "name": "link",
+      "role": "Hjälpte mig att sänka mina AI-kostnader rejält"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Hjälpte till att testa spelet"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hjälpte till att marknadsföra och testa spelet"
     }
   ],
   "fi": [
@@ -305,6 +629,18 @@
     {
       "name": "kcl",
       "role": "Ideoita ja apua pelin markkinoinnissa"
+    },
+    {
+      "name": "link",
+      "role": "Auttoi vähentämään tekoälykulujani huomattavasti"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Auttoi pelin testaamisessa"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Auttoi pelin markkinoinnissa ja testaamisessa"
     }
   ],
   "bg": [
@@ -316,6 +652,18 @@
     {
       "name": "kcl",
       "role": "Идеи и помощ за популяризирането на играта"
+    },
+    {
+      "name": "link",
+      "role": "Помогна ми значително да намаля разходите си за ИИ"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Помощ при тестването на играта"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Помощ при популяризирането и тестването на играта"
     }
   ],
   "id": [
@@ -327,6 +675,18 @@
     {
       "name": "kcl",
       "role": "Sumbangan ide dan bantuan promosi gim"
+    },
+    {
+      "name": "link",
+      "role": "Membantu saya menghemat banyak biaya AI"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Membantu menguji gim"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Membantu mempromosikan dan menguji gim"
     }
   ],
   "ms": [
@@ -338,6 +698,18 @@
     {
       "name": "kcl",
       "role": "Sumbangan idea dan bantuan mempromosikan permainan"
+    },
+    {
+      "name": "link",
+      "role": "Membantu saya menjimatkan banyak kos AI"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Membantu menguji permainan"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Membantu mempromosikan dan menguji permainan"
     }
   ],
   "th": [
@@ -349,6 +721,18 @@
     {
       "name": "kcl",
       "role": "เสนอไอเดียและช่วยประชาสัมพันธ์เกม"
+    },
+    {
+      "name": "link",
+      "role": "ช่วยให้ฉันประหยัดค่าใช้จ่ายด้าน AI ได้มาก"
+    },
+    {
+      "name": "neko520nya",
+      "role": "ช่วยทดสอบเกม"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "ช่วยประชาสัมพันธ์และทดสอบเกม"
     }
   ],
   "vi": [
@@ -360,6 +744,64 @@
     {
       "name": "kcl",
       "role": "Đóng góp ý tưởng và hỗ trợ quảng bá trò chơi"
+    },
+    {
+      "name": "link",
+      "role": "Giúp tôi tiết kiệm đáng kể chi phí AI"
+    },
+    {
+      "name": "neko520nya",
+      "role": "Hỗ trợ thử nghiệm trò chơi"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "Hỗ trợ quảng bá và thử nghiệm trò chơi"
+    }
+  ],
+  "meow_zh": [
+    {
+      "name": "砍补亲品木",
+      "role": "喵喵喵",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "喵喵, 喵喵"
+    },
+    {
+      "name": "link",
+      "role": "帮我省下好多 AI 费用，喵！"
+    },
+    {
+      "name": "neko520nya",
+      "role": "帮忙测试游戏，喵！"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "帮忙宣传和测试游戏，喵！"
+    }
+  ],
+  "meow_ja": [
+    {
+      "name": "砍补亲品木",
+      "role": "にゃにゃにゃ",
+      "contact": "QQ: 319594781"
+    },
+    {
+      "name": "kcl",
+      "role": "にゃにゃ, にゃにゃ"
+    },
+    {
+      "name": "link",
+      "role": "AIの利用費をたくさん節約できたにゃ！"
+    },
+    {
+      "name": "neko520nya",
+      "role": "ゲームのテストに協力してくれたにゃ！"
+    },
+    {
+      "name": "Sezerbey",
+      "role": "ゲームの宣伝とテストに協力してくれたにゃ！"
     }
   ]
 }

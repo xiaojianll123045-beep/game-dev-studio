@@ -1,0 +1,58 @@
+internal static partial class TermEntries
+{
+    static partial void AddManagement(Define add)
+    {
+        add("员工", "Employee", "公司名册中的个体成员。员工占用工位并领取工资，技能、疲劳和满意度会影响可承担的工作。", "An individual member in the company roster. Employees occupy workstations and draw wages, while skills, fatigue and satisfaction affect available work.");
+        add("招聘", "Recruitment", "从人才市场招募新员工。招聘会扩大可用人力，也会增加持续工资和管理负担。", "Hiring from the talent pool. Recruitment expands available labor while adding recurring wages and management overhead.");
+        add("解雇", "Dismissal", "终止员工的雇佣关系。员工离开后释放工位和工资支出，并可能影响同事满意度。", "Ending an employee's contract. The employee leaves, freeing a workstation and wages, and coworkers may react to the change.");
+        add("培训", "Training", "为员工提升技能的管理操作。培训期间员工暂时离岗，并消耗公司资金和时间。", "A management action that improves an employee's skills. The employee is temporarily unavailable and the company spends time and money.");
+        add("团队", "Team", "由员工组成的工作单元。团队接手项目、合同或研究任务，成员配置会影响交付能力和工期。", "A work unit made of employees. Teams take projects, contracts or research tasks, and their composition affects delivery capability and duration.");
+        add("团队领导", "Team lead", "团队中负责协调的成员。领导安排影响团队的组织状态和任务执行。", "The member responsible for coordinating a team. Leadership affects the team's organisation and task execution.");
+        add("团队分配", "Team assignment", "把员工编入团队或把团队派给任务。分配决定可用人力进入哪个项目或合同。", "Placing employees in a team or assigning a team to a task. It determines which project or contract receives the available labor.");
+        add("公司", "Company", "可独立经营的商业组织。公司拥有员工、团队、设施、资产和业务关系，并承担持续运营成本。", "An independently operated business organisation. A company owns staff, teams, facilities, assets and business relationships, with ongoing operating costs.");
+        add("公司运营", "Company operations", "维持公司日常经营的活动集合。人员、设施、现金和业务安排共同决定运营是否持续。", "The set of activities that keeps a company running. Staff, facilities, cash and business arrangements determine whether operations can continue.");
+        add("总部", "Headquarters", "公司的主要经营地点。总部承载管理活动和部分设施容量，扩建可支持更大规模的团队。", "The company's main operating site. Headquarters host management activity and some facility capacity, while expansion supports larger teams.");
+        add("办公室", "Office", "用于容纳员工和团队的工作设施。办公室容量限制可同时在岗的人数，建设或改造会改变可用空间。", "A facility for housing employees and teams. Office capacity limits the number of people who can work there, while construction or conversion changes available space.");
+        add("工位", "Workstation", "分配给一名员工的工作位置。每个工位提供一个可用席位，工位不足会限制招聘和在岗人数。", "A work position assigned to one employee. Each workstation provides one seat, and insufficient workstations limit hiring and active staff.");
+        add("会议室", "Meeting room", "用于团队协作和管理活动的设施。会议室改善团队协同条件，但需要占用场地和建设资源。", "A facility for team collaboration and management activity. Meeting rooms improve coordination conditions while consuming space and construction resources.");
+        add("设施", "Facility", "公司可建造和使用的实体场所或设备。设施提供容量、生产或运营能力，并需要建设和维护。", "A physical site or equipment that the company can build and use. Facilities provide capacity, production or operating capability and require construction and upkeep.");
+        add("自动化", "Automation", "由规则驱动的自动执行系统。自动化可按条件分配工作或处理生产流程，减少重复手动操作。", "A rule-driven system for automatic execution. Automation can assign work or process production by conditions, reducing repetitive manual actions.");
+        add("自动分派", "Automatic assignment", "按预设规则把任务分给合适团队或员工。它会改变任务归属，但仍受人员能力和可用状态限制。", "Assigning tasks to suitable teams or employees using preset rules. It changes task ownership while remaining limited by skills and availability.");
+        add("生产线", "Production line", "用于连续制造或处理产品的设施配置。生产线决定可执行的制造流程和可用产能。", "A facility configuration for continuous manufacturing or processing. A production line determines which manufacturing flows and capacity are available.");
+        add("产能", "Capacity", "设施或团队在一定期间可承担的最大工作量。产能不足会限制生产、交付或项目并行数量。", "The maximum workload a facility or team can handle during a period. Insufficient capacity limits production, delivery or concurrent projects.");
+        add("产能利用率", "Capacity utilization", "实际使用的产能占可用产能的比例。利用率反映设施闲置或拥堵程度，并影响运营效率。", "The share of available capacity currently in use. It indicates whether facilities are idle or congested and affects operating efficiency.");
+        add("供应链", "Supply chain", "从投入品、制造到交付的关联网络。供应链中断会延迟生产或提高经营风险。", "The connected network from inputs and manufacturing to delivery. Disruptions can delay production or increase operating risk.");
+        add("产业", "Industry", "一组具有共同产品、技术或市场的商业活动。产业环境决定竞争者、需求和可扩张的经营机会。", "A group of business activities sharing products, technology or markets. Industry conditions shape rivals, demand and opportunities to scale.");
+        add("产业档案室", "Industry archive", "汇总产业公司、技术路线和经营事件的资料界面。它用于查看世界经营状态和长期变化。", "A reference view collecting industry companies, technology routes and business events. It is used to inspect world-operation status and long-term change.");
+        add("竞争对手", "Competitor", "在相同或相邻市场争夺客户、人才或资源的公司。竞争对手的行动会改变市场环境和经营压力。", "A company competing for customers, talent or resources in the same or adjacent market. Its actions change market conditions and operating pressure.");
+        add("市场份额", "Market share", "公司在目标市场中的相对销售或业务占比。份额变化反映竞争表现，并影响产业地位。", "A company's relative share of sales or business in a target market. Changes reflect competitive performance and industry position.");
+        add("竞争联盟", "Competitive alliance", "围绕标准、技术或市场利益组成的合作阵营。联盟可共同推进议题，也会改变竞争关系。", "A coalition formed around standards, technology or market interests. It can advance shared objectives and reshape competitive relationships.");
+        add("商业外交", "Business diplomacy", "公司与其他公司、联盟或产业参与者进行关系协调和谈判的经营活动。结果会影响合作、竞争和交易机会。", "Relationship management and negotiation with companies, alliances or industry participants. Outcomes affect cooperation, competition and deal opportunities.");
+        add("联盟", "Alliance", "两个或多个组织之间的正式合作关系。联盟共享约定的利益或行动安排，但不等同于合并。", "A formal cooperative relationship between two or more organisations. An alliance shares agreed interests or actions without becoming a merger.");
+        add("合作协议", "Cooperation agreement", "规定合作双方责任、范围和期限的协议。协议会约束可执行的合作行为和后续关系。", "An agreement defining the responsibilities, scope and duration of cooperation. It constrains available cooperative actions and the resulting relationship.");
+        add("收购", "Acquisition", "通过交易取得另一家公司或其资产的控制权。收购会改变公司归属、资产组合和竞争格局。", "Obtaining control of another company or its assets through a deal. An acquisition changes ownership, the asset portfolio and the competitive landscape.");
+        add("合并", "Merger", "把两个公司或经营单位整合为一个组织。合并会统一资产、团队和经营决策，并改变组织规模。", "Combining two companies or operating units into one organisation. A merger unifies assets, teams and decisions while changing organisational scale.");
+        add("控股", "Control", "持有足以主导公司决策的股权或控制权。控股可影响目标公司的治理和后续整合。", "Holding enough ownership or authority to direct a company's decisions. Control enables governance influence and possible integration.");
+        add("反垄断", "Antitrust", "针对市场支配和竞争限制的监管机制。反垄断措施可能要求拆分、整改或限制企业行为。", "A regulatory mechanism addressing market dominance and restraints on competition. Antitrust measures may require divestiture, remedies or limits on conduct.");
+        add("世界经营", "World operations", "跨公司、产业和地区的长期经营层。世界经营会持续演化，影响竞争者、联盟、市场和事件。", "The long-term operating layer across companies, industries and regions. It evolves continuously and affects rivals, alliances, markets and events.");
+        add("经营事件", "Business event", "世界经营中触发的公司或产业变化。事件可能改变关系、资产、市场条件或可用行动。", "A company or industry change triggered in world operations. Events can alter relationships, assets, market conditions or available actions.");
+        add("疲劳", "Fatigue", "员工因工作和任务累积的状态。疲劳会影响员工可用性，休息区等设施可帮助恢复。", "A state that employees build up through work and tasks. Fatigue affects availability, and facilities such as lounges can aid recovery.");
+        add("满意度", "Satisfaction", "员工对工作条件和待遇的综合评价。满意度过低会增加离职风险，较高满意度有助于工作效率。", "An employee's overall assessment of working conditions and treatment. Low satisfaction raises departure risk, while higher satisfaction supports efficiency.");
+        add("倦怠", "Burnout", "疲劳长期累积后的员工压力状态。倦怠会带来负面事件和灵感损失，需要通过休息、待遇或管理措施缓解。", "An employee stress state caused by prolonged fatigue. Burnout can trigger negative events and inspiration loss, and needs rest, treatment or management measures.");
+        add("工龄", "Tenure", "员工在公司连续任职的时间。工龄会参与忠诚和职业状态计算，并影响长期员工管理。", "The time an employee has continuously worked for the company. Tenure contributes to loyalty and career-state calculations.");
+        add("忠诚度", "Loyalty", "员工对当前公司的留任倾向。忠诚度会受待遇和事件影响，并决定员工面对竞争对手邀约时的稳定性。", "An employee's tendency to remain with the current company. Loyalty changes with treatment and events and affects stability against rival offers.");
+        add("化学值", "Chemistry", "团队成员逐月磨合形成的协作值。化学值代表团队默契，会影响团队协作加成。", "A teamwork value that develops as members work together. Chemistry represents team cohesion and affects the team's coordination bonus.", "默契值|默契度", "Team chemistry");
+        add("员工特质", "Employee trait", "员工的个性或工作倾向标签。特质会改变疲劳、成长、协作或事件反应等员工行为。", "A label for an employee's personality or work tendency. Traits change fatigue, growth, cooperation or responses to events.");
+        add("创始人", "Founder", "创建公司并代表开局核心角色的成员。创始人参与公司经营，通常不按普通员工离职流程处理。", "The member who creates the company and represents its starting core role. The founder participates in operations and is handled differently from ordinary departures.");
+        add("传承", "Legacy", "跨时期保留的公司或创始人成果。传承把已取得的影响延续到后续经营阶段。", "Company or founder achievements retained across periods. Legacy carries established influence into later stages of operations.");
+        add("挖角", "Poaching", "竞争公司向现有员工发出更有吸引力的招募邀约。员工可能离职转投对手，公司可通过留任措施应对。", "A rival company's recruitment offer to an existing employee. The employee may leave for the rival, while retention measures can respond.");
+        add("工资", "Wages", "按周期支付给员工的劳动报酬。工资构成持续运营支出，资金不足会影响公司经营。", "Periodic compensation paid for employee labor. Wages are an ongoing operating expense and insufficient funds can disrupt operations.");
+        add("工时", "Staff hours", "员工在一个期间可投入项目、工单或合同的工作时间。工时重复分配会造成任务冲突。", "The time employees can assign to projects, work orders or contracts during a period. Assigning the same hours twice creates a task conflict.");
+        add("加班", "Overtime", "超出常规安排的额外工作。加班可能增加短期可用工时，也会提高疲劳和员工压力。", "Work beyond the regular schedule. Overtime can add short-term staff hours while increasing fatigue and employee pressure.");
+        add("薪资", "Salary", "员工合同中约定的工资水平。薪资影响每月工资支出、招聘吸引力和留任谈判。", "The wage level specified in an employee contract. Salary affects monthly payroll, recruitment appeal and retention negotiations.");
+        add("稀有度", "Rarity", "卡牌在卡池中的等级分类。稀有度影响卡牌出现类别和商店中的抽取分布。", "A tier classification used in the card pool. Rarity affects card categories and their distribution in the shop.");
+        add("卡牌", "Card", "可购买或获得并用于项目的效果牌。使用卡牌会消耗持有牌，并把对应效果应用到选定项目。", "An effect card that can be bought or earned and used on a project. Playing a card consumes it and applies its effect to the selected project.");
+        add("灵感", "Inspiration", "用于部分开发、卡牌或经营操作的创意资源。灵感有余额和上限，消耗后需通过游戏过程补充。", "A creative resource used by some development, card or operating actions. Inspiration has a balance and cap and must be replenished through gameplay.");
+
+    }
+}

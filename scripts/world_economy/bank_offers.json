@@ -1,0 +1,27 @@
+{
+  "Banks": [
+    {
+      "Id": "regional",
+      "Name": "Meridian Bank",
+      "RateSpread": 0,
+      "CreditFactor": 1,
+      "MinimumCollateralRatio": 0
+    },
+    {
+      "Id": "cash_flow",
+      "Name": "Harbor Commercial Bank",
+      "RateSpread": 0.03,
+      "CreditFactor": 0.75,
+      "MinimumCollateralRatio": 0,
+      "Source": "https://www.sba.gov/sba-lenders/"
+    },
+    {
+      "Id": "secured",
+      "Name": "Granite Trust Bank",
+      "RateSpread": -0.015,
+      "CreditFactor": 1.25,
+      "MinimumCollateralRatio": 1,
+      "Source": "https://www.sba.gov/sba-lenders/"
+    }
+  ]
+}

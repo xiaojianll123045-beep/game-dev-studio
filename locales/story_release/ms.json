@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Rencana khas dalam akhbar tempatan",
+  "story.release.local_newspaper.desc": "Akhbar tempatan mahu menyiarkan rencana khas tentang {0}. Wartawan meminta peluang untuk menemu bual pasukan serta satu salinan permainan untuk diulas.",
+  "story.release.local_newspaper.optA": "Terima temu bual (permintaan akan datang +{0:P0})",
+  "story.release.local_newspaper.logA": "Akhbar tempatan telah menyiarkan rencana itu. Permintaan akan datang meningkat sebanyak {0:P0}.",
+  "story.release.local_newspaper.logB": "Kami menolak permintaan temu bual daripada akhbar itu.",
+  "story.release.player_letters.title": "Surat daripada pemain",
+  "story.release.player_letters.desc": "Beberapa orang pemain mengirim surat untuk berkongsi pendapat mereka tentang {0}. Mereka turut mencatat dengan tangan masalah yang dihadapi semasa bermain.",
+  "story.release.player_letters.optA": "Balas surat dan baiki masalah (sehingga {0} pepijat dibaiki, peminat tegar +{1})",
+  "story.release.player_letters.logA": "Kami membalas melalui pos dan meneliti laporan pemain. Kami membaiki sehingga {0} pepijat dan memperoleh {1} peminat tegar baharu.",
+  "story.release.player_letters.logB": "Kami memfailkan surat itu tanpa membalasnya.",
+  "story.release.retail_reorder.title": "Peruncit mahu menambah pesanan",
+  "story.release.retail_reorder.desc": "Stok {0} di sebuah kedai tempatan hampir habis. Kedai itu mahu menempah satu kelompok lagi pada harga borong.",
+  "story.release.retail_reorder.optA": "Penuhi pesanan ({0:N0} salinan)",
+  "story.release.retail_reorder.logA": "Sebuah kedai tempatan membeli {0:N0} salinan permainan pada harga borong.",
+  "story.release.retail_reorder.logB": "Kami menolak pesanan tambahan peruncit itu.",
+  "story.release.industry_bulletin.title": "Saranan dalam buletin industri",
+  "story.release.industry_bulletin.desc": "Sebuah buletin industri mahu mengesyorkan {0} kepada pembacanya dan menyebut nama studio anda dalam edisi cetak.",
+  "story.release.industry_bulletin.optA": "Bekalkan bahan untuk disiarkan (reputasi penerbit +{0:0.##} mata)",
+  "story.release.industry_bulletin.logA": "Buletin itu menyiarkan saranannya. Reputasi kami sebagai penerbit meningkat sehingga {0:0.##} mata.",
+  "story.release.industry_bulletin.logB": "Kami menolak pelawaan sidang pengarang buletin itu."
+}

@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "A hometown newspaper feature",
+  "story.release.local_newspaper.desc": "The local newspaper wants to run a feature on {0}. The reporter asks for an interview and a review copy.",
+  "story.release.local_newspaper.optA": "Give the interview (future demand +{0:P0})",
+  "story.release.local_newspaper.logA": "The local newspaper ran its feature. Future demand increased by {0:P0}.",
+  "story.release.local_newspaper.logB": "We passed on the newspaper interview.",
+  "story.release.player_letters.title": "Letters from players",
+  "story.release.player_letters.desc": "Players have mailed in their thoughts on {0}, including handwritten notes about problems they encountered.",
+  "story.release.player_letters.optA": "Write back and make fixes (up to {0} bugs fixed, dedicated fans +{1})",
+  "story.release.player_letters.logA": "We replied by post and worked through the reports. Up to {0} bugs were addressed, and we gained {1} dedicated fans.",
+  "story.release.player_letters.logB": "We filed the letters without replying.",
+  "story.release.retail_reorder.title": "A retailer wants more copies",
+  "story.release.retail_reorder.desc": "A local retailer is running low on copies of {0} and offers to buy another batch at wholesale.",
+  "story.release.retail_reorder.optA": "Fill the order ({0:N0} copies)",
+  "story.release.retail_reorder.logA": "A local retailer bought a wholesale batch of {0:N0} copies.",
+  "story.release.retail_reorder.logB": "We declined the retailer’s order.",
+  "story.release.industry_bulletin.title": "A trade bulletin recommendation",
+  "story.release.industry_bulletin.desc": "A trade bulletin wants to recommend {0} to its readers and credit your studio in print.",
+  "story.release.industry_bulletin.optA": "Supply the material (publisher reputation +{0:0.##} points)",
+  "story.release.industry_bulletin.logA": "The trade bulletin published its recommendation, raising publisher reputation by up to {0:0.##} points.",
+  "story.release.industry_bulletin.logB": "We declined the trade bulletin’s invitation."
+}

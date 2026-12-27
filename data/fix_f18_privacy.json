@@ -1,0 +1,41 @@
+{
+  "Regions": {
+    "NA": {
+      "GovernanceYear": 2003,
+      "NoticeYear": 2003,
+      "StrictYear": 2020
+    },
+    "EU": {
+      "GovernanceYear": 1995,
+      "NoticeYear": 2018,
+      "StrictYear": 2018
+    },
+    "EA": {
+      "GovernanceYear": 2005,
+      "NoticeYear": 2017,
+      "StrictYear": 2022
+    },
+    "EM": {
+      "GovernanceYear": 2018,
+      "NoticeYear": 2020,
+      "StrictYear": 2021
+    },
+    "AU": {
+      "GovernanceYear": 1988,
+      "NoticeYear": 2018,
+      "StrictYear": 2018
+    }
+  },
+  "MinimalRetention": 0.55,
+  "RegionalRisk": 0.75,
+  "AccountsScale": 20000,
+  "MaximumScale": 4,
+  "CloudWeight": 2,
+  "GovernancePerAccount": 0.025,
+  "MinimizePerAccount": 0.004,
+  "RegionalHostingPerAccount": 0.025,
+  "NoticePerAccount": 0.38,
+  "RemediationPerAccount": 0.8,
+  "NoticeMinimum": 250,
+  "RemediationMinimum": 900
+}

@@ -6,28 +6,42 @@ public partial class GameManager
 {
     private OfficeBuildEditor _officeEditor;
     internal bool OfficeBuilding => IsInstanceValid(_officeEditor) && !_officeEditor.IsQueuedForDeletion();
-    private readonly List<CanvasLayer> _hiddenBuildLayers = new();
-    private (Vector3 Target, float Yaw, float Pitch, float Distance) _beforeBuildView;
-    private bool _beforeBuildBg;
+    internal CampusView OfficeWorld => _campusView;
+    internal void RefreshPlacedFurniture()
+    {
+        _campusRevision++;
+        if (HasIndustryCampaign) PresentCampusScene(); else PresentClassicStudio();
+    }
 
     private void OpenOfficeBuilder()
     {
-        if (OfficeBuilding || !HasStudioClock || !CanUseDeskWindows || TutorialCapturesInput || _tutorialOfferOpen) return;
-        _beforeBuildView = (_camTarget, _camYaw, _camPitch, _camDist);
-        _isRotating = false;
+        if (OfficeBuilding || !HasStudioClock || !CanUseDeskWindows || TutorialCapturesInput) return;
+        if (HasIndustryCampaign) { ShowIndustryStaffCapacity(); return; }
+        OpenOfficePlan();
+    }
+
+    private void OpenOfficePlan()
+    {
+        if (OfficeBuilding || !HasStudioClock || !CanUseDeskWindows || TutorialCapturesInput) return;
         GetViewport().GuiReleaseFocus();
-        _beforeBuildBg = _uiBg.Visible;
-        _uiLayer.Hide();
-        _uiBg.Hide();
-        foreach (var layer in GetChildren().OfType<CanvasLayer>().Where(l => l.Visible))
-        {
-            _hiddenBuildLayers.Add(layer);
-            layer.Hide();
-        }
-        _roomMgr.ShowBuildFloor(true);
+        if (!EnsureStudioViewport()) return;
+        if (_leaveSpatialDraft != null) { _leaveSpatialDraft(OpenOfficePlan); return; }
+        _campusView.CancelStudio?.Invoke();
+        ShowStudioFloor(1, null);
+        _wallpaper.Show();
+        _campusView.Show();
         _officeEditor = new OfficeBuildEditor { Name = "OfficeBuildLayer", Layer = 185 };
         AddChild(_officeEditor);
         _officeEditor.Open(_roomMgr, _res, _empMgr, CloseOfficeBuilder);
+    }
+
+    internal void PlaceStudioFromOffice(BonusRoom type)
+    {
+        if (!OfficeBuilding) return;
+        // Restore the spatial view before dispatching the synchronous placement request.
+        CloseOfficeBuilder();
+        if (!BeginIndoorStudioPlacement(type))
+            ShowToast(type.Name(), Loc.Tr("indoor_studio.indoor_only"), DeskTeal);
     }
 
     private void CloseOfficeBuilder()
@@ -36,13 +50,7 @@ public partial class GameManager
         _officeEditor.Hide();
         _officeEditor.QueueFree();
         _officeEditor = null;
-        (_camTarget, _camYaw, _camPitch, _camDist) = _beforeBuildView;
-        _roomMgr.ShowBuildFloor(false);
-        _uiBg.Visible = _beforeBuildBg;
-        _uiLayer.Show();
-        foreach (var layer in _hiddenBuildLayers) if (IsInstanceValid(layer)) layer.Show();
-        _hiddenBuildLayers.Clear();
-        UpdateCameraPos();
+        if (!HasIndustryCampaign) ApplyDesktopView();
         UpdateHUDTimeSensitive();
         UpdateHUDFull();
     }

@@ -7,9 +7,13 @@ public partial class GameManager
 {
     private bool _companyHoldingsOnly;
 
-    private void ShowCompanyRiskOnRow(Label label, string name, AIStudio studio)
+    private void ShowCompanyRiskOnRow(PanelContainer row, Label label, string name, AIStudio studio)
     {
-        label.Text = Loc.DisplayName(name);
+        var lines = BrandLines(DirectoryBrand(studio));
+        label.Text = lines.Primary;
+        if (lines.Secondary.Length > 0) label.Text += "\n" + lines.Secondary;
+        if (studio == null && name != lines.Primary) label.Text += " · " + name;
+        if (IsSoftwareSpecialist(studio)) label.Text += " · " + DirectoryCategory(WorldProductCategory.Software);
         if (studio != null && studio.MarketStatus is not (StudioMarketStatus.Private or StudioMarketStatus.Listed))
             label.Text += " · " + studio.MarketStatusLabel;
         if (_companyHoldingsOnly && studio != null)
@@ -17,7 +21,8 @@ public partial class GameManager
             if (studio.PlayerShares > 0) label.Text += $" · {studio.PlayerShares:N0} {Loc.Tr("ui.shares")}";
             else label.Text += BusinessText(" · 品牌控制权", " · Brand control");
         }
-        label.TooltipText = studio?.MarketRiskDetail ?? "";
+        row.TooltipText = label.Text +
+            (string.IsNullOrEmpty(studio?.MarketRiskDetail) ? "" : "\n" + studio.MarketRiskDetail);
     }
 
     public void ShowStudioMarketDetail(AIStudio studio)
@@ -45,10 +50,11 @@ public partial class GameManager
     private void ShowCompanyDetail(string name, bool isPlayer, AIStudio studio, GameDevManager devMgr)
     {
         if (!isPlayer && studio == null) return;
-        var window = OpenCompanySheet(Loc.DisplayName(name), new(760, 568), new(410, 270),
+        var brand = DirectoryBrand(studio);
+        var window = OpenCompanySheet(Loc.DisplayName(BrandLines(brand).Primary), new(760, 568), new(410, 270),
             new(-10 + (_openPanels.Count % 4) * 5, 12), out var body, out var scroll);
         window.Name = "CompanyDetail";
-        RegisterLesson(window, "company_detail", "money.companies");
+        RegisterCompanyDetailGuide(window);
         window.Protected = true;
 
         bool listed = isPlayer ? devMgr.IsListed : studio.IsListed;
@@ -56,7 +62,7 @@ public partial class GameManager
         float MarketCap() => isPlayer ? devMgr.SharePrice * devMgr.SharesOutstanding : studio.MarketCap;
         var overview = WorkspaceUi.Card(body, WorkspaceUi.Soft);
         var status = WorkspaceUi.Text(listed ? Loc.Tr("comp.detail_listed") : Loc.Tr("comp.detail_private"), 13, DeskTeal);
-        overview.AddChild(status);
+        AddBrandCard(overview, brand, status);
         var risk = WorkspaceUi.Text("", 13, WorkspaceUi.Warn);
         overview.AddChild(risk);
         var stats = new GridContainer { Name = "CompanyDetailMetrics", Columns = 2 };
@@ -81,14 +87,16 @@ public partial class GameManager
         }
 
         float rep = isPlayer ? devMgr.PublisherReputation * 100f : studio.Reputation;
-        float cash = isPlayer ? _res.Money : studio.Money;
+        float cash = isPlayer ? _res.Money : CompanyDirectoryCash(studio);
         var reputation = Metric(Loc.Tr(isPlayer ? "comp.publisher_rep" : "ui.reputation"), $"{rep:F0}");
         var employees = Metric(Loc.Tr("ui.employees"), $"{(isPlayer ? GetTotalEmployees() : studio.EmployeeCount):N0}");
         var fans = Metric(Loc.Tr("ui.fans"), $"{(isPlayer ? _fanMgr?.TotalFans ?? 0 : studio.Fans):N0}");
-        var balance = Metric(Loc.Tr("ui.cash"), $"¥{cash:N0}");
+        var balance = Metric(!isPlayer && HasIndustryCampaign && !ControlsCorporateStudio(studio) ? BusinessText("现金估算","Estimated cash") : Loc.Tr("ui.cash"), $"¥{cash:N0}");
         var quote = Metric(Loc.Tr("comp.stock_price"), "");
         if (!isPlayer && studio.PriceWarReleasesLeft > 0)
             overview.AddChild(WorkspaceUi.Text(Loc.TrF("corp.pricewar_active", studio.PriceWarReleasesLeft, CorporateActions.PriceWarCutPercent), 13, WorkspaceUi.Warn));
+
+        var refreshOperations = HasIndustryCampaign ? AddDmUnitFirmUi(overview, isPlayer, studio) : null;
 
         var market = new BoxContainer { Name = "CompanyDetailMarket", Vertical = true };
         market.AddThemeConstantOverride("separation", 10);
@@ -102,7 +110,7 @@ public partial class GameManager
         var lastClose = WorkspaceUi.Text("", 14, WorkspaceUi.Accent);
         lastClose.MouseFilter = Control.MouseFilterEnum.Pass;
         trend.AddChild(lastClose);
-        var plot = new CompanyPriceChart { Name = "CompanyDetailChart", History = history,
+        var plot = new CompanyPriceChart { Name = "CompanyDetailChart", History = history, Calendar = _calendar,
             MouseFilter = Control.MouseFilterEnum.Pass, ClipContents = true };
         trend.AddChild(plot);
 
@@ -126,7 +134,8 @@ public partial class GameManager
             if (!IsInstanceValid(window) || window.IsQueuedForDeletion()) return;
             if (!isPlayer && !_competitor.Studios.Contains(studio)) { CloseManagementPanel(window); return; }
             listed = isPlayer ? devMgr.IsListed : studio.IsListed;
-            status.Text = isPlayer ? Loc.Tr(listed ? "comp.detail_listed" : "comp.detail_private") : studio.MarketStatusLabel;
+            refreshOperations?.Invoke();
+            status.Text = isPlayer ? IssuerStatusText() : studio.MarketStatusLabel;
             if (listed)
             {
                 string cap = Loc.TrF("comp.detail_market_cap", MarketCap());
@@ -140,14 +149,14 @@ public partial class GameManager
                 fans.Text = fans.TooltipText = $"{studio.Fans:N0}";
                 reputation.Text = reputation.TooltipText = $"{studio.Reputation:F0}";
             }
-            balance.Text = balance.TooltipText = $"¥{(isPlayer ? _res.Money : studio.Money):N0}";
+            balance.Text = balance.TooltipText = $"¥{(isPlayer ? _res.Money : CompanyDirectoryCash(studio)):N0}";
             quote.GetParent().GetParent<Control>().Visible = listed;
             quote.Text = quote.TooltipText = listed ? $"¥{Price():F2}" : "—";
             trendCard.Visible = history.Count > 0;
             if (history.Count > 0)
             {
                 var (month, close) = history[^1];
-                lastClose.Text = Loc.TrF("comp.month_close", CompanyPriceChart.Date(month), close);
+                lastClose.Text = Loc.TrF("comp.month_close", plot.Date(month), close);
                 lastClose.TooltipText = isPlayer ? "" : Loc.Tr("comp.quote_basis");
                 if (history.Count >= 2)
                 {
@@ -160,7 +169,7 @@ public partial class GameManager
             Reflow();
             registerTitle.Text = Loc.Tr("comp.shares_title");
             WorkspaceUi.Clear(holders);
-            if (isPlayer ? !listed : studio.Shareholders.Count == 0 && !listed)
+            if (isPlayer ? !listed && _issuer.FirstListed == 0 : studio.Shareholders.Count == 0 && !listed)
             {
                 if (isPlayer && Founder.HasCreated)
                 {
@@ -177,6 +186,7 @@ public partial class GameManager
             var shares = isPlayer
                 ? new Dictionary<string, int> { [StudioShares.Player] = IssuerFounderShares, [StudioShares.Public] = IssuerPublicShares }
                 : studio.Shareholders;
+            if (isPlayer && CapitalControlled) shares[_issuer.ControlHolder] = _issuer.ControlShares;
             double total = shares.Values.Sum(quantity => (double)quantity);
             if (total <= 0)
             {
@@ -199,7 +209,7 @@ public partial class GameManager
                 label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
                 line.AddChild(label);
                 double portion = count / total;
-                string percentage = portion >= 0.01 || portion == 0 ? $"{portion:P0}" : $"{portion:P2}";
+                string percentage = !(isPlayer && CapitalControlled) && (portion >= 0.01 || portion == 0) ? $"{portion:P0}" : $"{portion:P2}";
                 if (portion is > 0 and < 0.0001) percentage = $"<{0.0001:P2}";
                 var weight = CompanyDetailCell(percentage, 13, WorkspaceUi.Muted, 68);
                 weight.TooltipText = $"{count:N0} {Loc.Tr("ui.shares")} · {portion:P2}";
@@ -233,9 +243,22 @@ public partial class GameManager
             window.TreeExiting += () => _competitor.CompanyMarketChanged -= RefreshOwnership;
         }
 
+        bool specialist = IsSoftwareSpecialist(studio);
+        DrawCompanySoftware(body, studio, specialist);
+        if (!isPlayer && (!specialist || studio.Releases.Count > 0))
+        {
+            var reports = WorkspaceUi.Card(body);
+            reports.Name = "CompanyReleaseReports";
+            DrawCompetitorReleaseReports(reports, CompetitorCompanyId(studio.Name));
+        }
+
+        if (isPlayer && GetNodeOrNull<BrandSystem>("BrandSystem") is { } brandSystem)
+            AddBrandProfile(body, brandSystem, devMgr);
+
         var records = isPlayer ? devMgr.CompletedProjects.Select(p => (p.Name, Score: p.FinalScore, p.Sales)).ToArray()
             : studio.Releases.Select(r => (r.Name, r.Score, r.Sales)).ToArray();
         var releases = WorkspaceUi.Card(body);
+        releases.GetParent<Control>().Visible = !specialist || records.Length > 0;
         releases.AddChild(WorkspaceUi.Text($"{Loc.Tr("ui.released_games")} · {records.Length:N0}", 16));
         if (records.Length == 0) releases.AddChild(WorkspaceUi.Text(Loc.Tr("comp.no_games"), 13, WorkspaceUi.Muted));
         else
@@ -301,7 +324,8 @@ public partial class GameManager
     {
         public List<(int month, float price)> History;
         private Rect2 _plot;
-        internal static string Date(int month) => $"{IssuerEpoch + month / 12:D4}/{month % 12 + 1:D2}";
+        internal StudioCalendar Calendar { private get; init; }
+        internal string Date(int month) => $"{Calendar.YearAt(month):D4}/{(month % 12 + 12) % 12 + 1:D2}";
 
         public override string _GetTooltip(Vector2 atPosition)
         {
@@ -368,9 +392,11 @@ public partial class GameManager
         }
         string title = Loc.Tr(selling ? "comp.sell_title" : "ui.buy_stock_title");
         var ticket = OpenCompanySheet(title, new(430, 354), new(335, 230), new(30, 22), out var body, out _);
-        RegisterLesson(ticket, "share_order", "money.trading");
+        RegisterStudioShareOrderGuide(ticket, title);
         var details = WorkspaceUi.Card(body);
-        details.AddChild(WorkspaceUi.Text(Loc.DisplayName(studio.Name), 17));
+        var lines = BrandLines(DirectoryBrand(studio));
+        details.AddChild(WorkspaceUi.Text(lines.Primary, 17));
+        if (lines.Secondary.Length > 0) details.AddChild(WorkspaceUi.Text(lines.Secondary, 14, WorkspaceUi.Muted));
         details.AddChild(WorkspaceUi.Text(selling ? Loc.TrF("comp.sell_info", available, price, available * price)
             : $"{Loc.Tr("ui.seller")} · {StudioShares.Label(holder)}\n{Loc.Tr("ui.price")} · ¥{price:F2}\n{Loc.Tr("ui.max_buy")} · {maximum:N0} {Loc.Tr("ui.shares")}", 13, WorkspaceUi.Muted));
         var quantity = WorkspaceUi.Text("", 14);
@@ -383,17 +409,19 @@ public partial class GameManager
         row.AddChild(WorkspaceUi.ActionButton(Loc.Tr("comp.sell_all"), () => slider.Value = maximum));
         var amount = WorkspaceUi.Text("", 15, DeskTeal);
         details.AddChild(amount);
+        Button confirm = null;
         void UpdateTotal(double value)
         {
             quantity.Text = $"{value:N0} {Loc.Tr("ui.shares")}";
-            amount.Text = selling ? Loc.TrF("comp.sell_value", StudioShares.SaleProceeds((int)value, price))
-                : $"{Loc.Tr("ui.total_price")} · ¥{value * price:N2}";
+            string blocked = selling ? null : IndustryShareControlBlockReason(studio, (int)value);
+            amount.Text = blocked ?? (selling ? Loc.TrF("comp.sell_value", StudioShares.SaleProceeds((int)value, price))
+                : $"{Loc.Tr("ui.total_price")} · ¥{value * price:N2}");
+            if (confirm != null) confirm.Disabled = blocked != null;
         }
-        UpdateTotal(slider.Value);
         slider.ValueChanged += UpdateTotal;
         var actions = WorkspaceUi.Actions();
         body.AddChild(actions);
-        actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr(selling ? "comp.sell_confirm" : "ui.confirm_buy"), () =>
+        confirm = WorkspaceUi.ActionButton(Loc.Tr(selling ? "comp.sell_confirm" : "ui.confirm_buy"), () =>
         {
             if (ticket.IsQueuedForDeletion() || !IsTopManagementPanel(ticket)) return;
             bool filled = _competitor.TryTradeStudioShares(studio, holder, (int)slider.Value, price);
@@ -401,7 +429,9 @@ public partial class GameManager
             if (!filled) refresh?.Invoke();
             if (filled) MarkHUDDirty();
             else ShowToast(Loc.Tr("ui.company_list"), Loc.Tr("comp.trade_stale"), DeskGold);
-        }, primary: true));
+        }, primary: true);
+        actions.AddChild(confirm);
+        UpdateTotal(slider.Value);
         actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.cancel"), () => CloseManagementPanel(ticket)));
     }
 }

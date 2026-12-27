@@ -13,7 +13,7 @@ public partial class GameManager
         return model.Call("market_catalog", since).As<Rows>();
     }
 
-    internal long CorporatePayroll => (long)Math.Ceiling(_empMgr.Employees.Sum(e => (double)e.Salary));
+    internal long CorporatePayroll => (long)Math.Ceiling(_empMgr.Employees.Sum(e => (double)IndustryPayrollCost(e)));
 
     internal Rows CorporateChart()
     {
@@ -34,12 +34,11 @@ public partial class GameManager
     internal Rows HeadquartersCalendar()
     {
         var rows = new Rows();
-        foreach (var project in _devMgr.Projects.Where(p => !p.IsReleased && GameDevManager.IsMarketEdition(p) &&
-                     (p.Phase == DevPhase.Developing || GameDevManager.IsReleaseCandidate(p))))
+        foreach (var project in _devMgr.Projects.Where(p => !p.IsReleased && GameDevManager.IsMarketEdition(p)))
         {
-            int remaining = project.Phase == DevPhase.Developing ? Math.Max(1, (int)Math.Ceiling(project.EstimatedMonths * (1 - project.DevProgress))) : 0;
+            if (_devMgr.ForecastCompletionMonth(project) is not int month) continue;
             rows.Add(new Map { ["studio_id"] = "hq", ["studio"] = Founder?.CompanyName ?? Loc.Tr("desk.studio_default"),
-                ["title"] = project.Name, ["genre"] = (int)project.Genre, ["month"] = GameMonth + remaining });
+                ["title"] = project.Name, ["genre"] = (int)project.Genre, ["month"] = month });
         }
         return rows;
     }
@@ -53,13 +52,25 @@ public partial class ModBridge
     public long corporate_hq_payroll() => _gm.CorporatePayroll;
     public Rows corporate_hq_calendar() => _gm.HeadquartersCalendar();
     public Rows corporate_sales_chart() => _gm.CorporateChart();
-    public void corporate_release_news(string title, string brand, int score) => _gm.CorporateReleaseNews(title, brand, score);
-    public Rows corporate_genres() => new(Enum.GetValues<GameGenre>().Where(genre => GameInitialUnlocks.IsGenreUnlocked(genre, Services.TechManager))
+    public void corporate_release_news(string title, string brand, int score) { if (!DecisionReadOnly) _gm.CorporateReleaseNews(title, brand, score); }
+
+    private bool CorporateThemeAvailable(GameTheme theme) =>
+        _gm is { } game && GameInitialUnlocks.IsThemeUnlocked(theme, game.WorldTechnology);
+
+    public Rows corporate_genres() => new((_gm?.EraGenres() ?? Array.Empty<GameGenre>())
         .Select(genre => new Map { ["id"] = (int)genre, ["name"] = genre.Name() }));
+
+    public bool corporate_project_available(long genre, long theme) =>
+        !DecisionReadOnly && _gm?.IsCorporateSession == true && DlcManager.IsDlcEnabled(GameManager.CorporateDlcId) &&
+        genre is >= 0 and <= int.MaxValue && theme is >= 0 and <= int.MaxValue &&
+        Enum.IsDefined((GameGenre)genre) && _gm.EraGenre((GameGenre)genre) &&
+        Enum.IsDefined((GameTheme)theme) && CorporateThemeAvailable((GameTheme)theme);
 
     public Map corporate_game_title(int seed)
     {
-        GameTheme theme = (GameTheme)new Random(seed).Next(Enum.GetValues<GameTheme>().Length);
+        var themes = Enum.GetValues<GameTheme>().Where(CorporateThemeAvailable).ToArray();
+        if (themes.Length == 0) return new();
+        var theme = themes[new Random(seed).Next(themes.Length)];
         var titles = new Map { ["theme"] = (int)theme };
         string english = GameTitles.Generate(theme, new Random(seed), Array.IndexOf(Loc.LangNames, "en"));
         for (int i = 0; i < Loc.LangNames.Length; i++)

@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "企業名の単語リスト",
+  "about.brand_licenses": "出典とライセンス全文",
+  "about.brand_unavailable": "ローカルのクレジットファイルを読み込めませんでした。",
+  "brand.translated": "翻訳名",
+  "brand.original": "原名",
+  "brand.translation_first": "翻訳名 · 原名",
+  "brand.original_first": "原名 · 翻訳名",
+  "brand.search": "原名または翻訳名を検索",
+  "brand.display": "企業名の表示"
+}

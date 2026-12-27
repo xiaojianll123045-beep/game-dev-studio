@@ -11,12 +11,20 @@ public class OutsourceTask
     public string Name;
     public string Description;
     public float Reward;          // 报酬
-    public int Duration;          // 工期（月）
+    public int Duration; // Standard work in team-months.
+    public int EstimatedDuration; // Locked when signed. Zero denotes legacy terms.
+    public int MaximumDuration;
     public int Remaining;
     public SkillType RequiredSkill;
     public int RequiredLevel;
     public float Difficulty;      // 成功率影响
     public bool Accepted;
+    public bool GarageScrolling;
+    public bool PhysicsBrief;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string OpeningService;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string LocalizationTarget;
     [System.Text.Json.Serialization.JsonIgnore]
     public Team AssignedTeam;
     internal static readonly System.Text.Json.JsonSerializerOptions SaveOptions = new() { IncludeFields = true };
@@ -31,6 +39,14 @@ public class OutsourceTask
     }
 
     public int MonthsSpent;
+    public string F17Client;
+    public string F17Title;
+    public long F17Work;
+    public int F17OfferMonth = -1;
+    public float F17ClientEscrow;
+    public int F17SignedMonth = -1;
+    public float F17WorkDone;
+    public float F17QualityWork;
     // ── 多样性 ──
     public bool IsHighRisk;        // 高风险: 失败降声誉
     public bool GivesInspiration;  // 奖励灵感而非金钱
@@ -41,7 +57,7 @@ public class OutsourceTask
 /// <summary>
 /// 开发菜单——ESC风格全屏面板
 /// </summary>
-public class DevMenu
+public partial class DevMenu
 {
     private readonly GameManager _gm;
     private readonly ResourceManager _res;
@@ -66,16 +82,16 @@ public class DevMenu
     private GameTheme? _selTheme;
     private Platform _selPlatform = Platform.PC;
     private MarketingStrategy _selMkt = MarketingStrategy.Normal;
-    private float _selMonths = 12f;
     private bool _selOnlineServices;
-    private float _selBudget = 50000f;
+    private long _selBudget = 50000;
     private float _selScale = 0.5f;
     private readonly ProjectAllocation _allocation = ProjectAllocation.Resources();
     private readonly ProjectAllocation _design = ProjectAllocation.Design();
     private PriceModel _selPrice = PriceModel.BuyToPlay;
     private float _selAdIntensity;
-    private float _selCustomPrice = -1f;
+    private double _selCustomPrice = -1;
     private List<string> _selComponents = new();
+    private DesignBlueprintPanel _hardware = new();
 
     private DesignPhilosophy _selPhilosophy = DesignPhilosophy.Balanced;
 
@@ -103,7 +119,7 @@ public class DevMenu
     private void InitPanel(string titleKey)
     {
         _pagePool.Clear();
-        _panel = _gm.MakeWorkspaceWindow(Loc.Tr(titleKey), new(880, 560), new(540, 320));
+        _panel = _gm.MakeWorkspaceWindow(Loc.Tr(titleKey), new(880, 560), new(540, 320), titleKey);
         _pageHost = _gm.AddScroll(_panel);
         _pageHost.HorizontalScrollMode = ScrollContainer.ScrollMode.Auto;
         _pageInner = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -173,7 +189,7 @@ public class DevMenu
         return p;
     }
 
-    private void ShowPage(string key)
+    private void ShowPage(string key, string guideKey = null)
     {
         Clear();
         var p = GetPage(key);
@@ -182,17 +198,11 @@ public class DevMenu
         {
             child.QueueFree();
         }
-        _pageHost.HorizontalScrollMode = key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine or EnginePage.Staffing
+        _pageHost.HorizontalScrollMode = key is "main" or "genre" || key == "engine" && _enginePage is EnginePage.NewEngine or EnginePage.UpgradeEngine or EnginePage.Staffing
             ? ScrollContainer.ScrollMode.Disabled : ScrollContainer.ScrollMode.Auto;
         _activePageKey = key;
         _content = p;
-        string lesson = key switch {
-            "main" or "genre" or "planning" => "manual.first_game", "team" => "manual.teams", "employee" => "manual.staff",
-            "engine" => _enginePage == EnginePage.Staffing ? "page.engine_staff" : _enginePage == EnginePage.BizSettings ? "money.engine" : "tut.window.engine",
-            "outsource" => "money.contracts", "publishing" => "money.publisher", "post_release" or "dlc" => "money.followup",
-            "finance" => "tut.window.ledger", "prediction" => "page.forecast", _ => "manual.production"
-        };
-        _gm.RegisterLesson(_content, key == "engine" ? "engine_" + _enginePage : "dev_" + key, lesson);
+        RegisterDevMenuGuide(guideKey ?? key);
     }
 
     /// <summary>月度推进时重新渲染当前页面（仅引擎/开发进度等会随时间变化的数据）</summary>
@@ -204,7 +214,7 @@ public class DevMenu
             if (!WorkspaceUi.HasPendingButtonPress(_content)) RenderEngineBiz();
         }
         else if (_activePageKey is "team" or "employee") RefreshRosterPage();
-        else if (_activePageKey == "outsource") RenderOutsource();
+        else if (_activePageKey == "outsource" && !WorkspaceUi.HasPendingButtonPress(_content)) RenderOutsource();
     }
 
     private void RefreshRosterPage()
@@ -217,90 +227,72 @@ public class DevMenu
     private void RenderMainMenu()
     {
         ShowPage("main");
-        _content.AddChild(MkL(Loc.Tr("devmenu.select_type"), 22, Theme.AccentDark));
+        _content.AddChild(MkL(StoreClockText.Current.Type, 22, Theme.AccentDark));
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
 
-        var grid = new HFlowContainer { Name = "DevelopmentCards" };
+        var grid = WorkspaceUi.Actions();
+        grid.Name = "DevelopmentCards";
 
-        AddMenuBtn(grid, "🎮", Loc.Tr("devmenu.new_project_btn"), Loc.Tr("devmenu.new_project_desc"), () =>
+        AddMenuBtn(grid, "project", Loc.Tr("devmenu.new_project_btn"), Loc.Tr("devmenu.new_project_desc"), () =>
         {
-            _selGenre = null; _selTheme = null; _customProjName = ""; _selEngine = null;
-            RenderGenreSelect();
+            Close();
+            _gm.OpenDevelopmentGameWizard(Show);
         });
 
-        AddMenuBtn(grid, "✦", GameManager.AiResearchLabel, Loc.Tr("hud.tech"), _gm.OpenDevMenuResearch);
+        if (_gm.EraShowsApp("research")) AddMenuBtn(grid, "research", GameManager.TeamResearchLabel, Loc.Tr("hud.tech"), _gm.OpenTeamResearchFromDevMenu);
 
-        AddMenuBtn(grid, "📦", Loc.Tr("development.project.new_dlc"), Loc.Tr("development.project.followup_flow"),
+        if (_gm.EraFollowup(PostReleaseType.Expansion)) AddMenuBtn(grid, "project", Loc.Tr("development.project.new_dlc"), Loc.Tr("development.project.followup_flow"),
             () => RenderFollowupProjects(PostReleaseType.Expansion));
 
-        AddMenuBtn(grid, "🕹️", Loc.Tr("devmenu.console_btn"), Loc.Tr("devmenu.console_desc"), () =>
+        if (!_gm.HasIndustryCampaign && _gm.EraShowsApp("hardware")) AddMenuBtn(grid, "hardware", Loc.Tr("devmenu.console_btn"), Loc.Tr("devmenu.console_desc"), () =>
         {
             if (!_techMgr.IsResearched("hardware_design"))
             { _gm.ShowPopup(Loc.Tr("devmenu.tech_locked"), Loc.Tr("devmenu.tech_locked_msg"), new Color(0.9f, 0.5f, 0.2f)); return; }
             RenderConsoleDev();
         });
 
-        if (_gm.CurrentConsoleGen >= 1 && !_gm.HasDevKitForPlatform(Platform.Console))
-        {
-            AddMenuBtn(grid, "🔧", Loc.Tr("devmenu.buy_kit"), Loc.TrF("devmenu.buy_kit_desc", _gm.ConsoleKitCost), () =>
-            {
-                if (_gm.BuyDevKitNext())
-                    _gm.ShowToast(Loc.Tr("devmenu.kit_ok"), Loc.Tr("devmenu.kit_ok_msg"), new Color(0.3f, 0.8f, 0.5f));
-                else
-                    _gm.ShowToast(Loc.Tr("ui.insufficient_funds"), Loc.TrF("ui.need_money", _gm.ConsoleKitCost), new Color(0.9f, 0.3f, 0.2f));
-            });
-        }
+        AddMenuBtn(grid, "tools", Loc.Tr("development.console_kit.manage"), Loc.Tr("development.console_kit.hint"),
+            _gm.ShowConsoleKitDesk);
 
-        AddMenuBtn(grid, "⚙️", Loc.Tr("devmenu.engine_btn"), Loc.Tr("devmenu.engine_btn_desc"), () => RenderEngineBiz());
-        AddMenuBtn(grid, "📋", Loc.Tr("devmenu.outsource_btn"), Loc.Tr("devmenu.outsource_btn_desc"), () => RenderOutsource());
+        if (_gm.EraShowsApp("engine")) AddMenuBtn(grid, "tools", Loc.Tr("devmenu.engine_btn"), Loc.Tr("devmenu.engine_btn_desc"), () => RenderEngineBiz());
+        AddMenuBtn(grid, "list", Loc.Tr("devmenu.outsource_btn"), Loc.Tr("devmenu.outsource_btn_desc"), () => RenderOutsource());
 
         _content.AddChild(grid);
     }
 
     private void AddMenuBtn(Container grid, string icon, string title, string desc, Action action)
     {
-        var btn = new Button { CustomMinimumSize = new(Sf(200), Sf(90)) };
-        btn.AddThemeStyleboxOverride("disabled", new StyleBoxFlat());
-        btn.AddThemeStyleboxOverride("normal", new StyleBoxFlat
-        {
-            BgColor = Colors.White,
-            CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8,
-            CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
-            ShadowColor = new Color(0, 0, 0, 0.08f), ShadowSize = 4, ShadowOffset = new(0, 2)
-        });
-        btn.AddThemeStyleboxOverride("hover", new StyleBoxFlat
-        {
-            BgColor = new Color(0.88f, 0.87f, 0.84f),
-            CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8,
-            CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8
-        });
-        btn.AddThemeStyleboxOverride("pressed", new StyleBoxFlat
-        {
-            BgColor = new Color(0.82f, 0.81f, 0.78f),
-            CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8,
-            CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8
-        });
+        var btn = new Button { AccessibilityName = title, AccessibilityDescription = desc,
+            CustomMinimumSize = new(Sf(200), Sf(90)), MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        btn.AddThemeStyleboxOverride("normal", Theme.Panel(Theme.White, Theme.BorderSubtle, 8, 1));
+        btn.AddThemeStyleboxOverride("hover", Theme.Panel(WorkspaceUi.Soft, WorkspaceUi.Accent, 8, 1));
+        btn.AddThemeStyleboxOverride("pressed", Theme.Panel(new Color("d5e6de"), WorkspaceUi.Accent, 8, 1));
+        var focus = Theme.Panel(Colors.Transparent, WorkspaceUi.Accent, 8, 2);
+        focus.DrawCenter = false;
+        btn.AddThemeStyleboxOverride("focus", focus);
 
-        var h = new HBoxContainer { Position = new(Sf(12), Sf(12)), Size = new(Sf(176), Sf(66)), MouseFilter = Control.MouseFilterEnum.Ignore };
-        var iconLbl = new Label { Text = icon, CustomMinimumSize = new(Sf(36), Sf(36)) };
-        iconLbl.AddThemeFontSizeOverride("font_size", 24);
-        h.AddChild(iconLbl);
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        btn.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        float inset = Sf(12);
+        row.OffsetLeft = row.OffsetTop = inset;
+        row.OffsetRight = row.OffsetBottom = -inset;
+        row.AddThemeConstantOverride("separation", 8);
+        var glyph = new TextureRect { Texture = UiIcons.Get(icon, WorkspaceUi.Accent), Name = "Icon",
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = Vector2.One * Sf(24), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddChild(glyph);
 
-        var v = new VBoxContainer { CustomMinimumSize = new(Sf(128), Sf(40)) };
-        v.AddThemeConstantOverride("separation", 4);
-        var titleLbl = new Label { Text = title };
-        titleLbl.AddThemeFontSizeOverride("font_size", 14);
-        titleLbl.AddThemeColorOverride("font_color", Theme.TextTitle);
-        v.AddChild(titleLbl);
-        var descLbl = new Label { Text = desc };
-        descLbl.AddThemeFontSizeOverride("font_size", 10);
-        descLbl.AddThemeColorOverride("font_color", Theme.TextSecondary);
-        descLbl.AutowrapMode = TextServer.AutowrapMode.Word;
-        v.AddChild(descLbl);
-        h.AddChild(v);
-
-        btn.AddChild(h);
-        btn.Pressed += () => action();
+        var copy = WorkspaceUi.Stack(3);
+        copy.MouseFilter = Control.MouseFilterEnum.Ignore;
+        row.AddChild(copy);
+        copy.AddChild(WorkspaceUi.Text(title, 15, WorkspaceUi.Ink));
+        copy.AddChild(WorkspaceUi.Text(desc, 12, WorkspaceUi.Muted));
+        // Button does not inherit its children's minimum height. Reserve every wrapped line.
+        row.MinimumSizeChanged += () => btn.CustomMinimumSize = new(Sf(200),
+            Mathf.Max(Sf(90), row.GetCombinedMinimumSize().Y + 2 * inset));
+        btn.Pressed += action;
         grid.AddChild(btn);
     }
 
@@ -312,7 +304,7 @@ public class DevMenu
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
 
         _content.AddChild(MkL(Loc.Tr("dev.select_genre"), 13, Theme.TextSecondary));
-        var grid = new GridContainer { Columns = 4 };
+        var genres = WorkspaceUi.Actions();
         foreach (var g in GetUnlockedGenres())
         {
             bool sel = _selGenre == g;
@@ -322,15 +314,14 @@ public class DevMenu
                 btn.Text = "▸ " + g.Name();
                 btn.AddThemeColorOverride("font_color", new Color(0.20f, 0.40f, 0.70f));
             }
-            btn.CustomMinimumSize = new(Sf(130), Sf(36));
             var gg = g; btn.Pressed += () => { _selGenre = gg; RenderGenreSelect(); };
-            grid.AddChild(btn);
+            genres.AddChild(btn);
         }
-        _content.AddChild(grid);
+        _content.AddChild(genres);
 
         _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
         _content.AddChild(MkL(Loc.Tr("dev.select_theme"), 13, Theme.TextSecondary));
-        var grid2 = new GridContainer { Columns = 5 };
+        var themes = WorkspaceUi.Actions();
         foreach (var t in GetUnlockedThemes())
         {
             bool sel = _selTheme == t;
@@ -340,27 +331,27 @@ public class DevMenu
                 btn.Text = "▸ " + t.Name();
                 btn.AddThemeColorOverride("font_color", new Color(0.70f, 0.40f, 0.15f));
             }
-            btn.CustomMinimumSize = new(Sf(110), Sf(36));
             var tt = t; btn.Pressed += () => { _selTheme = tt; RenderGenreSelect(); };
-            grid2.AddChild(btn);
+            themes.AddChild(btn);
         }
-        _content.AddChild(grid2);
+        _content.AddChild(themes);
 
         if (_selGenre != null && _selTheme != null)
         {
             _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 8) });
-            var selPanel = new Panel();
+            var selPanel = new PanelContainer { CustomMinimumSize = new(0, 42) };
             selPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
             {
                 BgColor = new Color(0.95f, 0.97f, 0.99f),
+                ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6,
                 BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
                 BorderColor = new Color(0.20f, 0.40f, 0.70f, 0.5f),
                 CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
             });
-            selPanel.CustomMinimumSize = new(0, 42);
-            var selRow = new HBoxContainer { Position = new(10, 6), Size = new(Sf(400), 30) };
-            selRow.AddChild(MkL(Loc.TrF("devmenu.genre_selected", _selGenre.Value.Name(), _selTheme.Value.Name()), 14, new Color(0.20f, 0.40f, 0.70f)));
-            selPanel.AddChild(selRow);
+            var selection = WorkspaceUi.Text(Loc.TrF("devmenu.genre_selected", _selGenre.Value.Name(), _selTheme.Value.Name()),
+                14, new Color(0.20f, 0.40f, 0.70f));
+            selection.VerticalAlignment = VerticalAlignment.Center;
+            selPanel.AddChild(selection);
             _content.AddChild(selPanel);
 
             _content.AddChild(new MarginContainer { CustomMinimumSize = new(0, 6) });
@@ -386,8 +377,8 @@ public class DevMenu
         var startBtn = MkB(Loc.Tr("devmenu.console_start"), 180, 40);
         startBtn.Pressed += () =>
         {
-            var proj = _devMgr.CreateProject(Loc.Tr("devmenu.console_proj_name"), GameGenre.SAN, GameTheme.Modern, Platform.Console, 24, MarketingStrategy.Hype, 2000000);
-            if (proj != null) proj.PostRelease = PostReleaseType.ConsoleHardware;
+            var proj = _devMgr.CreateProject(false, Loc.Tr("devmenu.console_proj_name"), GameGenre.SAN, GameTheme.Modern, Platform.Console, 24, MarketingStrategy.Hype, 2000000, consoleHardware: true);
+            if (proj == null) return;
             _gm.ShowPopup(Loc.Tr("devmenu.console_start_title"), Loc.Tr("devmenu.console_start_msg"), new Color(0.3f, 0.8f, 1f));
             RenderTeamAssign();
         };
@@ -411,9 +402,6 @@ public class DevMenu
     private void RenderEngineBiz()
     {
         ShowPage("engine");
-        var engines = _gm.Engines;
-        if (engines.Count == 0) engines.Add(new GameEngine { Name = Loc.Tr("devmenu.no_game"), AppliedTechs = new List<string>() });
-
         switch (_enginePage)
         {
             case EnginePage.Overview: RenderEngineOverview(); break;
@@ -429,27 +417,30 @@ public class DevMenu
         _content.AddChild(MkL(Loc.Tr("devmenu.engine_title"), 20, Theme.TextPrimary));
         _content.AddChild(MkL("", 6, Colors.White));
 
+        if (_gm.HasIndustryCampaign) U03Link(_content, "Middleware", U03Text("middleware"), U03Middleware);
         var engines = _gm.Engines;
         foreach (var eng in engines)
         {
             var devTeam = eng.IsDeveloping ? _gm.GetEngineTeam(eng) : null;
-            string status = !eng.IsDeveloping ? Loc.Tr("devmenu.status_ready") : devTeam == null
-                ? Loc.TrF("engine.staff.waiting", eng.DevMonthsRemaining) : Loc.TrF("devmenu.status_dev", eng.EstimatedMonths(devTeam, _gm.WorkMonthDays));
             string biz = eng.BizModel switch
             {
                 EngineBizModel.Closed => Loc.Tr("devmenu.biz_closed"),
                 EngineBizModel.OpenSource => Loc.Tr("devmenu.biz_opensource"),
                 EngineBizModel.Buyout => Loc.TrF("devmenu.biz_buyout", eng.BuyoutPrice / 10000),
+                EngineBizModel.Subscription when eng.LicensePerSeat => U03Text("seat") + " " + U03Money(eng.SubscriptionPrice),
                 EngineBizModel.Subscription => Loc.TrF("devmenu.biz_sub", eng.SubscriptionPrice / 10000),
                 EngineBizModel.Royalty => Loc.TrF("devmenu.biz_royalty", eng.RoyaltyRate),
                 _ => "?"
             };
-            float totalDebt = _debtMgr.ComputeEngineDebt(eng.Name);
-            Color debtCol = totalDebt > 60 ? new Color(1f, 0.3f, 0.3f) : totalDebt > 30 ? new Color(1f, 0.7f, 0.2f) : new Color(0.4f, 0.9f, 0.4f);
+            float totalDebt = eng.TechDebt;
 
             var card = new HBoxContainer();
             var v = new VBoxContainer();
-            v.AddChild(MkL(Loc.TrF("devmenu.engine_card", eng.Name, eng.Generation, status, biz), 14, new Color(0.10f, 0.15f, 0.30f)));
+            string CardTitle() => Loc.TrF("devmenu.engine_card", eng.Name, eng.Generation,
+                eng.IsDeveloping ? EngineWorkStatus(eng, _gm.GetEngineTeam(eng)) : Loc.Tr("devmenu.status_ready"), biz);
+            var title = MkL(CardTitle(), 14, new Color(0.10f, 0.15f, 0.30f));
+            v.AddChild(title);
+            if (eng.IsDeveloping) WatchEngineStatus(title, CardTitle);
             v.AddChild(MkL(Loc.TrF("devmenu.engine_func", eng.AppliedTechs.Count, totalDebt, eng.LicenseCount, eng.MarketShare), 11, new Color(0.35f, 0.38f, 0.42f)));
             string perks = eng.Perks.Count > 0 ? string.Join(" ", eng.Perks.Select(p => PerkIcon(p))) : "";
             if (!string.IsNullOrEmpty(perks))
@@ -482,12 +473,30 @@ public class DevMenu
 
         _content.AddChild(MkL("", 8, Colors.White));
         var newEngBtn = MkB(Loc.Tr("devmenu.new_engine_btn"), 180, 40, 14);
-        newEngBtn.Pressed += () => { _enginePage = EnginePage.NewEngine; _newEngineName = ""; _newEnginePos = EnginePosition.General; _selectedTechs.Clear(); RenderEngineBiz(); };
+        newEngBtn.Pressed += () => { _engineRoutes = new(); _enginePage = EnginePage.NewEngine; _newEngineName = ""; _newEnginePos = EnginePosition.General; _selectedTechs.Clear(); RenderEngineBiz(); };
         _content.AddChild(newEngBtn);
 
         var back = MkB(Loc.Tr("devmenu.back_main"), 140, 30, 12);
         back.Pressed += () => { _enginePage = EnginePage.Overview; RenderMainMenu(); };
         _content.AddChild(back);
+    }
+
+    private string EngineWorkStatus(GameEngine engine, Team team)
+    {
+        if (team?.Task == TeamTask.Refactor) return Loc.Tr("status.refactoring");
+        double rate = GameEngine.WorkPerMonth(team, _gm.WorkMonthDays);
+        double work = engine.DevMonthsRemaining - engine.WorkCredit;
+        if (_gm.HasIndustryCampaign && CreativeProjectLeads.EngineLead(team) is { } lead && rate > 0)
+            return Loc.TrF("devmenu.status_dev", GameEngine.EstimateDuration(work, rate)) + " · " + Loc.TrF("creative.engine", lead.DisplayName);
+        return rate > 0 ? Loc.TrF("devmenu.status_dev", GameEngine.EstimateDuration(work, rate)) :
+            Loc.TrF("engine.staff.waiting", GameEngine.EstimateDuration(work, 1));
+    }
+
+    private static void WatchEngineStatus(Label label, Func<string> status)
+    {
+        var timer = new Timer { WaitTime = .25, Autostart = true };
+        timer.Timeout += () => { if (label.IsVisibleInTree()) label.Text = status(); };
+        label.AddChild(timer);
     }
 
     private void RenderEngineStaffing()
@@ -499,8 +508,15 @@ public class DevMenu
         var team = _gm.GetEngineTeam(engine);
         var current = WorkspaceUi.Card(_content, WorkspaceUi.Soft);
         WorkspaceUi.Heading(current, engine.Name, Loc.Tr("engine.staff.hint"));
-        current.AddChild(WorkspaceUi.Text(team == null ? Loc.TrF("engine.staff.waiting", engine.DevMonthsRemaining)
-            : Loc.TrF("crew.current", team.Name) + " · " + Loc.TrF("devmenu.status_dev", engine.EstimatedMonths(team, _gm.WorkMonthDays)), 14));
+        string CrewStatus()
+        {
+            var crew = _gm.GetEngineTeam(engine);
+            string status = EngineWorkStatus(engine, crew);
+            return crew == null ? status : Loc.TrF("crew.current", crew.Name) + " · " + status;
+        }
+        var statusLabel = WorkspaceUi.Text(CrewStatus(), 14);
+        current.AddChild(statusLabel);
+        WatchEngineStatus(statusLabel, CrewStatus);
         string StaffLabel(Employee employee) => Loc.TrF("engine.staff.fatigue", employee.DisplayName, employee.Fatigue);
         if (team != null)
         {
@@ -519,7 +535,8 @@ public class DevMenu
 
         var replacements = WorkspaceUi.Card(_content);
         WorkspaceUi.Heading(replacements, Loc.Tr("engine.staff.replacements"));
-        foreach (var candidate in _teamMgr.Teams.Where(_gm.CanAssignEngineTeam))
+        foreach (var candidate in _teamMgr.OrderByDefaultTeams(DefaultTeamWorkKind.Engine, _gm.Automation,
+            _teamMgr.Teams.Where(_gm.CanAssignEngineTeam)))
             replacements.AddChild(WorkspaceUi.ActionButton(Loc.TrF("engine.staff.assign_team", candidate.Name, candidate.Members.Count), () =>
             {
                 _gm.AssignEngineTeam(engine, candidate);
@@ -541,11 +558,32 @@ public class DevMenu
         _content.AddChild(WorkspaceUi.ActionButton(Loc.Tr("devmenu.back_list"), Back));
     }
 
+    private bool EngineNameExists(string name) => _gm.Engines.Any(engine =>
+        string.Equals(engine.Name?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private void RenderSelectedEngineTechs()
+    {
+        var row = WorkspaceUi.Actions();
+        _content.AddChild(row);
+        foreach (string id in _selectedTechs)
+        {
+            string name = TechTreeData.AllTech[id].Name;
+            var remove = WorkspaceUi.ActionButton(Loc.UiText($"移除 · {name}", Loc.InlineFormat($"Remove · {name}")), () =>
+            {
+                _selectedTechs.Remove(id);
+                RenderEngineBiz();
+            });
+            remove.Name = "RemoveEngineTech_" + id.ValidateNodeName();
+            row.AddChild(remove);
+        }
+    }
+
     private void RenderNewEngine()
     {
         float cost = 800000;
         const int minimumTeamProgramming = 6;
-        Team Crew() => _teamMgr.Teams.Find(t => _gm.CanAssignEngineTeam(t) && t.GetTotalSkillLevel(SkillType.Program) >= minimumTeamProgramming);
+        bool Eligible(Team team) => _gm.CanAssignEngineTeam(team) && team.GetTotalSkillLevel(SkillType.Program) >= minimumTeamProgramming;
+        Team Crew() => _teamMgr.PickDefaultTeam(DefaultTeamWorkKind.Engine, _gm.Automation, Eligible) ?? _teamMgr.Teams.Find(Eligible);
         double rate = GameEngine.WorkPerMonth(Crew(), _gm.WorkMonthDays);
         double work = _selectedTechs.Sum(id => (double)Math.Max(0, TechTreeData.AllTech[id].RequiredManMonths));
         int months = GameEngine.DevelopmentMonths(work, upgrade: false);
@@ -576,7 +614,7 @@ public class DevMenu
         _content.AddChild(MkL(Loc.Tr("devmenu.avail_tech"), 13, Theme.TextPrimary));
 
         var availTechs = TechTreeData.AllTech.Values
-            .Where(t => _techMgr.IsResearched(t.Id) && !_selectedTechs.Contains(t.Id))
+            .Where(t => AppliedResearchCatalog.Find(t.Id) == null && _techMgr.IsResearched(t.Id) && !_selectedTechs.Contains(t.Id))
             .ToList();
         if (availTechs.Count == 0)
         {
@@ -584,7 +622,7 @@ public class DevMenu
         }
         else
         {
-            foreach (var tech in availTechs.Take(12))
+            foreach (var tech in availTechs)
             {
                 int addTime = GameEngine.EstimateDuration(GameEngine.DevelopmentMonths(work + Math.Max(0, tech.RequiredManMonths), upgrade: false), rate) - GameEngine.EstimateDuration(months, rate);
                 var row = WorkspaceUi.Actions();
@@ -597,31 +635,55 @@ public class DevMenu
 
         if (_selectedTechs.Count > 0)
         {
-            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.selected", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
+            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.selected", _selectedTechs.Count), 12, WorkspaceUi.Accent));
+            RenderSelectedEngineTechs();
             _content.AddChild(MkL(Loc.TrF("devmenu.total_months", GameEngine.EstimateDuration(months, rate), work * .5), 13, Theme.TextPrimary));
         }
 
+        var startBtn = MkB(Loc.Tr("devmenu.start_engine"), 200, 40, 14);
+        var summary = WorkspaceUi.Text("");
+        var displayed = _gm.PreviewEngineCreation(_engineRoutes.Creation(), _selectedTechs, Crew());
+        void RefreshRoute()
+        {
+            displayed = _gm.PreviewEngineCreation(_engineRoutes.Creation(), _selectedTechs, Crew());
+            summary.Text = displayed.Reason ?? $"¥{cost + (float)displayed.Upfront:N0} · {U03Months(displayed.CalendarMonths)}\n{EngineAssignments(displayed.Technical)}";
+            RefreshName();
+        }
+        EngineRouteForm(_content, _engineRoutes, Crew, RefreshRoute);
+        _content.AddChild(summary);
         var actions = WorkspaceUi.Actions();
         _content.AddChild(actions);
-        var startBtn = MkB(Loc.Tr("devmenu.start_engine"), 200, 40, 14);
-        startBtn.Disabled = string.IsNullOrWhiteSpace(_newEngineName);
         WorkspaceUi.ButtonStyle(startBtn, primary: true);
-        nameEdit.TextChanged += text => {
-            _newEngineName = text;
-            startBtn.Disabled = string.IsNullOrWhiteSpace(text);
-        };
+        void RefreshName()
+        {
+            bool duplicate = EngineNameExists(_newEngineName);
+            string blocked = _gm.AcquisitionBusinessBlockReason(EmpireKind.Engine);
+            startBtn.Disabled = string.IsNullOrWhiteSpace(_newEngineName) || duplicate || blocked != null || displayed.BlockKey != null || displayed.Technical == null;
+            nameEdit.TooltipText = blocked ?? (duplicate ? Loc.Tr("home.bad_name") : "");
+        }
+        nameEdit.TextChanged += text => { _newEngineName = text; RefreshName(); };
+        RefreshName();
         startBtn.Pressed += () =>
         {
+            RefreshName();
+            if (startBtn.Disabled) return;
             if (_res.Money < cost) { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", cost), new Color(0.9f, 0.3f, 0.3f)); return; }
             var team = Crew();
             if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.TrF("devmenu.need_team", minimumTeamProgramming), new Color(0.9f, 0.5f, 0.2f)); return; }
-            _res.SpendMoney(cost, "devmenu");
+            var quote = _gm.PreviewEngineCreation(_engineRoutes.Creation(), _selectedTechs, team);
+            if (quote.BlockKey != null || quote.Technical == null || quote.Upfront != displayed.Upfront || quote.WorkMonths != displayed.WorkMonths ||
+                quote.CalendarMonths != displayed.CalendarMonths || EngineAssignments(quote.Technical) != EngineAssignments(displayed.Technical))
+            { RefreshRoute(); return; }
+            float total = cost + (float)quote.Upfront;
+            if (_res.Money < total || !_res.SpendMoney(total, "devmenu"))
+            { _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.TrF("devmenu.need_money", total), new Color(0.9f, 0.3f, 0.3f)); return; }
             var eng = new GameEngine
             {
-                Name = _newEngineName, Generation = 0, TechDebt = (float)(work * .5),
+                Name = _newEngineName.Trim(), Generation = 0, TechDebt = (float)(work * .5),
                 AppliedTechs = new List<string>(_selectedTechs),
                 Position = _newEnginePos,
-                IsDeveloping = true, DevMonthsRemaining = months, DevTeam = team,
+                PendingTechnical = quote.Technical,
+                IsDeveloping = true, DevMonthsRemaining = months + quote.WorkMonths, DevTeam = team,
                 DevPhaseName = Loc.Tr("devmenu.dev_phase")
             };
             eng.UpdateCapabilities();
@@ -629,6 +691,7 @@ public class DevMenu
             team.Task = TeamTask.DevelopEngine;
             team.CurrentProject = null;
             _gm.Engines.Add(eng);
+            _gm.CreditMiddlewareVendors(quote.Technical.Exports.SelectMany(e => e.LibraryIds ?? []).Distinct(StringComparer.Ordinal), eng.Name);
             if (eng.TechDebt > 0) Services.AchievementManager?.TrackDebtIncurred();
             _enginePage = EnginePage.Overview;
             _gm.ShowPopup(Loc.Tr("devmenu.engine_start"), Loc.TrF("devmenu.engine_start_msg", eng.Name, 0f), new Color(0.3f, 0.8f, 1f));
@@ -652,10 +715,12 @@ public class DevMenu
         _content.AddChild(MkL(Loc.Tr("devmenu.avail_tech"), 14, new Color(0.7f, 0.9f, 0.3f)));
 
         double work = _selectedTechs.Sum(id => (double)Math.Max(0, TechTreeData.AllTech[id].RequiredManMonths));
-        double rate = GameEngine.WorkPerMonth(_teamMgr.Teams.Find(_gm.CanAssignEngineTeam), _gm.WorkMonthDays);
+        Team Crew() => _teamMgr.PickDefaultTeam(DefaultTeamWorkKind.Engine, _gm.Automation, _gm.CanAssignEngineTeam) ??
+            _teamMgr.Teams.Find(_gm.CanAssignEngineTeam);
+        double rate = GameEngine.WorkPerMonth(Crew(), _gm.WorkMonthDays);
         int months = _selectedTechs.Count == 0 ? 0 : GameEngine.DevelopmentMonths(work, upgrade: true);
         var avail = TechTreeData.AllTech.Values
-            .Where(t => _techMgr.IsResearched(t.Id) && !eng.AppliedTechs.Contains(t.Id) && !_selectedTechs.Contains(t.Id))
+            .Where(t => AppliedResearchCatalog.Find(t.Id) == null && _techMgr.IsResearched(t.Id) && !eng.AppliedTechs.Contains(t.Id) && !_selectedTechs.Contains(t.Id))
             .ToList();
         if (avail.Count == 0)
         {
@@ -663,7 +728,7 @@ public class DevMenu
         }
         else
         {
-            foreach (var tech in avail.Take(10))
+            foreach (var tech in avail)
             {
                 int addTime = GameEngine.EstimateDuration(GameEngine.DevelopmentMonths(work + Math.Max(0, tech.RequiredManMonths), upgrade: true), rate) - GameEngine.EstimateDuration(months, rate);
                 var row = WorkspaceUi.Actions();
@@ -677,14 +742,16 @@ public class DevMenu
         if (_selectedTechs.Count > 0)
         {
             float totalDebt = (float)(work * .3);
-            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.sel_integrate", string.Join(", ", _selectedTechs.Select(id => TechTreeData.AllTech[id].Name))), 12, WorkspaceUi.Accent));
+            _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.sel_integrate", _selectedTechs.Count), 12, WorkspaceUi.Accent));
+            RenderSelectedEngineTechs();
             _content.AddChild(MkL(Loc.TrF("devmenu.est_integrate", GameEngine.EstimateDuration(months, rate), totalDebt), 13, new Color(1f, 0.7f, 0.3f)));
             var goBtn = MkB(Loc.Tr("devmenu.start_upgrade"), 140, 36, 13);
             goBtn.Pressed += () =>
             {
-                var team = _teamMgr.Teams.Find(_gm.CanAssignEngineTeam);
+                if (_gm.AcquisitionBusinessBlockReason(EmpireKind.Engine) != null || eng.IsDeveloping || !_gm.Engines.Contains(eng) || _selectedTechs.Count == 0) return;
+                var team = Crew();
                 if (team == null) { _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.Tr("dev.no_idle_team"), new Color(0.9f, 0.3f, 0.3f)); return; }
-                eng.AppliedTechs.AddRange(_selectedTechs);
+                eng.PendingUpgradeTechs.AddRange(_selectedTechs);
                 // Generation advances once, when monthly development actually finishes.
                 eng.TechDebt += totalDebt;
                 eng.IsDeveloping = true;
@@ -692,8 +759,6 @@ public class DevMenu
                 eng.WorkCredit = 0;
                 eng.DevTeam = team;
                 eng.DevPhaseName = Loc.TrF("devmenu.upgrade_phase", eng.Generation + 1);
-                eng.UpdateCapabilities();
-                eng.DerivePerks();
                 team.Task = TeamTask.DevelopEngine;
                 _selectedTechs.Clear();
                 _enginePage = EnginePage.Overview;
@@ -712,12 +777,35 @@ public class DevMenu
         _content.AddChild(back);
     }
 
+    private void ConfirmRuntimeFee(GameEngine engine)
+    {
+        var fee = _gm.PreviewRuntimeFee(engine);
+        if (fee.Customers == 0) return;
+        var dialog = new ConfirmationDialog
+        {
+            Title = Loc.Tr("industry.runtime_fee.action"), OkButtonText = Loc.Tr("ui.confirm"), CancelButtonText = Loc.Tr("ui.cancel"),
+            DialogText = Loc.TrF("industry.runtime_fee.confirm", fee.Customers, fee.Installs, fee.Amount),
+            Exclusive = true,
+            Transient = true,
+            MinSize = new(420, 0)
+        };
+        dialog.Confirmed += () =>
+        {
+            if (_gm.ApplyRuntimeFee(engine)) RenderEngineBiz();
+            dialog.QueueFree();
+        };
+        dialog.Canceled += dialog.QueueFree;
+        _gm.AddChild(dialog);
+        dialog.PopupCentered();
+    }
+
     private void RenderEngineBizSettings()
     {
         if (_selectedEngine == null) { _enginePage = EnginePage.Overview; RenderEngineBiz(); return; }
         var eng = _selectedEngine;
         _content.AddChild(MkL(Loc.TrF("devmenu.biz_title", eng.Name, eng.Generation), 18, Theme.TextPrimary));
 
+        U03EngineLinks(eng);
         var modelRow = new HBoxContainer();
         modelRow.AddChild(MkL(Loc.Tr("devmenu.model"), 14, Theme.TextPrimary));
         var modelOpt = new OptionButton();
@@ -727,13 +815,14 @@ public class DevMenu
         modelOpt.ItemSelected += (long i) =>
         {
             eng.BizModel = (EngineBizModel)i;
+            if (eng.BizModel == EngineBizModel.OpenSource) _gm.PublishOpenEngineTechnology(eng, researchEnding: false);
 
             RenderEngineBiz();
         };
         modelRow.AddChild(modelOpt); _content.AddChild(modelRow);
 
         // 定价
-        if (eng.BizModel == EngineBizModel.Buyout || eng.BizModel == EngineBizModel.Subscription)
+        if (eng.BizModel == EngineBizModel.Buyout || eng.BizModel == EngineBizModel.Subscription && !eng.LicensePerSeat)
         {
             var label = eng.BizModel == EngineBizModel.Buyout ? Loc.Tr("devmenu.buyout_price") : Loc.Tr("devmenu.monthly_fee");
             var priceRow = new HBoxContainer();
@@ -768,6 +857,13 @@ public class DevMenu
             _gm.ShowToast(v ? Loc.Tr("devmenu.ai_license_on") : Loc.Tr("devmenu.ai_license_off"), "", v ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.7f, 0.3f, 0.2f));
         };
         _content.AddChild(licenseAI);
+        var fee = _gm.PreviewRuntimeFee(eng);
+        if (fee.Customers > 0)
+        {
+            var amend = MkB(Loc.Tr("industry.runtime_fee.action"), 340, 36, 13);
+            amend.Pressed += () => ConfirmRuntimeFee(eng);
+            _content.AddChild(amend);
+        }
 
         var back = MkB(Loc.Tr("devmenu.back_list"), 150, 30, 12);
         back.Pressed += () => { _enginePage = EnginePage.Overview; RenderEngineBiz(); };
@@ -775,62 +871,102 @@ public class DevMenu
     }
 
     // ══════════════════ 外包中心（接包 + 发包）══════════════════
-    private void RenderOutsource()
+    private int _outsourcePageSignature;
+
+    private int OutsourcePageSignature()
     {
+        var hash = new HashCode();
+        hash.Add(_gm.GameMonth);
+        hash.Add(_gm.IndustryGroupActive);
+        if (_gm.HasIndustryCampaign) hash.Add(_gm.CommissionDeskSignature());
+        foreach (var task in OutsourceTasks)
+        {
+            hash.Add(task);
+            hash.Add(task.Accepted);
+            hash.Add(task.MonthsSpent);
+        }
+        foreach (var project in _devMgr.Projects.Where(CanOutsourceDevelopment))
+        {
+            hash.Add(project);
+            hash.Add(GameTitles.DisplayName(project));
+        }
+        return hash.ToHashCode();
+    }
+
+    private static bool CanOutsourceDevelopment(GameProject project) =>
+        !project.IsReleased && project.Phase == DevPhase.Developing;
+
+    internal void RenderOutsource()
+    {
+        if (_panel == null || !GodotObject.IsInstanceValid(_panel) || _panel.IsQueuedForDeletion()) InitPanel("devmenu.outsource");
+        _gm.EnsureGarageScrollingOffer();
+        if (_pagePool.TryGetValue("outsource", out var page)) WorkspaceUi.Clear(page);
+        else
+        {
+            var refresh = new Timer { Name = "OutsourceOffersRefresh", WaitTime = .25, Autostart = true };
+            refresh.Timeout += () =>
+            {
+                if (_activePageKey == "outsource" && _panel?.IsVisibleInTree() == true &&
+                    _outsourcePageSignature != OutsourcePageSignature() && !WorkspaceUi.HasPendingButtonPress(_content))
+                    RenderOutsource();
+            };
+            _panel.AddChild(refresh);
+        }
         _gm.TrimOutsourceOffers();
+        _outsourcePageSignature = OutsourcePageSignature();
         ShowPage("outsource");
         _content.AddChild(MkL(Loc.Tr("devmenu.outsource"), 18, Theme.TextPrimary));
 
+        if (_gm.CommissionMarketOpen) _gm.AddCommissionOrders(_content, RenderOutsource);
+
         // ── 接包（承接外部合同赚钱）──
         _content.AddChild(MkL(Loc.Tr("devmenu.avail_contracts"), 14, new Color(0.25f, 0.28f, 0.32f)));
-        _content.AddChild(MkL(Loc.Tr("development.contract.on_delivery"), 12, Theme.TextPrimary));
-        if (OutsourceTasks.Count == 0)
+        _content.AddChild(WorkspaceUi.Text(Loc.Tr("development.contract.on_delivery"), 12));
+        var incoming = OutsourceTasks.Where(t => !_gm.IndustryGroupActive || t.Accepted).ToArray();
+        if (incoming.Length == 0)
         {
             _content.AddChild(MkL(Loc.Tr("devmenu.no_contracts"), 12, new Color(0.35f, 0.38f, 0.42f)));
         }
         else
         {
-            foreach (var task in OutsourceTasks)
+            foreach (var task in incoming)
             {
-                string status = task.Accepted ? Loc.TrF("devmenu.in_progress", task.MonthsSpent, task.Duration) : "";
                 string typeLabel = task.IsHighRisk ? Loc.Tr("development.outsource.risk") : task.GivesInspiration ? Loc.Tr("development.outsource.inspiration") : task.GivesTechBoost ? Loc.Tr("development.outsource.tech") : task.GivesReputation ? Loc.Tr("development.outsource.reputation") : "";
-                var row = new HBoxContainer();
-                row.AddChild(MkL($"{typeLabel} {task.Name} | ¥{task.Reward:N0} | {task.Duration}{Loc.Tr("devmenu.months_unit")} | {Loc.Tr("devmenu.need_prefix")}{task.RequiredSkill.Name()}Lv{task.RequiredLevel} {status}", 11, task.Accepted ? new Color(0.15f, 0.45f, 0.15f) : Theme.TextPrimary));
+                var entry = WorkspaceUi.Card(_content);
+                entry.AddChild(WorkspaceUi.Text(GameManager.ContractOfferTitle(task), 15));
+                _gm.AddGarageContractTerms(entry, task);
+                _gm.AddPhysicsBriefTerms(entry, task);
+                if (typeLabel.Length > 0) entry.AddChild(WorkspaceUi.Text(typeLabel, 12, WorkspaceUi.Muted));
+                entry.AddChild(WorkspaceUi.Text(Loc.TrF("workui.contract.reward", task.Reward), 13, WorkspaceUi.Accent));
+                _gm.AddDeliveryTerms(entry, task);
                 if (!task.Accepted)
                 {
-                    var acceptBtn = MkB(Loc.Tr("devmenu.accept"), 60, 26, 11);
+                    var actions = WorkspaceUi.Actions();
                     var t = task;
-                    acceptBtn.Pressed += () =>
-                    {
-                        if (t.Accepted || !OutsourceTasks.Contains(t)) return;
-                        var team = _teamMgr.Teams.Find(x => _teamMgr.CanTakeContract(x, t.RequiredSkill, t.RequiredLevel));
-                        if (team == null)
-                        {
-                            _gm.ShowPopup(Loc.Tr("devmenu.no_team"), Loc.TrF("development.contract.need_team", t.RequiredSkill.Name(), t.RequiredLevel), new Color(0.9f, 0.5f, 0.2f));
-                            return;
-                        }
-                        t.Accepted = true;
-                        t.AssignedTeam = team;
-                        team.Task = TeamTask.Outsource;
-                        team.OutsourceMonthsRemaining = t.Duration;
-                        team.CurrentContract = new OutsourceContract { PrimarySkill = t.RequiredSkill, Name = t.Name,
-                            Payment = t.Reward, RequiredMonths = t.Duration, DeliveryTask = t };
-                        RenderOutsource();
-                    };
-                    row.AddChild(acceptBtn);
-                    var reject = MkB(Loc.Tr("popup.reject"), 60, 26, 11);
-                    reject.Pressed += () => { if (_gm.RejectOutsourceOffer(t)) RenderOutsource(); };
-                    row.AddChild(reject);
+                    var acceptBtn = WorkspaceUi.ActionButton(Loc.Tr("devmenu.accept"),
+                        () => _gm.ShowContractTeamPicker(t, RenderOutsource), primary: true);
+                    actions.AddChild(acceptBtn);
+                    if (!t.GarageScrolling)
+                        actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr("popup.reject"), () => {
+                            if (_gm.RejectOutsourceOffer(t)) RenderOutsource();
+                        }));
+                    entry.AddChild(actions);
                 }
-                _content.AddChild(row);
             }
         }
 
+        if (_gm.HasIndustryCampaign || !_gm.EraShowsApp("outgoing"))
+        {
+            var done = MkB(Loc.Tr("dev.back"), 120, 30);
+            done.Pressed += RenderMainMenu;
+            _content.AddChild(done);
+            return;
+        }
         // ── 发包（花钱外发项目模块）──
         _content.AddChild(MkL("", 6, Colors.White));
         _content.AddChild(MkL(Loc.Tr("devmenu.outsource_send"), 14, new Color(0.25f, 0.28f, 0.32f)));
 
-        var devProjects = _devMgr.Projects.FindAll(p => p.Phase == DevPhase.Developing);
+        var devProjects = _devMgr.Projects.FindAll(CanOutsourceDevelopment);
         if (devProjects.Count == 0)
         {
             _content.AddChild(MkL(Loc.Tr("devmenu.no_active_project"), 12, new Color(0.35f, 0.38f, 0.42f)));
@@ -839,42 +975,56 @@ public class DevMenu
         {
             foreach (var proj in devProjects)
             {
+                var modules = WorkspaceUi.Card(_content);
+                modules.AddChild(WorkspaceUi.Text(GameTitles.DisplayName(proj), 15));
                 var modNames = Loc.ParseModNames();
                 if (modNames.Length < 6) modNames = new[] { "Core", "Visual", "Audio", "Story", "Stability", "Online" };
-                float[] costs = { 50000, 30000, 20000, 15000, 30000, 50000 };
+                int[] costs = { 50000, 30000, 20000, 15000, 30000, 50000 };
                 int[] durations = { 3, 2, 2, 2, 2, 3 };
 
                 for (int i = 0; i < 6; i++)
                 {
                     int idx = i;
                     var row = new HBoxContainer();
-                    row.AddChild(MkL($"  {modNames[i]}: ¥{costs[i]:N0} / {durations[i]}{Loc.Tr("devmenu.months_unit")}", 11, new Color(0.35f, 0.38f, 0.42f)));
+                    var quote = WorkspaceUi.Text($"{modNames[i]}: ¥{costs[i]:N0} / {durations[i]}{Loc.Tr("devmenu.months_unit")}", 12, WorkspaceUi.Muted);
+                    quote.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                    quote.VerticalAlignment = VerticalAlignment.Center;
+                    row.AddChild(quote);
                     var outBtn = MkB(Loc.Tr("devmenu.send_out"), 50, 22, 9);
                     var p = proj;
                     outBtn.Pressed += () =>
                     {
-                        if (!_res.SpendMoney(costs[idx], "outsource"))
+                        if (!CanOutsourceDevelopment(p) || !_devMgr.Projects.Contains(p)) return;
+                        if (!_res.SpendMoney(costs[idx], "module_outsourcing", p.Name))
                         {
                             _gm.ShowPopup(Loc.Tr("devmenu.no_money"), Loc.Tr("devmenu.no_money_out_msg"), new Color(0.9f, 0.3f, 0.3f));
                             return;
                         }
+                        p.DevelopmentCost += costs[idx];
                         float add = (float)durations[idx] / p.EstimatedMonths * 0.5f;
+                        float moduleGain = 0;
+                        float CompleteModuleWork(float progress)
+                        {
+                            float updated = Mathf.Min(1f, progress + add);
+                            moduleGain = updated - progress;
+                            return updated;
+                        }
                         switch (idx)
                         {
-                            case 0: p.ModuleProgressCore += add; p.AdjustGameplay(Random.Shared.Next(5, 16)); break;
-                            case 1: p.ModuleProgressVisual += add; p.GraphicsScore += Random.Shared.Next(5, 16); break;
-                            case 2: p.ModuleProgressAudio += add; p.AudioScore += Random.Shared.Next(5, 16); break;
-                            case 3: p.ModuleProgressStory += add; p.StoryScore += Random.Shared.Next(5, 16); break;
-                            case 4: p.ModuleProgressStability += add; p.StabilityScore += 5; break;
-                            case 5: p.ModuleProgressOnline += add; p.NetworkScore += Random.Shared.Next(5, 16); break;
+                            case 0: p.ModuleProgressCore = CompleteModuleWork(p.ModuleProgressCore); p.AdjustGameplay(IndustryReplay.For("development").Next(5, 16)); break;
+                            case 1: p.ModuleProgressVisual = CompleteModuleWork(p.ModuleProgressVisual); p.GraphicsScore += IndustryReplay.For("development").Next(5, 16); break;
+                            case 2: p.ModuleProgressAudio = CompleteModuleWork(p.ModuleProgressAudio); p.AudioScore += IndustryReplay.For("development").Next(5, 16); break;
+                            case 3: p.ModuleProgressStory = CompleteModuleWork(p.ModuleProgressStory); p.StoryScore += IndustryReplay.For("development").Next(5, 16); break;
+                            case 4: p.ModuleProgressStability = CompleteModuleWork(p.ModuleProgressStability); p.StabilityScore += 5; break;
+                            case 5: p.ModuleProgressOnline = CompleteModuleWork(p.ModuleProgressOnline); p.NetworkScore += IndustryReplay.For("development").Next(5, 16); break;
                         }
                         p.RecordExternalDevelopment();
-                        p.DevProgress += add / 6;
-                        p.DevLog.Add(Loc.TrF("devmenu.outsource_log", modNames[idx], add * 100));
+                        p.DevLog.Add(Loc.TrF("devmenu.outsource_log", modNames[idx], moduleGain * 100));
+                        _devMgr.CreditProductionProgress(p, add / 6);
                         RenderOutsource();
                     };
                     row.AddChild(outBtn);
-                    _content.AddChild(row);
+                    modules.AddChild(row);
                 }
             }
         }
@@ -885,16 +1035,19 @@ public class DevMenu
     }
 
     // ══════════════════ 立项预估基础分 ───────────────
-    private float EstimateRawScore()
+    private float EstimateRawScore() => _selGenre.HasValue && _selTheme.HasValue
+        ? EstimateWizardQuality(_gm, _devMgr, _selGenre.Value, _selTheme.Value, _selScale, _selComponents) : 50;
+
+    internal static float EstimateWizardQuality(GameManager gm, GameDevManager dev, GameGenre genre, GameTheme theme,
+        float scale, IEnumerable<string> componentIds)
     {
-        if (_selGenre == null || _selTheme == null) return 50;
 
         // 模拟项目初始六维（和 CreateProject 的逻辑对齐）
-        float compat = GameDevManager.GetCompat(_selGenre.Value, _selTheme.Value);
+        float compat = GameDevManager.GetCompat(genre, theme);
         float gfx = 30, gp = GameDevManager.InitialGameplay(compat), aud = 20, net = 10, story = 15, stab = 50;
 
         // 组件加成
-        var equippedObjs = GameComponentDB.GetAllWithMods().Where(c => _selComponents.Contains(c.Id)).ToArray();
+        var equippedObjs = GameComponentDB.GetAllWithMods().Where(c => componentIds.Contains(c.Id)).ToArray();
         foreach (var c in equippedObjs)
             foreach (var (attr, bonus) in c.Effects)
                 switch (attr)
@@ -910,19 +1063,19 @@ public class DevMenu
         gp += synergies.Values.Sum() * 0.5f;
 
         // 科技加成（简化为统计已研究科技数量加权）
-        int techCount = _techMgr.ResearchedTech.Count(kv => kv.Value);
+        int techCount = gm.GetNode<TechManager>("TechManager").AcquiredStudioTechIds().Count();
         float techMul = 1f + techCount * 0.03f;
         gfx *= techMul; gp *= techMul; aud *= techMul; story *= techMul; net *= techMul; stab *= techMul;
 
         // 评分公式（和 ReleaseGame 一致）
         float rawScore = (gfx * 0.2f + gp * 0.3f + aud * 0.1f + story * 0.15f + net * 0.1f + stab * 0.15f)
-                       * (0.9f + _selScale * 0.2f);
+                       * (0.9f + scale * 0.2f);
 
         // 类型契合度奖励
         rawScore += GameDevManager.CompatibilityScoreBonus(compat);
 
         // 蓝海开拓者
-        int uses = _devMgr.CountGenreThemeUses(_selGenre.Value, _selTheme.Value);
+        int uses = dev.CountGenreThemeUses(genre, theme);
         if (uses == 0) rawScore += 25;
 
         return Mathf.Clamp(rawScore, 10, 95);
@@ -938,11 +1091,14 @@ public class DevMenu
         _content.AddChild(MkL($"{prefix}: {_selGenre.Value.Name()} × {_selTheme.Value.Name()}", 18, Theme.TextPrimary));
 
         // ── 蓝海/红海提示 ──
-        int uses = _devMgr.CountGenreThemeUses(_selGenre.Value, _selTheme.Value);
-        if (uses == 0)
+        if (_devMgr.CountGenreThemeUses(_selGenre.Value, _selTheme.Value) == 0)
             _content.AddChild(MkL(Loc.Tr("planning.blue_ocean"), 13, new Color(0.1f, 0.5f, 0.8f)));
-        else if (uses >= 5)
-            _content.AddChild(MkL(Loc.TrF("planning.red_ocean", uses), 11, new Color(0.7f, 0.2f, 0.2f)));
+        else
+        {
+            int recentUses = _devMgr.CountRecentGenreThemeUses(_selGenre.Value, _selTheme.Value);
+            if (recentUses >= 5)
+                _content.AddChild(MkL(Loc.TrF("planning.red_ocean", recentUses), 11, new Color(0.7f, 0.2f, 0.2f)));
+        }
 
         // ── 项目名称 ──
         var nameRow = new HBoxContainer();
@@ -958,7 +1114,7 @@ public class DevMenu
         // ── 选择引擎 ──
         _content.AddChild(MkL("", 4, Colors.Transparent));
         _content.AddChild(MkL(Loc.Tr("devmenu.select_engine"), 14, Theme.TextPrimary));
-        var readyEngines = _gm.Engines.Where(e => !e.IsDeveloping && !e.IsDeprecated).ToList();
+        var readyEngines = _gm.Engines.Where(e => e.AvailableForNewProjects).ToList();
         if (_selEngine == null && readyEngines.Count > 0) _selEngine = readyEngines[0];
         if (readyEngines.Count == 0)
             _content.AddChild(MkL(Loc.Tr("devmenu.no_engine"), 12, new Color(0.9f, 0.3f, 0.3f)));
@@ -976,23 +1132,17 @@ public class DevMenu
             }
         }
 
-        var platRow = new HBoxContainer();
-        platRow.AddChild(MkL(Loc.Tr("dev.platform"), 14, Theme.TextPrimary));
-        var platOpt = new OptionButton();
-        foreach (Platform p in Enum.GetValues<Platform>())
+        var hardwareSection = WorkspaceUi.Stack();
+        _content.AddChild(hardwareSection);
+        if (_gm.F18NetworkGamesAvailable)
         {
-            bool canUse = _devMgr.PlatformAvailable(p);
-            platOpt.AddItem(p.Name()); if (!canUse) platOpt.SetItemDisabled(platOpt.ItemCount - 1, true);
+            var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
+                TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _selOnlineServices };
+            Theme.StyleToggle(online);
+            online.Toggled += enabled => { _selOnlineServices = enabled; _hardware.RefreshBudget(); };
+            _content.AddChild(online);
         }
-        platOpt.Selected = (int)_selPlatform;
-        platOpt.ItemSelected += (long i) => _selPlatform = (Platform)i;
-        platRow.AddChild(platOpt);
-        _content.AddChild(platRow);
-        var online = new CheckBox { Name = "OnlineServices", Text = Loc.Tr("dev.online_option"),
-            TooltipText = Loc.Tr("dev.online_hint"), ButtonPressed = _selOnlineServices };
-        Theme.StyleToggle(online);
-        online.Toggled += enabled => _selOnlineServices = enabled;
-        _content.AddChild(online);
+        else _selOnlineServices = false;
 
         var mktRow = new HBoxContainer();
         mktRow.AddChild(MkL(Loc.Tr("dev.marketing") + ":", 14, Theme.TextPrimary));
@@ -1001,32 +1151,32 @@ public class DevMenu
         mktOpt.Selected = (int)_selMkt; mktOpt.ItemSelected += (long i) => _selMkt = (MarketingStrategy)i;
         mktRow.AddChild(mktOpt); _content.AddChild(mktRow);
 
-        var budgetRow = new HBoxContainer();
-        budgetRow.AddChild(MkL(Loc.Tr("dev.mkt_budget") + ": ¥", 14, Theme.TextPrimary));
-        var budgetInput = new LineEdit { Text = _selBudget.ToString("F0"), CustomMinimumSize = new(100, 0) };
-        budgetInput.TextSubmitted += (s) => {
-            if (long.TryParse(s, out var v)) _selBudget = Mathf.Clamp(v, 0, 5000000);
-            budgetInput.Text = _selBudget.ToString("F0");
-        };
-        budgetInput.FocusExited += () => {
-            if (long.TryParse(budgetInput.Text, out var v)) _selBudget = Mathf.Clamp(v, 0, 5000000);
-            budgetInput.Text = _selBudget.ToString("F0");
-        };
-        budgetRow.AddChild(budgetInput); _content.AddChild(budgetRow);
+        var budgetRow = WorkspaceUi.Stack(UiTheme.Metric("gap_tight"));
+        budgetRow.AddChild(WorkspaceUi.Text(Loc.Tr("dev.mkt_budget") + " (¥)", 14));
+        var budgetInput = new LineEdit { Name = "MarketingBudget", AccessibilityName = Loc.Tr("dev.mkt_budget"), Text = _selBudget.ToString(System.Globalization.CultureInfo.InvariantCulture), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var budgetHint = WorkspaceUi.Text("");
+        budgetHint.Name = "MarketingBudgetHint";
+        budgetRow.AddChild(budgetInput);
+        budgetRow.AddChild(budgetHint);
+        _content.AddChild(budgetRow);
 
         // ── 项目规模滑块 ──
         var scaleRow = new HBoxContainer();
-        int maxPercent = _gm.GameYear < 5 ? 40 : 100;
-        var scaleSlider = new HSlider { MinValue = 10, MaxValue = maxPercent, Step = 1, Value = Mathf.RoundToInt(_selScale * 100), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
+        var scaleSlider = new HSlider { Name = "ProjectScaleSlider", MinValue = 0, MaxValue = 100, Step = 1, Value = Mathf.RoundToInt(_selScale * 100), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
         _selScale = (float)scaleSlider.Value / 100f;
         Label recPriceLabel = null;
         SpinBox priceSpin = null;
+        ConsumerAppealDesk appeal = null;
+        void RefreshAppeal() => appeal?.Update(_selGenre.Value, _selTheme.Value,
+            _selPrice == PriceModel.Free ? 0 : ProductPricing.Round(priceSpin.Value), EstimateRawScore(), free: _selPrice == PriceModel.Free);
         float Recommended() => MathF.Round(ProductPricing.GameRecommendation(_selScale,
             GameComponentDB.GetAllWithMods().Where(c => _selComponents.Contains(c.Id))), MidpointRounding.AwayFromZero);
         var scaleLabel = MkL(Loc.TrF("devpop.scale_only", scaleSlider.Value), 14, Theme.TextPrimary);
         scaleRow.AddChild(scaleLabel);
-        scaleSlider.ValueChanged += percent =>
+        scaleSlider.AccessibilityName = Loc.Tr("development.scale.label");
+        void DisplayScale(double percent)
         {
+            if (!scaleSlider.Editable) { scaleLabel.Text = Loc.Tr("development.scale.unavailable"); return; }
             _selScale = (float)percent / 100f;
             scaleLabel.Text = Loc.TrF("devpop.scale_only", percent);
             if (recPriceLabel != null)
@@ -1034,17 +1184,21 @@ public class DevMenu
                 float recommendation = Recommended();
                 recPriceLabel.Text = Loc.TrF("development.plan.price_hint", recommendation);
                 if (_selCustomPrice < 0) priceSpin.SetValueNoSignal(recommendation);
+                RefreshAppeal();
             }
-        };
+        }
         scaleRow.AddChild(scaleSlider); _content.AddChild(scaleRow);
-        _content.AddChild(MkL(Loc.Tr("dev.scale_hint"), 11, new Color(0.4f, 0.5f, 0.6f)));
+        var scaleReason = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
+        scaleReason.Name = "ProjectScaleReason";
+        _content.AddChild(scaleReason);
 
         // ── 付费模式 ──
         var priceRow = new HBoxContainer();
         priceRow.AddChild(MkL(Loc.Tr("dev.price_model") + ":", 14, Theme.TextPrimary));
         var priceOpt = new OptionButton();
         priceOpt.AddItem(Loc.Tr("dev.buy_to_play"));
-        priceOpt.AddItem(Loc.Tr("dev.free_play"));
+        if (_gm.EraFreeToPlay) priceOpt.AddItem(Loc.Tr("dev.free_play"));
+        else _selPrice = PriceModel.BuyToPlay;
         priceOpt.Selected = _selPrice == PriceModel.BuyToPlay ? 0 : 1;
         priceOpt.ItemSelected += (long i) => {
             _selPrice = i == 0 ? PriceModel.BuyToPlay : PriceModel.Free;
@@ -1058,16 +1212,20 @@ public class DevMenu
             float recPrice = Recommended();
             var custPriceRow = new HBoxContainer();
             custPriceRow.AddChild(MkL($"{Loc.Tr("dev.custom_price")}:", 14, Theme.TextPrimary));
-            priceSpin = new SpinBox { Name = "GamePrice", MinValue = ProductPricing.Min, MaxValue = ProductPricing.Max, Step = 1, Value = _selCustomPrice < 0 ? recPrice : _selCustomPrice, CustomMinimumSize = new(Sf(110), 0) };
+            priceSpin = new SpinBox { Name = "GamePrice", MinValue = ProductPricing.Min, MaxValue = ProductPricing.Max, Step = ProductPricing.Step, Value = _selCustomPrice < 0 ? recPrice : _selCustomPrice, CustomMinimumSize = new(Sf(110), 0) };
             priceSpin.TooltipText = Loc.Tr("review.pricing_hint");
             priceSpin.GetLineEdit().TooltipText = priceSpin.TooltipText;
-            priceSpin.ValueChanged += (v) => { _selCustomPrice = (float)v; };
+            priceSpin.ValueChanged += (v) => { _selCustomPrice = ProductPricing.Round(v); };
             custPriceRow.AddChild(priceSpin);
             recPriceLabel = MkL(Loc.TrF("development.plan.price_hint", recPrice), 11, new Color(0.5f, 0.6f, 0.7f));
             custPriceRow.AddChild(recPriceLabel);
             _content.AddChild(custPriceRow);
-            _content.AddChild(MkL(ProductPricing.RangeHint, 11, new Color(0.4f, 0.5f, 0.6f)));
+            _content.AddChild(WorkspaceUi.Text(ProductPricing.RangeHint, 11, new Color(0.4f, 0.5f, 0.6f)));
         }
+
+        appeal = new ConsumerAppealDesk(_gm, _content, "ReleaseAppeal");
+        if (priceSpin != null) priceSpin.ValueChanged += _ => RefreshAppeal();
+        RefreshAppeal();
 
         // ── 广告/内购强度（仅免费游戏显示）──
         if (_selPrice == PriceModel.Free)
@@ -1078,7 +1236,7 @@ public class DevMenu
             var adSlider = new HSlider { MinValue = 0, MaxValue = 1, Value = _selAdIntensity, Step = 0.05, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(Sf(100), Sf(16)) };
             adSlider.ValueChanged += (v) => { _selAdIntensity = (float)v; adLabel.Text = Loc.Tr("dev.ad_intensity") + $" {_selAdIntensity * 100:F0}%"; };
             adRow.AddChild(adSlider); _content.AddChild(adRow);
-            _content.AddChild(MkL(Loc.Tr("devmenu.ad_hint_dev"), 11, new Color(0.4f, 0.5f, 0.6f)));
+            _content.AddChild(WorkspaceUi.Text(Loc.Tr("devmenu.ad_hint_dev"), 11, new Color(0.4f, 0.5f, 0.6f)));
         }
 
         // ── 设计哲学 ──
@@ -1150,11 +1308,48 @@ public class DevMenu
         }
         _content.AddChild(philoGroup);
 
-        var createBtn = MkB(Loc.Tr("dev.create_assign"), 180, 36, 13);
-        void UpdateAllocation() => createBtn.Disabled = !_allocation.IsComplete || !_design.IsComplete;
+        var createBtn = MkB(GameDevPopup.PlanningActionText(forward: true, rtl: _panel.IsLayoutRtl()), 180, 36, 13);
+        createBtn.Name = "PlanningNext";
+        var reviewHardware = DesignBlueprintPanel.ReviewButton(_hardware.Reveal);
+        var costNote = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
+        costNote.Name = "ProjectUpfrontCost";
+        const float baseMonths = 10;
+        (long Development, long SigningFee, long Marketing, double Scale, float? CalendarMonths) shownTerms = default;
+        bool submitting = false;
+        Button firstEquipped = null;
+        void UpdateAllocation()
+        {
+            var scope = GameDevPopup.RefreshProjectScale(_devMgr, scaleSlider, scaleReason, budgetInput, budgetHint, baseMonths, null, _hardware.Blueprint,
+                out long marketing, out string budgetError, (scale, team) => _devMgr.ScopeForecastProject(baseMonths, scale, team,
+                    _allocation.Shares(), _selGenre!.Value, _selTheme!.Value, _selPlatform, _selEngine, _selComponents.ToArray(), _hardware.Blueprint, null));
+            DisplayScale(scaleSlider.Value);
+            bool scaleAllowed = budgetError == null && scope.CanStart;
+            var quote = scaleAllowed ? scope.Economics : default;
+            shownTerms = (quote.ContractValue, quote.SigningFee, marketing, scaleSlider.Value, scope.CalendarMonths);
+            decimal upfront = (decimal)quote.SigningFee + marketing;
+            costNote.Text = budgetError != null ? budgetError : !scaleAllowed ? Loc.Tr("development.scale.no_fit")
+                : upfront == 0 && quote.ContractValue == 0 ? PlaytestText.Get("plan.free", _res.Money) : Loc.TrF("development.scale.upfront", upfront, quote.SigningFee, marketing, quote.ContractValue);
+            if (quote.Generation > 0 && quote.SigningFee > 0) costNote.Text += "\n" + quote.Breakdown();
+            if (budgetError == null) _selBudget = marketing;
+            createBtn.Disabled = submitting || !scaleAllowed || !_allocation.IsComplete || !_design.IsComplete || !_hardware.CanSubmit;
+            reviewHardware.Visible = !_hardware.CanSubmit;
+            reviewHardware.TooltipText = _hardware.StatusText;
+        }
+        _hardware.AddTo(hardwareSection, _pageHost, _selPlatform, _devMgr.PlatformAvailable, p => _selPlatform = p, UpdateAllocation,
+            _selComponents, () =>
+            {
+                if (firstEquipped == null) return;
+                firstEquipped.GrabFocus();
+                _pageHost.EnsureControlVisible(firstEquipped);
+            }, () => _selEngine, () => _selOnlineServices);
         _allocation.AddControls(_content, UpdateAllocation);
         _design.AddControls(_content, UpdateAllocation);
-        _content.AddChild(MkL(Loc.Tr("devmenu.design_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
+        _content.AddChild(WorkspaceUi.Text(Loc.Tr("devmenu.design_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
+        budgetInput.TextChanged += _ => UpdateAllocation();
+        budgetInput.FocusExited += UpdateAllocation;
+        budgetInput.TextSubmitted += _ => UpdateAllocation();
+        scaleSlider.ValueChanged += _ => UpdateAllocation();
+        GameDevPopup.WatchProjectScale(scaleSlider, UpdateAllocation);
         UpdateAllocation();
 
         // ── 游戏组件装配 ──
@@ -1163,7 +1358,7 @@ public class DevMenu
         _content.AddChild(MkL(Loc.TrF("devmenu.components_title", _selComponents.Count, compPct), 15, Theme.TextPrimary));
         _content.AddChild(WorkspaceUi.Text(Loc.Tr("devmenu.components_hint"), 11, new Color(0.35f, 0.38f, 0.42f)));
 
-        var unlockedComps = GameComponentDB.GetUnlocked(_techMgr);
+        var unlockedComps = GameComponentDB.GetUnlocked(_techMgr).Where(_gm.EraComponent).ToArray();
         if (unlockedComps.Length == 0)
             _content.AddChild(MkL(Loc.Tr("devmenu.no_components"), 11, new Color(0.5f, 0.5f, 0.5f)));
 
@@ -1173,7 +1368,7 @@ public class DevMenu
             var catComps = unlockedComps.Where(c => c.Category == cat).ToArray();
             if (catComps.Length == 0) continue;
 
-            var catRow = new HBoxContainer();
+            var catRow = WorkspaceUi.Actions();
             catRow.AddChild(MkL($"{cat.Name()}:", 11, new Color(0.25f, 0.28f, 0.32f)));
 
             foreach (var comp in catComps)
@@ -1190,7 +1385,7 @@ public class DevMenu
                 {
                     Text = Loc.TrF("devmenu.comp_btn", comp.Name(), equipped ? Loc.Tr("devmenu.comp_equipped") : Loc.Tr("devmenu.comp_add")),
                     CustomMinimumSize = new(120, 26),
-                    Size = new(120, 26)
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart
                 };
                 compBtn.AddThemeFontSizeOverride("font_size", 10);
                 compBtn.AddThemeColorOverride("font_color",
@@ -1216,6 +1411,7 @@ public class DevMenu
                         _selComponents.Add(comp.Id);
                     RenderPlanning();
                 };
+                if (equipped) firstEquipped ??= compBtn;
                 catRow.AddChild(compBtn);
             }
             _content.AddChild(catRow);
@@ -1227,34 +1423,41 @@ public class DevMenu
             var synergies = GameComponentDB.ComputeSynergies(
                 GameComponentDB.GetAllWithMods().Where(c => _selComponents.Contains(c.Id)).ToArray());
             if (synergies.Count > 0)
-                _content.AddChild(MkL(Loc.TrF("devmenu.synergy_bonus", string.Join(" | ", synergies.Select(kv => $"{EnumNames.SynergyName(kv.Key)}+{kv.Value:F1}"))), 11, new Color(0.7f, 0.5f, 0.15f)));
+                _content.AddChild(WorkspaceUi.Text(Loc.TrF("devmenu.synergy_bonus", string.Join(" | ", synergies.Select(kv => $"{EnumNames.SynergyName(kv.Key)}+{kv.Value:F1}"))), 11, new Color(0.7f, 0.5f, 0.15f)));
         }
 
         // 进度示意（百分比）
-        _content.AddChild(MkL(Loc.Tr("development.plan.progress"), 13, new Color(0.5f, 0.7f, 0.8f)));
+        _content.AddChild(WorkspaceUi.Text(Loc.Tr("development.plan.progress"), 13, new Color(0.5f, 0.7f, 0.8f)));
 
-        float baseMonths = 10;
+        _content.AddChild(costNote);
+        _content.AddChild(reviewHardware);
         var btnRow = new HBoxContainer();
-        var backBtn = MkB(Loc.Tr("dev.back"), 100, 36, 13);
+        var backBtn = MkB(GameDevPopup.PlanningActionText(forward: false, rtl: _panel.IsLayoutRtl()), 100, 36, 13);
         backBtn.Pressed += () => RenderGenreSelect();
         btnRow.AddChild(backBtn);
 
         createBtn.Pressed += () =>
         {
-            if (!_allocation.IsComplete || !_design.IsComplete) return;
+            if (submitting) return;
+            var accepted = shownTerms;
+            _hardware.RefreshBudget();
+            UpdateAllocation();
+            if (createBtn.Disabled || accepted != shownTerms) return;
             if (_empMgr.Employees.Count == 0)
             { _gm.ShowToast(Loc.Tr("toast.no_employee"), Loc.Tr("toast.no_employee_dev"), new Color(0.9f, 0.3f, 0.2f)); return; }
             float months = baseMonths; // 基础工期，CreateProject会自行应用各种乘数
             string projName = string.IsNullOrWhiteSpace(_customProjName)
                 ? GameTitles.Unique(_selTheme!.Value, _devMgr.Projects.Select(project => project.Name).ToHashSet(StringComparer.Ordinal))
                 : _customProjName;
+            submitting = createBtn.Disabled = true;
             var proj = _devMgr.CreateProject(true, projName, _selGenre!.Value, _selTheme!.Value, _selPlatform, months, _selMkt, _selBudget, _selScale, _selPrice, _selAdIntensity, _selComponents,
                 budgetGraphics: _allocation[0], budgetAudio: _allocation[1], budgetGameplay: _allocation[2],
-                philosophy: _selPhilosophy, customPrice: _selPrice == PriceModel.BuyToPlay ? (float)priceSpin.Value : -1, designProfile: _design.Shares(), selectedEngine: _selEngine, onlineServices: _selOnlineServices);
-            if (proj == null && _selBudget > _res.Money)
-                _gm.ShowToast(Loc.Tr("dev.mkt_budget"), PlaytestText.Get("plan.broke", _selBudget, _selBudget - _res.Money), Theme.Danger);
-            if (proj != null)
+                philosophy: _selPhilosophy, customPrice: _selPrice == PriceModel.BuyToPlay ? ProductPricing.Round(priceSpin.Value) : -1, designProfile: _design.Shares(), selectedEngine: _selEngine, onlineServices: _selOnlineServices,
+                blueprint: _hardware.Blueprint, quotedDevelopment: accepted.Development);
+            if (proj == null) { submitting = false; UpdateAllocation(); }
+            else
             {
+                _hardware = new DesignBlueprintPanel();
                 _selOnlineServices = false;
                 proj.ReleaseEvidence.RandomTitle = string.IsNullOrWhiteSpace(_customProjName);
                 RenderTeamAssign();
@@ -1323,7 +1526,7 @@ public class DevMenu
             row.AddChild(MkL(Loc.TrF("ui.people_count", team.Members.Count), 12, new Color(0.2f, 0.25f, 0.3f)));
 
             // 团队月工资总和
-            float teamSalary = team.Members.Sum(m => m.Salary);
+            float teamSalary = team.Members.Sum(_gm.IndustryPayrollCost);
             row.AddChild(MkL($"¥{teamSalary:N0}", 12, new Color(0.15f, 0.2f, 0.3f)));
 
             // 任务
@@ -1337,8 +1540,9 @@ public class DevMenu
                 assignBtn.Pressed += () =>
                 {
                     var proj = pending[0];
-                    if (_devMgr.StartDevelopment(proj, tAssign))
-                        RenderTeamAssign();
+                    if (!_devMgr.StartDevelopment(proj, tAssign)) return;
+                    if (proj.Blueprint?.Prototype != null) _gm.OpenProjectWorkspace(proj);
+                    else RenderTeamAssign();
                 };
                 row.AddChild(assignBtn);
             }
@@ -1375,7 +1579,7 @@ public class DevMenu
 
         // ── 底部汇总 ──
         int totalEmp = _empMgr.Employees.Count;
-        float totalSalary = _empMgr.Employees.Sum(e => e.Salary);
+        float totalSalary = _empMgr.Employees.Sum(_gm.IndustryPayrollCost);
         int idleCount = _teamMgr.GetIdleEmployees().Count;
         _content.AddChild(MkL(Loc.TrF("development.team.summary", _teamMgr.Teams.Count, totalEmp, idleCount, totalSalary), 10, new Color(0.30f, 0.32f, 0.35f)));
 
@@ -1429,7 +1633,7 @@ public class DevMenu
         {
             var team = _teamMgr.Teams.Find(t => t.CurrentProject == proj);
             var scores = CalcLiveScores(proj, team);
-            if (proj.Phase != DevPhase.ConceptPlanning)
+            if (!_gm.HasIndustryCampaign && proj.Phase != DevPhase.ConceptPlanning && proj.Blueprint?.Engineering == null)
             {
                 if (proj.ConceptFunBonus <= 0) proj.GameplayScore = scores.Gameplay;
                 proj.GraphicsScore = scores.Graphics;
@@ -1537,14 +1741,14 @@ public class DevMenu
     {
         var available = _gm.GetNode<TutorialManager>("TutorialManager").GetAvailableGenres();
         return GameInitialUnlocks.StartGenres.Concat(Enum.GetValues<GameGenre>()).Distinct()
-            .Where(genre => available.Contains(genre) && GameInitialUnlocks.IsGenreUnlocked(genre, _techMgr)).ToList();
+            .Where(genre => available.Contains(genre) && GameInitialUnlocks.IsGenreUnlocked(genre, _gm.WorldTechnology)).ToList();
     }
 
     private List<GameTheme> GetUnlockedThemes()
     {
         var available = _gm.GetNode<TutorialManager>("TutorialManager").GetAvailableThemes();
         return GameInitialUnlocks.StartThemes.Concat(Enum.GetValues<GameTheme>()).Distinct()
-            .Where(theme => available.Contains(theme) && GameInitialUnlocks.IsThemeUnlocked(theme, _techMgr)).ToList();
+            .Where(theme => available.Contains(theme) && GameInitialUnlocks.IsThemeUnlocked(theme, _gm.WorldTechnology)).ToList();
     }
 
 
@@ -1626,7 +1830,7 @@ public class DevMenu
             PostReleaseType.ModKit => "development.project.new_mod",
             _ => "development.project.new_followup"
         }), Loc.Tr("development.project.followup_intro"));
-        var released = _devMgr.ReleasedGameSources().OrderByDescending(p => p.OriginalReleaseMonth).ToArray();
+        var released = _gm.FranchiseGameSources(_devMgr.ReleasedGameSources()).OrderByDescending(p => p.OriginalReleaseMonth).ToArray();
         if (released.Length == 0)
         {
             _content.AddChild(WorkspaceUi.Text(Loc.Tr("development.post.empty"), 14, WorkspaceUi.Muted));
@@ -1639,7 +1843,7 @@ public class DevMenu
             var card = WorkspaceUi.Card(_content, selected ? WorkspaceUi.Soft : WorkspaceUi.Paper);
             card.AddChild(ReleaseCatalogue.Title(source, 17));
             string metrics = Loc.TrF("development.post.metrics", source.FinalScore, source.Sales, source.BrandPower);
-            card.AddChild(WorkspaceUi.Text($"{ReleaseCatalogue.ReleaseInfo(source)} · {metrics}", 13, WorkspaceUi.Muted));
+            card.AddChild(WorkspaceUi.Text($"{ReleaseCatalogue.ReleaseInfo(source, _gm)} · {metrics}", 13, WorkspaceUi.Muted));
             var select = WorkspaceUi.ActionButton(Loc.Tr(selected ? "development.post.collapse" : "development.project.select_source"), () =>
             {
                 _selectedPostReleaseProject = selected ? null : source;
@@ -1654,7 +1858,7 @@ public class DevMenu
                 PostReleaseType.ModKit => [PostReleaseType.ModKit],
                 PostReleaseType.Expansion => [PostReleaseType.Expansion, PostReleaseType.SkinDLC],
                 _ => [PostReleaseType.BugFixPatch, PostReleaseType.ContentUpdate, PostReleaseType.SkinDLC,
-                    PostReleaseType.Expansion, PostReleaseType.ModKit, PostReleaseType.Port, PostReleaseType.Remaster]
+                    PostReleaseType.Expansion, PostReleaseType.ModKit, PostReleaseType.Port, PostReleaseType.Remaster, PostReleaseType.GameOfTheYear]
             };
             if (entry == null)
             {
@@ -1663,8 +1867,12 @@ public class DevMenu
                 sequel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
                 card.AddChild(sequel);
             }
-            foreach (var type in options) AddFollowupOffer(card, source, type, Refresh);
-            if (entry == null) GameSalesReport.AddTo(card, source, _gm);
+            foreach (var type in options.Where(_gm.EraFollowup)) AddFollowupOffer(card, source, type, Refresh);
+            if (entry == null)
+            {
+                _gm.AddCatalogueLicenses(card, source);
+                GameSalesReport.AddTo(card, source, _gm);
+            }
         }, Refresh);
     }
 
@@ -1680,10 +1888,18 @@ public class DevMenu
     {
         var card = WorkspaceUi.Card(parent);
         WorkspaceUi.Heading(card, GameManager.ProjectKind(type), GameManager.FollowupEffect(type));
+        if (type == PostReleaseType.Port) U03Ports(card, source, refresh);
         bool available = GameDevManager.CanCreatePostRelease(type, source);
-        if (!available || type == PostReleaseType.Port)
+        var portChoice = type == PostReleaseType.Port ? IndustryPlatformTargetPicker.PortChoices(card, _devMgr, source) : null;
+        if (type == PostReleaseType.Port) U01Ports(card, source, refresh);
+        if (!available && type != PostReleaseType.Port)
             card.AddChild(WorkspaceUi.Text(GameDevManager.GetPostReleaseUnlockReq(type, source), 13, available ? WorkspaceUi.Muted : WorkspaceUi.Warn));
-        long fee = GameDevManager.GetPostReleaseCost(type, source);
+        if (type == PostReleaseType.GameOfTheYear && available)
+            card.AddChild(WorkspaceUi.Text(GameProject.AnnualEditionContents(source, _devMgr.DeliveredContent(source))));
+        SpinBox duration = null;
+        SpinBox scope = null;
+        var terms = available ? FollowupTerms.AddInputs(card, source, type, out duration, out scope) : null;
+        Button start = null;
         var quote = WorkspaceUi.Text("", 13, WorkspaceUi.Muted);
         var strategy = GameDevManager.PostReleaseStrategy.Balanced;
         if (type is PostReleaseType.Remaster or PostReleaseType.Port)
@@ -1694,26 +1910,51 @@ public class DevMenu
                 (GameDevManager.PostReleaseStrategy.Balanced, "balanced"), (GameDevManager.PostReleaseStrategy.Conservative, "conservative") };
             foreach (var (_, key) in strategies) picker.AddItem(Loc.Tr("ui." + key + "_title"));
             picker.Selected = 1;
-            picker.ItemSelected += index => { strategy = strategies[index].Item1; UpdateQuote(); };
+            picker.ItemSelected += index =>
+            {
+                strategy = strategies[index].Item1;
+                if (duration != null) duration.Value = GameDevManager.QuotePostReleaseMonths(type, source, strategy);
+                UpdateQuote();
+            };
             card.AddChild(picker);
         }
-        void UpdateQuote() => quote.Text = Loc.TrF("development.project.followup_quote", fee, GameDevManager.QuotePostReleaseMonths(type, source, strategy));
+        void UpdateQuote()
+        {
+            var offer = _devMgr.PreviewConfiguredFollowup(source, type, strategy, terms?.Invoke());
+            quote.Text = (offer.CalendarMonths is float months ? Loc.TrF("development.project.followup_quote", offer.Fee, months) :
+                Loc.TrF("development.project.followup_quote", offer.Fee, GameProductionForecast.Duration(null))) +
+                $" · {Loc.Tr("development.scale.label")} {offer.Scale:P0} · ×{offer.Effect:0.##}";
+            if (offer.BlockedReason != null) quote.Text += "\n" + offer.BlockedReason;
+            if (start != null) start.Disabled = offer.BlockedReason != null && _devMgr.ActiveFollowup(source, type) == null;
+        }
+        if (duration != null) duration.ValueChanged += _ => UpdateQuote();
+        if (scope != null) scope.ValueChanged += _ => UpdateQuote();
         UpdateQuote();
         card.AddChild(quote);
-        var start = WorkspaceUi.ActionButton(Loc.Tr("development.post.start"), () =>
+        start = WorkspaceUi.ActionButton(Loc.Tr("development.post.start"), () =>
         {
+            if (_devMgr.ActiveFollowup(source, type) is { } existing)
+            {
+                Close();
+                _gm.OpenProjectWorkspace(existing);
+                return;
+            }
             if (!GameDevManager.CanCreatePostRelease(type, source)) { refresh(); return; }
-            var project = _devMgr.CreatePostReleaseContent(source, type, strategy);
+            var project = portChoice != null ? portChoice(strategy, terms?.Invoke()) :
+                _devMgr.CreateConfiguredFollowup(source, type, strategy, terms?.Invoke());
             if (project == null)
             {
-                _gm.ShowToast(GameManager.ProjectKind(type), Loc.TrF("development.project.followup_failed", fee), WorkspaceUi.Warn);
+                var offer = _devMgr.PreviewConfiguredFollowup(source, type, strategy, terms?.Invoke());
+                _gm.ShowToast(GameManager.ProjectKind(type), offer.BlockedReason ?? Loc.TrF("development.project.followup_failed", offer.Fee), WorkspaceUi.Warn);
                 return;
             }
             Close();
             _gm.OpenProjectWorkspace(project);
         }, primary: true);
         start.Name = $"Start{type}";
-        start.Disabled = !available;
+        if (type == PostReleaseType.GameOfTheYear && _devMgr.ActiveFollowup(source, type) != null)
+            start.Text = Loc.Tr("proj.btn_detail");
+        UpdateQuote();
         start.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         card.AddChild(start);
     }
@@ -1726,7 +1967,8 @@ public class DevMenu
         string repStars = _devMgr.PublisherReputation > 0.7f ? Loc.Tr("development.publisher.gold") : _devMgr.PublisherReputation > 0.4f ? Loc.Tr("development.publisher.established") : Loc.Tr("development.publisher.new");
         _content.AddChild(MkL(Loc.TrF("development.publisher.title", repStars, _devMgr.PublisherReputation), 16, Theme.TextPrimary));
 
-        if (_devMgr.CompletedProjects.Count < 2)
+        if (_gm.HasIndustryCampaign) U03PartnershipLinks();
+        if (_devMgr.CompletedProjects.Count < 2 && _devMgr.AvailableDeals.Count == 0 && !_devMgr.PublishedProjects.Any(p => p.IsPublished))
         {
             _content.AddChild(MkL(Loc.Tr("development.publisher.unlock"), 13, new Color(0.6f, 0.3f, 0.1f)));
             var back2 = MkB(Loc.Tr("ui.back"), 100, 30, 12); back2.Pressed += () => RenderMainMenu(); _content.AddChild(back2); return;
@@ -1737,29 +1979,8 @@ public class DevMenu
         var compAI = _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI");
         if (compAI != null)
         {
-            var avails = compAI.Studios.Where(s => !s.IsAcquired && s.Releases.Count >= 1).Take(4).ToList();
-            if (avails.Count == 0)
-            {
-                _content.AddChild(MkL(Loc.Tr("development.publisher.no_partners"), 11, new Color(0.5f, 0.5f, 0.5f)));
-            }
-            else
-            {
-                var studioRow = new HBoxContainer();
-                foreach (var s in avails)
-                {
-                    var sCard = new Panel { CustomMinimumSize = new(Sf(130), Sf(44)), Size = new(Sf(130), Sf(44)) };
-                    sCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.93f, 0.96f, 1f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 });
-                    var sv = new VBoxContainer(); sCard.AddChild(sv);
-                    sv.AddChild(MkL($"{s.Name}", 10, new Color(0.2f, 0.3f, 0.5f)));
-                    sv.AddChild(MkL(Loc.TrF("development.publisher.studio", s.Reputation, s.Money), 8, new Color(0.4f, 0.4f, 0.4f)));
-                    var proposeBtn = MkB(Loc.TrF("development.publisher.propose", _devMgr.PublishingOfferCost), 120, 20, 9);
-                    var ss = s;
-                    proposeBtn.Pressed += () => { _devMgr.ProposeDealToStudio(ss); RenderPublishingCenter(); };
-                    sv.AddChild(proposeBtn);
-                    studioRow.AddChild(sCard);
-                }
-                _content.AddChild(studioRow);
-            }
+            U03Outreach(compAI);
+
         }
 
         _content.AddChild(MkL("", 6, Colors.White));
@@ -1796,16 +2017,7 @@ public class DevMenu
                 negBtn.Pressed += () => ShowNegotiationPopup(d);
                 btnRow.AddChild(negBtn);
 
-                var acceptBtn = MkB(Loc.Tr("development.publisher.sign"), 70, 26, 10);
-                acceptBtn.Pressed += () =>
-                {
-                    if (!d.IsNegotiating || d.StudioSatisfaction >= 0.3f)
-                    {
-                        if (_devMgr.AcceptPublishingDeal(d)) RenderPublishingCenter();
-                    }
-                    else _gm.ShowToast(Loc.Tr("development.publisher.cant_sign"), Loc.Tr("development.publisher.bad_terms"), new Color(0.9f, 0.3f, 0.2f));
-                };
-                btnRow.AddChild(acceptBtn);
+                U03PublishingOffers(_content, d);
 
                 if (deal.IsPlayerOffer)
                 {
@@ -1825,6 +2037,7 @@ public class DevMenu
             _content.AddChild(MkL(Loc.Tr("development.publisher.active"), 14, new Color(0.25f, 0.28f, 0.32f)));
             foreach (var pp in activePublished)
             {
+                if (pp.Funding != null) U03Account(_content, pp.GameName, pp.Funding);
                 string status = pp.IsReleased
                     ? Loc.TrF("development.publisher.released", pp.ActualScore, pp.TotalRoyaltyEarned)
                     : Loc.TrF("development.publisher.in_development", pp.ReleaseMonth - _gm.GameMonth);
@@ -1850,7 +2063,7 @@ public class DevMenu
     {
         var dlg = _gm.MakeWorkspaceWindow(Loc.Tr("deal.title"), new(510, 360), new(330, 260));
         dlg.Name = "PublishingNegotiation";
-        _gm.RegisterLesson(dlg, "negotiation", "money.publisher");
+        RegisterPublishingNegotiationGuide(dlg);
         var scroll = _gm.AddScroll(dlg);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         var body = WorkspaceUi.Stack();
@@ -1995,6 +2208,16 @@ public class DevMenu
         _content.AddChild(back);
     }
 
+    private void RenderCompanyInsurance()
+    {
+        ShowPage("company_insurance");
+        var actions = WorkspaceUi.Actions();
+        _content.AddChild(actions);
+        actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.back"), RenderFinanceOps));
+        actions.AddChild(WorkspaceUi.ActionButton(Loc.UiText("刷新保单与赔案", "Refresh policies and claims"), RenderCompanyInsurance));
+        _gm.FillInsuranceDesk(_content, RenderCompanyInsurance);
+    }
+
     // ══════════════════ 财务运营面板（营销+保险+生态）══════════════════
     public void RenderFinanceOps()
     {
@@ -2019,7 +2242,9 @@ public class DevMenu
         _content.AddChild(MkL("", 8, Colors.White));
         _content.AddChild(MkL(Loc.Tr("development.finance.insurance"), 13, new Color(0.25f, 0.28f, 0.32f)));
 
-        string legalStatus = _res.HasLegalInsurance ? Loc.TrF("development.finance.covered", _res.InsuranceExpiryMonth) : Loc.Tr("development.finance.uninsured");
+        _content.AddChild(WorkspaceUi.ActionButton(GameManager.InsuranceName("desk"), RenderCompanyInsurance));
+
+        string legalStatus = _res.HasLegalInsurance ? Loc.TrF("development.finance.covered", _res.LegalInsuranceExpiryMonth) : Loc.Tr("development.finance.uninsured");
         var legalRow = new HBoxContainer();
         legalRow.AddChild(MkL(Loc.TrF("development.finance.legal", legalStatus), 11, _res.HasLegalInsurance ? new Color(0.2f, 0.6f, 0.3f) : new Color(0.6f, 0.3f, 0.2f)));
         if (!_res.HasLegalInsurance)
@@ -2031,7 +2256,7 @@ public class DevMenu
         _content.AddChild(legalRow);
         _content.AddChild(MkL(Loc.Tr("development.finance.legal_hint"), 8, new Color(0.40f, 0.42f, 0.45f)));
 
-        string cyberStatus = _res.HasCyberInsurance ? Loc.TrF("development.finance.covered", _res.InsuranceExpiryMonth) : Loc.Tr("development.finance.uninsured");
+        string cyberStatus = _res.HasCyberInsurance ? Loc.TrF("development.finance.covered", _res.CyberInsuranceExpiryMonth) : Loc.Tr("development.finance.uninsured");
         var cyberRow = new HBoxContainer();
         cyberRow.AddChild(MkL(Loc.TrF("development.finance.cyber", cyberStatus), 11, _res.HasCyberInsurance ? new Color(0.2f, 0.6f, 0.3f) : new Color(0.6f, 0.3f, 0.2f)));
         if (!_res.HasCyberInsurance)
@@ -2064,7 +2289,13 @@ public class DevMenu
             var indieRow = new HBoxContainer();
             indieRow.AddChild(MkL(Loc.Tr("development.finance.indie"), 11, new Color(0.2f, 0.4f, 0.3f)));
             var indieBtn = MkB(Loc.Tr("development.finance.fund"), 80, 24, 10);
-            indieBtn.Pressed += () => { if (_res.FundIndieGame(eng)) RenderFinanceOps(); else _gm.ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 100000), new Color(0.9f, 0.3f, 0.2f)); };
+            var indieEngine = _gm.HasIndustryCampaign ? _gm.IndustryIndieFundingEngine : eng;
+            indieBtn.Disabled = _gm.HasIndustryCampaign && !_gm.CanFundIndustryIndie(indieEngine);
+            indieBtn.Pressed += () =>
+            {
+                if (_res.FundIndieGame(indieEngine)) RenderFinanceOps();
+                else _gm.ShowToast(Loc.Tr("toast.funds_low"), Loc.TrF("toast.funds_need", 100000), new Color(0.9f, 0.3f, 0.2f));
+            };
             indieRow.AddChild(indieBtn);
             _content.AddChild(indieRow);
         }
@@ -2158,7 +2389,7 @@ public class DevMenu
 
         // ── 汇总行 ──
         int totalEmp1 = _empMgr.Employees.Count;
-        float totalSalary1 = _empMgr.Employees.Sum(e => e.Salary);
+        float totalSalary1 = _empMgr.Employees.Sum(_gm.IndustryPayrollCost);
         float avgFatigue1 = totalEmp1 > 0 ? _empMgr.Employees.Average(e => e.Fatigue) : 0;
         float avgSat1 = totalEmp1 > 0 ? _empMgr.Employees.Average(e => e.Satisfaction) : 0;
         var sumRow = new HBoxContainer();

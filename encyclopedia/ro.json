@@ -1454,12 +1454,12 @@
           "content": "Lansările afectează dimensiunea bazei de fani, care poate contribui la vânzarea unor titluri viitoare. Fiecare titlu IP putere brand se bazează pe propriile sale vânzări și rating."
         },
         {
-          "heading": "Clienti software si reinnoiri",
-          "content": "Open Sales & service pentru un titlu de catalog in Studio Software. Titlurile câștigă zilnic clienți. Alte programe din aceeași categorie, platformă și regiune concurează pentru trafic, iar sezonieritatea și recenziile afectează cererea. Ordinele de cumpărare și rambursările. Abonamente factura la inscriere si fiecare reinnoire de 30 de zile de succes. Anunțurile depind de utilizatorii activi și achizițiile în aplicație depind de conversii."
+          "heading": "Clienți ai produselor software și reînnoiri",
+          "content": "Alege un produs din catalogul din „Studio software” și deschide „Vânzări și întreținere”. Produsele atrag clienți zilnic. Aplicațiile din aceeași categorie, de pe aceeași platformă și din aceeași regiune concurează pentru trafic. Sezonalitatea și recenziile influențează cererea. La cumpărarea cu plată unică se înregistrează comenzile și rambursările. Abonamentele se facturează la înscriere și la fiecare reînnoire reușită după 30 de zile. Veniturile din reclame depind de numărul utilizatorilor activi, iar achizițiile în aplicație depind de rata de conversie."
         },
         {
           "heading": "Creanțe software și profitul produsului",
-          "content": "La sfârșitul lunii studioul colectează fiecare titlu de daune, apoi plătește costurile de servicii din bani disponibili. Costurile neplătite ale serviciului rămân restante. Pentru a reconcilia facturile cu chitanțele, pentru a plăti rambursările, taxele de canal, acțiunile editorului și orice garanție sau sponsorizare. Profitul produsului deduce costurile de serviciu și materialele plătite. Garsoniera este contabilizată separat."
+          "content": "La sfârșitul lunii, studioul încasează creanțele fiecărui produs, apoi plătește costurile serviciilor din numerarul disponibil. Costurile neachitate rămân restante. Când compari sumele facturate cu cele încasate, ține cont de rambursări, comisioanele canalelor, cotele editorilor, garanții și sponsorizări. Din profitul produsului se scad costurile serviciilor și materialele plătite. Cheltuielile generale ale studioului se contabilizează separat."
         }
       ]
     },
@@ -1484,7 +1484,7 @@
         },
         {
           "heading": "Masterat tehnic",
-          "content": "Deblocare un nivel de mastery Tech acordă 1. Cercetarea-l din nou pentru a ridica măiestrie, până la nivelul 5. Fiecare nivel de 2 adaugă în continuare 0.5% la viteza de dezvoltare a jocurilor. Un nivel 5 tech contribuie 2%, iar bonusul combinat de masterat este limitat la 20%."
+          "content": "Deblocare un nivel de măiestrie Tech acordă 1. Cercetarea-l din nou pentru a ridica măiestrie, până la nivelul 5. Fiecare nivel de 2 adaugă în continuare 0.5% la viteza de dezvoltare a jocurilor. Un nivel 5 tech contribuie 2%, iar bonusul combinat de masterat este limitat la 20%."
         },
         {
           "heading": "Se încarcă o salvare mai veche",
@@ -1613,7 +1613,7 @@
         },
         {
           "heading": "Colecția de discuri și filmul de vacanță",
-          "content": "O rundă la More → Costurile de înregistrare ale magazinului ¥10,000,000. Jucătorul și rivalul AI fiecare desen independent și duplicate sunt posibile. Rezultatul rivale nu schimba colectia ta. Ambele piese pot fi alese ca muzică de meniu în Record Collection. Completați setul pentru a juca filmul de vacanță."
+          "content": "O rundă la More → Costurile de înregistrare ale magazinului ¥10,000,000. Jucătorul și rivalul AI fiecare desen independent și duplicate sunt posibile. Rezultatul rivale nu schimba colectia ta. Ambele piese pot fi alese ca muzică de meniu în Colecția de discuri. Completați setul pentru a juca filmul de vacanță."
         },
         {
           "heading": "Albumul finalurilor",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Tipuri de efecte ale cardului",
-          "content": "Cardurile de proiect pot avansa dezvoltarea, stimula atributele, reduce datoria tech sau restabili energia echipei. Read Documentation reduce costurile de cercetare token cu 5 % , Tech Breakthrough cu 40 % și Tech Down cu 100 %. Fiecare nivel costă cel puțin un simbol aparținând asistentului selectat."
+          "content": "Cardurile de proiect pot avansa dezvoltarea, stimula atributele, reduce datoria tech sau restabili energia echipei. Citirea documentației reduce costurile de cercetare token cu 5 % , Progres tehnologic cu 40 % și Defecțiune tehnică cu 100 %. Fiecare nivel costă cel puțin un simbol aparținând asistentului selectat."
         },
         {
           "heading": "Obținerea de cărți gratuite",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Suportul lingvistic",
-          "content": "Interfața suportă chineză simplificată și engleză. Alegeți o limbă în Setări. Modul automat verifică mai întâi limba de joc Steam, apoi localizarea sistemului."
+          "content": "Interfața este disponibilă în 35 de limbi. Alegeți limba în setări. Modul automat verifică mai întâi limba jocului setată în Steam, apoi limba sistemului."
         },
         {
           "heading": "Pachete lingvistice de mod",

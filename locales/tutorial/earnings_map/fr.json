@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Livre ouvert",
   "tut.money_map.records.title": "Recueillir des dossiers",
   "tut.money_map.records.flow": "Ouvrir le disquaire dans Plus → Confirmer le prix de 10 000 000 ¥ pour ce tour → Consulter les deux tirages",
-  "tut.money_map.records.cash": "Le studio paie une fois par tour. Vous et votre rivale d’IA, faites chacun un seul disque. Seuls vos propres nouvelles pistes rejoignent votre collection de musique de menu. Recueillez les deux et regardez le voyage se terminer dans le menu principal , l’album Ending.",
+  "tut.money_map.records.cash": "Le studio ne paie qu’une fois par manche. Votre adversaire contrôlé par l’IA et vous tirez chacun un disque. Seuls les nouveaux morceaux que vous tirez vous-même rejoignent la collection du menu principal.",
   "tut.money_map.records.risk": "Des duplicatas sont possibles. Pour gagner de l’audio, choisissez Licence d’une banque vocale sous Gagner du travail.",
   "tut.money_map.records.open": "Magasin de disques ouvert",
   "tut.money_map.lottery.title": "Acheter et réclamer des billets",

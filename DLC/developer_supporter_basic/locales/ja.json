@@ -1,0 +1,22 @@
+{
+  "supporter.visuals.title": "サポーター限定の装飾",
+  "supporter.visuals.note": "すべて見た目を楽しむための記念品で、経営上の数値には影響しません。",
+  "supporter.display.title": "記念品の展示スペース",
+  "supporter.display.garage": "ガレージの記念品",
+  "supporter.display.campus": "敷地内の記念品",
+  "supporter.display.show_trophy": "金色の初代開発者トロフィーを展示",
+  "supporter.display.show_crt": "レトロなブラウン管モニターとコントローラーの展示ケースを置く",
+  "supporter.display.show_coffee": "サポーターコーヒーマシンを展示",
+  "supporter.decor.trophy": "金色の初代開発者トロフィー",
+  "supporter.decor.crt_display": "レトロなブラウン管モニターと往年のコントローラーの展示ケース",
+  "supporter.decor.coffee_machine": "サポーターコーヒーマシン",
+  "supporter.founder.outfit": "創業者の3D衣装",
+  "supporter.founder.plaid": "プログラマーのチェックシャツ",
+  "supporter.founder.gold_suit": "金色のサングラス付きスーツ",
+  "supporter.company.plaque": "会社の栄誉プレート",
+  "supporter.company.show_plaque": "会社の栄誉プレートを表示",
+  "supporter.badge.label": "初期サポーター",
+  "supporter.badge.show": "初期サポーターバッジを表示",
+  "supporter.thanks.menu": "インディー開発を応援してくださり、ありがとうございます！",
+  "supporter.thanks.credits": "『ゲーム開発タイクーン』の成長を支えてくださった初期サポーターの皆さまに、心より感謝いたします。"
+}

@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Местная газета готовит материал",
+  "story.release.local_newspaper.desc": "Местная газета хочет написать об игре «{0}». Журналист просит интервью с командой и копию игры для обзора.",
+  "story.release.local_newspaper.optA": "Дать интервью (будущий спрос +{0:P0})",
+  "story.release.local_newspaper.logA": "Местная газета опубликовала материал. Будущий спрос вырос на {0:P0}.",
+  "story.release.local_newspaper.logB": "Мы вежливо отказались от интервью.",
+  "story.release.player_letters.title": "Письма от игроков",
+  "story.release.player_letters.desc": "Несколько игроков прислали отзывы об игре «{0}» и от руки описали проблемы, с которыми столкнулись.",
+  "story.release.player_letters.optA": "Ответить и исправить ошибки (до {0} ошибок, преданные поклонники +{1})",
+  "story.release.player_letters.logA": "Мы ответили на письма и занялись сообщёнными проблемами. Исправлено до {0} ошибок, новых преданных поклонников: {1}.",
+  "story.release.player_letters.logB": "Мы сохранили письма в архиве без ответа.",
+  "story.release.retail_reorder.title": "Магазин заказывает ещё одну партию",
+  "story.release.retail_reorder.desc": "В местном магазине почти распродали игру «{0}» и хотят заказать ещё одну партию по оптовой цене.",
+  "story.release.retail_reorder.optA": "Принять заказ ({0:N0} экз.)",
+  "story.release.retail_reorder.logA": "Местный магазин купил {0:N0} экз. игры по оптовой цене.",
+  "story.release.retail_reorder.logB": "Мы вежливо отказались от дополнительного заказа.",
+  "story.release.industry_bulletin.title": "Рекомендация отраслевого бюллетеня",
+  "story.release.industry_bulletin.desc": "Отраслевой бюллетень хочет порекомендовать читателям игру «{0}» и указать название студии в печатном выпуске.",
+  "story.release.industry_bulletin.optA": "Предоставить материалы (репутация издателя +{0:0.##} очк.)",
+  "story.release.industry_bulletin.logA": "Бюллетень опубликовал рекомендацию. Репутация издателя выросла максимум на {0:0.##} очк.",
+  "story.release.industry_bulletin.logB": "Мы вежливо отклонили предложение бюллетеня."
+}

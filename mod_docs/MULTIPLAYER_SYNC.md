@@ -2,9 +2,32 @@
 
 [文档首页 / Documentation home](README.md)
 
+## 公司身份 / Company identity
+
+用 `get_company_context()` 读取房主发布的公司快照。席位未就绪返回空字典。`schema = 1` 包含 `campaign`、`revision`、`month`、`self`（本公司 ID）和 `companies`（每项含 `id`、`name`、`parent_id`）。无母公司时 `parent_id` 为空字符串。此接口不返回余额。按生涯和公司 ID 保存关联，重连后重新查询。
+
+Read `get_company_context()` after seat assignment. An empty dictionary means the seat is unavailable. Schema 1 includes `campaign`, `revision`, `month`, `self` (local company ID) and `companies` with `id`, `name` and `parent_id` (empty for an independent company). Balances are omitted. Key records by campaign and company ID. Refresh after reconnecting.
+
+房主使用请求回调中的连接 ID 查询实际发送公司。客机仅能查询自身。空字符串表示无法确认身份。
+
+On the host, resolve the sender from the callback. Guests may only resolve themselves. Reject empty IDs.
+
+```gdscript
+func OnMultiplayerRequest(peer_id: String, channel: String, json: String) -> void:
+    if not sync.is_host() or channel != "votes":
+        return
+    var actor: String = sync.company_for_peer(peer_id)
+    if actor.is_empty():
+        return
+    print(actor, " / ", sync.get_company_context().get("month"))
+```
+
+
 ## 简体中文
 
-默认经营模式的 `mode` 为 `career`。进入本体办公室后 `phase` 为 `office`，没有结算回合。成员可中途加入，`peers` 随连接变化。
+默认经营模式以 `mode = career` 和 `phase = office` 标识。局域网和 Steam 房间均由房主推进月结并保存，在保存成功后发布共享世界科技、区域经济和 AI 公司数据。房主为客机分配公司后，玩家可以通过共享世界面板提交技术许可、联合移植和竞标。游戏按房主的月结队列处理这些操作。成员可中途加入，请在房间状态更新后重新读取 `peers`。
+
+经营模式下，房主从游戏内退房、返回主菜单或退出游戏时，会先保存本局并把恢复档发给在线客机。每台客机确认写盘后，房间才关闭并触发 `OnMultiplayerClosed()`。如果保存或交接失败，房主留在当前房间，可以重试。收到恢复档的客机可以从联机「继续」重新开房。频道状态仍只在当前房间内有效。
 
 在脚本 Mod 根目录（和 `mod.json` 同级）放置 `multiplayer.gd`。清单继续使用 `"type": "script"`。玩家先在主菜单安装并启用 Mod，按游戏的脚本风险确认流程授权。若重启后还未在本次启动确认，可在 Mod 列表重新启用并确认，然后重新进房。加载器检查最低游戏版本、依赖和冲突。房间入口和单人 `scripts/` 入口各有自己的生命周期。
 
@@ -34,7 +57,9 @@
 
 ## English
 
-The default `career` mode enters the regular office (`phase = office`) with no match rounds. Participants may join in progress. Read `peers` again when the room changes.
+The default career mode reports `mode = career` and `phase = office`. In both LAN and Steam rooms, the host closes each month, saves the career, and publishes the shared technology, regional economy, and AI company data after a successful save. Once the host assigns a company to a guest, players can use the Shared World panel to submit technology licenses, joint ports, and bids. These actions go through the host’s month-end queue. Participants may join in progress. Read `peers` again when the room changes.
+
+When the host leaves a career room, returns to the main menu, or quits through the game, the game saves a checkpoint and sends it to the connected guests. The room closes and calls `OnMultiplayerClosed()` after each guest confirms that it saved the checkpoint. If the save or transfer fails, the host stays in the room and can retry. A guest can host the saved career from the multiplayer Continue option. Mod channel state lasts for the current room only.
 
 Place `multiplayer.gd` beside `mod.json` in a script mod (`"type": "script"`). Players install and enable the mod in the main menu and accept the game’s script risk confirmation. If it was enabled during a previous launch, re-enable and confirm it for this launch before entering a room. The loader checks the minimum game version, dependencies, and conflicts. The room entry has its own lifecycle alongside the single-player `scripts/` entry.
 
@@ -61,6 +86,12 @@ Only `OnMultiplayerLoad(api)` is required. Guests can receive the connected call
 | `send_request(channel, json) -> bool` | Send a request as guest. `true` means the local transport accepted the send. The next published state is the result. |
 
 The room supports 12 channels total and 4 per mod. Messages must be JSON objects limited to 1,024 UTF-8 bytes and 12 levels of nesting. Each channel has a 125 ms interval between writes or requests. The host accepts up to 8 requests per peer per second. Only sync changes. Channels last for the room session, and the mod can decide what to persist independently.
+
+## 生涯快照 / Career snapshots
+
+`world_snapshot` 读取调用方当前挂载的生涯。房间里使用 `OnMultiplayerLoad(api)` 提供的接口处理频道和房主发布的状态。房主世界同步由本体的联机生涯协议提供。参见[世界状态快照 API](World_Snapshots.zh.md)。
+
+`world_snapshot` reads the career loaded by the caller. In a room, use the API from `OnMultiplayerLoad(api)` for channels and host-published state. Shared world state comes from the game's multiplayer career protocol. See [World snapshot API](World_Snapshots.en.md).
 
 ## 示例 / Example
 

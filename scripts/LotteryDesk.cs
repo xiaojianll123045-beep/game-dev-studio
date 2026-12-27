@@ -8,9 +8,18 @@ using Status = LotteryStation.Status;
 public partial class GameManager
 {
     // Lottery draws use the shared business day ID.
-    private const int LotteryStartYear = StudioCalendar.StartYear;
     private LotteryStation _lottery;
-    private LotteryStation Lottery => _lottery ??= LotteryStation.ParseJson("", LotteryTransfer, LotteryStartYear, BusinessDay);
+    private long? LotteryCampaignSeed => ReplayStreams is {} state ? unchecked((long)state.DomainSeed("lottery-station")) : null;
+    // The booth issues physical tickets. Any print technology from the office equipment catalog suffices.
+    private static readonly string[] LotteryPrinters = { "computer.dot", "computer.ink", "computer.laser" };
+    private string LotteryPrinter() => LotteryPrinters.FirstOrDefault(WorldTechnology.IsAvailable);
+    private bool LotteryCanSell() => HasStudioPack("lottery") && LotteryPrinter() != null;
+    private string LotteryPrintRequirement() {
+        var names = LotteryPrinters.Select(TechnologyMarketTitle).ToArray();
+        return BusinessText($"出票需要本局已解锁的打印技术：{names[0]}、{names[1]}或{names[2]}。",
+            Loc.InlineFormat($"Ticket printing requires {names[0]}, {names[1]} or {names[2]}."));
+    }
+    private LotteryStation Lottery => _lottery ??= LotteryStation.ParseJson("", LotteryTransfer, CampaignStartYear, BusinessDay, LotteryCampaignSeed, LotteryCanSell);
     private bool LotteryTransfer(long delta, string label)
     {
         if (_res == null) return false;
@@ -23,13 +32,30 @@ public partial class GameManager
         var station = Lottery;
         int previous = station.Day;
         station.Advance(BusinessDay);
-        long prize = station.LargestDrawPrizeSince(previous);
-        if (prize > 0) ShowToast(BusinessText("彩票开奖", "Lottery results"),
-            BusinessText($"本次最高单票奖金 ¥{prize:N0}，可到兑奖点领取。", Loc.InlineFormat($"Largest winning ticket: ¥{prize:N0}. Visit the claim counter.")), DeskTeal);
+        var reminders = station.PrizeRemindersSince(previous);
+        foreach (var draw in reminders.Draws)
+            QueueIndustryInbox(new("lottery-prize", draw.Key, "draw", Value: draw.Value));
+        foreach (var deadline in reminders.Deadlines)
+            QueueIndustryInbox(new("lottery-prize", deadline.Key, "deadline", Value: deadline.Value));
     }
+    private void NotifyScratchPrize(LotteryStation.Result result, bool batch = false)
+    {
+        if (result.revealedPrize <= 0) return;
+        QueueIndustryInbox(new("lottery-prize", Lottery.Day, batch ? "scratch-batch" : "scratch",
+            Subject: result.ticketId.ToString(System.Globalization.CultureInfo.InvariantCulture), Value: result.revealedPrize));
+    }
+
+    private bool LotteryNoticePending(IndustryInboxSource source) => source.Detail switch {
+        "draw" => Lottery.HasUnclaimedDraw(source.Month),
+        "deadline" => Lottery.HasUnclaimedDeadline(source.Month),
+        "scratch" => long.TryParse(source.Subject, out long id) && Lottery.GetTicket(id)?.status == Status.WIN,
+        "scratch-batch" => long.TryParse(source.Subject, out long id) && Lottery.GetBatch(id)?.winning > 0,
+        _ => false
+    };
+
     private string LotterySave() => Lottery.SaveJson();
-    private static void ValidateLottery(string json) => LotteryStation.ParseJson(json, null, LotteryStartYear, null);
-    private void LotteryLoad(string json) => _lottery = LotteryStation.ParseJson(json, LotteryTransfer, LotteryStartYear, BusinessDay);
+    private static void ValidateLottery(string json) => LotteryStation.ParseJson(json, null, StudioCalendar.LegacyStartYear, null);
+    private void LotteryLoad(string json) => _lottery = LotteryStation.ParseJson(json, LotteryTransfer, CampaignStartYear, BusinessDay, LotteryCampaignSeed, LotteryCanSell);
 
     private static string LotteryName(Kind kind) => BusinessText(LotteryStation.NameZh(kind), LotteryStation.NameEn(kind));
     private static string LotteryStatus(Status status) => status switch {
@@ -41,9 +67,8 @@ public partial class GameManager
     private static string LotterySymbol(int i) => BusinessText(LotterySymbolsZh[i], LotterySymbolsEn[i]);
     private string LotteryDate(int day)
     {
-        var origin = new DateOnly(Lottery.StartYear, 1, 1);
-        if (day < 1 || day - 1 > DateOnly.MaxValue.DayNumber - origin.DayNumber) return BusinessText($"第 {day} 天", Loc.InlineFormat($"Day {day}"));
-        return origin.AddDays(day - 1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        return _calendar.DateOf(day)?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            ?? BusinessText($"第 {day} 天", Loc.InlineFormat($"Day {day}"));
     }
     private string LotteryIssue(Kind k, int issue, int drawDay) => k != Kind.LOTTO ? issue.ToString() :
         (LotteryDate(drawDay) is {Length: 10} date && date[4] == '-' ? date.Substring(2,2) : "") + issue.ToString("D3");
@@ -70,9 +95,12 @@ public partial class GameManager
     {
         var row = new HFlowContainer(); page.AddChild(row); return row;
     }
-    private static Button LotteryChoice(HFlowContainer row, string zh, string en, Action action)
+    private static Button LotteryChoice(HFlowContainer row, string zh, string en, Action action) =>
+        LotteryChoice(row, BusinessText(zh, en), action);
+
+    private static Button LotteryChoice(HFlowContainer row, string text, Action action)
     {
-        var slot = new VBoxContainer(); row.AddChild(slot); return BusinessButton(slot, zh, en, action);
+        var slot = new VBoxContainer(); row.AddChild(slot); return BusinessButton(slot, text, action);
     }
     private static LineEdit LotteryInput(VBoxContainer p, string hint, int maxLength)
     {
@@ -131,7 +159,7 @@ public partial class GameManager
             Kind.DIGIT => ("选择 000–999，允许重复。由末位起连续相同的位数决定奖金。", "Choose 000–999. Match consecutive digits from the right to win."),
             _ => ("前区 1–35 选 5 个，后区 1–12 选 2 个。区内不重复，两区分别对奖。", "Choose 5 from 1–35 and 2 from 1–12. Match each zone separately; no repeats within a zone.") };
         BusinessLabel(p, rules.Item1, rules.Item2);
-        RegisterPageTutorial(p, "lottery_" + kind, BusinessText(LotteryStation.NameZh(kind), LotteryStation.NameEn(kind)), BusinessText(rules.Item1, rules.Item2));
+        RegisterPageTutorial(p, "lottery_" + kind, LotteryName(kind), PlayPageGuides.LotteryShop(kind, rules));
         var schedule = BusinessLabel(p, "", "");
         var note = BusinessLabel(p, "", ""); note.Visible = false;
         void Feedback(Button source, LotteryStation.Result result) {
@@ -141,6 +169,7 @@ public partial class GameManager
             note.Text = LotteryFeedback(result);
             note.Visible = true;
         }
+        Button quickPick = null;
         LineEdit front = null, back = null;
         if (kind != Kind.SCRATCH) {
             front = LotteryInput(p, kind switch { Kind.DIGIT => "000–999", Kind.DRAW => "1 2 3", _ => BusinessText("前区，例如 1 2 3 4 5", "Front, e.g. 1 2 3 4 5") }, 40);
@@ -150,7 +179,7 @@ public partial class GameManager
                 LotteryNumberPad(p,front,35,5,"点选前区 5 个号码","Pick 5 front numbers");
                 LotteryNumberPad(p,back,12,2,"点选后区 2 个号码","Pick 2 back numbers");
             }
-            BusinessButton(p, "机选号码", "Quick pick", () => {
+            quickPick = BusinessButton(p, "机选号码", "Quick pick", () => {
                 if (kind == Kind.LOTTO) { var picks = Lottery.QuickPickLotto(); front.Text = string.Join(" ", picks[0]); back.Text = string.Join(" ", picks[1]); }
                 else front.Text = kind == Kind.DIGIT ? string.Concat(Lottery.QuickPickDigits()) : string.Join(" ", Lottery.QuickPick());
                 front.EmitSignal(LineEdit.SignalName.TextChanged, front.Text);
@@ -176,15 +205,19 @@ public partial class GameManager
         });
         var stats = BusinessLabel(p, "", "");
         void Update() {
-            var (open, next, issue, latest, year) = kind switch {
-                Kind.DRAW => (Lottery.DrawAvailable(), Lottery.NextDrawDay(), Lottery.LatestDraw()?.issue + 1 ?? 1, Lottery.LatestDraw(), LotteryStation.DRAW_YEAR),
-                Kind.DIGIT => (Lottery.DigitAvailable(), Lottery.NextDigitDay(), Lottery.NextDigitIssue(), Lottery.LatestDigitDraw(), LotteryStation.DIGIT_YEAR),
-                Kind.LOTTO => (Lottery.LottoAvailable(), Lottery.NextLottoDay(), Lottery.NextLottoIssue(), Lottery.LatestLottoDraw(), LotteryStation.LOTTO_YEAR),
-                _ => (Lottery.ScratchAvailable(), 0, 0, (LotteryStation.Draw)null, LotteryStation.SCRATCH_YEAR) };
-            schedule.Text = !open ? BusinessText($"{year} 年起售", Loc.InlineFormat($"Sales open in {year}")) : kind == Kind.SCRATCH ?
+            bool open = Lottery.SalesAvailable();
+            var (next, issue, latest) = kind switch {
+                Kind.DRAW => (Lottery.NextDrawDay(), Lottery.LatestDraw()?.issue + 1 ?? 1, Lottery.LatestDraw()),
+                Kind.DIGIT => (Lottery.NextDigitDay(), Lottery.NextDigitIssue(), Lottery.LatestDigitDraw()),
+                Kind.LOTTO => (Lottery.NextLottoDay(), Lottery.NextLottoIssue(), Lottery.LatestLottoDraw()),
+                _ => (0, 0, (LotteryStation.Draw)null) };
+            schedule.Text = !open ? LotteryPrintRequirement() : kind == Kind.SCRATCH ?
                 BusinessText("兑奖期至购票后第 90 天（含）。", "Claim through the 90th day after purchase.") :
                 BusinessText($"每 7 天开奖。下期 {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}", Loc.InlineFormat($"Weekly draw. Next issue {LotteryIssue(kind, issue, next)} · {LotteryDate(next)}"));
-            if (latest != null) schedule.Text += "\n" + BusinessText("最近开奖", "Last draw") + $"  {LotteryDate(latest.day)}   {LotteryNumbers(kind, latest.Numbers(), latest.BackNumbers())}";
+            if (open && LotteryPrinter() is string printer)
+                schedule.Text += "\n" + TechnologyMarketTitle(printer) + " · " + FacilityOrigin(printer);
+            if (quickPick != null) quickPick.Disabled = !open;
+            if (open && latest != null) schedule.Text += "\n" + BusinessText("最近开奖", "Last draw") + $"  {LotteryDate(latest.day)}   {LotteryNumbers(kind, latest.Numbers(), latest.BackNumbers())}";
             buy.Disabled = !open || _res.Money < price;
             bool valid = int.TryParse(quantity.Text, out int count) && count is >= 1 and <= LotteryStation.MAX_BULK_TICKETS;
             bulk.Disabled = !open || !valid || _res.Money < count * price;

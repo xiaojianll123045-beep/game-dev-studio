@@ -1,0 +1,17 @@
+{
+  "PrivateMinimum": 80000,
+  "CashWeight": 0.32,
+  "StaffValue": 18000,
+  "ReputationValue": 3500,
+  "FriendlyPremium": 0.15,
+  "HostilePremium": 0.55,
+  "NegotiationHeadroom": 0.12,
+  "EarningsMultiple": 8,
+  "SynergyMultiple": 4,
+  "OfferMonths": 3,
+  "RetryMonths": 12,
+  "NonCompeteMonths": 12,
+  "FounderGainsTax": 0.20,
+  "FriendlyRetention": 0.60,
+  "HostileRetention": 0.30
+}

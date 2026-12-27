@@ -1,0 +1,139 @@
+{
+  "FallbackIncomeTax": {
+    "Year": 1,
+    "Month": 1,
+    "Rate": 0.2,
+    "Source": "待查"
+  },
+  "FallbackImportDuty": {
+    "Year": 1,
+    "Month": 1,
+    "Rate": 0.02,
+    "Source": "待查"
+  },
+  "Regions": {
+    "NA": {
+      "Proxy": "United States federal",
+      "IncomeTax": [
+        {
+          "Year": 1993,
+          "Month": 1,
+          "Rate": 0.35,
+          "Source": "https://www.irs.gov/irm/part3/irm_03-012-016r"
+        },
+        {
+          "Year": 2018,
+          "Month": 1,
+          "Rate": 0.21,
+          "Source": "https://www.irs.gov/irm/part3/irm_03-012-016r"
+        }
+      ],
+      "ImportDuty": [
+        {
+          "Year": 2000,
+          "Month": 1,
+          "Rate": 0,
+          "Source": "https://www.wto.org/englIsh/news_e/pres97_e/pr69_e.htm"
+        }
+      ]
+    },
+    "EU": {
+      "Proxy": "France for income tax; EU customs",
+      "IncomeTax": [
+        {
+          "Year": 2016,
+          "Month": 1,
+          "Rate": 0.3333,
+          "Source": "https://www.impots.gouv.fr/le-taux-dimposition-implicite-des-profits-entre-2016-et-2022-est-plus-eleve-pour-les-pme-que-pour"
+        },
+        {
+          "Year": 2020,
+          "Month": 1,
+          "Rate": 0.28,
+          "Source": "https://www.impots.gouv.fr/professionnel/imposition-des-resultats"
+        },
+        {
+          "Year": 2021,
+          "Month": 1,
+          "Rate": 0.265,
+          "Source": "https://www.impots.gouv.fr/professionnel/imposition-des-resultats"
+        },
+        {
+          "Year": 2022,
+          "Month": 1,
+          "Rate": 0.25,
+          "Source": "https://www.impots.gouv.fr/professionnel/imposition-des-resultats"
+        }
+      ],
+      "ImportDuty": [
+        {
+          "Year": 2000,
+          "Month": 1,
+          "Rate": 0,
+          "Source": "https://www.wto.org/englIsh/news_e/pres97_e/pr69_e.htm"
+        }
+      ]
+    },
+    "EA": {
+      "Proxy": "Japan national",
+      "IncomeTax": [
+        {
+          "Year": 2014,
+          "Month": 4,
+          "Rate": 0.255,
+          "Source": "https://www.nta.go.jp/about/organization/ntc/kyodokenkyu/kohyo/pdf/250500-01HJ.pdf"
+        },
+        {
+          "Year": 2015,
+          "Month": 4,
+          "Rate": 0.239,
+          "Source": "https://www.nta.go.jp/about/organization/ntc/kyodokenkyu/kohyo/pdf/250500-01HJ.pdf"
+        },
+        {
+          "Year": 2016,
+          "Month": 4,
+          "Rate": 0.234,
+          "Source": "https://www.nta.go.jp/about/organization/ntc/kyodokenkyu/kohyo/pdf/250500-01HJ.pdf"
+        },
+        {
+          "Year": 2018,
+          "Month": 4,
+          "Rate": 0.232,
+          "Source": "https://www.nta.go.jp/about/organization/ntc/kyodokenkyu/kohyo/pdf/250500-01HJ.pdf"
+        }
+      ],
+      "ImportDuty": [
+        {
+          "Year": 2000,
+          "Month": 1,
+          "Rate": 0,
+          "Source": "https://www.wto.org/englIsh/news_e/pres97_e/pr69_e.htm"
+        }
+      ]
+    },
+    "EM": {
+      "Proxy": "待查",
+      "IncomeTax": [],
+      "ImportDuty": []
+    },
+    "AU": {
+      "Proxy": "Australia general company rate",
+      "IncomeTax": [
+        {
+          "Year": 2001,
+          "Month": 7,
+          "Rate": 0.3,
+          "Source": "https://www.ato.gov.au/tax-rates-and-codes/company-tax-rates"
+        }
+      ],
+      "ImportDuty": [
+        {
+          "Year": 2000,
+          "Month": 1,
+          "Rate": 0,
+          "Source": "https://www.wto.org/englIsh/news_e/pres97_e/pr69_e.htm"
+        }
+      ]
+    }
+  }
+}

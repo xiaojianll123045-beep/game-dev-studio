@@ -14,9 +14,15 @@
 
 ---
 
+## 产业 Step 6
+
+`1.0.0beta1` 的 `rival.game_duration` 回调同步返回研发时长，游戏将该时长写入竞品次月立项队列。回调可以用 `GetMoney()`、`GetPlayerTrust()` 等标量方法读取已结算数据。
+
+`SetMoney()`、`AddMoney()`、`AddInspiration()`、`SetInspiration()`、`SetPlayerTrust()`、`AddCasualFans()`、`AddDiehardFans()` 通过存档中的待执行队列在下一次产业月结开盘时应用。GDScript 和 C# 的调用共享顺序。当月读取仍使用已结算的值。在 Step 6 内，`SpendMoney()` 和 `SpendInspiration()` 等即时事务返回 `false`，管理器属性返回 `null`。从程序集入口保留的游戏节点和模型引用应在决策回调中只读。[回调细则](../ModBridge_API_参考.md#产业-step-6-的写入规则)
+
 ## 核心访问（属性）
 
-这些属性返回对应管理器的引用，可用于深度操作。
+在产业 Step 6 以外，这些属性返回对应管理器的引用。
 
 | 属性 | 类型 | 说明 |
 |------|------|------|
@@ -92,6 +98,8 @@ int   ModAPI.GetGuaranteedSales();
 
 ## 公司
 
+`ModAPI.GetCompanyName()` 返回工作室当前的显示名。玩家在经营桌面确认改名后，重新调用即可取得新名称。存档文件名和产业公司 ID 保持原值。
+
 ```csharp
 string ModAPI.GetCompanyName();
 float  ModAPI.GetPlayerTrust();
@@ -146,15 +154,27 @@ void ModAPI.ReleaseGame(Team team);
 void ModAPI.DelayRelease(GameProject proj, int months);
 ```
 
+新项目由开发中心的生产入口立项。`scale` 使用 0–1 的比例，`estimatedMonths` 传入基础月数，游戏会结合规模和团队产能计算工期。规模受公司可用现金和已发售作品的评测成绩约束。没有达标作品时，原版最高为 60%，达标后最高为 100%。团队产能不足会延长工期。
+
+现金必须覆盖完整开发预算与 `marketingBudget`。成功立项时，游戏入账当前应付开发款和营销预算。立项被拒或者当前回调仅允许读取时，返回 `null`。请检查返回值，再调用 `StartDevelopment` 分配团队。
+
+旧存档中已经立项的项目沿用保存的规模和工期。用 `GetActiveProjects()` 获取读档恢复的项目。
+
 ---
 
 ## 科技
 
 ```csharp
-bool         ModAPI.IsTechResearched(string techId);
-void         ModAPI.UnlockTech(string techId);
-List<string> ModAPI.GetAllTechIds();
+string[]          ModAPI.GetWorldTechIds();
+string[]          ModAPI.GetWorldTechPrerequisites(string techId);
+bool              ModAPI.IsWorldTechAvailable(string techId);
+WorldTechEvidence ModAPI.GetWorldTechOrigin(string techId);
+bool              ModAPI.IsTechResearched(string techId);
+void              ModAPI.UnlockTech(string techId);
+List<string>      ModAPI.GetAllTechIds();
 ```
+
+`GetWorldTechIds()` 枚举当前世界目录。`GetAllTechIds()` 返回玩家已持有且当前有效的工作室科技 ID。`IsWorldTechAvailable` 查询世界可用性，`IsTechResearched` 还要求玩家公司持有。科技不可用时，`GetWorldTechOrigin` 返回 `null`。`UnlockTech` 要求所有直接前置科技已在世界中可用。参见[定义、查询和授予科技](../03-数据Mod/自定义科技.md)。
 
 ---
 
@@ -343,6 +363,12 @@ void ModAPI.Log(string msg);  // 输出 [Mod] 前缀的日志
 | 月度经验结算 | `BeforeMonthlyExpSettle`, `AfterMonthlyExpSettle` |
 | 年度奖项 | `BeforeAnnualAwards`, `AfterAnnualAwards` |
 | 员工满意度 | `BeforeEmployeeSatisfaction`, `AfterEmployeeSatisfaction` |
+
+### 营销待办与读档 / Marketing offers and saved games
+
+项目首次进入营销阶段或新一轮营销到期时，游戏会在创建待办前调用 `BeforeMarketing`。同一项目每个游戏月最多尝试一次。Mod 取消后，本月不会重试。读档只恢复存档中仍有效的待办，不会再次调用该钩子。玩家成功执行营销行动后才会触发 `AfterMarketing`。
+
+When a project enters marketing or its next marketing turn falls due, the game calls `BeforeMarketing` before creating the offer. Each project gets at most one attempt per game month. If a mod cancels it, the game skips that month's offer. Loading a save restores only pending offers that are still valid, without calling the hook again. `AfterMarketing` fires only after a marketing action succeeds.
 
 ### 注册钩子
 

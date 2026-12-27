@@ -1,5 +1,10 @@
 ﻿[CmdletBinding(DefaultParameterSetName = 'Release')]
 param(
+    [Parameter(Mandatory, ParameterSetName = 'Stage')]
+    [string]$StageContent,
+    [Parameter(ParameterSetName = 'Stage')]
+    [ValidateSet('supporter_wardrobe', 'supporter_launch_night', 'developer_supporter_basic', 'developer_supporter_deluxe')]
+    [string]$SupporterPack,
     [Parameter(Mandatory, ParameterSetName = 'BuildOnly')]
     [switch]$BuildOnly,
     [Parameter(Mandatory, ParameterSetName = 'GitHubOnly')]
@@ -26,12 +31,100 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
     }
 }
 
-function Copy-ModKitDocs([string]$SourceRoot, [string]$ContentRoot) {
-    Copy-Item -LiteralPath (Join-Path $SourceRoot 'mod_docs') -Destination $ContentRoot -Recurse
-    $examples = New-Item -ItemType Directory -Path (Join-Path $ContentRoot 'mod_docs/examples') -Force
-    foreach ($name in '04_gameplay_toolkit', '05_total_conversion', '06_studio_content') {
-        Copy-Item -LiteralPath (Join-Path $SourceRoot "mod_examples/$name") -Destination $examples.FullName -Recurse
+function Copy-ModKitFiles([string]$Source, [string]$Destination) {
+    foreach ($file in Get-ChildItem -LiteralPath $Source -File -Recurse) {
+        if ($file.Extension -in '.import', '.uid' -and $file.Name -notlike '*.gd.uid') { continue }
+        if ($file.Name -match '(?i)\.(glb|gltf|fbx|blend|obj|dae|mesh|scn|pck|zip)(\.|$)' -or $file.Name -eq 'wardrobe.gd') {
+            throw "Retired or packed asset in Mod kit: $($file.FullName)"
+        }
+        $target = Join-Path $Destination $file.FullName.Substring($Source.Length + 1)
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $target
     }
+}
+
+function Copy-ModKitDocs([string]$SourceRoot, [string]$ContentRoot) {
+    $parent = (New-Item -ItemType Directory -Path $ContentRoot -Force).FullName
+    $target = Join-Path $parent 'mod_docs'
+    $sourceDocs = (Resolve-Path -LiteralPath (Join-Path $SourceRoot 'mod_docs')).ProviderPath
+    if ($target -eq $sourceDocs -or $parent -eq $sourceDocs -or $parent.StartsWith($sourceDocs + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Mod kit output overlaps source.' }
+    $pending = (New-Item -ItemType Directory -Path (Join-Path $parent ('.modkit-' + [guid]::NewGuid().ToString('N')))).FullName
+    Copy-ModKitFiles $sourceDocs $pending
+    foreach ($name in '04_gameplay_toolkit', '05_total_conversion', '06_studio_content', '07_employee_portraits') {
+        Copy-ModKitFiles (Join-Path $SourceRoot "mod_examples/$name") (Join-Path $pending "examples/$name")
+    }
+    Install-ContentDirectory $pending $target
+}
+
+function Install-ContentDirectory([string]$Pending, [string]$Target) {
+    $backup = $null
+    if (Test-Path -LiteralPath $Target) {
+        $old = Get-Item -LiteralPath $Target
+        if (!$old.PSIsContainer -or $old.FullName -ne $Target -or ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Unexpected content path $Target" }
+        $backupRoot = (New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot '备份')).FullName
+        $backup = Join-Path $backupRoot ($old.Name + '-' + [guid]::NewGuid().ToString('N'))
+        [IO.Directory]::Move($old.FullName, $backup)
+        Write-Host "Previous loose content preserved at $backup"
+    }
+    try { [IO.Directory]::Move($Pending, $Target) }
+    catch { if ($backup -and !(Test-Path -LiteralPath $Target)) { [IO.Directory]::Move($backup, $Target) }; throw }
+}
+
+function Get-VisualPackFiles([string]$Directory) {
+    foreach ($item in Get-ChildItem -Force -LiteralPath $Directory) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Unexpected link in DLC: $($item.FullName)" }
+        if ($item.PSIsContainer) { Get-VisualPackFiles $item.FullName }
+        else { $item }
+    }
+}
+
+function Copy-SupporterPack([string]$Pack, [string]$ContentRoot) {
+    $source = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "DLC/$Pack")).ProviderPath
+    $target = Join-Path $ContentRoot "DLC/$Pack"
+    $target = [IO.Path]::GetFullPath($target)
+    $sourcePrefix = $source.TrimEnd([char[]]@('\', '/')) + [IO.Path]::DirectorySeparatorChar
+    if ($target -eq $source -or $target.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) { throw "Output overlaps DLC source." }
+    if ($Pack -in 'developer_supporter_basic', 'developer_supporter_deluxe') {
+        $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $source 'dlc.json') | ConvertFrom-Json
+        if ($manifest.id -cne $Pack -or $manifest.cosmetic_sku -cne $Pack -or $manifest.visual_only -ne $true -or $manifest.entry_script -cne 'scripts/entry.gd') {
+            throw "Visual DLC manifest does not match the staged pack: $Pack"
+        }
+        foreach ($required in 'scripts/entry.gd', 'locales/en.json', 'locales/zh.json') {
+            if (!(Test-Path -LiteralPath (Join-Path $source $required) -PathType Leaf)) { throw "Missing visual DLC file: $Pack/$required" }
+        }
+        $files = @(Get-VisualPackFiles $source)
+        $pending = Join-Path ([IO.Path]::GetDirectoryName($target)) ('.' + $Pack + '-' + [guid]::NewGuid().ToString('N'))
+        foreach ($file in $files) {
+            $destination = Join-Path $pending $file.FullName.Substring($source.Length + 1)
+            [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null
+            Copy-Item -LiteralPath $file.FullName -Destination $destination
+        }
+        Install-ContentDirectory $pending $target
+        return
+    }
+    $files = @(Get-ChildItem -File -LiteralPath $source -Filter 'dlc*.json')
+    $catalog = Get-Item -LiteralPath (Join-Path $source 'catalog_v1.json')
+    $files += $catalog
+    foreach ($row in (Get-Content -Raw -Encoding UTF8 -LiteralPath $catalog.FullName | ConvertFrom-Json)) {
+        if ($row.id -cnotmatch '^[PBD][0-9]{2}$') { throw "Invalid catalog ID $($row.id)" }
+        $files += Get-Item -LiteralPath (Join-Path $source "icons/$($row.id).png")
+    }
+    $pending = Join-Path ([IO.Path]::GetDirectoryName($target)) ('.' + $Pack + '-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory((Join-Path $pending 'icons')) | Out-Null
+    foreach ($file in $files) { Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $pending $file.FullName.Substring($source.Length + 1)) }
+    Install-ContentDirectory $pending $target
+}
+
+. (Join-Path $PSScriptRoot 'packaging/base-data.ps1')
+
+if ($PSCmdlet.ParameterSetName -eq 'Stage') {
+    $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($StageContent)
+    if ($SupporterPack) { Copy-SupporterPack $SupporterPack $destination }
+    else {
+        Copy-BaseGameData $PSScriptRoot $destination
+        Copy-ModKitDocs $PSScriptRoot $destination
+    }
+    return
 }
 
 function Find-Godot {
@@ -122,8 +215,8 @@ try {
         Remove-Item -LiteralPath $sourceArchive
 
         $projectText = [IO.File]::ReadAllText((Join-Path $source 'project.godot'))
-        $version = [regex]::Match($projectText, '(?m)^config/version="([0-9]+(?:\.[0-9]+){0,3})"\s*$')
-        if (-not $version.Success) { throw 'Set a numeric config/version in project.godot before releasing.' }
+        $version = [regex]::Match($projectText, '(?m)^config/version="([0-9]+(?:\.[0-9]+){0,3}|[0-9]+\.[0-9]+\.[0-9]+beta[0-9]+)"\s*$')
+        if (-not $version.Success) { throw 'Set config/version to a numeric version with an optional beta number before releasing.' }
         & (Join-Path $PSScriptRoot 'set_version.ps1') -ver $version.Groups[1].Value -cfg (Join-Path $source 'export_presets.cfg')
 
         # Package authored sample files before the editor generates import metadata.
@@ -132,10 +225,10 @@ try {
         # The editor imports against the Debug assembly. Export publishes its own Release assembly.
         Invoke-Checked dotnet @('build', (Join-Path $source 'GameTycoon.csproj'), '--configuration', 'Debug')
         Invoke-Checked $GodotPath @('--headless', '--path', $source, '--editor', '--import')
-        Invoke-Checked $GodotPath @('--headless', '--path', $source, '--export-release', 'Windows Desktop', (Join-Path $content 'GameTycoon.exe'))
-
-        Copy-Item -LiteralPath (Join-Path $source 'SteamLibs\steam_api64.dll'), (Join-Path $source 'MUSIC-NOTICES.txt') -Destination $content
-        foreach ($file in @('GameTycoon.exe', 'GameTycoon.pck', 'data_GameTycoon_windows_x86_64\GameTycoon.dll')) {
+        & (Join-Path $source 'package-loose.ps1') -SourceRoot $source -ContentRoot $content -GodotPath $GodotPath -Scratch $runPath
+        Copy-BaseGameData $source $content
+        Copy-Item -LiteralPath (Join-Path $source 'MUSIC-NOTICES.txt') -Destination $content
+        foreach ($file in @('GameTycoon.exe', 'data\GameTycoon.exe', 'data\project.binary', 'data\steam_api64.dll', 'data\steam_appid.txt', 'data\data_GameTycoon_windows_x86_64\GameTycoon.dll')) {
             if (-not (Test-Path -LiteralPath (Join-Path $content $file) -PathType Leaf)) {
                 throw "The export is missing $file."
             }

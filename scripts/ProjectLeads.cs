@@ -20,7 +20,7 @@ public sealed class ProjectLeads
     {
         int mask = 0;
         if (p.ModuleProgressCore < 1) mask |= 1;
-        if (p.ModuleProgressVisual < 1) mask |= 2;
+        if (p.ModuleProgressVisual < 1 && !p.VendorMakingArt) mask |= 2;
         if (p.ModuleProgressAudio < 1) mask |= 4;
         if (p.ModuleProgressStory < 1) mask |= 8;
         if (p.ModuleProgressStability < 1) mask |= 16;
@@ -53,7 +53,7 @@ public sealed class ProjectLeads
     internal static float Effective(int[] owners, Employee employee, int axis, int mask, bool software) =>
         Raw(employee, axis, software) * Energy(employee) * Share(Load(owners, employee.Id, mask));
     internal static void Charge(Employee e, int count, float day = 1) => e.Fatigue = Math.Min(100, e.Fatigue + ExtraFatigue(count) * day);
-    internal static bool Present(Employee e) => !e.OnVacation && e.SickDays <= 0 && e.TrainingLeaveMonths <= 0;
+    internal static bool Present(Employee e) => GameDevManager.WorkingToday(e) && e.SickDays <= 0;
 
     // Six axes allow an exact allocation with a subset table. Locked assignments consume capacity first.
     internal int[] Recommend(IReadOnlyList<Employee> staff, int active, bool software)

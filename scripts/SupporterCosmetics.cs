@@ -19,11 +19,18 @@ internal static class SupporterCosmetics
             return Id;
         }
 
-        internal PackedScene Scene;
         internal Texture2D Icon;
+        internal Image ReadIcon()
+        {
+            using var file = FileAccess.Open($"{Folder}/icons/{Id}.png", FileAccess.ModeFlags.Read);
+            if (file == null) return null;
+            var image = new Image();
+            if (image.LoadPngFromBuffer(file.GetBuffer((long)file.GetLength())) == Error.Ok) return image;
+            image.Dispose();
+            return null;
+        }
     }
     private static readonly Dictionary<string, Asset> Assets = new(StringComparer.Ordinal);
-    private static readonly Dictionary<string, Script> PoseScripts = new();
     internal static IReadOnlyList<OfficeItem> Furniture { get; private set; } = Array.Empty<OfficeItem>();
     private static Asset[] _outfits = Array.Empty<Asset>();
     internal static Asset OutfitAt(int rosterIndex) => rosterIndex >= 0 && _outfits.Length > 0 ? _outfits[rosterIndex % _outfits.Length] : null;
@@ -35,7 +42,6 @@ internal static class SupporterCosmetics
     internal static void Refresh()
     {
         Assets.Clear();
-        PoseScripts.Clear();
         var furniture = new List<OfficeItem>();
         foreach (var dlc in DlcManager.Loaded.Where(d => IsPack(d.Id) && DlcManager.IsDlcEnabled(d.Id)))
         {
@@ -48,7 +54,6 @@ internal static class SupporterCosmetics
                     bool outfit = category == "outfit" && IsOutfitId(id);
                     if (dlc.Id == Wardrobe && !InRange(id, 'P', 16)) continue;
                     if (!outfit && !InRange(id, 'B', 16) && !InRange(id, 'D', 48)) continue;
-                    if (!FileAccess.FileExists($"{dlc.Folder}/models/{id}.glb")) continue;
                     var asset = new Asset(id, row.Clone(), category, dlc.Folder);
                     if (!Assets.TryAdd(id, asset) || outfit) continue;
                     furniture.Add(new OfficeItem(FurniturePrefix + id, FurniturePrefix + category, asset.NameFor("zh"), asset.NameFor("en"), 0, OfficeEffect.None, 0)
@@ -71,62 +76,8 @@ internal static class SupporterCosmetics
     {
         if (asset == null) return null;
         if (asset.Icon != null) return asset.Icon;
-        using var image = Image.LoadFromFile($"{asset.Folder}/icons/{asset.Id}.png");
+        using var image = asset.ReadIcon();
         if (image == null || image.IsEmpty()) return null;
         return asset.Icon = ImageTexture.CreateFromImage(image);
-    }
-
-    internal static Node3D Instantiate(Asset asset)
-    {
-        if (asset == null) return null;
-        if (asset.Scene == null)
-        {
-            using var document = new GltfDocument();
-            using var state = new GltfState();
-            if (document.AppendFromBuffer(FileAccess.GetFileAsBytes($"{asset.Folder}/models/{asset.Id}.glb"), asset.Folder, state) != Error.Ok) return null;
-            var prototype = document.GenerateScene(state);
-            if (prototype == null) return null;
-            var packed = new PackedScene();
-            var err = packed.Pack(prototype);
-            prototype.Free();
-            if (err != Error.Ok) return null;
-            asset.Scene = packed;
-        }
-        return asset.Scene.Instantiate<Node3D>();
-    }
-
-    internal static Node3D SeatedOutfit(string id)
-    {
-        var asset = Get(id);
-        if (asset?.Category != "outfit") return null;
-        if (!PoseScripts.TryGetValue(asset.Folder, out var script))
-        {
-            script = ResourceLoader.Load<Script>(asset.Folder + "/wardrobe.gd");
-            PoseScripts[asset.Folder] = script;
-        }
-        if (script == null) return null;
-        var model = Instantiate(asset);
-        if (model != null && script.Call("seat_at_desk", model).AsBool()) return model;
-        model?.Free();
-        return null;
-    }
-
-    internal static Node3D DecorationModel(string id)
-    {
-        var asset = Get(id[FurniturePrefix.Length..]);
-        var model = Instantiate(asset);
-        var root = new Node3D { Name = id };
-        if (model != null)
-        {
-            // Exhibit sets are built on four-metre display plinths. Each office tile is one metre.
-            if (asset.Category == "exhibit") model.Scale = Vector3.One * .235f;
-            root.AddChild(model);
-        }
-        else
-        {
-            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new(.52f,.035f,.52f) }, Position = new(0,.0175f,0),
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("858786") } });
-        }
-        return root;
     }
 }

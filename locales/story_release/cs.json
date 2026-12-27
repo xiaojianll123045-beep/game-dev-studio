@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Místní noviny chystají reportáž",
+  "story.release.local_newspaper.desc": "Místní noviny chtějí psát o hře „{0}“. Reportér žádá o rozhovor s týmem a kopii k recenzi.",
+  "story.release.local_newspaper.optA": "Poskytnout rozhovor (budoucí poptávka +{0:P0})",
+  "story.release.local_newspaper.logA": "Místní noviny zveřejnily reportáž. Budoucí poptávka vzrostla o {0:P0}.",
+  "story.release.local_newspaper.logB": "Rozhovor pro noviny jsme zdvořile odmítli.",
+  "story.release.player_letters.title": "Dopisy od hráčů",
+  "story.release.player_letters.desc": "Několik hráčů nám poslalo své dojmy ze hry „{0}“ a ručně sepsalo problémy, na které narazili.",
+  "story.release.player_letters.optA": "Odepsat a opravit chyby (až {0} oprav, věrní fanoušci +{1})",
+  "story.release.player_letters.logA": "Odepsali jsme hráčům a vyřešili jejich hlášení. Opravili jsme až {0} chyb a získali {1} věrných fanoušků.",
+  "story.release.player_letters.logB": "Dopisy jsme založili bez odpovědi.",
+  "story.release.retail_reorder.title": "Obchod chce doobjednat další kopie",
+  "story.release.retail_reorder.desc": "Místnímu obchodu docházejí kopie hry „{0}“. Chce objednat další várku za velkoobchodní cenu.",
+  "story.release.retail_reorder.optA": "Přijmout další objednávku ({0:N0} ks)",
+  "story.release.retail_reorder.logA": "Místní obchod koupil {0:N0} kopií za velkoobchodní cenu.",
+  "story.release.retail_reorder.logB": "Další objednávku obchodu jsme zdvořile odmítli.",
+  "story.release.industry_bulletin.title": "Doporučení v oborovém zpravodaji",
+  "story.release.industry_bulletin.desc": "Oborový zpravodaj chce čtenářům doporučit hru „{0}“ a v tištěném vydání uvést název studia.",
+  "story.release.industry_bulletin.optA": "Dodat podklady (pověst vydavatele +{0:0.##} bodu)",
+  "story.release.industry_bulletin.logA": "Zpravodaj zveřejnil doporučení. Pověst vydavatele vzrostla až o {0:0.##} bodu.",
+  "story.release.industry_bulletin.logB": "Pozvání oborového zpravodaje jsme zdvořile odmítli."
+}

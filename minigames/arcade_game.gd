@@ -15,7 +15,7 @@ func _new_frame() -> Panel:
 
 # The slot mirrors with the HUD. Coordinates inside it follow the board's axes,
 # including key movement, collision cells and pointer hit testing.
-func _playfield(frame: Panel, origin: Vector2, extent: Vector2) -> Control:
+func _playfield(frame: Panel, origin: Vector2, extent: Vector2, keyboard_focus := false) -> Control:
 	var slot := Control.new()
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(slot)
@@ -29,7 +29,20 @@ func _playfield(frame: Panel, origin: Vector2, extent: Vector2) -> Control:
 	field.clip_contents = true
 	slot.add_child(field)
 	field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if keyboard_focus:
+		field.focus_mode = Control.FOCUS_ALL
+		field.mouse_filter = Control.MOUSE_FILTER_PASS
+		field.visibility_changed.connect(func():
+			if field.is_visible_in_tree(): field.grab_focus()
+		)
+		field.grab_focus()
 	return field
+
+func _button_has_accept_input(event: InputEventKey) -> bool:
+	if event.keycode != KEY_SPACE and event.keycode != KEY_ENTER:
+		return false
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused is BaseButton and is_ancestor_of(focused)
 
 var localize: Callable
 
@@ -49,21 +62,37 @@ func _style_frame(frame: Panel, background: Color):
 	frame.modulate.a = 0.3
 	frame.create_tween().tween_property(frame, "modulate:a", 1.0, 0.16)
 
-func _restart_prompt(frame: Panel, message: String, font_size: int, restart: Callable):
+func _restart_prompt(frame: Control, message: String, font_size: int, restart: Callable) -> CenterContainer:
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.custom_minimum_size.x = minf(300, frame.size.x - 24)
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("15232c")
+	background.border_color = Color("48656b")
+	background.set_border_width_all(1)
+	background.set_corner_radius_all(8)
+	background.content_margin_left = 14
+	background.content_margin_right = 14
+	background.content_margin_top = 12
+	background.content_margin_bottom = 12
+	card.add_theme_stylebox_override("panel", background)
+	center.add_child(card)
+
 	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(box)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 12
-	box.offset_right = -12
+	card.add_child(box)
 
 	var title := Label.new()
 	title.text = message
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", font_size)
-	title.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
+	title.add_theme_color_override("font_color", Color("eef5f7"))
 	box.add_child(title)
 
 	var button := Button.new()
@@ -75,6 +104,7 @@ func _restart_prompt(frame: Panel, message: String, font_size: int, restart: Cal
 	button.add_theme_color_override("font_color", Color(0.8, 0.8, 0.9))
 	button.pressed.connect(restart)
 	box.add_child(button)
+	return center
 
 func _close():
 	queue_free()

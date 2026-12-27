@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // 陈设坐标以厘米编排。Y 是离地高度，正 Z 是正面，提交顶点时统一换算成米。
-internal sealed class OfficeFurnitureModels
+internal sealed partial class OfficeFurnitureModels
 {
     private static readonly Color Ink = new("243b48"), Iron = new("435d65"), Pine = new("31675e"), Sage = new("87ada2"),
         Mint = new("b7e1d0"), Paper = new("f1e5cb"), Gold = new("ebb457"), Cedar = new("aa7752"), Oak = new("d8a573"),
@@ -14,7 +14,18 @@ internal sealed class OfficeFurnitureModels
     internal delegate void WriteFace(Vector3 a, Vector3 b, Vector3 c, Vector3 normal, Color color);
     private readonly WriteFace _writeFace;
 
-    internal OfficeFurnitureModels(WriteFace writeFace) => _writeFace = writeFace;
+    private readonly bool M10Distant;
+    internal OfficeFurnitureModels(WriteFace writeFace) : this(writeFace, false) { }
+    internal OfficeFurnitureModels(WriteFace writeFace, bool distant)
+    {
+        _writeFace=writeFace;
+        M10Distant=distant;
+    }
+    private OfficeFurnitureModels M10Raised(float height)
+    {
+        var offset=Vector3.Up*height;
+        return new((a,b,c,n,tint)=>_writeFace(a+offset,b+offset,c+offset,n,tint), M10Distant);
+    }
 
     internal static ArrayMesh Bake(Action<OfficeFurnitureModels> draw)
     {
@@ -43,6 +54,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Workstation()
     {
+        M10Workstation();
         Box(0, 59, -20, 92, 7, 54, Oak);
         foreach (int side in new[] { -1, 1 }) Box(side * 37, 0, -20, 7, 59, 43, Iron);
         Box(0, 66, -36, 9, 16, 7, Iron);
@@ -55,7 +67,14 @@ internal sealed class OfficeFurnitureModels
             for (int col = 0; col < 9; col++)
                 Box((col - 4) * width / 10, 69, KeysZ - 5 + row * 3.2f, width * .077f, KeysTop - 69, 2.2f, Sage);
         Box(0, 69, KeysZ + 5, width * .46f, KeysTop - 69, 2.3f, Mint);
-        Box(0, 0, SeatZ, 33, 3, 30, Iron);
+        // Five separate feet keep the chair legible against the under-desk shadow.
+        for (int arm = 0; arm < 5; arm++) {
+            float angle = arm * Mathf.Tau / 5;
+            float x = 19 * Mathf.Cos(angle), z = SeatZ + 19 * Mathf.Sin(angle);
+            Beam(0, 6, SeatZ, x, 3, z, 3.4f, Iron);
+            Disc(x, 2.6f, z - 1.5f, 2.6f, 3, Ink, 8);
+        }
+        Bud(31, 66, KeysZ, 4.1f, 3, 6, Ink);
         Box(0, 3, SeatZ, 8, SeatTop - 10, 8, Iron);
         Box(0, SeatTop - 7, SeatZ, 52, 7, 43, Pine);
         Box(0, SeatTop, SeatZ + 19, 43, 25, 5, Pine);
@@ -88,6 +107,32 @@ internal sealed class OfficeFurnitureModels
 
     private void Box(float x, float y, float z, float w, float h, float d, Color color)
     {
+        if (!M10Distant && w>=20 && h>=4 && d>=14) {
+            // Broken edges catch the overhead light on substantial timber and casework.
+            float bevel=Mathf.Min(1.75f,Mathf.Min(w,d)*.055f);
+            float shoulder=Mathf.Min(bevel,h*.18f);
+            Vector3[] Ring(float level,float inset) {
+                float rx=w*.5f-inset,rz=d*.5f-inset,corner=bevel*.9f;
+                return [new(x-rx+corner,level,z-rz), new(x+rx-corner,level,z-rz),
+                    new(x+rx,level,z-rz+corner),new(x+rx,level,z+rz-corner),
+                    new(x+rx-corner,level,z+rz),new(x-rx+corner,level,z+rz),
+                    new(x-rx,level,z+rz-corner),new(x-rx,level,z-rz+corner)];
+            }
+            var baseRing=Ring(y,bevel);var foot=Ring(y+shoulder,0);
+            var shoulderRing=Ring(y+h-shoulder,0);var cap=Ring(y+h,bevel);
+            for(int j=0;j<8;j++) {
+                int k=(j+1)%8;
+                Edge(baseRing,foot,j,k);Edge(foot,shoulderRing,j,k);Edge(shoulderRing,cap,j,k);
+            }
+            for(int j=1;j<7;j++) {
+                Triangle(baseRing[0],baseRing[j],baseRing[j+1],color);
+                Triangle(cap[0],cap[j+1],cap[j],color);
+            }
+            void Edge(Vector3[] low,Vector3[] high,int j,int k) {
+                Triangle(low[j],high[j],high[k],color);Triangle(low[j],high[k],low[k],color);
+            }
+            return;
+        }
         Vector3 a = new(x, y, z), u = new(w / 2, 0, 0), v = new(0, 0, d / 2);
         Loft(Corners(a, u, v), Corners(a + Vector3.Up * h, u, v), color);
     }
@@ -105,6 +150,7 @@ internal sealed class OfficeFurnitureModels
 
     private void Rings(Vector3 a, Vector3 b, Vector3 u, Vector3 v, float lower, float upper, Color color, int sides)
     {
+        if (M10Distant) sides=Mathf.Min(sides,8);
         var bottom = new Vector3[sides];
         var top = new Vector3[sides];
         for (int i = 0; i < sides; i++)
@@ -155,6 +201,10 @@ internal sealed class OfficeFurnitureModels
                 Disc(x, 5, z - 2, 5, 4, Ink);
                 Box(x, 6, z, 4, shelf - 6, 4, Iron);
             }
+        foreach (int side in Signs) Box(side * (w / 2 - 1), shelf, 0, 2, 4, d, Iron);
+        Beam(-w / 2 + 4, shelf, -d / 2 + 4, -w / 2 + 4, shelf + 10, -d / 2 + 4, 3, Iron);
+        Beam(w / 2 - 4, shelf, -d / 2 + 4, w / 2 - 4, shelf + 10, -d / 2 + 4, 3, Iron);
+        Box(0, shelf + 9, -d / 2 + 4, w - 6, 3, 3, Iron);
         Box(0, 12, 0, w, 4, d, Cedar);
         Box(0, shelf - 4, 0, w, 4, d, Oak);
     }
@@ -162,6 +212,7 @@ internal sealed class OfficeFurnitureModels
     private void Pot(int radius, int top, Color color)
     {
         Turn(0, 0, 0, top - 4, radius * 0.72f, radius, color);
+        Turn(0, 0, 0, 2, radius * .76f, radius * .76f, Iron);
         Turn(0, top - 4, 0, 4, radius + 1, radius + 1, color);
         Turn(0, top - 1, 0, 1.5f, radius - 2, radius - 2, Cedar);
     }
@@ -169,6 +220,7 @@ internal sealed class OfficeFurnitureModels
     // 团队一角、休息补给
     internal void Mailbox()
     {
+        M10Mailbox();
         Stand(62, 22, Cedar);
         Box(0, 62, 0, 48, 36, 36, Pine);
         Box(0, 98, 0, 52, 5, 40, Oak);
@@ -180,6 +232,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void SnackCart()
     {
+        M10SnackCart();
         Cart(72, 43, 57);
         Box(0, 16, 0, 42, 17, 26, Rust);
         Box(0, 22, 14, 20, 6, 2, Paper);
@@ -196,6 +249,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Jukebox()
     {
+        M10Jukebox();
         Box(0, 0, 0, 63, 8, 42, Ink);
         Box(0, 8, 0, 60, 83, 38, Cedar);
         Disc(0, 91, -19, 30, 38, Gold, 16);
@@ -210,6 +264,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void ClawMachine()
     {
+        M10ClawMachine();
         Box(0, 0, 0, 65, 48, 53, Pine);
         Box(0, 7, 27, 27, 16, 2, Ink);
         Box(0, 48, 0, 67, 6, 56, Lake);
@@ -230,6 +285,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void WaterCooler()
     {
+        M10WaterCooler();
         Box(0, 0, 0, 41, 66, 38, Paper);
         Box(0, 41, 18, 27, 19, 3, Iron);
         Box(0, 39, 21, 29, 3, 10, Sage);
@@ -241,6 +297,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void TeaStand()
     {
+        M10TeaStand();
         Table(66, 46, 47, Oak);
         Turn(-11, 47, -3, 3, 14, 14, Ink);
         Bud(-11, 50, -3, 13, 15, 11, Pine);
@@ -251,6 +308,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Armchair()
     {
+        M10Armchair();
         foreach (int sx in Signs)
             foreach (int sz in Signs) Box(sx * 28, 0, sz * 26, 8, 13, 8, Cedar);
         Box(0, 12, 0, 73, 16, 68, Pine);
@@ -262,6 +320,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void EspressoBar()
     {
+        M10EspressoBar();
         Box(0, 0, 0, 70, 64, 46, Cedar);
         Box(0, 64, 0, 76, 5, 52, Ink);
         Box(-5, 69, -6, 48, 8, 29, Iron);
@@ -279,6 +338,7 @@ internal sealed class OfficeFurnitureModels
     // 编程设备、美术工坊
     internal void PartsDrawers()
     {
+        M10PartsDrawers();
         Box(0, 0, 0, 62, 78, 38, Iron);
         for (int row = 0; row < 4; row++)
             for (int col = 0; col < 3; col++)
@@ -292,6 +352,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void DebugTerminal()
     {
+        M10DebugTerminal();
         Table(69, 52, 66, Oak);
         Box(0, 66, -6, 37, 6, 22, Iron);
         Box(0, 72, -9, 53, 35, 26, Paper);
@@ -303,6 +364,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void BuildRack()
     {
+        M10BuildRack();
         Box(0, 0, 0, 59, 6, 50, Ink);
         Box(0, 6, 0, 55, 102, 47, Iron);
         for (int i = 0; i < 6; i++)
@@ -317,6 +379,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void TestBench()
     {
+        M10TestBench();
         Table(80, 56, 67, Cedar);
         Box(0, 67, -21, 76, 34, 5, Iron);
         for (int i = 0; i < 3; i++)
@@ -335,6 +398,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void PigmentCart()
     {
+        M10PigmentCart();
         Cart(54, 44, 61);
         for (int i = 0; i < 4; i++)
         {
@@ -348,6 +412,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Easel()
     {
+        M10Easel();
         foreach (int sx in Signs)
         {
             Box(sx * 28, 0, 15, 7, 4, 7, Cedar);
@@ -364,6 +429,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void LightTable()
     {
+        M10LightTable();
         foreach (int sx in Signs) Box(sx * 29, 0, 0, 10, 57, 39, Pine);
         Box(0, 13, -4, 56, 5, 7, Cedar);
         Box(0, 57, 0, 80, 12, 59, Iron);
@@ -375,6 +441,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void PenDisplay()
     {
+        M10PenDisplay();
         Stand(63, 27, Iron);
         Box(0, 63, 0, 77, 5, 50, Oak);
         Beam(0, 68, -6, 0, 91, -12, 6, Iron);
@@ -389,6 +456,7 @@ internal sealed class OfficeFurnitureModels
     // 录音设备、策划工具
     internal void Microphone()
     {
+        M10Microphone();
         Stand(90, 20, Iron);
         Beam(0, 88, 0, 16, 105, 0, 4, Iron);
         Bud(16, 103, 0, 6, 18, 6, Ink);
@@ -399,6 +467,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void MonitorSpeaker()
     {
+        M10MonitorSpeaker();
         Stand(43, 25, Iron);
         Box(0, 43, 0, 46, 61, 37, Cedar);
         Box(0, 46, 19, 41, 55, 3, Ink);
@@ -410,6 +479,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Synthesizer()
     {
+        M10Synthesizer();
         foreach (int sz in Signs)
         {
             Box(0, 0, sz * 15, 62, 4, 6, Ink);
@@ -427,6 +497,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void TapeDeck()
     {
+        M10TapeDeck();
         Box(0, 0, 0, 56, 40, 41, Cedar);
         Box(0, 40, -3, 64, 54, 32, Iron);
         foreach (int sx in Signs)
@@ -446,6 +517,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void TokenTable()
     {
+        M10TokenTable();
         Stand(58, 24, Cedar);
         Turn(0, 58, 0, 5, 39, 39, Oak, 8);
         Box(0, 63, 0, 41, 1, 35, Pine);
@@ -460,6 +532,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void PinBoard()
     {
+        M10PinBoard();
         foreach (int sx in Signs)
         {
             Box(sx * 28, 0, 0, 9, 4, 38, Iron);
@@ -477,6 +550,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void MapTable()
     {
+        M10MapTable();
         Table(80, 63, 60, Cedar);
         Box(0, 60, 0, 73, 4, 55, Lake);
         Box(-13, 64, 0, 37, 3, 44, Sage);
@@ -489,6 +563,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void ProofingPress()
     {
+        M10ProofingPress();
         Table(69, 51, 56, Cedar);
         Box(0, 56, 0, 49, 6, 35, Ink);
         foreach (int sx in Signs) Box(sx * 21, 62, -2, 5, 36, 7, Pine);
@@ -503,6 +578,7 @@ internal sealed class OfficeFurnitureModels
     // 研究设备、灵感收藏
     internal void ArchiveShelf()
     {
+        M10ArchiveShelf();
         foreach (int sx in Signs) Box(sx * 32, 0, 0, 5, 103, 38, Cedar);
         for (int row = 0; row < 3; row++)
         {
@@ -520,6 +596,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Microscope()
     {
+        M10Microscope();
         Table(60, 48, 62, Oak);
         Box(0, 62, 0, 32, 5, 26, Iron);
         Beam(-11, 67, -5, -11, 88, -5, 6, Pine);
@@ -533,6 +610,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void SampleCarousel()
     {
+        M10SampleCarousel();
         Stand(45, 25, Iron);
         Turn(0, 45, 0, 5, 32, 32, Pine, 12);
         Turn(0, 50, 0, 34, 4, 4, Iron);
@@ -550,6 +628,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void ComputeCluster()
     {
+        M10ComputeCluster();
         Box(0, 0, 0, 77, 7, 49, Ink);
         for (int i = 0; i < 3; i++)
         {
@@ -565,6 +644,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Lectern()
     {
+        M10Lectern();
         Stand(73, 23, Cedar);
         Vector3 c = new(0, 79, 0), u = new(27, 0, 0), v = new(0, -7, 18), lift = new(0, 3, 1);
         Loft(Corners(c, u, v), Corners(c + lift, u, v), Oak);
@@ -579,6 +659,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Orrery()
     {
+        M10Orrery();
         Turn(0, 0, 0, 11, 26, 22, Cedar);
         Turn(0, 11, 0, 32, 7, 4, Gold);
         Turn(0, 43, 0, 28, 3, 3, Iron);
@@ -594,6 +675,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Arcade()
     {
+        M10Arcade();
         Box(0, 0, 0, 58, 56, 49, Pine);
         Box(0, 56, 0, 64, 6, 56, Gold);
         Box(0, 62, -8, 57, 49, 33, Ink);
@@ -610,6 +692,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void FilmProjector()
     {
+        M10FilmProjector();
         Table(65, 46, 48, Cedar);
         Box(0, 48, 0, 42, 5, 26, Iron);
         Box(-5, 53, 0, 39, 27, 22, Pine);
@@ -649,6 +732,7 @@ internal sealed class OfficeFurnitureModels
     // 室内园艺
     internal void Cactus()
     {
+        M10Cactus();
         Pot(19, 28, Rust);
         Turn(0, 28, 0, 37, 8, 8, Pine, 7);
         Bud(0, 64, 0, 8, 9, 8, Pine);
@@ -664,6 +748,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Bamboo()
     {
+        M10Bamboo();
         Box(0, 0, 0, 60, 22, 28, Iron);
         Box(0, 22, 0, 54, 1, 22, Cedar);
         for (int i = 0; i < 5; i++)
@@ -678,6 +763,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Bonsai()
     {
+        M10Bonsai();
         Box(0, 0, 0, 59, 12, 35, Pine);
         Box(0, 12, 0, 54, 2, 30, Cedar);
         Beam(-7, 13, 0, -13, 29, 0, 8, Cedar);
@@ -690,6 +776,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Aloe()
     {
+        M10Aloe();
         Pot(21, 24, Lake);
         for (int i = 0; i < 9; i++)
         {
@@ -700,6 +787,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Sunflower()
     {
+        M10Sunflower();
         Pot(16, 25, Iron);
         Beam(0, 25, 0, 0, 86, 0, 3, Leaf);
         Blade(0, 44, 0, -18, 54, 4, 5, Leaf);
@@ -714,8 +802,8 @@ internal sealed class OfficeFurnitureModels
 
     internal void MushroomLog()
     {
-        Turn(0, 0, 0, 26, 25, 22, Cedar, 7);
-        Turn(0, 26, 0, 2, 22, 21, Oak, 7);
+        M10MushroomLog();
+        Bud(-7, 0, -4, 22, 11, 17, Pine);
         for (int i = 0; i < 3; i++)
         {
             int x = -12 + i * 10, z = i % 2 == 0 ? -2 : 8, h = 10 + i * 3;
@@ -726,6 +814,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Topiary()
     {
+        M10Topiary();
         Pot(23, 31, Paper);
         Turn(0, 31, 0, 71, 4, 3, Cedar, 7);
         Bud(0, 46, 0, 26, 39, 26, Pine);
@@ -734,6 +823,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void ReedBowl()
     {
+        M10ReedBowl();
         Turn(0, 0, 0, 16, 18, 31, Iron);
         Turn(0, 16, 0, 2, 29, 29, Lake);
         for (int i = 0; i < 5; i++)
@@ -748,6 +838,7 @@ internal sealed class OfficeFurnitureModels
     // 灯具地毯
     internal void ConeLamp()
     {
+        M10ConeLamp();
         Stand(97, 21, Gold);
         Turn(0, 97, 0, 26, 27, 8, Pine, 12);
         Turn(0, 96, 0, 2, 26, 26, Paper, 12);
@@ -756,6 +847,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void PaperLantern()
     {
+        M10PaperLantern();
         Turn(0, 0, 0, 6, 17, 15, Cedar, 8);
         Turn(0, 6, 0, 8, 11, 11, Ink, 8);
         Turn(0, 14, 0, 13, 12, 23, Paper, 8);
@@ -770,6 +862,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void TripodLamp()
     {
+        M10TripodLamp();
         for (int i = 0; i < 3; i++)
         {
             float a = i * Mathf.Tau / 3, x = 27 * Mathf.Cos(a), z = 27 * Mathf.Sin(a);
@@ -784,6 +877,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Beacon()
     {
+        M10Beacon();
         Turn(0, 0, 0, 7, 21, 20, Iron, 8);
         Turn(0, 7, 0, 24, 17, 13, Paper, 8);
         Turn(0, 31, 0, 20, 13, 10, Rust, 8);
@@ -796,12 +890,14 @@ internal sealed class OfficeFurnitureModels
 
     internal void StripedMat()
     {
+        M10StripedMat();
         Box(0, 0, 0, 80, 1, 49, Cedar);
         for (int i = 0; i < 5; i++) Box(0, 1, (i - 2) * 8, 73, 0.35f, 3, i == 2 ? Gold : Pine);
     }
 
     internal void CheckerMat()
     {
+        M10CheckerMat();
         Box(0, 0, 0, 72, 1, 72, Cedar);
         Box(0, 1, 0, 64, 0.4f, 64, Paper);
         for (int row = 0; row < 4; row++)
@@ -811,6 +907,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void RoundRug()
     {
+        M10RoundRug();
         Turn(0, 0, 0, 1.2f, 40, 40, Rust, 16);
         Turn(0, 1.2f, 0, 0.3f, 33, 33, Paper, 16);
         Turn(0, 1.5f, 0, 0.3f, 27, 27, Lake, 16);
@@ -819,6 +916,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void FringeRunner()
     {
+        M10FringeRunner();
         Box(0, 0, 0, 42, 1.2f, 74, Pine);
         foreach (int sz in Signs)
         {
@@ -831,6 +929,7 @@ internal sealed class OfficeFurnitureModels
     // 陈列摆件
     internal void Trophy()
     {
+        M10Trophy();
         Box(0, 0, 0, 41, 12, 33, Cedar);
         Box(0, 3, 17, 23, 6, 2, Gold);
         Turn(0, 12, 0, 5, 12, 7, Gold);
@@ -848,6 +947,16 @@ internal sealed class OfficeFurnitureModels
 
     internal void PixelHeart()
     {
+        Box(0,0,0,47,5,30,Ink);
+        Box(0,5,0,39,12,22,Plum);
+        for(int i=0;i<4;i++)Box(-12+i*8,8,12,5,4,2,i==3?Gold:Rust);
+        Box(0,17,0,45,3,28,Iron);
+        M10Raised(20).M10PixelHeartDisplay();
+    }
+
+    private void M10PixelHeartDisplay()
+    {
+        M10PixelHeart();
         Box(0, 0, 0, 44, 7, 27, Plum);
         Box(0, 7, 0, 4, 12, 4, Gold);
         int[] widths = { 8, 24, 40, 56, 56 };
@@ -858,6 +967,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Rocket()
     {
+        M10Rocket();
         Turn(0, 0, 0, 5, 23, 22, Iron);
         Turn(0, 5, 0, 12, 9, 7, Gold);
         Turn(0, 17, 0, 36, 9, 11, Paper, 8);
@@ -872,6 +982,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Globe()
     {
+        M10Globe();
         Stand(25, 18, Cedar);
         Beam(0, 25, 0, -17, 30, 0, 4, Gold);
         Beam(-17, 30, 0, -27, 46, 0, 4, Gold);
@@ -891,6 +1002,18 @@ internal sealed class OfficeFurnitureModels
 
     internal void PaperBoat()
     {
+        foreach(int side in Signs) {
+            Beam(side*24,2,-12,side*17,34,9,4,Cedar);
+            Beam(side*24,2,12,side*17,34,-9,4,Cedar);
+        }
+        Beam(-22,15,0,22,15,0,3,Gold);
+        Box(0,32,0,61,4,36,Oak);
+        M10Raised(36).M10PaperBoatDisplay();
+    }
+
+    private void M10PaperBoatDisplay()
+    {
+        M10PaperBoat();
         Box(0, 0, 0, 62, 6, 37, Pine);
         Vector3[] hull = { new(-20, 6, 0), new(0, 6, -5), new(20, 6, 0), new(0, 6, 5) };
         Vector3[] rim = { new(-30, 22, 0), new(0, 15, -12), new(30, 22, 0), new(0, 15, 12) };
@@ -902,6 +1025,15 @@ internal sealed class OfficeFurnitureModels
 
     internal void CatFigure()
     {
+        Turn(0,0,0,4,25,25,Ink,8);
+        Turn(0,4,0,25,17,19,Rust,8);
+        Turn(0,29,0,6,25,24,Oak,8);
+        M10Raised(35).M10CatFigureDisplay();
+    }
+
+    private void M10CatFigureDisplay()
+    {
+        M10CatFigure();
         Bud(0, 0, 0, 16, 26, 14, Paper);
         Bud(0, 23, 0, 15, 22, 13, Paper);
         foreach (int sx in Signs)
@@ -918,6 +1050,16 @@ internal sealed class OfficeFurnitureModels
 
     internal void MountainDiorama()
     {
+        Box(0,0,0,60,4,38,Ink);
+        Box(0,4,0,55,28,33,Cedar);
+        Box(0,13,17,31,11,2,Oak);
+        Box(0,32,0,66,5,42,Iron);
+        M10Raised(37).M10MountainDioramaDisplay();
+    }
+
+    private void M10MountainDioramaDisplay()
+    {
+        M10MountainDiorama();
         Box(0, 0, 0, 70, 6, 45, Cedar);
         Box(0, 6, 0, 65, 2, 40, Pine);
         Turn(-10, 8, -1, 26, 22, 8, Sage, 5);
@@ -928,6 +1070,17 @@ internal sealed class OfficeFurnitureModels
 
     internal void FilmSlate()
     {
+        foreach(int side in Signs) {
+            Beam(side*24,1,-9,side*16,29,4,3,Iron);
+            Beam(side*24,1,9,side*16,29,-4,3,Iron);
+        }
+        Box(0,27,0,54,4,25,Cedar);
+        M10Raised(31).M10FilmSlateDisplay();
+    }
+
+    private void M10FilmSlateDisplay()
+    {
+        M10FilmSlate();
         Box(0, 0, 0, 53, 4, 25, Cedar);
         Box(0, 4, 0, 46, 34, 5, Ink);
         Box(0, 37, 0, 47, 5, 5, Paper);
@@ -945,6 +1098,7 @@ internal sealed class OfficeFurnitureModels
     // 门厅收纳
     internal void Crate()
     {
+        M10Crate();
         Box(0, 0, 0, 57, 4, 44, Cedar);
         foreach (int sx in Signs)
             foreach (int sz in Signs) Box(sx * 25, 4, sz * 18, 4, 29, 4, Cedar);
@@ -958,6 +1112,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Suitcases()
     {
+        M10Suitcases();
         for (int i = 0; i < 3; i++)
         {
             int x = i % 2 == 0 ? -2 : 3, y = i * 16, w = 62 - i * 7, d = 42 - i * 4;
@@ -969,6 +1124,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void UmbrellaStand()
     {
+        M10UmbrellaStand();
         Turn(0, 0, 0, 30, 14, 17, Iron, 8);
         Turn(0, 30, 0, 4, 18, 18, Gold, 8);
         Turn(0, 34, 0, 1, 15, 15, Ink, 8);
@@ -984,6 +1140,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void CoatTree()
     {
+        M10CoatTree();
         Stand(122, 23, Cedar);
         for (int i = 0; i < 5; i++)
         {
@@ -996,6 +1153,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void RecordBin()
     {
+        M10RecordBin();
         Box(0, 0, 0, 56, 6, 49, Cedar);
         foreach (int sx in Signs) Box(sx * 26, 6, 0, 4, 28, 49, Oak);
         Box(0, 6, -23, 52, 33, 3, Cedar);
@@ -1010,6 +1168,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void Parcels()
     {
+        M10Parcels();
         Box(0, 0, 0, 59, 29, 43, Oak);
         Box(-6, 0, 0, 6, 29.5f, 44, Paper);
         Box(5, 29.5f, -2, 38, 22, 31, Cedar);
@@ -1019,6 +1178,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void StepStool()
     {
+        M10StepStool();
         foreach (int sx in Signs)
         {
             Box(sx * 22, 0, 0, 5, 20, 43, Cedar);
@@ -1031,6 +1191,7 @@ internal sealed class OfficeFurnitureModels
 
     internal void FoldingScreen()
     {
+        M10FoldingScreen();
         for (int i = 0; i < 3; i++)
         {
             int x = (i - 1) * 23, tilt = i == 1 ? -1 : 1;

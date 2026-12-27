@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "aventureux", "albâtre", "ambre", "aimable", "authentique", "azur", "équilibré", "bienheureux", "clair", "brillant",
+    "calme", "prévenant", "carmin", "céladon", "céruléen", "charmant", "enjoué", "jovial", "confiant", "cuivre",
+    "courageux", "créatif", "cramoisi", "cyan", "délicieux", "sûr", "diligent", "rêveur", "avide", "sérieux",
+    "euphorique", "énergique", "captivant", "exquis", "festif", "amical", "généreux", "doux", "véritable", "luisant",
+    "flamboyant", "gracieux", "cordial", "reconnaissant", "harmonieux", "honnête", "plein d’espoir", "imaginatif", "indigo", "novateur",
+    "inspirant", "accueillant", "ivoire", "joyeux", "exultant", "enthousiaste", "bienveillant", "lilas", "vif", "loyal",
+    "lucide", "lumineux", "mauve", "moelleux", "gai", "attentif", "modeste", "noble", "ocre", "optimiste",
+    "patient", "paisible", "ludique", "agréable", "rayonnant", "rafraîchissant", "décontracté", "fiable", "résilient", "roux",
+    "safran", "sépia", "serein", "argent", "sincère", "soyeux", "étincelant", "fougueux", "stable", "bleu canard",
+    "tenace", "attentionné", "tranquille", "plein d’entrain", "vivifiant", "vert-de-gris", "polyvalent", "vibrant", "sage", "plein d’esprit"
+  ],
+  "themes": {
+    "nature": [
+      "gland", "aulne", "bambou", "basalte", "bouleau", "fleur", "fougère aigle", "ruisseau", "cascade", "cèdre",
+      "camomille", "trèfle", "corail", "crique", "ru", "cyprès", "dahlia", "aube", "rosée", "dune",
+      "orme", "fougère", "luciole", "fjord", "forêt", "glacier", "clairière", "bosquet", "lagune", "pré",
+      "brume", "mousse", "chêne", "verger", "galet", "prairie", "rivière", "épicéa", "saule", "bois"
+    ],
+    "space": [
+      "ouverture", "apogée", "astérisme", "astéroïde", "atmosphère", "axe", "bolide", "capsule", "céleste", "céphéide",
+      "amas", "comète", "constellation", "cosmique", "cratère", "équinoxe", "exoplanète", "galactique", "gravité", "interstellaire",
+      "libration", "année-lumière", "lunaire", "magnétar", "nadir", "nébuleuse", "orbite", "parsec", "périgée", "périhélie",
+      "photon", "plasma", "pulsar", "quasar", "satellite", "solstice", "spectre", "lueur stellaire", "stellaire", "zénith"
+    ],
+    "technology": [
+      "alliage", "amplitude", "atome", "étalonnage", "cathode", "circuit", "coefficient", "conductivité", "diffusion", "dipôle",
+      "électrode", "électron", "élément", "filament", "fission", "formule", "fréquence", "fusion", "gradient", "induction",
+      "inertie", "isolation", "ion", "réseau cristallin", "lentille", "aimant", "métallurgie", "molécule", "quantité de mouvement", "optique",
+      "oscillation", "polymère", "prisme", "réfraction", "résonance", "semi-conducteur", "synthèse", "émetteur", "tension", "longueur d’onde"
+    ],
+    "animal": [
+      "albatros", "antilope", "tatou", "bison", "bourdon", "papillon", "capybara", "caribou", "tamia", "dauphin",
+      "colombe", "échidné", "faucon", "pinson", "flamant", "renard", "gazelle", "héron", "colibri", "koala",
+      "coccinelle", "lynx", "suricate", "narval", "sittelle", "ocelot", "loriot", "loutre", "hibou", "pangolin",
+      "manchot", "ornithorynque", "pluvier", "macareux", "quokka", "hippocampe", "hirondelle", "têtard", "toucan", "wombat"
+    ],
+    "architecture": [
+      "alcôve", "annexe", "arc", "architrave", "archivolte", "passage voûté", "atrium", "balcon", "balustre", "poutre",
+      "beffroi", "plan", "contrefort", "auvent", "porte-à-faux", "fenêtre à battant", "cloître", "colonnade", "corniche", "cour",
+      "coupole", "dôme", "lucarne", "avant-toit", "façade", "fleuron", "pignon", "clé de voûte", "lanterne", "linteau",
+      "mezzanine", "obélisque", "pavillon", "fronton", "portique", "chevron", "rotonde", "puits de lumière", "terrasse", "treillage"
+    ],
+    "art": [
+      "acrylique", "aérographe", "amphore", "appliqué", "arabesque", "artisan", "assemblage", "atelier", "batik", "coup de pinceau",
+      "calligraphie", "camée", "toile", "céramique", "fusain", "ciseau", "cloisonné", "collage", "contour", "crayon de cire",
+      "diorama", "diptyque", "chevalet", "émail", "eau-forte", "filigrane", "folio", "dorure", "gouache", "encre",
+      "taille-douce", "four", "lithographie", "mosaïque", "origami", "pigment", "pochoir", "pavage", "aquarelle", "xylogravure"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "air", "arpège", "basson", "cadence", "caprice", "violoncelle", "carillon",
+      "accord", "clarinette", "coda", "concerto", "contrepoint", "crescendo", "duo", "étude", "fanfare", "point d’orgue",
+      "flûte", "fugue", "glissando", "harmoniques", "interlude", "legato", "luth", "mandoline", "mélodie", "menuet",
+      "nocturne", "hautbois", "octave", "ostinato", "ouverture musicale", "pizzicato", "rondo", "sonate", "timbre", "vibrato"
+    ],
+    "transport": [
+      "avion de ligne", "barge", "biplan", "wagon couvert", "câble", "fourgon de queue", "canoë", "caravane", "cargaison", "catamaran",
+      "clipper", "poste de pilotage", "canot", "dirigeable", "bac", "hydravion à flotteurs", "cargo", "fuselage", "galion", "planeur",
+      "gondole", "autogire", "hangar", "maison flottante", "aéroglisseur", "hydroptère", "brise-glace", "kayak", "locomotive", "maglev",
+      "monorail", "amarrage", "balancier", "ponton", "autorail", "téléphérique", "voilier", "hydravion", "bateau à vapeur", "grand voilier de commerce"
+    ]
+  }
+}

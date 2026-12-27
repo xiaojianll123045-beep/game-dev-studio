@@ -54,6 +54,10 @@ Pass named GDScript methods as `Callable` arguments. Keep a RefCounted callback 
 
 ## 玩法拦截点 · Gameplay hooks
 
+产业 Step 6 同步采纳 `rival.game_duration` 的数值返回。通过接口提交的受支持写入在下一 Tick 执行。详见[产业 Step 6 的写入规则](ModBridge_API_参考.md#产业-step-6-的写入规则)。
+
+Industry Step 6 uses the synchronous return from `rival.game_duration`. Supported writes through the API apply on the next Tick. See [writes inside industry Step 6](ModBridge_API_Reference.md#writes-inside-industry-step-6).
+
 `gameplay_hook(point, "after", callback, priority)` 接收 `(point, args, value)`。数值策略回调返回新的数值。通知回调只读，返回值被忽略。`gameplay_slot_set` 可保存扩展自己的 JSON。`game.sales_payout_delay` 产生的应收款由本体独立保存，到期时写入账本。
 
 Hooks receive `(point, args, value)`. Numeric hooks may return a revised value. Notification return values are ignored. Use `gameplay_slot_set` for package state. The base game persists receivables created by `game.sales_payout_delay` and posts them to the ledger when due.
@@ -70,3 +74,9 @@ Hooks receive `(point, args, value)`. Numeric hooks may return a revised value. 
 | `game.sales_booked` | 通知。含实际结算的订单月龄、净额、订单份数（含退款）、退款份数和每份净额。 | Notification with settled age, net amount, gross orders, refunds and net per copy. |
 | `rival.game_duration` / `rival.release_demand` | 竞品研发时长和发售销量。参数含 `studio`、`strategy`、`genre`、`theme`、`month`、`cash`。 | Rival production duration and launch sales. Arguments include `studio`, `strategy`, `genre`, `theme`, `month`, and `cash`. |
 | `month.CompetitorTick` | 原版竞品月结前后触发。后置回调可从竞品日历读取已结算销量。 | Runs before and after the rival monthly tick. Postfixes can read settled rival sales from the calendar. |
+
+## 世界状态查询 / World snapshot queries
+
+GDScript DLC 扩展可复用 `world_snapshot(domain, subject_id)`，托管扩展可用 `ModAPI.GetWorldSnapshot(domain, subjectId)`。按 [世界状态快照 API](World_Snapshots.zh.md) 处理版本和可用状态。
+
+GDScript DLC extensions can call `world_snapshot(domain, subject_id)`. Managed extensions use `ModAPI.GetWorldSnapshot(domain, subjectId)`. See [World snapshot API](World_Snapshots.en.md) for versioning and availability.

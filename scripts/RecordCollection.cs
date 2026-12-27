@@ -52,6 +52,27 @@ internal static class RecordCollection
         }
     }
 
+    internal static void RestoreFromStudioSaves()
+    {
+        if (Complete) return;
+        foreach (var entry in StudioSaveLibrary.List().Where(entry => entry.Valid))
+        {
+            try
+            {
+                using var doc = SaveFileIO.Read(entry.Path);
+                if (!doc.RootElement.TryGetProperty("recordShop", out var block)) continue;
+                var records = GameManager.ReadRecordShop(block);
+                Merge(records.library, records.lastCollected);
+                if (Complete) break;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or
+                InvalidOperationException or FormatException or KeyNotFoundException)
+            {
+                GD.PushWarning($"Unable to read record collection from save: {error.Message}");
+            }
+        }
+    }
+
     internal static void Merge(IEnumerable<string> tracks, string lastCollected = "")
     {
         LoadProfile();
@@ -62,27 +83,29 @@ internal static class RecordCollection
             LastCollected = lastCollected;
             changed = true;
         }
-        if (changed) SaveProfile();
+        if (changed) SaveProfile(Selected);
     }
 
     internal static bool Select(string id)
     {
         LoadProfile();
         if (id == null || id.Length > 0 && !Library.Contains(id)) return false;
+        if (!SaveProfile(id)) return false;
         Selected = id;
-        SaveProfile();
         return true;
     }
 
-    private static void SaveProfile()
+    private static bool SaveProfile(string selected)
     {
         string path = ProjectSettings.GlobalizePath(ProfilePath);
         string temp = path + ".tmp";
         try {
-            File.WriteAllText(temp, JsonSerializer.Serialize(new { tracks = TrackIds.Where(Library.Contains), selected = Selected, lastCollected = LastCollected }));
+            File.WriteAllText(temp, JsonSerializer.Serialize(new { tracks = TrackIds.Where(Library.Contains), selected, lastCollected = LastCollected }));
             File.Move(temp, path, true);
+            return true;
         } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
             GD.PushWarning($"Unable to save record collection: {e.Message}");
+            return false;
         }
     }
 
@@ -101,11 +124,25 @@ internal static class RecordCollection
 public partial class GameManager
 {
     internal const int RecordDrawPrice = 10_000_000;
-    private Guid _recordSeed = Guid.NewGuid();
+    private Guid? _recordSeed;
+    // Saving an untouched shop must not advance a campaign cursor. Use its private domain once the scene owns a seed.
+    private Guid RecordSeed => _recordSeed ??= ReplayStreams is {} state
+        ? RecordCampaignSeed(state)
+        : Guid.NewGuid();
+    private static Guid RecordCampaignSeed(IndustryReplayState state)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(bytes, state.DomainSeed("record-shop/a"));
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(bytes[8..], state.DomainSeed("record-shop/b"));
+        return new Guid(bytes);
+    }
     private long _recordRounds;
     private HashSet<string> _playerRecords = new(), _rivalRecords = new();
+    // Profile unlocks are shared by the menu. Draw receipts and the shelf in a replay use this slot's ownership.
+    private bool ShopOwns(string track) => ReplayStreams != null ? _playerRecords.Contains(track) : RecordCollection.Owns(track);
+    private int ShopCount => ReplayStreams != null ? _playerRecords.Count : RecordCollection.Count;
     private bool _drawingRecords;
-    internal readonly record struct RecordRound(string Player, string Rival, bool PlayerNew, bool RivalNew, bool EndingUnlocked);
+    internal readonly record struct RecordRound(string Player, string Rival, bool PlayerNew, bool RivalNew);
 
     // Stable across reloads. Two independent samples with replacement; the opponent never takes a player's copy.
     private static (string player, string rival) RecordPair(Guid seed, long round)
@@ -128,25 +165,25 @@ public partial class GameManager
         if (_drawingRecords || _recordRounds == long.MaxValue || _res.Money < RecordDrawPrice) return false;
         _drawingRecords = true;
         try {
-            var (player, rival) = RecordPair(_recordSeed, _recordRounds);
+            var (player, rival) = RecordPair(RecordSeed, _recordRounds);
             if (!_res.SpendMoney(RecordDrawPrice, "record_draw")) return false;
             _recordRounds++;
-            bool newForPlayer = !RecordCollection.Owns(player);
+            bool newForPlayer = !ShopOwns(player);
             bool newForRival = _rivalRecords.Add(rival);
             _playerRecords.Add(player);
             RecordCollection.Merge(_playerRecords, newForPlayer ? player : "");
-            result = new(player, rival, newForPlayer, newForRival, newForPlayer && RecordCollection.Complete);
+            result = new(player, rival, newForPlayer, newForRival);
             return true;
         } finally { _drawingRecords = false; }
     }
 
     private string SaveRecordShop() => JsonSerializer.Serialize(new {
-        seed = _recordSeed, rounds = _recordRounds, player = _playerRecords, rival = _rivalRecords,
+        seed = RecordSeed, rounds = _recordRounds, player = _playerRecords, rival = _rivalRecords,
         // Mirror the profile library into regular game saves for cross-PC restore.
         library = RecordCollection.TrackIds.Where(RecordCollection.Owns),
         lastCollected = RecordCollection.LastCollected
     });
-    private static (Guid seed, long rounds, HashSet<string> player, HashSet<string> rival, HashSet<string> library, string lastCollected) ReadRecordShop(JsonElement block)
+    internal static (Guid seed, long rounds, HashSet<string> player, HashSet<string> rival, HashSet<string> library, string lastCollected) ReadRecordShop(JsonElement block)
     {
         Guid seed = block.GetProperty("seed").GetGuid();
         long rounds = block.GetProperty("rounds").GetInt64();

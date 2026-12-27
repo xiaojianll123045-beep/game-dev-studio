@@ -1,0 +1,22 @@
+{
+  "supporter.visuals.title": "Támogatói megjelenési elemek",
+  "supporter.visuals.note": "Minden tárgy csak a megjelenést szolgálja, a játékmenetre nincs hatással.",
+  "supporter.display.title": "Emléktárgyak kiállítóhelyei",
+  "supporter.display.garage": "Garázsbeli emléktárgy",
+  "supporter.display.campus": "Telephelyi emléktárgy",
+  "supporter.display.show_trophy": "A játékfejlesztés úttörője aranytrófeájának kiállítása",
+  "supporter.display.show_crt": "A retró képcsöves monitor és a játékvezérlő vitrinjének kiállítása",
+  "supporter.display.show_coffee": "A támogatói kávégép kiállítása",
+  "supporter.decor.trophy": "A játékfejlesztés úttörőjének aranytrófeája",
+  "supporter.decor.crt_display": "Vitrin retró képcsöves monitorral és klasszikus játékvezérlővel",
+  "supporter.decor.coffee_machine": "Támogatói kávégép",
+  "supporter.founder.outfit": "Az alapító 3D-s öltözéke",
+  "supporter.founder.plaid": "Programozói kockás ing",
+  "supporter.founder.gold_suit": "Öltöny aranyszínű napszemüveggel",
+  "supporter.company.plaque": "Céges dísztábla",
+  "supporter.company.show_plaque": "Céges dísztábla megjelenítése",
+  "supporter.badge.label": "Kezdettől velünk",
+  "supporter.badge.show": "A „Kezdettől velünk” jelvény megjelenítése",
+  "supporter.thanks.menu": "Köszönjük, hogy támogatod a független fejlesztőket!",
+  "supporter.thanks.credits": "Külön köszönet mindenkinek, aki kezdettől velünk van, és segített abban, hogy a Játékfejlesztő mágnás idáig eljusson."
+}

@@ -13,52 +13,30 @@ public partial class MarketSystemEx : Node
     // ── 年度颁奖典礼 ──
     public Dictionary<string, string> AwardHistory { get; set; } = new();
 
-    public void HoldAwards(int gameYear)
+    internal int LastPrizeYear { get; set; } = -1;
+
+    public void HoldAwards(int gameYear) => SettleAnnualAwards(gameYear);
+
+    private (string Name, bool IsPlayer)? GetNomineeWithHighestScore(int year)
     {
-        var game = GetNomineeWithHighestScore();
-        var studio = GetBestStudio();
-        AwardHistory[$"{gameYear}_game_of_year"] = game.Name;
-        AwardHistory[$"{gameYear}_studio_of_year"] = studio.Name;
-        if (!game.IsPlayer && !studio.IsPlayer) return;
-
-        _devMgr.PlayerTrust = Mathf.Min(100, _devMgr.PlayerTrust + 10);
-        _gm.ResMgr.SetCashDuringPlay(_gm.ResMgr.Money + 500000, "award_prize");
-
-        var titles = new List<string>(2);
-        if (game.IsPlayer) titles.Add(Loc.Tr("award.game_of_year"));
-        if (studio.IsPlayer) titles.Add(Loc.Tr("award.studio_of_year"));
-        _gm.ShowToast("🏆 " + Loc.Tr("award.player_won"), string.Join("\n", titles), Colors.Gold);
-    }
-
-    private (string Name, bool IsPlayer) GetNomineeWithHighestScore()
-    {
-        float bestScore = 0;
-        var winner = (Name: Loc.Tr("sim.market.unknown_studio"), IsPlayer: false);
+        float bestScore = float.NegativeInfinity;
+        (string Name, bool IsPlayer)? winner = null;
         foreach (var studio in _compAI.Studios)
         {
             foreach (var release in studio.Releases)
             {
-                if (release.Score <= bestScore) continue;
+                if (!_gm.ReleasedInYear(release.ReleaseMonth, year) || release.Score <= bestScore) continue;
                 bestScore = release.Score;
                 winner = (studio.Name, false);
             }
         }
-        foreach (var project in _devMgr.CompletedProjects)
+        foreach (var project in _gm.PlayerAwardCandidates(year))
         {
             if (project.FinalScore <= bestScore) continue;
             bestScore = project.FinalScore;
             winner = (_gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), true);
         }
         return winner;
-    }
-
-    private (string Name, bool IsPlayer) GetBestStudio()
-    {
-        var bestRival = _compAI.Studios.OrderByDescending(s => s.Reputation + s.Fans / 1000f).FirstOrDefault();
-        float playerScore = _devMgr.PlayerTrust + _gm.ResMgr.Money / 100000f;
-        if (bestRival != null && bestRival.Reputation + bestRival.Fans / 1000f >= playerScore)
-            return (bestRival.Name, false);
-        return (_gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), true);
     }
 
     // ── 工作室排行榜 ──
@@ -77,6 +55,7 @@ public partial class MarketSystemEx : Node
 
     public bool ApplyPatent(string techId)
     {
+        if (_gm.HasIndustryCampaign) return _gm.FileTechnologyPatent(EmpireFrame.Player, techId, _gm.GameMonth);
         if (Patents.ContainsKey(techId)) return false;
         Patents[techId] = new PatentInfo { HolderName = _gm.Founder?.CompanyName ?? Loc.Tr("desk.studio_default"), TechId = techId, GrantedMonth = _gm.GameMonth };
         _gm.ShowToast("📜", Loc.TrF("sim.market.patent", TechTreeData.AllTech.TryGetValue(techId, out var tech) ? tech.Name : techId), Colors.LightBlue);
@@ -92,7 +71,7 @@ public partial class MarketSystemEx : Node
     // ── CEO人格系统 ──
     public void AssignCEOPersonality(AIStudio studio)
     {
-        studio.CEOArchetype = (CEOArchetype)new Random().Next(8);
+        studio.CEOArchetype = (CEOArchetype)IndustryReplay.For("market").Next(8);
     }
 
     // ── 行业流言 ──
@@ -105,7 +84,7 @@ public partial class MarketSystemEx : Node
             Content = content,
             Credibility = credibility,
             SpawnMonth = _gm.GameMonth,
-            ExpireMonth = _gm.GameMonth + 3 + new Random().Next(6)
+            ExpireMonth = _gm.GameMonth + 3 + IndustryReplay.For("market").Next(6)
         });
     }
 
@@ -114,7 +93,7 @@ public partial class MarketSystemEx : Node
         for (int i = ActiveRumors.Count - 1; i >= 0; i--)
         {
             var r = ActiveRumors[i];
-            r.Credibility += (float)(new Random().NextDouble() - 0.5) * 0.2f;
+            r.Credibility += (float)(IndustryReplay.For("market").NextDouble() - 0.5) * 0.2f;
             if (_gm.GameMonth >= r.ExpireMonth) ActiveRumors.RemoveAt(i);
             else ActiveRumors[i] = r;
         }

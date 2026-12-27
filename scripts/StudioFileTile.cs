@@ -27,7 +27,9 @@ internal readonly record struct StudioFileDrag(string[] Ids, bool ShortcutsOnly 
 internal partial class StudioFileTile : Button
 {
     internal string FileId;
-    internal Action OpenItem, Context;
+    internal Action OpenItem;
+    internal bool OpenOnSingleClick;
+    internal Action<Vector2> Context;
     internal Action<bool, bool, bool> SelectItem;
     internal Func<string, string[]> DragSelection;
     internal StyleBox IdleStyle, HoverStyle, SelectedStyle;
@@ -39,6 +41,8 @@ internal partial class StudioFileTile : Button
     private ulong _touchStart;
     private Vector2 _touchPoint;
     private bool _held;
+    private bool _openOnMouseRelease;
+    private int _tapToOpen = -1;
     public override void _Process(double delta)
     {
         if (_touchStart == 0 || Time.GetTicksMsec() - _touchStart < 550)
@@ -46,17 +50,41 @@ internal partial class StudioFileTile : Button
         _touchStart = 0;
         _held = true;
         SelectItem?.Invoke(false, false, true);
-        Context?.Invoke();
+        Context?.Invoke(GetGlobalTransformWithCanvas() * _touchPoint);
     }
 
     public override void _GuiInput(InputEvent e)
     {
         if (e is InputEventScreenTouch t)
         {
+            bool openTap = OpenOnSingleClick && !t.Pressed && !t.Canceled &&
+                _tapToOpen == t.Index && _touchStart != 0 &&
+                t.Position.DistanceTo(_touchPoint) <= 10 && new Rect2(Vector2.Zero, Size).HasPoint(t.Position);
             _touchStart = t.Pressed ? Time.GetTicksMsec() : 0;
             _touchPoint = t.Position;
+            if (OpenOnSingleClick)
+                _tapToOpen = t.Pressed && !t.DoubleTap ? t.Index : -1;
             if (t.Pressed)
+            {
                 _held = false;
+                if (!Input.EmulateMouseFromTouch)
+                {
+                    SelectItem?.Invoke(false, false, false);
+                    GrabFocus();
+                }
+                if (!OpenOnSingleClick && t.DoubleTap)
+                {
+                    _touchStart = 0;
+                    AcceptEvent();
+                    OpenItem?.Invoke();
+                }
+            }
+            if (openTap)
+            {
+                AcceptEvent();
+                OpenItem?.Invoke();
+            }
+            return;
         }
 
         if (e is InputEventScreenDrag drag && drag.Position.DistanceTo(_touchPoint) > 10)
@@ -64,27 +92,54 @@ internal partial class StudioFileTile : Button
         if (e is InputEventMouseButton { Pressed: true } m)
         {
             if (m.ButtonIndex is not (MouseButton.Left or MouseButton.Right)) return;
+            if (m.Device != InputEvent.DeviceIdEmulation) _held = false;
             _pickedOnPress = m.ButtonIndex == MouseButton.Left && !m.CtrlPressed && !m.ShiftPressed;
             _toggleOnRelease = m.ButtonIndex == MouseButton.Left && m.CtrlPressed && !m.ShiftPressed && Picked;
             if (!_toggleOnRelease) SelectItem?.Invoke(m.CtrlPressed, m.ShiftPressed, !m.CtrlPressed && !m.ShiftPressed);
             GrabFocus();
             if (m.ButtonIndex == MouseButton.Right)
             {
-                Context?.Invoke();
+                Context?.Invoke(GetGlobalTransformWithCanvas() * m.Position);
                 AcceptEvent();
             }
 
-            if (!_held && m.ButtonIndex == MouseButton.Left && m.DoubleClick)
+            if (m.Device != InputEvent.DeviceIdEmulation && m.ButtonIndex == MouseButton.Left)
             {
-                OpenItem?.Invoke();
-                AcceptEvent();
+                if (OpenOnSingleClick)
+                    _openOnMouseRelease = _pickedOnPress && !m.DoubleClick;
+                else if (m.DoubleClick)
+                {
+                    OpenItem?.Invoke();
+                    AcceptEvent();
+                }
             }
         }
 
-        if (e is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } && (_pickedOnPress || _toggleOnRelease))
+        if (e is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } released)
         {
-            SelectItem?.Invoke(_toggleOnRelease, false, false);
-            _pickedOnPress = _toggleOnRelease = false;
+            if (_pickedOnPress || _toggleOnRelease)
+            {
+                SelectItem?.Invoke(_toggleOnRelease, false, false);
+                _pickedOnPress = _toggleOnRelease = false;
+            }
+            if (OpenOnSingleClick && released.Device != InputEvent.DeviceIdEmulation)
+            {
+                bool openClick = _openOnMouseRelease && !released.Canceled &&
+                    new Rect2(Vector2.Zero, Size).HasPoint(released.Position);
+                _openOnMouseRelease = false;
+                if (openClick)
+                {
+                    AcceptEvent();
+                    OpenItem?.Invoke();
+                }
+            }
+        }
+        if (UiContextMenu.IsShortcut(e))
+        {
+            SelectItem?.Invoke(false, false, true);
+            Context?.Invoke(GetGlobalTransformWithCanvas() * (Size / 2));
+            AcceptEvent();
+            return;
         }
         if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
         {
@@ -98,7 +153,7 @@ internal partial class StudioFileTile : Button
         _touchStart = 0;
         if (_held)
             return default;
-        _pickedOnPress = _toggleOnRelease = false;
+        _pickedOnPress = _toggleOnRelease = _openOnMouseRelease = false;
         var ids = DragSelection(FileId);
         if (ids.Length == 0) return default;
         SetDragPreview(DragPreview(Icon, ids.Length));
@@ -172,15 +227,37 @@ internal partial class StudioFileTree : Tree
         if (!button.Pressed || !IsVisibleInTree() || GetViewport().GuiGetHoveredControl() != this) return;
         // Tree toggles the clicked row before asking for drag data on a Ctrl-drag.
         _pressedId = GetItemAtPosition(MakeCanvasPositionLocal(button.Position))?.GetMetadata(0).AsString();
-        if (_pressedId != null) _pressedGroup = DragSelection(_pressedId);
+        if (_pressedId != null) _pressedGroup = DragSelection?.Invoke(_pressedId);
     }
 
     public override void _GuiInput(InputEvent e)
     {
+        if (UiContextMenu.IsShortcut(e) && GetSelected() is { } selected)
+        {
+            Context?.Invoke(GetItemAreaRect(selected, 0).GetCenter());
+            AcceptEvent();
+            return;
+        }
         if (e is InputEventScreenTouch t)
         {
             _touchStart = t.Pressed ? Time.GetTicksMsec() : 0;
             _touchPoint = t.Position;
+            if (t.Pressed && (t.DoubleTap || !Input.EmulateMouseFromTouch) && GetItemAtPosition(t.Position) is { } item)
+            {
+                GrabFocus();
+                if (GetSelected() != item || !item.IsSelected(0))
+                {
+                    DeselectAll();
+                    SetSelected(item, 0);
+                }
+                if (t.DoubleTap)
+                {
+                    _touchStart = 0;
+                    AcceptEvent();
+                    EmitSignal(SignalName.ItemActivated);
+                }
+            }
+            return;
         }
 
         if (e is InputEventScreenDrag drag && drag.Position.DistanceTo(_touchPoint) > 10)
@@ -204,7 +281,7 @@ internal partial class StudioFileTree : Tree
     public override Variant _GetDragData(Vector2 p)
     {
         _touchStart = 0;
-        if (GetItemAtPosition(p) is not { } item)
+        if (DragSelection == null || DragPreview == null || GetItemAtPosition(p) is not { } item)
             return default;
         string id = item.GetMetadata(0).AsString();
         var ids = id == _pressedId && _pressedGroup is { Length: > 1 } ? _pressedGroup : DragSelection(id);

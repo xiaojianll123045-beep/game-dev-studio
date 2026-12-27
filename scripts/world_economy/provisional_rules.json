@@ -1,0 +1,25 @@
+{
+  "Monetary": {
+    "InflationTarget": 0.02,
+    "InflationResponse": 1.5,
+    "PolicySpeed": 0.25,
+    "InflationSpeed": 0.18,
+    "MinimumRate": 0.0025,
+    "MaximumRate": 0.25,
+    "NeutralByArea": {
+      "NA": [{"From": 1979, "Rate": 0.095}, {"From": 1990, "Rate": 0.055}, {"From": 2000, "Rate": 0.0475}, {"From": 2010, "Rate": 0.025}],
+      "EU": [{"From": 1980, "Rate": 0.075}, {"From": 2000, "Rate": 0.04}, {"From": 2010, "Rate": 0.02}],
+      "EA": [{"From": 1980, "Rate": 0.065}, {"From": 1990, "Rate": 0.045}, {"From": 2000, "Rate": 0.0125}],
+      "EM": [{"From": 1980, "Rate": 0.085}, {"From": 2000, "Rate": 0.06}, {"From": 2020, "Rate": 0.0385}],
+      "AU": [{"From": 1980, "Rate": 0.10}, {"From": 1990, "Rate": 0.08}, {"From": 2000, "Rate": 0.05}, {"From": 2010, "Rate": 0.035}]
+    }
+  },
+  "Version": 1, "DeviceBase": 100, "GameBase": 20, "ChipBase": 10, "EquitySensitivity": 500, "PriceWarShare": 0.70, "PriceSpeed": 0.20, "MaxPriceMove": 0.20, "QuoteFloor": 0.10, "QuoteCeiling": 10,
+  "StockCoverTarget": 0.25, "SlackTarget": 0.20, "PriceFallScale": 0.10,
+  "CreditGrowthScale": 0.08, "LeverageScale": 1.0, "DefaultScale": 0.08, "VacancyTarget": 0.10, "VacancyScale": 0.40,
+  "ContractionScale": 0.10, "ExitScale": 0.10, "MemoryWeight": 0.50, "Enter": 0.65, "Leave": 0.20,
+  "RentSpeed": 0.12, "ConfidenceSpeed": 0.30, "UnemploymentTarget": 0.05,
+  "BaseAnnualRate": 0.04, "CreditSpread": 0.18, "ObservationNoise": 0.04,
+  "Incidents": { "MonthlyFireProbability": 0.0015, "FireCapacityLoss": 0.25, "FireMonths": 3,
+    "ImportPressureThreshold": 0.35, "TariffSurcharge": 0.10, "TariffMonths": 6, "TariffCooldown": 36, "RecessionDemandLoss": 0.08 }
+}

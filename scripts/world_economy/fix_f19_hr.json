@@ -1,0 +1,16 @@
+{
+  "OvertimeRate": 1.5,
+  "InsuranceBase": 30000,
+  "InsuranceReformYear": 1990,
+  "EarlyInsuranceFactor": 0.65,
+  "InsuranceRates": { "default": 0.12, "NA": 0.09, "EU": 0.19, "EA": 0.15, "EM": 0.12, "AU": 0.13 },
+  "LeanShare": 0.30,
+  "RotationMonths": 3,
+  "RotationLevel": 19,
+  "RotationMentorLevel": 35,
+  "MinimumContribution": 0.25,
+  "SoftwareAchievementRating": 75,
+  "ManagementGain": 1,
+  "RivalStaffPerProject": 6,
+  "RivalFatiguePerCrunch": 15
+}

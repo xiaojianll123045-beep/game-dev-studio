@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class GameManager
+{
+    private static bool DisasterEquipment(string kind) => kind is "debug_terminal" or "build_rack" or "pen_display" or
+        "projector" or "tv" or "printer" or "copier" or "synth" or "devkit" or "debugkit";
+
+    private sealed record CampusDisasterExposure(CampusSpaceFact Room, double TheftChance, double FireChance,
+        bool HasValuables, int SecurityCount, double EquipmentDensity, double EquipmentAge, bool Guard,
+        bool FireProtection, bool Sprinkler);
+
+    private CampusDisasterExposure[] CampusDisasterExposures(CampusTitle site, int month)
+    {
+        var terms = site.Facts.Terminals.ToLookup(terminal => terminal.Space);
+        var computers = new List<(int Room, ComputerAsset Asset)>();
+        if (_computers != null)
+            foreach (var (socket, device) in Computers.Seats)
+                if (device.Active is { Disposed: false } asset && socket.Split('/') is ["site", var title, var space, _] &&
+                    int.TryParse(title, out int siteId) && siteId == site.Id && int.TryParse(space, out int roomId))
+                    computers.Add((roomId, asset));
+        var byRoom = computers.ToLookup(device => device.Room, device => device.Asset);
+        var rooms = site.Facts.Rooms.Where(room => !site.LetLevels.Contains(room.Level)).OrderBy(room => room.Id).ToArray();
+        var location = BuildRules.Disaster.TheftLocations[site.Location];
+        var rules = BuildRules.Disaster;
+        return rooms.Select(room =>
+        {
+            var terminals = terms[room.Id].Where(terminal => DisasterEquipment(terminal.Kind)).ToArray();
+            var assets = terminals.SelectMany(terminal => TerminalBatches(site, terminal)).ToArray();
+            double devices = terminals.Sum(terminal => (double)terminal.Count) + byRoom[room.Id].Count();
+            double density = devices / room.Area;
+            double age = devices == 0 ? 0 : (assets.Sum(asset => asset.Quantity * EquipmentAge(asset.Commissioned ?? asset.Month)) +
+                byRoom[room.Id].Sum(asset => EquipmentAge(asset.Month))) / devices;
+            double value = assets.Sum(asset => asset.Book(month)) + byRoom[room.Id].Sum(asset => ComputerDisasterBook(asset, month));
+            int security = terms[room.Id].Where(terminal => terminal.Kind != "guard" && InsuranceSecuritySystems.Contains(terminal.Kind))
+                .Aggregate(0, (count, terminal) => (int)Math.Min(int.MaxValue, (long)count + terminal.Count));
+            bool guard = CampusRoomGuarded(site, room);
+            int fireProtection = InsuranceFireSystems.Count(system => HasSafety(site, room, system));
+            double cashExposure = room.Area * CR.FitoutPerArea * BuildRules.LossFraction;
+            double theft = BuildRules.TheftRisk * location.Factor * (1 + value / (value + cashExposure)) *
+                Math.Pow(rules.SecurityFactor, security) * (guard ? rules.GuardFactor : 1);
+            double fire = BuildRules.FireRisk * density * (1 + age) *
+                Math.Pow(rules.FireProtectionFactor, fireProtection) * (guard ? rules.GuardFactor : 1);
+            return new CampusDisasterExposure(room, Math.Clamp(theft, 0, 1), Math.Clamp(fire, 0, 1), value > 0,
+                security, density, age, guard, fireProtection > 0, HasSafety(site, room, "sprinkler"));
+        }).Where(exposure => exposure.Room.Staffed || exposure.EquipmentDensity > 0).ToArray();
+
+        double EquipmentAge(int installed) => Math.Clamp((month - (double)installed) / CR.EquipmentLife, 0, 1);
+    }
+
+    private static IEnumerable<CampusAsset> TerminalBatches(CampusTitle site, CampusTerminal terminal)
+    {
+        string batch = Batch($"t/{terminal.Space}/{terminal.Kind}/{terminal.Tier}");
+        return site.Assets.Where(pair => pair.Key.StartsWith(batch, StringComparison.Ordinal)).Select(pair => pair.Value);
+    }
+
+    private double ComputerDisasterBook(ComputerAsset asset, int month)
+    {
+        if (asset.Owner != null || asset.Source == "lease") return 0;
+        if (asset.CapitalId == 0) return CampusFloor.Value(asset.Basis, asset.Month, month, CR.EquipmentLife);
+        var finance = Kernel.Finance;
+        int closed = KernelLastStatement?.Month ?? Kernel.Month;
+        return finance.Assets.Where(row => row.Owner == asset.CapitalId)
+            .Sum(row => finance.CarryingValue(KernelRules, row, closed));
+    }
+
+    private CampusDisasterExposure SampleCampusTheft(CampusTitle site, CampusDisasterExposure[] rooms, int seed, int month)
+    {
+        if (rooms.Length == 0) return null;
+        // Average the risk in exposed rooms, so duplicating a room cannot multiply the campus rate.
+        // Divide the hit interval among rooms in proportion to their risk. The same uniform draw chooses the victim.
+        double selection = DisasterDraw(seed, month, $"campus/{site.Id}/theft") * rooms.Length;
+        if (selection >= rooms.Sum(room => room.TheftChance)) return null;
+        foreach (var room in rooms)
+        {
+            selection -= room.TheftChance;
+            if (selection < 0) return room;
+        }
+        return rooms.Last(room => room.TheftChance > 0);
+    }
+
+    private static double DisasterDraw(int seed, int month, string salt) =>
+        RivalDraw(seed, month, salt, 1000000) / 1000000d;
+
+    private void AdvanceCampusDisasters(CampusTitle site)
+    {
+        int seed = MarketRivals.Seed;
+        var exposures = CampusDisasterExposures(site, GameMonth);
+        if (SampleCampusTheft(site, exposures, seed, GameMonth) is { } theft) PostCampusDisaster(site, theft, "theft");
+        foreach (var fire in exposures)
+            if (DisasterDraw(seed, GameMonth, $"campus/{site.Id}/{fire.Room.Id}/fire") < fire.FireChance)
+                PostCampusDisaster(site, fire, "fire");
+    }
+
+    private void PostCampusDisaster(CampusTitle site, CampusDisasterExposure exposure, string peril)
+    {
+        var room = exposure.Room;
+        double amount;
+        string item;
+        string objectId = null;
+        var terminal = site.Layout.Terminals.OrderBy(terminal => terminal.Kind, StringComparer.Ordinal)
+            .ThenBy(terminal => terminal.Tier).FirstOrDefault(terminal => terminal.Space == room.Id && DisasterEquipment(terminal.Kind) &&
+            TerminalBatches(site, terminal).Any(asset => asset.Book(GameMonth) > 0));
+        if (terminal != null)
+        {
+            var draft = site.Layout.Copy();
+            draft.Terminals.Remove(terminal);
+            if (terminal.Count > 1) draft.Terminals.Add(terminal with {Count = terminal.Count - 1});
+            double before = TerminalBatches(site, terminal).Sum(asset => asset.Book(GameMonth));
+            try
+            {
+                if (SubmitConstructionCore(site, site.Layout, draft, true, null, 0) != 0) return;
+                SubmitConstructionCore(site, site.Layout, draft, false, null, 0);
+            }
+            catch (CampusPlanError) { return; }
+            amount = before - TerminalBatches(site, terminal).Sum(asset => asset.Book(GameMonth));
+            item = terminal.Kind;
+        }
+        else if (CampusDisasterComputer(site.Id, room.Id) is { } damaged)
+        {
+            var asset = damaged.Active;
+            amount = ComputerDisasterBook(asset, GameMonth);
+            if (asset.CapitalId != 0)
+                Kernel.Finance.RetireEquipment(KernelRules, asset.CapitalId, KernelLastStatement?.Month ?? Kernel.Month);
+            asset.Disposed = true;
+            damaged.Active = null;
+            item = "computer";
+            objectId = FormattableString.Invariant($"computer/{asset.Id}");
+        }
+        else
+        {
+            double cash = Math.Min(Math.Max(0, GovernanceCash), room.Area * CR.FitoutPerArea * BuildRules.LossFraction);
+            if (cash <= 0 || !PayCampusExpense(cash, "campus_loss", null, out amount)) return;
+            item = "cash";
+        }
+        if (amount <= 0 || !double.IsFinite(amount)) return;
+        var loss = new CampusLoss(GameMonth, site.Id, room.Id, peril, item, amount) { ObjectId = objectId };
+        site.Losses.Add(loss);
+        ReportConstructionLoss(loss, exposure.FireProtection, exposure.SecurityCount > 0 || exposure.Guard);
+        QueueStudioEvent(InsuranceName(peril), CampusDisasterMessage(site, exposure, peril), Theme.Warning);
+    }
+
+    private ComputerSocket CampusDisasterComputer(int site, int room)
+    {
+        if (_computers == null) return null;
+        string prefix = FormattableString.Invariant($"site/{site}/{room}/");
+        return Computers.Seats.Where(pair => pair.Key.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(pair => pair.Value).Where(socket => socket.Active is { Disposed: false } asset && ComputerDisasterBook(asset, GameMonth) > 0)
+            .OrderBy(socket => socket.Active.Id).FirstOrDefault();
+    }
+
+    private static string CampusDisasterMessage(CampusTitle site, CampusDisasterExposure at, string peril)
+    {
+        string Cause(string key) => Loc.Tr("campus_build.disaster." + key);
+        string room = Loc.Tr("campus_build.room." + at.Room.Kind);
+        string guard = Cause(at.Guard ? "guarded" : "unguarded");
+        return peril == "theft"
+            ? Loc.TrF("campus_build.disaster.theft", site.Id, room, at.Room.Id, Loc.Tr("campus_build.site." + site.Location),
+                Cause(at.HasValuables ? "valuables" : "cash"), at.SecurityCount, guard)
+            : Loc.TrF("campus_build.disaster.fire", site.Id, room, at.Room.Id, at.EquipmentDensity, at.EquipmentAge,
+                Cause(at.Sprinkler ? "sprinkler" : "no_sprinkler"), guard);
+    }
+}

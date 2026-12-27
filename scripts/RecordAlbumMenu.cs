@@ -16,6 +16,7 @@ public partial class RecordAlbumMenu : Panel
 
     internal void Build(string selected, Func<string, bool> select)
     {
+        RecordCollection.RestoreFromStudioSaves();
         SetMeta("menu_dismissible", true);
         AddThemeStyleboxOverride("panel", StudioMenuHome.Box(StudioMenuHome.Paper, StudioMenuHome.Ink, 2));
         var column = new VBoxContainer();
@@ -68,20 +69,8 @@ public partial class RecordAlbumMenu : Panel
         }
         RefreshChoices(selected);
         column.AddChild(new ColorRect { Color = StudioMenuHome.Line, CustomMinimumSize = new(0, 1) });
-        var ending = LabelFor(RecordCollection.Complete ? TextIn("旅行纪念片", "Holiday film") :
-            TextIn("亲自集齐两张唱片，解锁旅行纪念片。", "Collect both records to unlock the holiday film."), 17, StudioMenuHome.Ink);
-        ending.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(ending);
         var footer = new HBoxContainer();
         column.AddChild(footer);
-        var replay = MenuManager.SheetButton(TextIn("重播旅行 CG", "Replay holiday film"), true, () => TravelEnding.Show(this));
-        replay.Name = "Replay";
-        replay.Disabled = !RecordCollection.Complete;
-        replay.CustomMinimumSize = new(0, 42);
-        replay.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        replay.AddThemeStyleboxOverride("disabled", StudioMenuHome.Box(new Color("e6e3d9"), StudioMenuHome.Line));
-        replay.AddThemeColorOverride("font_disabled_color", new Color("536260"));
-        footer.AddChild(replay);
         var close = MenuManager.SheetButton(TextIn("返回", "Back"), false, QueueFree);
         close.CustomMinimumSize = new(80, 42);
         footer.AddChild(close);

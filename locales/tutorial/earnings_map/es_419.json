@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Abrir el libro de cuentas",
   "tut.money_map.records.title": "Coleccionar discos",
   "tut.money_map.records.flow": "Abrir la tienda de discos desde Más → Confirmar el pago de ¥10,000,000 por ronda → Ver qué disco le tocó a cada participante",
-  "tut.money_map.records.cash": "El estudio paga una vez por ronda. Tú y tu rival controlado por la IA sacan un disco cada uno. Solo las pistas nuevas que te toquen a ti se añaden a la colección de música del menú. Cuando consigas las dos, podrás ver el final del viaje en la Galería de finales del menú principal.",
+  "tut.money_map.records.cash": "El estudio solo paga una vez por ronda. Tú sacas un disco y tu rival controlado por la IA saca otro. Solo las canciones nuevas que saques tú se agregan a la colección de música del menú principal.",
   "tut.money_map.records.risk": "Pueden salir discos repetidos. Para ganar dinero con las voces, elija «Licencia un banco de voz» en «Ingresos de explotación».",
   "tut.money_map.records.open": "Abrir la tienda de discos",
   "tut.money_map.lottery.title": "Comprar billetes de lotería y cobrar premios",

@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "eventyrlysten", "alabasthvid", "ravfarvet", "omgængelig", "autentisk", "azurblå", "afbalanceret", "lyksalig", "lys", "brillant",
+    "rolig", "omsorgsfuld", "karminrød", "celadongrøn", "himmelblå", "charmerende", "munter", "oplagt", "selvsikker", "kobberfarvet",
+    "modig", "kreativ", "karmosinrød", "cyanblå", "henrivende", "tilforladelig", "flittig", "drømmende", "ivrig", "alvorlig",
+    "begejstret", "energisk", "medrivende", "udsøgt", "festlig", "venlig", "gavmild", "blid", "ægte", "skinnende",
+    "glødende", "yndefuld", "elskværdig", "taknemmelig", "harmonisk", "ærlig", "håbefuld", "opfindsom", "indigoblå", "innovativ",
+    "inspirerende", "indbydende", "elfenbenshvid", "glad", "jublende", "entusiastisk", "godhjertet", "syrenfarvet", "livlig", "loyal",
+    "klar", "lysende", "mauve", "mild", "lystig", "nærværende", "beskeden", "ædel", "okkerfarvet", "optimistisk",
+    "tålmodig", "fredelig", "legende", "behagelig", "strålende", "forfriskende", "afslappet", "pålidelig", "modstandsdygtig", "rødbrun",
+    "safrangul", "sepiabrun", "sindig", "sølvskinnende", "oprigtig", "blød", "funklende", "sprælsk", "stabil", "petrolblå",
+    "vedholdende", "betænksom", "stille", "positiv", "opløftende", "irgrøn", "alsidig", "sprudlende", "vis", "vittig"
+  ],
+  "themes": {
+    "nature": [
+      "Agern", "El", "Bambus", "Basalt", "Birk", "Blomst", "Ørnebregne", "Bæk", "Kaskade", "Ceder",
+      "Kamille", "Kløver", "Koral", "Vig", "Vandløb", "Cypres", "Dahlia", "Daggry", "Dug", "Klit",
+      "Elm", "Bregne", "Ildflue", "Fjord", "Skov", "Gletsjer", "Lysning", "Lund", "Lagune", "Eng",
+      "Dis", "Mos", "Eg", "Frugthave", "Småsten", "Prærie", "Flod", "Gran", "Pil", "Skovområde"
+    ],
+    "space": [
+      "Blænde", "Apogæum", "Asterisme", "Asteroide", "Atmosfære", "Akse", "Bolide", "Kapsel", "himmelsk", "Cepheide",
+      "Stjernehob", "Komet", "Stjernebillede", "kosmisk", "Krater", "Jævndøgn", "Exoplanet", "galaktisk", "Tyngdekraft", "interstellar",
+      "Libration", "Lysår", "lunær", "Magnetar", "Nadir", "Stjernetåge", "Omløbsbane", "Parsec", "Perigæum", "Perihelium",
+      "Foton", "Plasma", "Pulsar", "Kvasar", "Satellit", "Solhverv", "Spektrum", "Stjernelys", "stellar", "Zenit"
+    ],
+    "technology": [
+      "Legering", "Amplitude", "Atom", "Kalibrering", "Katode", "Kredsløb", "Koefficient", "Ledningsevne", "Diffusion", "Dipol",
+      "Elektrode", "Elektron", "Grundstof", "Filament", "Spaltning", "Formel", "Frekvens", "Fusion", "Gradient", "Induktion",
+      "Træghed", "Isolering", "Ion", "Gitter", "Linse", "Magnet", "Metallurgi", "Molekyle", "Impuls", "Optik",
+      "Svingning", "Polymer", "Prisme", "Brydning", "Resonans", "Halvleder", "Syntese", "Sender", "Spænding", "Bølgelængde"
+    ],
+    "animal": [
+      "Albatros", "Antilope", "Bæltedyr", "Bison", "Humlebi", "Sommerfugl", "Kapivar", "Karibu", "Jordegern", "Delfin",
+      "Due", "Myrepindsvin", "Falk", "Finke", "Flamingo", "Ræv", "Gazelle", "Hejre", "Kolibri", "Koala",
+      "Mariehøne", "Los", "Surikat", "Narhval", "Spætmejse", "Ozelot", "Pirol", "Odder", "Ugle", "Skældyr",
+      "Pingvin", "Næbdyr", "Præstekrave", "Lunde", "Quokka", "Søhest", "Svale", "Haletudse", "Tukan", "Vombat"
+    ],
+    "architecture": [
+      "Alkove", "Anneks", "Bue", "Arkitrav", "Arkivolt", "Buegang", "Atrium", "Balkon", "Baluster", "Bjælke",
+      "Klokketårn", "Byggetegning", "Stræbepille", "Baldakin", "Udkragning", "Vinduesramme", "Korsgang", "Kolonnade", "Gesims", "Gårdsplads",
+      "Kuppeltårn", "Kuppel", "Tagkvist", "Tagudhæng", "Facade", "Topprydelse", "Gavl", "Slutsten", "Lanterne", "Overligger",
+      "Mellemetage", "Obelisk", "Pavillon", "Fronton", "Søjlehal", "Spær", "Rotunde", "Ovenlys", "Terrasse", "Espalier"
+    ],
+    "art": [
+      "Akryl", "Airbrush", "Amfora", "Applikation", "Arabesk", "Kunsthåndværker", "Assemblage", "Atelier", "Batik", "Penselstrøg",
+      "Kalligrafi", "Kamé", "Lærred", "Keramik", "Tegnekul", "Mejsel", "Celleemalje", "Kollage", "Kontur", "Voksfarve",
+      "Diorama", "Diptykon", "Staffeli", "Emalje", "Radering", "Filigran", "Folio", "Forgyldning", "Gouache", "Blæk",
+      "Dybtryk", "Keramikovn", "Litografi", "Mosaik", "Origami", "Pigment", "Skabelon", "Tessellering", "Akvarel", "Træsnit"
+    ],
+    "music": [
+      "Adagio", "Allegro", "Andante", "Arie", "Arpeggio", "Fagot", "Kadence", "Capriccio", "Cello", "Klokkespil",
+      "Akkord", "Klarinet", "Coda", "Koncert", "Kontrapunkt", "Crescendo", "Duet", "Etude", "Fanfare", "Fermat",
+      "Fløjte", "Fuga", "Glissando", "Overtoner", "Mellemspil", "Legato", "Lut", "Mandolin", "Melodi", "Menuet",
+      "Nocturne", "Obo", "Oktav", "Ostinato", "Ouverture", "Pizzicato", "Rondo", "Sonate", "Klangfarve", "Vibrato"
+    ],
+    "transport": [
+      "Passagerfly", "Pram", "Dobbeltdækker", "Lukket godsvogn", "Kabel", "Bremsevogn", "Kano", "Karavane", "Last", "Katamaran",
+      "Klipper", "Cockpit", "Jolle", "Luftskib", "Færge", "Pontonfly", "Fragtskib", "Flykrop", "Galeon", "Svævefly",
+      "Gondol", "Gyrokopter", "Hangar", "Husbåd", "Luftpudefartøj", "Hydrofoilbåd", "Isbryder", "Kajak", "Lokomotiv", "Magnetsvævetog",
+      "Enskinnebane", "Fortøjning", "Udrigger", "Ponton", "Motorvogn", "Svævebane", "Sejlbåd", "Vandfly", "Dampskib", "Vindjammer"
+    ]
+  }
+}

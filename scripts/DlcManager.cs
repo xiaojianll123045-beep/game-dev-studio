@@ -17,6 +17,9 @@ public class DlcManifest
     public string Catalog;
     public string Description;
     public string Folder;
+    public bool VisualOnly;
+    public string CosmeticSku;
+    internal string VisualEntry;
     public string Type;      // "minigame", "data", "script", "language"
     public string Scene;     // 入口场景路径（用于 minigame 类型）
     internal Dictionary<string, JsonElement> Achievements;
@@ -33,36 +36,96 @@ public class ModMinigame
 public static class DlcManager
 {
     public const int ApiVersion = 1;
-    private static bool TryVersion(string value, out Version version)
+    private static bool TryVersion(string value, out (Version Core, long ReleaseOrder) version)
     {
-        version = null;
-        string[] parts = (value ?? "").Trim().TrimStart('v').Split('.');
-        if (parts.Length is < 2 or > 4 || !Version.TryParse(string.Join('.', parts), out var parsed)) return false;
-        version = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision));
+        version = default;
+        string text = (value ?? "").Trim().TrimStart('v');
+        int marker = text.IndexOf("beta", StringComparison.OrdinalIgnoreCase);
+        long releaseOrder = long.MaxValue; // A final release follows every beta of the same version.
+        if (marker >= 0)
+        {
+            if (!int.TryParse(text.AsSpan(marker + 4), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int beta)) return false;
+            releaseOrder = beta;
+            text = text[..marker];
+        }
+        if (!Version.TryParse(text, out var parsed)) return false;
+        var core = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision));
+        version = (core, releaseOrder);
         return true;
+    }
+
+    internal static int? CompareGameVersions(string left, string right)
+    {
+        if (!TryVersion(left, out var a) || !TryVersion(right, out var b)) return null;
+        return a.CompareTo(b);
     }
 
     internal static string Compatibility(string minimum, int api, string current)
     {
-        if (!TryVersion(minimum, out var min) || !TryVersion(current, out var installed)) return "dlc.requirements_invalid";
-        if (installed < min) return "dlc.version_required";
+        int? comparison = CompareGameVersions(current, minimum);
+        if (comparison == null) return "dlc.requirements_invalid";
+        if (comparison < 0) return "dlc.version_required";
         return api == ApiVersion ? null : "dlc.api_unsupported";
     }
 
     private static List<DlcManifest> _loaded = new();
     private static List<DlcManifest> _activeMinigames = new();
     private static HashSet<string> _enabledDlcIds = new();
-    private static HashSet<string> _runningDlcIds = new();
+    private static readonly HashSet<string> DisabledVisualDlcIds = new(StringComparer.Ordinal);
+    private const string VisualOptOut = "!visual:";
+    private static readonly Dictionary<Node, string> RunningDlcNodes = new();
     private static List<ModMinigame> _modMinigames = new();
     public static IReadOnlyList<DlcManifest> Loaded => _loaded;
     public static IReadOnlyList<DlcManifest> ActiveMinigames => _activeMinigames;
     public static IReadOnlyList<ModMinigame> ModMinigames => _modMinigames;
-    public static bool IsDlcRunning(string id) => _runningDlcIds.Contains(id);
-    public static bool IsDlcEnabled(string id) => _enabledDlcIds.Contains(id) && _loaded.Any(d => d.Id == id && d.Rejection == null);
+    private static readonly Dictionary<string, (Node Entry, ModVisualBridge Bridge, ModVisualRegistry.Owner Owner, DlcManifest Manifest)> VisualEntries = new(StringComparer.Ordinal);
+    private static readonly HashSet<DlcManifest> FailedVisualEntries = new();
+    public static bool IsDlcRunning(string id) => IsDlcEnabled(id) && (VisualEntries.ContainsKey(id) || RunningDlcNodes.ContainsValue(id));
+    public static bool IsDlcEnabled(string id) => _loaded.Any(d => d.Id == id && d.Rejection == null &&
+        (d.VisualOnly ? DlcEntitlements.Allowed(d.CosmeticSku) && !DisabledVisualDlcIds.Contains(id) : _enabledDlcIds.Contains(id)));
     public static bool HasScanned { get; private set; }
-    public static void EnableDlc(string id) { if (!_loaded.Any(d => d.Id == id && d.Rejection == null)) return; _enabledDlcIds.Add(id); SaveEnabled(); if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh(); }
-    public static void DisableDlc(string id) { _enabledDlcIds.Remove(id); _runningDlcIds.Remove(id); SaveEnabled(); if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh(); }
-    public static void MarkRunning(string id, Node trackNode) { _runningDlcIds.Add(id); if (trackNode != null) trackNode.TreeExited += () => _runningDlcIds.Remove(id); }
+    public static void EnableDlc(string id)
+    {
+        var dlc = _loaded.Find(d => d.Id == id && d.Rejection == null);
+        if (dlc == null || dlc.VisualOnly && (!DlcEntitlements.Allowed(dlc.CosmeticSku) || !VisualFilesReady(dlc))) return;
+        if (dlc.VisualOnly) DisabledVisualDlcIds.Remove(id);
+        else _enabledDlcIds.Add(id);
+        SaveEnabled();
+        if (dlc.VisualOnly) { FailedVisualEntries.Remove(dlc); SyncVisualEntries(); }
+        if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh();
+    }
+    public static void DisableDlc(string id)
+    {
+        _enabledDlcIds.Remove(id);
+        if (DlcEntitlements.Known(id)) DisabledVisualDlcIds.Add(id);
+        SyncVisualEntries();
+        SuspendUnlicensedScripts();
+        SaveEnabled();
+        if (SupporterCosmetics.IsPack(id)) SupporterCosmetics.Refresh();
+    }
+
+    private static void MarkRunning(string id, Node node)
+    {
+        RunningDlcNodes.Add(node, id);
+        node.TreeExited += () => RunningDlcNodes.Remove(node);
+    }
+
+    private static void SuspendUnlicensedScripts()
+    {
+        foreach (var (node, _) in RunningDlcNodes.Where(entry => !IsDlcEnabled(entry.Value)).ToArray())
+            SuspendScript(node);
+    }
+
+    private static void SuspendScript(Node node)
+    {
+        RunningDlcNodes.Remove(node);
+        if (!GodotObject.IsInstanceValid(node)) return;
+        ModVisualRegistry.Withdraw(node);
+        GameplayInterceptors.Active?.RemoveOwnedBy(node);
+        node.ProcessMode = Node.ProcessModeEnum.Disabled;
+        node.QueueFree();
+    }
     public static void RegisterModMinigame(string name, Callable launchFunc)
     {
         _modMinigames.RemoveAll(m => m.Name == name);
@@ -78,6 +141,7 @@ public static class DlcManager
         {
             var arr = new System.Text.Json.Nodes.JsonArray();
             foreach (var id in _enabledDlcIds) arr.Add(id);
+            foreach (var id in DisabledVisualDlcIds.OrderBy(id => id, StringComparer.Ordinal)) arr.Add(VisualOptOut + id);
             var json = arr.ToJsonString();
             using var f = FileAccess.Open("user://dlc_enabled.json", FileAccess.ModeFlags.Write);
             if (f != null) { f.StoreString(json); Log("DlcManager", Loc.TrF("modui.log.saved", _enabledDlcIds.Count)); }
@@ -87,13 +151,12 @@ public static class DlcManager
 
     public static void LoadEnabled()
     {
+        // Legacy gameplay packages opt in; licensed visual products instead opt out.
+        _enabledDlcIds.Clear();
+        DisabledVisualDlcIds.Clear();
         try
         {
-            if (!FileAccess.FileExists("user://dlc_enabled.json"))
-            {
-                _enabledDlcIds.Clear();
-                return;
-            }
+            if (!FileAccess.FileExists("user://dlc_enabled.json")) return;
             using var f = FileAccess.Open("user://dlc_enabled.json", FileAccess.ModeFlags.Read);
             if (f == null) return;
             var raw = f.GetAsText();
@@ -101,8 +164,15 @@ public static class DlcManager
             var enabled = new HashSet<string>();
             foreach (var el in doc.RootElement.EnumerateArray())
             {
+                if (el.ValueKind != JsonValueKind.String) continue;
                 var id = el.GetString();
-                if (!string.IsNullOrEmpty(id) && !StudioArcade.IsBuiltIn(id)) enabled.Add(id);
+                if (string.IsNullOrEmpty(id)) continue;
+                if (id.StartsWith(VisualOptOut, StringComparison.Ordinal))
+                {
+                    string sku = id[VisualOptOut.Length..];
+                    if (DlcEntitlements.Known(sku)) DisabledVisualDlcIds.Add(sku);
+                }
+                else if (!DlcEntitlements.Known(id) && !StudioArcade.IsBuiltIn(id)) enabled.Add(id);
             }
             _enabledDlcIds = enabled;
             Log("DlcManager", Loc.TrF("modui.log.loaded", _enabledDlcIds.Count));
@@ -113,23 +183,29 @@ public static class DlcManager
     public static void ScanAll()
     {
         Log("DlcManager", Loc.Tr("modui.log.scan"));
+        DlcEntitlements.Recheck();
+        DlcText.ForgetPackageLocales();
         _loaded.Clear();
+        FailedVisualEntries.Clear();
         _activeMinigames.Clear();
         // 扫 exe 同目录（安装包根目录），用户放 DLC/ 文件夹在旁边
-        string exeDir = System.IO.Path.GetDirectoryName(OS.GetExecutablePath());
+        string exeDir = LooseData.InstallRoot;
         if (DirAccess.DirExistsAbsolute(exeDir + "/DLC"))
             ScanDlcFrom(exeDir + "/DLC/");
         // 扫 res://DLC（开发环境用，导出后 PCK 已排除 DLC）
         ScanDlcFrom("res://DLC/");
         LoadEnabled();
+        SuspendUnlicensedScripts();
         SupporterCosmetics.Refresh();
         HasScanned = true;
+        SyncVisualEntries();
         Log("DlcManager", Loc.TrF("modui.log.scan_done", _loaded.Count, _activeMinigames.Count, _enabledDlcIds.Count));
     }
 
     internal static void RegisterMenuScripts(ModBridge menuBridge)
     {
-        foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
+        RefreshVisualEntitlements();
+        foreach (var dlc in _loaded.Where(d => !d.VisualOnly && d.LoadedScript != null && IsDlcEnabled(d.Id) && d.Type != "minigame"))
         {
             try
             {
@@ -138,7 +214,8 @@ public static class DlcManager
                 n.Set("dlc_folder", dlc.Folder);
                 // A setting may use a method on this entry node as its renderer.
                 menuBridge.AddChild(n);
-                if (n.HasMethod("OnLoad")) n.Call("OnLoad", new Variant(), menuBridge);
+                var owner = ModVisualRegistry.Track(n, dlc.Folder, true);
+                if (n.HasMethod("OnLoad")) ModVisualRegistry.Invoke(owner, new Callable(n, "OnLoad"), default(Variant), menuBridge);
                 Log("DLC", Loc.TrF("modui.log.registered", dlc.Name));
             }
             catch (Exception ex) { GD.PrintErr($"[DLC] script reg error for {dlc.Name}: {ex.Message}"); }
@@ -150,33 +227,113 @@ public static class DlcManager
     {
         var bridge = parent?.GetNodeOrNull<ModBridge>("ModBridge");
         if (parent == null || bridge == null) return;
-        foreach (var dlc in _loaded.Where(d => d.LoadedScript != null && _enabledDlcIds.Contains(d.Id) && d.Type != "minigame"))
+        SyncVisualEntries();
+        foreach (var dlc in _loaded.Where(d => !d.VisualOnly && d.LoadedScript != null && IsDlcEnabled(d.Id) && d.Type != "minigame"))
         {
+            string name = "DLC_" + dlc.Id;
+            if (parent.HasNode(name)) continue;
+            var n = new Node { Name = name };
             try
             {
-                string name = "DLC_" + dlc.Id;
-                if (parent.HasNode(name)) continue;
-                var n = new Node { Name = name };
                 n.SetScript(dlc.LoadedScript);
                 n.Set("dlc_folder", dlc.Folder);
                 parent.AddChild(n);
-                if (n.HasMethod("OnLoad")) n.Call("OnLoad", parent, bridge);
+                var owner = ModVisualRegistry.Track(n, dlc.Folder, true);
+                if (n.HasMethod("OnLoad")) ModVisualRegistry.Invoke(owner, new Callable(n, "OnLoad"), parent, bridge);
                 if (parent is GameManager game && (dlc.Id == GameManager.FoundrySlot && !game.FoundryAvailable ||
-                    dlc.Id == GameManager.FranchiseSlot && !game.FranchiseAvailable))
+                    dlc.Id == GameManager.FranchiseSlot && !game.FranchiseAvailable ||
+                    dlc.Id == GameManager.CorporateDlcId && !game.HasCorporateDlc))
                 {
                     Log("DLC", $"{dlc.Id}: OnLoad did not register the workbench ({dlc.Folder}).");
                     n.Name = "FailedDLC_" + dlc.Id;
-                    n.QueueFree();
+                    SuspendScript(n);
                     continue;
                 }
                 MarkRunning(dlc.Id, n);
                 Log("DLC", Loc.TrF("modui.log.executed", dlc.Name));
             }
-            catch (Exception ex) { GD.PrintErr($"[DLC] script exec error for {dlc.Name}: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                SuspendScript(n);
+                GD.PrintErr($"[DLC] script exec error for {dlc.Name}: {ex.Message}");
+            }
         }
     }
 
-    private static void ScanDlcFrom(string root)
+    internal static bool VisualFilesReady(DlcManifest dlc) => dlc is { VisualOnly: true, Rejection: null } &&
+        !string.IsNullOrEmpty(dlc.VisualEntry) && FileAccess.FileExists(dlc.Folder + "/" + dlc.VisualEntry);
+
+    internal static bool VisualEntryFailed(DlcManifest dlc) => FailedVisualEntries.Contains(dlc);
+    internal static bool VisualContentReady(string sku) => _loaded.Any(d => d.CosmeticSku == sku && VisualFilesReady(d) && !FailedVisualEntries.Contains(d));
+
+    internal static void RefreshVisualEntitlements()
+    {
+        if (!HasScanned) return;
+        if (DlcEntitlements.Recheck())
+        {
+            // Recover packages installed while the game was running. Scan only the loose manifests;
+            // normal/non-visual DLC keeps the existing scene-based lifecycle.
+            string exe = LooseData.InstallRoot;
+            ScanDlcFrom(exe + "/DLC/", visualOnly: true);
+            ScanDlcFrom("res://DLC/", visualOnly: true);
+            FailedVisualEntries.Clear();
+            ModVisualRegistry.Refresh();
+        }
+        SyncVisualEntries();
+    }
+
+    private static void SyncVisualEntries()
+    {
+        foreach (var pair in VisualEntries.ToArray())
+        {
+            var run = pair.Value;
+            if (_loaded.Contains(run.Manifest) && IsDlcEnabled(pair.Key) && VisualFilesReady(run.Manifest)) continue;
+            VisualEntries.Remove(pair.Key);
+            ModVisualRegistry.Remove(run.Owner);
+            if (GodotObject.IsInstanceValid(run.Entry)) run.Entry.QueueFree();
+        }
+        foreach (var dlc in _loaded.Where(d => d.VisualOnly).ToArray())
+        {
+            if (!IsDlcEnabled(dlc.Id) || !VisualFilesReady(dlc) || VisualEntries.ContainsKey(dlc.Id) || FailedVisualEntries.Contains(dlc)) continue;
+            Node entry = null;
+            ModVisualRegistry.Owner owner = null;
+            try
+            {
+                var path = dlc.Folder + "/" + dlc.VisualEntry;
+                var script = ResourceLoader.Load<Script>(path, cacheMode: ResourceLoader.CacheMode.IgnoreDeep);
+                if (script == null || !script.CanInstantiate()) throw new InvalidOperationException("Invalid visual entry script.");
+                // The entry receives no scene tree node or gameplay bridge. Keep it alive
+                // off-tree across menu/career transitions for registered script callables.
+                entry = new Node { Name = "DLC_" + dlc.Id };
+                entry.SetScript(script);
+                if (!entry.HasMethod("OnLoad")) throw new InvalidOperationException("Missing visual OnLoad.");
+                if (entry.GetPropertyList().Any(p => p.TryGetValue("name", out var name) && name.AsString() == "dlc_folder"))
+                    entry.Set("dlc_folder", dlc.Folder);
+                owner = new(entry, dlc.Folder, true);
+                var bridge = new ModVisualBridge();
+                bridge.Bind(owner);
+                VisualEntries.Add(dlc.Id, (entry, bridge, owner, dlc));
+                ModVisualRegistry.Invoke(owner, new Callable(entry, "OnLoad"), default(Variant), bridge);
+                Log("DLC", Loc.TrF("modui.log.registered", dlc.Name));
+            }
+            catch (Exception ex)
+            {
+                FailedVisualEntries.Add(dlc);
+                VisualEntries.Remove(dlc.Id);
+                ModVisualRegistry.Remove(owner);
+                if (GodotObject.IsInstanceValid(entry)) entry.QueueFree();
+                LogModError($"[DLC] Visual load failed for {dlc.Id} ({dlc.Folder}/{dlc.VisualEntry}): {ex}");
+                ModVisualRegistry.Refresh();
+            }
+        }
+    }
+
+    internal const string VisualContract = "visual_cosmetics_v1";
+    private static bool ValidVisualEntry(string path) => path.StartsWith("scripts/", StringComparison.Ordinal) &&
+        path.EndsWith(".gd", StringComparison.Ordinal) && path.Split('/').All(segment =>
+            segment.Length > 0 && segment is not ("." or "..") && segment.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.'));
+
+    private static void ScanDlcFrom(string root, bool visualOnly = false)
     {
         var dir = DirAccess.Open(root);
         if (dir == null) return;
@@ -200,6 +357,8 @@ public static class DlcManager
                 using var doc = JsonDocument.Parse(f.GetAsText());
                 var r = doc.RootElement;
                 if (_loaded.Any(dlc => dlc.Id == name)) continue;
+                bool isVisual = r.TryGetProperty("visual_only", out var screen) && screen.ValueKind == JsonValueKind.True;
+                if (visualOnly && !isVisual) continue;
                 var m = new DlcManifest
                 {
                     Id = name,
@@ -207,11 +366,14 @@ public static class DlcManager
                     Version = GetStr(r, "version", "1.0"),
                     Author = GetStr(r, "author", ""),
                     MinGameVersion = GetStr(r, "min_game_version", ""),
-                    Catalog = GetStr(r, "catalog", ""),
+                    Catalog = isVisual ? "" : GetStr(r, "catalog", ""),
+                    VisualOnly = isVisual,
+                    CosmeticSku = GetStr(r, "cosmetic_sku", ""),
+                    VisualEntry = GetStr(r, "entry_script", ""),
                     Description = "",
                     Folder = folder,
-                    Type = GetStr(r, "type", "data"),
-                    Scene = GetStr(r, "scene", ""),
+                    Type = isVisual ? "visual" : GetStr(r, "type", "data"),
+                    Scene = isVisual ? "" : GetStr(r, "scene", ""),
                 };
 
                 (m.Name, m.Description) = DlcText.Manifest(folder, name);
@@ -220,12 +382,24 @@ public static class DlcManager
                 m.Rejection = Compatibility(m.MinGameVersion, api, ModManager.GameVersion);
                 if (m.Rejection == null && r.TryGetProperty("required_interfaces", out var required) &&
                     (required.ValueKind != JsonValueKind.Array || required.EnumerateArray().Any(method =>
-                        method.ValueKind != JsonValueKind.String || !ModBridge.DlcInterfaces.Contains(method.GetString()))))
+                        method.ValueKind != JsonValueKind.String || (m.VisualOnly ? method.GetString() != VisualContract :
+                            method.GetString() != VisualContract && !ModBridge.DlcInterfaces.Contains(method.GetString())))))
                     m.Rejection = "dlc.api_missing_interfaces";
+                // Neither a copied manifest nor legacy loader fields can opt an official product
+                // out of the license check. Visual-only packages never pass through the legacy loader.
+                if (m.Rejection == null && (isVisual || DlcEntitlements.Known(name) || !string.IsNullOrEmpty(m.CosmeticSku)) &&
+                    (!isVisual || name != m.CosmeticSku || name != GetStr(r, "id", "") || !DlcEntitlements.Known(m.CosmeticSku) || !ValidVisualEntry(m.VisualEntry)))
+                    m.Rejection = "dlc.requirements_invalid";
                 if (m.Rejection != null)
                 {
                     _loaded.Add(m);
                     Log("DLC", Loc.TrF(m.Rejection, m.MinGameVersion));
+                    continue;
+                }
+
+                if (m.VisualOnly)
+                {
+                    _loaded.Add(m); // Manifest only: script bytes are not loaded until authorized.
                     continue;
                 }
 
@@ -354,16 +528,17 @@ public static class DlcManager
             var n = new Node { Name = "DLC_" + dlc.Id };
             n.SetScript(script);
             gm.AddChild(n);
-            _runningDlcIds.Add(dlc.Id);
-            n.TreeExited += () => { _runningDlcIds.Remove(dlc.Id); };
+            MarkRunning(dlc.Id, n);
             var bridge = gm.GetNodeOrNull<ModBridge>("ModBridge");
-            try { if (n.HasMethod("OnLoad")) n.Call("OnLoad", gm, bridge); } catch (Exception ex) { GD.PrintErr($"[DLC] OnLoad error: {ex.Message}"); }
+            var owner = ModVisualRegistry.Track(n, dlc.Folder, true);
+            try { if (n.HasMethod("OnLoad")) ModVisualRegistry.Invoke(owner, new Callable(n, "OnLoad"), gm, bridge); } catch (Exception ex) { GD.PrintErr($"[DLC] OnLoad error: {ex.Message}"); }
             return n;
         }
         if (dlc.LoadedScene != null)
         {
             var inst = dlc.LoadedScene.Instantiate();
             gm.AddChild(inst);
+            MarkRunning(dlc.Id, inst);
             return inst;
         }
         Log("DlcManager", Loc.TrF("modui.log.no_scene", dlc.Name));

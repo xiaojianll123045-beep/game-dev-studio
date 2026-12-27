@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class GameManager
+{
+    private static double LegacySafetyPrice(string kind) => BuildRules.Items[kind].Price * CR.FitoutPerArea;
+
+    internal static (string Zh, string En, int Price) LegacySafetyItem(string kind) =>
+        (BuildRules.Items[kind].Zh, kind == "access" ? "Access control" : "Fire extinguisher",
+            (int)Math.Ceiling(LegacySafetyPrice(kind)));
+
+    private void AddLegacyInsuranceSites(Dictionary<string, InsuranceSite> sites)
+    {
+        IEnumerable<string> Placed(int floor) => HasIndustryCampaign && Industry.CampusInteriors.GetValueOrDefault(floor) is { } interior
+            ? interior.Props.Select(CampusPieces.SafetyKind).Where(kind => kind != null) : [];
+        var garage = Placed(1).Concat(_roomMgr?.GarageSafetyItems() ?? []).ToArray();
+        sites["studio"] = LegacySite("studio", "", garage);
+        if (!HasIndustryCampaign) return;
+        // Legacy starter-floor sockets used a separate policy ID. Retain it for existing policies.
+        if (_computers != null && Computers.Seats.Keys.Any(socket => ComputerPolicyLocation(socket) == "floor/1") ||
+            _insurance.Policies.Values.Any(policy => policy.Signed.Site.Id == "floor/1"))
+            sites["floor/1"] = LegacySite("floor/1", Loc.TrF("insurance.site.floor", 1), garage);
+        foreach (var floor in Estate.Floors.Where(floor => floor.TitleId == 0 && floor.Id != 1 &&
+            floor.Division != CampusEstate.Vacant && floor.Opened <= GameMonth))
+        {
+            string id = FormattableString.Invariant($"floor/{floor.Id}");
+            sites[id] = LegacySite(id, Loc.TrF("insurance.site.floor", floor.Id), Placed(floor.Id));
+        }
+
+        InsuranceSite LegacySite(string id, string name, IEnumerable<string> equipment)
+        {
+            var safeguards = equipment.ToHashSet(StringComparer.Ordinal);
+            var prior = sites.GetValueOrDefault(id);
+            return new(id, prior?.Name ?? name, safeguards.Overlaps(InsuranceFireSystems),
+                safeguards.Overlaps(InsuranceSecuritySystems), prior?.Notice ?? false);
+        }
+    }
+}

@@ -99,7 +99,7 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	terrain = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H))
+	terrain = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H), true)
 	tiles.clear()
 	for row in range(ROWS):
 		for col in range(COLS):
@@ -177,7 +177,7 @@ func _draw_tile(row: int, col: int):
 	match grid[row][col]:
 		Tile.BRICK: tile.color = Color("a0654c")
 		Tile.WALL: tile.color = Color("88a0a5")
-		Tile.BASE: tile.color = Color("6ed2bd")
+		Tile.BASE: tile.color = Color("6ed2bd") if base_alive else Color("663e37")
 		_: tile.color = Color("111e29") if (row + col) % 2 == 0 else Color("172631")
 
 func _clear_inputs():
@@ -193,9 +193,15 @@ func _notification(what):
 func _input(ev):
 	if not ev is InputEventKey or ev.echo or panel == null:
 		return
+	if _button_has_accept_input(ev):
+		if ev.keycode == KEY_SPACE:
+			fire_held = false
+			fire_buffer = 0.0
+		return
 	if game_over:
 		if ev.pressed and (ev.keycode == KEY_ENTER or ev.keycode == KEY_R):
 			start_game()
+			get_viewport().set_input_as_handled()
 		return
 	if won:
 		return
@@ -302,7 +308,7 @@ func _physics_process(delta):
 	for b in bullets:
 		if bullet_ready:
 			var d = dirs[b.dir]; b.x += d.x; b.y += d.y
-			if bullet_labels.has(b.id): bullet_labels[b.id].position = Vector2(b.x * CELL, b.y * CELL - 4)
+			if bullet_labels.has(b.id): bullet_labels[b.id].position = Vector2(b.x, b.y) * CELL
 			if b.x < 0 or b.x >= COLS or b.y < 0 or b.y >= ROWS:
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 				continue
@@ -312,7 +318,10 @@ func _physics_process(delta):
 				continue
 			if grid[b.y][b.x] == Tile.BASE:
 				if not b.is_player_bullet:
-					base_alive = false; game_over = true; _add_explosion(b.x, b.y)
+					base_alive = false
+					game_over = true
+					_draw_map()
+					_add_explosion(b.x, b.y)
 					_game_over_msg(_text("基地被摧毁！", "Base destroyed!"))
 				if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
 				if game_over: break
@@ -338,6 +347,7 @@ func _physics_process(delta):
 							_game_over_msg(_text("坦克被摧毁！", "Tank destroyed!"))
 						else: _draw_player()
 					if bullet_labels.has(b.id): bullet_labels[b.id].queue_free(); bullet_labels.erase(b.id)
+					if game_over: break
 					continue
 		new_bullets.append(b)
 	bullets = new_bullets
@@ -345,7 +355,7 @@ func _physics_process(delta):
 	for b in bullets: active_ids.append(b.id)
 	for bid in bullet_labels.keys():
 		if not bid in active_ids: bullet_labels[bid].queue_free(); bullet_labels.erase(bid)
-	if enemies_killed >= enemies_per_wave and enemies.size() == 0:
+	if not game_over and enemies_killed >= enemies_per_wave and enemies.is_empty():
 		wave_timer += delta
 		if wave_timer > 1.5: wave_timer = 0; next_wave()
 	_update_ui()
@@ -363,11 +373,9 @@ func _spawn_enemy():
 	var id = enemies_spawned
 	var e = {x = s.x, y = s.y, dir = 2, hp = 1, move_timer = 0.2, shoot_timer = 1.0, id = id}
 	enemies.append(e); enemies_spawned += 1
-	var lbl = Label.new()
-	lbl.text = dir_chars[e.dir]; lbl.position = Vector2(e.x * CELL, e.y * CELL - 4)
-	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 20)
-	lbl.add_theme_color_override("font_color", Color("f27f76"))
-	terrain.add_child(lbl); enemy_labels[id] = lbl
+	var label := _cell_label(dir_chars[e.dir], Vector2(e.x, e.y), 17)
+	label.add_theme_color_override("font_color", Color("f27f76"))
+	enemy_labels[id] = label
 
 func _player_shoot():
 	if player == null or shoot_timer > 0: return
@@ -379,18 +387,24 @@ func _fire_bullet(src, is_player):
 	bullet_id_counter += 1
 	if b.x >= 0 and b.x < COLS and b.y >= 0 and b.y < ROWS:
 		bullets.append(b)
-		var lbl = Label.new()
-		lbl.text = "●"; lbl.position = Vector2(b.x * CELL, b.y * CELL - 4)
-		lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 14)
-		lbl.add_theme_color_override("font_color", Color(1,1,0) if is_player else Color(1,0,0))
-		terrain.add_child(lbl); bullet_labels[b.id] = lbl
+		var label := _cell_label("●", Vector2(b.x, b.y), 14)
+		label.add_theme_color_override("font_color", Color(1,1,0) if is_player else Color(1,0,0))
+		bullet_labels[b.id] = label
+
+func _cell_label(text: String, cell: Vector2, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.position = cell * CELL
+	label.size = Vector2(CELL, CELL)
+	terrain.add_child(label)
+	return label
 
 func _add_explosion(x, y):
 	_sfx("impact")
-	var lbl = Label.new()
-	lbl.text = "💥"; lbl.position = Vector2(x, y) * CELL
-	lbl.size = Vector2(CELL, CELL); lbl.add_theme_font_size_override("font_size", 18)
-	terrain.add_child(lbl)
+	var lbl := _cell_label("💥", Vector2(x, y), 17)
 	var t = Timer.new(); t.wait_time = 0.3; t.one_shot = true
 	t.timeout.connect(func():
 		if is_instance_valid(lbl): lbl.queue_free()
@@ -409,7 +423,7 @@ func _draw_player():
 func _draw_enemy(e):
 	var lbl = enemy_labels.get(e.id)
 	if lbl != null:
-		lbl.position = Vector2(e.x * CELL, e.y * CELL - 4)
+		lbl.position = Vector2(e.x, e.y) * CELL
 		lbl.text = dir_chars[e.dir]
 
 func _hud_label(box: VBoxContainer, font_size: int, color: Color) -> Label:
@@ -424,21 +438,7 @@ func _hud_label(box: VBoxContainer, font_size: int, color: Color) -> Label:
 func _game_over_msg(msg):
 	_sfx("lose")
 	if score > high_score: high_score = score
-	var center := CenterContainer.new()
-	center.name = "GameOverMessage"
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	terrain.get_parent().add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var lines := VBoxContainer.new()
-	lines.custom_minimum_size.x = GRID_W - 64
-	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(lines)
-	var result := _hud_label(lines, 20, Color("ff5353"))
-	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result.text = msg
-	var restart := _hud_label(lines, 14, Color("e0e3e3"))
-	restart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	restart.text = _text("Enter / R 重开", "Enter / R to restart")
+	_restart_prompt(terrain.get_parent(), msg, 20, start_game).name = "GameOverMessage"
 
 func _update_ui():
 	score_label.text = _text("得分  ", "Score  ") + str(score)

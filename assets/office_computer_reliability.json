@@ -1,0 +1,7 @@
+{
+  "WearReferenceYears": 10,
+  "AgeRiskScale": 1,
+  "PersonalRepairMonths": 1,
+  "MaximumRecommendedInletCelsius": 27,
+  "ThermalActivationElectronVolts": 0.55
+}

@@ -16,6 +16,7 @@ public partial class MenuManager : Node
 	private AudioStreamMP3 _roomMusicSource;
 	private double _musicSyncProbe;
 	private string _menuTrack = "";
+	private bool _networkResumeOffered;
 
 	private float _uiScale = 1.0f;
 
@@ -23,6 +24,32 @@ public partial class MenuManager : Node
 
 	public override void _Ready()
 	{
+		if (AnnualWorker.IsWorkerLaunch())
+		{
+			ProcessMode = ProcessModeEnum.Disabled;
+			AddChild(new AnnualWorker());
+			return;
+		}
+		GetNode<SteamManager>("/root/SteamRuntime").StartMenu(this, StartMenu);
+	}
+
+	private void StartMenu()
+	{
+#if DEBUG
+		bool trace = SteamManager.QaIsolationActive && OS.GetEnvironment("GDT_MENU_TRACE") == "1";
+		long.TryParse(OS.GetEnvironment("GDT_LAUNCH_TICKS"), out long launch);
+		void Stamp(string stage) { if (trace) GD.Print($"MENU {stage} ms={Time.GetTicksMsec()} wallMs={(launch > 0 ? System.Diagnostics.Stopwatch.GetElapsedTime(launch).TotalMilliseconds : 0):F0}"); }
+		Stamp("entry");
+#endif
+		if (StudioCareerBoot.Active(GetTree()))
+		{
+			// A new menu instance supersedes any pending one-frame preparation from an older menu instance.
+			_sceneEntryGeneration++;
+			StudioCareerBoot.Finish(GetTree(), failed: true);
+		}
+		StudioSaveLibrary.ActivePath = null;
+		DiscardPreparedLoad();
+		StudioSaveLibrary.ClearRejected();
 		if (GlobalSettings.MultiplayerCareerSaves)
 		{
 			GlobalSettings.MultiplayerCareerSaves = false;
@@ -30,6 +57,7 @@ public partial class MenuManager : Node
 		}
 		if (WorkshopUploadWindow.TryLaunch(this)) return;
 		if (!SteamManager.RequireGameLicense(this)) return;
+		SoundManager.HandleWindowClose(this);
 		AddChild(new UiKeyboard());
 
 		// ═══════════ 沙箱—必须第一个初始化，在所有系统之前 ═══════════
@@ -42,18 +70,54 @@ public partial class MenuManager : Node
 		Engine.RegisterSingleton("ModBridge", menuBridge);
 
 		GlobalSettings.EnsureLoaded();
+		// The menu now performs the one full save read before main.tscn exists. Start the existing idempotent
+		// JSON metadata warmup here so it can run while the menu is visible instead of starting only in
+		// GameManager._Ready after the critical read. It only starts the existing background worker; an
+		// unfinished warmup leaves SaveFileIO's normal lazy fallback untouched.
+		if (GlobalSettings.AutoSaveEnabled && !GlobalSettings.MultiplayerCareerSaves)
+			CampusPersistence.WarmCampaignMetadata();
 		RecordCollection.LoadProfile();
-		EndingAlbum.QueueSteamAchievements();
 
 		Loc.Init();
+#if DEBUG
+		Stamp("locale");
+#endif
+		StudioSaveLibrary.CleanEmptyIronmanDrafts();
 		LoadMenuTranslations();
+#if DEBUG
+		Stamp("dlc");
+#endif
 		if (!DlcManager.HasScanned) DlcManager.ScanAll();
 		RefreshManifestText();
 		DlcManager.RegisterMenuScripts(menuBridge);
 
-		_uiScale = 1.0f; // UI 缩放已隐藏
+		ApplyMenuUiScale(GlobalSettings.SelectedUiScalePercent());
 		GlobalSettings.ApplyAll(GetWindow());
+#if DEBUG
+		Stamp("build");
+#endif
 		BuildUI();
+#if DEBUG
+		Stamp("saves");
+#endif
+		RefreshSaveActions();
+#if DEBUG
+		Stamp("entryAnimation");
+#endif
+		_home.PlayEntry();
+		var window = GetWindow();
+		// Initial focus can arrive after the synchronous preview, before the first frame.
+		bool leftMenu = false;
+		void LostFocus() => leftMenu = true;
+		void RegainedFocus()
+		{
+			if (!leftMenu) return;
+			leftMenu = false;
+			RefreshSaveActions();
+		}
+		window.FocusExited += LostFocus;
+		window.FocusEntered += RegainedFocus;
+		TreeExiting += () => { window.FocusExited -= LostFocus; window.FocusEntered -= RegainedFocus; };
 		if (StudioMultiplayer.Instance is { } multiplayer)
 		{
 			void PromptInvite()
@@ -67,11 +131,11 @@ public partial class MenuManager : Node
 			TreeExiting += () => { multiplayer.Changed -= PromptInvite; multiplayer.Changed -= ApplyMusicVol; };
 			PromptInvite();
 		}
-		StudioBootIntro.PlayOnce(this);
 		if (_loadFailed)
 		{
 			_loadFailed = false;
-			ShowLoadFailure();
+			ShowLoadFailure(_ironmanLoadFailed ? "ironman.unplayable" : "save.load_failed");
+			_ironmanLoadFailed = false;
 		}
 
 
@@ -81,21 +145,64 @@ public partial class MenuManager : Node
 		_menuMusic.Finished += ApplyMusicVol;
 		string id = RecordCollection.Selected;
 		if (string.IsNullOrEmpty(id) || !SetMenuTrack(id, false)) SetMenuTrack("", false);
+#if DEBUG
+		Stamp("ready");
+		if (trace && DisplayServer.GetName() != "headless")
+		{
+			bool first = true;
+			void Drawn()
+			{
+				if (first) { Stamp("drawn"); first = false; }
+				if (_home.EntryPlaying) return;
+				Stamp("settled");
+				Detach();
+			}
+			void Detach()
+			{
+				TreeExiting -= Detach;
+				RenderingServer.FramePostDraw -= Drawn;
+			}
+			RenderingServer.FramePostDraw += Drawn;
+			TreeExiting += Detach;
+		}
+		if (trace) GetTree().ProcessFrame += FirstMenuFrame;
+		void FirstMenuFrame()
+		{
+			GetTree().ProcessFrame -= FirstMenuFrame;
+			Stamp("frame");
+			if (DisplayServer.GetName() != "headless") return;
+			if (_settingsPanel != null || _aboutPanel != null) throw new System.InvalidOperationException("Eager menu panels");
+			OnSettings();
+			var settings = _settingsPanel;
+			settings.Hide();
+			OnSettings();
+			if (!settings.IsVisibleInTree() || settings != _settingsPanel) throw new System.InvalidOperationException("Settings reopen");
+			settings.Hide();
+			OnAbout();
+			var about = _aboutPanel;
+			about.Hide();
+			OnAbout();
+			if (!about.IsVisibleInTree() || about != _aboutPanel) throw new System.InvalidOperationException("About reopen");
+			about.Hide();
+			Stamp("panelsPass");
+		}
+#endif
 	}
 
-	private AudioStream _extensionMenuOriginal;
+	private bool _extensionMenuMusicActive;
 	internal bool SetExtensionMenuMusic(AudioStream track)
 	{
 		if (_menuMusic == null || !IsInstanceValid(_menuMusic)) return false;
+		if (track == null && _extensionMenuMusicActive)
+		{
+			if (!SetMenuTrack(_menuTrack, false)) return false;
+			_extensionMenuMusicActive = false;
+			return true;
+		}
 		if (track != null)
 		{
-			if (_extensionMenuOriginal == null) _extensionMenuOriginal = _menuMusic.Stream;
 			_menuMusic.Stream = track;
-		}
-		else if (_extensionMenuOriginal != null)
-		{
-			_menuMusic.Stream = _extensionMenuOriginal;
-			_extensionMenuOriginal = null;
+			_extensionMenuMusicActive = true;
 		}
 		ApplyMusicVol();
 		return true;
@@ -130,7 +237,7 @@ public partial class MenuManager : Node
 
 	private void ApplyMusicVol()
 	{
-		if (_menuMusic?.Stream == null) return;
+		if (!IsInstanceValid(_menuMusic) || !_menuMusic.IsInsideTree() || _menuMusic.Stream == null) return;
 		var room = StudioMultiplayer.Instance;
 		var shared = room?.RoomMusic();
 		if (shared != null && _menuMusic.Stream != shared)
@@ -162,7 +269,7 @@ public partial class MenuManager : Node
 
 	public override void _Input(InputEvent @event)
 	{
-		if (_ui == null || EndingScreening.IsShowing(GetTree()) || StudioArcade.RouteInput(@event, GetViewport())) return;
+		if (_ui == null || StudioCareerBoot.Active(GetTree()) || StudioArcade.RouteInput(@event, GetViewport())) return;
 		UiKeyboard.ReleaseEditorOnOutsideClick(GetViewport(), @event);
 		if (UiKeyboard.CancelComposition(GetViewport(), @event)) return;
 		if (@event is not InputEventKey { Keycode: Key.Escape } key) return;
@@ -182,7 +289,7 @@ public partial class MenuManager : Node
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (EndingScreening.IsShowing(GetTree()) || StudioArcade.IsPlaying) return;
+		if (_ui == null || StudioArcade.IsPlaying) return;
 		var args = ModMethodOverride.Args(("event", @event));
 		ModMethodOverride.CallVoid("menumanager_unhandled_input", args, () =>
 		{
@@ -196,7 +303,7 @@ public partial class MenuManager : Node
 		var body = WorkspaceUi.SheetBody(panel, Loc.Tr("menu.title"), panel.QueueFree, out _);
 		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.back"), panel.QueueFree, primary: true));
 		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.settings"), () => { OnSettings(); _ui.MoveChild(_settingsPanel, -1); }));
-		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.exit"), () => GetTree().Quit()));
+		body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.exit"), () => SoundManager.QuitWithAudio(this)));
 		_ui.AddChild(panel);
 		CenterPanels();
 	}
@@ -210,6 +317,7 @@ public partial class MenuManager : Node
 			return;
 		}
 		if (_activePanel == null || !GodotObject.IsInstanceValid(_activePanel)) return;
+		if (_activePanel is StudioSaveFolder folder && folder.CancelRename()) return;
 		if (_activePanel == _settingsPanel)
 		{
 			if (LanguageBrowser.BackIfOpen(_settingsPanel)) return;
@@ -220,21 +328,6 @@ public partial class MenuManager : Node
 		else if (_activePanel == _thanksPanel) { _thanksPanel.QueueFree(); _thanksPanel = null; }
 		else if (_activePanel.IsInGroup(UiEscape.Pages)) UiEscape.Dismiss(_activePanel);
 		else _activePanel.QueueFree();
-	}
-
-	private Label MkLabel(string text, float x, float y, float w, float h, float fs, Color color, HorizontalAlignment ha = HorizontalAlignment.Left)
-	{
-		var l = new Label { Text = text, Position = new(x, y), Size = new(w, h), HorizontalAlignment = ha };
-		l.AddThemeFontSizeOverride("font_size", (int)fs);
-		l.AddThemeColorOverride("font_color", color);
-		return l;
-	}
-
-	private DragPanel MkPanel(float x, float y, float w, float h)
-	{
-		var p = new DragPanel { Position = new(x, y), Size = new(w, h) };
-		p.AddThemeStyleboxOverride("panel", StudioMenuHome.Box(StudioMenuHome.Paper, StudioMenuHome.Ink));
-		return p;
 	}
 
 	private static StyleBoxFlat MakeStyle(Color bg, Color border) => new()
@@ -273,19 +366,15 @@ public partial class MenuManager : Node
 
 	private void BuildUI()
 	{
+		UiTheme.Attach(GetWindow());
 		_ui = new Control();
 		_canvas.AddChild(_ui);
 		_ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_home = new StudioMenuHome { Name = "StudioMenu" };
 		_ui.AddChild(_home);
 		_home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		_home.Build(OnNewGame, OnContinue, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum, ShowEndingGallery,
-			OnAbout, () => GetTree().Quit(), () => StudioArcade.ShowPicker(_ui), ShowMultiplayer,
-			GameManager.CanRebirthFromEnding ? () =>
-			{
-				if (!GameManager.RebirthFromEnding(GetTree())) GD.PushWarning(Loc.Tr("legacy.rebirth_error"));
-			} : null);
-		RefreshSaveActions();
+		_home.Build(CreateAndOpenStudio, OnContinue, RefreshSaveActions, OnLoadGame, OnSettings, ShowModList, ShowDlcList, ShowRecordAlbum,
+			OnAbout, () => SoundManager.QuitWithAudio(this), () => StudioArcade.ShowPicker(_ui), ShowMultiplayer, ShowFeaturedAchievement, ShowMenuCompany);
 		_home.RestoreFocus();
 
 		_scrim = new ColorRect { Color = new Color(0.08f, 0.16f, 0.19f, .52f), Visible = false };
@@ -298,9 +387,7 @@ public partial class MenuManager : Node
 			QueuePanelSync();
 		};
 		_ui.Resized += CenterPanels;
-		var center = _ui.Size / 2;
-		BuildSettingsPanel(center.X, center.Y);
-		BuildAboutPanel(center.X, center.Y);
+		_settingsPanel = _aboutPanel = null;
 	}
 
 	private void CenterPanels()
@@ -309,7 +396,6 @@ public partial class MenuManager : Node
 			if (child is Panel panel)
 			{
 				if (panel is RecordAlbumMenu album) album.Fit(_ui.Size);
-				if (panel is EndingGalleryMenu gallery) gallery.Fit(_ui.Size);
 				if (panel is StudioMultiplayerWindow multiplayer) multiplayer.Fit(_ui.Size);
 				panel.Position = ((_ui.Size - panel.Size) / 2).Round();
 			}
@@ -320,6 +406,7 @@ public partial class MenuManager : Node
 		if (StudioMultiplayer.Instance == null || !IsInstanceValid(_ui) || !IsInsideTree()) return;
 		if (_ui.GetNodeOrNull<StudioMultiplayerWindow>("MultiplayerRoom") is { } open && !open.IsQueuedForDeletion())
 		{
+			open.ShowOrRestore();
 			_ui.MoveChild(open, -1);
 			QueuePanelSync();
 			return;
@@ -328,6 +415,9 @@ public partial class MenuManager : Node
 		_ui.AddChild(panel);
 		panel.Fit(_ui.Size);
 		panel.Build();
+		// ResumeOffice defaults to true even when the connection screen has no save picker.
+		if (!StudioMultiplayer.Instance.InRoom)
+			_networkResumeOffered = panel.FindChild("office_save", true, false) is OptionButton;
 		CenterPanels();
 		QueuePanelSync();
 	}
@@ -340,25 +430,69 @@ public partial class MenuManager : Node
 		CenterPanels();
 	}
 
-	private void ShowEndingGallery()
-	{
-		// Recover already-earned routes from saves created before the profile tracked them.
-		for (int slot = 1; slot <= 5; slot++) SaveFileIO.ImportEndingProgress(GlobalSettings.GetSlotReadPath(slot));
-		SaveFileIO.ImportEndingProgress(GlobalSettings.GetAutoSavePath());
-		EndingAlbum.QueueSteamAchievements();
-		var gallery = new EndingGalleryMenu { Name = "EndingGallery" };
-		_ui.AddChild(gallery);
-		gallery.Build();
-		CenterPanels();
-	}
-
 	private void RefreshSaveActions()
 	{
-		bool canContinue = FindLatestSave() != null;
-		bool hasFiles = canContinue || FileAccess.FileExists(GlobalSettings.GetAutoSavePath()) ||
-			Enumerable.Range(1, 5).Any(slot => FileAccess.FileExists(GlobalSettings.GetSlotReadPath(slot)));
-		_home.SetSaveAvailable(canContinue, hasFiles);
+		if (!IsInstanceValid(_home) || !_home.IsInsideTree()) return;
+#if DEBUG
+		if (SteamManager.QaIsolationActive && OS.GetEnvironment("GDT_MENU_LEGACY") == "1")
+		{
+			var old = ResolveContinueSave();
+			_home.SetSaveAvailable(old.Path != null, old.Unavailable == null ? null : Loc.Tr(old.Unavailable));
+			_home.SetCompany(ReadMenuCompany(old.Path));
+			GD.Print($"MENU preview legacy={old.Path != null}");
+			return;
+		}
+#endif
+		// Preview only: read the lightweight metadata summary. OnContinue prepares the chosen
+		// career with one full SaveFileIO.ReadForLoad before switching scenes.
+		string company = null;
+		string path = StudioSaveLibrary.FindLatestPlayable(candidate =>
+		{
+			if (StudioSaveLibrary.IsIronmanPath(candidate) || StudioSaveLibrary.B10IsAcquisitionCheckpoint(candidate))
+				return SaveFileIO.TryInspectSummary(candidate, out _, out _, out _);
+			company = ReadMenuCompany(candidate);
+			return company != null;
+		});
+		string unavailable = path == null ? "save.empty" : null;
+		if (StudioSaveLibrary.IsIronmanPath(path) && !SaveFileIO.TryInspectSummary(path, out _, out _, out _))
+		{
+			path = null;
+			unavailable = "ironman.unplayable";
+		}
+		_home.SetSaveAvailable(path != null, unavailable == null ? null : Loc.Tr(unavailable));
+		_home.SetCompany(company ?? ReadMenuCompany(path));
+#if DEBUG
+		if (SteamManager.QaIsolationActive && OS.GetEnvironment("GDT_MENU_TRACE") == "1") GD.Print($"MENU preview available={path != null} company={company != null}");
+#endif
 	}
+
+	private static string ReadMenuCompany(string path)
+	{
+		if (path == null) return null;
+		try
+		{
+			using var save = SaveFileIO.ReadMetadata(path);
+			if (!StudioSaveLibrary.IsIronmanPath(path))
+			{
+				if (IronmanJournal.HasMarker(save.RootElement)) return null;
+				_ = SaveFileIO.ReadFormatVersion(save.RootElement);
+				_ = SavedStudioClock.Read(save.RootElement);
+			}
+			if (save.RootElement.TryGetProperty("founder", out var founder) && founder.ValueKind == System.Text.Json.JsonValueKind.Object &&
+				founder.TryGetProperty("company", out var company) && company.ValueKind == System.Text.Json.JsonValueKind.String)
+			{
+				string name = company.GetString()?.Trim();
+				if (!string.IsNullOrEmpty(name)) return name;
+			}
+			return Loc.Tr("desk.studio_default");
+		}
+		catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or FormatException or OverflowException or System.Collections.Generic.KeyNotFoundException)
+		{
+			// The save may have been moved/replaced since the Continue scan. Leave no stale entry.
+			return null;
+		}
+	}
+
 	private void QueuePanelSync() => Callable.From(SyncPanels).CallDeferred();
 
 	private void SyncPanels()
@@ -370,7 +504,13 @@ public partial class MenuManager : Node
 		_activePanel = top;
 		_scrim.Visible = top != null;
 		_home.FocusBehaviorRecursive = top == null ? Control.FocusBehaviorRecursiveEnum.Inherited : Control.FocusBehaviorRecursiveEnum.Disabled;
-		if (top == null) { RefreshSaveActions(); _home.RestoreFocus(); return; }
+		if (top == null)
+		{
+			RefreshSaveActions();
+			_home.RestoreFocus();
+			_home.PlayEntry(returning: true);
+			return;
+		}
 		// Place the backdrop directly below the active sheet, including nested sheets.
 		_ui.MoveChild(_scrim, top.GetIndex() - (_scrim.GetIndex() < top.GetIndex() ? 1 : 0));
 		foreach (var panel in panels)
@@ -378,6 +518,12 @@ public partial class MenuManager : Node
 		var first = top.FindChildren("*", "Control", true, false).OfType<Control>().FirstOrDefault(c =>
 			c.IsVisibleInTree() && c.GetFocusModeWithOverride() == Control.FocusModeEnum.All && c is not BaseButton { Disabled: true });
 		first?.GrabFocus();
+	}
+
+	private void ApplyMenuUiScale(int percent)
+	{
+		GlobalSettings.UIScale = percent / 100f;
+		GetWindow().ContentScaleFactor = GlobalSettings.UIScale;
 	}
 
 	private void BuildSettingsPanel(float cx, float cy)
@@ -398,7 +544,7 @@ public partial class MenuManager : Node
 			_activePanel = _loadPanel = _thanksPanel = null;
 			BuildUI();
 			OnSettings();
-		});
+		}, changeUiScale: ApplyMenuUiScale);
 		_settingsPanel.Hide();
 		_ui.AddChild(_settingsPanel);
 	}
@@ -460,6 +606,8 @@ public partial class MenuManager : Node
 		Theme.ApplyButtonTextColor(thanks, Colors.Black);
 		thanks.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
 		community.AddChild(thanks);
+		StudioVisualPresentation.Mount(community, "menu_thanks");
+		BrandCreditsUi.Mount(body);
 		body.AddChild(WorkspaceUi.Text("Godot 4.7 Mono  ·  C# .NET 8.0", 12, WorkspaceUi.Muted));
 	}
 
@@ -497,7 +645,6 @@ public partial class MenuManager : Node
 	{
 		if (_thanksPanel != null) { _thanksPanel.QueueFree(); _thanksPanel = null; }
 		var list = _LoadThanksList();
-		if (list.Count == 0) return;
 		var viewport = new Vector2(cx * 2, cy * 2);
 		var size = new Vector2(460, Mathf.Min(500, 86 + list.Count * 78)).Min(viewport - new Vector2(32, 32));
 		var panel = new DragPanel { Name = "SpecialThanks", Position = ((viewport - size) / 2).Round(),
@@ -513,8 +660,23 @@ public partial class MenuManager : Node
 		{
 			var card = WorkspaceUi.Card(body);
 			var details = string.IsNullOrEmpty(contact) ? role : string.IsNullOrEmpty(role) ? contact : $"{role}  ·  {contact}";
-			WorkspaceUi.Heading(card, name, details);
+			if (name == "Sezerbey")
+			{
+				const string uri = "https://m.youtube.com/@sezerbeyTV";
+				var link = new LinkButton { Text = name, Uri = uri, TooltipText = uri,
+					AccessibilityName = name, FocusMode = Control.FocusModeEnum.All,
+					SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+				foreach (string color in new[] { "font_color", "font_focus_color", "font_hover_color", "font_pressed_color" })
+					link.AddThemeColorOverride(color, WorkspaceUi.Accent);
+				link.AddThemeFontSizeOverride("font_size", UiTheme.Size("section"));
+				var box = WorkspaceUi.Stack(UiTheme.Metric("gap_tight"));
+				box.AddChild(link);
+				box.AddChild(WorkspaceUi.Text(details, UiTheme.Size("body"), WorkspaceUi.Muted));
+				card.AddChild(box);
+			}
+			else WorkspaceUi.Heading(card, name, details);
 		}
+		StudioVisualPresentation.Mount(body, "credits_thanks");
 	}
 	private void ShowThanksPanel(float cx, float cy)
 	{
@@ -525,78 +687,465 @@ public partial class MenuManager : Node
 	{
 		var room = StudioMultiplayer.Instance;
 		if (!IsInsideTree() || StudioCareerBoot.Active(GetTree()) || GlobalSettings.MultiplayerCareerSaves || room?.State?.Phase != StudioMatchPhase.Office) return;
-		GlobalSettings.MultiplayerCareerSaves = true;
+		if (!room.IsHost) {
+			if (room.OfficeSeatSnapshotReady) {
+				GlobalSettings.MultiplayerCareerSaves = true;
+				StartCareer(null, false);
+				return;
+			}
+			if (_ui.GetNodeOrNull<StudioMultiplayerWindow>("MultiplayerRoom") == null) ShowMultiplayer();
+			return;
+		}
 		string save = room.ResumeOffice ? LatestCareerSave() : null;
+		if (room.ResumeOffice && _networkResumeOffered && save == null)
+		{
+			FailNetworkCareerStart();
+			ShowLoadFailure();
+			return;
+		}
+
+		GlobalSettings.MultiplayerCareerSaves = true;
 		if (save != null) LoadSave(save);
 		else OnNewGame();
 	}
 
-	internal static string LatestCareerSave() => Enumerable.Range(0, 6).Select(GlobalSettings.CareerSlotPath)
-		.Where(FileAccess.FileExists).OrderByDescending(FileAccess.GetModifiedTime).FirstOrDefault(path => SaveFileIO.TryGetSummary(path, out _));
-
-	private void OnNewGame() => StartCareer(null, false);
-
-	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
-	private static string FindLatestSave()
+	private void FailNetworkCareerStart()
 	{
-		int last = GlobalSettings.LastPlayedSlot;
-		if (last >= 0)
+		GlobalSettings.MultiplayerCareerSaves = false;
+		StudioMultiplayer.Instance?.Leave("connect_failed");
+		if (_ui.GetNodeOrNull<StudioMultiplayerWindow>("MultiplayerRoom") is { } panel && !panel.IsQueuedForDeletion())
 		{
-			string preferred = last == 0 ? GlobalSettings.GetAutoSavePath() : GlobalSettings.GetSlotReadPath(last);
-			if (FileAccess.FileExists(preferred) && SaveFileIO.TryGetSummary(preferred, out _)) return preferred;
+			_ui.RemoveChild(panel);
+			panel.QueueFree();
+			ShowMultiplayer();
 		}
-		string bestPath = null;
-		ulong bestTime = 0;
-
-		void Check(string path)
-		{
-			if (!FileAccess.FileExists(path)) return;
-			ulong t = FileAccess.GetModifiedTime(path);
-			if ((bestPath == null || t > bestTime) && SaveFileIO.TryGetSummary(path, out _)) { bestTime = t; bestPath = path; }
-		}
-
-		for (int s = 1; s <= 5; s++) Check(GlobalSettings.GetSlotReadPath(s));
-		Check(GlobalSettings.GetAutoSavePath());
-		return bestPath;
+		RefreshSaveActions();
 	}
 
-	private void OnContinue() => StartCareer(null, true);
+	internal static string LatestCareerSave() => Enumerable.Range(0, 6).Select(GlobalSettings.CareerSlotPath)
+		.Concat(StudioMultiplayer.HostHandoffSaves()).Where(FileAccess.FileExists).OrderByDescending(path => System.IO.File.GetLastWriteTimeUtc(ProjectSettings.GlobalizePath(path)))
+		.FirstOrDefault(IsPlayableNetworkSave);
+
+	private static bool IsPlayableNetworkSave(string path)
+	{
+		try
+		{
+			using var file = SaveFileIO.ReadForLoad(path, out var clock, out _);
+			return clock.Calendar.IsIndustry && !IronmanJournal.HasMarker(file.RootElement);
+		}
+		catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException
+			or System.Text.Json.JsonException or InvalidOperationException or ArgumentException or FormatException
+			or KeyNotFoundException or OverflowException or NotSupportedException)
+		{
+			return false;
+		}
+	}
+
+	private void OnNewGame()
+	{
+		if (GlobalSettings.MultiplayerCareerSaves || !StudioSaveLibrary.IsIronmanPath(GlobalSettings.LastNamedSave))
+		{
+			StartCareer(null, false);
+			return;
+		}
+		var confirm = new ConfirmationDialog { Title = Loc.Tr("menu.new_game"), DialogText = Loc.Tr("ironman.new_career"), Exclusive = true,
+			OkButtonText = Loc.Tr("menu.new_game"), CancelButtonText = Loc.Tr("ui.cancel") };
+		AddChild(confirm);
+		confirm.Confirmed += () => { confirm.QueueFree(); StartCareer(null, false); };
+		confirm.Canceled += confirm.QueueFree;
+		confirm.PopupCentered();
+		confirm.GetCancelButton().GrabFocus();
+	}
+
+	/// <summary>找到最近修改的存档文件（含自动存档），返回路径</summary>
+	private static string FindLatestSave() => StudioSaveLibrary.FindLatestPlayable();
+
+	private static (string Path, string Unavailable) ResolveContinueSave()
+	{
+		string path = FindLatestSave();
+		if (path == null) return (null, "save.empty");
+		if (!StudioSaveLibrary.IsIronmanPath(path) || SaveFileIO.TryInspectSummary(path, out _, out _, out _)) return (path, null);
+		// Keep an unfinished ironman career visible as an error instead of switching careers silently.
+		return (null, "ironman.unplayable");
+	}
+
+	private void OnContinue()
+	{
+		if (StudioCareerBoot.Active(GetTree())) return;
+		string[] candidates = StudioSaveLibrary.PlayableCandidatePaths(out bool pinnedIronman);
+		if (candidates.Length == 0)
+		{
+			_home.SetSaveAvailable(false, Loc.Tr("save.empty"));
+			ShowLoadFailure("save.empty");
+			return;
+		}
+		// A pinned ironman career is surfaced as an error, never silently replaced by an older save.
+		if (pinnedIronman && !SaveFileIO.TryInspectSummary(candidates[0], out _, out _, out _))
+		{
+			_home.SetSaveAvailable(false, Loc.Tr("ironman.unplayable"));
+			ShowLoadFailure("ironman.unplayable");
+			return;
+		}
+		_home.SetSaveAvailable(true, null);
+		StartLoadCandidates(candidates, pinnedIronman);
+	}
 
 	private void LoadSave(string path) => StartCareer(path, true);
 
-	private void StartCareer(string path, bool load)
+	private void CreateAndOpenStudio()
 	{
+		if (GlobalSettings.MultiplayerCareerSaves) CreateStudio(false);
+		else ChooseSimulation(CreateStudio);
+	}
+
+	private void ChooseSimulation(Action<bool> selected)
+	{
+		var dialog = new ConfirmationDialog { Name = "SimulationModeDialog", Transient = true, Exclusive = true,
+			Title = Loc.UiText("模拟模式", "Simulation mode"), OkButtonText = Loc.Tr("ui.confirm"), CancelButtonText = Loc.Tr("ui.cancel") };
+		AddChild(dialog);
+		var body = WorkspaceUi.Stack();
+		dialog.AddChild(body);
+		var picker = new OptionButton { Name = "SimulationMode", AccessibilityName = dialog.Title, FitToLongestItem = false };
+		body.AddChild(picker);
+		GameManager.StyleBusinessPicker(picker);
+		picker.AddItem(Loc.UiText("自由模拟", "Free simulation"));
+		picker.AddItem(Loc.UiText("历史模拟", "Historical simulation"));
+		picker.Select(0);
+		var description = WorkspaceUi.Text("");
+		description.CustomMinimumSize = new Vector2(360, 0);
+		description.Size = new Vector2(360, 0);
+		body.AddChild(description);
+		void Explain(long index) => description.Text = index == 1
+			? Loc.UiText("按开局年份载入历史技术目录和产业快照。", "Start from the historical technology catalog and industry snapshot for the selected year.")
+			: Loc.UiText("逐年模拟企业研发与市场变化，生成开局时的产业和技术。", "Simulate company research and market changes year by year to generate the opening industry and technology.");
+		Explain(0);
+		picker.ItemSelected += Explain;
+		dialog.Confirmed += () => { bool historical = picker.Selected == 1; dialog.QueueFree(); selected(historical); };
+		dialog.Canceled += dialog.QueueFree;
+		dialog.PopupCenteredClamped(new Vector2I(460, 220));
+		picker.GrabFocus();
+	}
+
+	private void CreateStudio(bool historical)
+	{
+		try { StartCareer(StudioSaveLibrary.Create(), false, historical); }
+		catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or ArgumentException) { OnLoadGame(); (_loadPanel as StudioSaveFolder)?.ShowError(Loc.Tr("save.write_failed")); }
+	}
+
+	private void StartCareer(string path, bool load, bool? historical = null)
+	{
+		if (StudioCareerBoot.Active(GetTree())) return;
+		if (!load && !GlobalSettings.MultiplayerCareerSaves && !historical.HasValue)
+		{
+			ChooseSimulation(mode => StartCareer(path, false, mode));
+			return;
+		}
+		if (StudioMultiplayer.Instance is { IsHost: false, State.Phase: StudioMatchPhase.Office } guest &&
+			(load || path != null || !GlobalSettings.MultiplayerCareerSaves || !guest.OfficeSeatSnapshotReady)) return;
+		DiscardPreparedLoad();
+		if (load)
+		{
+			StartLoadCandidates(new[] { path }, StudioSaveLibrary.IsIronmanPath(path));
+			return;
+		}
 		StudioCareerBoot.Start(this, () =>
 		{
-			bool findLatest = load && path == null;
-			if (findLatest) path = FindLatestSave();
-			if ((!load || (path != null && (findLatest || SaveFileIO.TryGetSummary(path, out _)))) &&
-				GetTree().ChangeSceneToFile("res://scenes/main.tscn") == Error.Ok)
+			bool draft = false;
+			if (!string.IsNullOrWhiteSpace(path)) _ = SaveFileIO.Inspect(path, out _, out draft);
+			if ((path == null || draft) && TryEnterLoadedScene(path, false, historical)) return true;
+			if (GlobalSettings.MultiplayerCareerSaves) FailNetworkCareerStart();
+			else RefreshSaveActions();
+			if (IsInstanceValid(_loadPanel)) RebuildLoadPanel();
+			ShowLoadFailure("save.load_failed");
+			return false;
+		});
+	}
+
+	// One staged career is owned by the menu only between a successful full validation and GameManager.LoadGame.
+	// Both sides run on the scene thread; the slot is always cleared before another prepare or scene switch.
+	private sealed class PreparedCareerLoad : IDisposable
+	{
+		private SaveFileIO.LoadData _data;
+		private readonly string _fullPath;
+		private readonly long _length;
+		private readonly long _writeTicks;
+		internal readonly SavedStudioClock Clock;
+		internal readonly IndustryCampaignData Industry;
+
+		internal PreparedCareerLoad(string fullPath, long length, long writeTicks, SaveFileIO.LoadData data, SavedStudioClock clock, IndustryCampaignData industry)
+		{
+			_data = data;
+			Clock = clock;
+			Industry = industry;
+			_fullPath = fullPath;
+			_length = length;
+			_writeTicks = writeTicks;
+		}
+
+		// Capture the file identity before reading so a replacement during the read cannot be mistaken for the data we hold.
+		internal static bool TryCaptureStamp(string path, out string fullPath, out long length, out long ticks)
+		{
+			fullPath = null;
+			length = 0;
+			ticks = 0;
+			if (string.IsNullOrWhiteSpace(path)) return false;
+			try
 			{
-				GlobalSettings.LoadGame = load;
-				GlobalSettings.NewGame = !load;
-				_loadPathOverride = path;
+				fullPath = StudioSaveLibrary.FullPath(path);
+				var file = new System.IO.FileInfo(fullPath);
+				if (!file.Exists) return false;
+				length = file.Length;
+				ticks = file.LastWriteTimeUtc.Ticks;
 				return true;
 			}
-			if (GlobalSettings.MultiplayerCareerSaves)
+			catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
 			{
-				GlobalSettings.MultiplayerCareerSaves = false;
-				StudioMultiplayer.Instance?.Leave("connect_failed");
+				fullPath = null;
+				return false;
 			}
-			RefreshSaveActions();
-			if (_loadPanel != null) RebuildLoadPanel();
-			ShowLoadFailure();
+		}
+
+		internal bool Matches(string path)
+		{
+			if (string.IsNullOrWhiteSpace(path)) return false;
+			try
+			{
+				if (!string.Equals(StudioSaveLibrary.FullPath(path), _fullPath, StringComparison.OrdinalIgnoreCase)) return false;
+				var file = new System.IO.FileInfo(_fullPath);
+				return file.Exists && file.Length == _length && file.LastWriteTimeUtc.Ticks == _writeTicks;
+			}
+			catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return false; }
+		}
+
+		internal SaveFileIO.LoadData DetachData()
+		{
+			var data = _data;
+			_data = null;
+			return data;
+		}
+
+		public void Dispose()
+		{
+			var data = _data;
+			_data = null;
+			data?.Dispose();
+		}
+	}
+
+	private static PreparedCareerLoad _preparedLoad;
+	private static int _sceneEntryGeneration;
+
+	private static void DiscardPreparedLoad()
+	{
+		var staged = _preparedLoad;
+		_preparedLoad = null;
+		staged?.Dispose();
+	}
+
+	private static bool DiscardPreparedIfCurrent(PreparedCareerLoad staged)
+	{
+		if (staged == null || !ReferenceEquals(_preparedLoad, staged)) return false;
+		_preparedLoad = null;
+		staged.Dispose();
+		return true;
+	}
+
+	/// <summary>GameManager 取走菜单已完整校验并读出的存档；仅场景主线程调用一次，路径或文件指纹不符则丢弃回退。</summary>
+	internal static SaveFileIO.LoadData TakePreparedLoad(string path, out SavedStudioClock clock, out IndustryCampaignData industry)
+	{
+		clock = default;
+		industry = null;
+		var staged = _preparedLoad;
+		_preparedLoad = null;
+		if (staged == null) return null;
+		if (!staged.Matches(path))
+		{
+			staged.Dispose();
+			return null;
+		}
+		clock = staged.Clock;
+		industry = staged.Industry;
+		return staged.DetachData();
+	}
+
+	private bool TryEnterLoadedScene(string path, bool load, bool? historical = null)
+	{
+		if (GetTree().ChangeSceneToFile("res://scenes/main.tscn") != Error.Ok) return false;
+		GlobalSettings.LoadGame = load;
+		GlobalSettings.NewGame = !load;
+		GameManager.PendingHistoricalOpening = !load && !GlobalSettings.MultiplayerCareerSaves && historical == true;
+		_loadPathOverride = load ? path : null;
+		if (!GlobalSettings.MultiplayerCareerSaves && path != null)
+		{
+			StudioSaveLibrary.ActivePath = path;
+			if (!load) StudioSaveLibrary.RecordOpen(path);
+		}
+		return true;
+	}
+
+	// Keep the prepared slot alive across one real engine frame so the full validation and the synchronous
+	// main-scene load cannot land in the same frame. Only the normal prepared branch schedules this; ironman,
+	// multiplayer and new-career paths keep their original immediate scene entry.
+	private bool ScheduleLoadedSceneAfterFrame(string path, PreparedCareerLoad staged)
+	{
+		try
+		{
+			var tree = GetTree();
+			if (!IsInstanceValid(tree) || !IsInstanceValid(this) || !IsInsideTree())
+			{
+				DiscardPreparedIfCurrent(staged);
+				return false;
+			}
+			int generation = ++_sceneEntryGeneration;
+			void Continue()
+			{
+				tree.ProcessFrame -= Continue;
+				try { ContinuePreparedScene(path, staged, generation, tree); }
+				catch (Exception ex)
+				{
+					if (generation == _sceneEntryGeneration)
+					{
+						DiscardPreparedIfCurrent(staged);
+						try { if (IsInstanceValid(tree)) StudioCareerBoot.Finish(tree, failed: true); } catch (Exception) { }
+					}
+					GD.PushError($"[Boot] Prepared scene enter failed: {ex}");
+				}
+			}
+			tree.ProcessFrame += Continue;
+			return true;
+		}
+		catch (Exception ex)
+		{
+			DiscardPreparedIfCurrent(staged);
+			try
+			{
+				if (IsInstanceValid(this) && IsInsideTree())
+				{
+					RefreshSaveActions();
+					if (IsInstanceValid(_loadPanel)) RebuildLoadPanel();
+					ShowLoadFailure("save.load_failed");
+				}
+			}
+			catch (Exception) { }
+			GD.PushError($"[Boot] Prepared scene wait failed: {ex}");
+			return false;
+		}
+	}
+
+	private void ContinuePreparedScene(string path, PreparedCareerLoad staged, int generation, SceneTree tree)
+	{
+		// A newer scheduled entry owns the slot and layer; a stale callback must not clean or enter for it.
+		if (generation != _sceneEntryGeneration) return;
+		if (!ReferenceEquals(_preparedLoad, staged))
+		{
+			// The slot was cleared without a newer scheduled entry (for example a menu re-entry): close our orphan layer.
+			DiscardPreparedIfCurrent(staged);
+			if (IsInstanceValid(tree)) StudioCareerBoot.Finish(tree, failed: true);
+			return;
+		}
+		if (!IsInstanceValid(tree) || !IsInstanceValid(this) || !IsInsideTree() || tree.CurrentScene != this || !StudioCareerBoot.Active(tree))
+		{
+			DiscardPreparedIfCurrent(staged);
+			if (IsInstanceValid(tree)) StudioCareerBoot.Finish(tree, failed: true);
+			return;
+		}
+		if (!staged.Matches(path))
+		{
+			FailPreparedSceneEntry(staged, tree);
+			return;
+		}
+		if (TryEnterLoadedScene(path, true)) return;
+		FailPreparedSceneEntry(staged, tree);
+	}
+
+	private void FailPreparedSceneEntry(PreparedCareerLoad staged, SceneTree tree)
+	{
+		DiscardPreparedIfCurrent(staged);
+		RefreshSaveActions();
+		if (IsInstanceValid(_loadPanel)) RebuildLoadPanel();
+		ShowLoadFailure("save.load_failed");
+		if (IsInstanceValid(tree)) StudioCareerBoot.Finish(tree, failed: true);
+	}
+
+	// Continue and picker loads show the boot layer first, then try candidates in the original preference order.
+	// Each normal career is read and fully validated exactly once here; GameManager consumes that same data.
+	// Corrupt newest saves fail preparation and fall through to older saves/recovery backups.
+	private void StartLoadCandidates(string[] candidates, bool pinnedIronman)
+	{
+		if (StudioCareerBoot.Active(GetTree())) return;
+		DiscardPreparedLoad();
+		StudioCareerBoot.Start(this, () =>
+		{
+			string lastPath = null;
+			foreach (string candidate in candidates ?? Array.Empty<string>())
+			{
+				if (string.IsNullOrWhiteSpace(candidate)) continue;
+				lastPath = candidate;
+				if (StudioSaveLibrary.IsIronmanPath(candidate) || GlobalSettings.MultiplayerCareerSaves)
+				{
+					// Ironman recovery metadata and multiplayer handoff keep their existing full paths.
+					bool draft = false;
+					bool valid = GlobalSettings.MultiplayerCareerSaves
+						? IsPlayableNetworkSave(candidate)
+						: SaveFileIO.Inspect(candidate, out _, out draft);
+					if (!valid || draft) continue;
+					if (TryEnterLoadedScene(candidate, true)) return true;
+					continue;
+				}
+				SaveFileIO.LoadData data = null;
+				if (!PreparedCareerLoad.TryCaptureStamp(candidate, out string stampPath, out long stampLength, out long stampTicks)) continue;
+				try
+				{
+					data = SaveFileIO.ReadForLoad(candidate, out var clock, out var industry, splitRecruitment: true);
+					if (data == null) continue;
+					var staged = new PreparedCareerLoad(stampPath, stampLength, stampTicks, data, clock, industry);
+					data = null; // ownership moved to staged
+					if (!staged.Matches(candidate))
+					{
+						// The file changed while it was being read: never stage data under the newer file's fingerprint.
+						staged.Dispose();
+						continue;
+					}
+					_preparedLoad = staged;
+					if (ScheduleLoadedSceneAfterFrame(candidate, staged)) return true;
+					DiscardPreparedIfCurrent(staged);
+					return false;
+				}
+				catch (Exception ex)
+				{
+					DiscardPreparedLoad();
+					data?.Dispose();
+					bool draftCandidate = false;
+					_ = SaveFileIO.TryInspectSummary(candidate, out _, out draftCandidate, out _);
+					if (!draftCandidate)
+					{
+						// A 21-byte empty draft is not a corrupt career. Mark real read/validation failures so the
+						// picker stops offering that file; transient IO errors are reported but not cached as corrupt.
+						if (ex is not System.IO.IOException && ex is not UnauthorizedAccessException) StudioSaveLibrary.MarkUnreadable(candidate);
+						GD.PrintErr($"[LOAD] Prepare {candidate}: {ex.Message}");
+					}
+				}
+			}
+			if (GlobalSettings.MultiplayerCareerSaves) FailNetworkCareerStart();
+			else RefreshSaveActions();
+			if (IsInstanceValid(_loadPanel)) RebuildLoadPanel();
+			ShowLoadFailure(pinnedIronman || (lastPath != null && StudioSaveLibrary.IsIronmanPath(lastPath)) ? "ironman.unplayable" : "save.load_failed");
 			return false;
 		});
 	}
 
 	private static string _loadPathOverride;
 	private static bool _loadFailed;
-	internal static void ReportLoadFailure() => _loadFailed = true;
-
-	private void ShowLoadFailure()
+	private static bool _ironmanLoadFailed;
+	internal static void ReportLoadFailure(bool ironman = false)
 	{
-		var dialog = new AcceptDialog { DialogText = Loc.Tr("save.load_failed") };
+		_loadFailed = true;
+		_ironmanLoadFailed = ironman;
+	}
+
+	private void ShowLoadFailure(string key = "save.load_failed")
+	{
+		var dialog = new AcceptDialog { OkButtonText = Loc.Tr("ui.ok"), DialogText = Loc.Tr(key) };
 		AddChild(dialog);
 		dialog.Canceled += dialog.QueueFree;
 		dialog.Confirmed += dialog.QueueFree;
@@ -613,25 +1162,69 @@ public partial class MenuManager : Node
 
 	private void OnLoadGame()
 	{
-		if (_loadPanel is DragPanel { IsMinimized: true } card) card.RestoreWindow();
-		else RebuildLoadPanel();
+		if (_loadPanel is StudioSaveFolder folder && IsInstanceValid(folder) && !folder.IsQueuedForDeletion())
+		{
+			folder.Refresh(); folder.ShowOrRestore(); _ui.MoveChild(folder, -1); QueuePanelSync(); return;
+		}
+		RebuildLoadPanel();
+	}
+	private void RebuildLoadPanel()
+	{
+		if (IsInstanceValid(_loadPanel) && !_loadPanel.IsQueuedForDeletion()) { _loadPanel.Hide(); _loadPanel.QueueFree(); }
+		var folder = new StudioSaveFolder { Name = "SaveFolder", Size = new Vector2(690, 430).Min(_ui.Size - new Vector2(28, 28)), MinimumWindowSize = new(338, 245), DragZoneHeight = 46 };
+		_loadPanel = folder; _ui.AddChild(folder);
+		folder.Build(entry => StartCareer(entry.Path, !entry.Draft), folder.Hide, deleteEntry: (entry, onError, onDeleted) =>
+			CareerDeleteDialog.Show(folder, entry.Name, entry.Month, current: false, () =>
+			{
+				if (!CareerDeleteDialog.TryDelete(entry, onError)) return;
+				RefreshSaveActions();
+				onDeleted();
+			}));
+		GameManager.RegisterMenuGuide(folder, "save_folder", Loc.Tr("tut.window.save_folder.title"),
+			Loc.CurrentLang == 0
+				? "1. 接着玩：在「存档」里单击一行，先看底部的游戏日期、资金和债务，确认是想接续的进度，再点「读取」或双击该行。读取成功后会进入这份生涯。找不到文件时先清空搜索框。「最近使用」按修改或打开时间排列，请用底部摘要核对游戏内日期。\n\n" +
+				  "2. 开新局：点「新建存档」，列表会新增并选中一份空档。双击空档或点「读取」，在「模拟模式」选好模式并确认，再完成开局设置。空档只是开局入口，还没有经营进度。\n\n" +
+				  "3. 存进度：普通单人生涯中，按 Esc 打开暂停菜单，点「保存进度」，选好目标再点「保存」。保存成功后窗口会关闭。若底部提示保存失败，进度还没写入，请稍后重试或改用新档。选已有档会覆盖旧进度，想保留旧档就先点「新建存档」。自动存档不能在这个窗口里手动覆盖。铁人生涯的「保存进度」会写入本生涯的检查点，不打开选档窗口。\n\n" +
+				  "4. 管理文件：选中后点「改名」或按 F2，按 Enter 确认后列表会显示新名字，按 Esc 可取消。提示名称无效或已被使用时，换一个名称。部分检查点不能改名。点「删除生涯档」后先核对确认框里的档名和游戏月份，删除不可恢复。成功后条目会从列表消失，失败时窗口底部会显示「未能删除文件。」\n\n" +
+				  "如果「读取」是灰色，先选中一行，再看底部摘要。有效进度和新建空档可以打开，损坏或无法识别的文件不能打开。若弹出无法读取的提示，可返回列表试试其他有效存档。"
+				: Loc.Tr("home.instructions"));
+		CenterPanels();
+	}
+	private void ShowMenuCompany(string name)
+	{
+		if (StudioCareerBoot.Active(GetTree()) || string.IsNullOrWhiteSpace(name)) return;
+		const string panelName = "MenuCompanyProfile";
+		if (_ui.GetNodeOrNull<DragPanel>(panelName) is { } existing && !existing.IsQueuedForDeletion())
+		{
+			existing.ShowOrRestore();
+			_ui.MoveChild(existing, -1);
+			QueuePanelSync();
+			return;
+		}
+		var sheet = new DragPanel { Name = panelName, Size = new Vector2(440, 300).Min(_ui.Size - new Vector2(32, 32)),
+			MinimumWindowSize = new(315, 185), DragZoneHeight = 46, ClipContents = true };
+		_ui.AddChild(sheet);
+		var body = WorkspaceUi.SheetBody(sheet, Loc.Tr("ui.company_name"), sheet.QueueFree, out _);
+		var identity = WorkspaceUi.Card(body);
+		var company = WorkspaceUi.Title(name);
+		company.AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled;
+		identity.AddChild(company);
+		StudioVisualPresentation.Mount(identity, "company_profile");
+		StudioVisualPresentation.Mount(body, "company_card");
+		CenterPanels();
 	}
 
-	private void BuildLoadPanel(float cx, float cy)
+	private void ShowFeaturedAchievement() => ShowDesktopNote("FeaturedAchievement", Loc.Tr("ach.talent_zero_feature"), Loc.Tr("ach.talent_zero") + "\n\n" + Loc.Tr("ach.talent_zero_desc"));
+	private void ShowDesktopNote(string name, string title, string text)
 	{
-		const float pw = 552, ph = 464;
-		_loadPanel = MkPanel(cx - pw / 2, cy - ph / 2, pw, ph);
-		_ui.AddChild(_loadPanel);
-		_loadPanel.AddChild(MkLabel(Loc.Tr("ui.load_title"), 24, 12, pw - 48, 36, 23, StudioMenuHome.Ink));
-		_loadPanel.AddChild(new ColorRect { Position = new(24, 56), Size = new(pw - 48, 2), Color = StudioMenuHome.Teal });
-		BuildSlotRow(Loc.Tr("set.autosave_slot"), GlobalSettings.GetAutoSavePath(), 0);
-		for (int slot = 1; slot <= 5; slot++)
-			BuildSlotRow(GlobalSettings.GetSaveSlotName(slot), GlobalSettings.GetSlotReadPath(slot), slot);
-		var close = SheetButton(Loc.Tr("menu.close"), false, () => _loadPanel.Hide());
-		close.Position = new(pw - 114, ph - 53);
-		close.Size = new(90, 34);
-		_loadPanel.AddChild(close);
-		AddLightSheetTitleButtons((DragPanel)_loadPanel, Loc.Tr("ui.load_title"), _loadPanel.Hide);
+		if (_ui.GetNodeOrNull<DragPanel>(name) is { } existing && !existing.IsQueuedForDeletion()) { existing.ShowOrRestore(); _ui.MoveChild(existing,-1); QueuePanelSync(); return; }
+		var note = new DragPanel { Name = name, Size = new Vector2(510, 320).Min(_ui.Size - new Vector2(28, 28)), MinimumWindowSize = new(315, 230), DragZoneHeight = 46 };
+		_ui.AddChild(note);
+		var body = WorkspaceUi.SheetBody(note, title, note.QueueFree, out _);
+		body.AddChild(WorkspaceUi.Text(text, 16));
+		var actions = WorkspaceUi.Actions(); body.AddChild(actions);
+		actions.AddChild(WorkspaceUi.ActionButton(Loc.Tr("menu.close"), note.QueueFree));
+		CenterPanels();
 	}
 
 	private static void AddLightSheetTitleButtons(DragPanel panel, string title, Action dismiss)
@@ -655,70 +1248,6 @@ public partial class MenuManager : Node
 		return button;
 	}
 
-	private void BuildSlotRow(string label, string path, int slot)
-	{
-		float y = 66 + slot * 55;
-		bool exists = FileAccess.FileExists(path);
-		var name = MkLabel(label, 24, y, 318, exists ? 24 : 46, 16, exists ? StudioMenuHome.Ink : new Color("626f6c"));
-		name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		_loadPanel.AddChild(name);
-		if (exists)
-		{
-			bool canLoad = SaveFileIO.TryGetSummary(path, out string text);
-			var summary = MkLabel(text, 24, y + 22, 318, 23, 12, StudioMenuHome.Teal);
-			summary.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-			summary.TooltipText = summary.Text;
-			_loadPanel.AddChild(summary);
-			if (slot > 0)
-			{
-				var rename = SheetButton(Loc.Tr("menu.rename"), false, () => ShowRenameSlotDialog(slot));
-				rename.Position = new(352, y + 6); rename.Size = new(78, 34);
-				_loadPanel.AddChild(rename);
-			}
-			var load = SheetButton(Loc.Tr("ui.load_btn"), true, () => LoadSave(path));
-			load.Disabled = !canLoad;
-			load.Position = new(440, y + 6); load.Size = new(88, 34);
-			_loadPanel.AddChild(load);
-		}
-		else _loadPanel.AddChild(MkLabel(Loc.Tr("save.empty"), 352, y, 176, 46, 14, new Color("626f6c"), HorizontalAlignment.Right));
-		_loadPanel.AddChild(new ColorRect { Position = new(24, y + 49), Size = new(504, 1), Color = StudioMenuHome.Line });
-	}
-
-	private void ShowRenameSlotDialog(int slot)
-	{
-		var center = _ui.Size / 2;
-		var dlg = MkPanel(center.X - 188, center.Y - 88, 376, 176);
-		dlg.SetMeta("menu_dismissible", true);
-		_ui.AddChild(dlg);
-		dlg.AddChild(MkLabel(Loc.TrF("ui.rename_save", slot), 24, 14, 328, 29, 18, StudioMenuHome.Ink));
-		var input = new LineEdit { Text = GlobalSettings.GetSaveSlotName(slot), Position = new(24, 55), Size = new(328, 36) };
-		dlg.AddChild(input);
-		void SaveName()
-		{
-			GlobalSettings.SetSaveSlotName(slot, input.Text);
-			GlobalSettings.Save();
-			dlg.QueueFree();
-			RebuildLoadPanel();
-		}
-		var cancel = SheetButton(Loc.Tr("ui.cancel"), false, dlg.QueueFree);
-		cancel.Position = new(168, 118); cancel.Size = new(86, 34);
-		dlg.AddChild(cancel);
-		var confirm = SheetButton(Loc.Tr("ui.confirm"), true, SaveName);
-		confirm.Position = new(264, 118); confirm.Size = new(88, 34);
-		dlg.AddChild(confirm);
-		input.TextSubmitted += _ => SaveName();
-		input.SelectAll();
-	}
-
-	private void RebuildLoadPanel()
-	{
-		if (_loadPanel != null) { _loadPanel.Hide(); _loadPanel.QueueFree(); }
-		var cx = GetViewport().GetVisibleRect().Size.X / 2;
-		var cy = GetViewport().GetVisibleRect().Size.Y / 2;
-		BuildLoadPanel(cx, cy);
-		_loadPanel.Visible = true;
-	}
-
 	/// <summary>读取存档文件的简要摘要（年/月/资金/债务）</summary>
 	private static string ReadSaveSlotSummary(string path)
 	{
@@ -726,8 +1255,17 @@ public partial class MenuManager : Node
 		return summary;
 	}
 
-	private void OnSettings() => (_settingsPanel as DragPanel)?.ShowOrRestore();
-	private void OnAbout() => (_aboutPanel as DragPanel)?.ShowOrRestore();
+	private void OnSettings()
+	{
+		if (_settingsPanel == null) BuildSettingsPanel(_ui.Size.X / 2, _ui.Size.Y / 2);
+		(_settingsPanel as DragPanel)?.ShowOrRestore();
+	}
+
+	private void OnAbout()
+	{
+		if (_aboutPanel == null) BuildAboutPanel(_ui.Size.X / 2, _ui.Size.Y / 2);
+		(_aboutPanel as DragPanel)?.ShowOrRestore();
+	}
 
 	// ══════════════════ Mod 列表 ══════════════════
 
@@ -863,28 +1401,43 @@ public partial class MenuManager : Node
 				actions.AddChild(sandbox);
 				var toggle = new CheckBox { ButtonPressed = enabled, TooltipText = mod.Name };
 				Theme.StyleToggle(toggle, WorkspaceUi.Ink);
+				var review = new Button { Name = "ReviewModContent", Text = Loc.Tr("mod_risk.title"),
+					Visible = enabled && ModManager.NeedsRiskConfirm(mod) };
+				actions.AddChild(review);
+				int request = 0;
+				bool CurrentRow() => IsInstanceValid(toggle) && toggle.IsInsideTree() && !panel.IsQueuedForDeletion()
+					&& ModManager.LoadedMods.Contains(mod);
+				void SetEnabled(bool active)
+				{
+					ModManager.SetEnabled(mod, active);
+					toggle.SetPressedNoSignal(active);
+					name.AddThemeColorOverride("font_color", active ? WorkspaceUi.Ink : WorkspaceUi.Muted);
+					review.Visible = false;
+				}
+				void RequestReview()
+				{
+					if (!CurrentRow()) return;
+					int ticket = ++request;
+					var revision = ModManager.ContentRevision(mod);
+					if (revision == null) return;
+					ShowModRiskConfirm(mod, () =>
+					{
+						if (request != ticket || !CurrentRow()) return;
+						request++;
+						if (ModManager.ConfirmContent(mod, revision)) SetEnabled(true);
+					}, () => { if (request == ticket) request++; });
+				}
+				review.Pressed += RequestReview;
 				toggle.Toggled += value =>
 				{
-					void SetEnabled(bool active)
-					{
-						if (!IsInstanceValid(toggle) || !toggle.IsInsideTree() || !ModManager.LoadedMods.Contains(mod)) return;
-						ModManager.SetEnabled(mod, active);
-						toggle.SetPressedNoSignal(active);
-						name.AddThemeColorOverride("font_color", active ? WorkspaceUi.Ink : WorkspaceUi.Muted);
-					}
-
+					if (!CurrentRow()) return;
+					request++;
 					if (value && ModManager.NeedsRiskConfirm(mod))
 					{
 						toggle.SetPressedNoSignal(false);
-						ShowModRiskConfirm(mod, () =>
-						{
-							if (!IsInstanceValid(toggle) || !toggle.IsInsideTree() || !ModManager.LoadedMods.Contains(mod)) return;
-							ModManager.ConfirmedRiskyMods.Add(mod.Id);
-							SetEnabled(true);
-						}, () => { });
-						return;
+						RequestReview();
 					}
-					SetEnabled(value);
+					else SetEnabled(value);
 				};
 				actions.AddChild(toggle);
 			}
@@ -1178,11 +1731,20 @@ public partial class MenuManager : Node
 				var reason = LUI.Label(Loc.TrF(dlc.Rejection, dlc.MinGameVersion), 12, new Color("765026"));
 				reason.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 				details.AddChild(reason);
-				continue;
+				if (!dlc.VisualOnly) continue;
 			}
-			bool canLoad = (SupporterCosmetics.IsPack(dlc.Id) && FileAccess.FileExists(DlcManager.CatalogPath(dlc))) || dlc.LoadedScript != null || (dlc.Type == "minigame" && dlc.LoadedScene != null);
+			bool canLoad = dlc.VisualOnly ? DlcManager.VisualFilesReady(dlc) :
+				(SupporterCosmetics.IsPack(dlc.Id) && FileAccess.FileExists(DlcManager.CatalogPath(dlc))) || dlc.LoadedScript != null || (dlc.Type == "minigame" && dlc.LoadedScene != null);
 			bool isFoundry = dlc.Id == GameManager.FoundrySlot;
-			if (!canLoad && !isFoundry) continue;
+			if (!canLoad && !isFoundry && !dlc.VisualOnly) continue;
+			bool Allowed() => !dlc.VisualOnly || DlcEntitlements.Allowed(dlc.CosmeticSku);
+			Label visualStatus = null;
+			if (dlc.VisualOnly)
+			{
+				visualStatus = LUI.Label("", 12, new Color("765026"));
+				visualStatus.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				details.AddChild(visualStatus);
+			}
 			Label activation = null;
 			if (isFoundry)
 			{
@@ -1199,25 +1761,39 @@ public partial class MenuManager : Node
 
 			var toggle = SheetButton("", false, () =>
 			{
+				if (!Allowed() || dlc.Rejection != null) return;
 				if (DlcManager.IsDlcEnabled(dlc.Id)) DlcManager.DisableDlc(dlc.Id);
-				else DlcManager.EnableDlc(dlc.Id);
+				else if (dlc.VisualOnly ? DlcManager.VisualFilesReady(dlc) : canLoad) DlcManager.EnableDlc(dlc.Id);
 			});
 			void UpdateToggle()
 			{
-				bool enabled = DlcManager.IsDlcEnabled(dlc.Id);
+				bool entitled = Allowed();
+				bool enabled = entitled && DlcManager.IsDlcEnabled(dlc.Id);
+				bool ready = dlc.VisualOnly ? DlcManager.VisualFilesReady(dlc) : canLoad;
 				toggle.Text = Loc.Tr(enabled ? "dlc.disable" : "dlc.enable");
-				toggle.Disabled = !canLoad && !enabled;
+				toggle.Disabled = !entitled || dlc.Rejection != null || (!ready && !enabled);
+				if (visualStatus != null)
+				{
+					visualStatus.Text = dlc.Rejection != null ? "" : // already shown above
+						!ready ? Loc.Tr("dlc.content_unavailable") :
+						DlcManager.VisualEntryFailed(dlc) ? Loc.Tr("modui.dlc.load_failed") + " [F9]" :
+						entitled ? "" : !DlcEntitlements.Configured(dlc.CosmeticSku) ? Loc.Tr("dlc.entitlement_unavailable") + " [F9]" :
+						Loc.Tr(SteamManager.Initialized ? "dlc.not_owned_or_installed" : "dlc.start_steam");
+					visualStatus.Visible = visualStatus.Text.Length > 0;
+					toggle.AccessibilityDescription = visualStatus.Text;
+				}
 				if (activation != null)
 				{
 					string key = !canLoad ? "modui.dlc.load_failed" : enabled ? "modui.foundry.enabled" : "modui.foundry.disabled";
 					activation.Text = Loc.Tr(key);
 				}
 			}
-			UpdateToggle();
 			toggle.Pressed += UpdateToggle;
 			toggle.CustomMinimumSize = new(90, 32);
 			toggle.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
 			row.AddChild(toggle);
+			if (dlc.VisualOnly) StudioVisualPresentation.Observe(toggle, UpdateToggle);
+			else UpdateToggle();
 		}
 
 		var close = SheetButton(Loc.Tr("set.cancel"), false, dp.QueueFree);
@@ -1235,7 +1811,29 @@ public partial class MenuManager : Node
 		var scan = ModSecurityScanner.ScanMod(mod.Folder, mod.Id);
 		int totalRisks = scan.Patterns.Count + (scan.DllFiles.Count > 0 ? 1 : 0) + (scan.ScriptFiles.Count > 0 ? 1 : 0);
 
-		if (totalRisks == 0) { onAccept(); return; }
+		if (totalRisks == 0)
+		{
+			var dialog = new ConfirmationDialog { Name = "ModContentConsent", Title = $"{Loc.Tr("mod_risk.title")} · {mod.Name}",
+				DialogText = Loc.Tr("mod_risk.final_msg_safe"), DialogAutowrap = true,
+				OkButtonText = Loc.Tr("mod_risk.confirm"), CancelButtonText = Loc.Tr("mod_risk.cancel"),
+				Transient = true, Exclusive = true };
+			bool finished = false;
+			void Finish(Action result)
+			{
+				if (finished) return;
+				finished = true;
+				dialog.Hide();
+				dialog.QueueFree();
+				result();
+			}
+			dialog.Confirmed += () => Finish(onAccept);
+			dialog.Canceled += () => Finish(onDecline);
+			dialog.CloseRequested += () => Finish(onDecline);
+			_ui.AddChild(dialog);
+			dialog.PopupCenteredClamped(new Vector2I(500, 290), .94f);
+			dialog.GetCancelButton().GrabFocus();
+			return;
+		}
 
 		var parts = new System.Collections.Generic.List<string>();
 

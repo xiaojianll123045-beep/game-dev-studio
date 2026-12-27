@@ -1,0 +1,922 @@
+{
+  "Models": [
+    {
+      "Id": "terminal",
+      "Zh": "分时终端与小型机",
+      "En": "Timesharing terminal and minicomputer",
+      "Year": 1968,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Rank": 1,
+      "Role": "research",
+      "Portable": false,
+      "Upgradeable": false,
+      "HistoricalPrice": 2950,
+      "TimeshareRent": 35,
+      "Benchmark": "DEC PDP-8 · TSS/8"
+    },
+    {
+      "Id": "kit",
+      "Zh": "微型计算机套件",
+      "En": "Microcomputer kit",
+      "Year": 1975,
+      "Source": [
+        "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4",
+        "https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+      ],
+      "Requires": [],
+      "Rank": 1,
+      "Role": "program",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 120,
+      "Benchmark": "MITS Altair 8800 · Intel 8080"
+    },
+    {
+      "Id": "home",
+      "Zh": "家用电脑",
+      "En": "Home computer",
+      "Year": 1977,
+      "Source": [
+        "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84",
+        "https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3",
+        "https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Rank": 2,
+      "Role": "art",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 360,
+      "Benchmark": "Apple II · MOS 6502"
+    },
+    {
+      "Id": "business",
+      "Zh": "商用个人电脑",
+      "En": "Business personal computer",
+      "Year": 1979,
+      "Source": [
+        "https://www.computerhistory.org/brochures/doc-43729572640df/",
+        "https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19",
+        "https://www.ibm.com/history/personal-computer",
+        "https://www.ibm.com/history/mark-dean",
+        "https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Rank": 2,
+      "Role": "planning",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 850,
+      "Benchmark": "Tandy TRS-80 Model II · Z80A"
+    },
+    {
+      "Id": "tower",
+      "Zh": "塔式台式机",
+      "En": "Tower desktop",
+      "Year": 1987,
+      "Source": [
+        "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55",
+        "https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Rank": 4,
+      "Role": "program",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 1780,
+      "Benchmark": "IBM PS/2 Model 80"
+    },
+    {
+      "Id": "integrated",
+      "Zh": "一体机",
+      "En": "All-in-one computer",
+      "Year": 1977,
+      "Source": [
+        "https://www.computerhistory.org/revolution/digital-logic/12/284/1559",
+        "https://support.apple.com/en-ph/112190",
+        "https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/",
+        "https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Rank": 2,
+      "Role": "planning",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 230,
+      "Benchmark": "Commodore PET · MOS 6502"
+    },
+    {
+      "Id": "graphics",
+      "Zh": "图形工作站",
+      "En": "Graphics workstation",
+      "Year": 1981,
+      "Source": [
+        "https://www.computerhistory.org/revolution/computer-graphics-music-and-art/15/217/605",
+        "https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Rank": 4,
+      "Role": "art",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 3200,
+      "Benchmark": "Apollo DN100"
+    },
+    {
+      "Id": "luggable",
+      "Zh": "行李箱式电脑",
+      "En": "Luggable computer",
+      "Year": 1981,
+      "Source": [
+        "https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Rank": 2,
+      "Role": "program",
+      "Portable": true,
+      "Upgradeable": true,
+      "HistoricalPrice": 525,
+      "Benchmark": "Osborne 1 · Z80A"
+    },
+    {
+      "Id": "clamshell",
+      "Zh": "翻盖式电脑",
+      "En": "Clamshell portable",
+      "Year": 1982,
+      "Source": [
+        "https://www.computerhistory.org/revolution/mobile-computing/18/317/1726",
+        "https://computerhistory.org/events/pioneering-laptop-engineering-grid-compass/",
+        "https://support.apple.com/en-me/112576"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Rank": 3,
+      "Role": "program",
+      "Portable": true,
+      "Upgradeable": false,
+      "HistoricalPrice": 2170,
+      "Benchmark": "GRiD Compass"
+    },
+    {
+      "Id": "thin",
+      "Zh": "瘦客户端",
+      "En": "Thin client",
+      "Year": 1997,
+      "Source": [
+        "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html",
+        "https://publib.boulder.ibm.com/netcom/html/hdw.htm"
+      ],
+      "Requires": [
+        "terminal",
+        "nic"
+      ],
+      "Rank": 3,
+      "Role": "planning",
+      "Portable": false,
+      "Upgradeable": false,
+      "HistoricalPrice": 300,
+      "Benchmark": "IBM Network Station"
+    },
+    {
+      "Id": "rack",
+      "Zh": "机架式服务器",
+      "En": "Rack server",
+      "Year": 2000,
+      "Source": [
+        "https://dogemicrosystems.ca/pub/Sun/System_Handbook/Sun_syshbk_V3.4/Systems/Netra_t1_105_shared/documents/netra_t1_105_jtf.pdf#page=5",
+        "https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24",
+        "https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/"
+      ],
+      "Requires": [
+        "business",
+        "nic"
+      ],
+      "Rank": 5,
+      "Role": "research",
+      "Portable": false,
+      "Upgradeable": true,
+      "HistoricalPrice": 1460,
+      "Benchmark": "Sun Netra t1"
+    }
+  ],
+  "Parts": [
+    {
+      "Id": "cpu",
+      "Zh": "处理器",
+      "En": "Processor",
+      "Group": "cpu",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "ram",
+      "Zh": "内存",
+      "En": "Memory",
+      "Group": "ram",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "board",
+      "Zh": "主板",
+      "En": "System board",
+      "Group": "board",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "psu",
+      "Zh": "电源",
+      "En": "Power supply",
+      "Group": "power",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "case",
+      "Zh": "机箱",
+      "En": "Enclosure",
+      "Group": "case",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "keys",
+      "Zh": "键盘",
+      "En": "Keyboard",
+      "Group": "input",
+      "Year": 1968,
+      "Month": null,
+      "Source": [
+        "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21",
+        "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "ram_plus",
+      "Zh": "扩展内存",
+      "En": "Expanded memory",
+      "Group": "ram",
+      "Year": 1975,
+      "Month": null,
+      "Source": [
+        "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4",
+        "https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+      ],
+      "Requires": [
+        "ram",
+        "kit"
+      ],
+      "Cost": 10,
+      "Watts": 1,
+      "Role": "research",
+      "Boost": 0.1,
+      "Size": null
+    },
+    {
+      "Id": "cpu_plus",
+      "Zh": "升级处理器",
+      "En": "Upgraded processor",
+      "Group": "cpu",
+      "Year": 1979,
+      "Month": null,
+      "Source": [
+        "https://www.computerhistory.org/brochures/doc-43729572640df/",
+        "https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19",
+        "https://www.ibm.com/history/personal-computer",
+        "https://www.ibm.com/history/mark-dean",
+        "https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+      ],
+      "Requires": [
+        "kit",
+        "cpu"
+      ],
+      "Cost": 15,
+      "Watts": 2,
+      "Role": "program",
+      "Boost": 0.13,
+      "Size": null
+    },
+    {
+      "Id": "hdd",
+      "Zh": "硬盘（主机）",
+      "En": "Host hard disk",
+      "Group": "storage",
+      "Year": 1956,
+      "Month": null,
+      "Source": [
+        "https://www.ibm.com/history/ramac"
+      ],
+      "Requires": [],
+      "Cost": 12,
+      "Watts": 4,
+      "Role": "research",
+      "Boost": 0.05,
+      "Size": null
+    },
+    {
+      "Id": "pcdisk",
+      "Zh": "个人电脑硬盘",
+      "En": "PC hard disk",
+      "Group": "storage",
+      "Year": 1987,
+      "Month": null,
+      "Source": [
+        "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55",
+        "https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Cost": 13,
+      "Watts": 3,
+      "Role": "program",
+      "Boost": 0.06,
+      "Size": null
+    },
+    {
+      "Id": "floppy",
+      "Zh": "软盘驱动器",
+      "En": "Floppy drive",
+      "Group": "storage",
+      "Year": 1971,
+      "Month": null,
+      "Source": [
+        "https://www.ibm.com/history/floppy-disk",
+        "https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4",
+        "https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+      ],
+      "Requires": [],
+      "Cost": 5,
+      "Watts": 1,
+      "Role": "planning",
+      "Boost": 0.03,
+      "Size": null
+    },
+    {
+      "Id": "ssd",
+      "Zh": "固态盘",
+      "En": "Solid-state drive",
+      "Group": "storage",
+      "Year": 2010,
+      "Month": 7,
+      "Source": [
+        "https://www.apple.com/newsroom/2010/07/27Apple-Unveils-New-Mac-Pro-With-Up-to-12-Processing-Cores/"
+      ],
+      "Requires": [
+        "pcdisk"
+      ],
+      "Cost": 19,
+      "Watts": 1,
+      "Role": "program",
+      "Boost": 0.15,
+      "Size": null
+    },
+    {
+      "Id": "tape",
+      "Zh": "磁带机",
+      "En": "Magnetic tape drive",
+      "Group": "storage",
+      "Year": 1952,
+      "Month": null,
+      "Source": [
+        "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems",
+        "https://www.ibm.com/history/magnetic-tape"
+      ],
+      "Requires": [],
+      "Cost": 3,
+      "Watts": 1,
+      "Role": "research",
+      "Boost": 0.02,
+      "Size": null
+    },
+    {
+      "Id": "backup",
+      "Zh": "磁带备份机",
+      "En": "Tape backup drive",
+      "Group": "backup",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems",
+        "https://www.ibm.com/history/magnetic-tape"
+      ],
+      "Requires": [
+        "tape"
+      ],
+      "Cost": 8,
+      "Watts": 1,
+      "Role": "research",
+      "Boost": 0.04,
+      "Size": null
+    },
+    {
+      "Id": "mono",
+      "Zh": "内置单色显像管",
+      "En": "Built-in monochrome CRT",
+      "Group": "monitor",
+      "Year": 1977,
+      "Month": null,
+      "Source": [
+        "https://www.computerhistory.org/revolution/digital-logic/12/284/1559",
+        "https://support.apple.com/en-ph/112190",
+        "https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/",
+        "https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+      ],
+      "Requires": [],
+      "Cost": 0,
+      "Watts": 0,
+      "Role": null,
+      "Boost": 0,
+      "Size": null
+    },
+    {
+      "Id": "color",
+      "Zh": "彩色显像管",
+      "En": "Colour CRT",
+      "Group": "monitor",
+      "Year": 1977,
+      "Month": null,
+      "Source": [
+        "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84",
+        "https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3",
+        "https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 6,
+      "Watts": 3,
+      "Role": "art",
+      "Boost": 0.09,
+      "Size": null
+    },
+    {
+      "Id": "lcd15",
+      "Zh": "15 英寸液晶",
+      "En": "15-inch LCD",
+      "Group": "monitor",
+      "Year": 2002,
+      "Month": null,
+      "Source": [
+        "https://support.apple.com/en-ph/112190",
+        "https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/",
+        "https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/",
+        "https://support.apple.com/en-me/112576"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Cost": 11,
+      "Watts": 2,
+      "Role": "art",
+      "Boost": 0.09,
+      "Size": null
+    },
+    {
+      "Id": "lcd154",
+      "Zh": "15.4 英寸液晶",
+      "En": "15.4-inch LCD",
+      "Group": "monitor",
+      "Year": 2012,
+      "Month": null,
+      "Source": [
+        "https://support.apple.com/en-ph/112190",
+        "https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/",
+        "https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/",
+        "https://support.apple.com/en-me/112576"
+      ],
+      "Requires": [
+        "lcd15"
+      ],
+      "Cost": 15,
+      "Watts": 2,
+      "Role": "art",
+      "Boost": 0.12,
+      "Size": null
+    },
+    {
+      "Id": "gpu",
+      "Zh": "独立显卡",
+      "En": "Graphics adapter",
+      "Group": "video",
+      "Year": 1987,
+      "Month": null,
+      "Source": [
+        "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55",
+        "https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Cost": 15,
+      "Watts": 5,
+      "Role": "art",
+      "Boost": 0.18,
+      "Size": null
+    },
+    {
+      "Id": "sound",
+      "Zh": "声卡",
+      "En": "Sound card",
+      "Group": "audio",
+      "Year": 1989,
+      "Month": 11,
+      "Source": [
+        "https://us.creative.com/soundblaster/ourstory/",
+        "https://www.creative.com/corporate/milestones/?year=1986+-+1990"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 8,
+      "Watts": 1,
+      "Role": "audio",
+      "Boost": 0.17,
+      "Size": null
+    },
+    {
+      "Id": "mouse",
+      "Zh": "鼠标",
+      "En": "Mouse",
+      "Group": "mouse",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://archive.computerhistory.org/resources/access/text/2016/10/102723086-05-01-acc.pdf#page=38",
+        "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84",
+        "https://support.apple.com/en-ph/112190"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 2,
+      "Watts": 0,
+      "Role": "art",
+      "Boost": 0.05,
+      "Size": null
+    },
+    {
+      "Id": "nic",
+      "Zh": "网卡",
+      "En": "Network interface",
+      "Group": "net",
+      "Year": 1997,
+      "Month": null,
+      "Source": [
+        "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html",
+        "https://publib.boulder.ibm.com/netcom/html/hdw.htm",
+        "https://xeroxalto.computerhistory.org/_cd8_/pup/.eftpspec.bravo%211.html",
+        "https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+      ],
+      "Requires": [
+        "business"
+      ],
+      "Cost": 8,
+      "Watts": 1,
+      "Role": "program",
+      "Boost": 0.05,
+      "Size": null
+    },
+    {
+      "Id": "modem",
+      "Zh": "拨号调制解调器",
+      "En": "Dial-up modem",
+      "Group": "modem",
+      "Year": 1981,
+      "Month": null,
+      "Source": [
+        "https://americanhistory.si.edu/collections/object/nmah_1303193"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 7,
+      "Watts": 1,
+      "Role": "planning",
+      "Boost": 0.04,
+      "Size": null
+    },
+    {
+      "Id": "optical",
+      "Zh": "光驱",
+      "En": "Optical drive",
+      "Group": "optical",
+      "Year": 1986,
+      "Month": null,
+      "Source": [
+        "https://www.sony.com/en/SonyInfo/IR/library/ar/1983-E.pdf#page=8",
+        "https://www.sony.net/SonyInfo/IR/library/ar/1986-E.pdf#page=16",
+        "https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 8,
+      "Watts": 1,
+      "Role": "audio",
+      "Boost": 0.05,
+      "Size": null
+    },
+    {
+      "Id": "dot",
+      "Zh": "点阵打印机",
+      "En": "Dot-matrix printer",
+      "Group": "dot",
+      "Year": 1980,
+      "Month": 10,
+      "Source": [
+        "https://corporate.epson/en/about/history/milestone-products/1980-10-mx80.html"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 7,
+      "Watts": 1,
+      "Role": "planning",
+      "Boost": 0.03,
+      "Size": null
+    },
+    {
+      "Id": "ink",
+      "Zh": "喷墨打印机",
+      "En": "Inkjet printer",
+      "Group": "ink",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html",
+        "https://corporate.epson/en/about/history/timeline/index.html"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 9,
+      "Watts": 1,
+      "Role": "art",
+      "Boost": 0.04,
+      "Size": null
+    },
+    {
+      "Id": "laser",
+      "Zh": "桌面激光打印机",
+      "En": "Desktop laser printer",
+      "Group": "laser",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://www.office.xerox.com/latest/W65EG-01U.PDF#page=5",
+        "https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 14,
+      "Watts": 1,
+      "Role": "planning",
+      "Boost": 0.05,
+      "Size": null
+    },
+    {
+      "Id": "scanner",
+      "Zh": "扫描仪",
+      "En": "Scanner",
+      "Group": "scanner",
+      "Year": 1987,
+      "Month": null,
+      "Source": [
+        "https://hpmuseum.net/display_item.php?hw=295",
+        "https://autodiscover.hpmuseum.net/exhibit.php?hwdoc=295"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 10,
+      "Watts": 1,
+      "Role": "art",
+      "Boost": 0.06,
+      "Size": null
+    },
+    {
+      "Id": "plotter",
+      "Zh": "绘图仪",
+      "En": "Plotter",
+      "Group": "plotter",
+      "Year": 1982,
+      "Month": null,
+      "Source": [
+        "https://ns1.hpmuseum.net/exhibit.php?hwdoc=73",
+        "https://www.hpmuseum.net/display_item.php?hw=73"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 15,
+      "Watts": 1,
+      "Role": "art",
+      "Boost": 0.08,
+      "Size": null
+    },
+    {
+      "Id": "tablet",
+      "Zh": "数位板",
+      "En": "Graphics tablet",
+      "Group": "tablet",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://community.wacom.com/en-us/wacom-celebrates-its-40th-anniversary/"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 12,
+      "Watts": 1,
+      "Role": "art",
+      "Boost": 0.11,
+      "Size": null
+    },
+    {
+      "Id": "interface",
+      "Zh": "音频接口",
+      "En": "Audio interface",
+      "Group": "interface",
+      "Year": 2005,
+      "Month": null,
+      "Source": [
+        "https://us.focusrite.com/our-story"
+      ],
+      "Requires": [
+        "kit"
+      ],
+      "Cost": 14,
+      "Watts": 1,
+      "Role": "audio",
+      "Boost": 0.15,
+      "Size": null
+    },
+    {
+      "Id": "writer",
+      "Zh": "光盘刻录机",
+      "En": "Optical disc writer",
+      "Group": "writer",
+      "Year": 1995,
+      "Month": null,
+      "Source": [
+        "https://www.loc.gov/preservation/resources/rt/NIST_LC_OpticalDiscLongevity.pdf#page=20",
+        "https://www.computerhistory.org/storageengine/consumer-cd-r-drive-priced-below-1000/"
+      ],
+      "Requires": [
+        "optical"
+      ],
+      "Cost": 9,
+      "Watts": 1,
+      "Role": "audio",
+      "Boost": 0.06,
+      "Size": null
+    },
+    {
+      "Id": "mono9",
+      "Zh": "9 英寸单色显像管",
+      "En": "9-inch monochrome CRT",
+      "Group": "monitor",
+      "Year": 1984,
+      "Month": null,
+      "Source": [
+        "https://support.apple.com/en-ph/112190",
+        "https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/",
+        "https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/",
+        "https://support.apple.com/en-me/112576"
+      ],
+      "Requires": [
+        "mono"
+      ],
+      "Cost": 4,
+      "Watts": 1,
+      "Role": "planning",
+      "Boost": 0.02,
+      "Size": null
+    }
+  ],
+  "Roles": [
+    "program",
+    "art",
+    "audio",
+    "planning",
+    "research"
+  ],
+  "BasePrice": 69,
+  "RankPrice": 10,
+  "RankPerformance": 0.14,
+  "ReferencePerformance": 12,
+  "RoleBonus": 0.08,
+  "MinFactor": 0.55,
+  "MaxFactor": 2.6,
+  "AbsenceFactor": 0.45,
+  "DesktopSeatCost": 1400,
+  "HostCapacity": 16,
+  "HostPriceShare": 0.7,
+  "HostPowerShare": 0.8,
+  "DefaultBudget": 5000,
+  "PolicyInterval": 48,
+  "Failure": 0.012,
+  "UsedRisk": 2.5,
+  "RefurbRisk": 1.6,
+  "UsedPrice": 0.53,
+  "RefurbPrice": 0.7,
+  "LeaseRate": 0.075,
+  "LeaseTerm": 12,
+  "RepairRate": 0.16,
+  "Warranty": 12,
+  "UsedWarranty": 0,
+  "RefurbWarranty": 3,
+  "Residual": 0.5,
+  "MonthlyRetention": 0.985,
+  "NoiseBase": 20,
+  "NoiseScale": 0.28,
+  "ResearchWork": 12,
+  "OpeningOrder": [
+    "rack",
+    "graphics",
+    "tower",
+    "business",
+    "integrated",
+    "home",
+    "kit",
+    "terminal"
+  ],
+  "LegacyDeskPrice": 2500
+}

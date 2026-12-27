@@ -1,0 +1,41 @@
+{
+  "Buyers": {
+    "SmallBusiness": {"Years": 1, "Discount": 0.05, "Penalty": 0.08, "MinimumSupport": 0, "SiteShare": 0.20, "SeatsPerSite": 35, "AnnualBudget": 240, "Compliance": false, "FeatureBreadth": 0, "PriceBand": 0},
+    "LargeBusiness": {"Years": 2, "Discount": 0.14, "Penalty": 0.15, "MinimumSupport": 1, "SiteShare": 0.55, "SeatsPerSite": 160, "AnnualBudget": 340, "Compliance": false, "FeatureBreadth": 2, "PriceBand": 1},
+    "Institution": {"Years": 3, "Discount": 0.10, "Penalty": 0.20, "MinimumSupport": 1, "SiteShare": 0.70, "SeatsPerSite": 100, "AnnualBudget": 290, "Compliance": true, "FeatureBreadth": 1, "PriceBand": 1}
+  },
+  "RegionBudget": {"NA": 1.15, "EU": 1.05, "EA": 1.00, "EM": 0.75, "AU": 0.95},
+  "Extensions": [{"Year": 1979, "Id": "BASIC"}, {"Year": 1985, "Id": "CPP"}, {"Year": 1991, "Id": "PYTHON"}, {"Year": 1995, "Id": "JS"}],
+  "ExtensionShare": 0.33,
+  "EnterpriseReplacementMonths": 54,
+  "HostingStartYear": 1994,
+  "HostingByCategory": [0.45, 0.35, 0.0, 0.0, 0.65, 1.0],
+  "HostedBackupWeight": 0.35,
+  "ManagedHostingFloor": 0.20,
+  "HostedUserDay": 0.09,
+  "EnterpriseSupportSeatMonth": 0.85,
+  "EnterpriseDeploymentSeat": 1.75,
+  "SupportTiers": [
+    {"Target": 0.990, "Resilience": 1.0, "SupportCost": 1.0},
+    {"Target": 0.995, "Resilience": 2.5, "SupportCost": 1.6},
+    {"Target": 0.999, "Resilience": 6.0, "SupportCost": 2.6}
+  ],
+  "IncidentFloor": 0.004,
+  "DefectDowntime": 0.0012,
+  "LoadDowntime": 0.005,
+  "LoadReferenceUsers": 10000,
+  "SlaImpact": 12,
+  "B05FullCreditShortfall": 0.10,
+  "B05PastDueCapacity": 0.50,
+  "B05SuspensionAfterCloses": 2,
+  "PriceChurn": 0.50,
+  "TechnologyChurn": 0.25,
+  "SiteDiscount": 0.15,
+  "CustomMonths": 12,
+  "CustomBaseFees": [9000, 18000, 36000],
+  "CustomStageShares": [0.20, 0.35, 0.45],
+  "CustomDeliveryCosts": [0.05, 0.08, 0.10],
+  "CustomMinimumQuality": 45,
+  "CustomMaximumBugs": 25,
+  "CustomPenalty": 0.10
+}

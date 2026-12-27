@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "開啟帳本",
   "tut.money_map.records.title": "在唱片店收藏音樂",
   "tut.money_map.records.flow": "開啟「更多」裡的唱片店 → 確認每輪 ¥10,000,000 → 檢視雙方抽到的唱片",
-  "tut.money_map.records.cash": "每輪扣一次公司現金，你和 AI 各抽一張。只有你抽到的新曲會加入主選單曲庫。親自集齊兩首後，可在主選單的「結局圖鑑」觀看旅行結局。",
+  "tut.money_map.records.cash": "每輪只從公司現金扣款一次。你和 AI 對手各抽一張唱片，只有你親自抽到的新曲才會加入主選單曲庫。",
   "tut.money_map.records.risk": "可能抽到重複曲目。想靠聲音賺錢，可在「經營收入」選擇「製作音源庫收授權費」。",
   "tut.money_map.records.open": "開啟唱片店",
   "tut.money_map.lottery.title": "購票與兌獎",

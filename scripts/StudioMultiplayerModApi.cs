@@ -32,6 +32,21 @@ public partial class StudioMultiplayerModApi : Node
     public bool set_state(string channel, string json) => _sync?.Set(this, channel, json) == true;
     public bool send_request(string channel, string json) => _sync?.Request(this, channel, json) == true;
 
+    public string company_for_peer(string peerId) =>
+        ulong.TryParse(peerId, NumberStyles.None, CultureInfo.InvariantCulture, out var peer)
+            ? _room?.CompanyForPeer(peer) ?? "" : "";
+
+    public Godot.Collections.Dictionary get_company_context()
+    {
+        if (_room?.SharedOffice is not { } view || !_room.OfficeSeatSnapshotReady) return new();
+        var companies = new Godot.Collections.Array<Godot.Collections.Dictionary>();
+        foreach (var firm in view.Desk.Companies)
+            companies.Add(new Godot.Collections.Dictionary { ["id"] = firm.Id, ["name"] = firm.Name,
+                ["parent_id"] = firm.ParentId ?? "" });
+        return new() { ["schema"] = 1, ["campaign"] = view.Clock.Campaign, ["revision"] = view.Clock.Revision,
+            ["month"] = view.Clock.Month, ["self"] = _room.OfficeSelf, ["companies"] = companies };
+    }
+
     public Godot.Collections.Dictionary get_room_info()
     {
         var state = _room?.State;

@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Listas de palavras para nomes de empresas",
+  "about.brand_licenses": "Fontes e textos integrais das licenças",
+  "about.brand_unavailable": "Não foi possível ler o ficheiro local de créditos.",
+  "brand.translated": "Nome traduzido",
+  "brand.original": "Nome original",
+  "brand.translation_first": "Traduzido · Original",
+  "brand.original_first": "Original · Traduzido",
+  "brand.search": "Pesquisar pelo nome original ou traduzido",
+  "brand.display": "Apresentação dos nomes das empresas"
+}

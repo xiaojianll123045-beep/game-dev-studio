@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Ordlistor för företagsnamn",
+  "about.brand_licenses": "Källor och fullständiga licenstexter",
+  "about.brand_unavailable": "Den lokala filen med källhänvisningar kunde inte läsas.",
+  "brand.translated": "Översatt namn",
+  "brand.original": "Ursprungligt namn",
+  "brand.translation_first": "Översatt · Ursprungligt",
+  "brand.original_first": "Ursprungligt · Översatt",
+  "brand.search": "Sök på ursprungligt eller översatt namn",
+  "brand.display": "Visning av företagsnamn"
+}

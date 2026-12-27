@@ -1,0 +1,7 @@
+{
+  "PublicRecruitmentFee": 5000,
+  "ExternalHireFees": [5000, 20000, 80000, 300000, 800000],
+  "SeverancePerEmployee": [350, 1800, 4200],
+  "EntrantHiringTarget": 60,
+  "EntrantHiringMonths": 6
+}

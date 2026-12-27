@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Post-apokalyptický a Cyberpunkový pár dobře. Fyzika Gameplay je možnost pro zlepšení hratelnosti."
+      "tips": "Postapokalyptické prostředí a kyberpunk se k žánru dobře hodí. Fyzikální herní mechanismy mohou zlepšit hratelnost."
     },
     {
       "id": "AVG",
@@ -136,7 +136,7 @@
         "SCI"
       ],
       "base_score_bonus": 0,
-      "tips": "MOBA výzkum vyžaduje Online V1. Vyberte si online komponenty a firemní hosting samostatně."
+      "tips": "K výzkumu žánru MOBA potřebujete síťovou technologii V1. Síťové komponenty a firemní hosting vybírejte zvlášť."
     },
     {
       "id": "MMO",
@@ -148,7 +148,7 @@
         "SPA"
       ],
       "base_score_bonus": 0,
-      "tips": "MMO výzkum vyžaduje Online V2. Při hostování titulu sledujte kapacitu serveru a náklady."
+      "tips": "K výzkumu žánru MMO potřebujete síťovou technologii V2. Při hostování hry sledujte kapacitu serveru a náklady."
     },
     {
       "id": "RTS",
@@ -529,7 +529,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 1,
       "description": "Základní uložit/načíst",
-      "effect": "Odemkne větvení Narrative a Autosave komponenty. Také potřebné pro Online V1 a Generative Story."
+      "effect": "Odemyká větvený příběh a automatické ukládání. Je také předpokladem pro síťovou technologii V1 a generování příběhů."
     },
     {
       "id": "memory_v1",
@@ -776,7 +776,7 @@
       "primary_skill_level": 3,
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
-      "description": "Seamless combat/exploration music",
+      "description": "Plynulé přechody mezi hudbou při boji a průzkumu",
       "effect": "Přidá 15 bodů ke spuštění zvuku."
     },
     {
@@ -858,8 +858,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
-      "description": "Cloud Save/load",
-      "effect": "Lze odemknout a upgradovat pro technické mistrovství. Komponenta projektu se stejným názvem se odemkne přes Online V1."
+      "description": "Ukládání a načítání v cloudu",
+      "effect": "Technologii můžete odemknout a vylepšovat, abyste zvýšili její úroveň zvládnutí. Stejnojmennou součást projektu odemyká síťová technologie V1."
     },
     {
       "id": "ai_v1",
@@ -1414,7 +1414,7 @@
         },
         {
           "heading": "Cash flow a hlavní kniha",
-          "content": "Pod souhrnem peněžních toků na pracovním stole vyberte Otevřít hlavní knihu. Cash in and out zahrnují půjčky, splátky jistiny a akciové obchody. Splatné účty ukazují hotovost k dispozici po vyúčtování a provozní cash flow na poslední zavření. V pokladně jsou uvedeny jednotlivé transakce."
+          "content": "Pod přehledem peněžních toků v obchodním oddělení vyberte možnost „Otevřít účetní knihu“. Příjmy a výdaje zahrnují čerpání úvěrů, splátky jistiny a obchody s akciemi. Přehled splatných závazků ukazuje hotovost po jejich úhradě a provozní peněžní tok k poslední uzávěrce. Účetní kniha uvádí jednotlivé transakce."
         },
         {
           "heading": "Splatné faktury a výchozí období",
@@ -1472,7 +1472,7 @@
         },
         {
           "heading": "První odemknutí",
-          "content": "Otevřete AI Research Desk z vývoje nebo více. Povolit výzkum, vybrat asistenta a vybrat technologii. První odemknutí vyžaduje všechny předpoklady. Pokusy se okamžitě vyřešit a utratit žetony asistenta i na selhání. Týmy mohou pracovat na jiných projektech současně."
+          "content": "Otevřete „Výzkum AI“ z nabídky Vývoj nebo Další. Zapněte výzkum a vyberte asistenta a technologii. K prvnímu odemčení musíte splnit všechny předpoklady. Výsledek zjistíte ihned a žetony asistenta se spotřebují i při neúspěchu. Týmy mohou současně pracovat na jiných projektech."
         },
         {
           "heading": "Kapsle a asistenti",
@@ -1534,7 +1534,7 @@
         },
         {
           "heading": "Design odemyká",
-          "content": "Odemknout žánry, témata a komponenty předpoklady v AI Research Desk, pak se vrátit do vývoje pro konfiguraci nového projektu."
+          "content": "Ve „Výzkumu AI“ odemkněte žánry, témata a technologie potřebné pro součásti. Potom se vraťte do nabídky Vývoj a nastavte nový projekt."
         }
       ]
     },
@@ -1609,11 +1609,11 @@
         },
         {
           "heading": "Servery a online služby",
-          "content": "Nová studia začínají bez serveru. Při plánování hry si vyberte online služby. Buy or upgrade hosting capacity under Další → Servery. Můžete také změnit hosting pro tituly, které jsou stále v prodeji z této obrazovky. Výhody prodeje závisí na spolehlivosti a volné kapacitě. Hosting vyrovnává poplatky a příjmy měsíčně, s volitelnými nájemníky pomocí volné kapacity. DDoS může dojít pouze pro hostitelský titul stále ve prodeji. Řešení této události využívá její výskyt pro uložení."
+          "content": "Nová studia začínají bez serveru. Při plánování hry zvolte online služby. V nabídce Další → Servery si můžete pořídit nebo rozšířit kapacitu hostování a také změnit hostování her, které jsou ještě v prodeji. Prodejní bonus při vydání závisí na spolehlivosti a volné kapacitě. Poplatky a příjmy se zúčtovávají měsíčně. Volnou kapacitu můžete pronajímat. K útoku DDoS může dojít jen u hostované hry, která je ještě v prodeji. Po vyřešení už tato událost v dané uložené hře znovu nenastane."
         },
         {
-          "heading": "Record Collection & Holiday Film",
-          "content": "A round at Další → Record Shop stojí 10 000 000 ¥. Hráč a AI soupeř každý losuje nezávisle a duplikáty jsou možné. Výsledek soupeře nemění vaši sbírku. Obě skladby mohou být vybrány jako hudba menu v Record Collection. Dokončete sadu pro přehrávání vánočního filmu."
+          "heading": "Sbírka desek a sváteční film",
+          "content": "Jedno losování v nabídce „Další“ → „Obchod s deskami“ stojí 10 000 000 ¥. Vy i soupeř řízený AI losujete nezávisle a desky se mohou opakovat. Výsledek soupeře vaši sbírku neovlivní. Obě skladby můžete ve sbírce desek zvolit jako hudbu v menu. Až sesbíráte celou sadu, můžete přehrát sváteční film."
         },
         {
           "heading": "Ukončení alba",
@@ -1626,7 +1626,7 @@
       "sections": [
         {
           "heading": "Vývoj motorů",
-          "content": "Technologie se odemykají v AI Research Desk. Přiřaďte nečinnému týmu ve vývoji, aby sestavil nebo vylepšil motor a při plánování hry vyberte hotový motor."
+          "content": "Technologie se odemykají ve „Výzkumu AI“. V nabídce Vývoj přidělte volný tým k vytvoření nebo vylepšení herního enginu. Hotový engine pak vyberte při plánování hry."
         },
         {
           "heading": "Výběr obchodního modelu",
@@ -1659,7 +1659,7 @@
         },
         {
           "heading": "Strategie konkurence",
-          "content": "Rival žánry, načasování vydání a obchodní rozhodnutí se liší. Check competiers under Další → Studios and a available competitive actions v rámci Více → Rivalita."
+          "content": "Konkurenti se liší žánry her, termíny vydání a obchodními rozhodnutími. Jejich přehled najdete v nabídce Další → Studia a dostupná protiopatření v nabídce Další → Obchodní rivalita."
         },
         {
           "heading": "Zaměstnanecké pytláctví",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Typy karetních efektů",
-          "content": "Projektové karty mohou urychlit vývoj, zvýšit atributy, snížit technologický dluh nebo obnovit týmovou energii. Read Documentation snižuje náklady na tokeny o 5%, Tech Breakthrough o 40% a Tech Down o 100%. Každá úroveň stojí alespoň jeden žeton patřící vybranému asistentovi."
+          "content": "Projektové karty mohou urychlit vývoj, zlepšit vlastnosti, snížit technický dluh nebo obnovit energii týmu. „Čtení dokumentace“ snižuje cenu výzkumu v žetonech o 5 %, „Technologický průlom“ o 40 % a „Technický výpadek“ o 100 %. Každá úroveň stojí alespoň jeden žeton vybraného asistenta."
         },
         {
           "heading": "Získání bezplatných karet",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Jazyková podpora",
-          "content": "Rozhraní podporuje zjednodušenou čínštinu a angličtinu. Vyberte jazyk v Nastavení. Automatický režim nejprve zkontroluje jazyk hry Steam a poté národní prostředí systému."
+          "content": "Rozhraní podporuje 35 jazyků. Jazyk vyberte v nastavení. Automatický režim zkontroluje nejprve jazyk hry nastavený ve službě Steam a poté jazyk systému."
         },
         {
           "heading": "Jazykové balíčky modů",

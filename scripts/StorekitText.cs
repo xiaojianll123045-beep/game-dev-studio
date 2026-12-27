@@ -1,0 +1,40 @@
+internal static class StorekitText
+{
+    internal static (string ConsoleOs, string BuyKit) Current => Loc.CurrentLangCode switch
+    {
+        "en" => ("Console OS", "Buy Dev Kit"),
+        "zh" => ("主机操作系统", "购买开发套件"),
+        "zh_TW" => ("主機作業系統", "購買開發套件"),
+        "ja" => ("ゲーム機用OS", "開発キットを購入"),
+        "ko" => ("게임기 운영 체제", "개발 키트 구매"),
+        "ru" => ("ОС консоли", "Купить комплект разработки"),
+        "fr" => ("Système de la console", "Acheter le kit de développement"),
+        "de" => ("Betriebssystem der Konsole", "Entwicklerkit kaufen"),
+        "es_ES" => ("Sistema operativo de la consola", "Comprar kit de desarrollo"),
+        "es_419" => ("Sistema operativo de la consola", "Comprar kit de desarrollo"),
+        "pt_BR" => ("Sistema operacional do console", "Comprar kit de desenvolvimento"),
+        "pt_PT" => ("Sistema operativo da consola", "Comprar kit de desenvolvimento"),
+        "it" => ("Sistema operativo per console", "Acquista il kit di sviluppo"),
+        "nl" => ("Consolebesturingssysteem", "Ontwikkelkit kopen"),
+        "pl" => ("System operacyjny konsoli", "Kup zestaw deweloperski"),
+        "uk" => ("ОС консолі", "Купити комплект розробника"),
+        "cs" => ("Operační systém konzole", "Koupit vývojovou sadu"),
+        "bg" => ("Операционна система за конзола", "Купи комплект за разработка"),
+        "ro" => ("Sistem de operare pentru console", "Cumpără kitul de dezvoltare"),
+        "hu" => ("Konzol operációs rendszere", "Fejlesztői készlet vásárlása"),
+        "sv" => ("Operativsystem för konsol", "Köp utvecklingspaket"),
+        "nb" => ("Konsolloperativsystem", "Kjøp utviklersett"),
+        "da" => ("Konsolstyresystem", "Køb udviklersæt"),
+        "fi" => ("Konsolin käyttöjärjestelmä", "Osta kehityspaketti"),
+        "ar" => ("نظام تشغيل جهاز الألعاب", "شراء عدّة التطوير"),
+        "el" => ("Λειτουργικό σύστημα κονσόλας", "Αγορά κιτ ανάπτυξης"),
+        "tr" => ("Konsol işletim sistemi", "Geliştirme kiti al"),
+        "id" => ("Sistem operasi konsol", "Beli kit pengembangan"),
+        "ms" => ("Sistem pengendalian konsol", "Beli kit pembangunan"),
+        "th" => ("ระบบปฏิบัติการคอนโซล", "ซื้อชุดเครื่องมือพัฒนา"),
+        "vi" => ("Hệ điều hành máy chơi game", "Mua bộ công cụ phát triển"),
+        "lzh" => ("主機作業系統", "購開發套件"),
+        "meow" => ("Meow MEOW", "Meow Meow Meow"),
+        _ => (Loc.Tr("tech.console_os"), Loc.Tr("devmenu.buy_kit"))
+    };
+}

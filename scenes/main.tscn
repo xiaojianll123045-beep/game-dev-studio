@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://ixnjxqqarx8l"]
+[gd_scene load_steps=10 format=3 uid="uid://ixnjxqqarx8l"]
 
 [ext_resource type="Script" path="res://scripts/GameManager.cs" id="1_gm"]
 [ext_resource type="Script" path="res://scripts/ResourceManager.cs" id="2_res"]
@@ -10,38 +10,10 @@
 [ext_resource type="Script" path="res://scripts/FanManager.cs" id="8_fan"]
 [ext_resource type="Script" path="res://scripts/RoomManager.cs" id="9_room"]
 
-[sub_resource type="Environment" id="env"]
-background_mode = 1
-background_color = Color(0.74, 0.79, 0.77, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.90, 0.95, 0.96, 1)
-ambient_light_energy = 0.60
-
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node"]
 script = ExtResource("1_gm")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
-
-[node name="SunLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-54, -34, 0)
-light_color = Color(1, 0.94, 0.83, 1)
-light_energy = 0.90
-shadow_enabled = false
-
-[node name="FillLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-32, 140, 0)
-light_color = Color(0.78, 0.90, 1, 1)
-light_energy = 0.32
-shadow_enabled = false
-
-[node name="Building" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(7, 10, 10)
-fov = 65.0
-v_offset = -0.85
+[node name="Building" type="Node" parent="."]
 
 [node name="ResourceManager" type="Node" parent="."]
 script = ExtResource("2_res")

@@ -1,0 +1,13 @@
+{
+  "UsageFeePerConnection": 0.25,
+  "ResaleInitialPercent": 65,
+  "ResaleFloorPercent": 10,
+  "ResaleDepreciationMonths": 48,
+  "OperatingScales": [100, 75, 50, 25],
+  "OperatingBaseCost": 5000,
+  "OperatingProjectScaleCost": 10000,
+  "OperatingDefaultArpu": 2,
+  "DdosProtectionOperatingCost": 5000,
+  "EmergencyPatchActionCost": 10000,
+  "FreeUpdateActionCost": 20000
+}

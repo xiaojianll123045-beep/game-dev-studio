@@ -1,0 +1,134 @@
+{
+  "InsurerId": "insurer.independent.mutual",
+  "Revision": 1,
+  "TermMonths": 12,
+  "LookbackMonths": 36,
+  "ClaimLoading": 0.18,
+  "CleanYearDiscount": 0.07,
+  "MinimumExperience": 0.75,
+  "MaximumExperience": 2.5,
+  "MissingFireLoading": 0.28,
+  "MissingSecurityLoading": 0.24,
+  "OpenNoticeLoading": 0.3,
+  "DeductibleCredit": 2.0,
+  "MinimumDeductibleFactor": 0.55,
+  "MinimumPremium": 100,
+  "BlacklistMonths": 36,
+  "ReputationPenalty": 12,
+  "Products": [
+    {
+      "Id": "property",
+      "Zh": "财产险",
+      "En": "Commercial property",
+      "Perils": [
+        "theft",
+        "fire",
+        "natural_disaster"
+      ],
+      "LossKinds": [
+        "property",
+        "computer",
+        "cash"
+      ],
+      "Limits": [
+        50000,
+        200000,
+        1000000
+      ],
+      "Deductibles": [
+        0,
+        1000,
+        5000,
+        10000
+      ],
+      "AnnualRate": 0.014,
+      "UnprotectedFireShare": 0.5,
+      "UnprotectedTheftShare": 0.5
+    },
+    {
+      "Id": "computer",
+      "Zh": "电脑设备险",
+      "En": "Computer equipment",
+      "Perils": [
+        "theft",
+        "fire",
+        "natural_disaster",
+        "breakdown"
+      ],
+      "LossKinds": [
+        "computer"
+      ],
+      "Limits": [
+        50000,
+        200000,
+        1000000
+      ],
+      "Deductibles": [
+        0,
+        1000,
+        5000,
+        10000
+      ],
+      "AnnualRate": 0.022,
+      "UnprotectedFireShare": 0.6,
+      "UnprotectedTheftShare": 0.45
+    },
+    {
+      "Id": "interruption",
+      "Zh": "营业中断险",
+      "En": "Business interruption",
+      "Perils": [
+        "fire",
+        "theft",
+        "natural_disaster",
+        "breakdown"
+      ],
+      "LossKinds": [
+        "interruption"
+      ],
+      "Limits": [
+        50000,
+        200000,
+        1000000
+      ],
+      "Deductibles": [
+        0,
+        1000,
+        5000,
+        10000
+      ],
+      "AnnualRate": 0.018,
+      "UnprotectedFireShare": 0.45,
+      "UnprotectedTheftShare": 0.5
+    },
+    {
+      "Id": "injury",
+      "Zh": "雇员工伤险",
+      "En": "Occupational injury",
+      "Perils": [
+        "workplace_injury",
+        "fire",
+        "theft",
+        "natural_disaster",
+        "breakdown"
+      ],
+      "LossKinds": [
+        "employee_injury"
+      ],
+      "Limits": [
+        50000,
+        200000,
+        1000000
+      ],
+      "Deductibles": [
+        0,
+        1000,
+        5000,
+        10000
+      ],
+      "AnnualRate": 0.026,
+      "UnprotectedFireShare": 1,
+      "UnprotectedTheftShare": 1
+    }
+  ]
+}

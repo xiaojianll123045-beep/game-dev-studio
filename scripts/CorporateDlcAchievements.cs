@@ -42,5 +42,5 @@ public partial class GameManager
 
 public partial class ModBridge
 {
-    public void corporate_award(string id) => _gm?.AwardCorporateAchievement(id);
+    public void corporate_award(string id) { if (!DecisionReadOnly) _gm?.AwardCorporateAchievement(id); }
 }

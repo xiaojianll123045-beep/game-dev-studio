@@ -63,6 +63,10 @@ public partial class GameManager
         Expansion(FranchiseSlot, "franchise", FranchiseAvailable && HasStudioClock, () => OpenFranchiseDesk());
         Expansion(FoundrySlot, "foundry", FoundryAvailable && HasStudioClock, OpenFoundryFromMore);
         Expansion(CorporateDlcId, "group", IsCorporateSession, () => CallCorporateDlc("open_desk"));
+        if (HasIndustryCampaign) routes.RemoveAll(route => !EraShowsApp(route.Id switch {
+            "hosting" or "liveops" => "server", "trading" or "holdings" or "margin" or "listing" => "market",
+            "publisher" => "outgoing", "companies" => "company", "followup" => "engine", "bills" or "events" => "finance",
+            "loan" => "bank", _ => route.Id }));
         return routes;
     }
 

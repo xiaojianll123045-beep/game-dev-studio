@@ -6,7 +6,7 @@ using Godot;
 using Steamworks;
 using Environment = System.Environment;
 
-internal enum StudioMessageKind { Hello, Ready, Plan, Snapshot, Rejected, Leave, Ping, Reserve, ModState, ModRequest, Office }
+internal enum StudioMessageKind { Hello, Ready, Plan, Snapshot, Rejected, Leave, Ping, Reserve, ModState, ModRequest, Office, Career }
 
 internal sealed class StudioMessage
 {
@@ -21,6 +21,7 @@ internal sealed class StudioMessage
     public StudioMatchState State { get; set; }
     public StudioDlcVersions Dlc { get; set; }
     public StudioCareerPresence Office { get; set; }
+    public OfficePacket Career { get; set; }
     public int MusicMs { get; set; }
     public StudioModPacket Extension { get; set; }
     public StudioModChannel[] ModChannels { get; set; }
@@ -28,7 +29,7 @@ internal sealed class StudioMessage
 
 public partial class StudioMultiplayer : Node
 {
-    internal const int Protocol = 3;
+    internal const int Protocol = 6;
     internal const int MaxPacket = 24 * 1024;
     private const long HandshakeTimeout = 15000;
     private const long PlanningTime = 90000;
@@ -47,7 +48,7 @@ public partial class StudioMultiplayer : Node
     private readonly Dictionary<ulong, long> _lastSeen = new();
     private long _openedAt, _lastHost, _nextPulse, _roundEnds;
     private string _peerName, _failure, _room;
-    private bool _hosting;
+    private bool _hosting, _joinable;
     internal static StudioMultiplayer Instance { get; private set; }
     internal StudioMatchState State { get; private set; }
     internal string Status { get; private set; }
@@ -99,7 +100,17 @@ public partial class StudioMultiplayer : Node
         if (_transport == null) return;
         try { _transport.Pump(); }
         catch (Exception error) { GD.PushWarning($"[Multiplayer] {error.Message}"); _failure = "connect_failed"; }
-        if (_failure != null) { Leave(_failure, notify: false); return; }
+        if (_failure != null)
+        {
+            if (_hostHandoff != null)
+            {
+                string failure = _failure;
+                _failure = null;
+                FailHostHandoff(failure);
+            }
+            else Leave(_failure, notify: false);
+            return;
+        }
         long now = Environment.TickCount64;
         int timeout = State?.Phase == StudioMatchPhase.Office ? 90000 : 20000;
         if (!_hosting && (State == null ? now - _openedAt > HandshakeTimeout : now - _lastHost > timeout))
@@ -108,7 +119,12 @@ public partial class StudioMultiplayer : Node
             return;
         }
         if (_hosting && State == null && now - _openedAt > HandshakeTimeout) { Leave("connect_failed"); return; }
-        if (State?.Phase == StudioMatchPhase.Office && now >= _nextOfficeUpdate)
+        if (State?.Phase == StudioMatchPhase.Office) {
+            if (PumpHostHandoff(now)) return;
+            PumpOffice(now);
+            if (_transport == null) return;
+        }
+        if (_hosting && State?.Phase == StudioMatchPhase.Office && now >= _nextOfficeUpdate)
         {
             _nextOfficeUpdate = now + 1000;
             if (GetTree().CurrentScene is GameManager game && game.NetworkPresence() is { } office)
@@ -173,6 +189,7 @@ public partial class StudioMultiplayer : Node
         try { _transport = create(); }
         catch (Exception error) { GD.PushWarning($"[Multiplayer] {error.Message}"); SetStatus(host ? "host_failed" : "connect_failed"); return; }
         _hosting = host;
+        _joinable = true;
         _peerName = SanitizeName(string.IsNullOrWhiteSpace(name) && SteamManager.Initialized ? SteamFriends.GetPersonaName() : name);
         _openedAt = Environment.TickCount64;
         _nextPulse = _openedAt + 3000;
@@ -234,8 +251,24 @@ public partial class StudioMultiplayer : Node
         Publish();
     }
 
-    internal void Leave(string reason = null, bool notify = true)
+    internal void Leave(string reason = null, bool notify = true, Action afterLeave = null)
     {
+        if (notify && reason == null && TryLeaveHostCareer(afterLeave)) return;
+        CloseRoom(reason, notify);
+        afterLeave?.Invoke();
+    }
+
+    private void CloseRoom(string reason, bool notify)
+    {
+        if (!_hosting && State?.Phase == StudioMatchPhase.Office && IsInsideTree() &&
+            GetTree().CurrentScene is GameManager guestScene)
+        {
+            Callable.From(() => {
+                if (!IsInsideTree() || State != null || !IsInstanceValid(guestScene) || GetTree().CurrentScene != guestScene) return;
+                GetTree().Paused = false;
+                GetTree().ChangeSceneToFile("res://scenes/menu.tscn");
+            }).CallDeferred();
+        }
         var previous = _transport;
         if (notify && previous?.Connected == true)
         {
@@ -248,6 +281,8 @@ public partial class StudioMultiplayer : Node
         State = null;
         _failure = null;
         _room = null;
+        ClearHostHandoff();
+        ClearOfficeSession();
         _lastSeen.Clear();
         _nextOfficeUpdate = 0;
         _lastOffice = null;
@@ -275,26 +310,25 @@ public partial class StudioMultiplayer : Node
     {
         if (_match?.Start(LocalId) != true) return;
         _roundEnds = Environment.TickCount64 + PlanningTime;
-        _transport.SetJoinable(_match.State.Phase == StudioMatchPhase.Office);
         Publish();
     }
     internal void Advance()
     {
         if (_match?.Advance() != true) return;
         _roundEnds = Environment.TickCount64 + PlanningTime;
-        _transport.SetJoinable(_match.State.Phase == StudioMatchPhase.Lobby);
         Publish();
     }
 
     internal void Ready()
     {
-        if (State?.Phase != StudioMatchPhase.Lobby) return;
-        if (!_hosting) Send(HostId, StudioMessageKind.Ready);
+        if (_hosting || State?.Phase != StudioMatchPhase.Lobby) return;
+        bool ready = State.Players.First(p => p.Id == LocalId).Ready;
+        if (!Send(HostId, StudioMessageKind.Ready, choice: ready ? 2 : 1)) SetStatus("send_failed");
     }
 
     internal void Submit(StudioPlan plan)
     {
-        if (State?.Phase != StudioMatchPhase.Planning) return;
+        if (State?.Phase != StudioMatchPhase.Planning || State.Players.Any(p => p.Id == LocalId && p.Ready)) return;
         if (_hosting)
         {
             if (_match.Submit(LocalId, State.Round, plan)) Publish();
@@ -316,18 +350,25 @@ public partial class StudioMultiplayer : Node
     internal bool SendMod(ulong target, StudioMessageKind kind, StudioModPacket packet) => Send(target, kind, extension: packet);
 
     private bool Send(ulong target, StudioMessageKind kind, string name = null, StudioPlan plan = null, int round = 0,
-        StudioMatchState state = null, int choice = 0, StudioModPacket extension = null, StudioCareerPresence office = null)
+        StudioMatchState state = null, int choice = 0, StudioModPacket extension = null, StudioCareerPresence office = null, OfficePacket career = null)
         => _transport?.Send(target, JsonSerializer.SerializeToUtf8Bytes(new StudioMessage
         {
-            Version = Protocol, Kind = kind, Room = _room, Name = name, Plan = plan, Round = round, State = state, Choice = choice,
+            Version = Protocol, Kind = kind, Room = _room, Name = name, Plan = plan, Round = round, State = kind == StudioMessageKind.Snapshot ? _match?.Observe(target) : state, Choice = choice,
             TimeLeft = _hosting ? SecondsLeft : 0, Dlc = kind == StudioMessageKind.Hello ? _localDlc : null,
             MusicMs = _hosting && State?.SereneTrack > 0 ? (int)Math.Clamp(Environment.TickCount64 - _musicSince, 0, int.MaxValue) : 0,
-            Office = office, Extension = extension, ModChannels = kind is StudioMessageKind.Hello or StudioMessageKind.Snapshot ? _mods?.Advertise() : null
+            Career = career, Office = office?.PublicView(), Extension = extension, ModChannels = kind is StudioMessageKind.Hello or StudioMessageKind.Snapshot ? _mods?.Advertise() : null
         })) == true;
 
     private void Publish()
     {
         State = _match.State;
+        bool joinable = State.Phase is StudioMatchPhase.Lobby or StudioMatchPhase.Office
+            && State.Players.Count < StudioMultiplayerMatch.Capacity;
+        if (_joinable != joinable)
+        {
+            _transport.SetJoinable(joinable);
+            _joinable = joinable;
+        }
         foreach (var player in State.Players)
             if (player.Connected && player.Id != LocalId) Send(player.Id, StudioMessageKind.Snapshot, state: State);
         _mods?.ObserveRoom();
@@ -336,7 +377,7 @@ public partial class StudioMultiplayer : Node
 
     private void OnReceived(ulong sender, byte[] data)
     {
-        if (!_hosting && sender != HostId) return;
+        if (data == null || data.Length == 0 || data.Length > MaxPacket || sender == 0 || !_hosting && sender != HostId) return;
         StudioMessage msg;
         try { msg = JsonSerializer.Deserialize<StudioMessage>(data); }
         catch (JsonException) { return; }
@@ -349,6 +390,11 @@ public partial class StudioMultiplayer : Node
     {
         if (msg.Kind == StudioMessageKind.Hello && _match != null)
         {
+            if (_hostHandoff != null)
+            {
+                if (!_lastSeen.ContainsKey(peer)) Send(peer, StudioMessageKind.Rejected);
+                return;
+            }
             if (msg.Version != Protocol || (!_lastSeen.ContainsKey(peer) && !_match.Add(peer, JoinName(SanitizeName(msg.Name)), msg.Dlc)))
                 Send(peer, StudioMessageKind.Rejected);
             else if (_lastSeen.TryAdd(peer, Environment.TickCount64))
@@ -362,17 +408,22 @@ public partial class StudioMultiplayer : Node
         }
         if (!_lastSeen.ContainsKey(peer) || msg.Version != Protocol || msg.Room != _room) return;
         _lastSeen[peer] = Environment.TickCount64;
+        if (_hostHandoff != null && msg.Kind != StudioMessageKind.Leave)
+        {
+            if (msg.Kind == StudioMessageKind.Career) ReceiveHostHandoffReply(peer, msg.Career);
+            return;
+        }
         switch (msg.Kind)
         {
-            case StudioMessageKind.Office:
-                if (State.Phase == StudioMatchPhase.Office && msg.Office?.Valid == true && _match.Find(peer) is { } player)
-                {
-                    player.Office = msg.Office;
-                    Publish();
-                }
+            case StudioMessageKind.Career:
+                if (State.Phase == StudioMatchPhase.Office && _match.Find(peer)?.Connected == true) ReceiveOfficeClient(peer,msg.Career);
                 break;
-            case StudioMessageKind.Ready: if (_match.Ready(peer)) Publish(); break;
+            case StudioMessageKind.Ready:
+                // Older guests use choice 0 to toggle readiness.
+                if (msg.Choice is >= 0 and <= 2 && _match.Ready(peer, msg.Choice == 0 ? null : msg.Choice == 1)) Publish();
+                break;
             case StudioMessageKind.Plan:
+                if (msg.Round != State.Round || _match.Find(peer)?.Ready == true) break;
                 if (_match.Submit(peer, msg.Round, msg.Plan)) Publish();
                 else Send(peer, StudioMessageKind.Rejected, name: "invalid_plan");
                 break;
@@ -398,6 +449,10 @@ public partial class StudioMultiplayer : Node
         else if (msg.Room != _room) return;
         _lastHost = Environment.TickCount64;
         if (msg.Kind == StudioMessageKind.Leave) { _failure = "host_left"; return; }
+        if (msg.Kind == StudioMessageKind.Career) {
+            if (State?.Phase == StudioMatchPhase.Office && !ReceiveHostHandoffChunk(msg.Career)) ReceiveOfficeHost(msg.Career);
+            return;
+        }
         if (msg.Kind == StudioMessageKind.ModState) { _mods?.Receive(HostId, msg.Extension, request: false); return; }
         if (msg.Kind == StudioMessageKind.Ping)
         {
@@ -437,6 +492,7 @@ public partial class StudioMultiplayer : Node
 
     private void RemovePeer(ulong id)
     {
+        DropOfficePeer(id);
         _lastSeen.Remove(id);
         _mods?.PeerLeft(id);
         if (_match?.Remove(id) == true) Publish();

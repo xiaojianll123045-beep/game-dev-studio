@@ -1,0 +1,2211 @@
+[
+  {
+    "id": "lift.low_rise",
+    "domain": "building_transport",
+    "prerequisites": [],
+    "historicalYear": 1857,
+    "source": "Otis, Our Company / History: first Otis passenger elevator at the E. V. Haughwout Building in New York.",
+    "benchmarkNote": "Otis passenger service benchmark.",
+    "locKey": "tech.lift.low_rise"
+  },
+  {
+    "id": "lift.gearless",
+    "domain": "building_transport",
+    "prerequisites": [
+      "lift.low_rise"
+    ],
+    "historicalYear": 1903,
+    "source": "Otis, Our Company / History: introduction of the gearless traction elevator.",
+    "benchmarkNote": "Gearless traction introduction.",
+    "locKey": "tech.lift.gearless"
+  },
+  {
+    "id": "lift.high_speed",
+    "domain": "building_transport",
+    "prerequisites": [
+      "lift.gearless"
+    ],
+    "historicalYear": 1931,
+    "source": "Empire State Building, Empire State Building History: opening of the tower. Otis, Our Company / History: high-speed gearless elevator installation in the Empire State Building.",
+    "benchmarkNote": "Commercial high-rise service benchmark.",
+    "locKey": "tech.lift.high_speed"
+  },
+  {
+    "id": "lift.freight",
+    "domain": "building_transport",
+    "prerequisites": [],
+    "historicalYear": 1854,
+    "source": "Otis, Our Company / History: demonstrations of a load-bearing hoist with an automatic safety brake at the New York Crystal Palace.",
+    "benchmarkNote": "Public demonstration benchmark for the safety hoist.",
+    "locKey": "tech.lift.freight"
+  },
+  {
+    "id": "lift.observation",
+    "domain": "building_transport",
+    "prerequisites": [
+      "lift.low_rise"
+    ],
+    "historicalYear": 1889,
+    "source": "Société d’exploitation de la tour Eiffel, The Eiffel Tower’s lifts: public lifts let visitors ascend the tower for the 1889 Universal Exhibition.",
+    "benchmarkNote": "Public sightseeing lift service benchmark.",
+    "locKey": "tech.lift.observation"
+  },
+  {
+    "id": "save_system",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.save_system"
+  },
+  {
+    "id": "memory_v1",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.memory_v1"
+  },
+  {
+    "id": "memory_v2",
+    "domain": "software_engineering_methods",
+    "prerequisites": [
+      "memory_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.memory_v2"
+  },
+  {
+    "id": "physics_v1",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "source": "scripts/IndustryOutsourcing.cs: DeliverPhysicsBrief registers the contract/physics_brief completion receipt.",
+    "locKey": "tech.physics_v1"
+  },
+  {
+    "id": "physics_v2",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "physics_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.physics_v2"
+  },
+  {
+    "id": "multithread",
+    "domain": "software_engineering_methods",
+    "prerequisites": [
+      "memory_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.multithread"
+  },
+  {
+    "id": "2d_v1",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.2d_v1"
+  },
+  {
+    "id": "2d_v2",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.2d_v2"
+  },
+  {
+    "id": "2d_v3",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.2d_v3"
+  },
+  {
+    "id": "2d_v4",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v3"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.2d_v4"
+  },
+  {
+    "id": "2d_v5",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v4"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.2d_v5"
+  },
+  {
+    "id": "3d_v1",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.3d_v1"
+  },
+  {
+    "id": "3d_v2",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "3d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.3d_v2"
+  },
+  {
+    "id": "3d_v3",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "3d_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.3d_v3"
+  },
+  {
+    "id": "3d_v4",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "3d_v3"
+    ],
+    "historicalYear": 2019,
+    "historicalMonth": 6,
+    "source": "NVIDIA’s published Quake II RTX release, with real-time path-traced game rendering — https://store.steampowered.com/app/1089130/Quake_II_RTX/",
+    "locKey": "tech.3d_v4"
+  },
+  {
+    "id": "daynight",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "3d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.daynight"
+  },
+  {
+    "id": "volumetric",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "3d_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.volumetric"
+  },
+  {
+    "id": "audio_v1",
+    "domain": "audio",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.audio_v1"
+  },
+  {
+    "id": "audio_v2",
+    "domain": "audio",
+    "prerequisites": [
+      "audio_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.audio_v2"
+  },
+  {
+    "id": "dynamic_music",
+    "domain": "audio",
+    "prerequisites": [
+      "audio_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.dynamic_music"
+  },
+  {
+    "id": "spatial_audio",
+    "domain": "audio",
+    "prerequisites": [
+      "3d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.spatial_audio"
+  },
+  {
+    "id": "net_v1",
+    "domain": "wired_networking",
+    "prerequisites": [
+      "save_system"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.net_v1"
+  },
+  {
+    "id": "net_v2",
+    "domain": "wired_networking",
+    "prerequisites": [
+      "net_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.net_v2"
+  },
+  {
+    "id": "net_v3",
+    "domain": "wired_networking",
+    "prerequisites": [
+      "net_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.net_v3"
+  },
+  {
+    "id": "frame_sync",
+    "domain": "wired_networking",
+    "prerequisites": [
+      "net_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.frame_sync"
+  },
+  {
+    "id": "cloud_save",
+    "domain": "cloud_and_virtualization",
+    "prerequisites": [
+      "net_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.cloud_save"
+  },
+  {
+    "id": "ai_v1",
+    "domain": "artificial_intelligence",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.ai_v1"
+  },
+  {
+    "id": "ai_v2",
+    "domain": "artificial_intelligence",
+    "prerequisites": [
+      "ai_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.ai_v2"
+  },
+  {
+    "id": "pathfinding",
+    "domain": "artificial_intelligence",
+    "prerequisites": [],
+    "historicalYear": 1968,
+    "historicalMonth": null,
+    "source": "Hart, Nilsson and Raphael’s original A* paper, A Formal Basis for the Heuristic Determination of Minimum Cost Paths — https://doi.org/10.1109/TSSC.1968.300136",
+    "locKey": "tech.pathfinding"
+  },
+  {
+    "id": "ml_ai",
+    "domain": "artificial_intelligence",
+    "prerequisites": [
+      "ai_v2",
+      "multithread"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.ml_ai"
+  },
+  {
+    "id": "gen_story",
+    "domain": "artificial_intelligence",
+    "prerequisites": [
+      "save_system"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.gen_story"
+  },
+  {
+    "id": "cross_v1",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.cross_v1"
+  },
+  {
+    "id": "cross_v2",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "cross_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.cross_v2"
+  },
+  {
+    "id": "hardware_design",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.hardware_design"
+  },
+  {
+    "id": "console_os",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "hardware_design"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.console_os"
+  },
+  {
+    "id": "sdk",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "console_os"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.sdk"
+  },
+  {
+    "id": "genre_rpg",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.RPG"
+  },
+  {
+    "id": "genre_act",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.ACT"
+  },
+  {
+    "id": "genre_avg",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.AVG"
+  },
+  {
+    "id": "genre_slg",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.SLG"
+  },
+  {
+    "id": "genre_fps",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.FPS"
+  },
+  {
+    "id": "genre_rac",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_rac"
+  },
+  {
+    "id": "genre_sim",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_sim"
+  },
+  {
+    "id": "genre_spo",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_spo"
+  },
+  {
+    "id": "genre_mus",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_mus"
+  },
+  {
+    "id": "genre_ftg",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_ftg"
+  },
+  {
+    "id": "genre_moba",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "net_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_moba"
+  },
+  {
+    "id": "genre_mmo",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "net_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_mmo"
+  },
+  {
+    "id": "genre_rts",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "ai_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_rts"
+  },
+  {
+    "id": "genre_hor",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_hor"
+  },
+  {
+    "id": "genre_san",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "memory_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_san"
+  },
+  {
+    "id": "genre_rog",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "pathfinding"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_rog"
+  },
+  {
+    "id": "genre_vis",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_vis"
+  },
+  {
+    "id": "genre_pzl",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.genre_pzl"
+  },
+  {
+    "id": "genre_etc",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.ETC"
+  },
+  {
+    "id": "genre_tow",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "pathfinding"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.TOW"
+  },
+  {
+    "id": "genre_sur",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "memory_v2"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.SUR"
+  },
+  {
+    "id": "genre_mov",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "save_system"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "genre.MOV"
+  },
+  {
+    "id": "theme_fantasy",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Fantasy"
+  },
+  {
+    "id": "theme_scifi",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.SciFi"
+  },
+  {
+    "id": "theme_modern",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Modern"
+  },
+  {
+    "id": "theme_historical",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Historical"
+  },
+  {
+    "id": "theme_postapoc",
+    "domain": "game_genres_and_themes",
+    "defaultStartChoice": true,
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.PostApoc"
+  },
+  {
+    "id": "theme_cyber",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_cyber"
+  },
+  {
+    "id": "theme_steam",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_steam"
+  },
+  {
+    "id": "theme_horror",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_horror"
+  },
+  {
+    "id": "theme_comedy",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_comedy"
+  },
+  {
+    "id": "theme_romance",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_romance"
+  },
+  {
+    "id": "theme_war",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_war"
+  },
+  {
+    "id": "theme_mystery",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_mystery"
+  },
+  {
+    "id": "theme_school",
+    "defaultStartChoice": true,
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_school"
+  },
+  {
+    "id": "theme_myth",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_myth"
+  },
+  {
+    "id": "theme_western",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_western"
+  },
+  {
+    "id": "theme_ninja",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "theme_historical"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Ninja"
+  },
+  {
+    "id": "theme_pirate",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "theme_historical"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Pirate"
+  },
+  {
+    "id": "theme_victorian",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "theme_historical"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Victorian"
+  },
+  {
+    "id": "theme_deepsea",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.DeepSea"
+  },
+  {
+    "id": "theme_dungeon",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "theme_fantasy"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Dungeon"
+  },
+  {
+    "id": "theme_workplace",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "theme_modern"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "theme.Workplace"
+  },
+  {
+    "id": "theme_space",
+    "domain": "game_genres_and_themes",
+    "prerequisites": [
+      "3d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "tech.theme_space"
+  },
+  {
+    "id": "industry.wall.address",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": 1985,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 1985.",
+    "locKey": "industry.tech.proposal.address"
+  },
+  {
+    "id": "industry.wall.assembly",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": 1993,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 1993.",
+    "locKey": "industry.tech.proposal.assembly"
+  },
+  {
+    "id": "industry.wall.geometry",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": 1997,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 1997.",
+    "locKey": "industry.tech.proposal.geometry"
+  },
+  {
+    "id": "industry.wall.frequency",
+    "domain": "cooling",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": 2005,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 2005.",
+    "locKey": "industry.tech.proposal.frequency"
+  },
+  {
+    "id": "industry.wall.bandwidth",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": 2015,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 2015.",
+    "locKey": "industry.tech.proposal.bandwidth"
+  },
+  {
+    "id": "industry.wall.euv",
+    "domain": "semiconductor_manufacturing_equipment",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": 2023,
+    "historicalMonth": 1,
+    "source": "GameTycoon industry technology roadmap benchmark",
+    "benchmarkNote": "Legacy proposal benchmark: 2023.",
+    "locKey": "industry.tech.proposal.euv"
+  },
+  {
+    "id": "industry.wall.graphics_api",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.geometry",
+      "os.Graphics"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1999.",
+    "locKey": "industry.tech.proposal.graphics_api"
+  },
+  {
+    "id": "industry.wall.address64",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "industry.wall.frequency",
+      "os.Wide"
+    ],
+    "historicalYear": 2005,
+    "historicalMonth": 4,
+    "source": "Microsoft Windows memory limits: Windows XP Professional x64 Edition supports 128 GB of physical memory — https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases",
+    "benchmarkNote": "Legacy proposal benchmark: 2009.",
+    "locKey": "industry.tech.proposal.address64"
+  },
+  {
+    "id": "industry.wall.isa",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1988.",
+    "locKey": "industry.tech.proposal.isa"
+  },
+  {
+    "id": "industry.wall.integration",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1990.",
+    "locKey": "industry.tech.proposal.integration"
+  },
+  {
+    "id": "industry.wall.backend",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1995.",
+    "locKey": "industry.tech.proposal.backend"
+  },
+  {
+    "id": "industry.wall.compat",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2000.",
+    "locKey": "industry.tech.proposal.compat"
+  },
+  {
+    "id": "industry.wall.debug",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2003.",
+    "locKey": "industry.tech.proposal.debug"
+  },
+  {
+    "id": "industry.wall.parallel",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2008.",
+    "locKey": "industry.tech.proposal.parallel"
+  },
+  {
+    "id": "industry.wall.memory",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2011.",
+    "locKey": "industry.tech.proposal.memory"
+  },
+  {
+    "id": "industry.wall.packaging",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2018.",
+    "locKey": "industry.tech.proposal.packaging"
+  },
+  {
+    "id": "industry.wall.graphics",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2021.",
+    "locKey": "industry.tech.proposal.graphics"
+  },
+  {
+    "id": "industry.wall.wide_core",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.address",
+      "bank"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1985 (inherited from address).",
+    "locKey": "industry.tech.route.wide"
+  },
+  {
+    "id": "bank",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1985 (address).",
+    "locKey": "industry.tech.route.bank"
+  },
+  {
+    "id": "wide",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1985 (address and wide_core).",
+    "locKey": "industry.tech.route.wide"
+  },
+  {
+    "id": "compiler",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1993 (assembly).",
+    "locKey": "industry.tech.route.compiler"
+  },
+  {
+    "id": "disc",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1993 (assembly).",
+    "locKey": "industry.tech.route.disc"
+  },
+  {
+    "id": "sprites",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1997 (geometry).",
+    "locKey": "industry.tech.route.sprites"
+  },
+  {
+    "id": "polygons",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1997 (geometry).",
+    "locKey": "industry.tech.route.polygons"
+  },
+  {
+    "id": "multicore",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2005 (frequency).",
+    "locKey": "industry.tech.route.multicore"
+  },
+  {
+    "id": "shaders",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2005 (frequency).",
+    "locKey": "industry.tech.route.shaders"
+  },
+  {
+    "id": "procedural",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2015 (bandwidth).",
+    "locKey": "industry.tech.route.procedural"
+  },
+  {
+    "id": "ssd",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2015 (bandwidth).",
+    "locKey": "industry.tech.route.ssd"
+  },
+  {
+    "id": "chiplets",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2023 (euv).",
+    "locKey": "industry.tech.route.chiplets"
+  },
+  {
+    "id": "upscale",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2023 (euv).",
+    "locKey": "industry.tech.route.upscale"
+  },
+  {
+    "id": "open_api",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.geometry",
+      "os.Graphics"
+    ],
+    "historicalYear": 2016,
+    "historicalMonth": 2,
+    "source": "Khronos released the Vulkan 1.0 open cross-platform specification alongside hardware drivers and SDKs — https://www.khronos.org/news/press/khronos-releases-vulkan-1-0-specification",
+    "benchmarkNote": "Legacy proposal benchmark: 1999 (graphics_api).",
+    "locKey": "industry.tech.route.open_api"
+  },
+  {
+    "id": "platform_api",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.geometry",
+      "os.Graphics"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1999 (graphics_api).",
+    "locKey": "industry.tech.route.platform_api"
+  },
+  {
+    "id": "kernel64",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "industry.wall.frequency",
+      "os.Wide"
+    ],
+    "historicalYear": 2005,
+    "historicalMonth": 4,
+    "source": "Microsoft Windows memory limits: Windows XP Professional x64 Edition supports 128 GB of physical memory — https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases",
+    "benchmarkNote": "Legacy proposal benchmark: 2009 (address64).",
+    "locKey": "industry.tech.route.kernel64"
+  },
+  {
+    "id": "cisc",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1988 (isa).",
+    "locKey": "industry.tech.route.cisc"
+  },
+  {
+    "id": "risc",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1988 (isa).",
+    "locKey": "industry.tech.route.risc"
+  },
+  {
+    "id": "smt",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1990 (integration).",
+    "locKey": "industry.tech.route.smt"
+  },
+  {
+    "id": "asic",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.address"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1990 (integration).",
+    "locKey": "industry.tech.route.asic"
+  },
+  {
+    "id": "registers",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1995 (backend).",
+    "locKey": "industry.tech.route.registers"
+  },
+  {
+    "id": "targets",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.assembly"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 1995 (backend).",
+    "locKey": "industry.tech.route.targets"
+  },
+  {
+    "id": "oldcore",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2000 (compat).",
+    "locKey": "industry.tech.route.oldcore"
+  },
+  {
+    "id": "translate",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2000 (compat).",
+    "locKey": "industry.tech.route.translate"
+  },
+  {
+    "id": "cleanbreak",
+    "domain": "software_engineering_methods",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2000 (compat).",
+    "locKey": "industry.tech.route.cleanbreak"
+  },
+  {
+    "id": "debugger",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2003 (debug).",
+    "locKey": "industry.tech.route.debugger"
+  },
+  {
+    "id": "inline",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.geometry"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2003 (debug).",
+    "locKey": "industry.tech.route.inline"
+  },
+  {
+    "id": "scheduler",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2008 (parallel).",
+    "locKey": "industry.tech.route.scheduler"
+  },
+  {
+    "id": "vector",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2008 (parallel).",
+    "locKey": "industry.tech.route.vector"
+  },
+  {
+    "id": "unified",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": 2020,
+    "historicalMonth": 11,
+    "source": "Apple’s M1 and Mac launch documents a commercial CPU and GPU sharing one unified memory pool — https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/ and https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/",
+    "benchmarkNote": "Legacy proposal benchmark: 2011 (memory).",
+    "locKey": "industry.tech.route.unified"
+  },
+  {
+    "id": "splitbus",
+    "domain": "memory_and_storage",
+    "prerequisites": [
+      "industry.wall.frequency"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2011 (memory).",
+    "locKey": "industry.tech.route.splitbus"
+  },
+  {
+    "id": "stack",
+    "domain": "packaging_and_integration",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2018 (packaging).",
+    "locKey": "industry.tech.route.stack"
+  },
+  {
+    "id": "maturenode",
+    "domain": "process_technology",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2018 (packaging).",
+    "locKey": "industry.tech.route.maturenode"
+  },
+  {
+    "id": "rays",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": 2018,
+    "historicalMonth": null,
+    "source": "NVIDIA reports releasing its Turing-based GeForce RTX series in 2018 and documents Turing’s dedicated RT Cores — https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2019 and https://nvidianews.nvidia.com/news/nvidia-reinvents-computer-graphics-with-turing-architecture",
+    "benchmarkNote": "Legacy proposal benchmark: 2021 (graphics).",
+    "locKey": "industry.tech.route.rays"
+  },
+  {
+    "id": "temporal",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "industry.wall.bandwidth"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy proposal benchmark: 2021 (graphics).",
+    "locKey": "industry.tech.route.temporal"
+  },
+  {
+    "id": "frontier.wall.silicon",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.wall.silicon"
+  },
+  {
+    "id": "frontier.wall.memory",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.wall.memory"
+  },
+  {
+    "id": "frontier.wall.compiler",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.wall.compiler"
+  },
+  {
+    "id": "frontier.wall.graphics",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.wall.graphics"
+  },
+  {
+    "id": "photonics",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.route.photonics"
+  },
+  {
+    "id": "carbon",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.route.carbon"
+  },
+  {
+    "id": "pim",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.route.pim"
+  },
+  {
+    "id": "verified",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.route.verified"
+  },
+  {
+    "id": "neural",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy Endgame rival benchmark: 2030 (shared rival scenario).",
+    "locKey": "industry.endgame.route.neural"
+  },
+  {
+    "id": "os.Timer",
+    "domain": "operating_systems",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Timer"
+  },
+  {
+    "id": "os.Preempt",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "os.Timer"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Preempt"
+  },
+  {
+    "id": "os.Paging",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "os.Preempt"
+    ],
+    "historicalYear": 1962,
+    "historicalMonth": 4,
+    "source": "Kilburn and colleagues’ original Atlas paper describes the operating one-level storage system, with automatic paging between core memory and drum storage — https://doi.org/10.1109/TEC.1962.5219356",
+    "locKey": "industry.os.node.Paging"
+  },
+  {
+    "id": "os.Wide",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "os.Paging"
+    ],
+    "historicalYear": 2005,
+    "historicalMonth": 4,
+    "source": "Microsoft Windows memory limits: Windows XP Professional x64 Edition supports 128 GB of physical memory — https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases",
+    "locKey": "industry.os.node.Wide"
+  },
+  {
+    "id": "os.Hal",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "os.Preempt"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Hal"
+  },
+  {
+    "id": "os.Graphics",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "os.Hal"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Graphics"
+  },
+  {
+    "id": "os.Smp",
+    "domain": "operating_systems",
+    "prerequisites": [
+      "os.Preempt"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Smp"
+  },
+  {
+    "id": "os.Sandbox",
+    "domain": "security",
+    "prerequisites": [
+      "os.Preempt"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Sandbox"
+  },
+  {
+    "id": "os.Ring",
+    "domain": "security",
+    "prerequisites": [
+      "os.Preempt"
+    ],
+    "historicalYear": 1972,
+    "historicalMonth": 3,
+    "source": "Schroeder and Saltzer’s March 1972 paper documents the Multics privilege rings and distinguishes the original software implementation from the proposed hardware implementation — https://multicians.org/protection.html",
+    "locKey": "industry.os.node.Ring"
+  },
+  {
+    "id": "os.Virtual",
+    "domain": "cloud_and_virtualization",
+    "prerequisites": [
+      "os.Ring"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.os.node.Virtual"
+  },
+  {
+    "id": "office",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1982."
+  },
+  {
+    "id": "db",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1982."
+  },
+  {
+    "id": "erp",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1985."
+  },
+  {
+    "id": "eda",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1985."
+  },
+  {
+    "id": "art",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1985."
+  },
+  {
+    "id": "cad",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1985."
+  },
+  {
+    "id": "browser",
+    "domain": "wired_networking",
+    "prerequisites": [],
+    "historicalYear": 1990,
+    "historicalMonth": null,
+    "source": "Tim Berners-Lee dates his WorldWideWeb browser/editor implementation to 1990 — https://www.w3.org/People/Berners-Lee/WorldWideWeb.html",
+    "benchmarkNote": "Legacy software prototype benchmark: 1994."
+  },
+  {
+    "id": "social",
+    "domain": "wired_networking",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1995."
+  },
+  {
+    "id": "video",
+    "domain": "wired_networking",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 2003."
+  },
+  {
+    "id": "security",
+    "domain": "security",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1992."
+  },
+  {
+    "id": "virt",
+    "domain": "cloud_and_virtualization",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy software prototype benchmark: 1996."
+  },
+  {
+    "id": "container",
+    "domain": "cloud_and_virtualization",
+    "prerequisites": [],
+    "historicalYear": 2014,
+    "historicalMonth": 6,
+    "source": "Docker’s original v1.0.0 release tag, dated June 9, 2014 — https://github.com/moby/moby/releases/tag/v1.0.0",
+    "benchmarkNote": "Legacy software prototype benchmark: 2005."
+  },
+  {
+    "id": "model",
+    "domain": "artificial_intelligence",
+    "prerequisites": [],
+    "historicalYear": 2020,
+    "historicalMonth": 5,
+    "source": "Brown and colleagues’ May 2020 GPT-3 paper documents the 175-billion-parameter language-model research prototype and inference results — https://arxiv.org/abs/2005.14165",
+    "benchmarkNote": "Legacy software prototype benchmark: 2022."
+  },
+  {
+    "id": "media.Cartridge",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": 1976,
+    "historicalMonth": null,
+    "source": "The Henry Ford collection documents the 1976 Fairchild Channel F with programmable cartridges — https://www.thehenryford.org/collections/explore/artifact/508238",
+    "benchmarkNote": "Legacy hardware media benchmark: 1986.",
+    "locKey": "industry.hardware.IndustryMedium.Cartridge"
+  },
+  {
+    "id": "media.Disc",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy hardware media benchmark: 1991.",
+    "locKey": "industry.hardware.IndustryMedium.Disc"
+  },
+  {
+    "id": "media.Disk",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": 1956,
+    "historicalMonth": null,
+    "source": "IBM’s archive documents an IBM 305 RAMAC installation with a random-access magnetic disk in 1956 — https://www.ibm.com/history/ramac",
+    "benchmarkNote": "Legacy hardware media benchmark: 1989.",
+    "locKey": "industry.hardware.IndustryMedium.Disk"
+  },
+  {
+    "id": "media.SolidState",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy hardware media benchmark: 2000.",
+    "locKey": "industry.hardware.IndustryMedium.SolidState"
+  },
+  {
+    "id": "media.Digital",
+    "domain": "memory_and_storage",
+    "prerequisites": [],
+    "historicalYear": 2008,
+    "historicalMonth": 1,
+    "source": "PlayStation Store Update, 2008-01-10: https://blog.playstation.com/2008/01/10/playstation-store-update-17/",
+    "benchmarkNote": "The store listed Super Stardust HD as a free demo and a $9.99 full game. This commercial example establishes the medium only. Regional reach and publishing approval are separate.",
+    "locKey": "industry.hardware.IndustryMedium.Digital"
+  },
+  {
+    "id": "process.350nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.250nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.130nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.90nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.65nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.45nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.28nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "process.14nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": 2015,
+    "historicalMonth": 2,
+    "source": "Samsung’s February 2015 announcement of 14 nm FinFET mobile application processor mass production — https://news.samsung.com/global/samsung-announces-mass-production-of-industrys-first-14nm-finfet-mobile-application-processor"
+  },
+  {
+    "id": "process.7nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": 2018,
+    "historicalMonth": 9,
+    "source": "Apple’s September 2018 retail launch of the iPhone XS with a 7 nm A12 Bionic chip — https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/"
+  },
+  {
+    "id": "process.5nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": 2020,
+    "historicalMonth": 10,
+    "source": "Apple’s October 2020 retail launch of the iPhone 12 with a 5 nm A14 Bionic chip — https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/"
+  },
+  {
+    "id": "process.3nm",
+    "domain": "process_technology",
+    "prerequisites": [],
+    "historicalYear": 2023,
+    "historicalMonth": 9,
+    "source": "Apple’s September 2023 retail launch of the iPhone 15 Pro with a 3 nm A17 Pro chip — https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/"
+  },
+  {
+    "id": "device.Peripheral",
+    "domain": "input_devices",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.Peripheral"
+  },
+  {
+    "id": "device.Coprocessor",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.Coprocessor"
+  },
+  {
+    "id": "device.GraphicsCard",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.GraphicsCard"
+  },
+  {
+    "id": "device.Arcade",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.Arcade"
+  },
+  {
+    "id": "device.Home",
+    "domain": "processor_architecture",
+    "prerequisites": [],
+    "historicalYear": 1972,
+    "historicalMonth": null,
+    "source": "The Strong National Museum of Play dates the Magnavox Odyssey, the first home console, to 1972 — https://www.museumofplay.org/exhibit/console-central/",
+    "locKey": "industry.hardware.IndustryDevice.Home"
+  },
+  {
+    "id": "device.Handheld",
+    "domain": "battery_and_power",
+    "prerequisites": [
+      "device.Home"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.Handheld"
+  },
+  {
+    "id": "device.Desktop",
+    "domain": "processor_architecture",
+    "prerequisites": [
+      "os.Hal"
+    ],
+    "historicalYear": 1981,
+    "historicalMonth": 8,
+    "source": "IBM’s archive records the August 1981 introduction of the IBM 5150 with a general-purpose operating system — https://www.ibm.com/history/personal-computer",
+    "locKey": "industry.hardware.IndustryDevice.Desktop"
+  },
+  {
+    "id": "device.Touch",
+    "domain": "input_devices",
+    "prerequisites": [
+      "os.Hal"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.Touch"
+  },
+  {
+    "id": "device.BaseStation",
+    "domain": "wireless_networking",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "industry.hardware.IndustryDevice.BaseStation"
+  },
+  {
+    "id": "fab.wafer_6in",
+    "domain": "semiconductor_manufacturing_equipment",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "fab.wafer_8in",
+    "domain": "semiconductor_manufacturing_equipment",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "fab.wafer_12in",
+    "domain": "semiconductor_manufacturing_equipment",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "fab.wafer_12in_advanced_package",
+    "domain": "packaging_and_integration",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null
+  },
+  {
+    "id": "testing_v1",
+    "domain": "software_engineering_methods",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "locKey": "comp.unit_test"
+  },
+  {
+    "id": "network.fixed_broadband",
+    "domain": "wired_networking",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy EraOnline benchmark: 1996."
+  },
+  {
+    "id": "display.household_hd",
+    "domain": "display_and_graphics",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy household HD adoption midpoint: 2007."
+  },
+  {
+    "id": "tools.game_mod_kit",
+    "domain": "compilers_and_development_tools",
+    "prerequisites": [],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "benchmarkNote": "Legacy ModKit availability benchmark: 1993."
+  },
+  {
+    "id": "rendering.layered_scrolling",
+    "domain": "display_and_graphics",
+    "prerequisites": [
+      "2d_v1"
+    ],
+    "historicalYear": null,
+    "historicalMonth": null,
+    "source": "scripts/IndustryGarage.cs: RecordGarageContractDelivery registers the contract/layered_scrolling completion receipt.",
+    "locKey": "garage.contract.title"
+  },
+  {
+    "id": "commerce.digital_payments",
+    "domain": "security",
+    "prerequisites": [],
+    "historicalYear": 2003,
+    "historicalMonth": 4,
+    "source": "Apple, 2003-04-28: https://www.apple.com/newsroom/2003/04/28Apple-Launches-the-iTunes-Music-Store/",
+    "benchmarkNote": "Commercial digital content purchases with a credit card and U.S. billing address. Evidence of payment technology only, not regional adoption or store access."
+  },
+  {
+    "id": "climate.wood",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1908,
+    "historicalMonth": null,
+    "source": "https://oregonnews.uoregon.edu/lccn/sn85042444/1908-11-23/ed-1/seq-3/",
+    "benchmarkNote": "波特兰零售取暖炉广告，列出燃木机型。",
+    "locKey": "climate.item.wood"
+  },
+  {
+    "id": "climate.coal_stove",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1911,
+    "historicalMonth": null,
+    "source": "https://oregonnews.uoregon.edu/lccn/sn85042444/1911-01-11/ed-1/seq-2/",
+    "benchmarkNote": "波特兰零售广告列有独立燃煤取暖炉、售价和分期。",
+    "locKey": "climate.item.coal_stove"
+  },
+  {
+    "id": "climate.electric_heater",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1910,
+    "historicalMonth": null,
+    "source": "https://collection.sciencemuseumgroup.org.uk/objects/co48742/apollo-portable-electric-fire",
+    "benchmarkNote": "Apollo 便携式电暖器馆藏，制造年代为 1900–1910；用区间末年作保守基准，确切首售待查。",
+    "locKey": "climate.item.electric_heater"
+  },
+  {
+    "id": "climate.gas_wall",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1961,
+    "historicalMonth": null,
+    "source": "https://www.vaillant-group.com/newsroom/media-downloads/150-years-vaillant/factsheet_meilensteine_der_innovationsgeschichte___150_jahre_vaillant.pdf#page=8",
+    "benchmarkNote": "Vaillant 推出 Circo-Geyser 壁挂式燃气供暖系统，适用公寓或独栋住宅；小办公室首装待查。",
+    "locKey": "climate.item.gas_wall"
+  },
+  {
+    "id": "climate.coal_boiler",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1936,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AB/AB-1936-06.pdf#page=49",
+    "benchmarkNote": "American Radiator 的 Ideal No. 21 商用供暖设备广告，标明可燃烟煤或无烟煤，配散热器。",
+    "locKey": "climate.item.coal_boiler"
+  },
+  {
+    "id": "climate.oil_boiler",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1959,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AJUK/AJUK-1959-02-19.pdf#page=72",
+    "benchmarkNote": "英国 Unicorn 燃油热水炉的经销商公告列出零售价及独立散热器供暖配置。",
+    "locKey": "climate.item.oil_boiler"
+  },
+  {
+    "id": "climate.gas_boiler",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1927,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/HG/HG-1927-10.pdf#page=47",
+    "benchmarkNote": "Ideal Type 1-G 的经销广告列出热水散热器用途及燃气公司或承包商订购渠道。",
+    "locKey": "climate.item.gas_boiler"
+  },
+  {
+    "id": "climate.air_pump",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1970,
+    "historicalMonth": null,
+    "source": "https://www.mitsubishielectric.com/bu/air-conditioning-systems/history/",
+    "benchmarkNote": "三菱电机开始销售风冷热泵冷水机组；普通小办公室首次采购待查。",
+    "locKey": "climate.item.air_pump"
+  },
+  {
+    "id": "climate.ground_pump",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1980,
+    "historicalMonth": 8,
+    "source": "https://www.osti.gov/servlets/purl/5269930#page=118",
+    "benchmarkNote": "美国 1980 年 8 月为 Fedders Carnot II 主机推出参照；报告的闭式地埋管商用配置属于测算。1989 年见住宅示范，1995 年 Geo-Heat Center 调查记录小型便利店装机。普通小办公室成套可购可用的最早年份待查。1990 新开局预置。",
+    "locKey": "climate.item.ground_pump"
+  },
+  {
+    "id": "climate.district",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1877,
+    "historicalMonth": null,
+    "source": "https://www.asme.org/about-asme/engineering-history/landmarks/122-holly-district-heating-system",
+    "benchmarkNote": "纽约州 Lockport 的 Holly 蒸汽区域供热系统投运；可接入条件随地段而定。",
+    "locKey": "climate.item.district"
+  },
+  {
+    "id": "climate.ceiling_fan",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1906,
+    "historicalMonth": null,
+    "source": "https://www.hunterfan.com/blogs/hunter-blog/national-ceiling-fan-day",
+    "benchmarkNote": "Hunter Original 吊扇推出年份；早期同类产品首售待查。",
+    "locKey": "climate.item.ceiling_fan"
+  },
+  {
+    "id": "climate.desk_fan",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1905,
+    "historicalMonth": null,
+    "source": "https://www.thehenryford.org/collections/explore/artifact/96279",
+    "benchmarkNote": "The Henry Ford 收藏的 Fort Wayne Electric Works 电风扇约为 1905 年制；确切首售待查。",
+    "locKey": "climate.item.desk_fan"
+  },
+  {
+    "id": "climate.evaporative",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1959,
+    "historicalMonth": null,
+    "source": "https://newspapers.swco.ttu.edu/bitstreams/af71baca-15ec-4ad1-908b-095f357f9cca/download#page=10",
+    "benchmarkNote": "得州 Big Spring 零售广告明确列出便携式蒸发冷却器和售价。",
+    "locKey": "climate.item.evaporative"
+  },
+  {
+    "id": "climate.window_ac",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1948,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/HG/HG-1948-06.pdf#page=167",
+    "benchmarkNote": "House & Garden 介绍 Carrier 单间用窗式空调并附产品图；同类产品的确切首售待查。",
+    "locKey": "climate.item.window_ac"
+  },
+  {
+    "id": "climate.split_ac",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1968,
+    "historicalMonth": null,
+    "source": "https://www.mitsubishielectric.com/bu/air-conditioning-systems/history/",
+    "benchmarkNote": "三菱电机开始销售 Kirigamine 壁挂式分体房间空调。",
+    "locKey": "climate.item.split_ac"
+  },
+  {
+    "id": "climate.portable_ac",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1986,
+    "historicalMonth": null,
+    "source": "https://www.delonghigroup.com/en/group/history",
+    "benchmarkNote": "意大利品牌 De’Longhi 于 1986 年推出房间用 Pinguino。USPTO TM 235（申请号 76-364,245）记录品牌申报 1987 年 3 月开始在美国商业使用。该类产品首售及小办公室采购记录待查。1990 新开局预置。",
+    "locKey": "climate.item.portable_ac"
+  },
+  {
+    "id": "climate.ducted",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1956,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AF/AF-1956-05.PDF#page=81",
+    "benchmarkNote": "美国 Carrier 1956 年原刊广告列出小型超市用机组、商店与楼宇风管方案及经销商渠道。1956 是有据可查的商用参照。1960 开局锁定，1970 新开局预置，1962 是局内研发验收年份。",
+    "locKey": "climate.item.ducted"
+  },
+  {
+    "id": "climate.vrf",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1982,
+    "historicalMonth": null,
+    "source": "https://www.daikin.com/air/daikin_achievements/innovation/modals/08_1982",
+    "benchmarkNote": "1982 年大金在日本销售面向中小楼宇的商用 VRV。该年适用于日本参照，美国首售待查。1990 新开局预置；连续存档须由本局技术证据解锁。",
+    "locKey": "climate.item.vrf"
+  },
+  {
+    "id": "climate.precision",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1965,
+    "historicalMonth": null,
+    "source": "https://www.vertiv.com/49c75a/globalassets/documents/reports/one-vertiv-one-world_2023-responsible-business-report.pdf#page=8",
+    "benchmarkNote": "Liebert 成立并专产机房精密制冷设备；首张订单待查，游戏仍限服务器房及实验室。",
+    "locKey": "climate.item.precision"
+  },
+  {
+    "id": "climate.cast_radiator",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1934,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AF/AF-1934-09.pdf#page=98",
+    "benchmarkNote": "American Radiator 面向翻修改造推广铸铁 American Corto 散热器。",
+    "locKey": "climate.item.cast_radiator"
+  },
+  {
+    "id": "climate.panel_radiator",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1959,
+    "historicalMonth": null,
+    "source": "https://www.purmo.com/en-gb/about-us/history/",
+    "benchmarkNote": "Purmo 收购已制造板式散热器的钣金公司，出口始于 1960 至 1970 年代；首售待查。",
+    "locKey": "climate.item.panel_radiator"
+  },
+  {
+    "id": "climate.hydronic_floor",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1956,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AJUK/AJUK-1956-06-28.pdf#page=106",
+    "benchmarkNote": "英国建筑期刊列出埋管热水地暖的承包报价和规格，早期普通办公室首装待查。",
+    "locKey": "climate.item.hydronic_floor"
+  },
+  {
+    "id": "climate.electric_floor",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1956,
+    "historicalMonth": null,
+    "source": "https://www.usmodernist.org/AJUK/AJUK-1956-06-28.pdf#page=106",
+    "benchmarkNote": "英国建筑期刊列出 Electriz 埋地电热电缆和安装报价。",
+    "locKey": "climate.item.electric_floor"
+  },
+  {
+    "id": "climate.outlet",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1955,
+    "historicalMonth": null,
+    "source": "https://usmodernist.org/PA/PA-1955-01.pdf#page=137",
+    "benchmarkNote": "Tuttle & Bailey 广告列出可订购的 Aerofuse 顶部散流器和 Tri-Flex 送风格栅。",
+    "locKey": "climate.item.outlet"
+  },
+  {
+    "id": "climate.damper",
+    "domain": "cooling",
+    "prerequisites": [],
+    "historicalYear": 1955,
+    "historicalMonth": null,
+    "source": "https://usmodernist.org/PA/PA-1955-01.pdf#page=137",
+    "benchmarkNote": "同刊明确列出带对开叶片调节阀的可购风口。",
+    "locKey": "climate.item.damper"
+  }
+]

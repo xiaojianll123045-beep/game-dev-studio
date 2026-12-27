@@ -12,6 +12,7 @@ public static class CardUI
     private static Control _drawerOpener;
     private static Panel _activeStorePanel;
     private static Panel _targetPopup;
+    private static CardDefinition _targetCard;
     private const float HANDLE_W = 48;
 
     public static void Init(GameManager gm)
@@ -36,79 +37,82 @@ public static class CardUI
         if (_activeStorePanel != null && GodotObject.IsInstanceValid(_activeStorePanel))
             _activeStorePanel.QueueFree();
         var p = _gm.MakePanel(Loc.Tr("card.store_title"));
-        _gm.RegisterLesson(p, "card_store", "page.cards");
+        RegisterCardGuide(p, "card_store", Loc.Tr("card.store_title"),
+            "先看卡牌效果、价格和库存（× 后面的数字），再点带卡名的按钮买入一张。价格可能是资金（¥）、灵感（💡），或两项都有。标出的每项都要够。\n\n" +
+            "看到「购买成功」和卡名后，库存减一，售罄的卡会从商店消失。回到工作台点「卡牌」，在抽屉的「卡槽」里查看新买的牌。买入后要到抽屉选项目才能使用。\n\n" +
+            "买入时立即扣除标价所需的资源。资金支出可在「收支明细」查到「购买卡牌」。只花灵感时，查看顶栏的「灵感」余额即可。\n\n" +
+            $"遇到「无法购买」，先查库存、资金和灵感，再看「卡槽」是否已满（最多 {CardSystem.PaidSlotCount} 张）。用掉一张购买牌可腾出一格。每轮刷新之间最多买一张传说卡。如果售罄或达到传说卡限购，看「下次刷新」还要等几个月。");
         var sc = _gm.AddScroll(p);
-        var vb = new VBoxContainer();
+        sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        sc.FollowFocus = true;
+        var vb = WorkspaceUi.Stack();
         sc.AddChild(vb);
-
-        // Title with refresh info
-        var header = new HBoxContainer();
-        var titleL = new Label { Text = Loc.Tr("card.store_subtitle") };
-        titleL.AddThemeFontSizeOverride("font_size", 12);
-        titleL.AddThemeColorOverride("font_color", new Color(0.4f, 0.4f, 0.5f));
-        header.AddChild(titleL);
-        var refreshL = new Label { Text = "  " + Loc.TrF("card.next_refresh", _cs.MonthsUntilShopRefresh) };
-        refreshL.AddThemeFontSizeOverride("font_size", 11);
-        refreshL.AddThemeColorOverride("font_color", Theme.Gold);
+        var header = WorkspaceUi.Stack(3);
+        header.AddChild(WorkspaceUi.Text(Loc.Tr("card.store_subtitle"), 13));
+        var refreshL = WorkspaceUi.Text("", 12, WorkspaceUi.Accent);
+        var slotL = WorkspaceUi.Text("", 12, WorkspaceUi.Muted);
         header.AddChild(refreshL);
+        header.AddChild(slotL);
         vb.AddChild(header);
 
-        vb.AddChild(new HSeparator());
-
-        var slotL = new Label { Text = Loc.TrF("card.paid_slots", _cs.PaidSlotUsed, CardSystem.PaidSlotCount) };
-        slotL.AddThemeFontSizeOverride("font_size", 11);
-        slotL.AddThemeColorOverride("font_color", Theme.Warning);
-        vb.AddChild(slotL);
-
-        // Shop inventory
-        foreach (var card in _cs.ShopInventory)
+        var cards = _cs;
+        var stockRows = WorkspaceUi.Stack();
+        vb.AddChild(stockRows);
+        void UpdateShop(bool inventoryChanged)
         {
-            var row = new HBoxContainer();
-            var cardBtn = Theme.CreateButton($"{card.Icon} {Loc.Tr(card.NameKey)}");
-            cardBtn.CustomMinimumSize = new(0, 36);
-            cardBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            cardBtn.AddThemeFontSizeOverride("font_size", 13);
+            if (!GodotObject.IsInstanceValid(p) || p.IsQueuedForDeletion()) return;
+            refreshL.Text = Loc.TrF("card.next_refresh", cards.MonthsUntilShopRefresh);
+            slotL.Text = Loc.TrF("card.paid_slots", cards.PaidSlotUsed, CardSystem.PaidSlotCount);
+            if (!inventoryChanged) return;
+            WorkspaceUi.Clear(stockRows);
+            // Shop inventory
+            foreach (var card in cards.ShopInventory)
+            {
+                var offer = WorkspaceUi.Card(stockRows);
+                var cardBtn = new Button { Text = $"{card.Icon} {Loc.Tr(card.NameKey)}",
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart, TooltipText = Loc.Tr("ui.buy") };
+                cardBtn.AddThemeFontSizeOverride("font_size", 13);
+                WorkspaceUi.ButtonStyle(cardBtn, primary: true);
 
-            string priceStr = "";
-            if (card.PriceMoney > 0) priceStr += $"¥{card.PriceMoney:N0}";
-            if (card.PriceInspiration > 0) priceStr += $" {(priceStr.Length > 0 ? "+" : "")}{card.PriceInspiration}💡";
-            var priceL = new Label { Text = priceStr, CustomMinimumSize = new(120, 0) };
-            priceL.AddThemeFontSizeOverride("font_size", 12);
-            priceL.AddThemeColorOverride("font_color", Theme.Gold);
+                string priceStr = "";
+                if (card.PriceMoney > 0) priceStr += $"¥{card.PriceMoney:N0}";
+                if (card.PriceInspiration > 0) priceStr += $" {(priceStr.Length > 0 ? "+" : "")}{card.PriceInspiration}💡";
+                var terms = new HBoxContainer();
+                terms.AddThemeConstantOverride("separation", 10);
+                var priceL = WorkspaceUi.Text(priceStr.Trim(), 13, WorkspaceUi.Accent);
+                priceL.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                terms.AddChild(priceL);
+                terms.AddChild(WorkspaceUi.Text(Loc.TrF("card.stock", card.Stock), 12, WorkspaceUi.Muted));
+                string description = CardDescription(card);
+                cardBtn.AccessibilityDescription = $"{description} · {priceL.Text}";
 
-            var stockL = new Label { Text = Loc.TrF("card.stock", card.Stock), CustomMinimumSize = new(60, 0) };
-            stockL.AddThemeFontSizeOverride("font_size", 11);
-            stockL.AddThemeColorOverride("font_color", Theme.TextMuted);
+                cardBtn.Pressed += () => {
+                    if (_cs.BuyFromShop(card)) {
+                        _gm.ShowToast(Loc.Tr("card.bought"), Loc.Tr(card.NameKey), new Color(0.3f, 0.8f, 0.3f));
+                    } else {
+                        string reason = _cs.PaidSlotUsed >= CardSystem.PaidSlotCount ? "card.slots_full" :
+                            card.PriceInspiration > 0 && _gm.ResMgr.Inspiration < card.PriceInspiration
+                                ? "devpop.inspire_low" : "card.fail_money";
+                        _gm.ShowToast(Loc.Tr("card.cant_buy"), Loc.Tr(reason), new Color(0.9f, 0.3f, 0.2f));
+                    }
+                };
 
-            var descL = new Label { Text = Loc.Tr(card.DescKey), CustomMinimumSize = new(200, 0) };
-            descL.AddThemeFontSizeOverride("font_size", 10);
-            descL.AddThemeColorOverride("font_color", Theme.TextSecondary);
+                offer.AddChild(WorkspaceUi.Text(description, 13));
+                offer.AddChild(terms);
+                offer.AddChild(cardBtn);
+            }
 
-            cardBtn.Pressed += () => {
-                if (_cs.BuyFromShop(card)) {
-                    _gm.ShowToast(Loc.Tr("card.bought"), Loc.Tr(card.NameKey), new Color(0.3f, 0.8f, 0.3f));
-                    ShowStore(); // refresh
-                } else {
-                    _gm.ShowToast(Loc.Tr("card.cant_buy"), _cs.PaidSlotUsed >= CardSystem.PaidSlotCount ?
-                        Loc.Tr("card.slots_full") : Loc.Tr("card.fail_money"), new Color(0.9f, 0.3f, 0.2f));
-                }
-            };
-
-            row.AddChild(cardBtn); row.AddChild(priceL); row.AddChild(stockL);
-            vb.AddChild(row);
-            var descRow = new HBoxContainer();
-            descRow.AddChild(descL);
-            vb.AddChild(descRow);
-            vb.AddChild(new HSeparator());
+            if (cards.ShopInventory.Count == 0)
+            {
+                var empty = new Label { Text = Loc.Tr("card.shop_empty"), HorizontalAlignment = HorizontalAlignment.Center };
+                empty.AddThemeFontSizeOverride("font_size", 14);
+                empty.AddThemeColorOverride("font_color", Theme.TextMuted);
+                stockRows.AddChild(empty);
+            }
         }
-
-        if (_cs.ShopInventory.Count == 0)
-        {
-            var empty = new Label { Text = Loc.Tr("card.shop_empty"), HorizontalAlignment = HorizontalAlignment.Center };
-            empty.AddThemeFontSizeOverride("font_size", 14);
-            empty.AddThemeColorOverride("font_color", Theme.TextMuted);
-            vb.AddChild(empty);
-        }
+        UpdateShop(true);
+        cards.ShopUpdated += UpdateShop;
+        p.TreeExiting += () => cards.ShopUpdated -= UpdateShop;
 
         _activeStorePanel = p;
     }
@@ -172,10 +176,41 @@ public static class CardUI
         header.AddChild(title);
         header.AddChild(new Control { CustomMinimumSize = new(34, 0), MouseFilter = Control.MouseFilterEnum.Ignore }); // Tutorial help
         var rows = ScrollRows(layout);
-        rows.AddChild(WorkspaceUi.Text(Loc.TrF("card.free_slots", _cs.FreeSlots.Count, CardSystem.FreeSlotCount), 11, new Color(0.3f, 0.6f, 0.3f)));
-        foreach (var card in _cs.FreeSlots) AddCardSlot(rows, card);
-        rows.AddChild(WorkspaceUi.Text(Loc.TrF("card.paid_slots", _cs.PaidSlots.Count, CardSystem.PaidSlotCount), 11, new Color(0.6f, 0.3f, 0.1f)));
-        foreach (var card in _cs.PaidSlots) AddCardSlot(rows, card);
+        var freeHand = WorkspaceUi.Stack(4);
+        rows.AddChild(freeHand);
+        var drawer = _drawer;
+        var cards = _cs;
+        void RefreshFreeHand()
+        {
+            if (_drawer != drawer) return;
+            bool expired = _targetCard?.IsFreeCard == true && !cards.HasCard(_targetCard);
+            var focus = drawer.GetViewport().GuiGetFocusOwner();
+            bool focusWasInHand = focus != null && freeHand.IsAncestorOf(focus);
+            if (expired) CloseTargetPopup();
+            WorkspaceUi.Clear(freeHand);
+            freeHand.AddChild(WorkspaceUi.Text(Loc.TrF("card.free_slots", cards.FreeSlots.Count, CardSystem.FreeSlotCount), 11, new Color(0.3f, 0.6f, 0.3f)));
+            foreach (var card in cards.FreeSlots) AddCardSlot(freeHand, card);
+            if (expired || focusWasInHand)
+                freeHand.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault()?.GrabFocus();
+        }
+        RefreshFreeHand();
+        cards.FreeSlotsRefreshed += RefreshFreeHand;
+        drawer.TreeExiting += () => cards.FreeSlotsRefreshed -= RefreshFreeHand;
+        var paidHand = WorkspaceUi.Stack(4);
+        rows.AddChild(paidHand);
+        void RefreshPaidHand()
+        {
+            WorkspaceUi.Clear(paidHand);
+            paidHand.AddChild(WorkspaceUi.Text(Loc.TrF("card.paid_slots", cards.PaidSlots.Count, CardSystem.PaidSlotCount), 11, new Color(0.6f, 0.3f, 0.1f)));
+            foreach (var card in cards.PaidSlots) AddCardSlot(paidHand, card);
+        }
+        RefreshPaidHand();
+        drawer.SetMeta("refresh_after_use", Callable.From(() =>
+        {
+            RefreshFreeHand();
+            RefreshPaidHand();
+            rows.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault()?.GrabFocus();
+        }));
 
         var store = new Button { Text = Loc.Tr("card.open_store"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 30) };
         store.AddThemeFontSizeOverride("font_size", 12);
@@ -187,13 +222,25 @@ public static class CardUI
         close.Pressed += CloseDrawer;
         rows.AddChild(close);
         UiEscape.Bind(_drawer, close);
-        _gm.RegisterLesson(content, "card_drawer", "page.cards");
+        RegisterCardGuide(content, "card_drawer", "卡牌抽屉",
+            "「免费」和「卡槽」分别显示免费牌和购买牌的持有数量。年初会换掉剩余的免费牌，购买牌继续保留。要买牌，点「打开商店」。\n\n" +
+            "先看卡面效果，再点要用的牌。在「使用」窗口点项目名称就会应用。进度牌的目标行会显示使用前后的进度。要退出选目标，点「取消」，牌仍留在抽屉。\n\n" +
+            "看到「卡牌已使用！」和「卡名 → 项目名」，表示效果已应用。卡牌随即从抽屉移除，使用时无需再花资金或灵感。\n\n" +
+            "提示「没有可用目标」时，先看项目是否已经发售，或正处于「空闲」「立项策划」。进度牌只列出处于「开发」且进度还能增加的项目，单项玩法牌只列出玩法还能变化的项目。加最终得分的牌只可用于本体、续作、重制版、移植版或年度版。");
         rows.FindChildren("*", "Button", true, false).OfType<Button>().First().GrabFocus();
 
         _opening = _drawer.CreateTween().SetTrans(Tween.TransitionType.Quint).SetEase(Tween.EaseType.Out);
         _opening.TweenProperty(_drawer, "offset_left", -hw - cw, 0.25f);
         _opening.Parallel().TweenProperty(_drawer, "offset_right", 0f, 0.25f);
         _drawerOpen = true;
+    }
+
+    private static void RegisterCardGuide(Control host, string id, string title, string simplifiedChineseBody)
+    {
+        if (Loc.CurrentLangCode == "zh")
+            _gm.RegisterPageTutorial(host, id, title, simplifiedChineseBody);
+        else
+            _gm.RegisterLesson(host, id, "page.cards");
     }
 
     private static VBoxContainer ScrollRows(VBoxContainer layout)
@@ -217,7 +264,7 @@ public static class CardUI
         face.AddThemeStyleboxOverride("panel", style);
         var labels = WorkspaceUi.Stack(2);
         face.AddChild(labels);
-        string name = Loc.Tr(card.NameKey), description = Loc.Tr(card.DescKey);
+        string name = Loc.Tr(card.NameKey), description = CardDescription(card);
         labels.AddChild(WorkspaceUi.Text($"{card.Icon} {name}", 12, new Color(0.08f, 0.12f, 0.22f)));
         labels.AddChild(WorkspaceUi.Text(description, 11, WorkspaceUi.Muted));
         // The labels size the card. A flat button over them handles pointer, keyboard and focus.
@@ -231,12 +278,21 @@ public static class CardUI
 
     private static void StartCardUsage(CardDefinition card, Button slot)
     {
-        if (GodotObject.IsInstanceValid(_targetPopup)) return;
-        bool research = card.EffectType == CardEffectType.Research;
-        var targets = research ? System.Array.Empty<GameProject>() : _gm.GetNode<GameDevManager>("GameDevManager").Projects
-            .Where(p => !p.IsReleased && p.Phase is not (DevPhase.Idle or DevPhase.ConceptPlanning) &&
-                (card.EffectType != CardEffectType.Fun || p.PreviewGameplayGain(card.EffectValue) != 0)).ToArray();
-        if (!research && targets.Length == 0)
+        if (GodotObject.IsInstanceValid(_targetPopup) || !_cs.HasCard(card)) return;
+        if (card.EffectType == CardEffectType.Research) return;
+        var projects = Services.GameDevManager.Projects;
+        float ProgressAfter(GameProject project) => project.Phase == DevPhase.Developing
+            ? GameDevManager.PreviewProductionProgress(project, ProgressGain(card)) : project.DevProgress;
+        bool CanApplyTo(GameProject project) => !project.IsReleased &&
+            project.Phase is not (DevPhase.Idle or DevPhase.ConceptPlanning) && card.EffectType switch
+            {
+                CardEffectType.Fun => project.PreviewGameplayGain(card.EffectValue) != 0,
+                CardEffectType.ProjectProgress => ProgressAfter(project) > project.DevProgress,
+                CardEffectType.Score => GameDevManager.IsMarketEdition(project),
+                _ => true
+            };
+        var targets = projects.Where(CanApplyTo).ToArray();
+        if (targets.Length == 0)
         {
             _gm.ShowToast(Loc.Tr("card.no_target"), "", new Color(0.9f, 0.6f, 0.2f));
             return;
@@ -250,6 +306,7 @@ public static class CardUI
             BorderColor = new Color(0.2f, 0.4f, 0.8f, 0.5f),
             CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 });
         _targetPopup = popup;
+        _targetCard = card;
         _gm.UiLayer.AddChild(popup);
 
         var layout = WorkspaceUi.Stack(6);
@@ -261,41 +318,29 @@ public static class CardUI
         layout.OffsetBottom = -10;
         var rows = ScrollRows(layout);
         rows.AddChild(WorkspaceUi.Text(Loc.TrF("card.select_target", Loc.Tr(card.NameKey)), 15));
-        rows.AddChild(WorkspaceUi.Text(Loc.Tr(card.DescKey), 11, WorkspaceUi.Muted));
+        rows.AddChild(WorkspaceUi.Text(CardDescription(card), 11, WorkspaceUi.Muted));
 
         foreach (var p in targets)
         {
-            var btn = new Button { Text = $"🎮 {p.Name} ({p.Phase.Name()}) {p.DevProgress * 100:F0}%",
+            float after = ProgressAfter(p);
+            string progress = $"{p.DevProgress * 100:0.#}%";
+            if (after > p.DevProgress) progress += $" → {after * 100:0.#}%";
+            if (card.EffectType == CardEffectType.Memory)
+                progress = p.PerformanceSpec == null ? Loc.Tr(card.DescKey) : $"{p.MemoryGaugeText()}  ·  {card.EffectValue:0.##}%";
+            var btn = new Button { Text = $"🎮 {p.Name} ({p.Phase.Name()}) {progress}",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 28) };
             btn.AddThemeFontSizeOverride("font_size", 12);
             btn.Pressed += () => {
-                ApplyCard(card, p);
-                CloseDrawer();
+                if (!GodotObject.IsInstanceValid(_targetPopup) || _targetPopup != popup) return;
+                if (!projects.Contains(p) || !CanApplyTo(p))
+                {
+                    _gm.ShowToast(Loc.Tr("card.no_target"), p.Name, new Color(0.9f, 0.6f, 0.2f));
+                    Cancel();
+                    return;
+                }
+                if (ApplyCard(card, p)) FinishCardUse();
             };
             rows.AddChild(btn);
-        }
-
-        if (research)
-        {
-            var techMgr = _gm.GetNode<TechManager>("TechManager");
-            rows.AddChild(WorkspaceUi.Text(Loc.Tr("card.research_terms"), 11, WorkspaceUi.Muted));
-            var prepare = new Button { Disabled = techMgr.AiDiscount > 0, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new(0, 28) };
-            prepare.Text = prepare.Disabled ? Loc.TrF("card.research_pending", techMgr.AiDiscount) : Loc.Tr("card.research_target");
-            prepare.AddThemeFontSizeOverride("font_size", 12);
-            prepare.Pressed += () => {
-                if (_cs.TryUseResearchCard(card, techMgr))
-                {
-                    _gm.ShowToast(Loc.Tr("card.used"), Loc.TrF("card.research_pending", techMgr.AiDiscount), new Color(0.3f, 0.8f, 0.3f));
-                    CloseDrawer();
-                }
-                else
-                {
-                    _gm.ShowToast(Loc.Tr("card.research_unavailable"), techMgr.AiDiscount > 0 ? Loc.TrF("card.research_pending", techMgr.AiDiscount) : "", new Color(0.9f, 0.6f, 0.2f));
-                    Cancel();
-                }
-            };
-            rows.AddChild(prepare);
         }
 
         void Cancel()
@@ -315,14 +360,28 @@ public static class CardUI
         first.GrabFocus();
     }
 
-    private static void ApplyCard(CardDefinition card, GameProject target)
+    private static string CardDescription(CardDefinition card)
     {
+        if (card.EffectType != CardEffectType.Memory || !_gm.HasIndustryCampaign) return Loc.Tr(card.DescKey);
+        return Services.GameDevManager.Projects.Any(p => !p.IsReleased && p.PerformanceSpec == null)
+            ? "RAM ↓" : $"RAM ↓ {System.Math.Abs(card.EffectValue):0.##}%";
+    }
+
+    private static float ProgressGain(CardDefinition card) => card.EffectType switch
+    {
+        CardEffectType.ProjectProgress => card.EffectValue / 100f,
+        CardEffectType.Legendary => .3f,
+        _ => 0f
+    };
+
+    private static bool ApplyCard(CardDefinition card, GameProject target)
+    {
+        if (card.EffectType == CardEffectType.Research || !_cs.TryDiscardCard(card)) return false;
         float v = card.EffectValue;
         switch (card.EffectType)
         {
-            case CardEffectType.Research: return; // Research cards can only arm a token discount.
             case CardEffectType.ProjectProgress:
-                target.DevProgress = Mathf.Min(1f, target.DevProgress + v / 100f); break;
+                Services.GameDevManager.CreditProductionProgress(target, ProgressGain(card)); break;
             case CardEffectType.Fun: target.AdjustGameplay(v); break;
             case CardEffectType.Graphics: target.GraphicsScore += v; break;
             case CardEffectType.Audio: target.AudioScore += v; break;
@@ -332,13 +391,11 @@ public static class CardUI
                 target.AdjustGameplay(v); target.GraphicsScore += v; target.AudioScore += v;
                 target.StoryScore += v; target.StabilityScore += v; target.NetworkScore += v; target.AIScore += v; break;
             case CardEffectType.TechDebt:
-                float d = Mathf.Abs(v);
-                if (v < 0) target.TechDebt = Mathf.Max(0, target.TechDebt - d);
-                else target.TechDebt = Mathf.Min(100, target.TechDebt + d); break;
+                target.ApplyCappedDebtChange(v); break;
             case CardEffectType.Sales:
                 target.MonthlySalesBonus *= (1f + v / 100f); break;
             case CardEffectType.Score:
-                target.FinalScore += v; break;
+                target.ReviewCardBonus += v; break;
             case CardEffectType.Fatigue:
                 float fv = Mathf.Abs(v);
                 var tm = _gm.GetNode<TeamManager>("TeamManager");
@@ -347,15 +404,24 @@ public static class CardUI
                         foreach (var emp in team.Members)
                             emp.Fatigue = v < 0 ? Mathf.Max(0, emp.Fatigue - fv) : Mathf.Min(100, emp.Fatigue + fv); break;
             case CardEffectType.Memory:
-                target.MemoryUsage = Mathf.Max(0, target.MemoryUsage + v); break;
+                target.ApplyMemoryAdjustment(v, v);
+                break;
             case CardEffectType.Legendary:
                 target.AdjustGameplay(v); target.GraphicsScore += v; target.AudioScore += v;
                 target.StoryScore += v; target.StabilityScore += v; target.NetworkScore += v; target.AIScore += v;
-                target.DevProgress = Mathf.Min(1f, target.DevProgress + 0.3f); break;
+                if (target.Phase == DevPhase.Developing)
+                    Services.GameDevManager.CreditProductionProgress(target, ProgressGain(card));
+                break;
         }
 
-        _cs.DiscardCard(card);
         _gm.ShowToast(Loc.Tr("card.used"), Loc.Tr(card.NameKey) + " → " + target.Name, new Color(0.3f, 0.8f, 0.3f));
+        return true;
+    }
+
+    private static void FinishCardUse()
+    {
+        CloseTargetPopup();
+        _drawer.GetMeta("refresh_after_use").AsCallable().Call();
     }
 
     private static void CloseTargetPopup()
@@ -366,6 +432,7 @@ public static class CardUI
             _targetPopup.QueueFree();
         }
         _targetPopup = null;
+        _targetCard = null;
     }
 
     public static void CloseDrawer()

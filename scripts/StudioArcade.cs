@@ -46,8 +46,7 @@ internal static class StudioArcade
         };
         menu.PopupHide += menu.QueueFree;
         parent.AddChild(menu);
-        menu.Position = (Vector2I)parent.GetViewport().GetMousePosition();
-        menu.Popup();
+        UiContextMenu.Open(menu, parent, parent.GetViewport().GetMousePosition());
     }
 
     private static void Launch(Control parent, GameManager studio, string id)
@@ -112,7 +111,7 @@ internal static class StudioArcade
         game.Connect("frame_ready", Callable.From<DragPanel, Button>((frame, close) =>
         {
             frame.AddMinimizeButton(Loc.Tr($"arcade.{id}"), close, shade);
-            studio?.RegisterPageTutorial(frame, "arcade/" + id, Loc.Tr($"arcade.{id}"), Loc.Tr($"arcade.{id}.help"));
+            studio?.RegisterPageTutorial(frame, "arcade/" + id, Loc.Tr($"arcade.{id}"), PlayPageGuides.Arcade(id));
             bool processes = game.IsProcessing();
             bool physics = game.IsPhysicsProcessing();
             bool input = game.IsProcessingInput();
@@ -139,12 +138,12 @@ internal static class StudioArcade
     // Gameplay still receives its own inputs while the desktop shortcuts are suspended.
     public static bool RouteInput(InputEvent input, Viewport viewport)
     {
-        if (!IsPlaying) return false;
+        if (!IsPlaying || _minimized) return false;
         if (input is InputEventKey { Keycode: Key.Escape } key)
         {
             if (key.Pressed && !key.Echo) _activeGame.QueueFree();
             viewport.SetInputAsHandled();
         }
-        return !_minimized || input is InputEventKey { Keycode: Key.Escape };
+        return true;
     }
 }

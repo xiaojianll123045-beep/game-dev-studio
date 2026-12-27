@@ -1,18 +1,12 @@
 using Godot;
-using System.Collections.Generic;
 using System.Linq;
 
 public partial class OfficeBuildEditor
 {
-    private PanelContainer _contextMenu, _crowdingTip;
-    private Button _copyAction, _deleteAction;
+    private PanelContainer _contextMenu;
+    private Button _copyAction, _deleteAction, _useAction, _employeeAction;
     private Vector2I _contextCell;
-    private readonly Dictionary<Vector2I, Label> _crowdingBadges = new();
-    private readonly List<(Vector2I Cell, MeshInstance3D Part, Aabb Bounds)> _pickMeshes = new();
-    private Transform3D? _lastWarningView;
-    private Vector2? _lastWarningPointer;
-    private Vector2 _lastWarningSize;
-
+    private Button _computerAction, _assignAction, _moveComputerAction, _equipEmptyAction;
     private void BuildContextTools()
     {
         _contextMenu = Surface(WorkspaceUi.Paper, 5);
@@ -29,6 +23,28 @@ public partial class OfficeBuildEditor
             _facing = source.Facing;
             RefreshControls(T($"点空格放置副本，每件 ¥{item.Price:N0}。", Loc.InlineFormat($"Click an empty tile to place a copy for ¥{item.Price:N0}.")));
         });
+        _computerAction=WorkspaceUi.ActionButton(Loc.Tr("computer.title"),()=>{
+            HideContextMenu();
+            _game.OpenComputerContext(_floor, _rooms.DeskSocket(_contextCell), 1, _floor.GetViewport().GetMousePosition(), _close);
+        });
+        actions.AddChild(_computerAction);
+        _assignAction = WorkspaceUi.ActionButton(Loc.Tr("workplace.action.assign_seat"), () => {
+            if (_rooms.FurnitureAt(_contextCell) is not { Seat: > 0 } desk) return;
+            HideContextMenu();
+            _game.OpenOfficeSeatAssignment(_floor, new(1, 0, desk.Seat));
+        });
+        _moveComputerAction = WorkspaceUi.ActionButton(Loc.Tr("office_edit.move_computer"), () => {
+            if (_rooms.FurnitureAt(_contextCell) is not { Seat: > 0 } desk) return;
+            HideContextMenu();
+            _game.OpenOfficeComputerMove(_floor, new(1, 0, desk.Seat));
+        });
+        _equipEmptyAction = WorkspaceUi.ActionButton(Loc.Tr("office_edit.equip_empty"), () => {
+            HideContextMenu();
+            _game.QuoteOfficeEmptyComputers(_floor, 1);
+        });
+        actions.AddChild(_assignAction);
+        actions.AddChild(_moveComputerAction);
+        actions.AddChild(_equipEmptyAction);
         actions.AddChild(_copyAction);
         actions.AddChild(WorkspaceUi.ActionButton(T("旋转", "Rotate"), () => {
             if (SelectContextFurniture()) Rotate();
@@ -39,61 +55,62 @@ public partial class OfficeBuildEditor
         actions.AddChild(_deleteAction);
         _contextMenu.Hide();
 
-        _crowdingTip = Surface(new Color("ffe7a1"), 8);
-        _crowdingTip.Name = "DeskCrowdingTip";
-        _crowdingTip.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _floor.AddChild(_crowdingTip);
-        var tip = WorkspaceUi.Text(T(
-            $"工位太密集\n周围八格内至少有{RoomManager.CrowdedDeskNeighbors}张其他工位。\n普通员工每月额外损失{RoomManager.CrowdedDeskMonthlyLoss}点满意度。\n挪开几张桌子，留出过道。",
-            Loc.InlineFormat($"Crowded workstation\nAt least {RoomManager.CrowdedDeskNeighbors} other desks occupy adjacent tiles.\nStaff here lose {RoomManager.CrowdedDeskMonthlyLoss} extra satisfaction per month.\nThe founder is exempt. Leave an aisle between desks.")), 13, new Color("4d3718"));
-        tip.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _crowdingTip.AddChild(tip);
-        void SizeTip()
-        {
-            var font = tip.GetThemeFont("font");
-            int fontSize = tip.GetThemeFontSize("font_size");
-            float longest = tip.Text.Split('\n').Max(line => font.GetStringSize(line, fontSize: fontSize).X);
-            float padding = _crowdingTip.GetThemeStylebox("panel").GetMinimumSize().X;
-            _crowdingTip.CustomMinimumSize = new Vector2(Mathf.Min(Mathf.Ceil(longest) + padding + 2, Mathf.Min(360, _floor.Size.X)), 0);
-            _crowdingTip.ResetSize();
-        }
-        _floor.Resized += SizeTip;
-        _crowdingTip.MinimumSizeChanged += _crowdingTip.ResetSize;
-        _crowdingTip.Resized += PositionCrowdingTip;
-        SizeTip();
-        _crowdingTip.Hide();
+        _employeeAction = WorkspaceUi.ActionButton(Loc.Tr("desk.nav_employees"), () => {
+            if (Occupant(_contextCell) is not { } employee) return;
+            _close();
+            _game.OnCharacterClicked(employee);
+        });
+        _employeeAction.Name = "ManageOccupant";
+        actions.AddChild(_employeeAction);
+        _useAction = WorkspaceUi.ActionButton("", () => {
+            var id = _rooms.FurnitureAt(_contextCell)?.Id;
+            _close();
+            _game.UseOfficeExhibit(id);
+        });
+        actions.AddChild(_useAction);
     }
+
+    private Employee Occupant(Vector2I cell) => _rooms.FurnitureAt(cell)?.EmployeeId is int id
+        ? _staff.Employees.Find(e => e.Id == id) : null;
 
     private void ShowContextMenu(Vector2I cell, Vector2 pointer)
     {
         var placed = _rooms.FurnitureAt(cell);
         if (placed == null) return;
         _contextCell = cell;
+        string seat = _rooms.DeskSocket(cell);
+        _computerAction.Visible = seat != null;
+        _assignAction.Visible = placed.Seat > 0;
+        _moveComputerAction.Visible = seat != null && _game.CurrentComputer(seat) is { Owner: null };
+        _equipEmptyAction.Visible = seat != null;
+        _equipEmptyAction.Disabled = seat != null && _game.WorkplaceEmptyComputerSockets(1).Length == 0;
         _copyAction.Disabled = OfficeFurniture.Find(placed.Id) == null;
         _deleteAction.Disabled = !_rooms.CanRemoveFurniture(placed);
         _deleteAction.TooltipText = _deleteAction.Disabled ? T("先摆一个空工位安置这名员工。", "Place a spare workstation for this employee first.") :
-            T($"删除并回收 ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}。", Loc.InlineFormat($"Remove for ¥{RoomManager.PlacedItem(placed.Id).Price / 2:N0}."));
+            T($"删除并回收 ¥{RoomManager.FurnitureResale(placed):N0}。", Loc.InlineFormat($"Remove for ¥{RoomManager.FurnitureResale(placed):N0}."));
+        if(placed.Seat>0 && _game.HasInstalledComputer(_rooms.DeskSocket(cell))) _deleteAction.TooltipText=Loc.Tr("computer.removefirst");
+        _employeeAction.Visible = Occupant(cell) != null;
+        string action = OfficeFurniture.Find(placed.Id) == null ? null : _game.ExhibitAction(placed.Id);
+        _useAction.Visible = action != null;
+        _useAction.Text = action ?? "";
         _contextMenu.Show();
         _contextMenu.ResetSize();
         _contextMenu.Position = FitOverlay(pointer + new Vector2(-3, 3) - _contextMenu.Size, _contextMenu.Size);
-        _crowdingTip.Hide();
-        UpdateCursor();
     }
 
     private void HideContextMenu()
     {
         _contextMenu.Hide();
-        UpdateCursor();
     }
 
     private bool SelectContextFurniture()
     {
         HideContextMenu();
         if (_rooms.FurnitureAt(_contextCell) is not { } placed) return false;
+        ClearBox();
         _chosen = null;
-        _picked = _contextCell;
+        _picked = placed.Cell;
         _facing = placed.Facing;
-        SetGhost(RoomManager.PlacedItem(placed.Id));
         RefreshControls();
         return true;
     }
@@ -103,98 +120,32 @@ public partial class OfficeBuildEditor
     private void RefreshLayoutTools()
     {
         HideContextMenu();
-        _pickMeshes.Clear();
-        foreach (var (cell, model) in _rooms.FurnitureModels)
-        {
-            if (model is MeshInstance3D single) AddPart(cell, single);
-            else foreach (var part in model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) AddPart(cell, part);
-        }
-        void AddPart(Vector2I cell, MeshInstance3D mesh)
-        {
-            if (mesh.Mesh != null && mesh.IsVisibleInTree()) _pickMeshes.Add((cell, mesh, mesh.GlobalTransform * mesh.GetAabb()));
-        }
-
-        var crowded = _rooms.CrowdedDesks().Select(d => d.Key).ToHashSet();
-        foreach (var cell in _crowdingBadges.Keys.Where(cell => !crowded.Contains(cell)).ToArray())
-        {
-            var badge = _crowdingBadges[cell];
-            _crowdingBadges.Remove(cell);
-            badge.Hide(); badge.QueueFree();
-        }
-        foreach (var cell in crowded)
-        {
-            if (_crowdingBadges.ContainsKey(cell)) continue;
-            var badge = WorkspaceUi.Text("!", 24, new Color("ffd451"));
-            badge.Name = $"CrowdedDesk_{cell.X}_{cell.Y}";
-            badge.AutowrapMode = TextServer.AutowrapMode.Off;
-            badge.HorizontalAlignment = HorizontalAlignment.Center;
-            badge.VerticalAlignment = VerticalAlignment.Center;
-            badge.AddThemeConstantOverride("outline_size", 5);
-            badge.AddThemeColorOverride("font_outline_color", new Color("493516"));
-            badge.Size = new Vector2(24, 30);
-            badge.MouseFilter = Control.MouseFilterEnum.Ignore;
-            _floor.AddChild(badge);
-            _crowdingBadges.Add(cell, badge);
-        }
-        _floor.MoveChild(_crowdingTip, -1);
-        _lastWarningView = null;
-        UpdateCrowdingOverlay();
+        _game.RefreshPlacedFurniture();
+        PreviewFurniture(_hoverCell);
     }
 
-    private Vector2I? FurnitureUnderPointer(Vector2 pointer)
+    private string WorldTip(Vector2I cell)
     {
-        var start = _camera.ProjectRayOrigin(pointer);
-        var end = start + _camera.ProjectRayNormal(pointer) * _camera.Far;
-        float nearest = float.PositiveInfinity;
-        Vector2I? result = null;
-        foreach (var (cell, part, bounds) in _pickMeshes)
-        {
-            if (!bounds.IntersectsSegment(start, end)) continue;
-            var shape = part.Mesh.GenerateTriangleMesh();
-            if (shape == null) continue;
-            using var hit = shape.IntersectSegment(part.ToLocal(start), part.ToLocal(end));
-            if (!hit.TryGetValue("position", out var local)) continue;
-            float distance = start.DistanceSquaredTo(part.ToGlobal(local.AsVector3()));
-            if (distance < nearest) { nearest = distance; result = cell; }
-        }
-        if (result.HasValue) return result;
-        return PickCell(pointer) is { } floorCell && _rooms.FurnitureAt(floorCell) != null ? floorCell : null;
-    }
-
-    private void UpdateCrowdingOverlay()
-    {
-        var pointer = _orbiting || _contextMenu.Visible ? null : _floorPointer;
-        var view = _camera.GetCameraTransform();
-        bool cameraMoved = view != _lastWarningView || _floor.Size != _lastWarningSize;
-        if (!cameraMoved && pointer == _lastWarningPointer) return;
-        _lastWarningView = view;
-        _lastWarningSize = _floor.Size;
-        _lastWarningPointer = pointer;
-        bool hovered = false;
-        foreach (var (cell, badge) in _crowdingBadges)
-        {
-            if (cameraMoved)
-            {
-                var above = _rooms.CellCenter(cell) + Vector3.Up * 1.65f;
-                badge.Visible = !_camera.IsPositionBehind(above);
-                if (badge.Visible) badge.Position = _camera.UnprojectPosition(above) - badge.Size / 2;
-            }
-            if (badge.Visible && pointer is { } pos && badge.GetRect().HasPoint(pos)) hovered = true;
-        }
-        if (!hovered && pointer is { } point && _crowdingBadges.Count > 0)
-            hovered = FurnitureUnderPointer(point) is { } cell && _crowdingBadges.ContainsKey(cell);
-        _crowdingTip.Visible = hovered;
-        if (hovered) PositionCrowdingTip();
-    }
-
-    private void PositionCrowdingTip()
-    {
-        if (_crowdingTip.Visible && _floorPointer is { } pointer)
-            _crowdingTip.Position = FitOverlay(pointer + new Vector2(16, 14), _crowdingTip.Size);
+        var placement = _rooms.FurnitureAt(cell);
+        var item = RoomManager.PlacedItem(placement?.Id);
+        var employee = Occupant(cell);
+        var floorCovering = _rooms.FloorCoveringAt(cell);
+        string title = item == null ? "·" : Title(item);
+        if (floorCovering != null && placement != floorCovering) title += " · " + Title(RoomManager.PlacedItem(floorCovering.Id));
+        if(placement?.Seat>0) title += " · " + Loc.Tr(_game.ComputerAtWorkstation(_rooms.DeskSocket(cell))!=null ? "computer.installed" : "computer.vacant");
+        string name = employee == null ? "" : GameManager.TalentRosterName(employee);
+        string tip = $"{title}\n{name}".TrimEnd();
+        if (_rooms.CrowdedDesks().Any(entry => entry.Key == cell))
+            tip += "\n" + T($"工位太密集：普通员工每月额外损失{RoomManager.CrowdedDeskMonthlyLoss}点满意度。",
+                Loc.InlineFormat($"Crowded workstation: staff lose {RoomManager.CrowdedDeskMonthlyLoss} extra satisfaction per month."));
+        int index = employee == null ? -1 : _staff.Employees.IndexOf(employee);
+        if (employee != null && EmployeePortraitMods.Caption(employee, index) is string caption) tip += "\n" + caption;
+        return tip;
     }
 
     public override void _ExitTree()
     {
+        DetachWorld();
         if (IsInstanceValid(_rooms)) _rooms.LayoutChanged -= RefreshLayoutTools;
     }
 }

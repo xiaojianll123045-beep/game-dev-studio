@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 public partial class GameManager
@@ -8,7 +9,43 @@ public partial class GameManager
         BusinessSection.Software => DeskTeal, BusinessSection.Exchange => new("355a7b"),
         BusinessSection.Lottery => new("87532f"), BusinessSection.Packs => new("6f5135"), _ => DeskInk
     };
-    private Action _refreshBusinessHeader;
+    private sealed class BusinessWindowState
+    {
+        internal string Key;
+        internal ScrollContainer Scroll;
+        internal Action Daily;
+        internal Action Header;
+    }
+
+    private readonly Dictionary<Panel, BusinessWindowState> _businessWindows = new();
+    private BusinessWindowState _activeBusiness;
+    private ScrollContainer _businessScroll => _activeBusiness?.Scroll;
+    private Action _refreshBusinessHeader
+    {
+        get => _activeBusiness?.Header;
+        set => _activeBusiness.Header = value;
+    }
+
+    private void FocusBusinessWindow(Panel top, bool refresh = true)
+    {
+        if (top == null || !_businessWindows.TryGetValue(top, out var state))
+        {
+            _activeBusiness = null;
+            _businessPanel = null;
+            _businessDaily = null;
+            return;
+        }
+        if (_businessPanel == top) return;
+        _activeBusiness = state;
+        _businessPanel = top;
+        _businessDaily = state.Daily;
+        if (refresh) Callable.From(() =>
+        {
+            if (_businessPanel != top || !GodotObject.IsInstanceValid(top) || top.IsQueuedForDeletion()) return;
+            state.Header?.Invoke();
+            state.Daily?.Invoke();
+        }).CallDeferred();
+    }
 
     private static StyleBoxFlat BusinessSurface(Color fill, int horizontal, int vertical, int radius = 6)
     {
@@ -62,16 +99,13 @@ public partial class GameManager
 
     internal static void StyleBusinessInput(LineEdit input)
     {
-        input.CustomMinimumSize = new(0, BusinessFieldHeight);
-        input.AddThemeFontSizeOverride("font_size", 14);
-        input.AddThemeColorOverride("font_color", DeskInk);
-        input.AddThemeColorOverride("caret_color", DeskInk);
-        input.AddThemeColorOverride("font_placeholder_color", DeskSlate);
-        input.AddThemeStyleboxOverride("normal", BusinessSurface(BusinessFieldFill, BusinessFieldPadding, 5));
-        input.AddThemeStyleboxOverride("read_only", BusinessSurface(new Color("e8e8e1"), BusinessFieldPadding, 5));
-        var ring = Theme.Panel(Colors.Transparent, DeskTeal, 6, 2);
-        ring.DrawCenter = false;
-        input.AddThemeStyleboxOverride("focus", ring);
+        input.CustomMinimumSize = new(0, UiTheme.Metric("field_height"));
+        input.AddThemeFontSizeOverride("font_size", UiTheme.Size("action"));
+        input.AddThemeColorOverride("font_color", UiTheme.Color("ink"));
+        input.AddThemeColorOverride("caret_color", UiTheme.Color("ink"));
+        input.AddThemeColorOverride("font_placeholder_color", UiTheme.Color("muted"));
+        foreach (string state in new[] { "normal", "read_only", "focus" })
+            input.AddThemeStyleboxOverride(state, UiTheme.Box(state, "LineEdit"));
     }
 
     internal static void StyleBusinessNumber(SpinBox box)
@@ -111,25 +145,29 @@ public partial class GameManager
         parent.AddChild(button);
     }
 
-    private VBoxContainer BusinessPage(string zh, string en, BusinessSection section = BusinessSection.Software, string viewKey = null)
+    private VBoxContainer BusinessPage(string zh, string en, BusinessSection section = BusinessSection.Software, string viewKey = null,
+        [System.Runtime.CompilerServices.CallerMemberName] string pageId = "")
     {
         string key = $"{section}/{en}/{viewKey}";
         bool staying = GodotObject.IsInstanceValid(_businessPanel) && !_businessPanel.IsQueuedForDeletion() && IsTopManagementPanel(_businessPanel);
-        int scrollY = staying && key == _businessTitle ? _businessScroll.ScrollVertical : 0;
+        int scrollY = staying && key == _activeBusiness.Key ? _businessScroll.ScrollVertical : 0;
         var previous = staying ? _businessPanel.GetRect() : default;
-        var panel = CreateManagementPanel(BusinessText(zh, en), false);
+        string pageTitle = pageId == nameof(ShowBusinessHub) ? StorebizText.HubTitle : BusinessText(zh, en);
+        var panel = CreateManagementPanel(pageTitle, false, layoutId: "business/" + pageId +
+            (section == BusinessSection.Lottery ? "/" + en : ""));
         if (staying) { panel.Position = previous.Position; panel.Size = previous.Size; }
         else if (section == BusinessSection.Hub)
         {
             panel.Size = panel.Size.Min(new Vector2(1040, 550));
             panel.Position = ((GetViewport().GetVisibleRect().Size - panel.Size) / 2).Round();
         }
-        _businessPanel = panel;
-        _businessTitle = key;
-        _businessDaily = null;
-        panel.TreeExiting += () => {
-            if (_businessPanel != panel) return;
-            _businessPanel = null; _businessScroll = null; _businessDaily = null; _refreshBusinessHeader = null;
+        var state = new BusinessWindowState { Key = key };
+        _businessWindows.Add(panel, state);
+        FocusBusinessWindow(panel, refresh: false);
+        panel.TreeExiting += () =>
+        {
+            _businessWindows.Remove(panel);
+            if (_businessPanel == panel) FocusBusinessWindow(null, refresh: false);
         };
         panel.AddThemeStyleboxOverride("panel", Theme.Panel(new Color("f2f1e9"), DeskSlate, 9, 1, 5));
         var band = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -145,7 +183,7 @@ public partial class GameManager
         header.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         header.OffsetLeft = 16; header.OffsetRight = -10;
         header.AddThemeConstantOverride("separation", 12);
-        var title = new Label { Text = BusinessText(zh, en), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+        var title = new Label { Text = pageTitle, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             MouseFilter = Control.MouseFilterEnum.Ignore, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         Theme.ApplyLabel(title, 23, DeskPaper);
         header.AddChild(title);
@@ -178,6 +216,7 @@ public partial class GameManager
             bool active = (int)section == i;
             BusinessButtonColors(tab, active ? BusinessAccent(section) : new Color("e0e5df"), active ? Colors.White : DeskInk);
             tab.TooltipText = tab.Text; tab.CustomMinimumSize = new(0, 32);
+            tab.Visible = EraShowsApp(i switch { 0 => "business", 1 => "software", 2 => "market", 3 => "lottery", _ => "packs" });
             nav.AddChild(tab); tabs[i] = tab;
         }
         var sc = AddScroll(panel);
@@ -185,7 +224,7 @@ public partial class GameManager
         sc.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         sc.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
         sc.FollowFocus = true;
-        _businessScroll = sc;
+        state.Scroll = sc;
         var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         page.AddThemeConstantOverride("separation", 9);
         if (section == BusinessSection.Hub) sc.AddChild(page);
@@ -206,7 +245,8 @@ public partial class GameManager
             if (current == last) return;
             last = current;
             string clock = Paused ? BusinessText("已暂停", "Paused") : BusinessText("进行中", "Running");
-            status.Text = compact ? $"{current.date}  ·  ¥{_res.Money:N0}" : BusinessText($"{clock}   ·   {current.date}   /   资金 ¥{_res.Money:N0}", Loc.InlineFormat($"{clock}   ·   {current.date}   /   Cash ¥{_res.Money:N0}"));
+            status.Text = compact ? $"{current.date}  ·  ¥{_res.DisplayCash}"
+                : $"{clock}   ·   {current.date}   /   {Loc.Tr("ui.cash")} ¥{_res.DisplayCash}";
             for (int i = 0; i < tabs.Length; i++)
             {
                 var dest = destinations[i];

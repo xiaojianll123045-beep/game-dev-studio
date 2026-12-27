@@ -6,10 +6,6 @@ using System.Numerics;
 // Offline lottery model. Day 1 is January 1 of the selected start year.
 internal sealed partial class LotteryStation
 {
-    internal const int SCRATCH_YEAR = 1990;
-    internal const int DRAW_YEAR = 1992;
-    internal const int DIGIT_YEAR = 2000;
-    internal const int LOTTO_YEAR = 2007;
     internal const long LOTTO_PRICE = 2;
     internal const int LOTTO_FRONT_PICKS = 5, LOTTO_FRONT_MAX = 35;
     internal const int LOTTO_BACK_PICKS = 2, LOTTO_BACK_MAX = 12;
@@ -339,13 +335,16 @@ internal sealed partial class LotteryStation
     }
 
     private readonly Wallet wallet;
+    private readonly Func<bool> canSell;
     private static readonly int[] NO_SYMBOLS = Array.Empty<int>();
-    private readonly DrawRandom random = new DrawRandom();
+    private readonly DrawRandom random;
     private readonly SortedList<long, Entry> entries = new();
     private readonly SortedList<long, BatchOrder> orders = new();
     private int bulkCount;
-    private int startYear, day, scratchOpeningDay, drawOpeningDay, firstDrawDay, digitOpeningDay, firstDigitDay;
-    private int lottoOpeningDay, firstLottoDay;
+    private int startYear, day;
+    // First scheduled draw for each stream. Zero means this cycle has never started.
+    // A recorded cycle fixes ticket outcomes; it grants no permission to sell another ticket.
+    private int firstDrawDay, firstDigitDay, firstLottoDay;
     private long drawSeed, nextId;
     // Totals for removed tickets. Retained tickets contribute from their validated records.
     private long archivedCount, archivedSpent, archivedReceived;
@@ -353,21 +352,17 @@ internal sealed partial class LotteryStation
     private bool legacyHistoryMissing;
     private ScratchStatistics archivedScratch;
 
-    internal LotteryStation(Wallet wallet) {
+    internal LotteryStation(Wallet wallet, long? campaignSeed = null, Func<bool> canSell = null) {
         this.wallet = wallet;
-        Reset(SCRATCH_YEAR, 1);
+        this.canSell = canSell;
+        random = campaignSeed.HasValue ? new DrawRandom(campaignSeed.Value) : new DrawRandom();
+        Reset(1, 1);
     }
 
     internal void Reset(int year, int day) {
         startYear = Math.Max(1, year);
         this.day = Math.Max(1, day);
-        scratchOpeningDay = OpeningDay(startYear, SCRATCH_YEAR);
-        drawOpeningDay = OpeningDay(startYear, DRAW_YEAR);
-        firstDrawDay = drawOpeningDay + DRAW_INTERVAL;
-        digitOpeningDay = OpeningDay(startYear, DIGIT_YEAR);
-        firstDigitDay = digitOpeningDay + DRAW_INTERVAL;
-        lottoOpeningDay = OpeningDay(startYear, LOTTO_YEAR);
-        firstLottoDay = lottoOpeningDay + LOTTO_INTERVAL;
+        firstDrawDay = firstDigitDay = firstLottoDay = 0;
         drawSeed = random.NextLong();
         nextId = 1;
         archivedCount = archivedSpent = archivedReceived = 0;
@@ -381,9 +376,21 @@ internal sealed partial class LotteryStation
 
     internal int Day => day;
     internal int StartYear => startYear;
-    private static int OpeningDay(int year, int openingYear) => year >= openingYear ? 1 : 1 + new DateOnly(openingYear,1,1).DayNumber - new DateOnly(year,1,1).DayNumber;
     /** Draws settle on their scheduled day, even when advance skips several rounds. */
-    internal void Advance(int day) { this.day = Math.Max(this.day, day); }
+    internal void Advance(int day) {
+        this.day = Math.Max(this.day, day);
+        if (firstDrawDay == 0 || firstDigitDay == 0 || firstLottoDay == 0) SalesAvailable();
+    }
+
+    internal bool SalesAvailable() {
+        if (canSell?.Invoke() != true) return false;
+        if (day <= int.MaxValue - DRAW_INTERVAL) {
+            if (firstDrawDay == 0) firstDrawDay = day + DRAW_INTERVAL;
+            if (firstDigitDay == 0) firstDigitDay = day + DRAW_INTERVAL;
+            if (firstLottoDay == 0) firstLottoDay = day + LOTTO_INTERVAL;
+        }
+        return true;
+    }
 
     /** Largest individual prize newly drawn since the booth's previous update. */
     internal long LargestDrawPrizeSince(int previousDay) {
@@ -408,6 +415,57 @@ internal sealed partial class LotteryStation
         return largest;
     }
 
+    internal const int ClaimReminderDays = 7;
+
+    internal bool HasUnclaimedDraw(int drawnOn) => HasUnclaimed(t => t.kind != Kind.SCRATCH && t.drawDay == drawnOn);
+    internal bool HasUnclaimedDeadline(int deadline) => day <= deadline && HasUnclaimed(t => t.ClaimUntilDay() == deadline);
+
+    private bool HasUnclaimed(Func<Entry, bool> matches)
+    {
+        bool Wins(Entry ticket, long winning) => !ticket.claimed && matches(ticket) && day <= ticket.ClaimUntilDay() &&
+            SettledPrize(ticket, day, winning) > 0;
+        if (entries.Values.Any(ticket => matches(ticket) && Wins(ticket, WinningSelection(ticket, day)))) return true;
+        return orders.Values.Any(order => matches(order.tickets[0]) &&
+            order.tickets.Any(ticket => Wins(ticket, WinningSelection(order.tickets[0], day))));
+    }
+
+    internal (SortedDictionary<int, long> Draws, SortedDictionary<int, long> Deadlines) PrizeRemindersSince(int previousDay)
+    {
+        var draws = new SortedDictionary<int, long>();
+        var deadlines = new SortedDictionary<int, long>();
+        if (day <= previousDay) return (draws, deadlines);
+
+        bool Due(Entry ticket)
+        {
+            int deadline = ticket.ClaimUntilDay();
+            int reminder = deadline - ClaimReminderDays;
+            return day <= deadline && reminder > previousDay && reminder <= day;
+        }
+
+        void Count(Entry ticket, long winning)
+        {
+            if (ticket.claimed) return;
+            bool drawn = NewlyDrawn(ticket, previousDay);
+            bool due = Due(ticket);
+            if (!drawn && !due) return;
+            long prize = SettledPrize(ticket, day, winning);
+            if (prize <= 0) return;
+            if (drawn) draws[ticket.drawDay] = draws.GetValueOrDefault(ticket.drawDay) + prize;
+            if (due) deadlines[ticket.ClaimUntilDay()] = deadlines.GetValueOrDefault(ticket.ClaimUntilDay()) + prize;
+        }
+
+        foreach (Entry ticket in entries.Values)
+            if (NewlyDrawn(ticket, previousDay) || Due(ticket)) Count(ticket, WinningSelection(ticket, day));
+        foreach (BatchOrder order in orders.Values)
+        {
+            Entry first = order.tickets[0];
+            if (!NewlyDrawn(first, previousDay) && !Due(first)) continue;
+            long winning = WinningSelection(first, day);
+            foreach (Entry ticket in order.tickets) Count(ticket, winning);
+        }
+        return (draws, deadlines);
+    }
+
     private bool DrawOccurredSince(int previousDay, int firstDay, int interval) {
         int next = NextDrawAfter(previousDay, firstDay, interval);
         return next > 0 && next <= day;
@@ -417,17 +475,12 @@ internal sealed partial class LotteryStation
         return entry.kind != Kind.SCRATCH && entry.drawDay > previousDay && entry.drawDay <= day;
     }
 
-    internal bool ScratchAvailable() { return day >= scratchOpeningDay; }
-    internal bool DrawAvailable() { return day >= drawOpeningDay; }
-
     internal int NextDrawDay() {
-        return DrawAvailable() ? NextDrawAfter(day, firstDrawDay) : 0;
+        return SalesAvailable() ? NextDrawAfter(day, firstDrawDay) : 0;
     }
 
-    internal bool DigitAvailable() { return day >= digitOpeningDay; }
-
     internal int NextDigitDay() {
-        return DigitAvailable() ? NextDrawAfter(day, firstDigitDay) : 0;
+        return SalesAvailable() ? NextDrawAfter(day, firstDigitDay) : 0;
     }
 
     internal int NextDigitIssue() {
@@ -435,10 +488,8 @@ internal sealed partial class LotteryStation
         return next == 0 ? 0 : Issue(next, firstDigitDay);
     }
 
-    internal bool LottoAvailable() { return day >= lottoOpeningDay; }
-
     internal int NextLottoDay() {
-        return LottoAvailable() ? NextDrawAfter(day, firstLottoDay, LOTTO_INTERVAL) : 0;
+        return SalesAvailable() ? NextDrawAfter(day, firstLottoDay, LOTTO_INTERVAL) : 0;
     }
 
     internal int NextLottoIssue() {
@@ -453,6 +504,7 @@ internal sealed partial class LotteryStation
     }
 
     private static int NextDrawAfter(int soldOn, int firstDay, int interval) {
+        if (firstDay == 0) return 0;
         long next = soldOn < firstDay ? firstDay : (long) soldOn + interval - (soldOn - firstDay) % interval;
         return next <= int.MaxValue ? (int) next : 0;
     }
@@ -466,7 +518,7 @@ internal sealed partial class LotteryStation
     }
 
     internal Draw LatestLottoDraw() {
-        if (day < firstLottoDay) return null;
+        if (firstLottoDay == 0 || day < firstLottoDay) return null;
         int drawnOn = day - (day - firstLottoDay) % LOTTO_INTERVAL;
         int issue = LottoIssue(drawnOn);
         long winning = WinningLotto(issue);
@@ -474,13 +526,13 @@ internal sealed partial class LotteryStation
     }
 
     internal Draw LatestDraw() {
-        if (day < firstDrawDay) return null;
+        if (firstDrawDay == 0 || day < firstDrawDay) return null;
         int drawnOn = LatestDrawDay(day, firstDrawDay);
         return new Draw(drawnOn, Issue(drawnOn, firstDrawDay), NumbersFromMask(WinningMask(drawnOn)));
     }
 
     internal Draw LatestDigitDraw() {
-        if (day < firstDigitDay) return null;
+        if (firstDigitDay == 0 || day < firstDigitDay) return null;
         int drawnOn = LatestDrawDay(day, firstDigitDay);
         int issue = Issue(drawnOn, firstDigitDay);
         return new Draw(drawnOn, issue, Digits(WinningDigits(issue)));
@@ -860,15 +912,16 @@ internal sealed partial class LotteryStation
     }
 
     internal Result BuyScratch() {
-        if (!ScratchAvailable()) return Outcome(Code.UNAVAILABLE, "刮刮乐尚未开放。", 0);
+        if (!SalesAvailable()) return Outcome(Code.UNAVAILABLE, "刮刮乐尚未开放。", 0);
         return Purchase(Kind.SCRATCH, 0, 0);
     }
 
     internal int[] QuickPick() { return NumbersFromMask(RandomMask(random)); }
 
     internal Result BuyQuickPick() {
-        if (NextDrawDay() == 0) return Outcome(Code.UNAVAILABLE, "当前没有可购买的开奖期。", 0);
-        return Purchase(Kind.DRAW, NextDrawDay(), RandomMask(random));
+        int drawDay = NextDrawDay();
+        if (drawDay == 0) return Outcome(Code.UNAVAILABLE, "当前没有可购买的开奖期。", 0);
+        return Purchase(Kind.DRAW, drawDay, RandomMask(random));
     }
 
     internal Result BuyDraw(params int[] numbers) {
@@ -919,7 +972,7 @@ internal sealed partial class LotteryStation
         int drawDay = 0;
         bool available;
         switch (kind) {
-            case Kind.SCRATCH: available = ScratchAvailable(); break;
+            case Kind.SCRATCH: available = SalesAvailable(); break;
             case Kind.DRAW: available = (drawDay = NextDrawDay()) != 0; break;
             case Kind.DIGIT: available = (drawDay = NextDigitDay()) != 0; break;
             case Kind.LOTTO: available = (drawDay = NextLottoDay()) != 0; break;
@@ -1077,7 +1130,7 @@ internal sealed partial class LotteryStation
         foreach (Entry entry in order.tickets) {
             if (entry.openedMask == ALL_CELLS) continue;
             entry.openedMask = ALL_CELLS;
-            revealedPrize = Math.Max(revealedPrize, ScratchPrize(entry.symbols));
+            revealedPrize += ScratchPrize(entry.symbols);
             opened++;
         }
         if (opened == 0) return Outcome(Code.ALREADY_SCRATCHED, "这个批次已全部刮开。", id);
@@ -1261,6 +1314,10 @@ internal sealed partial class LotteryStation
     private sealed class DrawRandom {
         private const long Mask = (1L << 48) - 1, Multiplier = 0x5deece66dL;
         private long state;
+        internal long Position {
+            get => state;
+            set => state = value is >= 0 and <= Mask ? value : throw Damaged();
+        }
         internal DrawRandom(long seed) { state = (seed ^ Multiplier) & Mask; }
         internal DrawRandom() : this(Random.Shared.NextInt64() ^ DateTime.UtcNow.Ticks) { }
         private int NextBits(int bits) {

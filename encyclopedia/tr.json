@@ -136,7 +136,7 @@
         "SCI"
       ],
       "base_score_bonus": 0,
-      "tips": "MOBA araştırma Online V1. Online bileşenleri ve şirket ayrı barındırmasını gerektirir."
+      "tips": "MOBA türünü araştırmak için Ağ V1 gerekir. Çevrimiçi bileşenleri ve stüdyonun barındırma hizmetini ayrı ayrı seçin."
     },
     {
       "id": "MMO",
@@ -148,7 +148,7 @@
         "SPA"
       ],
       "base_score_bonus": 0,
-      "tips": "MMO araştırma Online V2. Bir unvanı barındırmak, sunucu kapasitesi ve maliyetler gerektirir."
+      "tips": "MMO türünü araştırmak için Ağ V2 gerekir. Bir oyun barındırırken sunucu kapasitesine ve maliyetlere dikkat edin."
     },
     {
       "id": "RTS",
@@ -529,7 +529,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 1,
       "description": "Temel kurtarma / yük",
-      "effect": "Mankasyonel ve Autosave bileşenleri için de gerekli olan. Online V1 ve Generative Story."
+      "effect": "Dallanan Anlatı ve Otomatik Kayıt bileşenlerinin kilidini açar. Ağ V1 ve Üretken Hikâye için de ön koşuldur."
     },
     {
       "id": "memory_v1",
@@ -577,7 +577,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 3,
       "description": "Kumaş/fluid Simülasyon",
-      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz."
     },
     {
       "id": "multithread",
@@ -593,7 +593,7 @@
     },
     {
       "id": "2d_v1",
-      "name": "2D Rendering V1",
+      "name": "2D Görüntü İşleme V1",
       "branch": "Render2D",
       "level": 1,
       "required_months": 0,
@@ -605,7 +605,7 @@
     },
     {
       "id": "2d_v2",
-      "name": "2D Rendering V2",
+      "name": "2D Görüntü İşleme V2",
       "branch": "Render2D",
       "level": 2,
       "required_months": 8,
@@ -619,7 +619,7 @@
     },
     {
       "id": "2d_v3",
-      "name": "2D Rendering V3",
+      "name": "2D Görüntü İşleme V3",
       "branch": "Render2D",
       "level": 3,
       "required_months": 20,
@@ -633,7 +633,7 @@
     },
     {
       "id": "2d_v4",
-      "name": "2D Rendering V4",
+      "name": "2D Görüntü İşleme V4",
       "branch": "Render2D",
       "level": 4,
       "required_months": 45,
@@ -647,7 +647,7 @@
     },
     {
       "id": "2d_v5",
-      "name": "2D Rendering V5",
+      "name": "2D Görüntü İşleme V5",
       "branch": "Render2D",
       "level": 5,
       "required_months": 100,
@@ -661,7 +661,7 @@
     },
     {
       "id": "3d_v1",
-      "name": "3D Rendering V1",
+      "name": "3D Görüntü İşleme V1",
       "branch": "Render3D",
       "level": 1,
       "required_months": 20,
@@ -675,7 +675,7 @@
     },
     {
       "id": "3d_v2",
-      "name": "3D Rendering V2",
+      "name": "3D Görüntü İşleme V2",
       "branch": "Render3D",
       "level": 2,
       "required_months": 50,
@@ -689,7 +689,7 @@
     },
     {
       "id": "3d_v3",
-      "name": "3D Rendering V3",
+      "name": "3D Görüntü İşleme V3",
       "branch": "Render3D",
       "level": 3,
       "required_months": 120,
@@ -703,7 +703,7 @@
     },
     {
       "id": "3d_v4",
-      "name": "3D Rendering V4",
+      "name": "3D Görüntü İşleme V4",
       "branch": "Render3D",
       "level": 4,
       "required_months": 240,
@@ -727,7 +727,7 @@
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
       "description": "Gün/ gece döngüsü",
-      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz."
     },
     {
       "id": "volumetric",
@@ -739,7 +739,7 @@
       "primary_skill": "Art",
       "primary_skill_level": 3,
       "description": "Cilt fog",
-      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz."
     },
     {
       "id": "audio_v1",
@@ -845,7 +845,7 @@
       "primary_skill": "Network",
       "primary_skill_level": 3,
       "description": "Frame senkronizasyon",
-      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz."
     },
     {
       "id": "cloud_save",
@@ -859,7 +859,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
       "description": "Bulut kurtarma / yük",
-      "effect": "Teknoloji mastery için kilidini açabilir ve yükseltilebilir. Aynı isim ile proje bileşeni Online V1 aracılığıyla açılır."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz. Aynı adlı proje bileşeni Ağ V1 ile açılır."
     },
     {
       "id": "ai_v1",
@@ -954,7 +954,7 @@
       "primary_skill_level": 4,
       "secondary_skill": "Network",
       "secondary_skill_level": 2,
-      "description": "Full platform senkronizasyon",
+      "description": "Tüm platformlar arasında eşitleme",
       "effect": "Yeni oyun projeleri için cep telefonları ve tüm Platformlar ve aynı zamanda Konsol için liman gereksinimini karşılar."
     },
     {
@@ -995,7 +995,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 4,
       "description": "Üçüncü taraf SDK",
-      "effect": "Teknoloji mastery için kilidini ve yükseltilebilir."
+      "effect": "Bu teknolojinin kilidini açabilir ve ustalık düzeyini yükseltebilirsiniz."
     },
     {
       "id": "genre_rac",
@@ -1008,7 +1008,7 @@
       "primary_skill_level": 1,
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
-      "description": "Unlock yarış oyunları",
+      "description": "Yarış oyunlarının kilidini açar",
       "effect": "Yarış türünün kilidini açar"
     },
     {
@@ -1022,8 +1022,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "AI",
       "secondary_skill_level": 1,
-      "description": "Unlock Simülasyon oyunları",
-      "effect": "Unlocks Simülasyon türü"
+      "description": "Simülasyon oyunlarının kilidini açar",
+      "effect": "Simülasyon türünü açar"
     },
     {
       "id": "genre_spo",
@@ -1036,7 +1036,7 @@
       "primary_skill_level": 2,
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
-      "description": "Unlock spor oyunları",
+      "description": "Spor oyunlarının kilidini açar",
       "effect": "Spor türünün kilidini açar"
     },
     {
@@ -1050,7 +1050,7 @@
       "primary_skill_level": 2,
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
-      "description": "Unlock müzik oyunları",
+      "description": "Müzik oyunlarının kilidini açar",
       "effect": "Müzik türünün kilidini açar"
     },
     {
@@ -1062,8 +1062,8 @@
       "prerequisites": "",
       "primary_skill": "Program",
       "primary_skill_level": 2,
-      "description": "Unlock dövüş oyunları",
-      "effect": "Unlocks Mücadele türü"
+      "description": "Dövüş oyunlarının kilidini açar",
+      "effect": "Dövüş oyunu türünü açar"
     },
     {
       "id": "genre_moba",
@@ -1077,7 +1077,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 2,
       "description": "MOBA türünü açar",
-      "effect": "Unlocks MOBA tipi"
+      "effect": "MOBA türünü açar"
     },
     {
       "id": "genre_mmo",
@@ -1091,7 +1091,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 2,
       "description": "MMO türünü açar",
-      "effect": "Unlocks MMO tipi"
+      "effect": "MMO türünü açar"
     },
     {
       "id": "genre_rts",
@@ -1105,7 +1105,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
       "description": "Gerçek zamanlı strateji türünü açar",
-      "effect": "Unlocks RTS tipi"
+      "effect": "RTS türünü açar"
     },
     {
       "id": "genre_hor",
@@ -1118,8 +1118,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
-      "description": "Unlock korku oyunları",
-      "effect": "Unlocks Korku türü"
+      "description": "Korku oyunlarının kilidini açar",
+      "effect": "Korku oyunu türünü açar"
     },
     {
       "id": "genre_san",
@@ -1132,8 +1132,8 @@
       "primary_skill_level": 3,
       "secondary_skill": "AI",
       "secondary_skill_level": 2,
-      "description": "Unlock sandbox oyunları",
-      "effect": "Unlocks Sandbox türü"
+      "description": "Serbest oynanışlı oyunların kilidini açar",
+      "effect": "Serbest oynanış türünü açar"
     },
     {
       "id": "genre_rog",
@@ -1158,7 +1158,7 @@
       "prerequisites": "",
       "primary_skill": "Art",
       "primary_skill_level": 1,
-      "description": "Unlock görsel romanları",
+      "description": "Görsel romanların kilidini açar",
       "effect": "Görsel roman türünün kilidini açar"
     },
     {
@@ -1172,7 +1172,7 @@
       "primary_skill_level": 1,
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
-      "description": "Unlock puzzle oyunları",
+      "description": "Bulmaca oyunlarının kilidini açar",
       "effect": "Bulmaca türünün kilidini açar"
     },
     {
@@ -1187,7 +1187,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
       "description": "Siberpunk temasını açar",
-      "effect": "Unlocks Cyberpunk tema"
+      "effect": "Siberpunk temasını açar"
     },
     {
       "id": "theme_steam",
@@ -1200,8 +1200,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
-      "description": "Unlock buharpunk",
-      "effect": "Unlocks Steampunk tema"
+      "description": "Buhar punkı temasının kilidini açar",
+      "effect": "Buhar punkı temasını açar"
     },
     {
       "id": "theme_horror",
@@ -1214,8 +1214,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Art",
       "secondary_skill_level": 1,
-      "description": "Unlock korku",
-      "effect": "Unlocks Korku Teması"
+      "description": "Korku temasının kilidini açar",
+      "effect": "Korku temasını açar"
     },
     {
       "id": "theme_comedy",
@@ -1226,8 +1226,8 @@
       "prerequisites": "",
       "primary_skill": "Art",
       "primary_skill_level": 1,
-      "description": "Unlock komedi",
-      "effect": "Unlocks Komedi Teması"
+      "description": "Komedi temasının kilidini açar",
+      "effect": "Komedi temasını açar"
     },
     {
       "id": "theme_romance",
@@ -1238,8 +1238,8 @@
       "prerequisites": "",
       "primary_skill": "Art",
       "primary_skill_level": 1,
-      "description": "Unlock romantizm",
-      "effect": "Unlocks Romance tema"
+      "description": "Romantizm temasının kilidini açar",
+      "effect": "Romantizm temasını açar"
     },
     {
       "id": "theme_war",
@@ -1252,8 +1252,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "AI",
       "secondary_skill_level": 2,
-      "description": "Unlock savaş",
-      "effect": "Unlocks War teması"
+      "description": "Savaş temasının kilidini açar",
+      "effect": "Savaş temasını açar"
     },
     {
       "id": "theme_mystery",
@@ -1266,8 +1266,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Audio",
       "secondary_skill_level": 1,
-      "description": "Unlock gizemi",
-      "effect": "Unlocks Gizem Teması"
+      "description": "Gizem temasının kilidini açar",
+      "effect": "Gizem temasını açar"
     },
     {
       "id": "theme_school",
@@ -1278,8 +1278,8 @@
       "prerequisites": "",
       "primary_skill": "Art",
       "primary_skill_level": 1,
-      "description": "Unlock okul",
-      "effect": "Unlocks School tema"
+      "description": "Okul temasının kilidini açar",
+      "effect": "Okul temasını açar"
     },
     {
       "id": "theme_myth",
@@ -1290,8 +1290,8 @@
       "prerequisites": "",
       "primary_skill": "Art",
       "primary_skill_level": 2,
-      "description": "Unlock mitoloji",
-      "effect": "Unlocks Mitology tema"
+      "description": "Mitoloji temasının kilidini açar",
+      "effect": "Mitoloji temasını açar"
     },
     {
       "id": "theme_western",
@@ -1304,8 +1304,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Audio",
       "secondary_skill_level": 1,
-      "description": "Unlock batı",
-      "effect": "Unlocks Western tema"
+      "description": "Vahşi Batı temasının kilidini açar",
+      "effect": "Vahşi Batı temasını açar"
     },
     {
       "id": "theme_space",
@@ -1318,8 +1318,8 @@
       "primary_skill_level": 2,
       "secondary_skill": "Program",
       "secondary_skill_level": 2,
-      "description": "Unlock uzay",
-      "effect": "Unlocks Space tema"
+      "description": "Uzay temasının kilidini açar",
+      "effect": "Uzay temasını açar"
     }
   ],
   "mechanics": {
@@ -1328,7 +1328,7 @@
       "sections": [
         {
           "heading": "Projeyi başlatma",
-          "content": "Geliştirmede bir proje başlayın ve onun türünü seçin, tema, platform ve ölçek. 40% uzunluğuens the tahmini. Pairings at 90% or above a release puan bonus."
+          "content": "«Geliştirme» bölümünde bir proje başlatın ve türünü, temasını, platformunu ve ölçeğini seçin. Uyumluluk %40’ın altındaysa tahmini geliştirme süresi uzar. Uyumluluk %90 veya üzerindeyse çıkış puanı artar."
         },
         {
           "heading": "Planlama faz planlama",
@@ -1376,7 +1376,7 @@
           "content": "Sustained baskı zihinsel sağlık zarar verir. Burnout, zihinsel sağlık durumuna göre hafif, orta ve şiddetli ve kriz aşamalarına sınıflandırılır."
         },
         {
-          "heading": "Arkadaşlık ve Rivalry",
+          "heading": "Arkadaşlık ve rekabet",
           "content": "İnsanlar birlikte çalışarak ilişkileri inşa ederler. Takım kimyası, becerileri ve bir takım organize ederken mevcut atamayı düşünün."
         },
         {
@@ -1435,7 +1435,7 @@
       "sections": [
         {
           "heading": "Oyun puanlaması",
-          "content": "Yayınlamaları görsellerle, oyun, ses, hikaye, ağ kalitesi ve istikrarla başlar, sonra böcekler, uyumluluk, halklık ve fiyat gibi faktörler uygulanır. Referans fiyatının altında fiyat artışları, daha az oda ile birlikte değerlendirmeleri geliştirir 100Yukarıdaki fiyat, onu kaldırabileceğinden 58Fiyatlamadan önce incelemenin % of the review. Theme article list pairings at 80% uyumluluk veya daha yüksek. Olumlu salıverme puanı ayarlaması başlar 90%."
+          "content": "Çıkış puanı hesaplanırken önce görseller, oynanış, ses, hikâye, ağ kalitesi ve kararlılık değerlendirilir. Ardından hatalar, uyumluluk, tanıtım ve fiyat gibi etkenler hesaba katılır. Referans fiyatının altında kalmak değerlendirmeyi iyileştirir, ancak puan 100’e yaklaştıkça bu katkı azalır. Referans fiyatını aşmak fiyat etkisi öncesindeki puanı %58’e kadar düşürebilir. Tema maddelerinde uyumluluğu en az %80 olan eşleşmeler gösterilir. Çıkış puanına olumlu katkı %90 uyumlulukta başlar."
         },
         {
           "heading": "Oyun satışları ve makbuzları",
@@ -1468,7 +1468,7 @@
       "sections": [
         {
           "heading": "Teknoloji dalları",
-          "content": "Teknoloji ağacının sahip olduğu teknoloji ağacı 6 ana dallar: ProgramBase, Render2D, Render3D, Audio, Network, AI. Plus 3 Özel şubeler: Platform, GenreUnlock, ThemeUnlock."
+          "content": "Teknoloji ağacının altı ana dalı vardır: temel programlama, 2B grafik, 3B grafik, ses, ağ ve yapay zekâ. Üç özel dal ise platform, tür ve tema kilitlerini açar."
         },
         {
           "heading": "İlk önce kilidini açın",
@@ -1484,7 +1484,7 @@
         },
         {
           "heading": "Teknolojide uzmanlaşma",
-          "content": "Bir teknoloji ustalık seviyesini garanti eder 1. Tekrar usta yetiştirmek için araştırma, seviyeye kadar 5Her seviyeden 2 Sağda eksler 0.5Oyun geliştirme hızına göre % 5 Teknoloji katkıda bulunur 2%, ve birleşik mastery bonus kapılır 20%."
+          "content": "Bir teknolojinin kilidini açtığınızda ustalık düzeyi 1 olur. Düzeyi 5’e kadar yükseltmek için teknolojiyi yeniden araştırın. 2. düzeyden itibaren her düzey oyun geliştirme hızına %0,5 ekler. 5. düzeydeki bir teknoloji %2 katkı sağlar. Toplam ustalık bonusu %20 ile sınırlıdır."
         },
         {
           "heading": "Daha eski bir tasarruf yükleme",
@@ -1622,7 +1622,7 @@
       ]
     },
     "engine_business_system": {
-      "title": "Motor Business System",
+      "title": "Oyun motoru işletme sistemi",
       "sections": [
         {
           "heading": "Motor geliştirme",
@@ -1659,7 +1659,7 @@
         },
         {
           "heading": "Yetkin Stratejiler",
-          "content": "Rival türleri, salıverme ve iş kararları değişir. Daha fazla → Stüdyoları altında rakipleri kontrol edin ve daha fazla → Rivalry altında rekabetçi eylemler mevcut."
+          "content": "Rakiplerin seçtiği türler, çıkış tarihleri ve ticari kararlar değişir. Rakipleri «Daha fazla» → «Stüdyolar» yoluyla, kullanılabilir rekabet hamlelerini ise rekabet ekranından inceleyin."
         },
         {
           "heading": "Çalışanı Poaching",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Kart Etkisi Tipi",
-          "content": "Proje kartları gelişim, özellikleri artırmak, teknoloji borçlarını azaltmak veya takım enerjisini geri yüklemek için araştırmayı 5% ile azaltabilir, % 40 ve Tech Down tarafından 100%. Her bir token en az biri seçilmiş asistanına ait."
+          "content": "Proje kartları geliştirmeyi ilerletebilir, özellikleri iyileştirebilir, teknik borcu azaltabilir veya ekibin enerjisini yenileyebilir. «Belgeleri Oku» araştırmanın jeton maliyetini %5, «Teknolojik Atılım» %40 ve «Teknik Arıza» %100 azaltır. Her durumda seçilen yardımcıya ait en az bir jeton harcanır."
         },
         {
           "heading": "Ücretsiz kart edinme",
@@ -1791,7 +1791,7 @@
           "content": "Değişim, her fiyat seviyesinde mevcut hisselere karşı siparişler doldurur. Low ticaret faaliyeti veya geniş bir günlük aralığı yayılabilir. büyük bir düzen birkaç fiyatlara ulaşabilir.Bunu yapmadan önce ortalama doldurma fiyatı, ücretleri ve rezervuar fonları makbulunmadan önce kontrol edin."
         },
         {
-          "heading": "Spot trades and un completed order",
+          "heading": "Spot işlemler ve gerçekleşmemiş emirler",
           "content": "Bir nokta pazarı düzeni mevcut derinliği alır ve geri kalanını iptal eder. Sınırda limitli bir sipariş doldurur ve kalan açık, yeniden rezerve edilen nakit veya satılabilir hisseleri bırakır.Bugün satın alınan puanlar ertesi ticaret gününde satışa edilebilir hale gelir."
         },
         {
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Dil Destek",
-          "content": "arayüz Siized Chinese ve English'i destekliyor. Ayarlarda bir dil seçin. Otomatik mod ilk önce Steam oyununu kontrol eder, sonra sistem yerelleşir."
+          "content": "Arayüz 35 dili destekler. Dili Ayarlar bölümünden seçin. Otomatik mod önce Steam’de oyun için seçilen dili, ardından sistem dilini kontrol eder."
         },
         {
           "heading": "Mod dil paketleri",

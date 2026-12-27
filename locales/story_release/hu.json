@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "A helyi lap riportot készítene",
+  "story.release.local_newspaper.desc": "A helyi újság cikket írna a(z) „{0}” című játékról. A riporter interjút kér a csapattól és egy példányt tesztelésre.",
+  "story.release.local_newspaper.optA": "Interjút adunk (későbbi kereslet +{0:P0})",
+  "story.release.local_newspaper.logA": "A helyi lap közölte a riportot. A későbbi kereslet {0:P0}-kal nőtt.",
+  "story.release.local_newspaper.logB": "Udvariasan elutasítottuk a lap interjúkérelmét.",
+  "story.release.player_letters.title": "Levelek a játékosoktól",
+  "story.release.player_letters.desc": "Néhány játékos levélben osztotta meg a véleményét a(z) „{0}” játékról. A felmerült hibákat kézzel írták le.",
+  "story.release.player_letters.optA": "Válaszolunk és javítunk (legfeljebb {0} hibajavítás, lelkes rajongók +{1})",
+  "story.release.player_letters.logA": "Válaszoltunk a játékosoknak, és foglalkoztunk a bejelentésekkel. Legfeljebb {0} hibát javítottunk, és {1} lelkes rajongót nyertünk.",
+  "story.release.player_letters.logB": "Válasz nélkül eltettük a leveleket.",
+  "story.release.retail_reorder.title": "Utánrendelés egy üzlettől",
+  "story.release.retail_reorder.desc": "Egy helyi üzletben majdnem elfogyott a(z) „{0}”. Újabb adagot rendelnének nagykereskedelmi áron.",
+  "story.release.retail_reorder.optA": "Elfogadjuk az utánrendelést ({0:N0} példány)",
+  "story.release.retail_reorder.logA": "A helyi üzlet {0:N0} példányt vett nagykereskedelmi áron.",
+  "story.release.retail_reorder.logB": "Udvariasan elutasítottuk az üzlet utánrendelését.",
+  "story.release.industry_bulletin.title": "Szakmai hírlevél ajánlása",
+  "story.release.industry_bulletin.desc": "Egy szakmai hírlevél ajánlaná a(z) „{0}” játékot az olvasóinak, és a nyomtatott kiadásban feltüntetné a stúdió nevét.",
+  "story.release.industry_bulletin.optA": "Anyagot adunk a közléshez (kiadói hírnév +{0:0.##} pont)",
+  "story.release.industry_bulletin.logA": "A hírlevél közölte az ajánlást. A kiadói hírnév legfeljebb {0:0.##} ponttal nőtt.",
+  "story.release.industry_bulletin.logB": "Udvariasan elutasítottuk a hírlevél megkeresését."
+}

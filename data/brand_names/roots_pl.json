@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "żądny przygód", "alabastrowy", "bursztynowy", "sympatyczny", "autentyczny", "lazurowy", "zrównoważony", "błogi", "jasny", "olśniewający",
+    "spokojny", "troskliwy", "karminowy", "seledynowy", "błękitny", "uroczy", "pogodny", "rozradowany", "pewny siebie", "miedziany",
+    "odważny", "twórczy", "szkarłatny", "cyjanowy", "zachwycający", "solidny", "sumienny", "marzycielski", "ochoczy", "gorliwy",
+    "uskrzydlony", "energiczny", "zajmujący", "wyborny", "odświętny", "przyjazny", "hojny", "łagodny", "prawdziwy", "lśniący",
+    "rozżarzony", "pełen gracji", "uprzejmy", "wdzięczny", "harmonijny", "uczciwy", "pełen nadziei", "pomysłowy", "indygowy", "innowacyjny",
+    "inspirujący", "zachęcający", "kość słoniowa", "radosny", "triumfujący", "pełen zapału", "życzliwy", "liliowy", "ożywiony", "lojalny",
+    "klarowny", "świetlisty", "malwowy", "stłumiony", "wesoły", "uważny", "skromny", "szlachetny", "ochrowy", "optymistyczny",
+    "cierpliwy", "pokojowy", "figlarny", "przyjemny", "promienny", "orzeźwiający", "odprężony", "niezawodny", "odporny", "rudobrązowy",
+    "szafranowy", "sepiowy", "niezmącony", "srebrny", "szczery", "miękki", "iskrzący", "pełen werwy", "stabilny", "modrozielony",
+    "nieustępliwy", "rozważny", "zaciszny", "dziarski", "podnoszący na duchu", "grynszpanowy", "wszechstronny", "żywiołowy", "mądry", "dowcipny"
+  ],
+  "themes": {
+    "nature": [
+      "żołądź", "olsza", "bambus", "bazalt", "brzoza", "kwiecie", "orlica", "strumyk", "kaskada", "cedr",
+      "rumianek", "koniczyna", "koral", "zatoczka", "potok", "cyprys", "dalia", "świt", "rosa", "wydma",
+      "wiąz", "paproć", "świetlik", "fiord", "las", "lodowiec", "polana", "gaj", "laguna", "łąka",
+      "mgiełka", "mech", "dąb", "sad", "otoczak", "preria", "rzeka", "świerk", "wierzba", "bór"
+    ],
+    "space": [
+      "przysłona", "apogeum", "asteryzm", "planetoida", "atmosfera", "oś", "bolid", "kapsuła", "niebiański", "cefeida",
+      "gromada", "kometa", "gwiazdozbiór", "kosmiczny", "krater", "równonoc", "egzoplaneta", "galaktyczny", "grawitacja", "międzygwiezdny",
+      "libracja", "rok świetlny", "księżycowy", "magnetar", "nadir", "mgławica", "orbita", "parsek", "perygeum", "peryhelium",
+      "foton", "plazma", "pulsar", "kwazar", "satelita", "przesilenie", "widmo", "blask gwiazd", "gwiezdny", "zenit"
+    ],
+    "technology": [
+      "stop", "amplituda", "atom", "kalibracja", "katoda", "obwód", "współczynnik", "przewodność", "dyfuzja", "dipol",
+      "elektroda", "elektron", "pierwiastek", "włókno", "rozszczepienie", "formuła", "częstotliwość", "fuzja", "gradient", "indukcja",
+      "bezwładność", "izolacja", "jon", "siatka", "soczewka", "magnes", "metalurgia", "cząsteczka", "pęd", "optyka",
+      "drganie", "polimer", "pryzmat", "refrakcja", "rezonans", "półprzewodnik", "synteza", "nadajnik", "napięcie", "długość fali"
+    ],
+    "animal": [
+      "albatros", "antylopa", "pancernik", "bizon", "trzmiel", "motyl", "kapibara", "karibu", "pręgowiec", "delfin",
+      "gołąb", "kolczatka", "sokół", "zięba", "flaming", "lis", "gazela", "czapla", "koliber", "koala",
+      "biedronka", "ryś", "surykatka", "narwal", "kowalik", "ocelot", "wilga", "wydra", "sowa", "łuskowiec",
+      "pingwin", "dziobak", "sieweczka", "maskonur", "kuoka", "konik morski", "jaskółka", "kijanka", "tukan", "wombat"
+    ],
+    "architecture": [
+      "alkowa", "przybudówka", "łuk", "architraw", "archiwolta", "przejście łukowe", "atrium", "balkon", "tralka", "belka",
+      "dzwonnica", "rysunek techniczny", "przypora", "daszek", "wspornik", "skrzydło okienne", "krużganek", "kolumnada", "gzyms", "dziedziniec",
+      "kopułka", "kopuła", "lukarna", "okap", "fasada", "zwieńczenie", "szczyt", "zwornik", "latarnia", "nadproże",
+      "antresola", "obelisk", "pawilon", "fronton", "portyk", "krokiew", "rotunda", "okno dachowe", "taras", "trejaż"
+    ],
+    "art": [
+      "akryl", "aerograf", "amfora", "aplikacja", "arabeska", "rzemieślnik", "asamblaż", "atelier", "batik", "pociągnięcie pędzla",
+      "kaligrafia", "kamea", "płótno", "ceramika", "węgiel", "dłuto", "emalia komórkowa", "kolaż", "kontur", "kredka woskowa",
+      "diorama", "dyptyk", "sztaluga", "emalia", "akwaforta", "filigran", "folio", "złocenie", "gwasz", "tusz",
+      "wklęsłodruk", "piec", "litografia", "mozaika", "origami", "pigment", "szablon", "teselacja", "akwarela", "drzeworyt"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "arpeggio", "fagot", "kadencja", "capriccio", "wiolonczela", "dzwonki",
+      "akord", "klarnet", "koda", "koncert", "kontrapunkt", "crescendo", "duet", "etiuda", "fanfara", "fermata",
+      "flet", "fuga", "glissando", "flażolety", "interludium", "legato", "lutnia", "mandolina", "melodia", "menuet",
+      "nokturn", "obój", "oktawa", "ostinato", "uwertura", "pizzicato", "rondo", "sonata", "barwa", "wibrato"
+    ],
+    "transport": [
+      "samolot liniowy", "barka", "dwupłat", "wagon kryty", "lina", "wagon służbowy", "kanu", "karawana", "ładunek", "katamaran",
+      "kliper", "kokpit", "łódka", "sterowiec", "prom", "wodnosamolot pływakowy", "frachtowiec", "kadłub", "galeon", "szybowiec",
+      "gondola", "wiatrakowiec", "hangar", "łódź mieszkalna", "poduszkowiec", "wodolot", "lodołamacz", "kajak", "lokomotywa", "maglew",
+      "kolej jednoszynowa", "cumowisko", "pływak boczny", "ponton", "wagon motorowy", "kolej linowa", "żaglówka", "wodnosamolot", "parowiec", "windjammer"
+    ]
+  }
+}

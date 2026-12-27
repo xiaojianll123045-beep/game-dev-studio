@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public sealed partial class IndustryRivalFirm
+{
+    public CompetitorManufacturingBook Manufacturing { get; set; }
+}
+
+public sealed record CompetitorFactoryOrder(int Month, int Model, int Units, int Lead, int Reserve, double ContractUnit, double ClearancePrice);
+public sealed record CompetitorFabContract(int Model, int Start, int End, int Monthly, double Unit, double DepositRate, double UnusedRate);
+public sealed record CompetitorMaskProject(IndustryHardwareProduct Product, double Performance, double Nre, bool Funded);
+
+public sealed class CompetitorManufacturingBook : IJsonOnDeserialized
+{
+    public List<IndustryHardwareProduct> Models { get; set; } = new();
+    public IndustryDistributionState Dealers { get; set; } = new();
+    public Dictionary<int,double> WaferStarts { get; set; } = new();
+    public CompetitorFactoryOrder Order { get; set; }
+    public CompetitorFabContract Contract { get; set; }
+    public CompetitorMaskProject Mask { get; set; }
+    public int PlanMonth { get; set; } = -1;
+    public int ProductionMonth { get; set; } = -1;
+    public int MarketMonth { get; set; } = -1;
+    public int BilledThrough { get; set; } = -1;
+    public int Quarter { get; set; } = -1;
+    public int QuarterSales { get; set; }
+    public double QuarterCash { get; set; }
+    public double ClosedCash { get; set; }
+    public int Sales { get; set; }
+    public int Built { get; set; }
+    public bool ObservedSales { get; set; }
+    public double Ewma { get; set; }
+    public double Boom { get; set; }
+    public double PenaltyDue { get; set; }
+    public double PenaltyPaid { get; set; }
+    public double WriteDown { get; set; }
+    internal long OnHand => Models.Sum(p => (long)p.Inventory) + Dealers.Shelves.Sum(l => (long)l.Units);
+    internal long Pipeline => Models.Sum(p => p.InTransit.Sum(l => (long)l.Units));
+
+    public void OnDeserialized()
+    {
+        static bool Amount(double x) => x >= 0 && double.IsFinite(x);
+        if (Models == null || Dealers == null || WaferStarts == null || Models.Any(p => p == null || p.Id < 1 || p.Blueprint == null || p.Inventory < 0 ||
+            !Amount(p.InventoryValue) || p.InTransit == null || p.InTransit.Any(l => l == null || l.Units <= 0 || !Amount(l.Cost))) ||
+            Models.Select(p => p.Id).Distinct().Count() != Models.Count || Dealers.Shelves.Any(l => !Models.Any(p => p.Id == l.Device)) ||
+            WaferStarts.Any(v => v.Key is < 1 or > 8 || !Amount(v.Value)) || !Amount(Ewma) || !Amount(Boom) || !Amount(PenaltyDue) || !Amount(PenaltyPaid) || !Amount(WriteDown) ||
+            QuarterSales < 0 || Sales < 0 || Built < 0 || !double.IsFinite(QuarterCash) || !double.IsFinite(ClosedCash) ||
+            Order is {} o && (o.Month != PlanMonth || o.Model < 1 || o.Units < 0 || o.Lead < 1 || o.Reserve < 0 || !Amount(o.ContractUnit) || !Amount(o.ClearancePrice)) ||
+            Contract is {} c && (c.Model < 1 || c.Monthly <= 0 || c.End <= c.Start || !(c.Unit > 0) || !(0 <= c.DepositRate && c.DepositRate < c.UnusedRate && c.UnusedRate <= 1)) ||
+            Mask is {} mask && (mask.Product?.Blueprint == null || !(mask.Nre > 0) || !(mask.Performance > 0) || !Amount(mask.Product.RespinDue)))
+            throw new JsonException("Invalid competitor manufacturing book");
+    }
+}
+
+internal sealed record CompetitorManufacturingRules(double EwmaWeight, double Optimism, double ForecastNoise, int PilotUnits,
+    double DealerCoverMonths, int DealerTermMonths, double ClearanceCoverMonths, double ClearanceFactor, double ClearanceFloorShare, double ContractBoomThreshold)
+{
+    internal static CompetitorManufacturingRules Read(JsonElement section)
+    {
+        var r = section.Deserialize<CompetitorManufacturingRules>();
+        if (r is not { EwmaWeight: > 0 and <= 1, Optimism: >= 0, ForecastNoise: >= 0 and < 1, PilotUnits: > 0,
+            DealerCoverMonths: >= 1, DealerTermMonths: >= 2 and <= 4, ClearanceCoverMonths: > 0,
+            ClearanceFactor: > 0 and < 1, ClearanceFloorShare: > 0 and <= 1, ContractBoomThreshold: > 0 }) throw new JsonException("Invalid manufacturing rules");
+        return r;
+    }
+}
+
+public partial class GameManager
+{
+    private static readonly Lazy<CompetitorManufacturingRules> FactoryRules = new(() => CompetitorManufacturingRules.Read(IndustryCompetitorSpec.Section("manufacturing")));
+    private IEnumerable<IndustryRivalFirm> ManufacturingFirms() => MarketRivals.Firms.Where(IndependentRival).OrderBy(f => CompetitorCompanyId(f.Name));
+    private CompetitorManufacturingBook FactoryBook(IndustryRivalFirm f) => f.Manufacturing ??= new() {
+        ObservedSales = f.ShippedModels.Count > 0, Ewma = f.LastOrders / 3d
+    };
+    private IndustryHardwareProduct FactoryModel(IndustryRivalFirm f)
+    {
+        var models = FactoryBook(f).Models;
+        int id = f.ModelQuarter + 1;
+        if (models.Find(p => p.Id == id) is {} saved) return saved;
+        QualifyRivalModel(f);
+        var p = new IndustryHardwareProduct { Id = id, Name = f.Name, Blueprint = RivalModelBlueprint(f, f.ModelQuarter) with { Price = f.Price } };
+        models.Add(p);
+        return p;
+    }
+
+    internal void TickCompetitorManufacturing()
+    {
+        var rules = FactoryRules.Value;
+        double macro = EmpireRules.Value.Regions.Average(r => EmpireRules.Value.Demand(IndustryYear, r.Id));
+        double boom = Math.Max(0, macro - 1);
+        foreach (var f in ManufacturingFirms()) {
+            var s = FactoryBook(f);
+            if (GameMonth <= s.PlanMonth) continue;
+            var p = FactoryModel(f);
+            int id = CompetitorCompanyId(f.Name);
+            if (s.MarketMonth == GameMonth && (s.ObservedSales || s.Sales > 0)) {
+                s.Ewma = s.ObservedSales ? s.Ewma + rules.EwmaWeight * (s.Sales - s.Ewma) : s.Sales;
+                s.ObservedSales = true;
+            }
+            int lead = IndustryHardwareDesign.LeadMonths(p.Blueprint.Bid) + FoundryEmbargoDelay;
+            double noise = rules.ForecastNoise * (2 * RivalDraw(MarketRivals.Seed, GameMonth, "forecast/" + id, 10001) / 10000d - 1);
+            double risk = BoardFor(id)?.Dna[0] ?? .5;
+            double target = s.ObservedSales ? s.Ewma * (1 + rules.Optimism * (0.5 + risk) * boom + noise) * lead : rules.PilotUnits;
+            int units = (int)Math.Clamp(Math.Ceiling(target - s.OnHand - s.Pipeline), 0, int.MaxValue);
+            int reserve = 0;
+            if (GameMonth % 3 == id % 3 && boom >= rules.ContractBoomThreshold && !OwnRivalFab(f) && s.Contract == null && s.PenaltyDue == 0 && s.ObservedSales)
+                reserve = Math.Min(units, (int)Math.Min(int.MaxValue, Math.Max(HardwareEngineeringBalance.Int("contractUnits"), Math.Ceiling(target / lead))));
+            double cut = 0;
+            if (s.ObservedSales && s.OnHand > rules.ClearanceCoverMonths * Math.Max(1, s.Ewma))
+                cut = Math.Min(f.Price, Math.Max(p.Blueprint.Price * rules.ClearanceFloorShare, f.Price * rules.ClearanceFactor));
+            s.PlanMonth = GameMonth;
+            s.Boom = boom;
+            s.Order = new(GameMonth, p.Id, units, lead, reserve, reserve > 0 ? RivalUnitCost(f) : 0, cut);
+        }
+    }
+
+    private static bool OwnRivalFab(IndustryRivalFirm f) => f.Asset == "foundry" || f.DivestedLines.Count > 0;
+    private static bool PayFactory(AIStudio studio, double amount)
+    {
+        if (!(amount > 0 && amount <= studio.Money)) return false;
+        studio.Money -= (float)amount;
+        return true;
+    }
+
+    internal void ProduceCompetitorManufacturing()
+    {
+        foreach (var f in ManufacturingFirms()) {
+            var s = FactoryBook(f);
+            if (GameMonth <= s.ProductionMonth) continue;
+            s.ProductionMonth = GameMonth;
+            var studio = RivalStudio(f.Name);
+            double opening = studio.Money;
+            AdvanceCompetitorMask(f, studio);
+            var p = FactoryModel(f);
+            foreach (var sku in s.Models) IndustryHardwareFactory.Receive(sku, GameMonth);
+            var order = s.Order;
+            if (order?.Month != GameMonth - 1 || order.Model != p.Id) order = null;
+            if (order is { ClearancePrice: > 0 }) f.Price = Math.Min(f.Price, order.ClearancePrice);
+            if (order is { Reserve: > 0 } && s.Contract == null && s.PenaltyDue == 0) {
+                int start = GameMonth + HardwareEngineeringBalance.Int("contractLeadMonths");
+                int months = HardwareEngineeringBalance.Int("contractMonths");
+                var contract = new CompetitorFabContract(p.Id, start, start + months, order.Reserve, order.ContractUnit,
+                    HardwareEngineeringBalance.Get("contractDeposit"), HardwareEngineeringBalance.Get("unusedCharge"));
+                if (PayFactory(studio, contract.Monthly * months * contract.Unit * contract.DepositRate)) {
+                    s.Contract = contract;
+                    s.BilledThrough = start - 1;
+                }
+            }
+            var c = s.Contract;
+            int units = Math.Min(order?.Units ?? 0, CompetitorProductionCapacity(f, studio));
+            bool reserved = c != null && c.Model == p.Id && GameMonth >= c.Start && GameMonth < c.End;
+            int used = reserved ? IndustryHardwareFactory.FundBatch(Math.Min(units, c.Monthly), c.Unit * (1 - c.DepositRate), studio.Money, v => PayFactory(studio, v)) : 0;
+            f.LastUnitCost = RivalUnitCost(f);
+            int spot = IndustryHardwareFactory.FundBatch(units - used, f.LastUnitCost, studio.Money, v => PayFactory(studio, v));
+            s.Built = used + spot;
+            if (s.Built > 0) {
+                p.InTransit.Add(new(GameMonth + order.Lead - 1, s.Built, used * (c?.Unit ?? 0) + spot * f.LastUnitCost));
+                var board = p.Blueprint;
+                double starts = s.Built / RivalModelWafer(f, board).GoodPerWafer;
+                s.WaferStarts[board.Process] = s.WaferStarts.GetValueOrDefault(board.Process) + starts;
+                if (!OwnRivalFab(f)) {
+                    Engineering.FoundryStarts[board.Process] = Engineering.FoundryStarts.GetValueOrDefault(board.Process) + starts;
+                    Engineering.SharedNodes.Add(board.Process);
+                }
+                IndustryHardwareFactory.Receive(p, GameMonth);
+            }
+            if (c != null) {
+                int through = Math.Min(GameMonth, c.End - 1);
+                int months = Math.Max(0, through - s.BilledThrough);
+                s.PenaltyDue += (months * (double)c.Monthly - used) * c.Unit * (c.UnusedRate - c.DepositRate);
+                s.BilledThrough = Math.Max(s.BilledThrough, through);
+                if (GameMonth >= c.End - 1) s.Contract = null;
+            }
+            double pay = Math.Min(s.PenaltyDue, Math.Max(0, studio.Money));
+            if (PayFactory(studio, pay)) { s.PenaltyDue -= pay; s.PenaltyPaid += pay; }
+            s.QuarterCash += studio.Money - opening;
+        }
+    }
+    private int CompetitorProductionCapacity(IndustryRivalFirm f, AIStudio studio)
+    {
+        var era = MarketPeriodAt(GameMonth);
+        double capacity = era.HasValue ? studio.EmployeeCount * era.Value.Rules.RivalMonthlyUnitsPerWorker : IndustryHardwareDesign.BidCapacity(IndustryBid.Economy);
+        capacity += f.DivestedLines.Where(l => GameMonth >= l.RetoolUntil && (l.Tooling != IndustryTooling.Disc || IndustryYear < 2008)).Sum(l => l.Capacity) + CompetitorLeaseCapacity(f.Name);
+        if (f.Stage > 0 && MarketRivals.Wafers.Find(a => a.Quarter == RivalQuarter) is {} quota)
+            capacity = Math.Min(capacity, quota.Units.GetValueOrDefault(f.Name));
+        if (ActiveIncident("fire")) capacity *= .65;
+        return (int)Math.Clamp(Math.Floor(capacity * IndustryFactoryAvailability), 0, int.MaxValue);
+    }
+}

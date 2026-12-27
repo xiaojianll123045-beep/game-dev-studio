@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Paikallislehti haluaa tehdä jutun",
+  "story.release.local_newspaper.desc": "Paikallislehti haluaa kirjoittaa pelistä ”{0}”. Toimittaja pyytää tiimin haastattelua ja arvostelukappaletta.",
+  "story.release.local_newspaper.optA": "Suostu haastatteluun (tuleva kysyntä +{0:P0})",
+  "story.release.local_newspaper.logA": "Paikallislehti julkaisi jutun. Myöhempi kysyntä kasvoi {0:P0}.",
+  "story.release.local_newspaper.logB": "Kieltäydyimme haastattelusta kohteliaasti.",
+  "story.release.player_letters.title": "Kirjeitä pelaajilta",
+  "story.release.player_letters.desc": "Muutama pelaaja lähetti palautetta pelistä ”{0}” ja kuvasi kohtaamansa ongelmat käsin kirjoitetuissa kirjeissä.",
+  "story.release.player_letters.optA": "Vastaa ja korjaa (enintään {0} virhettä, +{1} uskollista fania)",
+  "story.release.player_letters.logA": "Vastasimme kirjeisiin ja käsittelimme pelaajien ilmoitukset. Korjasimme enintään {0} virhettä ja saimme {1} uutta uskollista fania.",
+  "story.release.player_letters.logB": "Arkistoimme kirjeet vastaamatta.",
+  "story.release.retail_reorder.title": "Jälleenmyyjä haluaa tilata lisää",
+  "story.release.retail_reorder.desc": "Paikallisen jälleenmyyjän ”{0}” on lähes loppuunmyyty. Myyjä haluaa tilata uuden erän tukkuhintaan.",
+  "story.release.retail_reorder.optA": "Hyväksy lisätilaus ({0:N0} kappaletta)",
+  "story.release.retail_reorder.logA": "Paikallinen jälleenmyyjä osti {0:N0} kappaletta tukkuhintaan.",
+  "story.release.retail_reorder.logB": "Kieltäydyimme lisätilauksesta kohteliaasti.",
+  "story.release.industry_bulletin.title": "Suositus alan tiedotteessa",
+  "story.release.industry_bulletin.desc": "Alan tiedote haluaa suositella peliä ”{0}” lukijoilleen ja mainita studion painetussa numerossa.",
+  "story.release.industry_bulletin.optA": "Lähetä aineisto (julkaisijan maine +{0:0.##} pistettä)",
+  "story.release.industry_bulletin.logA": "Alan tiedote julkaisi suosituksen. Julkaisijan maine nousi enintään {0:0.##} pistettä.",
+  "story.release.industry_bulletin.logB": "Kieltäydyimme tiedotteen kutsusta kohteliaasti."
+}

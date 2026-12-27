@@ -9,15 +9,21 @@ internal sealed record StudioNetworkRelease(string Title, GameGenre Genre, Platf
 }
 
 internal sealed record StudioCareerPresence(string Company, string Founder, long Cash, int Fans, int Staff,
-    int Month, int Releases, StudioNetworkRelease[] Games)
+    int Month, int Releases, StudioNetworkRelease[] Games, int CampaignStartYear)
 {
+    public string ExactCash { get; init; }
+    internal StudioCareerPresence PublicView() => this with { Cash = 0, ExactCash = null, Staff = 0, Games = (StudioNetworkRelease[])Games.Clone() };
     internal static bool DisplayText(string text) => text is { Length: > 0 and <= 120 } && !text.Any(char.IsControl);
     internal bool Valid => DisplayText(Company) && DisplayText(Founder) && Fans >= 0 && Staff >= 0 && Month >= 0
+        && CampaignStartYear is >= 1 and <= 9999
+        && (ExactCash == null || OpeningAmount.TryRead(ExactCash, out _, true))
         && Games is { Length: <= 5 } && Releases >= Games.Length && Games.All(g => g?.Valid == true && g.Month <= Month);
 
+    internal long MonthInCampaign(int month, int targetStartYear) => (long)month + (CampaignStartYear - targetStartYear) * 12;
+
     internal bool SameAs(StudioCareerPresence other) => other != null && Company == other.Company && Founder == other.Founder
-        && Cash == other.Cash && Fans == other.Fans && Staff == other.Staff && Month == other.Month && Releases == other.Releases
-        && Games.SequenceEqual(other.Games);
+        && Cash == other.Cash && ExactCash == other.ExactCash && Fans == other.Fans && Staff == other.Staff && Month == other.Month && Releases == other.Releases
+        && CampaignStartYear == other.CampaignStartYear && Games.SequenceEqual(other.Games);
 }
 
 public partial class StudioMultiplayer
@@ -52,33 +58,8 @@ public partial class GameManager
         var titles = _devMgr.CompletedProjects.Where(p => p.IsReleased && GameDevManager.IsMarketEdition(p)).ToList();
         var latest = titles.AsEnumerable().Reverse().Take(5).Select(p => new StudioNetworkRelease(Clean(GameTitles.DisplayName(p)),
             p.Genre, p.Platform, p.OriginalReleaseMonth, p.ReleaseReviewScore)).ToArray();
-        return new(Clean(Founder.CompanyName), Clean(Founder.Name), (long)_res.Money, _fanMgr.TotalFans,
-            _empMgr.Employees.Count, GameMonth, titles.Count, latest);
-    }
-
-    private void BuildOfficeRosterButton()
-    {
-        var room = StudioMultiplayer.Instance;
-        if (room == null) return;
-        var button = DeskButton(_desk, "", () => { if (CanUseDeskWindows) ShowOfficePlayers(); },
-            16, 310, 292, 28, DeskTeal, DeskPaper);
-        button.Name = "OfficePlayers";
-        void Refresh()
-        {
-            var players = room.State?.Players.Where(p => p.Connected).ToArray();
-            if (players == null)
-            {
-                button.Text = Loc.Tr("multiplayer.office_offline");
-                button.TooltipText = Loc.Tr("multiplayer.office_offline_help");
-                return;
-            }
-            string names = string.Join(", ", players.Where(p => p.Id != room.LocalId).Select(p => p.Name));
-            button.Text = Loc.TrF("multiplayer.players", players.Length, StudioMultiplayerMatch.Capacity) + (names.Length == 0 ? "" : " · " + names);
-            button.TooltipText = string.Join("\n", players.Select(p => p.Name));
-        }
-        room.Changed += Refresh;
-        button.TreeExiting += () => room.Changed -= Refresh;
-        Refresh();
+        return new(Clean(Founder.CompanyName), Clean(Founder.Name), 0, _fanMgr.TotalFans,
+            0, GameMonth, titles.Count, latest, CampaignStartYear);
     }
 
     private void ShowOfficePlayers()
@@ -97,6 +78,7 @@ public partial class GameManager
             WorkspaceUi.Clear(list);
             if (room?.State == null) { list.AddChild(WorkspaceUi.Text(Loc.Tr("multiplayer.office_offline_help"))); return; }
             list.AddChild(WorkspaceUi.Text(Loc.TrF(room.Kind == "steam" ? "multiplayer.room_steam" : "multiplayer.room_lan", room.Address)));
+            StudioOfficeDesk.Draw(list,room);
             foreach (var player in room.State.Players.Where(p => p.Connected))
             {
                 var card = WorkspaceUi.Card(list);
@@ -104,7 +86,8 @@ public partial class GameManager
                 var office = player.Office;
                 WorkspaceUi.Heading(card, title, office == null ? Loc.Tr("multiplayer.office_creating") : office.Company + " · " + office.Founder);
                 if (office == null) continue;
-                card.AddChild(WorkspaceUi.Text(Loc.TrF("multiplayer.office_stats", office.Cash, office.Fans, office.Staff, office.Releases)));
+                card.AddChild(WorkspaceUi.Text(Loc.TrF("multiplayer.office_stats", player.Id == room.LocalId ? _res.ExactCash ?? _res.Money.ToString("N0") : "—", office.Fans,
+                    player.Id == room.LocalId ? _empMgr.Employees.Count.ToString() : "—", office.Releases)));
                 foreach (var game in office.Games)
                     card.AddChild(WorkspaceUi.Text(Loc.TrF("multiplayer.office_release", game.Title, game.Score), 13, WorkspaceUi.Muted));
             }

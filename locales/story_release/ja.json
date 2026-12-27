@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "地元紙からの特集依頼",
+  "story.release.local_newspaper.desc": "地元紙が『{0}』の特集を企画しています。記者がチームへの取材とレビュー用のゲームを希望しています。",
+  "story.release.local_newspaper.optA": "取材を受ける（今後の需要 +{0:P0}）",
+  "story.release.local_newspaper.logA": "地元紙に特集が掲載され、今後の需要が {0:P0} 増加しました。",
+  "story.release.local_newspaper.logB": "地元紙からの取材依頼を辞退しました。",
+  "story.release.player_letters.title": "プレイヤーからの手紙",
+  "story.release.player_letters.desc": "何人かのプレイヤーから『{0}』の感想が届きました。見つけた不具合も手書きで報告してくれています。",
+  "story.release.player_letters.optA": "返事を書いて修正する（最大 {0} 件の不具合を修正、熱心なファン +{1}）",
+  "story.release.player_letters.logA": "返事を書き、報告された問題に対応しました。最大 {0} 件の不具合を修正し、熱心なファンが {1} 人増えました。",
+  "story.release.player_letters.logB": "返事はせず、手紙を保管しました。",
+  "story.release.retail_reorder.title": "小売店からの追加注文",
+  "story.release.retail_reorder.desc": "地元の小売店で『{0}』の在庫が底をつきかけています。店は卸値で追加注文を希望しています。",
+  "story.release.retail_reorder.optA": "追加注文を受ける（{0:N0} 本）",
+  "story.release.retail_reorder.logA": "地元の小売店がゲームを卸値で {0:N0} 本購入しました。",
+  "story.release.retail_reorder.logB": "小売店からの追加注文を辞退しました。",
+  "story.release.industry_bulletin.title": "業界紙のおすすめ欄",
+  "story.release.industry_bulletin.desc": "業界紙が読者に『{0}』を推薦し、印刷版にスタジオ名を載せたいそうです。",
+  "story.release.industry_bulletin.optA": "掲載資料を提供（パブリッシャーの評判 +{0:0.##} ポイント）",
+  "story.release.industry_bulletin.logA": "業界紙に推薦が掲載され、パブリッシャーの評判が最大 {0:0.##} ポイント上がりました。",
+  "story.release.industry_bulletin.logB": "業界紙からの依頼を辞退しました。"
+}

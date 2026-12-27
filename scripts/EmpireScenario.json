@@ -1,0 +1,354 @@
+{
+  "Products": [
+    {
+      "Id": "office",
+      "RequiredTech": "office",
+      "Zh": "办公套件",
+      "En": "Office suite",
+      "Family": "Enterprise",
+      "Year": 1982,
+      "Price": 180,
+      "Hook": "format",
+      "Y2k": 0.9
+    },
+    {
+      "Id": "db",
+      "RequiredTech": "db",
+      "Zh": "关系数据库",
+      "En": "Relational database",
+      "Family": "Enterprise",
+      "Year": 1982,
+      "Price": 420,
+      "Hook": "transactions",
+      "Y2k": 1
+    },
+    {
+      "Id": "erp",
+      "RequiredTech": "erp",
+      "Zh": "企业 ERP",
+      "En": "Enterprise ERP",
+      "Family": "Enterprise",
+      "Year": 1985,
+      "Price": 600,
+      "Hook": "workflow",
+      "Y2k": 1
+    },
+    {
+      "Id": "eda",
+      "RequiredTech": "eda",
+      "Zh": "芯片 EDA",
+      "En": "Chip design suite",
+      "Family": "Industrial",
+      "Year": 1985,
+      "Price": 850,
+      "Hook": "tapeout",
+      "Y2k": 0.35
+    },
+    {
+      "Id": "art",
+      "RequiredTech": "art",
+      "Zh": "数字美术工具",
+      "En": "Digital art studio",
+      "Family": "Industrial",
+      "Year": 1985,
+      "Price": 240,
+      "Hook": "assets",
+      "Y2k": 0.2
+    },
+    {
+      "Id": "cad",
+      "RequiredTech": "cad",
+      "Zh": "工业 CAD",
+      "En": "Industrial CAD",
+      "Family": "Industrial",
+      "Year": 1985,
+      "Price": 480,
+      "Hook": "design",
+      "Y2k": 0.3
+    },
+    {
+      "Id": "browser",
+      "RequiredTech": "browser",
+      "Zh": "网页浏览器",
+      "En": "Web browser",
+      "Family": "Internet",
+      "Year": 1994,
+      "Price": 18,
+      "Hook": "web",
+      "Y2k": 0.1
+    },
+    {
+      "Id": "social",
+      "RequiredTech": "social",
+      "Zh": "即时通讯与社交",
+      "En": "Messaging network",
+      "Family": "Internet",
+      "Year": 1995,
+      "Price": 24,
+      "Hook": "network",
+      "Y2k": 0.2
+    },
+    {
+      "Id": "video",
+      "RequiredTech": "video",
+      "Zh": "视频与直播",
+      "En": "Streaming platform",
+      "Family": "Internet",
+      "Year": 2003,
+      "Price": 36,
+      "Hook": "audience",
+      "Y2k": 0
+    },
+    {
+      "Id": "security",
+      "RequiredTech": "security",
+      "Zh": "安全软件",
+      "En": "Security suite",
+      "Family": "Infrastructure",
+      "Year": 1992,
+      "Price": 90,
+      "Hook": "security",
+      "Y2k": 0.25
+    },
+    {
+      "Id": "virt",
+      "RequiredTech": "virt",
+      "Zh": "虚拟化引擎",
+      "En": "Virtualization engine",
+      "Family": "Infrastructure",
+      "Year": 1996,
+      "Price": 250,
+      "Hook": "isolation",
+      "Y2k": 0.15
+    },
+    {
+      "Id": "container",
+      "RequiredTech": "container",
+      "Zh": "容器引擎",
+      "En": "Container engine",
+      "Family": "Infrastructure",
+      "Year": 2005,
+      "Price": 300,
+      "Hook": "container",
+      "Y2k": 0
+    },
+    {
+      "Id": "model",
+      "RequiredTech": "model",
+      "Zh": "基础大模型",
+      "En": "Foundation model",
+      "Family": "Infrastructure",
+      "Year": 2022,
+      "Price": 450,
+      "Hook": "inference",
+      "Y2k": 0
+    }
+  ],
+  "Regions": [
+    {
+      "Id": "NA",
+      "Zh": "北美",
+      "En": "North America",
+      "Power": 1.15,
+      "Piracy": 0.12,
+      "Labor": 1.35,
+      "Yield": 0.02,
+      "Risk": 0.12,
+      "Grid": 4800,
+      "Pue": 1.38,
+      "Gray": 0.22,
+      "Console": 0.5,
+      "Pc": 0.35,
+      "DecadeMarkets": [1.408694, 5.046468, 18, 43, 68, 82.777778, 110.222222, 125],
+      "Tam": [
+        18,
+        68,
+        125
+      ]
+    },
+    {
+      "Id": "EU",
+      "Zh": "欧洲",
+      "En": "Europe",
+      "Power": 1.02,
+      "Piracy": 0.19,
+      "Labor": 1.18,
+      "Yield": 0.03,
+      "Risk": 0.16,
+      "Grid": 3100,
+      "Pue": 1.2,
+      "Gray": 0.3,
+      "Console": 0.25,
+      "Pc": 0.55,
+      "DecadeMarkets": [1.095651, 3.925031, 14, 35, 56, 69.481481, 94.518519, 108],
+      "Tam": [
+        14,
+        56,
+        108
+      ]
+    },
+    {
+      "Id": "EA",
+      "Zh": "东亚",
+      "En": "East Asia",
+      "Power": 0.92,
+      "Piracy": 0.28,
+      "Labor": 0.72,
+      "Yield": 0.08,
+      "Risk": 0.25,
+      "Grid": 4200,
+      "Pue": 1.28,
+      "Gray": 0.35,
+      "Console": 0.3,
+      "Pc": 0.35,
+      "DecadeMarkets": [0.939129, 3.364312, 12, 30, 48, 60.444444, 83.555556, 96],
+      "Tam": [
+        12,
+        48,
+        96
+      ]
+    },
+    {
+      "Id": "EM",
+      "Zh": "新兴市场",
+      "En": "Emerging markets",
+      "Power": 0.56,
+      "Piracy": 0.48,
+      "Labor": 0.58,
+      "Yield": 0,
+      "Risk": 0.46,
+      "Grid": 1800,
+      "Pue": 1.62,
+      "Gray": 0.58,
+      "Console": 0.15,
+      "Pc": 0.4,
+      "DecadeMarkets": [0.391304, 1.401797, 5, 30, 55, 93.888889, 166.111111, 205],
+      "Tam": [
+        5,
+        55,
+        205
+      ]
+    },
+    {
+      "Id": "AU",
+      "Zh": "澳大利亚",
+      "En": "Australia",
+      "Power": 1.15,
+      "Piracy": 0.12,
+      "Labor": 1.35,
+      "Yield": 0.02,
+      "Risk": 0.12,
+      "Grid": 4800,
+      "Pue": 1.38,
+      "Gray": 0.22,
+      "Console": 0.5,
+      "Pc": 0.35,
+      "DecadeMarkets": [0.082009, 0.293789, 1.0479, 2.590547, 4.133195, 5.395157, 7.738799, 9.000761],
+      "Tam": [
+        1.0479,
+        4.133195,
+        9.000761
+      ]
+    }
+  ],
+  "Entrants": [
+    {
+      "Key": 1,
+      "Legacy": 1994,
+      "Name": "Meridian Electric",
+      "Type": "silicon",
+      "Asset": "foundry",
+      "Market": 18000000000,
+      "Maturity": 0.65,
+      "Margin": 0.12,
+      "Quarters": 12,
+      "Warning": 2,
+      "CapitalSource": "consumer-electronics",
+      "ParentReserve": 72000000
+    },
+    {
+      "Key": 2,
+      "Legacy": 2001,
+      "Name": "Atlas Systems",
+      "Type": "platform",
+      "Asset": "compiler",
+      "Market": 24000000000,
+      "Maturity": 0.72,
+      "Margin": 0.15,
+      "Quarters": 12,
+      "Warning": 2,
+      "CapitalSource": "enterprise-software",
+      "ParentReserve": 72000000
+    },
+    {
+      "Key": 3,
+      "Legacy": 2008,
+      "Name": "Juniper Mobile",
+      "Type": "toys",
+      "Asset": "patent",
+      "Market": 32000000000,
+      "Maturity": 0.8,
+      "Margin": 0.16,
+      "Quarters": 12,
+      "Warning": 2,
+      "CapitalSource": "mobile-communications",
+      "ParentReserve": 72000000
+    },
+    {
+      "Key": 4,
+      "Legacy": 4,
+      "Name": "Nimbus Compute",
+      "Type": "platform",
+      "Asset": "datacenter",
+      "Market": 0,
+      "Maturity": 0,
+      "Margin": 0,
+      "Quarters": 1,
+      "Warning": 2,
+      "CapitalSource": "cloud-infrastructure",
+      "ParentReserve": 72000000
+    }
+  ],
+  "Cycles": [
+    {
+      "From": 1983,
+      "Through": 1983,
+      "Regions": [
+        "NA"
+      ],
+      "Demand": 0.4,
+      "Memory": 0.85
+    },
+    {
+      "From": 1983,
+      "Through": 1983,
+      "Regions": [
+        "EU",
+        "EA"
+      ],
+      "Demand": 1.12,
+      "Memory": 1
+    },
+    {
+      "From": 2000,
+      "Through": 2001,
+      "Regions": [],
+      "Demand": 0.55,
+      "Memory": 0.8
+    },
+    {
+      "From": 2008,
+      "Through": 2009,
+      "Regions": [],
+      "Demand": 0.72,
+      "Memory": 0.72
+    },
+    {
+      "From": 2020,
+      "Through": 2021,
+      "Regions": [],
+      "Demand": 1.5,
+      "Memory": 3
+    }
+  ]
+}

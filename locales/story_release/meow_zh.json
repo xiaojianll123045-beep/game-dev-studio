@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "喵喵喵喵",
+  "story.release.local_newspaper.desc": "喵喵喵喵《{0}》，喵喵喵喵，喵喵喵喵喵喵。",
+  "story.release.local_newspaper.optA": "喵喵（喵喵 +{0:P0}）",
+  "story.release.local_newspaper.logA": "喵喵喵喵喵，喵喵喵 {0:P0}喵。",
+  "story.release.local_newspaper.logB": "喵喵喵喵喵喵。",
+  "story.release.player_letters.title": "喵喵",
+  "story.release.player_letters.desc": "喵喵喵喵《{0}》喵喵，喵喵喵喵喵喵。",
+  "story.release.player_letters.optA": "喵喵喵喵（喵喵 {0} 喵喵，喵喵 +{1}）",
+  "story.release.player_letters.logA": "喵喵喵喵喵喵喵喵，喵喵 {0} 喵喵，喵 {1} 喵喵喵。",
+  "story.release.player_letters.logB": "喵喵喵喵，喵喵喵。",
+  "story.release.retail_reorder.title": "喵喵喵喵",
+  "story.release.retail_reorder.desc": "喵喵喵喵《{0}》喵喵，喵喵喵喵喵。",
+  "story.release.retail_reorder.optA": "喵喵喵（{0:N0} 喵）",
+  "story.release.retail_reorder.logA": "喵喵喵喵喵喵 {0:N0} 喵喵。",
+  "story.release.retail_reorder.logB": "喵喵喵喵喵喵喵。",
+  "story.release.industry_bulletin.title": "喵喵喵",
+  "story.release.industry_bulletin.desc": "喵喵喵喵喵喵喵《{0}》，喵喵喵喵喵喵喵喵。",
+  "story.release.industry_bulletin.optA": "喵喵喵（喵喵 +{0:0.##} 喵）",
+  "story.release.industry_bulletin.logA": "喵喵喵喵喵，喵喵喵喵 {0:0.##} 喵。",
+  "story.release.industry_bulletin.logB": "喵喵喵喵喵喵喵。"
+}

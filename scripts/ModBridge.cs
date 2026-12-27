@@ -2,6 +2,8 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Arr = Godot.Collections.Array;
+using Map = Godot.Collections.Dictionary;
 
 [GlobalClass]
 public partial class ModBridge : Node
@@ -20,6 +22,7 @@ public partial class ModBridge : Node
 
     public void Init(GameManager gm)
     {
+        if (DecisionReadOnly || gm?.ModDecisionReadOnly == true) return;
         _gm = gm;
         _gameplayHooks.Start();
         _res = gm.GetNodeOrNull<ResourceManager>("ResourceManager");
@@ -43,21 +46,34 @@ public partial class ModBridge : Node
         return false;
     }
 
+    // Standard Mod bridge shares the same registry and capability signatures.
+    private ModVisualRegistry.Owner VisualOwner => DecisionReadOnly ? null : ModVisualRegistry.CallingOwner;
+    public Map dlc_entitlement_state(string sku) => DlcEntitlements.State(sku);
+    public string visual_text(string key) => ModVisualRegistry.Text(VisualOwner, key);
+    public bool visual_register_preference(string id, Map schema) => ModVisualRegistry.RegisterPreference(VisualOwner, id, schema);
+    public Variant visual_preference(string id) => ModVisualRegistry.GetPreference(id);
+    public bool visual_register_static(string id, Arr anchor_tags, Vector3 bounds, Variant factory) => !DecisionReadOnly && ModVisualRegistry.RegisterProp(ModVisualRegistry.OwnerFor(factory), id, anchor_tags, bounds, factory, default, false);
+    public bool visual_register_actor(string id, Arr anchor_tags, Vector3 bounds, Variant factory, Variant tick) => !DecisionReadOnly && ModVisualRegistry.RegisterProp(ModVisualRegistry.OwnerFor(factory), id, anchor_tags, bounds, factory, tick, true);
+    public Map visual_walk_region(string anchor_tag, float clearance) => CampusVisualHost.WalkRegion(anchor_tag, clearance);
+    public bool visual_register_avatar_skin(string id, string target, string label_key, Map descriptor) => ModVisualRegistry.RegisterAvatar(VisualOwner, id, target, label_key, descriptor);
+    public bool visual_register_presentation(string id, Arr surfaces, Map descriptor) => ModVisualRegistry.RegisterPresentation(VisualOwner, id, surfaces, descriptor);
+    public void visual_refresh() => ModVisualBridge.RefreshOwned(VisualOwner);
+
     // ═══════════════ 语言 ═══════════════
     public string get_lang() => Loc.CurrentLangCode;
     public string mod_text(string key) => Loc.Tr(key);
 
     // ═══════════════ 资金 ═══════════════
     public float get_money() => _res?.Money ?? 0;
-    public void set_money(float v) { if (_res != null) _res.SetCashDuringPlay(v); }
-    public void add_money(float v) { if (_res != null) _res.SetCashDuringPlay(_res.Money + v); }
-    public bool spend_money(float v, string cat = "") => _res?.SpendMoney(v, cat) ?? false;
+    public void set_money(float v) { if (!DeferDecisionWrite(Step6ModWriteKind.SetMoney, v)) _res?.SetCashDuringPlay(v); }
+    public void add_money(float v) { if (!DeferDecisionWrite(Step6ModWriteKind.AddMoney, v) && _res != null) _res.AddCashDuringPlay(v); }
+    public bool spend_money(float v, string cat = "") => !DecisionReadOnly && _res?.SpendMoney(v, cat) == true;
 
     // ═══════════════ 灵感 ═══════════════
     public float get_inspiration() => _res?.Inspiration ?? 0;
     public float get_max_inspiration() => _res?.MaxInspiration ?? 100;
-    public void add_inspiration(float v) { if (_res != null) _res.GainInspiration(v); }
-    public bool spend_inspiration(float v) => _res?.SpendInspiration(v) ?? false;
+    public void add_inspiration(float v) { if (!DeferDecisionWrite(Step6ModWriteKind.AddInspiration, v)) _res?.GainInspiration(v); }
+    public bool spend_inspiration(float v) => !DecisionReadOnly && _res?.SpendInspiration(v) == true;
 
     // ═══════════════ 科技 ═══════════════
     public Godot.Collections.Array all_tech_ids()
@@ -67,14 +83,25 @@ public partial class ModBridge : Node
         return a;
     }
     public bool is_tech_researched(string id) => _tech?.IsResearched(id) ?? false;
-    public void unlock_tech(string id) { if (_tech != null) { _tech.ResearchedTech[id] = true; Services.AchievementManager?.TrackResearch(_tech); } }
+    public string[] world_tech_ids() => ModAPI.GetWorldTechIds();
+    public string[] world_tech_prerequisites(string id) => ModAPI.GetWorldTechPrerequisites(id);
+    public bool is_world_tech_available(string id) => ModAPI.IsWorldTechAvailable(id);
+    public Godot.Collections.Dictionary world_tech_origin(string id)
+    {
+        if (ModAPI.GetWorldTechOrigin(id) is not { } evidence) return new();
+        var origin = new Godot.Collections.Dictionary { ["kind"] = evidence.Kind.ToString(), ["source"] = evidence.Source };
+        if (evidence.CompanyId is { } company) origin["company_id"] = company;
+        if (evidence.Month is int month) origin["month"] = month;
+        return origin;
+    }
+    public void unlock_tech(string id) => ModAPI.UnlockTech(id);
 
     // ═══════════════ 项目 ═══════════════
     public int project_count() => _dev?.Projects.Count ?? 0;
-    public void clear_bugs() { if (_dev != null) foreach (var p in _dev.Projects) p.BugCount = 0; }
+    public void clear_bugs() { if (!DecisionReadOnly && _dev != null) foreach (var p in _dev.Projects) p.BugCount = 0; }
     public void max_scores()
     {
-        if (_dev == null) return;
+        if (DecisionReadOnly || _dev == null) return;
         foreach (var p in _dev.Projects)
         {
             p.GameplayScore = 100; p.GraphicsScore = 100; p.AudioScore = 100;
@@ -85,29 +112,30 @@ public partial class ModBridge : Node
 
     // ═══════════════ 员工 ═══════════════
     public int employee_count() => _emp?.Employees.Count ?? 0;
-    public void zero_fatigue() { if (_emp != null) foreach (var e in _emp.Employees) e.Fatigue = 0; }
+    public void zero_fatigue() { if (!DecisionReadOnly && _emp != null) foreach (var e in _emp.Employees) e.Fatigue = 0; }
     public void max_skills()
     {
-        if (_emp == null) return;
+        if (DecisionReadOnly || _emp == null) return;
         foreach (var e in _emp.Employees)
             foreach (var key in Employee.CareerSkills) e.SetSkill(key, 10);
     }
 
     // ═══════════════ 粉丝 ═══════════════
-    public void add_fans(int v) { if (_fan != null) _fan.ChangeFans(casual: v); }
-    public void add_diehard_fans(int v) { if (_fan != null) _fan.ChangeFans(diehard: v); }
+    public void add_fans(int v) { if (!DeferDecisionWrite(Step6ModWriteKind.AddCasualFans, v)) _fan?.ChangeFans(casual: v); }
+    public void add_diehard_fans(int v) { if (!DeferDecisionWrite(Step6ModWriteKind.AddDiehardFans, v)) _fan?.ChangeFans(diehard: v); }
 
     // ═══════════════ 信任/声誉 ═══════════════
     public float get_trust() => _dev?.PlayerTrust ?? 0;
-    public void set_trust(float v) { if (_dev != null) _dev.PlayerTrust = Mathf.Clamp(v, 0, 100); }
+    public void set_trust(float v) { if (!DeferDecisionWrite(Step6ModWriteKind.SetTrust, v) && _dev != null) _dev.PlayerTrust = Mathf.Clamp(v, 0, 100); }
 
     // ═══════════════ 时间 ═══════════════
     public int get_month() => _gm?.GameMonth ?? 0;
+    public int calendar_year_at(int month) => _gm?.CalendarYearAt(month) ?? 0;
     public int get_year() => _gm?.GameYear ?? 0;
-    public void set_speed(float multiplier) => _gm?.SetStudioMultiplier(multiplier);
-    public void set_speed(int s) { if (_gm != null) _gm.SetGameSpeed(Mathf.Clamp(s, 1, 8)); }
+    public void set_speed(float multiplier) { if (!DecisionReadOnly) _gm?.SetStudioMultiplier(multiplier); }
+    public void set_speed(int s) { if (!DecisionReadOnly && _gm != null) _gm.SetGameSpeed(Mathf.Clamp(s, 1, 8)); }
     public bool is_paused() => _gm?.Paused ?? false;
-    public void set_paused(bool v) { if (_gm != null) _gm.Paused = v; }
+    public void set_paused(bool v) { if (!DecisionReadOnly && _gm != null) _gm.Paused = v; }
 
     // ═══════════════ 弹窗 ═══════════════
     public void toast(string title, string msg, Color? c = null)
@@ -116,15 +144,15 @@ public partial class ModBridge : Node
     }
     public void popup(string title, string msg, Color? c = null)
     {
-        if (_gm != null) _gm.ShowPopup(title ?? "", msg, c ?? new Color(0.3f, 0.8f, 1f));
+        if (!DecisionReadOnly && _gm != null) _gm.ShowPopup(title ?? "", msg, c ?? new Color(0.3f, 0.8f, 1f));
     }
 
     // ═══════════════ 游戏对象访问 ═══════════════
-    public GameManager get_game_manager() => _gm;
-    public ResourceManager get_resource_manager() => _res;
-    public GameDevManager get_dev_manager() => _dev;
-    public EmployeeManager get_employee_manager() => _emp;
-    public TechManager get_tech_manager() => _tech;
+    public GameManager get_game_manager() => DecisionReadOnly ? null : _gm;
+    public ResourceManager get_resource_manager() => DecisionReadOnly ? null : _res;
+    public GameDevManager get_dev_manager() => DecisionReadOnly ? null : _dev;
+    public EmployeeManager get_employee_manager() => DecisionReadOnly ? null : _emp;
+    public TechManager get_tech_manager() => DecisionReadOnly ? null : _tech;
 
     // ═══════════════ Mod 设置 ═══════════════
     public string get_setting(string mod_id, string key, string fallback = "")
@@ -222,7 +250,7 @@ public partial class ModBridge : Node
 
     // ═══════════════ 成就 ═══════════════
     /// <summary>解锁成就（需先在 AchievementManager 注册 ID）</summary>
-    public void unlock_achievement(string id) => ModAPI.UnlockAchievement(id);
+    public void unlock_achievement(string id) { if (!DecisionReadOnly) ModAPI.UnlockAchievement(id); }
 
     // ═══════════════ 日志 ═══════════════
     public void log(string msg) => DlcManager.Log("Mod", msg);

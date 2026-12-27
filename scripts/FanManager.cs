@@ -46,11 +46,13 @@ public partial class FanManager : Node
 
         // 创始人性格：独立魂 +20% 粉丝增长
         float fanMult = 1f + (GetNode<GameManager>("/root/Main")?.Founder.GetFanGrowthBonus() ?? 0f);
+        int diehardGain = score >= 85 ? (int)(proj.Sales * 0.003f) : (int)(proj.Sales * 0.001f);
+        IndustryPlaytestLegacy.ApplyLaunchAudience(proj, ref casualGain, ref diehardGain);
+        fanMult *= BlackSwanManager.FanGrowth();
         CasualFans += (int)((casualGain - casualLoss) * fanMult);
         CasualFans = Mathf.Max(0, CasualFans);
 
         // 死忠粉变化
-        int diehardGain = score >= 85 ? (int)(proj.Sales * 0.003f) : (int)(proj.Sales * 0.001f);
         DiehardFans += (int)(diehardGain * fanMult);
 
         // ── 风口保险：额外路人粉加成 ──
@@ -113,16 +115,27 @@ public partial class FanManager : Node
 
     public bool HoldFanEvent(float cost)
     {
+        var medium = StoryEventBalance.Config.FanMeetings.FirstOrDefault(tier => tier.Size == "medium");
+        return medium?.Configured == true && SettleFanEvent(cost, medium.Conversion.Value, medium.Cooldown.Value);
+    }
+
+    internal bool CanHoldFanEvent(StoryEventBalance.FanMeeting tier) => tier.Configured && CanHoldFanEvent(tier.Cost.Value);
+
+    internal bool HoldFanEvent(StoryEventBalance.FanMeeting tier) => CanHoldFanEvent(tier)
+        && SettleFanEvent(tier.Cost.Value, tier.Conversion.Value, tier.Cooldown.Value);
+
+    private bool SettleFanEvent(float cost, float conversion, int cooldown)
+    {
         if (!CanHoldFanEvent(cost)) return false;
         ModAPI.FireHooks(ModAPI.GameHook.BeforeFanEvent);
         if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeFanEvent)) return false;
         if (!CanHoldFanEvent(cost) || !_res.SpendMoney(cost, "marketing")) return false;
 
-        int converted = (int)(CasualFans * 0.1f);
+        int converted = (int)(CasualFans * conversion);
         CasualFans -= converted;
         DiehardFans += converted;
 
-        FanEventCooldown = 12;
+        FanEventCooldown = cooldown;
         ModAPI.FireHooks(ModAPI.GameHook.AfterFanEvent);
         return true;
     }

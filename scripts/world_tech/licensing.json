@@ -1,0 +1,20 @@
+{
+  "baseLicenseFee": 18000,
+  "feePerResearchManMonth": 1200,
+  "poachedResearchFraction": 0.20,
+  "developmentCostFloorShare": 0.25,
+  "exclusivePremium": 1.5,
+  "sellerLiquidityDiscount": 0.2,
+  "negotiatedTermMonths": [12, 24, 36, 60, 72, 96],
+  "specialistDomains": {
+    "ArchitectureLab": ["processor_architecture"],
+    "Fab": ["process_technology", "semiconductor_manufacturing_equipment"],
+    "AdvancedPackaging": ["packaging_and_integration"],
+    "Compiler": ["compilers_and_development_tools"],
+    "OS": ["operating_systems"],
+    "Engine": ["display_and_graphics", "audio", "compilers_and_development_tools"],
+    "Software": ["software_engineering_methods", "security"],
+    "Cloud": ["cloud_and_virtualization", "wired_networking"],
+    "Hardware": ["processor_architecture", "memory_and_storage", "input_devices", "display_and_graphics"]
+  }
+}

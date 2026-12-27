@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Yerel gazete bir dosya hazırlamak istiyor",
+  "story.release.local_newspaper.desc": "Yerel gazete «{0}» hakkında haber yapmak istiyor. Muhabir ekiple röportaj ve inceleme için oyunun bir kopyasını istiyor.",
+  "story.release.local_newspaper.optA": "Röportajı kabul et (gelecekteki talep +{0:P0})",
+  "story.release.local_newspaper.logA": "Yerel gazete dosyayı yayımladı. Gelecekteki talep {0:P0} arttı.",
+  "story.release.local_newspaper.logB": "Gazetenin röportaj teklifini nazikçe geri çevirdik.",
+  "story.release.player_letters.title": "Oyunculardan mektuplar",
+  "story.release.player_letters.desc": "Birkaç oyuncu «{0}» hakkındaki görüşlerini ve karşılaştıkları sorunları el yazısıyla anlattıkları notları postayla yolladı.",
+  "story.release.player_letters.optA": "Yanıt ver ve sorunları gider (en fazla {0} hata giderilir, sadık hayran +{1})",
+  "story.release.player_letters.logA": "Mektupları yanıtladık ve bildirilen sorunları ele aldık. En fazla {0} hata giderildi ve {1} sadık hayran kazandık.",
+  "story.release.player_letters.logB": "Mektupları yanıtlamadan arşivledik.",
+  "story.release.retail_reorder.title": "Mağazadan ek sipariş",
+  "story.release.retail_reorder.desc": "Yerel bir mağazada «{0}» tükenmek üzere. Mağaza toptan fiyattan yeni bir parti sipariş etmek istiyor.",
+  "story.release.retail_reorder.optA": "Ek siparişi kabul et ({0:N0} kopya)",
+  "story.release.retail_reorder.logA": "Yerel mağaza oyunun {0:N0} kopyasını toptan fiyattan satın aldı.",
+  "story.release.retail_reorder.logB": "Mağazanın ek siparişini nazikçe geri çevirdik.",
+  "story.release.industry_bulletin.title": "Sektör bülteninden tavsiye",
+  "story.release.industry_bulletin.desc": "Bir sektör bülteni okurlarına «{0}» oyununu önermek ve basılı sayısında stüdyonun adını vermek istiyor.",
+  "story.release.industry_bulletin.optA": "Yayımlanacak malzemeyi gönder (yayıncı itibarı +{0:0.##} puan)",
+  "story.release.industry_bulletin.logA": "Sektör bülteni tavsiyesini yayımladı. Yayıncı itibarı en fazla {0:0.##} puan arttı.",
+  "story.release.industry_bulletin.logB": "Sektör bülteninin davetini nazikçe geri çevirdik."
+}

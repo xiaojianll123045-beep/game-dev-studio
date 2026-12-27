@@ -1,0 +1,71 @@
+{
+  "ToolEnhancementCost": 0.5,
+  "MentorLevel": 35,
+  "ApprenticeWork": 0.1,
+  "LibraryWork": 0.12,
+  "OptimizerPerformance": 0.16,
+  "DebuggerRecovery": 0.25,
+  "LanguageQualityPerformance": 0.1,
+  "TrainingEfficiency": 0.7,
+  "LicensePayrollMonths": 1.5,
+  "LicenseMinimum": 500,
+  "LicenseMonths": 24,
+  "ShowcaseHalfLife": 24,
+  "ShowcaseUnits": 10000,
+  "ShowcaseMaximum": 5,
+  "PromotionCosts": [
+    2,
+    4,
+    3
+  ],
+  "PromotionMonths": [
+    30,
+    8,
+    18
+  ],
+  "ServiceMinimumDeployments": 2,
+  "ServiceCostPayroll": 0.5,
+  "ServicePricePayroll": 1,
+  "StandardMinimumDeployments": 3,
+  "StandardCostPayroll": 6,
+  "BindingCostPayroll": 8,
+  "VersionCostPayroll": [
+    3,
+    15,
+    8
+  ],
+  "VersionSupportMonths": 24,
+  "MigrationPayroll": 0.5,
+  "SoftwarePerformanceWeight": [
+    0.6,
+    1,
+    0.85,
+    1,
+    0.55,
+    0.75
+  ],
+  "UnsupportedWork": 0.82,
+  "ServiceMonths": 12,
+  "CertificationCostPayroll": 1,
+  "BindingMonths": 4,
+  "SuiteIntegrationPayroll": 0.4,
+  "SuiteComponentPricePremium": 0.12,
+  "SuiteAdditionalTargetPricePremium": 0.08,
+  "B06Quality": {
+    "Orientations": {
+      "Teaching": { "Performance": 35, "EaseOfUse": 80, "Reliability": 50, "Tooling": 45 },
+      "System": { "Performance": 85, "EaseOfUse": 35, "Reliability": 40, "Tooling": 60 },
+      "Business": { "Performance": 55, "EaseOfUse": 60, "Reliability": 65, "Tooling": 60 },
+      "ObjectOriented": { "Performance": 55, "EaseOfUse": 65, "Reliability": 60, "Tooling": 75 },
+      "Scripting": { "Performance": 35, "EaseOfUse": 75, "Reliability": 45, "Tooling": 55 },
+      "Functional": { "Performance": 60, "EaseOfUse": 40, "Reliability": 75, "Tooling": 60 },
+      "MemorySafe": { "Performance": 70, "EaseOfUse": 45, "Reliability": 90, "Tooling": 65 }
+    },
+    "SecondaryWeight": 0.25,
+    "PersonYearsPerQualityPoint": 0.005,
+    "EaseWork": 0.15,
+    "ToolingWork": 0.10,
+    "ReliabilityDefects": 0.30,
+    "ToolingRecovery": 0.15
+  }
+}

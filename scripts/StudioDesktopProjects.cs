@@ -55,7 +55,7 @@ public partial class GameManager
         {
             if (!wanted.Contains(p.Id) || !seen.Add(p.Id))
                 return;
-            string date = p.Day == 0 ? "—" : Loc.TrF("date.year_month_fmt", p.Month / 12 + 1, p.Month % 12 + 1);
+            string date = p.Day == 0 ? "—" : Loc.TrF("date.year_month_fmt", CalendarYearAt(p.Month), p.Month % 12 + 1);
             var item = row(parent, p.Id, p.Name, p.Type, date, p.Sales?.ToString("N0") ?? "—", p.Rating?.ToString("0") ?? "—", showTile);
             foreach (var child in children[p.Id])
                 Add(child, item, true);
@@ -101,15 +101,30 @@ public partial class GameManager
         var body = WorkspaceUi.Stack();
         AddScroll(p).AddChild(body);
         var head = WorkspaceUi.Card(body, WorkspaceUi.Soft);
-        WorkspaceUi.Heading(head, product.Name, product.Type);
+        head.AddChild(WorkspaceUi.Title(product.Type, size: "section"));
         var actions = WorkspaceUi.Actions();
         head.AddChild(actions);
         actions.AddChild(WorkspaceUi.ActionButton(T("发送到桌面", "Send to desktop"), () => PinFile(id)));
         if (product.Software is { } r)
         {
-            head.AddChild(WorkspaceUi.Text(SoftwareSalesSummary(r, BusinessDay)));
-            head.AddChild(WorkspaceUi.Text(SoftwareCustomerReport(r)));
-            actions.AddChild(WorkspaceUi.ActionButton(T("销量与维护", "Sales & maintenance"), () => ShowSoftwareRelease(r), true));
+            int displayedDay = BusinessDay;
+            var launchSummary = WorkspaceUi.Text(SoftwareSalesSummary(r, displayedDay));
+            var customerSummary = WorkspaceUi.Text(SoftwareCustomerReport(r));
+            head.AddChild(launchSummary);
+            head.MoveChild(launchSummary, 1);
+            head.AddChild(customerSummary);
+            var softwareRefresh = new Timer { WaitTime = .3, Autostart = true };
+            softwareRefresh.Timeout += () =>
+            {
+                if (!p.IsVisibleInTree() || displayedDay == BusinessDay) return;
+                displayedDay = BusinessDay;
+                launchSummary.Text = SoftwareSalesSummary(r, displayedDay);
+                customerSummary.Text = SoftwareCustomerReport(r);
+            };
+            p.AddChild(softwareRefresh);
+            var maintenance = WorkspaceUi.ActionButton(T("销量与维护", "Sales & maintenance"), () => ShowSoftwareRelease(r), true);
+            actions.AddChild(maintenance);
+            actions.MoveChild(maintenance, 0);
             actions.AddChild(WorkspaceUi.ActionButton(T("开发续作", "Develop sequel"), () =>
             {
                 if (EnterStudioPack("software"))
@@ -121,21 +136,32 @@ public partial class GameManager
         var game = product.Game;
         if (game.BaseProject is { } parent)
             actions.AddChild(WorkspaceUi.ActionButton(T("打开原作", "Open predecessor"), () => OpenProduct("game:" + parent.DesktopId)));
+        AddReleasePricingEntry(actions, game);
         if (!GameDevManager.IsMarketEdition(game))
         {
             body.AddChild(WorkspaceUi.Text(FollowupEffect(game.PostRelease)));
             return;
         }
 
-        head.AddChild(WorkspaceUi.Text($"{ReleaseCatalogue.ReleaseInfo(game)}   ·   {T("销量", "Sales")} {game.Sales:N0}   ·   {T("评分", "Rating")} {game.ReleaseReviewScore:0}/100", 15));
+        string SalesSummary() => $"{ReleaseCatalogue.ReleaseInfo(game, this)}   ·   {T("销量", "Sales")} {game.Sales:N0}   ·   {T("评分", "Rating")} {game.ReleaseReviewScore:0}/100";
+        var salesSummary = WorkspaceUi.Text(SalesSummary(), 15);
+        head.AddChild(salesSummary);
+        head.MoveChild(salesSummary, 1);
+        if (game.IncludedContent != null) body.AddChild(WorkspaceUi.Text(game.AnnualEditionContents()));
+        var refreshInfluence = AddProjectInfluenceHistory(body, game);
         var derivatives = WorkspaceUi.Card(body);
         WorkspaceUi.Heading(derivatives, T("开发衍生作品", "Develop a follow-up"));
-        var buttons = WorkspaceUi.Actions();
+        var buttons = new GridContainer { Columns = 1 };
+        buttons.AddThemeConstantOverride("h_separation", UiTheme.Metric("gap"));
+        buttons.AddThemeConstantOverride("v_separation", UiTheme.Metric("gap_card"));
         derivatives.AddChild(buttons);
+        buttons.Resized += () => buttons.Columns = buttons.Size.X >= 480 ? 2 : 1;
+        var followups = new List<(PostReleaseType Type, Button Button, Label Requirement)>();
         foreach (var type in new[]
         {
             PostReleaseType.Sequel,
             PostReleaseType.Remaster,
+            PostReleaseType.GameOfTheYear,
             PostReleaseType.Expansion,
             PostReleaseType.ModKit,
             PostReleaseType.Port,
@@ -144,15 +170,15 @@ public partial class GameManager
             PostReleaseType.BugFixPatch
         })
         {
-            var active = _devMgr.Projects.FirstOrDefault(x => x.BaseProject == game && x.PostRelease == type && !x.IsReleased);
-            var b = WorkspaceUi.ActionButton(ProjectKind(type) + (active == null ? "" : T(" · 查看进度", " · View progress")), () =>
+            var b = WorkspaceUi.ActionButton(ProjectKind(type), () =>
             {
-                if (active != null)
+                if (_devMgr.ActiveFollowup(game, type) is { } active)
                 {
                     OpenProjectWorkspace(active);
                     return;
                 }
 
+                if (!GameDevManager.CanCreatePostRelease(type, game)) return;
                 if (type == PostReleaseType.Sequel)
                 {
                     OpenSequelWizard(game);
@@ -163,15 +189,48 @@ public partial class GameManager
                 _openPopup = new DevMenu(this);
                 _openPopup.OpenDesktopFollowup(game, type);
             });
-            buttons.AddChild(b);
-            if (active == null && !GameDevManager.CanCreatePostRelease(type, game))
+            var option = WorkspaceUi.Stack(UiTheme.Metric("gap_tight"));
+            buttons.AddChild(option);
+            b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            option.AddChild(b);
+            var requirement = WorkspaceUi.Text("", UiTheme.Size("caption"), DeskMuted);
+            option.AddChild(requirement);
+            followups.Add((type, b, requirement));
+        }
+        void RefreshFollowups()
+        {
+            foreach (var (type, button, requirement) in followups)
             {
-                b.Disabled = true;
-                b.TooltipText = GameDevManager.GetPostReleaseUnlockReq(type, game);
-                derivatives.AddChild(WorkspaceUi.Text(ProjectKind(type) + " · " + b.TooltipText, 12, DeskMuted));
+                bool inProduction = _devMgr.ActiveFollowup(game, type) != null;
+                var option = button.GetParent<Control>();
+                option.Visible = inProduction || EraFollowup(type);
+                if (!option.Visible) continue;
+                button.Disabled = !inProduction && !GameDevManager.CanCreatePostRelease(type, game);
+                string kind = ProjectKind(type);
+                button.Text = inProduction ? kind + T(" · 查看进度", " · View progress") : kind;
+                button.TooltipText = button.Disabled ? GameDevManager.GetPostReleaseUnlockReq(type, game) : "";
+                requirement.Visible = button.Disabled;
+                if (button.Disabled) requirement.Text = button.TooltipText;
             }
         }
+        RefreshFollowups();
+        AddCatalogueLicenses(body, game);
+        var statement = GameSalesReport.AddTo(body, game, this);
+        var salesSnapshot = SalesValues();
+        var timer = new Timer { WaitTime = .3, Autostart = true };
+        timer.Timeout += () => {
+            if (!p.IsVisibleInTree()) return;
+            refreshInfluence();
+            if (IsTopManagementPanel(p) && !WorkspaceUi.HasPendingButtonPress(buttons)) RefreshFollowups();
+            var current = SalesValues();
+            if (salesSnapshot == current) return;
+            salesSnapshot = current;
+            salesSummary.Text = SalesSummary();
+            statement.Text = GameSalesReport.Details(game);
+        };
+        p.AddChild(timer);
 
-        GameSalesReport.AddTo(body, game, this);
+        (int Units, int Rating, float Revenue, GameSalesAccount Market, double? Gross, int? Receipts) SalesValues() =>
+            (game.Sales, game.ReleaseReviewScore, game.Revenue, game.Market, game.Market?.Gross, game.Market?.Receipts.Count);
     }
 }

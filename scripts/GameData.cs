@@ -41,19 +41,20 @@ public partial class GameEngine
     public string Name { get; set; }
     public int Generation { get; set; } = 1;
     public string VersionTag { get; set; } = "1.0";
-    private float _techDebt;
+    internal readonly TechDebtAccount DebtAccount = new();
     public float TechDebt
     {
-        get => _techDebt;
+        get => DebtAccount.Total;
         set
         {
-            bool incurred = _techDebt <= 0 && value > 0;
-            _techDebt = value;
+            bool incurred = DebtAccount.Total <= 0 && value > 0;
+            DebtAccount.Total = value;
             if (incurred && Godot.GodotObject.IsInstanceValid(Services.GameManager) && Services.GameManager.Engines.Contains(this))
                 Services.AchievementManager?.TrackDebtIncurred();
         }
     }
     public List<string> AppliedTechs { get; set; } = new();
+    internal List<string> PendingUpgradeTechs { get; } = new();
     public Dictionary<string, int> Capabilities { get; set; } = new(); // { "2d":3, "3d":0, "net":1, "ai":0, "audio":2 }
 
     // 品质
@@ -66,7 +67,29 @@ public partial class GameEngine
     public EnginePosition Position { get; set; } = EnginePosition.General;
 
     // 商业化
-    public EngineBizModel BizModel { get; set; } = EngineBizModel.Closed;
+    private EngineBizModel _bizModel;
+    public EngineBizModel BizModel
+    {
+        get => _bizModel;
+        set
+        {
+            _bizModel = value;
+            if (HasPublishedVersion && value == EngineBizModel.OpenSource) ReleasedOpenSource = true;
+        }
+    }
+    internal EngineBizModel AvailableLicenseModel => ReleasedOpenSource ? EngineBizModel.OpenSource : BizModel;
+    internal bool LicensePerSeat { get; set; }
+    internal EnginePublishedVersion OpenVersion => AvailableLicenseModel == EngineBizModel.OpenSource ? CapturePublishedVersion() :
+        PriorVersions.FindLast(version => version.OpenSource);
+    internal EngineBizModel OfferedLicenseModel => AvailableLicenseModel == EngineBizModel.Closed && OpenVersion != null
+        ? EngineBizModel.OpenSource : AvailableLicenseModel;
+    internal int OfferedGeneration => OfferedLicenseModel == EngineBizModel.OpenSource ? OpenVersion.Generation : Generation;
+    internal float LicenseFee(int seats) => AvailableLicenseModel switch
+    {
+        EngineBizModel.Subscription => SubscriptionPrice * (LicensePerSeat ? Math.Max(1, seats) : 1),
+        EngineBizModel.Buyout => BuyoutPrice,
+        _ => 0
+    };
     public float BuyoutPrice { get; set; } = 500000f;
     public float SubscriptionPrice { get; set; } = 20000f;
     public float RoyaltyRate { get; set; } = 0.1f;
@@ -84,11 +107,19 @@ public partial class GameEngine
     internal static double WorkPerMonth(Team team, int days, bool settled = false)
     {
         if (team == null) return 0;
-        double capacity = team.Members.Where(GameDevManager.WorkingThisMonth).Sum(employee =>
+        var game = Services.GameManager;
+        int teamDays = team.VacationDaysThisMonth + (settled ? 0 : team.VacationDaysRemaining);
+        int scheduled = Math.Max(1, days - teamDays);
+        double Attendance(Employee employee) => Math.Max(0, team.ProductionAttendance(employee, days, settled) -
+            (employee.SickWorkdaysThisMonth + (settled ? 0 : employee.SickDays)) / (double)scheduled);
+        double capacity = team.Members.Sum(employee =>
             (1 + .085 * employee.GetSkillLevel(SkillType.Program) + .025 * employee.GetSkillLevel(SkillType.Network)
              + .02 * employee.GetSkillLevel(SkillType.AI)) * ProjectLeads.Energy(employee) *
-            (1 - Math.Clamp((employee.SickWorkdaysThisMonth + (settled ? 0 : employee.SickDays)) / (double)days, 0, 1)));
-        return team.MonthlyWorkShare(days) * capacity / (.72 + .28 * capacity);
+            Attendance(employee) *
+            (game?.IndustryEngineDeliveryShare(employee) ?? 1) * (game?.WorkplaceRate(employee, SkillType.Program) ?? 1));
+        double leadSpeed = game?.HasIndustryCampaign == true && CreativeProjectLeads.EngineLead(team, monthly: true) is { } lead
+            ? 1 + .2 * Attendance(lead) : 1;
+        return Math.Max(0, days - teamDays) / (double)Math.Max(1, days) * capacity / (.72 + .28 * capacity) * leadSpeed;
     }
 
     internal static int EstimateDuration(double work, double rate) => (int)Math.Ceiling(work / (rate > 0 ? rate : 1));
@@ -97,6 +128,8 @@ public partial class GameEngine
     internal void AdvanceDevelopment(double work)
     {
         double remaining = Math.Max(0, DevMonthsRemaining - WorkCredit - work);
+        // Fractional crew contributions can leave a rounding residue at exact completion.
+        if (remaining < 1e-9) remaining = 0;
         DevMonthsRemaining = (int)Math.Ceiling(remaining);
         WorkCredit = DevMonthsRemaining - remaining;
     }
@@ -178,13 +211,13 @@ public partial class GameEngine
     public void UpdateCapabilities()
     {
         Capabilities = new() { ["2d"] = 0, ["3d"] = 0, ["net"] = 0, ["ai"] = 0, ["audio"] = 0 };
-        foreach (var tid in AppliedTechs)
+        foreach (var id in AppliedTechs)
         {
-            if (tid.StartsWith("2d_")) Capabilities["2d"] = Mathf.Max(Capabilities["2d"], int.Parse(tid.Replace("2d_v", "")));
-            else if (tid.StartsWith("3d_")) Capabilities["3d"] = Mathf.Max(Capabilities["3d"], int.Parse(tid.Replace("3d_v", "")));
-            else if (tid.StartsWith("net_")) Capabilities["net"] = Mathf.Max(Capabilities["net"], int.Parse(tid.Replace("net_v", "")));
-            else if (tid.StartsWith("ai_")) Capabilities["ai"] = Mathf.Max(Capabilities["ai"], int.Parse(tid.Replace("ai_v", "")));
-            else if (tid.StartsWith("audio_")) Capabilities["audio"] = Mathf.Max(Capabilities["audio"], int.Parse(tid.Replace("audio_v", "")));
+            int separator = id?.IndexOf("_v", StringComparison.Ordinal) ?? -1;
+            if (separator <= 0 || !int.TryParse(id.AsSpan(separator + 2), out int level)) continue;
+            string capability = id[..separator];
+            if (Capabilities.TryGetValue(capability, out int current) && level > current)
+                Capabilities[capability] = level;
         }
     }
 }
@@ -335,7 +368,9 @@ public enum SequelStrategy
 {
     Cautious,       // 稳扎稳打(换皮)：时间-30%，品质上限锁定前作-5
     Revolutionary,  // 创新突破(大改)：时间+50%，品质无上限但有±15随机浮动
-    Derivative      // 衍生作品：用同一个世界观做不同类型
+    Derivative,     // 衍生作品：用同一个世界观做不同类型
+    Steady,
+    Conservative
 }
 
 /// <summary>游戏组件类别</summary>
@@ -406,7 +441,9 @@ public static class GameComponentDB
         var list = new List<GameComponent>();
         foreach (var c in all)
         {
-            if (string.IsNullOrEmpty(c.RequiredTech) || techMgr.IsResearched(c.RequiredTech))
+            if (GameDevManager.IsAiFeature(c.RequiredTech) ? techMgr.IsResearched(c.RequiredTech) :
+                string.IsNullOrEmpty(c.RequiredTech) || techMgr.WorldTechnology.IsAvailable(c.RequiredTech) ||
+                c.Id == "physics_play" && techMgr.WorldTechnology.IsAvailable("physics_v1"))
                 list.Add(c);
         }
         return list.ToArray();
@@ -576,8 +613,11 @@ public enum MarketingStrategy
 
 internal static class ProductPricing
 {
-    internal const int Min = 1, Max = 1_000_000;
-    internal static bool Valid(double price) => price is >= Min and <= Max && price == Math.Truncate(price);
+    internal const int Min = 0, Max = 1_000_000;
+    internal const double Step = .01;
+    internal static double Round(double price) => Math.Round(price, 2, MidpointRounding.AwayFromZero);
+    internal static bool Valid(float price) => price is >= Min and <= Max && price == (float)Round(price);
+    internal static bool Valid(double price) => price is >= Min and <= Max && price == Round(price);
     internal static string RangeHint => Loc.TrF("development.price.range", Min, Max);
 
     internal static float GameRecommendation(float scale, IEnumerable<GameComponent> components = null)
@@ -635,7 +675,8 @@ public struct SkillLevelInfo
 public struct TechInfo
 {
     public string Id { get; set; }
-    public string Name { get => EnumNames.Translated($"tech.{Id}", _rawName ?? Id); set => _rawName = value; }
+    public string Name { get => EnumNames.Translated(NameKey ?? $"tech.{Id}", _rawName ?? Id); set => _rawName = value; }
+    internal string NameKey { get; init; }
     private string _rawName;
     public TechBranch Branch { get; set; }
     public int Level { get; set; }
@@ -704,6 +745,12 @@ public struct OutsourceContract
     internal static float DepositFor(float price) => MathF.Floor(price * .5f);
     // Old desk contracts paid exactly half up front, including fractional yuan.
     internal float FinalPayment => Payment - (DepositPaid ?? Payment * .5f);
+    internal const int LatePercent = 15;
+    internal float FinalPaymentAfterDelay(int delayedMonths)
+    {
+        int percent = Math.Max(0, 100 - LatePercent * Math.Clamp(delayedMonths, 0, 7));
+        return percent == 100 ? FinalPayment : (float)Math.Floor((decimal)FinalPayment * percent / 100);
+    }
     internal OutsourceTask DeliveryTask { get; set; }
     public float PenaltyRate { get; set; }
     public SkillType PrimarySkill { get; set; }
@@ -712,10 +759,11 @@ public struct OutsourceContract
 }
 
 /// <summary>
-/// 初始解锁的类型（5个）
+/// 项目选项的开局排序、科技 ID 和可用性查询。
 /// </summary>
 public static class GameInitialUnlocks
 {
+    // Preserve the project pickers' existing order. Availability comes from the ledger.
     public static readonly GameGenre[] StartGenres = {
         GameGenre.RPG, GameGenre.ACT, GameGenre.AVG, GameGenre.SLG,
         GameGenre.FPS, GameGenre.SIM, GameGenre.RAC, GameGenre.SPO,
@@ -728,31 +776,34 @@ public static class GameInitialUnlocks
         GameTheme.War, GameTheme.School
     };
 
-    internal static string GenreResearchId(GameGenre genre)
+    private static string GenreTechId(GameGenre genre) => "genre_" + genre.ToString().ToLowerInvariant();
+
+    private static string ThemeTechId(GameTheme theme) => "theme_" + (theme switch
     {
-        if (Array.IndexOf(StartGenres, genre) >= 0) return null;
-        string id = "genre_" + genre.ToString().ToLowerInvariant();
-        return TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Branch == TechBranch.GenreUnlock ? id : null;
-    }
+        GameTheme.Cyberpunk => "cyber",
+        GameTheme.Steampunk => "steam",
+        _ => theme.ToString().ToLowerInvariant()
+    });
 
-    internal static string ThemeResearchId(GameTheme theme)
-    {
-        if (Array.IndexOf(StartThemes, theme) >= 0) return null;
-        string suffix = theme switch
-        {
-            GameTheme.Cyberpunk => "cyber",
-            GameTheme.Steampunk => "steam",
-            _ => theme.ToString().ToLowerInvariant()
-        };
-        string id = "theme_" + suffix;
-        return TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Branch == TechBranch.ThemeUnlock ? id : null;
-    }
+    private static bool HasResearchBranch(string id, TechBranch branch) =>
+        TechTreeData.AllTech.TryGetValue(id, out var tech) && tech.Branch == branch;
 
-    internal static bool IsGenreUnlocked(GameGenre genre, TechManager tech) =>
-        Array.IndexOf(StartGenres, genre) >= 0 || (GenreResearchId(genre) is { } id && tech.IsResearched(id));
+    private static string ResearchId(string id, TechBranch branch) =>
+        HasResearchBranch(id, branch) && !WorldTechCatalog.IsDefaultStartChoice(id) ? id : null;
 
-    internal static bool IsThemeUnlocked(GameTheme theme, TechManager tech) =>
-        Array.IndexOf(StartThemes, theme) >= 0 || (ThemeResearchId(theme) is { } id && tech.IsResearched(id));
+    internal static string GenreResearchId(GameGenre genre) => ResearchId(GenreTechId(genre), TechBranch.GenreUnlock);
+
+    internal static string ThemeResearchId(GameTheme theme) => ResearchId(ThemeTechId(theme), TechBranch.ThemeUnlock);
+
+    private static bool IsChoiceUnlocked(string id, TechBranch branch, WorldTechState world) =>
+        (WorldTechCatalog.BuiltIn.Find(id)?.Domain == WorldTechCatalog.GameChoicesDomain || HasResearchBranch(id, branch)) &&
+        world.IsAvailable(id);
+
+    internal static bool IsGenreUnlocked(GameGenre genre, WorldTechState world) =>
+        IsChoiceUnlocked(GenreTechId(genre), TechBranch.GenreUnlock, world);
+
+    internal static bool IsThemeUnlocked(GameTheme theme, WorldTechState world) =>
+        IsChoiceUnlocked(ThemeTechId(theme), TechBranch.ThemeUnlock, world);
 }
 
 /// <summary>
@@ -810,7 +861,8 @@ public static class EnumNames
     internal static string SynergyName(string tag) => Translated($"synergy.{tag}", tag);
     public static string Name(this GameGenre g) => Loc.Tr($"genre.{g}");
     public static string Name(this GameTheme t) => Loc.Tr($"theme.{t}");
-    public static string Name(this Platform p) => Loc.Tr($"plat.{p}");
+    public static string Name(this Platform p) => p == Platform.PC && Services.GameManager is { } game
+        ? game.IndustryPcPlatformName() : Loc.Tr($"plat.{p}");
     public static string Name(this DevPhase d) => Loc.Tr($"phase.{d}");
     public static string Name(this SkillType s) => Loc.Tr($"skill.{s}");
     public static string Name(this MarketingStrategy m) => Loc.Tr($"mkt.{m}");

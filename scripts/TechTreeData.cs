@@ -126,6 +126,14 @@ public static class TechTreeData
             SkillType.Program, 2, SkillType.AI, 1, "pathfinding"),
         ["genre_vis"] = new TechInfo("genre_vis", TechBranch.GenreUnlock, 1, 5,
             SkillType.Art, 1, null, 0, ""),
+        ["genre_etc"] = new TechInfo("genre_etc", TechBranch.GenreUnlock, 1, 8,
+            SkillType.Art, 1, SkillType.Program, 1, "") { NameKey = "genre.ETC" },
+        ["genre_tow"] = new TechInfo("genre_tow", TechBranch.GenreUnlock, 1, 15,
+            SkillType.AI, 2, SkillType.Program, 1, "pathfinding") { NameKey = "genre.TOW" },
+        ["genre_sur"] = new TechInfo("genre_sur", TechBranch.GenreUnlock, 1, 20,
+            SkillType.Program, 3, SkillType.AI, 2, "memory_v2") { NameKey = "genre.SUR" },
+        ["genre_mov"] = new TechInfo("genre_mov", TechBranch.GenreUnlock, 1, 12,
+            SkillType.Art, 2, SkillType.Audio, 1, "save_system") { NameKey = "genre.MOV" },
         ["genre_pzl"] = new TechInfo("genre_pzl", TechBranch.GenreUnlock, 1, 8,
             SkillType.Program, 1, SkillType.Art, 1, ""),
 
@@ -150,6 +158,18 @@ public static class TechTreeData
             SkillType.Art, 2, null, 0, ""),
         ["theme_western"] = new TechInfo("theme_western", TechBranch.ThemeUnlock, 1, 10,
             SkillType.Art, 2, SkillType.Audio, 1, ""),
+        ["theme_ninja"] = new TechInfo("theme_ninja", TechBranch.ThemeUnlock, 1, 10,
+            SkillType.Art, 2, null, 0, "theme_historical") { NameKey = "theme.Ninja" },
+        ["theme_pirate"] = new TechInfo("theme_pirate", TechBranch.ThemeUnlock, 1, 10,
+            SkillType.Art, 2, null, 0, "theme_historical") { NameKey = "theme.Pirate" },
+        ["theme_victorian"] = new TechInfo("theme_victorian", TechBranch.ThemeUnlock, 1, 10,
+            SkillType.Art, 2, null, 0, "theme_historical") { NameKey = "theme.Victorian" },
+        ["theme_deepsea"] = new TechInfo("theme_deepsea", TechBranch.ThemeUnlock, 1, 12,
+            SkillType.Art, 2, SkillType.Audio, 1, "") { NameKey = "theme.DeepSea" },
+        ["theme_dungeon"] = new TechInfo("theme_dungeon", TechBranch.ThemeUnlock, 1, 10,
+            SkillType.Art, 2, null, 0, "theme_fantasy") { NameKey = "theme.Dungeon" },
+        ["theme_workplace"] = new TechInfo("theme_workplace", TechBranch.ThemeUnlock, 1, 8,
+            SkillType.Art, 1, null, 0, "theme_modern") { NameKey = "theme.Workplace" },
         ["theme_space"] = new TechInfo("theme_space", TechBranch.ThemeUnlock, 1, 15,
             SkillType.Art, 2, SkillType.Program, 2, "3d_v1"),
     };
@@ -167,20 +187,17 @@ public static class TechTreeData
         return list;
     }
 
-    /// <summary>
-    /// 检查前置科技是否满足
-    /// </summary>
-    public static bool PrerequisiteMet(string prereqId, Dictionary<string, bool> researched)
+    static TechTreeData()
     {
-        if (string.IsNullOrEmpty(prereqId)) return true;
-        // 支持多前置（用|分隔）
-        foreach (var p in prereqId.Split('|'))
-        {
-            if (!researched.TryGetValue(p.Trim(), out var done) || !done)
-                return false;
-        }
-        return true;
+        foreach (var node in AppliedResearchCatalog.Definitions) AllTech.Add(node.Id, node.Info);
+        foreach(var e in OfficeComputerCatalog.Data.Entries) AllTech.Add(e.Tech,new TechInfo(e.Tech,TechBranch.Platform,1,
+            OfficeComputerCatalog.Data.ResearchWork,SkillType.Program,1,null,0,string.Join("|",e.Requires.Select(id=>"computer."+id))));
     }
+
+    internal static IReadOnlyList<string> ModPrerequisites(string id) =>
+        BeforeMods.TryGetValue(id, out var previous) && previous == null && AllTech.TryGetValue(id, out var tech)
+            ? (tech.Prerequisite ?? "").Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            : null;
 
     private static readonly Dictionary<string, TechInfo?> BeforeMods = new(StringComparer.Ordinal);
     internal static void RestoreAfterMods()

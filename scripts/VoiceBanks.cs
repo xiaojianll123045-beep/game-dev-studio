@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
 
 public partial class GameManager
 {
+    private const int VoiceMaxTitleLength = 24;
     private static readonly (string Zh, string En, int Fee, int Quality)[] VoiceArtists = {
         ("林汐 · 普通话流行", "Lin Xi · Mandarin pop", 750, 37), ("岑羽 · 粤语与普通话民谣", "Cen Yu · Cantonese / Mandarin folk", 1650, 48),
         ("桐音 · 日语电子", "Kiri · Japanese electronica", 2800, 57), ("露弥 · 英语与普通话舞曲", "Lumi · English / Mandarin dance", 4300, 64) };
@@ -142,7 +144,7 @@ public partial class GameManager
 
     private void ShowVoicePlanning(VBoxContainer page)
     {
-        var title = new LineEdit { MaxLength = 24, PlaceholderText = BusinessText("新声库名称", "New voice bank name") };
+        var title = new LineEdit { MaxLength = VoiceMaxTitleLength, PlaceholderText = BusinessText("新声库名称", "New voice bank name") };
         page.AddChild(title);
         BusinessLabel(page, "签约声源与制作规格", "Voice artist and production tier");
         var artist = VoiceOption(page, VoiceArtists.Select(a => $"{BusinessText(a.Zh, a.En)}   ·   ¥{a.Fee:N0}"));
@@ -153,14 +155,13 @@ public partial class GameManager
     private void VoicePlanningStages(VBoxContainer page, LineEdit title, OptionButton artist, OptionButton tier)
     {
         var skillTypes = new[] { SkillType.Audio, SkillType.Art, SkillType.AI };
-        var founder = _empMgr.Employees.FirstOrDefault(e => e.IsFounder);
-        int[] founderSkills = skillTypes.Select(skill => 10 * (founder?.GetSkillLevel(skill) ?? 0)).ToArray();
+        var selectedLeads = new Employee[3];
+        (Employee Person, string Name, bool Available)[] leadOptions = Array.Empty<(Employee, string, bool)>();
         string[] effortNames = { BusinessText("精简", "Lean"), BusinessText("标准", "Standard"), BusinessText("深入", "Thorough") };
         var effort = new OptionButton[3];
         var lead = new OptionButton[3];
         var weight = new SpinBox[3];
-        bool Available(Employee e) => !e.OnVacation && e.SickDays == 0 && e.TrainingLeaveMonths == 0;
-        var roster = _empMgr.Employees.Where(Available).ToArray();
+        bool Available(Employee e) => ProjectLeads.Present(e) && _empMgr.Employees.Contains(e);
         BusinessLabel(page, "为三个阶段分配负责人、工期和品质投入（合计 100%）。", "Choose a lead, effort and quality allocation for each phase (100% total).");
         var grid = new HBoxContainer();
         page.AddChild(grid);
@@ -170,15 +171,43 @@ public partial class GameManager
             grid.AddChild(column);
             BusinessLabel(column, VoiceStages[i].Zh, VoiceStages[i].En);
             effort[i] = VoiceOption(column, effortNames, 1);
-            var names = new[] { BusinessText("自动选人", "Best available"), BusinessText("创始人", "Founder") }.Concat(roster.Select(e => e.DisplayName));
-            var leadPicker = VoiceOption(column, names);
+            var leadPicker = VoiceOption(column, Array.Empty<string>());
             leadPicker.FitToLongestItem = false;
             leadPicker.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            leadPicker.TooltipText = leadPicker.Text;
-            leadPicker.ItemSelected += _ => leadPicker.TooltipText = leadPicker.Text;
+            int stage = i;
+            leadPicker.ItemSelected += index =>
+            {
+                selectedLeads[stage] = leadOptions[(int)index].Person;
+                leadPicker.TooltipText = leadPicker.Text;
+            };
             lead[i] = leadPicker;
             weight[i] = new SpinBox { MinValue = 0, MaxValue = 100, Step = 1, Value = new[] { 60, 25, 15 }[i], Suffix = "%" };
             column.AddChild(weight[i]);
+        }
+        void RefreshLeads()
+        {
+            var choices = _empMgr.Employees.OrderByDescending(e => e.IsFounder)
+                .Concat(selectedLeads.Where(e => e != null)).Distinct().Select(e =>
+                {
+                    string name = e.IsFounder ? BusinessText("创始人", "Founder") : e.DisplayName;
+                    bool available = Available(e);
+                    return (Person: e, Name: available ? name : Loc.TrF("career.unavailable", name), Available: available);
+                }).Prepend((Person: (Employee)null, Name: BusinessText("自动选人", "Best available"), Available: true)).ToArray();
+            if (leadOptions.SequenceEqual(choices)) return;
+            leadOptions = choices;
+            for (int stage = 0; stage < lead.Length; stage++)
+            {
+                var picker = lead[stage];
+                picker.Clear();
+                foreach (var option in leadOptions)
+                {
+                    picker.AddItem(option.Name);
+                    picker.SetItemDisabled(picker.ItemCount - 1, !option.Available);
+                }
+                int selected = Array.FindIndex(leadOptions, option => option.Person == selectedLeads[stage]);
+                picker.Select(selected);
+                picker.TooltipText = leadOptions[selected].Name;
+            }
         }
         var preview = BusinessLabel(page, "", "");
         VoiceProduct Plan()
@@ -190,9 +219,12 @@ public partial class GameManager
                 int baseline = VoiceTiers[t].Days / (i == 0 ? 2 : 4);
                 int adjustment = effort[i].Selected - 1;
                 product.PhaseDays[i] = baseline + adjustment * Math.Max(1, (baseline + 2) / 4);
-                var candidates = roster.Where(e => _empMgr.Employees.Contains(e) && Available(e));
-                int skill = lead[i].Selected switch { 0 => Math.Max(founderSkills[i], candidates.Select(e => 10 * e.GetSkillLevel(skillTypes[i])).DefaultIfEmpty(0).Max()),
-                    1 => founderSkills[i], _ => 10 * roster[lead[i].Selected - 2].GetSkillLevel(skillTypes[i]) };
+                Employee selected = selectedLeads[i];
+                int skill = 0;
+                if (selected == null)
+                    skill = _empMgr.Employees.Where(ProjectLeads.Present).Select(e => 10 * e.GetSkillLevel(skillTypes[i])).DefaultIfEmpty(0).Max();
+                else if (Available(selected))
+                    skill = 10 * selected.GetSkillLevel(skillTypes[i]);
                 product.BaseQuality += adjustment + (Math.Clamp(skill, 0, 100) * (int)weight[i].Value * 20 + 5000) / 10000;
             }
             return product;
@@ -207,14 +239,15 @@ public partial class GameManager
         string Block(VoiceProduct p)
         {
             if (VoiceProjectOccupied || SoftwareProjectOccupied) return BusinessText("请先处理当前的制作项目。", "Finish the current production first.");
-            if (string.IsNullOrWhiteSpace(p.Name) || p.Name.Any(char.IsControl) || p.Name.Length > 24) return BusinessText("请输入 1–24 字的名称。", "Enter a name of 1–24 characters.");
+            if (string.IsNullOrWhiteSpace(p.Name) || p.Name.Any(char.IsControl) || p.Name.EnumerateRunes().Take(VoiceMaxTitleLength + 1).Count() > VoiceMaxTitleLength) return BusinessText("请输入 1–24 字的名称。", "Enter a name of 1–24 characters.");
             if (_voice.Releases.Any(v => string.Equals(v.Name, p.Name, StringComparison.OrdinalIgnoreCase))) return BusinessText("已有同名声库。", "This voice bank name is in use.");
             if (weight.Sum(w => w.Value) != 100) return BusinessText("品质投入须合计 100%。", "Quality allocations must total 100%.");
-            if (lead.Any(l => l.Selected > 1 && (!Available(roster[l.Selected - 2]) || !_empMgr.Employees.Contains(roster[l.Selected - 2])))) return BusinessText("所选负责人已无法参与。", "A selected lead is unavailable.");
+            if (selectedLeads.Any(e => e != null && !Available(e))) return BusinessText("所选负责人已无法参与。", "A selected lead is unavailable.");
             return _res.Money < VoiceArtists[p.Artist].Fee + VoiceTiers[p.Tier].Cost ? BusinessText("公司现金不足。", "Insufficient company cash.") : "";
         }
         void Refresh()
         {
+            RefreshLeads();
             var p = Plan();
             int cost = VoiceArtists[p.Artist].Fee + VoiceTiers[p.Tier].Cost;
             string error = Block(p);

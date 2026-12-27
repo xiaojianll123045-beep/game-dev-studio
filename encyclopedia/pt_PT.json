@@ -160,7 +160,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "Guerra e Sci-Fi são jogos úteis. RTS pesquisa requer AI Behavior Trees V1."
+      "tips": "Guerra e ficção científica combinam com este género. A investigação de RTS exige Árvores de comportamento de IA V1."
     },
     {
       "id": "HOR",
@@ -185,11 +185,11 @@
         "FAN"
       ],
       "base_score_bonus": 0,
-      "tips": "Pesquisa Sandbox requer gerenciamento de memória V2. Assista complexidade ao escolher componentes."
+      "tips": "Investigar o género Criação livre exige Gestão de memória V2. Tenha em conta a complexidade ao escolher os componentes."
     },
     {
       "id": "ROG",
-      "name": "Like Roguelike",
+      "name": "Roguelike",
       "description": "Caracterizado por permadeath, geração processual e combate baseado em turnos/em tempo real. Cada corrida é única, enfatizando a replayability.",
       "compatible_themes": [
         "FAN",
@@ -553,7 +553,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 2,
       "description": "Programação avançada de memória",
-      "effect": "Adiciona 15 pontos para a estabilidade inicial. Também necessário para o gênero Sandbox e Multithreading."
+      "effect": "Adiciona 15 pontos à estabilidade inicial. Também é necessária para o género Criação livre e para o processamento em múltiplas threads."
     },
     {
       "id": "physics_v1",
@@ -873,7 +873,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 2,
       "description": "Patrulha/ataque básico",
-      "effect": "Desbloqueia o componente Áudio Processual e é necessário para AI Behavior Trees V2 e o gênero RTS."
+      "effect": "Desbloqueia o componente de áudio processual. É necessária para Árvores de comportamento de IA V2 e para o género RTS."
     },
     {
       "id": "ai_v2",
@@ -915,7 +915,7 @@
       "secondary_skill": "Network",
       "secondary_skill_level": 3,
       "description": "NPC aprende hábitos de jogador",
-      "effect": "Adiciona pontos 30 para iniciar AI. Requer AI Behavior Trees V2 e Multithreading."
+      "effect": "Adiciona 30 pontos à IA inicial. Requer Árvores de comportamento de IA V2 e processamento em múltiplas threads."
     },
     {
       "id": "gen_story",
@@ -1352,7 +1352,7 @@
         },
         {
           "heading": "& Operações de Lançamento",
-          "content": "O lançamento resolve as vendas do primeiro mês, seguidas de vendas mensais de cauda longa. Os eventos de lançamento e operações que precisam de atenção aparecem no Studio Messages à direita. Selecione uma linha para abrir seus detalhes ou escolhas. Incidentes de bugs de streaming e crises graves de bugs compartilham um gatilho por projeto, para que um título possa obter no máximo um deles."
+          "content": "O lançamento contabiliza as vendas do primeiro mês. As vendas seguintes são contabilizadas mês a mês. Os eventos de lançamento e operação que exigem atenção aparecem nas mensagens do estúdio, à direita. Selecione uma linha para ver os detalhes ou as opções. Um erro durante uma transmissão e uma crise grave de erros partilham o mesmo gatilho, pelo que só um deles pode ocorrer por projeto."
         }
       ]
     },
@@ -1472,7 +1472,7 @@
         },
         {
           "heading": "Primeiro desbloqueio",
-          "content": "Abra o AI Research Desk do Desenvolvimento ou Mais. Habilite a pesquisa, escolha um assistente e selecione uma tecnologia. O primeiro desbloqueio requer todos os pré-requisitos. As tentativas resolvem imediatamente e gastam os tokens do assistente mesmo em falhas. As equipes podem trabalhar em outros projetos ao mesmo tempo."
+          "content": "Abra o centro de investigação em IA a partir de Desenvolvimento ou Mais. Active a investigação, escolha um assistente e selecione uma tecnologia. O primeiro desbloqueio exige todos os pré-requisitos. O resultado é imediato e a tentativa consome fichas do assistente mesmo que falhe. As equipas podem trabalhar noutros projetos durante a investigação."
         },
         {
           "heading": "Cápsulas e assistentes",
@@ -1534,7 +1534,7 @@
         },
         {
           "heading": "Desbloquear o Desenho",
-          "content": "Desbloqueie gêneros, temas e pré-requisitos de componentes no AI Research Desk, então retorne ao Desenvolvimento para configurar o novo projeto."
+          "content": "Desbloqueie géneros, temas e pré-requisitos dos componentes no centro de investigação em IA. Depois volte a Desenvolvimento para configurar o novo projeto."
         }
       ]
     },
@@ -1593,7 +1593,7 @@
       "sections": [
         {
           "heading": "Tipos de Conteúdo Pós- Lançamento",
-          "content": "Selecione um jogo lançado no Development para planejar patches elegíveis, atualizações de conteúdo, skin DLC, expansões, remasters, portas, sequelas ou ferramentas de mod."
+          "content": "Selecione um jogo publicado em Desenvolvimento para planear as opções disponíveis: correções, atualizações de conteúdo, DLC de itens cosméticos, expansões, versões remasterizadas, adaptações para outras plataformas, sequelas ou ferramentas para modificações."
         },
         {
           "heading": "Estratégia de Planejamento de Conteúdo",
@@ -1626,7 +1626,7 @@
       "sections": [
         {
           "heading": "Desenvolvimento de motores",
-          "content": "Tecnologias desbloquear no AI Research Desk. Atribuir uma equipe ociosa em Desenvolvimento para construir ou atualizar um motor, em seguida, selecione um motor acabado ao planejar um jogo."
+          "content": "As tecnologias são desbloqueadas no centro de investigação em IA. Em Desenvolvimento, atribua uma equipa livre para criar ou melhorar um motor de jogo. Escolha um motor concluído ao planear um jogo."
         },
         {
           "heading": "Seleção de Modelos de Negócios",
@@ -1659,7 +1659,7 @@
         },
         {
           "heading": "Estratégias de Concorrentes",
-          "content": "Os gêneros rivais, o tempo de lançamento e as decisões de negócios variam. Verifique rivais em Mais → Studios e ações competitivas disponíveis em Mais → Rivalry."
+          "content": "Os rivais escolhem géneros, datas de lançamento e estratégias comerciais diferentes. Consulte os rivais em «Mais» → «Estúdios» e as ações competitivas na secção de rivalidade."
         },
         {
           "heading": "Empregado em Caça ao Vagabundo",
@@ -1730,7 +1730,7 @@
         },
         {
           "heading": "Planeamento Sprint",
-          "content": "Abra a entrada sprint no Studio Messages, escolha Plan sprint, selecione tarefas e confirme. O orçamento depende de habilidades de programação e arte e escala do projeto. O custo combinado das tarefas selecionadas deve se adequar ao orçamento."
+          "content": "Abra o evento nas mensagens do estúdio e selecione a opção de planear o ciclo de trabalho. Escolha as tarefas e confirme. O orçamento depende das competências de programação e arte e da dimensão do projeto. A soma dos custos das tarefas não pode ultrapassar o orçamento."
         },
         {
           "heading": "Resultados da Sprint",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Suporte a idiomas",
-          "content": "A interface suporta chinês simplificado e inglês. Escolha um idioma em Configurações. O modo automático verifica o idioma do jogo Steam primeiro, depois o local do sistema."
+          "content": "A interface está disponível em 35 idiomas. Escolha um idioma nas definições. O modo automático verifica primeiro o idioma do jogo no Steam e depois o idioma do sistema."
         },
         {
           "heading": "Mod Pacotes de Linguagem",

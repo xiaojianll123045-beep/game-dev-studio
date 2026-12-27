@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "สกู๊ปพิเศษในหนังสือพิมพ์ท้องถิ่น",
+  "story.release.local_newspaper.desc": "หนังสือพิมพ์ท้องถิ่นอยากทำสกู๊ปพิเศษเกี่ยวกับเกม {0} นักข่าวขอสัมภาษณ์ทีมงานและขอเกมหนึ่งชุดไปเขียนบทวิจารณ์",
+  "story.release.local_newspaper.optA": "ให้สัมภาษณ์ (ความต้องการซื้อในอนาคต +{0:P0})",
+  "story.release.local_newspaper.logA": "หนังสือพิมพ์ท้องถิ่นตีพิมพ์สกู๊ปแล้ว ความต้องการซื้อในอนาคตเพิ่มขึ้น {0:P0}",
+  "story.release.local_newspaper.logB": "เราปฏิเสธคำขอสัมภาษณ์ของหนังสือพิมพ์",
+  "story.release.player_letters.title": "จดหมายจากผู้เล่น",
+  "story.release.player_letters.desc": "ผู้เล่นหลายคนส่งจดหมายมาเล่าความคิดเห็นที่มีต่อเกม {0} พร้อมทั้งเขียนบันทึกปัญหาที่พบระหว่างเล่นมาด้วยลายมือ",
+  "story.release.player_letters.optA": "เขียนจดหมายตอบและแก้ปัญหา (แก้บั๊กได้สูงสุด {0} จุด แฟนตัวยง +{1} คน)",
+  "story.release.player_letters.logA": "เราเขียนจดหมายตอบและจัดการปัญหาที่ผู้เล่นแจ้งมา แก้บั๊กได้สูงสุด {0} จุด และได้แฟนตัวยงเพิ่ม {1} คน",
+  "story.release.player_letters.logB": "เราเก็บจดหมายเข้าแฟ้มโดยไม่ได้ตอบกลับ",
+  "story.release.retail_reorder.title": "ร้านค้าปลีกขอสั่งเกมเพิ่ม",
+  "story.release.retail_reorder.desc": "เกม {0} ที่ร้านค้าปลีกในท้องถิ่นใกล้จะขายหมดแล้ว ทางร้านต้องการสั่งเพิ่มอีกหนึ่งล็อตในราคาขายส่ง",
+  "story.release.retail_reorder.optA": "รับคำสั่งซื้อ ({0:N0} ชุด)",
+  "story.release.retail_reorder.logA": "ร้านค้าปลีกในท้องถิ่นซื้อเกม {0:N0} ชุดในราคาขายส่ง",
+  "story.release.retail_reorder.logB": "เราปฏิเสธคำสั่งซื้อเพิ่มเติมของร้านค้า",
+  "story.release.industry_bulletin.title": "จดหมายข่าววงการเกมขอแนะนำผลงาน",
+  "story.release.industry_bulletin.desc": "จดหมายข่าววงการเกมฉบับหนึ่งอยากแนะนำเกม {0} ให้ผู้อ่านรู้จัก พร้อมลงชื่อสตูดิโอของคุณในฉบับพิมพ์",
+  "story.release.industry_bulletin.optA": "ส่งข้อมูลให้ตีพิมพ์ (ชื่อเสียงผู้จัดจำหน่าย +{0:0.##} คะแนน)",
+  "story.release.industry_bulletin.logA": "จดหมายข่าวตีพิมพ์คำแนะนำแล้ว ชื่อเสียงผู้จัดจำหน่ายเพิ่มขึ้นสูงสุด {0:0.##} คะแนน",
+  "story.release.industry_bulletin.logB": "เราปฏิเสธคำเชิญของกองบรรณาธิการจดหมายข่าว"
+}

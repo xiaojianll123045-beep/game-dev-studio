@@ -21,6 +21,7 @@ public partial class LiveOpsSystem
             "Free games earn income from active players. Free games and hosted paid games incur team operating costs. Pausing also stops hosting for that game. The Servers panel bills the studio’s server plan separately."));
         int month = _gm.GameMonth;
         bool enabled = ModAPI.IsFeatureEnabled(ModAPI.Features.LiveOpsSystem);
+        bool hostingEnabled = HostingEnabled();
         if (!enabled) Line(Loc.UiText("游戏运营功能已关闭。", "Live operations are disabled."));
         var catalogue = GameMetrics;
         int count = 0;
@@ -30,9 +31,8 @@ public partial class LiveOpsSystem
         {
             var m = MetricsFor(key, game);
             if (game.PriceModel != PriceModel.Free && !game.OnlineServices && !m.RestoreHosting && m.LastReceipt == null) continue;
-            bool onSale = OnSale(game);
-            bool canRestoreHosting = m.RestoreHosting && Services.ServerManager is { HasNoServer: false } &&
-                ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem);
+            bool onSale = ServiceLifeActive(game);
+            bool canRestoreHosting = m.RestoreHosting && hostingEnabled;
             bool available = enabled && onSale && (RequiresOps(game) || canRestoreHosting);
             bool paused = m.Paused;
             string state = !onSale ? Loc.UiText("已退市", "Off sale") : paused ? Loc.UiText("已停运", "Paused") :
@@ -43,7 +43,7 @@ public partial class LiveOpsSystem
             page.AddChild(WorkspaceUi.Text($"{title} · {game.Platform.Name()} · {state}", 17));
             if (available)
             {
-                var quote = Forecast(game, m);
+                var quote = Forecast(game, m, retail: OnSale(game));
                 long income = quote.Income, cost = (long)quote.Cost, net = income - cost;
                 if (paused) Line(Loc.UiText("恢复后的下期估算", "Forecast if resumed"));
                 Line(Loc.UiText($"按当前玩家数预计下期运营：收入 ¥{income:N0}，成本 ¥{cost:N0}，净额 ¥{net:N0}。",
@@ -61,11 +61,11 @@ public partial class LiveOpsSystem
                 var toggle = WorkspaceUi.ActionButton(paused ? Loc.UiText("恢复运营", "Resume operations") : Loc.UiText("暂停运营", "Pause operations"), () =>
                 {
                     if (!_gm.IsTopManagementPanel(panel) || panel.IsQueuedForDeletion() || catalogue != GameMetrics ||
-                        Catalogue().GetValueOrDefault(key) != game || !OnSale(game) ||
+                        Catalogue().GetValueOrDefault(key) != game || !ServiceLifeActive(game) ||
                         !ModAPI.IsFeatureEnabled(ModAPI.Features.LiveOpsSystem) || m.Paused != paused) return;
                     if (paused)
                     {
-                        if (m.RestoreHosting && !Services.ServerManager.SetOnline(game, true) && game.PriceModel != PriceModel.Free) return;
+                        if (m.RestoreHosting && Services.ServerManager?.SetOnline(game, true) != true) return;
                         m.RestoreHosting = false;
                         m.Paused = false;
                     }
@@ -75,12 +75,31 @@ public partial class LiveOpsSystem
                 toggle.Name = "ToggleLiveOps" + count;
                 page.AddChild(toggle);
             }
+            U08Live(page,game,m,()=>ShowDesk(scroll.ScrollVertical));
             count++;
         }
         if (count == 0) Line(Loc.UiText("尚无需要运营的已发售游戏。", "No released games require live operations yet."));
         scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scrollPosition);
         var timer = new Timer { WaitTime = .4, Autostart = true };
-        timer.Timeout += () => { if (_gm.GameMonth != month && _gm.IsTopManagementPanel(panel)) ShowDesk(scroll.ScrollVertical); };
+        static bool HostingEnabled() => Services.ServerManager is { HasNoServer: false } &&
+            ModAPI.IsFeatureEnabled(ModAPI.Features.ServerSystem);
+        var rendered = HostingStates(titles).ToArray();
+        timer.Timeout += () =>
+        {
+            if (panel.IsQueuedForDeletion() || !_gm.IsTopManagementPanel(panel) || WorkspaceUi.HasPendingButtonPress(page)) return;
+            if (_gm.GameMonth != month || hostingEnabled != HostingEnabled() ||
+                enabled != ModAPI.IsFeatureEnabled(ModAPI.Features.LiveOpsSystem) ||
+                !rendered.SequenceEqual(HostingStates(Catalogue())))
+                ShowDesk(scroll.ScrollVertical);
+        };
+        IEnumerable<(string Key, GameProject Game, bool Online, bool Paused, bool Restore)> HostingStates(Dictionary<string, GameProject> entries)
+        {
+            foreach (var (key, game) in entries)
+            {
+                var metrics = GameMetrics.GetValueOrDefault(key);
+                yield return (key, game, ServerData.HostingRequested(game), metrics?.Paused == true, metrics?.RestoreHosting == true);
+            }
+        }
         panel.AddChild(timer);
     }
 }

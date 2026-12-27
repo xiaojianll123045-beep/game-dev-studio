@@ -1,0 +1,96 @@
+{
+  "ProposalThreshold": 0.8,
+  "FundingLevels": [0, 12000, 48000],
+  "BudgetUnit": 3500,
+  "BudgetExponent": 0.6,
+  "WallDamping": 2,
+  "InitialCeiling": 64,
+  "CeilingGrowth": 2.4,
+  "BreakthroughFloor": 0.42,
+  "BaselineRate": 3.65,
+  "ArchitectureGrowthMonths": 96,
+  "WallIntervalReferenceMonths": 96,
+  "WallIntervalDifficultyWeight": 0.5,
+  "WallIntervalMaxAdjustment": 0.25,
+  "CompilerInitialLoss": 0.38,
+  "CompilerLossFloor": 0.025,
+  "CompilerSpeedThreshold": 0.1,
+  "AdvancedShipmentLot": 10000,
+  "ReverseEngineeringMonths": 30,
+  "HdDisplayTransitionMonths": 24,
+  "StandardDisplayPerformance": 32,
+  "DisplaySensitiveFraction": 0.5,
+  "RiscBackendCostShare": 0.30,
+  "Walls": [
+    {"Id": "address", "Stage": 0, "Threshold": 0.8, "Benchmark": 1985, "Routes": [
+      {"Id": "bank", "Cost": 14000, "Months": 3, "Effects": [{"Metric": "Storage", "Percent": 40}, {"Metric": "Bom", "Percent": 16}]},
+      {"Id": "wide", "Cost": 46000, "Months": 9, "Effects": [{"Metric": "Compute", "Percent": 25}, {"Metric": "Memory", "Percent": 75}, {"Metric": "Retention", "Percent": -22}]}
+    ]},
+    {"Id": "assembly", "Stage": 1, "Threshold": 0.8, "Benchmark": 1993, "Routes": [
+      {"Id": "compiler", "Cost": 66000, "Months": 7, "Effects": [{"Metric": "Sdk", "Percent": 12}, {"Metric": "Port", "Percent": -22}]},
+      {"Id": "disc", "Cost": 44000, "Months": 5, "Effects": [{"Metric": "Storage", "Percent": 85}, {"Metric": "Bandwidth", "Percent": -25}]}
+    ]},
+    {"Id": "geometry", "Stage": 2, "Threshold": 0.8, "Benchmark": 1997, "Routes": [
+      {"Id": "sprites", "Cost": 70000, "Months": 4, "Effects": [{"Metric": "Bom", "Percent": -18}, {"Metric": "Compute", "Percent": -12}]},
+      {"Id": "polygons", "Cost": 185000, "Months": 10, "Effects": [{"Metric": "Compute", "Percent": 45}, {"Metric": "Sdk", "Percent": 12}, {"Metric": "Bom", "Percent": 24}]}
+    ]},
+    {"Id": "frequency", "Stage": 3, "Threshold": 0.8, "Benchmark": 2005, "Routes": [
+      {"Id": "multicore", "Cost": 240000, "Months": 9, "Effects": [{"Metric": "Compute", "Percent": 50}, {"Metric": "Heat", "Percent": -15}, {"Metric": "Complexity", "Percent": -18}]},
+      {"Id": "shaders", "Cost": 185000, "Months": 7, "Effects": [{"Metric": "Compute", "Percent": 32}, {"Metric": "Sdk", "Percent": 16}, {"Metric": "Bom", "Percent": 18}]}
+    ]},
+    {"Id": "bandwidth", "Stage": 4, "Threshold": 0.8, "Benchmark": 2015, "Routes": [
+      {"Id": "procedural", "Cost": 195000, "Months": 7, "Effects": [{"Metric": "Speed", "Percent": 28}, {"Metric": "Storage", "Percent": 34}, {"Metric": "Compute", "Percent": -10}]},
+      {"Id": "ssd", "Cost": 315000, "Months": 9, "Effects": [{"Metric": "Bandwidth", "Percent": 150}, {"Metric": "Storage", "Percent": 45}, {"Metric": "Bom", "Percent": 18}]}
+    ]},
+    {"Id": "euv", "Stage": 5, "Threshold": 0.8, "Benchmark": 2023, "Routes": [
+      {"Id": "chiplets", "Cost": 420000, "Months": 12, "Effects": [{"Metric": "Yield", "Percent": 24}, {"Metric": "Bom", "Percent": -23}, {"Metric": "Bandwidth", "Percent": -12}]},
+      {"Id": "upscale", "Cost": 340000, "Months": 8, "Effects": [{"Metric": "Compute", "Percent": 48}, {"Metric": "Heat", "Percent": -16}, {"Metric": "Memory", "Percent": -14}]}
+    ]}
+  ],
+  "Reviews": [
+    {"Id": "graphics_api", "Stage": 3, "Threshold": 0.48, "Benchmark": 1999, "Routes": [
+      {"Id": "open_api", "Cost": 98000, "Months": 8, "Effects": [{"Metric": "Port", "Percent": -25}, {"Metric": "Sdk", "Percent": 12}]},
+      {"Id": "platform_api", "Cost": 165000, "Months": 11, "Effects": [{"Metric": "Port", "Percent": -15}, {"Metric": "Retention", "Percent": 22}]}
+    ]},
+    {"Id": "address64", "Stage": 4, "Threshold": 0.55, "Benchmark": 2009, "Routes": [
+      {"Id": "kernel64", "Cost": 240000, "Months": 12, "Effects": [{"Metric": "Memory", "Percent": 35}]}
+    ]},
+    {"Id": "isa", "Stage": 1, "Threshold": 0.66, "Benchmark": 1988, "Routes": [
+      {"Id": "cisc", "Cost": 33000, "Months": 5, "Effects": [{"Metric": "Retention", "Percent": 20}, {"Metric": "Heat", "Percent": 18}]},
+      {"Id": "risc", "Cost": 52000, "Months": 8, "Effects": [{"Metric": "Heat", "Percent": -24}, {"Metric": "Bom", "Percent": -12}, {"Metric": "Port", "Percent": 22}]}
+    ]},
+    {"Id": "integration", "Stage": 1, "Threshold": 0.74, "Benchmark": 1990, "Routes": [
+      {"Id": "smt", "Cost": 32000, "Months": 4, "Effects": [{"Metric": "Yield", "Percent": 12}, {"Metric": "Bom", "Percent": -10}]},
+      {"Id": "asic", "Cost": 115000, "Months": 9, "Effects": [{"Metric": "Bom", "Percent": -55}, {"Metric": "Heat", "Percent": -45}]}
+    ]},
+    {"Id": "backend", "Stage": 2, "Threshold": 0.67, "Benchmark": 1995, "Routes": [
+      {"Id": "registers", "Cost": 68000, "Months": 5, "Effects": [{"Metric": "Compute", "Percent": 16}, {"Metric": "Port", "Percent": 10}]},
+      {"Id": "targets", "Cost": 52000, "Months": 6, "Effects": [{"Metric": "Port", "Percent": -38}, {"Metric": "Sdk", "Percent": 15}]}
+    ]},
+    {"Id": "compat", "Stage": 3, "Threshold": 0.62, "Benchmark": 2000, "Routes": [
+      {"Id": "oldcore", "Cost": 85000, "Months": 4, "Effects": [{"Metric": "Retention", "Percent": 35}, {"Metric": "Bom", "Percent": 22}]},
+      {"Id": "translate", "Cost": 125000, "Months": 7, "Effects": [{"Metric": "Retention", "Percent": 22}, {"Metric": "Compute", "Percent": -18}]},
+      {"Id": "cleanbreak", "Cost": 45000, "Months": 3, "Effects": [{"Metric": "Compute", "Percent": 12}, {"Metric": "Retention", "Percent": -30}]}
+    ]},
+    {"Id": "debug", "Stage": 3, "Threshold": 0.74, "Benchmark": 2003, "Routes": [
+      {"Id": "debugger", "Cost": 85000, "Months": 5, "Effects": [{"Metric": "Bugs", "Percent": -30}, {"Metric": "Sdk", "Percent": 18}]},
+      {"Id": "inline", "Cost": 110000, "Months": 6, "Effects": [{"Metric": "Compute", "Percent": 20}, {"Metric": "Port", "Percent": 16}]}
+    ]},
+    {"Id": "parallel", "Stage": 4, "Threshold": 0.64, "Benchmark": 2008, "Routes": [
+      {"Id": "scheduler", "Cost": 155000, "Months": 7, "Effects": [{"Metric": "Complexity", "Percent": 30}, {"Metric": "Sdk", "Percent": 12}]},
+      {"Id": "vector", "Cost": 115000, "Months": 6, "Effects": [{"Metric": "Compute", "Percent": 28}, {"Metric": "Port", "Percent": 14}]}
+    ]},
+    {"Id": "memory", "Stage": 4, "Threshold": 0.74, "Benchmark": 2011, "Routes": [
+      {"Id": "unified", "Cost": 220000, "Months": 7, "Effects": [{"Metric": "Bandwidth", "Percent": 34}, {"Metric": "Port", "Percent": -20}]},
+      {"Id": "splitbus", "Cost": 140000, "Months": 5, "Effects": [{"Metric": "Memory", "Percent": 36}, {"Metric": "Sdk", "Percent": -12}]}
+    ]},
+    {"Id": "packaging", "Stage": 5, "Threshold": 0.65, "Benchmark": 2018, "Routes": [
+      {"Id": "stack", "Cost": 260000, "Months": 7, "Effects": [{"Metric": "Bandwidth", "Percent": 40}, {"Metric": "Heat", "Percent": 20}]},
+      {"Id": "maturenode", "Cost": 155000, "Months": 5, "Effects": [{"Metric": "Yield", "Percent": 18}, {"Metric": "Compute", "Percent": -8}]}
+    ]},
+    {"Id": "graphics", "Stage": 5, "Threshold": 0.75, "Benchmark": 2021, "Routes": [
+      {"Id": "rays", "Cost": 290000, "Months": 8, "Effects": [{"Metric": "Compute", "Percent": 32}, {"Metric": "Heat", "Percent": 28}]},
+      {"Id": "temporal", "Cost": 210000, "Months": 6, "Effects": [{"Metric": "Heat", "Percent": -15}, {"Metric": "Speed", "Percent": 15}, {"Metric": "Memory", "Percent": -10}]}
+    ]}
+  ]
+}

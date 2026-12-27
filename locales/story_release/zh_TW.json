@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "本地報紙想做專題",
+  "story.release.local_newspaper.desc": "本地報紙想報道《{0}》，記者希望採訪團隊，並索取一份評測用遊戲。",
+  "story.release.local_newspaper.optA": "接受採訪（後續需求 +{0:P0}）",
+  "story.release.local_newspaper.logA": "本地報紙刊登了專題，後續需求增加 {0:P0}。",
+  "story.release.local_newspaper.logB": "我們婉拒了報紙的採訪。",
+  "story.release.player_letters.title": "玩家來信",
+  "story.release.player_letters.desc": "幾位玩家寄來了對《{0}》的意見，還手寫了他們遇到的問題。",
+  "story.release.player_letters.optA": "回信並修正問題（最多修正 {0} 個缺陷，死忠粉絲 +{1}）",
+  "story.release.player_letters.logA": "我們回信並處理了玩家報告的問題，最多修正 {0} 個缺陷，新增 {1} 名死忠粉絲。",
+  "story.release.player_letters.logB": "我們把來信存檔，未作回覆。",
+  "story.release.retail_reorder.title": "零售店追加訂單",
+  "story.release.retail_reorder.desc": "一家本地零售店的《{0}》快賣完了，想按批發價再訂一批。",
+  "story.release.retail_reorder.optA": "接受追加訂單（{0:N0} 份）",
+  "story.release.retail_reorder.logA": "本地零售店按批發價買下了 {0:N0} 份遊戲。",
+  "story.release.retail_reorder.logB": "我們婉拒了零售店的追加訂單。",
+  "story.release.industry_bulletin.title": "行業簡報推薦",
+  "story.release.industry_bulletin.desc": "一份行業簡報打算向讀者推薦《{0}》，並在印刷版上刊登工作室的名字。",
+  "story.release.industry_bulletin.optA": "提供刊登材料（發行聲譽 +{0:0.##} 點）",
+  "story.release.industry_bulletin.logA": "行業簡報刊登了推薦，發行聲譽最多提高 {0:0.##} 點。",
+  "story.release.industry_bulletin.logB": "我們婉拒了行業簡報的邀請。"
+}

@@ -2198,131 +2198,69 @@ public partial class AchievementManager : Node
         InitAchievements();
     }
 
-    // The hiring transaction owns the award. The recruit reel presents the reveal.
-    public void TrackZeroTalentHire() => TryUnlock("talent_zero", true);
-
+    // V2.3.1 owns only the 55 specified IDs. DLC, ending and mod achievements are
+    // separate contracts and must not be inferred from their local history.
     internal void InitAchievements()
     {
-        AllAchievements = new List<Achievement>
-        {
-            new() { Id = "talent_zero", Name = Loc.Tr("ach.talent_zero"), Desc = Loc.Tr("ach.talent_zero_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
-            // ═══ 里程碑成就 ═══
-            new() { Id = "first_game", Name = Loc.Tr("ach.first_game"), Desc = Loc.Tr("ach.first_game_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "first_hit", Name = Loc.Tr("ach.first_hit"), Desc = Loc.Tr("ach.first_hit_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "million_seller", Name = Loc.Tr("ach.million_seller"), Desc = Loc.Tr("ach.million_seller_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "ten_million", Name = Loc.Tr("ach.ten_million"), Desc = Loc.Tr("ach.ten_million_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "score_95", Name = Loc.Tr("ach.score_95"), Desc = Loc.Tr("ach.score_95_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "score_80", Name = Loc.Tr("ach.score_80"), Desc = Loc.Tr("ach.score_80_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "ten_games", Name = Loc.Tr("ach.ten_games"), Desc = Loc.Tr("ach.ten_games_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "fifty_games", Name = Loc.Tr("ach.fifty_games"), Desc = Loc.Tr("ach.fifty_games_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "year_10", Name = Loc.Tr("ach.year_10"), Desc = Loc.Tr("ach.year_10_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "year_30", Name = Loc.Tr("ach.year_30"), Desc = Loc.Tr("ach.year_30_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "money_100m", Name = Loc.Tr("ach.money_100m"), Desc = Loc.Tr("ach.money_100m_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "team_50", Name = Loc.Tr("ach.team_50"), Desc = Loc.Tr("ach.team_50_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "engine_v5", Name = Loc.Tr("ach.engine_v5"), Desc = Loc.Tr("ach.engine_v5_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "all_tech", Name = Loc.Tr("ach.all_tech"), Desc = Loc.Tr("ach.all_tech_desc"), Category = Loc.Tr("ach.cat_milestone") },
-            new() { Id = "fan_1m", Name = Loc.Tr("ach.fan_1m"), Desc = Loc.Tr("ach.fan_1m_desc"), Category = Loc.Tr("ach.cat_milestone") },
+        AllAchievements.Clear();
+        foreach (var definition in AchievementV231Catalog.All)
+            AllAchievements.Add(new Achievement { Id = definition.Id, Name = definition.Title, Desc = definition.Description,
+                Category = definition.Category.ToString(), Rarity = definition.IsHidden ? 3 : 0 });
+        var ironman = IronmanCareerAward.Definition;
+        AllAchievements.Add(new Achievement { Id = ironman.Id, Name = ironman.Title, Desc = ironman.Description,
+            Category = ironman.Category.ToString() });
+        Unlocked.Clear();
+        Unlocked.UnionWith(AchievementV231Progress.Unlocked);
+    }
 
-            // ═══ 挑战成就（稀有）═══
-            new() { Id = "challenge_no_engine", Name = Loc.Tr("ach.challenge_no_engine"), Desc = Loc.Tr("ach.challenge_no_engine_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_solo", Name = Loc.Tr("ach.challenge_solo"), Desc = Loc.Tr("ach.challenge_solo_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_10in10", Name = Loc.Tr("ach.challenge_10in10"), Desc = Loc.Tr("ach.challenge_10in10_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_three_aaa", Name = Loc.Tr("ach.challenge_three_aaa"), Desc = Loc.Tr("ach.challenge_three_aaa_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_debt_zero", Name = Loc.Tr("ach.challenge_debt_zero"), Desc = Loc.Tr("ach.challenge_debt_zero_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_no_marketing", Name = Loc.Tr("ach.challenge_no_marketing"), Desc = Loc.Tr("ach.challenge_no_marketing_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_open_source", Name = Loc.Tr("ach.challenge_open_source"), Desc = Loc.Tr("ach.challenge_open_source_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
-            new() { Id = "challenge_all_genres", Name = Loc.Tr("ach.challenge_all_genres"), Desc = Loc.Tr("ach.challenge_all_genres_desc"), Category = Loc.Tr("ach.cat_challenge"), Rarity = 1 },
+    // Retired V2.3.1 predecessor: hiring no longer certifies a core achievement.
+    public void TrackZeroTalentHire() { }
 
-            // ═══ 彩蛋成就 ═══
-            new() { Id = "easter_trash", Name = Loc.Tr("ach.easter_trash"), Desc = Loc.Tr("ach.easter_trash_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_bankrupt", Name = Loc.Tr("ach.easter_bankrupt"), Desc = Loc.Tr("ach.easter_bankrupt_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
-            new() { Id = "easter_reject_100", Name = Loc.Tr("ach.easter_reject_100"), Desc = Loc.Tr("ach.easter_reject_100_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_fired_ceo", Name = Loc.Tr("ach.easter_fired_ceo"), Desc = Loc.Tr("ach.easter_fired_ceo_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_cease_desist", Name = Loc.Tr("ach.easter_cease_desist"), Desc = Loc.Tr("ach.easter_cease_desist_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_man", Name = Loc.Tr("ach.easter_man"), Desc = Loc.Tr("ach.easter_man_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_bug_feature", Name = Loc.Tr("ach.easter_bug_feature"), Desc = Loc.Tr("ach.easter_bug_feature_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_free_game", Name = Loc.Tr("ach.easter_free_game"), Desc = Loc.Tr("ach.easter_free_game_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_trust_code", Name = Loc.Tr("ach.easter_trust_code"), Desc = Loc.Tr("ach.easter_trust_code_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_996", Name = Loc.Tr("ach.easter_996"), Desc = Loc.Tr("ach.easter_996_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
-            new() { Id = "easter_remaster_king", Name = Loc.Tr("ach.easter_remaster_king"), Desc = Loc.Tr("ach.easter_remaster_king_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_lucky7", Name = Loc.Tr("ach.easter_lucky7"), Desc = Loc.Tr("ach.easter_lucky7_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_company_name", Name = Loc.Tr("ach.easter_company_name"), Desc = Loc.Tr("ach.easter_company_name_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_founder_name", Name = Loc.Tr("ach.easter_founder_name"), Desc = Loc.Tr("ach.easter_founder_name_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_all_in", Name = Loc.Tr("ach.easter_all_in"), Desc = Loc.Tr("ach.easter_all_in_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_next_time", Name = Loc.Tr("ach.easter_next_time"), Desc = Loc.Tr("ach.easter_next_time_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_rival_hater", Name = Loc.Tr("ach.easter_rival_hater"), Desc = Loc.Tr("ach.easter_rival_hater_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_crocodile_tears", Name = Loc.Tr("ach.easter_crocodile_tears"), Desc = Loc.Tr("ach.easter_crocodile_tears_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_regardless", Name = Loc.Tr("ach.easter_regardless"), Desc = Loc.Tr("ach.easter_regardless_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_god_like", Name = Loc.Tr("ach.easter_god_like"), Desc = Loc.Tr("ach.easter_god_like_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
-            new() { Id = "easter_broken", Name = Loc.Tr("ach.easter_broken"), Desc = Loc.Tr("ach.easter_broken_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_lay_flat", Name = Loc.Tr("ach.easter_lay_flat"), Desc = Loc.Tr("ach.easter_lay_flat_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            new() { Id = "easter_tanking", Name = Loc.Tr("ach.easter_tanking"), Desc = Loc.Tr("ach.easter_tanking_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 2 },
-            // DLC 成就
-            new() { Id = "easter_send_off", Name = Loc.Tr("ach.easter_send_off"), Desc = Loc.Tr("ach.easter_send_off_desc"), Category = Loc.Tr("ach.cat_easter"), Rarity = 3 },
-        };
+    private void QueueV231AccountSync()
+    {
+        foreach (string id in AchievementV231Progress.Unlocked)
+            _gm.PublishAfterMonth(() => SteamManager.UnlockAchievement(id));
+    }
 
-        // 加载 Mod 自定义成就
-        foreach (var ending in VictoryManager.DisplayedEndings)
-            AllAchievements.Add(new Achievement { Id = ending.Id, Name = ending.Title, Desc = ending.Description,
-                Category = Loc.Tr("ending.category"), Rarity = ending.Hidden ? 3 : 1 });
+    /// <summary>A discrete business callback may submit exactly one specified V2.3.1 event.</summary>
+    public bool TryUnlockV231(string id) => AchievementV231Progress.TryUnlock(this, id);
 
-        AddCorporateAchievements();
-        AddFoundryAchievements();
+    /// <summary>Atomic, idempotent helper for a production event's final committed state.</summary>
+    public static bool BindV231Event(ref int eventFlag, string id)
+    {
+        if (System.Threading.Volatile.Read(ref eventFlag) != 0 || !AchievementV231Progress.IsKnown(id)) return false;
+        var manager = Services.AchievementManager;
+        if (manager == null || !GodotObject.IsInstanceValid(manager)) return false;
+        // Claim only when the event can actually be certified; a rejected sandbox
+        // event must not consume a legitimate event after the caller rolls back.
+        if (AchievementV231Progress.IsUnlocked(id)) return false;
+        if (System.Threading.Interlocked.CompareExchange(ref eventFlag, 1, 0) != 0) return false;
+        if (manager.TryUnlockV231(id)) return true;
+        System.Threading.Volatile.Write(ref eventFlag, 0);
+        return false;
+    }
 
-        foreach (var dict in AchievementModDB.CustomAchievements)
-        {
-            if (dict.TryGetValue("id", out var idEl) && dict.TryGetValue("name", out var nameEl) && idEl.GetString() != RetiredNameClashId)
-            {
-                string desc = dict.TryGetValue("desc", out var descEl) ? descEl.GetString() ?? "" : "";
-                string cat = dict.TryGetValue("category", out var catEl) ? catEl.GetString() ?? "" : "Mod";
-                AllAchievements.Add(new Achievement
-                {
-                    Id = idEl.GetString(),
-                    Name = nameEl.GetString(),
-                    Desc = desc,
-                    Category = cat,
-                });
-            }
+    /// <summary>Dispatch only after all conditions of the same business transaction are final.</summary>
+    public static bool BindV231Event(string id, Action commit)
+    {
+        if (commit == null) return false;
+        commit();
+        return Services.AchievementManager?.TryUnlockV231(id) == true;
+    }
+
+    private void ShowUnlockNotice(Achievement a)
+    {
+        var color = new Color(0.9f, 0.7f, 0.1f);
+        string key = "ach." + a.Id;
+        if (_gm.ReplayStreams != null && Loc.HasKey(key) && Loc.HasKey(key + "_desc")) {
+            foreach (string category in new[] { "ach.cat_milestone", "ach.cat_easter", "ach.cat_challenge", "ending.category" })
+                for (int lang = 0; lang < Loc.LangNames.Length; lang++)
+                    if (a.Category == Loc.TrForLanguage(lang, category)) {
+                        _gm.ShowReplayToast(new("ach.unlock_title", key, SubjectKey: category), color);
+                        return;
+                    }
         }
-    }
-
-    /// <summary>获取原始游戏（非后发内容）列表</summary>
-    private List<GameProject> OriginalReleases(GameDevManager devMgr) =>
-        devMgr.CompletedProjects.Where(IsReleasedTitle).ToList();
-
-    /// <summary>检查已结算的正式发售记录。</summary>
-    public void OnGameReleased(GameProject released = null)
-    {
-        var devMgr = _gm.GetNodeOrNull<GameDevManager>("GameDevManager");
-        var fanMgr = _gm.GetNodeOrNull<FanManager>("FanManager");
-        var techMgr = _gm.GetNodeOrNull<TechManager>("TechManager");
-        if (devMgr == null) return;
-
-        NewUnlocks.Clear();
-        CheckReleaseLedger(devMgr, techMgr);
-        CheckLegalWarning(released);
-
-        // 科技相关
-        TryUnlock("engine_v5", _gm.Engines.Any(e => e.Generation >= 5));
-        TryUnlock("all_tech", techMgr != null && TechTreeData.AllTech.Count > 0
-            && TechTreeData.AllTech.Keys.All(id => techMgr.ResearchedTech.ContainsKey(id) && techMgr.ResearchedTech[id]));
-        TryUnlock("fan_1m", fanMgr != null && fanMgr.TotalFans >= 1_000_000);
-
-        ShowNewUnlocks();
-    }
-
-    private void CheckReleaseLedger(GameDevManager devMgr, TechManager techMgr)
-    {
-        var originals = OriginalReleases(devMgr);
-        CheckTitleHistory(originals, techMgr);
-        if (!Unlocked.Contains("easter_man"))
-            TryUnlock("easter_man", devMgr.CompletedProjects.Concat(devMgr.Projects).Any(p =>
-                p is { IsReleased: true, Name: { } title } && GameDevManager.IsMarketEdition(p) &&
-                ((IsTitle(p) && title == "复活牢大") || title.Contains("科比", StringComparison.Ordinal) || title.Contains("曼巴", StringComparison.Ordinal))));
-        TryUnlock("easter_remaster_king", CountRemasters(devMgr) >= 5);
-        TryUnlock("challenge_no_engine", devMgr.CompletedProjects.Any(p => p.IsReleased
-            && p.PostRelease is PostReleaseType.None or PostReleaseType.Sequel
-            && p.UsedStarterEngine == true && p.ReleaseReviewScore >= 80));
+        _gm.ShowToast(Loc.Tr("ach.unlock_title"), $"[{a.Category}]\n{a.Name}\n{a.Desc}", color);
     }
 
     private void ShowNewUnlocks()
@@ -2331,18 +2269,19 @@ public partial class AchievementManager : Node
         {
             var ach = AllAchievements.Find(a => a.Id == id);
             if (ach != null)
-                _gm.ShowPopup(Loc.Tr("ach.unlock_title"), $"[{ach.Category}]\n{ach.Name}\n{ach.Desc}", new Color(0.9f, 0.7f, 0.1f));
+                ShowUnlockNotice(ach);
         }
     }
 
-    /// <summary>尝试解锁成就，返回是否本次解锁成功</summary>
+    /// <summary>Legacy/DLC/mod unlock path; V2.3.1 must use TryUnlockV231.</summary>
     public bool TryUnlock(string id, bool condition)
     {
-        if (condition && id != RetiredNameClashId && ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem) && !Unlocked.Contains(id))
+        if (AchievementV231Progress.IsKnown(id)) return false;
+        if (_gm.OpeningAchievementsAllowed && !_gm.CommandAchievementsBlocked && condition && id != RetiredNameClashId && ModAPI.IsFeatureEnabled(ModAPI.Features.AchievementSystem) && !Unlocked.Contains(id))
         {
             Unlocked.Add(id);
             NewUnlocks.Add(id);
-            SteamManager.UnlockAchievement(id);
+            _gm.PublishAfterMonth(() => SteamManager.UnlockAchievement(id));
             return true;
         }
         return false;
@@ -2359,7 +2298,7 @@ public partial class AchievementManager : Node
     {
         var achievement = AllAchievements.Find(a => a.Id == id);
         if (achievement != null && TryUnlock(id, true))
-            _gm.ShowPopup(Loc.Tr("ach.unlock_title"), $"[{achievement.Category}]\n{achievement.Name}\n{achievement.Desc}", new Color(0.9f, 0.7f, 0.1f));
+            ShowUnlockNotice(achievement);
     }
 
     /// <summary>立即弹窗显示新解锁的成就（不清除列表，方便链式调用）</summary>
@@ -2369,7 +2308,7 @@ public partial class AchievementManager : Node
         {
             var ach = AllAchievements.Find(a => a.Id == id);
             if (ach != null)
-                _gm.ShowPopup(Loc.Tr("ach.unlock_title"), $"[{ach.Category}]\n{ach.Name}\n{ach.Desc}", new Color(0.9f, 0.7f, 0.1f));
+                ShowUnlockNotice(ach);
         }
     }
 

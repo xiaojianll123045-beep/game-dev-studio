@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sound_studio.field_recordist",
+    "name": "Field Recordist",
+    "name_key": "sound_studio.recordist",
+    "description_key": "sound_studio.recordist_desc",
+    "icon": "♫",
+    "efficiency": 1.15,
+    "fatigue": 0.85,
+    "satisfaction_decay": 0.9
+  }
+]

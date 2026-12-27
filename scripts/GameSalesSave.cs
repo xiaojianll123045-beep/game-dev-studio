@@ -5,7 +5,8 @@ using Godot;
 
 public partial class GameDevManager
 {
-    private sealed record MarketSaveRow(int Index, string Name, Platform Platform, int ReleaseMonth, GameSalesAccount Market);
+    private sealed record MarketSaveRow(int Index, string Name, Platform Platform, int ReleaseMonth, GameSalesAccount Market,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string[] Markets = null);
 
     private bool _legacyProjectLoadPending;
 
@@ -18,16 +19,18 @@ public partial class GameDevManager
     }
 
     private string SaveGameMarkets() => JsonSerializer.Serialize(Projects.Select((p, i) =>
-        new MarketSaveRow(i, p.Name, p.Platform, p.OriginalReleaseMonth, p.Market)).Where(row => row.Market != null));
+        new MarketSaveRow(i, p.Name, p.Platform, p.OriginalReleaseMonth, p.Market, p.IsReleased ? null : p.AtlasMarkets))
+        .Where(row => row.Market != null || row.Markets != null));
 
     private void RestoreGameMarkets(string json)
     {
         foreach (var row in JsonSerializer.Deserialize<MarketSaveRow[]>(json) ?? Array.Empty<MarketSaveRow>())
         {
-            if (row?.Market == null || (uint)row.Index >= Projects.Count) continue;
+            if (row == null || (uint)row.Index >= Projects.Count) continue;
             var p = Projects[row.Index];
-            if (p.IsReleased && row.Name == p.Name && row.Platform == p.Platform && row.ReleaseMonth == p.OriginalReleaseMonth)
-                p.Market = row.Market;
+            if (row.Name != p.Name || row.Platform != p.Platform || row.ReleaseMonth != p.OriginalReleaseMonth) continue;
+            if (p.IsReleased && row.Market != null) p.Market = row.Market;
+            else if (!p.IsReleased && row.Markets != null) p.AtlasMarkets = AtlasSales.Selection(row.Markets);
         }
     }
 
@@ -108,7 +111,7 @@ public partial class GameDevManager
         if (p.Market != null) return;
         // Old saves stored a unit forecast, a gross forecast and cumulative net. Preserve
         // every historical cash entry. Only historical unit/gross displays are reconstructed.
-        double unit = p.PriceModel == PriceModel.Free ? .3 + 2.7*Math.Max(.2, p.AdIntensity) : Math.Max(0, p.SuggestedPrice);
+        double unit = p.PriceModel == PriceModel.Free ? .30 + 2.70 * Math.Clamp(Math.Max(.2, p.AdIntensity), 0, 1) : Math.Max(0, p.OriginalListPrice);
         double gross = Math.Max(0, p.Revenue) / StoreShare(p.Platform);
         var a = new GameSalesAccount { Legacy = true, LastMonth = lastMonth, Gross = gross, UnitValue = unit,
             ReferencePrice = FairPrice(p, p.ReleaseReviewScore), Demand = unit > 0 && p.TotalLifetimeSales > 0 ? p.TotalLifetimeSales / unit : p.Sales };

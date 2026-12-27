@@ -1,0 +1,329 @@
+{
+  "Dependencies": {
+    "server_crash": [
+      [
+        "network.fixed_broadband"
+      ]
+    ],
+    "review_war": [],
+    "day1_patch": [
+      [
+        "network.fixed_broadband"
+      ]
+    ],
+    "piracy": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ]
+    ],
+    "goty_nom": [],
+    "refund_wave": [],
+    "streamer": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "video"
+      ]
+    ],
+    "port_req": [],
+    "modding": [
+      [
+        "tools.game_mod_kit"
+      ]
+    ],
+    "dlc_plan": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "engine_backlash": [],
+    "crunch_protest": [],
+    "colorblind": [],
+    "speedrun": [],
+    "cultural": [],
+    "level_editor": [
+      [
+        "tools.game_mod_kit"
+      ]
+    ],
+    "ost_req": [],
+    "review_bomb": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "social"
+      ]
+    ],
+    "humble_bundle": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "year_end_list": [],
+    "engine_license": [],
+    "acquisition": [],
+    "education_use": [],
+    "streamer_meme": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "video"
+      ],
+      [
+        "social"
+      ]
+    ],
+    "collector_edition": [],
+    "crossplay": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "cross_v2"
+      ],
+      [
+        "net_v2"
+      ]
+    ],
+    "art_poach": [],
+    "major_review": [],
+    "movie_deal": [],
+    "green_game": [
+      [
+        "network.fixed_broadband"
+      ]
+    ],
+    "museum": [],
+    "devlog_viral": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "social"
+      ]
+    ],
+    "localization": [],
+    "strategy_guide": [],
+    "clone_game": [],
+    "steam_feature": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "crossover": [],
+    "crack_mock": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "social"
+      ]
+    ],
+    "fan_contest": [],
+    "politician": [],
+    "subscription": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "steam_award": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "media.Digital"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "milestone_1m": [],
+    "ex_employee": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "social"
+      ]
+    ],
+    "demo_feedback": [],
+    "dev_challenge": [
+      [
+        "network.fixed_broadband"
+      ]
+    ],
+    "bug_speedrun": [],
+    "charity_stream": [
+      [
+        "network.fixed_broadband"
+      ],
+      [
+        "video"
+      ],
+      [
+        "commerce.digital_payments"
+      ]
+    ],
+    "license_issue": [],
+    "local_newspaper": [],
+    "player_letters": [],
+    "retail_reorder": [],
+    "industry_bulletin": []
+  },
+  "RequiredProvenChannels": {
+    "subscription": "subscription"
+  },
+  "MediaExposureProbability": 0.2,
+  "Early": {
+    "NewspaperDemandMultiplier": 1.05,
+    "LettersBugFixes": 3,
+    "LettersDiehardFans": 25,
+    "RetailOrderCopies": 100,
+    "RetailWholesaleShare": 0.6,
+    "BulletinPublisherReputation": 0.02
+  },
+  "MediaExposureTrustLoss": 10,
+  "Offers": {
+    "refund_wave": {
+      "TitleKey": "sim.release.refund_wave.title",
+      "DescriptionKey": "sim.release.refund_wave.desc",
+      "ScoreBelow": 65,
+      "Options": [
+        { "LabelKey": "sim.release.refund_wave.optA", "RefundShare": 0.30 },
+        { "LabelKey": "sim.release.refund_wave.logB", "RefundShare": 0.15 },
+        { "LabelKey": "sim.release.refund_wave.optC", "MonthlyDemandMultiplier": 0.85 },
+        { "LabelKey": "sim.release.refund_after_patch", "PatchRefundShare": 0.05 }
+      ]
+    },
+    "engine_backlash": {
+      "TitleKey": "sim.release.engine_backlash.title",
+      "DescriptionKey": "sim.release.engine_backlash.desc",
+      "RequiresEngineLicensee": true,
+      "Options": [
+        { "LabelKey": "story.release.engine_promote", "MonthlyDemandMultiplier": 1.05, "DiehardFans": -50 },
+        { "LabelKey": "story.release.engine_quiet", "MonthlyDemandMultiplier": 0.97, "DiehardFans": 50 }
+      ]
+    },
+    "server_crash": {
+      "TitleKey": "crisis.server_crash_title",
+      "DescriptionKey": "sim.release.server_crash.desc",
+      "SalesAbove": 50000,
+      "Options": [
+        {
+          "LabelKey": "sim.release.server_crash.optA",
+          "LogKey": "sim.release.server_crash.logA",
+          "Cost": 50000,
+          "Category": "emergency",
+          "SalesMultiplier": 1.05
+        },
+        {
+          "LabelKey": "sim.release.server_crash.optB",
+          "LogKey": "sim.release.server_crash.logB",
+          "SalesMultiplier": 0.95
+        },
+        {
+          "LabelKey": "sim.release.server_crash.optC",
+          "LogKey": "sim.release.server_crash.logC",
+          "SalesMultiplier": 0.85
+        }
+      ]
+    },
+    "day1_patch": {
+      "TitleKey": "sim.release.day1_patch.title",
+      "DescriptionKey": "sim.release.day1_patch.desc",
+      "BugCountAbove": 30,
+      "Options": [
+        {
+          "LabelKey": "sim.release.day1_patch.optA",
+          "LogKey": "sim.release.day1_patch.logA",
+          "FixBugs": 20
+        },
+        {
+          "LabelKey": "sim.release.day1_patch.optB",
+          "LogKey": "sim.release.day1_patch.logB",
+          "SalesMultiplier": 0.92
+        },
+        {
+          "LabelKey": "sim.release.day1_patch.optC",
+          "LogKey": "sim.release.day1_patch.logC",
+          "SalesMultiplier": 0.8
+        }
+      ]
+    },
+    "piracy": {
+      "TitleKey": "sim.release.piracy.title",
+      "DescriptionKey": "sim.release.piracy.desc",
+      "Options": [
+        {
+          "LabelKey": "sim.release.piracy.optA",
+          "LogKey": "sim.release.piracy.logA"
+        },
+        {
+          "LabelKey": "sim.release.piracy.optB",
+          "LogKey": "sim.release.piracy.logB",
+          "SalesMultiplier": 0.92
+        },
+        {
+          "LabelKey": "sim.release.piracy.optC",
+          "LogKey": "sim.release.piracy.logC",
+          "SalesMultiplier": 0.9
+        }
+      ]
+    },
+    "acquisition": {
+      "TitleKey": "evt.acquisition.title",
+      "DescriptionKey": "evt.acquisition.desc",
+      "SalesAbove": 100000,
+      "Options": [
+        {
+          "LabelKey": "evt.acquisition.optA",
+          "LogKey": "sim.release.acquisition.logA",
+          "Cash": 5000000,
+          "Category": "acquisition"
+        },
+        {
+          "LabelKey": "evt.acquisition.optB",
+          "LogKey": "sim.release.acquisition.logB",
+          "DiehardFans": 300
+        },
+        {
+          "LabelKey": "evt.acquisition.optC",
+          "LogKey": "sim.release.acquisition.logC",
+          "Cash": 2000000,
+          "Category": "acquisition",
+          "ExtraLogKey": "sim.release.acquisition.logD"
+        }
+      ]
+    }
+  }
+}

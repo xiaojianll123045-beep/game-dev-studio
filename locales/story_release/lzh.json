@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "本地報紙欲刊專題",
+  "story.release.local_newspaper.desc": "本地報紙欲報《{0}》，記者求訪團隊，並索一份遊戲以評之。",
+  "story.release.local_newspaper.optA": "受採訪（後續需求 +{0:P0}）",
+  "story.release.local_newspaper.logA": "本地報紙已刊專題，後續需求增 {0:P0}。",
+  "story.release.local_newspaper.logB": "本坊婉辭其訪。",
+  "story.release.player_letters.title": "玩家來函",
+  "story.release.player_letters.desc": "數位玩家來函評《{0}》，手錄所遇之謬。",
+  "story.release.player_letters.optA": "復函兼修謬（至多修 {0} 處、忠好者 +{1}）",
+  "story.release.player_letters.logA": "本坊復函並處理所報之謬，至多修 {0} 處，新得忠好者 {1} 人。",
+  "story.release.player_letters.logB": "本坊存其函，未復。",
+  "story.release.retail_reorder.title": "零售店加訂",
+  "story.release.retail_reorder.desc": "本地一店之《{0}》將售罄，欲以批價再購一批。",
+  "story.release.retail_reorder.optA": "受其加訂（{0:N0} 份）",
+  "story.release.retail_reorder.logA": "本地零售店以批價購遊戲 {0:N0} 份。",
+  "story.release.retail_reorder.logB": "本坊婉辭零售店之加訂。",
+  "story.release.industry_bulletin.title": "業界簡報薦舉",
+  "story.release.industry_bulletin.desc": "有業界簡報欲薦《{0}》於讀者，並印工坊之名。",
+  "story.release.industry_bulletin.optA": "供刊載之材（發行聲望 +{0:0.##} 點）",
+  "story.release.industry_bulletin.logA": "業界簡報已刊薦文，發行聲望至多增 {0:0.##} 點。",
+  "story.release.industry_bulletin.logB": "本坊婉辭簡報之邀。"
+}

@@ -12,7 +12,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "Fantazja i mitologia to mocne zapałki. Umiejętności Drzewa i Branching Narrative wzmocnić gameplay lub historię."
+      "tips": "Fantasy i mitologia dobrze pasują do tego gatunku. Drzewa umiejętności urozmaicają rozgrywkę, a rozgałęziona narracja wzbogaca fabułę."
     },
     {
       "id": "ACT",
@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Post- Apokaliptyczne i cyberpunkowe pary dobrze. Fizyka Gameplay jest opcją do poprawy rozgrywki."
+      "tips": "Postapokalipsa i cyberpunk dobrze pasują do tego gatunku. Mechaniki oparte na fizyce mogą urozmaicić rozgrywkę."
     },
     {
       "id": "AVG",
@@ -136,7 +136,7 @@
         "SCI"
       ],
       "base_score_bonus": 0,
-      "tips": "Badania MOBA wymagają Online V1. Wybierz komponenty online i firmy hosting oddzielnie."
+      "tips": "Badanie gatunku MOBA wymaga technologii sieciowej V1. Komponenty sieciowe i hosting studia wybiera się oddzielnie."
     },
     {
       "id": "MMO",
@@ -148,7 +148,7 @@
         "SPA"
       ],
       "base_score_bonus": 0,
-      "tips": "Badania MMO wymagają Online V2. Podczas hostingu tytułu, obserwować pojemność serwera i koszty."
+      "tips": "Badanie gatunku MMO wymaga technologii sieciowej V2. Przy hostowaniu gry zwróć uwagę na pojemność serwera i koszty."
     },
     {
       "id": "RTS",
@@ -477,7 +477,7 @@
     {
       "id": "PIR",
       "name": "Piraci",
-      "description": "Set in the Golden Age of Piracy - żeglarstwo, grabież, skarb i rum. Niezahamowana przygoda na morzu.",
+      "description": "Akcja rozgrywa się w złotym wieku piractwa. Żegluga, łupy, skarby i rum składają się na szaloną przygodę na pełnym morzu.",
       "compatible_genres": [
         "ACT",
         "SUR"
@@ -529,7 +529,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 1,
       "description": "Podstawowy zapis / załadunek",
-      "effect": "Odblokowuje komponenty Branching Narrative i Autosave. Wymagane również dla Online V1 i Historia Generative."
+      "effect": "Odblokowuje komponenty rozgałęzionej narracji i automatycznego zapisu. Jest także wymagana do odblokowania technologii sieciowej V1 i generowanej fabuły."
     },
     {
       "id": "memory_v1",
@@ -671,7 +671,7 @@
       "secondary_skill": "Grafika",
       "secondary_skill_level": 2,
       "description": "Niskie -poli / nieoświetlone 3D",
-      "effect": "Dodaje 10 punktów do początkowych wizualizacji i odblokowuje komponenty, takie jak Dynamiczne Oświetlenie i Fizyka Gameplay."
+      "effect": "Dodaje 10 punktów do początkowej jakości grafiki i odblokowuje komponenty, takie jak dynamiczne oświetlenie i mechaniki oparte na fizyce."
     },
     {
       "id": "3d_v2",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Język interfejsu",
-          "content": "Interfejs obsługuje m.in. chiński uproszczony, angielski i polski. Język wybierzesz w ustawieniach. Tryb automatyczny najpierw sprawdza język gry ustawiony na Steam, a potem ustawienia regionalne systemu."
+          "content": "Interfejs jest dostępny w 35 językach. Język wybierzesz w ustawieniach. Tryb automatyczny najpierw sprawdza język gry ustawiony na Steam, a potem język systemu."
         },
         {
           "heading": "Pakiety językowe modów",

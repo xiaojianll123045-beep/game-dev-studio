@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "abenteuerlustig", "alabasterweiß", "bernsteinfarben", "umgänglich", "authentisch", "azurblau", "ausgeglichen", "glückselig", "hell", "brillant",
+    "ruhig", "fürsorglich", "karminrot", "seladongrün", "himmelblau", "charmant", "fröhlich", "munter", "selbstsicher", "kupferfarben",
+    "mutig", "kreativ", "karmesinrot", "cyanblau", "entzückend", "verlässlich", "fleißig", "verträumt", "eifrig", "ernsthaft",
+    "hocherfreut", "energiegeladen", "mitreißend", "erlesen", "festlich", "freundlich", "großzügig", "sanft", "echt", "glänzend",
+    "glühend", "anmutig", "zuvorkommend", "dankbar", "harmonisch", "ehrlich", "hoffnungsvoll", "einfallsreich", "indigoblau", "innovativ",
+    "inspirierend", "einladend", "elfenbeinweiß", "freudig", "jubelnd", "begeistert", "gütig", "fliederfarben", "lebhaft", "treu",
+    "klar", "leuchtend", "malvenfarben", "mild", "vergnügt", "achtsam", "bescheiden", "edel", "ockerfarben", "optimistisch",
+    "geduldig", "friedlich", "verspielt", "angenehm", "strahlend", "erfrischend", "entspannt", "zuverlässig", "widerstandsfähig", "rotbraun",
+    "safrangelb", "sepiabraun", "gelassen", "silbern", "aufrichtig", "weich", "funkelnd", "schwungvoll", "stabil", "petrolblau",
+    "hartnäckig", "bedacht", "still", "gutgelaunt", "erbauend", "grünspanfarben", "vielseitig", "vital", "weise", "witzig"
+  ],
+  "themes": {
+    "nature": [
+      "Eichel", "Erle", "Bambus", "Basalt", "Birke", "Blüte", "Adlerfarn", "Bach", "Kaskade", "Zeder",
+      "Kamille", "Klee", "Koralle", "Bucht", "Bachlauf", "Zypresse", "Dahlie", "Morgengrauen", "Tau", "Düne",
+      "Ulme", "Farn", "Glühwürmchen", "Fjord", "Wald", "Gletscher", "Lichtung", "Hain", "Lagune", "Wiese",
+      "Dunst", "Moos", "Eiche", "Obstgarten", "Kiesel", "Prärie", "Fluss", "Fichte", "Weide", "Gehölz"
+    ],
+    "space": [
+      "Blende", "Apogäum", "Sternmuster", "Asteroid", "Atmosphäre", "Achse", "Bolide", "Kapsel", "himmlisch", "Cepheide",
+      "Sternhaufen", "Komet", "Sternbild", "kosmisch", "Krater", "Äquinoktium", "Exoplanet", "galaktisch", "Gravitation", "interstellar",
+      "Libration", "Lichtjahr", "lunar", "Magnetar", "Nadir", "Nebel", "Umlaufbahn", "Parsec", "Perigäum", "Perihel",
+      "Photon", "Plasma", "Pulsar", "Quasar", "Satellit", "Sonnenwende", "Spektrum", "Sternenlicht", "stellar", "Zenit"
+    ],
+    "technology": [
+      "Legierung", "Amplitude", "Atom", "Kalibrierung", "Kathode", "Schaltkreis", "Koeffizient", "Leitfähigkeit", "Diffusion", "Dipol",
+      "Elektrode", "Elektron", "Element", "Filament", "Spaltung", "Formel", "Frequenz", "Fusion", "Gradient", "Induktion",
+      "Trägheit", "Isolierung", "Ion", "Gitter", "Linse", "Magnet", "Metallurgie", "Molekül", "Impuls", "Optik",
+      "Schwingung", "Polymer", "Prisma", "Brechung", "Resonanz", "Halbleiter", "Synthese", "Sender", "Spannung", "Wellenlänge"
+    ],
+    "animal": [
+      "Albatros", "Antilope", "Gürteltier", "Bison", "Hummel", "Schmetterling", "Capybara", "Karibu", "Streifenhörnchen", "Delfin",
+      "Taube", "Ameisenigel", "Falke", "Fink", "Flamingo", "Fuchs", "Gazelle", "Reiher", "Kolibri", "Koala",
+      "Marienkäfer", "Luchs", "Erdmännchen", "Narwal", "Kleiber", "Ozelot", "Pirol", "Otter", "Eule", "Schuppentier",
+      "Pinguin", "Schnabeltier", "Regenpfeifer", "Papageitaucher", "Quokka", "Seepferdchen", "Schwalbe", "Kaulquappe", "Tukan", "Wombat"
+    ],
+    "architecture": [
+      "Nische", "Anbau", "Bogen", "Architrav", "Archivolte", "Torbogen", "Atrium", "Balkon", "Baluster", "Balken",
+      "Glockenturm", "Bauplan", "Strebepfeiler", "Baldachin", "Kragarm", "Fensterflügel", "Kreuzgang", "Kolonnade", "Gesims", "Innenhof",
+      "Kuppeltürmchen", "Kuppel", "Gaube", "Dachtraufe", "Fassade", "Zierspitze", "Giebel", "Schlussstein", "Laterne", "Sturz",
+      "Zwischengeschoss", "Obelisk", "Pavillon", "Giebelfeld", "Säulenhalle", "Sparren", "Rotunde", "Oberlicht", "Terrasse", "Rankgitter"
+    ],
+    "art": [
+      "Acryl", "Airbrush", "Amphore", "Applikation", "Arabeske", "Kunsthandwerker", "Assemblage", "Atelier", "Batik", "Pinselstrich",
+      "Kalligrafie", "Kamee", "Leinwand", "Keramik", "Zeichenkohle", "Meißel", "Zellenemail", "Collage", "Kontur", "Wachsmalstift",
+      "Diorama", "Diptychon", "Staffelei", "Emaille", "Radierung", "Filigran", "Folio", "Vergoldung", "Gouache", "Tinte",
+      "Tiefdruck", "Brennofen", "Lithografie", "Mosaik", "Origami", "Pigment", "Schablone", "Parkettierung", "Aquarell", "Holzschnitt"
+    ],
+    "music": [
+      "Adagio", "Allegro", "Andante", "Arie", "Arpeggio", "Fagott", "Kadenz", "Capriccio", "Cello", "Glockenspiel",
+      "Akkord", "Klarinette", "Coda", "Konzert", "Kontrapunkt", "Crescendo", "Duett", "Etüde", "Fanfare", "Fermate",
+      "Flöte", "Fuge", "Glissando", "Obertöne", "Zwischenspiel", "Legato", "Laute", "Mandoline", "Melodie", "Menuett",
+      "Nocturne", "Oboe", "Oktave", "Ostinato", "Ouvertüre", "Pizzicato", "Rondo", "Sonate", "Klangfarbe", "Vibrato"
+    ],
+    "transport": [
+      "Verkehrsflugzeug", "Lastkahn", "Doppeldecker", "Gedeckter Güterwagen", "Seil", "Zugbegleitwagen", "Kanu", "Karawane", "Ladung", "Katamaran",
+      "Klipper", "Cockpit", "Beiboot", "Luftschiff", "Fähre", "Schwimmerflugzeug", "Frachter", "Flugzeugrumpf", "Galeone", "Segelflugzeug",
+      "Gondel", "Tragschrauber", "Hangar", "Hausboot", "Luftkissenboot", "Tragflügelboot", "Eisbrecher", "Kajak", "Lokomotive", "Magnetschwebebahn",
+      "Einschienenbahn", "Liegeplatz", "Ausleger", "Ponton", "Triebwagen", "Seilbahn", "Segelboot", "Wasserflugzeug", "Dampfschiff", "Windjammer"
+    ]
+  }
+}

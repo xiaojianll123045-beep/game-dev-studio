@@ -1,0 +1,11 @@
+{
+  "Network": {
+    "basic": 0.6,
+    "broadband": 1
+  },
+  "HomeCommunication": 0.85,
+  "NeutralDevice": 1,
+  "PersonalRepairCompanyShare": 0,
+  "CompanyRepairCompanyShare": 1,
+  "ConstructionRestMonthlySatisfactionLoss": 1
+}

@@ -17,7 +17,9 @@ public class CorporateActions
     public List<CorporateActionLog> ActionLogs { get; set; } = new();
     public Dictionary<ActionType, int> Cooldowns { get; set; } = new();  // ActionType → last used month
 
-    public void Init(GameManager gm, CompetitorAI compAI)
+    public void Init(GameManager gm, CompetitorAI compAI) => Init(gm, compAI, restoringSave: false);
+
+    internal void Init(GameManager gm, CompetitorAI compAI, bool restoringSave)
     {
         _gm = gm;
         _compAI = compAI;
@@ -33,6 +35,8 @@ public class CorporateActions
         }
         // New-game/load binding runs after all issuers have been restored.
         compAI.RestoreCompanyMarket(gm.GameMonth);
+        gm.MigratePopulationExchange(restoringSave);
+        gm.RefreshDiplomats();
     }
 
     /// <summary>获取某行动的冷却剩余月数</summary>
@@ -99,7 +103,7 @@ public class CorporateActions
         if (_staff == null) return Enumerable.Empty<Employee>();
         var assigned = ActionLogs.Where(log => log.Month == _gm.GameMonth).Select(log => log.LeadId).ToHashSet();
         if (assigned.Contains(-1)) return Enumerable.Empty<Employee>();
-        return _staff.Employees.Where(e => !e.OnVacation && e.TrainingLeaveMonths == 0 && !assigned.Contains(e.Id));
+        return _staff.Employees.Where(e => ProjectLeads.Present(e) && !assigned.Contains(e.Id));
     }
 
     internal string LeadName(Employee lead) => lead.IsFounder && !string.IsNullOrWhiteSpace(_gm.Founder?.Name)
@@ -113,21 +117,28 @@ public class CorporateActions
     internal string BlockReason(ActionType type, AIStudio target, bool hasLead)
     {
         if (!Enum.IsDefined(type) || target == null || _compAI == null || !Targets.Contains(target) ||
-            (type == ActionType.HostileTakeover && _gm.Endings?.HasPendingTakeover == true))
+            (type == ActionType.HostileTakeover && !_gm.HasIndustryTakeoverIssuer(target) && _gm.Endings?.HasPendingTakeover == true))
             return Loc.Tr("corp.unavailable");
         if (type == ActionType.HostileTakeover && target.MarketStatus == StudioMarketStatus.Suspended) return target.MarketStatusLabel;
+        if (UsesAcquisitionOffer(type, target))
+            return target.IsListed ? _gm.IndustryTakeoverBlockReason(target) :
+                Loc.UiText("向竞品集团的股东询价以收购私企", "Request a shareholder offer in Rival Groups to buy a private company");
         int cooldown = GetCooldownRemaining(type);
         if (cooldown > 0) return Loc.TrF("ui.cd_months", cooldown);
         if (type == ActionType.PriceWar && target.PriceWarReleasesLeft > 0)
             return Loc.TrF("corp.pricewar_active", target.PriceWarReleasesLeft, PriceWarCutPercent);
         if (type == ActionType.IPDispute && target.Releases.Count == 0) return Loc.Tr("corp.no_release");
+        if (type == ActionType.Poach && (!_staff.CanAddPoachingCandidate || !_gm.HasTransferableRivalStaff(target))) return Loc.Tr("corp.unavailable");
         if (!hasLead) return Loc.Tr("corp.no_lead");
         int required = GetCost(type) + FailureLiability(type);
         return _gm.ResMgr.Money < required ? Loc.TrF("ui.need_money", required) : null;
     }
 
-    public bool Execute(ActionType type, AIStudio target) => Execute(type, target, Random.Shared);
-    public bool Execute(ActionType type, AIStudio target, Employee lead) => Execute(type, target, lead, Random.Shared);
+    internal bool UsesAcquisitionOffer(ActionType type, AIStudio target) =>
+        type == ActionType.HostileTakeover && _gm.HasIndustryTakeoverIssuer(target);
+
+    public bool Execute(ActionType type, AIStudio target) => Execute(type, target, IndustryReplay.For("corporate-actions"));
+    public bool Execute(ActionType type, AIStudio target, Employee lead) => Execute(type, target, lead, IndustryReplay.For("corporate-actions"));
 
     internal bool Execute(ActionType type, AIStudio target, Random rng) =>
         Execute(type, target, AvailableLeads().FirstOrDefault(), rng);
@@ -135,6 +146,7 @@ public class CorporateActions
     internal bool Execute(ActionType type, AIStudio target, Employee lead, Random rng)
     {
         if (BlockReason(type, target, lead) != null) return false;
+        if (UsesAcquisitionOffer(type, target)) return _gm.OpenIndustryHostileAcquisition(target);
         bool success = rng.NextDouble() < GetBaseSuccessRate(type, target);
         int payment = GetCost(type) + (success ? 0 : FailureLiability(type));
         if (!_gm.ResMgr.SpendMoney(payment, $"corp_action_{type}", target.Name)) return false;
@@ -146,9 +158,8 @@ public class CorporateActions
         switch (type)
         {
             case ActionType.Poach:
-                if (success)
+                if (success && _staff.AddPoachingCandidate(target))
                 {
-                    target.EmployeeCount = Math.Max(1, target.EmployeeCount - 1);
                     target.Reputation = Math.Max(0, target.Reputation - 10);
                     log = Loc.TrF("corp.poach_ok", target.Name);
                     color = new Color(0.3f, 0.8f, 0.3f);
@@ -201,9 +212,7 @@ public class CorporateActions
                     var devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
                     if (devMgr != null) devMgr.PublisherReputation = Math.Min(1f, devMgr.PublisherReputation + 0.1f);
                     _gm.Endings.SetTakeoverTarget(target);
-                    _gm.ShowChoicePopup(Loc.Tr("ending.takeover_title"), Loc.TrF("ending.takeover_prompt", target.Name),
-                        Loc.Tr("ending.keep_brand"), Loc.Tr("ending.absorb_brand"),
-                        () => _gm.Endings.ResolveTakeover(true), () => _gm.Endings.ResolveTakeover(false), new Color("378a81"));
+                    _gm.Endings.ShowTakeoverDecision();
                     log = Loc.TrF("ending.takeover_approved", target.Name);
                     color = new Color(1f, 0.85f, 0.1f);
                 }
@@ -254,6 +263,8 @@ public class CorporateActions
                     // IP纠纷胜诉：目标被迫下架一款游戏
                     if (target.Releases.Count > 0)
                     {
+                        var removed = target.Releases[^1];
+                        if (removed.MarketSales != null) target.DelistedSales[removed.WorkSerial] = new(removed.Name, removed.ReleaseMonth, removed.ProductionCost, removed.MarketSales);
                         target.Releases.RemoveAt(target.Releases.Count - 1);
                         target.Reputation = Math.Max(0, target.Reputation - 15);
                     }

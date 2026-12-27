@@ -1,0 +1,8 @@
+{
+  "Threshold": 0.5,
+  "ComplianceMonths": 6,
+  "ReviewMonths": 36,
+  "RoyaltyReduction": 0.35,
+  "CommissionCapPercent": 25,
+  "Source": "https://www.justice.gov/atr/antitrust-division-policy-guide-merger-remedies"
+}

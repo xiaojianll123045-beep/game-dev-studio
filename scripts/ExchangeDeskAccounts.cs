@@ -19,6 +19,7 @@ public partial class GameManager
         });
         var amount = XInput(page, "转账或偿债金额（元）", "Transfer or repay (yuan)", _exchangeAmount, s => _exchangeAmount = s);
         BusinessButton(page, "转入融资账户", "Deposit margin cash", () => XAct(() => x.Fund(XAmount(amount.Text), true)));
+        XLives(page, () => Loc.TrF("world_economy.exchange.withdraw", x.WithdrawableMargin, x.WithdrawalCoverage));
         BusinessButton(page, "转回工作室", "Withdraw to studio", () => XAct(() => x.Fund(XAmount(amount.Text), false)));
         BusinessButton(page, "偿还利息及本金", "Repay interest and principal", () => XAct(() => x.Repay(XAmount(amount.Text))));
         BusinessLabel(page, "日息 0.03%。初始担保比例 200%，低于 150% 需追保。下一交易日仍不足将按可用深度强平。", "Interest 0.03% per day. Initial coverage 200%. Below 150%, top up by the next session or holdings may be liquidated against available bids.");
@@ -72,11 +73,14 @@ public partial class GameManager
         pct.TextChanged += _ => Quote(); Quote(); BusinessDaily(Quote);
         BusinessButton(page, "提交股权交易", "Submit stake transaction", () => XAct(() => x.OfferStake(id, XPercent(pct.Text))));
         BusinessLabel(page, "跨越 51% 控股线需尽调 3 天，大额报价需 5 天。交割前不划款，买入控股有溢价，退出折价 12%。", "Crossing 51% control requires a three-day review. Large deals take five days. Cash moves at closing. A control premium applies on entry and a 12% spread on exit.");
-        XLives(page, () => x.S.Offer is { } o ? BusinessText($"待交割 {ExchangeModel.Targets[o.Target].Zh}  {o.From}% → {o.To}%    已锁定 ¥{o.Delta:+#,0;-#,0;0}\n尽调估值 ¥{o.Value:N0}，最近利润 ¥{o.LastProfit:N0}。交割 D{o.Review}–D{o.Expires}。",
+        XLives(page, () => x.S.Offers.Find(o=>o.Target==id) is { } o ? BusinessText($"待交割 {ExchangeModel.Targets[o.Target].Zh}  {o.From}% → {o.To}%    已锁定 ¥{o.Delta:+#,0;-#,0;0}\n尽调估值 ¥{o.Value:N0}，最近利润 ¥{o.LastProfit:N0}。交割 D{o.Review}–D{o.Expires}。",
             Loc.InlineFormat($"Pending: {ExchangeModel.Targets[o.Target].En}  {o.From}% → {o.To}%    Locked ¥{o.Delta:+#,0;-#,0;0}\nReviewed valuation ¥{o.Value:N0}, last profit ¥{o.LastProfit:N0}. Close D{o.Review}–D{o.Expires}.")) : BusinessText("无待交割报价。", "No pending offer."));
-        var confirm = BusinessButton(page, "确认交割", "Confirm closing", () => XAct(x.ConfirmOffer));
-        var cancel = BusinessButton(page, "撤回报价", "Withdraw offer", () => XAct(x.CancelOffer));
-        void Availability() { confirm.Disabled = x.S.Offer == null || x.Day < x.S.Offer.Review; cancel.Disabled = x.S.Offer == null; }
+        var confirm = BusinessButton(page, "确认交割", "Confirm closing", () => XAct(() => x.ConfirmOffer(id)));
+        var cancel = BusinessButton(page, "撤回报价", "Withdraw offer", () => XAct(() => x.CancelOffer(id)));
+        void Availability() {
+            var offer = x.S.Offers.Find(o=>o.Target==id);
+            confirm.Disabled = offer == null || x.Day < offer.Review; cancel.Disabled = offer == null;
+        }
         Availability(); BusinessDaily(Availability);
         if (x.Stake(id).Percent >= 51)
         {
@@ -101,20 +105,19 @@ public partial class GameManager
     private void ExchangeStartSequel(int id)
     {
         var target = ExchangeModel.Targets[id];
-        // Use a language-independent IP key so changing the UI language keeps the series together.
-        string key = target.IpEn;
-        if (Exchange.Stake(id).Percent < 51 || _devMgr.Projects.Any(p => p.IPName == key && !p.IsReleased))
+        if (Exchange.Stake(id).Percent < 51 || _devMgr.Projects.Any(p => ExchangeSeries(CatalogueOrigin(p)) == id && !p.IsReleased))
         {
             XAct(() => new("须控股且没有在制同系列项目。", "Requires control and no active project in this series."));
             return;
         }
-        var predecessors = _devMgr.CompletedProjects.Where(p => p.IPName == key).ToArray();
+        var predecessors = _devMgr.CompletedProjects.Where(p => ExchangeSeries(CatalogueOrigin(p)) == id).ToArray();
         var last = predecessors.LastOrDefault();
         var (genre, theme) = ExchangeLicenses[id];
         var project = _devMgr.CreateProject($"{BusinessText(target.IpZh, target.IpEn)} {predecessors.Length + 2}",
-            genre, theme, Platform.PC, 6, MarketingStrategy.Normal, 0, ipName: key,
+            genre, theme, Platform.PC, 6, MarketingStrategy.Normal, 0, ipName: target.IpEn,
             predScore: last?.FinalScore ?? 0, predSales: last?.Sales ?? 0);
         if (project == null) { XAct(() => new("项目未能立项。", "The project could not be started.")); return; }
+        project.ExchangeFamilyId = id;
         CloseAll();
         _openDevPopup = new GameDevPopup(this);
         _openDevPopup.ShowAssignTeam(project);

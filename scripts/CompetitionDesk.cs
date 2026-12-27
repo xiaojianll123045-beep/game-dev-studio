@@ -24,7 +24,12 @@ public partial class GameManager
         int currentTab = 0;
         Employee selectedLead = null;
         System.Action refreshActions = null;
-        void Refresh() => refreshActions?.Invoke();
+        var social = WorkspaceUi.ActionButton(StudioSocialTitle, () => ShowStudioSocial());
+        void Refresh()
+        {
+            social.Text = StudioSocialTitle;
+            refreshActions?.Invoke();
+        }
         var refresh = new Timer { Name = "CompetitionRefresh", WaitTime = .5, Autostart = true };
         window.AddChild(refresh);
         refresh.Timeout += Refresh;
@@ -34,14 +39,18 @@ public partial class GameManager
         for (int i = 0; i < names.Length; i++)
         {
             int index = i;
-            tabs.AddChild(WorkspaceUi.ActionButton(Loc.Tr(names[index]), () => { currentTab = index; Render(); scroll.ScrollVertical = 0; }));
+            var tab = WorkspaceUi.ActionButton(Loc.Tr(names[index]), () => { currentTab = index; Render(); scroll.ScrollVertical = 0; });
+            if (index == 2) tab.Disabled = !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem);
+            tabs.AddChild(tab);
         }
 
-        tabs.AddChild(WorkspaceUi.ActionButton(Loc.Tr("social.title"), () => ShowStudioSocial()));
+        tabs.AddChild(social);
+        tabs.AddChild(WorkspaceUi.ActionButton(DirectoryLabel("world_dir.companies"), () => ShowWorldDirectoryDesk()));
+        tabs.AddChild(WorkspaceUi.ActionButton(DirectoryLabel("world_dir.products"), () => ShowWorldDirectoryDesk(true)));
 
         void Render()
         {
-            RegisterLesson(content, $"competition_{currentTab}", currentTab switch { 1 => "page.rival_history", 2 => "money.loan", _ => "tut.window.competition" });
+            RegisterCompetitionGuide(content, currentTab);
             for (int i = 0; i < names.Length; i++) WorkspaceUi.ButtonStyle(tabs.GetChild<Button>(i), i == currentTab);
             refreshActions = null;
             WorkspaceUi.Clear(page);
@@ -53,7 +62,7 @@ public partial class GameManager
                 foreach (var log in logs)
                 {
                     var entry = WorkspaceUi.Card(page, rail: log.Success ? DeskTeal : WorkspaceUi.Warn);
-                    entry.AddChild(WorkspaceUi.Text(Loc.TrF("workui.corp.log_date", log.Month / 12 + 1, log.Month % 12 + 1), 12, WorkspaceUi.Muted));
+                    entry.AddChild(WorkspaceUi.Text(Loc.TrF("workui.corp.log_date", CalendarYearAt(log.Month), log.Month % 12 + 1), 12, WorkspaceUi.Muted));
                     entry.AddChild(WorkspaceUi.Text(log.Description, 14));
                 }
                 return;
@@ -77,14 +86,16 @@ public partial class GameManager
                 WorkspaceUi.Card(page).AddChild(WorkspaceUi.Text(Loc.Tr("corp.no_target").Trim()));
                 return;
             }
-            var target = selectedTarget = studios.Contains(selectedTarget) ? selectedTarget : studios[0];
+            selectedTarget ??= studios[0];
+            var target = studios.Contains(selectedTarget) ? selectedTarget : null;
             var lead = selectedLead = leads.Contains(selectedLead) ? selectedLead : leads.FirstOrDefault();
             var overview = WorkspaceUi.Card(page, WorkspaceUi.Soft);
-            var picker = new OptionButton { Name = "CompetitionTarget", FitToLongestItem = false,
+            var picker = new OptionButton { Name = "CompetitionTarget", FitToLongestItem = false, ActionMode = BaseButton.ActionModeEnum.Release,
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
             StyleBusinessPicker(picker);
             foreach (var studio in studios) picker.AddItem(studio.Name);
             picker.Selected = System.Array.IndexOf(studios, target);
+            if (target == null) picker.Text = Loc.Tr("corp.select_target");
             overview.AddChild(picker);
             overview.AddChild(WorkspaceUi.Text(Loc.Tr("corp.staffing"), 13, WorkspaceUi.Muted));
             var leadPicker = new OptionButton { Name = "CompetitionLead", FitToLongestItem = false };
@@ -127,10 +138,22 @@ public partial class GameManager
             }
             void UpdateActions()
             {
-                brief.Text = Loc.TrF("workui.corp.target_stats", target.Reputation, target.EmployeeCount, _res.Money);
+                brief.Visible = target != null;
+                if (target != null)
+                    brief.Text = Loc.TrF("workui.corp.target_stats", target.Reputation, target.EmployeeCount, _res.Money);
                 foreach (var (type, terms, reason, details, action) in cards)
                 {
-                    terms.Text = Loc.TrF("workui.corp.terms", CorpActions.GetCost(type), CorpActions.GetBaseSuccessRate(type, target) * 100);
+                    terms.Visible = target != null;
+                    if (target == null)
+                    {
+                        action.Disabled = true;
+                        reason.Hide();
+                        details.Hide();
+                        continue;
+                    }
+                    bool offer = CorpActions.UsesAcquisitionOffer(type, target);
+                    terms.Text = offer ? "" : Loc.TrF("workui.corp.terms", CorpActions.GetCost(type), CorpActions.GetBaseSuccessRate(type, target) * 100);
+                    action.Text = offer ? Loc.Tr("industry.rivals.expense.acquisition") : Loc.Tr("workui.corp.execute");
                     string blocked = CorpActions.BlockReason(type, target, lead);
                     action.Disabled = blocked != null;
                     reason.Visible = blocked != null;
@@ -154,26 +177,43 @@ public partial class GameManager
 
     private void RenderCompetitionCredit(VBoxContainer page, System.Action refresh)
     {
+        if (_gameOver || !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem)) return;
         WorkspaceUi.Heading(page, Loc.Tr("workui.corp.credit"));
         var card = WorkspaceUi.Card(page);
+        string risk = HasIndustryCampaign ? CapitalBankStatus() : "";
+        if (risk.Length > 0) card.AddChild(WorkspaceUi.Text(risk, 14));
         if (Loan.HasActiveLoan)
         {
             card.AddChild(WorkspaceUi.Text($"{Loc.Tr("loan.principal")}  ¥{Loan.Principal:N0}", 18));
             card.AddChild(WorkspaceUi.Text($"{Loc.Tr("loan.rate")}  {Loan.InterestRate * 100:F1}%    ·    {Loc.Tr("loan.months_left")}  {Loan.RemainingMonths}", 13, WorkspaceUi.Muted));
             card.AddChild(WorkspaceUi.Text($"{Loc.Tr("loan.monthly_pay")}  ¥{Loan.MonthlyPayment:N0}", 14));
-            var payoff = WorkspaceUi.ActionButton(Loc.TrF("workui.corp.payoff", Loan.GetEarlyPayoff()), () =>
+            float quotedPayoff = Loan.GetEarlyPayoff();
+            var payoff = WorkspaceUi.ActionButton(Loc.TrF("workui.corp.payoff", quotedPayoff), () =>
             {
-                if (!_res.SpendMoney(Loan.GetEarlyPayoff(), "loan_payoff"))
+                if (_gameOver || !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem) ||
+                    !Loan.HasActiveLoan || Loan.GetEarlyPayoff() != quotedPayoff)
+                {
+                    refresh();
+                    return;
+                }
+                if (!PayOffStudioLoan(quotedPayoff))
                 {
                     ShowToast(Loc.Tr("loan.payoff"), Loc.Tr("ui.insufficient_funds"), DeskGold);
                     return;
                 }
-                Loan.PayOff();
                 ShowToast(Loc.Tr("loan.paid"), Loc.Tr("loan.paid_msg"), DeskMint);
                 refresh();
             });
+            payoff.Name = "BankPayoff";
             payoff.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
             card.AddChild(payoff);
+            var quoteTimer = new Timer { WaitTime = .5, Autostart = true };
+            quoteTimer.Timeout += () =>
+            {
+                if (Loan.GetEarlyPayoff() != quotedPayoff || HasIndustryCampaign && risk != CapitalBankStatus() || !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem))
+                    refresh();
+            };
+            card.AddChild(quoteTimer);
             return;
         }
 
@@ -184,20 +224,24 @@ public partial class GameManager
         }
         float maxLoan = CreditLimit();
         card.AddChild(WorkspaceUi.Text(Loc.TrF("workui.corp.limit", maxLoan), 18));
+        DrawCustomBankLoan(card, CreditLimit, refresh);
         var buttons = WorkspaceUi.Actions();
-        foreach (int amount in new[] { 50000, 100000, 200000, 500000, 1000000 }.Where(amount => amount <= maxLoan))
+        var amounts = new[] { 50000, 100000, 200000, 500000, 1000000 }.Where(amount => amount <= maxLoan);
+        if (HasIndustryCampaign && maxLoan is >= 1 and < 50000) amounts = new[] { (int)maxLoan };
+        foreach (int amount in amounts)
         {
+            if (UnderwriteIndustryLoan(amount, 12, level: false) is {} termsForAmount && amount > termsForAmount.Available) continue;
             float rate = Loan.CalcInterestRate(amount, maxLoan);
             string terms = $"{Loc.TrF("workui.corp.borrow", amount)} · {rate * 100:F2}%";
             var offer = WorkspaceUi.ActionButton(terms, () =>
             {
-                if (Loan.TakeLoan(amount, CreditLimit()))
+                if (!_gameOver && ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem) && FundStudioLoan(amount, CreditLimit(), rate))
                 {
-                    _res.EarnMoney(amount, "loan");
                     ShowToast(Loc.Tr("loan.taken"), Loc.TrF("loan.taken_msg", amount, Loan.InterestRate * 100), DeskMint);
                 }
                 refresh();
             });
+            offer.Name = "BankBorrow" + amount;
             offer.TooltipText = $"{Loc.Tr("loan.rate")}  {rate * 100:F2}%\n{Loc.Tr("loan.monthly_pay")}  ¥{amount / 12f + amount * rate:N0} → ¥{amount / 12f * (1 + rate):N0}";
             buttons.AddChild(offer);
         }
@@ -207,5 +251,13 @@ public partial class GameManager
             buttons.Free();
             card.AddChild(WorkspaceUi.Text(Loc.Tr("workui.corp.no_credit"), 13, WorkspaceUi.Muted));
         }
+        var offerTimer = new Timer { WaitTime = .5, Autostart = true };
+        offerTimer.Timeout += () =>
+        {
+            if (!WorkspaceUi.HasPendingButtonPress(page) &&
+                (_gameOver || !ModAPI.IsFeatureEnabled(ModAPI.Features.LoanSystem) || Loan.HasActiveLoan || CreditLimit() != maxLoan || HasIndustryCampaign && risk != CapitalBankStatus()))
+                refresh();
+        };
+        card.AddChild(offerTimer);
     }
 }

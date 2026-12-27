@@ -563,7 +563,7 @@
     "localization_system": {
       "title": "Localization & Multi-language",
       "sections": [
-        {"heading": "Language Support", "content": "The interface supports Simplified Chinese and English. Choose a language in Settings. Automatic mode checks the Steam game language first, then the system locale."},
+        {"heading": "Language Support", "content": "The interface supports 35 languages. Choose a language in Settings. Automatic mode checks the Steam game language first, then the system locale."},
         {"heading": "Mod Language Packs", "content": "Mods can provide zh.json and en.json key-value translations in their locale directory. Entries merge into the corresponding language dictionary."},
         {"heading": "DLC Multi-language", "content": "DLC can provide dlc_zh.json and dlc_en.json alongside dlc.json. Localized names and descriptions follow the current game language, with fallback to the manifest defaults."},
         {"heading": "Mod Display Name Multi-language", "content": "Mod display names also support multi-language. Place mod_zh.json and mod_en.json alongside mod.json. The game reads mod_{lang}.json first, falling back to name/description in mod.json."}

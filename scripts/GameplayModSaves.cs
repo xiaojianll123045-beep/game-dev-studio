@@ -24,15 +24,31 @@ public partial class GameManager
         foreach (var (id, bytes) in ModAssemblyLoader.CollectSaveData()) _assemblySlot[id] = bytes;
         if (_assemblySlot.Count > 0) output.Append(",\"assemblyMods\":").Append(JsonSerializer.Serialize(_assemblySlot));
         if (_pendingGamePayouts.Count > 0) output.Append(",\"pendingGamePayouts\":").Append(JsonSerializer.Serialize(_pendingGamePayouts));
+        if (_step6ModWrites != null) output.Append(",\"step6ModWrites\":").Append(JsonSerializer.Serialize(_step6ModWrites));
         if (ScriptSlot.Count > 0) output.Append(",\"scriptMods\":").Append(JsonSerializer.Serialize(ScriptSlot));
     }
-    private void ReadModSlot(JsonElement root)
+    private static (List<PendingGamePayout> Payouts, Dictionary<string, string> Scripts, Dictionary<string, byte[]> Assemblies,
+        Dictionary<string, string> Extensions, Step6ModWriteBatch DecisionWrites) ReadModSlot(JsonElement root, bool industry, int month)
     {
-        _pendingGamePayouts = root.TryGetProperty("pendingGamePayouts", out var payouts)
-            ? (payouts.Deserialize<List<PendingGamePayout>>() ?? new()).FindAll(p => p != null && p.Due >= 0 && float.IsFinite(p.Amount) && p.Amount > 0) : new();
-        ScriptSlot = root.TryGetProperty("scriptMods", out var scripts) ? scripts.Deserialize<Dictionary<string, string>>() ?? new() : new();
-        _assemblySlot = root.TryGetProperty("assemblyMods", out var assemblies) ? assemblies.Deserialize<Dictionary<string, byte[]>>() ?? new() : new();
+        var payouts = root.TryGetProperty("pendingGamePayouts", out var pending)
+            ? (pending.Deserialize<List<PendingGamePayout>>() ?? new()).FindAll(p => p != null && p.Due >= 0 && float.IsFinite(p.Amount) && p.Amount > 0) : new();
+        var scripts = root.TryGetProperty("scriptMods", out var scriptData) ? scriptData.Deserialize<Dictionary<string, string>>() ?? new() : new();
+        var assemblies = root.TryGetProperty("assemblyMods", out var assemblyData) ? assemblyData.Deserialize<Dictionary<string, byte[]>>() ?? new() : new();
+        var extensions = new Dictionary<string, string>();
+        if (root.TryGetProperty("modData", out var extensionData))
+            foreach (var entry in extensionData.EnumerateObject()) extensions[entry.Name] = entry.Value.GetRawText();
+        return (payouts, scripts, assemblies, extensions, ReadStep6ModWrites(root, industry, month));
+    }
+
+    private void RestoreModSlot(JsonElement root)
+    {
+        var (payouts, scripts, assemblies, extensions, decisionWrites) = ReadModSlot(root, HasIndustryCampaign, GameMonth);
+        _pendingGamePayouts = payouts;
+        ScriptSlot = scripts;
+        _assemblySlot = assemblies;
+        _step6ModWrites = decisionWrites;
         ModAssemblyLoader.RestoreSaveData(_assemblySlot);
+        ModAPI.LoadSaveData(extensions);
     }
 }
 
@@ -41,9 +57,11 @@ public partial class ModBridge
     public string gameplay_slot_get(string modId) => _gm?.ScriptSlot.GetValueOrDefault(modId, "") ?? "";
     public bool gameplay_slot_set(string modId, string json)
     {
-        if (_gm == null || string.IsNullOrWhiteSpace(modId) || json == null) return false;
-        if ((modId == GameManager.CorporateDlcId && _gm.GroupSlotProtected) ||
-            modId == GameManager.FranchiseSlot) return false;
+        if (DecisionReadOnly || _gm == null || string.IsNullOrWhiteSpace(modId) || json == null) return false;
+        // Foundry and Franchise persist through their validated transaction methods.
+        if (modId is GameManager.FoundrySlot or GameManager.FranchiseSlot) return false;
+        if (modId == GameManager.CorporateDlcId && (!_gm.IsCorporateSession || _gm.GroupSlotProtected)) return false;
+        if (modId == "release_winter" && !DlcManager.IsDlcRunning(modId)) return false;
         if (json.Length == 0) { _gm.ScriptSlot.Remove(modId); return true; }
         try { using var document = JsonDocument.Parse(json); }
         catch (JsonException) { return false; }

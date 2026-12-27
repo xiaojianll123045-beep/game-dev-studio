@@ -108,9 +108,9 @@ public partial class EmployeeSystemEx : Node
                 ProposerId = emp.Id,
                 Title = $"{GetRandomProposalName()}",
                 Description = Loc.TrF("sim.proposal.by", emp.DisplayName),
-                EstimatedMonths = 1 + new Random().Next(3),
-                ScoreImpact = 5 + new Random().Next(20),
-                RiskLevel = (float)new Random().NextDouble() * 0.5f,
+                EstimatedMonths = 1 + IndustryReplay.For("staff-events").Next(3),
+                ScoreImpact = 5 + IndustryReplay.For("staff-events").Next(20),
+                RiskLevel = (float)IndustryReplay.For("staff-events").NextDouble() * 0.5f,
             });
             emp.SuggestedThisQuarter = true;
         }
@@ -120,7 +120,7 @@ public partial class EmployeeSystemEx : Node
     private string GetRandomProposalName()
     {
         string[] names = { Loc.Tr("sim.proposal.renderer"), Loc.Tr("sim.proposal.art"), Loc.Tr("sim.proposal.physics"), Loc.Tr("sim.proposal.ui"), Loc.Tr("sim.proposal.audio"), Loc.Tr("sim.proposal.network") };
-        return names[new Random().Next(names.Length)];
+        return names[IndustryReplay.For("staff-events").Next(names.Length)];
     }
 }
 

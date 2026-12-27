@@ -1,0 +1,8 @@
+{
+  "BaseMarketMultiple": 1.0,
+  "RelatedBusinessPremium": 0.12,
+  "BuyerCashShare": 0.35,
+  "CounterofferHeadroom": 0.12,
+  "TrailingSalesMonths": 12,
+  "Source": "https://www.irs.gov/businesses/small-businesses-self-employed/sale-of-a-business"
+}

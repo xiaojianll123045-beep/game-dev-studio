@@ -1,0 +1,15 @@
+{
+  "closedAccessFloor": 0.65,
+  "marketDepthWeight": 0.25,
+  "minimumClosedSdk": 0.10,
+  "engineeringMonths": 3,
+  "launchSellThrough": 0.60,
+  "launchCatalogueWeight": 0.50,
+  "launchCancellationShare": 0.25,
+  "launchGraceMonths": 6,
+  "exitReviewMonths": 6,
+  "monthlySupportCost": 100,
+  "osPortPremium": 0.20,
+  "minimumOsPortDeposit": 0.50,
+  "osSponsorBudgetShare": 0.15
+}

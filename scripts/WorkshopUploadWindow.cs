@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Godot;
+using Steamworks;
 
 public partial class WorkshopUploadWindow : Window
 {
@@ -8,7 +9,9 @@ public partial class WorkshopUploadWindow : Window
     private WorkshopUploadCommand _command;
     private WorkshopUploadService _attempt;
     private LineEdit _folder, _id;
-    private Button _browse, _send, _close, _item;
+    private Button _browse, _send, _close, _item, _cancel, _confirm;
+    private OptionButton _visibility;
+    private ProgressBar _progress;
     private FileDialog _picker;
     private Label _status;
 
@@ -46,7 +49,7 @@ public partial class WorkshopUploadWindow : Window
     {
         Transient = true;
         Exclusive = true;
-        PopupCenteredClamped(new Vector2I(660, 450), 0.95f);
+        PopupCenteredClamped(new Vector2I(680, 530), 0.95f);
         _browse.GrabFocus();
     }
 
@@ -59,14 +62,18 @@ public partial class WorkshopUploadWindow : Window
             Start(_command.Folder, _command.PublishedId);
             return;
         }
+        Theme = UiTheme.Current;
         Title = Loc.Tr("upload.title");
         MinSize = new(380, 280);
         CloseRequested += Close;
+        var background = new ColorRect { Color = UiTheme.Color("canvas"), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(background);
+        background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margins = new MarginContainer();
         AddChild(margins);
         margins.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margins.AddThemeConstantOverride("margin_" + edge, 16);
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         margins.AddChild(scroll);
         var body = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         scroll.AddChild(body);
@@ -86,24 +93,40 @@ public partial class WorkshopUploadWindow : Window
         _picker = new FileDialog { Title = Loc.Tr("upload.folder"), Access = FileDialog.AccessEnum.Filesystem,
             FileMode = FileDialog.FileModeEnum.OpenDir, Unresizable = false, Transient = true, Exclusive = true };
         AddChild(_picker);
-        string mods = Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()), "mods");
+        string mods = Path.Combine(LooseData.InstallRoot, "mods");
         if (OS.HasFeature("editor")) mods = ProjectSettings.GlobalizePath("res://mods");
         if (Directory.Exists(mods)) _picker.CurrentDir = mods.Replace('\\', '/');
         _picker.DirSelected += path => _folder.Text = path;
         Text("upload.target");
         _id = new LineEdit { Name = "PublishedId", Text = _command?.PublishedId ?? "" };
         body.AddChild(_id);
-        Text("upload.visibility");
+        var visibilityLabel = Text("upload.visibility");
+        _visibility = new OptionButton { Name = "UploadVisibility", AccessibilityName = visibilityLabel.Text, FitToLongestItem = false };
+        body.AddChild(_visibility);
+        _visibility.AddItem(Loc.Tr("upload.visibility_default"), 0);
+        void AddVisibility(WorkshopVisibility visibility, string key) =>
+            _visibility.AddItem(Loc.Tr(key), 1 + (int)visibility);
+        AddVisibility(WorkshopVisibility.Private, "upload.visibility_private");
+        AddVisibility(WorkshopVisibility.FriendsOnly, "upload.visibility_friends");
+        AddVisibility(WorkshopVisibility.Public, "upload.visibility_public");
+        _visibility.Select(0);
         Text("upload.terms");
-        var links = new HBoxContainer();
+        var links = new HFlowContainer();
         body.AddChild(links);
         ButtonFor(links, "upload.agreement", () => OS.ShellOpen(WorkshopUploadService.AgreementUrl));
         _item = ButtonFor(links, "upload.item", () => OS.ShellOpen(WorkshopUploadService.ItemUrl(_attempt.Id)));
         _item.Visible = false;
         _status = Text("upload.ready");
-        var actions = new HBoxContainer();
+        _status.Name = "UploadStatus";
+        _progress = new ProgressBar { Name = "UploadProgress", Visible = false };
+        body.AddChild(_progress);
+        var actions = new HFlowContainer();
         body.AddChild(actions);
         _send = ButtonFor(actions, "upload.send", () => Start(_folder.Text, _id.Text.Trim()));
+        _confirm = ButtonFor(actions, "upload.confirm_submit", () => { _attempt.Confirm(); Refresh(); });
+        _confirm.Visible = false;
+        _cancel = ButtonFor(actions, "upload.cancel", CancelUpload);
+        _cancel.Visible = false;
         _close = ButtonFor(actions, "ui.back", Close);
     }
 
@@ -126,9 +149,18 @@ public partial class WorkshopUploadWindow : Window
     {
         if (_attempt?.Busy == true) return;
         _attempt = new WorkshopUploadService();
-        _attempt.Start(folder, id, ProjectSettings.GlobalizePath("user://workshop_uploads"));
+        int selected = _visibility?.GetSelectedId() ?? 0;
+        WorkshopVisibility? visibility = selected == 0 ? null : (WorkshopVisibility)(selected - 1);
+        _attempt.Start(folder, id, ProjectSettings.GlobalizePath("user://workshop_uploads"), visibility, waitForConfirmation: !_batch);
         Refresh();
         SetProcess(_attempt.Busy);
+    }
+
+    private void CancelUpload()
+    {
+        if (_attempt == null) return;
+        _attempt.Cancel();
+        Refresh();
     }
 
     public override void _Process(double delta)
@@ -148,8 +180,28 @@ public partial class WorkshopUploadWindow : Window
     {
         bool busy = _attempt.Busy;
         string text = _attempt.Message;
-        if (_attempt.Percent is int percent && busy) text += $" ({percent}%)";
-        if (_attempt.Id != 0) text += $"\nID {_attempt.Id}";
+        if (!_batch && _attempt.Phase == UploadPhase.Submitting)
+        {
+            var stage = _attempt.ProgressStage;
+            text = Loc.Tr(stage switch
+            {
+                EItemUpdateStatus.k_EItemUpdateStatusPreparingConfig => "upload.stage_config",
+                EItemUpdateStatus.k_EItemUpdateStatusPreparingContent => "upload.stage_content",
+                EItemUpdateStatus.k_EItemUpdateStatusUploadingContent => "upload.submitting",
+                EItemUpdateStatus.k_EItemUpdateStatusUploadingPreviewFile => "upload.stage_preview",
+                EItemUpdateStatus.k_EItemUpdateStatusCommittingChanges => "upload.stage_commit",
+                _ => "upload.stage_waiting"
+            });
+            bool transferring = stage is EItemUpdateStatus.k_EItemUpdateStatusUploadingContent
+                or EItemUpdateStatus.k_EItemUpdateStatusUploadingPreviewFile;
+            _progress.Visible = transferring && _attempt.Percent.HasValue;
+            if (_progress.Visible) _progress.Value = _attempt.Percent.Value;
+            text += "\n" + (transferring && _attempt.EstimatedStageSeconds is int remaining
+                ? Loc.Tr("upload.cancel_submitted") + " " + Loc.TrF("upload.estimated_wait", remaining)
+                : Loc.Tr("upload.wait_unknown"));
+        }
+        else if (!_batch) _progress.Visible = false;
+        if (_attempt.Id != 0) text += "\n" + Loc.TrF("upload.item_id", _attempt.Id);
         if (_batch)
         {
             if (busy) return;
@@ -161,7 +213,10 @@ public partial class WorkshopUploadWindow : Window
         }
         _status.Text = text;
         _folder.Editable = _id.Editable = !busy;
-        _send.Disabled = _browse.Disabled = _close.Disabled = busy;
+        _visibility.Disabled = _send.Disabled = _browse.Disabled = _close.Disabled = busy;
+        _confirm.Visible = _attempt.Phase == UploadPhase.ReadyToSubmit;
+        _cancel.Visible = _attempt.Phase is UploadPhase.ReadyToSubmit or UploadPhase.Creating;
+        _cancel.Disabled = _attempt.IsCancellationRequested;
         _item.Visible = _attempt.Id != 0 && !busy;
     }
 

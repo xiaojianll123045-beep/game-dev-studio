@@ -3,6 +3,30 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 
+// Ordinary reductions can touch only the balance outside the post-refactor repair backlog.
+internal sealed class TechDebtAccount
+{
+    private float _total;
+    internal float Total { get => _total; set => _total = Math.Max(RepairBalance, value); }
+    internal float RepairBalance { get; private set; }
+    internal float Eligible => _total - RepairBalance;
+    internal void Restore(float total, float repair)
+    {
+        _total = Math.Max(0, total);
+        RepairBalance = Math.Clamp(repair, 0, _total);
+    }
+    private const float RepairCap = 10;
+    internal float CommissionRemainder => RepairBalance + Math.Min(Eligible * .1f, Math.Max(0, RepairCap - RepairBalance));
+    internal void Commission() => Restore(CommissionRemainder, CommissionRemainder);
+    internal float Repair(float budget)
+    {
+        float used = Math.Min(budget, RepairBalance);
+        RepairBalance -= used;
+        _total -= used;
+        return budget - used;
+    }
+}
+
 /// <summary>
 /// 技术债务系统管理器
 /// 模拟"为了赶进度写烂代码，未来必须偿还"的现实困境
@@ -21,7 +45,7 @@ public partial class TechDebtManager : Node
     public bool CrunchMode
     {
         get => _crunchMode;
-        set { _crunchMode = value; if (!value) ActiveCrunchMonths = 0; }
+        set => _crunchMode = value;
     }
     internal int LastCrunchMonth { get; set; } = -1;
     public int ActiveCrunchMonths { get; set; }
@@ -68,7 +92,17 @@ public partial class TechDebtManager : Node
         if (LastCrunchMonth == month) return;
         if (LastCrunchMonth != month - 1) ActiveCrunchMonths = 0;
         LastCrunchMonth = month;
-        if (CrashRecoveryMonths > 0) { ActiveCrunchMonths = 0; CrashRecoveryMonths--; return; }
+        if (CrashRecoveryMonths > 0)
+        {
+            ActiveCrunchMonths = 0;
+            if (ComputeTotalDebt() < RecoveryRisk) EndCrash();
+            else
+            {
+                HasCrashed = true;
+                if (--CrashRecoveryMonths == 0) ResumeCrashTeams();
+            }
+            return;
+        }
 
         float total = ComputeTotalDebt();
 
@@ -86,16 +120,16 @@ public partial class TechDebtManager : Node
         if (total <= 50) { LeverageUnlocked = false; LeverageNotified = false; }
 
         // ── 996冲刺每月效果 ──
-        if (CrunchMode && LeverageUnlocked)
+        if (GM.F19WorkedCrunch)
         {
             ActiveCrunchMonths++;
             Services.AchievementManager?.TrackCrunch(ActiveCrunchMonths);
             // 冲刺加速债务（×1.5，合理杠杆而非自杀）
             foreach (var p in _devMgr.Projects.Where(p => p.Phase == DevPhase.Developing))
-                p.TechDebt = Mathf.Min(100, p.TechDebt + 2.5f);
+                p.ApplyCappedDebtChange((float)(2.5 * GM.StudioCampusDebtFactor * GM.F19ProjectCrunchShare(p)));
             // 员工满意度下降
             foreach (var e in EmpMgr.Employees)
-                e.Satisfaction = Mathf.Max(0, e.Satisfaction - 3f);
+                e.Satisfaction = Mathf.Max(0, e.Satisfaction - 3f * GM.F19EmployeeCrunchShare(e));
         }
         else
         {
@@ -109,8 +143,10 @@ public partial class TechDebtManager : Node
     {
         float total = ComputeTotalDebt();
 
-        // ── 满 100 崩溃事件 ──
-        if (total >= 100 && !HasCrashed)
+        if (total < RecoveryRisk) EndCrash();
+
+        // A completed countdown can resume work without rearming the crash at high risk.
+        if (total >= 100 && !HasCrashed && CrashRecoveryMonths == 0)
             TriggerDebtCrash();
 
         // ── 阈值 80 警告 ──
@@ -126,13 +162,35 @@ public partial class TechDebtManager : Node
         if (total < 80) _warned80 = false;
     }
 
+    private const float RecoveryRisk = 80;
     internal const int CleanupRate = 1000;
-    internal readonly record struct DebtBreakdown(double Active, double Released, double Engines)
+    private const int DeepCleanupRate = 2000;
+    internal readonly record struct DebtBreakdown(double Active, double Released, double Engines, double RepairBalance)
     {
         internal double Total => Active + Released + Engines;
         internal float Risk => (float)Math.Min(Total, 100);
-        internal double Fee => Total > 0 ? Math.Max(1, Math.Round(Total * CleanupRate, MidpointRounding.AwayFromZero)) : 0;
+        internal double Eligible => Math.Max(0, Total - RepairBalance);
+        internal bool CanCommission(bool crashed) => Eligible > 0 || (Total == 0 && crashed);
+        internal double Fee => Eligible > 0 ? Math.Max(1, Math.Round(Eligible * CleanupRate, MidpointRounding.AwayFromZero)) : 0;
     }
+
+    internal sealed record CleanupQuote(long Fee, bool Deep, bool CanCommission,
+        (TechDebtAccount Account, float Total, float Repair)[] Balances);
+
+    internal CleanupQuote QuoteCleanup()
+    {
+        var accounts = Accounts().Select(a => (Account: a, Total: a.Total, Repair: a.RepairBalance)).ToArray();
+        double eligible = accounts.Sum(row => (double)row.Total - row.Repair);
+        double repair = accounts.Sum(row => (double)row.Repair);
+        bool deep = repair > 0 && (eligible <= 0 || HasCrashed || CrashRecoveryMonths > 0 ||
+            accounts.Sum(row => (double)row.Account.CommissionRemainder) >= RecoveryRisk);
+        double amount = eligible * CleanupRate + (deep ? repair * DeepCleanupRate : 0);
+        if (!double.IsFinite(amount) || amount >= (double)long.MaxValue) return new(0, deep, false, accounts);
+        long fee = amount > 0 ? Math.Max(1L, (long)Math.Round(amount, MidpointRounding.AwayFromZero)) : 0;
+        return new(fee, deep, fee > 0 || accounts.All(row => row.Total == 0) && (HasCrashed || CrashRecoveryMonths > 0), accounts);
+    }
+
+    internal bool CanAffordCleanup(CleanupQuote quote) => quote.Fee == 0 || Res.AvailableForBank(quote.Fee) >= quote.Fee;
 
     private readonly HashSet<GameProject> _countedProjects = new(ReferenceEqualityComparer.Instance);
     private TechManager _tech;
@@ -142,18 +200,41 @@ public partial class TechDebtManager : Node
     {
         var dev = _devMgr ??= GM.GetNode<GameDevManager>("GameDevManager");
         double active = 0, released = 0, engines = Tech.EngineTechDebt;
-        foreach (var engine in GM.Engines) engines += engine.TechDebt;
-        // A released game can also remain in the project list. Separate games may share a title.
+        double repair = Tech.IterationDebt.RepairBalance;
+        foreach (var engine in GM.Engines) { engines += engine.TechDebt; repair += engine.DebtAccount.RepairBalance; }
+        // A released game may still appear in both lists. Distinct names are not required.
         foreach (var game in dev.CompletedProjects)
-            if (_countedProjects.Add(game)) released += game.TechDebt;
+            if (_countedProjects.Add(game)) { released += game.TechDebt; repair += game.DebtAccount.RepairBalance; }
         foreach (var game in dev.Projects)
             if (_countedProjects.Add(game))
             {
                 if (game.IsReleased) released += game.TechDebt;
                 else active += game.TechDebt;
+                repair += game.DebtAccount.RepairBalance;
             }
         _countedProjects.Clear();
-        return new(active, released, engines);
+        return new(active, released, engines, repair);
+    }
+
+    private IEnumerable<TechDebtAccount> Accounts()
+    {
+        yield return Tech.IterationDebt;
+        foreach (var engine in GM.Engines) yield return engine.DebtAccount;
+        var dev = _devMgr ??= GM.GetNode<GameDevManager>("GameDevManager");
+        foreach (var project in dev.Projects.Concat(dev.CompletedProjects).Distinct<GameProject>(ReferenceEqualityComparer.Instance))
+            yield return project.DebtAccount;
+    }
+
+    internal void CreditBugFixes(GameProject project, int fixedCount)
+    {
+        if (fixedCount <= 0 || (!_devMgr.Projects.Contains(project) && !_devMgr.CompletedProjects.Contains(project))) return;
+        // Four real fixes retire one point. Prefer the project and its engine before shared maintenance.
+        float budget = project.DebtAccount.Repair(fixedCount * .25f);
+        if (budget > 0 && GM.Engines.Find(e => e.Name == project.EngineName) is { } engine)
+            budget = engine.DebtAccount.Repair(budget);
+        if (budget <= 0) return;
+        foreach (var account in Accounts())
+            if ((budget = account.Repair(budget)) <= 0) break;
     }
 
     public float ComputeTotalDebt() => GetBreakdown().Risk;
@@ -176,7 +257,7 @@ public partial class TechDebtManager : Node
 
         GM.ShowImportantEvent(
             Loc.Tr("debt.collapse_title"),
-            Loc.Tr("debt.collapse_msg"),
+            Loc.Tr("debt.warn_msg"),
             new Color(1f, 0.2f, 0.2f)
         );
     }
@@ -255,25 +336,56 @@ public partial class TechDebtManager : Node
 
     internal bool TryCommissionCleanup(double quotedFee)
     {
-        var debt = GetBreakdown();
-        if (quotedFee != debt.Fee || (debt.Total <= 0 && !HasCrashed)) return false;
-        if (quotedFee > 0 && !Res.SpendMoney((float)quotedFee, "debt_cleanup")) return false;
-        ClearStudioDebt();
+        var quote = QuoteCleanup();
+        return quotedFee == quote.Fee && TryCommissionCleanup(quote);
+    }
+
+    internal bool TryCommissionCleanup(CleanupQuote quoted)
+    {
+        if (quoted == null) return false;
+        var current = QuoteCleanup();
+        if (!current.CanCommission || quoted.Fee != current.Fee || quoted.Deep != current.Deep ||
+            !quoted.Balances.SequenceEqual(current.Balances)) return false;
+        if (current.Fee > 0 && !Res.PostExactCorporateCash(-current.Fee, "debt_cleanup")) return false;
+        RefactorStudioDebt(current.Deep);
         return true;
     }
 
-    private void ClearStudioDebt()
+    internal void WorkCrashMaintenance(float engineBudget)
     {
-        Tech.EngineTechDebt = 0;
-        foreach (var engine in GM.Engines) engine.TechDebt = 0;
-        var dev = _devMgr ??= GM.GetNode<GameDevManager>("GameDevManager");
-        foreach (var game in dev.Projects) game.TechDebt = 0;
-        foreach (var game in dev.CompletedProjects) game.TechDebt = 0;
-        Res.TechDebt = 0;
-        if (HasCrashed) ResumeCrashTeams();
+        if (engineBudget <= 0 || CrashRecoveryMonths <= 0) return;
+        float remaining = GM.Engines.Count == 0 ? engineBudget : 0;
+        foreach (var engine in GM.Engines)
+        {
+            var account = engine.DebtAccount;
+            float applied = Math.Min(engineBudget, account.Eligible);
+            account.Total -= applied;
+            remaining += engineBudget - applied;
+        }
+        if (remaining <= 0) return;
+        foreach (var engine in GM.Engines)
+            if ((remaining = engine.DebtAccount.Repair(remaining)) <= 0) return;
+        foreach (var account in Accounts())
+            if ((remaining = account.Repair(remaining)) <= 0) break;
+    }
+
+    private void EndCrash()
+    {
+        bool wasRecovering = CrashRecoveryMonths > 0;
         HasCrashed = false;
         CrashRecoveryMonths = 0;
-        CrunchMode = LeverageUnlocked = LeverageNotified = _warned80 = false;
+        if (wasRecovering) ResumeCrashTeams();
+    }
+
+    private void RefactorStudioDebt(bool deep = false)
+    {
+        foreach (var account in Accounts())
+            if (deep) account.Restore(0, 0); else account.Commission();
+        Res.TechDebt = ComputeTotalDebt();
+        if (Res.TechDebt < RecoveryRisk) { EndCrash(); _warned80 = false; }
+        CrunchMode = LeverageUnlocked = LeverageNotified = false;
+        LastCrunchMonth = -1;
+        ActiveCrunchMonths = 0;
     }
 
     internal void ResumeCrashTeams()
@@ -283,7 +395,8 @@ public partial class TechDebtManager : Node
             if (team.Task != TeamTask.Refactor) continue;
             if (team.CurrentContract != null) team.Task = TeamTask.Outsource;
             else if (team.CurrentProject is { IsReleased: false }) team.Task = TeamTask.DevelopGame;
-            else if (GM.Engines.Any(e => e.IsDeveloping && e.DevTeam == team)) team.Task = TeamTask.DevelopEngine;
+            else if (GM.F07MiddlewareOccupies(team) || GM.TechnicalAssetResearchOccupies(team) ||
+                GM.Engines.Any(e => e.IsDeveloping && e.DevTeam == team)) team.Task = TeamTask.DevelopEngine;
             else team.Task = TeamTask.None;
         }
     }
@@ -291,14 +404,14 @@ public partial class TechDebtManager : Node
     // Keep the existing team-based API available to mods.
     public void FullRefactor(Team team)
     {
-        ClearStudioDebt();
-        GM.ShowPopup(Loc.Tr("debt.refactor_done_title"), Loc.Tr("debt.refactor_done_msg"), new Color(0.3f, 0.8f, 1f));
+        RefactorStudioDebt();
+        GM.ShowToast(Loc.Tr("debt.refactor_done_title"), Loc.TrF("debt.risk_total", ComputeTotalDebt()), new Color(0.3f, 0.8f, 1f));
     }
 
     /// <summary>复用前作代码（续作时调用）— 减30%开发时间，增加项目债务 15~25</summary>
     public void ApplyCodeReuse(GameProject proj)
     {
-        float add = 15 + (float)new Random().NextDouble() * 10;
+        float add = 15 + (float)IndustryReplay.For("tech-debt").NextDouble() * 10;
         proj.TechDebt += add;
         proj.EstimatedMonths *= 0.7f; // 30% 更快
         proj.DevLog.Add(Loc.TrF("debt.code_reuse_log", add));

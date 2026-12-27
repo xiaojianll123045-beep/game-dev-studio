@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "kalandvágyó", "alabástromfehér", "borostyánszínű", "barátságos", "hiteles", "azúrkék", "kiegyensúlyozott", "üdvözült", "világos", "káprázatos",
+    "nyugodt", "gondoskodó", "kárminvörös", "szeladonzöld", "égszínkék", "elbűvölő", "derűs", "jókedélyű", "magabiztos", "rézszínű",
+    "bátor", "alkotó", "karmazsinvörös", "ciánkék", "elragadó", "megbízható", "szorgalmas", "álmodozó", "buzgó", "komoly",
+    "ujjongó", "energikus", "lebilincselő", "mesteri", "ünnepi", "baráti", "nagylelkű", "gyengéd", "valódi", "fénylő",
+    "izzó", "kecses", "nyájas", "hálás", "harmonikus", "becsületes", "reménykedő", "ötletgazdag", "indigókék", "újító",
+    "ihlető", "hívogató", "elefántcsontszínű", "örömteli", "diadalittas", "lelkes", "kedves", "orgonalila", "eleven", "hűséges",
+    "érthető", "világító", "mályvalila", "lágy", "vidám", "tudatos", "szerény", "nemes", "okkersárga", "derűlátó",
+    "türelmes", "békés", "játékos", "kellemes", "sugárzó", "frissítő", "laza", "biztos", "ellenálló", "vörösbarna",
+    "sáfrányszínű", "szépia", "háborítatlan", "ezüstös", "őszinte", "puha", "szikrázó", "tüzes", "stabil", "kékeszöld",
+    "állhatatos", "előzékeny", "csendes", "jókedvű", "felemelő", "rézzöld", "sokoldalú", "pezsgő", "bölcs", "szellemes"
+  ],
+  "themes": {
+    "nature": [
+      "makk", "éger", "bambusz", "bazalt", "nyír", "virág", "saspáfrány", "csermely", "zuhatag", "cédrus",
+      "kamilla", "lóhere", "korall", "kis öböl", "patak", "ciprus", "dália", "hajnal", "harmat", "dűne",
+      "szil", "páfrány", "szentjánosbogár", "fjord", "erdő", "gleccser", "tisztás", "liget", "lagúna", "rét",
+      "pára", "moha", "tölgy", "gyümölcsös", "kavics", "préri", "folyó", "lucfenyő", "fűz", "erdőség"
+    ],
+    "space": [
+      "rekesz", "földtávolpont", "csillagalakzat", "kisbolygó", "légkör", "tengely", "tűzgömb", "kapszula", "égi", "cefeida",
+      "csillaghalmaz", "üstökös", "csillagkép", "kozmikus", "kráter", "napéjegyenlőség", "exobolygó", "galaktikus", "gravitáció", "csillagközi",
+      "libráció", "fényév", "holdi", "magnetár", "nadír", "csillagköd", "pálya", "parszek", "földközelpont", "napközelpont",
+      "foton", "plazma", "pulzár", "kvazár", "műhold", "napforduló", "színkép", "csillagfény", "csillagos", "zenit"
+    ],
+    "technology": [
+      "ötvözet", "amplitúdó", "atom", "kalibrálás", "katód", "áramkör", "együttható", "vezetőképesség", "diffúzió", "dipólus",
+      "elektróda", "elektron", "elem", "izzószál", "hasadás", "képlet", "frekvencia", "fúzió", "gradiens", "indukció",
+      "tehetetlenség", "szigetelés", "ion", "rács", "lencse", "mágnes", "kohászat", "molekula", "impulzus", "optika",
+      "rezgés", "polimer", "prizma", "fénytörés", "rezonancia", "félvezető", "szintézis", "jeladó", "feszültség", "hullámhossz"
+    ],
+    "animal": [
+      "albatrosz", "antilop", "tatu", "bölény", "poszméh", "pillangó", "kapibara", "karibu", "csíkosmókus", "delfin",
+      "galamb", "hangyászsün", "sólyom", "pinty", "flamingó", "róka", "gazella", "gém", "kolibri", "koala",
+      "katica", "hiúz", "szurikáta", "narvál", "csuszka", "ocelot", "sárgarigó", "vidra", "bagoly", "tobzoska",
+      "pingvin", "kacsacsőrű emlős", "lile", "lunda", "kvokka", "csikóhal", "fecske", "ebihal", "tukán", "vombat"
+    ],
+    "architecture": [
+      "alkóv", "melléképület", "boltív", "architráv", "bélletív", "íves átjáró", "átrium", "erkély", "korlátbáb", "gerenda",
+      "harangtorony", "tervrajz", "támpillér", "előtető", "konzol", "ablakszárny", "kerengő", "oszlopcsarnok", "párkány", "udvar",
+      "kupolácska", "kupola", "tetőablak-fülke", "eresz", "homlokzat", "oromdísz", "oromfal", "zárókő", "lámpás", "áthidaló",
+      "félemelet", "obeliszk", "pavilon", "timpanon", "oszlopos előcsarnok", "szarufa", "rotunda", "tetőablak", "terasz", "futtatórács"
+    ],
+    "art": [
+      "akril", "festékszóró", "amfora", "rátét", "arabeszk", "kézműves", "asszamblázs", "műterem", "batik", "ecsetvonás",
+      "kalligráfia", "kámea", "vászon", "kerámia", "rajzszén", "véső", "rekeszzománc", "kollázs", "kontúr", "zsírkréta",
+      "dioráma", "diptichon", "festőállvány", "zománc", "rézkarc", "filigrán", "fólió", "aranyozás", "gouache", "tus",
+      "mélynyomás", "égetőkemence", "litográfia", "mozaik", "origami", "pigment", "sablon", "síklefedés", "akvarell", "fametszet"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "ária", "arpeggio", "fagott", "kadencia", "capriccio", "cselló", "harangjáték",
+      "akkord", "klarinét", "kóda", "versenymű", "ellenpont", "crescendo", "duett", "etűd", "fanfár", "fermáta",
+      "fuvola", "fúga", "glissando", "felhangok", "közjáték", "legato", "lant", "mandolin", "dallam", "menüett",
+      "noktürn", "oboa", "oktáv", "ostinato", "nyitány", "pizzicato", "rondó", "szonáta", "hangszín", "vibrato"
+    ],
+    "transport": [
+      "utasszállító gép", "uszály", "kétfedelű gép", "fedett vagon", "kábel", "vonatkísérő kocsi", "kenu", "karaván", "rakomány", "katamarán",
+      "klipper", "pilótafülke", "ladik", "léghajó", "komp", "úszótalpas gép", "teherhajó", "géptörzs", "galleon", "vitorlázógép",
+      "gondola", "autogiró", "hangár", "lakóhajó", "légpárnás jármű", "szárnyashajó", "jégtörő", "kajak", "mozdony", "maglev",
+      "egysínű vasút", "kikötőhely", "oldalúszó", "ponton", "motorkocsi", "kötélpálya", "vitorlás", "hidroplán", "gőzhajó", "többárbócos vitorlás"
+    ]
+  }
+}

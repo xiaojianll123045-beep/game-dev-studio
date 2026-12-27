@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Lokalavisa vil lage en sak",
+  "story.release.local_newspaper.desc": "Lokalavisa vil skrive om «{0}». Journalisten ber om et intervju med laget og et anmeldereksemplar.",
+  "story.release.local_newspaper.optA": "Still til intervju (senere etterspørsel +{0:P0})",
+  "story.release.local_newspaper.logA": "Lokalavisa trykte saken. Den videre etterspørselen økte med {0:P0}.",
+  "story.release.local_newspaper.logB": "Vi takket nei til intervjuet.",
+  "story.release.player_letters.title": "Brev fra spillere",
+  "story.release.player_letters.desc": "Noen spillere har sendt oss tilbakemeldinger om «{0}», med håndskrevne beskrivelser av problemene de støtte på.",
+  "story.release.player_letters.optA": "Svar og rett feilene (opptil {0} feil rettet, +{1} trofaste fans)",
+  "story.release.player_letters.logA": "Vi svarte på brevene og tok tak i problemene spillerne meldte fra om. Opptil {0} feil ble rettet, og vi fikk {1} nye trofaste fans.",
+  "story.release.player_letters.logB": "Vi arkiverte brevene uten å svare.",
+  "story.release.retail_reorder.title": "En butikk vil bestille flere eksemplarer",
+  "story.release.retail_reorder.desc": "En lokal butikk er nesten utsolgt for «{0}» og vil bestille et nytt parti til engrospris.",
+  "story.release.retail_reorder.optA": "Godta tilleggsordren ({0:N0} eksemplarer)",
+  "story.release.retail_reorder.logA": "En lokal butikk kjøpte {0:N0} eksemplarer til engrospris.",
+  "story.release.retail_reorder.logB": "Vi takket nei til tilleggsordren.",
+  "story.release.industry_bulletin.title": "Anbefaling i bransjebladet",
+  "story.release.industry_bulletin.desc": "Et bransjeblad vil anbefale «{0}» til leserne og nevne studioet i papirutgaven.",
+  "story.release.industry_bulletin.optA": "Send inn materiell (utgiveromdømme +{0:0.##} poeng)",
+  "story.release.industry_bulletin.logA": "Bransjebladet trykte anbefalingen. Utgiveromdømmet økte med opptil {0:0.##} poeng.",
+  "story.release.industry_bulletin.logB": "Vi takket nei til bransjebladets invitasjon."
+}

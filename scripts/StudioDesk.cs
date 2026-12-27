@@ -6,28 +6,31 @@ using Chapter = TutorialManager.Chapter;
 /// <summary>The studio desk lives below modal windows and reads the same projects the simulation advances.</summary>
 public partial class GameManager
 {
-    private static readonly Color DeskInk = new("1d303b"), DeskSlate = new("415966"), DeskPaper = new("fffaf0"),
-        DeskMuted = new("566764"), DeskTeal = new("176b5e"), DeskMint = new("a6dfc9"), DeskGold = new("f6c572");
-    private Control _desk;
-    private Label _studioTitle, _briefTitle, _briefStatus, _briefNote, _ledgerValue, _ledgerPeriod, _cycleLabel;
-    private Button _briefButton, _briefSoftware, _deskLedgerButton, _deskDebtButton;
-    private ColorRect[] _stageMarkers;
-    private readonly Label[] _stageCaptions = new Label[4];
+    private static Color DeskInk => UiTheme.Color("ink");
+    private static Color DeskSlate => UiTheme.Color("dark_hover");
+    private static Color DeskPaper => UiTheme.Color("paper");
+    private static Color DeskMuted => UiTheme.Color("muted");
+    private static Color DeskTeal => UiTheme.Color("accent");
+    private static Color DeskMint => UiTheme.Color("well");
+    private static Color DeskGold => UiTheme.Color("warning_bg");
+    // The command shelf and operating board share text, without backing UI nodes.
+    private struct BriefCaption { public string Text; }
+    private BriefCaption _briefTitle, _briefNote, _briefButton;
     private Action _briefBusinessAction;
-    private ProgressBar _briefProgress;
-    private Control _profitPlot;
     private GameProject _focusProject;
-    private string _lastCash;
-    private (int count, int month, long income, long expense) _ledgerKey;
+    private (Action Refresh, int Month, int Day, bool Paused, int Language, float Money, string Exact,
+        float Income, float Expense, bool Closed, double PackRevenue)? _deskBusinessHeaderState;
 
     private bool CanUseDeskWindows => !IsAnyModalOpen && !IsExpandedSheet(_pausePanel) && !IsExpandedSheet(_saveLoadPanel);
 
     private static string DeskText(string key) => Loc.Tr("desk." + key);
     private static Label DeskLabel(Control host, string text, int size, Color color, float x, float y, float w, float h)
     {
-        var label = new Label { Text = text,
-            VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label();
+        label.Text = text;
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        label.MouseFilter = Control.MouseFilterEnum.Ignore;
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color);
         host.AddChild(label);
@@ -46,29 +49,6 @@ public partial class GameManager
 
     private static float DeskTextWidth(Control control, string text) => Mathf.Ceil(control.GetThemeFont("font").GetStringSize(
         text, fontSize: control.GetThemeFontSize("font_size")).X);
-
-    private static Panel DeskPanel(Control host, float x, float y, float w, float h, Color color, int radius = 8)
-    {
-        var panel = new Panel { Position = new(x, y), Size = new(w, h) };
-        Theme.ApplyPanel(panel, color, radius: radius, shadowSize: 3);
-        host.AddChild(panel);
-        return panel;
-    }
-
-    private static HBoxContainer DeskCardHeader(Control card, float width, float height)
-    {
-        var header = new Panel { Size = new(width, height), MouseFilter = Control.MouseFilterEnum.Ignore };
-        var style = Theme.Panel(DeskInk);
-        style.CornerRadiusBottomLeft = style.CornerRadiusBottomRight = 0;
-        header.AddThemeStyleboxOverride("panel", style);
-        card.AddChild(header);
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        header.AddChild(row);
-        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        row.OffsetLeft = 12;
-        row.OffsetRight = -12;
-        return row;
-    }
 
     private static StyleBoxFlat DeskButtonSurface(Color color)
     {
@@ -101,30 +81,31 @@ public partial class GameManager
         return button;
     }
 
-    // Keep the hit targets above management windows, including the encyclopedia and F9 log.
     private const float StudioClockWidth = 100f;
     private const float StudioClockMeterWidth = StudioClockWidth - 12f;
-    private CanvasLayer _studioOverlay;
     private Panel _clockBar;
     private Label _clockDate, _clockTime;
     private ColorRect _monthMeter;
+    private Button _nextMonthBtn;
 
-    private void EnsureStudioClockBar()
+    private (bool Industry, int Year, int Month, int Day, int Language)? _clockDateState;
+    private (bool Industry, int Minute, bool Jumping, float Progress, int Language)? _clockTimeState;
+    private (bool Industry, bool Paused, string Hold, int Language)? _clockPauseState;
+    private float? _clockMeterProgress;
+
+    private void BuildStudioClockBar()
     {
-        if (_studioOverlay != null) return;
-        _studioOverlay = new CanvasLayer { Name = "StudioOverlay", Layer = 160 };
-        AddChild(_studioOverlay);
+        _clockDateState = null;
+        _clockTimeState = null;
+        _clockPauseState = null;
+        _clockMeterProgress = null;
         _clockBar = new Panel { Name = "Clock", MouseFilter = Control.MouseFilterEnum.Ignore };
-        _studioOverlay.AddChild(_clockBar);
-        _clockBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
-        _clockBar.OffsetLeft = 0;
-        _clockBar.OffsetRight = 0;
-        _clockBar.OffsetTop = -40;
-        _clockBar.OffsetBottom = 0;
+        _desktopBar.AddChild(_clockBar);
+        _clockBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _clockBar.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         Label ClockLine(string name, int top, int size)
         {
-            var label = DeskLabel(_clockBar, "", size, DeskPaper, 0, top, StudioClockWidth, 18);
+            var label = DeskLabel(_clockBar, "", size, WorkspaceUi.Ink, 0, top, StudioClockWidth, 18);
             label.Name = name;
             label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
             label.OffsetLeft = -StudioClockWidth - 5;
@@ -135,30 +116,41 @@ public partial class GameManager
             label.MouseFilter = Control.MouseFilterEnum.Pass;
             return label;
         }
-        _clockTime = ClockLine("StudioClockTime", 1, 14);
-        _clockDate = ClockLine("StudioClockDate", 19, 12);
+        _clockTime = ClockLine("StudioClockTime", 0, 14);
+        _clockDate = ClockLine("StudioClockDate", 25, 12);
 
         _speedOpt = new OptionButton { Name = "StudioClockSpeed", AllowReselect = true, ActionMode = BaseButton.ActionModeEnum.Release, Position = new(100, 2), Size = new(62, 27),
             TooltipText = Loc.Tr("career.speed_hint") };
         Theme.StyleOptionButton(_speedOpt);
-        foreach (float rate in StudioClockRates) _speedOpt.AddItem($"{rate:0.##}×");
+        if (HasIndustryCampaign) {
+            for (int speed = 1; speed <= 3; speed++) _speedOpt.AddItem($"{speed}×");
+            _nextMonthBtn = DeskButton(_clockBar, Loc.UiText("进入下月", "Next month"), () => AdvanceIndustryOneMonth(), 0, 4, 120, 32,
+                DeskTeal, Colors.White, 13);
+            _nextMonthBtn.Name = "NextMonth";
+            _nextMonthBtn.TooltipText = Loc.UiText("进入下月（N / Enter）", "Advance one month (N / Enter)");
+            BuildIndustryMonthCloseIndicator();
+        } else foreach (float rate in StudioClockRates) _speedOpt.AddItem($"{rate:0.##}×");
+        InstallIndustryClock();
         _speedOpt.ItemSelected += n => ChooseStudioRate((int)n);
         _clockBar.AddChild(_speedOpt);
-        var speeds = _speedOpt.GetPopup();
-        speeds.VisibilityChanged += () =>
+        if (!HasIndustryCampaign)
         {
-            if (!speeds.Visible) return;
-            float top = speeds.IsEmbedded() ? _speedOpt.GetGlobalRect().Position.Y : _speedOpt.GetScreenPosition().Y;
-            speeds.Position = new Vector2I(speeds.Position.X, Mathf.RoundToInt(top) - speeds.Size.Y - 3);
-        };
-        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 166, 2, 130, 27, DeskSlate, DeskPaper, 12);
+            var speeds = _speedOpt.GetPopup();
+            speeds.VisibilityChanged += () =>
+            {
+                if (!speeds.Visible) return;
+                float top = speeds.IsEmbedded() ? _speedOpt.GetGlobalRect().Position.Y : _speedOpt.GetScreenPosition().Y;
+                speeds.Position = new Vector2I(speeds.Position.X, Mathf.RoundToInt(top) - speeds.Size.Y - 3);
+            };
+        }
+        _pauseBtn = DeskButton(_clockBar, "", ToggleStudioClock, 166, 2, 130, 27, new Color("365c49"), Colors.White, 12);
         _pauseBtn.Name = "ToggleTime";
-        _pauseBtn.AddThemeColorOverride("font_disabled_color", DeskPaper);
-        _pauseBtn.AddThemeStyleboxOverride("disabled", DeskButtonSurface(DeskSlate));
-        var track = new ColorRect { Position = new(0, 38), Size = new(StudioClockMeterWidth, 2), Color = DeskSlate,
+        _pauseBtn.AddThemeColorOverride("font_disabled_color", new Color("6c685e"));
+        _pauseBtn.AddThemeStyleboxOverride("disabled", DeskButtonSurface(new Color("e4e0d7")));
+        var track = new ColorRect { Position = new(0, 45), Size = new(StudioClockMeterWidth, 3), Color = DeskSlate,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _clockBar.AddChild(track);
-        PinDesk(track, 1, 0, 1, 0);
+        track.SetAnchorsPreset(Control.LayoutPreset.TopRight, keepOffsets: true);
         track.OffsetLeft = -StudioClockMeterWidth - 10;
         track.OffsetRight = -10;
         _monthMeter = new ColorRect { Size = new(0, 3), Color = DeskMint, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -167,6 +159,16 @@ public partial class GameManager
 
     private void ChooseStudioRate(int index)
     {
+        if (HasIndustryCampaign) {
+            if (index >= 3)
+            {
+                SelectIndustryClockCommand(index);
+                return;
+            }
+            SetStudioMultiplier(index + 1);
+            _tutorialMgr?.FinishIntroStep(Chapter.Speed);
+            return;
+        }
         SetStudioRate(index);
         _tutorialMgr?.FinishIntroStep(Chapter.Speed);
     }
@@ -179,405 +181,317 @@ public partial class GameManager
             >= Key.Kp1 and <= Key.Kp8 => (int)(key.Keycode - Key.Kp1) + 1,
             _ => 0
         };
-        if (speed == 0) return false;
-        if (key.Pressed && !key.Echo) ChooseStudioRate(Array.IndexOf(StudioClockRates, (float)speed));
+        if (speed == 0 || HasIndustryCampaign && speed > 3) return false;
+        if (key.Pressed && !key.Echo) {
+            SetStudioMultiplier(speed);
+            _tutorialMgr?.FinishIntroStep(Chapter.Speed);
+        }
         GetViewport().SetInputAsHandled();
         return true;
     }
 
-    private void ToggleStudioClock() => SetStudioClockPaused(!Paused);
+    private void ToggleStudioClock()
+    {
+        bool wasRunning = !Paused;
+        SetStudioClockPaused(wasRunning);
+        if (wasRunning && Paused) _tutorialMgr?.FinishIntroStep(Chapter.Pause);
+    }
 
     internal void SetStudioClockPaused(bool paused)
     {
-        if (!HasStudioClock || PauseMenuHoldsClock || ImportantEventWaiting || _tutorialOfferOpen || _tutorialOfferPending) return;
-        Paused = paused;
+        if (!HasStudioClock || (HasIndustryCampaign ? IndustryClockHeld : StudioClockHeld)) return;
+        if (HasIndustryCampaign)
+        {
+            if (paused) PauseIndustryClock(keepMonthFraction: true);
+            else Paused = false;
+        }
+        else Paused = paused;
         UpdateStudioClockBar();
+    }
+
+    private ColorRect _monthCloseOverlay, _monthCloseMarker;
+    private Label _monthCloseLabel, _monthCloseFirstMonthHint;
+    private Control _monthCloseCompanyText;
+    private string _monthCloseStageText, _monthCloseDetailText;
+    private ulong _monthCloseLastDraw, _monthCloseLastMarkerMove;
+#if DEBUG
+    internal System.Action<string> MonthDetailProbe { get; set; }
+#endif
+    private int _monthCloseFrame;
+
+    private void BuildIndustryMonthCloseIndicator()
+    {
+        if (IndustryHeadless || DisplayServer.GetName() == "headless" || Alive(_monthCloseOverlay)) return;
+        var layer = new CanvasLayer { Name = "MonthCloseBusyLayer", Layer = 210 };
+        AddChild(layer);
+        _monthCloseOverlay = new ColorRect { Name = "MonthCloseBusyOverlay", Color = new Color(0.04f, 0.10f, 0.12f, 0.48f), MouseFilter = Control.MouseFilterEnum.Ignore, Modulate = Colors.Transparent };
+        layer.AddChild(_monthCloseOverlay);
+        _monthCloseOverlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var card = new Panel { Name = "MonthCloseBusyCard", MouseFilter = Control.MouseFilterEnum.Ignore };
+        _monthCloseOverlay.AddChild(card);
+        card.SetAnchorsPreset(Control.LayoutPreset.Center, keepOffsets: true);
+        // Keep the card stable while the localized detail and company name change.
+        const int width = 520, height = 108;
+        card.OffsetLeft = -width / 2;
+        card.OffsetRight = width / 2;
+        card.OffsetTop = -height / 2;
+        card.OffsetBottom = height / 2;
+        card.AddThemeStyleboxOverride("panel", DeskButtonSurface(new Color("233f3e")));
+        _monthCloseLabel = DeskLabel(card, StoreClockText.Current.Close, 16, Colors.White, 20, 9, width - 40, height - 40);
+        _monthCloseLabel.Name = "MonthCloseBusyLabel";
+        _monthCloseLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _monthCloseCompanyText = new Control { Name = "MonthCloseBusyCompanyProgress", Position = _monthCloseLabel.Position, Size = _monthCloseLabel.Size,
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        card.AddChild(_monthCloseCompanyText);
+        var track = new ColorRect { Name = "MonthCloseBusyTrack", Position = new Vector2((width - 160) / 2, height - 21), Size = new Vector2(160, 4), Color = DeskSlate, MouseFilter = Control.MouseFilterEnum.Ignore };
+        card.AddChild(track);
+        _monthCloseMarker = new ColorRect { Name = "MonthCloseBusyMarker", Size = new Vector2(32, 4), Color = DeskMint, MouseFilter = Control.MouseFilterEnum.Ignore };
+        track.AddChild(_monthCloseMarker);
+
+        _monthCloseFirstMonthHint = DeskLabel(card,
+            StoreClockText.Current.First, 13, Colors.White, 0, height + 6, width, 22);
+        _monthCloseFirstMonthHint.Name = "MonthCloseFirstMonthHint";
+        _monthCloseFirstMonthHint.HorizontalAlignment = HorizontalAlignment.Center;
+        _monthCloseFirstMonthHint.Modulate = Colors.Transparent;
+    }
+
+    private void ShowIndustryMonthCloseIndicator()
+    {
+        if (!Alive(_monthCloseOverlay)) return;
+        _monthCloseFrame = 0;
+        _monthCloseMarker.Position = Vector2.Zero;
+        // Capture the opening month before the synchronous close advances the clock.
+        _monthCloseFirstMonthHint.Modulate = GameMonth == 0 ? Colors.White : Colors.Transparent;
+        _monthCloseOverlay.Modulate = Colors.White;
+        _monthCloseOverlay.MouseFilter = Control.MouseFilterEnum.Stop;
+        if (Alive(_nextMonthBtn)) _nextMonthBtn.Disabled = true;
+        StudioMonthPhaseCompleted += DrawIndustryMonthCloseFrame;
+        RenderingServer.ForceDraw(true);
+        _monthCloseLastMarkerMove = _monthCloseLastDraw = Time.GetTicksMsec();
+    }
+
+    internal bool MonthDetailDue(int current, int total)
+    {
+        bool endpoint = current == 1 || current == total;
+#if DEBUG
+        if (MonthDetailProbe != null && !_presentingIndustryMonthClose) return true;
+#endif
+        return _presentingIndustryMonthClose && Alive(_monthCloseCompanyText) &&
+            (endpoint || Time.GetTicksMsec() - _monthCloseLastDraw >= 80);
+    }
+
+    internal void DrawIndustryMonthCompanyProgress(int company, int total)
+    {
+        if (MonthDetailDue(company, total)) DrawMonthDetail("ui.company_progress", company, total);
+    }
+
+    internal void DrawMonthDetail(string key, params object[] args)
+    {
+#if DEBUG
+        MonthDetailProbe?.Invoke(key);
+#endif
+        if (!_presentingIndustryMonthClose || !Alive(_monthCloseCompanyText)) return;
+        string text = Loc.TrF(key, args);
+        if (args.Length == 0) _monthCloseStageText = text;
+        PaintMonthDetail(text);
+    }
+
+    private void PaintMonthDetail(string text)
+    {
+        _monthCloseDetailText = text;
+        var font = _monthCloseLabel.GetThemeFont("font");
+        int size = _monthCloseLabel.GetThemeFontSize("font_size");
+        var area = _monthCloseCompanyText.Size;
+        const TextServer.LineBreakFlag wrap = TextServer.LineBreakFlag.Mandatory |
+            TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
+        float height;
+        while ((height = font.GetMultilineStringSize(text, HorizontalAlignment.Center, area.X, size, brkFlags: wrap).Y) > area.Y && size > 12)
+            size--;
+
+        // Synchronous month steps cannot wait for a deferred Label redraw.
+        var item = _monthCloseCompanyText.GetCanvasItem();
+        RenderingServer.CanvasItemClear(item);
+        // Keep even unusually long modded names inside the text area.
+        float scale = height > area.Y ? area.Y / height : 1f;
+        _monthCloseCompanyText.PivotOffset = area / 2;
+        _monthCloseCompanyText.Scale = Vector2.One * scale;
+        float baseline = (area.Y - height) / 2 + font.GetAscent(size);
+        font.DrawMultilineString(item, new Vector2(0, baseline), text, HorizontalAlignment.Center,
+            area.X, size, -1, Colors.White, wrap);
+        _monthCloseLabel.Modulate = Colors.Transparent;
+        DrawIndustryMonthCloseFrameNow();
+    }
+
+    internal void ResetIndustryMonthCompanyProgress()
+    {
+        if (!_presentingIndustryMonthClose || !Alive(_monthCloseCompanyText) || _monthCloseDetailText == _monthCloseStageText) return;
+        if (_monthCloseStageText != null) PaintMonthDetail(_monthCloseStageText);
+        else
+        {
+            ClearMonthDetail();
+            DrawIndustryMonthCloseFrameNow();
+        }
+    }
+
+    private void ClearMonthDetail()
+    {
+        _monthCloseDetailText = _monthCloseStageText = null;
+        RenderingServer.CanvasItemClear(_monthCloseCompanyText.GetCanvasItem());
+        _monthCloseLabel.Modulate = Colors.White;
+    }
+
+    private void DrawIndustryMonthCloseFrame(MonthClosePhase phase)
+    {
+        if (Alive(_monthCloseMarker) && Time.GetTicksMsec() - _monthCloseLastDraw >= 80)
+            DrawIndustryMonthCloseFrameNow();
+    }
+
+    private void DrawIndustryMonthCloseFrameNow()
+    {
+        if (Time.GetTicksMsec() - _monthCloseLastMarkerMove >= 80)
+        {
+            int offset = ++_monthCloseFrame % 16;
+            _monthCloseMarker.Position = new Vector2(16 * Math.Min(offset, 16 - offset), 0);
+            _monthCloseLastMarkerMove = Time.GetTicksMsec();
+        }
+        RenderingServer.ForceDraw(true);
+        _monthCloseLastDraw = Time.GetTicksMsec();
+    }
+
+    private void HideIndustryMonthCloseIndicator()
+    {
+        StudioMonthPhaseCompleted -= DrawIndustryMonthCloseFrame;
+        if (Alive(_monthCloseOverlay))
+        {
+            ClearMonthDetail();
+            _monthCloseOverlay.MouseFilter = Control.MouseFilterEnum.Ignore;
+            _monthCloseOverlay.Modulate = Colors.Transparent;
+            _monthCloseFirstMonthHint.Modulate = Colors.Transparent;
+        }
+        if (Alive(_nextMonthBtn)) _nextMonthBtn.Disabled = IndustryClockHeld;
     }
 
     private void UpdateStudioClockBar()
     {
-        if (_clockBar == null) return;
-        _clockBar.Visible = HasStudioClock;
-        if (!HasStudioClock) return;
-        int minutes = StudioMinuteOfDay;
-        _clockTime.Text = $"{minutes / 60:00}:{minutes % 60:00}";
-        int day = StudioCalendar.DayIndex(GameMonth, MonthProgress) + 1;
-        _clockDate.Text = Loc.CurrentLangCode switch
+        if (!Alive(_clockBar)) return;
+        bool visible = HasStudioClock;
+        if (_clockBar.Visible != visible) _clockBar.Visible = visible;
+        if (!visible) return;
+
+        bool industry = HasIndustryCampaign;
+        if (industry) PrepareNextMonthPrefetch();
+        int year = CalendarYearAt(GameMonth), month = MonthInYear;
+        int day = industry ? 0 : DayOfMonth;
+        int language = Loc.CurrentLang;
+        int minutes = industry ? 0 : StudioMinuteOfDay;
+        float progress = industry ? StudioMonthFraction : Math.Clamp(MonthProgress, 0, 1);
+        bool jumping = industry && _industryClock.Jumping;
+        float jumpProgress = jumping ? _industryClock.Progress(GameMonth) : 0f;
+        var dateState = (industry, year, month, day, language);
+        var timeState = (industry, minutes, jumping, jumping ? jumpProgress : industry ? progress : 0f, language);
+        bool dateChanged = _clockDateState != dateState;
+        bool timeChanged = _clockTimeState != timeState || (industry && dateChanged);
+        if (dateChanged)
         {
-            "zh" or "zh_TW" or "lzh" or "ja" or "ko" => $"{GameYear:0000}/{MonthInYear:00}/{day:00}",
-            "hu" => $"{GameYear:0000}. {MonthInYear:00}. {day:00}.",
-            "nl" => $"{day:00}-{MonthInYear:00}-{GameYear:0000}",
-            "ru" or "tr" or "de" or "pl" or "uk" or "cs" or "ro" => $"{day:00}.{MonthInYear:00}.{GameYear:0000}",
-            "en" or "meow" => $"{MonthInYear:00}/{day:00}/{GameYear:0000}",
-            _ => $"{day:00}/{MonthInYear:00}/{GameYear:0000}"
-        };
-        _clockTime.TooltipText = _clockDate.TooltipText = $"{StudioDate}  {_clockTime.Text}\n{Loc.Tr("tut.window.clock.body")}";
-        string hold = PauseMenuHoldsClock ? "menu" : ImportantEventWaiting ? "event" :
-            _tutorialOfferOpen || _tutorialOfferPending || _files?.OfficeTutorialPending == true ? "guide" : null;
-        _pauseBtn.Disabled = hold != null;
-        _pauseBtn.Text = DeskText(hold != null ? "hold_" + hold : Paused ? "clock_run" : "clock_stop");
-        _pauseBtn.TooltipText = DeskText(hold != null ? "hold_" + hold + "_hint" : Paused ? "resume" : "pause");
-        _monthMeter.Size = new(StudioClockMeterWidth * MonthProgress, 2);
+            _clockDateState = dateState;
+            _clockDate.Text = industry ? $"{year:0000}/{month:00}" : Loc.CurrentLangCode switch
+            {
+                "zh" or "zh_TW" or "lzh" or "meow_zh" or "meow_ja" or "ja" or "ko" => $"{year:0000}/{month:00}/{day:00}",
+                "hu" => $"{year:0000}. {month:00}. {day:00}.",
+                "nl" => $"{day:00}-{month:00}-{year:0000}",
+                "ru" or "tr" or "de" or "pl" or "uk" or "cs" or "ro" => $"{day:00}.{month:00}.{year:0000}",
+                "en" or "meow" => $"{month:00}/{day:00}/{year:0000}",
+                _ => $"{day:00}/{month:00}/{year:0000}"
+            };
+        }
+        if (timeChanged)
+        {
+            _clockTimeState = timeState;
+            _clockTime.Text = industry ? (jumping ? $"{jumpProgress:P0}" : StoreClockText.Date(year, month)) : $"{minutes / 60:00}:{minutes % 60:00}";
+        }
+        if (industry ? dateChanged : dateChanged || timeChanged)
+        {
+            string hint = industry ? Loc.UiText("每次推进结算一个月", "Each advance settles one month") :
+                $"{StudioDate}  {_clockTime.Text}\n{Loc.Tr("tut.window.clock.body")}";
+            if (_clockTime.TooltipText != hint) _clockTime.TooltipText = hint;
+            if (_clockDate.TooltipText != hint) _clockDate.TooltipText = hint;
+        }
+
+        string hold = industry ? null : PauseMenuHoldsClock ? "menu" : ImportantEventWaiting ? "event" : null;
+        bool paused = Paused;
+        var pauseState = (industry, paused, hold, language);
+        if (_clockPauseState != pauseState)
+        {
+            _clockPauseState = pauseState;
+            _pauseBtn.Text = industry ? (paused ? Loc.UiText("继续", "Continue") : Loc.UiText("暂停", "Pause")) :
+                DeskText(hold != null ? "hold_" + hold : paused ? "clock_run" : "clock_stop");
+            string hintKey = hold != null ? "hold_" + hold + "_hint" : paused ? "resume" : "pause";
+            _pauseBtn.TooltipText = DeskText(hintKey) + (industry ? " (Space)" : "");
+        }
+        if (_clockMeterProgress != progress)
+        {
+            _clockMeterProgress = progress;
+            _monthMeter.Size = new(StudioClockMeterWidth * Math.Clamp(progress, 0, 1), 3);
+        }
+        if (industry)
+        {
+            bool blocked = IndustryClockHeld;
+            bool nextDisabled = blocked || _presentingIndustryMonthClose;
+            if (_nextMonthBtn.Disabled != nextDisabled) _nextMonthBtn.Disabled = nextDisabled;
+            if (_pauseBtn.Disabled != blocked) _pauseBtn.Disabled = blocked;
+            if (_speedOpt.Selected != _industryClock.Speed - 1) _speedOpt.Select(_industryClock.Speed - 1);
+            // Calendar jumps remain available while reading the guide.
+            return;
+        }
+        if (_pauseBtn.Disabled != StudioClockHeld) _pauseBtn.Disabled = StudioClockHeld;
         if (_speedOpt.Selected != _studioRateIndex) _speedOpt.Selected = _studioRateIndex;
     }
 
     private void BuildHUD()
     {
-        EnsureStudioClockBar();
-        _desk = new Control { Name = "StudioDesk", MouseFilter = Control.MouseFilterEnum.Ignore };
-        _uiLayer.AddChild(_desk);
-        _uiLayer.MoveChild(_desk, 0);
-        _desk.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var viewport = GetViewport().GetVisibleRect().Size;
-        BuildDeskHeader(viewport.X);
-        BuildProductionBrief();
-        BuildLedger();
-        BuildDeskDock(viewport);
-        BuildStudioMessages();
-        BuildStudioDesktop();
-        ShowNextStudioNotice();
-        _soundMgr?.PlayGameBgm();
-        _lastCash = null;
-        _ledgerKey = (-1, 0, 0, 0);
-        UpdateHUDTimeSensitive();
-        UpdateHUDFull();
-        UpdateProductionBrief();
+        if (IndustryHeadless) InitializeDesktopFiles();
+        else BuildDeskPresentation();
         _liveOpsSys.RestorePendingChoice();
         GetNode<StoryEvents>("StoryEvents").RestoreReleaseDecisions(_devMgr);
-        foreach (var team in _teamMgr.Teams) RestoreSprintPlanning(team);
         RefreshStudioInboxBadge();
     }
 
-    // Preserve current offsets while assigning the edge each HUD control should follow.
-    private static void PinDesk(Control control, float left, float top, float right, float bottom)
+    private void BuildDeskPresentation()
     {
-        control.SetAnchor(Side.Right, right);
-        control.SetAnchor(Side.Left, left);
-        control.SetAnchor(Side.Bottom, bottom);
-        control.SetAnchor(Side.Top, top);
+        BuildStudioDesktop();
+        BuildStudioMessages();
+        ShowNextStudioNotice();
+        _soundMgr?.PlayGameBgm();
+        _deskBusinessHeaderState = null;
+        UpdateHUDTimeSensitive();
+        UpdateHUDFull();
+        UpdateProductionBrief();
     }
 
-    private void BuildDeskHeader(float width)
-    {
-        var header = DeskPanel(_desk, 0, 0, width, 64, DeskInk, 0);
-        PinDesk(header, 0, 0, 1, 0);
-        var mark = new Control { Position = new(15, 14), Size = new(36, 36), MouseFilter = Control.MouseFilterEnum.Ignore };
-        mark.Draw += () => {
-            mark.DrawRect(new Rect2(0, 0, 36, 36), DeskTeal);
-            for (int i = 0; i < 3; i++) mark.DrawRect(new Rect2(7 + i * 8, 20 - i * 5, 5, 8 + i * 5), i == 2 ? DeskGold : DeskMint);
-        };
-        header.AddChild(mark);
-        var row = new HBoxContainer();
-        header.AddChild(row);
-        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        row.OffsetLeft = 61;
-        row.OffsetRight = -12;
-        row.OffsetTop = 3;
-        row.OffsetBottom = -3;
-        var brand = WorkspaceUi.Stack(0);
-        brand.Alignment = BoxContainer.AlignmentMode.Center;
-        row.AddChild(brand);
-        _studioTitle = DeskLabel(brand, Founder.CompanyName, 16, DeskPaper, 0, 0, 0, 0);
-        _studioTitle.MouseFilter = Control.MouseFilterEnum.Pass;
-        _dateLabel = DeskLabel(brand, StudioDate, 12, DeskMint, 0, 0, 0, 0);
-        string[] keys = { "cash", "ideas", "fans", "staff", "trust", "best" };
-        var values = new Label[keys.Length];
-        _resourceTiles = new TutorialResourceTile[keys.Length];
-        for (int i = 0; i < keys.Length; i++)
-        {
-            row.AddChild(new VSeparator { MouseFilter = Control.MouseFilterEnum.Ignore });
-            var tile = new TutorialResourceTile { Name = $"Resource_{keys[i]}", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                SizeFlagsStretchRatio = i == 0 ? 1.45f : 1 };
-            row.AddChild(tile);
-            _resourceTiles[i] = tile;
-            var caption = DeskLabel(tile, DeskText(keys[i]), 11, DeskMint, 5, 3, 0, 20);
-            values[i] = DeskLabel(tile, "—", i == 0 ? 17 : 15, i == 0 ? DeskGold : DeskPaper, 5, 24, 0, 30);
-            foreach (var line in new[] { caption, values[i] })
-            {
-                line.SetAnchor(Side.Right, 1);
-                line.OffsetRight = -5;
-            }
-            tile.CustomMinimumSize = new(10 + DeskTextWidth(caption, caption.Text), 0);
-        }
-        void FitBrand()
-        {
-            float preferred = Math.Max(DeskTextWidth(_studioTitle, _studioTitle.Text), DeskTextWidth(_dateLabel, _dateLabel.Text));
-            brand.CustomMinimumSize = new(Mathf.Clamp(preferred + 4, 122, Math.Max(122, row.Size.X * .32f)), 0);
-        }
-        row.Resized += FitBrand;
-        _studioTitle.MinimumSizeChanged += FitBrand;
-        _dateLabel.MinimumSizeChanged += FitBrand;
-        FitBrand();
-        _inspirationTile = _resourceTiles[1];
-        (_moneyLabel, _inspirationLabel, _fanLabel, _empLabel, _trustLabel, _bestScoreLabel) = (values[0], values[1], values[2], values[3], values[4], values[5]);
-
-    }
-
-    private void BuildProductionBrief()
-    {
-        var scroll = new ScrollContainer { Name = "ProductionBrief", FollowFocus = true,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _desk.AddChild(scroll);
-        scroll.OffsetLeft = 16;
-        scroll.OffsetRight = 366;
-        scroll.OffsetTop = 80;
-        var column = WorkspaceUi.Stack(0);
-        scroll.AddChild(column);
-        VBoxContainer Section(Color fill, int paddingY, int gap)
-        {
-            var section = new PanelContainer();
-            var style = Theme.Panel(fill, radius: 6);
-            style.ContentMarginLeft = style.ContentMarginRight = 14;
-            style.ContentMarginTop = style.ContentMarginBottom = paddingY;
-            section.AddThemeStyleboxOverride("panel", style);
-            column.AddChild(section);
-            var stack = WorkspaceUi.Stack(gap);
-            section.AddChild(stack);
-            return stack;
-        }
-
-        var header = Section(DeskInk, 8, 3);
-        var heading = new HBoxContainer();
-        header.AddChild(heading);
-        var caption = WorkspaceUi.Text(DeskText("brief"), 12, DeskMint);
-        caption.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        heading.AddChild(caption);
-        _briefStatus = WorkspaceUi.Text("", 11, DeskPaper);
-        var chip = DeskButtonSurface(DeskSlate);
-        _briefStatus.AddThemeStyleboxOverride("normal", chip);
-        _briefStatus.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _briefStatus.HorizontalAlignment = HorizontalAlignment.Center;
-        heading.AddChild(_briefStatus);
-        _briefTitle = WorkspaceUi.Text("", 22, DeskPaper);
-        _briefTitle.MouseFilter = Control.MouseFilterEnum.Pass;
-        header.AddChild(_briefTitle);
-
-        var body = Section(DeskPaper, 12, 8);
-        var stages = new HBoxContainer();
-        stages.AddThemeConstantOverride("separation", 8);
-        body.AddChild(stages);
-        _stageMarkers = new ColorRect[4];
-        for (int i = 0; i < _stageMarkers.Length; i++)
-        {
-            var stage = WorkspaceUi.Stack(3);
-            stages.AddChild(stage);
-            _stageMarkers[i] = new ColorRect { CustomMinimumSize = new(0, 4), Color = DeskSlate,
-                MouseFilter = Control.MouseFilterEnum.Ignore };
-            stage.AddChild(_stageMarkers[i]);
-            _stageCaptions[i] = WorkspaceUi.Text(DeskText("stage" + i), 12, DeskMuted);
-            _stageCaptions[i].AutowrapMode = TextServer.AutowrapMode.Off;
-            stage.AddChild(_stageCaptions[i]);
-        }
-        _briefNote = WorkspaceUi.Text("", 14, DeskInk);
-        body.AddChild(_briefNote);
-        _briefProgress = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new(0, 4),
-            MouseFilter = Control.MouseFilterEnum.Ignore };
-        Theme.ApplyProgressBar(_briefProgress, DeskTeal, new Color("dedfd3"), 2);
-        body.AddChild(_briefProgress);
-        var actions = WorkspaceUi.Actions();
-        body.AddChild(actions);
-        _briefButton = DeskButton(actions, "", OpenBriefAction, 0, 0, 0, 32, DeskTeal, Colors.White);
-        _briefButton.Name = "ProductionBriefAction";
-        _briefSoftware = DeskButton(actions, Loc.Tr("proj.develop_software"), () => { if (CanUseDeskWindows) OpenSoftwareDevelopment(); },
-            0, 0, 0, 32, DeskTeal, Colors.White);
-        foreach (var button in new[] { _briefButton, _briefSoftware })
-        {
-            button.ClipText = false;
-            button.CustomMinimumSize = new(120, 32);
-            button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        }
-        if (GlobalSettings.MultiplayerCareerSaves) BuildOfficeRosterButton();
-        var roster = _desk.GetNodeOrNull<Button>("OfficePlayers");
-        void FitBrief()
-        {
-            float bottomLimit = _desk.Size.Y - DeskNewsBottomInset - 42;
-            if (roster != null) bottomLimit -= 34;
-            scroll.OffsetBottom = Math.Min(scroll.OffsetTop + column.GetCombinedMinimumSize().Y, bottomLimit);
-            if (roster != null)
-            {
-                roster.OffsetTop = scroll.OffsetBottom + 6;
-                roster.OffsetBottom = roster.OffsetTop + 28;
-                roster.OffsetRight = scroll.OffsetRight;
-            }
-        }
-        column.MinimumSizeChanged += FitBrief;
-        _desk.Resized += FitBrief;
-        FitBrief();
-    }
-
-    private void BuildLedger()
-    {
-        var ledger = new PanelContainer { GrowHorizontal = Control.GrowDirection.Begin };
-        var surface = Theme.Panel(DeskPaper, shadowSize: 3);
-        surface.ContentMarginLeft = surface.ContentMarginRight = 14;
-        surface.ContentMarginTop = surface.ContentMarginBottom = 6;
-        ledger.AddThemeStyleboxOverride("panel", surface);
-        _desk.AddChild(ledger);
-        ledger.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-        ledger.OffsetLeft = -236;
-        ledger.OffsetRight = -16;
-        ledger.OffsetTop = 80;
-        ledger.OffsetBottom = 228;
-        var stack = WorkspaceUi.Stack(1);
-        ledger.AddChild(stack);
-        Label Line(Control parent, string text, int size, Color ink)
-        {
-            var line = WorkspaceUi.Text(text, size, ink);
-            line.AutowrapMode = TextServer.AutowrapMode.Off;
-            line.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            parent.AddChild(line);
-            return line;
-        }
-        var heading = new HBoxContainer();
-        stack.AddChild(heading);
-        Line(heading, DeskText("ledger"), 12, DeskTeal);
-        _deskLedgerButton = DeskButton(heading, DeskText("finance"), () => { if (CanUseDeskWindows) ShowFinancePanel(); },
-            0, 0, 0, 24, new Color("e6ede6"), DeskTeal, 11);
-        _deskLedgerButton.Name = "DeskLedger";
-        _deskLedgerButton.ClipText = false;
-        _ledgerValue = Line(stack, "", 20, DeskInk);
-        _ledgerPeriod = Line(stack, "", 11, DeskMuted);
-        var plot = new Control { CustomMinimumSize = new(0, 24), SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            MouseFilter = Control.MouseFilterEnum.Stop };
-        plot.Draw += () => DrawProfitPlot(plot);
-        stack.AddChild(plot);
-        _profitPlot = plot;
-        var footer = new HBoxContainer();
-        stack.AddChild(footer);
-        _cycleLabel = Line(footer, "", 11, DeskMuted);
-        _deskDebtButton = DeskButton(footer, "", () => { if (CanUseDeskWindows) ShowDebtDesk(); },
-            0, 0, 0, 25, DeskMint, DeskTeal, 11);
-        _deskDebtButton.ClipText = false;
-        _deskDebtButton.Name = "DeskTechDebt";
-        _deskDebtButton.TooltipText = Loc.Tr("debt.desk_hint");
-    }
-
-    private void DrawProfitPlot(Control plot)
-    {
-        var log = _devMgr.MonthlyProfitLog;
-        var size = plot.Size;
-        float mid = size.Y / 2, slot = size.X / 12f;
-        int count = Math.Min(12, log.Count), start = log.Count - count;
-        long peak = 1;
-        for (int i = start; i < log.Count; i++) peak = Math.Max(peak, Math.Abs(log[i].revenue - log[i].expense));
-        plot.DrawLine(new(0, mid), new(size.X, mid), new Color("b7c1b6"));
-        for (int i = 0; i < 12; i++)
-        {
-            float x = i * slot + 2;
-            if (i < 12 - count) { plot.DrawLine(new(x, mid + 3), new(x, mid - 3), new Color("cfd6ca")); continue; }
-            var month = log[start + i - (12 - count)];
-            long net = month.revenue - month.expense;
-            float height = Mathf.Max(1f, Math.Abs(net) / (float)peak * (mid - 1));
-            plot.DrawRect(new Rect2(x, net >= 0 ? mid - height : mid, slot - 4, height), net >= 0 ? DeskTeal : new Color("b15a45"));
-        }
-    }
-
-    // Reserve the two bottom button rows before placing the ticker and notices.
     private const float DeskToolsRowInset = 101;
     private const float DeskNewsBottomInset = DeskToolsRowInset + 8;
 
     // Tab IDs also have legacy callers; the dock order is purely visual.
     private const int MoreTab = 11;
     private static string MoreLabel => BusinessText("更多", "More");
-    internal static string AiResearchLabel => BusinessText("AI 研发", "AI Research");
 
-    private void BuildDeskDock(Vector2 vp)
+    private void OpenNewsHistory()
     {
-        (int tab, string key, string icon)[] entries = {
-            (0, "dev", "play"), (1, "projects", "file-text"), (3, "teams", "users"),
-            (4, "employees", "user"), (9, "room", "home"), (MoreTab, "more", null), (10, "dlc", "play")
-        };
-        int count = entries.Length;
-        var dock = DeskPanel(_desk, 12, vp.Y - 58, vp.X - 24, 48, DeskInk);
-        dock.Name = "Navigation";
-        PinDesk(dock, 0, 1, 1, 1);
-        var navigation = new Button[count];
-        for (int i = 0; i < count; i++)
+        if (!CanUseDeskWindows) return;
+        if (Alive(_newsHistoryPanel))
         {
-            var (tab, key, icon) = entries[i];
-            var button = DeskButton(dock, tab == MoreTab ? MoreLabel : DeskText("nav_" + key),
-                () => { if (CanUseDeskWindows) OnTabClick(tab); }, 0, 6, 0, 36,
-                i < 2 ? new Color("d4e6d9") : new Color("eef0e6"), DeskInk, 12);
-            navigation[i] = button;
-            button.ClipText = false;
-            if (icon != null) { button.Icon = ModAssetOverride.Load<Texture2D>($"res://assets/icons/{icon}.svg"); button.AddThemeConstantOverride("icon_max_width", 16); }
-            button.TooltipText = tab == MoreTab ? MoreLabel : Loc.Tr("hud." + key);
+            RaiseManagementPanel(_newsHistoryPanel);
+            return;
         }
-        void FitNavigation()
-        {
-            float spare = Math.Max(0, dock.Size.X - 12 - (count - 1) * 4 - navigation.Sum(b => b.GetCombinedMinimumSize().X));
-            float x = 6;
-            foreach (var button in navigation)
-            {
-                button.OffsetLeft = Mathf.Round(x);
-                x += button.GetCombinedMinimumSize().X + spare / count;
-                button.OffsetRight = Mathf.Round(x);
-                x += 4;
-            }
-        }
-        dock.Resized += FitNavigation;
-        FitNavigation();
-        float y = vp.Y - DeskToolsRowInset;
-        const float wireHeight = 34;
-        var wire = DeskPanel(_desk, 14, vp.Y - DeskNewsBottomInset - wireHeight,
-            Math.Max(120, Math.Min(vp.X - 415, 515)), wireHeight, DeskPaper, 5);
-        wire.Name = "IndustryNewsTicker";
-        _desk.MoveChild(wire, 0);
-        wire.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _newsTickerButton = DeskButton(wire, "", () => { if (CanUseDeskWindows) ShowNewsHistoryPanel(); },
-            0, 0, wire.Size.X, wireHeight, Colors.Transparent, DeskTeal, 11);
-        _newsTickerButton.Name = "OpenNewsHistory";
-        _newsTickerButton.AccessibilityName = DeskText("wire");
-        _newsTickerButton.TooltipText = Loc.Tr("ui.history_log");
-        _newsTickerButton.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        const float inset = 4, gap = 8;
-        var newsTag = DeskLabel(_newsTickerButton, DeskText("wire"), 11, DeskTeal, inset, inset, 0, wireHeight - 2 * inset);
-        newsTag.Name = "NewsBadge";
-        newsTag.HorizontalAlignment = HorizontalAlignment.Center;
-        newsTag.AddThemeStyleboxOverride("normal", Theme.Panel(new Color("e2e9df"), null, 5));
-
-        float badgeWidth = Math.Max(75, DeskTextWidth(newsTag, newsTag.Text) + 8);
-        newsTag.OffsetRight = inset + badgeWidth;
-        _newsTickerLabel = DeskLabel(_newsTickerButton, DeskText("no_news"), 12, DeskInk, 0, 0, 0, 0);
-        _newsTickerLabel.Name = "NewsHeadline";
-        _newsTickerLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _newsTickerLabel.OffsetLeft = inset + badgeWidth + gap;
-        _newsTickerLabel.OffsetRight = -gap;
-        var build = DeskButton(_desk, BusinessText("建造模式", "Build mode"), OpenOfficeBuilder, 14, y + 2, 112, 30, DeskTeal, Colors.White, 13);
-        PinDesk(wire, 0, 1, 0, 1);
-        PinDesk(build, 0, 1, 0, 1);
-        build.Name = "OpenOfficeBuilder";
-        _deskTaskGuide = DeskButton(_desk, Loc.Tr("inbox.tasks"), () => { if (CanUseDeskWindows) ShowStudioTasks(); },
-            vp.X - 461, y + 2, 91, 30, DeskMint, DeskInk, 12, new TaskGuideButton());
-        _deskTaskGuide.Name = "StudioTasks";
-        var business = DeskButton(_desk, BusinessText("经营中心", "Business"), () => { if (!IsUIPanelOpen) ShowBusinessHub(); }, 0, y + 2, 96, 30, DeskMint, DeskInk);
-        business.Name = "BusinessHub";
-        string[] tools = { "cards", "awards", "guide" };
-        Action[] actions = { CardUI.ToggleDrawer, () => _uiSysEx.ShowAchievementGallery(), () => _uiSysEx.ShowEncyclopedia() };
-        var shortcuts = new Button[] { _deskTaskGuide, business, null, null, null };
-        for (int i = 0; i < tools.Length; i++)
-        {
-            int index = i;
-            shortcuts[i + 2] = DeskButton(_desk, DeskText(tools[i]), () => { if (index >= 1 ? CanUseDeskWindows : !IsUIPanelOpen) actions[index](); },
-                0, y + 2, 78, 30, DeskPaper, DeskTeal, 12);
-        }
-        build.ClipText = false;
-        float right = -14;
-        foreach (var button in shortcuts.Reverse())
-        {
-            button.ClipText = false;
-            float width = Math.Max(button.Size.X, button.GetCombinedMinimumSize().X);
-            PinDesk(button, 1, 1, 1, 1);
-            button.OffsetLeft = right - width;
-            button.OffsetRight = right;
-            right -= width + 6;
-        }
+        _newsPage = 0;
+        ShowNewsHistoryPanel();
     }
 
     private void ShowMorePanel()
     {
         var panel = MakePanel(MoreLabel);
+        panel.Name = "DeskMorePanel";
         RegisterLesson(panel, "more", "tut.more");
         panel.Size = panel.Size.Min(new Vector2(420, 320));
         panel.Position = ((GetViewport().GetVisibleRect().Size - panel.Size) / 2).Round();
@@ -587,35 +501,35 @@ public partial class GameManager
         var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
         sc.AddChild(list);
-        void Item(string text, Action open, bool reuseWindow = false)
+        Button Item(string text, Action open)
         {
             var button = Theme.CreateButton(text, () =>
             {
-                if (reuseWindow)
-                {
-                    CloseManagementPanel(panel);
-                    open();
-                }
-                else OpenDeskChild(open, () => OnTabClick(MoreTab));
+                CloseManagementPanel(panel);
+                open();
             });
             list.AddChild(button);
+            return button;
         }
         if (GlobalSettings.MultiplayerCareerSaves) Item(Loc.Tr("multiplayer.office_players"), ShowOfficePlayers);
-        Item(Loc.Tr("legacy.title"), ShowTalentTree);
-        Item(DeskText("nav_contracts"), ShowContractsPanel);
-        Item(AiResearchLabel, ShowAiResearchDesk);
-        Item(DeskText("nav_server"), ShowServerPanel);
-        Item(DeskText("nav_company"), ShowCompanyPanel);
+        if (EraShowsApp("talent")) Item(Loc.Tr("legacy.title"), ShowTalentTree);
+        Item(Loc.Tr("hud.contracts"), ShowContractsPanel).Name = "MoreContracts";
+        if (HasIndustryCampaign) Item(Loc.Tr("industry.title"), () => ShowIndustryDesk());
+        Item(DirectoryLabel("world_dir.title"), ToggleWorldDirectoryDesk).Name = "MoreWorldDirectory";
+        Item(BusinessText("市场顾问", "Market advisor"), ShowDesktopMarketAdvisor).Name = "MoreMarketAdvisor";
+        if (EraShowsApp("research")) Item(TeamResearchLabel, ShowTeamResearchDesk);
+        if (EraShowsApp("server")) Item(DeskText("nav_server"), ShowServerPanel);
+        if (EraShowsApp("company")) Item(DeskText("nav_company"), ShowCompanyPanel);
         if (IsCorporateSession)
             Item(BusinessText("集团管理", "Group management"), () => CallCorporateDlc("open_desk"));
         if (FoundryAvailable || DlcManager.IsDlcEnabled(FoundrySlot))
             Item(BusinessText("造机时代", "Console Foundry"), OpenFoundryFromMore);
-        if (FranchiseAvailable) Item(Loc.Tr("franchise.title"), () => OpenFranchiseDesk(), reuseWindow: true);
+        if (FranchiseAvailable) Item(Loc.Tr("franchise.title"), () => OpenFranchiseDesk());
         RenderExtensionPanels("more", list);
-        Item(Loc.Tr("social.title"), () => ShowStudioSocial());
-        Item(DeskText("nav_attack"), () => ShowAttackPanel());
-        Item(BusinessText("唱片店", "Record shop"), ShowRecordShop);
-        Item(Loc.Tr("ending.routes"), ShowEndingAlbum);
+        if (EraShowsApp("social")) Item(_deskApps["social"].DisplayName, () => ShowStudioSocial());
+        if (EraShowsApp("attack")) Item(DeskText("nav_attack"), () => ShowAttackPanel());
+        if (Endings.HasPendingTakeover) Item(Loc.Tr("ending.takeover_title"), Endings.ShowTakeoverDecision);
+        if (EraShowsApp("records")) Item(BusinessText("唱片店", "Record shop"), ShowRecordShop);
         foreach (var button in list.GetChildren().OfType<Button>())
         {
             button.AddThemeFontSizeOverride("font_size", 13);
@@ -624,19 +538,10 @@ public partial class GameManager
         }
     }
 
-    internal void OpenDevMenuResearch()
-    {
-        OpenDeskChild(ShowAiResearchDesk, () => {
-            _openPopup = new DevMenu(this);
-            _openPopup.Show();
-        });
-    }
-
     private const string DeskReturnAction = "desk_return_action";
 
     private void OpenDeskChild(Action open, Action back)
     {
-        CloseAll(keepMinimized: true);
         open();
         if (_openPanels.TryPeek(out var panel)) panel.SetMeta(DeskReturnAction, Callable.From(back));
     }
@@ -644,93 +549,70 @@ public partial class GameManager
     private void UpdateHUDTimeSensitive()
     {
         UpdateStudioClockBar();
-        _refreshBusinessHeader?.Invoke();
-        if (_desk == null) return;
-        RefreshStudioInboxBadge();
-        string cash = $"¥{_res.Money:N0}";
-        if (cash != _lastCash) { _moneyLabel.Text = cash; _lastCash = cash; }
-
+        int language = Loc.CurrentLang;
+        float money = _res.Money;
+        string exact = _res.ExactCash;
+        if (_refreshBusinessHeader is { } refreshHeader)
+        {
+            var header = (refreshHeader, GameMonth, DayOfMonth, Paused, language, money, exact,
+                _res.MonthlyIncome, _res.MonthlyExpense, _res.MonthlyLedgerClosed, _res.PackRevenue);
+            if (_deskBusinessHeaderState != header)
+            {
+                _deskBusinessHeaderState = header;
+                refreshHeader();
+            }
+        }
+        else _deskBusinessHeaderState = null;
+        if (Alive(_desktopShell)) RefreshStudioInboxBadge();
     }
 
     private void UpdateHUDFull()
     {
-        if (_desk == null) return;
-        _studioTitle.Text = _studioTitle.TooltipText = Founder.CompanyName;
-        _dateLabel.Text = StudioDate;
-        _inspirationLabel.Text = $"{_res.Inspiration:F0} / {_res.MaxInspiration:F0}";
-        _fanLabel.Text = $"{_fanMgr.TotalFans:N0}";
-        _empLabel.Text = $"{_empMgr.Employees.Count} / {_roomMgr.TotalCapacity}";
-        _trustLabel.Text = $"{_devMgr.PlayerTrust:F0}";
-        _bestScoreLabel.Text = _devMgr.CompletedProjects.Count == 0 ? "—" : $"{_devMgr.CompletedProjects.Max(p => p.FinalScore):F0}";
-        _resourceTiles[0].Explanation = Loc.TrF("tut.tooltip.cash", $"{_res.Money:N0}");
-        _resourceTiles[1].Explanation = Loc.TrF("tut.tooltip.ideas", _res.Inspiration, _res.MaxInspiration);
-        _resourceTiles[2].Explanation = Loc.TrF("tut.tooltip.fans", _fanMgr.TotalFans, _fanMgr.DiehardFans);
-        _resourceTiles[3].Explanation = Loc.TrF("tut.tooltip.staff", _empMgr.Employees.Count, _roomMgr.TotalCapacity);
-        _resourceTiles[4].Explanation = Loc.TrF("tut.tooltip.trust", _devMgr.PlayerTrust);
-        _resourceTiles[5].Explanation = Loc.TrF("tut.tooltip.best", _bestScoreLabel.Text);
+        if (!Alive(_desktopShell)) return;
         _tutorialMgr.RecheckCondition();
-        _deskTaskGuide.TooltipText = Loc.Tr(_tutorialMgr.Active ? "tut.active_tip" : "tut.reference_tip");
-        _deskDebtButton.Text = Loc.TrF("desk.debt", _debtMgr.ComputeTotalDebt());
-        _cycleLabel.Text = DeskText("cycle_" + _longTermSys.CurrentPhase.ToString().ToLowerInvariant());
-        var log = _devMgr.MonthlyProfitLog;
-        var last = log.LastOrDefault();
-        var key = (log.Count, last.month, last.revenue, last.expense);
-        if (key != _ledgerKey)
-        {
-            _ledgerKey = key;
-            long net = last.revenue - last.expense;
-            _ledgerValue.Text = log.Count == 0 ? "—" : $"{(net < 0 ? "−" : "+")}¥{Math.Abs(net):N0}";
-            _ledgerPeriod.Text = DeskText(log.Count == 0 ? "no_ledger" : "ledger_period");
-            _profitPlot.TooltipText = string.Join("\n", log.TakeLast(12).Select(m => Loc.TrF("fin.hover_fmt", m.month, FormatMoney(m.revenue), FormatMoney(m.expense), FormatMoney(m.revenue - m.expense))));
-            _profitPlot.QueueRedraw();
-        }
+        RefreshGarageDesktop();
     }
 
-    private static int PhaseOrder(GameProject p) => p.StagePlan is { PlannerId: 0 } ? -2 : GameDevManager.NeedsPlaytestReview(p) ? -1 : p.Phase switch {
+    private static int PhaseOrder(GameProject p) => p.Blueprint?.Prototype?.Phase == PrototypePhase.Review ? -3 : p.StagePlan is { PlannerId: 0 } ? -2 : GameDevManager.NeedsPlaytestReview(p) ? -1 : p.Phase switch {
         DevPhase.ReadyToRelease or DevPhase.Polishing or DevPhase.Testing => 0,
         DevPhase.Planning => 1, _ => 2 };
 
     private void UpdateProductionBrief()
     {
-        if (_desk == null) return;
+        if (!Alive(_desktopShell)) return;
         bool followingGame = _tutorialMgr.Active && _tutorialMgr.Current is Chapter.Plan or Chapter.Team or Chapter.Develop or Chapter.Release;
         _focusProject = followingGame ? FindTutorialProject() :
             _devMgr.Projects.Where(p => !p.IsReleased && p.Phase != DevPhase.Released).MinBy(PhaseOrder);
         _briefBusinessAction = null;
         var p = _focusProject;
-        bool showingBusiness = p == null && !followingGame && UpdateBusinessBrief();
-        _briefSoftware.Visible = !showingBusiness;
+        if (p == null && !followingGame && UpdateBusinessBrief()) return;
         var last = _devMgr.CompletedProjects.LastOrDefault();
-        string releaseNote = !showingBusiness && p == null && last != null
+        string releaseNote = p == null && last != null
             ? Loc.TrF("desk.last_release", GameTitles.DisplayName(last), last.FinalScore, last.Sales) : null;
-        _briefNote.TooltipText = releaseNote ?? "";
-        _briefNote.MouseFilter = releaseNote == null ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Pass;
-        if (showingBusiness) return;
-        for (int i = 0; i < _stageCaptions.Length; i++) _stageCaptions[i].Text = DeskText("stage" + i);
-        int stage = p == null ? 0 : p.Phase switch { DevPhase.Planning => 1, DevPhase.Developing => 2, _ => 3 };
+        int stage = p == null ? 0 : p.Phase switch { DevPhase.Planning or DevPhase.ConceptPlanning => 1, DevPhase.Developing => 2, _ => 3 };
         _briefTitle.Text = p == null ? DeskText(last == null ? "first_title" : "next_title") : GameTitles.DisplayName(p);
-        _briefStatus.Text = p?.Phase.Name() ?? DeskText("available");
-        _briefTitle.TooltipText = _briefTitle.Text;
-        _briefTitle.MouseFilter = Control.MouseFilterEnum.Pass;
-        for (int i = 0; i < _stageMarkers.Length; i++) _stageMarkers[i].Color = i == stage ? DeskTeal : i < stage ? new Color("9dc8ab") : new Color("dedfd3");
         _briefNote.Text = p?.Phase switch {
-            null => releaseNote ?? DeskText("first_note"),
+            null => releaseNote ?? (HasIndustryCampaign && !EraShowsApp("files") ? Loc.Tr("industry.era.garage") : DeskText("first_note")),
             DevPhase.Planning => DeskText("assign_note"),
             DevPhase.Developing => Loc.TrF("desk.progress", p.DevProgress * 100, p.BugCount, p.BaseQualityScore),
             DevPhase.Marketing => Loc.TrF("desk.marketing", p.MarketingSprintSpent, p.MarketingSprintMonths, p.MarketingHype),
             _ => Loc.TrF("desk.release_note", p.BugCount, p.BaseQualityScore) };
         bool reviewDue = GameDevManager.NeedsPlaytestReview(p);
         if (reviewDue) _briefNote.Text = DeskText("review_note");
-        _briefProgress.Visible = p != null && p.Phase == DevPhase.Developing;
-        _briefProgress.Value = p?.DevProgress * 100f ?? 0;
+        if (p?.Blueprint?.Prototype is { Phase: PrototypePhase.Review or PrototypePhase.Redesign } prototype)
+        {
+            _briefNote.Text = prototype.Phase == PrototypePhase.Review ? EngineeringText.Get("review", prototype.Confidence, prototype.Gate, prototype.Crew)
+                : EngineeringText.Get("wait", Math.Max(0, prototype.ResumeMonth - GameMonth), prototype.SunkBudget);
+            _briefButton.Text = Loc.Tr("stage_plan.open");
+            return;
+        }
         if (p?.StagePlan != null)
         {
-            _briefStatus.Text = p.StagePlan.Title;
             _briefNote.Text = Loc.Tr(p.StagePlan.PlannerId == 0 ? "stage_plan.choose" : "stage_plan.running");
             _briefButton.Text = Loc.Tr("stage_plan.open");
             return;
         }
-        _briefButton.Text = DeskText(reviewDue ? "review" : p == null ? "create" : p.Phase == DevPhase.Planning ? "assign" : stage == 3 && p.Phase != DevPhase.Marketing ? "release" : "inspect");
+        _briefButton.Text = DeskText(reviewDue ? "review" : p == null ? "create" : p.Phase == DevPhase.Planning ? (IsManaged(p) ? "inspect" : "assign") : stage == 3 && p.Phase != DevPhase.Marketing ? "release" : "inspect");
     }
 
     private bool UpdateBusinessBrief()
@@ -742,19 +624,10 @@ public partial class GameManager
             if (_side.Shelf.Count == 0 && _side.Jobs.Count == 0) return false;
             var ready = _side.Shelf.FirstOrDefault();
             var order = _side.Jobs.FirstOrDefault(j => !j.Paused) ?? _side.Jobs.FirstOrDefault();
-            _briefTitle.Text = _briefTitle.TooltipText = ready?.Name ?? order.Name;
-            _briefStatus.Text = BusinessText("团队软件", "Team project");
-            int orderStage = ready != null ? 3 : Math.Clamp((int)(order.Done * 3 / order.Target), 0, 2);
-            var steps = Loc.CurrentLang == 0 ? new[] { "排期", "制作", "交付", "货架" } : Loc.Russian ? new[] { "План", "Работа", "Сдача", "Каталог" } : new[] { Loc.Inline("Plan"), Loc.Inline("Build"), Loc.Inline("Deliver"), Loc.Inline("Shelf") };
-            for (int i = 0; i < steps.Length; i++) {
-                _stageCaptions[i].Text = steps[i];
-                _stageMarkers[i].Color = i == orderStage ? DeskTeal : i < orderStage ? new Color("9dc8ab") : new Color("dedfd3");
-            }
+            _briefTitle.Text = ready?.Name ?? order.Name;
             _briefNote.Text = ready != null ? BusinessText($"{_side.Shelf.Count} 个产品已交付，可安排发行。", Loc.InlineFormat($"Ready to release: {_side.Shelf.Count} product(s) on the shelf."))
                 : order.Paused ? BusinessText("工单已暂停，可在团队页面调整分工。", "Order paused. Review its team allocations.")
                 : BusinessText($"团队工单进度 {order.Done / order.Target:P0}", Loc.InlineFormat($"Team work order {order.Done / order.Target:P0} complete"));
-            _briefProgress.Visible = ready == null;
-            _briefProgress.Value = ready != null ? 100 : order.Done * 100 / order.Target;
             _briefButton.Text = ready != null ? BusinessText("查看待发行软件", "Open release shelf") : BusinessText("查看团队工单", "Open team order");
             _briefBusinessAction = ready != null ? ShowSideSoftwareDesk : () => ShowSideJob(order);
             return true;
@@ -764,18 +637,10 @@ public partial class GameManager
         double progress = software ? app.Progress : voice.Work * 100.0 / voice.Required;
         string[] names = software ? (Loc.CurrentLang == 0 ? new[] { "需求", "开发", "测试", "发行" } : Loc.Russian ? new[] { "План", "Разработка", "Тесты", "Релиз" } : new[] { Loc.Inline("Design"), Loc.Inline("Build"), Loc.Inline("QA"), Loc.Inline("Release") })
             : (Loc.CurrentLang == 0 ? new[] { "录制", "调校", "试唱", "发行" } : Loc.Russian ? new[] { "Запись", "Настройка", "Проба", "Релиз" } : new[] { Loc.Inline("Record"), Loc.Inline("Tune"), Loc.Inline("Test"), Loc.Inline("Release") });
-        for (int i = 0; i < names.Length; i++)
-        {
-            _stageCaptions[i].Text = names[i];
-            _stageMarkers[i].Color = i == stage ? DeskTeal : i < stage ? new Color("9dc8ab") : new Color("dedfd3");
-        }
-        _briefTitle.Text = _briefTitle.TooltipText = software ? app.Name : voice.Name;
-        _briefStatus.Text = software ? BusinessText("软件开发", "Software") : BusinessText("声库制作", "Voice bank");
+        _briefTitle.Text = software ? app.Name : voice.Name;
         _briefNote.Text = software && app.LaunchDay > 0 ? BusinessText($"已排期，第 {app.LaunchDay} 天上线。", Loc.InlineFormat($"Scheduled for launch on day {app.LaunchDay}.")) :
             stage == 3 ? BusinessText("已完成，可安排发行。", "Production complete. Arrange the release.") :
             BusinessText($"{names[stage]}中 · 总进度 {progress:F0}%", Loc.InlineFormat($"{names[stage]} · {progress:F0}% complete"));
-        _briefProgress.Visible = stage < 3;
-        _briefProgress.Value = progress;
         _briefButton.Text = software ? BusinessText("查看软件项目", "Open software project") : BusinessText("查看声库项目", "Open voice bank");
         _briefBusinessAction = software ? () => ShowSoftwareProduction(app) : ShowVoiceDesk;
         return true;
@@ -783,7 +648,7 @@ public partial class GameManager
 
     private void ChangeDeskLanguage(int index)
     {
-        if (_desk == null || index == Loc.PreferenceIndex) return;
+        if (!Alive(_desktopShell) || index == Loc.PreferenceIndex) return;
         int previous = Loc.CurrentLang;
         Loc.SelectPreference(index);
         GlobalSettings.Save();
@@ -793,35 +658,32 @@ public partial class GameManager
         CloseSaveLoad();
         ClosePauseMenu();
         CloseAll();
-        _uiLayer.RemoveChild(_desk);
-        _desk.QueueFree();
         BuildHUD();
         TogglePauseMenu();
         ShowSettingsPanel();
     }
 
-    private void OpenDeskProjectWizard()
+    private void OpenDeskProjectWizard() => OpenDevelopmentGameWizard(null);
+
+    internal void OpenDevelopmentGameWizard(System.Action cancel)
     {
         _openDevPopup?.Close();
         _openDevPopup = new GameDevPopup(this);
-        _openDevPopup.Show();
-        _openDevPopup.RenderStep0_SelectProject();
+        _openDevPopup.ShowNewProject(cancel);
     }
 
-    private void OpenBriefAction()
+    private void OpenBriefAction(bool fromBusinessCenter = false)
     {
         if (!CanUseDeskWindows) return;
-        if (_tutorialMgr.Active && _tutorialMgr.Current is Chapter.Plan or Chapter.Team or Chapter.Develop or Chapter.Release)
+        if (_tutorialMgr.Active && _tutorialMgr.Current is Chapter.Team or Chapter.Develop or Chapter.Release)
         {
             PerformTutorialAction(_tutorialMgr.Current);
             return;
         }
         UpdateProductionBrief();
         if (_briefBusinessAction != null) { _briefBusinessAction(); return; }
-        if (_focusProject == null) { OpenDeskProjectWizard(); return; }
-        _openDevPopup?.Close();
-        _openDevPopup = new GameDevPopup(this);
-        if (_focusProject.Phase == DevPhase.Planning) _openDevPopup.ShowAssignTeam(_focusProject);
-        else _openDevPopup.ShowProjectStatus(_focusProject);
+        if (_focusProject != null) OpenProjectWorkspace(_focusProject);
+        else if (fromBusinessCenter) OpenFile("app:dev");
+        else OpenDeskProjectWizard();
     }
 }

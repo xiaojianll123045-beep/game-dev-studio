@@ -1,0 +1,1757 @@
+{
+  "empire": {
+    "source": "scripts/EmpireScenario.json",
+    "data": {
+      "Products": [
+        {
+          "Id": "office",
+          "Zh": "办公套件",
+          "En": "Office suite",
+          "Family": "Enterprise",
+          "Year": 1982,
+          "Price": 180,
+          "Hook": "format",
+          "Y2k": 0.9
+        },
+        {
+          "Id": "db",
+          "Zh": "关系数据库",
+          "En": "Relational database",
+          "Family": "Enterprise",
+          "Year": 1982,
+          "Price": 420,
+          "Hook": "transactions",
+          "Y2k": 1
+        },
+        {
+          "Id": "erp",
+          "Zh": "企业 ERP",
+          "En": "Enterprise ERP",
+          "Family": "Enterprise",
+          "Year": 1985,
+          "Price": 600,
+          "Hook": "workflow",
+          "Y2k": 1
+        },
+        {
+          "Id": "eda",
+          "Zh": "芯片 EDA",
+          "En": "Chip design suite",
+          "Family": "Industrial",
+          "Year": 1985,
+          "Price": 850,
+          "Hook": "tapeout",
+          "Y2k": 0.35
+        },
+        {
+          "Id": "art",
+          "Zh": "数字美术工具",
+          "En": "Digital art studio",
+          "Family": "Industrial",
+          "Year": 1985,
+          "Price": 240,
+          "Hook": "assets",
+          "Y2k": 0.2
+        },
+        {
+          "Id": "cad",
+          "Zh": "工业 CAD",
+          "En": "Industrial CAD",
+          "Family": "Industrial",
+          "Year": 1985,
+          "Price": 480,
+          "Hook": "design",
+          "Y2k": 0.3
+        },
+        {
+          "Id": "browser",
+          "Zh": "网页浏览器",
+          "En": "Web browser",
+          "Family": "Internet",
+          "Year": 1994,
+          "Price": 18,
+          "Hook": "web",
+          "Y2k": 0.1
+        },
+        {
+          "Id": "social",
+          "Zh": "即时通讯与社交",
+          "En": "Messaging network",
+          "Family": "Internet",
+          "Year": 1995,
+          "Price": 24,
+          "Hook": "network",
+          "Y2k": 0.2
+        },
+        {
+          "Id": "video",
+          "Zh": "视频与直播",
+          "En": "Streaming platform",
+          "Family": "Internet",
+          "Year": 2003,
+          "Price": 36,
+          "Hook": "audience",
+          "Y2k": 0
+        },
+        {
+          "Id": "security",
+          "Zh": "安全软件",
+          "En": "Security suite",
+          "Family": "Infrastructure",
+          "Year": 1992,
+          "Price": 90,
+          "Hook": "security",
+          "Y2k": 0.25
+        },
+        {
+          "Id": "virt",
+          "Zh": "虚拟化引擎",
+          "En": "Virtualization engine",
+          "Family": "Infrastructure",
+          "Year": 1996,
+          "Price": 250,
+          "Hook": "isolation",
+          "Y2k": 0.15
+        },
+        {
+          "Id": "container",
+          "Zh": "容器引擎",
+          "En": "Container engine",
+          "Family": "Infrastructure",
+          "Year": 2005,
+          "Price": 300,
+          "Hook": "container",
+          "Y2k": 0
+        },
+        {
+          "Id": "model",
+          "Zh": "基础大模型",
+          "En": "Foundation model",
+          "Family": "Infrastructure",
+          "Year": 2022,
+          "Price": 450,
+          "Hook": "inference",
+          "Y2k": 0
+        }
+      ],
+      "Regions": [
+        {
+          "Id": "NA",
+          "Zh": "北美",
+          "En": "North America",
+          "Power": 1.15,
+          "Piracy": 0.12,
+          "Labor": 1.35,
+          "Yield": 0.02,
+          "Risk": 0.12,
+          "Grid": 4800,
+          "Pue": 1.38,
+          "Gray": 0.22,
+          "Console": 0.5,
+          "Pc": 0.35,
+          "Tam": [
+            18,
+            68,
+            125
+          ]
+        },
+        {
+          "Id": "EU",
+          "Zh": "欧洲",
+          "En": "Europe",
+          "Power": 1.02,
+          "Piracy": 0.19,
+          "Labor": 1.18,
+          "Yield": 0.03,
+          "Risk": 0.16,
+          "Grid": 3100,
+          "Pue": 1.2,
+          "Gray": 0.3,
+          "Console": 0.25,
+          "Pc": 0.55,
+          "Tam": [
+            14,
+            56,
+            108
+          ]
+        },
+        {
+          "Id": "EA",
+          "Zh": "东亚",
+          "En": "East Asia",
+          "Power": 0.92,
+          "Piracy": 0.28,
+          "Labor": 0.72,
+          "Yield": 0.08,
+          "Risk": 0.25,
+          "Grid": 4200,
+          "Pue": 1.28,
+          "Gray": 0.35,
+          "Console": 0.3,
+          "Pc": 0.35,
+          "Tam": [
+            12,
+            48,
+            96
+          ]
+        },
+        {
+          "Id": "EM",
+          "Zh": "新兴市场",
+          "En": "Emerging markets",
+          "Power": 0.56,
+          "Piracy": 0.48,
+          "Labor": 0.58,
+          "Yield": 0,
+          "Risk": 0.46,
+          "Grid": 1800,
+          "Pue": 1.62,
+          "Gray": 0.58,
+          "Console": 0.15,
+          "Pc": 0.4,
+          "Tam": [
+            5,
+            55,
+            205
+          ]
+        }
+      ],
+      "Entrants": [
+        {
+          "Key": 1,
+          "Legacy": 1994,
+          "Name": "Meridian Electric",
+          "Type": "silicon",
+          "Asset": "foundry",
+          "Market": 18000000000,
+          "Maturity": 0.65,
+          "Margin": 0.12,
+          "Quarters": 12,
+          "Warning": 2,
+          "CapitalSource": "consumer-electronics",
+          "ParentReserve": 72000000
+        },
+        {
+          "Key": 2,
+          "Legacy": 2001,
+          "Name": "Atlas Systems",
+          "Type": "platform",
+          "Asset": "compiler",
+          "Market": 24000000000,
+          "Maturity": 0.72,
+          "Margin": 0.15,
+          "Quarters": 12,
+          "Warning": 2,
+          "CapitalSource": "enterprise-software",
+          "ParentReserve": 72000000
+        },
+        {
+          "Key": 3,
+          "Legacy": 2008,
+          "Name": "Juniper Mobile",
+          "Type": "toys",
+          "Asset": "patent",
+          "Market": 32000000000,
+          "Maturity": 0.8,
+          "Margin": 0.16,
+          "Quarters": 12,
+          "Warning": 2,
+          "CapitalSource": "mobile-communications",
+          "ParentReserve": 72000000
+        },
+        {
+          "Key": 4,
+          "Legacy": 4,
+          "Name": "Nimbus Compute",
+          "Type": "platform",
+          "Asset": "datacenter",
+          "Market": 0,
+          "Maturity": 0,
+          "Margin": 0,
+          "Quarters": 1,
+          "Warning": 2,
+          "CapitalSource": "cloud-infrastructure",
+          "ParentReserve": 72000000
+        }
+      ],
+      "Cycles": [
+        {
+          "From": 1983,
+          "Through": 1983,
+          "Regions": [
+            "NA"
+          ],
+          "Demand": 0.4,
+          "Memory": 0.85
+        },
+        {
+          "From": 1983,
+          "Through": 1983,
+          "Regions": [
+            "EU",
+            "EA"
+          ],
+          "Demand": 1.12,
+          "Memory": 1
+        },
+        {
+          "From": 2000,
+          "Through": 2001,
+          "Regions": [],
+          "Demand": 0.55,
+          "Memory": 0.8
+        },
+        {
+          "From": 2008,
+          "Through": 2009,
+          "Regions": [],
+          "Demand": 0.72,
+          "Memory": 0.72
+        },
+        {
+          "From": 2020,
+          "Through": 2021,
+          "Regions": [],
+          "Demand": 1.5,
+          "Memory": 3
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "source": "scripts/HardwareEngineering/hw_os_balance.json",
+    "data": {
+      "finishedGoodsStoragePerUnitMonth": null,
+      "nodeNm": [
+        350,
+        250,
+        130,
+        90,
+        65,
+        45,
+        28,
+        14,
+        7,
+        5,
+        3
+      ],
+      "maskNre": [
+        600000,
+        1000000,
+        2000000,
+        3000000,
+        5000000,
+        8000000,
+        15000000,
+        40000000,
+        120000000,
+        250000000,
+        500000000
+      ],
+      "diameterInches": [
+        6,
+        8,
+        12,
+        12
+      ],
+      "waferCost": [
+        1200,
+        1850,
+        3100,
+        3100
+      ],
+      "packageRatio": [
+        0.11,
+        0.11,
+        0.11,
+        0.27
+      ],
+      "capex": [
+        0,
+        85000,
+        360000,
+        200000
+      ],
+      "depreciationMonths": [
+        180,
+        96,
+        96,
+        84
+      ],
+      "edgeMm": 3,
+      "reticleMm2": 858,
+      "assemblyYield": 0.96,
+      "decodeTax": [
+        0.02,
+        0.05,
+        0.08,
+        0.12,
+        0.15,
+        0.18
+      ],
+      "frequency": [
+        0.8,
+        1,
+        1.25
+      ],
+      "overclockLoss": 0.27,
+      "coreArea": 32,
+      "cacheArea": 28,
+      "generationGrowth": 1.72,
+      "nodeShrink": 0.68,
+      "asicArea": 0.72,
+      "dInitial": 1.2,
+      "dMin": 0.05,
+      "dMax": 6,
+      "referenceStarts": 10000,
+      "learnExponent": 0.3,
+      "riskMultiplier": 2.6,
+      "riskMonths": 6,
+      "normalLeadMonths": 10,
+      "flagshipShare": 0.7,
+      "cutVariableCost": 52,
+      "cutRetailPrice": 61,
+      "cutPerformanceFactor": 0.7,
+      "minimumBlendedSiliconShare": 0.25,
+      "foundryMargin": [
+        0.15,
+        0.15,
+        0.2,
+        0.25,
+        0.32,
+        0.4,
+        0.55,
+        0.7,
+        0.8
+      ],
+      "foundryPdkPenalty": 1.18,
+      "foundryLearningRatio": 0.8,
+      "baseUtilization": 0.7,
+      "bidReserve": 22000,
+      "equipmentLeadMonths": 18,
+      "contractLeadMonths": 12,
+      "contractMonths": 12,
+      "contractUnits": 60,
+      "contractDeposit": 0.2,
+      "unusedCharge": 0.75,
+      "kernelFloor": [
+        0.02,
+        0.1,
+        0.22
+      ],
+      "opsPerByte": 40,
+      "ramBaseMb": 16,
+      "dramBaseGb": 0.5,
+      "bandwidthGrowth": 1.4,
+      "storageMb": [
+        4,
+        2,
+        45,
+        550,
+        550
+      ],
+      "osResearchCost": 3500,
+      "abiInterval": 60,
+      "respinMetalShare": 0.65,
+      "metalNreRatio": 0.15,
+      "revisionMultiplier": 0.15,
+      "osNodes": [
+        {
+          "id": "Timer",
+          "prereq": "None",
+          "cap": "Timer",
+          "name": "Cooperative multitasking",
+          "zh": "协作调度 · 程序轮流让出处理器"
+        },
+        {
+          "id": "Preempt",
+          "prereq": "Timer",
+          "cap": "Dma",
+          "name": "Preemptive kernel",
+          "zh": "抢占内核 · 中断隔离卡死的任务"
+        },
+        {
+          "id": "Paging",
+          "prereq": "Preempt",
+          "cap": "Mmu",
+          "name": "Virtual memory paging",
+          "zh": "虚拟内存 · 外存换页与进程保护"
+        },
+        {
+          "id": "Wide",
+          "prereq": "Paging",
+          "cap": "Wide",
+          "name": "64-bit addressing",
+          "zh": "64 位寻址 · 移除单进程 4 GB 上限"
+        },
+        {
+          "id": "Hal",
+          "prereq": "Preempt",
+          "cap": "Bus",
+          "name": "Hardware abstraction layer",
+          "zh": "HAL · 换芯保留驱动接口"
+        },
+        {
+          "id": "Graphics",
+          "prereq": "Hal",
+          "cap": "Shader",
+          "name": "Unified graphics API",
+          "zh": "统一图形 API · 减少图形驱动适配"
+        },
+        {
+          "id": "Smp",
+          "prereq": "Preempt",
+          "cap": "Coherent",
+          "name": "Symmetric multiprocessing",
+          "zh": "SMP · 调度多颗一致性核心"
+        },
+        {
+          "id": "Sandbox",
+          "prereq": "Preempt",
+          "cap": "Translation",
+          "name": "Compatibility sandbox",
+          "zh": "兼容沙箱 · 动态翻译旧程序"
+        },
+        {
+          "id": "Ring",
+          "prereq": "Preempt",
+          "cap": "Ring",
+          "name": "Kernel security isolation",
+          "zh": "特权环 · 隔离危险访问"
+        },
+        {
+          "id": "Virtual",
+          "prereq": "Ring",
+          "cap": "Virtual",
+          "name": "Hardware virtualization",
+          "zh": "虚拟化 · 隔离多个客户机"
+        }
+      ],
+      "monthlyAttachDivisor": 18,
+      "oemFee": 5,
+      "serviceAttachFee": 1.8,
+      "oemMaturity": 0.45,
+      "fabContractMonths": 12,
+      "designWinUnits": 90,
+      "researchMonths": 2,
+      "leakRate": 0.02,
+      "leakCap": 0.06,
+      "maskNodeByTier": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        7,
+        8,
+        10
+      ],
+      "operatingSystem": {
+        "compilerMaturity": 35,
+        "releaseCost": 4800,
+        "guiCost": 3200,
+        "certificationCost": 2400,
+        "supportMonths": 24,
+        "supportPerMonth": 115,
+        "oemFee": 7.5,
+        "serviceFee": 0.32,
+        "licensedAdoption": 0.14,
+        "openAdoption": 0.48,
+        "monthlyRetention": 0.985,
+        "sdkAdoption": 0.25,
+        "regulatoryRate": 0.024,
+        "reviewThreshold": 0.7,
+        "reviewMonths": 12,
+        "breakRetention": 0.88,
+        "breakBrandLoss": 0.035,
+        "abiDepthLimit": 12,
+        "shimRecovery": 0.002,
+        "layersPerDelay": 3,
+        "apiOpenPort": 0.86,
+        "apiClosedPort": 1.12,
+        "driverBugRate": 1.2,
+        "artCostFactor": 0.82,
+        "cadDesignFactor": 0.92,
+        "mediaPromotionFactor": 0.8,
+        "modelArtFactor": 0.92,
+        "enterpriseAdoption": 0.1,
+        "projectAdoption": 0.1,
+        "studioScopeLoad": 0.5,
+        "studioFeatureLoad": 0.12,
+        "studioAiLoad": 0.01,
+        "gameOpsPerByte": 40,
+        "gameStreamPerStorage": 0.18,
+        "gameVideoShare": 0.35,
+        "studioGenreIds": [
+          "office",
+          "db",
+          "browser",
+          "art"
+        ],
+        "workloads": {
+          "office": [
+            3,
+            8,
+            0.08,
+            0,
+            0.8,
+            38
+          ],
+          "db": [
+            10,
+            64,
+            0.45,
+            0,
+            12,
+            22
+          ],
+          "erp": [
+            7,
+            32,
+            0.18,
+            0,
+            5,
+            38
+          ],
+          "eda": [
+            40,
+            256,
+            1.1,
+            0.2,
+            5,
+            34
+          ],
+          "art": [
+            25,
+            128,
+            0.5,
+            1.8,
+            8,
+            32
+          ],
+          "cad": [
+            32,
+            96,
+            0.7,
+            1.3,
+            4,
+            36
+          ],
+          "browser": [
+            8,
+            48,
+            0.2,
+            0.12,
+            2,
+            36
+          ],
+          "social": [
+            5,
+            32,
+            0.12,
+            0.05,
+            1,
+            40
+          ],
+          "video": [
+            26,
+            96,
+            0.6,
+            1.4,
+            18,
+            32
+          ],
+          "security": [
+            10,
+            24,
+            0.3,
+            0,
+            18,
+            30
+          ],
+          "virt": [
+            36,
+            256,
+            1.4,
+            0,
+            8,
+            28
+          ],
+          "container": [
+            28,
+            192,
+            1.1,
+            0,
+            12,
+            28
+          ],
+          "model": [
+            210,
+            8192,
+            12,
+            28,
+            32,
+            12
+          ]
+        },
+        "shimCpu": 0.009,
+        "shimRamFraction": 0.006,
+        "projectValidationCredit": 1,
+        "features": {
+          "Timer": {
+            "months": 2,
+            "cpu": 0.004,
+            "ramMb": 0.125
+          },
+          "Preempt": {
+            "months": 2,
+            "cpu": 0.012,
+            "ramMb": 0.5
+          },
+          "Paging": {
+            "months": 3,
+            "cpu": 0.013,
+            "ramMb": 1
+          },
+          "Wide": {
+            "months": 4,
+            "cpu": 0.008,
+            "ramMb": 2
+          },
+          "Hal": {
+            "months": 2,
+            "cpu": 0.007,
+            "ramMb": 0.5
+          },
+          "Graphics": {
+            "months": 3,
+            "cpu": 0.012,
+            "ramMb": 2
+          },
+          "Smp": {
+            "months": 3,
+            "cpu": 0.025,
+            "ramMb": 4
+          },
+          "Sandbox": {
+            "months": 4,
+            "cpu": 0.018,
+            "ramMb": 4
+          },
+          "Ring": {
+            "months": 3,
+            "cpu": 0.009,
+            "ramMb": 1
+          },
+          "Virtual": {
+            "months": 4,
+            "cpu": 0.022,
+            "ramMb": 4
+          }
+        }
+      }
+    }
+  },
+  "kernel": {
+    "source": "scripts/IndustryKernel/balance_config.json",
+    "data": {
+      "AssetLifeYears": [
+        15,
+        8,
+        7,
+        12,
+        3
+      ],
+      "PerformanceWeights": [
+        1.65,
+        0.55,
+        0.8,
+        0.3
+      ],
+      "ValueWeights": [
+        0.4,
+        1.45,
+        1.1,
+        0.45
+      ],
+      "Temperature": [
+        0.75,
+        0.9
+      ],
+      "CatalogWeights": [
+        1.0,
+        0.6,
+        0.25
+      ],
+      "FirstHazard": [
+        0.018,
+        0.013,
+        0.023
+      ],
+      "ReplaceHazard": [
+        0.09,
+        0.075,
+        0.12
+      ],
+      "CrossSubstitution": [
+        0,
+        0.05,
+        0,
+        0.05,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "EligibleAge": 48,
+      "EndOfLifeAge": 96,
+      "TailAge": 60,
+      "TailSurvival": 0.94,
+      "Compatibility": [
+        0.45,
+        0.42,
+        0.2
+      ],
+      "DebtExponent": 1.2,
+      "UserWeight": 0.035,
+      "ReferenceUsers": 10000,
+      "BandwidthCost": 1.25,
+      "SupportCost": 0.025,
+      "TrustCost": 0.01,
+      "ServiceExponent": 0.95,
+      "SupportWage": 3500,
+      "NoticeMonths": 12,
+      "NoticeDiscount": 0.35,
+      "EolPenalty": 6,
+      "EnterprisePenalty": 1,
+      "TopUpStart": 0.72,
+      "TopUpDecay": 0.18,
+      "ShiftFriction": 0.18,
+      "RdGamma": 0.6,
+      "RdLambda": 1.1,
+      "RdScale": 0.001,
+      "ProfitMultiple": 11,
+      "RecurringMultiple": 6,
+      "LossSalesMultiple": 1,
+      "AssetFloor": 0.35,
+      "EbitdaFloor": 1000000,
+      "RevenueFloorRatio": 0.02,
+      "BaseRate": 0.045,
+      "MaxRate": 0.28,
+      "LeverageCap": 20,
+      "LeverageExponent": 1.8,
+      "AssetCredit": 0.5,
+      "EbitdaCredit": 3,
+      "MinCoverage": 1.2,
+      "BaseChurn": 0.003,
+      "ChurnWeights": [
+        0.28,
+        0.35,
+        0.16
+      ],
+      "SwitchThreshold": 0.25
+    }
+  },
+  "technology": {
+    "source": "scripts/industry_technology/balance_config.json",
+    "data": {
+      "ProposalThreshold": 0.8,
+      "FundingLevels": [
+        0,
+        12000,
+        48000
+      ],
+      "BudgetUnit": 3500,
+      "BudgetExponent": 0.6,
+      "WallDamping": 2,
+      "InitialCeiling": 64,
+      "CeilingGrowth": 2.4,
+      "BreakthroughFloor": 0.42,
+      "BaselineRate": 3.65,
+      "ArchitectureGrowthMonths": 96,
+      "WallIntervalReferenceMonths": 96,
+      "WallIntervalDifficultyWeight": 0.5,
+      "WallIntervalMaxAdjustment": 0.25,
+      "CompilerInitialLoss": 0.38,
+      "CompilerLossFloor": 0.025,
+      "CompilerSpeedThreshold": 0.1,
+      "AdvancedShipmentLot": 10000,
+      "ReverseEngineeringMonths": 30,
+      "HdDisplayTransitionMonths": 24,
+      "StandardDisplayPerformance": 32,
+      "DisplaySensitiveFraction": 0.5,
+      "RiscBackendCostShare": 0.30,
+      "Walls": [
+        {
+          "Id": "address",
+          "Stage": 0,
+          "Threshold": 0.8,
+          "Benchmark": 1985,
+          "Routes": [
+            {
+              "Id": "bank",
+              "Cost": 14000,
+              "Months": 3,
+              "Effects": [
+                {
+                  "Metric": "Storage",
+                  "Percent": 40
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": 16
+                }
+              ]
+            },
+            {
+              "Id": "wide",
+              "Cost": 46000,
+              "Months": 9,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 25
+                },
+                {
+                  "Metric": "Memory",
+                  "Percent": 75
+                },
+                {
+                  "Metric": "Retention",
+                  "Percent": -22
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "assembly",
+          "Stage": 1,
+          "Threshold": 0.8,
+          "Benchmark": 1993,
+          "Routes": [
+            {
+              "Id": "compiler",
+              "Cost": 66000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Sdk",
+                  "Percent": 12
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": -22
+                }
+              ]
+            },
+            {
+              "Id": "disc",
+              "Cost": 44000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Storage",
+                  "Percent": 85
+                },
+                {
+                  "Metric": "Bandwidth",
+                  "Percent": -25
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "geometry",
+          "Stage": 2,
+          "Threshold": 0.8,
+          "Benchmark": 1997,
+          "Routes": [
+            {
+              "Id": "sprites",
+              "Cost": 70000,
+              "Months": 4,
+              "Effects": [
+                {
+                  "Metric": "Bom",
+                  "Percent": -18
+                },
+                {
+                  "Metric": "Compute",
+                  "Percent": -12
+                }
+              ]
+            },
+            {
+              "Id": "polygons",
+              "Cost": 185000,
+              "Months": 10,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 45
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 12
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "frequency",
+          "Stage": 3,
+          "Threshold": 0.8,
+          "Benchmark": 2005,
+          "Routes": [
+            {
+              "Id": "multicore",
+              "Cost": 240000,
+              "Months": 9,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 50
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": -15
+                },
+                {
+                  "Metric": "Complexity",
+                  "Percent": -18
+                }
+              ]
+            },
+            {
+              "Id": "shaders",
+              "Cost": 185000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 32
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 16
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": 18
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "bandwidth",
+          "Stage": 4,
+          "Threshold": 0.8,
+          "Benchmark": 2015,
+          "Routes": [
+            {
+              "Id": "procedural",
+              "Cost": 195000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Speed",
+                  "Percent": 28
+                },
+                {
+                  "Metric": "Storage",
+                  "Percent": 34
+                },
+                {
+                  "Metric": "Compute",
+                  "Percent": -10
+                }
+              ]
+            },
+            {
+              "Id": "ssd",
+              "Cost": 315000,
+              "Months": 9,
+              "Effects": [
+                {
+                  "Metric": "Bandwidth",
+                  "Percent": 150
+                },
+                {
+                  "Metric": "Storage",
+                  "Percent": 45
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": 18
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "euv",
+          "Stage": 5,
+          "Threshold": 0.8,
+          "Benchmark": 2023,
+          "Routes": [
+            {
+              "Id": "chiplets",
+              "Cost": 420000,
+              "Months": 12,
+              "Effects": [
+                {
+                  "Metric": "Yield",
+                  "Percent": 24
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": -23
+                },
+                {
+                  "Metric": "Bandwidth",
+                  "Percent": -12
+                }
+              ]
+            },
+            {
+              "Id": "upscale",
+              "Cost": 340000,
+              "Months": 8,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 48
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": -16
+                },
+                {
+                  "Metric": "Memory",
+                  "Percent": -14
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reviews": [
+        {
+          "Id": "graphics_api",
+          "Stage": 3,
+          "Threshold": 0.48,
+          "Benchmark": 1999,
+          "Routes": [
+            {
+              "Id": "open_api",
+              "Cost": 98000,
+              "Months": 8,
+              "Effects": [
+                {
+                  "Metric": "Port",
+                  "Percent": -25
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 12
+                }
+              ]
+            },
+            {
+              "Id": "platform_api",
+              "Cost": 165000,
+              "Months": 11,
+              "Effects": [
+                {
+                  "Metric": "Port",
+                  "Percent": -15
+                },
+                {
+                  "Metric": "Retention",
+                  "Percent": 22
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "address64",
+          "Stage": 4,
+          "Threshold": 0.55,
+          "Benchmark": 2009,
+          "Routes": [
+            {
+              "Id": "kernel64",
+              "Cost": 240000,
+              "Months": 12,
+              "Effects": [
+                {
+                  "Metric": "Memory",
+                  "Percent": 35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "isa",
+          "Stage": 1,
+          "Threshold": 0.66,
+          "Benchmark": 1988,
+          "Routes": [
+            {
+              "Id": "cisc",
+              "Cost": 33000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Retention",
+                  "Percent": 20
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": 18
+                }
+              ]
+            },
+            {
+              "Id": "risc",
+              "Cost": 52000,
+              "Months": 8,
+              "Effects": [
+                {
+                  "Metric": "Heat",
+                  "Percent": -24
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": -12
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": 22
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "integration",
+          "Stage": 1,
+          "Threshold": 0.74,
+          "Benchmark": 1990,
+          "Routes": [
+            {
+              "Id": "smt",
+              "Cost": 32000,
+              "Months": 4,
+              "Effects": [
+                {
+                  "Metric": "Yield",
+                  "Percent": 12
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": -10
+                }
+              ]
+            },
+            {
+              "Id": "asic",
+              "Cost": 115000,
+              "Months": 9,
+              "Effects": [
+                {
+                  "Metric": "Bom",
+                  "Percent": -55
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": -45
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "backend",
+          "Stage": 2,
+          "Threshold": 0.67,
+          "Benchmark": 1995,
+          "Routes": [
+            {
+              "Id": "registers",
+              "Cost": 68000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 16
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": 10
+                }
+              ]
+            },
+            {
+              "Id": "targets",
+              "Cost": 52000,
+              "Months": 6,
+              "Effects": [
+                {
+                  "Metric": "Port",
+                  "Percent": -38
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "compat",
+          "Stage": 3,
+          "Threshold": 0.62,
+          "Benchmark": 2000,
+          "Routes": [
+            {
+              "Id": "oldcore",
+              "Cost": 85000,
+              "Months": 4,
+              "Effects": [
+                {
+                  "Metric": "Retention",
+                  "Percent": 35
+                },
+                {
+                  "Metric": "Bom",
+                  "Percent": 22
+                }
+              ]
+            },
+            {
+              "Id": "translate",
+              "Cost": 125000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Retention",
+                  "Percent": 22
+                },
+                {
+                  "Metric": "Compute",
+                  "Percent": -18
+                }
+              ]
+            },
+            {
+              "Id": "cleanbreak",
+              "Cost": 45000,
+              "Months": 3,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 12
+                },
+                {
+                  "Metric": "Retention",
+                  "Percent": -30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "debug",
+          "Stage": 3,
+          "Threshold": 0.74,
+          "Benchmark": 2003,
+          "Routes": [
+            {
+              "Id": "debugger",
+              "Cost": 85000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Bugs",
+                  "Percent": -30
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 18
+                }
+              ]
+            },
+            {
+              "Id": "inline",
+              "Cost": 110000,
+              "Months": 6,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 20
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "parallel",
+          "Stage": 4,
+          "Threshold": 0.64,
+          "Benchmark": 2008,
+          "Routes": [
+            {
+              "Id": "scheduler",
+              "Cost": 155000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Complexity",
+                  "Percent": 30
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": 12
+                }
+              ]
+            },
+            {
+              "Id": "vector",
+              "Cost": 115000,
+              "Months": 6,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 28
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": 14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "memory",
+          "Stage": 4,
+          "Threshold": 0.74,
+          "Benchmark": 2011,
+          "Routes": [
+            {
+              "Id": "unified",
+              "Cost": 220000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Bandwidth",
+                  "Percent": 34
+                },
+                {
+                  "Metric": "Port",
+                  "Percent": -20
+                }
+              ]
+            },
+            {
+              "Id": "splitbus",
+              "Cost": 140000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Memory",
+                  "Percent": 36
+                },
+                {
+                  "Metric": "Sdk",
+                  "Percent": -12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "packaging",
+          "Stage": 5,
+          "Threshold": 0.65,
+          "Benchmark": 2018,
+          "Routes": [
+            {
+              "Id": "stack",
+              "Cost": 260000,
+              "Months": 7,
+              "Effects": [
+                {
+                  "Metric": "Bandwidth",
+                  "Percent": 40
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": 20
+                }
+              ]
+            },
+            {
+              "Id": "maturenode",
+              "Cost": 155000,
+              "Months": 5,
+              "Effects": [
+                {
+                  "Metric": "Yield",
+                  "Percent": 18
+                },
+                {
+                  "Metric": "Compute",
+                  "Percent": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "graphics",
+          "Stage": 5,
+          "Threshold": 0.75,
+          "Benchmark": 2021,
+          "Routes": [
+            {
+              "Id": "rays",
+              "Cost": 290000,
+              "Months": 8,
+              "Effects": [
+                {
+                  "Metric": "Compute",
+                  "Percent": 32
+                },
+                {
+                  "Metric": "Heat",
+                  "Percent": 28
+                }
+              ]
+            },
+            {
+              "Id": "temporal",
+              "Cost": 210000,
+              "Months": 6,
+              "Effects": [
+                {
+                  "Metric": "Heat",
+                  "Percent": -15
+                },
+                {
+                  "Metric": "Speed",
+                  "Percent": 15
+                },
+                {
+                  "Metric": "Memory",
+                  "Percent": -10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crisis": {
+    "source": "scripts/industry_crisis/balance_config.json",
+    "data": {
+      "wavering_publisher_catalog": 0.90,
+      "losing_publisher_catalog": 0.65,
+      "enable_tutorial_rescue": true,
+      "rescue_cash_coeff": 0.85,
+      "rescue_single_loss_ratio": 0.60,
+      "rescue_max_triggers": 2,
+      "rescue_cooldown_quarters": 2,
+      "compact_copy_material_cost": 2.0,
+      "four_digit_bom_factor": 1.25,
+      "four_digit_extra_months": 6,
+      "annual_equipment_units": 2,
+      "Competitors": {
+        "TopK": 3,
+        "CashFloor": 50000,
+        "CashPerEmployee": 8000,
+        "MaxWalletShare": 0.6,
+        "CycleMonths": 54,
+        "LeadRatio": 1.35,
+        "WallSlope": 0.025,
+        "SafeMargin": 0.2,
+        "WarPriceRatio": 0.70,
+        "Dominance": 0.70,
+        "CommissionLimit": 0.30,
+        "RecoveryMonths": 6,
+        "FeedbackWeight": 0.25,
+        "PressureWeight": 2.5,
+        "AssetPremium": 0.35,
+        "MaxWatts": 10,
+        "StoreTaxProfit": 1000000,
+        "CloudDemandUsers": 10000,
+        "Actions": [
+          {
+            "Move": "fab",
+            "Months": 6,
+            "Cost": 125000,
+            "Bias": [
+              1.25,
+              0.10,
+              0.10,
+              0.00
+            ]
+          },
+          {
+            "Move": "flagship",
+            "Months": 6,
+            "Cost": 65000,
+            "Bias": [
+              0.20,
+              1.35,
+              0.50,
+              0.00
+            ]
+          },
+          {
+            "Move": "sdk",
+            "Months": 3,
+            "Cost": 65000,
+            "Bias": [
+              0.20,
+              0.30,
+              1.35,
+              0.15
+            ]
+          },
+          {
+            "Move": "slim",
+            "Months": 3,
+            "Cost": 22000,
+            "PriceFloor": 109,
+            "Bias": [
+              0.15,
+              0.55,
+              0.10,
+              1.10
+            ]
+          },
+          {
+            "Move": "generation",
+            "Months": 12,
+            "Cost": 180000,
+            "Bias": [
+              1.00,
+              0.45,
+              0.75,
+              0.00
+            ]
+          },
+          {
+            "Move": "research",
+            "Months": 12,
+            "Cost": 275000,
+            "Bias": [
+              1.10,
+              0.15,
+              0.85,
+              0.00
+            ]
+          },
+          {
+            "Move": "copy",
+            "Months": 3,
+            "Cost": 18000,
+            "Bias": [
+              0.10,
+              0.25,
+              0.55,
+              1.20
+            ]
+          },
+          {
+            "Move": "discount",
+            "Months": 1,
+            "Cost": 6000,
+            "PriceFloor": 149,
+            "Bias": [
+              0.10,
+              0.65,
+              0.20,
+              0.90
+            ]
+          },
+          {
+            "Move": "launcher",
+            "Months": 6,
+            "Cost": 65000,
+            "Bias": [
+              0.15,
+              0.35,
+              1.05,
+              0.35
+            ]
+          },
+          {
+            "Move": "acquire",
+            "Months": 3,
+            "Cost": 0,
+            "Bias": [
+              0.55,
+              0.40,
+              1.15,
+              0.25
+            ]
+          },
+          {
+            "Move": "lease",
+            "Months": 1,
+            "Cost": 24000,
+            "Bias": [
+              1.10,
+              0.00,
+              0.00,
+              0.00
+            ]
+          },
+          {
+            "Move": "sellrights",
+            "Months": 1,
+            "Cost": 35000,
+            "Bias": [
+              0.00,
+              1.00,
+              1.00,
+              1.00
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "market": {
+    "source": "scripts/industry_market_growth.json",
+    "data": {
+      "TargetScale": 100,
+      "TargetYears": 50,
+      "CeilingScale": 120,
+      "OrganicCapacity": 0.65,
+      "SpendPerMarket": 100000,
+      "FollowersPerMarket": 20000,
+      "RivalMonthlyUnitsPerWorker": 80
+    }
+  }
+}

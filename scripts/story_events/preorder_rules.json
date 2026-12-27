@@ -1,0 +1,15 @@
+{
+  "LaunchDiscoveryAudience": 250,
+  "ScaleDiscoveryAudience": 2000,
+  "AudiencePerMarketingBudget": 0.01,
+  "MaxMarketingAudience": 30000,
+  "InitialOrderRate": 0.08,
+  "MonthlyOrderRate": 0.025,
+  "GrowthMonths": 3,
+  "MinimumTrustConversion": 0.12,
+  "BaseCancellationRate": 0.03,
+  "LowTrustCancellationWeight": 0.12,
+  "TrustLossCancellationWeight": 0.30,
+  "MaxCancellationRate": 0.60,
+  "WalkUpOverlap": 0.65
+}

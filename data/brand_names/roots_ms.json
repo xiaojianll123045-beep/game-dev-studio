@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "gemar mengembara", "pualam putih", "ambar", "peramah", "autentik", "biru azur", "seimbang", "bahagia", "terang", "cemerlang",
+    "tenang", "penyayang", "merah karmin", "hijau seladon", "biru langit", "menawan", "riang", "ceria", "yakin", "tembaga",
+    "berani", "kreatif", "merah kirmizi", "sian", "menggembirakan", "boleh diharap", "tekun", "bak mimpi", "bersemangat", "bersungguh hati",
+    "girang", "bertenaga", "memikat", "indah halus", "meriah", "mesra", "pemurah", "santun", "tulen", "berkilat",
+    "bersinar", "anggun", "budiman", "bersyukur", "serasi", "jujur", "penuh harapan", "imaginatif", "nila", "inovatif",
+    "pencetus ilham", "mengundang", "gading", "sukacita", "gembira besar", "ghairah", "baik hati", "ungu lila", "lincah", "setia",
+    "jernih", "bercahaya", "ungu lembut", "teduh", "gembira", "penuh kesedaran", "rendah hati", "mulia", "oker", "optimis",
+    "sabar", "damai", "suka bergurau", "menyenangkan", "berseri", "menyegarkan", "santai", "terpercaya", "berdaya tahan", "perang kemerahan",
+    "kuning zaafaran", "sepia", "tenteram", "perak", "ikhlas", "lembut", "berkilau", "penuh semangat", "stabil", "biru kehijauan",
+    "cekal", "bertimbang rasa", "hening", "positif ceria", "pembangkit semangat", "hijau patina", "serba guna", "semarak", "bijaksana", "cerdik jenaka"
+  ],
+  "themes": {
+    "nature": [
+      "biji oak", "alder", "buluh", "basalt", "birch", "kuntum", "paku helang", "anak sungai", "lata", "sedar",
+      "kamomil", "semanggi", "karang", "teluk kecil", "alur sungai", "sipres", "dahlia", "fajar", "embun", "gumuk pasir",
+      "elm", "pakis", "kelip-kelip", "fiord", "rimba", "glasier", "lapang hutan", "rumpun pokok", "laguna", "padang rumput",
+      "kabus", "lumut", "oak", "dusun", "batu kerikil", "prairi", "sungai", "sprus", "dedalu", "hutan"
+    ],
+    "space": [
+      "bukaan", "apogi", "pola bintang", "asteroid", "atmosfera", "paksi", "bolid", "kapsul", "samawi", "sefeid",
+      "gugusan", "komet", "buruj", "kosmik", "kawah", "ekuinoks", "eksoplanet", "galaktik", "graviti", "antara bintang",
+      "librasi", "tahun cahaya", "rembulan", "magnetar", "nadir", "nebula", "orbit", "parsek", "perigee", "perihelion",
+      "foton", "plasma", "pulsar", "kuasar", "satelit", "solstis", "spektrum", "cahaya bintang", "perbintangan", "zenit"
+    ],
+    "technology": [
+      "aloi", "amplitud", "atom", "penentukuran", "katod", "litar", "pekali", "kekonduksian", "resapan", "dwikutub",
+      "elektrod", "elektron", "unsur", "filamen", "belahan nuklear", "rumus", "frekuensi", "pelakuran nuklear", "kecerunan", "aruhan",
+      "inersia", "penebatan", "ion", "kekisi", "kanta", "magnet", "metalurgi", "molekul", "momentum", "optik",
+      "ayunan", "polimer", "prisma", "pembiasan", "resonans", "semikonduktor", "sintesis", "pemancar", "voltan", "panjang gelombang"
+    ],
+    "animal": [
+      "albatros", "antelop", "armadilo", "bison", "lebah dengung", "rama-rama", "kapibara", "karibu", "tupai belang", "lumba-lumba",
+      "merpati", "ekidna", "falkon", "pipit fringilid", "flamingo", "rubah", "gazel", "bangau pucung", "burung kelicap", "koala",
+      "kumbang kura-kura", "lynx", "meerkat", "narwal", "burung pepanjat", "oselot", "burung kunyit", "memerang", "burung hantu", "tenggiling",
+      "penguin", "platipus", "rapang", "puffin", "kuoka", "kuda laut", "layang-layang", "berudu", "tukan", "wombat"
+    ],
+    "architecture": [
+      "ceruk", "bangunan tambahan", "gerbang", "rasuk ambang klasik", "bingkai gerbang", "laluan gerbang", "atrium", "balkoni", "tiang susur", "rasuk",
+      "menara loceng", "pelan induk", "topang dinding", "kanopi", "julur", "jendela berengsel", "serambi biara", "deretan tiang", "kornis", "laman tengah",
+      "kupola", "kubah", "jendela bumbung", "cucur atap", "fasad", "hias puncak", "segi tiga bumbung", "batu kunci", "tanglung", "ambang atas",
+      "mezanin", "obelisk", "pavilion", "pedimen", "anjung bertiang", "kasau", "rotunda", "jendela cahaya atap", "teres", "para berjeriji"
+    ],
+    "art": [
+      "akrilik", "berus sembur", "amfora", "tampal kain", "arabes", "tukang seni", "himpunan benda", "studio seni", "batik", "sapuan berus",
+      "kaligrafi", "kameo", "kanvas", "seramik", "arang lukis", "pahat", "enamel bersekat", "kolaj", "kontur", "krayon",
+      "diorama", "diptik", "kekuda lukis", "enamel", "punaran", "filigri", "folio", "saduran emas", "guas", "dakwat",
+      "cetakan dalam", "relau", "litografi", "mozek", "origami", "pigmen", "stensil", "teselasi", "cat air", "cetak kayu"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aria", "arpegio", "fagot", "kadens", "capriccio", "celo", "loceng berlagu",
+      "kord", "klarinet", "koda", "konserto", "kontrapung", "kresendo", "duet", "etude", "tiupan trompet", "fermata",
+      "seruling", "fuga", "glisando", "harmonik", "selingan", "legato", "lut", "mandolin", "melodi", "minuet",
+      "nokturn", "obo", "oktaf", "ostinato", "overtur", "pizzicato", "rondo", "sonata", "warna bunyi", "vibrato"
+    ],
+    "transport": [
+      "pesawat penumpang", "tongkang", "pesawat dwikepak", "gerabak tertutup", "kabel", "gerabak pengawal", "kanu", "karavan", "kargo", "katamaran",
+      "kapal kliper", "kokpit", "dingi", "belon kemudi", "feri", "pesawat berpelampung", "kapal barang", "badan pesawat", "galeon", "pesawat luncur",
+      "gondola", "girokopter", "hangar", "rumah bot", "kenderaan kusyen udara", "kapal sayap air", "pemecah ais", "kayak", "lokomotif", "maglev",
+      "monorel", "tambatan", "cadik", "ponton", "gerabak rel", "kereta kabel", "perahu layar", "pesawat laut", "kapal wap", "kapal layar dagang"
+    ]
+  }
+}

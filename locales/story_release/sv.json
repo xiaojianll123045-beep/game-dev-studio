@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Lokaltidningen vill göra ett reportage",
+  "story.release.local_newspaper.desc": "Lokaltidningen vill skriva om ”{0}”. Reportern vill intervjua teamet och ber om ett recensionsexemplar.",
+  "story.release.local_newspaper.optA": "Ställ upp på intervju (framtida efterfrågan +{0:P0})",
+  "story.release.local_newspaper.logA": "Lokaltidningen publicerade reportaget. Den framtida efterfrågan ökade med {0:P0}.",
+  "story.release.local_newspaper.logB": "Vi tackade nej till intervjun.",
+  "story.release.player_letters.title": "Brev från spelare",
+  "story.release.player_letters.desc": "Några spelare har skickat synpunkter på ”{0}” och handskrivna beskrivningar av problem de har stött på.",
+  "story.release.player_letters.optA": "Svara och rätta felen (upp till {0} fel rättade, +{1} trogna fans)",
+  "story.release.player_letters.logA": "Vi svarade på breven och tog itu med felen som spelarna rapporterade. Upp till {0} fel åtgärdades och vi fick {1} nya trogna fans.",
+  "story.release.player_letters.logB": "Vi arkiverade breven utan att svara.",
+  "story.release.retail_reorder.title": "En butik vill beställa fler exemplar",
+  "story.release.retail_reorder.desc": "En lokal butik har nästan sålt slut på ”{0}” och vill beställa ett nytt parti till grossistpris.",
+  "story.release.retail_reorder.optA": "Godta tilläggsordern ({0:N0} exemplar)",
+  "story.release.retail_reorder.logA": "En lokal butik köpte {0:N0} exemplar till grossistpris.",
+  "story.release.retail_reorder.logB": "Vi tackade nej till tilläggsordern.",
+  "story.release.industry_bulletin.title": "Rekommendation i branschbladet",
+  "story.release.industry_bulletin.desc": "Ett branschblad vill rekommendera ”{0}” till läsarna och nämna studion i den tryckta upplagan.",
+  "story.release.industry_bulletin.optA": "Skicka material (utgivarrykte +{0:0.##} poäng)",
+  "story.release.industry_bulletin.logA": "Branschbladet publicerade rekommendationen. Utgivarryktet steg med upp till {0:0.##} poäng.",
+  "story.release.industry_bulletin.logB": "Vi tackade nej till branschbladets inbjudan."
+}

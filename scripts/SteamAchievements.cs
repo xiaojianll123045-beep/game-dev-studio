@@ -5,59 +5,8 @@ using Steamworks;
 
 public partial class SteamManager
 {
-    // Published API names are case-sensitive, independent of the active UI language.
-    private static readonly Dictionary<string, string> _achMap = new(StringComparer.Ordinal)
-    {
-        { "talent_zero", "ACH_TALENT_ZERO" },
-        { "first_game", "初出茅庐" },
-        { "first_hit", "一鸣惊人" },
-        { "million_seller", "百万销量" },
-        { "ten_million", "千万俱乐部" },
-        { "score_95", "神作降临" },
-        { "score_80", "评分过80" },
-        { "ten_games", "高产似母猪" },
-        { "fifty_games", "游戏工厂" },
-        { "year_10", "十年老店" },
-        { "year_30", "老乌龟" },
-        { "money_100m", "亿万富翁" },
-        { "team_50", "大公司" },
-        { "engine_v5", "引擎大师" },
-        { "all_tech", "全知全能" },
-        { "fan_1m", "百万粉丝" },
-        { "challenge_no_engine", "原始人" },
-        { "challenge_solo", "独奏者" },
-        { "challenge_10in10", "闪电侠" },
-        { "challenge_three_aaa", "疯狂烧钱" },
-        { "challenge_debt_zero", "洁癖患者" },
-        { "challenge_no_marketing", "口碑相传" },
-        { "challenge_open_source", "开源斗士" },
-        { "challenge_all_genres", "全能导演" },
-        { "easter_trash", "你是认真的吗？" },
-        { "easter_bankrupt", "破产边缘" },
-        { "easter_reject_100", "孤高の工作室" },
-        { "easter_fired_ceo", "背叛" },
-        { "easter_cease_desist", "律师函" },
-        { "easter_man", "Man!" },
-        { "easter_bug_feature", "Bug就是特性" },
-        { "easter_free_game", "免费才是最贵的" },
-        { "easter_trust_code", "相信代码" },
-        { "easter_996", "996福报" },
-        { "easter_remaster_king", "冷饭大师" },
-        { "easter_lucky7", "Lucky 7" },
-        { "easter_company_name", "知名工作室" },
-        { "easter_founder_name", "致敬传奇" },
-        { "easter_all_in", "我全都要" },
-        { "easter_next_time", "下次一定" },
-        { "easter_rival_hater", "友商是SB" },
-        { "easter_crocodile_tears", "我哭了，我装的" },
-        { "easter_regardless", "抛开事实不谈" },
-        { "easter_god_like", "YYDS" },
-        { "easter_broken", "破防了" },
-        { "easter_lay_flat", "躺平" },
-        { "easter_tanking", "摆烂" },
-        { "easter_send_off", "送别" },
-    };
-
+    // V2.3.1 IDs are exact, case-sensitive Steam API names. Never feed them to the
+    // retired local-ID table, or derive them from endings/DLC/mod achievements.
     private const ulong AchievementGameId = 4960250;
     private const double StoreTimeoutSeconds = 30;
     private static readonly HashSet<string> _pending = new(StringComparer.Ordinal);
@@ -74,8 +23,7 @@ public partial class SteamManager
 
     public static void UnlockAchievement(string id)
     {
-        if (id == null || (!_achMap.ContainsKey(id) && !VictoryManager.IsKnown(id) &&
-            !AchievementManager.CorporateAchievementIds.Contains(id) && Array.IndexOf(AchievementManager.FoundryAchievementIds, id) < 0)) return;
+        if (id == null || !AchievementV231Progress.IsKnown(id)) return;
         if (_syncStarted) BindAchievementUser(CurrentAchievementUser());
         _pending.Add(id);
     }
@@ -117,7 +65,14 @@ public partial class SteamManager
     private static void BindAchievementUser(ulong user)
     {
         if (user == 0 || user == _achievementUser) return;
-        if (_achievementUser != 0)
+        if (_achievementUser == 0)
+        {
+            var unconfirmed = AchievementV231Progress.UnconfirmedSteamAchievements(user);
+            _pending.UnionWith(unconfirmed);
+            // The SDK may still report a cached true left by the previous process.
+            _dirty.UnionWith(unconfirmed);
+        }
+        else
         {
             // Pending submissions belong to the previous account. Loading a save
             // under the new account supplies its own earned IDs.
@@ -145,7 +100,7 @@ public partial class SteamManager
 
     private static void TickAchievementSync(double delta)
     {
-        if (!_syncStarted || _pending.Count == 0) return;
+        if (!_syncStarted || _pending.Count == 0 && _achievementUser != 0) return;
         _delay -= delta;
         if (_delay > 0) return;
         if (_waitingForStore)
@@ -184,15 +139,11 @@ public partial class SteamManager
         var batch = new HashSet<string>(StringComparer.Ordinal);
         foreach (string id in new List<string>(_pending))
         {
-            string name = _achMap.GetValueOrDefault(id, id); // Endings and corporate achievements use their exact catalogue ID.
+            string name = AchievementV231SteamIds.ApiName(id);
             if (!names.Contains(name))
             {
-                if (!names.Contains(id))
-                {
-                    if (count > 0) WarnOnce($"API name missing for {id} ({name})");
-                    continue;
-                }
-                name = id;
+                if (count > 0) WarnOnce($"API name missing for {id} ({name})");
+                continue;
             }
             if (!SteamUserStats.GetAchievement(name, out bool unlocked)) continue;
             if (unlocked && !_dirty.Contains(id))
@@ -253,6 +204,7 @@ public partial class SteamManager
             if (_outstandingStores == 0) RetryAchievements();
             return;
         }
+        AchievementV231Progress.ConfirmSteamAchievements(_achievementUser, _submitted);
         _pending.ExceptWith(_submitted);
         _dirty.ExceptWith(_submitted);
         GD.Print($"[Steam] Achievement store confirmed ({_submitted.Count})");

@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "seikkailunhaluinen", "alabasteri", "meripihka", "hyväluonteinen", "autenttinen", "asuurinsininen", "tasapainoinen", "autuas", "kirkas", "loistava",
+    "rauhallinen", "huolehtiva", "karmiininpunainen", "seladoninvihreä", "taivaansininen", "hurmaava", "iloinen", "hyväntuulinen", "itsevarma", "kupari",
+    "rohkea", "luova", "purppuranpunainen", "syaani", "ihastuttava", "varma", "ahkera", "haaveileva", "innokas", "vakavahenkinen",
+    "riemastunut", "energinen", "mukaansatempaava", "hienostunut", "juhlava", "ystävällinen", "antelias", "hellä", "aito", "kiiltävä",
+    "hehkuva", "siro", "kohtelias", "kiitollinen", "sopusointuinen", "rehellinen", "toiveikas", "mielikuvituksellinen", "indigo", "uudistava",
+    "innostava", "kutsuva", "norsunluu", "iloisa", "riemuitseva", "palava", "kiltti", "syreenilila", "eloisa", "uskollinen",
+    "selkeä", "hohtava", "malvanlila", "lauhkea", "hilpeä", "tietoinen", "vaatimaton", "jalo", "okra", "optimistinen",
+    "kärsivällinen", "levollinen", "leikkisä", "miellyttävä", "säteilevä", "virkistävä", "rento", "luotettava", "sitkeä", "ruosteenruskea",
+    "sahrami", "seepia", "tyyni", "hopea", "vilpitön", "pehmeä", "kimmeltävä", "tarmokas", "vakaa", "sinivihreä",
+    "sinnikäs", "huomaavainen", "seesteinen", "pirteä", "rohkaiseva", "kuparinvihreä", "monipuolinen", "poreileva", "viisas", "sukkelasanainen"
+  ],
+  "themes": {
+    "nature": [
+      "terho", "leppä", "bambu", "basaltti", "koivu", "kukka", "sananjalka", "puro", "putous", "setri",
+      "kamomilla", "apila", "koralli", "poukama", "pikkupuro", "sypressi", "daalia", "aamunkoitto", "kaste", "dyyni",
+      "jalava", "saniainen", "tulikärpänen", "vuono", "metsä", "jäätikkö", "metsäaukio", "lehto", "laguuni", "niitty",
+      "usva", "sammal", "tammi", "hedelmätarha", "pikkukivi", "preeria", "joki", "kuusi", "paju", "metsämaa"
+    ],
+    "space": [
+      "aukko", "apogeum", "asterismi", "asteroidi", "ilmakehä", "akseli", "bolidi", "kapseli", "taivaallinen", "kefeidi",
+      "tähtijoukko", "komeetta", "tähdistö", "kosminen", "kraatteri", "päiväntasaus", "eksoplaneetta", "galaktinen", "painovoima", "tähtienvälinen",
+      "libraatio", "valovuosi", "lunaarinen", "magnetari", "nadiiri", "tähtisumu", "kiertorata", "parsek", "perigeum", "periheli",
+      "fotoni", "plasma", "pulsari", "kvasaari", "satelliitti", "seisaus", "spektri", "tähtivalo", "stellaarinen", "zeniitti"
+    ],
+    "technology": [
+      "metalliseos", "amplitudi", "atomi", "kalibrointi", "katodi", "virtapiiri", "kerroin", "johtavuus", "diffuusio", "dipoli",
+      "elektrodi", "elektroni", "alkuaine", "hehkulanka", "fissio", "kaava", "taajuus", "fuusio", "gradientti", "induktio",
+      "inertia", "eristys", "ioni", "hila", "linssi", "magneetti", "metallurgia", "molekyyli", "liikemäärä", "optiikka",
+      "värähtely", "polymeeri", "prisma", "taittuminen", "resonanssi", "puolijohde", "synteesi", "lähetin", "jännite", "aallonpituus"
+    ],
+    "animal": [
+      "albatrossi", "antilooppi", "vyötiäinen", "biisoni", "kimalainen", "perhonen", "vesisika", "karibu", "maaorava", "delfiini",
+      "kyyhky", "nokkasiili", "haukka", "peippo", "flamingo", "kettu", "gaselli", "haikara", "kolibri", "koala",
+      "leppäkerttu", "ilves", "surikaatti", "sarvivalas", "pähkinänakkeli", "oselotti", "kuhankeittäjä", "saukko", "pöllö", "muurahaiskäpy",
+      "pingviini", "vesinokkaeläin", "kurmitsa", "lunni", "lyhythäntäkenguru", "merihevonen", "pääskynen", "nuijapää", "tukaani", "vompatti"
+    ],
+    "architecture": [
+      "alkovi", "lisäsiipi", "holvikaari", "arkkitraavi", "arkivoltti", "kaariaukko", "atrium", "parveke", "kaidepylväs", "palkki",
+      "kellotorni", "piirustus", "tukipilari", "katos", "ulokepalkki", "ikkunapuite", "luostarikäytävä", "pylväikkö", "räystäslista", "piha",
+      "kattokupoli", "kupoli", "kattoerkkeri", "räystäs", "julkisivu", "huippukoriste", "pääty", "lakikivi", "kattolyhty", "yläpalkki",
+      "parvikerros", "obeliski", "paviljonki", "päätykolmio", "pylväskuisti", "kattoparru", "rotunda", "kattoikkuna", "terassi", "säleikkö"
+    ],
+    "art": [
+      "akryyli", "kynäruisku", "amfora", "applikaatio", "arabeski", "käsityöläinen", "assemblaasi", "ateljee", "batiikki", "siveltimenveto",
+      "kalligrafia", "kamee", "maalauskangas", "keramiikka", "piirustushiili", "taltta", "soluemali", "kollaasi", "ääriviiva", "väriliitu",
+      "dioraama", "diptyykki", "maalausteline", "emali", "etsaus", "filigraani", "folio", "kultaus", "guassi", "muste",
+      "syväpaino", "polttouuni", "litografia", "mosaiikki", "origami", "pigmentti", "sapluuna", "laatoitus", "akvarelli", "puupiirros"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "aaria", "arpeggio", "fagotti", "kadenssi", "capriccio", "sello", "putkikellot",
+      "sointu", "klarinetti", "kooda", "konsertto", "kontrapunkti", "crescendo", "duetto", "etydi", "fanfaari", "fermaatti",
+      "huilu", "fuuga", "glissando", "yläsävelet", "välisoitto", "legato", "luuttu", "mandoliini", "melodia", "minuetti",
+      "nokturno", "oboe", "oktaavi", "ostinato", "alkusoitto", "pizzicato", "rondo", "sonaatti", "sointiväri", "vibrato"
+    ],
+    "transport": [
+      "matkustajakone", "proomu", "kaksitaso", "umpivaunu", "kaapeli", "konduktöörivaunu", "kanootti", "asuntovaunu", "lasti", "katamaraani",
+      "klipperi", "ohjaamo", "jolla", "ilmalaiva", "lautta", "kellukekone", "rahtialus", "lentokonerunko", "galeoni", "purjekone",
+      "gondoli", "gyrokopteri", "lentokonehalli", "asuntovene", "ilmatyynyalus", "kantosiipialus", "jäänmurtaja", "kajakki", "veturi", "magneettijuna",
+      "yksikiskorata", "kiinnitys", "sivukelluke", "ponttoni", "moottorivaunu", "köysirata", "purjevene", "vesitaso", "höyrylaiva", "valtameripurjelaiva"
+    ]
+  }
+}

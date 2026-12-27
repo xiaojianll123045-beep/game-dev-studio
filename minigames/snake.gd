@@ -38,6 +38,7 @@ func start_game():
 	_build_ui()
 	_spawn_food()
 	_draw_all()
+	_update_ui()
 
 func _build_ui():
 	if panel != null: panel.queue_free()
@@ -50,7 +51,7 @@ func _build_ui():
 	add_child(panel)
 	_style_frame(panel, Color("15232c"))
 
-	board_view = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H))
+	board_view = _playfield(panel, Vector2(20, 10), Vector2(GRID_W, GRID_H), true)
 	segments.clear()
 	for row in range(ROWS):
 		for col in range(COLS):
@@ -95,7 +96,7 @@ func _build_ui():
 
 	food_label = Label.new()
 	food_label.text = "🍎"
-	food_label.add_theme_font_size_override("font_size", 20)
+	food_label.add_theme_font_size_override("font_size", 16)
 	food_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	food_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	food_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -126,8 +127,19 @@ func _draw_all():
 		segments[index].position = snake[index] * CELL + Vector2.ONE
 		segments[index].color = Color("b7f77f") if index == 0 else Color("4dbc7d")
 
+func _clear_inputs():
+	boosting = false
+	turn_queue.clear()
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_clear_inputs()
+
 func _input(ev):
 	if ev is not InputEventKey or ev.echo: return
+	if _button_has_accept_input(ev):
+		if ev.keycode == KEY_SPACE: boosting = false
+		return
 	if (game_over or won) and ev.pressed and ev.keycode in [KEY_ENTER, KEY_R]:
 		start_game()
 		get_viewport().set_input_as_handled()

@@ -11,11 +11,11 @@ config_version=5
 [application]
 
 config/name="Game Developer Tycoon"
-config/version="0.3.2"
+config/version="1.0.0beta4"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "C#")
-boot_splash/bg_color=Color(0.08235, 0.16863, 0.20784, 1)
-boot_splash/image="res://assets/boot/library_hero.png"
+boot_splash/bg_color=Color(0.980392, 0.968627, 0.937255, 1)
+boot_splash/image="res://assets/boot/studio_mark.png"
 boot_splash/fullsize=true
 config/icon="res://icon.svg"
 config/windows_native_icon="res://assets/icons/studio.ico"
@@ -25,12 +25,14 @@ config/windows_native_icon="res://assets/icons/studio.ico"
 SteamRuntime="*res://scripts/SteamManager.cs"
 ConsoleRuntime="*res://scripts/ModConsole.cs"
 MultiplayerRuntime="*res://scripts/StudioMultiplayer.cs"
+WorldAnnualCacheRuntime="*res://scripts/WorldAnnualCacheStore.cs"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/mode=3
+window/size/mode.windows=4
 window/size/resizable=true
 window/size/window_width_override=1280
 window/size/window_height_override=720
@@ -41,6 +43,10 @@ window/per_pixel_transparency/enabled=false
 [dotnet]
 
 project/assembly_name="GameTycoon"
+
+[gui]
+
+timers/tooltip_delay_sec=0.4
 
 [input]
 
@@ -61,4 +67,3 @@ rendering/root_node_layout_direction=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/screen_space_aa=1

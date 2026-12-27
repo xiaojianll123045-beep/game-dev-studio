@@ -27,7 +27,12 @@ public partial class GameManager
         var actions = WorkspaceUi.Actions();
         card.AddChild(actions);
         Button pay = null, credit = null;
-        pay = WorkspaceUi.ActionButton(BusinessText("偿付到期款", "Pay bills due"), () => { SettleDue(); ClearObservationIfPaid(); Refresh(); }, primary: true);
+        pay = WorkspaceUi.ActionButton(BusinessText("偿付到期款", "Pay bills due"), () => {
+            SettleDue();
+            ClearObservationIfPaid();
+            if (Defaults == 0) ResolveInboxItem(InboxEventKind.CompanyDefault, "baseline:player");
+            Refresh();
+        }, primary: true);
         pay.Name = "PayStudioBills";
         actions.AddChild(pay);
         credit = WorkspaceUi.ActionButton(BusinessText("贷款", "Loans"), OpenStudioCredit);

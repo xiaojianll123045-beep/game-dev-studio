@@ -53,7 +53,7 @@ public static class LUI
     public static Button Button(string text, Action onClick = null, bool flat = false)
     {
         var b = new Button { Text = text ?? "", Flat = flat };
-        b.AddThemeFontSizeOverride("font_size", 13);
+        b.AddThemeFontSizeOverride("font_size", UiTheme.Size("body"));
         if (onClick != null) b.Pressed += onClick;
         return b;
     }
@@ -79,14 +79,10 @@ public static class LUI
     public static Button SuccessButton(string text, Action onClick = null)
     {
         var b = new Button { Text = text ?? "" };
-        b.AddThemeFontSizeOverride("font_size", 14);
-        b.AddThemeColorOverride("font_color", Theme.White);
-        var n = new StyleBoxFlat { BgColor = Theme.Success, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        var h = new StyleBoxFlat { BgColor = new Color(0.25f, 0.75f, 0.35f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        var p = new StyleBoxFlat { BgColor = new Color(0.15f, 0.60f, 0.25f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        b.AddThemeStyleboxOverride("normal", n);
-        b.AddThemeStyleboxOverride("hover", h);
-        b.AddThemeStyleboxOverride("pressed", p);
+        b.AddThemeFontSizeOverride("font_size", UiTheme.Size("action"));
+        UiTheme.Button(b, "Button");
+        Theme.ApplyButtonTextColor(b, UiTheme.Color("positive"));
+        b.AddThemeStyleboxOverride("normal", Theme.Panel(UiTheme.Color("success_bg"), radius: UiTheme.Metric("radius_control")));
         if (onClick != null) b.Pressed += onClick;
         return b;
     }
@@ -95,14 +91,8 @@ public static class LUI
     public static Button DangerButton(string text, Action onClick = null)
     {
         var b = new Button { Text = text ?? "" };
-        b.AddThemeFontSizeOverride("font_size", 14);
-        b.AddThemeColorOverride("font_color", Theme.White);
-        var n = new StyleBoxFlat { BgColor = Theme.Danger, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        var h = new StyleBoxFlat { BgColor = new Color(0.95f, 0.35f, 0.25f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        var p = new StyleBoxFlat { BgColor = new Color(0.80f, 0.20f, 0.15f), CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        b.AddThemeStyleboxOverride("normal", n);
-        b.AddThemeStyleboxOverride("hover", h);
-        b.AddThemeStyleboxOverride("pressed", p);
+        b.AddThemeFontSizeOverride("font_size", UiTheme.Size("action"));
+        UiTheme.Button(b, "UiDangerButton");
         if (onClick != null) b.Pressed += onClick;
         return b;
     }

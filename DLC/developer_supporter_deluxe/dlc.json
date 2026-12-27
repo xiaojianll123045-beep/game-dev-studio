@@ -1,0 +1,14 @@
+{
+  "id": "developer_supporter_deluxe",
+  "name": "Developer Supporter Pack Deluxe",
+  "description": "Includes the full Developer Supporter Pack, plus the founder’s cat, two exclusive vehicles, and a golden controller landmark.",
+  "version": "1.0.0",
+  "min_game_version": "1.0.0beta1",
+  "api_version": 1,
+  "required_interfaces": [
+    "visual_cosmetics_v1"
+  ],
+  "entry_script": "scripts/entry.gd",
+  "visual_only": true,
+  "cosmetic_sku": "developer_supporter_deluxe"
+}

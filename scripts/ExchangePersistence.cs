@@ -15,15 +15,19 @@ internal sealed partial class ExchangeModel
         resolver.Modifiers.Add(type =>
         {
             if (type.Kind == JsonTypeInfoKind.Object && type.Type.Assembly == typeof(ExchangeModel).Assembly)
-                foreach (var property in type.Properties) property.IsRequired = true;
+                foreach (var property in type.Properties) property.IsRequired = type.Type != typeof(ExchangeState) || property.Name != "offers";
         });
         return new() { IncludeFields = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, TypeInfoResolver = resolver };
     }
     internal string Save() => JsonSerializer.Serialize(new Snapshot(3, S), Json);
-    private ExchangeModel(IExchangeWallet wallet, ExchangeState state) { Wallet = wallet; S = state; }
+    private ExchangeModel(IExchangeWallet wallet, ExchangeState state) {
+        Wallet = wallet;
+        S = state;
+        IndexListingDates();
+    }
     internal static ExchangeModel Load(string json, IExchangeWallet wallet, int day, StudioCalendar calendar = default)
     {
-        if (string.IsNullOrEmpty(json)) return new ExchangeModel(wallet, day, Random.Shared.Next()) { Calendar = calendar };
+        if (string.IsNullOrEmpty(json)) return new ExchangeModel(wallet, day, IndustryReplay.For("exchange").Next()) { Calendar = calendar };
         var state = Parse(json);
         if (state.Day != day) throw new JsonException("Exchange day differs from business day");
         return new ExchangeModel(wallet, state) { Calendar = calendar };
@@ -51,6 +55,10 @@ internal sealed partial class ExchangeModel
         }
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json, Json);
         if (snapshot?.Version != 3 || snapshot.State == null) throw new JsonException("Unknown exchange snapshot");
+        if (snapshot.State.Offers != null && snapshot.State.Offer is {} legacy) {
+            snapshot.State.Offers.Add(legacy);
+            snapshot.State.Offer = null;
+        }
         var model = new ExchangeModel(null, snapshot.State);
         model.CheckState();
         return model.S;
@@ -86,7 +94,7 @@ internal sealed partial class ExchangeModel
     private void CheckState()
     {
         Require(Day is >= 1 and <= 365250 && S.NextId is > 0 and < long.MaxValue && S.StudioBps is >= -100 and <= 100, "calendar or order sequence");
-        Require(S.Bars?.Length == Stocks.Length && S.Orders?.Count <= 64 && S.Log?.Count <= 512 && S.Stakes?.Count <= Targets.Length && S.Shorts?.Count <= 32 && S.Long?.Count <= 48 && S.Spot != null, "collections");
+        Require(S.Bars?.Length == Stocks.Length && S.Orders?.Count <= Limits.BaselineOpenOrders*Limits.MaximumMultiplier && S.Log?.Count <= 512 && S.Stakes?.Count <= Targets.Length && S.Shorts?.Count <= 32 && S.Long?.Count <= 48 && S.Spot != null, "collections");
         Require(Cash(S.MarginCash) && S.Principal is >= 0 and <= 500000 && Cash(S.InterestUnits) && Cash(S.ShortDebt) && Cash(S.Dividends) && Math.Abs((decimal)S.Realized) <= 1_000_000_000_000 && S.CallDay >= 0 && S.CallDay <= Day, "account balances");
         Require(!S.LegacyDailyDepth || S.LegacyBook, "legacy depth mode");
         for (int i = 0; i < S.Bars.Length; i++)
@@ -123,12 +131,12 @@ internal sealed partial class ExchangeModel
         }
         foreach (var holdings in new[] { S.Spot, S.Long }) foreach (var (id, h) in holdings)
             {
-                Require(ValidId(id) && Stocks[id].FirstDay <= Day && Day < ExitDay(id) && h != null && h.Shares > 0 && Lots(h.Shares, holdings == S.Long ? 50_000 : 5_000_000) && Lots(h.Today, h.Shares) && Cash(h.Cost), "position");
+                Require(ValidId(id) && Stocks[id].FirstDay <= Day && Day < ExitDay(id) && h != null && h.Shares > 0 && Lots(h.Shares, holdings == S.Long ? 50_000 : Limits.BaselinePositionShares*Limits.MaximumMultiplier) && Lots(h.Today, h.Shares) && Cash(h.Cost), "position");
             }
         long prior = 0;
         foreach (var o in S.Orders)
         {
-            Require(o != null && ValidId(o.Issuer) && Stocks[o.Issuer].FirstDay <= Day && Day < ExitDay(o.Issuer) && o.Id > prior && o.Id < S.NextId && ValidSize(o.Qty) && o.Remaining > 0 && Lots(o.Remaining, o.Qty) && o.Limit is >= 1 and <= MaxPrice, "order");
+            Require(o != null && ValidId(o.Issuer) && Stocks[o.Issuer].FirstDay <= Day && Day < ExitDay(o.Issuer) && o.Id > prior && o.Id < S.NextId && Lots(o.Qty,Limits.BaselineOrderShares*Limits.MaximumMultiplier) && o.Qty >= Lot && o.Remaining > 0 && Lots(o.Remaining, o.Qty) && o.Limit is >= 1 and <= MaxPrice, "order");
             int filled = o.Qty - o.Remaining;
             Require(o.FilledGross >= Gross(filled, o.Buy ? 1 : o.Limit) && o.FilledGross <= Gross(filled, o.Buy ? o.Limit : MaxPrice) && o.Escrow == (o.Buy ? Reserve(o.Remaining, o.Limit, o.FilledGross) : 0), "order reserve");
             prior = o.Id;
@@ -136,12 +144,14 @@ internal sealed partial class ExchangeModel
         foreach (var group in S.Orders.GroupBy(o => o.Issuer))
         {
             var h = S.Spot.GetValueOrDefault(group.Key);
-            Require(group.Where(o => !o.Buy).Sum(o => o.Remaining) <= (h?.Shares ?? 0) - (h?.Today ?? 0) && group.Where(o => o.Buy).Sum(o => o.Remaining) + (h?.Shares ?? 0) <= 5_000_000, "share reserve");
+            Require(group.Where(o => !o.Buy).Sum(o => o.Remaining) <= (h?.Shares ?? 0) - (h?.Today ?? 0) && group.Where(o => o.Buy).Sum(o => (long)o.Remaining) + (h?.Shares ?? 0) <= (long)Limits.BaselinePositionShares*Limits.MaximumMultiplier, "share reserve");
         }
         // Current lendable supply can shrink after a loan was opened. The liability survives.
         foreach (var (id, loan) in S.Shorts) Require(ValidId(id) && Stocks[id].FirstDay <= Day && Day < ExitDay(id) && loan != null && loan.Shares > 0 && Lots(loan.Shares, MaxBorrowPool) && Cash(loan.Collateral), "stock loan");
         foreach (var (id, h) in S.Stakes) Require((uint)id < Targets.Length && h != null && h.Percent is >= 0 and <= 100 && h.Eligible >= 0 && h.Eligible <= h.Percent && h.Policy is >= 0 and <= 2 && h.NextPolicy is >= 0 and <= 2 && (h.Percent >= 51 || h.Policy + h.NextPolicy == 0) && Cash(h.Reserve) && Cash(h.Paid) && h.Growth is >= 0 and <= 3500 && h.Reports?.Count <= 6 && h.Reports.All(r => r != null && r.Day > 0 && r.Day < Day), "private holding");
-        if (S.Offer is { } o1)
+        Require(S.Offers != null && S.Offers.Count <= Targets.Length && S.Offers.All(o=>o != null) &&
+            S.Offers.Select(o=>o.Target).Distinct().Count()==S.Offers.Count,"private offers");
+        foreach (var o1 in S.Offers)
         {
             Require((uint)o1.Target < Targets.Length && o1.From == Stake(o1.Target).Percent && o1.To is >= 0 and <= 100 && o1.To != o1.From && o1.Value > 0 && Cash(o1.Value) && o1.Quoted > 0 && o1.Quoted <= Day && o1.Review - o1.Quoted is 3 or 5 && o1.Expires == o1.Review + 7 && o1.Expires >= Day, "private offer");
             long amount = o1.To < o1.From ? o1.Value * (o1.From - o1.To) * 88 / 10000 : -Up(o1.Value * (o1.To - o1.From), 100) - (o1.From < 51 && o1.To >= 51 ? Up(o1.Value * 51 * 16, 10000) : 0);

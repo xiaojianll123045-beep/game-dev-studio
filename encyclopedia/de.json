@@ -12,7 +12,7 @@
         "HIS"
       ],
       "base_score_bonus": 0,
-      "tips": "Fantasy und Mythologie sind starke Übereinstimmungen. Skill Trees und Branching Narrative stärken das Gameplay oder die Geschichte."
+      "tips": "Fantasy und Mythologie sind starke Übereinstimmungen. Fertigkeitsbäume und verzweigte Handlung stärken das Gameplay oder die Geschichte."
     },
     {
       "id": "ACT",
@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Post-Apokalyptische und Cyberpunk-Paare gut. Physik Gameplay ist eine Option, um das Gameplay zu verbessern."
+      "tips": "Post-Apokalyptische und Cyberpunk-Paare gut. Physikmechanik ist eine Option, um das Gameplay zu verbessern."
     },
     {
       "id": "AVG",
@@ -529,7 +529,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 1,
       "description": "Grundsicherung/Last",
-      "effect": "Entsperrt die Branching Narrative und Autosave Komponenten, die auch für Online V1 und Generative Story erforderlich sind."
+      "effect": "Entsperrt die verzweigte Handlung und Autosave Komponenten, die auch für Online V1 und Generative Story erforderlich sind."
     },
     {
       "id": "memory_v1",
@@ -671,7 +671,7 @@
       "secondary_skill": "Art",
       "secondary_skill_level": 2,
       "description": "Low-Poly/unlit 3D",
-      "effect": "10 zeigt zum Starten von Visuals und entsperrt Komponenten wie Dynamische Beleuchtung und Physik Gameplay."
+      "effect": "10 zeigt zum Starten von Visuals und entsperrt Komponenten wie Dynamische Beleuchtung und Physikmechanik."
     },
     {
       "id": "3d_v2",
@@ -1151,7 +1151,7 @@
     },
     {
       "id": "genre_vis",
-      "name": "Visual Novel Genre",
+      "name": "Visual-Novel-Genre",
       "branch": "GenreUnlock",
       "level": 1,
       "required_months": 5,
@@ -1219,7 +1219,7 @@
     },
     {
       "id": "theme_comedy",
-      "name": "Comedy Theme",
+      "name": "Thema: Komödie",
       "branch": "ThemeUnlock",
       "level": 1,
       "required_months": 8,
@@ -1347,12 +1347,12 @@
           "content": "Lauf QA Aus der Ansicht zur Vorbereitung auf die Veröffentlichung können Sie Fehler finden und beheben sowie den Qualitätsabbau sehen. QA kann mit ungelösten Bugs laufen."
         },
         {
-          "heading": "Marketing Sprint",
-          "content": "Wenn Sie eine Vorab-Kampagne starten, wählen Sie eine monatliche Aktivität aus Studio Messages. Werbung und Konventionen kosten Geld. Eine Demo oder ein Devlog ist kostenlos. Monate ohne Wahl werden mit fortschreitender Zeit übersprungen."
+          "heading": "Werbekampagne vor der Veröffentlichung",
+          "content": "Wenn Sie eine Vorab-Kampagne starten, wählen Sie eine monatliche Aktivität aus Studio-Nachrichten. Werbung und Konventionen kosten Geld. Eine Demo oder ein Devlog ist kostenlos. Monate ohne Wahl werden mit fortschreitender Zeit übersprungen."
         },
         {
           "heading": "Veröffentlichung und Betrieb",
-          "content": "Der Launch begleicht Verkäufe im ersten Monat, gefolgt von monatlichen Long-Tail-Verkäufen. Release- und Operationsereignisse, die Aufmerksamkeit erfordern, erscheinen in Studio Messages auf der rechten Seite. Wählen Sie eine Zeile, um Details oder Auswahlmöglichkeiten zu öffnen. Streamer-Bug-Vorfälle und schwerwiegende Bugkrisen teilen sich einen Auslöser pro Projekt, so dass ein Titel höchstens einen davon erhalten kann."
+          "content": "Der Launch begleicht Verkäufe im ersten Monat, gefolgt von monatlichen Long-Tail-Verkäufen. Release- und Operationsereignisse, die Aufmerksamkeit erfordern, erscheinen in Studio-Nachrichten auf der rechten Seite. Wählen Sie eine Zeile, um Details oder Auswahlmöglichkeiten zu öffnen. Streamer-Bug-Vorfälle und schwerwiegende Bugkrisen teilen sich einen Auslöser pro Projekt, so dass ein Titel höchstens einen davon erhalten kann."
         }
       ]
     },
@@ -1414,7 +1414,7 @@
         },
         {
           "heading": "Cashflow und das Ledger",
-          "content": "Wählen Sie Open Ledger unter der Cashflow-Zusammenfassung auf dem Business Desk. Ein- und Auszahlen umfassen Kreditaufnahme, Kapitalrückzahlungen und Aktiengeschäfte. Fällige Rechnungen zeigen Bargeld nach Rechnungen und operativen Cashflow beim letzten Schluss an. Das Kassenbuch listet einzelne Transaktionen auf."
+          "content": "Wählen Sie Kassenbuch öffnen unter der Cashflow-Zusammenfassung auf dem Business Desk. Ein- und Auszahlen umfassen Kreditaufnahme, Kapitalrückzahlungen und Aktiengeschäfte. Fällige Rechnungen zeigen Bargeld nach Rechnungen und operativen Cashflow beim letzten Schluss an. Das Kassenbuch listet einzelne Transaktionen auf."
         },
         {
           "heading": "Fällige Rechnungen und Ausfallperiode",
@@ -1455,7 +1455,7 @@
         },
         {
           "heading": "Software-Kunden und Erneuerungen",
-          "content": "Open Sales & Maintenance für einen Katalogtitel im Softwarestudio. Titel gewinnen täglich Kunden. Andere Software in derselben Kategorie, Plattform und Region konkurriert um Traffic, und Saisonalität und Bewertungen beeinflussen die Nachfrage. Buyouts zeichnen Bestellungen und Rückerstattungen auf. Abonnementrechnung bei der Anmeldung und jede erfolgreiche 30-Tagesverlängerung. Anzeigen hängen von aktiven Benutzern ab und In-App-Käufe hängen von Conversions ab."
+          "content": "Öffnen Sie im Softwarestudio für einen Katalogtitel „Verkauf und Instandhaltung“. Titel gewinnen täglich Kunden. Software derselben Kategorie, Plattform und Region konkurriert um Nachfrage, die auch von Jahreszeit und Bewertungen beeinflusst wird. Bei Einmallizenzen werden Bestellungen und Rückerstattungen erfasst. Abos werden bei Abschluss und nach jeder erfolgreichen Verlängerung um 30 Tage abgerechnet. Werbeeinnahmen hängen von aktiven Nutzern ab, In-App-Käufe von der Kaufquote."
         },
         {
           "heading": "Forderungen aus Software und Produktgewinn",
@@ -1472,7 +1472,7 @@
         },
         {
           "heading": "Erste Entriegelung",
-          "content": "Öffnen Sie den AI Research Desk von Development or More. Aktivieren Sie Forschung, wählen Sie einen Assistenten und wählen Sie eine Technologie. Der erste Entsperrvorgang erfordert alle Voraussetzungen. Versuche sofort aufzulösen und die Token des Assistenten auch bei Ausfall auszugeben. Teams können gleichzeitig an anderen Projekten arbeiten."
+          "content": "Öffnen Sie das KI-Forschungslabor über „Entwicklung“ oder „Mehr“. Aktivieren Sie die Forschung und wählen Sie einen Assistenten und eine Technologie. Für die erste Freischaltung müssen alle Voraussetzungen erfüllt sein. Jeder Versuch wird sofort ausgewertet und kostet auch bei einem Fehlschlag Assistenten-Token. Teams können parallel an anderen Projekten arbeiten."
         },
         {
           "heading": "Kapseln und Hilfsstoffe",
@@ -1534,7 +1534,7 @@
         },
         {
           "heading": "Designoptionen freischalten",
-          "content": "Entsperren Sie Genres, Themen und Komponentenvoraussetzungen im AI Research Desk und kehren Sie dann zur Entwicklung zurück, um das neue Projekt zu konfigurieren."
+          "content": "Entsperren Sie Genres, Themen und Komponentenvoraussetzungen im KI-Forschungslabor und kehren Sie dann zur Entwicklung zurück, um das neue Projekt zu konfigurieren."
         }
       ]
     },
@@ -1613,11 +1613,11 @@
         },
         {
           "heading": "Plattensammlung und Urlaubsfilm",
-          "content": "Eine Runde im More → Record Shop kostet ¥10,000,000. Der Spieler und der AI Rivale ziehen unabhängig voneinander und Duplikate sind möglich. Das Ergebnis des Rivalen ändert nichts an Ihrer Sammlung. Beide Titel können als Menümusik in Record Collection gewählt werden."
+          "content": "Eine Runde im More → Record Shop kostet ¥10,000,000. Der Spieler und der AI Rivale ziehen unabhängig voneinander und Duplikate sind möglich. Das Ergebnis des Rivalen ändert nichts an Ihrer Sammlung. Beide Titel können als Menümusik in Plattensammlung gewählt werden."
         },
         {
           "heading": "Galerie der Enden",
-          "content": "Die Bedingungen eines Endings erfüllen und dann den Film von More → Ending Album spielen. Der damit verbundene Erfolg wird aufgezeichnet, wenn die Wiedergabe beginnt. Gesehene Endings können wiedergegeben werden und das Studio kann weiterarbeiten."
+          "content": "Die Bedingungen eines Endings erfüllen und dann den Film von More → Album der Spielausgänge spielen. Der damit verbundene Erfolg wird aufgezeichnet, wenn die Wiedergabe beginnt. Gesehene Endings können wiedergegeben werden und das Studio kann weiterarbeiten."
         }
       ]
     },
@@ -1626,7 +1626,7 @@
       "sections": [
         {
           "heading": "Entwicklung von Spiele-Engines",
-          "content": "Technologien werden am AI Research Desk freigeschaltet. Weisen Sie ein Team in der Entwicklung zu, um eine Engine zu bauen oder zu aktualisieren, und wählen Sie dann bei der Planung eines Spiels eine fertige Engine aus."
+          "content": "Technologien werden am KI-Forschungslabor freigeschaltet. Weisen Sie ein Team in der Entwicklung zu, um eine Engine zu bauen oder zu aktualisieren, und wählen Sie dann bei der Planung eines Spiels eine fertige Engine aus."
         },
         {
           "heading": "Geschäftsmodell wählen",
@@ -1671,7 +1671,7 @@
         },
         {
           "heading": "Marktnachrichten Feed",
-          "content": "Wählen Sie die Studio-Newsleiste, um frühere Schlagzeilen zu sehen. Studio Messages auf der rechten Seite enthält Ereignisse, die eine Entscheidung oder Bestätigung erfordern. Wählen Sie einen Eintrag aus, um sie zu öffnen. Zeitkritische Entscheidungen können mit fortschreitender Zeit ablaufen."
+          "content": "Wählen Sie die Studio-Newsleiste, um frühere Schlagzeilen zu sehen. Studio-Nachrichten auf der rechten Seite enthält Ereignisse, die eine Entscheidung oder Bestätigung erfordern. Wählen Sie einen Eintrag aus, um sie zu öffnen. Zeitkritische Entscheidungen können mit fortschreitender Zeit ablaufen."
         }
       ]
     },
@@ -1730,7 +1730,7 @@
         },
         {
           "heading": "Sprint Planung",
-          "content": "Öffnen Sie den Sprinteintrag in Studio Messages, wählen Sie Sprint planen, dann Aufgaben auswählen und bestätigen. Das Budget hängt von der Programmierung und den Kunstfertigkeiten und dem Projektumfang ab. Die kombinierten Kosten für ausgewählte Aufgaben müssen dem Budget entsprechen."
+          "content": "Öffnen Sie den Sprinteintrag in Studio-Nachrichten, wählen Sie Sprint planen, dann Aufgaben auswählen und bestätigen. Das Budget hängt von der Programmierung und den Kunstfertigkeiten und dem Projektumfang ab. Die kombinierten Kosten für ausgewählte Aufgaben müssen dem Budget entsprechen."
         },
         {
           "heading": "Sprintergebnisse",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Karteneffektarten",
-          "content": "Projektkarten können die Entwicklung vorantreiben, Attribute verbessern, technische Schulden reduzieren oder Teamenergie wiederherstellen. Lesen Sie Dokumentation reduziert die Kosten für Forschungstoken um 5%, Tech Breakthrough um 40% und Tech Down um 100%. Jede Stufe kostet mindestens ein Token des ausgewählten Assistenten."
+          "content": "Projektkarten können die Entwicklung vorantreiben, Attribute verbessern, technische Schulden reduzieren oder Teamenergie wiederherstellen. Lesen Sie Dokumentation reduziert die Kosten für Forschungstoken um 5%, Technologischer Durchbruch um 40% und Technischer Ausfall um 100%. Jede Stufe kostet mindestens ein Token des ausgewählten Assistenten."
         },
         {
           "heading": "Kostenlose Karten bekommen",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Sprachunterstützung",
-          "content": "Die Benutzeroberfläche unterstützt vereinfachtes Chinesisch und Englisch. Wählen Sie eine Sprache in den Einstellungen. Der automatische Modus überprüft zuerst die Steam-Spielsprache, dann das Systemlokal."
+          "content": "Die Benutzeroberfläche ist in 35 Sprachen verfügbar. Wählen Sie eine Sprache in den Einstellungen. Im automatischen Modus wird zuerst die bei Steam eingestellte Spielsprache geprüft, dann die Systemsprache."
         },
         {
           "heading": "Sprachpakete für Mods",

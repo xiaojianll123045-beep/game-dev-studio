@@ -1,0 +1,64 @@
+{
+  "prefixes": [
+    "aventuros", "alabastru", "chihlimbar", "amabil", "autentic", "azuriu", "echilibrat", "fericit", "luminos", "sclipitor",
+    "calm", "grijuliu", "carmin", "celadon", "ceruleu", "fermecător", "voios", "vesel", "încrezător", "arămiu",
+    "curajos", "creativ", "purpuriu", "cian", "încântător", "de nădejde", "sârguincios", "visător", "dornic", "serios",
+    "exuberant", "energic", "captivant", "rafinat", "festiv", "prietenos", "generos", "blând", "veritabil", "lucios",
+    "incandescent", "grațios", "curtenitor", "recunoscător", "armonios", "onest", "încrezător în viitor", "imaginativ", "indigo", "inovator",
+    "inspirator", "primitor", "fildeș", "bucuros", "triumfător", "entuziast", "binevoitor", "liliachiu", "vioi", "loial",
+    "lucid", "luminescent", "mov prăfuit", "domol", "jovial", "conștient", "modest", "nobil", "ocru", "optimist",
+    "răbdător", "pașnic", "jucăuș", "plăcut", "radiant", "răcoritor", "relaxat", "fiabil", "rezilient", "brun-roșcat",
+    "șofraniu", "sepia", "senin", "argintiu", "sincer", "moale", "scânteietor", "însuflețit", "stabil", "verde-petrol",
+    "tenace", "atent", "liniștit", "pozitiv", "înălțător", "verzui de cupru", "versatil", "vibrant", "înțelept", "spiritual"
+  ],
+  "themes": {
+    "nature": [
+      "ghindă", "anin", "bambus", "bazalt", "mesteacăn", "floare", "ferigă de câmp", "pârâiaș", "cascadă", "cedru",
+      "mușețel", "trifoi", "coral", "golfuleț", "pârâu", "chiparos", "dalie", "zori", "rouă", "dună",
+      "ulm", "ferigă", "licurici", "fiord", "pădure", "ghețar", "poiană", "crâng", "lagună", "pajiște",
+      "ceață", "mușchi", "stejar", "livadă", "pietricică", "prerie", "râu", "molid", "salcie", "codru"
+    ],
+    "space": [
+      "apertură", "apogeu", "asterism", "asteroid", "atmosferă", "axă", "bolid", "capsulă", "ceresc", "cefeidă",
+      "roi stelar", "cometă", "constelație", "cosmic", "crater", "echinocțiu", "exoplanetă", "galactic", "gravitație", "interstelar",
+      "librație", "an-lumină", "lunar", "magnetar", "nadir", "nebuloasă", "orbită", "parsec", "perigeu", "periheliu",
+      "foton", "plasmă", "pulsar", "quasar", "satelit", "solstițiu", "spectru", "lumină stelară", "stelar", "zenit"
+    ],
+    "technology": [
+      "aliaj", "amplitudine", "atom", "calibrare", "catod", "circuit", "coeficient", "conductivitate", "difuzie", "dipol",
+      "electrod", "electron", "element", "filament", "fisiune", "formulă", "frecvență", "fuziune", "gradient", "inducție",
+      "inerție", "izolație", "ion", "rețea cristalină", "lentilă", "magnet", "metalurgie", "moleculă", "impuls", "optică",
+      "oscilație", "polimer", "prismă", "refracție", "rezonanță", "semiconductor", "sinteză", "emițător", "tensiune", "lungime de undă"
+    ],
+    "animal": [
+      "albatros", "antilopă", "tatu", "bizon", "bondar", "fluture", "capibara", "caribu", "veveriță dungată", "delfin",
+      "porumbel", "echidnă", "șoim", "cinteză", "flamingo", "vulpe", "gazelă", "stârc", "colibri", "koala",
+      "buburuză", "râs", "suricată", "narval", "țiclean", "ocelot", "grangur", "vidră", "bufniță", "pangolin",
+      "pinguin", "ornitorinc", "prundăraș", "pufin", "quokka", "căluț-de-mare", "rândunică", "mormoloc", "tucan", "vombat"
+    ],
+    "architecture": [
+      "alcov", "anexă", "arc", "arhitravă", "arhivoltă", "arcadă", "atriu", "balcon", "balustru", "grindă",
+      "clopotniță", "plan tehnic", "contrafort", "baldachin", "consolă", "fereastră cu canat", "galerie claustrală", "colonadă", "cornișă", "curte interioară",
+      "cupolă", "boltă în calotă", "lucarnă", "streașină", "fațadă", "ornament terminal", "pinion", "cheie de boltă", "lanternă", "buiandrug",
+      "mezanin", "obelisc", "pavilion", "fronton", "portic", "căprior", "rotondă", "luminator", "terasă", "spalier"
+    ],
+    "art": [
+      "acrilic", "aerograf", "amforă", "aplicație textilă", "arabesc", "artizan", "asamblaj", "atelier", "batik", "tușă",
+      "caligrafie", "camee", "pânză", "ceramică", "cărbune", "daltă", "email alveolat", "colaj", "contur", "creion cerat",
+      "dioramă", "diptic", "șevalet", "email", "acvaforte", "filigran", "folio", "aurire", "guașă", "cerneală",
+      "gravură în adâncime", "cuptor", "litografie", "mozaic", "origami", "pigment", "șablon", "teselare", "acuarelă", "xilogravură"
+    ],
+    "music": [
+      "adagio", "allegro", "andante", "arie", "arpegiu", "fagot", "cadență", "capriciu", "violoncel", "carilon",
+      "acord", "clarinet", "codă", "concert", "contrapunct", "crescendo", "duet", "studiu", "fanfară", "fermată",
+      "flaut", "fugă", "glissando", "armonice", "interludiu", "legato", "lăută", "mandolină", "melodie", "menuet",
+      "nocturnă", "oboi", "octavă", "ostinato", "uvertură", "pizzicato", "rondo", "sonată", "timbru", "vibrato"
+    ],
+    "transport": [
+      "avion de linie", "barjă", "biplan", "vagon acoperit", "cablu", "vagon de serviciu", "canoe", "caravană", "marfă", "catamaran",
+      "cliper", "cabină de pilotaj", "barcă ușoară", "dirijabil", "feribot", "hidroavion cu flotoare", "cargou", "fuzelaj", "galion", "planor",
+      "gondolă", "autogir", "hangar", "casă plutitoare", "aeroglisor", "navă pe aripi portante", "spărgător de gheață", "caiac", "locomotivă", "maglev",
+      "monorai", "amaraj", "barcă cu balansier", "ponton", "automotor", "teleferic", "velier", "hidroavion", "vapor cu aburi", "velier de marfă"
+    ]
+  }
+}

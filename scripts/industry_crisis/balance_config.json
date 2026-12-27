@@ -1,0 +1,49 @@
+{
+  "wavering_publisher_catalog": 0.90,
+  "losing_publisher_catalog": 0.65,
+  "enable_tutorial_rescue": true,
+  "rescue_cash_coeff": 0.85,
+  "rescue_single_loss_ratio": 0.60,
+  "rescue_max_triggers": 2,
+  "rescue_cooldown_quarters": 2,
+  "compact_copy_material_cost": 2.0,
+  "four_digit_bom_factor": 1.25,
+  "four_digit_extra_months": 6,
+  "annual_equipment_units": 2,
+  "y2k": {
+    "SoftwareEmployeesPerAuditUnit": 50,
+    "Assets": {
+      "project":  { "Audit": 18000, "ClaimsMultiplier": 2, "Trust": 4,  "StopMonths": 0 },
+      "plc":      { "Audit": 48000, "ClaimsMultiplier": 2, "Trust": 4,  "StopMonths": 3 },
+      "arcade":   { "Audit": 32000, "ClaimsMultiplier": 3, "Trust": 10, "StopMonths": 0 },
+      "bios":     { "Audit": 32000, "ClaimsMultiplier": 3, "Trust": 10, "StopMonths": 0 },
+      "billing":  { "Audit": 18000, "ClaimsMultiplier": 2, "Trust": 4,  "StopMonths": 0 },
+      "compiler": { "Audit": 27000, "ClaimsMultiplier": 2, "Trust": 4,  "StopMonths": 0 }
+    },
+    "DebtSurcharge": 1500,
+    "LateAuditMultiplier": 2,
+    "AuditMonths": 3,
+    "MaxTrustLoss": 45
+  },
+  "Competitors": {
+    "TopK": 3, "CashFloor": 50000, "CashPerEmployee": 8000, "MaxWalletShare": 0.6,
+    "CycleMonths": 54, "LeadRatio": 1.35, "WallSlope": 0.025, "SafeMargin": 0.2,
+    "WarPriceRatio": 0.70, "Dominance": 0.70, "CommissionLimit": 0.30,
+    "RecoveryMonths": 6, "FeedbackWeight": 0.25, "PressureWeight": 2.5,
+    "AssetPremium": 0.35, "MaxWatts": 10, "StoreTaxProfit": 1000000,
+    "Actions": [
+      {"Move":"fab",        "Months":6,  "Cost":125000, "Bias":{"PERF_HARDWARE_JUNKIE":1.25,"BLUE_OCEAN_TOYMASTER":0.1,"ECOSYSTEM_HEGEMON":0.1,"IDM_SILICON_TITAN":1.35,"PURE_FOUNDRY_GIANT":1.4,"FAST_FOLLOWER_CLONER":0.0,"PURE_IP_NPE":0}},
+      {"Move":"flagship",   "Months":6,  "Cost":65000,  "Bias":{"PERF_HARDWARE_JUNKIE":0.2,"BLUE_OCEAN_TOYMASTER":1.35,"ECOSYSTEM_HEGEMON":0.5,"IDM_SILICON_TITAN":0,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.0,"PURE_IP_NPE":0}},
+      {"Move":"sdk",        "Months":3,  "Cost":65000,  "Bias":{"PERF_HARDWARE_JUNKIE":0.2,"BLUE_OCEAN_TOYMASTER":0.3,"ECOSYSTEM_HEGEMON":1.35,"IDM_SILICON_TITAN":1.15,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.15,"PURE_IP_NPE":0}},
+      {"Move":"slim",       "Months":3,  "Cost":22000, "PriceFloor":109, "Bias":{"PERF_HARDWARE_JUNKIE":0.15,"BLUE_OCEAN_TOYMASTER":0.55,"ECOSYSTEM_HEGEMON":0.1,"IDM_SILICON_TITAN":0.15,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":1.1,"PURE_IP_NPE":0}},
+      {"Move":"generation", "Months":12, "Cost":180000, "Bias":{"PERF_HARDWARE_JUNKIE":1.0,"BLUE_OCEAN_TOYMASTER":0.45,"ECOSYSTEM_HEGEMON":0.75,"IDM_SILICON_TITAN":0.95,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.0,"PURE_IP_NPE":0}},
+      {"Move":"research",   "Months":12, "Cost":275000, "Bias":{"PERF_HARDWARE_JUNKIE":1.1,"BLUE_OCEAN_TOYMASTER":0.15,"ECOSYSTEM_HEGEMON":0.85,"IDM_SILICON_TITAN":1.05,"PURE_FOUNDRY_GIANT":1.2,"FAST_FOLLOWER_CLONER":0.0,"PURE_IP_NPE":0.6}},
+      {"Move":"copy",       "Months":3,  "Cost":18000,  "Bias":{"PERF_HARDWARE_JUNKIE":0.1,"BLUE_OCEAN_TOYMASTER":0.25,"ECOSYSTEM_HEGEMON":0.55,"IDM_SILICON_TITAN":0,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":1.2,"PURE_IP_NPE":0}},
+      {"Move":"discount",   "Months":1,  "Cost":6000, "PriceFloor":149, "Bias":{"PERF_HARDWARE_JUNKIE":0.1,"BLUE_OCEAN_TOYMASTER":0.65,"ECOSYSTEM_HEGEMON":0.2,"IDM_SILICON_TITAN":0.1,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.9,"PURE_IP_NPE":0}},
+      {"Move":"launcher",   "Months":6,  "Cost":65000,  "Bias":{"PERF_HARDWARE_JUNKIE":0.15,"BLUE_OCEAN_TOYMASTER":0.35,"ECOSYSTEM_HEGEMON":1.05,"IDM_SILICON_TITAN":0,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.35,"PURE_IP_NPE":0}},
+      {"Move":"acquire",    "Months":3,  "Cost":0,      "Bias":{"PERF_HARDWARE_JUNKIE":0.55,"BLUE_OCEAN_TOYMASTER":0.4,"ECOSYSTEM_HEGEMON":1.15,"IDM_SILICON_TITAN":0.55,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":0.25,"PURE_IP_NPE":0}},
+      {"Move":"lease",      "Months":1,  "Cost":24000,  "Bias":{"PERF_HARDWARE_JUNKIE":1.1,"BLUE_OCEAN_TOYMASTER":0.0,"ECOSYSTEM_HEGEMON":0.0,"IDM_SILICON_TITAN":1.1,"PURE_FOUNDRY_GIANT":1.25,"FAST_FOLLOWER_CLONER":0.0,"PURE_IP_NPE":0}},
+      {"Move":"sellrights", "Months":1,  "Cost":35000,  "Bias":{"PERF_HARDWARE_JUNKIE":0.0,"BLUE_OCEAN_TOYMASTER":1.0,"ECOSYSTEM_HEGEMON":1.0,"IDM_SILICON_TITAN":0,"PURE_FOUNDRY_GIANT":0,"FAST_FOLLOWER_CLONER":1.0,"PURE_IP_NPE":0}}
+    ]
+  }
+}

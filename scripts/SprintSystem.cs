@@ -64,6 +64,7 @@ public partial class SprintSystem : Node
     /// <summary>获取团队的可用点数（编程+美术效率综合）</summary>
     public int GetAvailablePoints(Team team)
     {
+        if (team?.CurrentProject == null || !HasWorkingCrew(team)) return 0;
         if (!GameplayInterceptors.Listening("sprint.points")) return BaseGetAvailablePoints(team);
         return (int)GameplayInterceptors.Number("sprint.points", new() { ["team"] = team?.Name ?? "" },
             () => BaseGetAvailablePoints(team), 0, 1000000);
@@ -71,10 +72,9 @@ public partial class SprintSystem : Node
 
     private int BaseGetAvailablePoints(Team team)
     {
-        if (team?.CurrentProject == null) return 0;
-        float progSkill = team.GetTotalSkillLevel(SkillType.Program);
-        float artSkill = team.GetTotalSkillLevel(SkillType.Art);
-        float basePts = 4 + (progSkill + artSkill) * 0.25f;
+        int skill = team.Members.Where(ProjectLeads.Present)
+            .Sum(employee => employee.GetSkillLevel(SkillType.Program) + employee.GetSkillLevel(SkillType.Art));
+        float basePts = 4 + skill * 0.25f;
         // 项目规模影响
         float scaleFactor = 0.8f + team.CurrentProject.Scale * 0.4f;
         return Mathf.Max(1, (int)(basePts * scaleFactor));
@@ -84,51 +84,54 @@ public partial class SprintSystem : Node
     public void ExecuteSprint(Team team, List<SprintTask> selectedTasks)
         => SettleSprint(team, team?.CurrentProject, selectedTasks, fromPanel: false);
 
-    internal void ConfirmPlan(Team team, GameProject project, List<SprintTask> tasks)
+    internal bool ConfirmPlan(Team team, GameProject project, List<SprintTask> tasks)
         => SettleSprint(team, project, tasks, fromPanel: true);
 
-    private void SettleSprint(Team team, GameProject proj, List<SprintTask> tasks, bool fromPanel)
+    private bool SettleSprint(Team team, GameProject proj, List<SprintTask> tasks, bool fromPanel)
     {
         bool IsCurrent() => proj != null && team?.Task == TeamTask.DevelopGame && team.CurrentProject == proj
             && _teamMgr.Teams.Contains(team) && proj.CanReceiveDirection;
-        if (!IsCurrent() || tasks == null || tasks.Count == 0) return;
+        if (!IsCurrent() || tasks == null || tasks.Count == 0) return false;
 
         // Snapshot before hooks. Only distinct catalogue tasks may spend the team's budget.
         var selected = tasks.ToArray();
         var keys = new HashSet<string>();
-        if (selected.Any(t => t == null || !SprintDefinitions.AllTasks.Contains(t) || t.StoryPoints <= 0 || !keys.Add(t.Key))) return;
-        if (selected.Sum(t => t.StoryPoints) > GetAvailablePoints(team)) return;
+        if (selected.Any(t => t == null || !SprintDefinitions.AllTasks.Contains(t) || t.StoryPoints <= 0 || !keys.Add(t.Key))) return false;
+        int cost = selected.Sum(t => t.StoryPoints);
+        if (cost > GetAvailablePoints(team)) return false;
 
         if (fromPanel)
         {
-            if (!proj.SprintPanelOpen) return;
+            if (!proj.SprintPanelOpen) return false;
             proj.SprintPanelOpen = false;
         }
-        else if (!proj.TryClaimDirection()) return;
+        else if (!proj.TryClaimDirection()) return false;
 
-        // The offer has been consumed before either mod hook can re-enter settlement.
+        // Claim the choice before invoking hooks that may re-enter settlement.
         ModAPI.FireHooks(ModAPI.GameHook.BeforeSprint);
-        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeSprint) || !IsCurrent()
-            || selected.Sum(t => t.StoryPoints) > GetAvailablePoints(team)) return;
+        if (ModAPI.IsCancelled(ModAPI.GameHook.BeforeSprint)) return true;
+        if (!IsCurrent()) return false;
+        if (cost > GetAvailablePoints(team))
+        {
+            if (fromPanel) proj.SprintPanelOpen = true;
+            return false;
+        }
 
         foreach (var task in selected) ApplyTask(proj, task);
         proj.MonthsSpent += 3;
         proj.LastSprintMonth = proj.MonthsSpent;
-        proj.DevProgress = Mathf.Min(1f, proj.DevProgress + selected.Sum(t => t.ProgressGain));
+        float limit = GameDevManager.ProductionProgressLimit(proj, proj.MonthsSpent);
+        proj.DevProgress = Mathf.Min(Mathf.Max(limit, proj.DevProgress), proj.DevProgress + selected.Sum(t => t.ProgressGain));
         proj.DevLog.Add(Loc.TrF("sim.sprint.record", selected.Length, proj.DevProgress));
-
-        // 检查是否进入下一阶段
-        if (proj.DevProgress >= 1f && proj.Phase == DevPhase.Developing)
-        {
-            proj.Phase = DevPhase.Polishing;
-            _gm.ShowToast("✅", Loc.TrF("toast.dev_complete", proj.Name), new Color(0.3f, 0.8f, 0.3f));
-        }
+        Services.GameDevManager.CheckProductionMilestone(proj, team);
 
         ModAPI.FireHooks(ModAPI.GameHook.AfterSprint);
+        return true;
     }
 
     private void ApplyTask(GameProject proj, SprintTask task)
     {
+        if (task.Key == "tech_perf" && proj.PerformanceSpec != null) proj.PerformanceSprintCompleted = true;
         switch (task.AffectedModule)
         {
             case "Gameplay": proj.AdjustGameplay(task.QualityScore * 0.5f); break;
@@ -138,18 +141,22 @@ public partial class SprintSystem : Node
             case "Network": proj.NetworkScore = Mathf.Min(100, proj.NetworkScore + task.QualityScore * 0.5f); break;
             case "Stability": proj.StabilityScore = Mathf.Min(100, proj.StabilityScore + task.QualityScore * 0.5f); break;
         }
-        proj.BugCount = Mathf.Max(0, proj.BugCount + task.BugRisk);
+        if (task.BugRisk < 0) proj.FixBugs(-task.BugRisk);
+        else proj.BugCount += task.BugRisk;
     }
 
     /// <summary>每个开发项目仅在尚未被询问方向时自动规划一次。</summary>
-    public bool ShouldPlanSprint(Team team) => team?.Task == TeamTask.DevelopGame && team.CurrentProject?.CanAskDirection == true;
+    public bool ShouldPlanSprint(Team team) => team?.Task == TeamTask.DevelopGame &&
+        team.CurrentProject?.CanAskDirection == true && HasWorkingCrew(team);
+
+    private static bool HasWorkingCrew(Team team) => !team.OnTeamVacation && team.Members.Any(ProjectLeads.Present);
 
     /// <summary>获取紧急任务（当前项目需要关注的问题）</summary>
     public List<SprintTask> GetUrgentTasks(GameProject proj)
     {
         var urgent = new List<SprintTask>();
         if (proj.BugCount > 20) urgent.Add(SprintDefinitions.AllTasks.Find(t => t.Key == "polish_bug"));
-        if (proj.MemoryUsage > proj.PlatformMemoryLimit * 0.8f) urgent.Add(SprintDefinitions.AllTasks.Find(t => t.Key == "tech_perf"));
+        if (proj.PerformanceAttention) urgent.Add(SprintDefinitions.AllTasks.Find(t => t.Key == "tech_perf"));
         return urgent;
     }
 }

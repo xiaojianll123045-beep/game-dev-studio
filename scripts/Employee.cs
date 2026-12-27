@@ -2,11 +2,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 internal enum DepartureReason { Left, Dismissed, Retired }
-internal sealed record EmployeeDeparture(int Id, string Name, string TeamName, int Month, DepartureReason Reason, int MatchedPayRank = 0)
+internal enum RetirementPlan { OnTime, Rehire, Adviser }
+internal sealed record EmployeeDeparture(int Id, string Name, string TeamName, int Month, DepartureReason Reason, int Rank = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Adviser = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int AgeAtDeparture = 0)
 {
-    internal string DisplayName => Employee.FormatDisplayName(Name, MatchedPayRank);
+    internal string DisplayName => Loc.DisplayName(Name);
 }
 
 /// <summary>
@@ -19,7 +23,12 @@ public partial class Employee
     internal bool IsFounder => Id == 1; // Reserved even after an explicit dismissal.
     internal bool CanLeaveVoluntarily => !IsFounder;
     internal const int RetirementAge = 70;
+    internal const int RetirementNoticeMonths = 12;
+    internal const int RehireMonths = 12;
     internal int? BirthMonth { get; set; }
+    internal RetirementPlan? RetirementArrangement { get; set; }
+    internal long? RetirementMonth => BirthMonth is int birth ? (long)birth + RetirementAge * 12 : null;
+    internal long? PlannedDepartureMonth => RetirementMonth + (RetirementArrangement == RetirementPlan.Rehire ? RehireMonths : 0);
 
     internal void EnsureCareerAge(int currentMonth)
     {
@@ -31,10 +40,15 @@ public partial class Employee
     }
 
     internal int AgeYears(int currentMonth) => BirthMonth is int birth ? (int)(((long)currentMonth - birth) / 12) : 25;
-    internal int MonthsBeforeRetirement(int currentMonth) => BirthMonth is int birth
-        ? (int)Math.Clamp((long)birth + RetirementAge * 12 - currentMonth, 0, int.MaxValue)
+    internal int MonthsBeforeRetirement(int currentMonth) => PlannedDepartureMonth is long month
+        ? (int)Math.Clamp(month - currentMonth, 0, int.MaxValue)
         : (RetirementAge - 25) * 12;
-    internal bool IsRetirementDue(int currentMonth) => MonthsBeforeRetirement(currentMonth) == 0;
+    internal bool IsRetirementDue(int currentMonth) => RetirementMonth <= currentMonth;
+    internal bool CanPlanRetirement(int currentMonth) => RetirementArrangement == null && RetirementMonth is long due &&
+        due > currentMonth && due - currentMonth <= RetirementNoticeMonths;
+
+    internal bool IsRetirementDepartureDue(int month, bool completedFirstDay) => PlannedDepartureMonth is long due &&
+        (month > due || month == due && (RetirementArrangement != RetirementPlan.Rehire || completedFirstDay));
     // Original draw rank. Zero denotes an employee without a recorded draw rank.
     public int TalentRank { get; internal init; }
     public static string TalentRankCode(int rank) => rank switch
@@ -46,7 +60,7 @@ public partial class Employee
     internal int PromotedTalentRank { get; set; }
     internal int CurrentTalentRank => Math.Max(TalentRank, PromotedTalentRank);
     internal int MatchedPayRank { get; set; }
-    internal string DisplayName => FormatDisplayName(Name, MatchedPayRank);
+    internal string DisplayName => Loc.DisplayName(Name);
     internal static string FormatDisplayName(string name, int band) =>
         band is >= 1 and <= 4 ? Loc.DisplayName(name) + " · " + MatchedPayLabel(band) : Loc.DisplayName(name);
 
@@ -57,16 +71,26 @@ public partial class Employee
     public int PlanningLevel { get => GetSkillLevel(SkillType.Planning); set => SetSkill(SkillType.Planning, value); }
     public float Salary { get; set; } = 8000f;          // 月薪
 
-    // 六项职业技能 Lv0~Lv10
+    // Six legacy game-ability views for existing Lv0–10 gates and Mod APIs. Talent owns progress.
     public Dictionary<SkillType, SkillLevelInfo> Skills { get; set; } = new();
 
     // 职业生涯
     public int MonthsEmployed { get; set; }              // 入职月数
-    public int ProjectsCompleted { get; set; }           // 参与完成项目数
-    public int HighScoreProjects { get; set; }           // 参与评分≥85项目数
+    // Both counters are persisted for old saves; StaffWinStreak settles each release event.
+    public int ProjectsCompleted
+    {
+        get => _projectsCompleted;
+        set => SetProjectsCompleted(value);
+    }
+    public int HighScoreProjects
+    {
+        get => _highScoreProjects;
+        set => SetHighScoreProjects(value);
+    }
 
     // 特殊能力
-    public bool CanMentor => GetHighestLevel() >= 6;     // Lv6可带新人
+    internal const int MinimumMentorLevel = 6;
+    public bool CanMentor => GetHighestLevel() >= MinimumMentorLevel;
     public bool CanWritePaper => GetHighestLevel() >= 8; // Lv8可写白皮书
     public bool IsGrandmaster => GetHighestLevel() >= 10; // Lv10大宗师
     public bool IsHardwareEngineer { get; set; }         // 已转职硬件工程师
@@ -316,14 +340,16 @@ public partial class Employee
     /// </summary>
     public float GetEfficiency(SkillType type)
     {
-        if (!GameplayInterceptors.Listening("employee.efficiency")) return BaseGetEfficiency(type);
-        return (float)GameplayInterceptors.Number("employee.efficiency", new() { ["type"] = type.ToString(), ["id"] = Id, ["name"] = Name ?? "" },
+        float rate = (float)(Services.GameManager?.WorkplaceRate(this, type) ?? 1);
+        if (!GameplayInterceptors.Listening("employee.efficiency")) return BaseGetEfficiency(type) * rate;
+        return rate * (float)GameplayInterceptors.Number("employee.efficiency", new() { ["type"] = type.ToString(), ["id"] = Id, ["name"] = Name ?? "" },
             () => BaseGetEfficiency(type), 0, 1000);
     }
 
     private float BaseGetEfficiency(SkillType type)
     {
-        return Skills.TryGetValue(type, out var info) ? info.Efficiency : 0.5f;
+        return (float)Talent.EffectivePersonMonths((TalentAbility)type, 1, 1) *
+            (Services.GameManager?.OfficeComputerFactor(this,GameManager.ComputerRole(type)) ?? 1f);
     }
 
     /// <summary>
@@ -332,8 +358,8 @@ public partial class Employee
     public void AddExp(SkillType type, int amount, bool matched)
     {
         if (!Enum.IsDefined(type) || amount <= 0) return;
-        var info = Skills.GetValueOrDefault(type);
-        info.Exp = (int)Math.Min(int.MaxValue, (long)info.Exp + (matched ? amount : amount / 5));
-        Skills[type] = info;
+        if (!matched) return;
+        Talent.GrantExperience((TalentAbility)type, amount);
+        SyncGameSkill(type);
     }
 }

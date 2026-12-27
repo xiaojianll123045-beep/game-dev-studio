@@ -1,0 +1,35 @@
+{
+  "Contracts": {
+    "pc-store": [{"From": 2004, "Listing": 700, "Months": 1, "MaxDefects": 20, "MaxAge": 18}],
+    "mobile": [{"From": 2008, "Annual": 700, "Certification": 0, "Months": 1, "MaxDefects": 10, "MaxAge": 18}],
+    "console": [
+      {"From": 1983, "Listing": 12000, "Certification": 6000, "Resubmission": 3000, "Months": 2, "MaxDefects": 12, "MaxAge": 18},
+      {"From": 2006, "Annual": 3500, "Listing": 5000, "Certification": 4000, "Resubmission": 1500, "Months": 1, "MaxDefects": 8, "MaxAge": 18}
+    ],
+    "managed-store": [{"From": 2003, "Annual": 700, "Listing": 700, "Certification": 500, "Resubmission": 250, "Months": 1, "MaxDefects": 12, "MaxAge": 18}]
+  },
+  "Ratings": {
+    "NA": {"From": 1994, "QuestionnaireFrom": 2015, "Physical": 21000, "Digital": 3500, "Months": 1, "MaxAge": 18},
+    "EU": {"From": 2003, "QuestionnaireFrom": 2015, "Physical": 10500, "Digital": 2500, "Months": 1, "MaxAge": 18},
+    "EA": {"From": 2002, "QuestionnaireFrom": 2015, "Physical": 12000, "Digital": 3000, "Months": 1, "MaxAge": 18},
+    "EM": {"From": 2002, "QuestionnaireFrom": 2015, "Physical": 4000, "Digital": 1000, "Months": 1, "MaxAge": 18},
+    "AU": {"From": 1994, "QuestionnaireFrom": 2015, "Physical": 10000, "Digital": 2000, "Months": 1, "MaxAge": 18}
+  },
+  "PermitFrom": 2016,
+  "PermitPreparation": 6000,
+  "PermitMonths": 3,
+  "MainlandShareOfEA": 0.55,
+  "MainlandMaxAge": 16,
+  "RemediationPerDefect": 250,
+  "RemediationMonths": 1,
+  "TeenReach": 0.84,
+  "MatureReach": 0.60,
+  "AdultReach": 0.36,
+  "RivalExpansionReserve": 8,
+  "RivalExpansionMinReleases": 2,
+  "StoreQueuePerMonth": 8,
+  "StoreRecoveryCopies": 500,
+  "B02StoreInvitationMonths": 3,
+  "B02StoreApplicationReserve": 4,
+  "B02StoreIncrementalShare": 0.25
+}

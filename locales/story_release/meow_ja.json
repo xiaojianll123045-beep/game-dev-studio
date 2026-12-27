@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "にゃにゃにゃにゃ",
+  "story.release.local_newspaper.desc": "にゃにゃ『{0}』にゃにゃにゃにゃ。にゃにゃにゃにゃにゃにゃにゃにゃにゃにゃ。",
+  "story.release.local_newspaper.optA": "にゃにゃ（にゃにゃ +{0:P0}）",
+  "story.release.local_newspaper.logA": "にゃにゃにゃにゃ、にゃにゃ {0:P0} にゃにゃ。",
+  "story.release.local_newspaper.logB": "にゃにゃにゃにゃにゃにゃ。",
+  "story.release.player_letters.title": "にゃにゃにゃにゃ",
+  "story.release.player_letters.desc": "にゃにゃにゃにゃ『{0}』にゃにゃにゃ。にゃにゃにゃにゃにゃにゃにゃにゃ。",
+  "story.release.player_letters.optA": "にゃにゃにゃにゃ（にゃ {0} にゃにゃにゃ、にゃにゃ +{1}）",
+  "story.release.player_letters.logA": "にゃにゃ、にゃにゃにゃにゃにゃ。にゃ {0} にゃにゃにゃ、にゃにゃにゃ {1} にゃにゃ。",
+  "story.release.player_letters.logB": "にゃにゃ、にゃにゃにゃ。",
+  "story.release.retail_reorder.title": "にゃにゃにゃにゃ",
+  "story.release.retail_reorder.desc": "にゃにゃにゃ『{0}』にゃにゃにゃにゃにゃ。にゃにゃにゃにゃにゃにゃにゃ。",
+  "story.release.retail_reorder.optA": "にゃにゃにゃ（{0:N0} にゃ）",
+  "story.release.retail_reorder.logA": "にゃにゃにゃにゃにゃ {0:N0} にゃにゃにゃ。",
+  "story.release.retail_reorder.logB": "にゃにゃにゃにゃにゃにゃ。",
+  "story.release.industry_bulletin.title": "にゃにゃにゃ",
+  "story.release.industry_bulletin.desc": "にゃにゃにゃ『{0}』にゃにゃ、にゃにゃにゃにゃにゃにゃにゃ。",
+  "story.release.industry_bulletin.optA": "にゃにゃにゃ（にゃにゃにゃにゃ +{0:0.##} にゃにゃ）",
+  "story.release.industry_bulletin.logA": "にゃにゃにゃにゃ、にゃにゃにゃにゃにゃ {0:0.##} にゃにゃにゃにゃ。",
+  "story.release.industry_bulletin.logB": "にゃにゃにゃにゃにゃ。"
+}

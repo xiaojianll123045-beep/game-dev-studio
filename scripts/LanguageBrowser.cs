@@ -16,7 +16,10 @@ internal static class LanguageBrowser
         ["ko"] = ("韩语 韓語 韩国语 韓文", "Korean"), ["tr"] = ("土耳其语 土耳其語", "Turkish"), ["ja"] = ("日语 日語 日本語 日文 日本语", "Japanese"),
         ["de"] = ("德语 德語 德文", "German"), ["fr"] = ("法语 法語 法文", "French"), ["pl"] = ("波兰语 波蘭語", "Polish"), ["it"] = ("意大利语 義大利語", "Italian"),
         ["nl"] = ("荷兰语 荷蘭語", "Dutch"), ["cs"] = ("捷克语 捷克語", "Czech"), ["el"] = ("希腊语 希臘語", "Greek"), ["hu"] = ("匈牙利语 匈牙利語", "Hungarian"),
-        ["ro"] = ("罗马尼亚语 羅馬尼亞語", "Romanian"), ["ar"] = ("阿拉伯语 阿拉伯語", "Arabic"), ["lzh"] = ("文言文 古文", "Classical Chinese"), ["meow"] = ("猫语 貓語", "Meow"),
+        ["ro"] = ("罗马尼亚语 羅馬尼亞語", "Romanian"), ["ar"] = ("阿拉伯语 阿拉伯語", "Arabic"), ["lzh"] = ("文言文 古文", "Classical Chinese"),
+        ["meow"] = ("猫语 貓語 喵语 猫语（英语） 貓語（英語）", "Meow (English) Cat Language (English)"),
+        ["meow_zh"] = ("猫语 貓語 猫语（中文简体） 貓語（簡體中文） 猫语中文 喵语", "Meow (Simplified Chinese) Cat Language (Simplified Chinese)"),
+        ["meow_ja"] = ("猫语 貓語 猫語（日本語） 猫语（日语） 貓語（日語）", "Meow (Japanese) Cat Language (Japanese)"),
         ["da"] = ("丹麦语 丹麥語", "Danish"), ["bg"] = ("保加利亚语 保加利亞語", "Bulgarian"), ["id"] = ("印度尼西亚语 印尼语 印尼語 印度尼西亞語 in-ID", "Indonesian"),
         ["nb"] = ("挪威语 挪威語 书面挪威语 書面挪威語 no-NO", "Norwegian Bokmål"), ["th"] = ("泰语 泰語 泰文", "Thai"), ["sv"] = ("瑞典语 瑞典語", "Swedish"),
         ["fi"] = ("芬兰语 芬蘭語", "Finnish"), ["vi"] = ("越南语 越南語 越南文", "Vietnamese"), ["ms"] = ("马来语 馬來語 馬來文", "Malay")
@@ -82,6 +85,8 @@ internal static class LanguageBrowser
         search.AddThemeColorOverride("font_color", WorkspaceUi.Ink);
         search.AddThemeColorOverride("caret_color", WorkspaceUi.Ink);
         search.AddThemeColorOverride("font_placeholder_color", WorkspaceUi.Muted);
+        search.AddThemeColorOverride("clear_button_color", WorkspaceUi.Muted);
+        search.AddThemeColorOverride("clear_button_color_pressed", WorkspaceUi.Ink);
         page.AddChild(search);
         var scroll = new ScrollContainer { Name = "LanguageScroll", FollowFocus = true,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };

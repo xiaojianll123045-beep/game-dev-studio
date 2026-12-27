@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Списки слів для назв компаній",
+  "about.brand_licenses": "Джерела та повні тексти ліцензій",
+  "about.brand_unavailable": "Не вдалося прочитати локальний файл із відомостями про авторів.",
+  "brand.translated": "Перекладена назва",
+  "brand.original": "Оригінальна назва",
+  "brand.translation_first": "Переклад · Оригінал",
+  "brand.original_first": "Оригінал · Переклад",
+  "brand.search": "Пошук за оригінальною або перекладеною назвою",
+  "brand.display": "Відображення назв компаній"
+}

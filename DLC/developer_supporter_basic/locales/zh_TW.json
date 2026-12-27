@@ -1,0 +1,22 @@
+{
+  "supporter.visuals.title": "支持者造型",
+  "supporter.visuals.note": "所有內容僅供外觀紀念，不影響任何經營數值。",
+  "supporter.display.title": "紀念擺飾展示位置",
+  "supporter.display.garage": "車庫紀念擺飾",
+  "supporter.display.campus": "園區紀念擺飾",
+  "supporter.display.show_trophy": "展示金色初代開發者獎盃",
+  "supporter.display.show_crt": "展示復古 CRT 螢幕與手把展示櫃",
+  "supporter.display.show_coffee": "展示支持者咖啡機",
+  "supporter.decor.trophy": "金色初代開發者獎盃",
+  "supporter.decor.crt_display": "復古 CRT 螢幕與經典手把展示櫃",
+  "supporter.decor.coffee_machine": "支持者咖啡機",
+  "supporter.founder.outfit": "創辦人 3D 造型",
+  "supporter.founder.plaid": "程式設計師的格紋襯衫",
+  "supporter.founder.gold_suit": "金色太陽眼鏡搭配西裝",
+  "supporter.company.plaque": "公司榮譽銘牌",
+  "supporter.company.show_plaque": "顯示公司榮譽銘牌",
+  "supporter.badge.label": "創始支持者",
+  "supporter.badge.show": "顯示創始支持者徽章",
+  "supporter.thanks.menu": "感謝你支持獨立開發者繼續前行！",
+  "supporter.thanks.credits": "特別感謝每一位創始支持者，陪伴《遊戲開發商》一路成長。"
+}

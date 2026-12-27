@@ -41,3 +41,32 @@ Leave the ID blank for a new public item. To update an existing item, enter the 
 The commands above also work in English. Supplying a folder starts the submission immediately. `--mod-dir` accepts a folder with spaces when quoted. `--published-id`, `--published-file-id` and `--workshop-id` identify an existing item. Use Godot's `--` separator after engine options. Exit codes are `0` for success, `1` for upload or validation failure, `2` for invalid arguments and `3` for the Workshop agreement.
 
 The uploader records the ID before submitting any content. Retries from the same folder and game profile reuse it. After moving the folder or switching computers, supply the existing ID explicitly. If creation was interrupted before Steam returned an ID, check your personal Workshop files, including unpublished items, and retry with the recovered ID. Only after confirming that no item was created, close the uploader and remove the specific `.state` file named in the error. Other folders have separate records under `user://workshop_uploads/`.
+
+## 园区蓝图 / Campus blueprints
+
+在园区选择「蓝图拼装」档位（其他手动档位可点「蓝图拼装」页），选择房间、整层或整栋，点「保存蓝图」。游戏将 `.campus_bp` 写入 `user://campus_blueprints/`。使用 3D 视图保存时，同目录会生成同名 PNG 预览。将蓝图复制到自己 Mod 的 `campus_blueprints/` 目录，在父目录放正常的 `mod.json`，即可通过上述上传窗口分享。订阅后启用该 Mod，进入园区建造栏即可选用。可以在 3D 楼层中点选或框住一个房间后保存。选择官方预设、自存蓝图或已启用 Mod 的蓝图，从「拖放蓝图」按钮拖到场景中。房间吸附到指针所在一侧的走廊和相邻房间边缘，整层落在所选空层，整栋落在当前大区高亮的下一块地。绿色轮廓表示可放置，报价包含相邻自有楼栋新建连廊的费用。红色表示落点或资金条件未满足。松手时重新校验并一次扣款。也可以用「应用蓝图」自动选位。
+
+Select Blueprint snap in the campus toolbar, or open the Blueprint snap tab in another manual mode. Save room, floor and whole-building packages to `user://campus_blueprints/`. In 3D an adjacent PNG captures the view. Put the `.campus_bp` files in `campus_blueprints/` directly under the Mod root beside its `mod.json`, then use the Workshop upload window. Enabled subscriptions appear alongside local blueprints. Click a room or drag a selection around it in 3D to select it for saving. Choose an official, saved or subscribed blueprint and drag the **Drag blueprint** button into the scene. A room snaps to the corridor on the pointer’s side and to nearby room edges. A floor requires the selected floor to be empty. A building snaps to the highlighted next parcel in the region. A green outline shows the destination quote, including any new skybridges to adjoining owned buildings. A red outline indicates a blocked placement or insufficient funds. Releasing the mouse rechecks and charges once. **Apply blueprint** also supports automatic placement.
+
+在「建筑预设库」选择已建成的地块或已承租楼层，填写名称后点「保存蓝图」。`campus-preset/1` 文件使用同一 `campus_blueprints/` 文件夹。`preset` 保存四项标签、地块和楼层轮廓、室内留空、出入口、楼层交通、连廊、遮阳棚和设备。租层装修还记录宿主楼层数、所租楼号和公共入口。整栋包按目标地段与布局报价。租层包分别显示装修费用和月租。房间、陈设与旧式单层布局继续使用 `2.3.3` 蓝图入口。
+
+In the Building Preset Library, select a completed parcel or a leased floor, enter a name, and choose **Save blueprint**. The `campus-preset/1` file uses the same `campus_blueprints/` folder. Its `preset` contains the four tags, parcel and floor outlines, interior voids, entrances, vertical transport, bridges, canopies, and equipment. Lease fit-outs also record the host building’s storey count, the leased floor, and its public entrance. Whole-building quotes use the destination and layout. Lease fit-outs show fit-out costs and monthly rent separately. Rooms, furnishings, and legacy single-floor layouts use the `2.3.3` blueprint controls.
+
+Schema `2.3.3` supports `SINGLE_ROOM`, `SINGLE_FLOOR` and `WHOLE_BUILDING`. `Rooms` and `Interior` hold the room or floor layout. `floors` holds the ordered storeys of a building. `blueprint_uuid`, `author_name`, `bounding_box_m`, `estimated_capex_usd` and `summary_stats` describe the source. The game validates geometry and recalculates the price before changing cash or property. A file must fit within 2,000,000 bytes. The bundled Industry Snapshot example includes a reusable office room.
+
+### 设施目录与兼容 / Facilities and compatibility
+
+蓝图 `Rooms[]` 中的 `Use` 决定经营用途，`FacilityId` 选择具体房间模型。可直接使用游戏导出的包作为模板。旧包省略 `FacilityId` 时沿用原外观。导入时按接收方生涯的世界科技状态、物业产权、可用空间和实际现金重新校验。EDA、动捕和先进材料设施使用本局已登记的技术。可用 `world_snapshot("world_tech", id)` 查询登记记录。
+
+In a blueprint's `Rooms[]`, `Use` selects the simulation category and `FacilityId` selects the room model. Start from a package saved by the game. Older packages can omit `FacilityId` to retain their original appearance. Placement uses the receiving career’s WorldTechState, property tenure, available space, and cash. EDA, motion capture, and advanced materials facilities require the corresponding technology in that career. Use `world_snapshot("world_tech", id)` to read a registered technology.
+
+| `Use` | `FacilityId` |
+| --- | --- |
+| `Office` | `garage_desk`, `open_studio`, `quiet_code`, `legal_wing` |
+| `Collaboration` | `war_room`, `review_board`, `atrium` |
+| `Lab` | `scope_lab`, `mocap_stage`, `thermal_chamber`, `eda_suite`, `materials_pilot` |
+| `Amenity` | `canteen`, `coffee_bar`, `gym`, `daycare`, `central_green`, `shuttle_stop` |
+
+游戏保存整栋蓝图时，`floors[]` 保留各层的 `Rooms` 与 `Interior`。单独的玻璃连廊由两座实际楼栋连接后计价。相同投入、相同用途与有效面积对应相同经营收益。旋转或替换装饰外观不会改变现金或生产能力。
+
+Whole-building packages keep each level's `Rooms` and `Interior` under `floors[]`. The game prices a glass walkway when it connects two actual buildings. Equal effective floor area, use and investment give the same operating benefits. Rotating decorations or changing an item's visual style preserves cash and productive capacity.

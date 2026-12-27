@@ -1,0 +1,232 @@
+internal sealed record StoredistText(
+    string Bids,
+    string Lineup,
+    string Ledger,
+    string ValueSchool,
+    string Outlet,
+    string Imports,
+    string LockRegion,
+    string Requirements,
+    string Store,
+    string Accounts,
+    string Fee,
+    string Commission,
+    string StoreStrategy)
+{
+    internal string PriceLabel => Loc.CurrentLangCode == "lzh" ? "各地定價" : Loc.Tr("development.distribution.regional_price");
+
+    internal static StoredistText Current => Loc.CurrentLangCode switch
+    {
+        "en" => new(
+            "Regional bids", "Lineup and value hardware", "Channel ledger", "Value hardware and first-party games",
+            "Regional distributors", "Parallel import links",
+            "Region-lock devices and accounts · trust −3, increased scrutiny",
+            "Requires a shipped device or a paid PC game released with online distribution infrastructure in place.",
+            "Open digital storefront", "Accounts", "Store fee", "Last month’s commission", "Store launch, fees and competitive strategy"),
+        "zh" => new(
+            "区域竞价", "阵容与蓝海", "渠道账本", "蓝海性价比派",
+            "区域经销市场", "水货连通度",
+            "硬件与账号锁区 · 信任 −3，增加调查压力",
+            "等待已出货的机型，或网络基建就绪后已发售的付费 PC 作品。",
+            "开放数字商店", "账号", "自营费率", "上月佣金", "商店立项、费率与竞争策略"),
+        "zh_TW" => new(
+            "區域競價", "陣容與藍海", "渠道賬本", "藍海價效比派",
+            "區域經銷市場", "水貨連通度",
+            "硬體與賬號鎖區 · 信任 −3，增加調查壓力",
+            "等待已出貨的機型，或網路基建就緒後已發售的付費 PC 作品。",
+            "開放數字商店", "賬號", "自營費率", "上月佣金", "商店立項、費率與競爭策略"),
+        "ja" => new(
+            "地域別入札", "作品と低価格機種", "販路別台帳", "低価格機種と自社ゲーム重視派",
+            "地域別販売市場", "並行輸入の流通度",
+            "機器とアカウントに地域制限を設定 · 信頼 −3、監視強化",
+            "出荷済みの機種、またはネット配信環境と発売済みの有料PCゲームが必要です。",
+            "開放型デジタルストア", "アカウント数", "自社ストア手数料率", "先月の手数料収入", "ストア開設・手数料・競争戦略"),
+        "ko" => new(
+            "지역별 입찰", "게임과 보급형 기기", "유통망 장부", "보급형 기기와 자체 개발 게임 중심",
+            "지역 유통 시장", "병행 수입 연결도",
+            "기기와 계정에 지역 제한 적용 · 신뢰 −3, 조사 강화",
+            "출하된 기기가 있거나 온라인 유통망과 출시된 유료 PC 게임이 있어야 합니다.",
+            "개방형 디지털 상점", "계정 수", "자사 상점 수수료율", "지난달 수수료 수입", "상점 개설, 수수료 및 경쟁 전략"),
+        "ru" => new(
+            "Торги по регионам", "Игры и доступные устройства", "Учёт по каналам", "Доступные устройства и свои игры",
+            "Региональный рынок сбыта", "Связи серого импорта",
+            "Привязать устройства и аккаунты к региону · доверие −3, усиление проверок",
+            "Нужны поставки устройств или выпущенная платная игра для ПК и сеть цифровой дистрибуции.",
+            "Открытый цифровой магазин", "Аккаунты", "Ставка магазина", "Комиссия за прошлый месяц", "Открытие магазина, комиссии и стратегия конкуренции"),
+        "fr" => new(
+            "Enchères régionales", "Jeux et appareils abordables", "Comptes par canal", "Appareils abordables et jeux maison",
+            "Marché de distribution régional", "Réseau d’importation parallèle",
+            "Limiter les appareils et comptes à leur région · confiance −3, contrôles renforcés",
+            "Il faut un appareil déjà livré ou un jeu PC payant déjà sorti et un réseau de distribution en ligne.",
+            "Boutique numérique ouverte", "Comptes", "Taux de commission", "Commission du mois dernier", "Ouverture de la boutique, commissions et stratégie concurrentielle"),
+        "de" => new(
+            "Regionale Gebote", "Spiele und günstige Geräte", "Vertriebskonten", "Günstige Geräte und eigene Spiele",
+            "Regionaler Absatzmarkt", "Parallelimportnetz",
+            "Geräte und Konten an die Region binden · Vertrauen −3, strengere Kontrollen",
+            "Erfordert ein ausgeliefertes Gerät oder ein veröffentlichtes kostenpflichtiges PC-Spiel mit digitalem Vertriebsnetz.",
+            "Offener digitaler Laden", "Konten", "Gebührensatz", "Provision im Vormonat", "Ladeneröffnung, Gebühren und Wettbewerbsstrategie"),
+        "es_ES" => new(
+            "Pujas regionales", "Juegos y equipos asequibles", "Cuentas por canal", "Equipos asequibles y juegos propios",
+            "Mercado de distribución regional", "Red de importación paralela",
+            "Restringir equipos y cuentas por región · confianza −3, mayor vigilancia",
+            "Se necesita un dispositivo ya distribuido o un juego de pago para PC ya publicado y una red de distribución en línea.",
+            "Tienda digital abierta", "Cuentas", "Tasa de comisión", "Comisión del mes pasado", "Apertura de la tienda, tarifas y estrategia competitiva"),
+        "es_419" => new(
+            "Ofertas regionales", "Juegos y equipos asequibles", "Cuentas por canal", "Equipos asequibles y juegos propios",
+            "Mercado de distribución regional", "Red de importación paralela",
+            "Restringir equipos y cuentas por región · confianza −3, mayor vigilancia",
+            "Se necesita un dispositivo ya distribuido o un juego pago para PC ya publicado y una red de distribución en línea.",
+            "Tienda digital abierta", "Cuentas", "Tasa de comisión", "Comisión del mes pasado", "Apertura de la tienda, tarifas y estrategia competitiva"),
+        "pt_BR" => new(
+            "Lances regionais", "Jogos e aparelhos acessíveis", "Contas por canal", "Aparelhos acessíveis e jogos próprios",
+            "Mercado regional de distribuição", "Rede de importação paralela",
+            "Restringir aparelhos e contas por região · confiança −3, maior fiscalização",
+            "É preciso ter enviado um aparelho ou ter lançado um jogo pago para PC e contar com uma rede de distribuição digital.",
+            "Loja digital aberta", "Contas", "Taxa da loja", "Comissão do mês passado", "Abertura da loja, taxas e estratégia competitiva"),
+        "pt_PT" => new(
+            "Licitações regionais", "Jogos e dispositivos acessíveis", "Contas por canal", "Dispositivos acessíveis e jogos próprios",
+            "Mercado regional de distribuição", "Rede de importação paralela",
+            "Restringir aparelhos e contas por região · confiança −3, maior fiscalização",
+            "É preciso ter enviado um aparelho ou ter lançado um jogo pago para PC e contar com uma rede de distribuição digital.",
+            "Loja digital aberta", "Contas", "Taxa da loja", "Comissão do mês passado", "Abertura da loja, taxas e estratégia competitiva"),
+        "it" => new(
+            "Offerte regionali", "Giochi e dispositivi economici", "Conti per canale", "Dispositivi economici e giochi propri",
+            "Mercato di distribuzione regionale", "Rete di importazioni parallele",
+            "Vincola dispositivi e profili alla regione · fiducia −3, controlli più severi",
+            "Serve un dispositivo già spedito oppure un gioco a pagamento per PC già uscito e una rete di distribuzione digitale.",
+            "Negozio digitale aperto", "Profili", "Tariffa del negozio", "Commissioni del mese scorso", "Apertura del negozio, tariffe e strategia competitiva"),
+        "nl" => new(
+            "Regionale biedingen", "Spellen en betaalbare apparaten", "Boekhouding per kanaal", "Betaalbare apparaten en eigen spellen",
+            "Regionale afzetmarkt", "Netwerk voor parallelimport",
+            "Apparaten en accounts aan regio binden · vertrouwen −3, strenger toezicht",
+            "Vereist een geleverd apparaat of een uitgebracht betaald pc-spel en een digitaal distributienetwerk.",
+            "Open digitale winkel", "Accounts", "Winkeltarief", "Provisie vorige maand", "Winkelopening, tarieven en concurrentiestrategie"),
+        "pl" => new(
+            "Licytacje regionalne", "Gry i niedrogi sprzęt", "Księgi kanałów", "Niedrogi sprzęt i własne gry",
+            "Regionalny rynek zbytu", "Sieć importu równoległego",
+            "Przypisz urządzenia i konta do regionu · zaufanie −3, wzmożone kontrole",
+            "Wymagane jest wysłane urządzenie lub wydana płatna gra na PC i sieć dystrybucji cyfrowej.",
+            "Otwarty sklep cyfrowy", "Konta", "Stawka prowizji", "Prowizja za ubiegły miesiąc", "Otwarcie sklepu, opłaty i strategia konkurencji"),
+        "uk" => new(
+            "Регіональні торги", "Ігри й доступні пристрої", "Облік за каналами", "Доступні пристрої та власні ігри",
+            "Регіональний ринок збуту", "Мережа сірого імпорту",
+            "Прив’язати пристрої та облікові записи до регіону · довіра −3, посилення перевірок",
+            "Потрібні відвантажені пристрої або випущена платна гра для ПК і мережа цифрового збуту.",
+            "Відкритий цифровий магазин", "Облікові записи", "Ставка комісії", "Комісія за минулий місяць", "Відкриття магазину, комісії та конкурентна стратегія"),
+        "cs" => new(
+            "Regionální nabídky", "Hry a dostupná zařízení", "Účty podle kanálů", "Dostupná zařízení a vlastní hry",
+            "Regionální odbytový trh", "Síť paralelního dovozu",
+            "Vázat zařízení a účty na region · důvěra −3, přísnější kontroly",
+            "Je třeba dodat zařízení nebo vydat placenou hru pro PC a zajistit síť pro digitální distribuci.",
+            "Otevřený digitální obchod", "Účty", "Sazba provize", "Provize za minulý měsíc", "Otevření obchodu, poplatky a konkurenční strategie"),
+        "bg" => new(
+            "Регионални търгове", "Игри и достъпни устройства", "Отчети по канали", "Достъпни устройства и собствени игри",
+            "Регионален пазар за продажби", "Мрежа за паралелен внос",
+            "Обвързване на устройства и профили с региона · доверие −3, засилени проверки",
+            "Нужно е доставено устройство или издадена платена игра за компютър и мрежа за цифрово разпространение.",
+            "Отворен цифров магазин", "Профили", "Ставка на магазина", "Комисиона за миналия месец", "Откриване на магазин, такси и конкурентна стратегия"),
+        "ro" => new(
+            "Licitații regionale", "Jocuri și dispozitive accesibile", "Evidență pe canale", "Dispozitive accesibile și jocuri proprii",
+            "Piața regională de distribuție", "Rețea de importuri paralele",
+            "Restricții regionale pentru dispozitive și conturi · încredere −3, controale sporite",
+            "Trebuie să livrezi un dispozitiv sau să lansezi un joc contra cost pentru PC și să ai o rețea de distribuție digitală.",
+            "Magazin digital deschis", "Conturi", "Tariful magazinului", "Comisionul lunii trecute", "Deschiderea magazinului, tarife și strategie concurențială"),
+        "hu" => new(
+            "Régiós licitek", "Játékok és olcsó eszközök", "Csatornák főkönyve", "Kedvező árú eszközök és saját játékok",
+            "Régiós értékesítési piac", "Párhuzamos importhálózat",
+            "Eszközök és fiókok régióhoz kötése · bizalom −3, szigorúbb ellenőrzés",
+            "Kiszállított eszköz vagy már megjelent fizetős PC-játék és digitális terjesztési hálózat szükséges.",
+            "Nyílt digitális áruház", "Fiókok", "Áruházi díj", "Múlt havi jutalék", "Áruháznyitás, díjak és versenystratégia"),
+        "sv" => new(
+            "Regionala bud", "Spel och prisvärda enheter", "Bokföring per kanal", "Prisvärda enheter och egna spel",
+            "Regional försäljningsmarknad", "Nät för parallellimport",
+            "Regionlås enheter och konton · förtroende −3, ökad granskning",
+            "Kräver en levererad enhet eller ett utgivet betalspel för PC och ett digitalt distributionsnät.",
+            "Öppen digital butik", "Konton", "Butiksavgift", "Förra månadens provision", "Butiksstart, avgifter och konkurrensstrategi"),
+        "nb" => new(
+            "Regionale bud", "Spill og rimelige enheter", "Kanalregnskap", "Rimelige enheter og egne spill",
+            "Regionalt salgsmarked", "Nettverk for parallellimport",
+            "Regionlås enheter og kontoer · tillit −3, strengere kontroll",
+            "Krever en levert enhet eller et utgitt betalingsspill for PC og et digitalt distribusjonsnett.",
+            "Åpen digital butikk", "Kontoer", "Butikkavgift", "Forrige måneds provisjon", "Butikkåpning, avgifter og konkurransestrategi"),
+        "da" => new(
+            "Regionale bud", "Spil og prisvenlige enheder", "Kanalregnskab", "Prisvenlige enheder og egne spil",
+            "Regionalt salgsmarked", "Netværk for parallelimport",
+            "Regionslås enheder og konti · tillid −3, øget kontrol",
+            "Kræver en leveret enhed eller et udgivet betalingsspil til PC og et digitalt distributionsnet.",
+            "Åben digital butik", "Konti", "Butiksgebyr", "Sidste måneds provision", "Butiksåbning, gebyrer og konkurrencestrategi"),
+        "fi" => new(
+            "Alueelliset tarjoukset", "Pelit ja edulliset laitteet", "Kanavien kirjanpito", "Edulliset laitteet ja omat pelit",
+            "Alueelliset jakelumarkkinat", "Rinnakkaistuonnin verkosto",
+            "Aluelukitse laitteet ja tilit · luottamus −3, valvonta kiristyy",
+            "Edellyttää toimitettua laitetta tai julkaistua maksullista PC-peliä ja digitaalista jakeluverkkoa.",
+            "Avoin digikauppa", "Tilit", "Kaupan palkkioprosentti", "Viime kuun palkkio", "Kaupan avaus, maksut ja kilpailustrategia"),
+        "ar" => new(
+            "مزايدات إقليمية", "الألعاب والأجهزة الاقتصادية", "سجل قنوات التوزيع", "أجهزة اقتصادية وألعاب من تطويرنا",
+            "سوق التوزيع الإقليمية", "شبكة الاستيراد الموازي",
+            "تقييد الأجهزة والحسابات بالمنطقة · الثقة −3 وتشديد الرقابة",
+            "يلزم شحن جهاز أو إصدار لعبة حاسوب مدفوعة مع توفر شبكة توزيع عبر الإنترنت.",
+            "متجر رقمي مفتوح", "الحسابات", "نسبة رسوم المتجر", "عمولة الشهر الماضي", "افتتاح المتجر والرسوم واستراتيجية المنافسة"),
+        "el" => new(
+            "Τοπικές προσφορές", "Παιχνίδια και οικονομικές συσκευές", "Βιβλία ανά κανάλι", "Οικονομικές συσκευές και δικά μας παιχνίδια",
+            "Τοπική αγορά διανομής", "Δίκτυο παράλληλων εισαγωγών",
+            "Περιορισμός συσκευών και λογαριασμών ανά περιοχή · εμπιστοσύνη −3, αυστηρότεροι έλεγχοι",
+            "Απαιτείται αποστολή συσκευής ή κυκλοφορία παιχνιδιού επί πληρωμή για υπολογιστή και δίκτυο ψηφιακής διανομής.",
+            "Ανοιχτό ψηφιακό κατάστημα", "Λογαριασμοί", "Ποσοστό προμήθειας", "Προμήθεια προηγούμενου μήνα", "Άνοιγμα καταστήματος, χρεώσεις και στρατηγική ανταγωνισμού"),
+        "tr" => new(
+            "Bölgesel teklifler", "Oyunlar ve uygun fiyatlı cihazlar", "Kanal hesapları", "Ekonomik cihazlar ve kendi oyunlarımız",
+            "Bölgesel dağıtım pazarı", "Paralel ithalat ağı",
+            "Cihazları ve hesapları bölgeye kilitle · güven −3, daha sıkı denetim",
+            "Sevkiyatı yapılmış bir cihaz veya yayımlanmış ücretli bir PC oyunu ve çevrim içi dağıtım ağı gerekir.",
+            "Açık dijital mağaza", "Hesaplar", "Mağaza kesintisi", "Geçen ayın komisyonu", "Mağaza açılışı, ücretler ve rekabet stratejisi"),
+        "id" => new(
+            "Lelang wilayah", "Gim dan perangkat terjangkau", "Buku besar distribusi", "Perangkat terjangkau dan gim buatan sendiri",
+            "Pasar distribusi wilayah", "Jaringan impor paralel",
+            "Batasi perangkat dan akun menurut wilayah · kepercayaan −3, pengawasan diperketat",
+            "Perlu perangkat yang sudah dikirim atau gim PC berbayar yang sudah terbit dan jaringan distribusi daring.",
+            "Toko digital terbuka", "Akun", "Tarif toko", "Komisi bulan lalu", "Pembukaan toko, tarif, dan strategi persaingan"),
+        "ms" => new(
+            "Bidaan wilayah", "Permainan dan peranti mampu milik", "Lejar saluran", "Peranti mampu milik dan permainan sendiri",
+            "Pasaran pengedaran wilayah", "Rangkaian import selari",
+            "Hadkan peranti dan akaun mengikut wilayah · kepercayaan −3, pengawasan lebih ketat",
+            "Perlu peranti yang sudah dihantar atau permainan PC berbayar yang sudah diterbitkan serta rangkaian pengedaran dalam talian.",
+            "Kedai digital terbuka", "Akaun", "Kadar fi kedai", "Komisen bulan lalu", "Pembukaan kedai, fi dan strategi persaingan"),
+        "th" => new(
+            "ประมูลรายภูมิภาค", "เกมและอุปกรณ์ราคาคุ้มค่า", "บัญชีช่องทางจำหน่าย", "อุปกรณ์ราคาคุ้มค่าและเกมที่พัฒนาเอง",
+            "ตลาดจัดจำหน่ายในภูมิภาค", "เครือข่ายนำเข้าคู่ขนาน",
+            "จำกัดอุปกรณ์และบัญชีตามภูมิภาค · ความเชื่อมั่น −3 และเพิ่มการตรวจสอบ",
+            "ต้องมีอุปกรณ์ที่จัดส่งแล้ว หรือมีเกมพีซีแบบเสียเงินที่วางขายแล้วพร้อมเครือข่ายจัดจำหน่ายออนไลน์",
+            "ร้านค้าดิจิทัลแบบเปิด", "บัญชี", "อัตราค่าธรรมเนียมร้านค้า", "ค่าคอมมิชชันเดือนก่อน", "เปิดร้าน กำหนดค่าธรรมเนียมและกลยุทธ์การแข่งขัน"),
+        "vi" => new(
+            "Đấu giá khu vực", "Trò chơi và thiết bị giá tốt", "Sổ kênh phân phối", "Thiết bị giá tốt và trò chơi tự phát triển",
+            "Thị trường phân phối khu vực", "Mạng lưới nhập khẩu song song",
+            "Khóa thiết bị và tài khoản theo khu vực · niềm tin −3, tăng giám sát",
+            "Cần có thiết bị đã giao hoặc trò chơi PC trả phí đã phát hành và mạng lưới phân phối trực tuyến.",
+            "Cửa hàng số mở", "Tài khoản", "Mức phí cửa hàng", "Hoa hồng tháng trước", "Mở cửa hàng, mức phí và chiến lược cạnh tranh"),
+        "lzh" => new(
+            "區域競價", "陣容與藍海", "渠道賬本", "藍海價效比派",
+            "區域經銷市場", "水貨連通度",
+            "硬體與賬號鎖區 · 信任 −3，增調查壓力",
+            "候已出貨之機型，或網路基建就緒後已售之付費 PC 作品。",
+            "開放數字商店", "賬號", "自營費率", "上月佣金", "商店立項、費率與競爭策略"),
+        "meow" => new(
+            "Meow meow", "Meow meow meow meow", "Meow meow", "Meow meow meow meow-meow meow",
+            "Meow meow", "Meow meow",
+            "Meow meow meow meow · meow −3, meow meow",
+            "Meow meow meow meow, meow meow meow MEOW meow meow meow meow meow.",
+            "Meow meow meow", "Meow", "Meow meow", "Meow meow", "Meow meow, meow meow meow"),
+        "meow_zh" => new(
+            "喵喵", "喵喵喵喵", "喵喵", "喵喵喵喵-喵喵",
+            "喵喵", "喵喵",
+            "喵喵喵喵 · 喵 −3, 喵喵",
+            "喵喵喵喵, 喵喵喵喵喵喵喵喵喵.",
+            "喵喵喵", "喵", "喵喵", "喵喵", "喵喵, 喵喵喵"),
+        "meow_ja" => new(
+            "にゃにゃ", "にゃにゃにゃにゃ", "にゃにゃ", "にゃにゃにゃにゃ-にゃにゃ",
+            "にゃにゃ", "にゃにゃ",
+            "にゃにゃにゃにゃ · にゃ −3, にゃにゃ",
+            "にゃにゃにゃにゃ, にゃにゃにゃにゃにゃにゃにゃにゃにゃ.",
+            "にゃにゃにゃ", "にゃ", "にゃにゃ", "にゃにゃ", "にゃにゃ, にゃにゃにゃ"),
+        _ => throw new System.NotSupportedException(Loc.CurrentLangCode)
+    };
+}

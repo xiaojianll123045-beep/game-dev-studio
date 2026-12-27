@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "قوائم كلمات لأسماء الشركات",
+  "about.brand_licenses": "المصادر والنصوص الكاملة للتراخيص",
+  "about.brand_unavailable": "تعذّرت قراءة ملف الإسناد المحلي.",
+  "brand.translated": "الاسم المترجم",
+  "brand.original": "الاسم الأصلي",
+  "brand.translation_first": "مترجم · أصلي",
+  "brand.original_first": "أصلي · مترجم",
+  "brand.search": "البحث بالاسم الأصلي أو المترجم",
+  "brand.display": "عرض أسماء الشركات"
+}

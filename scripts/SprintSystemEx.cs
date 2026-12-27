@@ -7,13 +7,11 @@ public partial class SprintSystemEx : Node
 {
     private GameManager _gm;
     private GameDevManager _devMgr;
-    private TeamManager _teamMgr;
 
     public override void _Ready()
     {
-        _gm = Services.GameManager;
-        _devMgr = Services.GameDevManager;
-        _teamMgr = Services.TeamManager;
+        _gm = GetParent<GameManager>();
+        _devMgr = _gm.GetNode<GameDevManager>("GameDevManager");
     }
 
     // ── Scrum Board 冲突系统 ──

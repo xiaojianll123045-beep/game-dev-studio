@@ -10,13 +10,13 @@ public partial class ModBridge
     private readonly GameplayInterceptors _gameplayHooks = new();
     private Callable _gameplayFactory;
     public string[] gameplay_points() => GameplayInterceptors.List();
-    public long gameplay_hook(string point, string phase, Callable callback, int priority) => _gameplayHooks.Register(point, phase, callback, priority);
-    public bool gameplay_unhook(long token) => _gameplayHooks.Remove(token);
+    public long gameplay_hook(string point, string phase, Callable callback, int priority) => DecisionReadOnly ? 0 : _gameplayHooks.Register(point, phase, callback, priority);
+    public bool gameplay_unhook(long token) => !DecisionReadOnly && _gameplayHooks.Remove(token);
 
     // Total conversions may supply a fresh root after the normal licensed new-game startup.
     public bool gameplay_scene(Callable factory)
     {
-        if (_gm == null || factory.Equals(default(Callable)) || !_gameplayFactory.Equals(default(Callable))) return false;
+        if (DecisionReadOnly || _gm == null || factory.Equals(default(Callable)) || !_gameplayFactory.Equals(default(Callable))) return false;
         _gameplayFactory = factory;
         return true;
     }
@@ -89,6 +89,7 @@ public partial class ModBridge
     }
     public bool reflect_set(string model, int index, string member, Variant value)
     {
+        if (DecisionReadOnly) return false;
         var row = Row(model, index);
         if (row == null || model == "released" || row is GameProject { IsReleased: true } || !Writable.TryGetValue((Models[model],member), out var limits) ||
             !GameplayInterceptors.Numeric(value, out var n) || n < limits.Min || n > limits.Max) return false;

@@ -1,0 +1,35 @@
+{
+  "DevelopmentLife": 36,
+  "OneTimeLicenseCollateralShare": 0.5,
+  "Regions": {
+  "NA": [
+    {"FromYear": 1, "Policy": {"LossYears": 20, "LossShare": 1, "RetailTax": 0.05, "FinishedGoodsDuty": 0.03}},
+    {"FromYear": 2018, "Policy": {"LossYears": 10000, "LossShare": 0.8, "RetailTax": 0.07, "FinishedGoodsDuty": 0}}
+  ],
+  "EU": [
+    {"FromYear": 1, "Policy": {"LossYears": 5, "LossShare": 1, "RetailTax": 0.176, "FinishedGoodsDuty": 0.04, "ValueAddedTax": true, "CapitalizeDevelopment": true}},
+    {"FromYear": 2014, "Policy": {"LossYears": 10000, "LossShare": 0.5, "RetailTax": 0.20, "FinishedGoodsDuty": 0, "ValueAddedTax": true, "CapitalizeDevelopment": true}}
+  ],
+  "EA": [
+    {"FromYear": 1, "Policy": {"LossYears": 5, "LossShare": 1, "FinishedGoodsDuty": 0.02}},
+    {"FromYear": 1989, "Policy": {"LossYears": 5, "LossShare": 1, "RetailTax": 0.03, "FinishedGoodsDuty": 0.02, "ValueAddedTax": true}},
+    {"FromYear": 1997, "Policy": {"LossYears": 5, "LossShare": 1, "RetailTax": 0.05, "FinishedGoodsDuty": 0, "ValueAddedTax": true}},
+    {"FromYear": 2014, "Policy": {"LossYears": 9, "LossShare": 0.8, "RetailTax": 0.08, "FinishedGoodsDuty": 0, "ValueAddedTax": true}},
+    {"FromYear": 2019, "Policy": {"LossYears": 10, "LossShare": 0.5, "RetailTax": 0.10, "FinishedGoodsDuty": 0, "ValueAddedTax": true}}
+  ],
+  "EM": [
+    {"FromYear": 1, "Policy": {"LossYears": 5, "LossShare": 1, "FinishedGoodsDuty": 0.08, "CapitalizeDevelopment": true}},
+    {"FromYear": 1994, "Policy": {"LossYears": 5, "LossShare": 1, "RetailTax": 0.17, "FinishedGoodsDuty": 0.08, "ValueAddedTax": true, "CapitalizeDevelopment": true}},
+    {"FromYear": 2018, "Policy": {"LossYears": 5, "LossShare": 1, "ResearchExtraDeduction": 0.75, "RetailTax": 0.16, "FinishedGoodsDuty": 0.03, "ValueAddedTax": true, "CapitalizeDevelopment": true}},
+    {"FromYear": 2019, "Policy": {"LossYears": 5, "LossShare": 1, "ResearchExtraDeduction": 0.75, "RetailTax": 0.13, "FinishedGoodsDuty": 0.03, "ValueAddedTax": true, "CapitalizeDevelopment": true}},
+    {"FromYear": 2023, "Policy": {"LossYears": 5, "LossShare": 1, "ResearchExtraDeduction": 1, "RetailTax": 0.13, "FinishedGoodsDuty": 0.03, "ValueAddedTax": true, "CapitalizeDevelopment": true}}
+  ],
+  "AU": [
+    {"FromYear": 1, "Policy": {"LossYears": 10000, "LossShare": 1, "FinishedGoodsDuty": 0.05, "CapitalizeDevelopment": true}},
+    {"FromYear": 1986, "Policy": {"LossYears": 10000, "LossShare": 1, "ResearchExtraDeduction": 0.50, "FinishedGoodsDuty": 0.05, "CapitalizeDevelopment": true}},
+    {"FromYear": 1996, "Policy": {"LossYears": 10000, "LossShare": 1, "ResearchExtraDeduction": 0.25, "FinishedGoodsDuty": 0.05, "CapitalizeDevelopment": true}},
+    {"FromYear": 2000, "Policy": {"LossYears": 10000, "LossShare": 1, "ResearchExtraDeduction": 0.25, "RetailTax": 0.10, "FinishedGoodsDuty": 0, "ValueAddedTax": true, "CapitalizeDevelopment": true}},
+    {"FromYear": 2011, "Policy": {"LossYears": 10000, "LossShare": 1, "RetailTax": 0.10, "FinishedGoodsDuty": 0, "ValueAddedTax": true, "CapitalizeDevelopment": true}}
+  ]
+}
+}

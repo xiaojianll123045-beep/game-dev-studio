@@ -1,0 +1,1994 @@
+{
+  "Schema": 2,
+  "Year": 2020,
+  "AsOf": "2020-01-01",
+  "Future": false,
+  "Source": "World opening baseline (§2). Regional inputs and coverage are documented in Regions.Data.",
+  "Regions": [
+    {
+      "Id": "NA",
+      "StandardCash": "3061728",
+      "MarketMillions": 286.968887,
+      "LaborIndex": 4.83399085,
+      "PiracyIndex": 0.16,
+      "GridIndex": 13015.165676,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 367908829,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 89.7,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/IT.NET.USER.ZS?date=2019&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 23291134417156.9,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 2.53036581365198,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 1.88073954968806,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 63879.6668706962,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "NAC",
+          "Year": 2019,
+          "Value": 13015.1656763475,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 367908829,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 23291134417156.9,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 2.53036581365198,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 1.88073954968806,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 63879.6668706962,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 13015.1656763475,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 78,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "USA",
+          "Year": 2018,
+          "Sources": [
+            "https://www.census.gov/content/dam/Census/library/publications/2021/acs/acs-49.pdf",
+            "https://api.census.gov/data/2018/acs/acs1/groups/B28001.html"
+          ],
+          "NoteEn": "US households with a desktop or laptop, 2018 ACS B28001. US sample used as a North American proxy.",
+          "NoteZh": "2018 ACS 表 B28001 的美国住户台式机或笔记本电脑普及率，以美国样本估算北美。"
+        },
+        "MarketMillions": {
+          "Value": 286.968887,
+          "Unit": "million_people",
+          "Status": "derived",
+          "Area": "NAC / USA",
+          "Year": 2018,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=2019&format=json&source=2",
+            "https://www.census.gov/content/dam/Census/library/publications/2021/acs/acs-49.pdf",
+            "https://api.census.gov/data/2018/acs/acs1/groups/B28001.html"
+          ],
+          "NoteEn": "Estimated people reached = NAC population (2019) × household computer share (USA, 2018) ÷ 1,000,000. US households with a desktop or laptop, 2018 ACS B28001. US sample used as a North American proxy.",
+          "NoteZh": "潜在可触达人口（百万人）= NAC 2019 年人口 × USA 2018 年家庭电脑普及率 ÷ 1,000,000。2018 ACS 表 B28001 的美国住户台式机或笔记本电脑普及率，以美国样本估算北美。"
+        },
+        "LaborIndex": {
+          "Value": 4.83399085,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "NAC 2019 Atlas GNI per person (63,879.67 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "NAC 2019 年阿特拉斯法人均 GNI（63,879.67 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.16,
+          "Unit": "ratio",
+          "Status": "observed",
+          "Area": "USA / CAN / PRI",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 13015.165676,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Grid indicator = electricity access (2019) as a share × annual kWh per person (2019). It does not measure generation capacity.",
+          "NoteZh": "电网指标 = 通电比例（2019 年）× 年人均用电量（2019 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.1068,
+          "Unit": "USD/kWh",
+          "Status": "observed",
+          "Area": "USA",
+          "Year": 2019,
+          "Sources": [
+            "https://www.eia.gov/electricity/Annual/table.php?t=epa_02_07.html"
+          ],
+          "NoteEn": "EIA US commercial national average, including taxes. US reference tariff for North America.",
+          "NoteZh": "美国 EIA 商业部门含税全国平均价，以美国电价作为北美参照。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.73781552,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "USA",
+          "Year": 2019,
+          "Sources": [
+            "https://www.eia.gov/electricity/Annual/table.php?t=epa_02_07.html",
+            "https://api.worldbank.org/v2/country/CHN/indicator/PA.NUS.FCRF?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Billing rate = 0.1068 USD/kWh × 6.90839 CNY/USD ÷ 1 USD/USD. WDI period-average official exchange rate (2019).",
+          "NoteZh": "账本电价 = 0.1068 USD/kWh × 6.90839 人民币/美元 ÷ 1 USD/美元。汇率取 WDI 2019 年官方期间均价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. AMD listed a launch SEP of USD 199 for the Ryzen 5 3600. Matched landed prices for outsourced chips are pending.",
+          "NoteZh": "沿用原开局估算值。AMD 公布了 Ryzen 5 3600 的美元上市参考价（SEP）。委外芯片的同品到岸价对照待查。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. Mellanox estimated three to four months for finished chips from its supply chain. Matched delivery times by destination and procurement terms are pending.",
+          "NoteZh": "沿用原开局估算值。Mellanox 估计其供应链交付成品芯片需三至四个月。按目的地与采购条件匹配的到货时间待查。"
+        },
+        "FixedBroadband": {
+          "Value": 34.5,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI North America geography.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 北美口径。"
+        },
+        "FixedTelephone": {
+          "Value": 32.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI North America geography.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 北美口径。"
+        },
+        "Internet": {
+          "Value": 89.7,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI North America geography.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 北美口径。"
+        },
+        "MobileCellular": {
+          "Value": 103.9,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI North America geography.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 北美口径。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "NA",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.73781552
+    },
+    {
+      "Id": "EU",
+      "StandardCash": "2950578",
+      "MarketMillions": 371.427277,
+      "LaborIndex": 2.74768762,
+      "PiracyIndex": 0.26,
+      "GridIndex": 6111.878606,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 446910453,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+        },
+        "ElectricityAccess": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 99.9881556120147,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 15809077129406.2,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 1.87525498889181,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 1.63437236731259,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 36309.8266457985,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "EUU",
+          "Year": 2019,
+          "Value": 6112.60260676874,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 446910453,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 15809077129406.2,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 1.87525498889181,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 1.63437236731259,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 36309.8266457985,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 99.9881556120147,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 6112.60260676874,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 83.11,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EU27_2020",
+          "Year": 2017,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ci_cm_h?lang=EN&freq=A&indic_is=H_COMP&unit=PC_HH&hhtyp=TOTAL&geo=EU27_2020&time=2017"
+          ],
+          "NoteEn": "Eurostat retrospective 2017 observation for EU27 (2020 membership). Households with at least one member aged 16–74.",
+          "NoteZh": "Eurostat 回溯汇总的 2017 年数据，采用欧盟 2020 年的 27 国范围，住户至少一名成员年龄为 16–74 岁。"
+        },
+        "MarketMillions": {
+          "Value": 371.427277,
+          "Unit": "million_people",
+          "Status": "derived",
+          "Area": "EUU / EU27_2020",
+          "Year": 2017,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=2019&format=json&source=2",
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ci_cm_h?lang=EN&freq=A&indic_is=H_COMP&unit=PC_HH&hhtyp=TOTAL&geo=EU27_2020&time=2017"
+          ],
+          "NoteEn": "Estimated people reached = EUU population (2019) × household computer share (EU27_2020, 2017) ÷ 1,000,000. Eurostat retrospective 2017 observation for EU27 (2020 membership). Households with at least one member aged 16–74.",
+          "NoteZh": "潜在可触达人口（百万人）= EUU 2019 年人口 × EU27_2020 2017 年家庭电脑普及率 ÷ 1,000,000。Eurostat 回溯汇总的 2017 年数据，采用欧盟 2020 年的 27 国范围，住户至少一名成员年龄为 16–74 岁。"
+        },
+        "LaborIndex": {
+          "Value": 2.74768762,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "EUU 2019 Atlas GNI per person (36,309.83 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "EUU 2019 年阿特拉斯法人均 GNI（36,309.83 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.26,
+          "Unit": "ratio",
+          "Status": "observed",
+          "Area": "EU (BSA)",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 6111.878606,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/EUU/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Grid indicator = electricity access (2019) as a share × annual kWh per person (2019). It does not measure generation capacity.",
+          "NoteZh": "电网指标 = 通电比例（2019 年）× 年人均用电量（2019 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.2289,
+          "Unit": "EUR/kWh",
+          "Status": "observed",
+          "Area": "DEU",
+          "Year": 2019,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?lang=EN&geo=DE&currency=EUR&nrg_cons=MWH_LT20&tax=X_VAT"
+          ],
+          "NoteEn": "Eurostat Germany, second half-year, non-households below 20 MWh/year, excluding VAT. Germany is the European reference.",
+          "NoteZh": "Eurostat 德国下半年不含增值税电价，适用年用电量低于 20 MWh 的非居民户，以德国电价作为欧洲参照。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 1.77025788,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "DEU",
+          "Year": 2019,
+          "Sources": [
+            "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?lang=EN&geo=DE&currency=EUR&nrg_cons=MWH_LT20&tax=X_VAT",
+            "https://api.worldbank.org/v2/country/CHN;EMU/indicator/PA.NUS.FCRF?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Billing rate = 0.2289 EUR/kWh × 6.90839 CNY/USD ÷ 0.893276 EUR/USD. WDI period-average official exchange rate (2019).",
+          "NoteZh": "账本电价 = 0.2289 EUR/kWh × 6.90839 人民币/美元 ÷ 0.893276 EUR/美元。汇率取 WDI 2019 年官方期间均价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://ir.amd.com/news-events/press-releases/detail/899/amd-unleashes-ultimate-pc-gaming-platform-with-worldwide-availability-of-amd-radeon-rx-5700-series-graphics-cards-and-amd-ryzen-3000-series-desktop-processors"
+          ],
+          "NoteEn": "Pending. AMD provides a suggested retail price. Matching industrial EU and North American landed prices with comparable batch, currency and duty terms are missing. Previous opening multiplier retained.",
+          "NoteZh": "待查。AMD 公布零售建议价。仍缺欧洲与北美同批量、同币种及关税口径的工业到岸价。沿用原开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://www.sec.gov/Archives/edgar/data/1356104/000135610419000039/a2019093010-q.htm"
+          ],
+          "NoteEn": "Pending. Mellanox estimates three to four months for its finished-chip supply chain. Comparable order and receipt dates for European and North American buyers are missing. Previous opening delivery increment retained.",
+          "NoteZh": "待查。Mellanox 估计本公司成品芯片供应链需三至四个月。仍缺欧洲与北美买家的同等订单及收货日期。沿用原开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": 35.6346241840124,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI European Union geography.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 欧盟地域口径。"
+        },
+        "FixedTelephone": {
+          "Value": 36.5558514403343,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI European Union geography.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 欧盟地域口径。"
+        },
+        "Internet": {
+          "Value": 82.77803588932595,
+          "Unit": "%",
+          "Status": "derived",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv",
+            "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?downloadformat=csv",
+            "https://api.worldbank.org/v2/country?region=EUU&format=json&per_page=100",
+            "https://datahelpdesk.worldbank.org/knowledgebase/articles/198549-what-methods-are-used-to-calculate-aggregates-for-g"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI European Union geography. Calculated from all published member rates and same-year populations. The sample uses current WDI membership, including Bermuda in NAC and excluding the UK from EUU.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 欧盟地域口径。按 WDI 现行成员的使用率及同年人口加权，成员人口覆盖完整。NAC 包含百慕大，EUU 不含英国。"
+        },
+        "MobileCellular": {
+          "Value": 121.799562736112,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI European Union geography.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 欧盟地域口径。"
+        },
+        "LandPricePerM2": {
+          "Value": 307.93,
+          "Unit": "EUR/m²",
+          "Status": "estimate",
+          "Area": "DEU",
+          "Year": 2018,
+          "Sources": [
+            "https://bak.de/wp-content/uploads/2013/09/kaufwerte-fuer-bauland2018.pdf"
+          ],
+          "NoteEn": "Germany proxy for Europe. Destatis 2018 area-weighted purchase value for ready-to-build vacant land in German business zones, EUR per square metre of land. The zones include commercial uses beyond offices.",
+          "NoteZh": "欧洲采用德国代理。德国联邦统计局 2018 年商业区可立即建设空地的面积加权成交单价，单位为欧元每平方米土地。商业区还含办公以外的商业用途。"
+        }
+      },
+      "CommercialElectricityCny": 1.77025788
+    },
+    {
+      "Id": "EA",
+      "StandardCash": "1856790",
+      "MarketMillions": 97.887309,
+      "LaborIndex": 3.25092877,
+      "PiracyIndex": 0.16,
+      "GridIndex": 7852.874053,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 126633000,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 92.7303978145525,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/IT.NET.USER.ZS?date=2019&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 5245755000479.03,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": -0.308496921143259,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 0.468776159383949,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 42960,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "JPN",
+          "Year": 2019,
+          "Value": 7852.87405336682,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 126633000,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 5245755000479.03,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": -0.308496921143259,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 0.468776159383949,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 42960,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 7852.87405336682,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 77.3,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://www.esri.cao.go.jp/jp/stat/shouhi/honbun202203.pdf#page=14"
+          ],
+          "NoteEn": "Japan Cabinet Office retrospective table, personal computers among households of two or more people. Japan is the reference economy.",
+          "NoteZh": "日本内阁府回溯表记录两人及以上住户的个人电脑普及率，日本为参考经济体。"
+        },
+        "MarketMillions": {
+          "Value": 97.887309,
+          "Unit": "million_people",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2019&format=json&source=2",
+            "https://www.esri.cao.go.jp/jp/stat/shouhi/honbun202203.pdf#page=14"
+          ],
+          "NoteEn": "Estimated people reached = JPN population (2019) × household computer share (JPN, 2019) ÷ 1,000,000. Japan Cabinet Office retrospective table, personal computers among households of two or more people. Japan is the reference economy.",
+          "NoteZh": "潜在可触达人口（百万人）= JPN 2019 年人口 × JPN 2019 年家庭电脑普及率 ÷ 1,000,000。日本内阁府回溯表记录两人及以上住户的个人电脑普及率，日本为参考经济体。"
+        },
+        "LaborIndex": {
+          "Value": 3.25092877,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "JPN 2019 Atlas GNI per person (42,960.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "JPN 2019 年阿特拉斯法人均 GNI（42,960.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.16,
+          "Unit": "ratio",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 7852.874053,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/JPN/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Grid indicator = electricity access (2019) as a share × annual kWh per person (2019). It does not measure generation capacity.",
+          "NoteZh": "电网指标 = 通电比例（2019 年）× 年人均用电量（2019 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 20.77,
+          "Unit": "JPY/kWh",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://www.tepco.co.jp/ep/archive/pdf/2019082802.pdf",
+            "https://www.tepco.co.jp/ep/private/plan/old01.html",
+            "https://www4.tepco.co.jp/ep/private/fuelcost2/pdf/list_202001.pdf",
+            "https://www.tepco.co.jp/ep/private/fuelcost2/backnumber/2001.html",
+            "https://www4.tepco.co.jp/corporateinfo/illustrated/charge/1253678_6290.html"
+          ],
+          "NoteEn": "TEPCO Energy Partner (Kanto), Metered Lighting C, a low-voltage tariff available to small businesses. Base effective 2019-10-01. The January billing proxy uses the first 120 kWh/month, with 10% consumption tax and that month's volumetric adjustments. Tier limits 120 / 300 kWh/month, rates 20.77 / 27.37 / 31.46 JPY/kWh. The fixed charge of 286.00 JPY/kVA/month including tax is separate.",
+          "NoteZh": "东京电力能源伙伴关东供区「従量電灯C」，小商户可用的低压合同。基础费率于 2019-10-01 生效。取开局年 1 月账期前 120 kWh 档作游戏单价，含 10% 消费税及该账期按电量收取的调整。月阶梯分界 120 / 300 kWh，各档 20.77 / 27.37 / 31.46 日元/kWh。另有含税月基本费 286.00 日元/kVA，单列。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 1.31627921,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://www.tepco.co.jp/ep/archive/pdf/2019082802.pdf",
+            "https://www.tepco.co.jp/ep/private/plan/old01.html",
+            "https://www4.tepco.co.jp/ep/private/fuelcost2/pdf/list_202001.pdf",
+            "https://www.tepco.co.jp/ep/private/fuelcost2/backnumber/2001.html",
+            "https://www4.tepco.co.jp/corporateinfo/illustrated/charge/1253678_6290.html",
+            "https://api.worldbank.org/v2/country/CHN;JPN/indicator/PA.NUS.FCRF?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Billing rate = 20.77 JPY/kWh × 6.90838500992901 CNY/USD ÷ 109.009665900863 JPY/USD. WDI official exchange rates, 2019 period average. Fixed charges excluded.",
+          "NoteZh": "账本电价 = 20.77 日元/kWh × 6.90838500992901 人民币/美元 ÷ 109.009665900863 日元/美元。汇率取 WDI 2019 年官方期间均价，月基本费单列。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. Japan has a tax-inclusive survey price for the Ryzen 9 3950X. A contemporaneous U.S. landed quote on comparable retail terms is pending.",
+          "NoteZh": "沿用原开局估算值。有日本 Ryzen 9 3950X 含税实采价。同一时点、同零售条件的美国到岸可购报价待查。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. The 2019 procurement filing is qualitative. Matched order-to-receipt durations for Japan and the U.S. are pending.",
+          "NoteZh": "沿用原开局估算值。2019 年采购披露为定性材料。日本和美国配对的下单至收货时长待查。"
+        },
+        "FixedBroadband": {
+          "Value": 33.545921250597,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Japan as the East Asia proxy.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以日本为东亚代理。"
+        },
+        "FixedTelephone": {
+          "Value": 49.5212953770019,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Japan as the East Asia proxy.",
+          "NoteZh": "每百人固定电话订阅数。以日本为东亚代理。"
+        },
+        "Internet": {
+          "Value": 92.7303978145525,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Japan as the East Asia proxy.",
+          "NoteZh": "互联网使用人数占人口百分比。以日本为东亚代理。"
+        },
+        "MobileCellular": {
+          "Value": 147.209910756974,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Japan as the East Asia proxy.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以日本为东亚代理。"
+        },
+        "LandPricePerM2": {
+          "Value": 556800.0,
+          "Unit": "JPY/m²",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": 2019,
+          "Sources": [
+            "https://www.mlit.go.jp/totikensangyo/content/001877185.xlsx",
+            "https://www.mlit.go.jp/totikensangyo/totikensangyo_fr4_000161.html"
+          ],
+          "NoteEn": "Japan proxy for East Asia. MLIT 2019 national mean of surveyed commercial land appraisals per square metre of land. Sites are equally weighted and building value is excluded.",
+          "NoteZh": "东亚采用日本代理。国土交通省 2019 年全国商业地样点的每平方米土地估价算术平均，剔除建筑物价值。"
+        }
+      },
+      "CommercialElectricityCny": 1.31627921
+    },
+    {
+      "Id": "EM",
+      "StandardCash": "7136626",
+      "MarketMillions": 148.626243,
+      "LaborIndex": 0.15664391,
+      "PiracyIndex": 0.56,
+      "GridIndex": 947.636331,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 1389030312,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 29.52350044,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/IT.NET.USER.ZS?date=2019&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 95.9,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 2835606256558.19,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 3.87143694070524,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 3.72950573539123,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 2070,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "IND",
+          "Year": 2019,
+          "Value": 988.150501930875,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 1389030312,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 2835606256558.19,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 3.87143694070524,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 3.72950573539123,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 2070,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 95.9,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 988.150501930875,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 10.7,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2018,
+          "Sources": [
+            "https://www.mospi.gov.in/sites/default/files/publication_reports/KI_Education_75th_Final.pdf#page=59",
+            "https://mospi.gov.in/sites/default/files/press_release/Press%20Note_KI_EDUCATION_Final.pdf#page=1"
+          ],
+          "NoteEn": "India NSS 75th round, July 2017–June 2018. All Indian households represented by the survey. India is the reference economy.",
+          "NoteZh": "印度 NSS 第 75 轮涵盖 2017 年 7 月至 2018 年 6 月，分母为该调查代表的全体印度住户。印度是参考经济体。"
+        },
+        "MarketMillions": {
+          "Value": 148.626243,
+          "Unit": "million_people",
+          "Status": "derived",
+          "Area": "IND",
+          "Year": 2018,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2019&format=json&source=2",
+            "https://www.mospi.gov.in/sites/default/files/publication_reports/KI_Education_75th_Final.pdf#page=59",
+            "https://mospi.gov.in/sites/default/files/press_release/Press%20Note_KI_EDUCATION_Final.pdf#page=1"
+          ],
+          "NoteEn": "Estimated people reached = IND population (2019) × household computer share (IND, 2018) ÷ 1,000,000. India NSS 75th round, July 2017–June 2018. All Indian households represented by the survey. India is the reference economy.",
+          "NoteZh": "潜在可触达人口（百万人）= IND 2019 年人口 × IND 2018 年家庭电脑普及率 ÷ 1,000,000。印度 NSS 第 75 轮涵盖 2017 年 7 月至 2018 年 6 月，分母为该调查代表的全体印度住户。印度是参考经济体。"
+        },
+        "LaborIndex": {
+          "Value": 0.15664391,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "IND 2019 Atlas GNI per person (2,070.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "IND 2019 年阿特拉斯法人均 GNI（2,070.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.56,
+          "Unit": "ratio",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 947.636331,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/IND/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Grid indicator = electricity access (2019) as a share × annual kWh per person (2019). It does not measure generation capacity.",
+          "NoteZh": "电网指标 = 通电比例（2019 年）× 年人均用电量（2019 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 5.4,
+          "Unit": "INR/kWh",
+          "Status": "observed",
+          "Area": "IND (Odisha, Bhubaneswar)",
+          "Year": 2019,
+          "Sources": [
+            "https://orierc.org/OERCOLD/FY-2019-20/CESU%20NOTIFICATION%202019-20.pdf#page=2",
+            "https://orierc.org/OERCOLD/FY-2019-20/CESU%20Tariff%20%20Order%20%20FY%202019-20.pdf#page=125",
+            "https://orierc.org/OERCOLD/FY-2020-21/CESU%20NOTIFICATION%202020-21.pdf#page=1",
+            "https://orierc.org/OERCOLD/Supply%20Code,%202019%20with%20Gazette.pdf#page=54"
+          ],
+          "NoteEn": "OERC CESU (Bhubaneswar), General Purpose (LT). First 100 kWh/month in force on 2020-01-01 (effective 2019-06-01). Active-energy charge before taxes, fixed fees and payment rebates. This Odisha tariff is the India proxy for emerging markets.",
+          "NoteZh": "印度奥迪沙邦布巴内什瓦尔供区（CESU），低压商业首 100 千瓦时/月。费率自 2019-06-01 生效，适用于 2020-01-01 开局。仅计有功电量费，税、固定费用和缴费折扣另计。以该供区费率作为新兴市场的印度代理。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.52975147,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "IND (Odisha, Bhubaneswar)",
+          "Year": 2019,
+          "Sources": [
+            "https://orierc.org/OERCOLD/FY-2019-20/CESU%20NOTIFICATION%202019-20.pdf#page=2",
+            "https://orierc.org/OERCOLD/FY-2019-20/CESU%20Tariff%20%20Order%20%20FY%202019-20.pdf#page=125",
+            "https://orierc.org/OERCOLD/FY-2020-21/CESU%20NOTIFICATION%202020-21.pdf#page=1",
+            "https://orierc.org/OERCOLD/Supply%20Code,%202019%20with%20Gazette.pdf#page=54",
+            "https://api.worldbank.org/v2/country/CHN;IND/indicator/PA.NUS.FCRF?date=1999:2019&format=json&source=2&per_page=100"
+          ],
+          "NoteEn": "Billing rate = 5.40 INR/kWh × 6.90838500992901 CNY/USD ÷ 70.420340535955 INR/USD, rounded to 8 decimal places. World Bank WDI 2019 calendar-year average official rates.",
+          "NoteZh": "账本电价 = 5.40 印度卢比/千瓦时 × 6.90838500992901 人民币/美元 ÷ 70.420340535955 印度卢比/美元，取 8 位小数。汇率为世界银行 WDI 2019 年官方期间均值。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "同等采购条件下的跨区到货差待查，沿用旧开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": 1.37913181839908,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. India as the emerging-market proxy.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以印度为新兴市场代理。"
+        },
+        "FixedTelephone": {
+          "Value": 1.51217247158246,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. India as the emerging-market proxy.",
+          "NoteZh": "每百人固定电话订阅数。以印度为新兴市场代理。"
+        },
+        "Internet": {
+          "Value": 29.52350044,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). India as the emerging-market proxy.",
+          "NoteZh": "互联网使用人数占人口百分比。以印度为新兴市场代理。"
+        },
+        "MobileCellular": {
+          "Value": 82.898144918237,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. India as the emerging-market proxy.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以印度为新兴市场代理。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "EM",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.52975147
+    },
+    {
+      "Id": "AU",
+      "StandardCash": "3692528",
+      "MarketMillions": 19.914187,
+      "LaborIndex": 4.16884698,
+      "PiracyIndex": 0.18,
+      "GridIndex": 10025.725063,
+      "ChipCostFactor": 1.18,
+      "ExtraChipMonths": 1,
+      "Hemisphere": "south",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 25334826,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+        },
+        "Internet": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 93.60990143,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/IT.NET.USER.ZS?date=2019&format=json"
+        },
+        "ElectricityAccess": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 100,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 1398349602956.35,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 2.19401703622717,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 1.610770929127,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 55090,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "AUS",
+          "Year": 2019,
+          "Value": 10025.7250631996,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+        }
+      },
+      "Pending": [
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 25334826,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 1398349602956.35,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 2.19401703622717,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 1.610770929127,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 55090,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 100,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, share of residents with access to electricity. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，可以用电的居民占比。参考年早于开局年。"
+        },
+        "ElectricityUse": {
+          "Value": 10025.7250631996,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual electric power consumption per person. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，年人均用电量。参考年早于开局年。"
+        },
+        "HouseholdAdoption": {
+          "Value": 78.604,
+          "Unit": "%",
+          "Status": "derived",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://www.abs.gov.au/statistics/industry/technology-and-innovation/household-use-information-technology/2016-17"
+          ],
+          "NoteEn": "Lower bound on household computer access, calculated as 86% of households with home internet × 91.4% of connected households using a desktop or laptop. Offline computers are outside this measure.",
+          "NoteZh": "家庭电脑可及率下限，按 86% 家中有网的住户 × 91.4% 联网住户用台式机或笔记本上网计算。离线电脑不计入。"
+        },
+        "MarketMillions": {
+          "Value": 19.914187,
+          "Unit": "million_people",
+          "Status": "derived",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=2019&format=json&source=2",
+            "https://www.abs.gov.au/statistics/industry/technology-and-innovation/household-use-information-technology/2016-17"
+          ],
+          "NoteEn": "Estimated people reached = AUS population (2019) × household computer share (AUS, 2017) ÷ 1,000,000. Lower bound on household computer access, calculated as 86% of households with home internet × 91.4% of connected households using a desktop or laptop. Offline computers are outside this measure.",
+          "NoteZh": "潜在可触达人口（百万人）= AUS 2019 年人口 × AUS 2017 年家庭电脑普及率 ÷ 1,000,000。家庭电脑可及率下限，按 86% 家中有网的住户 × 91.4% 联网住户用台式机或笔记本上网计算。离线电脑不计入。"
+        },
+        "LaborIndex": {
+          "Value": 4.16884698,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "AUS 2019 Atlas GNI per person (55,090.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "AUS 2019 年阿特拉斯法人均 GNI（55,090.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.18,
+          "Unit": "ratio",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2017,
+          "Sources": [
+            "https://www.bsa.org/files/reports/2018_BSA_GSS_Report_en.pdf#page=8"
+          ],
+          "NoteEn": "BSA/IDC share of unlicensed PC software installations. Includes games and other applications. European membership uses the survey definition.",
+          "NoteZh": "BSA/IDC 未授权 PC 软件安装比例，涵盖游戏和其他软件。欧洲成员范围以调查口径为准。"
+        },
+        "GridIndex": {
+          "Value": 10025.725063,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=2019&format=json&source=2",
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.USE.ELEC.KH.PC?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Grid indicator = electricity access (2019) as a share × annual kWh per person (2019). It does not measure generation capacity.",
+          "NoteZh": "电网指标 = 通电比例（2019 年）× 年人均用电量（2019 年）。该指标不衡量发电容量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.2667,
+          "Unit": "AUD/kWh",
+          "Status": "observed",
+          "Area": "AU · Victoria CitiPower distribution zone",
+          "Year": 2019,
+          "Sources": [
+            "https://www.esc.vic.gov.au/sites/default/files/documents/Victorian%20Default%20Offer%20to%20apply%20from%201%20January%202020%20-%20Price%20Determination.pdf#page=15"
+          ],
+          "NoteEn": "Victorian Default Offer, small business (≤40 MWh/year), Anytime, 2020-01-01 to 2020-12-31. Flat usage rate. As published, GST included. The fixed supply charge of 1.3386 AUD per day is excluded from settlement. AU · Victoria CitiPower distribution zone is the regional proxy for Australia. The determination was issued in 2019.",
+          "NoteZh": "澳大利亚采用维多利亚州 CitiPower 配电区作为地区代理。维州默认报价，小企业（年用电量不超过 40 MWh）全天费率自 2020-01-01 至 2020-12-31 适用。采用统一电度费。费率按原表，含 GST。固定供电费 1.3386 AUD／日 单列，月度电费仅按电度费计算。监管决定发布于 2019 年。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 1.28081884,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "AU · Victoria CitiPower distribution zone",
+          "Year": 2019,
+          "Sources": [
+            "https://www.esc.vic.gov.au/sites/default/files/documents/Victorian%20Default%20Offer%20to%20apply%20from%201%20January%202020%20-%20Price%20Determination.pdf#page=15",
+            "https://api.worldbank.org/v2/country/AUS;CHN/indicator/PA.NUS.FCRF?date=2019&format=json&source=2"
+          ],
+          "NoteEn": "Victorian Default Offer, small business (≤40 MWh/year), Anytime, 2020-01-01 to 2020-12-31. Flat usage rate. As published, GST included. The fixed supply charge of 1.3386 AUD per day is excluded from settlement. AU · Victoria CitiPower distribution zone is the regional proxy for Australia. The determination was issued in 2019. 0.2667 AUD/kWh × 6.90838500992901 CNY/USD ÷ 1.43850654421381 AUD/USD. WDI 2019 calendar-year mean official exchange rates.",
+          "NoteZh": "澳大利亚采用维多利亚州 CitiPower 配电区作为地区代理。维州默认报价，小企业（年用电量不超过 40 MWh）全天费率自 2020-01-01 至 2020-12-31 适用。采用统一电度费。费率按原表，含 GST。固定供电费 1.3386 AUD／日 单列，月度电费仅按电度费计算。监管决定发布于 2019 年。账本折算为 0.2667 AUD/kWh × 6.90838500992901 CNY/USD ÷ 1.43850654421381 AUD/USD。汇率取世界银行 WDI 2019 日历年官方均值。"
+        },
+        "ChipCostFactor": {
+          "Value": 1.18,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 1,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "同等采购条件下的跨区到货差待查，沿用旧开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": 34.5434163723691,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Australia.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。澳大利亚。"
+        },
+        "FixedTelephone": {
+          "Value": 24.3302185159713,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Australia.",
+          "NoteZh": "每百人固定电话订阅数。澳大利亚。"
+        },
+        "Internet": {
+          "Value": 93.60990143,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Australia.",
+          "NoteZh": "互联网使用人数占人口百分比。澳大利亚。"
+        },
+        "MobileCellular": {
+          "Value": 109.752830879788,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 2019,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Australia.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。澳大利亚。"
+        },
+        "LandPricePerM2": {
+          "Value": 1499.000666,
+          "Unit": "AUD/m²",
+          "Status": "estimate",
+          "Area": "AUS / Alexandria, Sydney",
+          "Year": 2015,
+          "Sources": [
+            "https://www.caselaw.nsw.gov.au/decision/5b020631e4b087b8baa89241"
+          ],
+          "NoteEn": "One local Australian proxy. Divide AUD 4,500,000 by 3,002 m² of vacant Enterprise Corridor land at 9 Bowden Street, Alexandria. The court noted that easements reduce site development potential.",
+          "NoteZh": "澳大利亚采用一宗本地代理。亚历山德里亚 Bowden 街 9 号企业走廊空地成交价 4,500,000 澳元除以地块面积 3,002 平方米。法院指出地役权限制开发潜力。"
+        }
+      },
+      "CommercialElectricityCny": 1.28081884
+    }
+  ],
+  "Technology": [
+    "3d_v4",
+    "pathfinding",
+    "open_api",
+    "rays",
+    "os.Paging",
+    "os.Ring",
+    "browser",
+    "container",
+    "media.Disk",
+    "process.14nm",
+    "process.7nm",
+    "device.Desktop"
+  ],
+  "Assets": [
+    {
+      "Id": "room.open_office",
+      "Year": 1939,
+      "Month": null,
+      "Source": "https://scjohnson.com/en/news-stories/official-communications/sc-johnson-architecture https://www.hermanmiller.com/en_us/about/timeline/"
+    },
+    {
+      "Id": "room.recording",
+      "Year": 1931,
+      "Month": null,
+      "Source": "https://www.abbeyroad.com/news/then-now-a-brief-history-of-the-worlds-most-famous-recording-studios-2595?search=movies https://www.abbeyroad.com/studio-two?search=abbey+road+studio"
+    },
+    {
+      "Id": "equipment.copier",
+      "Year": 1960,
+      "Month": 3,
+      "Source": "https://xerox.com/downloads/dl/usa/en/innovation/innovation_storyofxerography.pdf#page=11"
+    },
+    {
+      "Id": "equipment.phone_exchange",
+      "Year": 1965,
+      "Month": null,
+      "Source": "https://ethw.org/Oral-History%3AAmos_Joel_%281992%29"
+    },
+    {
+      "Id": "equipment.fax",
+      "Year": 1966,
+      "Month": null,
+      "Source": "https://bitsavers.computerhistory.org/magazines/Computers_And_Automation/196607.pdf#page=52"
+    },
+    {
+      "Id": "equipment.microwave",
+      "Year": 1967,
+      "Month": null,
+      "Source": "https://www.americanhistory.si.edu/collections/object/nmah_1255639"
+    },
+    {
+      "Id": "equipment.pen_display",
+      "Year": 2001,
+      "Month": null,
+      "Source": "https://community.wacom.com.cn/offer_detail_1236.html https://101.wacom.com/productsupport/cintiq_manual/Cintiq21UX.pdf#page=3"
+    },
+    {
+      "Id": "equipment.microphone",
+      "Year": 1928,
+      "Month": null,
+      "Source": "https://www.neumann.com/en-us/knowledge-base/history-products"
+    },
+    {
+      "Id": "equipment.speaker",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://hub.yamaha.com/brand/b-history/breakthroughs-a-history-of-yamaha-product-announcements-at-namm/"
+    },
+    {
+      "Id": "computer.terminal",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.kit",
+      "Year": 1975,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4 https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+    },
+    {
+      "Id": "computer.home",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3 https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+    },
+    {
+      "Id": "computer.business",
+      "Year": 1979,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/brochures/doc-43729572640df/ https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19 https://www.ibm.com/history/personal-computer https://www.ibm.com/history/mark-dean https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+    },
+    {
+      "Id": "computer.tower",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.integrated",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/digital-logic/12/284/1559 https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+    },
+    {
+      "Id": "computer.graphics",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/computer-graphics-music-and-art/15/217/605 https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+    },
+    {
+      "Id": "computer.luggable",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4"
+    },
+    {
+      "Id": "computer.clamshell",
+      "Year": 1982,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/mobile-computing/18/317/1726 https://computerhistory.org/events/pioneering-laptop-engineering-grid-compass/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.thin",
+      "Year": 1997,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html https://publib.boulder.ibm.com/netcom/html/hdw.htm"
+    },
+    {
+      "Id": "computer.rack",
+      "Year": 2000,
+      "Month": null,
+      "Source": "https://dogemicrosystems.ca/pub/Sun/System_Handbook/Sun_syshbk_V3.4/Systems/Netra_t1_105_shared/documents/netra_t1_105_jtf.pdf#page=5 https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24 https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/"
+    },
+    {
+      "Id": "computer.cpu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.ram",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.board",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.psu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.case",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.keys",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.ram_plus",
+      "Year": 1975,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2014/06/102665605/102665605-05-01-acc.pdf#page=4 https://www.computerhistory.org/revolution/personal-computers/17/312/1140"
+    },
+    {
+      "Id": "computer.cpu_plus",
+      "Year": 1979,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/brochures/doc-43729572640df/ https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19 https://www.ibm.com/history/personal-computer https://www.ibm.com/history/mark-dean https://research.ibm.com/publications/ibm-personal-computer-as-an-information-centre-tool"
+    },
+    {
+      "Id": "computer.hdd",
+      "Year": 1956,
+      "Month": null,
+      "Source": "https://www.ibm.com/history/ramac"
+    },
+    {
+      "Id": "computer.pcdisk",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.floppy",
+      "Year": 1971,
+      "Month": null,
+      "Source": "https://www.ibm.com/history/floppy-disk https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4 https://bitsavers.org/pdf/ibm/pc/PS2_and_IBM_PC_Product_Reference_Version_4.0_Apr87.pdf#page=47"
+    },
+    {
+      "Id": "computer.ssd",
+      "Year": 2010,
+      "Month": 7,
+      "Source": "https://www.apple.com/newsroom/2010/07/27Apple-Unveils-New-Mac-Pro-With-Up-to-12-Processing-Cores/"
+    },
+    {
+      "Id": "computer.tape",
+      "Year": 1952,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems https://www.ibm.com/history/magnetic-tape"
+    },
+    {
+      "Id": "computer.backup",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems https://www.ibm.com/history/magnetic-tape"
+    },
+    {
+      "Id": "computer.mono",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://www.computerhistory.org/revolution/digital-logic/12/284/1559 https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/"
+    },
+    {
+      "Id": "computer.color",
+      "Year": 1977,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://archive.computerhistory.org/resources/text/Apple/Apple.II.1977.102637933.pdf#page=3 https://apple2history.org/dl/Apple_II_Redbook.pdf#page=142"
+    },
+    {
+      "Id": "computer.lcd15",
+      "Year": 2002,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.lcd154",
+      "Year": 2012,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    },
+    {
+      "Id": "computer.gpu",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://www.bitsavers.org/pdf/ibm/pc/ps2/Personal_Systems_Technical_Journal/G325-5003-00_1989_Issue_03.pdf#page=55 https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+    },
+    {
+      "Id": "computer.sound",
+      "Year": 1989,
+      "Month": 11,
+      "Source": "https://us.creative.com/soundblaster/ourstory/ https://www.creative.com/corporate/milestones/?year=1986+-+1990"
+    },
+    {
+      "Id": "computer.mouse",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://archive.computerhistory.org/resources/access/text/2016/10/102723086-05-01-acc.pdf#page=38 https://archive.computerhistory.org/resources/access/text/2019/03/102783503-05-01-acc.pdf#page=84 https://support.apple.com/en-ph/112190"
+    },
+    {
+      "Id": "computer.nic",
+      "Year": 1997,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/zvm/vmvse/gf225022.html https://publib.boulder.ibm.com/netcom/html/hdw.htm https://xeroxalto.computerhistory.org/_cd8_/pup/.eftpspec.bravo%211.html https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+    },
+    {
+      "Id": "computer.modem",
+      "Year": 1981,
+      "Month": null,
+      "Source": "https://americanhistory.si.edu/collections/object/nmah_1303193"
+    },
+    {
+      "Id": "computer.optical",
+      "Year": 1986,
+      "Month": null,
+      "Source": "https://www.sony.com/en/SonyInfo/IR/library/ar/1983-E.pdf#page=8 https://www.sony.net/SonyInfo/IR/library/ar/1986-E.pdf#page=16 https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=24"
+    },
+    {
+      "Id": "computer.dot",
+      "Year": 1980,
+      "Month": 10,
+      "Source": "https://corporate.epson/en/about/history/milestone-products/1980-10-mx80.html"
+    },
+    {
+      "Id": "computer.ink",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html https://corporate.epson/en/about/history/timeline/index.html"
+    },
+    {
+      "Id": "computer.laser",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://www.office.xerox.com/latest/W65EG-01U.PDF#page=5 https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_80s.html"
+    },
+    {
+      "Id": "computer.scanner",
+      "Year": 1987,
+      "Month": null,
+      "Source": "https://hpmuseum.net/display_item.php?hw=295 https://autodiscover.hpmuseum.net/exhibit.php?hwdoc=295"
+    },
+    {
+      "Id": "computer.plotter",
+      "Year": 1982,
+      "Month": null,
+      "Source": "https://ns1.hpmuseum.net/exhibit.php?hwdoc=73 https://www.hpmuseum.net/display_item.php?hw=73"
+    },
+    {
+      "Id": "computer.tablet",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://community.wacom.com/en-us/wacom-celebrates-its-40th-anniversary/"
+    },
+    {
+      "Id": "computer.interface",
+      "Year": 2005,
+      "Month": null,
+      "Source": "https://us.focusrite.com/our-story"
+    },
+    {
+      "Id": "computer.writer",
+      "Year": 1995,
+      "Month": null,
+      "Source": "https://www.loc.gov/preservation/resources/rt/NIST_LC_OpticalDiscLongevity.pdf#page=20 https://www.computerhistory.org/storageengine/consumer-cd-r-drive-priced-below-1000/"
+    },
+    {
+      "Id": "computer.mono9",
+      "Year": 1984,
+      "Month": null,
+      "Source": "https://support.apple.com/en-ph/112190 https://www.apple.com/newsroom/2001/07/18Apple-Updates-iMac-Family/ https://www.apple.com/newsroom/2002/03/20Apple-In-Volume-Production-of-New-iMacs/ https://support.apple.com/en-me/112576"
+    }
+  ],
+  "ServicesOnly": false,
+  "ServiceKey": "software",
+  "ServiceSource": "E.C. Kubie, Recollections of the first software company, https://doi.org/10.1109/85.279238 ; IBM, Fortran https://www.ibm.com/history/fortran ; IBM, Sabre https://www.ibm.com/history/sabre",
+  "ServiceReward": 20000,
+  "ServiceRewardBasisPoints": 400,
+  "ServiceMonths": 1,
+  "RosterScale": 1,
+  "RosterSource": "CompetitorAI.InitStudios; population and employment are fictional scenario simulations; archival company sizes, product lines, ownership: 待查.",
+  "EconomicSource": "WDI last observed annual GDP, growth and CPI by reference economy. §7 shock exposure, starting stock and sector prices: 待查.",
+  "Pending": [
+    "year-area standard capital calibration",
+    "historical firm register",
+    "unmapped catalog items and construction presets",
+    "historical power price, land price and supplier coverage"
+  ]
+}

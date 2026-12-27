@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 internal static class EventResourceText
 {
     // Match signed amounts only. Dates, odds and unsigned prices are ordinary text.
-    private static readonly Regex Amount = new(@"(?<![0-9A-Za-z])(?<sign>[+−-])\s*[¥￥$]?\s*\d+(?:,\d{3})*(?:\.\d+)?(?:[kKmM万亿%％])?", RegexOptions.CultureInvariant);
+    private static readonly Regex Amount = new(@"(?<![\p{Nd}A-Za-z])(?<sign>[+−-])\s*[¥￥$]?\s*\d+(?:[,.\u00A0\u202F\u2019\u066B\u066C]\d+)*(?:[kKmM万亿%％])?", RegexOptions.CultureInvariant);
     internal static bool HasAmounts(string text) => !string.IsNullOrEmpty(text) && Amount.IsMatch(text);
 
     internal static RichTextLabel Format(string text, int size, Color ink, Font font)

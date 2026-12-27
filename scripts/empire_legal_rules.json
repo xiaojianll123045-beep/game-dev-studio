@@ -1,0 +1,48 @@
+{
+  "Calibration": "Game balance. The 2020 NA medium-company row anchors the original game prices. The other era, region and company-scale factors are scenario assumptions. Historical litigation, claim and severance series for these five aggregated regions are pending research. 2030 is a future scenario.",
+  "DefaultRegion": "NA",
+  "Patent": {
+    "OutsideFiling": 45000,
+    "CounterFiling": 35000,
+    "ReviewFee": 32000,
+    "OutsidePremium": 1.5,
+    "LossFee": 6500,
+    "MonthlyCounterFee": 3500,
+    "MinimumDamages": 5000,
+    "OutsideWinProbability": 0.15,
+    "OutsideMonths": 24,
+    "InternalMinMonths": 12,
+    "InternalMaxMonths": 24,
+    "AnnualClaimProbability": 0.18,
+    "ClaimRevenueFloor": 25000,
+    "ClaimRoyaltyShare": 0.0125,
+    "ClaimDeadlineMonths": 3,
+    "DefaultPenaltyMultiplier": 3
+  },
+  "LayoffWindowMonths": 12,
+  "CompanyLayoffShare": 0.10,
+  "DivisionLayoffShare": 0.25,
+  "Eras": [
+    { "From": 1960, "Factors": { "LegalCost": 0.44, "Damages": 0.50, "ClaimRisk": 0.08, "Severance": 0.55, "LayoffRatio": 1.20 } },
+    { "From": 1970, "Factors": { "LegalCost": 0.51, "Damages": 0.57, "ClaimRisk": 0.12, "Severance": 0.63, "LayoffRatio": 1.17 } },
+    { "From": 1980, "Factors": { "LegalCost": 0.60, "Damages": 0.65, "ClaimRisk": 0.20, "Severance": 0.73, "LayoffRatio": 1.13 } },
+    { "From": 1990, "Factors": { "LegalCost": 0.70, "Damages": 0.75, "ClaimRisk": 0.40, "Severance": 0.81, "LayoffRatio": 1.09 } },
+    { "From": 2000, "Factors": { "LegalCost": 0.81, "Damages": 0.86, "ClaimRisk": 0.67, "Severance": 0.89, "LayoffRatio": 1.05 } },
+    { "From": 2010, "Factors": { "LegalCost": 0.91, "Damages": 0.94, "ClaimRisk": 0.90, "Severance": 0.96, "LayoffRatio": 1.02 } },
+    { "From": 2020, "Factors": { "LegalCost": 1.00, "Damages": 1.00, "ClaimRisk": 1.00, "Severance": 1.00, "LayoffRatio": 1.00 } },
+    { "From": 2030, "Factors": { "LegalCost": 1.10, "Damages": 1.08, "ClaimRisk": 1.10, "Severance": 1.06, "LayoffRatio": 0.98 } }
+  ],
+  "Regions": {
+    "NA": { "LegalCost": 1.00, "Damages": 1.00, "ClaimRisk": 1.00, "Severance": 1.00, "LayoffRatio": 1.00 },
+    "EU": { "LegalCost": 0.92, "Damages": 0.85, "ClaimRisk": 0.65, "Severance": 1.25, "LayoffRatio": 0.85 },
+    "EA": { "LegalCost": 0.79, "Damages": 0.75, "ClaimRisk": 0.55, "Severance": 1.09, "LayoffRatio": 0.93 },
+    "EM": { "LegalCost": 0.62, "Damages": 0.65, "ClaimRisk": 0.45, "Severance": 0.79, "LayoffRatio": 1.12 },
+    "AU": { "LegalCost": 1.05, "Damages": 0.88, "ClaimRisk": 0.57, "Severance": 1.14, "LayoffRatio": 0.90 }
+  },
+  "CompanyScales": [
+    { "From": 0, "Factors": { "LegalCost": 0.75, "Damages": 0.80, "ClaimRisk": 0.65, "Severance": 0.90, "LayoffRatio": 1.20 } },
+    { "From": 50, "Factors": { "LegalCost": 1.00, "Damages": 1.00, "ClaimRisk": 1.00, "Severance": 1.00, "LayoffRatio": 1.00 } },
+    { "From": 500, "Factors": { "LegalCost": 1.25, "Damages": 1.15, "ClaimRisk": 1.35, "Severance": 1.12, "LayoffRatio": 0.90 } },
+    { "From": 5000, "Factors": { "LegalCost": 1.55, "Damages": 1.30, "ClaimRisk": 1.60, "Severance": 1.25, "LayoffRatio": 0.80 } }
+  ]
+}

@@ -17,29 +17,36 @@ public static class ModMethodOverride
     private static readonly Dictionary<string, List<OverrideHandler>> _overrides = new();
     private static readonly Dictionary<string, List<Action<Dictionary<string, object>>>> _beforeHooks = new();
     private static readonly Dictionary<string, List<Action<Dictionary<string, object>, object>>> _afterHooks = new();
+    private static readonly HashSet<string> _hookedMethods = new();
 
     /// <summary>注册方法覆盖（完全替代原逻辑）</summary>
     public static void RegisterOverride(string method, OverrideHandler handler)
     {
+        if (ModAPI.DecisionReadOnly) return;
         if (!_overrides.ContainsKey(method))
             _overrides[method] = new List<OverrideHandler>();
         _overrides[method].Add(handler);
+        _hookedMethods.Add(method);
     }
 
     /// <summary>注册前置钩子（在方法前执行）</summary>
     public static void RegisterBefore(string method, Action<Dictionary<string, object>> handler)
     {
+        if (ModAPI.DecisionReadOnly) return;
         if (!_beforeHooks.ContainsKey(method))
             _beforeHooks[method] = new List<Action<Dictionary<string, object>>>();
         _beforeHooks[method].Add(handler);
+        _hookedMethods.Add(method);
     }
 
     /// <summary>注册后置钩子（在方法后执行，可看到返回值）</summary>
     public static void RegisterAfter(string method, Action<Dictionary<string, object>, object> handler)
     {
+        if (ModAPI.DecisionReadOnly) return;
         if (!_afterHooks.ContainsKey(method))
             _afterHooks[method] = new List<Action<Dictionary<string, object>, object>>();
         _afterHooks[method].Add(handler);
+        _hookedMethods.Add(method);
     }
 
     /// <summary>
@@ -110,7 +117,9 @@ public static class ModMethodOverride
                 try { h(args, null); } catch (Exception e) { GD.PrintErr($"[ModOverride] After error [{method}]: {e.Message}"); }
     }
 
-    internal static void Clear() { _overrides.Clear(); _beforeHooks.Clear(); _afterHooks.Clear(); }
+    internal static bool HasHooks(string method) => _hookedMethods.Contains(method);
+
+    internal static void Clear() { _overrides.Clear(); _beforeHooks.Clear(); _afterHooks.Clear(); _hookedMethods.Clear(); }
 
     /// <summary>构造参数字典</summary>
     public static Dictionary<string, object> Args(params (string, object)[] pairs)

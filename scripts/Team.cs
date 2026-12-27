@@ -1,12 +1,14 @@
 using Godot;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// 团队
 /// </summary>
 public partial class Team
 {
-    internal string DesktopId { get; set; } = System.Guid.NewGuid().ToString("N");
+    internal string DesktopId { get; set; } = IndustryReplay.Id("team").ToString("N");
     private string _name;
     public string Name
     {
@@ -25,11 +27,26 @@ public partial class Team
     internal const float HighFatigue = 75f;
     private const float AutoVacationFatigue = 85f;
     private const float DailyVacationRecovery = 34f;
+    internal const float PersonalLeaveRecovery = DailyVacationRecovery;
     internal bool AutoVacation { get; set; } = true;
     internal int VacationDaysRemaining { get; private set; }
     internal int VacationDaysThisMonth { get; private set; }
     internal bool OnTeamVacation => VacationDaysRemaining > 0;
-    internal float MonthlyWorkShare(int daysPerMonth) => 1f - Mathf.Clamp(VacationDaysThisMonth / (float)daysPerMonth, 0f, 1f);
+    internal int LastTeamBuildingMonth { get; set; } = -1;
+    internal float MonthlyWorkShare(int daysPerMonth) =>
+        1f - Mathf.Clamp(VacationDaysThisMonth / Math.Max(1f, daysPerMonth), 0f, 1f);
+
+    internal float ProductionAttendance(Employee member, int daysPerMonth, bool settled = true)
+    {
+        if (Services.GameManager?.IsActiveTalentSupervisor(member) == true || !GameDevManager.WorkingThisMonth(member)) return 0;
+        int scheduled = daysPerMonth - VacationDaysThisMonth - (settled ? 0 : VacationDaysRemaining);
+        int leave = member.PersonalLeaveWorkdays + (settled ? 0 : member.PersonalLeaveDays);
+        int translation = Services.GameManager?.EcoTranslationHours(member) ?? 0;
+        return scheduled <= 0 ? 0 : 1f - Mathf.Clamp((leave + translation / 8f) / scheduled, 0f, 1f);
+    }
+
+    internal float ProductionSkill(SkillType skill, int daysPerMonth) =>
+        Members.Sum(member => member.GetSkillLevel(skill) * ProductionAttendance(member, daysPerMonth));
 
     internal bool StartVacation(int days)
     {
@@ -47,19 +64,19 @@ public partial class Team
 
     internal int RecommendedVacationDays() => Mathf.Clamp(Mathf.CeilToInt(HighestFatigue() / DailyVacationRecovery), 1, 3);
 
-    internal void ScheduleAutoVacation()
+    internal void ScheduleAutoVacation(int fatigueThreshold = (int)AutoVacationFatigue)
     {
         if (!AutoVacation || OnTeamVacation) return;
         int present = 0, exhausted = 0;
         float totalFatigue = 0;
         foreach (var member in Members)
         {
-            if (!GameDevManager.WorkingThisMonth(member) || member.SickDays > 0) continue;
+            if (!GameDevManager.WorkingToday(member) || member.SickDays > 0) continue;
             present++;
             totalFatigue += member.Fatigue;
-            if (member.Fatigue >= AutoVacationFatigue) exhausted++;
+            if (member.Fatigue >= fatigueThreshold) exhausted++;
         }
-        if (exhausted * 2 > present && totalFatigue >= present * AutoVacationFatigue)
+        if (exhausted * 2 > present && totalFatigue >= present * fatigueThreshold)
             StartVacation(RecommendedVacationDays());
     }
 
@@ -110,14 +127,16 @@ public partial class Team
     {
         float eff = 0;
         foreach (var m in Members)
-            if (m.TrainingLeaveMonths <= 0) eff += m.GetEfficiency(type) * m.GetTraitEfficiencyMod();
+            if (m.TrainingLeaveMonths <= 0 && Services.GameManager?.IsActiveTalentSupervisor(m) != true) eff += m.GetEfficiency(type) * m.GetTraitEfficiencyMod();
         return eff;
     }
 
     /// <summary>
     /// 获取默契加成
     /// </summary>
-    public float GetChemistryBonus()
+    public float GetChemistryBonus() => GetChemistryBonus(null);
+
+    internal float GetChemistryBonus(Func<Employee, bool> attended)
     {
         if (Members.Count < 2) return 0;
         float minChem = float.MaxValue;
@@ -129,7 +148,8 @@ public partial class Team
             for (int j = i + 1; j < Members.Count; j++)
             {
                 var b = Members[j];
-                if (a.TrainingLeaveMonths > 0 || b.TrainingLeaveMonths > 0) continue;
+                if (a.TrainingLeaveMonths > 0 || b.TrainingLeaveMonths > 0 ||
+                    attended != null && (!attended(a) || !attended(b))) continue;
                 hasWorkingPair = true;
                 int key = ChemistryKey(a, b);
                 if (!Chemistry.TryGetValue(key, out float chem)) chem = 0;
@@ -146,6 +166,16 @@ public partial class Team
 
     // Existing saves store these keys in roster order, including when a veteran joins a newer hire.
     private static int ChemistryKey(Employee first, Employee second) => first.Id * 10000 + second.Id;
+
+    internal void PreserveRemainingChemistry()
+    {
+        var liveKeys = new HashSet<int>();
+        for (int i = 0; i < Members.Count; i++)
+            for (int j = i + 1; j < Members.Count; j++)
+                liveKeys.Add(ChemistryKey(Members[i], Members[j]));
+        foreach (int key in Chemistry.Keys.Where(key => !liveKeys.Contains(key)).ToArray())
+            Chemistry.Remove(key);
+    }
 
     /// <summary>
     /// 每月更新默契

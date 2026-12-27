@@ -104,7 +104,7 @@ public partial class GameManager
         page.Resized += Fit;
         Fit();
         Action refresh = () => balance.Text = BusinessText($"累计经营收入  ¥{_res.PackRevenue:N0}", Loc.InlineFormat($"Lifetime operating revenue  ¥{_res.PackRevenue:N0}"));
-        foreach (var pack in StudioPacks.OrderByDescending(p => p.Id == featured))
+        foreach (var pack in StudioPacks.Where(p => EraShowsApp(p.Id == "exchange" ? "market" : p.Id)).OrderByDescending(p => p.Id == featured))
         {
             var card = new PanelContainer { Name = "Pack_" + pack.Id, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             var surface = BusinessSurface(new Color("f0efe5"), 13, 10);

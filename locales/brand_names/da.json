@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Ordlister til virksomhedsnavne",
+  "about.brand_licenses": "Kilder og fulde licenstekster",
+  "about.brand_unavailable": "Den lokale fil med krediteringer kunne ikke læses.",
+  "brand.translated": "Oversat navn",
+  "brand.original": "Oprindeligt navn",
+  "brand.translation_first": "Oversat · Oprindeligt",
+  "brand.original_first": "Oprindeligt · Oversat",
+  "brand.search": "Søg efter oprindeligt eller oversat navn",
+  "brand.display": "Visning af virksomhedsnavne"
+}

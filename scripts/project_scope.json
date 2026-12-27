@@ -1,0 +1,10 @@
+{
+  "MinimumPercent": 10,
+  "FirstReleaseLimit": 60,
+  "MaximumPercent": 100,
+  "QualifyingReviewScore": 70,
+  "WorkBase": 0.5,
+  "WorkPerScale": 1.0,
+  "ReferenceCapacity": 1.0,
+  "MarketingCashBasisPoints": 1000
+}

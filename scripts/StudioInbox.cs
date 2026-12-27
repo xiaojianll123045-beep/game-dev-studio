@@ -11,28 +11,102 @@ public partial class GameManager
     private sealed class StudioEvent(string title, string message, Color accent, StudioEventOption[] options,
         string key, Func<bool> valid)
     {
-        public string Title { get; } = title;
-        public string Message { get; } = message;
-        public Color Accent { get; } = accent;
+        public IndustryReplayNotice Notice { get; init; }
+        public string ShortTitle => Notice == null ? title : Loc.Tr(Notice.TitleKey);
+        public string Title => Tone == IndustryAlertTone.Report ? ShortTitle : IndustryToneText(Tone) + " · " + ShortTitle;
+        public string Message => CurrentMessage?.Invoke() ?? Notice?.Message() ?? message;
+        public Func<string> CurrentMessage { get; init; }
+        public IndustryInboxSource IndustrySource { get; set; }
+        public IndustryAlertTone Tone { get; set; }
+        public Color Accent => Tone switch { IndustryAlertTone.Red => AlertRed, IndustryAlertTone.Amber => AlertAmber, _ => accent };
+        public bool StopsDecisionSeek => IndustrySource == null ? Options.Length > 0 : IndustryDecision;
+        public bool IndustryDecision { get; set; }
         public StudioEventOption[] Options { get; } = options;
         public string Key { get; } = key;
         public Func<bool> Valid { get; } = valid;
-        public int CreatedMonth { get; init; }
-        public bool Important { get; init; }
+        public int CreatedMonth { get; set; }
+        private readonly bool _important;
+        public bool Important { get => _important || Tone == IndustryAlertTone.Red; init => _important = value; }
+        public bool UrgentDecision { get; set; }
         public bool Announced { get; set; }
         public Action<VBoxContainer> BuildForm { get; init; }
-        public bool OpensAutomatically => Important && (GlobalSettings.ReportPopupsEnabled || Options.Length > 0 || BuildForm != null);
-        public bool NeedsAttention => OpensAutomatically && (!Announced || BuildForm != null);
+        public bool IsFlagshipReport => IndustrySource?.Kind == "holiday-report";
+        public bool OpensAutomatically => UrgentDecision || Tone == IndustryAlertTone.Red ||
+            IsFlagshipReport && GlobalSettings.ReportPopupsEnabled ||
+            IndustrySource == null && Important && (GlobalSettings.ReportPopupsEnabled || Options.Length > 0 || BuildForm != null);
+        public bool NeedsAttention => OpensAutomatically && !Announced;
+        public string ReportType { get; init; }
+        public string ReportSubtype { get; init; }
+        public int? FactMonth { get; init; }
+        public bool CanMarkRead => Options.Length == 0 && !StopsDecisionSeek &&
+            (BuildForm == null || IndustrySource?.Kind is "office" or "hardware-first");
     }
 
-    private sealed record StudioReport(string Title, string Message, string Color, int? CreatedMonth = null, bool Important = false);
-    private const int ReportLifetimeMonths = 2;
+    private sealed record StudioReport(string Title, string Message, string Color, int? CreatedMonth = null, bool Important = false,
+        IndustryInboxSource IndustrySource = null, bool Announced = false, bool Open = false, bool Literal = false,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IndustryReplayNotice Notice = null,
+        string Key = null, string ReportType = null, string ReportSubtype = null, int? FactMonth = null);
+    private StudioEvent _resumeIndustryDetail;
+    private int _inboxLanguage = Loc.CurrentLang;
+    internal const int ReportLifetimeMonths = 2;
     private const int UnreadReportLimit = 8;
     private const float StudioMessagesTop = 240;
     private const float StudioMessageGap = 10;
     private const float StudioMessageRowHeight = 34;
     private const int StudioMessageSpacing = 5;
     private Dictionary<string, int> _restoredEventMonths = new();
+    private HashSet<string> _restoredAnnouncedEvents = new();
+    private HashSet<string> _publishedStudioReports = new();
+    private int? _lastRedPresentationMonth;
+
+    private static (string Type, string Subtype, int Month)? StudioNotificationGroup(StudioEvent item)
+    {
+        if (item.Notice is { } replay) return ("replay", replay.TitleKey, item.CreatedMonth);
+        if (item.IndustrySource is { } source)
+        {
+            string subtype = source.Kind switch {
+                "empire" or "governance" or "technology" => source.Detail,
+                "incident" => source.IncidentKind + "/" + source.Detail,
+                "office" => source.Cycle.ToString(),
+                _ => null
+            };
+            return ("industry/" + source.Kind, subtype, item.FactMonth ?? item.CreatedMonth);
+        }
+        string type = item.ReportType ?? (item.Key switch {
+            "fan-petition" => "fan-petition",
+            null => null,
+            var key when key.Contains(':') => key[..key.IndexOf(':')],
+            _ => null
+        });
+        return type == null ? null : (type, item.ReportSubtype, item.FactMonth ?? item.CreatedMonth);
+    }
+
+    private bool IsInboxBackedMonthAlert(IndustryMonthEvent entry) => entry.Payload switch {
+        StudioEvent item => item.IndustrySource != null,
+        IndustryInboxSource => true,
+        _ => false
+    };
+
+    private bool IsPendingStudioRed(StudioEvent item) => item.Tone == IndustryAlertTone.Red &&
+        item != _openStudioEvent && item.Valid?.Invoke() != false;
+
+    private int PendingStudioRedCount => _studioEvents.Count(IsPendingStudioRed);
+
+    private static int StudioRedPriority(StudioEvent item)
+    {
+        if (item.ReportType != "month-dispatch") return IndustryRedPriority(item.IndustrySource);
+        return item.Key?.Split('/').LastOrDefault()?.Split(':')[0] switch {
+            "cash" => 90, "takeover" => 80, "respin" => 20, "ai-breakthrough" => 10, _ => 0
+        };
+    }
+
+    private StudioEvent NextUrgentStudioEvent() => _studioEvents
+        .Where(item => ShouldPauseForStudioEvent(item) && !item.Announced)
+        .OrderByDescending(item => IndustryRedPriority(item.IndustrySource)).FirstOrDefault();
+
+    private StudioEvent NextStudioRedEvent() => _lastRedPresentationMonth == GameMonth ? null :
+        _studioEvents.FirstOrDefault(item => item.Tone == IndustryAlertTone.Red && !item.UrgentDecision &&
+            item.NeedsAttention && item.Valid?.Invoke() != false);
     private float _studioNoticeHeight;
     private readonly List<StudioEvent> _studioEvents = new();
     private readonly Dictionary<StudioEvent, Button> _studioMessageButtons = new();
@@ -48,7 +122,7 @@ public partial class GameManager
     private DragPanel _studioTaskWindow;
     private VBoxContainer _studioTaskRows;
     private readonly record struct TaskSnapshot(int GuideStep, bool EmptyRoster = false, bool NeedsTeam = false,
-        float CashShortfall = 0, string GuideTopic = null);
+        float CashShortfall = 0, string GuideTopic = null, bool WaitingForDelivery = false, bool CanResumeDelivery = false);
     private TaskSnapshot _taskSnapshot;
 
     internal static StudioEventOption StudioOption(string label, Action apply) => new(label, () => {
@@ -69,27 +143,73 @@ public partial class GameManager
         AddStudioEvent(null, null, title, message, color, options, true);
 
     internal void AddStudioEvent(string key, Func<bool> valid, string title, string message, Color color,
-        StudioEventOption[] options, bool important, Action<VBoxContainer> buildForm = null)
+        StudioEventOption[] options, bool important, Action<VBoxContainer> buildForm = null, bool? urgentDecision = null)
     {
-        if (important && _gameOver) return;
-        if (key != null)
+        var choices = options.Where(option => !string.IsNullOrWhiteSpace(option.Label)).ToArray();
+        // A blocking event must offer a way to act without advancing the month.
+        bool urgent = urgentDecision == true ? choices.Length > 0 || buildForm != null : urgentDecision == null && important && choices.Length > 0;
+        EnqueueStudioEvent(new(title, message, color, choices, key, valid) {
+            Important = important, BuildForm = buildForm, UrgentDecision = urgent
+        });
+    }
+
+    internal void QueueStudioReport(string type, string subtype, int month, string fact, string title, string message, Color color)
+    {
+        string key = "studio-report:" + JsonSerializer.Serialize(new[] { type, subtype, fact });
+        if (!_publishedStudioReports.Add(key)) return;
+        EnqueueStudioEvent(new(title, message, color, [], key, null) { ReportType = type, ReportSubtype = subtype, FactMonth = month }, published: true);
+    }
+
+    private void EnqueueStudioEvent(StudioEvent item, bool published = false)
+    {
+        if (item == null || (item.Important || item.Tone == IndustryAlertTone.Red) && _gameOver) return;
+        if (item.Valid?.Invoke() == false) return;
+        bool actionable = item.IndustrySource == null ? item.Options.Length > 0 || item.BuildForm != null : item.IndustryDecision;
+        if (!actionable && !item.Important && item.Tone != IndustryAlertTone.Red && !item.IsFlagshipReport &&
+            item.ReportType is not ("insurance" or "ai-difficulty"))
+            if (!published && item.Key != null && !_publishedStudioReports.Add(item.Key)) return;
+        if (item.Key is { } key)
         {
-            _studioEvents.RemoveAll(item => item.Key == key && item.Valid?.Invoke() == false);
-            if (_studioEvents.Any(item => item.Key == key)) return;
+            _studioEvents.RemoveAll(e => e.Key == key && e.Valid?.Invoke() == false);
+            if (_studioEvents.Any(e => e.Key == key)) return;
         }
-        _studioEvents.Add(new(title, message, color, options.Where(option => !string.IsNullOrWhiteSpace(option.Label)).ToArray(), key, valid)
-            { CreatedMonth = key != null && _restoredEventMonths.Remove(key, out var month) ? month : GameMonth, Important = important, BuildForm = buildForm });
+        item.CreatedMonth = item.Key != null && _restoredEventMonths.Remove(item.Key, out int month) ? month : GameMonth;
+        if (item.Key != null && _restoredAnnouncedEvents.Remove(item.Key) && !item.UrgentDecision) item.Announced = true;
+        _studioEvents.Add(item);
         TrimStudioReports();
         StudioMessagesChanged();
     }
 
-    private void TrimStudioReports()
+    private bool MarkStudioEventRead(StudioEvent item)
     {
-        var reports = _studioEvents.Where(e => !e.OpensAutomatically && e.Options.Length == 0 && e != _openStudioEvent).ToArray();
-        foreach (var report in reports.Take(Math.Max(0, reports.Length - UnreadReportLimit))) _studioEvents.Remove(report);
+        if (!item.CanMarkRead || !_studioEvents.Remove(item)) return false;
+        RecordRailHistory(item);
+        StudioMessagesChanged();
+        return true;
     }
 
-    private bool ImportantEventWaiting => _openStudioEvent?.OpensAutomatically == true || _studioEvents.Any(e => e.NeedsAttention);
+    private int MarkStudioReportsRead()
+    {
+        foreach (var item in _studioEvents.Where(i => i.CanMarkRead)) RecordRailHistory(item);
+        int count = _studioEvents.RemoveAll(item => item.CanMarkRead);
+        if (count > 0) StudioMessagesChanged();
+        return count;
+    }
+
+    private void TrimStudioReports()
+    {
+        var reports = _studioEvents.Where(e => e.ReportType is not ("insurance" or "month-dispatch") && !e.OpensAutomatically && e.CanMarkRead && e != _openStudioEvent && e != _resumeIndustryDetail).ToArray();
+        foreach (var report in reports.Take(Math.Max(0, reports.Length - UnreadReportLimit)))
+        { RecordRailHistory(report); _studioEvents.Remove(report); }
+    }
+
+    private bool ShouldPauseForStudioEvent(StudioEvent item) => !_gameOver && item.UrgentDecision &&
+        item.Valid?.Invoke() != false;
+
+    // Urgency is independent of color, display preferences, acknowledgement and popup limits.
+    private bool ImportantEventWaiting => _studioEvents.Any(ShouldPauseForStudioEvent);
+
+    internal bool WasStudioEventPending(string key) => _restoredEventMonths.ContainsKey(key);
 
     internal void RemoveStudioEvent(string key)
     {
@@ -98,23 +218,115 @@ public partial class GameManager
     }
 
     private string SaveStudioEventMonths() => JsonSerializer.Serialize(_studioEvents.Where(e => e.Key != null)
-        .ToDictionary(e => e.Key, e => e.CreatedMonth));
+        .Where(e => e.Valid?.Invoke() != false).ToDictionary(e => e.Key, e => e.CreatedMonth));
+
+    private string SaveStudioNotificationState() => JsonSerializer.Serialize(new {
+        RedPresentationMonth = _lastRedPresentationMonth,
+        Announced = _studioEvents.Where(e => e.Key != null && e.Announced && e.Valid?.Invoke() != false).Select(e => e.Key),
+        PublishedReports = _publishedStudioReports.Order(StringComparer.Ordinal)
+    });
+
+    private sealed record StudioNotificationState(int? RedPresentationMonth, string[] Announced, string[] PublishedReports);
 
     private string SaveStudioInbox() => JsonSerializer.Serialize(_studioEvents
-        .Where(item => item.Options.Length == 0)
-        .Select(item => new StudioReport(item.Title, item.Message, item.Accent.ToHtml(), item.CreatedMonth, item.Important)));
+        .Where(item => item.Valid?.Invoke() != false && (item.IndustrySource != null || item.CanMarkRead))
+        .Select(item => item.IndustrySource != null
+            ? new StudioReport(null, null, item.Accent.ToHtml(), item.CreatedMonth, item.Important, item.IndustrySource,
+                item.Announced, item == _openStudioEvent || item == _resumeIndustryDetail)
+            : new StudioReport(item.Notice == null ? item.Title : null, item.Notice == null ? item.Message : null,
+                item.Accent.ToHtml(), item.CreatedMonth, item.Important, Announced: item.Announced, Literal: true, Notice: item.Notice,
+                Key: item.Key, ReportType: item.ReportType, ReportSubtype: item.ReportSubtype, FactMonth: item.FactMonth)));
+
+    private static (Dictionary<string, int> Months, StudioReport[] Reports) ReadStudioInbox(JsonElement save)
+    {
+        var months = save.TryGetProperty("studioEventMonths", out var ages) && ages.ValueKind == JsonValueKind.Object
+            ? ages.Deserialize<Dictionary<string, int>>() : null;
+        var reports = save.TryGetProperty("studioInbox", out var data) && data.ValueKind == JsonValueKind.Array
+            ? data.Deserialize<StudioReport[]>() : null;
+        return (months ?? new(), reports ?? Array.Empty<StudioReport>());
+    }
+
+    private InsuranceMemoEntry ReadInsuranceInboxMemo(StudioReport report)
+    {
+        const string prefix = "studio-report:";
+        if (report.Key?.StartsWith(prefix, StringComparison.Ordinal) != true) return null;
+        try
+        {
+            if (JsonSerializer.Deserialize<string[]>(report.Key[prefix.Length..]) is not ["insurance", var kind, var fact] ||
+                kind != report.ReportSubtype || fact == null ||
+                JsonSerializer.Deserialize<string[]>(fact) is not [string incidentId, var policyId] ||
+                !_insurance.Incidents.ContainsKey(incidentId)) return null;
+            return new(BusinessDay, _res.Money, kind, incidentId, policyId);
+        }
+        catch (JsonException) { return null; }
+    }
 
     private void RestoreStudioInbox(JsonElement save)
     {
+        var inbox = ReadStudioInbox(save);
+        CloseStudioEventDetail();
+        _resumeIndustryDetail = null;
         _studioEvents.Clear();
-        _restoredEventMonths = save.TryGetProperty("studioEventMonths", out var ages) && ages.ValueKind == JsonValueKind.Object
-            ? ages.Deserialize<Dictionary<string, int>>() ?? new() : new();
-        if (save.TryGetProperty("studioInbox", out var data) && data.ValueKind == JsonValueKind.Array)
+        _inboxLanguage = Loc.CurrentLang;
+        _restoredEventMonths = inbox.Months;
+        var state = save.TryGetProperty("studioNotificationState", out var stateJson) && stateJson.ValueKind == JsonValueKind.Object
+            ? stateJson.Deserialize<StudioNotificationState>() : null;
+        // Legacy keyed choices only recorded their month. Keep their actions accessible without replaying old reminders.
+        _restoredAnnouncedEvents = new(state?.Announced ?? (state == null ? inbox.Months.Keys.ToArray() : []));
+        _publishedStudioReports = new(state?.PublishedReports ?? []);
+        _lastRedPresentationMonth = state?.RedPresentationMonth;
+        _closingIndustryNotices.Clear();
+        _scannedAlertCampaign = null;
+        var restoredByKey = new Dictionary<string, StudioEvent>();
+        foreach (var report in inbox.Reports)
         {
-            foreach (var report in (data.Deserialize<StudioReport[]>() ?? Array.Empty<StudioReport>()))
-                if (report != null && report.Title != null && report.Message != null)
-                    _studioEvents.Add(new(report.Title, report.Message, new Color(report.Color ?? "687b85"),
-                        Array.Empty<StudioEventOption>(), null, null) { CreatedMonth = report.CreatedMonth ?? GameMonth, Important = report.Important });
+            if (report == null) continue;
+            var source = report.IndustrySource ?? (report.Literal ? null : LegacyIndustrySource(report));
+            if (source != null && PermanentIndustryPublication(source)) _publishedStudioReports.Add(FactKey(source));
+            if (state == null && source?.Kind == "audit")
+                _publishedStudioReports.UnionWith(Crisis.Assets.Where(asset => asset.Exposed).Select(AuditAssetNoticeKey));
+            if (source != null && IsIndustryToast(source)) continue;
+            var item = source == null ? null : MakeIndustryInboxEvent(source);
+            if (source != null && source.Kind != "lottery-prize" && item?.IndustryDecision == false)
+                _publishedStudioReports.Add(FactKey(source));
+            if (source?.Kind == "lottery-prize" && item == null) continue;
+            if (item == null)
+            {
+                InsuranceMemoEntry insurance = null;
+                if (report.ReportType == "insurance" && (report.ReportSubtype is "incident" or "paid" or "denied" or "payable"))
+                {
+                    if (report.Key != null) _publishedStudioReports.Add(report.Key);
+                    insurance = ReadInsuranceInboxMemo(report);
+                    // Do not display stale literal bodies if their source no longer exists.
+                    if (insurance == null || HideMitigationReport(insurance.Kind, _insurance.Incidents[insurance.IncidentId])) continue;
+                }
+                var notice = report.Notice ?? LegacyHealthNotice(report);
+                if (notice?.TitleKey == "ach.unlock_title") continue;
+                if (insurance == null && notice == null && (report.Title == null || report.Message == null)) continue;
+                item = new(insurance == null ? report.Title : InsuranceName(insurance.Kind), report.Message,
+                    new Color(report.Color ?? "687b85"), [], report.Key, null) {
+                    Important = report.Important, Notice = notice, ReportType = report.ReportType,
+                    CurrentMessage = insurance == null ? null : () => InsuranceMemoText(insurance),
+                    ReportSubtype = report.ReportSubtype, FactMonth = report.FactMonth
+                };
+                if (report.ReportType != null && report.Key != null) _publishedStudioReports.Add(report.Key);
+            }
+            if (state == null && item.Tone == IndustryAlertTone.Red && !item.UrgentDecision && (report.Announced || report.Open))
+                _lastRedPresentationMonth = Math.Max(_lastRedPresentationMonth ?? -1, report.Open ? GameMonth : report.CreatedMonth ?? GameMonth);
+            if (item.Key != null && restoredByKey.TryGetValue(item.Key, out var prior))
+            {
+                prior.Announced |= !prior.UrgentDecision && (report.Announced || report.Open);
+                continue;
+            }
+            if (item.Key != null) restoredByKey.Add(item.Key, item);
+            item.CreatedMonth = report.CreatedMonth ?? GameMonth;
+            item.Announced = !item.UrgentDecision && (report.Announced || report.Open);
+            _studioEvents.Add(item);
+        }
+        foreach (string key in restoredByKey.Keys)
+        {
+            _restoredEventMonths.Remove(key);
+            _restoredAnnouncedEvents.Remove(key);
         }
         TrimStudioReports();
         StudioMessagesChanged();
@@ -122,37 +334,8 @@ public partial class GameManager
 
     private void BuildStudioMessages()
     {
-        // A desk child shares its scaling and stays behind every management window.
-        _studioMessages = new Panel { Name = "StudioMessages", ClipContents = true };
-        _studioMessageButtons.Clear();
-        Theme.ApplyPanel(_studioMessages, DeskPaper);
-        _desk.AddChild(_studioMessages);
-        _studioMessages.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-        _studioMessages.OffsetLeft = -236;
-        _studioMessages.OffsetRight = -16;
-        _studioMessages.OffsetTop = StudioMessagesTop;
-        _studioNoticeHeight = 0;
-        _desk.Resized += FitStudioMessages;
-
-        var header = DeskCardHeader(_studioMessages, 220, 36);
-        header.MouseFilter = Control.MouseFilterEnum.Ignore;
-        DeskLabel(header, Loc.Tr("inbox.messages"), 13, DeskPaper, 12, 0, 142, 36);
-        _studioMessageCount = DeskLabel(header, "", 12, DeskMint, 156, 0, 52, 36);
-        _studioMessageCount.HorizontalAlignment = HorizontalAlignment.Right;
-
-        var scroll = new ScrollContainer { Name = "MessageScroll", FollowFocus = true,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _studioMessages.AddChild(scroll);
-        scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        scroll.OffsetTop = 44;
-        scroll.OffsetLeft = 8;
-        scroll.OffsetRight = -8;
-        scroll.OffsetBottom = -8;
-        _studioMessageRows = new VBoxContainer { Name = "MessageRows", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _studioMessageRows.AddThemeConstantOverride("separation", StudioMessageSpacing);
-        scroll.AddChild(_studioMessageRows);
-        _studioMessageEmpty = StudioInboxText(Loc.Tr("inbox.empty"), 13, DeskMuted);
-        _studioMessageRows.AddChild(_studioMessageEmpty);
+        RefreshIndustryInboxLanguage();
+        BuildRail();
         RenderStudioMessages();
     }
 
@@ -162,36 +345,77 @@ public partial class GameManager
         FitStudioMessages();
     }
 
-    private void FitStudioMessages()
-    {
-        if (!IsInstanceValid(_studioMessages) || !_studioMessages.IsInsideTree()) return;
-        float reserve = _studioNoticeHeight > 0 ? _studioNoticeHeight + StudioMessageGap : 0;
-        float available = _desk.Size.Y - StudioMessagesTop - DeskNewsBottomInset - reserve;
-        int rowCount = Math.Max(1, _studioEvents.Count);
-        float preferred = 52 + rowCount * StudioMessageRowHeight + (rowCount - 1) * StudioMessageSpacing;
-        _studioMessages.OffsetBottom = StudioMessagesTop + Mathf.Clamp(available, 0, preferred);
-    }
+    private void FitStudioMessages() => FitRail();
 
     private void StudioMessagesChanged()
     {
+        _studioAttentionRetryAt = 0;
+        if (IndustryHeadless) return;
+        RefreshDesktopInboxCount();
+        _refreshDesktopInbox?.Invoke();
         if (_studioMessagesDirty) return;
         _studioMessagesDirty = true;
         Callable.From(RenderStudioMessages).CallDeferred();
     }
 
+    private void ExpireStudioEvents()
+    {
+        foreach (var item in _studioEvents.Where(item => item.Valid?.Invoke() == false || ((!item.OpensAutomatically || item.Announced) && item != _openStudioEvent && item != _resumeIndustryDetail &&
+            item.ReportType != "insurance" && item.CanMarkRead && GameMonth - item.CreatedMonth >= ReportLifetimeMonths)).ToArray())
+        { RecordRailHistory(item); _studioEvents.Remove(item); StudioMessagesChanged(); }
+    }
+
+    private ulong _studioEventExpiryAt;
+    private ulong _studioAttentionRetryAt;
+    private ulong _studioTaskRefreshAt;
+
     private void RefreshStudioInboxBadge()
     {
-        if (_studioEvents.RemoveAll(item => item.Valid?.Invoke() == false || ((!item.OpensAutomatically || item.Announced) && item != _openStudioEvent &&
-            (item.Options.Length == 0 || item.Key == null) && GameMonth - item.CreatedMonth >= ReportLifetimeMonths)) > 0) StudioMessagesChanged();
+        RefreshIndustryInboxLanguage();
+        RefreshIndustryAlertsAfterLoad();
+        ulong now = Time.GetTicksMsec();
+        if (_studioEvents.Count > 0 && (IndustryHeadless || now >= _studioEventExpiryAt))
+        {
+            ExpireStudioEvents();
+            _studioEventExpiryAt = now + 200;
+        }
         if (_openStudioEvent != null && !_studioEvents.Contains(_openStudioEvent)) CloseStudioEventDetail();
-        if (!_gameOver && !_tutorialOfferOpen && CanUseDeskWindows && _openStudioEvent?.OpensAutomatically != true &&
-            _studioEvents.FirstOrDefault(e => e.NeedsAttention) is { } next)
-            OpenStudioEventDetail(next);
+        if (_studioEvents.Count > 0 && (IndustryHeadless || _resumeIndustryDetail != null || now >= _studioAttentionRetryAt) &&
+            !_gameOver && CanUseDeskWindows &&
+            _uiLayer?.HasNode("ReleaseReviewOverlay") != true)
+        {
+            if (_resumeIndustryDetail is { } pending && !_studioEvents.Contains(pending)) _resumeIndustryDetail = null;
+            StudioEvent next = null;
+            if (_openStudioEvent?.UrgentDecision != true)
+                next = NextUrgentStudioEvent();
+            if (next == null && _openStudioEvent?.OpensAutomatically != true)
+            {
+                next = _resumeIndustryDetail;
+                // Don't interrupt a business page while the player resolves a blocking choice there.
+                if (next == null && !ImportantEventWaiting)
+                    next = NextStudioRedEvent() ?? _studioEvents.FirstOrDefault(e =>
+                        e.Tone != IndustryAlertTone.Red && e.NeedsAttention && e.Valid?.Invoke() != false);
+            }
+            // Back off empty searches. A newly queued message resets the retry time.
+            if (next == null) _studioAttentionRetryAt = now + 150;
+            else
+            {
+                bool resuming = next == _resumeIndustryDetail;
+                if (resuming) _resumeIndustryDetail = null;
+                OpenStudioEventDetail(next);
+                if (!resuming && _openStudioEvent == next && next.Tone == IndustryAlertTone.Red && !next.UrgentDecision)
+                    _lastRedPresentationMonth = GameMonth;
+            }
+        }
         foreach (var (button, available) in _studioOptionStates)
             if (IsInstanceValid(button)) button.Disabled = !available();
-        if (IsInstanceValid(_studioTaskWindow) && !_studioTaskWindow.IsQueuedForDeletion() &&
-            (_taskSnapshot.GuideStep != _tutorialMgr.DisplayStep || (!_browseTutorial && _taskSnapshot != ReadTaskSnapshot())))
-            RenderStudioTasks();
+        if (Alive(_studioTaskWindow) && _studioTaskWindow.IsVisibleInTree() &&
+            (_taskSnapshot.GuideStep != _tutorialMgr.DisplayStep || (!_browseTutorial && now >= _studioTaskRefreshAt)))
+        {
+            var snapshot = ReadTaskSnapshot();
+            _studioTaskRefreshAt = now + 250;
+            if (_taskSnapshot != snapshot) RenderStudioTasks(snapshot);
+        }
     }
 
     private void RenderStudioMessages()
@@ -199,57 +423,31 @@ public partial class GameManager
         _studioMessagesDirty = false;
         if (!IsInstanceValid(_studioMessages) || !_studioMessages.IsInsideTree()) return;
         if (_openStudioEvent != null && !_studioEvents.Contains(_openStudioEvent)) CloseStudioEventDetail();
-        var visible = _studioEvents.OrderBy(entry => entry.Options.Length == 0).ToArray();
-        _studioMessageCount.Text = visible.Length.ToString();
-        _studioMessageEmpty.Visible = visible.Length == 0;
-        FitStudioMessages();
-
-        foreach (var item in _studioMessageButtons.Keys.Except(visible).ToArray())
-        {
-            var button = _studioMessageButtons[item];
-            _studioMessageRows.RemoveChild(button);
-            button.QueueFree();
-            _studioMessageButtons.Remove(item);
-        }
-
-        // Decisions come first. Messages within each section stay in arrival order.
-        int index = 1;
-        foreach (var item in visible)
-        {
-            if (!_studioMessageButtons.TryGetValue(item, out var button))
-            {
-                bool decision = item.Options.Length > 0;
-                string title = item.Title.Replace('\n', ' ');
-                button = Theme.CreateButton((decision ? "◆  " : "·  ") + title, () => OpenStudioEventDetail(item));
-                button.Alignment = HorizontalAlignment.Left;
-                button.ClipText = true;
-                button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                button.CustomMinimumSize = new(0, StudioMessageRowHeight);
-                button.AddThemeFontSizeOverride("font_size", 13);
-                button.TooltipText = title;
-                BusinessButtonColors(button, decision ? new Color("dcebe1") : new Color("f2eee4"), decision ? DeskTeal : DeskInk);
-                _studioMessageRows.AddChild(button);
-                _studioMessageButtons.Add(item, button);
-                AnimateStudioMessage(button, .19f, .45f);
-            }
-            if (button.GetIndex() != index) _studioMessageRows.MoveChild(button, index);
-            index++;
-        }
+        RenderRail(CollectRailItems());
     }
 
     private void CloseStudioEventDetail()
     {
+        bool red = _openStudioEvent?.Tone == IndustryAlertTone.Red;
         var window = _studioEventDetail;
         _studioEventDetail = null;
-        if (_openStudioEvent is { Options.Length: 0 } report && _studioEvents.Remove(report)) StudioMessagesChanged();
         _openStudioEvent = null;
         _studioOptionStates.Clear();
         if (IsInstanceValid(window) && !window.IsQueuedForDeletion()) CloseManagementPanel(window);
+        _studioAttentionRetryAt = 0;
+        if (red) StudioMessagesChanged();
     }
 
-    private void OpenStudioEventDetail(StudioEvent item)
+    private void OpenStudioEventDetail(StudioEvent item, bool fromInbox = false)
     {
-        if (!CanUseDeskWindows || !_studioEvents.Contains(item) || (_openStudioEvent?.OpensAutomatically == true && _openStudioEvent != item)) return;
+        if (!CanUseDeskWindows || !_studioEvents.Contains(item)) return;
+        if (!fromInbox &&
+            _openStudioEvent?.OpensAutomatically == true && (!item.UrgentDecision || _openStudioEvent.UrgentDecision) && _openStudioEvent != item &&
+            Alive(_studioEventDetail) && _studioEvents.Contains(_openStudioEvent))
+        {
+            RaiseManagementPanel(_studioEventDetail);
+            return;
+        }
         if (item.Valid != null && !item.Valid())
         {
             _studioEvents.Remove(item);
@@ -263,20 +461,32 @@ public partial class GameManager
         }
 
         CloseStudioEventDetail();
+        if (IndustryHeadless)
+        {
+            _openStudioEvent = item;
+            item.Announced = true;
+            return;
+        }
         bool plainReport = item.Options.Length == 0 && item.BuildForm == null;
-        var window = MakeWorkspaceWindow(item.Title, item.BuildForm == null ? new(550, 356) : new(550, 460), new(320, plainReport ? 172 : 220));
+        // Plain reports should hug their content; actionable forms retain their
+        // larger working area. Long report text remains scrollable below.
+        var window = MakeWorkspaceWindow(item.Title, item.BuildForm == null ? new(550, 300) : new(550, 460), new(320, plainReport ? 120 : 220));
         window.Name = "StudioEventDetail";
-        if (item.BuildForm == null) RegisterLesson(window, "inbox", "page.inbox");
+        if (item.BuildForm == null && (fromInbox || !item.OpensAutomatically)) RegisterLesson(window, "inbox", "page.inbox");
         _studioEventDetail = window;
         _openStudioEvent = item;
         item.Announced = true;
+        if (item.Tone == IndustryAlertTone.Red) StudioMessagesChanged();
         if (item.OpensAutomatically) window.GetNodeOrNull<Button>("WindowMinimize")?.Hide();
         window.TreeExiting += () => {
             if (_studioEventDetail != window) return;
             _studioEventDetail = null;
             _openStudioEvent = null;
             _studioOptionStates.Clear();
-            if (item.Options.Length == 0 && _studioEvents.Remove(item)) StudioMessagesChanged();
+            _studioAttentionRetryAt = 0;
+            if (item.IndustrySource != null && _inboxLanguage != Loc.CurrentLang) _resumeIndustryDetail = item;
+            else if (MarkStudioEventRead(item)) return;
+            if (item.Tone == IndustryAlertTone.Red) StudioMessagesChanged();
         };
         var scroll = AddScroll(window);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
@@ -284,13 +494,15 @@ public partial class GameManager
         var content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         content.AddThemeConstantOverride("separation", 11);
         scroll.AddChild(content);
-        content.AddChild(new ColorRect { Color = DeskTeal.Lerp(item.Accent, .6f), CustomMinimumSize = new(0, 3),
+        content.AddChild(new ColorRect { Color = item.Tone == IndustryAlertTone.Report ? DeskTeal.Lerp(item.Accent, .6f) : item.Accent, CustomMinimumSize = new(0, 3),
             MouseFilter = Control.MouseFilterEnum.Ignore });
         if (EventResourceText.HasAmounts(item.Message))
             content.AddChild(EventResourceText.Format(item.Message, 15, DeskInk, content.GetThemeDefaultFont()));
         else content.AddChild(StudioInboxText(item.Message, 15, DeskInk));
         item.BuildForm?.Invoke(content);
         if (item.Key == FanPetitionEventKey) BuildFanPetitionRequirements(content, ActiveFanPetition);
+        float insets = scroll.OffsetTop - scroll.OffsetBottom;
+        BoxContainer footer = null;
         if (item.Options.Length == 0)
         {
             var layout = new VBoxContainer();
@@ -304,12 +516,18 @@ public partial class GameManager
             scroll.Reparent(layout, false);
             scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
-            var footer = new BoxContainer { Name = "ReportActions" };
+            insets += layout.GetThemeConstant("separation");
+            footer = new BoxContainer { Name = "ReportActions" };
             footer.AddThemeConstantOverride("separation", 8);
             layout.AddChild(footer);
             Button ActionButton(string key, string name, Action apply)
             {
-                var option = StudioOption(Loc.Tr(key), apply);
+                var option = item.BuildForm != null && !item.CanMarkRead
+                    ? new StudioEventOption(Loc.Tr(key), () => {
+                        CloseStudioEventDetail();
+                        return false; // Only the form can resolve this event.
+                    })
+                    : StudioOption(Loc.Tr(key), apply);
                 var button = Theme.CreateButton(option.Label, () => ApplyStudioEventOption(item, option));
                 button.Name = name;
                 button.Alignment = HorizontalAlignment.Center;
@@ -321,7 +539,7 @@ public partial class GameManager
                 return button;
             }
             var acknowledge = ActionButton("ui.got_it", "AcknowledgeReport", null);
-            if (item.BuildForm == null && GlobalSettings.ReportPopupsEnabled)
+            if (item.IndustrySource == null && item.BuildForm == null && item.Tone != IndustryAlertTone.Red && GlobalSettings.ReportPopupsEnabled)
             {
                 var mute = ActionButton("ui.dont_notify_again", "MuteReportPopups", () => {
                     GlobalSettings.ReportPopupsEnabled = false;
@@ -335,18 +553,6 @@ public partial class GameManager
                 layout.Resized += FitActions;
                 FitActions();
             }
-            if (plainReport)
-            {
-                // Measure the wrapped body after the first container layout. Subsequent resizing belongs to the player.
-                Callable.From(() => {
-                    if (!IsInstanceValid(window) || window.IsQueuedForDeletion()) return;
-                    float insets = layout.OffsetTop - layout.OffsetBottom + layout.GetThemeConstant("separation");
-                    float height = Mathf.Min(window.Size.Y, Mathf.Max(window.MinimumWindowSize.Y,
-                        insets + footer.GetCombinedMinimumSize().Y + content.GetCombinedMinimumSize().Y + 4));
-                    window.Position += Vector2.Down * ((window.Size.Y - height) * .5f);
-                    window.Size = new(window.Size.X, height);
-                }).CallDeferred();
-            }
         }
         else
         {
@@ -356,7 +562,8 @@ public partial class GameManager
             foreach (var option in item.Options)
             {
                 var button = CreateStudioAnswer(item, option);
-                if (item.BuildForm != null) WorkspaceUi.ButtonStyle(button, primary: option == item.Options[0]);
+                if (item.Tone != IndustryAlertTone.Report) StyleIndustryAlertButton(button, item.Tone);
+                else if (item.BuildForm != null) WorkspaceUi.ButtonStyle(button, primary: option == item.Options[0]);
                 if (option.Preview == null) answers.AddChild(button);
                 else
                 {
@@ -373,6 +580,13 @@ public partial class GameManager
             var motion = scroll.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
             motion.TweenProperty(scroll, "offset_top", top, .20f);
         }
+        // Let layout restoration and nested cards finish wrapping before measuring once.
+        GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() => {
+            if (_studioEventDetail != window || !IsInstanceValid(window) || window.IsQueuedForDeletion() || !window.IsInsideTree()) return;
+            float height = insets + content.GetCombinedMinimumSize().Y + 6;
+            if (footer != null) height += footer.GetCombinedMinimumSize().Y;
+            window.FitInitialContentHeight(plainReport ? height : Mathf.Max(window.Size.Y, height));
+        }), (uint)(GodotObject.ConnectFlags.OneShot | GodotObject.ConnectFlags.Deferred));
         AnimateStudioMessage(window, .18f, .52f);
     }
 
@@ -409,7 +623,7 @@ public partial class GameManager
         return answer;
     }
 
-    private void ApplyStudioEventOption(StudioEvent item, StudioEventOption option)
+    private void ApplyStudioEventOption(StudioEvent item, StudioEventOption option, bool confirmed = false)
     {
         if (_applyingStudioOption || _openStudioEvent != item || !IsInstanceValid(_studioEventDetail) ||
             !IsTopManagementPanel(_studioEventDetail) || !_studioEvents.Contains(item)) return;
@@ -421,6 +635,12 @@ public partial class GameManager
             return;
         }
         if (option.Available?.Invoke() == false) return;
+        if (!confirmed && (item.Tone == IndustryAlertTone.Red || item.UrgentDecision || !string.IsNullOrWhiteSpace(option.Preview)))
+        {
+            ConfirmRailAction(item.ShortTitle, option.Label + "\n" + (option.Preview ?? RailSummary(item)),
+                () => ApplyStudioEventOption(item, option, true));
+            return;
+        }
         _applyingStudioOption = true;
         try
         {
@@ -430,7 +650,8 @@ public partial class GameManager
             var changes = ReadBalance().ChangesSince(before);
             if (option.Result?.Invoke() is { Length: > 0 } result)
                 changes = changes.Length == 0 ? result : $"{result}   ·   {changes}";
-            if (changes.Length > 0) ShowToast(item.Title, changes, DeskTeal);
+            if (changes.Length > 0) ShowToast("✓ " + item.Title, changes, DeskTeal);
+            RecordRailHistory(item);
             _studioEvents.Remove(item);
             if (_openStudioEvent == item) CloseStudioEventDetail();
             StudioMessagesChanged();
@@ -460,6 +681,7 @@ public partial class GameManager
             if (_studioTaskWindow != window) return;
             _studioTaskWindow = null;
             _studioTaskRows = null;
+            _refreshMonthlyTaskRows = null;
             _browseTutorial = false;
         };
         var scroll = AddScroll(window);
@@ -482,23 +704,30 @@ public partial class GameManager
 
     private TaskSnapshot ReadTaskSnapshot()
     {
-        if (_tutorialMgr.Active || _browseTutorial) return new(_tutorialMgr.DisplayStep);
+        if (_tutorialMgr.Active || _browseTutorial)
+            return new(_tutorialMgr.DisplayStep, WaitingForDelivery: WaitingForFirstDelivery, CanResumeDelivery: WaitingForFirstDelivery && Paused);
         bool empty = _empMgr.Employees.Count == 0;
         bool needsTeam = !empty && _devMgr.Projects.Any(p => p.Phase == DevPhase.Planning) &&
-            !_teamMgr.Teams.Any(t => t.Task == TeamTask.None && t.Members.Count > 0);
-        float fixedCosts = _empMgr.Employees.Sum(e => e.Salary) + _roomMgr.TotalMonthlyRent;
+            !_teamMgr.Teams.Any(_devMgr.CanTakeProject);
+        float fixedCosts = _empMgr.Employees.Sum(IndustryPayrollCost) + _roomMgr.TotalMonthlyRent;
         return new(-1, empty, needsTeam, Mathf.Ceil(Mathf.Max(0, fixedCosts - _res.Money)),
             NextWindowGuide());
     }
 
-    private void RenderStudioTasks()
+    private void RenderStudioTasks(TaskSnapshot? snapshot = null)
     {
         foreach (Node child in _studioTaskRows.GetChildren())
         {
             _studioTaskRows.RemoveChild(child);
             child.QueueFree();
         }
-        _taskSnapshot = ReadTaskSnapshot();
+        var inboxTasks = WorkspaceUi.Stack(5);
+        _studioTaskRows.AddChild(inboxTasks);
+        _refreshMonthlyTaskRows = () => {
+            if (Alive(inboxTasks)) DrawMonthlyInboxTasks(inboxTasks, () => CloseManagementPanel(_studioTaskWindow));
+        };
+        _refreshMonthlyTaskRows();
+        _taskSnapshot = snapshot ?? ReadTaskSnapshot();
         AddGuideButton(_studioTaskRows, "PlayerManual", "manual.link", () => _uiSysEx.ShowPlayerManual());
         AddGuideButton(_studioTaskRows, "TutorialEarningsMap", "tut.money_map.open", OpenTutorialEarningsMap, primary: true);
         if (_browseTutorial)
@@ -543,13 +772,39 @@ public partial class GameManager
         RestoreSprintPlanning(team);
     }
 
-    private static string SprintMessageKey(Team team) => $"sprint:{team.GetHashCode()}";
+    private static string SprintMessageKey(Team team) => $"sprint:{team.DesktopId}";
+
+    // Retire a choice when its original development phase ends; keep DirectionPrompted.
+    internal void RetireSprintPlanning(GameProject project)
+    {
+        if (!project.SprintPlanningPending) return;
+        project.SprintPlanningPending = false;
+        foreach (var team in _teamMgr.Teams.Where(t => t.CurrentProject == project))
+            RemoveStudioEvent(SprintMessageKey(team));
+    }
+
+    private void RestoreSavedSprintPlanning()
+    {
+        foreach (var team in _teamMgr.Teams)
+        {
+            if (team.Task != TeamTask.DevelopGame || team.CurrentProject is not { SprintPlanningPending: true } project) continue;
+            if (WasStudioEventPending(SprintMessageKey(team)) && project.CanReceiveDirection)
+            {
+                RestoreSprintPlanning(team);
+                continue;
+            }
+            // Old saves could retain an expired flag through standalone marketing and back into development.
+            if (!project.CanReceiveDirection || project.MarketingSprintStarted && !GameDevManager.IsSequelProject(project))
+                RetireSprintPlanning(project);
+        }
+    }
 
     internal void RestoreSprintPlanning(Team team)
     {
         var project = team.CurrentProject;
         if (project is not { SprintPlanningPending: true, CanReceiveDirection: true }) return;
-        bool Valid() => team.CurrentProject == project && team.Task == TeamTask.DevelopGame && project.CanReceiveDirection;
+        bool Valid() => team.CurrentProject == project && team.Task == TeamTask.DevelopGame &&
+            project.SprintPlanningPending && project.CanReceiveDirection;
         QueueStudioEvent(SprintMessageKey(team), Valid, Loc.TrF("sprint.title", project.Name), Loc.Tr("inbox.sprint"), DeskTeal,
             new StudioEventOption(Loc.Tr("inbox.sprint_open"), () => {
                 CloseStudioEventDetail();

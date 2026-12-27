@@ -2,18 +2,20 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 public partial class GameManager
 {
     private DragPanel _explorer;
     private StudioFileTree _fileList;
+    private StudioExplorerView _fileView;
     private ScrollContainer _tilesScroll;
     private HFlowContainer _fileTiles;
     private LineEdit _address, _fileSearch;
     private Label _fileStatus;
     private Button _backButton, _forwardButton, _viewButton, _filterArchive;
     private OptionButton _productFilter;
-    private string _folder, _fileSelection;
+    private string _folder, _folderPath, _fileSelection;
     private bool _archives, _buildingRows;
     private readonly HashSet<string> _explorerPicked = new(), _desktopPicked = new();
     private readonly List<string> _rowOrder = new();
@@ -31,8 +33,13 @@ public partial class GameManager
         if (Alive(_explorer))
         {
             if (_files.Kind(_folder) == null || _folder != "trash" && _files.Inside(_folder, "trash"))
-                _folder = "desktop";
-            RenderFolder();
+                Navigate("desktop", false);
+            else
+            {
+                string path = _files.Path(_folder);
+                if (path != _folderPath) _address.Text = _folderPath = path;
+                RenderFolder();
+            }
         }
     }
 
@@ -73,9 +80,12 @@ public partial class GameManager
             return;
         }
 
-        if (id.StartsWith("app:") && _deskApps.TryGetValue(id[4..], out var app) && (app.Available?.Invoke() ?? true))
+        if (id.StartsWith("app:") && _deskApps.TryGetValue(id[4..], out var app) && AppDisclosed(app))
         {
-            app.Open();
+            if (AppTechLocked(app.Id))
+                FileMessage(FileTechnology(id).Detail, app.DisplayName);
+            else
+                app.Open();
             return;
         }
 
@@ -133,9 +143,8 @@ public partial class GameManager
                 RenderFolder();
         };
         var body = WorkspaceUi.Body(_explorer);
-        body.AddThemeConstantOverride("separation", 7);
-        var addressRow = new HBoxContainer();
-        body.AddChild(addressRow);
+        _fileView = new StudioExplorerView(body, "FileList", multiple: true);
+        var addressRow = _fileView.Navigation;
         Button Tool(Container parent, string text, Action action, string hint = null)
         {
             var b = WorkspaceUi.ActionButton(text, action);
@@ -152,14 +161,7 @@ public partial class GameManager
                 Navigate(parent);
         }, T("上一级", "Up one level"));
         BindFileDrop(upButton, () => _files.Parent(_folder));
-        _address = new LineEdit
-        {
-            Name = "FileAddress",
-            StructuredTextBidiOverride = TextServer.StructuredTextParser.File,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-        };
-        StyleBusinessInput(_address);
-        addressRow.AddChild(_address);
+        _address = _fileView.Address;
         _address.TextSubmitted += value =>
         {
             string found = _files.Resolve(value, _folder);
@@ -167,20 +169,23 @@ public partial class GameManager
                 FileMessage(T("找不到这个路径。", "This path could not be found."));
             else
                 OpenFile(found);
-            _address.Text = _files.Path(_folder);
+            _address.Text = _folderPath;
         };
-        var actions = WorkspaceUi.Actions();
-        body.AddChild(actions);
-        Tool(actions, T("此电脑", "This PC"), () => Navigate("pc"));
-        void Location(string name, string folder)
+        var actions = _fileView.Commands;
+        void Location(string name, string folder, string symbol)
         {
-            var button = Tool(actions, name, () => Navigate(folder));
+            var button = _fileView.AddPlace(folder, name, symbol, () => Navigate(folder));
             BindFileDrop(button, () => folder);
         }
-        Location(T("桌面", "Desktop"), "desktop");
-        Location(T("文档", "Documents"), "documents");
-        Tool(actions, T("已有项目", "Released projects"), () => Navigate("projects"));
-        Tool(actions, T("操作 ▾", "Actions ▾"), () => FileMenu(_fileSelection, _folder));
+        Location(T("此电脑", "This PC"), "pc", "pc");
+        Location(T("桌面", "Desktop"), "desktop", "office");
+        Location(T("文档", "Documents"), "documents", "folder");
+        Location(T("已有项目", "Released projects"), "projects", "library");
+        Tool(actions, T("操作 ▾", "Actions ▾"), () =>
+        {
+            string selected = _explorerPicked.Contains(_fileSelection) ? _fileSelection : _explorerPicked.FirstOrDefault();
+            FileMenu(selected, _folder);
+        });
         _viewButton = Tool(actions, "", () =>
         {
             _files.Tiles = !_files.Tiles;
@@ -189,16 +194,7 @@ public partial class GameManager
         _cutFiles = Tool(actions, T("剪切", "Cut"), () => CopyFiles(SelectedFiles(false), true), "Ctrl+X");
         _copyFiles = Tool(actions, T("复制", "Copy"), () => CopyFiles(SelectedFiles(false), false), "Ctrl+C");
         _pasteFiles = Tool(actions, T("粘贴", "Paste"), () => PasteFile(_folder), "Ctrl+V");
-        var filters = new HBoxContainer();
-        body.AddChild(filters);
-        _fileSearch = new LineEdit
-        {
-            Name = "FileSearch",
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            ClearButtonEnabled = true
-        };
-        StyleBusinessInput(_fileSearch);
-        filters.AddChild(_fileSearch);
+        _fileSearch = _fileView.Search;
         _productFilter = new OptionButton();
         StyleBusinessPicker(_productFilter);
         foreach (var n in new[]
@@ -208,50 +204,14 @@ public partial class GameManager
             T("软件", "Software")
         })
             _productFilter.AddItem(n);
-        filters.AddChild(_productFilter);
+        actions.AddChild(_productFilter);
         _productFilter.ItemSelected += _ => RenderFolder();
-        _filterArchive = Tool(filters, "", () =>
+        _filterArchive = Tool(actions, "", () =>
         {
             _archives = !_archives;
             RenderFolder();
         });
-        _fileList = new StudioFileTree
-        {
-            Name = "FileList",
-            HideRoot = true,
-            SelectMode = Tree.SelectModeEnum.Multi,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            AllowReselect = true
-        };
-        body.AddChild(_fileList);
-        _fileList.AddThemeStyleboxOverride("panel", Theme.Panel(WorkspaceUi.Paper, new Color("cad6cc"), 4, 1));
-        var emptyCell = new StyleBoxEmpty();
-        foreach (var state in new[] { "selected", "selected_focus", "hovered_selected", "hovered_selected_focus", "cursor_unfocused" })
-            _fileList.AddThemeStyleboxOverride(state, emptyCell);
-        var cursor = new StyleBoxFlat { DrawCenter = false, BorderWidthBottom = 1, BorderColor = DeskTeal };
-        _fileList.AddThemeStyleboxOverride("cursor", cursor);
-        _fileList.AddThemeStyleboxOverride("hovered", Theme.Panel(WorkspaceUi.Soft, radius: 0));
-        foreach (var state in new[]
-        {
-            "title_button_normal",
-            "title_button_hover",
-            "title_button_pressed"
-        })
-            _fileList.AddThemeStyleboxOverride(state, BusinessSurface(WorkspaceUi.Soft, 6, 5, 0));
-        foreach (var col in new[]
-        {
-            "font_color",
-            "font_selected_color",
-            "font_hovered_color",
-            "font_hovered_selected_color",
-            "title_button_color",
-            "drop_position_color"
-        })
-            _fileList.AddThemeColorOverride(col, DeskInk);
-        _fileList.AddThemeColorOverride("arrow_color", DeskTeal);
-        _fileList.AddThemeConstantOverride("v_separation", 6);
-        _fileList.AddThemeConstantOverride("h_separation", 0);
-        _fileList.AddThemeConstantOverride("inner_item_margin_left", 5);
+        _fileList = _fileView.List;
         _fileList.MultiSelected += (item, col, selected) =>
         {
             if (_buildingRows) return;
@@ -273,13 +233,15 @@ public partial class GameManager
         _fileList.ItemActivated += () => OpenFile(_fileList.GetSelected()?.GetMetadata(0).AsString());
         _fileList.ItemCollapsed += item =>
         {
-            if (_folder != "projects")
-                return;
+            if (_folder != "projects" || _buildingRows) return;
             string key = item.GetMetadata(0).AsString();
             if (item.Collapsed)
+            {
                 _expandedWorks.Remove(key);
-            else
-                _expandedWorks.Add(key);
+                PruneCollapsedSelections(item);
+                UpdateFileActions();
+            }
+            else _expandedWorks.Add(key);
         };
         _fileList.ColumnTitleClicked += (col, mouse) =>
         {
@@ -311,7 +273,7 @@ public partial class GameManager
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
         };
-        body.AddChild(_tilesScroll);
+        _fileView.AddView(_tilesScroll);
         _fileTiles = WorkspaceUi.Actions();
         _fileTiles.Name = "FileTiles";
         _fileTiles.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -325,11 +287,16 @@ public partial class GameManager
             PickTile(false, null, false, false, false);
             if (m.ButtonIndex == MouseButton.Right) FileMenu(null, _folder);
         };
-        _fileStatus = WorkspaceUi.Text("", 12, DeskMuted);
-        body.AddChild(_fileStatus);
+        _fileStatus = _fileView.Status;
         _fileSearch.TextChanged += _ => RenderFolder();
         Navigate(id);
-        RegisterPageTutorial(_explorer, "studio_explorer", T("资源管理器", "File Explorer"), T("双击打开文件。Ctrl 点选多个，Shift 连选。拖到文件夹可移动，按住 Ctrl 拖动可复制。也可用剪切、复制和粘贴按钮。「已有项目」可点击列名排序。", "Double-click to open. Ctrl-click to pick multiple items or Shift-click for a range. Drag to a folder to move, or Ctrl-drag to copy. Cut, Copy and Paste are also on the toolbar. Click a heading to sort released projects."));
+        RegisterPageTutorial(_explorer, "studio_explorer", T("资源管理器", "File Explorer"), T(
+            "1. 先点左侧「文档」；窗口较窄时，从工具栏的列表图标中选「文档」。双击打开文件夹或文档。用后退、前进切换访问记录，点 ↑ 回到上一级。搜索框只筛选当前目录，找不到时先清空搜索。地址栏接受游戏内路径，输入后按 Enter。文档编辑随当前生涯存档写入，保存游戏进度后，下次读取该档时才能看到这些改动。\n\n" +
+            "2. 建个练习文件夹：在「文档」点工具栏「操作 ▾」或右键空白处，选「新建文件夹」，输入名称后点「确定」。新文件夹会出现在列表。进去后用同样的方法选「新建文本文档」，双击新文档即可编辑。名称无效或重复时，换个名称再确认。\n\n" +
+            "3. 移动或复制：单击选中项目，Ctrl 可逐个多选，Shift 可连续选取。点「剪切」或「复制」，看到底部显示「待移动」或「已复制」后，再打开可写的目标文件夹点「粘贴」。确认项目出现在目标中，剪切的项目应从原处消失。也可拖动普通文件，按住 Ctrl 拖动可复制。按钮为灰色时，检查是否选中了可操作的项目、是否已剪切或复制，以及目标是否可写。不能移入自身、子目录或受保护目录，移动遇到同名项要先改名。\n\n" +
+            "4. 删除与还原：对可删除的项目右键选「删除」，它会移到游戏内桌面的「回收站」。打开回收站后右键选「还原」，原位置不能写入时会还原到桌面。「永久删除…」和「清空回收站…」确认后无法撤销，文件夹里的内容也会一并删除。\n\n" +
+            "5. 查发售作品：点「已有项目」，按游戏或软件筛选，切到「详细信息」后点列名排序。右键「归档」可把作品移到「已归档」视图，也可在那里「取消归档」。复制到文件夹或发送到桌面只会生成作品快捷方式。",
+            "Double-click to open. Ctrl-click to pick multiple items or Shift-click for a range. Drag to a folder to move, or Ctrl-drag to copy. Cut, Copy and Paste are also on the toolbar. Click a heading to sort released projects."));
     }
 
     private void Travel(Stack<string> from, Stack<string> to)
@@ -337,12 +304,14 @@ public partial class GameManager
         while (from.Count > 0)
         {
             string next = from.Pop();
-            if (_files.Kind(next) == null || next != "trash" && _files.Inside(next, "trash"))
+            if (next == _folder || _files.Kind(next) == null || next != "trash" && _files.Inside(next, "trash"))
                 continue;
             to.Push(_folder);
             Navigate(next, false);
-            break;
+            return;
         }
+        _backButton.Disabled = _back.Count == 0;
+        _forwardButton.Disabled = _forward.Count == 0;
     }
 
     private void Navigate(string next, bool remember = true)
@@ -362,6 +331,7 @@ public partial class GameManager
         }
 
         _folder = next;
+        _address.Text = _folderPath = _files.Path(_folder);
         RenderFolder();
     }
 
@@ -400,11 +370,13 @@ public partial class GameManager
             return;
         _catalogueVersion = (BusinessDay, _devMgr.CompletedProjects.Count, _software.Library.Count);
         bool library = _folder == "projects";
+        string focusedFile = GetViewport().GuiGetFocusOwner() is StudioFileTile tile && tile.GetParent() == _fileTiles
+            ? tile.FileId : null;
         _buildingRows = true;
         _rowOrder.Clear();
         _fileList.Clear();
         WorkspaceUi.Clear(_fileTiles);
-        _address.Text = _files.Path(_folder);
+        _fileView.MarkPlace(_folder);
         _backButton.Disabled = _back.Count == 0;
         _forwardButton.Disabled = _forward.Count == 0;
         _fileSearch.PlaceholderText = T("搜索 ", "Search ") + FileName(_folder);
@@ -419,9 +391,7 @@ public partial class GameManager
         var cols = ColumnNames();
         for (int i = 0; i < _fileList.Columns; i++)
         {
-            _fileList.SetColumnTitle(i, cols[i] + (library && _files.Sort == SortKeys[i] ? (_files.Descending ? " ▾" : " ▴") : ""));
-            _fileList.SetColumnExpandRatio(i, i == 0 ? 3 : 1);
-            _fileList.SetColumnClipContent(i, true);
+            _fileView.Column(i, cols[i] + (library && _files.Sort == SortKeys[i] ? (_files.Descending ? " ▾" : " ▴") : ""), i == 0 ? 3 : 1);
         }
 
         var root = _fileList.CreateItem();
@@ -433,11 +403,13 @@ public partial class GameManager
             var row = _fileList.CreateItem(parent);
             row.SetMetadata(0, id);
             row.SetText(0, name);
-            row.SetTooltipText(0, name);
-            row.SetIcon(0, FileIcon(Symbol(id)));
+            var tech = FileTechnology(id);
+            row.SetTooltipText(0, tech.Detail == null ? name : name + "\n" + tech.Detail);
+            row.SetIcon(0, FileIcon(Symbol(id), tech.Locked));
             row.SetIconMaxWidth(0, 24);
-            if (_clipboardCut && _clipboardFiles.Contains(id)) row.SetCustomColor(0, DeskMuted);
-            row.SetText(1, type);
+            if (tech.Locked || _clipboardCut && _clipboardFiles.Contains(id)) row.SetCustomColor(0, DeskMuted);
+            row.SetText(1, tech.Locked ? TopologyText("requires", tech.Title) : type);
+            if (tech.Detail != null) row.SetTooltipText(1, tech.Detail);
             if (library)
             {
                 row.SetText(2, date);
@@ -452,7 +424,7 @@ public partial class GameManager
             }
             if (_files.Tiles && tile)
             {
-                var icon = MakeTile(id, name, Symbol(id), () => OpenFile(id), () => FileMenu(id, _folder), false);
+                var icon = MakeTile(id, name, Symbol(id), () => OpenFile(id), point => FileMenuAt(id, _folder, point), false);
                 icon.CustomMinimumSize = new(112, 85);
                 string dest = DropTarget(id, _folder);
                 icon.CanDrop = drag => !drag.Ids.Contains(id) && CanDropFiles(drag, dest);
@@ -464,15 +436,22 @@ public partial class GameManager
         }
 
         if (library)
+        {
             RenderProductRows(root, Row);
+            if (!_files.Tiles) PruneCollapsedSelections(root);
+        }
         else
             foreach (string id in _files.Children(_folder).Where(VisibleFile).Where(id => FileName(id).Contains(_fileSearch.Text, StringComparison.OrdinalIgnoreCase)).OrderBy(id => _files.Kind(id) is "folder" or "disk" or "locked" ? 0 : 1).ThenBy(FileName, StringComparer.CurrentCultureIgnoreCase))
                 Row(root, id, FileName(id), FileType(id));
         _buildingRows = false;
         _explorerPicked.IntersectWith(_rowOrder);
         if (!_explorerPicked.Contains(_fileSelection)) _fileSelection = _explorerPicked.FirstOrDefault();
-        _folderStatus = count > 0 ? T($"{count} 个项目", Loc.InlineFormat($"{count} items")) : _fileSearch.Text.Length > 0 ? T("没有匹配的项目。", "No matching items.") : library ? T("发售的游戏和软件会出现在这里。", "Released games and software appear here.") : T("此文件夹为空。", "This folder is empty.");
+        _folderStatus = T($"{count} 个项目", Loc.InlineFormat($"{count} items"));
+        _fileView.SetEmpty(count > 0 ? null : _fileSearch.Text.Length > 0 ? T("没有匹配的项目。", "No matching items.") :
+            library ? T("发售的游戏和软件会出现在这里。", "Released games and software appear here.") : T("此文件夹为空。", "This folder is empty."));
         UpdateFileActions();
+        if (focusedFile != null && _files.Tiles)
+            _fileTiles.GetChildren().OfType<StudioFileTile>().FirstOrDefault(tile => tile.FileId == focusedFile)?.GrabFocus();
     }
 
     private string FileType(string id) => _files.Kind(id) switch
@@ -521,7 +500,7 @@ public partial class GameManager
         {
             Add(T("还原", "Restore"), () =>
             {
-                foreach (string key in picked) _files.Restore(key);
+                _files.RestoreTogether(picked);
                 RefreshFiles();
             });
             Add(T("永久删除…", "Delete permanently…"), () => ConfirmFile(T("永久删除所选项目及其内容？", "Permanently delete this item and its contents?"), () =>
@@ -584,8 +563,7 @@ public partial class GameManager
 
         menu.IdPressed += n => actions[(int)n]();
         menu.PopupHide += () => menu.QueueFree();
-        menu.Position = (Vector2I)position;
-        menu.Popup();
+        UiContextMenu.Open(menu, _uiLayer, position);
     }
 
     private string[] SelectedFiles(bool desktop, string fallback = null)
@@ -622,6 +600,21 @@ public partial class GameManager
         UpdateFileActions();
     }
 
+    private void PruneCollapsedSelections(TreeItem row, bool hidden = false)
+    {
+        if (hidden)
+        {
+            string key = row.GetMetadata(0).AsString();
+            if (_explorerPicked.Remove(key))
+            {
+                for (int col = 0; col < _fileList.Columns; col++) row.Deselect(col);
+                PaintFileRow(row, false);
+                if (_fileSelection == key) _fileSelection = null;
+            }
+        }
+        foreach (var child in row.GetChildren()) PruneCollapsedSelections(child, hidden || row.Collapsed);
+    }
+
     private void PaintFileRow(TreeItem row, bool selected)
     {
         for (int col = 0; col < _fileList.Columns; col++)
@@ -640,7 +633,7 @@ public partial class GameManager
             tile.AddThemeStyleboxOverride("normal", selected ? tile.SelectedStyle : tile.IdleStyle);
             tile.AddThemeStyleboxOverride("hover", selected ? tile.SelectedStyle : tile.HoverStyle);
         }
-        tile.SelfModulate = _clipboardCut && _clipboardFiles.Contains(tile.FileId) ? new Color(1, 1, 1, .55f) : Colors.White;
+        tile.Modulate = _clipboardCut && _clipboardFiles.Contains(tile.FileId) ? new Color(1, 1, 1, .55f) : Colors.White;
     }
 
     private bool CanCopyFiles(string[] ids, bool cut) => ids.Length > 0 && ids.All(id => !_files.Inside(id, "trash") &&
@@ -724,7 +717,7 @@ public partial class GameManager
     {
         if (IsProductKey(id)) return FindProduct(id) != null;
         if (!CreatesShortcut(id, shortcutsOnly)) return _files.CanTransfer(id, dest, copy);
-        if (id.StartsWith("app:")) return _deskApps.TryGetValue(id[4..], out var app) && (app.Available?.Invoke() ?? true);
+        if (id.StartsWith("app:")) return _deskApps.TryGetValue(id[4..], out var app) && AppDisclosed(app);
         return _files.Kind(id) != null && (id == StudioFiles.Trash || !_files.Inside(id, StudioFiles.Trash));
     }
 
@@ -735,6 +728,8 @@ public partial class GameManager
         bool trash = dest == StudioFiles.Trash;
         bool allowed = ids.Length > 0 && (trash ? !drag.ShortcutsOnly && CanCopyFiles(ids, true) && !Input.IsKeyPressed(Key.Ctrl) :
             _files.Writable(dest) && ids.All(id => CanPlaceFile(id, dest, copy, drag.ShortcutsOnly)));
+        if (allowed && !trash && !copy && !drag.ShortcutsOnly)
+            allowed = _files.CanMoveTogether(ids.Where(id => !CreatesShortcut(id, false)).ToArray(), dest);
         if (Alive(_dragAction))
         {
             bool rearranging = allowed && !drag.ShortcutsOnly && !copy && dest == StudioFiles.Desktop && ids.All(id => _files.Parent(id) == StudioFiles.Desktop);
@@ -841,8 +836,7 @@ public partial class GameManager
         name = new string(name.Select(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c) ? ' ' : c).ToArray()).Trim();
         if (name.Length == 0 || name is "." or "..")
             name = T("项目", "Project");
-        if (name.Length > 90)
-            name = name[..90];
+        name = string.Concat(name.EnumerateRunes().Take(90));
         return _files.Create(dest, "link", _files.AvailableName(dest, name), target);
     }
 
@@ -883,14 +877,23 @@ public partial class GameManager
         void Render()
         {
             WorkspaceUi.Clear(rows);
-            foreach (var a in _deskApps.Values.Where(a => (a.Available?.Invoke() ?? true) && (a.Zh + a.En + a.DisplayName).Contains(input.Text, StringComparison.OrdinalIgnoreCase)))
-                rows.AddChild(WorkspaceUi.ActionButton(a.DisplayName, () => Select("app:" + a.Id)));
+            foreach (var a in _deskApps.Values.Where(AppDisclosed).Where(a => (a.Zh + a.En + a.DisplayName).Contains(input.Text, StringComparison.OrdinalIgnoreCase)))
+            {
+                string key = "app:" + a.Id;
+                var tech = FileTechnology(key);
+                string text = tech.Locked ? a.DisplayName + " · " + TopologyText("requires", tech.Title) : a.DisplayName;
+                var button = WorkspaceUi.ActionButton(text, () => Select(key));
+                if (tech.Detail != null) button.AccessibilityDescription = button.TooltipText = tech.Detail;
+                rows.AddChild(button);
+            }
         }
 
+        _refreshGarageSearch += Render;
+        p.TreeExiting += () => _refreshGarageSearch -= Render;
         input.TextChanged += _ => Render();
         input.TextSubmitted += s =>
         {
-            var key = _files.Resolve(s, dest);
+            var key = string.IsNullOrWhiteSpace(s) ? null : _files.Resolve(s, dest);
             if (key != null)
                 Select(key);
             else
@@ -906,7 +909,7 @@ public partial class GameManager
         var body = WorkspaceUi.Body(p);
         var input = new LineEdit
         {
-            MaxLength = 100,
+            MaxLength = StudioFiles.MaxNameLength,
             Text = id != null ? FileName(id) : _files.AvailableName(folder, kind == "text" ? T("新建文本文档.txt", "New document.txt") : T("新建文件夹", "New folder"))
         };
         StyleBusinessInput(input);
@@ -929,7 +932,7 @@ public partial class GameManager
             RefreshFiles();
         }
 
-        body.AddChild(WorkspaceUi.ActionButton(T("确定", "OK"), Save, true));
+        body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.ok"), Save, true));
         input.TextSubmitted += _ => Save();
         input.GrabFocus();
         input.SelectAll();
@@ -1030,6 +1033,7 @@ public partial class GameManager
             };
         }
 
+        panel.FitToAvailableBounds();
         panel.ItemRectChanged += Remember;
     }
 
@@ -1038,7 +1042,7 @@ public partial class GameManager
         var p = MakeWorkspaceWindow(title ?? T("资源管理器提示", "Explorer message"), new(410, 198), new(265, 160));
         var body = WorkspaceUi.Body(p);
         body.AddChild(WorkspaceUi.Text(text, 15));
-        body.AddChild(WorkspaceUi.ActionButton(T("确定", "OK"), () => CloseManagementPanel(p), true));
+        body.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.ok"), () => CloseManagementPanel(p), true));
     }
 
     private void Denied() => FileMessage(T("此位置需要管理员权限。当前工作室账户没有访问权限。", "Administrator permission is required to open this location. Your studio account does not have access."), T("拒绝访问", "Access denied"));
@@ -1049,7 +1053,7 @@ public partial class GameManager
         body.AddChild(WorkspaceUi.Text(text));
         var row = WorkspaceUi.Actions();
         body.AddChild(row);
-        row.AddChild(WorkspaceUi.ActionButton(T("取消", "Cancel"), () => CloseManagementPanel(p)));
+        row.AddChild(WorkspaceUi.ActionButton(Loc.Tr("ui.cancel"), () => CloseManagementPanel(p)));
         row.AddChild(WorkspaceUi.ActionButton(T("永久删除", "Delete permanently"), () =>
         {
             CloseManagementPanel(p);
@@ -1062,7 +1066,7 @@ public partial class GameManager
         if (!Alive(_desktopShell) || !CanUseDeskWindows || e is not InputEventKey { Pressed: true, Echo: false } k || UiKeyboard.IsTextInput(GetViewport().GuiGetFocusOwner()))
             return false;
         var focus = GetViewport().GuiGetFocusOwner();
-        bool desktop = !_files.OfficeVisible && (!IsUIPanelOpen || focus != null && (focus == _iconGrid || _iconGrid.IsAncestorOf(focus)));
+        bool desktop = _dockPane is 1 or 2 && (!IsUIPanelOpen || focus != null && (focus == _iconGrid || _iconGrid.IsAncestorOf(focus)));
         bool explorer = !desktop && Alive(_explorer) && IsTopManagementPanel(_explorer);
         if (!explorer && !desktop) return false;
         var picked = desktop ? _desktopPicked : _explorerPicked;
@@ -1075,7 +1079,7 @@ public partial class GameManager
             if (Alive(_explorer)) RenderFolder();
             UpdateFileActions();
         }
-        else if (k.CtrlPressed && k.Keycode == Key.A)
+        else if (k.CtrlPressed && !k.AltPressed && k.Keycode == Key.A)
         {
             picked.Clear();
             if (desktop) picked.UnionWith(_files.Children("desktop").Where(VisibleFile));

@@ -7,21 +7,39 @@ internal sealed partial class LotteryStation
 {
     // Keep the compact Java row format inside a versioned object. Large historical orders
     // take one base-32 word per ticket. All numbers and claims are validated before installation.
-    internal string SaveJson() => JsonSerializer.Serialize(new { version = 1, state = SaveState() });
+    internal string SaveJson() => JsonSerializer.Serialize(new {
+        version = 2, state = SaveState(), firstDrawDays = new[] { firstDrawDay, firstDigitDay, firstLottoDay },
+        purchasePosition = random.Position
+    });
 
-    internal static LotteryStation ParseJson(string json, Wallet wallet, int initialYear, int? businessDay) {
-        var station = new LotteryStation(wallet);
+    internal static LotteryStation ParseJson(string json, Wallet wallet, int initialYear, int? businessDay, long? campaignSeed = null, Func<bool> canSell = null) {
+        var station = new LotteryStation(wallet, campaignSeed, canSell);
         if (json == "") {
             station.Reset(initialYear, businessDay ?? 1);
+            station.SalesAvailable();
             return station;
         }
         if (json == null || json.Length > MAX_SAVE_LENGTH * 6 + 128) throw Damaged();
         using var doc = JsonDocument.Parse(json);
         var obj = doc.RootElement;
         if (obj.ValueKind != JsonValueKind.Object || !obj.TryGetProperty("version", out var ver)
-            || ver.ValueKind != JsonValueKind.Number || !ver.TryGetInt32(out var version) || version != 1
+            || ver.ValueKind != JsonValueKind.Number || !ver.TryGetInt32(out var version) || version is not (1 or 2)
             || !obj.TryGetProperty("state", out var body) || body.ValueKind != JsonValueKind.String) throw Damaged();
-        station.ReadState(body.GetString(), businessDay);
+        int[] firstDrawDays = null;
+        if (version == 2) {
+            if (!obj.TryGetProperty("firstDrawDays", out var days) || days.ValueKind != JsonValueKind.Array || days.GetArrayLength() != 3) throw Damaged();
+            firstDrawDays = days.Deserialize<int[]>();
+        }
+        station.ReadState(body.GetString(), businessDay, firstDrawDays);
+        if (obj.TryGetProperty("purchasePosition", out var position)) {
+            if (!position.TryGetInt64(out long cursor)) throw Damaged();
+            station.random.Position = cursor;
+        } else if (version == 1) {
+            // Older slots recorded every ticket and drawSeed but no purchase cursor. Resume from saved history.
+            byte[] hash = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(body.GetString()));
+            ulong bits = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(hash);
+            station.random.Position = (long)(bits & ((1UL << 48) - 1));
+        } else throw Damaged();
         return station;
     }
 
@@ -77,7 +95,12 @@ internal sealed partial class LotteryStation
         }
         return state.ToString();
     }
-    private void ReadState(string state, int? businessDay) {
+    // Version 1 inferred all cycles from the campaign epoch. Keep only cycles already running
+    // at the saved day; unopened games can start immediately when the live sales condition is met.
+    private static int LegacyOpeningDay(int year, int openingYear) => year >= openingYear ? 1 :
+        1 + new DateOnly(openingYear, 1, 1).DayNumber - new DateOnly(year, 1, 1).DayNumber;
+
+    private void ReadState(string state, int? businessDay, int[] firstDrawDays) {
         if (string.IsNullOrEmpty(state) || state.Length > MAX_SAVE_LENGTH) throw Damaged();
         string[] rows = state.Split('\n', MAX_TICKETS + MAX_BATCHES + 2);
         if (rows.Length > MAX_TICKETS + MAX_BATCHES + 1) throw Damaged();
@@ -92,6 +115,21 @@ internal sealed partial class LotteryStation
         Reset(year, businessDay ?? savedDay);
         long savedNextId = Long(header[3]);
         if (savedDay < 1 || savedDay > this.day || savedNextId < 1 || savedNextId > LEGACY_MAX_PURCHASES + 1) throw Damaged();
+        int scratchMinDay = 1;
+        if (firstDrawDays == null) {
+            int FirstLegacyDraw(int openingYear, int interval) {
+                int opening = LegacyOpeningDay(year, openingYear);
+                return opening <= savedDay ? opening + interval : 0;
+            }
+            scratchMinDay = LegacyOpeningDay(year, 1990);
+            firstDrawDay = FirstLegacyDraw(1992, DRAW_INTERVAL);
+            firstDigitDay = FirstLegacyDraw(2000, DRAW_INTERVAL);
+            firstLottoDay = FirstLegacyDraw(2007, LOTTO_INTERVAL);
+        } else {
+            (firstDrawDay, firstDigitDay, firstLottoDay) = (firstDrawDays[0], firstDrawDays[1], firstDrawDays[2]);
+            bool Valid(int first, int interval) => first == 0 || first > interval && first - interval <= savedDay;
+            if (!Valid(firstDrawDay, DRAW_INTERVAL) || !Valid(firstDigitDay, DRAW_INTERVAL) || !Valid(firstLottoDay, LOTTO_INTERVAL)) throw Damaged();
+        }
         drawSeed = Long(header[2]);
         long previousId = 0, lastBatchTicket = 0;
         for (int i = 1; i < rows.Length; i++) {
@@ -99,7 +137,7 @@ internal sealed partial class LotteryStation
                 if (!hasLottoArchive || savedNextId > MAX_PURCHASES + 1 || orders.Count >= MAX_BATCHES) {
                     throw Damaged();
                 }
-                BatchOrder order = ReadBatch(rows[i], savedDay, savedNextId, lastBatchTicket);
+                BatchOrder order = ReadBatch(rows[i], savedDay, savedNextId, lastBatchTicket, scratchMinDay);
                 long firstId = order.tickets[0].id;
                 lastBatchTicket = firstId + order.tickets.Length - 1;
                 foreach (long id in entries.Keys) {
@@ -110,7 +148,7 @@ internal sealed partial class LotteryStation
                 continue;
             }
             if (orders.Count != 0 || entries.Count >= MAX_TICKETS) throw Damaged();
-            Entry entry = ReadEntry(rows[i], savedDay, legacy, hasLottoArchive);
+            Entry entry = ReadEntry(rows[i], savedDay, legacy, hasLottoArchive, scratchMinDay);
             if (entry.id <= previousId || entry.id >= savedNextId
                     || (entry.kind == Kind.LOTTO && savedNextId > MAX_PURCHASES + 1)) {
                 throw Damaged();
@@ -129,7 +167,7 @@ internal sealed partial class LotteryStation
             long lottoCount = hasLottoArchive ? Long(header[SCRATCH_HEADER_FIELDS]) : 0;
             long lottoReceived = hasLottoArchive ? Long(header[SCRATCH_HEADER_FIELDS + 1]) : 0;
             if (count < 0 || count > removed || lottoCount < 0 || lottoCount > count
-                    || (lottoCount > 0 && (savedNextId > MAX_PURCHASES + 1 || savedDay < firstLottoDay))
+                    || (lottoCount > 0 && (savedNextId > MAX_PURCHASES + 1 || firstLottoDay == 0 || savedDay < firstLottoDay))
                     || spent < count * DRAW_PRICE || spent > lottoCount * LOTTO_PRICE + (count - lottoCount) * SCRATCH_PRICE
                     || received < 0 || lottoReceived < 0 || lottoReceived > received
                     || lottoReceived > lottoCount * LOTTO_TOP_PRIZE
@@ -173,7 +211,7 @@ internal sealed partial class LotteryStation
         return result;
     }
 
-    private Entry ReadEntry(string row, int savedDay, bool legacy, bool hasLottoArchive) {
+    private Entry ReadEntry(string row, int savedDay, bool legacy, bool hasLottoArchive, int scratchMinDay) {
         string[] fields = row.Split(',');
         if (fields.Length != 8) throw Damaged();
         long id = Long(fields[0]);
@@ -188,10 +226,10 @@ internal sealed partial class LotteryStation
         }
         int[] symbols = kind == Kind.SCRATCH ? ReadSymbols(fields[7]) : NO_SYMBOLS;
         if (kind != Kind.SCRATCH && fields[7].Length != 0) throw Damaged();
-        return ValidatedEntry(id, kind, purchaseDay, drawDay, numbersMask, openedMask, claimed, symbols, savedDay);
+        return ValidatedEntry(id, kind, purchaseDay, drawDay, numbersMask, openedMask, claimed, symbols, savedDay, scratchMinDay);
     }
 
-    private BatchOrder ReadBatch(string row, int savedDay, long savedNextId, long lastBatchTicket) {
+    private BatchOrder ReadBatch(string row, int savedDay, long savedNextId, long lastBatchTicket, int scratchMinDay) {
         string[] fields = row.Split(',', 6);
         if (fields.Length != 6) throw Damaged();
         long firstId = Long(fields[1]);
@@ -221,22 +259,21 @@ internal sealed partial class LotteryStation
                 selection = 0;
             }
             order.tickets[i] = ValidatedEntry(firstId + i, kind, purchaseDay, drawDay,
-                    selection, opened, claimed, symbols, savedDay);
+                    selection, opened, claimed, symbols, savedDay, scratchMinDay);
         }
         return order;
     }
 
     private Entry ValidatedEntry(long id, Kind kind, int purchaseDay, int drawDay, long numbersMask,
-                                 int openedMask, int claimed, int[] symbols, int savedDay) {
-        int openingDay;
-        switch (kind) {
-            case Kind.SCRATCH: openingDay = scratchOpeningDay; break;
-            case Kind.DRAW: openingDay = drawOpeningDay; break;
-            case Kind.DIGIT: openingDay = digitOpeningDay; break;
-            case Kind.LOTTO: openingDay = lottoOpeningDay; break;
-            default: throw new ArgumentOutOfRangeException(null, "Unexpected value: " + kind);
-        }
-        if (purchaseDay < openingDay || purchaseDay > savedDay || claimed < 0 || claimed > 1) {
+                                 int openedMask, int claimed, int[] symbols, int savedDay, int scratchMinDay) {
+        int openingDay = kind switch {
+            Kind.SCRATCH => scratchMinDay,
+            Kind.DRAW => firstDrawDay - DRAW_INTERVAL,
+            Kind.DIGIT => firstDigitDay - DRAW_INTERVAL,
+            Kind.LOTTO => firstLottoDay - LOTTO_INTERVAL,
+            _ => throw Damaged()
+        };
+        if (openingDay < 1 || purchaseDay < openingDay || purchaseDay > savedDay || claimed < 0 || claimed > 1) {
             throw Damaged();
         }
         if (kind == Kind.SCRATCH) {

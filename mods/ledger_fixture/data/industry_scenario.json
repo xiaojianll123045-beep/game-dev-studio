@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "set": {
+    "empire.Products.office.En": "Ledger Office",
+    "technology.Walls.address.Benchmark": 1990,
+    "kernel.MaxRate": 0.45,
+    "hardware.ramBaseMb": 32,
+    "hardware.operatingSystem.oemFee": 9,
+    "crisis.rescue_cash_coeff": 0.25
+  },
+  "addProducts": [{
+    "prototype": {"Id":"ledger_demo","Zh":"账簿演示","En":"Ledger Demo","Family":"Enterprise","Year":1980,"Price":12,"Hook":"format","Y2k":0.5},
+    "workload": [2, 4, 1, 0, 1, 8]
+  }]
+}

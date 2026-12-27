@@ -24,13 +24,14 @@ internal static class SoftwareMarket
     private static readonly double[] Keep = {.70,.70,.85,.70,.75};
     internal static int Count(int bits) => BitOperations.PopCount((uint)bits);
     internal const long MaxAudience = 1_000_000_000_000;
-    internal static long Audience(SoftwareProject p, int year)
+    internal static long Audience(SoftwareProject p, int year, IndustryMarketPeriod? period = null)
     {
         int platform = p.Platform, region = p.Overseas ? 1 : 0;
         long pool = Pool[platform,region] * 1000L;
-        if (year == 2025 && platform < 4) pool -= (pool - PriorPool[platform,region] * 1000L) / 6;
-        if (year > 2026) pool += pool * Math.Min(30, year - 2026) / 100;
-        long baseline = pool * Interest[platform] * Mix[platform,p.Genre] / 10000;
+        if (period is { } era) pool = (long)Math.Round(pool * era.Potential / era.Rules.TargetScale);
+        else if (year <= 2025 && platform < 4) pool -= (pool - PriorPool[platform,region] * 1000L) / 6;
+        else if (year > 2026) pool += pool * Math.Min(30, year - 2026) / 100;
+        long baseline = Math.Min(MaxAudience, pool * Interest[platform] * Mix[platform,Math.Min(p.Genre, Mix.GetLength(1) - 1)] / 10000);
         return !GameplayInterceptors.Listening(GameplayInterceptors.SoftwareAudience) ? baseline : (long)GameplayInterceptors.Number(
             GameplayInterceptors.SoftwareAudience, new() { ["platform"] = platform, ["genre"] = p.Genre, ["year"] = year, ["overseas"] = p.Overseas }, () => baseline, 0, MaxAudience);
     }
@@ -66,23 +67,25 @@ internal static class SoftwareMarket
     internal static int Rating(SoftwareProject p)
     {
         double score = 0;
-        for (int i = 0; i < 4; i++) score += p.Metrics[i] * Weights[p.Genre,i] / 100;
+        for (int i = 0; i < 4; i++) score += p.Metrics[i] * (p.ProductLine == null ? Weights[p.Genre,i] : SoftwareProductLine.Weight((SoftwareCategory)p.Genre, i)) / 100;
         int rating = Math.Clamp((int)Math.Round(score - p.Bugs - Math.Max(0,p.Bugs-5) - Math.Ceiling(p.Ai/10d) -
             (AdPenalty(p)+2)/3 - (PurchasePenalty(p)+2)/3 - (1-PaidFit(p))*12),0,100);
         return !GameplayInterceptors.Listening(GameplayInterceptors.SoftwareRating) ? rating : (int)GameplayInterceptors.Number(
             GameplayInterceptors.SoftwareRating, new() { ["platform"] = p.Platform, ["genre"] = p.Genre, ["name"] = p.Name ?? "" }, () => rating, 0, 100);
     }
-    internal static SoftwareRelease Forecast(SoftwareProject p, int year, int fans)
+    internal static SoftwareRelease Forecast(SoftwareProject p, int year, int fans, IndustryMarketPeriod? period = null, double payroll = 0)
     {
-        long audience = Audience(p,year);
+        long audience = Audience(p, year, period);
+        double baseAudience = audience / (period?.Potential ?? 1);
+        double capacity = period?.Rules.SoftwareCapacity(p.MaterialsPaid, fans, payroll + p.MaterialsPaid) ?? 0;
         int preferred = p.Overseas ? 6 : 5;
-        double demand = 12 + 12 * Math.Log10(1 + audience/10000d) + (year >= 2026 ? 10 : 8) + p.Quality/2 + (p.Platform == 1 ? 12 : 0) +
+        double demand = 12 + 12 * Math.Log10(1 + baseAudience/10000d) + (period == null && year >= 2026 ? 10 : 8) + p.Quality/2 + (p.Platform == 1 ? 12 : 0) +
             (p.Scope-1)*8 + Count(p.Features)*4 + Count(p.Features & preferred)*6 + Math.Min(30,fans/12);
-        demand *= Reach[p.Platform]/100d * (p.Overseas ? .95 : 1) * (p.Mode == SoftwareMode.Buyout ? 1 : p.Mode == SoftwareMode.Subscription ? 1.4 : year >= 2026 ? 12 : 9);
+        demand *= Reach[p.Platform]/100d * (p.Overseas ? .95 : 1) * (p.Mode == SoftwareMode.Buyout ? 1 : p.Mode == SoftwareMode.Subscription ? 1.4 : period == null && year >= 2026 ? 12 : 9);
         demand *= (1-AdPenalty(p)/100d) * (1-PurchasePenalty(p)/100d) * PaidFit(p) * (1-.65*Math.Pow(p.Ai/100d,1.3));
-        demand *= p.Deal switch { SoftwareDeal.Guarantee => 1.09, SoftwareDeal.Joint => 1.32, SoftwareDeal.Sponsored => 1.12, _ => 1 };
-        return new SoftwareRelease {Plan=p, Audience=audience, Demand=demand, Bugs=p.Bugs, Rating=Rating(p),
-            Guarantee=p.Deal switch {SoftwareDeal.Guarantee => 6000, SoftwareDeal.Sponsored => 3000, _ => 0}};
+        demand *= p.Deal switch { SoftwareDeal.Guarantee => 1.09, SoftwareDeal.Joint => 1.32, _ => 1 };
+        return new SoftwareRelease {Plan=p, Audience=audience, BaseAudience=baseAudience, DistributionCapacity=capacity, Demand=demand, Bugs=p.Bugs, Rating=Rating(p),
+            Guarantee=0};
     }
     private static long Whole(double amount, out double carry)
     {
@@ -97,9 +100,11 @@ internal static class SoftwareMarket
         private readonly Dictionary<(int, int, bool), double> _supply = new();
         private readonly int _day;
         private readonly int _month;
+        internal IndustryMarketPeriod? Period { get; }
         internal double YearFraction { get; }
-        internal MarketDay(int day, IEnumerable<SoftwareRelease> library, StudioCalendar calendar = default)
+        internal MarketDay(int day, IEnumerable<SoftwareRelease> library, StudioCalendar calendar = default, IndustryMarketPeriod? period = null)
         {
+            Period = period;
             _day = day;
             _month = calendar.MonthOf(day);
             int yearStart = _month / 12 * 12;
@@ -134,13 +139,50 @@ internal static class SoftwareMarket
             _ => 0
         });
     }
-    private static long BillSubscriptions(SoftwareRelease r, int day, long entrants, double approval, out long lost)
+    private static int PaymentPressure(SoftwareProject p) =>
+        (p.HasAds ? p.Ads * (1 + p.AdStrength) : 0) + (p.HasPurchases ? p.Purchases * (1 + p.PurchaseStrength) : 0);
+
+    private static double PositiveRate(SoftwareRelease r) => Math.Clamp(21 + r.Rating * .8 - r.Bugs * 2 - PaymentPressure(r.Plan), 5, 98) / 100;
+    internal static double B04ExpectedApproval(SoftwareRelease release) => PositiveRate(release);
+    internal static double CustomerApproval(SoftwareRelease r) => r.Reviews == 0 ? PositiveRate(r) : (double)r.Positive / r.Reviews;
+    internal static double RefundRate(SoftwareRelease r, double approval) => Math.Min(.65, .02 + Math.Min(.23, .02 * r.Bugs) + Math.Max(0, .8 - approval) * .5);
+    internal static double SubscriptionCancelRate(SoftwareRelease r, double approval) =>
+        SubscriptionCancelRate(PaidFit(r.Plan), r.Competition, approval);
+    internal static double SubscriptionCancelRate(SoftwareProject plan, double competition, double approval) =>
+        SubscriptionCancelRate(PaidFit(plan), competition, approval);
+    private static double SubscriptionCancelRate(double paidFit, double competition, double approval) =>
+        Math.Clamp(.08 + .35 * (1 - approval) + .20 * (1 - paidFit) + .12 * competition, .08, .8);
+    // Compare consumer offers by expected total payments over the same observation window.
+    // A common neutral retention prior prevents expensive plans from looking cheaper just because more users quit.
+    private static readonly Lazy<double> ComparableSubscriptionPeriods = new(() =>
+    {
+        int periods = FixF23DecisionRules.Current.SoftwareSubscriptionMonths;
+        double neutralRetention = 1 - SubscriptionCancelRate(paidFit: .5, competition: 0, approval: .5);
+        return (1 - Math.Pow(neutralRetention, periods)) / (1 - neutralRetention);
+    });
+    internal static double ComparableCustomerPrice(SoftwareMode mode, double ticket) =>
+        mode == SoftwareMode.Subscription ? ticket * ComparableSubscriptionPeriods.Value : ticket;
+
+    internal static double DailyChurn(SoftwareRelease r, double approval) => DailyChurn(r.Plan, r.Competition, approval);
+    internal static double DailyChurn(SoftwareProject plan, double competition, double approval) =>
+        .009 + (1 - approval) * .026 + PaymentPressure(plan) * .0007 + competition * .012;
+    internal static double AdYield(SoftwareProject p) => p.HasAds && p.Ads > 0 ? .09 * (1 + .16 * (p.Ads - 1)) * (.8 + .2 * p.AdStrength) : 0;
+    internal static double PurchaseConversion(SoftwareProject p, double approval) => p.HasPurchases && p.Purchases > 0
+        ? (.013 + .012 * approval) * (1 + .14 * (p.Purchases - 1)) * (.8 + .2 * p.PurchaseStrength) * (p.HasAds && p.Ads > 0 ? .80 : 1) : 0;
+    internal static double ChannelFee(SoftwareProject p, long charges, long ads) => charges * (1 - Keep[p.Platform]) + ads * .30;
+    internal static double PublisherShare(SoftwareProject p, int age) => p.Deal == SoftwareDeal.Guarantee && age < 45 ? .34 : p.Deal == SoftwareDeal.Joint && age < 30 ? .16 : 0;
+    internal static double ServiceCost(SoftwareProject p, double userDays, long entrants) => userDays * (.012 + .003 * p.Scope) + entrants * .025;
+
+    private static long BillSubscriptions(SoftwareRelease r, int day, long entrants, double approval, int billingMonth, out long lost)
     {
         var p = r.Plan;
         r.RenewalBuckets ??= new long[30];
         int bucket = (day - 1) % r.RenewalBuckets.Length;
         long due = r.RenewalBuckets[bucket];
-        double cancelRate = Math.Clamp(.08 + .35 * (1 - approval) + .20 * (1 - PaidFit(p)) + .12 * r.Competition, .08, .8);
+        double hike = r.F09PriceChangedMonth == billingMonth && r.F09PreviousMonthlyPrice > 0 ?
+            Math.Max(0, (double)p.MonthlyPrice / r.F09PreviousMonthlyPrice - 1) : 0;
+        double slaLoss = FixF09SoftwareBusiness.Service(r, r.F09Support, r.Active, entrants, 0, 0, 1).SlaLoss;
+        double cancelRate = FixF09SoftwareBusiness.CancelRate(r, approval, hike, slaLoss, 0, false, 1);
         lost = Whole(r.LossCarry + due * cancelRate, out double carry);
         r.LossCarry = carry;
         long renewed = due - lost;
@@ -148,19 +190,25 @@ internal static class SoftwareMarket
         r.RenewalBuckets[bucket] = renewed + entrants;
         return (renewed + entrants) * p.MonthlyPrice;
     }
-    internal static long Trade(SoftwareRelease r, int day, MarketDay market, bool listed)
+    internal static long Trade(SoftwareRelease r, int day, MarketDay market, bool listed, bool acceptOrders = true, int billingMonth = -1)
     {
         var p = r.Plan;
         if (day < p.LaunchDay || day <= r.LastTradeDay) return 0;
         int age = day - p.LaunchDay;
         r.Competition = market.Pressure(p, listed);
         r.SeasonalDemand = 1 + .14 * Math.Cos(2 * Math.PI * (market.YearFraction - p.Genre / 4d));
-        int pressure = (p.HasAds ? p.Ads*(1+p.AdStrength) : 0) + (p.HasPurchases ? p.Purchases*(1+p.PurchaseStrength) : 0);
-        double positive = Math.Clamp(21 + r.Rating * .8 - r.Bugs * 2 - pressure, 5, 98) / 100;
-        double approval = r.Reviews == 0 ? positive : (double)r.Positive / r.Reviews;
-        double visits = r.Demand * Exposure(r, day, age) * (1 - r.Competition) * r.SeasonalDemand *
+        double positive = PositiveRate(r);
+        double approval = CustomerApproval(r);
+        double reachable = 1;
+        if (market.Period is { } era && r.DistributionCapacity > 0)
+        {
+            r.Audience = Math.Max(Math.Max(r.Users, r.Orders), (long)Math.Min(MaxAudience, Math.Round(r.BaseAudience * era.Potential)));
+            reachable = era.Reachable(r.DistributionCapacity);
+        }
+        double visits = r.Demand * reachable * Exposure(r, day, age) * (1 - r.Competition) * r.SeasonalDemand *
             Math.Max(.35, 1 - .04 * r.Bugs) * (.75 + .5 * approval);
-        long remaining = Math.Max(0, r.Audience - Math.Max(r.Users, r.Orders));
+        double hostingCapacity = FixF09SoftwareBusiness.HostingWeight(p) > 0 ? r.B05HostingCapacity : 1;
+        long remaining = acceptOrders && hostingCapacity > 0 ? Math.Max(0, r.Audience - Math.Max(r.Users, r.Orders)) : 0;
         long entrants = Math.Min(remaining, Whole(r.TrafficCarry + visits, out double carry));
         r.TrafficCarry = entrants < remaining ? carry : 0;
 
@@ -169,7 +217,7 @@ internal static class SoftwareMarket
         {
             r.Orders += entrants;
             r.SalesIncome += entrants * p.Price;
-            double rate = Math.Min(.65, .02 + Math.Min(.23, .02 * r.Bugs) + Math.Max(0, .8 - approval) * .5);
+            double rate = RefundRate(r, approval);
             long refunds = Whole(r.RefundCarry + entrants * rate, out carry);
             r.RefundCarry = carry;
             r.Refunds += refunds;
@@ -179,12 +227,12 @@ internal static class SoftwareMarket
         }
         if (p.Mode == SoftwareMode.Subscription)
         {
-            receipts = BillSubscriptions(r, day, entrants, approval, out lost);
+            receipts = Whole(BillSubscriptions(r, day, entrants, approval, billingMonth, out lost) * hostingCapacity, out _);
             r.SubscriptionIncome += receipts;
         }
         else
         {
-            double churn = .009 + (1 - approval) * .026 + pressure * .0007 + r.Competition * .012;
+            double churn = DailyChurn(r, approval);
             lost = Whole(r.LossCarry + r.Active * churn, out carry);
             r.LossCarry = carry;
         }
@@ -196,31 +244,31 @@ internal static class SoftwareMarket
         // Advertising is billed per impression and purchases per conversion. Free installs never generate a sale.
         if (p.HasAds && p.Ads > 0)
         {
-            double adYield = .09 * (1 + .16 * (p.Ads - 1)) * (.8 + .2 * p.AdStrength);
-            ads = Whole(r.AdCarry + r.Active * adYield, out carry);
+            double adYield = AdYield(p);
+            ads = Whole(r.AdCarry + r.Active * hostingCapacity * adYield, out carry);
             r.AdCarry = carry;
             r.AdIncome += ads;
         }
         if (p.HasPurchases && p.Purchases > 0)
         {
-            double conversion = (.013 + .012 * approval) * (1 + .14 * (p.Purchases - 1)) * (.8 + .2 * p.PurchaseStrength);
-            if (p.HasAds && p.Ads > 0) conversion *= .80;
-            long purchases = Whole(r.PurchaseCarry + r.Active * conversion, out carry);
+            double conversion = PurchaseConversion(p, approval);
+            long purchases = Whole(r.PurchaseCarry + r.Active * hostingCapacity * conversion, out carry);
             r.PurchaseCarry = carry;
             long amount = purchases * 9;
             r.PurchaseIncome += amount;
             receipts += amount;
         }
-        long platformFee = Whole(r.PlatformCarry + receipts * (1 - Keep[p.Platform]) + ads * .30, out carry);
+        long platformFee = Whole(r.PlatformCarry + ChannelFee(p, receipts, ads), out carry);
         r.PlatformCarry = carry;
         r.PlatformFees += platformFee;
         long afterPlatform = receipts + ads - platformFee;
-        double share = p.Deal == SoftwareDeal.Guarantee && age < 45 ? .34 : p.Deal == SoftwareDeal.Joint && age < 30 ? .16 : 0;
+        double share = PublisherShare(p, age);
         long publisherFee = Whole(r.PublisherCarry + afterPlatform * share, out carry);
         r.PublisherCarry = carry;
         r.PublisherFees += publisherFee;
-        long service = Whole(r.ServiceCarry + r.Active * (.012 + .003 * p.Scope) + entrants * .025, out carry);
-        r.ServiceCarry = carry;
+        double supportCarry = r.ServiceCarry;
+        long service = r.B05RecordServiceBill(FixF09SoftwareBusiness.Service(r, r.F09Support, r.Active, entrants, 0, 0, 1), ref supportCarry);
+        r.ServiceCarry = supportCarry;
         r.ServiceCosts += service;
         r.Period.Service += service;
         r.Period.Receipts = r.Pending;

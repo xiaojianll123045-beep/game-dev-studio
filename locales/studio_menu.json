@@ -1,9 +1,15 @@
 {
   "zh": {
+    "home.gesture": "单击打开  ·  Tab 选择  ·  Enter 打开",
     "menu.mod_log_title": "Mod 日志",
-    "menu.mod_log_empty": "暂无日志"
+    "menu.mod_log_empty": "暂无日志",
+    "about.qq": "QQ号：1099155831",
+    "about.email": "邮箱：qw123045@qq.com",
+    "about.group": "QQ群：[url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "（选中文本后按 Ctrl+C 复制）"
   },
   "en": {
+    "home.gesture": "Click to open  ·  Tab to select  ·  Enter to open",
     "menu.mod_log_title": "Mod Log",
     "menu.mod_log_empty": "No log entries yet.",
     "about.qq": "QQ: 1099155831",
@@ -12,6 +18,7 @@
     "about.copy_tip": "Select text and press Ctrl+C to copy."
   },
   "ru": {
+    "home.gesture": "Щелчок — открыть · Tab — выбрать · Enter — открыть",
     "menu.mod_log_title": "Мод Лог",
     "menu.mod_log_empty": "Пока никаких записей.",
     "about.qq": "QQ: 1099155831",
@@ -20,6 +27,7 @@
     "about.copy_tip": "Выберите текст и нажмите Ctrl+C для копирования."
   },
   "es_ES": {
+    "home.gesture": "Clic para abrir · Tab para seleccionar · Enter para abrir",
     "menu.mod_log_title": "Registro de mods",
     "menu.mod_log_empty": "Aún no hay registros.",
     "about.qq": "QQ: 1099155831",
@@ -28,6 +36,7 @@
     "about.copy_tip": "Seleccione texto y presione Ctrl+C para copiar."
   },
   "es_419": {
+    "home.gesture": "Clic para abrir · Tab para seleccionar · Enter para abrir",
     "menu.mod_log_title": "Registro de mods",
     "menu.mod_log_empty": "Aún no hay registros.",
     "about.qq": "QQ: 1099155831",
@@ -36,6 +45,7 @@
     "about.copy_tip": "Seleccione texto y presione Ctrl+C para copiar."
   },
   "pt_PT": {
+    "home.gesture": "Clique para abrir · Tab para selecionar · Enter para abrir",
     "menu.mod_log_title": "Registo de mods",
     "menu.mod_log_empty": "Ainda não há registos.",
     "about.qq": "QQ: 1099155831",
@@ -44,6 +54,7 @@
     "about.copy_tip": "Selecione o texto e pressione Ctrl+C para copiar."
   },
   "pt_BR": {
+    "home.gesture": "Clique para abrir · Tab para selecionar · Enter para abrir",
     "menu.mod_log_title": "Registro de mods",
     "menu.mod_log_empty": "Sem registros ainda.",
     "about.qq": "QQ: 1099155831",
@@ -52,6 +63,7 @@
     "about.copy_tip": "Selecione o texto e pressione Ctrl+C para copiar."
   },
   "ko": {
+    "home.gesture": "클릭하여 열기 · Tab으로 선택 · Enter로 열기",
     "menu.mod_log_title": "모드 로그",
     "menu.mod_log_empty": "아직 기록된 로그가 없습니다.",
     "about.qq": "QQ: 1099155831",
@@ -60,6 +72,7 @@
     "about.copy_tip": "텍스트를 선택하고 Ctrl+C를 눌러 복사합니다."
   },
   "tr": {
+    "home.gesture": "Tıkla ve aç · Tab ile seç · Enter ile aç",
     "menu.mod_log_title": "Mod günlüğü",
     "menu.mod_log_empty": "Henüz günlük kaydı yok.",
     "about.qq": "QQ: 1099155831",
@@ -68,6 +81,7 @@
     "about.copy_tip": "Metin ve basın Ctrl+C'i kopyalamak için seçin."
   },
   "ja": {
+    "home.gesture": "クリックで開く · Tab で選択 · Enter で開く",
     "menu.mod_log_title": "Modログ",
     "menu.mod_log_empty": "ログエントリはまだありません。",
     "about.qq": "QQ: 1099155831",
@@ -76,6 +90,7 @@
     "about.copy_tip": "テキストを選択し、Ctrl+Cを押してコピーします。"
   },
   "de": {
+    "home.gesture": "Klicken zum Öffnen · Tab zum Auswählen · Enter zum Öffnen",
     "menu.mod_log_title": "Mod-Protokoll",
     "menu.mod_log_empty": "Noch keine Protokolleinträge.",
     "about.qq": "QQ: 1099155831",
@@ -84,10 +99,16 @@
     "about.copy_tip": "Wählen Sie Text und drücken Sie Ctrl+C zum Kopieren."
   },
   "zh_TW": {
+    "home.gesture": "按一下開啟 · Tab 選擇 · Enter 開啟",
     "menu.mod_log_title": "Mod 日誌",
-    "menu.mod_log_empty": "暫無日誌"
+    "menu.mod_log_empty": "暫無日誌",
+    "about.qq": "QQ號：1099155831",
+    "about.email": "郵箱：qw123045@qq.com",
+    "about.group": "QQ群：[url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "（選中文字後按 Ctrl+C 複製）"
   },
   "fr": {
+    "home.gesture": "Cliquer pour ouvrir · Tab pour sélectionner · Entrée pour ouvrir",
     "menu.mod_log_title": "Journal des mods",
     "menu.mod_log_empty": "Le journal est vide.",
     "about.qq": "QQ : 1099155831",
@@ -96,6 +117,7 @@
     "about.copy_tip": "Sélectionnez le texte et appuyez sur Ctrl+C pour le copier."
   },
   "pl": {
+    "home.gesture": "Kliknij, aby otworzyć · Tab — wybierz · Enter — otwórz",
     "menu.mod_log_title": "Dziennik modów",
     "menu.mod_log_empty": "Brak wpisów w dzienniku.",
     "about.qq": "QQ: 1099155831",
@@ -104,6 +126,7 @@
     "about.copy_tip": "Zaznacz tekst i naciśnij Ctrl+C, aby go skopiować."
   },
   "it": {
+    "home.gesture": "Clic per aprire · Tab per selezionare · Invio per aprire",
     "menu.mod_log_title": "Registro delle mod",
     "menu.mod_log_empty": "Il registro è ancora vuoto.",
     "about.qq": "QQ: 1099155831",
@@ -112,6 +135,7 @@
     "about.copy_tip": "Seleziona il testo e premi Ctrl+C per copiarlo."
   },
   "uk": {
+    "home.gesture": "Клацання — відкрити · Tab — вибрати · Enter — відкрити",
     "menu.mod_log_title": "Журнал модів",
     "menu.mod_log_empty": "У журналі ще немає записів.",
     "about.qq": "QQ: 1099155831",
@@ -120,6 +144,7 @@
     "about.copy_tip": "Виділіть текст і натисніть Ctrl+C, щоб скопіювати його."
   },
   "hu": {
+    "home.gesture": "Kattintás: megnyitás · Tab: kijelölés · Enter: megnyitás",
     "menu.mod_log_title": "Modnapló",
     "menu.mod_log_empty": "Még nincs naplóbejegyzés.",
     "about.qq": "QQ: 1099155831",
@@ -128,6 +153,7 @@
     "about.copy_tip": "Jelöld ki a szöveget, majd nyomd meg a Ctrl+C billentyűkombinációt a másoláshoz."
   },
   "ro": {
+    "home.gesture": "Clic pentru a deschide · Tab pentru selectare · Enter pentru deschidere",
     "menu.mod_log_title": "Jurnalul modurilor",
     "menu.mod_log_empty": "Jurnalul este încă gol.",
     "about.qq": "QQ: 1099155831",
@@ -136,6 +162,7 @@
     "about.copy_tip": "Selectează textul și apasă Ctrl+C pentru a-l copia."
   },
   "ar": {
+    "home.gesture": "انقر للفتح · Tab للتحديد · Enter للفتح",
     "menu.mod_log_title": "سجل التعديلات",
     "menu.mod_log_empty": "لا توجد إدخالات في السجل بعد.",
     "about.qq": "QQ: 1099155831",
@@ -144,6 +171,7 @@
     "about.copy_tip": "حدّد النص واضغط على Ctrl+C لنسخه."
   },
   "nl": {
+    "home.gesture": "Klik om te openen · Tab om te selecteren · Enter om te openen",
     "menu.mod_log_title": "Modlogboek",
     "menu.mod_log_empty": "Het logboek is nog leeg.",
     "about.qq": "QQ: 1099155831",
@@ -152,6 +180,7 @@
     "about.copy_tip": "Selecteer de tekst en druk op Ctrl+C om deze te kopiëren."
   },
   "cs": {
+    "home.gesture": "Kliknutím otevřít · Tab pro výběr · Enter pro otevření",
     "menu.mod_log_title": "Protokol modů",
     "menu.mod_log_empty": "Protokol zatím neobsahuje žádné záznamy.",
     "about.qq": "QQ: 1099155831",
@@ -160,14 +189,16 @@
     "about.copy_tip": "Označte text a stisknutím Ctrl+C ho zkopírujte."
   },
   "el": {
+    "home.gesture": "Κλικ για άνοιγμα · Tab για επιλογή · Enter για άνοιγμα",
     "menu.mod_log_title": "Αρχείο καταγραφής mod",
     "menu.mod_log_empty": "Δεν υπάρχουν ακόμη καταχωρίσεις.",
     "about.qq": "QQ: 1099155831",
-    "about.email": "Email: qw123045@qq.com",
+    "about.email": "Ηλεκτρονικό ταχυδρομείο: qw123045@qq.com",
     "about.group": "Ομάδα QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
     "about.copy_tip": "Επίλεξε το κείμενο και πάτησε Ctrl+C για αντιγραφή."
   },
   "lzh": {
+    "home.gesture": "一擊即啟 · Tab 擇之 · Enter 啟之",
     "menu.mod_log_title": "模組記事",
     "menu.mod_log_empty": "尚無所錄",
     "about.qq": "QQ：1099155831",
@@ -176,6 +207,7 @@
     "about.copy_tip": "先選其文，再按 Ctrl+C 以複製。"
   },
   "meow": {
+    "home.gesture": "Meow meow · Tab meow · Enter meow",
     "menu.mod_log_title": "meow meow",
     "menu.mod_log_empty": "meow meow meow meow.",
     "about.qq": "QQ: 1099155831",
@@ -184,6 +216,7 @@
     "about.copy_tip": "meow meow meow meow Ctrl+C meow meow."
   },
   "da": {
+    "home.gesture": "Klik for at åbne · Tab for at vælge · Enter for at åbne",
     "menu.mod_log_title": "Modlog",
     "menu.mod_log_empty": "Ingen poster i loggen endnu.",
     "about.qq": "QQ: 1099155831",
@@ -192,6 +225,7 @@
     "about.copy_tip": "Markér teksten, og tryk på Ctrl+C for at kopiere den."
   },
   "nb": {
+    "home.gesture": "Klikk for å åpne · Tab for å velge · Enter for å åpne",
     "menu.mod_log_title": "Modlogg",
     "menu.mod_log_empty": "Ingen oppføringer i loggen ennå.",
     "about.qq": "QQ: 1099155831",
@@ -200,6 +234,7 @@
     "about.copy_tip": "Merk teksten og trykk Ctrl+C for å kopiere den."
   },
   "sv": {
+    "home.gesture": "Klicka för att öppna · Tab för att välja · Enter för att öppna",
     "menu.mod_log_title": "Moddlogg",
     "menu.mod_log_empty": "Inga loggposter ännu.",
     "about.qq": "QQ: 1099155831",
@@ -208,6 +243,7 @@
     "about.copy_tip": "Markera texten och tryck på Ctrl+C för att kopiera den."
   },
   "fi": {
+    "home.gesture": "Avaa napsauttamalla · Valitse sarkaimella · Avaa Enterillä",
     "menu.mod_log_title": "Modiloki",
     "menu.mod_log_empty": "Lokissa ei ole vielä merkintöjä.",
     "about.qq": "QQ: 1099155831",
@@ -216,6 +252,7 @@
     "about.copy_tip": "Valitse teksti ja kopioi se painamalla Ctrl+C."
   },
   "bg": {
+    "home.gesture": "Щракване за отваряне · Tab за избор · Enter за отваряне",
     "menu.mod_log_title": "Дневник на модификациите",
     "menu.mod_log_empty": "Все още няма записи.",
     "about.qq": "QQ: 1099155831",
@@ -224,6 +261,7 @@
     "about.copy_tip": "Маркирайте текста и натиснете Ctrl+C, за да го копирате."
   },
   "id": {
+    "home.gesture": "Klik untuk membuka · Tab untuk memilih · Enter untuk membuka",
     "menu.mod_log_title": "Log mod",
     "menu.mod_log_empty": "Belum ada entri log.",
     "about.qq": "QQ: 1099155831",
@@ -232,6 +270,7 @@
     "about.copy_tip": "Pilih teks lalu tekan Ctrl+C untuk menyalinnya."
   },
   "ms": {
+    "home.gesture": "Klik untuk membuka · Tab untuk memilih · Enter untuk membuka",
     "menu.mod_log_title": "Log mod",
     "menu.mod_log_empty": "Belum ada catatan log.",
     "about.qq": "QQ: 1099155831",
@@ -240,6 +279,7 @@
     "about.copy_tip": "Pilih teks dan tekan Ctrl+C untuk menyalinnya."
   },
   "th": {
+    "home.gesture": "คลิกเพื่อเปิด · Tab เพื่อเลือก · Enter เพื่อเปิด",
     "menu.mod_log_title": "บันทึกม็อด",
     "menu.mod_log_empty": "ยังไม่มีรายการในบันทึก",
     "about.qq": "QQ: 1099155831",
@@ -248,11 +288,30 @@
     "about.copy_tip": "เลือกข้อความแล้วกด Ctrl+C เพื่อคัดลอก"
   },
   "vi": {
+    "home.gesture": "Nhấp để mở · Tab để chọn · Enter để mở",
     "menu.mod_log_title": "Nhật ký bản mod",
     "menu.mod_log_empty": "Chưa có mục nào trong nhật ký.",
     "about.qq": "QQ: 1099155831",
     "about.email": "Email: qw123045@qq.com",
     "about.group": "Nhóm QQ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
     "about.copy_tip": "Chọn văn bản rồi nhấn Ctrl+C để sao chép."
+  },
+  "meow_zh": {
+    "home.gesture": "点一下打开喵 · Tab 选择 · Enter 打开",
+    "menu.mod_log_title": "喵喵",
+    "menu.mod_log_empty": "喵喵喵喵.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "喵: qw123045@qq.com",
+    "about.group": "QQ 喵: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "喵喵喵喵 Ctrl+C 喵喵."
+  },
+  "meow_ja": {
+    "home.gesture": "クリックで開くにゃ · Tab で選択 · Enter で開く",
+    "menu.mod_log_title": "にゃにゃ",
+    "menu.mod_log_empty": "にゃにゃにゃにゃ.",
+    "about.qq": "QQ: 1099155831",
+    "about.email": "にゃ: qw123045@qq.com",
+    "about.group": "QQ にゃ: [url=https://qm.qq.com/q/sDgmrxA8SY]1126305461[/url]",
+    "about.copy_tip": "にゃにゃにゃにゃ Ctrl+C にゃにゃ."
   }
 }

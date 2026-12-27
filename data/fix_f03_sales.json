@@ -1,0 +1,28 @@
+{
+  "digitalYear": 2003,
+  "digitalAdoptionYears": 16,
+  "minimumPhysicalShare": 0.12,
+  "pcMinimumPhysicalShare": 0.0,
+  "retailRate": 0.25,
+  "b01StoreDeliveryReserve": 0.25,
+  "directDeliveryRate": 0.035,
+  "directDeliveryPerCopy": 0.12,
+  "maxPlatformRate": 0.30,
+  "dealerReserve": 0.25,
+  "dealerReturnFraction": 0.20,
+  "dealerProtectionMonths": 6,
+  "reorderDemandFraction": 0.65,
+  "launchOrderFraction": 0.25,
+  "usedTradeInFraction": 0.22,
+  "usedTradeInMonths": 3,
+  "usedDiscount": 0.45,
+  "usedSubstitution": 0.45,
+  "media": {
+    "Cartridge": { "cost": 6.00, "minimum": 100, "lead": 2, "license": 4.00, "platformRate": 0.13 },
+    "Disc": { "cost": 1.80, "minimum": 50, "lead": 1, "license": 1.50, "platformRate": 0.10 },
+    "Disk": { "cost": 1.25, "minimum": 25, "lead": 1, "license": 0.50, "platformRate": 0.05 },
+    "SolidState": { "cost": 4.80, "minimum": 100, "lead": 1, "license": 2.50, "platformRate": 0.12 },
+    "Digital": { "cost": 0, "minimum": 0, "lead": 0, "license": 0, "platformRate": 0.20 },
+    "Cassette": { "cost": 1.50, "minimum": 10, "lead": 1, "license": 0, "platformRate": 0 }
+  }
+}

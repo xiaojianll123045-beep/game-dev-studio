@@ -1,0 +1,22 @@
+{
+  "story.release.local_newspaper.title": "Liputan khusus di koran lokal",
+  "story.release.local_newspaper.desc": "Koran lokal ingin meliput {0}. Wartawannya meminta kesempatan untuk mewawancarai tim serta satu salinan gim untuk diulas.",
+  "story.release.local_newspaper.optA": "Terima wawancara (permintaan ke depan +{0:P0})",
+  "story.release.local_newspaper.logA": "Koran lokal menerbitkan liputannya. Permintaan ke depan meningkat sebesar {0:P0}.",
+  "story.release.local_newspaper.logB": "Kami menolak permintaan wawancara dari koran itu.",
+  "story.release.player_letters.title": "Surat dari pemain",
+  "story.release.player_letters.desc": "Sejumlah pemain mengirim surat berisi kesan mereka tentang {0}. Mereka juga menulis dengan tangan tentang masalah yang mereka temui saat bermain.",
+  "story.release.player_letters.optA": "Balas surat dan perbaiki masalah (hingga {0} bug diperbaiki, penggemar setia +{1})",
+  "story.release.player_letters.logA": "Kami membalas lewat pos dan menindaklanjuti laporan pemain. Kami memperbaiki hingga {0} bug dan mendapat {1} penggemar setia baru.",
+  "story.release.player_letters.logB": "Kami mengarsipkan surat-surat itu tanpa membalasnya.",
+  "story.release.retail_reorder.title": "Toko ingin memesan lagi",
+  "story.release.retail_reorder.desc": "Stok {0} di sebuah toko lokal hampir habis. Toko itu ingin membeli satu partai lagi dengan harga grosir.",
+  "story.release.retail_reorder.optA": "Penuhi pesanan ({0:N0} salinan)",
+  "story.release.retail_reorder.logA": "Sebuah toko lokal membeli {0:N0} salinan gim dengan harga grosir.",
+  "story.release.retail_reorder.logB": "Kami menolak pesanan tambahan dari toko itu.",
+  "story.release.industry_bulletin.title": "Rekomendasi di buletin industri",
+  "story.release.industry_bulletin.desc": "Sebuah buletin industri ingin merekomendasikan {0} kepada pembacanya dan mencantumkan nama studio Anda dalam edisi cetak.",
+  "story.release.industry_bulletin.optA": "Kirim bahan untuk dimuat (reputasi penerbit +{0:0.##} poin)",
+  "story.release.industry_bulletin.logA": "Buletin itu memuat rekomendasinya. Reputasi kami sebagai penerbit naik hingga {0:0.##} poin.",
+  "story.release.industry_bulletin.logB": "Kami menolak undangan dari redaksi buletin itu."
+}

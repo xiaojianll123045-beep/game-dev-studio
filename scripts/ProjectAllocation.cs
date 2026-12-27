@@ -28,6 +28,14 @@ internal sealed class ProjectAllocation
     internal float[] Shares() => _percent.Select(p => p / 100f).ToArray();
     internal static bool ValidShares(float[] shares, int count) => shares?.Length == count &&
         shares.All(v => v is >= 0 and <= 1) && Math.Abs(shares.Sum() - 1) < .00001f;
+    // Restore a successful wizard preset into a fresh, independently editable allocation.
+    internal void RestoreShares(float[] shares)
+    {
+        if (!ValidShares(shares, _percent.Length)) return;
+        var values = shares.Select(s => (int)MathF.Round(s * 100)).ToArray();
+        if (values.Sum() == 100) Array.Copy(values, _percent, values.Length);
+    }
+
     private int Total => _percent.Sum();
     internal bool IsComplete => Total == 100;
     internal string StatusText => Total switch
@@ -55,16 +63,45 @@ internal sealed class ProjectAllocation
         foreach (int i in others.OrderByDescending(i => remainders[i]).Take(remainder)) _percent[i]++;
     }
 
+    internal static GridContainer SliderGrid()
+    {
+        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 12);
+        return grid;
+    }
+
+    internal static Label AddSliderRow(GridContainer grid, string key, HSlider slider)
+    {
+        // Let the longest translation set the first column's minimum; only the slider expands.
+        var label = WorkspaceUi.Text(Loc.Tr(key), 13);
+        label.AutowrapMode = TextServer.AutowrapMode.Off;
+        label.CustomMinimumSize = new(64, 0);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        grid.AddChild(label);
+        slider.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        slider.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        slider.CustomMinimumSize = new(96, 22);
+        grid.AddChild(slider);
+        var value = WorkspaceUi.Text("", 13);
+        value.AutowrapMode = TextServer.AutowrapMode.Off;
+        value.CustomMinimumSize = new(56, 0);
+        value.HorizontalAlignment = HorizontalAlignment.Right;
+        value.VerticalAlignment = VerticalAlignment.Center;
+        grid.AddChild(value);
+        return value;
+    }
+
     internal void AddControls(Container parent, Action changed)
     {
-        parent.AddChild(WorkspaceUi.Text(Loc.Tr(_heading), 14));
+        parent.AddChild(WorkspaceUi.HintText(Loc.Tr(_heading), Loc.Tr(_name == "DesignAllocation"
+            ? "tut.tooltip.design" : "development.allocation.auto_hint"), 14));
         var automatic = new CheckBox { Name = _name + "Auto", Text = Loc.Tr("development.allocation.auto"),
             TooltipText = Loc.Tr("development.allocation.auto_hint"), ButtonPressed = _automatic };
         Theme.StyleToggle(automatic);
         automatic.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         parent.AddChild(automatic);
-        var grid = new GridContainer { Name = _name, Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        grid.AddThemeConstantOverride("h_separation", 8);
+        var grid = SliderGrid();
+        grid.Name = _name;
         parent.AddChild(grid);
         var status = WorkspaceUi.Text("", 12);
         parent.AddChild(status);
@@ -83,17 +120,8 @@ internal sealed class ProjectAllocation
         for (int i = 0; i < _percent.Length; i++)
         {
             int index = i;
-            var label = WorkspaceUi.Text(Loc.Tr(_labels[i]), 13);
-            label.AutowrapMode = TextServer.AutowrapMode.Off;
-            grid.AddChild(label);
-            var slider = sliders[i] = new HSlider { MinValue = 0, MaxValue = 100, Step = 1, Value = _percent[i],
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new(80, 22) };
-            grid.AddChild(slider);
-            var value = values[i] = WorkspaceUi.Text("", 13);
-            value.AutowrapMode = TextServer.AutowrapMode.Off;
-            value.CustomMinimumSize = new(48, 0);
-            value.HorizontalAlignment = HorizontalAlignment.Right;
-            grid.AddChild(value);
+            var slider = sliders[i] = new HSlider { MinValue = 0, MaxValue = 100, Step = 1, Value = _percent[i] };
+            values[i] = AddSliderRow(grid, _labels[i], slider);
             slider.ValueChanged += percent =>
             {
                 _percent[index] = (int)percent;

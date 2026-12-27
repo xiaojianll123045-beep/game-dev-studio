@@ -9,7 +9,30 @@ using Godot;
 public partial class ResourceManager : Node
 {
     // ===== 资金 =====
-    public float Money { get; set; } = 500000f;          // 资金¥
+    private float _money = 500000f;
+    private OpeningAmount? _wallet;
+    internal string ExactCash { get; private set; }
+    internal string DisplayCash => ExactCash == null ? Money.ToString("N0") : GroupExactCash(ExactCash);
+    // Exact wallets keep every decimal place; group the digits the same way as the N0 view.
+    private static string GroupExactCash(string exact)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        if (!decimal.TryParse(exact, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint, invariant, out var value))
+            return exact;
+        int dot = exact.IndexOf('.');
+        int places = dot < 0 ? 0 : exact.Length - dot - 1;
+        return value.ToString("N" + places);
+    }
+    public float Money {
+        get => _money;
+        set { _money = value; if (_wallet.HasValue) RestoreOpeningWallet(OpeningAmount.FromFloat(value)); }
+    }
+    internal void RestoreOpeningWallet(OpeningAmount? amount)
+    {
+        _wallet = amount;
+        ExactCash = amount?.ToString();
+        if (amount.HasValue) _money = amount.Value.Projection;
+    }
     public float MonthlyIncome { get; set; }              // 本月收入
     public float MonthlyExpense { get; set; }             // 本月支出
     public float TotalRevenue { get; set; }               // 累计总收入
@@ -36,7 +59,13 @@ public partial class ResourceManager : Node
     public float MonthlyMarketingBudget { get; set; }     // 月度营销投放预算（玩家可调）
     public bool HasLegalInsurance { get; set; }           // 法务顾问（5万/年）
     public bool HasCyberInsurance { get; set; }           // 网络安全（3万/年）
-    public int InsuranceExpiryMonth { get; set; }         // 保险到期月份
+    internal int LegalInsuranceExpiryMonth { get; set; }
+    internal int CyberInsuranceExpiryMonth { get; set; }
+    public int InsuranceExpiryMonth
+    {
+        get => Math.Max(LegalInsuranceExpiryMonth, CyberInsuranceExpiryMonth);
+        set => LegalInsuranceExpiryMonth = CyberInsuranceExpiryMonth = value;
+    }
 
     // ===== 引擎收入（汇总记账用，由 TechManager.CompetitorAI 设置主引擎引擎属性） =====
     public float EngineIncome { get; set; }               // 引擎授权累计收入
@@ -48,7 +77,15 @@ public partial class ResourceManager : Node
     internal float MonthlyCapitalOutflow { get; set; }
     internal float OperatingCashFlow => (MonthlyIncome - MonthlyCapitalInflow) - (MonthlyExpense - MonthlyCapitalOutflow);
     internal const int CashbookLimit = 500;
-    internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail, string ReasonKey = null);
+    internal sealed record CashEntry(int Day, float Amount, float Balance, string Category, string Detail, string ReasonKey = null, int? AccountingMonth = null, string ExactBalance = null)
+    {
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public LoanSystem.Installment BankPayment { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? ExactPosting { get; init; }
+        internal double EnjoinableShare { get; init; }
+        internal double OperatingShare { get; init; } = 1;
+    }
     private readonly List<CashEntry> _cashbook = new();
     internal IReadOnlyList<CashEntry> Cashbook => _cashbook;
     internal int CashbookRevision { get; private set; }
@@ -57,8 +94,9 @@ public partial class ResourceManager : Node
     internal void RestoreCashbook(IEnumerable<CashEntry> entries)
     {
         _cashbook.Clear();
+        RestoreAnnualCash(null);
         if (entries != null)
-            _cashbook.AddRange(entries.Where(entry => entry != null && entry.Day > 0 && entry.Amount != 0 &&
+            _cashbook.AddRange(entries.Where(entry => entry != null && entry.Day > 0 && (entry.Amount != 0 || IsResearchFundingMemo(entry)) &&
                 float.IsFinite(entry.Amount) && float.IsFinite(entry.Balance)).TakeLast(CashbookLimit));
         CashbookRevision++;
     }
@@ -74,6 +112,16 @@ public partial class ResourceManager : Node
         }
     }
 
+    internal void AddCashDuringPlay(float amount, string category = "cash_adjustment", string detail = null)
+    {
+        if (!float.IsFinite(amount)) return;
+        if (!_wallet.HasValue) { SetCashDuringPlay(Money + amount, category, detail); return; }
+        if (amount > 0 && category is ("venue" or "merch_sales" or "adaptation" or "award_prize")) {
+            OpenMonthlyLedger(); MonthlyIncome += amount; TotalRevenue += amount;
+        }
+        RecordCashChange(Money + amount, category, detail, posting: amount);
+    }
+
     internal void SetCashDuringPlay(float value, string category = "cash_adjustment", string detail = null)
     {
         if (!float.IsFinite(value)) return;
@@ -87,19 +135,115 @@ public partial class ResourceManager : Node
         RecordCashChange(value, category, detail);
     }
 
-    private void RecordCashChange(float value, string category, string detail = null, string reasonKey = null)
+    private void RecordCashChange(float value, string category, string detail = null, string reasonKey = null, float? posting = null, LoanSystem.Installment bankPayment = null,
+        OpeningAmount? exactDebit = null, double enjoinableShare = 0, double operatingShare = 1, decimal? exactPosting = null)
     {
         var achievements = _gm?.GetNodeOrNull<AchievementManager>("AchievementManager");
         if (Money < 1000) achievements?.OnMoneyChanged(Money);
-        float delta = value - Money;
-        Money = value;
+        float previous = Money;
+        float delta = posting ?? (value - previous);
+        if (bankPayment != null) {
+            var opening = _wallet ?? OpeningAmount.FromFloat(previous);
+            RestoreOpeningWallet(opening.Plus(BankAmount(-bankPayment.Total)));
+            value = Money;
+        } else if (_wallet is { } wallet && posting is float change) {
+            RestoreOpeningWallet(wallet.Plus(exactPosting.HasValue ? BankAmount(exactPosting.Value) : exactDebit?.Negated() ?? OpeningAmount.FromFloat(change)));
+            value = Money;
+        } else Money = value;
         if (delta != 0 && float.IsFinite(delta) && float.IsFinite(value))
         {
-            _cashbook.Add(new CashEntry(_gm?.BusinessDay ?? 1, delta, value, category, detail, reasonKey));
+            var entry = new CashEntry(_gm?.BusinessDay ?? 1, delta, value, category, detail, reasonKey, _gm?.ClosingPostingMonth, ExactCash) {
+                BankPayment = bankPayment, ExactPosting = exactPosting, EnjoinableShare = enjoinableShare, OperatingShare = operatingShare
+            };
+            RecordAnnualPosting(entry, previous);
+            if (delta < 0) _gm?.RecordIndustryOperatingInvestment(category, -delta);
+            else _gm?.RecordFrontierReceipt(category, reasonKey, entry.ExactBalance == null ? (double)value - previous : delta);
+            _cashbook.Add(entry);
             if (_cashbook.Count > CashbookLimit) _cashbook.RemoveAt(0);
             CashbookRevision++;
         }
         achievements?.OnMoneyChanged(value);
+        if (delta < 0) _gm?.CheckIndustryRescue();
+    }
+
+    internal bool CanSpendExactMoney(double amount)
+    {
+        if (!double.IsFinite(amount) || amount < 0 || amount > Money) return false;
+        float charge = (float)amount;
+        float balance = Money - charge;
+        return (double)charge == amount && (_wallet is { } wallet
+            ? wallet.CompareTo(OpeningAmount.FromFloat(charge)) >= 0 : (double)Money - balance == amount);
+    }
+
+    internal bool CanAffordRecruitment(long fee) => fee > 0 && (_wallet.HasValue || float.IsFinite(Money)) &&
+        (_wallet ?? OpeningAmount.FromFloat(Money)).CompareTo(BankAmount(fee)) >= 0;
+
+    internal bool SpendRecruitment(long fee)
+    {
+        if (!CanAffordRecruitment(fee)) return false;
+        if (!_wallet.HasValue) RestoreOpeningWallet(OpeningAmount.FromFloat(Money));
+        SpendOperatingMoney(fee, "recruitment", null, null, BankAmount(fee));
+        return true;
+    }
+
+    internal bool SpendPatentSettlement(decimal amount)
+    {
+        if (amount <= 0 || AvailableForBank(amount) < amount) return false;
+        if (!_wallet.HasValue) RestoreOpeningWallet(OpeningAmount.FromFloat(Money));
+        SpendOperatingMoney((float)amount, "software", null, null, BankAmount(amount));
+        return true;
+    }
+
+    private static OpeningAmount BankAmount(decimal value)
+    {
+        if (!OpeningAmount.TryRead(value.ToString(System.Globalization.CultureInfo.InvariantCulture), out var amount, true))
+            throw new InvalidOperationException("Invalid bank amount");
+        return amount;
+    }
+
+    internal bool PostExactCorporateCash(decimal amount, string category, string reasonKey = null, bool operatingIncome = false, string detail = null)
+    {
+        if (amount == 0) return true;
+        if (amount < 0 && AvailableForBank(-amount) < -amount) return false;
+        if (!_wallet.HasValue) RestoreOpeningWallet(OpeningAmount.FromFloat(Money));
+        OpenMonthlyLedger();
+        float posting = (float)amount;
+        RecordCashChange(Money + posting, category, detail: detail, reasonKey: reasonKey, posting: posting, exactPosting: amount);
+        if (amount < 0) MonthlyExpense -= posting;
+        else if (operatingIncome)
+        {
+            MonthlyIncome += posting;
+            TotalRevenue += posting;
+            PackRevenue += posting;
+        }
+        else if (category is "stock" or "company_bond_draw") { MonthlyIncome += posting; MonthlyCapitalInflow += posting; }
+        else MonthlyExpense -= posting;
+        return true;
+    }
+
+    internal decimal AvailableForBank(decimal maximum)
+    {
+        var wallet = _wallet ?? OpeningAmount.FromFloat(Money);
+        if (wallet.CompareTo(default) <= 0) return 0;
+        if (wallet.CompareTo(BankAmount(maximum)) >= 0) return maximum;
+        decimal available = decimal.Parse(wallet.ToString(), System.Globalization.CultureInfo.InvariantCulture);
+        if (wallet.CompareTo(BankAmount(available)) < 0) {
+            // A custom opening wallet can have more fractional digits than a decimal installment.
+            byte scale = (byte)(decimal.GetBits(available)[3] >> 16);
+            available -= new decimal(1, 0, 0, false, scale);
+        }
+        return available;
+    }
+
+    internal bool SpendBankPayment(LoanSystem.Installment payment, string category)
+    {
+        if (payment.Total <= 0 || AvailableForBank(payment.Total) < payment.Total) return false;
+        OpenMonthlyLedger();
+        float amount = (float)payment.Total;
+        RecordCashChange(Money - amount, category, posting: -amount, bankPayment: payment);
+        MonthlyExpense += amount;
+        MonthlyCapitalOutflow += (float)payment.Capital;
+        return true;
     }
 
     public bool SpendMoney(float amount, string category) => SpendMoney(amount, category, null);
@@ -111,40 +255,53 @@ public partial class ResourceManager : Node
         if (!float.IsFinite(amount) || amount < 0) return false;
         if (category == "loan_payoff" && _gm != null)
         {
-            if (!_gm.Loan.HasActiveLoan || amount != _gm.Loan.GetEarlyPayoff() || Money - amount < _gm.SeniorDue) return false;
+            if (!_gm.Loan.HasActiveLoan || amount != _gm.Loan.GetEarlyPayoff()) return false;
+            decimal required = _gm.Loan.Payoff + (decimal)(double)_gm.SeniorDue;
+            if (AvailableForBank(required) < required) return false;
             _gm.PaySeniorBills();
+            return SpendBankPayment(new(_gm.Loan.ExactPrincipal, _gm.Loan.Payoff - _gm.Loan.ExactPrincipal), category);
         }
-        if (Money >= amount)
+        if (category == "loan_payment" && _gm != null) {
+            var payment = _gm.Loan.QuoteDebitedPayment(amount);
+            return payment.Total > 0 && (float)payment.Total == amount && SpendBankPayment(payment, category);
+        }
+        if (_wallet is { } wallet ? wallet.CompareTo(OpeningAmount.FromFloat(amount)) >= 0 : Money >= amount)
         {
-            OpenMonthlyLedger();
-            RecordCashChange(Money - amount, category, detail, reasonKey);
-            MonthlyExpense += amount;
-            switch (category)
-            {
-                case "buy_stock":
-                case "corporate_investment":
-                case "dividend":
-                    MonthlyCapitalOutflow += amount;
-                    break;
-                case "loan_payoff":
-                    MonthlyCapitalOutflow += _gm.Loan.Principal;
-                    break;
-                case "loan_payment" when _gm != null:
-                    MonthlyCapitalOutflow += _gm.Loan.CapitalInPayment(amount);
-                    break;
-                case "salary": SalaryExpense += amount; break;
-                case "office_move":
-                case "office_room":
-                case "rent": RentExpense += amount; break;
-                case "project_marketing":
-                case "marketing": MarketingExpense += amount; break;
-                case "ongoing_marketing": MarketingExpense += amount; break;
-                case "stage_planning":
-                case "outsource": OutsourceExpense += amount; break;
-            }
+            if (amount == 0) return true;
+            float balance = Money - amount;
+            // A rounded-away debit cannot fund a purchase or create an expense.
+            if (!_wallet.HasValue && balance == Money) return false;
+            SpendOperatingMoney(amount, category, detail, reasonKey);
             return true;
         }
         return false;
+    }
+
+    private void SpendOperatingMoney(float amount, string category, string detail, string reasonKey, OpeningAmount? exactDebit = null)
+    {
+        OpenMonthlyLedger();
+        RecordCashChange(Money - amount, category, detail, reasonKey, _wallet.HasValue ? -amount : null, exactDebit: exactDebit);
+        MonthlyExpense += amount;
+        switch (category)
+        {
+            case "buy_stock":
+            case "corporate_investment":
+            case "dividend":
+                MonthlyCapitalOutflow += amount;
+                break;
+            case "project_development": _gm?.RecordIndustryInvestment("product", amount); break;
+            case "salary": SalaryExpense += amount; break;
+            case "office_move":
+            case "office_room":
+            case "rent": RentExpense += amount; break;
+            case "project_marketing":
+            case "marketing": MarketingExpense += amount; break;
+            case "ongoing_marketing": MarketingExpense += amount; break;
+            case "stage_planning":
+            case "playtest_rework":
+            case "module_outsourcing":
+            case "outsource": OutsourceExpense += amount; break;
+        }
     }
 
     /// <summary>
@@ -154,12 +311,13 @@ public partial class ResourceManager : Node
 
     internal void EarnMoney(float amount, string source, string detail) => EarnMoney(amount, source, detail, null);
 
-    internal void EarnMoney(float amount, string source, string detail, string reasonKey)
+    internal void EarnMoney(float amount, string source, string detail, string reasonKey, double enjoinableShare = 0, double operatingShare = 1)
     {
-        if (!float.IsFinite(amount) || !float.IsFinite(Money + amount)) return;
+        if (amount == 0 || !float.IsFinite(amount) || (!_wallet.HasValue && !float.IsFinite(Money + amount))) return;
         if (amount < 0) { SpendMoney(-amount, source, detail, reasonKey); return; }
+        if (source == "loan" && !_wallet.HasValue) RestoreOpeningWallet(OpeningAmount.FromFloat(Money));
         OpenMonthlyLedger();
-        RecordCashChange(Money + amount, source, detail, reasonKey);
+        RecordCashChange(Money + amount, source, detail, reasonKey, _wallet.HasValue ? amount : null, enjoinableShare: enjoinableShare, operatingShare: operatingShare);
         MonthlyIncome += amount;
         // Only receipts for work, sales, or licensing count toward expansion packs.
         if (amount > 0 && source is ("game_sales" or "outsource" or "engine" or "engine_license" or
@@ -269,70 +427,59 @@ public partial class ResourceManager : Node
             }
         }
 
-        // ── 保险到期前1个月Toast提醒 ──
-        if (InsuranceExpiryMonth > 0)
+        int month = _gm.GameMonth;
+        bool legalWarning = HasLegalInsurance && LegalInsuranceExpiryMonth == month + 1;
+        bool cyberWarning = HasCyberInsurance && CyberInsuranceExpiryMonth == month + 1;
+        if (legalWarning || cyberWarning)
         {
-            int monthsLeft = InsuranceExpiryMonth - _gm.GameMonth;
-            if (monthsLeft == 1 && (HasLegalInsurance || HasCyberInsurance))
-            {
-                string coverage = HasLegalInsurance && HasCyberInsurance ? Loc.Tr("interface.insurance.both") :
-                    HasLegalInsurance ? Loc.Tr("interface.insurance.legal") : Loc.Tr("interface.insurance.cyber");
-                _gm.ShowToast(Loc.Tr("interface.insurance.warning"), Loc.TrF("interface.insurance.renew", coverage), new Color(0.9f, 0.6f, 0.2f), 4f);
-            }
+            string coverage = Loc.Tr(legalWarning && cyberWarning ? "interface.insurance.both" :
+                legalWarning ? "interface.insurance.legal" : "interface.insurance.cyber");
+            _gm.ShowToast(Loc.Tr("interface.insurance.warning"), Loc.TrF("interface.insurance.renew", coverage), new Color(0.9f, 0.6f, 0.2f), 4f);
         }
 
-        // ── 保险续费检查 ──
-        if (_gm.GameMonth > InsuranceExpiryMonth)
-        {
-            if (HasLegalInsurance || HasCyberInsurance)
-                _gm.ShowToast(Loc.Tr("interface.insurance.expired"), Loc.Tr("interface.insurance.lapsed"), new Color(0.9f, 0.3f, 0.2f), 5f);
-            HasLegalInsurance = false;
-            HasCyberInsurance = false;
-        }
+        bool legalExpired = HasLegalInsurance && month > LegalInsuranceExpiryMonth;
+        bool cyberExpired = HasCyberInsurance && month > CyberInsuranceExpiryMonth;
+        if (legalExpired) HasLegalInsurance = false;
+        if (cyberExpired) HasCyberInsurance = false;
+        if (legalExpired || cyberExpired)
+            _gm.ShowToast(Loc.Tr("interface.insurance.expired"), Loc.Tr("interface.insurance.lapsed"), new Color(0.9f, 0.3f, 0.2f), 5f);
     }
 
     // ══════════════════ 保险订阅 ══════════════════
     public bool BuyLegalInsurance()
     {
         if (HasLegalInsurance) return false;
-        if (SpendMoney(50000, "insurance")) { HasLegalInsurance = true; InsuranceExpiryMonth = _gm.GameMonth + 12; return true; }
+        if (SpendMoney(50000, "insurance")) { HasLegalInsurance = true; LegalInsuranceExpiryMonth = _gm.GameMonth + 12; return true; }
         return false;
     }
     public bool BuyCyberInsurance()
     {
         if (HasCyberInsurance) return false;
-        if (SpendMoney(30000, "insurance")) { HasCyberInsurance = true; InsuranceExpiryMonth = _gm.GameMonth + 12; return true; }
+        if (SpendMoney(30000, "insurance")) { HasCyberInsurance = true; CyberInsuranceExpiryMonth = _gm.GameMonth + 12; return true; }
         return false;
     }
 
     // ══════════════════ 引擎生态投资 ══════════════════
     public bool HostTechSummit(GameEngine engine)
     {
-        if (!SpendMoney(200000, "engine_eco")) return false;
+        if (engine == null || !_gm.Engines.Contains(engine) || !engine.AvailableForNewProjects ||
+            !SpendMoney(200000, "engine_eco")) return false;
         engine.Reputation = Mathf.Min(100, engine.Reputation + 12);
-        // 吸引 AI 工作室购买
-        var compAI = _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI");
-        if (compAI != null)
-        {
-            int newLicenses = 5 + Random.Shared.Next(6);
-            engine.LicenseCount += newLicenses;
-            Services.AchievementManager?.TrackLicense(engine, newLicenses);
-            _gm.ShowToast(Loc.Tr("interface.investment.summit"), Loc.TrF("interface.investment.summit_result", newLicenses), new Color(0.3f, 0.6f, 0.9f));
-        }
         return true;
     }
 
     public bool FundIndieGame(GameEngine engine)
     {
+        if (_gm.HasIndustryCampaign)
+            return _gm.TryFundIndustryIndie(engine, Services.GameDevManager.OfferSponsoredPublishing);
         const int grant = 100000;
         var pool = _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI")?.Studios.Where(s => s.IsOperating).ToList();
         if (pool == null || pool.Count == 0 || !SpendMoney(grant, "engine_eco")) return false;
-        var studio = pool[Random.Shared.Next(pool.Count)];
-        studio.Money += grant;
+        var studio = pool[IndustryReplay.For("resources").Next(pool.Count)];
+        studio.PostCash(grant, StudioCashKind.Grant, "player-indie-fund");
         studio.FundedByPlayer = true;
         studio.FundedMonth = _gm.GameMonth;
-        engine.LicenseCount++;
-        Services.AchievementManager?.TrackLicense(engine, 1);
+        _gm.GetNodeOrNull<CompetitorAI>("CompetitorAI")?.SignEngineLicense(studio, _gm.Engines.IndexOf(engine), _gm.GameMonth);
         _gm.ShowToast(Loc.Tr("interface.investment.fund"), Loc.TrF("interface.investment.grant", studio.Name, grant), new Color(0.5f, 0.7f, 0.3f));
         return true;
     }
@@ -340,37 +487,62 @@ public partial class ResourceManager : Node
     // ══════════════════ 员工培训团建 ══════════════════
     public const int TrainingFee = 30000;
 
-    public bool TrainEmployee(Employee emp, bool allSkills = false)
+    public bool TrainEmployee(Employee emp, bool allSkills = false) =>
+        emp != null && TrainEmployee(emp, OwnTrainingAbility(emp), serviceAgreement: false);
+
+    internal bool TrainEmployee(Employee emp, TalentAbility specialty, bool serviceAgreement)
     {
-        if (emp == null || !emp.CanTrain(_gm.GameMonth) || !Services.EmployeeManager.Employees.Contains(emp) ||
-            !SpendMoney(TrainingFee, "training")) return false;
-        if (allSkills)
+        var quote = PreviewTraining(emp, specialty, serviceAgreement);
+        if (!quote.Available || !SpendMoney(quote.Fee, "training")) return false;
+        emp.SelectedTrainingSkill = null;
+        emp.Hr.TrainingAbility = (int)specialty;
+        emp.TrainingWithService = serviceAgreement && !emp.IsFounder;
+        if (emp.TrainingWithService)
         {
-            foreach (var skill in emp.Skills.Keys.ToArray()) emp.AddExp(skill, 30, true);
-        }
-        else if (emp.Skills.Count > 0)
-        {
-            var topSkill = emp.Skills.OrderByDescending(kv => kv.Value.Level).First();
-            emp.AddExp(topSkill.Key, 30, true);
+            emp.TrainingRepaymentAmount = TrainingFee;
+            emp.TrainingServiceUntilMonth = _gm.GameMonth + 1 + StaffPolicy.Current.TrainingServiceMonths;
         }
         emp.Fatigue = Mathf.Max(0, emp.Fatigue - 10);
         emp.Satisfaction = Mathf.Min(100, emp.Satisfaction + 5);
         emp.TrainingLeaveMonths = 1;
         emp.TrainingReturnDay = _gm.NextTrainingReturnDay();
-        emp.TrainingRoll = (int)GD.Randi();
+        emp.TrainingRoll = IndustryReplay.For("training").Next(int.MinValue, int.MaxValue);
         emp.LastTrainAbsoluteMonth = _gm.GameMonth + _gm.GameYear * 12;
         return true;
     }
 
+    internal const int TeamBuildingCost = 20000;
+
+    internal Employee[] EligibleTeamBuildingStaff(Team team)
+    {
+        int month = _gm.GameMonth;
+        int cooldown = StaffPolicy.Current.TeamBuildingCooldownMonths;
+        if (team is { LastTeamBuildingMonth: >= 0 } && month < team.LastTeamBuildingMonth + cooldown) return [];
+        var active = Services.EmployeeManager.Employees;
+        return (team?.Members ?? active).Where(e => active.Contains(e) &&
+            (e.LastTeamBuildingMonth < 0 || month >= e.LastTeamBuildingMonth + cooldown)).Distinct().ToArray();
+    }
+
+    internal long QuoteTeamBuilding(Team team) => (long)StaffPolicy.Current.TeamBuildingPricePerEmployee * EligibleTeamBuildingStaff(team).Length;
+
     public bool TeamBuilding(Team team)
     {
-        if (!SpendMoney(20000, "teambuilding")) return false;
-        foreach (var emp in team.Members)
+        Employee[] participants = EligibleTeamBuildingStaff(team);
+        long cost = (long)StaffPolicy.Current.TeamBuildingPricePerEmployee * participants.Length;
+        if (cost == 0 || !SpendMoney(cost, "teambuilding")) return false;
+        foreach (var member in participants) member.LastTeamBuildingMonth = _gm.GameMonth;
+        if (team != null) team.LastTeamBuildingMonth = _gm.GameMonth;
+        ApplyTeamBuildingEffects(participants);
+        return true;
+    }
+
+    private static void ApplyTeamBuildingEffects(IEnumerable<Employee> participants)
+    {
+        foreach (var emp in participants)
         {
             emp.Fatigue = Mathf.Max(0, emp.Fatigue - 20);
             emp.Satisfaction = Mathf.Min(100, emp.Satisfaction + 10);
         }
-        return true;
     }
 
     // ══════════════════ 生态投资反馈 ══════════════════
@@ -380,8 +552,6 @@ public partial class ResourceManager : Node
         if (engine != null)
         {
             engine.Reputation = Mathf.Min(100, engine.Reputation + 5);
-            engine.LicenseCount += 3;
-            Services.AchievementManager?.TrackLicense(engine, 3);
         }
         _gm.ShowToast(Loc.Tr("interface.investment.hit"), Loc.TrF("interface.investment.hit_result", studioName, gameName, score), new Color(0.3f, 0.8f, 0.5f), 6f);
     }

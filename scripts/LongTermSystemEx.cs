@@ -27,13 +27,6 @@ public partial class LongTermSystemEx : Node
         ProcessOrgUpgrade();
         ProcessCompanyCulture();
 
-        // 年度颁奖（每年12月）
-        if (_gm.MonthInYear == 12)
-        {
-            var market = Services.GameManager.GetNodeOrNull<MarketSystemEx>("MarketSystemEx");
-            market?.HoldAwards(_gm.GameYear);
-        }
-
         // 毕业季（每年6月）
         if (_gm.MonthInYear == 6)
         {
@@ -45,31 +38,11 @@ public partial class LongTermSystemEx : Node
     // ── 宏观经济 ──
     private void ProcessEconomyPhase()
     {
-        PhaseMonths++;
-        if (PhaseMonths > 36 + new Random().Next(24))
-        {
-            PhaseMonths = 0;
-            CurrentPhase = (EconomyPhase)(((int)CurrentPhase + 1) % 4);
-            _gm.ShowToast("📈", Loc.TrF("sim.longterm.phase", Loc.Tr("sim.phase." + CurrentPhase)), Colors.Yellow);
-
-            if (_eco != null)
-            {
-                _eco.MarketHeatMultiplier = CurrentPhase switch
-                {
-                    EconomyPhase.Boom => 1.5f,
-                    EconomyPhase.Recession => 0.6f,
-                    EconomyPhase.Depression => 0.4f,
-                    EconomyPhase.Recovery => 0.9f,
-                    _ => 1.0f
-                };
-                _eco.CostIndex = CurrentPhase switch
-                {
-                    EconomyPhase.Boom => 1.3f,
-                    EconomyPhase.Recession => 0.8f,
-                    _ => 1.0f
-                };
-            }
-        }
+        _gm.CloseWorldEconomyForStudio();
+        if (_eco != null) _gm.ApplyWorldEconomyToStudio(_eco);
+        var phase = _gm.HomeEconomyPhase();
+        PhaseMonths = phase == CurrentPhase ? PhaseMonths + 1 : 0;
+        CurrentPhase = phase;
     }
 
     // ── OKR目标系统 ──
@@ -121,8 +94,8 @@ public partial class LongTermSystemEx : Node
         FounderLife.FamilyRelation = Mathf.Max(0, FounderLife.FamilyRelation - 0.3f);
         FounderLife.SocialNetwork = Mathf.Min(100, FounderLife.SocialNetwork + 0.1f);
 
-        if (FounderLife.Health < 20 && new Random().NextDouble() < 0.02f)
-            _gm.ShowPopup(Loc.Tr("sim.longterm.health_title"), Loc.Tr("sim.longterm.health_body"), Colors.Red);
+        if (FounderLife.Health < 20 && IndustryReplay.For("succession").NextDouble() < 0.02f)
+            _gm.ShowReplayNotice(IndustryReplayNotice.Health, Colors.Red);
     }
 
     // ── 组织架构 ──

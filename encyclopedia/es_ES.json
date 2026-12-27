@@ -29,7 +29,7 @@
         "PIR"
       ],
       "base_score_bonus": 0,
-      "tips": "Pocalyptic y Cyberpunk par bien. Física Gameplay es una opción para mejorar el juego de juegos."
+      "tips": "El mundo posapocalíptico y el ciberpunk encajan bien. Las mecánicas de física ayudan a mejorar la jugabilidad."
     },
     {
       "id": "AVG",
@@ -185,7 +185,7 @@
         "FAN"
       ],
       "base_score_bonus": 0,
-      "tips": "La investigación de Sandbox requiere Gestión de memoria V2. Ver complejidad al elegir componentes."
+      "tips": "Investigar el género Creación libre requiere Gestión de memoria V2. Ten en cuenta la complejidad al elegir componentes."
     },
     {
       "id": "ROG",
@@ -279,7 +279,7 @@
         "SCI"
       ],
       "base_score_bonus": 0,
-      "tips": "Compara Mystery and Modern. Los componentes visuales y de historia mejoran sus respectivos atributos iniciales."
+      "tips": "Compara Misterio y Moderno. Los componentes visuales y narrativos mejoran sus respectivos atributos iniciales."
     }
   ],
   "theme_guide": [
@@ -553,7 +553,7 @@
       "primary_skill": "Program",
       "primary_skill_level": 2,
       "description": "Planificación de memoria avanzada",
-      "effect": "Añade puntos 15 para iniciar la estabilidad. También se requiere para el género Sandbox y Multithreading."
+      "effect": "Añade 15 puntos a la estabilidad inicial. También es un requisito para el género Creación libre y el procesamiento multihilo."
     },
     {
       "id": "physics_v1",
@@ -859,7 +859,7 @@
       "secondary_skill": "Program",
       "secondary_skill_level": 1,
       "description": "Guardar/cargar la nube",
-      "effect": "Puede ser desbloqueado y actualizado para mastery tecnológico. El componente del proyecto con el mismo nombre se desblanda a través de V1 en línea."
+      "effect": "Desbloquea y mejora esta tecnología para aumentar su dominio. El componente del mismo nombre se desbloquea con Conexión en línea V1."
     },
     {
       "id": "ai_v1",
@@ -1133,7 +1133,7 @@
       "secondary_skill": "AI",
       "secondary_skill_level": 2,
       "description": "Desbloquea los juegos de tipo sandbox",
-      "effect": "Desbloquea el tipo de Sandbox"
+      "effect": "Desbloquea el género Creación libre"
     },
     {
       "id": "genre_rog",
@@ -1324,7 +1324,7 @@
   ],
   "mechanics": {
     "development_flow": {
-      "title": "Development Flow",
+      "title": "Proceso de desarrollo",
       "sections": [
         {
           "heading": "Iniciación del proyecto",
@@ -1336,7 +1336,7 @@
         },
         {
           "heading": "Etapa de desarrollo",
-          "content": "Los equipos avanzan seis módulos a medida que pasa el tiempo del juego. Durante la planificación de proyectos, establece los sliders visuales, audio y gameplay a un 100% combinado.Los controles de tiempo del estudio permanecen disponibles mientras las ventanas de gestión están abiertas."
+          "content": "Los equipos trabajan en seis módulos a medida que avanza el tiempo del juego. Al planificar un proyecto, ajusta los controles de gráficos, sonido y jugabilidad para que sumen el 100%. Puedes seguir controlando el tiempo del estudio con las ventanas de gestión abiertas."
         },
         {
           "heading": "Fase de pulido",
@@ -1347,8 +1347,8 @@
           "content": "Ejecute QA desde la vista de preparación de la liberación para ver los errores encontrados y fijos y el colapso de la calidad. Puede reabrir el informe. QA puede funcionar con fallos sin resolver."
         },
         {
-          "heading": "Marketing Sprint",
-          "content": "Si inicias una campaña de liberación previa, elige una actividad mensual de Studio Messages. La publicidad y las convenciones cuestan dinero. Una demostración o un devlog es gratis. Los meses sin opción se saltan como anticipos del tiempo."
+          "heading": "Campaña previa al lanzamiento",
+          "content": "Si inicias una campaña previa al lanzamiento, elige una actividad mensual en los mensajes del estudio. La publicidad y las convenciones cuestan dinero. La versión de prueba y el diario de desarrollo son gratuitos. Si no eliges nada, el mes transcurre sin actividad promocional."
         },
         {
           "heading": "Lanzamiento y operaciones",
@@ -1455,7 +1455,7 @@
         },
         {
           "heading": "Clientes y renovaciones de software",
-          "content": "Open Sales &amp; maintenance for a catalog title in Software studio. Títulos ganan clientes diariamente. Otro software en la misma categoría, plataforma y región compite por tráfico, y estacionalidad y opiniones afectan la demanda. Compras pedidos récord y reembolsos. Suscripciones factura al registro y cada exitosa renovación de 30-day. Los anuncios dependen de usuarios activos, y las compras en aplicación dependen de conversiones."
+          "content": "En el Taller de software, abre «Ventas y mantenimiento» para un producto del catálogo. Los productos ganan clientes a diario. Otros programas de la misma categoría, plataforma y región compiten por atraer usuarios. La estacionalidad y las reseñas también influyen en la demanda. El pago único registra pedidos y reembolsos. Las suscripciones se cobran al contratar y tras cada renovación de 30 días que se completa. Los ingresos publicitarios dependen de los usuarios activos y las compras dentro de la aplicación dependen de la conversión."
         },
         {
           "heading": "Créditos por cobrar y ganancias de productos",
@@ -1484,7 +1484,7 @@
         },
         {
           "heading": "Dominio tecnológico",
-          "content": "Desbloquear un nivel de maestría de subsidios tecnológicos 1. Investigarlo de nuevo para elevar el dominio, hasta el nivel 5. Cada nivel desde 2 adiciones en adelante 0.5% a la velocidad de desarrollo del juego. 5 tecnología contribuye 2%, y el bono combinado de mastery se capped at 20%."
+          "content": "Al desbloquear una tecnología, alcanzas el nivel 1 de dominio. Investígala de nuevo para subir su dominio hasta el nivel 5. Cada nivel a partir del 2 añade un 0,5% a la velocidad de desarrollo de juegos. Una tecnología de nivel 5 aporta un 2%. El bono total de dominio no puede superar el 20%."
         },
         {
           "heading": "Cargar una partida antigua",
@@ -1497,7 +1497,7 @@
       ]
     },
     "founder_system": {
-      "title": "Founder System",
+      "title": "Sistema de fundador",
       "sections": [
         {
           "heading": "Crear un Fundador",
@@ -1518,7 +1518,7 @@
       ]
     },
     "design_canvas": {
-      "title": "Project Design",
+      "title": "Diseño del proyecto",
       "sections": [
         {
           "heading": "Diseño del proyecto",
@@ -1613,20 +1613,20 @@
         },
         {
           "heading": "Colección de discos y película del viaje",
-          "content": "Una ronda en Más → Gastos de la tienda de discos ¥10,000,000. El jugador y AI rival cada sorteo independiente y los duplicados son posibles. El resultado del rival no cambia su colección. Ambas pistas pueden ser elegidas como música de menú en Record Collection. Completa el conjunto para reproducir la película de vacaciones."
+          "content": "Cada ronda en «Más» → «Tienda de discos» cuesta ¥10 000 000. Tú y el rival controlado por la IA sacáis discos por separado, y pueden salir repetidos. El resultado del rival no afecta a tu colección. En la colección de discos puedes elegir cualquiera de las dos pistas como música del menú. Completa la colección para ver la película festiva."
         },
         {
           "heading": "Galería de finales",
-          "content": "Conoce las condiciones de un final, luego haz su película de Más → Ending Album. El logro asociado se registra cuando comienza la reproducción. Se pueden reproducir los finales vistos y el estudio puede seguir operando."
+          "content": "Cumple los requisitos de un final y reproduce su película desde el álbum de finales en «Más». El logro se registra al comenzar la reproducción. Puedes volver a ver los finales ya reproducidos y seguir gestionando el estudio."
         }
       ]
     },
     "engine_business_system": {
-      "title": "Motor Business System",
+      "title": "Negocio de motores de juego",
       "sections": [
         {
           "heading": "Desarrollo de motores",
-          "content": "Las tecnologías desbloquean en el AI Research Desk. Asignar un equipo ocioso en Desarrollo para construir o actualizar un motor, luego seleccionar un motor terminado cuando planee un juego."
+          "content": "Las tecnologías se desbloquean en la «Mesa de investigación de IA». Asigna un equipo libre en Desarrollo para crear o mejorar un motor. Al planificar un juego, elige un motor terminado."
         },
         {
           "heading": "Selección de modelos de negocio",
@@ -1659,7 +1659,7 @@
         },
         {
           "heading": "Estrategias de competencia",
-          "content": "Géneros de rival, tiempo de lanzamiento y decisiones empresariales varían. Verifique rivales bajo Más → Studios y acciones competitivas disponibles bajo Más → Rivalry."
+          "content": "Cada rival elige sus géneros, fechas de lanzamiento y decisiones empresariales. Consulta a los rivales en «Más» → «Estudios» y las acciones competitivas disponibles en la sección de rivalidad."
         },
         {
           "heading": "Captación de personal de otros estudios",
@@ -1671,7 +1671,7 @@
         },
         {
           "heading": "Noticias del mercado",
-          "content": "Seleccione la barra de noticias del estudio para ver titulares anteriores. Studio Messages on the right contiene eventos que necesitan una decisión o un reconocimiento. Seleccione una entrada para abrirlo. Las opciones sensibles al tiempo pueden expirar como anticipos del tiempo."
+          "content": "Selecciona la barra de noticias del estudio para ver titulares anteriores. A la derecha, los mensajes del estudio muestran los eventos que requieren una decisión o confirmación. Selecciona una entrada para abrirla. Las opciones con plazo pueden caducar a medida que pasa el tiempo."
         }
       ]
     },
@@ -1692,7 +1692,7 @@
         },
         {
           "heading": "Interacción comunitaria",
-          "content": "El sistema comunitario genera publicaciones y actualizaciones de medios. Ver Studio Messages para temas operativos y actividades que necesitan atención."
+          "content": "La comunidad genera publicaciones y novedades de los medios. Consulta los mensajes del estudio para ver problemas de funcionamiento y actividades que requieren atención."
         },
         {
           "heading": "Peticiones de los fans",
@@ -1722,7 +1722,7 @@
       ]
     },
     "sprint_system": {
-      "title": "Sprint Development System",
+      "title": "Desarrollo por esprints",
       "sections": [
         {
           "heading": "Una opción de dirección",
@@ -1730,7 +1730,7 @@
         },
         {
           "heading": "Planificación del sprint",
-          "content": "Abra la entrada de impresión en Studio Messages, seleccione Plan sprint y luego seleccione tareas y confirme. El presupuesto depende de la programación y habilidades artísticas y escala del proyecto.El costo combinado de las tareas seleccionadas debe ajustarse al presupuesto."
+          "content": "Abre la entrada del esprint en los mensajes del estudio, elige planificar el esprint, selecciona las tareas y confirma. El presupuesto depende de las habilidades de programación y arte y del tamaño del proyecto. El coste total de las tareas seleccionadas no debe superar el presupuesto."
         },
         {
           "heading": "Resultados de Sprint",
@@ -1755,7 +1755,7 @@
         },
         {
           "heading": "Tipos de efectos de la tarjeta",
-          "content": "Las tarjetas de proyecto pueden impulsar el desarrollo, aumentar los atributos, reducir la deuda tecnológica o restaurar la energía del equipo. 5%, Tech Breakthrough by 40% y Tech Down by 100%. Cada nivel cuesta al menos una ficha perteneciente al asistente seleccionado."
+          "content": "Las cartas de proyecto pueden adelantar el desarrollo, mejorar atributos, reducir la deuda técnica o restablecer la energía del equipo. «Leer documentación» reduce el coste de investigación en fichas un 5%, «Avance tecnológico» un 40% y «Fallo tecnológico» un 100%. En todos los casos se consume al menos una ficha del asistente seleccionado."
         },
         {
           "heading": "Conseguir tarjetas gratis",
@@ -1817,7 +1817,7 @@
       "sections": [
         {
           "heading": "Apoyo a los idiomas",
-          "content": "La interfaz admite chino simplificado e inglés. Elige un idioma en Ajustes. El modo automático comprueba el idioma de juego Steam primero, luego el sistema locale."
+          "content": "La interfaz está disponible en 35 idiomas. Elige un idioma en Ajustes. El modo automático consulta primero el idioma del juego en Steam y después el idioma del sistema."
         },
         {
           "heading": "Paquetes de idioma de los mods",
@@ -1846,7 +1846,7 @@
         },
         {
           "heading": "Desglose de calidad",
-          "content": "El informe QA lista estrellas y porcentajes para visuales, gameplay, audio, historia, estabilidad y AI/design. La puntuación de la versión se calcula por separado al iniciarse."
+          "content": "El informe de control de calidad muestra estrellas y porcentajes de gráficos, jugabilidad, sonido, historia, estabilidad e IA/diseño. La nota de lanzamiento se calcula por separado al publicar el juego."
         }
       ]
     },

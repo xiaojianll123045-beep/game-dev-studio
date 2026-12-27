@@ -1,0 +1,19 @@
+{
+  "StarterWidth": 6, "StarterDepth": 5, "StarterGridColumns": 3, "StarterGridRows": 2,
+  "StarterDeskLayout": [{ "X": 0, "Y": 0, "Facing": 1 }, { "X": 0, "Y": 1, "Facing": 1 }],
+  "StarterDeskWallDistance": 1.0666667, "StudioExpansionPrice": 80000,
+  "FloorWidth": 24, "FloorDepth": 14, "RoomDepth": 6, "SeatArea": 5, "LabArea": 12,
+  "CollabAreaPerHead": 2, "AmenityArea": 3, "LabWeight": 1, "LabScale": 4, "LabMax": 1,
+  "CollabRelief": 0.25, "CrowdFriction": 0.08, "CrowdDebt": 0.35, "CrowdBurn": 0.006,
+  "AmenityRate": 1.2, "Retention": 0.15, "EmployerBonus": 0.12, "PreprodWeight": 0.08,
+  "LeasePerArea": 2.5, "LandPerArea": 18, "ShellPerArea": 36, "FitoutPerArea": 12, "LabEquipment": 1600,
+  "FixedAmenityCost": 8, "AmenityPerHeadCost": 0.12, "LabPower": 14,
+  "AutoOccupancy": 0.90, "RecruitBlock": 1.30, "LeasebackDiscount": 0.85, "DistressDiscount": 0.65,
+  "AnnualRentYield": 0.07, "ShellLife": 300, "FitoutLife": 60, "EquipmentLife": 96,
+  "LandmarkCost": 24000, "LandmarkRep": 0.035, "AnnualRentGrowth": 0.015,
+  "LinkedConnectivity": 1.0, "ParkConnectivity": 0.85, "RemoteConnectivity": 0.60,
+  "BridgeArea": 12, "AmenityBurnRelief": 0.15,
+  "OfficeUtilitiesPerArea": 0.12, "CollaborationUpkeepPerArea": 0.12,
+  "MaxCollaborationRelief": 0.25, "MaxOrgFriction": 0.95, "MaxRetentionRelief": 0.15,
+  "MaxPrototypeBonus": 0.08, "MaxLandmarkRep": 0.05, "IdleFabThreshold": 0.65
+}

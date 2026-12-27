@@ -15,6 +15,58 @@ Multiplayer rooms use a dedicated `multiplayer.gd` entry and API. See [multiplay
 
 ---
 
+For versioned reads of world technology, openings, climate, the economy, insurance, and catalogs, see [World snapshot API](World_Snapshots.en.md).
+
+## Industry campaign
+
+These APIs have been available since **beta1**. If your mod only requires these APIs, you can keep `min_game_version` at `1.0.0beta1`. In beta2, `b.dlc_host_version()` returns `1.0.0beta2`. The Windows file version is `1.0.0.2`.
+
+Read these values after the career has initialized or the save has loaded. An `OnLoad` script can defer its first read with `call_deferred`. Each call returns detached data. Re-query after a month close or save change to refresh it. A new career can return an empty roster until population registration runs. Legacy careers return an empty array for the roster and empty dictionaries for the other methods.
+
+| GDScript | Return value |
+| --- | --- |
+| `b.industry_campus_summary()` | Detached campus snapshot for the industry career. `book_nav` is current carrying value, `floor_count` includes the founding garage, and `preferred_build_freedom_tier` identifies the building mode. `divisions`, keyed by `Studio` or division name, contains `seats`, `crowding_ratio`, `lab_infra`, `collaboration_ratio`, `amenity_score`, `monthly_upkeep` (facilities only, before rent) and `connectivity_factor`. Legacy careers return `{}`. |
+| `b.industry_economy_indicators(region)` | JSON string for the latest sealed regional indicators. Before publication or for an unknown region, returns `"{}"`. The `terminalExpenditure` fields expose current-price spending and coverage. See [World Snapshots](World_Snapshots.en.md#chapter-data-sources) for the schema. |
+| `b.industry_competitors()` | `Array[Dictionary]` of active, registered rivals in `company_id` order. Each row has `company_id` (positive integer scoped to the save), `name` (display text), `tier` (`1` full or `2` specialist), `archetype` (string), and `strategy_month_phase` (`0`, `1`, or `2`). An empty `archetype` means the company has no established board identity yet. Competition has no fixed population cap. After the first signed office lease, `office_leases` lists the location (`region`), catalog `tier`, number of sites (`units`), `signed_month`, design `capacity`, `area_m2`, and contracted `monthly_rent` for each booking. `office_capacity` and `office_monthly_rent` total the bookings. These optional fields are absent for an unobserved portfolio. A staff reduction leaves the signed rent payable. |
+| `b.industry_runtime_fee_preview(engine_slot)` | `Dictionary` with `engine_slot`, `can_apply`, `customer_count`, `active_installs` and `amount` in game currency. Slots are zero-based indices into the player's engine list. An invalid slot returns `{}`. An ineligible engine returns `can_apply == false` and zero totals. |
+| `b.industry_runtime_fee_receipt()` | `{}` until the company charges the fee. The saved receipt contains `event_id` (`EVT_ENGINE_RUNTIME_FEE`), `month` (the charge's campaign month), `engine_slot`, `active_installs`, `amount`, `affected_company_ids` (sorted `PackedInt32Array`) and `published` (true after Step 7 collects the event). Affected IDs can outlive their roster entries. |
+| `b.industry_exploration_quotas()` | `Dictionary` with `board_kpi_locked`, `cap` (`0.15` or `0.30`), `divisions` (owned corporate division keys such as `Engine` or `Hardware`, each with `configured` and `effective` fractions), and `studio` (effective `Production`, `Plant` and `Research` fractions). Studio departments can share one company-wide policy under the current charter. |
+
+`industry_campus_summary().regions` is keyed by the region IDs containing a hub or floor (`NA`, `EU`, `EA`, `EM`). Each entry exposes `company_id` (`0` for the player), `region_id`, `floor_count`, `ownership_type`, `total_seat_capacity` and `division_seat_allocations`. The last field is keyed by department and has the same fields as company-wide `divisions`. Physical desks in the founding garage count toward North America. Tenure is `FOUNDING_GARAGE`, `OWNED_CAMPUS`, `LEASED`, `MIXED_TENURE` or `UNDEVELOPED`. Sale-and-leaseback floors count as leased.
+
+Regional accounts also expose `amenity_score`, `landmark_rep_bonus`, `has_heritage_garage_museum`, `monthly_rent_opex_usd`, `monthly_facilities_opex_usd`, `monthly_amenity_opex_usd`, `real_estate_book_nav_usd` and `monthly_campus_depreciation_usd`. Facilities OpEx includes amenity OpEx. Regional real estate NAV covers owned land at current market value and remaining shell value. The company-wide `book_nav` retains the carrying value of all campus capital assets. Monetary fields use the game ledger's currency unit.
+
+The seven archetype keys are `PERF_HARDWARE_JUNKIE`, `BLUE_OCEAN_TOYMASTER`, `ECOSYSTEM_HEGEMON`, `FAST_FOLLOWER_CLONER`, `IDM_SILICON_TITAN`, `PURE_FOUNDRY_GIANT`, and `PURE_IP_NPE`. The roster exposes identity fields only. Use `company_id` rather than display text when storing a reference in a mod's save data.
+
+An eligible rival gets its staggered quarterly strategy review when the **zero-based campaign month** satisfies `month % 3 == strategy_month_phase`. Other monthly adjustments can run outside that slot. Step 6 plans from the results of Steps 1–5. Its orders, projects, price changes, bids and diplomatic actions go to the next tick for execution. Warnings and chronicle events are collected in Step 7. Order eligibility is evaluated separately from the roster phase.
+
+The Runtime Fee preview uses the same eligibility and calculation as the Engine Business confirmation. It requires an Engine division, an eligible engine and active external commercial licensees. The base game estimates active installs by summing recorded sales of releases using that engine with an age of 0 through 23 campaign months. Each estimated install adds one unit of game currency. The Engine Business confirmation applies the one-time charge. These two bridge calls only read the quote or its receipt.
+
+Exploration uses the `0.0`, `0.15` and `0.30` choices. The effective fraction is applied after reserving KTLO staff and also splits the available research budget. During a mandatory short-term KPI floor at a listed company, the cap is `0.15`. A company without that active restriction has a `0.30` cap. Use `effective` for current calculations and `configured` to display the saved division choice. Change the policy through the corresponding in-game controls.
+
+Copy the example folder into `mods/`, enable it in the main menu, and open the Mod log with F9. [Industry Snapshot example](examples/08_industry_snapshot/)
+
+The scenario index lists the data-mod configuration fields, including [opening technology validation](Industry_Scenario.en.md#opening-technologies). [Industry scenario index](Industry_Scenario.en.md)
+
+---
+
+### Writes inside industry Step 6
+
+`rival.game_duration` returns its numeric override synchronously during industry Step 6. Its `before` and `after` hooks still use the normal ordering and clamp the result to 2–24 months. The chosen duration goes into the rival's next-month title plan.
+
+| Calls made during Step 6 | Result |
+|---|---|
+| `set_money`, `add_money`, `add_inspiration`, `set_trust`, `add_fans`, `add_diehard_fans` | Valid scalar writes queue in call order and apply when the next month opens, before payroll and the other monthly phases. Reads in the callback still see the settled values. Pending writes are saved with the career. |
+| Spending, sales advances, DLC transactions, reflected models or balance tables, `gameplay_slot_set`, and other immediate simulation writes | The write is rejected in Step 6. Boolean methods return `false`, numeric transaction or registration methods return `0`, and unsupported void mutators have no effect. Make these calls from a gameplay point outside Step 6. |
+| `gameplay_hook`, `gameplay_unhook` and C# gameplay modifier registration | Registrations and removals are rejected during Step 6. Register hooks in `OnLoad`. Existing hooks still run and can return a value. |
+| `get_*_manager()` | Returns `null` during Step 6. Use the bridge's scalar and copied-data readers. |
+
+C# `ModAPI` follows the same rule. `SetMoney`, `AddMoney`, `AddInspiration`, `SetInspiration`, `SetPlayerTrust`, `AddCasualFans` and `AddDiehardFans` share the ordered queue with GDScript. Outside Step 6 the calls keep their regular behavior.
+
+For repeatable career replays, derive the returned duration and any queued values from the supplied arguments, settled reads, and deterministic mod state. The game preserves hook order but does not normalize a mod’s clock, external input, or random source.
+
+`OnLoad(game, api)` still supplies the legacy game node. Previously obtained node and C# object references, scene-tree traversal and deferred script calls can bypass these guards. Treat these references as read-only in decision hooks and keep simulation writes on the bridge.
+
 ## Common bridge methods
 
 In the tables below, `b` is the `bridge` passed to `OnLoad`.
@@ -41,12 +93,22 @@ In the tables below, `b` is the `bridge` passed to `OnLoad`.
 | `b.add_inspiration(v)` | Add inspiration |
 | `b.spend_inspiration(v)` | Spend inspiration |
 
-### 🔬 Technology
+### World technology
 | GDScript | Description |
 |----------|-------------|
-| `b.all_tech_ids()` | Returns Array of all tech IDs |
-| `b.is_tech_researched(id)` | Check if tech is unlocked |
-| `b.unlock_tech(id)` | Unlock a specific tech |
+| `b.world_tech_ids()` | `PackedStringArray` of built-in world technology IDs and active studio technology IDs, including IDs still unavailable. The list is deduplicated and sorted ordinally. |
+| `b.world_tech_prerequisites(id)` | `PackedStringArray` of direct prerequisites. An unknown ID or a technology with no prerequisites gives an empty array. |
+| `b.is_world_tech_available(id)` | `bool`. True when the technology is in the active catalog and has a recorded world origin. |
+| `b.world_tech_origin(id)` | `Dictionary` with the earliest recorded world origin. An unavailable or unknown ID gives an empty dictionary. |
+| `b.is_tech_researched(id)` | `bool`. True when the technology is available and the player’s company holds it. |
+| `b.all_tech_ids()` | `Array` of studio technology definition IDs. Use `world_tech_ids()` for the combined world catalog. |
+| `b.unlock_tech(id)` | `void`. Grants a known, active technology to the player if all direct prerequisites are available in the world. |
+
+The origin dictionary contains `kind` (`Actual`, `Legacy`, or `Snapshot`) and `source` (the stable source method ID). `company_id` and `month` are present when recorded. `month` is the zero-based career month. For `Snapshot` and `Legacy`, `company_id` identifies a holder when present. Check the player’s holding separately with `is_tech_researched(id)`.
+
+`unlock_tech(id)` has no effect if the player already holds the technology, if the ID is unknown or inactive, if any direct prerequisite is unavailable, or inside Step 6. The grant can establish an origin with `kind = "Actual"` and `source = "mod"`. If an origin already exists, `world_tech_origin(id)` still reports the earliest origin. Use `is_tech_researched(id)` to verify the grant.
+
+Read or grant career technology after the new game or save has finished loading. To seed a new career at month 0, see [Opening technologies](Industry_Scenario.en.md#opening-technologies) for the `openingTechnologies` JSON and its validation rules.
 
 ### 📊 Projects
 | GDScript | Description |
@@ -203,29 +265,27 @@ func OnLoad(_game, bridge):
 
 ## Full Working Example
 
+Press F1 after the career opens. The example grants technologies in the base catalog’s prerequisite order and checks the player’s holdings.
+
 ```gdscript
 # mods/my_cheat/scripts/main.gd
 extends Node
 
-var b = null
+var b
+var _f1 := false
 
-func OnLoad(gm, bridge):
-	b = bridge
-	b.log("My mod loaded!")
-	b.add_money(500000)
-	b.unlock_tech("3d_v1")
-	gm.ShowToast("🚀", "My mod is active!", Color.WHITE, 6.0)
+func OnLoad(_game, bridge):
+    b = bridge
+    b.log("My mod loaded!")
 
-func _process(delta):
-	if Input.is_key_pressed(KEY_F1) and not _f1:
-		_f1 = true
-		b.max_scores()
-		b.zero_fatigue()
-		b.get_game_manager().ShowToast("✨", "Cheat activated!", Color.WHITE, 6.0)
-	elif not Input.is_key_pressed(KEY_F1):
-		_f1 = false
-
-var _f1 = false
+func _process(_delta):
+    var pressed := Input.is_key_pressed(KEY_F1)
+    if pressed and not _f1 and b != null:
+        # A new career starts with 2d_v1.
+        b.unlock_tech("2d_v2")
+        b.unlock_tech("3d_v1")
+        b.log("Player holds 3d_v1 = %s" % b.is_tech_researched("3d_v1"))
+    _f1 = pressed
 ```
 
 ## Data Mods (no scripts)

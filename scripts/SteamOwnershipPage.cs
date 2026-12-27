@@ -7,8 +7,9 @@ public partial class SteamOwnershipPage : Control
     {
         GlobalSettings.EnsureLoaded();
         Loc.Init();
+        UiTheme.Attach(GetWindow());
 
-        var background = new ColorRect { Color = new Color("152b35"), MouseFilter = MouseFilterEnum.Ignore };
+        var background = new ColorRect { Color = UiTheme.Color("ink"), MouseFilter = MouseFilterEnum.Ignore };
         AddChild(background);
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -45,7 +46,8 @@ public partial class SteamOwnershipPage : Control
         card.AddChild(content);
 
         var title = new Label { Text = Loc.Tr("steam.ownership_title") };
-        title.AddThemeFontSizeOverride("font_size", 28);
+        title.AddThemeFontSizeOverride("font_size", UiTheme.Size("title"));
+        title.ThemeTypeVariation = "UiHeading";
         title.AddThemeColorOverride("font_color", StudioTheme.TextTitle);
         content.AddChild(title);
 

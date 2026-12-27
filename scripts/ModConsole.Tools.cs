@@ -11,6 +11,7 @@ public partial class ModConsole
     private ConsoleDiagnostics _diagnostics;
     [ThreadStatic] private static List<string> _capture;
     [ThreadStatic] private static object _data;
+    [ThreadStatic] private static bool _dispatchExternal;
     private sealed class CommandFailure(string code, string message) : Exception(message)
     {
         internal string Code { get; } = code;
@@ -24,6 +25,8 @@ public partial class ModConsole
     {
         var previous = _capture;
         var previousData = _data;
+        bool previousExternal = _dispatchExternal;
+        _dispatchExternal = external;
         _capture = new();
         _data = null;
         string code = "ok";
@@ -31,29 +34,96 @@ public partial class ModConsole
         {
             if (!_commands.TryGetValue(args[0], out var command))
                 throw new CommandFailure("unknown_command", Loc.TrF("modui.console.unknown", args[0]));
-            if (external && LocalOnly(command.Name, args.Length))
+            if (external && (LocalOnly(command.Name, args.Length) ||
+                command.Builtin && LegacyExternalWrite(command.Name, args)))
                 throw new CommandFailure("local_only", Loc.Tr("modui.console.local_only"));
+            if (_gm?.CommandControlledCompanyId != null)
+                throw new CommandFailure("legacy_control_active", Loc.HasKey("cheat.error.legacy_control_active") ?
+                    Loc.Tr("cheat.error.legacy_control_active") : "Return to your original company before using legacy commands.");
             if (command.RequiresStudio && _gm?.HasStudioClock != true)
                 throw new CommandFailure("no_studio", Loc.Tr("modui.console.need_studio"));
             if (command.Builtin && !ValidArgs(command.Name, args))
                 throw new CommandFailure("invalid_args", Loc.TrF("modui.console.usage", command.HelpUsage));
-            command.Handler(args);
+            if (command.Builtin && DevelopmentWrite(command.Name, args))
+            {
+                string block = DevelopmentWriteBlock();
+                if (block != null) throw ConsolePolicyFailure(block);
+                _gm.RunCommandMutation(() => { command.Handler(args); return true; }, success => success);
+            }
+            else if (external && command.Builtin && command.Name is "money" or "inspiration" or "set_speed")
+            {
+                // These arity-checked forms are pure queries. Their original handlers
+                // also set the process-wide debug fuse, which must not affect a read.
+                Print(command.Name switch
+                {
+                    "money" => Loc.TrF("modui.console.money_current", ModAPI.GetMoney()),
+                    "inspiration" => Loc.TrF("modui.console.inspiration", ModAPI.GetInspiration(), ModAPI.GetMaxInspiration()),
+                    _ => Loc.TrF("modui.console.speed", _gm.StudioTimeRate)
+                });
+            }
+            else command.Handler(args);
         }
         catch (CommandFailure ex) { code = ex.Code; Print(ex.Message); }
         catch (Exception ex) { code = "command_error"; Print(Loc.TrF("modui.console.error", ex.Message)); GD.PushError(ex.ToString()); }
         var reply = new ConsoleReply(code == "ok", code, _capture.ToArray(), _data);
         _capture = previous;
         _data = previousData;
+        _dispatchExternal = previousExternal;
         return reply;
     }
 
     private static bool LocalOnly(string name, int length) => name == "bridge" || (name == "sandbox_mode" && length > 1);
+
+    private static bool DevelopmentWrite(string name, string[] args) => name == "test" ||
+        name == "modkit" && args.Length > 1 && (args[1] is "set" or "setcell");
+
+    private static string DevelopmentWriteBlock()
+    {
+#if DEBUG
+        if (!OS.IsDebugBuild()) return "development_only";
+        if (_gm?.CommandControlledCompanyId != null) return "legacy_control_active";
+        if (_gm == null) return "policy_no_career";
+        string block = _gm.CommandMutationBlockCode();
+        if (block != null) return block;
+        // The runner can change several models before an exception. Require an already
+        // marked career so a partial change cannot bypass the first-cheat confirmation.
+        return _gm.CareerCheatsUsed ? null : "development_requires_cheated_career";
+#else
+        return "development_only";
+#endif
+    }
+
+    private static bool ShowDevelopmentWrites => !_dispatchExternal && DevelopmentWriteBlock() == null;
+
+    private static CommandFailure ConsolePolicyFailure(string code)
+    {
+        string key = "cheat.error." + code;
+        string fallback = code switch
+        {
+            "development_only" => "This debug write is available in development builds only.",
+            "development_requires_cheated_career" => "Open a development test career already marked for cheats.",
+            "policy_ironman" => "Debug writes are unavailable in Ironman careers.",
+            "policy_multiplayer" => "Debug writes are unavailable in multiplayer careers.",
+            "policy_no_career" => "Open a career first.",
+            _ => "This career is currently unavailable for debug writes."
+        };
+        return new CommandFailure(code, Loc.HasKey(key) ? Loc.Tr(key) : fallback);
+    }
+
+    private static bool LegacyExternalWrite(string name, string[] args) => name switch
+    {
+        "money" or "inspiration" or "set_speed" => args.Length > 1,
+        "unlock_tech" or "add_fans" or "god" or "test" => true,
+        "modkit" => args.Length > 1 && (args[1] is "set" or "setcell"),
+        _ => false
+    };
     private static bool ValidArgs(string name, string[] args) => name switch
     {
         "money" or "inspiration" => args.Length == 1 || (args.Length == 2 && ReadNumber(args[1], out _)),
         "add_fans" => args.Length == 2 && int.TryParse(args[1], out _),
         "set_speed" => args.Length == 1 || (args.Length == 2 && ReadNumber(args[1], out float speed) && GameManager.SupportsStudioRate(speed)),
         "save" or "load" => (name == "save" && args.Length == 1) || (args.Length == 2 && int.TryParse(args[1], out int slot) && slot is >= 1 and <= 5),
+        "rival_teardown" => args.Length == 1 || args.Length == 4 && int.TryParse(args[2], NumberStyles.None, CultureInfo.InvariantCulture, out _),
         "unlock_tech" => args.Length == 2 && (args[1] == "all" || TechTreeData.AllTech.ContainsKey(args[1])),
         "errors" => args.Length <= 3 && (args.Length < 2 || args[1] is "all" or "error" or "warning") &&
             (args.Length < 3 || (int.TryParse(args[2], out int count) && count is >= 1 and <= 100)),
@@ -137,8 +207,9 @@ public partial class ModConsole
             Print(_instance._pipe != null ? Loc.TrF("modui.console.bridge_on", ConsolePipe.Name) : Loc.Tr("modui.console.bridge_off"));
         });
         RegisterBuiltin("commands", _ => {
-            var items = _commands.Values.OrderBy(c => c.Name).Select(c => new { name = c.Name, usage = c.HelpUsage,
-                description = c.HelpDescription, requiresStudio = c.RequiresStudio, source = c.Builtin ? "game" : "mod", external = !LocalOnly(c.Name, 1) }).ToArray();
+            var items = _commands.Values.Where(c => c.ShowInHelp).OrderBy(c => c.Name).Select(c => new { name = c.Name, usage = c.HelpUsage,
+                description = c.HelpDescription, requiresStudio = c.RequiresStudio, source = c.Builtin ? "game" : "mod", external = !LocalOnly(c.Name, 1) &&
+                    (!c.Builtin || !LegacyExternalWrite(c.Name, new[] { c.Name })) }).ToArray();
             SetData(items);
             foreach (var item in items) Print($"{item.usage}  {item.description}");
         });

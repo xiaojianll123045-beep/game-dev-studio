@@ -1,0 +1,65 @@
+{
+  "BusinessReference": 100,
+  "DemandMultiple": 3,
+  "RoleDemand": { "planning": 0.6, "audio": 1.0, "program": 1.25, "art": 1.5, "research": 1.75 },
+  "Models": {
+    "terminal": {
+      "Index": 10,
+      "Source": "https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf"
+    },
+    "business": {
+      "Index": 100,
+      "SourceYear": 1979,
+      "SourceModel": "Tandy TRS-80 Model II, commercial personal computer circa 1980",
+      "Source": "https://d1yx3ys82bpsa0.cloudfront.net/brochures/radioshack.trs80.1970.102641285.pdf#page=19",
+      "ClockMHz": 4
+    },
+    "luggable": {
+      "Index": 100,
+      "Source": "https://archive.computerhistory.org/resources/text/Osborne/Osborne.Osborne1.1981.102646263.pdf#page=4",
+      "ClockMHz": 4
+    },
+    "rack": {
+      "Index": 1000,
+      "Source": "https://docs.oracle.com/cd/E19628-01/806-4707-10/806-4707-10.pdf#page=31",
+      "ClockMHz": 440
+    },
+    "kit": {
+      "Index": 71,
+      "ClockMHz": 2,
+      "Source": "https://vtda.org/docs/computing/MITS/MITS_Altair8800TheoryOperation_1975.pdf"
+    },
+    "home": {
+      "Index": 51,
+      "ClockMHz": 1.023,
+      "Source": "https://apple2history.org/dl/Apple_II_Redbook.pdf#page=148"
+    },
+    "tower": {
+      "Index": 200,
+      "ClockMHz": 16,
+      "Source": "https://bitsavers.org/pdf/ibm/pc/ps2/84X1508_PS2_Model_80_Technical_Reference_198704.pdf#page=26"
+    },
+    "integrated": {
+      "Index": 50,
+      "ClockMHz": 1,
+      "Source": "https://www.computerhistory.org/revolution/digital-logic/12/284/1559"
+    },
+    "graphics": {
+      "Index": 141,
+      "ClockMHz": 8,
+      "Source": "https://www.computerhistory.org/timeline/1981/",
+      "SourceNote": "DN100 uses a Motorola 68000. An 8 MHz 68000 representative timing is used for the index; it is a period proxy."
+    },
+    "clamshell": {
+      "Index": 141,
+      "ClockMHz": 8,
+      "Source": "https://ub.fnwi.uva.nl/computermuseum/gridcompass.html"
+    },
+    "thin": {
+      "Index": 406,
+      "ClockMHz": 66,
+      "Source": "https://public.dhe.ibm.com/as400/web/handbook/pdf/5486mst.pdf#page=399"
+    }
+  },
+  "Method": "Terminal, business PC, and rack server are the design anchors. Intermediate scores use 100 × sqrt(clock in MHz / 4), rounded to the nearest index point. This is a compressed historical hardware proxy, not a cross-architecture performance measurement."
+}

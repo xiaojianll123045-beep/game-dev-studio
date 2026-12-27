@@ -133,7 +133,7 @@
   "tut.money_map.bills.open": "Åbn regnskabet",
   "tut.money_map.records.title": "Saml plader",
   "tut.money_map.records.flow": "Åbn pladebutikken under Mere → Godkend ¥10.000.000 for runden → Se begge træk",
-  "tut.money_map.records.cash": "Studiet betaler én gang pr. runde. Du og din AI-rival trækker hver én plade. Kun dine egne nye numre føjes til musikken i hovedmenuen. Saml begge for at se rejseslutningen i hovedmenuens slutningsalbum.",
+  "tut.money_map.records.cash": "Studiet betaler én gang pr. runde. Du og din AI-styrede rival trækker én plade hver. Kun nye numre, du selv trækker, føjes til hovedmenuens musiksamling.",
   "tut.money_map.records.risk": "Du kan trække dubletter. Vil du tjene på lyd, så vælg Licensér en stemmebank under Tjen på arbejde.",
   "tut.money_map.records.open": "Åbn pladebutikken",
   "tut.money_map.lottery.title": "Køb og indløs lodder",

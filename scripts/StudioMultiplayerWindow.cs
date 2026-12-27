@@ -16,9 +16,7 @@ internal partial class StudioMultiplayerWindow : DragPanel
     private int _lastSecond = -1;
     private StudioMatchPhase? _lastPhase;
     private string _name, _ip = "", _port = StudioLanTransport.DefaultPort.ToString(), _lobby = "";
-    private bool _steam, _confirmClose, _history, _renderQueued, _showModeGuide;
-    private int _guideReturnScroll;
-    private int? _nextScroll;
+    private bool _steam, _confirmClose, _history, _renderQueued;
     private string _nextFocus;
     private int _round = -1, _genre, _focus, _budget;
     private StudioGroupAction _groupAction;
@@ -44,19 +42,14 @@ internal partial class StudioMultiplayerWindow : DragPanel
 
     private void RequestClose()
     {
-        if (_showModeGuide) { SetModeGuide(false); return; }
+        if (IsMinimized && _room.InRoom) RestoreWindow();
         if (!_room.InRoom) { _room.StopLanSearch(); _room.DismissInvite(); QueueFree(); return; }
         _confirmClose = !_confirmClose;
-        if (_confirmClose) _scroll.ScrollVertical = 0;
-        QueueRender();
-    }
-
-    private void SetModeGuide(bool visible)
-    {
-        _showModeGuide = visible;
-        if (visible) _guideReturnScroll = _scroll.ScrollVertical;
-        _nextScroll = visible ? 0 : _guideReturnScroll;
-        _nextFocus = visible ? "back_from_guide" : "mode_guide";
+        if (_confirmClose)
+        {
+            _scroll.ScrollVertical = 0;
+            _nextFocus = "stay";
+        }
         QueueRender();
     }
 
@@ -85,15 +78,20 @@ internal partial class StudioMultiplayerWindow : DragPanel
     private void Render()
     {
         var phase = _room.State?.Phase;
-        int previousScroll = _nextScroll ?? (_showModeGuide || phase == _lastPhase ? _scroll.ScrollVertical : 0);
-        _nextScroll = null;
+        int previousScroll = phase == _lastPhase ? _scroll.ScrollVertical : 0;
+        if (phase == StudioMatchPhase.Planning && _room.State.Round != _round) _history = false;
         _lastPhase = phase;
         _clock = null;
         _lastSecond = -1;
         string focused = _nextFocus;
         _nextFocus = null;
+        (int Caret, int From, int To)? editing = null;
         if (focused == null && GetViewport().GuiGetFocusOwner() is Control focus && _body.IsAncestorOf(focus))
+        {
             focused = focus.Name.ToString();
+            if (focus is LineEdit field)
+                editing = (field.CaretColumn, field.GetSelectionFromColumn(), field.GetSelectionToColumn());
+        }
         foreach (var child in _body.GetChildren()) { _body.RemoveChild(child); child.QueueFree(); }
         if (!_room.InRoom && _wasInRoom)
         {
@@ -102,13 +100,25 @@ internal partial class StudioMultiplayerWindow : DragPanel
         }
         _wasInRoom = _room.InRoom;
 
-        if (_confirmClose && !_showModeGuide)
+        if (_confirmClose)
         {
-            var warning = WorkspaceUi.Card(_body, new Color("faeee5"), WorkspaceUi.Warn);
-            Line(warning, _room.IsHost ? T("close_host") : T("close_guest"), 15);
+            var warning = WorkspaceUi.Card(_body, WorkspaceUi.Soft, WorkspaceUi.Warn);
+            string prompt = _room.CanHandOffCareer ? "close_host_career" : _room.IsHost ? "close_host" : "close_guest";
+            Line(warning, T(prompt), UiTheme.Size("body"));
             var actions = Actions(warning);
-            ActionButton(actions, "leave", () => { _room.Leave(); QueueFree(); }, caution: true);
-            ActionButton(actions, "stay", () => { _confirmClose = false; QueueRender(); });
+            ActionButton(actions, "leave", () =>
+            {
+                _confirmClose = false;
+                QueueRender();
+                _room.Leave(afterLeave: () =>
+                {
+                    if (IsInstanceValid(this) && !IsQueuedForDeletion()) QueueFree();
+                });
+            }, caution: true);
+            var stay = ActionButton(actions, "stay", () => { _confirmClose = false; QueueRender(); });
+            if (focused is "leave" or "stay" && _body.FindChild(focused, true, false) is Button button) button.GrabFocus();
+            else stay.GrabFocus();
+            return;
         }
         if (_room.PendingInvite != 0)
         {
@@ -118,32 +128,44 @@ internal partial class StudioMultiplayerWindow : DragPanel
             ulong code = _room.PendingInvite;
             ActionButton(actions, "join_invite", () =>
             {
-                if (_showModeGuide) SetModeGuide(false);
-                _room.DismissInvite();
-                _room.Leave();
-                _steam = true;
-                _room.OpenSteam(false, _name, code);
+                if (!SteamManager.Initialized)
+                {
+                    _room.ReportStatus("steam_unavailable");
+                    return;
+                }
+                _room.Leave(afterLeave: () =>
+                {
+                    _room.DismissInvite();
+                    _steam = true;
+                    _room.OpenSteam(false, _name, code);
+                });
             }, primary: true);
             ActionButton(actions, "dismiss_invite", _room.DismissInvite);
         }
-        if (_room.Status is { } status) Line(_body, T("status." + status), 14, WorkspaceUi.Warn);
-        if (_showModeGuide) RenderModeGuide();
-        else if (!_room.InRoom) RenderConnection();
+        if (_room.Status is { } status && (!_steam || status != "no_lan_rooms"))
+            Line(_body, T("status." + status), 14, WorkspaceUi.Warn);
+        if (!_room.InRoom) RenderConnection();
         else if (_room.State is { } state) RenderRoom(state);
         else ActionButton(_body, "cancel_connection", () => _room.Leave(), caution: true);
 
         _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, previousScroll);
         if (focused != null && _body.FindChild(focused, true, false) is Control replacement && replacement is not BaseButton { Disabled: true })
+        {
             replacement.CallDeferred(Control.MethodName.GrabFocus);
+            if (replacement is LineEdit field && editing is { } previous)
+            {
+                field.SetDeferred(LineEdit.PropertyName.CaretColumn, previous.Caret);
+                if (previous.From < previous.To) field.CallDeferred(LineEdit.MethodName.Select, previous.From, previous.To);
+            }
+        }
     }
 
     private void RenderConnection()
     {
-        WorkspaceUi.Heading(_body, T("pick_connection"), T("intro"));
+        WorkspaceUi.Heading(_body, T("pick_connection"), T("mode.career"));
         var transports = Actions(_body);
         ActionButton(transports, "lan", () => { _steam = false; QueueRender(); }, primary: !_steam);
         ActionButton(transports, "steam", () => { _room.StopLanSearch(); _steam = true; QueueRender(); }, primary: _steam);
-        ActionButton(transports, "mode_guide", () => SetModeGuide(true));
         var card = WorkspaceUi.Card(_body);
         Entry(card, "name", _name, value => _name = value, 28, T("unnamed"));
         if (_careerSaveAvailable)
@@ -205,7 +227,11 @@ internal partial class StudioMultiplayerWindow : DragPanel
         var me = state.Players.Single(player => player.Id == _room.LocalId);
         bool planning = state.Phase == StudioMatchPhase.Planning;
         bool lobby = state.Phase == StudioMatchPhase.Lobby;
-        if (state.Phase == StudioMatchPhase.Office) { RenderRoster(state); return; }
+        if (state.Phase == StudioMatchPhase.Office) {
+            StudioOfficeDesk.Draw(_body,_room);
+            ActionButton(card,"leave",RequestClose,caution:true);
+            return;
+        }
         WorkspaceUi.Heading(card, lobby ? T("room") : T("mode." + Modes[(int)state.Mode]),
             lobby ? TF(_room.Kind == "steam" ? "room_steam" : "room_lan", _room.Address) : TF("round", state.Round, state.Length));
         var controls = Actions(card);
@@ -214,21 +240,20 @@ internal partial class StudioMultiplayerWindow : DragPanel
             ActionButton(controls, "copy", () => { DisplayServer.ClipboardSet(_room.Address); _room.ReportStatus("copied"); });
             if (_room.IsHost && _room.Kind == "steam") ActionButton(controls, "invite_friends", _room.InviteFriends);
         }
-        ActionButton(controls, "mode_guide", () => SetModeGuide(true));
         if (state.History.Count > 0) ActionButton(controls, _history ? "return_to_match" : "history", () => { _history = !_history; QueueRender(); });
         ActionButton(controls, "leave", RequestClose, caution: true);
         if (!lobby && state.SereneTrack > 0) Line(card, TF("dlc.music_track", state.SereneTrack), 13, WorkspaceUi.Muted);
 
         if (_history && state.History.Count > 0)
         {
+            if (planning) _clock = Line(card, TF("deadline", _room.SecondsLeft), 13, WorkspaceUi.Muted);
             for (int i = state.History.Count - 1; i >= 0; i--) RenderReleases(state.History[i], i + 1);
             return;
         }
         if (lobby)
         {
             RenderRoster(state);
-            RenderLobby(state, me);
-            if (state.Mode != StudioMatchMode.Career) RenderDlcLobby(state);
+            RenderLobby(me);
             return;
         }
         else if (planning) RenderPlanning(state, me);
@@ -236,65 +261,22 @@ internal partial class StudioMultiplayerWindow : DragPanel
         RenderRoster(state);
     }
 
-    private void RenderDlcLobby(StudioMatchState state)
+    private void RenderLobby(StudioPlayer me)
     {
-        var dlc = WorkspaceUi.Card(_body);
-        WorkspaceUi.Heading(dlc, T("dlc.title"));
-        Line(dlc, T(state.Governance ? "dlc.governance_on" : "dlc.governance_off"), 14, WorkspaceUi.Accent);
-        Line(dlc, T("dlc.governance_help"), 13, WorkspaceUi.Muted);
-        string governanceVersion = state.Players[0].Dlc.Governance;
-        if (governanceVersion.Length == 0) Line(dlc, T("dlc.host_missing"), 13, WorkspaceUi.Warn);
-        else
-        {
-            var unmatched = state.Players.Where(p => p.Dlc.Governance != governanceVersion).Select(p => p.Name);
-            if (unmatched.Any()) Line(dlc, TF("dlc.version_mismatch", string.Join(", ", unmatched)), 13, WorkspaceUi.Warn);
-        }
-        if (_room.IsHost)
-        {
-            var toggle = ActionButton(Actions(dlc), state.Governance ? "dlc.disable_governance" : "dlc.enable_governance",
-                () => _room.SetGovernance(!state.Governance));
-            toggle.Name = "governance_toggle";
-            toggle.Disabled = !state.Governance && !_room.CanEnableGovernance;
-        }
-        if (_room.CanSelectSerene)
-        {
-            string[] tracks = new[] { T("dlc.music_local") }.Concat(Enumerable.Range(1, 4).Select(track => TF("dlc.music_track", track))).ToArray();
-            Picker(dlc, "dlc.music", tracks, state.SereneTrack, _room.SetSereneTrack).Name = "room_soundtrack";
-        }
-        else Line(dlc, state.SereneTrack == 0 ? T("dlc.music_local") : TF("dlc.music_track", state.SereneTrack), 13);
-        Line(dlc, T(state.SereneTrack > 0 && !_room.CanHearSerene ? "dlc.music_unavailable" : "dlc.music_help"), 13, WorkspaceUi.Muted);
-    }
-
-    private void RenderLobby(StudioMatchState state, StudioPlayer me)
-    {
-        if (_room.IsHost)
-        {
-            var rules = WorkspaceUi.Card(_body);
-            var modes = Modes.Select(m => T("mode." + m)).ToArray();
-            Picker(rules, "rules", modes, (int)state.Mode, id => _room.Configure((StudioMatchMode)id, state.Length));
-            if (state.Mode == StudioMatchMode.Career) { RenderCareerStart(rules); return; }
-            var sizes = StudioMultiplayerMatch.RoundCounts;
-            Picker(rules, "rounds", sizes.Select(length => TF("round_count", length)).ToArray(), Array.IndexOf(sizes, state.Length), id => _room.Configure(state.Mode, sizes[id]));
-            Line(rules, T("rules." + Modes[(int)state.Mode]), 13, WorkspaceUi.Muted);
-            var start = ActionButton(rules, "start", _room.StartMatch, primary: true);
-            start.Disabled = !_room.CanStart;
-            if (start.Disabled) Line(rules, T("start_help"), 13, WorkspaceUi.Muted);
-        }
-        else
-        {
-            var rules = WorkspaceUi.Card(_body);
-            WorkspaceUi.Heading(rules, T("mode." + Modes[(int)state.Mode]), state.Mode == StudioMatchMode.Career ? "" : TF("round_count", state.Length));
-            Line(rules, T("rules." + Modes[(int)state.Mode]), 13, WorkspaceUi.Muted);
-            ActionButton(rules, me.Ready ? "unready" : "ready", _room.Ready, primary: !me.Ready);
-        }
-    }
-
-    private void RenderCareerStart(Container rules)
-    {
+        var rules = WorkspaceUi.Card(_body);
+        WorkspaceUi.Heading(rules, T("mode.career"));
         Line(rules, T("rules.career"), 13, WorkspaceUi.Muted);
-        var start = ActionButton(rules, "enter_office", _room.StartMatch, primary: true);
-        start.Disabled = !_room.CanStart;
-        if (start.Disabled) Line(rules, T("start_help_office"), 13, WorkspaceUi.Muted);
+        if (_room.IsHost)
+        {
+            var start = ActionButton(rules, "enter_office", _room.StartMatch, primary: true);
+            start.Disabled = !_room.CanStart;
+            if (start.Disabled) Line(rules, T("start_help_office"), 13, WorkspaceUi.Muted);
+        }
+        else
+        {
+            var ready = ActionButton(rules, me.Ready ? "unready" : "ready", _room.Ready, primary: !me.Ready);
+            ready.Pressed += () => ready.Disabled = true;
+        }
     }
 
     private void RenderPlanning(StudioMatchState state, StudioPlayer me)
@@ -341,6 +323,7 @@ internal partial class StudioMultiplayerWindow : DragPanel
         StudioPlan Plan(int size) => new(_genre, _focus, size, state.Governance ? _groupAction : StudioGroupAction.None);
         var estimate = Line(form, "", 13, WorkspaceUi.Muted);
         var commit = ActionButton(form, "submit", () => _room.Submit(Plan(_budget)), primary: true);
+        commit.Pressed += () => commit.Disabled = true;
         void Estimate()
         {
             for (int i = 0; i < budgetNames.Length; ++i)
@@ -403,7 +386,7 @@ internal partial class StudioMultiplayerWindow : DragPanel
     {
         var list = WorkspaceUi.Card(_body);
         WorkspaceUi.Heading(list, TF("players", state.Players.Count(p => p.Connected), StudioMultiplayerMatch.Capacity));
-        foreach (var player in state.Players.OrderBy(p => !p.Connected).ThenByDescending(p => p.Points).ThenByDescending(p => p.BestScore).ThenByDescending(p => p.Cash))
+        foreach (var player in state.Players.OrderBy(p => !p.Connected).ThenByDescending(p => p.Points).ThenByDescending(p => p.BestScore).ThenBy(p => p.Id))
         {
             string status = T(!player.Connected ? "offline" : state.Phase == StudioMatchPhase.Lobby && player.Id == _room.HostId ? "host_badge" : player.Ready ? "ready_badge" : "waiting");
             if (state.Mode == StudioMatchMode.Career || state.Phase == StudioMatchPhase.Lobby)
@@ -413,33 +396,12 @@ internal partial class StudioMultiplayerWindow : DragPanel
             }
             if (state.Phase == StudioMatchPhase.Planning && state.Mode == StudioMatchMode.Cooperative && player.Connected && player.Reservation >= 0)
                 status = TF("reserved", status, NameOfGenre(player.Reservation));
-            Line(list, !player.Connected || state.Phase is StudioMatchPhase.Lobby or StudioMatchPhase.Planning
-                ? TF("player_status", player.Name, status, player.Cash, player.Fans)
-                : TF("player_score", player.Name, player.Points, player.Cash, player.Fans), 14, player.Connected ? WorkspaceUi.Ink : WorkspaceUi.Muted);
-        }
-    }
-
-    private void RenderModeGuide()
-    {
-        ActionButton(Actions(_body), "back_from_guide", () => SetModeGuide(false));
-        WorkspaceUi.Heading(_body, T("mode_guide"), T("intro"));
-        Line(_body, T("guide.dlc"), 13, WorkspaceUi.Muted);
-        var state = _room.State;
-        if (state != null) Line(_body, TF("guide.current_mode", T("mode." + Modes[(int)state.Mode])), 14, WorkspaceUi.Accent);
-        if (state?.Phase == StudioMatchPhase.Planning)
-            _clock = Line(_body, TF("deadline", _room.SecondsLeft), 13, WorkspaceUi.Muted);
-
-        for (int i = 0; i < Modes.Length; i++)
-        {
-            string mode = Modes[i];
-            var card = WorkspaceUi.Card(_body, rail: state != null && i == (int)state.Mode ? WorkspaceUi.Accent : null);
-            card.Name = "ModeGuide_" + mode;
-            WorkspaceUi.Heading(card, T("mode." + mode), T("rules." + mode));
-            if (i == (int)StudioMatchMode.Career) continue;
-            Line(card, T("guide.win"), 14, WorkspaceUi.Accent);
-            Line(card, T("guide.win." + mode), 13);
-            Line(card, T("guide.first_pick"), 14, WorkspaceUi.Accent);
-            Line(card, T("guide.first_pick." + mode), 13);
+            string cash = player.Id == _room.LocalId ? player.Cash.ToString() : "—";
+            string text = state.Phase == StudioMatchPhase.Planning
+                ? TF("player_status", player.Name, status, cash, player.Fans)
+                : TF("player_score", player.Name, player.Points, cash, player.Fans);
+            if (!player.Connected && state.Phase != StudioMatchPhase.Planning) text += " · " + status;
+            Line(list, text, 14, player.Connected ? WorkspaceUi.Ink : WorkspaceUi.Muted);
         }
     }
 

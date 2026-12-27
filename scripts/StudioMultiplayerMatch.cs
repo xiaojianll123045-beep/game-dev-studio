@@ -62,9 +62,25 @@ internal sealed class StudioMultiplayerMatch
     internal static readonly int[] BudgetCosts = { 26, 52, 85 };
     private readonly Dictionary<ulong, StudioPlan> _plans = new();
     private readonly Random _market;
-    public StudioMatchState State { get; } = new();
+    public StudioMatchState State { get; } = new() { Mode = StudioMatchMode.Career };
 
     public StudioMultiplayerMatch(int seed) => _market = new Random(seed);
+
+    internal StudioMatchState Observe(ulong viewer) => new()
+    {
+        Mode = State.Mode, Phase = State.Phase, Length = State.Length, Round = State.Round,
+        TeamTarget = State.TeamTarget, TeamProfit = State.TeamProfit, Acclaimed = State.Acclaimed,
+        AcclaimTarget = State.AcclaimTarget, TeamVictory = State.TeamVictory, Abandoned = State.Abandoned,
+        Winner = State.Winner, Governance = State.Governance, SereneTrack = State.SereneTrack, Market = State.Market,
+        History = State.History.Select(row => (StudioRelease[])row.Clone()).ToList(),
+        Players = State.Players.Select(player => new StudioPlayer {
+            Id = player.Id, Name = player.Name, Connected = player.Connected, Ready = player.Ready,
+            Reservation = player.Reservation, Cash = player.Id == viewer ? player.Cash : 0,
+            Fans = player.Fans, Points = player.Points, Releases = player.Releases, BestScore = player.BestScore,
+            Dlc = player.Dlc, Subsidiaries = player.Id == viewer ? player.Subsidiaries : 0,
+            Office = player.Office?.PublicView()
+        }).ToList()
+    };
 
     public bool CanEnableGovernance => State.Players.Count != 0 && State.Players[0].Dlc.Governance.Length != 0
         && State.Players.All(p => p.Dlc.Governance == State.Players[0].Dlc.Governance);
@@ -123,10 +139,12 @@ internal sealed class StudioMultiplayerMatch
         return true;
     }
 
-    public bool Ready(ulong id)
+    public bool Ready(ulong id, bool? ready)
     {
         if (State.Phase != StudioMatchPhase.Lobby || Find(id) is not { Connected: true } player) return false;
-        player.Ready = !player.Ready;
+        bool desired = ready ?? !player.Ready;
+        if (desired == player.Ready) return false;
+        player.Ready = desired;
         return true;
     }
 

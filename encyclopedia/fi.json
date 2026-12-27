@@ -563,7 +563,7 @@
     "localization_system": {
       "title": "Lokalisointi ja kielet",
       "sections": [
-        {"heading": "Kielituki", "content": "Käyttöliittymä tukee yksinkertaistettua kiinaa ja englantia. Valitse kieli asetuksista. Automaattitila tarkistaa ensin Steamin pelikohtaisen kielen ja sitten järjestelmän kieliasetuksen."},
+        {"heading": "Kielituki", "content": "Käyttöliittymä on saatavilla 35 kielellä. Valitse kieli asetuksista. Automaattitila tarkistaa ensin Steamin pelikohtaisen kielen ja sitten järjestelmän kieliasetuksen."},
         {"heading": "Modien kielipaketit", "content": "Modi voi toimittaa avain-arvopareina tallennettuja käännöksiä locale-hakemistonsa tiedostoissa zh.json ja en.json. Merkinnät yhdistetään vastaavan kielen sanastoon."},
         {"heading": "Lisäsisällön kielet", "content": "Lisäsisältö voi sisältää dlc_zh.json- ja dlc_en.json-tiedostot tiedoston dlc.json rinnalla. Nimi ja kuvaus haetaan nykyisellä pelikielellä. Puuttuvan käännöksen tilalla käytetään manifestin oletusarvoa."},
         {"heading": "Modin näyttönimi eri kielillä", "content": "Sijoita mod_zh.json ja mod_en.json samaan hakemistoon kuin mod.json. Peli lukee ensin tiedoston mod_{lang}.json ja käyttää tarvittaessa tiedoston mod.json kenttiä name ja description."}

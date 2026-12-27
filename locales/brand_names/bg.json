@@ -1,0 +1,11 @@
+{
+  "about.brand_heading": "Списъци с думи за имена на компании",
+  "about.brand_licenses": "Източници и пълни текстове на лицензите",
+  "about.brand_unavailable": "Локалният файл с данни за авторството не можа да бъде прочетен.",
+  "brand.translated": "Преведено име",
+  "brand.original": "Оригинално име",
+  "brand.translation_first": "Превод · Оригинал",
+  "brand.original_first": "Оригинал · Превод",
+  "brand.search": "Търсене по оригинално или преведено име",
+  "brand.display": "Показване на имената на компаниите"
+}

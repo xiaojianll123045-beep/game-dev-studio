@@ -1,0 +1,1689 @@
+{
+  "Schema": 2,
+  "Year": 1970,
+  "AsOf": "1970-01-01",
+  "Future": false,
+  "Source": "World opening baseline (§2). Regional inputs and coverage are documented in Regions.Data.",
+  "Regions": [
+    {
+      "Id": "NA",
+      "StandardCash": "140180",
+      "MarketMillions": 5.046468,
+      "LaborIndex": 0.37189233,
+      "PiracyIndex": 0.12,
+      "GridIndex": 4800,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 223756306,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 1097008083538.61,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 3.25318111306314,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 5.01197255098518,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 4914.4400672346,
+          "Source": "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "NAC",
+          "Year": 1969,
+          "Value": 7057.87085670861,
+          "Source": "https://api.worldbank.org/v2/sources/57/country/NAC/series/EG.USE.ELEC.KH.PC/time/YR1969/version/202507/data?format=json"
+        }
+      },
+      "Pending": [
+        "ElectricityAccess",
+        "HouseholdAdoption",
+        "MarketMillions",
+        "PiracyIndex",
+        "GridIndex",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "FixedBroadband",
+        "Internet",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 223756306,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 1097008083538.61,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 3.25318111306314,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 5.01197255098518,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 4914.4400672346,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=1950:2000&format=json&source=2&per_page=100",
+            "https://api.worldbank.org/v2/sources/57/country/NAC/series/EG.ELC.ACCS.ZS/time/all/version/202507/data?format=json&per_page=100"
+          ],
+          "NoteEn": "Data pending. The NAC population access series begins in 1990. Household equipment and farm electrification have different denominators.",
+          "NoteZh": "数据待查：NAC 人口通电率序列始于 1990 年。住户电器普及率和农场通电率采用不同的统计分母。"
+        },
+        "ElectricityUse": {
+          "Value": 7057.87085670861,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/sources/57/country/NAC/series/EG.USE.ELEC.KH.PC/time/YR1969/version/202507/data?format=json"
+          ],
+          "NoteEn": "World Bank WDI archive, July 2025, published NAC annual electric power consumption per person for 1969.",
+          "NoteZh": "世界银行 WDI 2025 年 7 月存档公布的 NAC 1969 年人均用电量。"
+        },
+        "HouseholdAdoption": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://archive.computerhistory.org/resources/access/text/2012/03/102654910-05-01-acc.pdf#page=46",
+            "https://sova.si.edu/record/nmah.ac.0854"
+          ],
+          "NoteEn": "A January 1968 Amateur Computer Society newsletter covers member-built computers. The 1967–1968 Brown Box was a prototype for the Magnavox Odyssey, which reached the market in 1972. Comparable household ownership data are still pending.",
+          "NoteZh": "1968 年 1 月的业余计算机协会通讯记载了会员自制电脑。1967 至 1968 年的 Brown Box 是后来于 1972 年上市的 Magnavox Odyssey 的原型。可比的住户持有率仍待查。"
+        },
+        "MarketMillions": {
+          "Value": 5.046468,
+          "Unit": "million_people",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://archive.computerhistory.org/resources/access/text/2012/03/102654910-05-01-acc.pdf#page=46",
+            "https://sova.si.edu/record/nmah.ac.0854"
+          ],
+          "NoteEn": "The opening retains the previous market estimate while comparable household ownership data are pending. The hardware references provide historical context.",
+          "NoteZh": "可比的住户持有率仍待查，沿用旧开局的市场规模估算。设备资料仅用于说明当时的背景。"
+        },
+        "LaborIndex": {
+          "Value": 0.37189233,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "NAC 1969 Atlas GNI per person (4,914.44 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "NAC 1969 年阿特拉斯法人均 GNI（4,914.44 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.12,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening rate retained. Public comparable PC software study available before this opening is pending.",
+          "NoteZh": "开局日前可比的 PC 软件公开调查待查，沿用旧开局的盗版率。"
+        },
+        "GridIndex": {
+          "Value": 4800,
+          "Unit": "index",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC/indicator/EG.ELC.ACCS.ZS?date=1950:2000&format=json&source=2&per_page=100",
+            "https://api.worldbank.org/v2/sources/57/country/NAC/series/EG.ELC.ACCS.ZS/time/all/version/202507/data?format=json&per_page=100",
+            "https://api.worldbank.org/v2/sources/57/country/NAC/series/EG.USE.ELEC.KH.PC/time/YR1969/version/202507/data?format=json"
+          ],
+          "NoteEn": "Comparable pre-opening inputs pending: ElectricityAccess. The existing gameplay estimate is retained.",
+          "NoteZh": "数据待查：开局日前的通电率缺少可比值。沿用原游戏估算值。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.021,
+          "Unit": "USD/kWh",
+          "Status": "observed",
+          "Area": "USA",
+          "Year": 1969,
+          "Sources": [
+            "https://www.eia.gov/totalenergy/data/annual/showtext.php?t=ptb0810"
+          ],
+          "NoteEn": "EIA US commercial national average, including taxes. US reference tariff for North America.",
+          "NoteZh": "美国 EIA 商业部门含税全国平均价，以美国电价作为北美参照。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.05169799,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "USA",
+          "Year": 1969,
+          "Sources": [
+            "https://www.eia.gov/totalenergy/data/annual/showtext.php?t=ptb0810",
+            "https://api.worldbank.org/v2/country/CHN/indicator/PA.NUS.FCRF?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "Billing rate = 0.021 USD/kWh × 2.46181 CNY/USD ÷ 1 USD/USD. WDI period-average official exchange rate (1969).",
+          "NoteZh": "账本电价 = 0.021 USD/kWh × 2.46181 人民币/美元 ÷ 1 USD/美元。汇率取 WDI 1969 年官方期间均价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. Fairchild documented parts such as the 9002 in its integrated circuit catalog. Matched landed prices for outsourced chips are pending.",
+          "NoteZh": "沿用原开局估算值。Fairchild 的集成电路目录记载了 9002 等料号。委外芯片的同品到岸价对照待查。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. Fairchild reported five weeks from firm specifications to a first custom shipment to Litton. Matched delivery records for the same procurement stage are pending.",
+          "NoteZh": "沿用原开局估算值。Fairchild 公布了从确定规格到向 Litton 首批交付历时五周的定制案例。同一采购阶段的到货时间对照待查。"
+        },
+        "FixedBroadband": {
+          "Value": null,
+          "Unit": "subscriptions/100 people",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI North America geography. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 北美口径。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "FixedTelephone": {
+          "Value": 28.9668906196314,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI North America geography.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 北美口径。"
+        },
+        "Internet": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "NAC",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv",
+            "https://api.worldbank.org/v2/sources/57/country/NAC/series/IT.NET.USER.ZS/time/all/version/202503/data?format=json&per_page=100"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI North America geography. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 北美口径。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "MobileCellular": {
+          "Value": 0.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "NAC",
+          "Year": 1965,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI North America geography. Latest admissible reading is from 1965.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 北美口径。截止前最近的可用观测为 1965 年。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "NA",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.05169799
+    },
+    {
+      "Id": "EU",
+      "StandardCash": "122527",
+      "MarketMillions": 3.925031,
+      "LaborIndex": 0.12825108,
+      "PiracyIndex": 0.19,
+      "GridIndex": 3100,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 384226226,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 644943176852.634,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 7.03050522600735,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 2.67461980274833,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 1694.79769142711,
+          "Source": "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "EUU",
+          "Year": 1969,
+          "Value": 2311.33484425875,
+          "Source": "https://api.worldbank.org/v2/sources/57/country/EUU/series/EG.USE.ELEC.KH.PC/time/all/version/202503/data?format=json&per_page=100"
+        }
+      },
+      "Pending": [
+        "ElectricityAccess",
+        "HouseholdAdoption",
+        "MarketMillions",
+        "PiracyIndex",
+        "GridIndex",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "FixedBroadband",
+        "Internet",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 384226226,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 644943176852.634,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 7.03050522600735,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 2.67461980274833,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 1694.79769142711,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC;EUU;JPN;IND;AUS/indicator/EG.ELC.ACCS.ZS?date=1950:2025&format=json&per_page=1000&source=2"
+          ],
+          "NoteEn": "No World Bank WDI reading for share of residents with access to electricity before this opening. No existing value to carry forward.",
+          "NoteZh": "世界银行 WDI 无开局年前的可以用电的居民占比读数，原快照也无可沿用的值。"
+        },
+        "ElectricityUse": {
+          "Value": 2311.33484425875,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/sources/57/country/EUU/series/EG.USE.ELEC.KH.PC/time/all/version/202503/data?format=json&per_page=100",
+            "https://api.worldbank.org/v2/country?region=EUU&format=json&per_page=100"
+          ],
+          "NoteEn": "World Bank WDI archive (March 2025), 1969. The EUU aggregate uses today’s 27-member EU geography, excluding the UK. Available input covers 16/27 members and 85.24% of aggregate population. Member coverage and borders differ from the historical European Communities.",
+          "NoteZh": "世界银行 WDI 2025 年 3 月存档，参考年 1969。EUU 采用欧盟现行 27 国的地理口径（不含英国），其中 16/27 国有人均用电量，覆盖合计人口的 85.24%。成员范围和边界与当时的欧洲共同体有差别。"
+        },
+        "HouseholdAdoption": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "A comparable pre-opening household computer or console survey is pending.",
+          "NoteZh": "开局日前可比的家庭电脑或游戏机调查待查。"
+        },
+        "MarketMillions": {
+          "Value": 3.925031,
+          "Unit": "million_people",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening market value retained because household device coverage is unavailable.",
+          "NoteZh": "家庭设备普及率待查，沿用旧开局的市场规模。"
+        },
+        "LaborIndex": {
+          "Value": 0.12825108,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/EUU/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "EUU 1969 Atlas GNI per person (1,694.80 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "EUU 1969 年阿特拉斯法人均 GNI（1,694.80 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.19,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening rate retained. Public comparable PC software study available before this opening is pending.",
+          "NoteZh": "开局日前可比的 PC 软件公开调查待查，沿用旧开局的盗版率。"
+        },
+        "GridIndex": {
+          "Value": 3100,
+          "Unit": "index",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening grid indicator retained because at least one WDI input is unavailable.",
+          "NoteZh": "至少一项世界银行 WDI 输入待查，沿用旧开局的电网指标。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.0905,
+          "Unit": "NOK/kWh",
+          "Status": "observed",
+          "Area": "NOR",
+          "Year": 1969,
+          "Sources": [
+            "https://www.ssb.no/a/histstat/nos/nos_a370.pdf"
+          ],
+          "NoteEn": "Statistics Norway national 1969 average for shops, offices and similar users (the table labels the row Commercial lighting in English). The survey category also covers private services such as hotels. Revenue includes the electricity tax and meter charges. Norway is the European proxy for this opening.",
+          "NoteZh": "挪威统计局 1969 年全国「商店、办公室等」平均单位电价（表内英文为 Commercial lighting）。调查类别也包含旅馆等私人服务业。销售额含电力税和电表费。本档采用挪威作为欧洲代理。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.03119111,
+          "Unit": "CNY/kWh",
+          "Status": "derived",
+          "Area": "NOR",
+          "Year": 1969,
+          "Sources": [
+            "https://www.ssb.no/a/histstat/nos/nos_a370.pdf",
+            "https://api.worldbank.org/v2/country/NOR;CHN/indicator/PA.NUS.FCRF?date=1959:1989&format=json&source=2&per_page=100"
+          ],
+          "NoteEn": "1969 billing rate = 0.0905 NOK/kWh × 2.46180889882528 CNY/USD ÷ 7.14286000614286 NOK/USD, rounded to 8 decimal places. Both exchange rates use the World Bank WDI annual official period average.",
+          "NoteZh": "1969 年账本电价 = 0.0905 NOK/kWh × 2.46180889882528 人民币/美元 ÷ 7.14286000614286 NOK/美元，取 8 位小数。两项汇率均取世界银行 WDI 官方年均汇率。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://dadaelectronics.com.au/doc/Audio/WirelessWorld/Wireless-World-1969-12.pdf#page=135"
+          ],
+          "NoteEn": "Pending. L.S.T. lists the µL914 at 9 shillings and 9 pence for 1–6 pieces. A matching North American offer and industrial landed costs for both regions are missing. Previous opening multiplier retained.",
+          "NoteZh": "待查。英国 L.S.T. 给出的 µL914 零售价为 1–6 颗档每颗 9 先令 9 便士。仍缺可比的北美报价及两区工业到岸价。沿用原开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://dadaelectronics.com.au/doc/Audio/WirelessWorld/Wireless-World-1969-12.pdf#page=135"
+          ],
+          "NoteEn": "Pending. The British L.S.T. advertisement names a mail class and a packing charge. Order and receipt dates for matching European and North American batches are missing. Previous opening delivery increment retained.",
+          "NoteZh": "待查。英国 L.S.T. 广告列有邮寄等级和包装费用。仍缺欧洲与北美同批量订单的下单及签收日期。沿用原开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": null,
+          "Unit": "subscriptions/100 people",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. WDI European Union geography. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。沿用 WDI 欧盟地域口径。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "FixedTelephone": {
+          "Value": 7.17501734054724,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. WDI European Union geography.",
+          "NoteZh": "每百人固定电话订阅数。沿用 WDI 欧盟地域口径。"
+        },
+        "Internet": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "EUU",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv",
+            "https://api.worldbank.org/v2/sources/57/country/EUU/series/IT.NET.USER.ZS/time/all/version/202503/data?format=json&per_page=100"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). WDI European Union geography. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "互联网使用人数占人口百分比。沿用 WDI 欧盟地域口径。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "MobileCellular": {
+          "Value": 0.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "EUU",
+          "Year": 1965,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. WDI European Union geography. Latest admissible reading is from 1965.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。沿用 WDI 欧盟地域口径。截止前最近的可用观测为 1965 年。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "EU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.03119111
+    },
+    {
+      "Id": "EA",
+      "StandardCash": "74762",
+      "MarketMillions": 3.364312,
+      "LaborIndex": 0.1384823,
+      "PiracyIndex": 0.28,
+      "GridIndex": 2887.850791,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 102219000,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 188179852752.982,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 12.4778945420024,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 5.24982091102026,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 1830,
+          "Source": "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "JPN",
+          "Year": 1969,
+          "Value": 2889.87370254062,
+          "Source": "https://api.worldbank.org/v2/sources/57/country/JPN/series/EG.USE.ELEC.KH.PC/time/all/version/202410/data?format=json&per_page=1000"
+        },
+        "ElectricityAccess": {
+          "Area": "JPN",
+          "Year": 1965,
+          "Value": 99.93,
+          "Source": "https://crd.ndl.go.jp/reference/modules/d3ndlcrdentry/index.php?page=ref_view&id=1000347686"
+        }
+      },
+      "Pending": [
+        "HouseholdAdoption",
+        "MarketMillions",
+        "PiracyIndex",
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "FixedBroadband",
+        "Internet",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 102219000,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 188179852752.982,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 12.4778945420024,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 5.24982091102026,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 1830,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": 99.93,
+          "Unit": "%",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 1965,
+          "Sources": [
+            "https://crd.ndl.go.jp/reference/modules/d3ndlcrdentry/index.php?page=ref_view&id=1000347686"
+          ],
+          "NoteEn": "Japanese household electric lighting coverage at fiscal year-end, 31 March 1966, the East Asia proxy. 100% minus 0.07% of households without lighting, from Electric Power Centennial History, part 2, p. 312, as transcribed by Chiba Prefectural Eastern Library.",
+          "NoteZh": "东亚采用日本代理。1965 财年末（1966 年 3 月 31 日）住户电灯普及率为 100% 减去未点灯户比例 0.07%。千叶县立东部图书馆公开摘录《電力百年史 後篇》第 312 页。"
+        },
+        "ElectricityUse": {
+          "Value": 2889.87370254062,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/sources/57/country/JPN/series/EG.USE.ELEC.KH.PC/time/all/version/202410/data?format=json&per_page=1000"
+          ],
+          "NoteEn": "Japan's electric power consumption per capita, the East Asia proxy. World Bank WDI Archives, October 2024 vintage, EG.USE.ELEC.KH.PC.",
+          "NoteZh": "东亚采用日本代理。世界银行 WDI 归档 2024 年 10 月版，日本人均用电量 EG.USE.ELEC.KH.PC。"
+        },
+        "HouseholdAdoption": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "A comparable pre-opening household computer or console survey is pending.",
+          "NoteZh": "开局日前可比的家庭电脑或游戏机调查待查。"
+        },
+        "MarketMillions": {
+          "Value": 3.364312,
+          "Unit": "million_people",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening market value retained because household device coverage is unavailable.",
+          "NoteZh": "家庭设备普及率待查，沿用旧开局的市场规模。"
+        },
+        "LaborIndex": {
+          "Value": 0.1384823,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/JPN/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "JPN 1969 Atlas GNI per person (1,830.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "JPN 1969 年阿特拉斯法人均 GNI（1,830.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.28,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening rate retained. Public comparable PC software study available before this opening is pending.",
+          "NoteZh": "开局日前可比的 PC 软件公开调查待查，沿用旧开局的盗版率。"
+        },
+        "GridIndex": {
+          "Value": 2887.850791,
+          "Unit": "index",
+          "Status": "derived",
+          "Area": "JPN",
+          "Year": 1965,
+          "Sources": [
+            "https://crd.ndl.go.jp/reference/modules/d3ndlcrdentry/index.php?page=ref_view&id=1000347686",
+            "https://api.worldbank.org/v2/sources/57/country/JPN/series/EG.USE.ELEC.KH.PC/time/all/version/202410/data?format=json&per_page=1000"
+          ],
+          "NoteEn": "Japan proxy for East Asia. Household lighting coverage (1965) as a share multiplied by annual electricity consumption per person (1969).",
+          "NoteZh": "东亚采用日本代理。住户电灯普及率（1965 年）除以 100 后，乘以年人均用电量（1969 年）。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.19,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.19,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. U.S. integrated circuit advertisements are available. Matching Japanese part, quantity and landed terms are pending.",
+          "NoteZh": "沿用原开局估算值。有美国集成电路广告报价。同料号、同批量和同到岸条款的日本配对报价待查。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening estimate retained. Matched Japanese and U.S. integrated-circuit order-to-receipt records dated before the opening are pending.",
+          "NoteZh": "沿用原开局估算值。1970 年开局前同条件、同料号集成电路的日美配对下单至收货记录待查。"
+        },
+        "FixedBroadband": {
+          "Value": null,
+          "Unit": "subscriptions/100 people",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Japan as the East Asia proxy. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以日本为东亚代理。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "FixedTelephone": {
+          "Value": 7.51572,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Japan as the East Asia proxy.",
+          "NoteZh": "每百人固定电话订阅数。以日本为东亚代理。"
+        },
+        "Internet": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "JPN",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Japan as the East Asia proxy. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "互联网使用人数占人口百分比。以日本为东亚代理。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "MobileCellular": {
+          "Value": 0.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "JPN",
+          "Year": 1965,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Japan as the East Asia proxy. Latest admissible reading is from 1965.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以日本为东亚代理。截止前最近的可用观测为 1965 年。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "EA",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.19
+    },
+    {
+      "Id": "EM",
+      "StandardCash": "60225",
+      "MarketMillions": 1.401797,
+      "LaborIndex": 0.00832407,
+      "PiracyIndex": 0.48,
+      "GridIndex": 1800,
+      "ChipCostFactor": 1,
+      "ExtraChipMonths": 0,
+      "Hemisphere": "mixed-or-north",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": 533880544,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": 58447995017.3333,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": 6.53970029628042,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": -0.584136610466281,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": 110,
+          "Source": "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Area": "IND",
+          "Year": 1969,
+          "Value": 70.8,
+          "Source": "https://documents1.worldbank.org/curated/en/361801468051525896/pdf/multi-page.pdf#page=59"
+        }
+      },
+      "Pending": [
+        "ElectricityAccess",
+        "HouseholdAdoption",
+        "MarketMillions",
+        "PiracyIndex",
+        "GridIndex",
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "FixedBroadband",
+        "Internet",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 533880544,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 58447995017.3333,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 6.53970029628042,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": -0.584136610466281,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 110,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/NAC;EUU;JPN;IND;AUS/indicator/EG.ELC.ACCS.ZS?date=1950:2025&format=json&per_page=1000&source=2"
+          ],
+          "NoteEn": "No World Bank WDI reading for share of residents with access to electricity before this opening. No existing value to carry forward.",
+          "NoteZh": "世界银行 WDI 无开局年前的可以用电的居民占比读数，原快照也无可沿用的值。"
+        },
+        "ElectricityUse": {
+          "Value": 70.8,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://documents1.worldbank.org/curated/en/361801468051525896/pdf/multi-page.pdf#page=59"
+          ],
+          "NoteEn": "India FY 1968/69 electricity consumption per person (utilities only), as reported by CEA.",
+          "NoteZh": "印度中央电力局统计的 1968–69 财年人均用电量，公用事业口径。"
+        },
+        "HouseholdAdoption": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "A comparable pre-opening household computer or console survey is pending.",
+          "NoteZh": "开局日前可比的家庭电脑或游戏机调查待查。"
+        },
+        "MarketMillions": {
+          "Value": 1.401797,
+          "Unit": "million_people",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening market value retained because household device coverage is unavailable.",
+          "NoteZh": "家庭设备普及率待查，沿用旧开局的市场规模。"
+        },
+        "LaborIndex": {
+          "Value": 0.00832407,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/IND/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "IND 1969 Atlas GNI per person (110.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "IND 1969 年阿特拉斯法人均 GNI（110.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.48,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening rate retained. Public comparable PC software study available before this opening is pending.",
+          "NoteZh": "开局日前可比的 PC 软件公开调查待查，沿用旧开局的盗版率。"
+        },
+        "GridIndex": {
+          "Value": 1800,
+          "Unit": "index",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening grid indicator retained because at least one WDI input is unavailable.",
+          "NoteZh": "至少一项世界银行 WDI 输入待查，沿用旧开局的电网指标。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.13,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.13,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 0,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "同等采购条件下的跨区到货差待查，沿用旧开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": null,
+          "Unit": "subscriptions/100 people",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. India as the emerging-market proxy. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。以印度为新兴市场代理。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "FixedTelephone": {
+          "Value": 0.124898,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. India as the emerging-market proxy.",
+          "NoteZh": "每百人固定电话订阅数。以印度为新兴市场代理。"
+        },
+        "Internet": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "IND",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). India as the emerging-market proxy. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "互联网使用人数占人口百分比。以印度为新兴市场代理。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "MobileCellular": {
+          "Value": 0.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "IND",
+          "Year": 1965,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. India as the emerging-market proxy. Latest admissible reading is from 1965.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。以印度为新兴市场代理。截止前最近的可用观测为 1965 年。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "EM",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.13
+    },
+    {
+      "Id": "AU",
+      "StandardCash": "140180",
+      "MarketMillions": 0.293789,
+      "LaborIndex": 0.2255067,
+      "PiracyIndex": 0.12,
+      "GridIndex": 4800,
+      "ChipCostFactor": 1.18,
+      "ExtraChipMonths": 1,
+      "Hemisphere": "south",
+      "Source": "§2.4–2.7; scripts/GlobalSettings.cs, EmpireScenario.json, industry_market_growth.json (simulation indices; historical calibration pending)",
+      "Observations": {
+        "Population": {
+          "Area": "AUS",
+          "Year": 1969,
+          "Value": 12263000,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+        },
+        "Gdp": {
+          "Area": "AUS",
+          "Year": 1969,
+          "Value": 36738245878.1193,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+        },
+        "Growth": {
+          "Area": "AUS",
+          "Year": 1969,
+          "Value": 7.04760243224727,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+        },
+        "Inflation": {
+          "Area": "AUS",
+          "Year": 1969,
+          "Value": 3.27868697620866,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+        },
+        "GniAtlasPerCapita": {
+          "Area": "AUS",
+          "Year": 1969,
+          "Value": 2980,
+          "Source": "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+        },
+        "ElectricityUse": {
+          "Year": 1969,
+          "Value": 3329.60939411237,
+          "Area": "AUS",
+          "Source": "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.USE.ELEC.KH.PC/time/all/version/202004/data?format=json&per_page=1000"
+        }
+      },
+      "Pending": [
+        "HouseholdAdoption",
+        "MarketMillions",
+        "PiracyIndex",
+        "CommercialElectricity",
+        "CommercialElectricityCny",
+        "ChipCostFactor",
+        "ExtraChipMonths",
+        "historical land prices",
+        "local utilities and supplier coverage",
+        "ElectricityAccess",
+        "GridIndex",
+        "FixedBroadband",
+        "Internet",
+        "LandPricePerM2"
+      ],
+      "Data": {
+        "Population": {
+          "Value": 12263000,
+          "Unit": "people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/SP.POP.TOTL?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, total population. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，总人口。参考年早于开局年。"
+        },
+        "Gdp": {
+          "Value": 36738245878.1193,
+          "Unit": "USD",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, GDP in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的 GDP。参考年早于开局年。"
+        },
+        "Growth": {
+          "Value": 7.04760243224727,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.MKTP.KD.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual growth of real GDP. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，实际 GDP 年增速。参考年早于开局年。"
+        },
+        "Inflation": {
+          "Value": 3.27868697620866,
+          "Unit": "%",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/FP.CPI.TOTL.ZG?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, annual consumer price inflation. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，居民消费价格年度涨幅。参考年早于开局年。"
+        },
+        "GniAtlasPerCapita": {
+          "Value": 2980,
+          "Unit": "USD/person",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2"
+          ],
+          "NoteEn": "World Bank WDI, Atlas method GNI per capita in current US dollars. The reference year predates the opening year.",
+          "NoteZh": "世界银行 WDI，按当年美元计的阿特拉斯法人均 GNI。参考年早于开局年。"
+        },
+        "ElectricityAccess": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=1955:1992&format=json&per_page=100",
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.ELC.ACCS.ZS/time/all/version/202004/data?format=json&per_page=1000",
+            "https://www.ausstats.abs.gov.au/ausstats/free.nsf/0/A5BDEC9CCB67FFD0CA2578800082F197/$File/1966%20Census%20-%20Volume%203%20Housing.pdf#page=148"
+          ],
+          "NoteEn": "Pending. The 1966 census tabulates electricity facilities by occupied private dwellings. A national population share is still needed.",
+          "NoteZh": "待查。1966 年普查按有人居住的私人住宅统计供电设施，仍需全国居民通电比例。"
+        },
+        "ElectricityUse": {
+          "Value": 3329.60939411237,
+          "Unit": "kWh/person",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.USE.ELEC.KH.PC/time/all/version/202004/data?format=json&per_page=1000",
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.USE.ELEC.KH.PC/time/all/version/201404/data?format=json&per_page=1000",
+            "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/EG.USE.ELEC.KH.PC"
+          ],
+          "NoteEn": "National annual electric power consumption per person. World Bank WDI archives, April 2020 and April 2014.",
+          "NoteZh": "澳大利亚全国年人均用电量，来自世界银行 WDI 2020 年 4 月及 2014 年 4 月官方存档。"
+        },
+        "HouseholdAdoption": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "A comparable pre-opening household computer or console survey is pending.",
+          "NoteZh": "开局日前可比的家庭电脑或游戏机调查待查。"
+        },
+        "MarketMillions": {
+          "Value": 0.293789,
+          "Unit": "million_people",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening market value retained because household device coverage is unavailable.",
+          "NoteZh": "家庭设备普及率待查，沿用旧开局的市场规模。"
+        },
+        "LaborIndex": {
+          "Value": 0.2255067,
+          "Unit": "ratio",
+          "Status": "derived",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/NY.GNP.PCAP.CD?date=1969&format=json&source=2",
+            "https://api.worldbank.org/v2/country/NAC/indicator/NY.GNP.PCAP.CD?date=1980&format=json&source=2"
+          ],
+          "NoteEn": "AUS 1969 Atlas GNI per person (2,980.00 USD) ÷ North America 1980 Atlas GNI per person (13,214.69 USD). Income is a labor-cost proxy.",
+          "NoteZh": "AUS 1969 年阿特拉斯法人均 GNI（2,980.00 美元）÷ 北美 1980 年同口径人均 GNI（13,214.69 美元）。用收入近似衡量人力成本。"
+        },
+        "PiracyIndex": {
+          "Value": 0.12,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening rate retained. Public comparable PC software study available before this opening is pending.",
+          "NoteZh": "开局日前可比的 PC 软件公开调查待查，沿用旧开局的盗版率。"
+        },
+        "GridIndex": {
+          "Value": 4800,
+          "Unit": "index",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/AUS/indicator/EG.ELC.ACCS.ZS?date=1955:1992&format=json&per_page=100",
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.ELC.ACCS.ZS/time/all/version/202004/data?format=json&per_page=1000",
+            "https://www.ausstats.abs.gov.au/ausstats/free.nsf/0/A5BDEC9CCB67FFD0CA2578800082F197/$File/1966%20Census%20-%20Volume%203%20Housing.pdf#page=148",
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.USE.ELEC.KH.PC/time/all/version/202004/data?format=json&per_page=1000",
+            "https://api.worldbank.org/v2/sources/57/country/AUS/series/EG.USE.ELEC.KH.PC/time/all/version/201404/data?format=json&per_page=1000",
+            "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/EG.USE.ELEC.KH.PC"
+          ],
+          "NoteEn": "Legacy opening index retained. Pending inputs: ElectricityAccess. Formula: access (%) ÷ 100 × annual kWh per person.",
+          "NoteZh": "沿用原开局电网指标。待查输入为居民通电率。计算式为通电率（%）÷ 100 × 年人均用电量。"
+        },
+        "CommercialElectricity": {
+          "Value": 0.21,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "CommercialElectricityCny": {
+          "Value": 0.21,
+          "Unit": "CNY/kWh",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Comparable commercial tariff before the opening is pending. Previous game billing rate retained.",
+          "NoteZh": "开局日前的可比当地商业电价待查，沿用旧游戏账本电价。"
+        },
+        "ChipCostFactor": {
+          "Value": 1.18,
+          "Unit": "ratio",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening multiplier retained. A cross-region landed-price comparison for identical chips is pending.",
+          "NoteZh": "同型号芯片跨区到岸价格对照待查，沿用旧开局倍率。"
+        },
+        "ExtraChipMonths": {
+          "Value": 1,
+          "Unit": "months",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Previous opening delivery increment retained. Matched shipment lead times are pending.",
+          "NoteZh": "同等采购条件下的跨区到货差待查，沿用旧开局额外月数。"
+        },
+        "FixedBroadband": {
+          "Value": null,
+          "Unit": "subscriptions/100 people",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.BBND.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed public Internet subscriptions at 256 kbit/s downstream or above, per 100 people. Australia. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "每百人固定宽带订阅数，固定公共互联网接入下行至少 256 kbit/s。澳大利亚。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "FixedTelephone": {
+          "Value": 17.7669,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1969,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.MLT.MAIN.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Fixed telephone subscriptions per 100 people. Australia.",
+          "NoteZh": "每百人固定电话订阅数。澳大利亚。"
+        },
+        "Internet": {
+          "Value": null,
+          "Unit": "%",
+          "Status": "estimate",
+          "Area": "AUS",
+          "Year": null,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?downloadformat=csv"
+          ],
+          "NoteEn": "Individuals using the Internet (% of population). Australia. Data pending. The searched series has no comparable reading by 1969-12-31.",
+          "NoteZh": "互联网使用人数占人口百分比。澳大利亚。数据待查。所查序列在 1969 年 12 月 31 日前无可比观测。"
+        },
+        "MobileCellular": {
+          "Value": 0.0,
+          "Unit": "subscriptions/100 people",
+          "Status": "observed",
+          "Area": "AUS",
+          "Year": 1965,
+          "Sources": [
+            "https://api.worldbank.org/v2/country/all/indicator/IT.CEL.SETS.P2?downloadformat=csv"
+          ],
+          "NoteEn": "Public mobile cellular telephone subscriptions offering voice, per 100 people. Australia. Latest admissible reading is from 1965.",
+          "NoteZh": "每百人支持语音的公网移动蜂窝电话订阅数。澳大利亚。截止前最近的可用观测为 1965 年。"
+        },
+        "LandPricePerM2": {
+          "Value": null,
+          "Unit": "m²",
+          "Status": "estimate",
+          "Area": "AU",
+          "Year": null,
+          "Sources": [],
+          "NoteEn": "Pending comparable commercial or office land value per square metre of land.",
+          "NoteZh": "待查可比商业或办公用地的每平方米土地单价。"
+        }
+      },
+      "CommercialElectricityCny": 0.21
+    }
+  ],
+  "Technology": [
+    "pathfinding",
+    "os.Paging",
+    "media.Disk"
+  ],
+  "Assets": [
+    {
+      "Id": "room.open_office",
+      "Year": 1939,
+      "Month": null,
+      "Source": "https://scjohnson.com/en/news-stories/official-communications/sc-johnson-architecture https://www.hermanmiller.com/en_us/about/timeline/"
+    },
+    {
+      "Id": "room.recording",
+      "Year": 1931,
+      "Month": null,
+      "Source": "https://www.abbeyroad.com/news/then-now-a-brief-history-of-the-worlds-most-famous-recording-studios-2595?search=movies https://www.abbeyroad.com/studio-two?search=abbey+road+studio"
+    },
+    {
+      "Id": "equipment.copier",
+      "Year": 1960,
+      "Month": 3,
+      "Source": "https://xerox.com/downloads/dl/usa/en/innovation/innovation_storyofxerography.pdf#page=11"
+    },
+    {
+      "Id": "equipment.phone_exchange",
+      "Year": 1965,
+      "Month": null,
+      "Source": "https://ethw.org/Oral-History%3AAmos_Joel_%281992%29"
+    },
+    {
+      "Id": "equipment.fax",
+      "Year": 1966,
+      "Month": null,
+      "Source": "https://bitsavers.computerhistory.org/magazines/Computers_And_Automation/196607.pdf#page=52"
+    },
+    {
+      "Id": "equipment.microwave",
+      "Year": 1967,
+      "Month": null,
+      "Source": "https://www.americanhistory.si.edu/collections/object/nmah_1255639"
+    },
+    {
+      "Id": "equipment.microphone",
+      "Year": 1928,
+      "Month": null,
+      "Source": "https://www.neumann.com/en-us/knowledge-base/history-products"
+    },
+    {
+      "Id": "computer.terminal",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.cpu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.ram",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.board",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.psu",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.case",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.keys",
+      "Year": 1968,
+      "Month": null,
+      "Source": "https://bitsavers.org/pdf/dec/_Books/DEC_1957_To_The_Present_1978.pdf#page=21 https://bitsavers.org/pdf/dec/pdp8/tss8/TSS8MgrsGuide.pdf#page=50"
+    },
+    {
+      "Id": "computer.hdd",
+      "Year": 1956,
+      "Month": null,
+      "Source": "https://www.ibm.com/history/ramac"
+    },
+    {
+      "Id": "computer.tape",
+      "Year": 1952,
+      "Month": null,
+      "Source": "https://www.ibm.com/support/pages/ibm-announces-60th-anniversary-digial-tape-storage-systems https://www.ibm.com/history/magnetic-tape"
+    }
+  ],
+  "ServicesOnly": true,
+  "ServiceKey": "batch",
+  "ServiceSource": "E.C. Kubie, Recollections of the first software company, https://doi.org/10.1109/85.279238 ; IBM, Fortran https://www.ibm.com/history/fortran ; IBM, Sabre https://www.ibm.com/history/sabre",
+  "ServiceReward": 20000,
+  "ServiceRewardBasisPoints": 400,
+  "ServiceMonths": 1,
+  "RosterScale": 0.280359353628524,
+  "RosterSource": "CompetitorAI.InitStudios; population and employment are fictional scenario simulations; archival company sizes, product lines, ownership: 待查.",
+  "EconomicSource": "WDI last observed annual GDP, growth and CPI by reference economy. §7 shock exposure, starting stock and sector prices: 待查.",
+  "Pending": [
+    "year-area standard capital calibration",
+    "historical firm register",
+    "unmapped catalog items and construction presets",
+    "historical power price, land price and supplier coverage"
+  ]
+}

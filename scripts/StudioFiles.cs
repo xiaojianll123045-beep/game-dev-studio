@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 
 // All addresses and file contents belong to the current career. IDs survive moves and renames.
 internal sealed class StudioFiles
 {
+    internal const int MaxNameLength = 100;
     internal const string Desktop = "desktop", Documents = "documents", Computer = "pc", Projects = "projects", Trash = "trash";
     internal sealed class Entry
     {
@@ -30,7 +32,7 @@ internal sealed class StudioFiles
     public List<string> Archived { get; set; } = new();
     public bool LogsInitialized { get; set; }
     private bool _sessionLogged;
-    public bool OfficeTutorialPending { get; set; }
+    public bool FullIndustryDesktop { get; set; }
     public bool OfficeOpen { get; set; }
     public bool OfficeVisible { get; set; }
     public bool CompactOffice { get; set; }
@@ -93,7 +95,7 @@ internal sealed class StudioFiles
         var file = Items.Find(e => e.Parent == "logs" && e.Kind == "log" && e.Id.StartsWith("test-report:", StringComparison.Ordinal));
         if (file == null)
         {
-            file = new Entry { Id = "test-report:" + Guid.NewGuid().ToString("N"), Kind = "log", Parent = "logs", Name = AvailableName("logs", "test.log") };
+            file = new Entry { Id = "test-report:" + IndustryReplay.Id("desktop-report").ToString("N"), Kind = "log", Parent = "logs", Name = AvailableName("logs", "test.log") };
             Items.Add(file);
         }
         file.Text = Tail(report);
@@ -134,19 +136,14 @@ internal sealed class StudioFiles
     {
         var parts = (path ?? "").Trim().Replace('/', '\\').Split('\\', StringSplitOptions.RemoveEmptyEntries);
         string at = from;
-        foreach (var part in parts)
+        for (int index = 0; index < parts.Length; index++)
         {
             if (Kind(at) == "locked")
                 return at;
-            if (part.Equals("C:", StringComparison.OrdinalIgnoreCase))
+            string part = parts[index];
+            if (index == 0 && part.Equals("C:", StringComparison.OrdinalIgnoreCase))
             {
                 at = "disk";
-                continue;
-            }
-
-            if (part.Equals("PC", StringComparison.OrdinalIgnoreCase))
-            {
-                at = Computer;
                 continue;
             }
 
@@ -158,7 +155,18 @@ internal sealed class StudioFiles
                 continue;
             }
 
-            at = Children(at).FirstOrDefault(id => new[] { Fixed(id)?.FileName, Name(id, true), Name(id, false) }.Any(n => string.Equals(n, part, StringComparison.OrdinalIgnoreCase)));
+            bool pcRoot = index == 0 && part.Equals("PC", StringComparison.OrdinalIgnoreCase);
+            if (pcRoot && parts.Length > 1 && parts[1].Equals("C:", StringComparison.OrdinalIgnoreCase))
+            {
+                at = Computer;
+                continue;
+            }
+
+            var children = Children(at).ToArray();
+            at = children.FirstOrDefault(id => string.Equals(Fixed(id)?.FileName ?? Get(id)?.Name, part, StringComparison.OrdinalIgnoreCase))
+                ?? children.FirstOrDefault(id => MatchesName(id, part));
+            if (at == null && pcRoot)
+                at = Computer;
             if (at == null)
                 return null;
         }
@@ -166,8 +174,12 @@ internal sealed class StudioFiles
         return at;
     }
 
-    internal static bool ValidName(string value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 100 && value is not ("." or "..") && !value.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c));
-    private bool Taken(string parent, string name, string except = null) => Children(parent).Any(id => id != except && (string.Equals(Name(id, true), name, StringComparison.OrdinalIgnoreCase) || string.Equals(Name(id, false), name, StringComparison.OrdinalIgnoreCase)));
+    internal static bool ValidName(string value) => !string.IsNullOrWhiteSpace(value) && value.EnumerateRunes().Take(MaxNameLength + 1).Count() <= MaxNameLength && value is not ("." or "..") && !value.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c));
+    private bool MatchesName(string id, string name) =>
+        string.Equals(Name(id, true), name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(Name(id, false), name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(Fixed(id)?.En ?? Get(id)?.EnglishName, name, StringComparison.OrdinalIgnoreCase);
+    private bool Taken(string parent, string name, string except = null) => Children(parent).Any(id => id != except && MatchesName(id, name));
     internal string AvailableName(string parent, string name)
     {
         if (!Taken(parent, name))
@@ -175,10 +187,11 @@ internal sealed class StudioFiles
         for (int n = 2;; n++)
         {
             int dot = name.LastIndexOf('.');
-            string extension = dot > 0 && name.Length - dot <= 16 ? name[dot..] : "";
+            string extension = dot > 0 && name[dot..].EnumerateRunes().Take(17).Count() <= 16 ? name[dot..] : "";
             string stem = name[..(name.Length - extension.Length)];
             string suffix = $" ({n})";
-            var candidate = stem[..Math.Min(stem.Length, 100 - suffix.Length - extension.Length)] + suffix + extension;
+            int limit = MaxNameLength - suffix.Length - extension.EnumerateRunes().Count();
+            var candidate = string.Concat(stem.EnumerateRunes().Take(limit)) + suffix + extension;
             if (!Taken(parent, candidate))
                 return candidate;
         }
@@ -190,7 +203,7 @@ internal sealed class StudioFiles
             return null;
         var item = new Entry
         {
-            Id = Guid.NewGuid().ToString("N"),
+            Id = IndustryReplay.Id("desktop-file").ToString("N"),
             Parent = parent,
             Kind = kind,
             Name = name,
@@ -204,6 +217,7 @@ internal sealed class StudioFiles
     {
         if (Get(id) is not { } e || Inside(id, Trash) || !ValidName(name) || Taken(e.Parent, name, id))
             return false;
+        if (name == Name(id, Loc.CurrentLang == 0)) return true;
         e.Name = name;
         e.EnglishName = null;
         return true;
@@ -232,9 +246,9 @@ internal sealed class StudioFiles
             source.Column = source.Row = -1;
             return source;
         }
+        string englishName = source.EnglishName == null ? null : AvailableName(dest, source.EnglishName);
         var clone = Create(dest, source.Kind, AvailableName(dest, source.Name), source.Target);
-        if (source.EnglishName != null && !source.EnglishName.Equals(source.Name, StringComparison.OrdinalIgnoreCase))
-            clone.EnglishName = AvailableName(dest, source.EnglishName);
+        clone.EnglishName = englishName;
         clone.Text = source.Text;
         foreach (var child in Children(id).ToArray())
             TransferItem(child, clone.Id, true, zh);
@@ -265,12 +279,34 @@ internal sealed class StudioFiles
         return true;
     }
 
+    internal void RestoreTogether(IEnumerable<string> ids)
+    {
+        var selection = ids.Where(id => Get(id)?.Parent == Trash).ToArray();
+        var pending = selection.ToHashSet();
+        foreach (string id in selection)
+            RestoreSelected(id);
+
+        void RestoreSelected(string id)
+        {
+            if (!pending.Remove(id)) return;
+            for (string ancestor = Get(id).RestoreTo; ancestor != null && ancestor != Trash; ancestor = Parent(ancestor))
+            {
+                if (!pending.Contains(ancestor)) continue;
+                RestoreSelected(ancestor);
+                break;
+            }
+            Restore(id);
+        }
+    }
+
     internal void Restore(string id)
     {
         if (Get(id) is not { } item || item.Parent != Trash)
             return;
         string dest = Writable(item.RestoreTo) ? item.RestoreTo : Desktop;
         item.Name = AvailableName(dest, item.Name);
+        if (item.EnglishName != null)
+            item.EnglishName = AvailableName(dest, item.EnglishName);
         item.Parent = dest;
         item.RestoreTo = null;
     }

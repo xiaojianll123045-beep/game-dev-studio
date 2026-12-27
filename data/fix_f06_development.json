@@ -1,0 +1,13 @@
+{
+  "QaCoverage": 0.5,
+  "QaFixesPerPolishWork": 15,
+  "MaxFollowupEffect": 2,
+  "AudioFeeAtFullScale": 60000,
+  "AudioDeliveryMonths": 2,
+  "AudioQuality": 20,
+  "BrandSalesScale": 100000,
+  "BrandDiscoveryBonus": 0.35,
+  "ContractCancellationTrustLoss": 5,
+  "SoftwareMaintenancePersonDaysPerDay": 1,
+  "RivalSoftwareAutoRepairThreshold": 12
+}
